@@ -26,7 +26,8 @@
   "good_to_know": [
     "The application records a delivery you already made. It sends no mail or fax.",
     "You can record each copy only once. Check the report number and destination before saving.",
-    "A restored form needs a fresh confirmation. Review the time before checking the box again."
+    "A restored form needs a fresh confirmation. Review the time before checking the box again.",
+    "For a revoked recipient, record only a copy sent before the revocation. The page shows when it was revoked."
   ],
   "sections": [
     {
@@ -67,7 +68,7 @@
         },
         {
           "label": "Cannot record delivery",
-          "description": "A recorded, revoked or unavailable copy cannot be recorded. Your text remains visible after a conflict. Return to the delivery record and check with the laboratory."
+          "description": "A recorded or unavailable copy cannot be recorded. A revoked copy can be recorded only with a time before the revocation. Your text remains visible after a conflict. Return to the delivery record and check with the laboratory."
         },
         {
           "label": "Cancel",

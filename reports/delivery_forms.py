@@ -119,6 +119,14 @@ class RecipientForm(ChangeForm):
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text="Required for Mail and Fax. Enter the full destination. Leave blank for Portal.",
     )
+    note = forms.CharField(
+        required=False,
+        max_length=500,
+        label="Note",
+        widget=forms.Textarea(attrs={"rows": 2}),
+        help_text="Optional, for example who asked for this recipient. Kept in the history. "
+        "Leave out contact details.",
+    )
     reason = forms.CharField(
         label="Reason for replacement",
         max_length=500,
@@ -156,6 +164,7 @@ class RecipientForm(ChangeForm):
             "destination": data["destination"],
             "shown": data["shown"],
             "reason": data.get("reason", ""),
+            "note": data.get("note", ""),
         }
 
 

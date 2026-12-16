@@ -120,7 +120,7 @@
         },
         {
           "label": "Additional report recipients",
-          "description": "The organization, site, contact and delivery method for each additional copy of this version. An unavailable recipient blocks release. Ask Client services to replace or revoke the recipient. Changing recipients alone does not create another version."
+          "description": "The organization, site, contact and delivery method for each additional copy of this version. An unavailable recipient shows No copy and why. The version is released without it, and the confirmation names it. Ask Client services to replace or revoke the recipient. Changing recipients alone does not create another version."
         }
       ]
     },

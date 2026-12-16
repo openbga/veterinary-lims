@@ -253,7 +253,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Share reports and record deliveries (2026-12-12, Report deliveries)
 
-  Name additional portal recipients for future report versions and track which mail and fax deliveries staff still need to record.
+  Name additional portal recipients for future report versions and track which mail and fax deliveries staff still need to record. A recipient that is no longer available gets no copy and the release says why, and a copy sent before a revocation can still be recorded.
 
   <details><summary>Technical notes</summary>
 

@@ -2,7 +2,7 @@
 {% load ui %}
 {% comment %}
 Record the signed-in sender's manual dispatch of one version. Context: delivery, form, kept, blocked,
-cancel_url and crumbs from reports.delivery_views.record_delivery.
+revoked, cancel_url and crumbs from reports.delivery_views.record_delivery.
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
@@ -14,6 +14,6 @@ cancel_url and crumbs from reports.delivery_views.record_delivery.
     {% fact label="Sent by" value=request.user.get_full_name|default:request.user.username %}
   </dl>
 {% endpanel %}
-{% if blocked %}{% notice tone="warning" label="Cannot record delivery" blocking=True %}{{ blocked }}{% endnotice %}{% else %}<p>This records a delivery you already made. The application sends no mail or fax.</p>{% endif %}
+{% if blocked %}{% notice tone="warning" label="Cannot record delivery" blocking=True %}{{ blocked }}{% endnotice %}{% else %}{% if revoked %}{% notice tone="warning" label="Recipient revoked" %}{{ revoked }}{% endnotice %}{% endif %}<p>This records a delivery you already made. The application sends no mail or fax.</p>{% endif %}
 {% form_page form=form kept=kept cancel_url=cancel_url submit_label="Record delivery" no_submit=blocked times=True %}{% endform_page %}
 {% endblock %}

@@ -245,10 +245,13 @@ def record_delivery(request, pk):
             form = DispatchForm(initial={"shown": expected})
         recovery = kept.prepare(request, form, f"report-delivery:{pk}")
         blocked = ""
+        revoked = (
+            recipients.stopped(delivery.recipient.revocation)
+            if hasattr(delivery.recipient, "revocation")
+            else ""
+        )
         if hasattr(delivery, "dispatch"):
             blocked = recipients.ALREADY_RECORDED
-        elif hasattr(delivery.recipient, "revocation"):
-            blocked = recipients.STOPPED
         elif not delivery.available:
             blocked = recipients.INACTIVE
         elif not recipients.matches(form["shown"].value(), expected):
@@ -263,6 +266,7 @@ def record_delivery(request, pk):
                 "kept": recovery,
                 "cancel_url": cancel + "#delivery-heading",
                 "blocked": blocked,
+                "revoked": revoked,
                 "crumbs": [
                     ("Report deliveries", reverse("reports:deliveries")),
                     (delivery.version.code, cancel),

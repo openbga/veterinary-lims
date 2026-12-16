@@ -25,7 +25,7 @@ Context from reports.delivery_views.recipient_list: accession, recipients, copie
         <thead><tr><th scope="col">Organization</th><th scope="col">Site</th><th scope="col">Contact</th><th scope="col">Method</th><th scope="col">Destination</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody>{% for row in recipients %}
           <tr>
-            <th scope="row"><a class="vr-row-link" href="{% url 'clients:client-detail' row.organization_id %}">{{ row.organization_label }}</a>{% if not row.available %}<div>{% status label="Unavailable" tone="warning" plain=True %} Replace or revoke before release.</div>{% endif %}</th>
+            <th scope="row"><a class="vr-row-link" href="{% url 'clients:client-detail' row.organization_id %}">{{ row.organization_label }}</a>{% if not row.available %}<div>{% status label="Unavailable" tone="warning" plain=True %} The next release leaves it out. Replace or revoke it.</div>{% endif %}</th>
             <td>{{ row.site_label|default:"—" }}</td>
             <td>{{ row.contact_label|default:"—" }}</td>
             <td>{{ row.get_method_display }}</td>

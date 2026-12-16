@@ -216,6 +216,8 @@ def release(request, pk):
                 request,
                 f"{version.code} is released as the {version.kind_label.lower()} report.",
             )
+            for label, why in done.skipped:
+                messages.warning(request, f"No copy for {label}: {why}")
             return redirect(reverse("reports:version", kwargs={"pk": version.pk}))
     with one_reading():
         reader = reading_account(request)
@@ -228,8 +230,6 @@ def release(request, pk):
         versions = accession_versions(pk)
         refusals = services.refusals(reading, versions)
         delivery = recipients.preview(pk)
-        if delivery.refusal:
-            refusals.append(delivery.refusal)
         claim = ReleaseClaim(content_sha256(reading.content), len(versions), delivery.digest)
         form = ReleaseForm({"shown": claim_text(pk, claim)})
         form.is_valid()

@@ -137,6 +137,7 @@ class ReleaseClaim(NamedTuple):
 class Released(NamedTuple):
     version: ReportVersion
     replaced: list  # the codes of the versions it replaces
+    skipped: list = []  # (label, why) of each additional recipient left without a copy
 
 
 def _held(actor):
@@ -291,8 +292,6 @@ def release_report(*, actor, accession_id, shown):
             _add(errors, message)
         if delivery.ids != held or shown.recipients != delivery.digest:
             _add(errors, recipients.CHANGED)
-        if delivery.refusal:
-            _add(errors, delivery.refusal)
         digest = content_sha256(reading.content)
         if shown.versions != len(versions):
             _add(errors, RELEASED_SINCE)
@@ -376,14 +375,16 @@ def release_report(*, actor, accession_id, shown):
                 "pdf_size": version.pdf_size,
                 "orders": counts,
                 "report_ready": notice_count,
-                **({"deliveries": len(delivery.rows)} if delivery.rows else {}),
+                **({"deliveries": len(delivery.copies)} if delivery.copies else {}),
+                **({"skipped": [row.pk for row in delivery.skipped]} if delivery.skipped else {}),
                 **({"amendment": amendment_id} if amendment_id else {}),
             },
         )
         # The accession's status follows: Preliminary or Final (accessions.orders.follow_orders,
         # with reports.selectors.reported_status).
         follow_orders(locked, actor=current, cause=f"Report {code} released", released=True)
-        return Released(version, replaced)
+        skipped = [(row.label, row.skipped_because) for row in delivery.skipped]
+        return Released(version, replaced, skipped)
 
 
 def _sha256_bytes(data):

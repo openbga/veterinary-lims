@@ -978,7 +978,8 @@ mail and fax deliveries. Releasing reports still requires **Can review and relea
    who serves it. For **Portal**, a named contact restricts access to accounts linked to that
    person. A site lets accounts limited to that site see the copy. Without a site, only accounts
    with access to the whole organization can see it.
-3. For **Mail** or **Fax**, enter the full mailing address or fax number. Save the recipient.
+3. For **Mail** or **Fax**, enter the full mailing address or fax number. Add an optional
+   **Note**, for example who asked for the recipient. Save the recipient.
    This choice starts at the next release. Changing recipients alone does not release a version.
 4. To stop sharing, choose **Recipient actions** and **Revoke recipient** or **Replace recipient**.
    Give the reason. The old recipient immediately loses access through this choice, including
@@ -988,6 +989,11 @@ mail and fax deliveries. Releasing reports still requires **Can review and relea
    **Delivery record** for the version. Verify the destination and send the copy outside the
    application. Choose **Record delivery**, enter the time or leave it blank for now, and
    confirm you sent it. The record keeps your account and the time. Record each copy once.
+   After a revocation you can still record a copy sent before it, with that earlier time.
+
+If a recipient's organization, site or contact is no longer available at release, the release
+page marks it **No copy** with the reason. The version is released without that copy and the
+confirmation names the recipient. Replace or revoke it to keep the list current.
 
 ## Specimen retention
 
