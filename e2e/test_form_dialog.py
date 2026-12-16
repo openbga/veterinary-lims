@@ -400,6 +400,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "turnaround:holiday-edit", args=[Holiday.objects.first().pk]
         ),
         "turnaround:target-edit": reverse("turnaround:target-edit", args=[cbc.pk]),
+        "retention:set-class": reverse("retention:set-class", args=[cbc.pk]),
+        "retention:location": reverse("retention:location", args=[specimen.pk]),
+        "retention:correct-location": reverse("retention:correct-location", args=[specimen.pk]),
+        "retention:review": reverse("retention:review", args=[specimen.pk]),
+        "retention:disposal": reverse("retention:disposal", args=[specimen.pk]),
+        "retention:withdraw": reverse("retention:withdraw", args=[specimen.pk]),
         "terminology:map-create": reverse("terminology:map-create"),
         "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
         "catalog:interval-create": reverse("catalog:interval-create"),

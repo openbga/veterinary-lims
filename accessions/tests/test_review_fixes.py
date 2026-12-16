@@ -771,6 +771,8 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("turnaround", "0001_initial"),
         ("results", "0005_titre_results"),
+        ("retention", "0002_cancelled_records"),
+        ("retention", "0001_records"),
         ("reports", "0013_merge_0003_report_notices_0012_official_forms"),  # merges the two leaves
         ("reports", "0012_official_forms"),
         ("reports", "0003_report_notices"),

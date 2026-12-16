@@ -58,7 +58,8 @@ specimens not decided yet, accessions with no
 specimen, organizations without a contact, deviations where the client is not recorded as
 consulted, and accessions received today. Each count opens its list with the same filters. The
 Technologist dashboard, which a Pathologist also sees, has a row for each section with open
-orders, with its STAT, overdue and due-today parts. The Administrator dashboard shows failed
+orders, with its STAT, overdue and due-today parts. Technologists also see how many specimens
+are due for disposal and the earliest due date. The Administrator dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
 receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
@@ -70,8 +71,8 @@ their own roadmap items, and show announcements and recently added organizations
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Keeps reportable conditions and notification records. Planned: opens amendments; places holds |
-| Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Keeps reportable conditions and notification records. Planned: opens amendments; places holds |
+| Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
@@ -346,8 +347,12 @@ application.
 
 Results keep each earlier value with its reason. Released report versions never change.
 Catalog and code map imports keep a checksum and counts. The laboratory keeps its own files.
-Retention periods for specimens are the
-laboratory's settings ([Specimen storage, retention and disposal](roadmap.md#specimen-storage-retention-and-disposal)).
+
+[Specimen retention](workflows.md#specimen-retention) keeps dated location references and
+disposal entries for existing specimens, including derived ones. Each test uses its own
+laboratory-defined class. A supervisor confirms which periods apply after final release.
+The laboratory can define a longer period for an explicit positive classification. No periods
+come with the application. Corrections preserve the prior record and the reason for the change.
 
 ## Personal data
 

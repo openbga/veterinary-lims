@@ -34,6 +34,14 @@ DERIVED = "0030_derived_specimens"
 # Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
 # 0050 after them; the upgrade ends there.
 LEAF = "0057_official_forms"
+RETENTION = ("retention", "0001_records")
+RETENTION_LEAF = ("retention", "0002_cancelled_records")
+EMPTY_RETENTION = {
+    "retention_retentionclass": 0,
+    "retention_schedule": 0,
+    "retention_appliedclass": 0,
+    "retention_event": 0,
+}
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
 # The submissions app is installed after 0051. Upgrading an old demo creates no requests.
 EMPTY_SUBMISSION_TABLES = {
@@ -139,7 +147,8 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "accessions_officialorder": 0,
     }
     assert before_counts.keys().isdisjoint(EMPTY_SUBMISSION_TABLES)
-    upgraded_counts = before_counts | EMPTY_SUBMISSION_TABLES
+    assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
+    upgraded_counts = before_counts | EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION
     assert before_counts["accessions_specimen"] >= 5
     assert before_counts["accessions_orderedtest"] > 0
     for table in ("labels_labelprint", "results_result", "external_ids_externalidentifier"):
@@ -215,9 +224,10 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # the release reports item's 0050, after the panels item's 0032), so the app stays whole at
     # its leaf.
     assert applied()[-2:] == ["0051_specimen_decided_at_index", LEAF]
-    # Only the empty submissions app and a dependent report rule (reports 0012, after the reports
-    # merge migration) came down before the accession guard refused. Restore them before
-    # reset_demo checks for pending migrations.
+    # Only the empty submissions and retention apps and a dependent report rule (reports 0012,
+    # after the reports merge migration) came down before the accession guard refused. Restore
+    # them before reset_demo checks for pending migrations, preserving every pre-upgrade count
+    # through both steps.
     assert table_counts() == before_counts
     migrate()
     assert table_counts() == upgraded_counts

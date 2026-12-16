@@ -299,6 +299,14 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Retention adds one installed app to 37d9f457, next to the submissions registration and the
+    # notification records application. Every prior byte remains pinned below.
+    assert sha256(contents).hexdigest() == (
+        "319dca8d3094731130b0ca01239fca514f5d8cafdf25e7d552b8b71794b5c99d"
+    )
+    retention = b'    "retention",\n'
+    assert contents.count(retention) == 1
+    contents = contents.replace(retention, b"")
     # Removing the one submissions registration and the one application the notification
     # records item adds (with no other settings change) restores the exact parent (37d9f457).
     submissions = b'    "submissions",\n'

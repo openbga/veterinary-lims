@@ -32,6 +32,7 @@ what exists.
 | `conditions` | The laboratory's versioned list, matches made in the transaction that accepts a review and the private record of prior notifications, corrections and withdrawals |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
 | `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
+| `retention` | Local retention class versions and reviews, specimen location references and past disposal entries. The Technologist dashboard uses the specimen retention list’s dates and filters. |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -1340,6 +1341,23 @@ earlier months. The month is the accession's receipt month. A completion on or b
 day counts as on time. The first transition into Complete or Reviewed records the instant in
 the order's transaction. Orders already finished at installation have an unknown completion
 time. A review after completion preserves the original instant.
+
+## Specimen retention
+
+A review binds each noncancelled order on a specimen to its reviewed row in the current final
+report and to a numbered local class. PostgreSQL protects all entries against updates and
+deletion. It checks that the review covers every applicable report row and uses the longest
+period. A later report, corrected accession or specimen, or replacement class takes an open
+schedule out of the due list until a supervisor reviews it again. The history keeps the local
+release day, time zone, class versions, explicit choices and first due day.
+
+Changes hold the acting account, then the accession, specimen and catalog tests in test ID
+order. Writing a class takes the account and the test. Every entry and its audit commit
+together. Migration `retention.0001_records` adds empty tables and refuses to drop them with
+history present. Migration `retention.0002_cancelled_records` checks the accession status after
+locking the accession and specimen. Cancellation closes the record to new location entries
+and corrections, including a write that waited for cancellation to commit. Reversing 0002
+restores the earlier check without rewriting history.
 
 ## Stored records and files
 

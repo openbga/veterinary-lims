@@ -65,6 +65,24 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Review specimen retention and disposal history (2026-12-12, Specimen retention)
+
+  Technologists and supervisors can find due specimens and record dated location references and past disposal events.
+  Event and entry times show the laboratory’s UTC offset so staff can tell repeated clock times apart.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before serving this release. `retention.0001_records` adds empty tables.
+  `retention.0002_cancelled_records` makes PostgreSQL refuse new location entries and corrections
+  on cancelled accessions. Both migrations preserve existing records. Supervisors set local
+  classes and review each specimen against the final report. No default periods are supplied.
+
+  Reversing 0002 restores the earlier database rule. Reversing 0001 is refused while retention
+  records or their audit history exist. If a reversal stops there, run `manage.py migrate` again
+  to restore the cancellation check.
+
+  </details>
+
 - **Added:** Submit requests through the client portal (2026-12-12, Submission requests)
 
   Clients can print a numbered requisition. Client services can compare the request with what arrived and record differences at receipt.

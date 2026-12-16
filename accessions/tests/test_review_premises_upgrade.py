@@ -25,6 +25,7 @@ from core.models import AuditEvent, Lab
 
 from .migration_helpers import specimen_at_specimen_schema
 from .specimens import test_specimen_upgrade
+from .test_check_derived_upgrade_from_main import RETENTION, RETENTION_LEAF
 
 CLIENTS_BEFORE = ("clients", "0002_database_rules")
 CLIENTS_PREMISES = ("clients", "0003_site_premises_numbers")
@@ -270,6 +271,8 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         ACCESSIONS_FORMS,
         SUBMISSIONS,
         REPORTS_NOTICES,
+        RETENTION_LEAF,
+        RETENTION,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -345,6 +348,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ("reports", "0012_official_forms"),
         ACCESSIONS_FORMS,
         SUBMISSIONS,
+        RETENTION_LEAF,
+        RETENTION,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -359,6 +364,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ("reports", "0012_official_forms"),
         ACCESSIONS_FORMS,
         SUBMISSIONS,
+        RETENTION_LEAF,
+        RETENTION,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,

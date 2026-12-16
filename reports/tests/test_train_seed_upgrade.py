@@ -20,7 +20,14 @@ from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
 from accessions.tests.order_fixtures import cancel
-from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main
+from accessions.tests.test_check_derived_upgrade_from_main import (
+    DEMO_PASSWORD,
+    EMPTY_RETENTION,
+    RETENTION,
+    RETENTION_LEAF,
+    run_main,
+    table_counts,
+)
 from accounts.models import User
 from catalog.models import Component, TestRevision
 from catalog.revisions import revision_components
@@ -126,6 +133,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         }
         & _applied()
     )
+    assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
+    assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
     assert not {"preliminary", "final"}.intersection(_status_check().split("'"))
 
     assert connection.settings_dict["NAME"].startswith("test_")
@@ -155,7 +164,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     prior = ("accessions", "0051_specimen_decided_at_index")
     assert prior in _applied()
     assert prior in {node.key for node in graph.node_map[ACCESSIONS_LEAF].parents}
-    for target in (ACCESSIONS, ACCOUNTS, RESULTS, CATALOG, REPORT_RULES):
+    for target in (ACCESSIONS, ACCOUNTS, RESULTS, CATALOG, REPORT_RULES, RETENTION_LEAF):
         leaf = {
             ACCESSIONS: ACCESSIONS_LEAF,
             RESULTS: RESULTS_LEAF,
@@ -164,6 +173,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         }.get(target, target)
         assert graph.leaf_nodes(target[0]) == [leaf]
         assert {target, leaf} <= _applied()
+    assert RETENTION in _applied()
+    assert EMPTY_RETENTION.items() <= table_counts().items()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not Component.objects.filter(titre__isnull=False).exists()
@@ -241,13 +252,21 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
-    # The empty submissions child and an independent later report rule (reports 0012, with the
-    # merge migration after it) reverse before the accession guard refuses. A reset requires
-    # the full current schema, so restore exactly those first.
-    assert _applied() == installed - {SUBMISSIONS, REPORT_FORMS, REPORTS_LEAF}
+    # The empty submissions child, the empty retention app and an independent later report rule
+    # (reports 0012, with the merge migration after it) reverse before the accession guard
+    # refuses. A reset requires the full current schema, so restore exactly those first.
+    assert _applied() == installed - {
+        SUBMISSIONS,
+        REPORT_FORMS,
+        REPORTS_LEAF,
+        RETENTION,
+        RETENTION_LEAF,
+    }
     _migrate(SUBMISSIONS)
     _migrate(REPORTS_LEAF)
+    _migrate(RETENTION_LEAF)
     assert _applied() == installed
+    assert EMPTY_RETENTION.items() <= table_counts().items()
     assert rows(*before, ReportVersion, ReportedOrder) == saved
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())

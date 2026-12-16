@@ -252,8 +252,15 @@ COMMON_MENU = {
 }
 ROLE_MENUS = {
     "supervisor": COMMON_MENU
-    | {"label-size", "catalog-csv", "notification-records", "reportable-conditions", "submissions"},
-    "technologist": COMMON_MENU,
+    | {
+        "label-size",
+        "catalog-csv",
+        "notification-records",
+        "reportable-conditions",
+        "submissions",
+        "specimen-retention",
+    },
+    "technologist": COMMON_MENU | {"specimen-retention"},
     "pathologist": COMMON_MENU,
     "client_services": COMMON_MENU | {"submissions"},
     "billing": COMMON_MENU,

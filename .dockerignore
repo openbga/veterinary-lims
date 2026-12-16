@@ -29,6 +29,7 @@
 !reports/**/*.py
 !submissions/**/*.py
 !conditions/**/*.py
+!retention/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json
 !static/**
