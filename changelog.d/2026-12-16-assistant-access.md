@@ -22,7 +22,8 @@ laboratory's name and the kinds of look-up it may use. Nothing from an accession
 record leaves. Every call is checked against the account as it stands then. **Assistant
 connections** in the account menu lists a person's connections and ends any of them.
 Administrators end anyone's connection with a reason and list and export every approval, refusal,
-renewal, end and call under **Assistant activity**, without what was asked or answered.
+renewal, end and call under **Assistant activity**, without the content of what was asked or
+answered.
 
 ## Technical notes
 

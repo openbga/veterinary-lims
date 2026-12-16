@@ -18,6 +18,7 @@ CURRENT = "2026-07-28"
 VERSION = "io.modelcontextprotocol/protocolVersion"
 CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
 ACCEPT = "application/json, text/event-stream"
+FORM = "application/x-www-form-urlencoded"
 
 
 @pytest.fixture
@@ -83,13 +84,18 @@ def test_requires_https_and_bearer_even_with_a_signed_in_browser(reader):
         f'Bearer resource_metadata="{ISSUER}/.well-known/oauth-protected-resource/mcp", '
         'scope="mcp:read"'
     )
-    assert Activity.objects.get().account is None
     assert _send(reader, {}, {"Origin": ISSUER + ".invalid"}).status_code == 403
     assert _send(reader, {}, secure=False).status_code == 403
     assert _send(reader, {}, {"Authorization": "Bearer incorrect"}).status_code == 401
     for method in (reader.get, reader.delete):
         assert method("/mcp", secure=True).status_code == 405
-    assert Activity.objects.filter(outcome=Activity.Outcome.DENIED).count() == 4
+    # Refusals that name no connection leave no activity record: anyone can send them, and an
+    # append-only table must not grow at an anonymous caller's pace.
+    assert not Activity.objects.exists()
+    for _ in range(3):
+        assert _send(browser, {}).status_code == 401
+        assert browser.post("/oauth/token", "x=1", FORM, secure=True).status_code == 400
+    assert not Activity.objects.exists()
 
 
 def test_direct_tool_calls_and_content_free_history(reader, caplog):

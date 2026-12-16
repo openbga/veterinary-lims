@@ -119,6 +119,8 @@ confirming it is them, with a reason.
 **Assistant activity** lists, for administrators, every approval, refusal, token exchange,
 renewal, ended connection and call: the time, the account, the assistant and connection, the
 event, what was asked for by name, the outcome and the request ID. It never holds the content of a
-request or of an answer. The list filters by person, assistant, event, outcome and date, and
+request or of an answer. A request that names neither an account nor a connection, such as one
+with an unknown or expired token, is not kept there, since anyone can send one; the request log
+has it. The list filters by person, assistant, event, outcome and date, and
 **Export CSV** downloads the same rows. The database refuses to change or delete an activity
 record, an ended connection or the terms a connection was approved on.

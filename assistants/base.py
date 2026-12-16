@@ -114,6 +114,10 @@ def record(
     if connection is not None:
         account = connection.user
         client_name = connection.client_name
+    elif account is None or not account.is_authenticated:
+        # Anyone can send a request that names no account and no connection. Keeping those would
+        # let them grow an append-only table without limit; the request log has them.
+        return None
     return Activity.objects.create(
         connection=connection,
         account=account,

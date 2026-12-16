@@ -33,7 +33,7 @@
   "good_to_know": [
     "Each event names who, which assistant and connection, what was asked for and the outcome. The content of a request or an answer is never recorded.",
     "Events are never changed or removed here. A connection ended by a limit or the server shows Limits or the server as who ended it.",
-    "An event with Not known for the account or assistant came from a request that did not identify a connection, such as an expired or unknown token.",
+    "A request that names no account and no connection, such as one with an unknown token, is not kept here; the server's request log has it.",
     "The reason an administrator gave for ending a connection is not shown here."
   ],
   "sections": [
@@ -101,7 +101,7 @@
         },
         {
           "label": "Request ID",
-          "description": "The identifier of the web request that produced the event, for matching it with the server's logs. A dash when there is none."
+          "description": "The identifier of the web request that produced the event, for matching it with the server's logs. Not recorded when there is none."
         }
       ]
     },

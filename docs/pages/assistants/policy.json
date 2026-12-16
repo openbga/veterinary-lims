@@ -63,7 +63,7 @@
         },
         {
           "label": "Last set by",
-          "description": "The administrator who last saved Edit assistant access, and when. Not shown until the settings are first saved. Saving a registered assistant does not change it. Security settings also lists Assistant access with who turned it on or off."
+          "description": "The administrator who last saved Edit assistant access, and when. Not shown until the settings are first saved, or until the first assistant is registered, which records the administrator who registered it. Saving a registered assistant later does not change it. Security settings also lists Assistant access with who turned it on or off."
         },
         {
           "label": "Assistant activity",

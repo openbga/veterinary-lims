@@ -340,8 +340,8 @@ staff keep personal details out of it.
 
 Every change is an audit event with the person, the time and the request identifier.
 Assistant connections and every call an assistant makes are recorded by name and outcome, never
-with what was asked or answered ([assistant access](assistant-access.md)). Access records
-note what a person opened, never what was shown. Sign-offs keep exactly what was signed, with a
+with the content of what was asked or answered ([assistant access](assistant-access.md)).
+Access records note what a person opened, never what was shown. Sign-offs keep exactly what was signed, with a
 checksum. The laboratory states its retention policy on its profile; nothing is deleted by the
 application.
 

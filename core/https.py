@@ -10,11 +10,6 @@ from threading import Timer
 from time import monotonic
 
 _DNS = ThreadPoolExecutor(max_workers=4, thread_name_prefix="https-dns")
-# Only an operator-configured receiver may use the laboratory's private network.
-_PRIVATE = tuple(
-    ipaddress.ip_network(block)
-    for block in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7")
-)
 
 
 def remaining(deadline):
@@ -24,7 +19,7 @@ def remaining(deadline):
     return seconds
 
 
-def _resolve(host, deadline, private_network):
+def _resolve(host, deadline):
     # getaddrinfo has no timeout of its own. Bound both callers' wait and resolver threads.
     lookup = _DNS.submit(socket.getaddrinfo, host + ".", 443, type=socket.SOCK_STREAM)
     try:
@@ -37,7 +32,7 @@ def _resolve(host, deadline, private_network):
         ip = ipaddress.ip_address(address[0])
         if (
             family not in (socket.AF_INET, socket.AF_INET6)
-            or not (ip.is_global or (private_network and any(ip in net for net in _PRIVATE)))
+            or not ip.is_global
             or ip.is_multicast
             or ip.is_reserved
             or (ip.version == 6 and ip.is_site_local)
@@ -53,8 +48,9 @@ def _stop_read(sock):
 
 
 @contextmanager
-def connection(host, deadline, *, private_network=False):
-    family, address = _resolve(host, deadline, private_network)
+def connection(host, deadline):
+    """Only public addresses: every address the name resolves to must be global."""
+    family, address = _resolve(host, deadline)
     context = ssl.create_default_context()
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     # Connect directly to the checked address. TLS and Host still use the approved name.

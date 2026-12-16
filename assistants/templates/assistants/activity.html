@@ -6,7 +6,6 @@ refusal, renewal, ended connection and call, newest first, filtered by person, a
 outcome and date, and exported as CSV with the same filters. A record names what was asked for,
 never the content of a request or of an answer.
 {% endcomment %}
-{% block breadcrumbs %}{% url 'assistants:settings' as settings_url %}{% breadcrumbs section="Assistant access" section_url=settings_url %}{% endblock %}
 {% block page_intro %}<p class="vr-page-intro">What each person's assistants asked for and what happened to their connections. Requests and answers themselves are never kept.</p>{% endblock %}
 {% block page_actions %}{% if not filter_form.errors %}<a class="btn btn-outline-secondary" href="?{{ export_query }}">{% icon name="download" %} Export CSV</a>{% endif %}{% endblock %}
 {% block content %}
@@ -38,6 +37,6 @@ never the content of a request or of an answer.
     </table>
   </div>
   {% endlist_results %}
-  {% fill footer %}<p class="vr-muted small mb-0">The export holds the same columns for up to {{ export_limit }} events matching the filters, newest first.</p>{% endfill %}
+  {% fill footer %}<p class="vr-muted small mb-0">The export holds the same events, with the account kind, connection, what was asked for and who ended a connection in columns of their own, for up to {{ export_limit }} events matching the filters, newest first.</p>{% endfill %}
 {% endpanel %}
 {% endblock %}

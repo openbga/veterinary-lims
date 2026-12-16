@@ -269,10 +269,8 @@ def test_malformed_and_unknown_inputs_are_never_recorded_as_actor_or_operation(c
     for value in ["", None, "z" * 43]:
         assert exchange(value) is None
         assert authorization.authorize_call(value) == (None, Policy.objects.get(), 401)
-    assert Activity.objects.count() == 3
-    assert not Activity.objects.exclude(
-        action="token", outcome="denied", account=None, client_name="", operation=""
-    ).exists()
+    # Nothing names an account or a connection: anyone can send these, so none is kept.
+    assert not Activity.objects.exists()
 
 
 @pytest.mark.parametrize("change", ["inactive", "role", "marked", "second_factor", "issuer"])
