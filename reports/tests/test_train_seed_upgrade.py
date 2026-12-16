@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
-from django.db import IntegrityError, connection, transaction
+from django.db import IntegrityError, OperationalError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.urls import reverse
 from django.utils import timezone
@@ -445,8 +445,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ADD_ONS_MERGE,
         FINDINGS_MERGE,
         NARRATIVE_MERGE,
+        IMAGES_MERGE,
     }
-    reports_first = {REPORT_AMEND, ADD_ONS, INPUTS, REPORT_FINDINGS, REPORT_NARRATIVE}
+    reports_first = {
+        REPORT_AMEND,
+        ADD_ONS,
+        INPUTS,
+        REPORT_FINDINGS,
+        REPORT_NARRATIVE,
+        REPORT_IMAGES,
+    }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
         (REPORT_TABLES, later | reports_first),
@@ -667,17 +675,12 @@ def predecessor_upgrade(previous, upgrade):
     executor.migrate(latest)
     assert rows(*historical) == before
     assert set(upgrade) <= _applied()
-    assert not ReferenceInterval.objects.exclude(critical_low=None, critical_high=None).exists()
+    # The predecessor already holds critical limits, so the demonstration's limit and the values
+    # judged against it are among the historical rows compared above.
     assert not ResultCall.objects.exists()
     assert not Component.objects.exclude(amount_list=None, identification_list=None).exists()
     for model in (Result, ResultRevision):
-        assert not model.objects.exclude(
-            critical_low=None,
-            critical_high=None,
-            critical_flag="",
-            findings__isnull=True,
-            narrative__isnull=True,
-        ).exists()
+        assert not model.objects.exclude(findings__isnull=True, narrative__isnull=True).exists()
     if amended:
         with pytest.raises(IntegrityError, match="Amendment records"):
             _migrate(REPORT_AMEND)
@@ -686,10 +689,11 @@ def predecessor_upgrade(previous, upgrade):
         MigrationExecutor(connection).migrate(latest)
         assert CASES_MERGE in _applied()
     else:
-        with pytest.raises(IntegrityError, match="0006_calculated_results cannot be unapplied"):
+        # The demonstration's critical comparison keeps the critical results columns: their
+        # guard refuses before the calculation guard is reached.
+        with pytest.raises(OperationalError, match="0007_critical_results cannot be unapplied"):
             _migrate(TITRE_RESULTS)
-        # The empty critical columns may reverse before the calculation guard blocks.
-        assert CALCULATED_RESULTS in _applied()
+        assert {CALCULATED_RESULTS, CRITICAL_RESULTS} <= _applied()
         MigrationExecutor(connection).migrate(latest)
         assert RESULTS_LEAF in _applied()
     assert rows(*historical) == before
