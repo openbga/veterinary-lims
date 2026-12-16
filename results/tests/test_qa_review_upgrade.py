@@ -71,7 +71,9 @@ def test_reverses_are_refused_with_a_completion_or_a_review_and_keep_everything(
     for target in (BEFORE_REVIEW, ("results", "0003_review_and_completion")):
         with pytest.raises(DatabaseError, match="manage.py migrate"):
             migrate([target])
-    migrate()  # Restore empty dependent apps reversed before the refusal.
+        # Empty dependent apps can already have been reversed when results refuses.
+        # Restore the complete installation before using current review callbacks.
+        migrate()
     review(reviewer, done)
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([BEFORE_REVIEW])

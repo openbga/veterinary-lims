@@ -29,7 +29,8 @@ def rows(*models):
 @pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 @pytest.mark.django_db(transaction=True)
 def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_completions(monkeypatch):
-    latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
+    graph = MigrationExecutor(connection).loader.graph
+    latest = graph.leaf_nodes()
     monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
     monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
     try:
@@ -57,14 +58,25 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
         original = (Lab, Accession, Specimen, TestRevision, OrderedTest, AuditEvent)
         before = rows(*original)
 
-        # Ruled (26): up to every app's latest but the independent review item's migrations, whose
-        # rules make an order reviewed only through its review; the direct status writes below are
-        # this test's walk through turnaround's completion record.
-        # Ruled (26): nor the release reports item's, which stand on the review migrations.
-        without_review = [
-            node for node in latest if node[0] not in ("results", "reports", "referrals", "billing")
-        ] + [("results", "0002_result_database_rules")]
+        # Ruled (26): install every leaf compatible with the results release before review.
+        # Reports and conditions depend on the review rules that prevent this test's direct
+        # status transitions. Follow those dependencies across apps, including indirect ones.
+        needs_review = set(graph.backwards_plan(("results", "0003_review_and_completion")))
+        without_review = [node for node in latest if node not in needs_review] + [
+            ("results", "0002_result_database_rules")
+        ]
         MigrationExecutor(connection).migrate(without_review)
+        applied = MigrationExecutor(connection).loader.applied_migrations
+        assert set(without_review).issubset(applied)
+        assert needs_review.isdisjoint(applied)
+        tables = set(connection.introspection.table_names())
+        assert {"turnaround_completion", "results_result"} <= tables
+        assert {
+            "results_review",
+            "results_ordercompletion",
+            "reports_reportversion",
+            "conditions_match",
+        }.isdisjoint(tables)
 
         assert rows(*original) == before
         assert not any(rows(Completion, Holiday, Target, WorkingWeek).values())

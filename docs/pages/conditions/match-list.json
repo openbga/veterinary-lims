@@ -1,0 +1,120 @@
+{
+  "id": "conditions-match-list",
+  "routes": [
+    "conditions:match-list"
+  ],
+  "title": "Notification records",
+  "purpose": "Supervisors and administrators can find matches for the laboratory’s conditions and see which still need a notification record.",
+  "summary": "Supervisors and administrators can find matches for the laboratory’s conditions and see which still need a notification record.",
+  "tasks": [
+    {
+      "title": "Find records still waiting",
+      "steps": [
+        "Choose [[Pending]] to see all matches without a current notification record.",
+        "Select the condition name to check the reviewed value and authority."
+      ]
+    },
+    {
+      "title": "Check the oldest overdue match",
+      "steps": [
+        "Choose [[Overdue]].",
+        "Sort [[Reviewed]] from earliest to latest if you have changed the order."
+      ]
+    },
+    {
+      "title": "Check the laboratory’s own list",
+      "steps": [
+        "Select [[Reportable conditions]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "[[Pending]] includes [[Overdue]]. Each count opens that whole group, clearing any other filters.",
+    "The clock runs from software review, including nights and weekends. The laboratory determines which obligations apply.",
+    "A recorded notification describes a contact already made. Saving an entry sends nothing."
+  ],
+  "sections": [
+    {
+      "title": "Find a match",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Search condition name or code, configured authority, accession number, specimen code or test code. Contact names and notification details are excluded."
+        },
+        {
+          "label": "Status",
+          "description": "All matches includes current and earlier reviews. Pending includes current matches without a notification. Overdue narrows Pending to those strictly past target. Recorded has a current entry. Earlier review shows history outside the current queue, including cancelled accessions."
+        },
+        {
+          "label": "Pending and Overdue",
+          "description": "The two counts open their whole lists, including from the Administrator and Laboratory supervisor dashboards. A withdrawal restores the pending match and its original review clock."
+        },
+        {
+          "label": "Reportable conditions",
+          "description": "Opens the laboratory’s current list, including inactive conditions."
+        },
+        {
+          "label": "Empty list",
+          "description": "Only accepted reviews can create matches. Specimens marked as demonstrations can match only in the sealed demonstration. Check the published list if no matches appear. For an empty search clear filters or change the query."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Condition",
+          "description": "Name, local code and list version as matched. Select the name to open one match. One reviewed value can match several different conditions."
+        },
+        {
+          "label": "Accession",
+          "description": "The accession number and specimen identifier for the order."
+        },
+        {
+          "label": "Test",
+          "description": "The test and component codes. Authority identifies the office on the policy in force at review."
+        },
+        {
+          "label": "Reviewed",
+          "description": "When the review first matched this condition and result revision. The default order is earliest review first."
+        },
+        {
+          "label": "Elapsed",
+          "description": "Complete hours and minutes since review when the list was opened, including for recorded entries. Refresh to update."
+        },
+        {
+          "label": "Target",
+          "description": "Times use the laboratory time zone. The elapsed target runs continuously from the first matching review of this result revision. It includes nights, weekends and holidays and does not determine any reporting obligation."
+        }
+      ]
+    },
+    {
+      "title": "List controls",
+      "paragraphs": [
+        "Status and Search work together.",
+        "Search checks up to 200 characters, ignoring case. Apply searches all rows. Clear all removes the filters. Invalid filters show no rows. Linked headings sort the entire list, with ties in record order. Choose 25, 50 or 100 rows per page. Columns changes the layout. Your account keeps the sort, page size and column choices. On a phone, open Filter and sort to reach the controls."
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/migrations/0002_cancelled_accessions.py",
+    "conditions/templates/conditions/match_list.html",
+    "core/lists.py",
+    "core/grids.py",
+    "conditions/dashboard.py"
+  ]
+}

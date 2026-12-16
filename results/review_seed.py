@@ -21,10 +21,13 @@ as the results seed left it, or which the laboratory's configuration refuses, is
 counted. Nothing is added when a review exists already.
 """
 
+from contextlib import ExitStack
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from accessions.order_models import OrderedTest, OrderStatus
+from accessions.registry import Registry
 from accounts.models import User
 from catalog.revisions import revision_components
 
@@ -32,6 +35,9 @@ from . import seed as results_seed
 from .models import OrderComment, Review
 from .reviews import ReviewClaim, received_of, review_order
 from .services import Line, complete_order, save_results
+
+# Later apps can illustrate a review-linked record around this example in its savepoint.
+REVIEW_EXAMPLES = Registry()
 
 ENTRANT = "demo_technologist"
 SUPERVISOR = "demo_supervisor"
@@ -102,8 +108,11 @@ def _review(actor, order_id, decision, reason=""):
     )
 
 
-def _accept_chemistry(order, pathologist):
-    _review(pathologist, order.pk, "accepted")
+def _accept_chemistry(ctx, order, pathologist):
+    with ExitStack() as examples:
+        for example in REVIEW_EXAMPLES.values():
+            examples.enter_context(example(ctx, order))
+        _review(pathologist, order.pk, "accepted")
 
 
 def _return_blood_count(order, entrant, supervisor):
@@ -148,7 +157,7 @@ def seed_reviews(ctx):
     if not orders:
         return 0
     examples = (
-        ("CHEM", lambda order: _accept_chemistry(order, accounts[PATHOLOGIST])),
+        ("CHEM", lambda order: _accept_chemistry(ctx, order, accounts[PATHOLOGIST])),
         (
             "CBC",
             lambda order: _return_blood_count(order, accounts[ENTRANT], accounts[SUPERVISOR]),

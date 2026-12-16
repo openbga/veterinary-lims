@@ -26,7 +26,8 @@
     "Client services staff, Laboratory supervisors and Administrators can refer an order before any results are entered.",
     "A supervisor must add an active laboratory to the register before it can be selected.",
     "After a report has been recorded, use Replace report on the referral to correct the laboratory.",
-    "A reason is required for a correction. Earlier entries stay in the referral history."
+    "A reason is required for a correction. Earlier entries stay in the referral history.",
+    "A referral cannot be undone. To test in-house instead, cancel the order with a reason and order the test again."
   ],
   "sections": [
     {

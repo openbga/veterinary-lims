@@ -154,7 +154,9 @@ def update_section(*, actor, section_id, expected_revision, reason, **data):
 
 
 @transaction.atomic
-def create_specimen_type(*, actor, code, name, container="", coolant, divisible=False, reason=""):
+def create_specimen_type(
+    *, actor, code, name, container="", coolant, divisible=False, is_active=True, reason=""
+):
     actor = _held_keeper(actor)
     values = {
         "code": code,
@@ -162,6 +164,7 @@ def create_specimen_type(*, actor, code, name, container="", coolant, divisible=
         "container": container,
         "coolant": coolant,
         "divisible": divisible,
+        "is_active": is_active,
     }
     return _create(SpecimenType, actor, "specimentype.created", values, reason)
 
@@ -186,9 +189,15 @@ def update_specimen_type(*, actor, specimen_type_id, expected_revision, reason, 
 
 
 @transaction.atomic
-def create_unit(*, actor, code, symbol, ucum_code="", description="", reason=""):
+def create_unit(*, actor, code, symbol, ucum_code="", description="", is_active=True, reason=""):
     actor = _held_keeper(actor)
-    values = {"code": code, "symbol": symbol, "ucum_code": ucum_code, "description": description}
+    values = {
+        "code": code,
+        "symbol": symbol,
+        "ucum_code": ucum_code,
+        "description": description,
+        "is_active": is_active,
+    }
     return _create(Unit, actor, "unit.created", values, reason)
 
 
