@@ -1,4 +1,4 @@
-"""Keep full test runs opt-in and test the packaged application on main."""
+"""Check focused pull requests, full release tests and integrated batches."""
 
 import os
 import subprocess
@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+
+from tools.ci.pr_checks import selected_tests
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github/workflows"
 
@@ -36,9 +38,7 @@ def test_automatic_checks_run_one_application_job_and_smoke_test_main():
     assert "strategy" not in application
     commands = "\n".join(step.get("run", "") for step in application["steps"])
     assert "playwright" not in commands
-    assert [line for line in commands.splitlines() if "pytest" in line] == [
-        "uv run pytest -q tests/test_dockerignore.py"
-    ]
+    assert 'uv run python -m tools.ci.pr_checks "$RUNNER_TEMP/changed-paths"' in commands
     assert "changelog --check" in commands and "makemigrations --check" in commands
     steps = application["steps"]
     assert steps[0]["with"]["fetch-depth"] == "0"
@@ -107,10 +107,67 @@ def test_release_note_and_migration_decisions(tmp_path, paths, exempt, migration
     assert output.read_text().strip() == f"migrations={str(migrations).lower()}"
 
 
-def test_only_manual_runs_start_the_full_suites():
+def test_focused_checks_use_existing_unit_files_and_cover_shared_changes():
+    always = ["tests/test_dockerignore.py"]
+    assert (
+        selected_tests({"docs/roadmap.md", "e2e/test_login.py", "tests/test_deleted.py"}) == always
+    )
+    assert selected_tests({"tests/test_icons.py"}) == [*always, "tests/test_icons.py"]
+    assert "clients/tests/test_views.py" in selected_tests({"clients/views.py"})
+    assert "tests/test_ci_workflows.py" in selected_tests({".github/workflows/checks.yml"})
+    for path in ("clients/migrations/0001.py", "clients/permissions.py", "accounts/views.py"):
+        assert set(selected_tests({path})) == {
+            *always,
+            "tests/test_admin_access.py",
+            "tests/test_auth.py",
+            "tests/test_history_guards.py",
+        }
+
+
+@pytest.mark.parametrize(
+    ("event", "purpose", "ref", "commit", "allowed"),
+    [
+        ("schedule", "", "refs/heads/main", "", True),
+        ("workflow_dispatch", "integration", "refs/heads/main", "abc", True),
+        ("workflow_dispatch", "integration", "refs/heads/feature", "abc", False),
+        ("workflow_dispatch", "integration", "refs/heads/main", "stale", False),
+        ("workflow_dispatch", "high-risk", "refs/heads/feature", "abc", True),
+        ("workflow_dispatch", "high-risk", "refs/tags/v1", "abc", False),
+        ("workflow_dispatch", "release", "refs/heads/main", "abc", True),
+        ("workflow_dispatch", "release", "refs/heads/feature", "abc", False),
+    ],
+)
+def test_full_test_candidate(tmp_path, event, purpose, ref, commit, allowed):
+    command = workflow("full-tests.yml")["jobs"]["candidate"]["steps"][0]["run"]
+    result = subprocess.run(
+        ["bash", "-e", "-c", command],
+        env=dict(
+            os.environ,
+            GITHUB_EVENT_NAME=event,
+            GITHUB_SHA="abc",
+            GITHUB_REF=ref,
+            PURPOSE=purpose,
+            CANDIDATE=commit,
+            GITHUB_STEP_SUMMARY=str(tmp_path / "summary"),
+        ),
+        capture_output=True,
+        text=True,
+    )
+    assert (result.returncode == 0) == allowed, result.stderr
+
+
+def test_full_tests_are_bounded_and_releases_have_an_independent_queue():
     full = workflow("full-tests.yml")
-    assert set(full["on"]) == {"workflow_dispatch"}
+    assert set(full["on"]) == {"workflow_dispatch", "schedule"}
+    assert full["on"]["schedule"] == [{"cron": "10 4 * * 2"}]
+    assert full["on"]["workflow_dispatch"]["inputs"]["candidate"]["required"] == "true"
+    assert full["concurrency"] == {
+        "group": "full-tests-${{ inputs.purpose == 'release' && 'release' || 'integration' }}",
+        "cancel-in-progress": "false",
+    }
     for name in ("unit", "browser"):
-        steps = full["jobs"][name]["steps"]
-        commands = "\n".join(step.get("run", "") for step in steps)
+        job = full["jobs"][name]
+        assert job["needs"] == "candidate"
+        assert int(job["strategy"]["max-parallel"]) <= 2
+        commands = "\n".join(step.get("run", "") for step in job["steps"])
         assert commands.index("collectstatic") < commands.index("pytest")
