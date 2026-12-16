@@ -18,6 +18,9 @@ from core.page_docs import (
 # Each exclusion is deliberately named: a newly mounted page must acquire help.
 # Actions/downloads are explained on their invoking page, not a second endpoint.
 NON_PAGE_ROUTES = {
+    "submissions:pdf": "Requisition download on the staff submission request page",
+    "portal_submissions:pdf": "Requisition download on the portal request page",
+    "custody:pdf": "Private PDF download explained on the custody record",
     "attachments:download": "Binary file download of a stored file; the pages that list files "
     "explain it",
     "health": "JSON process health probe",
@@ -48,6 +51,7 @@ NON_PAGE_ROUTES = {
     "lab-logo-remove": "POST action on the laboratory profile",
     "lab-logo-image": "Logo image previewed on the laboratory profile",
     "lab-certificate-remove": "POST action on the laboratory profile",
+    "catalog:csv-file": "CSV starters and complete exports explained on Catalog CSV files",
     "terminology:map-import-template": "CSV download of a blank import file; the import page "
     "explains it",
     "reports:version-pdf": "PDF download of a released report version; the version's page and "

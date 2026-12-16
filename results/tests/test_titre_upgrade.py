@@ -19,10 +19,25 @@ BEFORE_CATALOG = ("catalog", "0008_panel_rules")
 BEFORE_RESULTS = ("results", "0004_review_database_rules")
 
 
+def migrate_before_titres():
+    """Reverse the titre migrations and the migrations that follow them, and nothing else.
+
+    Catalog 0008 is also the parent of the official forms rules (catalog 0014). Reversing to it
+    would reverse those as well, and the accessions guard that follows them refuses while this
+    test's accession exists. Titres reached main before official forms, so the upgrade under
+    test never crossed them.
+    """
+    executor = MigrationExecutor(connection)
+    graph = executor.loader.graph
+    applied = executor.loader.applied_migrations
+    titres = graph.backwards_plan(("catalog", "0009_titre_settings"))
+    executor.migrate(None, plan=[(graph.nodes[key], True) for key in titres if key in applied])
+
+
 def test_pre_titre_order_and_every_value_survive_the_upgrade(order, tech):
     enter(tech, order, {"ALB": "< 3.0", "NOTE": "Earlier report"})
     enter(tech, order, {"NOTE": "Corrected report"}, reason="Checked the earlier record.")
-    migrate([BEFORE_RESULTS, BEFORE_CATALOG])
+    migrate_before_titres()
     old = MigrationExecutor(connection).loader.project_state([BEFORE_RESULTS, BEFORE_CATALOG]).apps
     previous = [
         old.get_model("catalog", "Component"),

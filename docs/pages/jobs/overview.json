@@ -41,7 +41,7 @@
       "items": [
         {
           "label": "Not running",
-          "description": "A warning notice. With text that the scheduled jobs have never run on this deployment, or that none has run in the last 30 minutes (with the last start time). Email notices are still sent right after each change, but retries and the removal of kept typing need a scheduler that runs the run_scheduled_jobs command every few minutes."
+          "description": "A warning notice. With text that the scheduled jobs have never run on this deployment, or that none has run in the last 30 minutes (with the last start time). Email notices are still sent right after each change, but retries, removal of kept typing and monthly indicator counts need a scheduler that runs the run_scheduled_jobs command every few minutes."
         }
       ]
     },
@@ -56,6 +56,10 @@
           "description": "Send email notices: sends email notices that are waiting and retries those that could not be sent. Remove kept typing: removes what people were typing when a session limit signed them out, 24 hours after the sign-out."
         },
         {
+          "label": "Close monthly indicators",
+          "description": "Saves the figures and records for each completed laboratory month once. The first run covers twelve full months. A later run fills any gaps using current records and settings. Check dates and catch-up counts in Laboratory indicators under Count history."
+        },
+        {
           "label": "Last run",
           "description": "When the job last started, or Never."
         },
@@ -65,7 +69,7 @@
         },
         {
           "label": "Last run did",
-          "description": "For a run that succeeded, the counts in words, such as 3 notices sent, notices to retry or failed, notices not sent, kept copies of typing removed, or left for the next run; Nothing to do when all counts are zero. A dash otherwise."
+          "description": "For a successful run, check how many notices were sent, failed or wait for a retry, how many kept copies were removed or how many months closed. A busy record or month waits for the next run. Nothing to do means all counts were zero. A dash means no successful result for that run."
         }
       ]
     },
@@ -107,6 +111,7 @@
     "jobs/models.py",
     "jobs/templates/jobs/overview.html",
     "reports/notices.py",
-    "jobs/outbox.py"
+    "jobs/outbox.py",
+    "indicators/services.py"
   ]
 }

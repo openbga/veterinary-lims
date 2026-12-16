@@ -27,14 +27,14 @@
       "title": "Recover after someone else makes a change",
       "steps": [
         "Select [[Reopen with current details]] if that link appears. Check the updated version and enter only the corrections still needed.",
-        "If an amendment is already open, follow its progress from the accession’s Reports panel."
+        "If an amendment is already open, follow its progress from the accession’s Reports panel. A supervisor can withdraw it there while nothing is corrected under it."
       ]
     }
   ],
   "good_to_know": [
-    "The reason appears in the report, PDF and JSON. Leave out personal details and result values.",
+    "The reason and a list of changes appear on the report, its PDF and its JSON data. Leave personal details and result values out of the reason.",
     "Changes to an animal apply to this accession alone. The animal’s own record and other accessions stay as they were.",
-    "Only one amendment can be open for the latest version. Clients continue to see the previous release until the new version is released.",
+    "Only one amendment can be open at a time. Withdraw one opened in error from the Reports panel before anything is corrected. Clients see the previous release until a new version is released.",
     "Every selected order needs a correction and a new independent review. Other lines and the order comment stay locked.",
     "A laboratory supervisor or administrator can open an amendment. Review and release each require the separate Can review and release results permission."
   ],
@@ -73,7 +73,7 @@
         },
         {
           "label": "Collection date and Received",
-          "description": "Use laboratory dates and local time. Collection must be on or before receipt. Check the collection dates on individual specimens too. The accession number stays the same."
+          "description": "Use laboratory dates and local time. Collection must be on or before receipt. Check the collection dates on individual specimens too. The accession number stays the same. Receipt must stay earlier than every add-on request, including those on cancelled orders."
         },
         {
           "label": "Priority and Purpose of testing",
@@ -107,11 +107,15 @@
       "items": [
         {
           "label": "Open amendment",
-          "description": "Saves the reason, selected lines and any corrections together. For a detail correction alone, at least one printed detail must differ from the previous report. The previous version and its PDF remain available."
+          "description": "Saves the reason, selected lines and any corrections together. For a detail correction alone, at least one printed detail must differ from the previous report. The previous version and its PDF remain available. Release the results of each outstanding add-on or cancel it first. A Pending entry on a preliminary report still leaves those results outstanding. While the amendment is open, staff cannot place new add-ons."
         },
         {
           "label": "Affected results",
           "description": "Select all affected numeric inputs and, for a species change, all affected titres. Review covers the specimen’s collection date too. If you change that date on an order with just a titre, select the titre for another review even if its interpretation stays the same. Finish and release any pending work the form names first."
+        },
+        {
+          "label": "List of changes",
+          "description": "The amended report names every printed detail that differs from the version being amended, not only the details corrected here. This includes corrections made with Correct details since that release, a renamed animal record and corrected specimens, as well as each corrected result line."
         },
         {
           "label": "Reopen with current details",
@@ -138,6 +142,8 @@
     "results/intervals.py",
     "results/reviews.py",
     "reports/content.py",
-    "reports/tests/test_culture_findings.py"
+    "reports/tests/test_culture_findings.py",
+    "accessions/add_ons.py",
+    "reports/add_ons.py"
   ]
 }

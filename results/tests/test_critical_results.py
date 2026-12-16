@@ -198,8 +198,8 @@ def test_correction_keeps_earlier_value_while_new_revision_reopens_the_queue(tec
     enter(tech, order, {"RATIO": "12"}, reason="A new value.")
     current = uncalled_results(tech).get()
     assert current.revision == 2
-    with pytest.raises(ValidationError, match="selected result changed"):
-        calls.record_call(**data)
+    with pytest.raises(ValidationError, match="corrected before the call time"):
+        calls.record_call(**(data | {"called_at": timezone.now()}))
     correction = calls.record_call(
         **(data | {"replaces_id": first.pk, "reason": "Correct read-back.", "read_back": True})
     )
@@ -207,6 +207,37 @@ def test_correction_keeps_earlier_value_while_new_revision_reopens_the_queue(tec
     assert uncalled_results(tech).get() == current
     calls.record_call(**call_data(tech, current.revisions.get(number=2)))
     assert not uncalled_results(tech).exists()
+
+
+@pytest.mark.parametrize("corrected, still_critical", [("12", True), ("5", False)])
+def test_a_critical_value_given_before_its_correction_can_still_be_logged(
+    tech, sup, order, marked, corrected, still_critical
+):
+    note = order.results.get(component__code="NOTE").revisions.get()
+    given_at = timezone.now()  # the call: after the critical entry, before its correction
+    enter(
+        sup,
+        order,
+        {"RATIO": corrected, "NOTE": "Another synthetic note."},
+        reason="Corrected after the call.",
+    )
+    current = marked.result.revisions.get(number=2)
+    assert current.changed_at > given_at
+    assert uncalled_results(tech).exists() is still_critical
+    with pytest.raises(ValidationError, match="corrected before the call time"):
+        calls.record_call(**call_data(tech, marked, called_at=timezone.now()))
+    with pytest.raises(ValidationError, match="selected result changed"):
+        calls.record_call(**call_data(tech, note, called_at=given_at))
+    with pytest.raises(ValidationError, match="one revision of each line"):
+        calls.record_call(
+            **call_data(tech, marked, called_at=given_at, revision_ids=[marked.pk, current.pk])
+        )
+    assert not ResultCall.objects.exists()
+    call = calls.record_call(**call_data(tech, marked, called_at=given_at))
+    assert call.lines.get().revision == marked
+    # A call about the earlier value never covers the correction.
+    waiting = [(row.pk, row.revision) for row in uncalled_results(tech)]
+    assert waiting == ([(marked.result_id, 2)] if still_critical else [])
 
 
 def test_a_calculation_with_an_identical_display_value_gets_a_new_mark(
@@ -368,7 +399,43 @@ def test_database_requires_the_given_revision_on_the_same_accession(
         )
     enter(sup, order, {"RATIO": "13"}, reason="Corrected the value.")
     with pytest.raises(IntegrityError, match="a saved result"), transaction.atomic():
-        stale = ResultCall.objects.create(accession=order.accession, **fields)
+        stale = ResultCall.objects.create(
+            accession=order.accession, **(fields | {"called_at": timezone.now()})
+        )
         CallLine.objects.create(call=stale, revision=marked)
     assert ResultCall.objects.get() == original
     assert original.lines.get().revision == marked
+
+
+def test_database_takes_an_earlier_critical_revision_only_before_its_correction(
+    tech, sup, order, marked
+):
+    note = order.results.get(component__code="NOTE").revisions.get()
+    given_at = timezone.now()
+    enter(
+        sup,
+        order,
+        {"RATIO": "12", "NOTE": "Another synthetic note."},
+        reason="Corrected after the call.",
+    )
+    fields = {
+        "accession": order.accession,
+        "caller": tech,
+        "recorded_by": tech,
+        "recipient": "Example",
+        "method": "phone",
+        "called_at": given_at,
+        "read_back": False,
+        "line_count": 1,
+    }
+
+    def link(revision, **changes):
+        return CallLine.objects.create(
+            call=ResultCall.objects.create(**(fields | changes)), revision=revision
+        )
+
+    with pytest.raises(IntegrityError, match="a saved result"), transaction.atomic():
+        link(marked, called_at=timezone.now())  # the correction came before this call
+    with pytest.raises(IntegrityError, match="a saved result"), transaction.atomic():
+        link(note)  # an earlier value that was never critical
+    assert link(marked).call.called_at == given_at

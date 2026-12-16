@@ -1,6 +1,6 @@
 """Staff call log and the current critical values a call has yet to cover."""
 
-from django.db.models import Exists, F, OuterRef, Prefetch, Q
+from django.db.models import Exists, F, OuterRef, Prefetch, Q, Subquery
 
 from accessions.models import Status
 from accessions.order_models import OrderStatus
@@ -35,10 +35,23 @@ def uncalled_results(reader):
     )
 
 
+def corrected_at():
+    """When the next revision of the same line was saved, or None for the current one."""
+    return Subquery(
+        ResultRevision.objects.filter(
+            result_id=OuterRef("result_id"), number=OuterRef("number") + 1
+        )
+        .order_by()
+        .values("changed_at")[:1]
+    )
+
+
 def offered_revisions(accession, previous=None):
-    """An entrant chooses saved values on this accession. A correction can keep an
-    earlier value if that exact revision already belongs to the call."""
-    offered = Q(number=F("result__revision"))
+    """An entrant chooses saved values on this accession: each line's current revision, and
+    an earlier critical revision that a call may have given before it was corrected
+    (results.calls compares `corrected_at` with the call time). A correction can also keep
+    an earlier value if that exact revision already belongs to the call."""
+    offered = Q(number=F("result__revision")) | ~Q(critical_flag="")
     if previous is not None:
         offered |= Q(pk__in=previous.lines.values("revision_id"))
     return (
@@ -49,6 +62,7 @@ def offered_revisions(accession, previous=None):
         )
         .exclude(result__order__status=OrderStatus.CANCELLED)
         .exclude(result__order__accession__status=Status.CANCELLED)
+        .annotate(corrected_at=corrected_at())
         .select_related("result__order__test_revision", "result__order__specimen")
         .order_by("result__order__specimen_id", "result__order_id", "result_id", "number")
     )

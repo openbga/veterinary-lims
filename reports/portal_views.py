@@ -66,8 +66,8 @@ class PortalAccessionFilter(SearchFilter):
         choices=SHOW,
         label="Show",
         help_text="New reports: the current report, released in the last 30 days and not "
-        "downloaded by this account. At the laboratory includes Received, In progress "
-        "and Preliminary.",
+        "downloaded by this account. At the laboratory excludes cancelled and finished "
+        "submissions.",
     )
 
 

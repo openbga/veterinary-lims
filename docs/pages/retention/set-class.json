@@ -1,0 +1,88 @@
+{
+  "id": "retention-set-class",
+  "routes": [
+    "retention:set-class"
+  ],
+  "title": "Set retention class",
+  "purpose": "Set a test’s local retention class and periods.",
+  "summary": "Set a test’s local retention class and periods. Only supervisors and administrators can record a version.",
+  "tasks": [
+    {
+      "title": "Set the standard period",
+      "steps": [
+        "Check the test code and name.",
+        "Enter the [[Class name]] and [[Standard period]].",
+        "Give a [[Reason]] and select [[Set retention class]]."
+      ]
+    },
+    {
+      "title": "Use a separate positive period",
+      "steps": [
+        "Enter more days in [[Positive period]] than in [[Standard period]].",
+        "Give a [[Reason]] and select [[Set retention class]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The local date of final release is day zero.",
+    "Leave [[Positive period]] blank for a single period.",
+    "Any change creates a version. Open schedules using the earlier version need a fresh review."
+  ],
+  "sections": [
+    {
+      "title": "Class fields",
+      "items": [
+        {
+          "label": "Set retention class",
+          "description": "Only Laboratory supervisors and Administrators can open and save this form. The test is fixed. Existing values appear for a new version. Change the name or a period before saving. A new version affects open reviews, and earlier bindings stay in history."
+        },
+        {
+          "label": "Class name",
+          "description": "Required local name, up to 80 characters."
+        },
+        {
+          "label": "Standard period",
+          "description": "Required positive whole number of calendar days. The local release day plus this period is the first due day for a standard order. The period must fit in the calendar when counted from today."
+        },
+        {
+          "label": "Positive period",
+          "description": "Optional positive whole number of days, longer than the standard period and subject to the same calendar limit. With two periods a supervisor must classify each order explicitly."
+        },
+        {
+          "label": "Reason",
+          "description": "Required. Give the reason in up to 1,000 characters. History keeps it with your account and the entry time. Leave out personal and contact details."
+        }
+      ]
+    },
+    {
+      "title": "Save and Cancel",
+      "items": [
+        {
+          "label": "Save",
+          "description": "The action named in the title adds an entry to history and returns to the record. Opening the form is an access record. Earlier entries remain available."
+        },
+        {
+          "label": "Validation and changed records",
+          "description": "Fix highlighted fields. If another change affects the record while you have the form open, the save is refused. Compare your input with the current record before reopening the form."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return without saving. If you have unsaved changes, you can keep editing or discard them."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/templates/retention/form.html",
+    "retention/forms.py",
+    "retention/services.py",
+    "templates/includes/form_page.html",
+    "retention/tests/test_dates.py",
+    "retention/tests/test_views.py"
+  ]
+}

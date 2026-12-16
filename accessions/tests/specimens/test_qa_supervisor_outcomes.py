@@ -5,7 +5,6 @@ from collections import defaultdict
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from html.parser import HTMLParser
-from urllib.parse import parse_qs, urlsplit
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -20,7 +19,8 @@ from accessions.specimens import (
     create_rejection_reason,
     update_rejection_reason,
 )
-from core import views
+from indicators import views
+from indicators.tests.receipt_tables import check_live_list, linked_specimens, receipt_tables
 
 pytestmark = pytest.mark.django_db
 OUTCOME_COUNTS = {"decided": None, "rejected": Decision.REJECTED, "deviation": Decision.DEVIATION}
@@ -72,25 +72,10 @@ def dashboard(client, sup):
     client.force_login(sup)
 
     def read():
-        page = client.get(reverse("dashboard"))
-        assert page.status_code == 200
-        assert page.context["dashboard"].key == "supervisor"
-        (panel,) = [
-            item for item in page.context["figures"] if item["key"] == "accessions.receipt_outcomes"
-        ]
-        assert not panel["failed"]
-        return page, panel["data"]
+        page = client.get(reverse("indicators:overview"))
+        return page, receipt_tables(page)
 
     return read
-
-
-def linked_specimens(client, url):
-    assert urlsplit(url).path == reverse("accessions:specimen-list")
-    response = client.get(url)
-    assert response.status_code == 200, url
-    assert not response.context["filter_form"].errors, url
-    page = response.context["page_obj"]
-    return page.paginator.count, {row.pk for row in page}
 
 
 def assert_month(client, month, start, end, specimens):
@@ -101,7 +86,7 @@ def assert_month(client, month, start, end, specimens):
         expected_filters = {"decided_from": [start.isoformat()], "decided_to": [end.isoformat()]}
         if decision is not None:
             expected_filters["decision"] = [decision]
-        assert parse_qs(urlsplit(url).query) == expected_filters
+        check_live_list(client, url, expected_filters)
         assert month[count] == len(ids), (start, count)
         assert linked_specimens(client, url) == (len(ids), ids), url
 
@@ -110,12 +95,16 @@ def assert_reason(client, row, first, last, reason, specimens):
     assert row["label"] == reason.label
     ids = {specimen.pk for specimen in specimens}
     assert row["count"] == len(ids)
-    assert parse_qs(urlsplit(row["url"]).query) == {
-        "decided_from": [first.isoformat()],
-        "decided_to": [last.isoformat()],
-        "decision": [Decision.REJECTED],
-        "reason": [str(reason.pk)],
-    }
+    check_live_list(
+        client,
+        row["url"],
+        {
+            "decided_from": [first.isoformat()],
+            "decided_to": [last.isoformat()],
+            "decision": [Decision.REJECTED],
+            "reason": [str(reason.pk)],
+        },
+    )
     assert linked_specimens(client, row["url"]) == (len(ids), ids)
 
 
@@ -157,7 +146,7 @@ def test_all_twelve_months_follow_local_leap_dst_and_year_boundaries(
         assert_month(client, data["current"], date(2025, 1, 1), date(2025, 1, 1), by_month[13])
         (reason,) = data["previous"]["reasons"]
         assert_reason(client, reason, date(2024, 12, 1), date(2024, 12, 31), leaked, by_month[12])
-    assert data["count"] == 2
+    assert data["current"]["decided"] + data["previous"]["decided"] == 2
 
 
 def test_exact_half_up_shares_and_top_five_ties_with_utc_plus_fourteen(
@@ -299,6 +288,7 @@ def test_month_to_date_counts_match_links_during_a_midnight_rollover(
 
     monkeypatch.setattr(views, "laboratory_today", capture_day_before_the_next_decisions)
     _, data = dashboard()
+    monkeypatch.setattr(views, "laboratory_today", today)
     current = data["current"]
     (reason,) = current["reasons"]
     assert current["last"] == date(2026, 6, 1)

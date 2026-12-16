@@ -92,7 +92,12 @@ def test_never_run_notice_and_every_job_listed(signed_in):
     assert STALE_NOTICE not in text
     for label in ("Send email notices", "Remove kept typing"):
         assert label in text
-    assert [job.label for job in JOBS] == ["Send email notices", "Remove kept typing"]
+    assert [job.label for job in JOBS] == [
+        "Send email notices",
+        "Remove kept typing",
+        "Close monthly indicators",
+    ]
+    assert "Close monthly indicators" in text
     assert text.count("Never") >= len(JOBS)
 
 

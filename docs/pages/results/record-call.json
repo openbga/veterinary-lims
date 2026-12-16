@@ -19,6 +19,7 @@
       "title": "Check a changed selection",
       "steps": [
         "If a selected result changed, check the specimen, line, value and revision again.",
+        "If you gave a critical value before it was corrected, select that earlier revision. Its label shows when it was corrected. Keep [[Call time]] before that correction.",
         "Select only the revisions you gave. Use [[Cancel]] to return to the log without saving."
       ]
     }
@@ -26,7 +27,8 @@
   "good_to_know": [
     "Your account is the caller. The log keeps the time you save separately from [[Call time]].",
     "You can select several results on one accession. The form starts with none selected.",
-    "A call covers only the revisions you select. A new critical revision needs its own record."
+    "A call covers only the revisions you select. A new critical revision needs its own record.",
+    "A call about an earlier critical revision shows the recipient was given a value that was later corrected. A corrected revision that is still critical needs its own call."
   ],
   "sections": [
     {
@@ -46,7 +48,7 @@
         },
         {
           "label": "Call time",
-          "description": "Starts at the current time. Required. Enter the actual time in the laboratory’s time zone. It cannot be in the future or before the minute when a selected revision was saved. A clock time skipped when clocks change is refused."
+          "description": "Starts at the current time. Required. Enter the actual time in the laboratory’s time zone. It cannot be in the future or before the minute when a selected revision was saved. For an earlier revision, it must be before that revision was corrected. A clock time skipped when clocks change is refused."
         },
         {
           "label": "Did the recipient read the results back?",
@@ -54,7 +56,7 @@
         },
         {
           "label": "Select the results you gave",
-          "description": "Select at least one value. Check the specimen, ordered test, component, revision and value. You may select several lines on the same accession, including ordinary results. Select only one revision per line. Cancelled work and lines marked Not done are excluded. Only current revisions are offered. Nothing starts selected. A supplied finding shows its reference numbers, amounts and identifications or pending labels from that revision."
+          "description": "Select at least one value. Check the specimen, ordered test, component, revision and value. You may select several lines on the same accession, including ordinary results. Select only one revision per line. Cancelled work and lines marked Not done are excluded. Each line offers its current revision. A critical value that was later corrected is also offered, labelled with the time of its correction. Select it only if you gave it before then. Nothing starts selected. A supplied finding shows its reference numbers, amounts and identifications or pending labels from that revision."
         }
       ]
     },
@@ -71,7 +73,7 @@
         },
         {
           "label": "Changed result",
-          "description": "If a selection is no longer available, check the displayed revisions and select again. A newer result cannot take the place of a selected revision automatically."
+          "description": "If a selection is no longer available, check the displayed revisions and select again. A newer result cannot take the place of a selected revision automatically. An earlier revision is refused if it was corrected before the call time."
         },
         {
           "label": "Cancel",
