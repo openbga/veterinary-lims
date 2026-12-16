@@ -290,18 +290,82 @@ def test_optional_classes_follow_the_laboratory_and_the_approval(seeded):
 
     wide = _connect(supervisor, policy)
     assert "history" in _data(_call(wide, "get_accession", {"number": released.number}))
-    # Clearing a class or a group applies at the next call.
+    # Clearing a class or a group ends the connections approved with it; allowing it again
+    # reaches only new approvals.
     policy = _policy(seeded, classes=[Disclosure.TEXT], groups=[Group.ANIMALS])
-    data = _data(_call(wide, "whoami"))
+    for row in (narrow, wide):
+        row.refresh_from_db()
+        assert row.ended_at is not None
+        with pytest.raises(registry.UnknownTool):
+            _call(row, "whoami")
+    animals = _connect(supervisor, policy)
+    data = _data(_call(animals, "whoami"))
     assert data["look_ups"] == [
         registry.BY_NAME[name].title
         for name in ("find_animals", "get_animal", "find_by_identifier")
     ]
-    with pytest.raises(registry.UnknownTool):
-        _call(wide, "get_accession", {"number": released.number})
-    animal = _data(_call(wide, "find_animals", {"text": "AN-"}))["items"][0]["number"]
-    shown = _data(_call(wide, "get_animal", {"number": animal}))
+    animal = _data(_call(animals, "find_animals", {"text": "AN-"}))["items"][0]["number"]
+    shown = _data(_call(animals, "get_animal", {"number": animal}))
     assert "markings" in shown and "owner_name" not in shown
+    # Another system's identifier finds only the kinds of record the connection may open.
+    held = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
+    if held is not None:
+        found = _call(
+            animals, "find_by_identifier", {"system": held.system.code, "value": held.value}
+        )
+        assert all(row["kind"] != "Accession" for row in _data(found)["items"])
+    # Switching accessions on again does not widen the animals connection.
+    policy = _policy(seeded, classes=[Disclosure.TEXT], groups=list(Group.values))
+    with pytest.raises(registry.UnknownTool):
+        _call(animals, "get_accession", {"number": released.number})
+    if held is not None:
+        found = _call(
+            animals, "find_by_identifier", {"system": held.system.code, "value": held.value}
+        )
+        assert all(row["kind"] != "Accession" for row in _data(found)["items"])
+
+
+def test_an_owner_who_is_a_person_is_named_only_with_owner_details(seeded):
+    policy = _policy(seeded, classes=[])
+    supervisor = User.objects.get(username="demo_supervisor")
+    person = Client.objects.create(
+        name="Jane Example", organization_type="animal_owner", account_number="OWN-7"
+    )
+    facts = _connect(supervisor, policy)
+    rows = _data(_call(facts, "find_clients", {"text": "OWN-7"}))["items"]
+    assert rows == [
+        {
+            "client_id": person.pk,
+            "name": None,
+            "code": "OWN-7",
+            "type": "Animal owner",
+            "active": True,
+            "url": f"{ISSUER}/clients/{person.pk}/",
+        }
+    ]
+    assert "Jane Example" not in str(_data(_call(facts, "get_client", {"client_id": person.pk})))
+    policy = _policy(seeded, classes=[Disclosure.OWNERS])
+    owners = _connect(supervisor, policy)
+    shown = _data(_call(owners, "get_client", {"client_id": person.pk}))
+    assert shown["owner_name"] == "Jane Example" and shown["name"] is None
+
+
+def test_a_text_result_is_text_people_wrote():
+    from types import SimpleNamespace
+
+    from assistants.lookups import _line
+    from results.models import Result as Value
+
+    component = SimpleNamespace(code="NOTE", name="Smear comment", kind="text")
+    written = Value(value_text="Clumped platelets seen", kind="text", revision=1)
+    line = _line(SimpleNamespace(component=component, result=written))
+    assert line["value"] is None and line["text_value"] == "Clumped platelets seen"
+    numeric = SimpleNamespace(code="ALB", name="Albumin", kind="numeric")
+    measured = Value(value_text="31", kind="numeric", revision=1)
+    line = _line(SimpleNamespace(component=numeric, result=measured))
+    assert line["value"] == "31" and line["text_value"] is None
+    tool = registry.BY_NAME["get_order_results"]
+    assert tool.fields["lines"].children["text_value"].disclosure == Disclosure.TEXT
 
 
 def test_policy_lists_each_look_up_with_the_fields_it_returns(seeded, client):

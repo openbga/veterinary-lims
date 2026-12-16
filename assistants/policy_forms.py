@@ -100,14 +100,15 @@ class PolicyForm(ChangeForm):
     groups = _choices(
         "Look-ups",
         Group.choices,
-        "Each group of look-ups an assistant may use. A group switched off stops its look-ups at "
-        "the next call; switching it on again needs a new approval.",
+        "Each group of look-ups an assistant may use. Clearing a group ends the connections "
+        "approved with its look-ups; checking it again reaches only new approvals.",
     )
     classes = _choices(
         "Also return",
         [(key, Disclosure(key).label) for key in OPTIONAL_CLASSES],
         "Record facts are returned whenever a look-up is on. Whoever runs an assistant holds "
-        "what is sent to it, so these start off. Clearing one stops it at the next call.",
+        "what is sent to it, so these start off. Clearing one ends the connections approved "
+        "with it.",
     )
     sections = (
         ("Who can connect", ["is_enabled", "roles", "allow_portal", "metadata_hosts"]),

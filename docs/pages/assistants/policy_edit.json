@@ -76,11 +76,11 @@
       "items": [
         {
           "label": "Look-ups",
-          "description": "Check each group of look-ups assistants may use: Accessions and specimens, Animals, Orders and worklists, Results and reports (including the two portal look-ups), The catalog, and Client organizations. A group cleared stops its look-ups at each connection's next call; checking it again reaches only connections approved afterwards."
+          "description": "Check each group of look-ups assistants may use: Accessions and specimens, Animals, Orders and worklists, Results and reports (including the two portal look-ups), The catalog, and Client organizations. Clearing a group ends the connections approved with its look-ups; checking it again reaches only connections approved afterwards."
         },
         {
           "label": "Also return",
-          "description": "Record facts are returned whenever a look-up is on. Check Owner and submitter details, Premises and location identifiers or Text people wrote to return those fields too. They start off because whoever runs an assistant holds what is sent to it. Clearing one stops it at the next call."
+          "description": "Record facts are returned whenever a look-up is on. Check Owner and submitter details, Premises and location identifiers or Text people wrote to return those fields too. They start off because whoever runs an assistant holds what is sent to it. Clearing one ends the connections approved with it."
         }
       ]
     },

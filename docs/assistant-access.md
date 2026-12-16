@@ -72,10 +72,9 @@ use HTTPS with a DNS name, or for a program on the person's own computer plain H
 
 A change that narrows access ends the connections it no longer allows: a role or portal accounts
 no longer selected, a removed host, a registration made inactive, renamed or without the return
-address a connection used, or shorter limits that a connection has already passed. Widening
-access again never revives an ended connection. A group of look-ups or a class switched off
-stops at each connection's next call; switching it on again reaches only connections approved
-after that.
+address a connection used, shorter limits that a connection has already passed, or a group of
+look-ups or an optional class that a connection was approved with. Widening access again never
+revives an ended connection.
 
 ## How a person connects
 
@@ -104,8 +103,9 @@ the staff pages do; a portal account's look-ups read only the submissions its Re
 for its organization and the sites its access covers, and only released report versions. A
 record the person may not open, another organization's included, answers as not found. Lists
 come in pages of at most 50 rows in a stated order, and each record carries the address of its
-page in the application. A record with more than 50 animals, specimens, orders or sites lists its
-first 50 with the total.
+page in the application. A list inside a record stops at 50 entries; an accession gives its
+numbers of animals, specimens and ordered tests and an organization its number of sites, so the
+rest can be read on its page.
 
 | Group | Look-ups | Who |
 | --- | --- | --- |
@@ -126,9 +126,9 @@ would return one.
 | Class | Examples | Returned |
 | --- | --- | --- |
 | Record facts | Numbers, statuses, species, breeds, sex and age, specimen types, tests, results with units and flags, dates, organizations by name and code | Whenever the look-up is on |
-| Owner and submitter details | An owner's name, the submitting veterinarian and licence, site names, addresses, emails and telephone numbers | When selected under **Also return** |
+| Owner and submitter details | An owner's name, including the name of a client organization of the type Animal owner, the submitting veterinarian and licence, site names, addresses, emails and telephone numbers | When selected under **Also return** |
 | Premises and location identifiers | Premises identification numbers and location identifiers | When selected |
-| Text people wrote | Clinical history, deviation and rejection notes, reasons, comments, markings | When selected |
+| Text people wrote | Clinical history, deviation and rejection notes, reasons, comments, markings, results of the text kind | When selected |
 
 Whoever runs an assistant holds what is sent to it, so the three optional classes start off. The
 approval page tells the person which look-ups and classes the connection will receive; a

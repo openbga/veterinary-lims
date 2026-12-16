@@ -78,8 +78,8 @@ def _changes_for_policy(new):
     if set(new["roles"]).difference(ROLES):
         raise ValidationError({"roles": "Select only listed roles."})
     result["roles"] = [role for role in ROLES if role in new["roles"]]
-    # Narrowing groups or classes applies to every connection at its next call; widening them
-    # again never adds to what a person approved (registry._effective).
+    # Narrowing groups or classes ends the connections approved with them (_apply_limits);
+    # widening them again never adds to what a person approved (registry._effective).
     if set(new["groups"]).difference(Group.values):
         raise ValidationError({"groups": "Select only listed groups."})
     result["groups"] = [group for group in Group.values if group in new["groups"]]
@@ -114,8 +114,21 @@ def _apply_limits(actor, policy, before, reason):
     limits_changed = any(
         before[key] != getattr(policy, key) for key in ("idle_days", "lifetime_days")
     )
-    if not (removed_staff or removed_portal or removed_hosts or limits_changed):
+    removed_classes = set(before["classes"]).difference(policy.classes)
+    narrowed = bool(set(before["groups"]).difference(policy.groups) or removed_classes)
+    if not (removed_staff or removed_portal or removed_hosts or limits_changed or narrowed):
         return
+    from . import registry
+
+    def lost_scope(row):
+        """A connection approved with a look-up or a class the policy no longer allows ends, so
+        allowing it again reaches only new approvals."""
+        return bool(removed_classes.intersection(row.classes)) or any(
+            tool.groups and not set(tool.groups).intersection(policy.groups)
+            for tool in map(registry.BY_NAME.get, row.tools)
+            if tool is not None
+        )
+
     old = Policy(**before)
     if removed_staff:
         allowed_staff = User.objects.filter(client=None, groups__name__in=policy.roles)
@@ -136,6 +149,7 @@ def _apply_limits(actor, policy, before, reason):
                 limits_changed
                 and now >= min(base.live_until(row, old), base.live_until(row, policy))
             )
+            or (narrowed and lost_scope(row))
         ):
             base.end(row, actor=actor, reason=reason)
 

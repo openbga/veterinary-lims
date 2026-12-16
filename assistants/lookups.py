@@ -7,9 +7,12 @@ person may not open answers as not found. Every field is declared with its class
 (assistants.schema.Field); the registry returns only those of the classes allowed.
 """
 
-from django.db.models import Q
+from datetime import date
 
-from accessions.days import laboratory_today
+from django.db.models import OuterRef, Q, Subquery
+from django.db.models.functions import Length
+
+from accessions.days import laboratory_today, within_days
 from accessions.models import Accession, Purpose, Status
 from accessions.order_selectors import accession_orders
 from accessions.selectors import accession_subjects, with_parties
@@ -20,11 +23,12 @@ from animals.selectors import search_animals, with_identifiers
 from catalog.interval_models import ReferenceInterval
 from catalog.intervals import age_range_label, sex_label
 from catalog.intervals import today as interval_today
-from catalog.models import Section, Test
+from catalog.models import ResultKind, Section, Test
 from catalog.selectors import for_species
-from clients.models import Client, ClientSite
+from clients.models import Client, ClientSite, OrganizationType
 from external_ids.models import ExternalSystem, RecordKind
 from external_ids.selectors import identifier_carriers
+from reports.models import ReportVersion
 from reports.portal import portal_accessions, public_details
 from reports.selectors import accession_versions
 from results.review_selectors import latest_review
@@ -48,14 +52,28 @@ def _rows(label, children, disclosure=FACTS):
     return Field(label, disclosure, "object", many=True, children=children)
 
 
+def _is_person(client):
+    """An organization of the type Animal owner is a person: its name is an owner's name."""
+    return client.organization_type == OrganizationType.ANIMAL_OWNER
+
+
+def _names(client):
+    person = _is_person(client)
+    return {
+        "name": None if person else client.name,
+        "owner_name": client.name if person else None,
+    }
+
+
 def _organization(client):
     if client is None:
         return None
-    return {"name": client.name, "code": client.account_number or None}
+    return {**_names(client), "code": client.account_number or None}
 
 
 ORGANIZATION = {
-    "name": _f("Name", nullable=False),
+    "name": _f("Organization name"),
+    "owner_name": _f("Name of an owner who is a person", OWNERS),
     "code": _f("Account code"),
 }
 
@@ -103,10 +121,13 @@ def find_accessions(context, args):
         rows = rows.filter(status=status)
     if purpose := args.get("purpose"):
         rows = rows.filter(purpose=purpose)
-    if start := args.get("received_from"):
-        rows = rows.filter(received_at__date__gte=start)
-    if end := args.get("received_to"):
-        rows = rows.filter(received_at__date__lte=end)
+    first, last = args.get("received_from"), args.get("received_to")
+    rows = within_days(
+        rows,
+        "received_at",
+        date.fromisoformat(first) if first else None,
+        date.fromisoformat(last) if last else None,
+    )
     found, next_offset = page(rows.order_by("-received_at", "pk"), args["offset"], args["limit"])
     return Result([_accession_row(context, row) for row in found], next_offset=next_offset)
 
@@ -196,8 +217,8 @@ def _specimen(specimen, parents):
 def _order(context, order):
     return {
         "order_id": order.pk,
-        "test_code": order.test.code,
-        "test": order.test.name,
+        "test_code": order.test_code,
+        "test": order.test_name,
         "section": order.test.section.name,
         "specimen": order.specimen.code,
         "priority": order.get_priority_display(),
@@ -287,7 +308,8 @@ def _animal_row(context, animal):
 def find_animals(context, args):
     _staff(context)
     rows = search_animals(with_identifiers(Animal.objects.all()), args["text"])
-    found, next_offset = page(rows.order_by("number", "pk"), args["offset"], args["limit"])
+    rows = rows.order_by(Length("number"), "number", "pk")
+    found, next_offset = page(rows, args["offset"], args["limit"])
     return Result([_animal_row(context, row) for row in found], next_offset=next_offset)
 
 
@@ -340,7 +362,7 @@ def read_worklist(context, args):
         section=section,
         deadline=args.get("deadline", ""),
         today=laboratory_today(),
-    ).select_related("accession", "specimen", "test")
+    ).select_related("accession", "specimen", "test", "test_revision")
     if args.get("stat_only"):
         rows = rows.filter(priority="stat")
     found, next_offset = page(rows, args["offset"], args["limit"])
@@ -349,8 +371,8 @@ def read_worklist(context, args):
             "order_id": order.pk,
             "accession": order.accession.number,
             "specimen": order.specimen.code,
-            "test_code": order.test.code,
-            "test": order.test.name,
+            "test_code": order.test_code,
+            "test": order.test_name,
             "priority": order.get_priority_display(),
             "status": order.get_status_display(),
             "received_at": text(order.accession.received_at),
@@ -368,6 +390,7 @@ LINE = {
     "code": _f("Line code", nullable=False),
     "name": _f("Line", nullable=False),
     "value": _f("Value as entered"),
+    "text_value": _f("Text result as written", TEXT),
     "unit": _f("Unit"),
     "flag": _f("Flag"),
     "critical": _f("Critical flag"),
@@ -410,6 +433,7 @@ def _line(line):
         values = dict.fromkeys(
             (
                 "value",
+                "text_value",
                 "unit",
                 "flag",
                 "critical",
@@ -427,10 +451,14 @@ def _line(line):
             **values,
             "demonstration_values": False,
         }
+    # A text result is what someone wrote, so it is returned only with that class.
+    written = component.kind == ResultKind.TEXT
+    value = None if result.not_done_reason else (result.value_text or None)
     return {
         "code": component.code,
         "name": component.name,
-        "value": None if result.not_done_reason else (result.value_text or None),
+        "value": None if written else value,
+        "text_value": value if written else None,
         "unit": result.unit_symbol or None,
         "flag": result.get_flag_display() if result.flag else None,
         "critical": f"Critical {result.critical_flag}" if result.critical_flag else None,
@@ -460,8 +488,8 @@ def get_order_results(context, args):
         "order_id": order.pk,
         "accession": order.accession.number,
         "specimen": order.specimen.code,
-        "test_code": order.test.code,
-        "test": order.test.name,
+        "test_code": order.test_code,
+        "test": order.test_name,
         "status": order.get_status_display(),
         "lines": [_line(line) for line in order_results(order)[:PAGE_LIMIT]],
         "review": None
@@ -503,7 +531,7 @@ def _versions(context, accession, route):
             "replaced_by": version.replaced_by or None,
             "url": context.url(route, version.pk if route == "reports:version" else accession.pk),
         }
-        for version in reversed(accession_versions(accession))
+        for version in list(reversed(accession_versions(accession)))[:PAGE_LIMIT]
     ]
 
 
@@ -642,8 +670,8 @@ def get_test(context, args):
     del row["url"]
     data = {
         **row,
-        "species": sorted(species.common_name for species in test.species.all()),
-        "specimen_types": sorted(kind.name for kind in test.specimen_types.all()),
+        "species": sorted(species.common_name for species in test.species.all())[:PAGE_LIMIT],
+        "specimen_types": sorted(kind.name for kind in test.specimen_types.all())[:PAGE_LIMIT],
         "lines": lines,
         "submitter_note": test.submitter_note or None,
         "url": context.url("catalog:test-detail", test.pk),
@@ -655,7 +683,8 @@ def get_test(context, args):
 
 CLIENT_ROW = {
     "client_id": _f("Organization ID", kind="integer", nullable=False),
-    "name": _f("Name", nullable=False),
+    "name": _f("Organization name"),
+    "owner_name": _f("Name of an owner who is a person", OWNERS),
     "code": _f("Account code"),
     "type": _f("Organization type", nullable=False),
     "active": _f("Active", kind="boolean", nullable=False),
@@ -688,7 +717,7 @@ CLIENT = {
 def _client_row(context, client):
     return {
         "client_id": client.pk,
-        "name": client.name,
+        **_names(client),
         "code": client.account_number or None,
         "type": client.get_organization_type_display(),
         "active": client.is_active,
@@ -725,7 +754,7 @@ def get_client(context, args):
     del row["url"]
     data = {
         **row,
-        "parent": client.parent.name if client.parent_id else None,
+        "parent": _names(client.parent)["name"] if client.parent_id else None,
         "email": client.email or None,
         "phone": client.phone or None,
         "address": _address(client),
@@ -757,11 +786,12 @@ CARRIER = {
     "number": _f("Record number", nullable=False),
     "url": _f("Page", nullable=False),
 }
-# Who may see a record of each kind: the group its own look-ups belong to.
-CARRIER_GROUPS = {
-    RecordKind.ACCESSION: Group.ACCESSIONS,
-    RecordKind.SPECIMEN: Group.ACCESSIONS,
-    RecordKind.ANIMAL: Group.ANIMALS,
+# A record of each kind is found only for a connection that may open it now: approved and still
+# allowed (registry._effective gives the tools), so a connection never gains a kind later.
+CARRIER_TOOLS = {
+    RecordKind.ACCESSION: "get_accession",
+    RecordKind.SPECIMEN: "get_accession",
+    RecordKind.ANIMAL: "get_animal",
 }
 
 
@@ -785,7 +815,7 @@ def find_by_identifier(context, args):
     system = ExternalSystem.objects.filter(code__iexact=args["system"].strip()).first()
     if system is None:
         return Result([], next_offset=None)
-    kinds = [kind for kind, group in CARRIER_GROUPS.items() if group in context.groups]
+    kinds = [kind for kind, tool in CARRIER_TOOLS.items() if tool in context.tools]
     rows = identifier_carriers(system, args["value"]).filter(kind__in=kinds)
     found, next_offset = page(rows, args["offset"], args["limit"])
     return Result([_carrier(context, row) for row in found], next_offset=next_offset)
@@ -807,26 +837,25 @@ def _portal_status(accession):
 
 
 def portal_accession_list(context, args):
-    rows = public_details(portal_accessions(context.user))
+    current = ReportVersion.objects.filter(accession_id=OuterRef("pk")).order_by("-number")
+    rows = public_details(portal_accessions(context.user)).annotate(
+        current_report=Subquery(current.values("code")[:1])
+    )
     if status := args.get("status"):
         rows = rows.filter(status=status)
     found, next_offset = page(
         rows.order_by("-public_received", "-pk"), args["offset"], args["limit"]
     )
-    from reports.selectors import current_version
-
-    data = []
-    for accession in found:
-        current = current_version(accession)
-        data.append(
-            {
-                "number": accession.number,
-                "status": _portal_status(accession),
-                "received_on": text(accession.public_received),
-                "current_report": current.code if current else None,
-                "url": context.url("portal_reports:accession", accession.pk),
-            }
-        )
+    data = [
+        {
+            "number": accession.number,
+            "status": _portal_status(accession),
+            "received_on": text(accession.public_received),
+            "current_report": accession.current_report,
+            "url": context.url("portal_reports:accession", accession.pk),
+        }
+        for accession in found
+    ]
     return Result(data, next_offset=next_offset)
 
 

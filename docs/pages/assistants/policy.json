@@ -45,7 +45,7 @@
   "good_to_know": [
     "Access is off until an administrator turns it on. While it is off, the server address and the approval page answer as not found.",
     "Look-ups only read what the person could open in the application, by the rules of the page that shows the same record. Nothing is ordered, entered, reviewed or released through an assistant.",
-    "Switching a group or a class off applies at each connection's next call. Switching it on again reaches only connections approved afterwards.",
+    "Switching a group or a class off ends the connections approved with it. Switching it on again reaches only connections approved afterwards.",
     "Turning access off ends every connection. Turning it on again does not bring them back: each person approves again.",
     "Nobody can connect until the deployment's public HTTPS address is set, a staff role or portal accounts are allowed, and an assistant or metadata host is allowed."
   ],
