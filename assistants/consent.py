@@ -109,6 +109,7 @@ def _snapshot(client, offer, policy):
         list(client.redirect_uris),
         list(offer.tools),
         list(offer.descriptions),
+        list(offer.classes),
     ]
     # Keep other registered callback addresses out of the browser's hidden field.
     return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
@@ -196,6 +197,7 @@ def _authorize(request):
                 redirect_uri=params["redirect_uri"],
                 challenge=params["code_challenge"],
                 tools=offer.tools,
+                classes=offer.classes,
                 expected_revision=policy.revision,
             )
             if not connection:
