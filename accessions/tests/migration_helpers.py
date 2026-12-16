@@ -1,13 +1,14 @@
 """Setup and reads for migration tests running before accessions 0020."""
 
 from contextlib import contextmanager
+from unittest.mock import patch
 
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from accessions.days import laboratory_date
-from accessions.models import Accession
+from accessions.models import Accession, OfficialDeclaration, OfficialOrder
 
 BEFORE_FIELDS = [
     field.attname
@@ -127,8 +128,27 @@ def order_panel_column():
     with connection.cursor() as cursor:
         cursor.execute("ALTER TABLE accessions_orderedtest ADD COLUMN panel_revision_id bigint")
     try:
-        with current_subject_columns():
+        with current_subject_columns(), before_official_forms():
             yield
     finally:
         with connection.cursor() as cursor:
             cursor.execute("ALTER TABLE accessions_orderedtest DROP COLUMN panel_revision_id")
+
+
+@contextmanager
+def before_official_forms():
+    """Read empty form sets when seeding a schema with no form tables.
+
+    The existing demo makes an accession correction. It predates this feature,
+    which changes neither the seed nor the correction, and cannot have forms.
+    Keep the actual correction, checks, history, and all database writes.
+    """
+    missing = {OfficialDeclaration._meta.db_table, OfficialOrder._meta.db_table}
+    assert missing.isdisjoint(connection.introspection.table_names())
+    with (
+        patch.object(
+            OfficialDeclaration.objects, "filter", return_value=OfficialDeclaration.objects.none()
+        ),
+        patch.object(OfficialOrder.objects, "filter", return_value=OfficialOrder.objects.none()),
+    ):
+        yield

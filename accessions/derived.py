@@ -20,12 +20,19 @@ from . import specimens
 from .days import laboratory_date, laboratory_today
 from .numbering import format_derived_code
 from .orders import refuse_change_with_orders
+from .registry import Registry
 from .specimen_models import DerivedKind, Specimen
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
 
 PARENT_INELIGIBLE = "Choose an accepted specimen or a specimen made from one."
 DERIVED_ONLY = "Choose a specimen made from another specimen."
 CODE_TOO_LONG = "This parent's next specimen identifier exceeds the supported length."
+_kind_checks = Registry()
+
+
+def register_kind_check(check, *, app):
+    """Later apps protect the kind of a record they currently reference."""
+    _kind_checks.register(check, check, app=app)
 
 
 def _set_details(specimen, parent, *, kind, made_on, specimen_type, type_shown):
@@ -177,6 +184,9 @@ def correct_derived_specimen(
         after = _audited(specimen, parent)
         if all(before[k] == after[k] for k in ("kind", "specimen_type", "made_on")):
             raise ValidationError(specimens.NO_CHANGE)
+        if before["kind"] != after["kind"]:
+            for check in _kind_checks.values():
+                check(specimen, before["kind"])
         if before["made_on"] != after["made_on"]:
             earlier = (
                 Specimen.objects.filter(parent=specimen, made_on__lt=specimen.made_on)

@@ -1,0 +1,66 @@
+{
+  "id": "conditions-withdraw",
+  "routes": [
+    "conditions:notification-withdraw"
+  ],
+  "title": "Withdraw notification record",
+  "purpose": "Supervisors and administrators can withdraw a mistaken entry and restore the current match to the pending list.",
+  "summary": "Supervisors and administrators can withdraw a mistaken entry and restore the current match to the pending list.",
+  "tasks": [
+    {
+      "title": "Withdraw the record",
+      "steps": [
+        "Check the condition and specimen.",
+        "Enter [[Reason for the change]] and select [[Withdraw notification record]]."
+      ]
+    },
+    {
+      "title": "Keep the current record",
+      "steps": [
+        "Select [[Cancel]] to return to the match."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The withdrawal preserves earlier entries and records your account and the time.",
+    "Elapsed time still starts with the first matching review. The match may be overdue immediately.",
+    "Withdrawal only changes this record. It cannot recall a contact already made."
+  ],
+  "sections": [
+    {
+      "title": "Withdraw or leave",
+      "items": [
+        {
+          "label": "Reason for the change",
+          "description": "Required, up to 2,000 characters. Explain why the entry is being withdrawn. Omit names and contact details."
+        },
+        {
+          "label": "Withdraw notification record",
+          "description": "Available only for a current match with a recorded notification. Retains its history and restores Pending. A new notification can then be recorded."
+        },
+        {
+          "label": "Cancel",
+          "description": "Cancellation of the accession makes the match read-only. If the record changes while the form is open, the page keeps what you entered and refuses the save. Reload the record and compare before trying again. Cancel leaves without saving."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/migrations/0002_cancelled_accessions.py",
+    "conditions/templates/conditions/form.html"
+  ]
+}

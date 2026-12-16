@@ -128,6 +128,12 @@ def publish(request):
         row = _save(form, pricing.publish, actor=actor, **form.values())
         if row:
             messages.success(request, f"{row} published.")
+            if later := pricing.later_list(row.effective_on):
+                messages.warning(
+                    request,
+                    f"{later} takes effect on {later.effective_on:%Y-%m-%d} and replaces "
+                    f"{row} for new orders from that date.",
+                )
             return redirect("billing:price", pk=row.pk)
     return _form(
         request,

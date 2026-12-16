@@ -1,0 +1,89 @@
+{
+  "id": "results-file-add",
+  "routes": [
+    "results:file-add"
+  ],
+  "title": "Add file",
+  "purpose": "Attach an original file to an order and choose whether a copy of an image belongs in the report.",
+  "summary": "Add one file to this order. Give each picture a caption. Files stay with staff unless you choose an image for independent review and release.",
+  "tasks": [
+    {
+      "title": "Add a picture for the report",
+      "steps": [
+        "Check the test and specimen. Choose a picture in [[File]].",
+        "Write a [[Caption]] that describes what clients should see.",
+        "Check the picture and caption for private details before choosing [[Print in report]].",
+        "Give a [[Reason for change]] if asked. Select [[Add file]] and check the preview on the order."
+      ]
+    },
+    {
+      "title": "Keep a file with staff",
+      "steps": [
+        "Choose a [[File]]. Fill in [[Caption]] only for a picture.",
+        "Leave [[Print in report]] clear.",
+        "Give a [[Reason for change]] if asked and select [[Add file]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Original files always stay with staff. The report uses a smaller copy that still shows any details visible in the picture.",
+    "Check the preview before completing the order. Ask someone else to review an order you added an image to.",
+    "After a refused save or a session timeout, choose the file again. Check the caption and print choice against that file."
+  ],
+  "sections": [
+    {
+      "title": "File and report choice",
+      "items": [
+        {
+          "label": "File",
+          "description": "Required. Choose one PNG, JPEG, GIF, WebP, TIFF, PDF, text, CSV, Word (.docx) or Excel (.xlsx) file within the size shown. Each order can hold up to 20 current files. The system checks the contents against the file type and records the original's SHA-256 checksum. There is no virus scan."
+        },
+        {
+          "label": "Caption",
+          "description": "Required for every image and unavailable for other files. Describe the picture on one line in up to 240 characters. Its caption accompanies the approved copy."
+        },
+        {
+          "label": "Print in report",
+          "description": "Initially clear. Choose only for an image. Up to 12 pictures across all orders on this accession can print, in upload order within each test. The report and PDF show the picture and caption. The JSON includes the caption. The results CSV omits both."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Shown and required on a complete order or one reopened for amendment. Give the reason in up to 2,000 characters. It stays in the staff history."
+        }
+      ]
+    },
+    {
+      "title": "Image limits",
+      "paragraphs": [
+        "Use a still image with one frame or page, up to 16 million pixels and up to 20,000 pixels on each side. Use 8-bit copies for signed, 32-bit, floating-point or transparent high-depth grayscale files. Unsigned 16-bit grayscale is reduced to 8 bits across its full range.",
+        "The preview uses a JPEG copy up to 1,200 pixels on the longest side. The copy follows the saved orientation, places transparency on white and strips file metadata. Check the detail and colors. Use Download original on the order to examine the unchanged source."
+      ]
+    },
+    {
+      "title": "Saving and access",
+      "items": [
+        {
+          "label": "Add file",
+          "description": "Stores the inspected original with the order, records who added it and opens the order. A change since the page opened stops the save. Check the order and the print choice before trying again. A saved draft keeps the earlier reading and never keeps an upload."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leaves the order unchanged."
+        }
+      ],
+      "paragraphs": [
+        "Technologists, pathologists, laboratory supervisors and administrators can add files while the order takes results. Reviewed and cancelled orders are locked. A supervisor can reopen a released order through an amendment. An image author cannot review that order."
+      ]
+    }
+  ],
+  "sources": [
+    "results/order_image_views.py",
+    "results/order_images.py",
+    "results/order_image_rendering.py",
+    "results/templates/results/order_file_form.html",
+    "results/tests/test_order_images.py",
+    "results/tests/test_order_images_rendering.py",
+    "attachments/inspection.py",
+    "reports/report_data.py"
+  ]
+}

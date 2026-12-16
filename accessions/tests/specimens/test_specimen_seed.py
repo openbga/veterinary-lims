@@ -10,8 +10,9 @@ from accessions.specimen_models import Decision, RejectionReason, Specimen
 from accessions.specimen_seed import DEMO_REJECTION_REASONS
 from accessions.specimen_selectors import deviation_statements, rejected_specimens
 
-# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
-pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+# Earlier items' seed tests count the seed as they wrote it, without the dashboards examples
+# and the monthly indicators' two dated submissions (their rejected and deviation specimens).
+pytestmark = pytest.mark.usefixtures("seed_without_dashboards", "seed_before_indicators")
 
 SHARED = "synthetic-test-password-only"
 

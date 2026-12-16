@@ -297,13 +297,14 @@ def test_an_order_placed_against_a_release(
 def test_raw_sql_status_values(accession):
     from django.db import DatabaseError, connection, transaction
 
+    # Amended reports add "amended" to the status values; a value outside them is refused.
     with pytest.raises(DatabaseError), transaction.atomic(), connection.cursor() as cursor:
         cursor.execute(
-            "UPDATE accessions_accession SET status = 'amended', revision = revision + 1 "
+            "UPDATE accessions_accession SET status = 'withdrawn', revision = revision + 1 "
             "WHERE id = %s",
             [accession.pk],
         )
-    for value in ("preliminary", "final"):  # a value, not a workflow: rule 16
+    for value in ("preliminary", "final", "amended"):  # a value, not a workflow: rule 16
         with transaction.atomic(), connection.cursor() as cursor:
             cursor.execute(
                 "UPDATE accessions_accession SET status = %s, revision = revision + 1 "

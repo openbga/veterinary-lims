@@ -168,7 +168,8 @@ class ContactForm(StyledForm, forms.ModelForm):
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
         help_text="What this person deals with. Responsibilities route work; they do not "
-        "record authority to receive results.",
+        "record authority to receive results. A Results and reports contact with an email "
+        "address is emailed a portal link when a report is released.",
     )
     sites = SiteChoices(
         label="Sites served",

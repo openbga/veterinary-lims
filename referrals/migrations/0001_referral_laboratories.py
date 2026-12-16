@@ -16,6 +16,9 @@ class Migration(migrations.Migration):
     dependencies = [
         ("attachments", "0002_database_rules"),
         ("reports", "0005_add_on_tests"),
+        # Its correction rule wraps reports_needs_correction, which the reports migrations up to
+        # 0008 wrap in turn: come after them so each reversal unwraps its own layer.
+        ("reports", "0008_order_images"),
         ("accessions", "0053_add_on_tests"),
         ("results", "0004_review_database_rules"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),

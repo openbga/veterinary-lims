@@ -139,9 +139,10 @@ def _event_after(state, panel):
 
 
 @transaction.atomic
-def create_panel(*, actor, code, name, tests, species=(), reason=""):
+def create_panel(*, actor, code, name, tests, species=(), is_active=True, reason=""):
     """Add a panel ordering `tests` (at least one, each active), offered for `species` (none:
-    every species, each chosen active). It is saved with revision 1."""
+    every species, each chosen active). A panel copied as retired may name retired records.
+    It is saved with revision 1."""
     require_catalog_keeper(actor)  # who asks, before the arguments and before anything is locked
     code = _text(code, "code", "Write the code as text.")
     if not isinstance(name, str):
@@ -153,12 +154,18 @@ def create_panel(*, actor, code, name, tests, species=(), reason=""):
     if not test_ids:
         raise ValidationError({"tests": NEEDS_TEST})
     actor = _held_keeper(actor)  # step 1; no panel to hold yet
-    chosen_tests = _chosen(_held_tests(test_ids), test_ids, field="tests", keep=())  # step 3
+    retired = is_active is False
+    chosen_tests = _chosen(
+        _held_tests(test_ids), test_ids, field="tests", keep=test_ids if retired else ()
+    )
     held = References()
     chosen_species = _chosen(
-        held.hold(Species, species_ids), species_ids, field="species", keep=()
+        held.hold(Species, species_ids),
+        species_ids,
+        field="species",
+        keep=species_ids if retired else (),
     )  # step 4
-    panel = Panel(code=normalise_code(code), name=(name or "").strip())
+    panel = Panel(code=normalise_code(code), name=(name or "").strip(), is_active=is_active)
     panel.full_clean()
     save_unique(panel)
     panel.tests.set(chosen_tests)

@@ -1,0 +1,110 @@
+{
+  "id": "conditions-condition-list",
+  "routes": [
+    "conditions:condition-list"
+  ],
+  "title": "Reportable conditions",
+  "purpose": "Supervisors and administrators keep the laboratory’s own list of conditions, authorities and targets.",
+  "summary": "Supervisors and administrators keep the laboratory’s own list of conditions, authorities and targets.",
+  "tasks": [
+    {
+      "title": "Find a condition",
+      "steps": [
+        "Enter a name or code in [[Search]] and choose [[Apply]].",
+        "Select the condition name to review its source and history."
+      ]
+    },
+    {
+      "title": "Add a list entry",
+      "steps": [
+        "Choose [[New condition]].",
+        "Select a test line, enter the policy and select [[Publish condition]]."
+      ]
+    },
+    {
+      "title": "Find a retired entry",
+      "steps": [
+        "Set [[Status]] to Inactive and choose [[Apply]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A new installation has an empty list. The laboratory chooses every source, authority and target.",
+    "Each code has its own revision history. An earlier match keeps the policy that applied at review.",
+    "Publishing an entry applies to future reviews only. It does not search past reviews."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the condition name or code, category, authority, list version or test code."
+        },
+        {
+          "label": "Status",
+          "description": "All statuses includes the latest revision of every code. Active limits to published entries in use. Inactive shows retired entries."
+        },
+        {
+          "label": "New condition",
+          "description": "Choose an active test line and define an exact match. Available even when the list is empty."
+        },
+        {
+          "label": "Notification records",
+          "description": "Opens all matches, including earlier reviews and recorded notifications."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Condition",
+          "description": "Name, code and current revision. Select the name for the full policy and prior versions."
+        },
+        {
+          "label": "List version",
+          "description": "The laboratory’s edition of the source list. Each condition also has its own numbered revision."
+        },
+        {
+          "label": "Category and Authority",
+          "description": "The laboratory’s classification and intended office."
+        },
+        {
+          "label": "Target",
+          "description": "Whole minutes from first matching review, measured continuously."
+        },
+        {
+          "label": "Test",
+          "description": "Test and component codes on the selected catalog revision."
+        }
+      ]
+    },
+    {
+      "title": "List controls",
+      "paragraphs": [
+        "Default sort is by condition name. If a search has no matches, clear the filters.",
+        "Search checks up to 200 characters, ignoring case. Apply searches all rows. Clear all removes the filters. Invalid filters show no rows. Linked headings sort the entire list, with ties in record order. Choose 25, 50 or 100 rows per page. Columns changes the layout. Your account keeps the sort, page size and column choices. On a phone, open Filter and sort to reach the controls."
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/templates/conditions/condition_list.html",
+    "core/lists.py",
+    "core/grids.py"
+  ]
+}

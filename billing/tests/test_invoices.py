@@ -16,7 +16,13 @@ from accessions.days import laboratory_today
 from accessions.services import correct_accession
 from accessions.tests.order_fixtures import place
 from billing import invoice_pdf
-from billing.invoices import issue_credit, issue_invoice, preview_credit, preview_invoice
+from billing.invoices import (
+    NEGATIVE,
+    issue_credit,
+    issue_invoice,
+    preview_credit,
+    preview_invoice,
+)
 from billing.models import Invoice, InvoiceLine, Item, PayerChange, Readiness
 from billing.selectors import charges, invoices, priced_total, ready_charges
 from core.models import AuditEvent
@@ -138,27 +144,34 @@ def test_issue_keeps_the_whole_selection_and_original_bytes(
 
 
 @pytest.mark.parametrize("amount", [D("0"), D("0.01")])
-def test_zero_price_is_ready_unpriced_is_absent_and_negative_work_is_issued(
+def test_zero_price_is_ready_unpriced_is_absent_and_a_negative_total_is_refused(
     amount, clerk, accession, specimen, tech, titre, extra, releaser, clinic
 ):
     price(clerk, tests={titre.pk: D("0")})
     for order in place(tech, specimen, titre, extra):
         finish(order, tech, releaser)
     release(releaser, accession)
-    if amount:
-        _adjust(clerk, accession, amount=amount, description="Courier allowance", kind=Item.CREDIT)
-    doc = issue(clerk, clinic)
-    assert doc.total == -amount
-    assert doc.lines.get(kind=Item.TEST).amount == 0
-    assert doc.line_count == 1 + bool(amount)
     line = charges(clerk).get(state="missing")
     assert line.amount is None and line.invoice_id is None
-    with pytest.raises(ValidationError, match="no amount"):
-        credit(clerk, doc, {doc.lines.first().pk: D("0.01")})
+    if amount:
+        # A credit with nothing to offset yet waits for the work it reduces.
+        _adjust(clerk, accession, amount=amount, description="Courier allowance", kind=Item.CREDIT)
+        assert preview_invoice(**selection(clerk, clinic)).refusal == NEGATIVE
+        with pytest.raises(ValidationError, match="less than zero"):
+            issue(clerk, clinic)
+        assert not Invoice.objects.exists()
+    else:
+        doc = issue(clerk, clinic)
+        assert doc.total == 0 and doc.lines.get(kind=Item.TEST).amount == 0
+        with pytest.raises(ValidationError, match="no amount"):
+            credit(clerk, doc, {doc.lines.get().pk: D("0.01")})
     _resolve(clerk, accession, line, amount=D("3.42"))
     later = issue(clerk, clinic)
-    assert later.lines.get().charge == line and later.code == "INV-000002"
-    assert later.total == D("3.42") and Invoice.objects.count() == 2
+    assert later.lines.get(charge=line).amount == D("3.42")
+    assert later.line_count == 1 + 2 * bool(amount)
+    assert later.total == D("3.42") - amount
+    assert later.code == f"INV-{2 - bool(amount):06d}"
+    assert Invoice.objects.count() == 2 - bool(amount)
 
 
 def test_period_uses_both_local_days_across_dst_and_readiness_time(
@@ -178,9 +191,13 @@ def test_period_uses_both_local_days_across_dst_and_readiness_time(
     day = date(2030, 3, 10)
     params = selection(clerk, clinic, ready_from=day, ready_to=day)
     with timezone.override(ZoneInfo("Asia/Tokyo")):
-        preview = preview_invoice(**params)
+        with patch("django.utils.timezone.now", return_value=instants[2]):
+            preview = preview_invoice(**params)
         assert [row.charge_id for row in preview.lines] == [extras[1].pk, extras[2].pk]
-        with pytest.raises(ValidationError, match="clock"):
+        with (
+            patch("django.utils.timezone.now", return_value=instants[1]),
+            pytest.raises(ValidationError, match="clock"),
+        ):
             issue_invoice(**params, shown=preview.shown)
         with patch("django.utils.timezone.now", return_value=instants[-1]):
             doc = issue_invoice(**params, shown=preview.shown)
@@ -283,7 +300,8 @@ def test_credit_notes_freeze_the_original_and_limit_every_line_and_net(
     assert not ready_charges(clerk).exists()
     assert Invoice.objects.get(pk=doc.pk).total == D("20.68")
     assert bytes(Invoice.objects.get(pk=doc.pk).pdf) == doc.pdf
-    assert AuditEvent.objects.filter(action="billing.credit_issued", actor=clerk).count() == 2
+    events = AuditEvent.objects.filter(action="billing.credit_issued", actor=clerk)
+    assert list(events.values_list("reason", flat=True)) == ["Duplicate handling"] * 2
 
 
 @pytest.mark.parametrize("crediting", [True, False])
@@ -329,4 +347,13 @@ def test_service_refuses_inactive_and_revoked_users(clerk, clinic, ready, make_u
     clerk.groups.clear()
     with pytest.raises(PermissionDenied):
         issue_invoice(**params, shown=shown)
+    assert not Invoice.objects.exists()
+
+
+def test_a_period_cannot_end_after_the_laboratory_today(ready, clerk, clinic):
+    params = selection(clerk, clinic, ready_to=laboratory_today() + timedelta(days=1))
+    with pytest.raises(ValidationError, match="no later than"):
+        preview_invoice(**params)
+    with pytest.raises(ValidationError, match="no later than"):
+        issue_invoice(**params, shown="")
     assert not Invoice.objects.exists()

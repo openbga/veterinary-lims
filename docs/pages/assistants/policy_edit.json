@@ -1,0 +1,133 @@
+{
+  "id": "assistants-policy-edit",
+  "routes": ["assistants:edit"],
+  "title": "Edit assistant access",
+  "purpose": "Turn assistant access on or off, choose who may connect and which metadata hosts are trusted, and set the connection limits, with a reason.",
+  "summary": "Turn assistant access on or off, choose which staff roles and whether portal accounts may connect, and set the connection limits. Only the Administrator role can open this form.",
+  "tasks": [
+    {
+      "title": "Turn on assistant access",
+      "steps": [
+        "Select one or more [[Staff roles]], or check [[Allow portal accounts]].",
+        "List any trusted [[Metadata hosts]], unless you register each assistant on Assistant access instead.",
+        "Check [[Enable assistant access]], write the [[Reason]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Stop everyone's connections",
+      "steps": [
+        "Clear [[Enable assistant access]], write the [[Reason]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Shorten how long connections last",
+      "steps": [
+        "Lower [[Maximum lifetime]] or [[End after inactivity]].",
+        "Write the [[Reason]] and select [[Save changes]]. Connections already past the new limit end now."
+      ]
+    },
+    {
+      "title": "Confirm it is you",
+      "steps": [
+        "If the form shows [[Your password]] or [[Authenticator or recovery code]], fill in what it asks for before saving."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A staff member must hold a selected role directly. An Administrator who should connect needs Administrator, or another role they hold, selected too.",
+    "A change that narrows access ends the connections it no longer allows. Widening it again never brings them back.",
+    "List only hosts you trust to name assistants and say where people's decisions are sent back.",
+    "You can prepare these settings while access is off. Nothing reaches people until you check Enable assistant access."
+  ],
+  "sections": [
+    {
+      "title": "Who can connect",
+      "items": [
+        {
+          "label": "Enable assistant access",
+          "description": "Off until saved on. While off, the server address, the OAuth addresses and the approval page answer as not found. Saving it off ends every open connection. Turning it back on needs new approvals. Being on is not enough: the deployment's public HTTPS address must be set, and an account kind and an assistant must be allowed."
+        },
+        {
+          "label": "Staff roles",
+          "description": "Optional checkboxes: Administrator, Laboratory supervisor, Technologist, Pathologist, Client services and Billing. None to start. A staff member may connect only while they hold a selected role directly; being able to do another role's work does not count. Removing a role ends the open connections of staff who no longer hold any selected role."
+        },
+        {
+          "label": "Allow portal accounts",
+          "description": "Off to start. When on, a client portal account may connect while it has current portal access. Clearing it ends every open portal connection."
+        },
+        {
+          "label": "Metadata hosts",
+          "description": "Optional, one host name per line, such as assistant.example: no scheme, port, path, wildcard, IP address, localhost or .local name, otherwise Enter a host name such as assistant.example, without a port or path. Stored in lower case without duplicates. An assistant whose client ID is an HTTPS address on a listed host is identified by fetching the client metadata document at that address. Removing a host ends the connections approved through its metadata; registered assistants are not affected."
+        }
+      ]
+    },
+    {
+      "title": "Connection limits",
+      "paragraphs": [
+        "A connection ends at the earliest of: its approval time plus the lifetime in force when it was approved, its approval time plus the current Maximum lifetime, and its last use (or approval, before any use) plus the current End after inactivity. A raised limit never extends past the lifetime fixed at approval."
+      ],
+      "items": [
+        {
+          "label": "Maximum lifetime",
+          "description": "Required whole days from approval, 1 to 90. 30 to start."
+        },
+        {
+          "label": "End after inactivity",
+          "description": "Required whole days from the last accepted request or from approval, 1 to 30. 7 to start. Renewing a connection does not count as use."
+        },
+        {
+          "label": "Changing either time limit",
+          "description": "Ends, when you save, every open connection that has reached the old or the new limit. A connection already past the old limit is not revived by a longer one."
+        },
+        {
+          "label": "Calls per minute",
+          "description": "Required, a whole number of at least 1. 60 to start. Counted separately for each connection; extra requests in the minute are refused as Rate limited. Changing it ends no connection."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Reason",
+          "description": "Required, up to 2000 characters; a blank reason is refused with Give a reason for this change. Kept with the change in History on Assistant access, and as the end reason of any connection the change ends. Leave out credentials."
+        },
+        {
+          "label": "Confirm it is you",
+          "description": "Shown only when your last confirmation in this browser is not recent enough: Your password (if the account has a usable one) and Authenticator or recovery code (if it has an authenticator app). Nothing is saved until they are accepted. An account with no way to confirm sees a notice instead of Save changes."
+        },
+        {
+          "label": "Save changes",
+          "description": "Checks your Administrator role again, saves, ends the connections the change no longer allows and returns to Assistant access with Assistant access saved. Saving with nothing changed shows No changes to save. The change is recorded with the values before and after."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to Assistant access without saving."
+        },
+        {
+          "label": "Changed meanwhile",
+          "description": "If the settings or any registered assistant changed after you opened the form, saving is refused with These settings changed while the form was open, and your input is kept. Reopen the form to compare the new settings before saving."
+        },
+        {
+          "label": "Approvals in progress",
+          "description": "A saved change makes every approval page already open out of date. A person who then selects Approve connection is refused and starts again from their assistant."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "assistants/urls.py",
+    "assistants/policy_views.py",
+    "assistants/policy_forms.py",
+    "assistants/policy.py",
+    "assistants/base.py",
+    "assistants/clients.py",
+    "assistants/models.py",
+    "assistants/middleware.py",
+    "assistants/authorization.py",
+    "accounts/roles.py",
+    "accounts/confirmation.py",
+    "assistants/templates/assistants/policy_form.html",
+    "assistants/tests/test_policy.py"
+  ]
+}

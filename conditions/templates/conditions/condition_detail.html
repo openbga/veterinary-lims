@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% url 'conditions:condition-list' as back %}{% breadcrumbs section="Reportable conditions" section_url=back current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if not policy.latest %}{% status label="Earlier revision" tone="neutral" plain=True %}{% elif policy.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Revision {{ policy.revision }}</li>
+  <li>List version {{ policy.list_version }}</li>
+  <li>{{ policy.target_minutes }} min from review</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+  {% if policy.latest %}
+    {% if policy.is_active %}<a class="btn btn-outline-danger" href="{% url 'conditions:condition-retire' policy.pk %}">Retire condition</a>{% endif %}
+    {% if available %}<a class="btn btn-primary" href="{% url 'conditions:condition-revise' policy.pk %}">Revise condition</a>{% endif %}
+  {% else %}
+    <a class="btn btn-outline-secondary" href="{% url 'conditions:condition-detail' current.pk %}">Current revision</a>
+  {% endif %}
+{% endblock %}
+{% block content %}
+{% if not policy.latest %}
+  {% notice tone="neutral" label="Earlier revision" %}This is the policy as it stood at revision {{ policy.revision }}.{% endnotice %}
+{% elif not available %}
+  {% notice tone="warning" label="Unavailable test line" %}A new revision needs an active test line with its unit or choices available.{% endnotice %}
+{% elif not policy.is_active %}
+  {% notice tone="neutral" label="Retired" %}New reviews stop matching this code until you publish a new revision. Earlier matches stay on record.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Laboratory policy" %}
+    <dl class="vr-facts">
+      {% fact label="Authority to notify" value=policy.authority %}
+      {% fact label="Category" value=policy.category %}
+      {% fact label="Source" value=policy.source wide=True %}
+      {% fact label="Test" %}{{ policy.test_code }} · {{ policy.test_revision.content.test.name }} · Revision {{ policy.test_revision.number }}{% endfact %}
+      {% fact label="Component" %}{{ policy.line.code }} · {{ policy.line.name }}{% endfact %}
+      {% fact label="Matching values" wide=True %}{% for rule in policy.rules.all %}<div>{{ rule.value|linebreaksbr }}{% if policy.unit_symbol %} {{ policy.unit_symbol }}{% endif %}{% if rule.choice_id %} · {{ rule.choice.code }}{% endif %}</div>{% empty %}None while retired{% endfor %}{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% history_panel events=history %}
+  {% for version in history %}
+    {% if version.is_active %}{% history_item title="Condition published" at=version.published_at actor=version.published_by reason=version.reason extra="conditions/_revision.html" %}{% else %}{% history_item title="Condition retired" at=version.published_at actor=version.published_by reason=version.reason extra="conditions/_revision.html" %}{% endif %}
+  {% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}
