@@ -1,6 +1,8 @@
 {
   "id": "assistants-policy-edit",
-  "routes": ["assistants:edit"],
+  "routes": [
+    "assistants:edit"
+  ],
   "title": "Edit assistant access",
   "purpose": "Turn assistant access on or off, choose who may connect and which metadata hosts are trusted, and set the connection limits, with a reason.",
   "summary": "Turn assistant access on or off, choose which staff roles and whether portal accounts may connect, and set the connection limits. Only the Administrator role can open this form.",
@@ -11,6 +13,14 @@
         "Select one or more [[Staff roles]], or check [[Allow portal accounts]].",
         "List any trusted [[Metadata hosts]], unless you register each assistant on Assistant access instead.",
         "Check [[Enable assistant access]], write the [[Reason]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Let assistants look up records",
+      "steps": [
+        "Under [[Look-ups]], check the groups assistants may use.",
+        "Leave [[Also return]] clear to send record facts only, or check the classes you accept.",
+        "Write the reason and select [[Save changes]]."
       ]
     },
     {
@@ -58,6 +68,19 @@
         {
           "label": "Metadata hosts",
           "description": "Optional, one host name per line, such as assistant.example: no scheme, port, path, wildcard, IP address, localhost or .local name, otherwise Enter a host name such as assistant.example, without a port or path. Stored in lower case without duplicates. An assistant whose client ID is an HTTPS address on a listed host is identified by fetching the client metadata document at that address. Removing a host ends the connections approved through its metadata; registered assistants are not affected."
+        }
+      ]
+    },
+    {
+      "title": "What assistants can look up",
+      "items": [
+        {
+          "label": "Look-ups",
+          "description": "Check each group of look-ups assistants may use: Accessions and specimens, Animals, Orders and worklists, Results and reports (including the two portal look-ups), The catalog, and Client organizations. A group cleared stops its look-ups at each connection's next call; checking it again reaches only connections approved afterwards."
+        },
+        {
+          "label": "Also return",
+          "description": "Record facts are returned whenever a look-up is on. Check Owner and submitter details, Premises and location identifiers or Text people wrote to return those fields too. They start off because whoever runs an assistant holds what is sent to it. Clearing one stops it at the next call."
         }
       ]
     },
@@ -116,18 +139,19 @@
     }
   ],
   "sources": [
-    "assistants/urls.py",
-    "assistants/policy_views.py",
-    "assistants/policy_forms.py",
-    "assistants/policy.py",
+    "accounts/confirmation.py",
+    "accounts/roles.py",
+    "assistants/authorization.py",
     "assistants/base.py",
     "assistants/clients.py",
-    "assistants/models.py",
+    "assistants/lookups.py",
     "assistants/middleware.py",
-    "assistants/authorization.py",
-    "accounts/roles.py",
-    "accounts/confirmation.py",
+    "assistants/models.py",
+    "assistants/policy.py",
+    "assistants/policy_forms.py",
+    "assistants/policy_views.py",
     "assistants/templates/assistants/policy_form.html",
-    "assistants/tests/test_policy.py"
+    "assistants/tests/test_policy.py",
+    "assistants/urls.py"
   ]
 }

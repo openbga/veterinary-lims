@@ -15,7 +15,7 @@ from accounts.roles import ROLES, require_role
 from core.audit import record_event
 
 from . import base, clients
-from .models import Client, Connection, Policy
+from .models import OPTIONAL_CLASSES, Client, Connection, Group, Policy
 
 POLICY_ACTION = "assistants.policy_changed"
 CLIENT_ACTION = "assistants.client_changed"
@@ -27,6 +27,8 @@ POLICY_FIELDS = (
     "lifetime_days",
     "idle_days",
     "calls_per_minute",
+    "groups",
+    "classes",
 )
 CLIENT_FIELDS = ("client_id", "name", "redirect_uris", "is_active")
 
@@ -76,6 +78,14 @@ def _changes_for_policy(new):
     if set(new["roles"]).difference(ROLES):
         raise ValidationError({"roles": "Select only listed roles."})
     result["roles"] = [role for role in ROLES if role in new["roles"]]
+    # Narrowing groups or classes applies to every connection at its next call; widening them
+    # again never adds to what a person approved (registry._effective).
+    if set(new["groups"]).difference(Group.values):
+        raise ValidationError({"groups": "Select only listed groups."})
+    result["groups"] = [group for group in Group.values if group in new["groups"]]
+    if set(new["classes"]).difference(OPTIONAL_CLASSES):
+        raise ValidationError({"classes": "Select only listed classes."})
+    result["classes"] = [key for key in OPTIONAL_CLASSES if key in new["classes"]]
     result["metadata_hosts"] = _addresses(
         "metadata_hosts", clients.check_host, new["metadata_hosts"]
     )

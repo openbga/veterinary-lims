@@ -1,15 +1,17 @@
 {
   "id": "assistants-policy",
-  "routes": ["assistants:settings"],
+  "routes": [
+    "assistants:settings"
+  ],
   "title": "Assistant access",
-  "purpose": "See whether assistant access is on, who may connect an AI assistant, which assistants are allowed, the connection limits, what an assistant can ask and the history of changes.",
-  "summary": "Whether people can connect an AI assistant that acts as them, who may connect, which assistants are allowed and what an assistant can ask. Only the Administrator role can open this page.",
+  "purpose": "See whether assistant access is on, who may connect an AI assistant, which assistants are allowed, the connection limits, which look-ups an assistant can use with the fields each returns, and the history of changes.",
+  "summary": "Whether people can connect an AI assistant that acts as them, who may connect, which assistants are allowed and what an assistant can look up. Only the Administrator role can open this page.",
   "tasks": [
     {
       "title": "Turn on assistant access",
       "steps": [
         "Select [[Add assistant]] to register an assistant, or list trusted hosts in [[Metadata hosts]] on the edit form.",
-        "Select [[Edit assistant access]], choose the [[Staff roles]] or [[Allow portal accounts]], and check [[Enable assistant access]].",
+        "Select [[Edit assistant access]], choose the [[Staff roles]] or [[Allow portal accounts]], the [[Look-ups]] and anything under [[Also return]], and check [[Enable assistant access]].",
         "Write the reason, confirm it is you if asked and select [[Save changes]].",
         "Give people the [[Server address]] to enter in their assistant."
       ]
@@ -42,7 +44,8 @@
   ],
   "good_to_know": [
     "Access is off until an administrator turns it on. While it is off, the server address and the approval page answer as not found.",
-    "In this release an assistant can only ask whom its connection acts for. Nothing from an accession, animal, specimen, result or report reaches it.",
+    "Look-ups only read what the person could open in the application, by the rules of the page that shows the same record. Nothing is ordered, entered, reviewed or released through an assistant.",
+    "Switching a group or a class off applies at each connection's next call. Switching it on again reaches only connections approved afterwards.",
     "Turning access off ends every connection. Turning it on again does not bring them back: each person approves again.",
     "Nobody can connect until the deployment's public HTTPS address is set, a staff role or portal accounts are allowed, and an assistant or metadata host is allowed."
   ],
@@ -119,6 +122,14 @@
           "description": "Hosts trusted to describe assistants. An assistant whose client ID is an HTTPS address on a listed host is identified by the client metadata document published at that address, which gives its name and return addresses. None until listed."
         },
         {
+          "label": "Look-ups",
+          "description": "The groups of look-ups assistants may use: Accessions and specimens, Animals, Orders and worklists, Results and reports, The catalog, Client organizations. None until chosen."
+        },
+        {
+          "label": "Also return",
+          "description": "The optional classes of fields look-ups return besides record facts: Owner and submitter details, Premises and location identifiers, Text people wrote. Record facts only until chosen."
+        },
+        {
           "label": "Maximum lifetime",
           "description": "Days from approval after which a connection ends. 30 days until changed."
         },
@@ -163,8 +174,27 @@
     {
       "title": "What an assistant can ask",
       "paragraphs": [
-        "Every question an assistant can ask, declared in the application. In this release there is one, See whom this connection acts for (whoami). Its answer is the person's name, their staff roles or, for a portal account, their client organization, the laboratory's name and the kinds of look-up the connection may use, which is none in this release. Assistants cannot change anything.",
-        "The footer states that nothing from an accession, an animal, a specimen, a result or a report reaches an assistant."
+        "Every look-up the application declares, with its name, what it does, who may use it (staff, portal accounts or both) and its group, whether it is On or Off under the settings as they stand, and the fields it returns. The fields come from the same declarations the server uses to build each answer; the fields of a nested record follow its name, as Sites: Site code, Site kind, Active, and deeper ones are in brackets. A look-up that is off shows None while off.",
+        "See whom this connection acts for (whoami) is always available to a connection. Portal accounts get the two portal look-ups, for their own submissions and released reports, when Results and reports is on and portal accounts are allowed.",
+        "The footer states that each look-up applies the rules of the page that shows the same record, that nothing is changed through an assistant and that a field without a class is never returned."
+      ],
+      "items": [
+        {
+          "label": "Look-up",
+          "description": "Its title, the name an assistant calls it by and what it does, including the order of a list's rows."
+        },
+        {
+          "label": "Who and group",
+          "description": "Staff, Portal accounts or Staff and portal accounts, and the group or groups that switch it on."
+        },
+        {
+          "label": "Status",
+          "description": "On when assistant access is on, its group is on and, for a portal look-up, portal accounts are allowed. Off otherwise."
+        },
+        {
+          "label": "Fields returned under these settings",
+          "description": "Each field it returns now, separated by semicolons: record facts, and the optional classes selected under Also return."
+        }
       ]
     },
     {
@@ -178,20 +208,23 @@
     }
   ],
   "sources": [
-    "assistants/urls.py",
-    "assistants/policy_views.py",
-    "assistants/policy.py",
-    "assistants/policy_forms.py",
-    "assistants/models.py",
     "assistants/base.py",
     "assistants/clients.py",
-    "assistants/registry.py",
+    "assistants/lookups.py",
     "assistants/middleware.py",
+    "assistants/models.py",
+    "assistants/policy.py",
+    "assistants/policy_forms.py",
+    "assistants/policy_views.py",
+    "assistants/registry.py",
+    "assistants/schema.py",
     "assistants/templates/assistants/policy.html",
-    "assistants/tests/test_policy.py",
     "assistants/tests/test_history.py",
+    "assistants/tests/test_lookups.py",
+    "assistants/tests/test_policy.py",
+    "assistants/urls.py",
+    "config/settings.py",
     "core/security_settings.py",
-    "core/templatetags/navigation.py",
-    "config/settings.py"
+    "core/templatetags/navigation.py"
   ]
 }

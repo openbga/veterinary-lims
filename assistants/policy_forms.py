@@ -6,6 +6,8 @@ from accounts.confirmation import ConfirmIdentity
 from accounts.roles import ROLE_LABELS
 from core.forms import StyledForm
 
+from .models import OPTIONAL_CLASSES, Disclosure, Group
+
 
 class Lines(forms.CharField):
     """One host or callback per line. Keep the original input on validation errors."""
@@ -95,8 +97,21 @@ class PolicyForm(ChangeForm):
         max_value=2147483647,
         help_text="A separate limit for each connection.",
     )
+    groups = _choices(
+        "Look-ups",
+        Group.choices,
+        "Each group of look-ups an assistant may use. A group switched off stops its look-ups at "
+        "the next call; switching it on again needs a new approval.",
+    )
+    classes = _choices(
+        "Also return",
+        [(key, Disclosure(key).label) for key in OPTIONAL_CLASSES],
+        "Record facts are returned whenever a look-up is on. Whoever runs an assistant holds "
+        "what is sent to it, so these start off. Clearing one stops it at the next call.",
+    )
     sections = (
         ("Who can connect", ["is_enabled", "roles", "allow_portal", "metadata_hosts"]),
+        ("What assistants can look up", ["groups", "classes"]),
         ("Connection limits", ["lifetime_days", "idle_days", "calls_per_minute"]),
         ("Reason for the change", ["reason"]),
     )

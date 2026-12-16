@@ -5,11 +5,9 @@ Context Protocol (MCP). The assistant acts as the person who approved the connec
 nobody else. The laboratory decides who may connect and which assistants they may use. The
 application calls no AI model itself.
 
-In this release an assistant can ask one thing: whom the connection acts for. The answer gives the
-person's name and staff roles, or the client organization of a portal account, the laboratory's
-name and the kinds of look-up the connection may use (none yet). Nothing from an accession, an
-animal, a specimen, a result or a report leaves the laboratory. Look-ups of records are planned
-([roadmap](roadmap.md#assistant-access-mcp-part-2-look-ups)).
+An assistant can ask whom the connection acts for and, where the laboratory switches them on,
+[look up records](#what-an-assistant-can-look-up) the person may already open in the
+application. Nothing is ordered, received, entered, reviewed or released through an assistant.
 
 ## Set up the deployment
 
@@ -55,6 +53,8 @@ who last turned it on or off.
 | Maximum lifetime | 30 days | From approval, 1 to 90 days |
 | End after inactivity | 7 days | From the last call or the approval, 1 to 30 days |
 | Calls per minute | 60 | For each connection |
+| Look-ups | None | The [groups of look-ups](#what-an-assistant-can-look-up) an assistant may use |
+| Also return | Record facts only | Owner and submitter details, premises and location identifiers, and text people wrote, each separately |
 
 Nobody can connect until the laboratory names a role (or allows portal accounts) and an assistant.
 An assistant is allowed in one of two ways:
@@ -73,7 +73,9 @@ use HTTPS with a DNS name, or for a program on the person's own computer plain H
 A change that narrows access ends the connections it no longer allows: a role or portal accounts
 no longer selected, a removed host, a registration made inactive, renamed or without the return
 address a connection used, or shorter limits that a connection has already passed. Widening
-access again never revives an ended connection.
+access again never revives an ended connection. A group of look-ups or a class switched off
+stops at each connection's next call; switching it on again reaches only connections approved
+after that.
 
 ## How a person connects
 
@@ -94,6 +96,47 @@ presenting a replaced one again, or a used code again, ends the connection. Code
 digests. Registration of clients by the clients themselves and tokens copied by hand are not
 supported.
 
+## What an assistant can look up
+
+Each look-up has fixed wording and a described input and answer, and acts as the person. It
+applies the rules of the page that shows the same record: staff look-ups need a staff role, as
+the staff pages do; a portal account's look-ups read only the submissions its Reports page lists,
+for its organization and the sites its access covers, and only released report versions. A
+record the person may not open, another organization's included, answers as not found. Lists
+come in pages of at most 50 rows in a stated order, and each record carries the address of its
+page in the application. A record with more than 50 animals, specimens, orders or sites lists its
+first 50 with the total.
+
+| Group | Look-ups | Who |
+| --- | --- | --- |
+| Accessions and specimens | Find accessions by number, organization, status, purpose and day received; open one with its animals, specimens and their receipt decisions, and ordered tests | Staff |
+| Animals | Find animals by name, number or identifier; open one with its active identifiers | Staff |
+| Accessions and specimens, or Animals | Find the accession, specimen or animal carrying another system's identifier, of the groups that are on | Staff |
+| Orders and worklists | Read a section's open orders, STAT first, optionally overdue or due today | Staff |
+| Results and reports | Read an order's result lines with the interval and flags kept with each, and its latest review; list an accession's report versions | Staff |
+| Results and reports | List the submissions the portal shows; list a submission's released report versions | Portal accounts |
+| The catalog | Find tests; open one with its result lines and the reference intervals in use today | Staff |
+| Client organizations | Find organizations by name or account code; open one with its sites | Staff |
+
+Every field a look-up can return is declared in code with one class, and **Assistant access**
+lists, for each look-up, the fields it returns under the settings as they stand, from the same
+declarations. A field without a class is never returned, and the test suite fails when a look-up
+would return one.
+
+| Class | Examples | Returned |
+| --- | --- | --- |
+| Record facts | Numbers, statuses, species, breeds, sex and age, specimen types, tests, results with units and flags, dates, organizations by name and code | Whenever the look-up is on |
+| Owner and submitter details | An owner's name, the submitting veterinarian and licence, site names, addresses, emails and telephone numbers | When selected under **Also return** |
+| Premises and location identifiers | Premises identification numbers and location identifiers | When selected |
+| Text people wrote | Clinical history, deviation and rejection notes, reasons, comments, markings | When selected |
+
+Whoever runs an assistant holds what is sent to it, so the three optional classes start off. The
+approval page tells the person which look-ups and classes the connection will receive; a
+connection keeps what was approved and never gains a look-up or class later. Animal records are
+not human patient records (45 CFR §160.103), and owners, producers and veterinarians are still
+people, so their details are a class of their own. Report files, attachments, labels, the history
+of a record, accounts and settings are never returned.
+
 ## Every call is checked
 
 The server speaks MCP revision 2026-07-28 over HTTPS: one POST, one JSON answer, no session and
@@ -112,7 +155,7 @@ restored, as these end the person's sessions too. An ended connection is never r
 assistant asks for a new approval. A role or portal access removed and given back before the
 connection is next used does not end it. A connection past
 its lifetime or inactivity limit, or whose assistant is no longer allowed, ends. Only an accepted
-request counts as use for the inactivity limit. A connection over its calls per minute gets 429
+request, or a look-up answered as not found, counts as use for the inactivity limit. A connection over its calls per minute gets 429
 with `Retry-After: 60`.
 
 ## Connections and activity
@@ -124,8 +167,9 @@ confirming it is them, with a reason.
 
 **Assistant activity** lists, for administrators, every approval, refusal, token exchange,
 renewal, ended connection and call: the time, the account, the assistant and connection, the
-event, what was asked for by name, the outcome and the request ID. It never holds the content of a
-request or of an answer. A request that names neither an account nor a connection, such as one
+event, what was asked for by name, the record a look-up opened (its kind and ID) or the number of
+rows it returned, the classes of the fields returned, the outcome and the request ID. It never
+holds the content of a request or of an answer, nor the text searched for. A request that names neither an account nor a connection, such as one
 with an unknown token, is not kept there, since anyone can send one; the request log has it. Nor
 is a code or token of a connection that has already ended, whose ending is recorded. A refused or
 rate-limited call, and a refused token exchange or renewal, is kept once a minute for each
