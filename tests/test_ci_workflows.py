@@ -1,4 +1,4 @@
-"""Check focused pull requests, full release tests and integrated batches."""
+"""Keep development security-only and verify release checks."""
 
 import os
 import subprocess
@@ -6,8 +6,6 @@ from pathlib import Path
 
 import pytest
 import yaml
-
-from tools.ci.pr_checks import selected_tests
 
 WORKFLOWS = Path(__file__).resolve().parents[1] / ".github/workflows"
 
@@ -17,28 +15,47 @@ def workflow(name):
     return yaml.load((WORKFLOWS / name).read_text(), Loader=yaml.BaseLoader)
 
 
-def test_automatic_checks_run_one_application_job_and_smoke_test_main():
+@pytest.mark.parametrize("filename", ["render.yaml", "render.demo.yaml"])
+def test_blueprints_keep_the_release_branch_when_the_default_changes(filename):
+    blueprint = yaml.safe_load((WORKFLOWS.parents[1] / filename).read_text())
+    (service,) = blueprint["services"]
+    assert service["branch"] == "main"
+    assert service["autoDeployTrigger"] == "off"
+
+
+def test_application_checks_are_reserved_for_main():
     checks = workflow("checks.yml")
     assert set(checks["on"]) == {"pull_request", "push"}
     assert checks["on"]["push"]["branches"] == ["main"]
     assert checks["on"]["pull_request"] == {
         "branches": ["main"],
-        "types": ["opened", "synchronize", "reopened", "labeled", "unlabeled"],
+        "types": [
+            "opened",
+            "synchronize",
+            "reopened",
+            "ready_for_review",
+            "edited",
+            "labeled",
+            "unlabeled",
+        ],
     }
     assert not (WORKFLOWS / "changelog.yml").exists()
-    assert "concurrency" not in checks  # An unrelated label must not cancel a running check.
     jobs = checks["jobs"]
     assert set(jobs) == {"application", "container-smoke"}
     application = jobs["application"]
-    assert application["if"] == (
-        "github.event_name == 'pull_request' "
-        "&& (!github.event.label || github.event.label.name == 'no-changelog')"
+    assert (
+        application["if"]
+        == "github.event_name == 'pull_request' && !github.event.pull_request.draft"
+    )
+    assert application["name"] == (
+        "${{ github.event_name == 'pull_request' && !github.event.pull_request.draft "
+        "&& 'application' || 'deferred checks' }}"
     )
     assert application["concurrency"]["cancel-in-progress"] == "true"
     assert "strategy" not in application
     commands = "\n".join(step.get("run", "") for step in application["steps"])
     assert "playwright" not in commands
-    assert 'uv run python -m tools.ci.pr_checks "$RUNNER_TEMP/changed-paths"' in commands
+    assert "tests/test_dockerignore.py" in commands and "tests/test_ci_workflows.py" in commands
     assert "changelog --check" in commands and "makemigrations --check" in commands
     steps = application["steps"]
     assert steps[0]["with"]["fetch-depth"] == "0"
@@ -107,37 +124,17 @@ def test_release_note_and_migration_decisions(tmp_path, paths, exempt, migration
     assert output.read_text().strip() == f"migrations={str(migrations).lower()}"
 
 
-def test_focused_checks_use_existing_unit_files_and_cover_shared_changes():
-    always = ["tests/test_dockerignore.py"]
-    assert (
-        selected_tests({"docs/roadmap.md", "e2e/test_login.py", "tests/test_deleted.py"}) == always
-    )
-    assert selected_tests({"tests/test_icons.py"}) == [*always, "tests/test_icons.py"]
-    assert "clients/tests/test_views.py" in selected_tests({"clients/views.py"})
-    assert "tests/test_ci_workflows.py" in selected_tests({".github/workflows/checks.yml"})
-    for path in ("clients/migrations/0001.py", "clients/permissions.py", "accounts/views.py"):
-        assert set(selected_tests({path})) == {
-            *always,
-            "tests/test_admin_access.py",
-            "tests/test_auth.py",
-            "tests/test_history_guards.py",
-        }
-
-
 @pytest.mark.parametrize(
-    ("event", "purpose", "ref", "commit", "allowed"),
+    ("event", "ref", "commit", "allowed"),
     [
-        ("schedule", "", "refs/heads/main", "", True),
-        ("workflow_dispatch", "integration", "refs/heads/main", "abc", True),
-        ("workflow_dispatch", "integration", "refs/heads/feature", "abc", False),
-        ("workflow_dispatch", "integration", "refs/heads/main", "stale", False),
-        ("workflow_dispatch", "high-risk", "refs/heads/feature", "abc", True),
-        ("workflow_dispatch", "high-risk", "refs/tags/v1", "abc", False),
-        ("workflow_dispatch", "release", "refs/heads/main", "abc", True),
-        ("workflow_dispatch", "release", "refs/heads/feature", "abc", False),
+        ("workflow_dispatch", "refs/heads/main", "abc", True),
+        ("workflow_dispatch", "refs/heads/main", "stale", False),
+        ("workflow_dispatch", "refs/heads/develop", "abc", False),
+        ("workflow_dispatch", "refs/heads/feature", "abc", False),
+        ("workflow_dispatch", "refs/tags/v1", "abc", False),
     ],
 )
-def test_full_test_candidate(tmp_path, event, purpose, ref, commit, allowed):
+def test_full_test_candidate(tmp_path, event, ref, commit, allowed):
     command = workflow("full-tests.yml")["jobs"]["candidate"]["steps"][0]["run"]
     result = subprocess.run(
         ["bash", "-e", "-c", command],
@@ -146,7 +143,6 @@ def test_full_test_candidate(tmp_path, event, purpose, ref, commit, allowed):
             GITHUB_EVENT_NAME=event,
             GITHUB_SHA="abc",
             GITHUB_REF=ref,
-            PURPOSE=purpose,
             CANDIDATE=commit,
             GITHUB_STEP_SUMMARY=str(tmp_path / "summary"),
         ),
@@ -156,15 +152,12 @@ def test_full_test_candidate(tmp_path, event, purpose, ref, commit, allowed):
     assert (result.returncode == 0) == allowed, result.stderr
 
 
-def test_full_tests_are_bounded_and_releases_have_an_independent_queue():
+def test_full_tests_are_bounded_and_only_run_for_releases():
     full = workflow("full-tests.yml")
-    assert set(full["on"]) == {"workflow_dispatch", "schedule"}
-    assert full["on"]["schedule"] == [{"cron": "10 4 * * 2"}]
+    assert set(full["on"]) == {"workflow_dispatch"}
     assert full["on"]["workflow_dispatch"]["inputs"]["candidate"]["required"] == "true"
-    assert full["concurrency"] == {
-        "group": "full-tests-${{ inputs.purpose == 'release' && 'release' || 'integration' }}",
-        "cancel-in-progress": "false",
-    }
+    assert "github.ref" in full["concurrency"]["group"]
+    assert full["concurrency"]["cancel-in-progress"] == "false"
     for name in ("unit", "browser"):
         job = full["jobs"][name]
         assert job["needs"] == "candidate"
