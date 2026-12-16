@@ -193,10 +193,14 @@ def test_only_the_bound_client_callback_resource_and_verifier_can_exchange_once(
     assert connection.credentials.count() == 1
     tokens = exchange(code)
     assert tokens
+    # Codes travel in addresses: another client presenting a used one ends nothing.
+    assert exchange(code, client_id="other") is None
+    connection.refresh_from_db()
+    assert connection.ended_at is None and call(tokens)[2] == 0
     assert exchange(code) is None
     assert connection.credentials.count() == 3
     refusals = Activity.objects.filter(action="token", outcome="denied", connection=connection)
-    assert refusals.count() == 5
+    assert refusals.count() == 6
     # A code presented again ends what was issued from it.
     connection.refresh_from_db()
     assert connection.ended_at and connection.end_reason.startswith("A used authorization code")

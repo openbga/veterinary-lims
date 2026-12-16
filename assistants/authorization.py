@@ -151,7 +151,7 @@ def _held(raw, kind):
     return connection, credential, policy
 
 
-def _active_until(connection, credential, policy, now):
+def _active_until(connection, credential, policy, now, *, client_id=None):
     """Apply the same authority and expiry checks to every kind of credential."""
     if credential is None or connection.ended_at is not None:
         return None
@@ -160,7 +160,8 @@ def _active_until(connection, credential, policy, now):
         # ends what was issued from it (OAuth 2.1 §4.1.3).
         if credential.kind == Credential.Kind.REFRESH:
             base.end(connection, reason="A replaced refresh token was presented again.")
-        elif credential.kind == Credential.Kind.CODE:
+        elif credential.kind == Credential.Kind.CODE and client_id == connection.client_id:
+            # Codes travel in addresses: only the connection's own client can end it this way.
             base.end(connection, reason="A used authorization code was presented again.")
         return None
     until = base.live_until(connection, policy)
@@ -184,9 +185,12 @@ def _active_until(connection, credential, policy, now):
         return None
     # The person's standing ends a connection for good, as it ends their sessions: granting the
     # role, the access or the account again later needs a new approval.
-    lapsed = base.lapsed(connection)
-    if lapsed:
-        base.end(connection, reason=lapsed)
+    if base.lapsed(connection):
+        base.end(
+            connection,
+            reason="The person's password changed, or their account was deactivated or their "
+            "password marked as compromised, after the approval.",
+        )
         return None
     if not base.eligible(connection.user, policy):
         base.end(connection, reason="The person could no longer connect.")
@@ -200,7 +204,7 @@ def _redeem(*, kind, raw, client_id, resource, scope, redirect_uri=None, verifie
     action = Activity.Action.REFRESH if kind == Credential.Kind.REFRESH else Activity.Action.TOKEN
     connection, credential, policy = _held(raw, kind)
     now = timezone.now()
-    until = _active_until(connection, credential, policy, now)
+    until = _active_until(connection, credential, policy, now, client_id=client_id)
     seconds = int(min(_ACCESS_LIFE, until - now).total_seconds()) if until else 0
     if (
         seconds < 1

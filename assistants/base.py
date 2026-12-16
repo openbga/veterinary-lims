@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 from django.db import connection as database
+from django.db.models import Max
 from django.utils import timezone
 
 from accounts.compromised import is_marked
@@ -94,23 +95,22 @@ def eligible(user, policy):
 
 
 def standing(user):
-    """What a new password changes. A digest, so no password hash is copied."""
-    return hashlib.sha256(user.password.encode()).hexdigest()
+    """What ends the person's sessions for good: their stored password and the latest record of
+    the account's deactivation and of its password marked as compromised. Read under the account's
+    gate at approval, so a later deactivation or mark has a later id; ids, not times, as a
+    deactivation's time is when its transaction began. A digest, so no password hash is copied."""
+    latest = Max("pk", default=0)
+    deactivated = Deactivation.objects.filter(user_id=user.pk).aggregate(id=latest)["id"]
+    marked = CompromisedPassword.objects.filter(user_id=user.pk).aggregate(id=latest)["id"]
+    value = f"{user.password}\0{deactivated}\0{marked}"
+    return hashlib.sha256(value.encode()).hexdigest()
 
 
 def lapsed(connection):
-    """Why the person's account changed since approval in a way that ends their sessions for
-    good: a new password, a deactivation or a mark of the password as compromised. Restoring the
-    account later does not restore the connection. Blank when none happened."""
-    user = connection.user
-    if not secrets.compare_digest(connection.standing, standing(user)):
-        return "The person's password changed after the approval."
-    since = connection.approved_at
-    if Deactivation.objects.filter(user_id=user.pk, deactivated_at__gte=since).exists():
-        return "The person's account was deactivated after the approval."
-    if CompromisedPassword.objects.filter(user_id=user.pk, marked_at__gte=since).exists():
-        return "The person's password was marked as compromised after the approval."
-    return ""
+    """Whether, since approval, the person's password changed, the account was deactivated or
+    its password was marked as compromised. Restoring the account does not restore the
+    connection."""
+    return not secrets.compare_digest(connection.standing, standing(connection.user))
 
 
 def live_until(connection, policy):

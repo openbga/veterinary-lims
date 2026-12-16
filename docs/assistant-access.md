@@ -108,8 +108,9 @@ connect, has a password marked as compromised, lacks a second factor the laborat
 requires of it, or, for a portal account, when its portal access has ended. The connection also
 ends at its next use if, since it was approved, the person's password changed, the account was
 deactivated or its password was marked as compromised, even when the account has since been
-restored, as these end the person's sessions too. Granting the role, the access or the account
-again never revives an ended connection; the assistant asks for a new approval. A connection past
+restored, as these end the person's sessions too. An ended connection is never revived; the
+assistant asks for a new approval. A role or portal access removed and given back before the
+connection is next used does not end it. A connection past
 its lifetime or inactivity limit, or whose assistant is no longer allowed, ends. Only an accepted
 request counts as use for the inactivity limit. A connection over its calls per minute gets 429
 with `Retry-After: 60`.
