@@ -62,7 +62,10 @@ orders, with its STAT, overdue and due-today parts. Technologists also see how m
 are due for disposal and the earliest due date. The Administrator dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
-receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
+receipt and this month's shares rejected and accepted with a deviation. Supervisors and
+administrators can compare [monthly laboratory indicators](workflows.md#monthly-laboratory-indicators)
+across the laboratory and follow each count to its records. A scheduled count preserves each
+closed month. Counting it again requires a reason and keeps the earlier figures.
 The Administrator and Laboratory supervisor dashboards both show **Matches without a
 notification**, the overdue portion and the oldest matching review.
 The other roles' dashboards are **Planned** in
@@ -71,7 +74,7 @@ their own roadmap items, and show announcements and recently added organizations
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments. Keeps reportable conditions and notification records. Holds are planned |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Holds are planned |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |

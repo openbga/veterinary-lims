@@ -307,6 +307,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
     from custody.tests.examples import demo_transfer
+    from indicators.models import MonthlyRevision
     from results.calls import record_call
     from results.models import ResultRevision
     from submissions.models import Submission
@@ -445,6 +446,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
         "reports:amend": reverse(
             "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
+        ),
+        "indicators:recount": reverse(
+            "indicators:recount", args=[MonthlyRevision.objects.first().pk]
         ),
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
