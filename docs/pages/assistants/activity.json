@@ -1,0 +1,192 @@
+{
+  "id": "assistants-activity",
+  "routes": ["assistants:activity"],
+  "title": "Assistant activity",
+  "purpose": "Review every assistant connection approval, refusal, renewal and end and every request an assistant made, filter them and export them as CSV.",
+  "summary": "Every approval, refusal, renewal and end of an assistant connection, and every request an assistant made, newest first. Requests and answers themselves are never kept. Only the Administrator role can open this page.",
+  "tasks": [
+    {
+      "title": "See what one person's assistants did",
+      "steps": [
+        "Type their exact username in [[Person (username)]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Find refused or rate-limited requests",
+      "steps": [
+        "Select [[More filters]], choose an [[Outcome]] such as Refused or Rate limited, and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Look at a period",
+      "steps": [
+        "Select [[More filters]], set [[From]] and [[To]] and select [[Apply]]. Both days are included."
+      ]
+    },
+    {
+      "title": "Export the events",
+      "steps": [
+        "Set the filters you want, then select [[Export CSV]]. The file holds the matching events, newest first, up to 50,000."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Each event names who, which assistant and connection, what was asked for and the outcome. The content of a request or an answer is never recorded.",
+    "Events are never changed or removed here. A connection ended by a limit or the server shows Limits or the server as who ended it.",
+    "A request that names no account and no connection, such as one with an unknown token, is not kept here, nor is a code or token of an ended connection; the server's request log has them.",
+    "A refused or rate-limited request, or a refused renewal, is kept once a minute for each connection and outcome. Repeats within that minute are only in the request log.",
+    "The reason an administrator gave for ending a connection is not shown here."
+  ],
+  "sections": [
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only staff with the Administrator role, from Assistant activity on Assistant access. Other accounts are refused. The page has no free-text search."
+      ]
+    },
+    {
+      "title": "Filters",
+      "items": [
+        {
+          "label": "Person (username)",
+          "description": "The exact username of the account the event belongs to, in any letter case. Part of a username matches nothing."
+        },
+        {
+          "label": "Assistant",
+          "description": "Part of the assistant's name, in any letter case."
+        },
+        {
+          "label": "Event",
+          "description": "Any event, or one of Connection approved, Connection refused, Authorization exchanged, Connection renewed, Connection ended and Assistant request."
+        },
+        {
+          "label": "More filters",
+          "description": "Opens Outcome, From and To. It stays open while any of them is set or invalid."
+        },
+        {
+          "label": "Outcome",
+          "description": "Any outcome, or one of Allowed, Refused, Invalid request and Rate limited."
+        },
+        {
+          "label": "From / To",
+          "description": "Dates, both included, in the laboratory's time zone. A To before From is refused with End date must be on or after the start date, and no events are shown until it is corrected."
+        },
+        {
+          "label": "Apply / Clear all",
+          "description": "Apply shows the matching events from page 1. Clear all, or removing a filter chip, clears the filters."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Time",
+          "description": "When the event happened, to the second. Newest first by default; select the heading to reverse. Always shown."
+        },
+        {
+          "label": "Account",
+          "description": "The username of the person the connection acts for, marked Portal for a client portal account. Not known when the request named no known connection."
+        },
+        {
+          "label": "Assistant",
+          "description": "The assistant's name and, under it, the connection's number. Not known when the request named no known assistant."
+        },
+        {
+          "label": "Event",
+          "description": "What happened, with what was asked for under an Assistant request (such as whoami, tools/list or initialize) and, for Connection ended, By and the username of whoever ended it, or Limits or the server."
+        },
+        {
+          "label": "Outcome",
+          "description": "Allowed, or Refused, Invalid request or Rate limited, shown as a warning."
+        },
+        {
+          "label": "Request ID",
+          "description": "The identifier of the web request that produced the event, for matching it with the server's logs. Not recorded when there is none."
+        }
+      ]
+    },
+    {
+      "title": "Events",
+      "items": [
+        {
+          "label": "Connection approved",
+          "description": "A person approved a connection on Connect an assistant."
+        },
+        {
+          "label": "Connection refused",
+          "description": "A person declined, their account was not allowed to connect, the request was invalid, or the settings changed before approval."
+        },
+        {
+          "label": "Authorization exchanged",
+          "description": "The assistant exchanged the one-time code from the approval for access. Refused when the code was wrong, used or expired."
+        },
+        {
+          "label": "Connection renewed",
+          "description": "The assistant renewed its access. Renewing does not count as use."
+        },
+        {
+          "label": "Connection ended",
+          "description": "The connection ended: by its account holder, by an administrator on End connection, by a change on Assistant access, or by a limit or the server (for example after its lifetime or inactivity limit passed, or a replaced renewal token was used again)."
+        },
+        {
+          "label": "Assistant request",
+          "description": "A request the assistant sent to the server address, allowed, refused, invalid or rate limited."
+        }
+      ]
+    },
+    {
+      "title": "Export CSV",
+      "paragraphs": [
+        "Downloads assistant-activity-<date>-<time>.csv with the events matching the current filters, newest first, up to 50,000 events. Hidden while a filter is invalid. The file is UTF-8 and opens in a spreadsheet; a value a spreadsheet would read as a formula starts with an apostrophe."
+      ],
+      "items": [
+        {
+          "label": "Time",
+          "description": "Date and time with the laboratory's time zone offset."
+        },
+        {
+          "label": "Account / Account kind",
+          "description": "The username, and Staff or Portal. Blank when not known."
+        },
+        {
+          "label": "Assistant / Connection",
+          "description": "The assistant's name and the connection's number. Blank when not known."
+        },
+        {
+          "label": "Event / Asked for / Outcome",
+          "description": "As on the page, with what was asked for in its own column."
+        },
+        {
+          "label": "Ended by",
+          "description": "For Connection ended, the username of whoever ended it, or Limits or the server. Blank for other events."
+        },
+        {
+          "label": "Request ID",
+          "description": "As on the page."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "paragraphs": [
+        "Columns shows, hides or reorders columns for your account. Choose 25, 50 or 100 rows per page. No assistant activity yet is the empty state; a filter with no match says so."
+      ]
+    }
+  ],
+  "sources": [
+    "assistants/urls.py",
+    "assistants/activity_views.py",
+    "assistants/models.py",
+    "assistants/base.py",
+    "assistants/authorization.py",
+    "assistants/consent.py",
+    "assistants/transport.py",
+    "assistants/discovery.py",
+    "assistants/templates/assistants/activity.html",
+    "core/forms.py",
+    "core/grids.py",
+    "templates/includes/grid_toolbar.html",
+    "assistants/tests/test_connection_views.py"
+  ]
+}

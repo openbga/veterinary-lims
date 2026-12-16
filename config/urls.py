@@ -166,4 +166,7 @@ urlpatterns = [
     path("conditions/", include("conditions.urls")),
     path("retention/", include("retention.urls")),
     path("custody/", include("custody.urls")),
+    # Assistant access: the protocol's and OAuth's own addresses at the root, as they must be,
+    # and its pages under lab/ and account/ (assistants.middleware hides them while off).
+    path("", include("assistants.urls")),
 ]
