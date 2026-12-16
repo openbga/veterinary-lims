@@ -2156,8 +2156,13 @@ def test_the_normalizer_ignores_layout_and_not_commands():
 def test_a_pin_comment_that_names_no_release_is_reported_for_the_real_workflows():
     original = read(f"{WORKFLOWS}/codeql.yml")
     assert not unpinned_uses(original)
-    assert unpinned_uses(original.replace(" # v4.39.5", "", 1))
-    assert unpinned_uses(original.replace("@915412ff23e8b7659517e607487dbeae018f2934", "@v4", 1))
+    init = next(
+        line for line in original.splitlines() if "uses: github/codeql-action/init@" in line
+    )
+    without_release = init.split("#", 1)[0].rstrip()
+    by_tag = re.sub(r"@[0-9a-f]{40}", "@v4", init, count=1)
+    assert unpinned_uses(original.replace(init, without_release, 1))
+    assert unpinned_uses(original.replace(init, by_tag, 1))
 
 
 def lock_with(**changes):
