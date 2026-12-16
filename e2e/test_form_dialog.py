@@ -356,6 +356,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "animals:species-edit": reverse("animals:species-edit", args=[species.pk]),
         "animals:breed-create": reverse("animals:breed-create", args=[species.pk]),
         "animals:breed-edit": reverse("animals:breed-edit", args=[species.pk, breed.pk]),
+        "catalog:csv-import": reverse("catalog:csv-import", args=["species"]),
         "catalog:section-create": reverse("catalog:section-create"),
         "catalog:section-edit": reverse("catalog:section-edit", args=[Section.objects.first().pk]),
         "catalog:specimen-type-create": reverse("catalog:specimen-type-create"),

@@ -61,6 +61,7 @@ NON_PAGE_ROUTES = {
     "lab-logo-image",
     "lab-certificate-remove",
     "terminology:map-import-template",
+    "catalog:csv-file",
     "health",
     "lookup",
     "preference",
@@ -244,7 +245,8 @@ COMMON_MENU = {
     "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU | {"label-size", "notification-records", "reportable-conditions"},
+    "supervisor": COMMON_MENU
+    | {"label-size", "catalog-csv", "notification-records", "reportable-conditions"},
     "technologist": COMMON_MENU,
     "pathologist": COMMON_MENU,
     "client_services": COMMON_MENU,

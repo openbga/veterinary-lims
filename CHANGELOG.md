@@ -25,6 +25,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Move catalog records with CSV files (2026-12-12, Catalog CSV files)
+
+  Supervisors and administrators can export catalog and reference data, preview each file and save all its changes together.
+
 - **Added:** Record and report titres (2026-12-12, Tests)
 
   Enter reported dilutions, including values with `<` or `>`. Reports keep the dilution and

@@ -189,10 +189,13 @@ def create_test(
     species=(),
     turnaround="",
     submitter_note="",
+    components=(),
+    is_active=True,
     reason="",
 ):
     """Add a test, offered for `species` (none: every species), accepting `specimen_types` (at
-    least one). It is saved with revision 1, which lists no components until some are added."""
+    least one). A file can supply its components to be frozen together in revision 1.
+    A copy created retired can keep retired references without becoming available to order."""
     species, specimen_types = list(species or ()), list(specimen_types or ())  # read once
     actor = _held_keeper(actor)
     if section is None:
@@ -200,22 +203,53 @@ def create_test(
     if not _ids(specimen_types):
         raise ValidationError({"specimen_types": NEEDS_SPECIMEN_TYPE})
     # No test to hold yet: step 5 only.
-    held = _references(section=section, species=_ids(species), specimen_types=_ids(specimen_types))
-    (section,) = _chosen(held, Section, [section], field="section")
-    species = _chosen(held, Species, species, field="species")
-    specimen_types = _chosen(held, SpecimenType, specimen_types, field="specimen_types")
+    components = list(components)
+    held = _references(
+        section=section,
+        species=_ids(species),
+        specimen_types=_ids(specimen_types),
+        units=_ids([line.get("unit") for line in components]),
+        lists=_ids([line.get("choice_list") for line in components]),
+    )
+    retired = is_active is False
+    (section,) = _chosen(
+        held, Section, [section], field="section", keep=_ids([section]) if retired else ()
+    )
+    species = _chosen(
+        held, Species, species, field="species", keep=_ids(species) if retired else ()
+    )
+    specimen_types = _chosen(
+        held,
+        SpecimenType,
+        specimen_types,
+        field="specimen_types",
+        keep=_ids(specimen_types) if retired else (),
+    )
     test = Test(
         code=normalise_code(code),
         name=name,
         section=section,
         turnaround=turnaround,
         submitter_note=submitter_note,
+        is_active=is_active,
     )
     _strip_test(test)
     test.full_clean()
     save_unique(test)
     test.species.set(species)
     test.specimen_types.set(specimen_types)
+    added = []
+    for index, line in enumerate(components, 1):
+        try:
+            added.append(_new_component(test, held, **line))
+        except ValidationError as exc:
+            raise ValidationError(
+                {
+                    "components": [
+                        f"Component {index} ({line['code']}): {message}" for message in exc.messages
+                    ]
+                }
+            ) from exc
     reason = (reason or "").strip()
     revision = freeze(test, actor=actor, reason=reason, held=held)
     test.revision_made = revision
@@ -226,6 +260,8 @@ def create_test(
         after=_event_after(_test_state(test), revision, test),
         reason=reason,
     )
+    for component in added:
+        _audit_component(component, test, revision, actor, reason)
     return test
 
 
@@ -326,6 +362,73 @@ def next_order(test):
     return (last or 0) + 1
 
 
+def _new_component(
+    test,
+    held,
+    *,
+    code,
+    name,
+    kind,
+    unit=None,
+    decimals=None,
+    choice_list=None,
+    titre_series="",
+    titre_cutoffs="",
+    titre_demo=False,
+    order=None,
+    is_active=True,
+):
+    """Insert after holding the test (or creating it) and all the references for the freeze."""
+    numbers = {"decimals": decimals, "order": order}
+    whole_number(numbers, "decimals", WHOLE_DECIMALS)
+    whole_number(numbers, "order", WHOLE_ORDER)
+    decimals, order = numbers["decimals"], numbers["order"]
+    retired = not test.is_active or is_active is False
+    titre = titres.settings_for(
+        is_titre=kind == ResultKind.TITRE,
+        series=titre_series,
+        cutoffs=titre_cutoffs,
+        demo=titre_demo,
+    )
+    titres.check_species(titre, held)  # the caller holds the species its cutoffs name
+    if unit is not None:
+        (unit,) = _chosen(held, Unit, [unit], field="unit", keep=_ids([unit]) if retired else ())
+    if choice_list is not None:
+        (choice_list,) = _chosen(
+            held,
+            ChoiceList,
+            [choice_list],
+            field="choice_list",
+            keep=_ids([choice_list]) if retired else (),
+        )
+    component = Component(
+        test=test,
+        code=normalise_code(code),
+        name=(name or "").strip(),
+        kind=kind,
+        unit=unit,
+        decimals=decimals,
+        choice_list=choice_list,
+        titre=titre,
+        order=next_order(test) if order is None else order,
+        is_active=is_active,
+    )
+    _check_kind(component)
+    component.full_clean()
+    save_unique(component)
+    return component
+
+
+def _audit_component(component, test, revision, actor, reason):
+    record_event(
+        actor=actor,
+        action="component.created",
+        obj=component,
+        after=_event_after(snapshot(component), revision, test),
+        reason=reason,
+    )
+
+
 @transaction.atomic
 def add_component(
     *,
@@ -341,14 +444,11 @@ def add_component(
     titre_cutoffs="",
     titre_demo=False,
     order=None,
+    is_active=True,
     reason="",
 ):
     """Add a component to an active test, printed after its others unless `order` is given, and
     freeze the test's next revision. The returned component's `revision_made` is that revision."""
-    numbers = {"decimals": decimals, "order": order}
-    whole_number(numbers, "decimals", WHOLE_DECIMALS)
-    whole_number(numbers, "order", WHOLE_ORDER)
-    decimals, order = numbers["decimals"], numbers["order"]
     actor = _held_keeper(actor)  # step 1
     test = _held_test(test_id)  # step 2 (the new component is the test's, inserted below)
     if not test.is_active:
@@ -359,38 +459,28 @@ def add_component(
         cutoffs=titre_cutoffs,
         demo=titre_demo,
     )
-    held = _references(
+    held = _references(  # step 5, once
         test, units=_ids([unit]), lists=_ids([choice_list]), species=titres.species_ids(titre)
     )
-    titres.check_species(titre, held)
-    if unit is not None:
-        (unit,) = _chosen(held, Unit, [unit], field="unit")
-    if choice_list is not None:
-        (choice_list,) = _chosen(held, ChoiceList, [choice_list], field="choice_list")
-    component = Component(
-        test=test,
-        code=normalise_code(code),
-        name=(name or "").strip(),
+    component = _new_component(
+        test,
+        held,
+        code=code,
+        name=name,
         kind=kind,
         unit=unit,
         decimals=decimals,
         choice_list=choice_list,
-        titre=titre,
-        order=next_order(test) if order is None else order,
+        titre_series=titre_series,
+        titre_cutoffs=titre_cutoffs,
+        titre_demo=titre_demo,
+        order=order,
+        is_active=is_active,
     )
-    _check_kind(component)
-    component.full_clean()
-    save_unique(component)
     reason = (reason or "").strip()
     revision = freeze(test, actor=actor, reason=reason, held=held)
     component.revision_made = revision
-    record_event(
-        actor=actor,
-        action="component.created",
-        obj=component,
-        after=_event_after(snapshot(component), revision, test),
-        reason=reason,
-    )
+    _audit_component(component, test, revision, actor, reason)
     return component
 
 
