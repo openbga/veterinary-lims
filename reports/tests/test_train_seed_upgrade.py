@@ -65,6 +65,9 @@ AMEND = ("accessions", "0052_amended_reports")
 ACCESSIONS_FORMS = ("accessions", "0057_official_forms")
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
+# The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
+ORDERS = ("accessions", "0053_add_on_tests")
+ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
@@ -85,6 +88,9 @@ CATALOG_LEAF = ("catalog", "0017_merge_0011_critical_limits_0016_merge")
 REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
+# The add-on tests item adds reports 0005 after 0004; an empty merge (0015) joins it to 0014.
+ADD_ONS = ("reports", "0005_add_on_tests")
+ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -158,6 +164,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         AMEND,
         ACCESSIONS_FORMS,
         ACCESSIONS_LEAF,
+        ORDERS,
+        ORDERS_MERGE,
         ACCOUNTS,
         RESULTS,
         TITRE_RESULTS,
@@ -177,6 +185,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_FORMS,
         REPORTS_MERGE,
         REPORTS_LEAF,
+        ADD_ONS,
+        ADD_ONS_MERGE,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -227,7 +237,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert DASHBOARD in {node.key for node in graph.node_map[parent].parents}
     # Each app's latest migrations, in the order the upgrade applies them.
     for steps in (
-        [ACCESSIONS, DASHBOARD, ACCESSIONS_FORMS, AMEND, ACCESSIONS_LEAF],
+        [ACCESSIONS, DASHBOARD, ACCESSIONS_FORMS, AMEND, ACCESSIONS_LEAF, ORDERS, ORDERS_MERGE],
         [ACCOUNTS],
         [RESULTS, TITRE_RESULTS, CALCULATED_RESULTS, RESULTS_LEAF],
         [
@@ -239,7 +249,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CRITICAL_LIMITS,
             CATALOG_LEAF,
         ],
-        [REPORT_RULES, REPORT_FORMS, REPORT_NOTICES, REPORTS_MERGE, REPORT_AMEND, REPORTS_LEAF],
+        [
+            REPORT_RULES,
+            REPORT_FORMS,
+            REPORT_NOTICES,
+            REPORTS_MERGE,
+            REPORT_AMEND,
+            REPORTS_LEAF,
+            ADD_ONS,
+            ADD_ONS_MERGE,
+        ],
         [NOTICE_JOBS],
         [RETENTION, RETENTION_LEAF],
         [TURNAROUND_LEAF],
@@ -337,15 +356,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert SUBMISSIONS in installed
     assert CUSTODY in installed
     # The empty retention app and an independent later report rule (reports 0012, with the merge
-    # migrations after it) reverse before a guard refuses. Before the accession guard, so do the
-    # empty submissions child and empty custody (Ruled (34)); before the report guard, the amended
-    # reports rules, with no amendment recorded. A different app's migration can have reversed
-    # before the refusal, and a reset requires the full current schema, so restore it each time.
-    later = {RETENTION, RETENTION_LEAF, REPORT_FORMS, REPORTS_MERGE, REPORTS_LEAF}
+    # migrations after it, the add-on tests merge among them) reverse before a guard refuses.
+    # Before the accession guard, so do the empty submissions child and empty custody (Ruled
+    # (34)); before the report guard, the amended reports and add-on tests rules, with no
+    # amendment or add-on recorded. A different app's migration can have reversed before the
+    # refusal, and a reset requires the full current schema, so restore it each time.
+    later = {RETENTION, RETENTION_LEAF, REPORT_FORMS, REPORTS_MERGE, REPORTS_LEAF, ADD_ONS_MERGE}
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
-        (REPORT_TABLES, later | {REPORT_AMEND}),
-        (NO_REPORTS, later | {REPORT_AMEND}),
+        (REPORT_TABLES, later | {REPORT_AMEND, ADD_ONS}),
+        (NO_REPORTS, later | {REPORT_AMEND, ADD_ONS}),
     ):
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)

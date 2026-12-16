@@ -8,6 +8,7 @@ the page."""
 
 from django.urls import reverse
 
+from .add_ons import new_add_ons
 from .amendments import open_instruction, selected_orders, withdrawal_refusal, withdrawals
 from .content import read_accession
 from .permissions import can_release
@@ -19,11 +20,12 @@ def accession_panel(accession, roles):
     versions = accession_versions(accession)
     may = can_release(None, roles=roles["user_roles"], capabilities=roles["user_capabilities"])
     amendment = open_instruction(accession.pk) if versions else None
+    added = bool(versions and not amendment and new_add_ons(versions[-1]))
     start = withdraw = ""
     if versions and "supervisor" in roles["user_roles"]:
         if amendment and not withdrawal_refusal(amendment):
             withdraw = reverse("reports:amend-withdraw", kwargs={"pk": accession.pk})
-        elif not amendment:
+        elif not amendment and not added:
             start = reverse("reports:amend", kwargs={"pk": accession.pk})
     url = ""
     if may and not accession.is_cancelled:
@@ -36,6 +38,8 @@ def accession_panel(accession, roles):
         "report_versions": list(reversed(versions)),  # the current one first
         "report_release_url": url,
         "report_amend_url": start,
+        "report_add_ons": versions[-1] if added else None,
+        "amendment_blocked": added and "supervisor" in roles["user_roles"],
         "report_amendment": amendment,
         "report_withdraw_url": withdraw,
         "report_withdrawals": list(withdrawals(accession.pk)) if versions else [],

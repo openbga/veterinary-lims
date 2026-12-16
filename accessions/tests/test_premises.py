@@ -1299,11 +1299,13 @@ def test_an_empty_database_reverses_both_migrations_and_upgrades_again(restore):
     assert applied()[-1] == "0006_ordered_test_database_rules"
     assert not has_trigger() and not has_column()
     migrate()
-    assert applied()[-4:] == [
+    assert applied()[-6:] == [
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
+        "0053_add_on_tests",
         "0057_official_forms",
         "0058_merge_0052_amended_reports_0057_official_forms",
+        "0059_merge_0053_add_on_tests_0058_merge",
     ]
     assert has_trigger() and has_column()
 

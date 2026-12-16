@@ -17,7 +17,8 @@ DERIVED = ("accessions", "0030_derived_specimens")
 # at this leaf.
 # The amended reports item (0052) and the official forms item (0057) both follow 0051. Their merge
 # carries the same guard, so it refuses first and the app stays whole.
-LEAF = "0058_merge_0052_amended_reports_0057_official_forms"
+# The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
+LEAF = "0059_merge_0053_add_on_tests_0058_merge"
 
 
 def specimen_schema():
@@ -55,10 +56,12 @@ def test_a_derived_record_refuses_reverse_before_any_change(specimen):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-4:] == [
+    assert applied()[-6:] == [
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
+        "0053_add_on_tests",
         "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
         LEAF,
     ]
     assert Specimen.objects.get(pk=made.pk).parent_id == specimen.pk
@@ -76,9 +79,11 @@ def test_specimen_history_without_any_specimens_refuses_reverse(cs):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-4:] == [
+    assert applied()[-6:] == [
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
+        "0053_add_on_tests",
         "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
         LEAF,
     ]

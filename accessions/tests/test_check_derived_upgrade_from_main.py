@@ -36,7 +36,8 @@ DERIVED = "0030_derived_specimens"
 # 0050 after them; the upgrade ends there.
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them
 # and carries the same accession guard.
-LEAF = "0058_merge_0052_amended_reports_0057_official_forms"
+# The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
+LEAF = "0059_merge_0053_add_on_tests_0058_merge"
 # Ruled (34): custody depends on the index. Upgrading adds two empty tables.
 CUSTODY = ("custody", "0001_legal_cases")
 EMPTY_CUSTODY = {"custody_legalcase": 0, "custody_custodyevent": 0}
@@ -168,6 +169,7 @@ def counts_after_reviews(before, historical):
         "reports_reportnoticepreference": 0,
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
+        "accessions_addonrequest": 0,
         "reports_amendmentwithdrawal": 0,
     }
     assert before.keys().isdisjoint(added)
@@ -232,7 +234,13 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
 
     # The upgrade: every row as it was, the new columns at their defaults.
     migrate()
-    assert applied()[-3:] == ["0052_amended_reports", "0057_official_forms", LEAF]
+    assert applied()[-5:] == [
+        "0052_amended_reports",
+        "0053_add_on_tests",
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        LEAF,
+    ]
     assert table_counts() == expected_counts
     after = specimen_rows()
     assert [{k: row[k] for k in main_columns} for row in after] == before_rows
@@ -299,7 +307,13 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # Ruled (F-01): the app's last migration refuses first with the app's own guard (Ruled (26):
     # the release reports item's 0050, after the panels item's 0032), so the app stays whole at
     # its leaf.
-    assert applied()[-3:] == ["0052_amended_reports", "0057_official_forms", LEAF]
+    assert applied()[-5:] == [
+        "0052_amended_reports",
+        "0053_add_on_tests",
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        LEAF,
+    ]
     # Only the empty submissions, retention and custody apps and a dependent report rule (reports
     # 0012, after the reports merge migrations) came down before the accession guard refused. The
     # amendment tables follow accessions 0052, below the refusing merge, so they stay. Restore
@@ -338,5 +352,11 @@ def test_an_empty_database_reverses_0030_to_main_and_upgrades_again():
         assert columns().isdisjoint(NEW_COLUMNS)
     finally:
         migrate()
-    assert applied()[-3:] == ["0052_amended_reports", "0057_official_forms", LEAF]
+    assert applied()[-5:] == [
+        "0052_amended_reports",
+        "0053_add_on_tests",
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        LEAF,
+    ]
     assert NEW_COLUMNS <= columns()

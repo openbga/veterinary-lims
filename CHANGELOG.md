@@ -75,6 +75,20 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   Supervisors and administrators can export catalog and reference data, preview each file and save all its changes together.
 
+- **Added:** Record add-on tests after receipt (2026-12-12, Accessions)
+
+  Staff can record who requested extra tests and confirm enough specimen remains. After final release, add-ons require a new final report.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before reopening ordering and release. Accessions migration 0053
+  keeps each add-on request with its order. Reports migration 0005 prevents an interim preliminary
+  release after a final report and keeps new add-ons separate from amendments. Existing orders
+  and released reports stay unchanged. The accessions migration refuses reversal while accession
+  records or their history exist. The reports migration refuses reversal while add-on requests exist.
+
+  </details>
+
 - **Added:** Record and report titres (2026-12-12, Tests)
 
   Enter reported dilutions, including values with `<` or `>`. Reports keep the dilution and

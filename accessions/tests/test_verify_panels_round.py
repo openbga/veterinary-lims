@@ -186,6 +186,6 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
         == leaves
         == (
             "0014_official_forms",
-            "0058_merge_0052_amended_reports_0057_official_forms",
+            "0059_merge_0053_add_on_tests_0058_merge",
         )
     )
