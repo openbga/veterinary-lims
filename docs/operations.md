@@ -120,6 +120,17 @@ unchecked-hash mode is not compared with its source, so do not ship the configur
 The [safeguards reference](safeguards.md) separates what the application does from what stays
 with the laboratory and its host.
 
+## Assistant access
+
+Assistant access is off until an administrator turns it on in Setup > Assistant access
+([assistant access](assistant-access.md)). Before then, and whenever `PUBLIC_URL` is not an HTTPS
+origin with no path, its addresses (`/mcp`, `/oauth/authorize`, `/oauth/token` and the two
+`/.well-known/` metadata addresses) answer 404. To offer it, set `PUBLIC_URL` to the laboratory's
+public HTTPS origin, route those addresses from the root, and keep query strings, headers and
+bodies on them out of proxy and platform logs. On a sealed public demonstration, list the client
+IDs allowed in `ASSISTANT_DEMO_CLIENTS` (comma-separated; empty allows none). Fetching a client's
+metadata document needs outbound HTTPS from the web service to the hosts the administrator lists.
+
 ## Marking a password as compromised
 
 A superuser marks a password as compromised in the admin console. The mark ends the account's

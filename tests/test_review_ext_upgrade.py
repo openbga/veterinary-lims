@@ -300,6 +300,26 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Assistant access adds its application, its protocol-boundary middleware and the demo's
+    # allowed clients; removing exactly those restores develop's settings, pinned after the loop.
+    for added in (
+        b'    "assistants",\n',
+        b"    # While assistant access is off its protocol and OAuth addresses do not exist; the\n"
+        b"    # protocol's addresses never read a browser's cookies (assistants.middleware).\n"
+        b'    "assistants.middleware.ProtocolBoundaryMiddleware",\n',
+        b"# A sealed public demonstration accepts no assistant until its operator names one"
+        b" by client ID\n# (assistants.base.demo_allows).\n"
+        b"ASSISTANT_DEMO_CLIENTS = tuple(\n"
+        b"    value.strip()\n"
+        b'    for value in os.environ.get("ASSISTANT_DEMO_CLIENTS", "").split(",")\n'
+        b"    if value.strip()\n"
+        b")\n",
+    ):
+        assert contents.count(added) == 1
+        contents = contents.replace(added, b"")
+    assert sha256(contents).hexdigest() == (
+        "39941208f76ad4bc29aaa1b4b6873bc31024bc7d9916bca3ba95dd5a1b7cec21"
+    )
     # The monthly indicators add one installed app and change no security fact.
     indicators = b'    "indicators",\n'
     assert contents.count(indicators) == 1
