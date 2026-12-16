@@ -206,8 +206,12 @@ def _registration(client_id, policy):
     return _resolved(client_id, registration.name, registration.redirect_uris, registration.pk)
 
 
-def resolve(client_id, policy) -> Resolved:
-    return _registration(client_id, policy) or _metadata(client_id, policy)
+def resolve(client_id, policy, *, fetch=True) -> Resolved:
+    """fetch=False resolves only a registration, so the request makes no network call."""
+    client = _registration(client_id, policy)
+    if client is None and not fetch:
+        raise ValidationError(_INVALID)
+    return client or _metadata(client_id, policy)
 
 
 def current(client: Resolved, policy) -> bool:

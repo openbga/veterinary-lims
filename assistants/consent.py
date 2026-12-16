@@ -38,7 +38,7 @@ REVIEW = "assistant_consent"
 
 
 def _problem(params):
-    if params.keys() - PARAMETERS or not params.get("response_type"):
+    if not params.get("response_type"):
         return "invalid_request"
     if params["response_type"] != "code":
         return "unsupported_response_type"
@@ -153,21 +153,24 @@ def _authorize(request):
             return _refuse(request)
         if re.search(r"%(?![0-9a-fA-F]{2})", request.META["QUERY_STRING"]):
             return _refuse(request)
-        params = request.GET.dict()
+        # Unrecognized parameters are ignored (RFC 6749 §3.1), so they are never signed.
+        params = {key: value for key, value in request.GET.dict().items() if key in PARAMETERS}
         state = params.get("state", "")
         if len(state) > 2048 or any(not " " <= ch <= "~" for ch in state):
             return _refuse(request)
+    # An account that cannot connect never makes the application fetch a metadata document.
+    eligible = base.eligible(request.user, policy)
     try:
-        client = clients.resolve(params.get("client_id", ""), policy)
+        client = clients.resolve(params.get("client_id", ""), policy, fetch=eligible)
     except ValidationError:
-        return _refuse(request)
+        return _refuse(request, error="access_denied" if not eligible else "invalid_request")
     if not clients.redirect_allowed(client, params.get("redirect_uri", "")):
         return _refuse(request, client)
-    if any(len(items) != 1 for _, items in request.GET.lists()):
+    if any(len(items) != 1 for key, items in request.GET.lists() if key in PARAMETERS):
         return _refuse(request, client, params=params)
     if error := _problem(params):
         return _refuse(request, client, params=params, error=error)
-    if not base.eligible(request.user, policy):
+    if not eligible:
         return _refuse(request, client, params=params, error="access_denied")
     offer = registry.offer(account, policy)
     snapshot = _snapshot(client, offer, policy)

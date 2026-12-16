@@ -99,7 +99,7 @@
         },
         {
           "label": "Who may connect",
-          "description": "The laboratory must allow one of your staff roles (held directly) or portal accounts with current portal access. Your password must not be marked as compromised, and if the laboratory requires a second sign-in factor for your account you must have set one up. Otherwise the assistant is told access was refused."
+          "description": "The laboratory must allow one of your staff roles (held directly) or portal accounts with current portal access. Your password must not be marked as compromised, and if the laboratory requires a second sign-in factor for your account you must have set one up. Otherwise the assistant is told access was refused; for an assistant identified by its metadata address rather than registered by the laboratory, the page says the request is invalid instead, without fetching that address or returning to the assistant."
         },
         {
           "label": "Settings changed meanwhile",

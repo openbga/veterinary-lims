@@ -275,6 +275,10 @@ def authorize_call(raw_token):
     if not transaction.get_connection().in_atomic_block:
         raise RuntimeError("Authorize and record an assistant call in one transaction.")
     connection, credential, policy = _held(raw_token, Credential.Kind.ACCESS)
+    if connection is not None and connection.ended_at is not None:
+        # Its ending is already recorded and it can never be used again: answer as for an
+        # unknown token, so a leaked token cannot grow the append-only activity table.
+        return None, policy, 401
     now = timezone.now()
     if _active_until(connection, credential, policy, now) is None:
         return connection, policy, 401

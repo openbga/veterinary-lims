@@ -214,3 +214,32 @@ def test_closed_without_https_or_public_address(client, person, settings):
     assert client.get(reverse("assistants:authorize"), REQUEST).status_code == 404
     settings.PUBLIC_URL = "http://lab.example"
     assert start(client).status_code == 404
+
+
+@pytest.mark.confirmation
+def test_unrecognized_parameters_are_ignored_and_never_signed(client, person):
+    """RFC 6749 §3.1: the authorization server ignores parameters it does not recognize."""
+    page = start(client, prompt="consent", nonce=["one", "two"])
+    assert page.status_code == 200
+    decision = decide(client, page, confirm_password=PASSWORD)
+    assert set(answer(decision)) == {"code"}
+    assert Connection.objects.count() == 1
+
+
+def test_an_account_that_cannot_connect_never_fetches_a_metadata_document(
+    client, person, monkeypatch
+):
+    from assistants import clients
+
+    def fetch(url):
+        raise AssertionError("fetched a client metadata document")
+
+    monkeypatch.setattr(clients, "_fetch", fetch)
+    Policy.objects.update(metadata_hosts=["assistant.example"])
+    person.groups.clear()
+    response = start(client, client_id="https://assistant.example/client.json")
+    assert response.status_code == 400 and "Location" not in response
+    event = Activity.objects.get()
+    assert (event.action, event.outcome) == (Activity.Action.REFUSAL, Activity.Outcome.DENIED)
+    # A registered assistant still learns that access was refused.
+    assert answer(start(client)) == {"error": ["access_denied"]}

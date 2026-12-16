@@ -11,7 +11,7 @@ from django.test import Client as Browser
 from django.utils import timezone
 
 from accounts.models import User
-from assistants import base
+from assistants import base, transport
 from assistants.models import Activity, Client, Connection, Credential, Policy
 
 ISSUER = "https://lab.example"
@@ -245,3 +245,41 @@ def test_only_an_accepted_request_counts_as_use(reader):
     connection.refresh_from_db()
     assert connection.last_used_at >= connection.window_start
     assert Activity.objects.filter(outcome=Activity.Outcome.INVALID).count() == 2
+
+
+def test_repeated_refusals_are_kept_once_a_minute_and_ended_tokens_not_at_all(reader, monkeypatch):
+    """A leaked token or a client stuck retrying cannot grow the append-only activity table."""
+    Policy.objects.update(calls_per_minute=1)
+    assert _modern(reader, "tools/list").status_code == 200
+    for _ in range(3):
+        assert _modern(reader, "tools/list").status_code == 429
+    assert Activity.objects.filter(outcome=Activity.Outcome.LIMITED).count() == 1
+    # Once the interval has passed, the next limited call is kept again.
+    with monkeypatch.context() as later:
+        later.setattr(transport, "REFUSAL_INTERVAL", timedelta(0))
+        assert _modern(reader, "tools/list").status_code == 429
+    assert Activity.objects.filter(outcome=Activity.Outcome.LIMITED).count() == 2
+
+    # An expired access token of a live connection, as from a proxy log.
+    stale = secrets.token_urlsafe(32)
+    Credential.objects.create(
+        connection=Connection.objects.get(),
+        digest=hashlib.sha256(stale.encode()).hexdigest(),
+        kind=Credential.Kind.ACCESS,
+        expires_at=timezone.now() - timedelta(seconds=1),
+    )
+    leaked = Browser(headers={"Accept": ACCEPT, "Authorization": f"Bearer {stale}"})
+    for _ in range(3):
+        assert _modern(leaked, "tools/list").status_code == 401
+    assert Activity.objects.filter(outcome=Activity.Outcome.DENIED).count() == 1
+    assert Connection.objects.get().ended_at is None
+
+    User.objects.filter(username="owner").update(is_active=False)
+    assert _modern(reader, "tools/list").status_code == 401
+    assert Connection.objects.get().ended_at is not None
+    assert Activity.objects.filter(action=Activity.Action.ENDED).count() == 1
+    rows = Activity.objects.count()
+    # Neither token of the ended connection adds a row, however often it is sent.
+    for browser in (reader, leaked, reader):
+        assert _modern(browser, "tools/list").status_code == 401
+    assert Activity.objects.count() == rows

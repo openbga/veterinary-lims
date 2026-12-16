@@ -28,7 +28,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   compromised since approving it. **Assistant connections** in the account menu lists a person's
   connections and ends any of them. Administrators end anyone's connection with a reason and list and
   export every approval, refusal, renewal, end and call under **Assistant activity**, without the
-  content of what was asked or answered.
+  content of what was asked or answered. A refused or rate-limited call is kept once a minute for each
+  connection.
 
   <details><summary>Technical notes</summary>
 

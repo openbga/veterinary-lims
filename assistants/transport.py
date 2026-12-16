@@ -4,9 +4,11 @@ import base64
 import json
 import math
 import re
+from datetime import timedelta
 
 from django.db import transaction
 from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse, UnreadablePostError
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.debug import sensitive_variables
 
@@ -19,6 +21,7 @@ VERSIONS = (CURRENT, *LEGACY)
 PROTOCOL = "io.modelcontextprotocol/protocolVersion"
 CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
 CLIENT_INFO = "io.modelcontextprotocol/clientInfo"
+REFUSAL_INTERVAL = timedelta(minutes=1)
 SERVER_INFO = {"name": "OpenBGA Veterinary LIMS", "version": "0.1.0"}
 METHODS = {
     "server/discover",
@@ -232,6 +235,19 @@ def mcp(request):
     return _answer(request, message)
 
 
+def _refused_recently(connection, outcome):
+    """Keep refused and limited calls to one row per connection, outcome and minute."""
+    return (
+        connection is not None
+        and Activity.objects.filter(
+            connection=connection,
+            action=Activity.Action.CALL,
+            outcome=outcome,
+            occurred_at__gt=timezone.now() - REFUSAL_INTERVAL,
+        ).exists()
+    )
+
+
 @transaction.atomic
 @sensitive_variables()
 def _answer(request, message, malformed=None):
@@ -245,12 +261,12 @@ def _answer(request, message, malformed=None):
         return HttpResponse(status=404)
     if status:
         limited = status == 429
-        base.record(
-            Activity.Action.CALL,
-            connection=connection,
-            operation=operation,
-            outcome=Activity.Outcome.LIMITED if limited else Activity.Outcome.DENIED,
-        )
+        outcome = Activity.Outcome.LIMITED if limited else Activity.Outcome.DENIED
+        # The connection row is locked: a refusal repeated within a minute adds no row.
+        if not _refused_recently(connection, outcome):
+            base.record(
+                Activity.Action.CALL, connection=connection, operation=operation, outcome=outcome
+            )
         if limited:
             return HttpResponse(status=429, headers={"Retry-After": "60"})
         return discovery.challenge(invalid=bool(bearer))

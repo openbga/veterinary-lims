@@ -102,8 +102,8 @@ its `Origin`, if any, is the deployment's. Clients of the earlier revisions that
 `initialize` handshake are answered too. Browser cookies are removed before the server reads the
 request, so a signed-in browser session is never accepted there.
 
-Each call and renewal is checked as the person stands at that moment. It gets no answer (401),
-and the connection ends, when the account is deactivated, no longer holds a role allowed to
+Each call and renewal is checked as the person stands at that moment. A call gets no answer
+(401) and a renewal is refused (400, `invalid_grant`), and the connection ends, when the account is deactivated, no longer holds a role allowed to
 connect, has a password marked as compromised, lacks a second factor the laboratory's rule
 requires of it, or, for a portal account, when its portal access has ended. The connection also
 ends at its next use if, since it was approved, the person's password changed, the account was
@@ -126,7 +126,9 @@ confirming it is them, with a reason.
 renewal, ended connection and call: the time, the account, the assistant and connection, the
 event, what was asked for by name, the outcome and the request ID. It never holds the content of a
 request or of an answer. A request that names neither an account nor a connection, such as one
-with an unknown or expired token, is not kept there, since anyone can send one; the request log
-has it. The list filters by person, assistant, event, outcome and date, and
+with an unknown token, is not kept there, since anyone can send one; the request log has it. Nor
+is a call with a token of a connection that has already ended, whose ending is recorded. A refused
+or rate-limited call is kept once a minute for each connection and outcome; repeats within that
+minute are left to the request log. The list filters by person, assistant, event, outcome and date, and
 **Export CSV** downloads the same rows. The database refuses to change or delete an activity
 record, an ended connection or the terms a connection was approved on.
