@@ -34,7 +34,7 @@ from accessions.order_models import OrderedTest, OrderStatus
 from results.review_models import Decision, Review
 
 from .display import moment
-from .models import Kind, ReportedOrder, ReportedState, ReportVersion
+from .models import Kind, ReportedOrder, ReportVersion
 
 LIST_FILTER = "report"
 UNRELEASED = "unreleased"
@@ -137,7 +137,7 @@ def latest_version(accession):
     return (
         ReportVersion.objects.filter(accession_id=_id(accession))
         .order_by("-number")
-        .values("pk", "number", "code", "kind")
+        .values("pk", "number", "code", "kind", "amendment_id")
         .first()
     )
 
@@ -156,7 +156,7 @@ def reported_status(accession):
         return None
     if latest["kind"] == Kind.FINAL:
         if not orders_since(accession, latest["pk"]).exclude(status=OrderStatus.CANCELLED).exists():
-            return Status.FINAL
+            return Status.AMENDED if latest["amendment_id"] else Status.FINAL
     return Status.PRELIMINARY
 
 
@@ -171,24 +171,27 @@ def register_reported_status(app):
 # --- Reviewed, not yet released -----------------------------------------------------------------
 
 
-def _reported_as_reviewed():
-    return Exists(
-        ReportedOrder.objects.filter(order_id=OuterRef("pk"), state=ReportedState.REVIEWED)
+def unreported_reviews():
+    """One acceptance per currently reviewed order, absent from all released versions."""
+    later = Review.objects.filter(order_id=OuterRef("order_id"), number__gt=OuterRef("number"))
+    reported = ReportedOrder.objects.filter(review_id=OuterRef("pk"))
+    return Review.objects.filter(
+        ~Exists(later),
+        ~Exists(reported),
+        decision=Decision.ACCEPTED,
+        order__status=OrderStatus.REVIEWED,
     )
 
 
 def unreported_orders():
-    """Reviewed orders that no released version reports as reviewed."""
-    return OrderedTest.objects.filter(status=OrderStatus.REVIEWED).exclude(_reported_as_reviewed())
+    """Orders whose most recent acceptance is not yet reported."""
+    return OrderedTest.objects.filter(pk__in=unreported_reviews().values("order_id"))
 
 
 def _oldest_unreleased_review():
     return Subquery(
-        Review.objects.filter(
-            order__in=unreported_orders(),
-            order__accession_id=OuterRef("pk"),
-            decision=Decision.ACCEPTED,
-        )
+        unreported_reviews()
+        .filter(order__accession_id=OuterRef("pk"))
         .order_by()
         .values("order__accession_id")
         .annotate(oldest=Min("reviewed_at"))
@@ -262,7 +265,9 @@ def register_list_filter(app):
             required=False,
             choices=[("", "Any report"), (UNRELEASED, "Reviewed, not yet released")],
             label="Report",
-            help_text="Reviewed, not yet released: a reviewed test no released version reports.",
+            help_text=(
+                "Reviewed, not yet released: a test whose latest acceptance is still to report."
+            ),
         ),
         _apply,
         app=app,

@@ -28,6 +28,7 @@ from allauth.mfa.models import Authenticator
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Exists, OuterRef, Q
+from django.utils import timezone
 
 from .security_headers import DEFAULT_CONTENT_SECURITY_POLICY
 
@@ -40,6 +41,7 @@ SOURCES = {
     "deployment": "Deployment setting",
     "person": "Each person",
     "accounts": "Accounts & roles",
+    "assistants": "Assistant access",
     "unavailable": "Not available yet",
     "session-limits": "Session limits, above",
     "second-factor": "Second sign-in factor, above",
@@ -51,7 +53,7 @@ SETTINGS_MODULE = "config.settings"
 # says so and names the file. Whoever changes either file in this repository checks each fact
 # against it and updates the value (tests/test_security_settings.py prints it).
 RELEASE_FILES = ("config/settings.py", "config/logging.py")
-RELEASE_SETTINGS_SHA256 = "ee7d93581dab7851b668cf431b3a2e42f402e4b15e4ec2fcded751c5d5e8aef0"
+RELEASE_SETTINGS_SHA256 = "5598049bcf3b5bc508be6fed24cd517c8e7d8e3620c463b6e25feda6eba0c254"
 RELEASE_LOGGING_SHA256 = "ca4aaff0aa4cc877d50260cad2bbd5918b5cfbf88d26cbaa5b50e4e888e99fe0"
 MODULE = "settings module"
 FILES = (MODULE, *RELEASE_FILES)
@@ -100,6 +102,7 @@ RELEASE = {
             "core.request_logging.RequestLogMiddleware",
             "core.request_limits.RequestBodyLimitMiddleware",
             "core.access.AccessRecordMiddleware",
+            "assistants.middleware.ProtocolBoundaryMiddleware",
             "django.middleware.security.SecurityMiddleware",
             "whitenoise.middleware.WhiteNoiseMiddleware",
             "django.contrib.sessions.middleware.SessionMiddleware",
@@ -1018,7 +1021,10 @@ def _records(facts):
             "Kept out of",
             "Email, logs and audit details",
             "release",
-            "Email notices name a record's number only. The request log and the sign-in log "
+            "Report emails give the laboratory, accession number, client reference if supplied "
+            "and a portal link. They add no results, animal names, owner names or PDF; the "
+            "client reference is sent as recorded, so it should hold no personal details. "
+            "The request log and the sign-in log "
             "hold no record content, typed sign-in name or password. A file's audit details "
             "hold its size, type and checksum, never its name.",
         ),
@@ -1069,6 +1075,46 @@ def _connection(facts):
     )
     facts.append(
         _fact("content-security-policy", "Content security policy", ["MIDDLEWARE"], _policy)
+    )
+    facts.append(_fact("assistant-access", "Assistant access", ["MIDDLEWARE"], _assistants))
+
+
+def _assistants():
+    """Whether assistant access is on and who last switched it, whoever edited it since."""
+    from assistants.base import current_policy, origin
+    from assistants.policy import POLICY_ACTION
+
+    from .models import AuditEvent
+
+    policy = current_policy()
+    event = (
+        AuditEvent.objects.filter(
+            action=POLICY_ACTION,
+            object_type="assistants.policy",
+            object_id="1",
+            before__is_enabled=not policy.is_enabled,
+            after__is_enabled=policy.is_enabled,
+        )
+        .select_related("actor")
+        .order_by("-occurred_at", "-id")
+        .first()
+    )
+    if event:
+        who = event.actor.get_full_name() or event.actor.get_username()
+        when = timezone.localtime(event.occurred_at).strftime("%Y-%m-%d %H:%M")
+        note = f"{'Turned on' if policy.is_enabled else 'Turned off'} by {who} on {when}."
+    elif policy.is_enabled:
+        note = "The laboratory has turned assistant access on."
+    else:
+        note = "No administrator has turned assistant access on."
+    if policy.is_enabled and not origin():
+        note += " Nobody can connect until PUBLIC_URL is the laboratory's HTTPS address."
+    return Fact(
+        "assistant-access",
+        "Assistant access",
+        "On" if policy.is_enabled else "Off",
+        "assistants",
+        note,
     )
 
 

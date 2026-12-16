@@ -111,6 +111,8 @@
       if (field && field.tagName === "FIELDSET") {
         field = field.querySelector("input, select, textarea");
       }
+      // A row refresh can name its next field. Native autofocus ran while it was disabled.
+      field = field || content.querySelector("[autofocus]:enabled:not([type=hidden])");
       field = field || content.querySelector("input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])");
       if (field && field.tomselect) {
         field = field.tomselect.focus_node;

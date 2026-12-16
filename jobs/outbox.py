@@ -49,7 +49,7 @@ from django.core.mail import EmailMessage
 from django.db import connection, transaction
 from django.utils import timezone
 
-from .locks import is_lock_unavailable
+from .locks import AccessBusy, is_lock_unavailable
 from .models import Notice, NoticeStatus, NotSentReason
 from .registry import notice_handler
 
@@ -114,14 +114,26 @@ def mail_enabled():
 def record(*, recipient, topic, object_id, reference, events, data=None):
     """Record a notice in the current transaction (the change that raises it): waiting, or Not
     sent when email is off."""
+    return record_many(
+        recipients=[recipient],
+        topic=topic,
+        object_id=object_id,
+        reference=reference,
+        events=events,
+        data=data,
+    )[0]
+
+
+def record_many(*, recipients, topic, object_id, reference, events, data=None, suppress=False):
+    """Record one notice per recipient in input order, in one insert for the same change.
+    For contact-only report notices, the reports app links the contact instead of an account."""
     if not connection.in_atomic_block:
         raise RuntimeError("Record a notice in the transaction of the change that raises it.")
     if not events:
         raise ValueError("A notice needs at least one event.")
     now = timezone.now()
-    off = not mail_enabled()
-    return Notice.objects.create(
-        recipient=recipient,
+    off = suppress or not mail_enabled()
+    values = dict(
         topic=topic,
         object_id=object_id,
         reference=reference,
@@ -131,6 +143,9 @@ def record(*, recipient, topic, object_id, reference, events, data=None):
         status=NoticeStatus.NOT_SENT if off else NoticeStatus.WAITING,
         not_sent_reason=NotSentReason.MAIL_OFF if off else "",
         last_attempt_at=now if off else None,
+    )
+    return Notice.objects.bulk_create(
+        Notice(recipient=recipient, **values) for recipient in recipients
     )
 
 
@@ -349,7 +364,7 @@ def attempt(pk, now=None):
             notice = found.first()
             if notice is None:
                 return "skipped"
-            if is_lock_unavailable(exc):
+            if isinstance(exc, AccessBusy) or is_lock_unavailable(exc):
                 notice.next_attempt_at = _clock(now) + BUSY_DELAY
                 notice.save(update_fields=["next_attempt_at"])
                 return "busy"

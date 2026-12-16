@@ -11,6 +11,7 @@ import pytest
 from django.contrib.auth.models import Permission
 from django.core.management import call_command
 from django.db import DatabaseError, connection
+from django.db.migrations.executor import MigrationExecutor
 
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.conftest import PASSWORD
@@ -53,7 +54,13 @@ def demo_env(monkeypatch):
 
 
 def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(restore):
-    assert applied()[-2:] == ["0003_review_and_completion", "0004_review_database_rules"]
+    assert applied()[-5:] == [
+        "0003_review_and_completion",
+        "0004_review_database_rules",
+        "0005_titre_results",
+        "0006_calculated_results",
+        "0007_critical_results",
+    ]
     migrate([BEFORE_REVIEW])
     assert applied()[-1] == BEFORE_REVIEW[1]
     assert not REVIEW_TABLES & set(connection.introspection.table_names())
@@ -71,7 +78,10 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     # records no completion (those rows are this item's: emptied as reset_demo empties them, before
     # the item's migrations are taken down). Its audit trail is the one the upgrade reads.
     with monkeypatch.context() as before:
+        before.setattr("catalog.demo_intervals.DEMO_CRITICAL", {})
         before.setattr("results.review_seed.seed_reviews", lambda ctx: 0)
+        before.setattr("results.titre_seed.seed_titre", lambda ctx, **actors: None)
+        before.setattr("results.calculation_seed.seed_calculation", lambda ctx, **actors: None)
         before.setattr("core.management.commands.seed_demo.DEMO_CAPABILITIES", {})
         call_command("seed_demo", verbosity=0, stdout=StringIO())
     with connection.cursor() as cursor:
@@ -83,13 +93,19 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
         .values_list("pk", flat=True)
     )
     assert len(complete) == 2  # the chemistry profile and the heartworm antigen
-    results_before = list(Result.objects.order_by("pk").values())
+    # This release predates the nullable/defaulted titre fields.
+    old = MigrationExecutor(connection).loader.project_state([BEFORE_REVIEW]).apps
+    prior_result = old.get_model("results", "Result")
+    results_before = list(prior_result.objects.order_by("pk").values())
     orders_before = list(OrderedTest.objects.order_by("pk").values())
     events_before = AuditEvent.objects.count()
 
     migrate()
 
-    assert list(Result.objects.order_by("pk").values()) == results_before
+    assert list(prior_result.objects.order_by("pk").values()) == results_before
+    assert not Result.objects.exclude(
+        titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
+    ).exists()
     assert list(OrderedTest.objects.order_by("pk").values()) == orders_before
     assert AuditEvent.objects.count() == events_before
     for pk in complete:
@@ -110,6 +126,8 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     assert not permission.user_set.exists()
 
     # Reversing is refused while a completion is kept, and every migration stays applied.
+    # Take down the later titre migration first so this targets the review guard.
+    migrate([("results", "0004_review_database_rules")])
     kept = applied()
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([BEFORE_REVIEW])
@@ -124,3 +142,5 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     assert Review.objects.filter(decision="accepted").count() == 1
     assert Review.objects.filter(decision="returned").count() == 1
     assert permission.user_set.count() == 2
+    assert Result.objects.filter(kind="titre", is_demo=True).count() == 1
+    assert Result.objects.filter(calculation__isnull=False, is_demo=True).count() == 1

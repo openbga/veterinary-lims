@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import review_views, views
+from . import call_views, review_views, views
 
 app_name = "results"
 
@@ -14,4 +14,12 @@ urlpatterns = [
     path("orders/<int:pk>/review/", review_views.review, name="review"),
     path("review/", review_views.review_queue_page, name="review-queue"),
     path("returned/", review_views.returned_page, name="returned"),
+    path("critical/", call_views.critical_results, name="critical-results"),
+    path("accessions/<int:pk>/calls/", call_views.call_log, name="call-log"),
+    path("accessions/<int:pk>/calls/new/", call_views.call_form, name="record-call"),
+    path(
+        "accessions/<int:pk>/calls/<int:call_id>/correct/",
+        call_views.call_form,
+        name="correct-call",
+    ),
 ]

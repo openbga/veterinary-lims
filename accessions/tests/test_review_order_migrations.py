@@ -23,7 +23,12 @@ from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
 from .conftest import PASSWORD
-from .migration_helpers import BEFORE_FIELDS, current_receipt_columns, order_panel_column
+from .migration_helpers import (
+    BEFORE_FIELDS,
+    before_official_forms,
+    current_receipt_columns,
+    order_panel_column,
+)
 
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
@@ -127,6 +132,9 @@ def seed_previous_release(target, monkeypatch):
             outside_rule=bool(values.get("outside_reason")),
             **values,
         )
+        # The 0005 historical model predates both the add-on request and that property.
+        assert row.requested_by != "add_on"
+        row.is_add_on = False
         before = orders.audited(row)
         record_event(actor=actor, action="orderedtest.ordered", obj=row, after=before)
         if then is not None:  # The release's one withdrawn order.
@@ -146,7 +154,7 @@ def seed_previous_release(target, monkeypatch):
             )
         return row
 
-    with monkeypatch.context() as previous:
+    with before_official_forms(), monkeypatch.context() as previous:
         previous.setattr(seed, "seed_derived_specimens", lambda *_: None)
         previous.setattr(specimen_seed, "add_specimen", add_received)
         # Ruled (26): these releases had no review; the independent review item's reading of what
@@ -223,7 +231,8 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     ]
     with connection.cursor() as cursor:
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
-        assert "group_id" not in {c.name for c in columns}
+        names = {c.name for c in columns}
+        assert "group_id" not in names and "amended_name" not in names
     before = rows(*historical_models, TestRevision, AuditEvent)
     assert all(before.values())
     assert demo.is_sealed(Lab.objects.get())
@@ -234,6 +243,7 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     assert not Subject.objects.filter(group_id__isnull=False).exists()
+    assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert ORDER_TABLE in MigrationRecorder(connection).applied_migrations()
     assert ORDER_RULES in MigrationRecorder(connection).applied_migrations()
     assert rows(*historical_models, TestRevision, AuditEvent) == before
@@ -422,6 +432,17 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     )
     assert (surviving_order.exists(), surviving_history.exists()) == (False, False)
     # Ruled (derived-specimens): six original orders and the separately seeded derived order.
-    assert OrderedTest.objects.filter(specimen__parent__isnull=True).count() == 6
-    assert OrderedTest.objects.count() == 7
-    assert AuditEvent.objects.filter(action="orderedtest.ordered").count() == 7
+    original = OrderedTest.objects.exclude(test__code__in=["DEMO-TITRE", "DEMO-CALC"])
+    assert original.filter(specimen__parent__isnull=True).count() == 6
+    assert original.count() == 7
+    calculation = OrderedTest.objects.get(test__code="DEMO-CALC")
+    assert (
+        AuditEvent.objects.filter(
+            action="orderedtest.ordered", object_id=str(calculation.pk)
+        ).count()
+        == 1
+    )
+    titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
+    events = AuditEvent.objects.filter(action="orderedtest.ordered")
+    assert events.exclude(object_id__in=[str(titre.pk), str(calculation.pk)]).count() == 7
+    assert events.filter(object_id=str(titre.pk)).count() == 1

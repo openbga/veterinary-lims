@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: Record a change for What's new and CHANGELOG.md in OpenBGA Veterinary LIMS. Every change that users, deployers or integrators can observe adds one entry file in changelog.d/ in the same change and regenerates CHANGELOG.md. Covers when an entry is needed, the file format, how to rate impact, how to word it, the regenerate and check commands, and how to move hand edits of CHANGELOG.md into entry files. Use it whenever you finish a feature, fix, removal, security fix, migration, setting, dependency or upgrade step, before you commit or open a pull request, and whenever the changelog check fails in CI.
+description: Record a change for What's new and CHANGELOG.md in OpenBGA Veterinary LIMS. Every change that users, deployers or integrators can observe adds one entry file in changelog.d/ in the same change and regenerates CHANGELOG.md. Covers when an entry is needed, the file format, how to rate impact, how to word it, the regenerate and check commands, and how to move hand edits of CHANGELOG.md into entry files. Use it whenever you finish a feature, fix, removal, security fix, migration, setting, dependency or upgrade step, before you commit or open a pull request, and when a local or release check fails.
 ---
 
 # Record a change
@@ -21,11 +21,10 @@ conflict. `CHANGELOG.md` is generated and never edited by hand. The parser and t
 | Security fix or hardening | Yes |
 | Migration, new setting or environment variable, management command, dependency, Docker or Render change, upgrade step | Yes, with `## Technical notes` |
 | Refactor, tests, CI, agent instructions, contributor and internal docs, roadmap | No |
-| Page help under `docs/pages/` | With the page change it describes. The CI check counts `docs/pages/` as application source, so a help-only pull request needs an entry or the `no-changelog` label |
+| Page help under `docs/pages/` | With the page change it describes. The release check counts `docs/pages/` as application source |
 
-If a pull request changes application source but has no observable effect, explain why and
-request the `no-changelog` label. One coherent change is usually one entry. A pull request that delivers
-separate capabilities may add one entry for each.
+Explain internal-only changes in the PR. The `no-changelog` label is a release-only
+exemption. Write one entry per distinct capability.
 
 ## The file
 

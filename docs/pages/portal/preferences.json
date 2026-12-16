@@ -1,0 +1,74 @@
+{
+  "id": "portal-preferences",
+  "routes": [
+    "portal_reports:preferences"
+  ],
+  "title": "Preferences",
+  "purpose": "Choose whether this portal account receives an email when a new version of a report is ready.",
+  "summary": "Turn emails about new reports on or off for your own portal account. Your choice leaves access to reports unchanged.",
+  "tasks": [
+    {
+      "title": "Stop report emails",
+      "steps": [
+        "Clear [[Email me when a report is ready]].",
+        "Select [[Save preferences]]."
+      ]
+    },
+    {
+      "title": "Get report emails again",
+      "steps": [
+        "Check [[Email me when a report is ready]].",
+        "Select [[Save preferences]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Report emails are on by default. Sign in to read the report. The email contains no results or PDF.",
+    "The laboratory can also list you as a Results and reports contact. Ask the laboratory to update that contact if you still receive emails.",
+    "This choice leaves security emails unchanged.",
+    "If you see [[Email is off]], you can still save your choice. The laboratory is not sending report emails.",
+    "An amendment email tells you the report changed. Open the report to see the reason and the changes."
+  ],
+  "sections": [
+    {
+      "title": "Report emails",
+      "items": [
+        {
+          "label": "Email me when a report is ready",
+          "description": "Checked by default. You can receive an email at your account address for each new preliminary, final or amended version your account may read. The laboratory checks your access, preference and address again before sending. Turning emails back on does not send missed notices."
+        },
+        {
+          "label": "What the email includes",
+          "description": "The laboratory, the accession number, your reference if supplied and a link to the submission in the portal. Sign in to read the report. The link grants no access. Each address gets one notice per version even if a contact and an account share it."
+        },
+        {
+          "label": "Email is off",
+          "description": "Shown when the laboratory has disabled outgoing email or this is the demonstration. A notice recorded while email is off stays unsent."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Save preferences",
+          "description": "Only active portal accounts may change their own choice. The laboratory records the change and you return to Home. Change the checkbox before saving. If someone saved a change since you opened this page, your input stays on screen. Reopen Preferences to compare before saving again."
+        },
+        {
+          "label": "Cancel",
+          "description": "Close without saving. If you opened Preferences directly, return to Home."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "reports/portal_urls.py",
+    "reports/notice_views.py",
+    "reports/notice_preferences.py",
+    "reports/notices.py",
+    "reports/models.py",
+    "reports/templates/reports/portal/preferences.html",
+    "clients/portal.py",
+    "jobs/outbox.py"
+  ]
+}

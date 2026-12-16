@@ -5,15 +5,24 @@
     "catalog:component-edit"
   ],
   "title": "Component form",
-  "purpose": "Add a component to a test, or change a component's name, unit, decimal places, print order and whether it is active.",
-  "summary": "Add a line a test's result reports, or change one. Each saved change freezes the test's next revision. Only Laboratory supervisors and Administrators can open this form.",
+  "purpose": "Add or change a test component, including its reporting settings, print order and status.",
+  "summary": "Add or change a component, including the formula for a calculated numeric result. Laboratory supervisors and Administrators can use this form.",
   "tasks": [
     {
       "title": "Add a numeric component",
       "steps": [
         "Enter the [[Name]] and a [[Code]] such as WBC, and set [[Result kind]] to Numeric.",
-        "Choose a [[Unit]] and enter the [[Decimal places]].",
+        "Choose a [[Unit]] if needed and enter the [[Decimal places]].",
         "Select [[Add component]]. You return to the test's page."
+      ]
+    },
+    {
+      "title": "Calculate a result from two inputs",
+      "steps": [
+        "Add the numeric inputs to this test first.",
+        "Add another numeric component and set its [[Decimal places]] and optional [[Unit]].",
+        "Choose the [[Operation]], [[Rounding]], [[First input]] and [[Second input]].",
+        "Select [[Add component]] and check the formula on the test page."
       ]
     },
     {
@@ -24,22 +33,25 @@
       ]
     },
     {
-      "title": "Change a component",
+      "title": "Set up a titre line",
       "steps": [
-        "On the test's page, select the component's name.",
-        "Change the details, write the [[Reason for change]] and select [[Save changes]]."
+        "Enter the [[Name]] and [[Code]] and choose Titre under [[Result kind]].",
+        "Enter your laboratory's [[Dilution series]] in increasing order, with a space between dilutions.",
+        "In [[Species cutoffs]], give one species code per line followed by the last negative and first positive dilutions. Leave this blank to report values without interpretation.",
+        "Select [[Add component]]."
       ]
     },
     {
-      "title": "Retire a component",
+      "title": "Change or retire a component",
       "steps": [
-        "Open the component, clear [[Active]], write the reason and select [[Save changes]]. Results entered against it keep it."
+        "On the test's page, select the component's name.",
+        "Change the details or clear [[Active]] to retire it. Write the [[Reason for change]] and select [[Save changes]]."
       ]
     }
   ],
   "good_to_know": [
     "A component's code, result kind and choice list never change once saved. To change a kind or list, retire the component and add another.",
-    "Every saved change freezes the test's next revision, which becomes the one in force. Revisions are never changed or deleted.",
+    "Each order keeps its original formula, inputs and rounding rule. Changing the formula affects future orders.",
     "A numeric result needs decimal places and may have a unit. A choice result needs a choice list. A text result needs neither.",
     "A retired test cannot get new components, and its components cannot be reactivated until the test is active again. They can still be corrected.",
     "A saved change needs a reason and at least one changed detail. If someone else changed the component after you opened the form, saving is refused."
@@ -48,7 +60,7 @@
     {
       "title": "Fields",
       "paragraphs": [
-        "The form is grouped as Component, Numeric results, Choice results and, when editing, Status and Change record. A component has no page of its own: saving returns to the test's page. A component's test never changes. When adding, the page says to fill in a unit and decimal places for a numeric result, or a choice list for a choice result, and that a text result needs neither. When editing, it shows the code with the line A component's code, result kind and choice list never change."
+        "Choose the result kind when you add a component. Fill in the section for that kind. A text result needs only the component details. Saving returns to the test's page."
       ],
       "items": [
         {
@@ -61,7 +73,7 @@
         },
         {
           "label": "Result kind",
-          "description": "What the result is: Numeric, Choice from a list or Text. Chosen when adding. When editing it is shown and cannot be changed (A component's result kind never changes.), and the database refuses a change too. Retire the component and add another instead."
+          "description": "Choose Numeric, Choice from a list, Text or Titre. Once saved, the result kind stays fixed. To change it, retire this component and add another."
         },
         {
           "label": "Print order",
@@ -80,12 +92,46 @@
           "description": "Choice results only; required for them. The choices are active choice lists. When editing it is shown and cannot be changed (A component's choice list never changes.). Any other kind refuses a list with Only a choice result has a choice list; a choice result without one is refused with Choose the list a choice result is chosen from."
         },
         {
+          "label": "Dilution series",
+          "description": "Required for a titre. Enter each reported dilution once in increasing order, separated by spaces. Use 1: followed by a whole number from 1 to 12 digits, without leading zeros. The ordered test keeps this series for entry and corrections."
+        },
+        {
+          "label": "Species cutoffs",
+          "description": "Optional for a titre. Use the laboratory's own rules. Enter the species code, last negative dilution and first positive dilution, separated by spaces. Both limits are inclusive. Dilutions between them are suspect. Each new code must name an active species. Use one line per species. Earlier orders keep their own rules. No rules come with a new laboratory. Demonstration settings are invented."
+        },
+        {
           "label": "Active",
           "description": "Edit only; a new component is active. Clear it to retire the component: results entered against it keep it, and orders made from now on do not report it. Reactivating a component of a retired test is refused with This test is retired. Reactivate it before adding or reactivating its components. Another active component of the test with the same name also refuses a reactivation."
         },
         {
           "label": "Reason for change",
           "description": "Edit only, required. Kept with the change in the test's history, and with the revision the change freezes. Saving without it is refused with A reason is required. Adding a component asks for none."
+        }
+      ]
+    },
+    {
+      "title": "Calculated numeric results",
+      "paragraphs": [
+        "For manual entry, leave all four choices blank. To calculate the line automatically, choose all four. Changing or removing a calculation takes effect on new orders. The test must still have the same revision when you save a formula. Reload and check the inputs if another change intervened.",
+        "Both inputs must be active numeric components of the same test. Either can itself be calculated. A calculation cannot use its own result, even through other lines. Before retiring an input, change or retire the calculations that use it. Reactivating a calculation requires active inputs.",
+        "The calculation uses the numbers as reported. No unit conversion takes place. Check the units of a product or ratio yourself. A sum or difference requires the same unit on both inputs and the result, or no unit on all three."
+      ],
+      "items": [
+        {
+          "label": "Operation",
+          "description": "Sum adds the two inputs. Difference subtracts the second from the first. Product multiplies them. Ratio divides the first by the second."
+        },
+        {
+          "label": "Rounding",
+          "description": "The result rounds to the chosen decimal places. For exact ties, Half to even chooses the nearest even last digit. Half away from zero chooses the larger magnitude. At two decimal places, 0.625 becomes 0.62 or 0.63 respectively."
+        },
+        {
+          "label": "First input",
+          "description": "Choose the first component by code and name. For a ratio, this is the numerator."
+        },
+        {
+          "label": "Second input",
+          "description": "Choose the second component. For a ratio, this is the divisor. A zero divisor gives Not done with a reason."
         }
       ]
     },
@@ -106,7 +152,7 @@
         },
         {
           "label": "Revision made",
-          "description": "The revision holds the test's active components, so adding, renaming, re-ordering, changing the unit or decimal places of, retiring or reactivating a component freezes the next revision. A change to a component that is retired and stays retired alters nothing a revision holds, so it makes none, and the message says so."
+          "description": "Adding, retiring or reactivating a component, or changing an active component's name, print order, unit, decimal places, calculation, titre series or cutoffs, makes a new revision. An edit to a component that stays retired makes none."
         },
         {
           "label": "Test retired notice",
@@ -143,6 +189,12 @@
     "catalog/permissions.py",
     "catalog/migrations/0004_test_catalog_rules.py",
     "catalog/templates/catalog/component_form.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "catalog/titres.py",
+    "catalog/migrations/0009_titre_settings.py",
+    "catalog/calculations.py",
+    "catalog/migrations/0010_calculation_settings.py",
+    "catalog/tests/test_calculations.py",
+    "results/calculations.py"
   ]
 }

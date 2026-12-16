@@ -1,0 +1,106 @@
+{
+  "id": "conditions-notification",
+  "routes": [
+    "conditions:notification-record",
+    "conditions:notification-correct"
+  ],
+  "title": "Record or correct a notification",
+  "purpose": "Supervisors and administrators document a notification already made through the laboratory’s own channel or correct the record of it.",
+  "summary": "Supervisors and administrators document a notification already made through the laboratory’s own channel or correct the record of it.",
+  "tasks": [
+    {
+      "title": "Record who contacted whom",
+      "steps": [
+        "Check [[Authority notified]]. Enter [[Person reached]], [[Notified by]] and [[Channel]].",
+        "Enter [[Time notified]], [[Case class]] and [[Follow-up]].",
+        "Select [[Record notification]]."
+      ]
+    },
+    {
+      "title": "Correct a mistake",
+      "steps": [
+        "Change the inaccurate details and enter [[Reason for the change]].",
+        "Select [[Correct notification]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Saving sends nothing. Your signed-in account and the time you save are recorded separately.",
+    "The contact may have happened before software review. A future contact cannot be recorded.",
+    "If someone else saves first, compare the new entry before trying again."
+  ],
+  "sections": [
+    {
+      "title": "Prior notification",
+      "items": [
+        {
+          "label": "Authority notified",
+          "description": "Required, up to 160 characters. Starts with the office specified by the matched revision. Record the office actually notified."
+        },
+        {
+          "label": "Person reached",
+          "description": "Required, up to 120 characters. Identify the recipient without adding unnecessary contact details."
+        },
+        {
+          "label": "Notified by",
+          "description": "Required, up to 120 characters. Enter who made the notification, even if someone else is entering the record."
+        },
+        {
+          "label": "Channel",
+          "description": "Required, up to 80 characters. Enter the method actually used."
+        },
+        {
+          "label": "Time notified",
+          "description": "Required. Enter the date and time in the laboratory’s time zone. A future, missing or ambiguous local time is refused. Leaving the displayed time unchanged during correction keeps the original instant."
+        },
+        {
+          "label": "Case class",
+          "description": "Required, up to 80 characters. Record the class assigned to this case by the laboratory."
+        },
+        {
+          "label": "Follow-up",
+          "description": "Required, up to 2,000 characters. Give the next step or state that none is planned."
+        }
+      ]
+    },
+    {
+      "title": "Save or leave",
+      "items": [
+        {
+          "label": "Record notification",
+          "description": "Available on a current match without an entry in effect. A successful save removes it from Pending and Overdue."
+        },
+        {
+          "label": "Correct notification",
+          "description": "Starts with the current details and saves a replacement. Keeps the original entry in History."
+        },
+        {
+          "label": "Reason for the change",
+          "description": "Required only for correction, up to 2,000 characters. Keep names and contact details out of the reason."
+        },
+        {
+          "label": "Cancel",
+          "description": "Cancellation of the accession makes the match read-only. If the record changes while the form is open, the page keeps what you entered and refuses the save. Reload the record and compare before trying again. Cancel leaves without saving."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/migrations/0002_cancelled_accessions.py",
+    "conditions/templates/conditions/form.html"
+  ]
+}

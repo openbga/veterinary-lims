@@ -47,6 +47,7 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from catalog.official_forms import keep_spaces
 from labels import fonts, pdf_settings
 from labels.render import _fixed
 
@@ -202,6 +203,13 @@ def _story(content, release, styles, width):
     if contact:
         story.append(Paragraph(markup(contact), styles["body"]))
     story.append(Spacer(0, 8))
+    if amendment := content.get("amendment"):
+        story.append(Paragraph(markup(f"Amendment to report {amendment['base']}"), styles["title"]))
+        story.append(Paragraph(markup(f"Reason: {amendment['reason']}"), styles["body"]))
+        story.append(Paragraph("What changed", styles["h2"]))
+        for item in amendment["changes"]:
+            story.append(Paragraph(markup(item), styles["body"]))
+        story.append(Spacer(0, 8))
     story.append(
         Paragraph(markup(f"{KIND_TITLES[release['kind']]} {release['code']}"), styles["title"])
     )
@@ -440,6 +448,11 @@ def _story(content, release, styles, width):
 
 def _test(test, styles, width):
     title = [Paragraph(markup(f"{test['name']} ({test['code']})"), styles["h3"])]
+    if form := test.get("official_form"):
+        label = (
+            f"Official form {form['number']} · edition {form['edition']} · serial {form['serial']}"
+        )
+        title.append(Paragraph(keep_spaces(markup(label)), styles["small"]))
     if test.get("panel"):
         title.append(Paragraph(markup(panel_of(test)), styles["small"]))
     if test["state"] != "reviewed":

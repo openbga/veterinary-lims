@@ -182,7 +182,7 @@ def test_review_affected_help_drawers_describe_the_fields(staff, clinic, north, 
         assert label in operator_help(response)
 
 
-def test_review_current_form_help_describes_the_site_on_the_report(staff, clinic, accession):
+def test_review_current_form_help_says_released_reports_keep_the_premises(staff, clinic, accession):
     receipt = staff.get(receive_url(clinic))
     correction = page(staff, "accessions:correct", accession.pk)
     assert receipt.status_code == 200
@@ -191,7 +191,8 @@ def test_review_current_form_help_describes_the_site_on_the_report(staff, clinic
         assert escape(field_help) in markup(response)
         help_text = operator_help(response)
         assert "For a group, the report keeps the details recorded at receipt." in help_text
-        assert "For other submissions it prints the site as it reads at release." in help_text
+        # Official form fields: each released report keeps the premises as it read at release.
+        assert "PIN and LID as they appeared at release" in help_text
         assert "The report prints" not in field_help, field_help
 
 

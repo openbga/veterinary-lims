@@ -112,7 +112,7 @@
         },
         {
           "label": "Records and history",
-          "description": "Change history, Access records, Kept out of."
+          "description": "Change history, Access records, Kept out of. A report email includes the laboratory, accession number, client reference if supplied and a portal link. It contains no results, animal or owner names, or PDF."
         },
         {
           "label": "Connection",
@@ -151,6 +151,7 @@
     "templates/core/_contacts_panel.html",
     "accounts/single_sign_on.py",
     "accounts/models.py",
-    "config/settings.py"
+    "config/settings.py",
+    "reports/notices.py"
   ]
 }

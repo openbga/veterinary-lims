@@ -17,8 +17,12 @@ from accessions.models import Accession, Priority
 from accessions.order_selectors import open_orders
 from accounts.models import User
 from core.models import AuditEvent
-from jobs.models import Notice, NoticeStatus
+from indicators.seed import REFERENCES as INDICATOR_REFERENCES
+from jobs.models import Notice, NoticeStatus, NotSentReason
 from jobs.outbox import MAX_ATTEMPTS
+from reports.models import ReportNoticeRoute, ReportVersion
+from reports.notices import READY, TOPIC
+from reports.portal import portal_readers
 
 DEMO_PASSWORD = "synthetic-test-password-only"
 
@@ -34,7 +38,7 @@ def _check_seed(moment, zone):
             order.days_waiting == (day - order.accession.received_at.astimezone(zone).date()).days
         )
 
-    (notice,) = Notice.objects.select_related("recipient")
+    (notice,) = Notice.objects.exclude(topic=TOPIC).select_related("recipient")
     assert notice.status == NoticeStatus.FAILED
     assert notice.attempts == MAX_ATTEMPTS
     assert notice.created_at == notice.last_attempt_at == moment
@@ -48,6 +52,36 @@ def _check_seed(moment, zone):
     assert set(notice.data) == {"at", "by"}
     assert datetime.fromisoformat(notice.data["at"]) == moment
     assert notice.data["by"] == "self"
+    # The two versions of the practice's report and both farm versions each
+    # reach one portal account and one contact. Neither path tries to send during seeding.
+    dated = Q(accession__client_reference__in=INDICATOR_REFERENCES)
+    published = ReportVersion.objects.exclude(dated)
+    assert published.filter(amendment__isnull=True).count() == 3
+    assert published.filter(amendment__isnull=False).count() == 1
+    assert Notice.objects.filter(topic=TOPIC).count() == 8
+    # The two historical SOUTH submissions have no eligible readers or Results contacts.
+    examples = ReportVersion.objects.filter(dated)
+    assert examples.filter(amendment__isnull=True).count() == 2
+    assert examples.filter(amendment__isnull=False).count() == 2
+    for version in examples.select_related("accession"):
+        assert version.accession.submitter_site.code == "SOUTH"
+        assert not portal_readers(version.accession).exists()
+        assert not Notice.objects.filter(topic=TOPIC, object_id=version.pk).exists()
+        assert not ReportNoticeRoute.objects.filter(version=version).exists()
+    for version in published.select_related("accession"):
+        account, contact = Notice.objects.filter(topic=TOPIC, object_id=version.pk).order_by("pk")
+        for row in (account, contact):
+            assert row.status == NoticeStatus.NOT_SENT
+            assert row.not_sent_reason == NotSentReason.MAIL_OFF
+            assert row.attempts == 0 and row.sent_at is None
+            assert row.created_at == row.last_attempt_at == moment
+            assert row.reference == version.accession.number
+            assert row.events == [READY] and row.data == {}
+        routes = ReportNoticeRoute.objects.filter(version=version)
+        assert routes.get(notice=account).account_id == account.recipient_id
+        assert account.recipient.client_id == version.accession.submitter_id
+        assert routes.get(notice=contact).contact.client_id == version.accession.submitter_id
+        assert contact.recipient_id is None
     return orders, notice
 
 
@@ -93,12 +127,15 @@ def test_seed_twice_then_reset_at_lab_midnight(
     monkeypatch.setattr(timezone, "now", lambda: moment)
     with timezone.override(UTC):
         call_command("seed_demo", verbosity=0, stdout=stdout)
-        first_orders, first_notice = _check_seed(seed_at, zone)
+        first_orders, _ = _check_seed(seed_at, zone)
+        first_notices = list(Notice.objects.values_list("pk", "created_at"))
+        first_routes = list(ReportNoticeRoute.objects.order_by("pk").values())
         original_audit_ids = set(AuditEvent.objects.values_list("pk", flat=True))
 
         moment = reset_at - timedelta(seconds=1)
         call_command("seed_demo", verbosity=0, stdout=stdout)
-        assert list(Notice.objects.values_list("pk", "created_at")) == [(first_notice.pk, seed_at)]
+        assert list(Notice.objects.values_list("pk", "created_at")) == first_notices
+        assert list(ReportNoticeRoute.objects.order_by("pk").values()) == first_routes
         assert set(open_orders().values_list("pk", flat=True)) == {
             order.pk for order in first_orders
         }
@@ -116,6 +153,8 @@ def test_seed_twice_then_reset_at_lab_midnight(
     assert page.status_code == 200
     content = page.content.decode()
     assert "Account notice" in content
+    assert "Report ready" in content and "Not sent" in content
+    assert "8 in the last 7 days" in content
     assert notice.last_error in content
     for personal_value in (
         notice.recipient.username,

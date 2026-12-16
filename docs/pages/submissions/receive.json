@@ -1,0 +1,157 @@
+{
+  "id": "submissions-receive",
+  "routes": [
+    "submissions:receive"
+  ],
+  "title": "Receive request",
+  "purpose": "Compare the portal request with what arrived and open one accession.",
+  "summary": "Compare the portal request with what arrived and open one accession. Only Client services, Laboratory supervisors and Administrators can receive requests.",
+  "tasks": [
+    {
+      "title": "Compare a shipment",
+      "steps": [
+        "Read [[As submitted]] and [[Requested work]].",
+        "Under [[At receipt]], check the details and select [[How it came]] and [[Purpose of testing]].",
+        "Check each animal and specimen against what arrived."
+      ]
+    },
+    {
+      "title": "Match an animal",
+      "steps": [
+        "Enter a name, number or identifier and select [[Find animals]].",
+        "Choose the match under [[Animal record]], or select [[Record a new animal]]."
+      ]
+    },
+    {
+      "title": "Record a difference",
+      "steps": [
+        "Change the relevant fields and check the requested work.",
+        "Explain the change in [[Reason for differences]].",
+        "Select [[Receive request]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Matching an existing animal leaves its shared record unchanged.",
+    "Each request opens one accession. Staff make receipt decisions and place orders separately.",
+    "The original declaration and PDF stay as the sender submitted them."
+  ],
+  "sections": [
+    {
+      "title": "Compare with the request",
+      "items": [
+        {
+          "label": "As submitted, Requested work",
+          "description": "Read the original organization, site, reference and date, then the animals, identifiers, species, specimens, container counts and requested tests and panels, including their codes, versions and members."
+        },
+        {
+          "label": "Submitting site",
+          "description": "Choose an active site of the same organization or No site. A change affects which portal accounts may read the accession."
+        },
+        {
+          "label": "How it came, Purpose of testing",
+          "description": "Required. Choose the actual delivery route and the purpose of the requested work. The submitting organization is fixed and defaults as the organization to bill."
+        },
+        {
+          "label": "Reference",
+          "description": "Optional practice or client reference of up to 60 characters."
+        },
+        {
+          "label": "Collection date",
+          "description": "Required for the request. Use YYYY-MM-DD. It cannot follow today in the laboratory’s time zone."
+        },
+        {
+          "label": "Animal name",
+          "description": "Up to 80 characters. Give a name, an identifier or both."
+        },
+        {
+          "label": "Species",
+          "description": "Choose an active species for each animal. The species and specimen type determine the available tests and panels."
+        },
+        {
+          "label": "Identifier scheme, Identifier",
+          "description": "Optional pair. Choose the scheme used on the animal’s record and enter up to 60 characters with at least one letter or digit. Official animal identification numbers use 15 digits and microchips 9 to 15, with spaces allowed between digits."
+        },
+        {
+          "label": "Specimen type, Containers",
+          "description": "Choose an active specimen type. Enter a whole number of containers from 1 to 99 for this specimen. The default is one."
+        },
+        {
+          "label": "Show tests and panels",
+          "description": "Refresh the list after choosing a species and specimen type. Only active tests available for both appear. A panel appears only if all its tests qualify. An empty list means the laboratory currently offers no matching selection."
+        },
+        {
+          "label": "Tests and panels",
+          "description": "Choose one to 25 entries for each specimen. A test may appear only once, including through a panel. Each panel lists its members."
+        },
+        {
+          "label": "Add specimen for animal, Add animal",
+          "description": "Add a specimen to the named animal or add another animal with its own first specimen. Keep one to 12 animals, at least one specimen for each and no more than 22 specimens in all."
+        },
+        {
+          "label": "Remove specimen, Remove animal",
+          "description": "Remove a row from this form. Removing an animal also removes its specimen rows. You cannot remove the only remaining animal or the last specimen for an animal. The other row numbers stay the same."
+        },
+        {
+          "label": "Changed choices",
+          "description": "Check the highlighted fields if a record or catalog selection changed. Unavailable choices need to be selected again. If your session ends by a limit, sign back in and open the form to recover available entries in the same browser."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave without saving. If the dialog asks, keep editing or discard your changes."
+        }
+      ]
+    },
+    {
+      "title": "Match animals and receive",
+      "items": [
+        {
+          "label": "Find animals",
+          "description": "Search the active animals of this organization and species by name, number or identifier. The initial search uses the declared identifier or name. Narrow the search if more than 20 records match."
+        },
+        {
+          "label": "Animal record",
+          "description": "Required. Select a distinct existing record for each animal or Record a new animal. A duplicate identifier blocks creation. Check the matches or contact the laboratory staff who maintain the animal records."
+        },
+        {
+          "label": "Coolant on arrival, Container problems",
+          "description": "Choose the recorded coolant state for each specimen. Select any observed container problems, or leave the list empty."
+        },
+        {
+          "label": "Reason for differences",
+          "description": "Explain additions, omissions, changed details, different requested work or a mismatch with the chosen animal. Use up to 1,000 characters. The staff history keeps this reason. Leave out personal details."
+        },
+        {
+          "label": "Receive request",
+          "description": "Open the accession using the current account and time. Specimens await decisions and orders are separate. A concurrent receipt wins only once. If a choice changed, check the current details and try again. A refusal creates no records."
+        },
+        {
+          "label": "Access",
+          "description": "Only Client services, Laboratory supervisors and Administrators can open this page. They can see requests for all submitting organizations. The request number returns to the original. Submission requests opens the list."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "submissions/urls.py",
+    "submissions/views.py",
+    "submissions/selectors.py",
+    "submissions/models.py",
+    "submissions/tests/test_views.py",
+    "submissions/templates/submissions/form.html",
+    "submissions/forms.py",
+    "submissions/choices.py",
+    "submissions/declarations.py",
+    "submissions/services.py",
+    "submissions/tests/test_services.py",
+    "clients/portal.py",
+    "accounts/kept.py",
+    "animals/models.py",
+    "catalog/selectors.py",
+    "submissions/templates/submissions/_animals.html",
+    "submissions/comparison.py",
+    "accessions/services.py",
+    "accessions/specimens.py",
+    "animals/selectors.py"
+  ]
+}

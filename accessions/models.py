@@ -68,6 +68,7 @@ class Status(models.TextChoices):
     IN_PROGRESS = "in_progress", "In progress"
     PRELIMINARY = "preliminary", "Preliminary"
     FINAL = "final", "Final"
+    AMENDED = "amended", "Amended"
     CANCELLED = "cancelled", "Cancelled"
 
 
@@ -307,9 +308,8 @@ class Accession(models.Model):
 
     @property
     def is_reported(self):
-        """Whether a report version of it is released (Preliminary or Final): it is then not
-        cancelled."""
-        return self.status in (Status.PRELIMINARY, Status.FINAL)
+        """A released preliminary, final or amended version rules out cancellation."""
+        return self.status in (Status.PRELIMINARY, Status.FINAL, Status.AMENDED)
 
     @property
     def owner_shown(self):
@@ -337,6 +337,8 @@ class Subject(GroupSubjectFields):
         blank=True,
         related_name="subjects",
     )
+    # Null keeps the existing name lookup. An amendment can also deliberately clear a name.
+    amended_name = models.CharField(max_length=80, null=True, editable=False)
     species = models.ForeignKey("animals.Species", on_delete=models.PROTECT, related_name="+")
     breed = models.ForeignKey(
         "animals.Breed", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
@@ -418,6 +420,16 @@ class Subject(GroupSubjectFields):
         return f"{self.accession_id}/{self.sequence}"
 
     @property
+    def animal_name(self):
+        if self.amended_name is not None:
+            return self.amended_name
+        return self.animal.name if self.animal_id else ""
+
+    @property
+    def animal_label(self):
+        return self.animal_name or (self.animal.number if self.animal_id else "")
+
+    @property
     def breed_shown(self):
         return self.breed.name if self.breed_id else self.breed_text
 
@@ -460,5 +472,6 @@ class Subject(GroupSubjectFields):
 
 # Specimens and the laboratory's rejection reasons (the specimens item), and the tests ordered on
 # them (the order tests item).
+from .official_models import OfficialDeclaration, OfficialOrder  # noqa: E402, F401
 from .order_models import OrderedTest  # noqa: E402, F401
 from .specimen_models import RejectionReason, Specimen  # noqa: E402, F401

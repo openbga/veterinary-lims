@@ -33,11 +33,16 @@ from catalog.models import (
     TestRevision,
     Unit,
 )
+from catalog.tests.titre_migrations import before_titre_settings
 from core.models import AuditEvent
 
 from .test_review_revisions import change_component, change_test, wait_for_row_waiter, worker
 
 WAIT = 20
+# Reversing down to 0004's guard first reverses every later migration that stands on the
+# catalog, each after Django renders the project state. With every app's migrations that
+# takes longer than WAIT on a loaded runner, so the migrator gets this long to reach it.
+REACH = 120
 TEST_CATALOG_TABLES = [
     "catalog_test",
     "catalog_test_species",
@@ -530,11 +535,27 @@ def test_tc04_seed_demo_and_reset_demo_leave_every_test_at_its_newest(
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
     settings.MEDIA_ROOT = str(tmp_path)
     call_command("seed_demo", verbosity=0)
-    assert Test.objects.count() == 9 and points_at_newest() == []
+    assert (
+        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == 9
+        and points_at_newest() == []
+    )
+    assert Test.objects.get(code="DEMO-TITRE").components.get().kind == ResultKind.TITRE
+    assert (
+        Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
+        == "ratio"
+    )
     call_command("seed_demo", verbosity=0)
     assert points_at_newest() == []
     call_command("reset_demo", interactive=False, verbosity=0)
-    assert Test.objects.count() == 9 and points_at_newest() == []
+    assert (
+        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count() == 9
+        and points_at_newest() == []
+    )
+    assert Test.objects.get(code="DEMO-TITRE").components.get().kind == ResultKind.TITRE
+    assert (
+        Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
+        == "ratio"
+    )
 
 
 @pytest.mark.django_db(transaction=True)
@@ -548,10 +569,11 @@ def test_question_0004_applied_over_tests_written_at_0003_does_not_check_them(
     the older one until the test's next change. The services always point at the newest."""
     try:
         migrate([("catalog", "0003_test_catalog")])
-        test = lab_tests.create_test(
-            actor=keeper, code="AT0003", name="Written at 0003", section=serology,
-            specimen_types=[serum],
-        )  # fmt: skip
+        with before_titre_settings():
+            test = lab_tests.create_test(
+                actor=keeper, code="AT0003", name="Written at 0003", section=serology,
+                specimen_types=[serum],
+            )  # fmt: skip
         TestRevision.objects.create(test=test, number=2, content={}, created_by=keeper)
         migrate()
         assert "0004_test_catalog_rules" in applied()
@@ -961,7 +983,7 @@ def test_question_a_writer_queued_behind_0004s_guard_stops_the_way_down_at_0003(
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:
             reverse = pool.submit(down)
-            assert guard_passed.wait(WAIT)
+            assert guard_passed.wait(REACH)
             writer = pool.submit(write)
             deadline = time.monotonic() + WAIT
             waiting = False

@@ -25,6 +25,7 @@ from core.models import AuditEvent, Lab
 
 from .migration_helpers import current_subject_columns, specimen_at_specimen_schema
 from .specimens import test_specimen_upgrade
+from .test_check_derived_upgrade_from_main import RETENTION, RETENTION_LEAF
 
 CLIENTS_BEFORE = ("clients", "0002_database_rules")
 CLIENTS_PREMISES = ("clients", "0003_site_premises_numbers")
@@ -37,10 +38,31 @@ ACCESSIONS_PANEL_RULES = ("accessions", "0032_order_panel_rules")
 ACCESSIONS_GROUPS = ("accessions", "0052_group_subjects")
 ANIMAL_GROUPS = ("animals", "0006_animal_groups")
 ACCESSIONS_STATUSES = ("accessions", "0050_report_statuses")  # the release reports item
+ACCESSIONS_FORMS = ("accessions", "0057_official_forms")
 ACCESSIONS_DECIDED_INDEX = (
     "accessions",
     "0051_specimen_decided_at_index",
 )  # Ruled (26): the supervisor dashboard item
+ACCESSIONS_ADD_ON = ("accessions", "0053_add_on_tests")
+REPORTS_ADD_ON = ("reports", "0005_add_on_tests")
+ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
+# An empty merge migration with the accession guard joins 0052 and 0057.
+ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
+REPORTS_AMEND = ("reports", "0004_amended_reports")
+SUBMISSIONS = ("submissions", "0001_initial")
+REPORTS_NOTICES = ("reports", "0003_report_notices")
+# An empty merge migration joins the two reports leaves (0003 and 0012).
+REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
+# Another joins the amended reports item's 0004 to them.
+REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
+# Empty-but-guarded and empty merges join the add-on tests item (accessions 0053, reports 0005).
+ACCESSIONS_ADD_ON_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
+# The group subjects item (accessions 0052) joins them in 0060.
+ACCESSIONS_GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
+REPORTS_ADD_ON_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
+CUSTODY = ("custody", "0001_legal_cases")  # Ruled (34): depends on accessions 0051.
+# The monthly indicators' dated demonstration trigger depends on accessions 0030.
+TURNAROUND_DATED = ("turnaround", "0002_dated_demonstration")
 TEST_PASSWORD = "a-long-unique-passphrase-93"
 
 
@@ -216,8 +238,13 @@ def test_each_accession_guard_protects_records_and_history_in_its_own_phase(
 def test_site_guard_keeps_site_numbers_and_history_after_the_accession_fields_are_gone(
     restore_schema, cs, clinic, kept_in
 ):
-    # Neither accession premises nor group tables should still depend on the site columns.
-    migrate(ACCESSIONS_BEFORE, ("animals", "0005_species_and_breed_keep_their_ids"))
+    # Exercise the site guard after the site-dependent notices, accession fields and group
+    # tables are gone. Its refusal must preserve every migration and every recorded row.
+    migrate(
+        ACCESSIONS_BEFORE,
+        ("reports", "0002_report_rules"),
+        ("animals", "0005_species_and_breed_keep_their_ids"),
+    )
     if kept_in == "site":
         ClientSite.objects.create(
             client=clinic, name="Synthetic barn", kind="premises", location_identifier="ZZ1001"
@@ -261,6 +288,23 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        ACCESSIONS_ADD_ON_MERGE,
+        REPORTS_ADD_ON_MERGE,
+        REPORTS_ADD_ON,
+        ACCESSIONS_ADD_ON,
+        REPORTS_LEAF,
+        REPORTS_AMEND,
+        REPORTS_MERGE,
+        ("reports", "0012_official_forms"),
+        ACCESSIONS_LEAF,
+        ACCESSIONS_AMEND,
+        ACCESSIONS_FORMS,
+        SUBMISSIONS,
+        REPORTS_NOTICES,
+        RETENTION_LEAF,
+        RETENTION,
+        CUSTODY,
+        TURNAROUND_DATED,
         ACCESSIONS_GROUPS,
         ANIMAL_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
@@ -334,6 +378,22 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_ADD_ON_MERGE,
+        REPORTS_ADD_ON_MERGE,
+        REPORTS_ADD_ON,
+        ACCESSIONS_ADD_ON,
+        REPORTS_LEAF,
+        REPORTS_AMEND,
+        REPORTS_MERGE,
+        ("reports", "0012_official_forms"),
+        ACCESSIONS_LEAF,
+        ACCESSIONS_AMEND,
+        ACCESSIONS_FORMS,
+        SUBMISSIONS,
+        RETENTION_LEAF,
+        RETENTION,
+        CUSTODY,
+        TURNAROUND_DATED,
         ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
@@ -345,6 +405,22 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_ADD_ON_MERGE,
+        REPORTS_ADD_ON_MERGE,
+        REPORTS_ADD_ON,
+        ACCESSIONS_ADD_ON,
+        REPORTS_LEAF,
+        REPORTS_AMEND,
+        REPORTS_MERGE,
+        ("reports", "0012_official_forms"),
+        ACCESSIONS_LEAF,
+        ACCESSIONS_AMEND,
+        ACCESSIONS_FORMS,
+        SUBMISSIONS,
+        RETENTION_LEAF,
+        RETENTION,
+        CUSTODY,
+        TURNAROUND_DATED,
         ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
@@ -354,6 +430,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_RULE,
         ACCESSIONS_FIELD,
         CLIENTS_PREMISES,
+        REPORTS_NOTICES,
         ANIMAL_GROUPS,
     }
     migrate()

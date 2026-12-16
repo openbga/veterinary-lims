@@ -19,6 +19,7 @@ from django.db.models import Count, Min, Q
 
 from core.dashboards import Figure, Part, register
 
+from .call_views import CRITICAL_RESULTS, CRITICAL_TITLE
 from .permissions import REVIEW_CAPABILITY
 from .review_selectors import UNRECORDED
 from .review_views import RETURNED, REVIEW_QUEUE
@@ -79,5 +80,25 @@ register(
         tone="warning",
         status="Returned",
         order=130,
+    )
+)
+
+
+register(
+    Figure(
+        key="results.critical_without_call",
+        label=CRITICAL_TITLE,
+        definition="Current critical result revisions with no call recorded, oldest mark first.",
+        group="risk",
+        roles=("technologist", "pathologist", "supervisor"),
+        url="results:critical-results",
+        query=CRITICAL_RESULTS,
+        oldest="changed_at",
+        oldest_label="Oldest marked critical",
+        icon="telephone",
+        unit="result",
+        tone="danger",
+        status="No call recorded",
+        order=100,
     )
 )
