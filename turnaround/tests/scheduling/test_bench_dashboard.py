@@ -111,18 +111,27 @@ def test_cancelled_accessions_and_retired_sections(client, make_user, cs, bench,
 
 
 def test_a_pathologist_sees_the_bench_and_the_panel_has_moved(client, make_user, bench):
-    for role in ("technologist", "pathologist"):
+    # Both bench roles see returned orders. Waiting for your review requires a capability
+    # these accounts lack.
+    expected_keys = {
+        "technologist": [
+            "accessions.sections",
+            "accessions.undecided",
+            "results.returned_to_you",
+            "retention.due",
+        ],
+        "pathologist": [
+            "accessions.sections",
+            "accessions.undecided",
+            "results.returned_to_you",
+        ],
+    }
+    for role, expected in expected_keys.items():
         client.force_login(make_user(f"bench-{role}-page", role))
         response = client.get(reverse("dashboard"))
         assert response.context["dashboard"].key == role
         keys = [f["key"] for f in response.context["figures"]]
-        # Ruled (rule 26: independent review): that item declares Returned to you for the two
-        # bench roles; Waiting for your review needs the capability, which these accounts lack.
-        assert keys == [
-            "accessions.sections",
-            "accessions.undecided",
-            "results.returned_to_you",
-        ], role
+        assert keys == expected, role
         assert response.context["turnaround"] is None
         assert response.context["recent_clients"] is None
         html = response.content.decode()

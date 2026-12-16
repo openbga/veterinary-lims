@@ -27,6 +27,7 @@ test_url, revision_label. Nothing here reads the test as it is now, apart from i
     {% fact label="Offered for species" wide=True %}{% for item in frozen.species %}{{ item.common_name }}{% if not forloop.last %}, {% endif %}{% empty %}Every species{% endfor %}{% endfact %}
     {% fact label="Specimen types accepted" wide=True %}{% for item in frozen.specimen_types %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endfact %}
     {% fact label="Note for submitters" value=frozen.submitter_note empty="None" wide=True %}
+    {% fact label="Official paperwork" value=official wide=True %}
     {% fact label="Reason" value=revision.reason empty="None given" wide=True %}
   </dl>
 {% endpanel %}

@@ -6,7 +6,7 @@ import re
 import pytest
 from conftest import NARROW
 from django.urls import reverse
-from helpers import field
+from helpers import field, sign_out
 from PIL import Image
 from playwright.sync_api import Locator, Page, expect
 
@@ -304,6 +304,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from custody.tests.examples import demo_transfer
+    from submissions.models import Submission
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -337,6 +339,13 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
     ext_system = ExternalSystem.objects.first()
+    from conditions.models import Condition, Match
+
+    condition = Condition.objects.get(code="DEMO-A")
+    waiting = Match.objects.filter(code="DEMO-A", entries__isnull=True).first()
+    recorded = Match.objects.get(code="DEMO-B", entries__isnull=False)
+    transfer = demo_transfer(demo.password)
+    custody_args = [transfer.case_id, transfer.specimen_id]
     paths = {
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
@@ -351,6 +360,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "animals:species-edit": reverse("animals:species-edit", args=[species.pk]),
         "animals:breed-create": reverse("animals:breed-create", args=[species.pk]),
         "animals:breed-edit": reverse("animals:breed-edit", args=[species.pk, breed.pk]),
+        "catalog:csv-import": reverse("catalog:csv-import", args=["species"]),
         "catalog:section-create": reverse("catalog:section-create"),
         "catalog:section-edit": reverse("catalog:section-edit", args=[Section.objects.first().pk]),
         "catalog:specimen-type-create": reverse("catalog:specimen-type-create"),
@@ -382,8 +392,14 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "catalog:choice-value-edit", args=[choices.pk, choices.values.first().pk]
         ),
         "accessions:receive": reverse("accessions:receive"),
+        "submissions:receive": reverse("submissions:receive", args=[Submission.objects.get().pk]),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
+        "accessions:official-form": reverse("accessions:official-form", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
+        "custody:mark": reverse("custody:mark", args=[accession.pk]),
+        "custody:record": reverse("custody:record", args=custody_args),
+        "custody:correct": reverse("custody:correct", args=[*custody_args, transfer.pk]),
+        "custody:handover": reverse("custody:handover", args=[*custody_args, transfer.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
         "turnaround:weekdays": reverse("turnaround:weekdays"),
         "turnaround:holiday-create": reverse("turnaround:holiday-create"),
@@ -391,6 +407,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "turnaround:holiday-edit", args=[Holiday.objects.first().pk]
         ),
         "turnaround:target-edit": reverse("turnaround:target-edit", args=[cbc.pk]),
+        "retention:set-class": reverse("retention:set-class", args=[cbc.pk]),
+        "retention:location": reverse("retention:location", args=[specimen.pk]),
+        "retention:correct-location": reverse("retention:correct-location", args=[specimen.pk]),
+        "retention:review": reverse("retention:review", args=[specimen.pk]),
+        "retention:disposal": reverse("retention:disposal", args=[specimen.pk]),
+        "retention:withdraw": reverse("retention:withdraw", args=[specimen.pk]),
         "terminology:map-create": reverse("terminology:map-create"),
         "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
         "catalog:interval-create": reverse("catalog:interval-create"),
@@ -408,6 +430,20 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "results:enter": reverse("results:enter", args=[order.pk]),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:complete": reverse("results:complete", args=[order.pk]),
+        "conditions:condition-create": reverse(
+            "conditions:condition-create", args=[condition.component_id]
+        ),
+        "conditions:condition-revise": reverse("conditions:condition-revise", args=[condition.pk]),
+        "conditions:condition-retire": reverse("conditions:condition-retire", args=[condition.pk]),
+        "conditions:notification-record": reverse(
+            "conditions:notification-record", args=[waiting.pk]
+        ),
+        "conditions:notification-correct": reverse(
+            "conditions:notification-correct", args=[recorded.pk]
+        ),
+        "conditions:notification-withdraw": reverse(
+            "conditions:notification-withdraw", args=[recorded.pk]
+        ),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]
@@ -428,13 +464,23 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "session-limits-edit": reverse("session-limits-edit", args=["portal"]),
         "second-factor-edit": reverse("second-factor-edit"),
     }
-    assert set(paths) == set(FORM_SURFACES), "A form route was added or removed: update this test."
+    portal_paths = {
+        "portal_reports:preferences": reverse("portal_reports:preferences"),
+        "portal_submissions:new": reverse("portal_submissions:new"),
+    }
+    assert set(paths) | set(portal_paths) == set(FORM_SURFACES), (
+        "A form route was added or removed. Update this test."
+    )
     dialog = page.locator("#vr-form-dialog")
-    for name, path in paths.items():
-        page.goto(path)
-        expect(dialog, name).to_be_visible()
-        expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
-        dialog.get_by_role("link", name="Cancel", exact=True).click()
-        expect(dialog, name).to_be_hidden()
-        expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
+    for routes in (paths, portal_paths):
+        if routes is portal_paths:
+            sign_out(page)
+            sign_in_as("client")
+        for name, path in routes.items():
+            page.goto(path)
+            expect(dialog, name).to_be_visible()
+            expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
+            dialog.get_by_role("link", name="Cancel", exact=True).click()
+            expect(dialog, name).to_be_hidden()
+            expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
     assert page.console_errors == []
