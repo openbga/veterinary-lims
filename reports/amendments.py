@@ -337,6 +337,9 @@ def proposal(accession_id, *, locked=None):
         orders = orders.select_for_update(of=("self",))
     subjects = list(subjects)
     by_id = {subject.pk: subject for subject in subjects}
+    # A group keeps the copy taken at receipt (cancel and receive again to change it), so only
+    # animals offer details to correct.
+    subjects = [subject for subject in subjects if not subject.is_group]
     specimens = {s.pk: s for s in specimens}
     orders = list(orders)
     if locked:

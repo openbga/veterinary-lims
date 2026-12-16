@@ -222,7 +222,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   the group, affected and dead. Leave an unknown count blank. A zero means none were reported.
   **Correct details** can change those counts before the accession's first report is released.
   Choose the group when recording a specimen. Its number and name identify the group on labels,
-  worklists and reports. Portal access still follows the submitting organization and site.
+  worklists and reports. Portal access still follows the submitting organization and site, and an organization a report
+  is shared with sees the group once a shared version names it. Assistant look-ups of an accession
+  give the group's number and name as received.
 
   <details><summary>Technical notes</summary>
 

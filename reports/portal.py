@@ -140,7 +140,8 @@ def public_subjects(scope):
         return Case(When(accession__submitter_id=scope.client_id, then=F(field)))
 
     return (
-        Subject.objects.only("pk", "accession", "sequence")
+        # A group's copy is fixed at receipt, so pages show it from the subject.
+        Subject.objects.only("pk", "accession", "sequence", "group", "group_snapshot")
         .annotate(
             public_number=Coalesce(
                 _released(versions, "animals", index, "number", outer="accession_id"),
@@ -158,8 +159,14 @@ def public_subjects(scope):
                 submission("species__common_name"),
                 output_field=TextField(),
             ),
+            # Released copies list a group apart from the animals; an accession has one group.
+            public_group=_released(versions, "groups", "0", "number", outer="accession_id"),
         )
-        .filter(Q(accession__submitter_id=scope.client_id) | Q(public_number__isnull=False))
+        .filter(
+            Q(accession__submitter_id=scope.client_id)
+            | Q(public_number__isnull=False)
+            | Q(group__isnull=False, public_group__isnull=False)
+        )
         .order_by("sequence")
     )
 

@@ -143,6 +143,8 @@ def find_accessions(context, args):
 SUBJECT = {
     "animal_number": _f("Animal number"),
     "name": _f("Animal name"),
+    "group_number": _f("Group number"),
+    "group_name": _f("Group name"),
     "species": _f("Species", nullable=False),
     "breed": _f("Breed"),
     "sex": _f("Sex", nullable=False),
@@ -153,6 +155,7 @@ SPECIMEN = {
     "type": _f("Specimen type", nullable=False),
     "derived_from": _f("Derived from"),
     "animal_number": _f("Animal number"),
+    "group_number": _f("Group number"),
     "decision": _f("Receipt decision"),
     "rejection_reason": _f("Rejection reason"),
     "deviation": _f("Deviation", TEXT),
@@ -195,10 +198,14 @@ ACCESSION = {
 def _subject(subject):
     animal = subject.animal
     name = subject.amended_name if subject.amended_name is not None else (animal and animal.name)
+    # A group is named by the copy its accession took at receipt.
+    group = subject.is_group
     return {
         "animal_number": animal.number if animal else None,
         "name": name or None,
-        "species": subject.species.common_name,
+        "group_number": subject.number if group else None,
+        "group_name": subject.name if group else None,
+        "species": subject.species_name,
         "breed": subject.breed.name if subject.breed_id else (subject.breed_text or None),
         "sex": subject.get_sex_display(),
         "age_at_collection": subject.age_text or None,
@@ -212,6 +219,7 @@ def _specimen(specimen, parents):
         "type": specimen.specimen_type.name,
         "derived_from": parents.get(specimen.parent_id),
         "animal_number": subject.animal.number if subject and subject.animal_id else None,
+        "group_number": subject.number if subject and subject.is_group else None,
         "decision": specimen.get_decision_display() if specimen.decision else None,
         "rejection_reason": specimen.rejection_reason.label
         if specimen.rejection_reason_id
