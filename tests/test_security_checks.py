@@ -654,7 +654,11 @@ def action(uses, /, **inputs):
     return {"uses": uses, "with": inputs} if inputs else {"uses": uses}
 
 
-CHECKOUT = action("actions/checkout", **{"persist-credentials": False})
+SCHEDULE_REF = "${{ github.event_name == 'schedule' && 'refs/heads/main' || '' }}"
+CHECKOUT = {
+    "id": "source",
+    **action("actions/checkout", ref=SCHEDULE_REF, **{"persist-credentials": False}),
+}
 GRYPE_ENV = {"GRYPE": "${{ steps.grype.outputs.cmd }}"}
 SYFT_ENV = {"SYFT": "${{ steps.syft.outputs.cmd }}"}
 DOWNLOAD_SYFT = {"id": "syft", "uses": "anchore/sbom-action/download-syft"}
@@ -670,7 +674,8 @@ SECURITY_WORKFLOW = {
     "name": "security",
     "on": {
         "pull_request": {
-            "branches": ["main"],
+            "types": ["opened", "synchronize", "reopened", "ready_for_review"],
+            "branches": ["develop", "main"],
             "paths": [
                 ".github/**",
                 "**/action.yml",
@@ -696,6 +701,7 @@ SECURITY_WORKFLOW = {
     "jobs": {
         "dependencies": {
             "name": "dependency audit",
+            "if": "github.event_name != 'pull_request' || !github.event.pull_request.draft",
             "runs-on": "ubuntu-latest",
             "timeout-minutes": 10,
             "steps": [
@@ -738,6 +744,8 @@ SECURITY_WORKFLOW = {
         },
         "image": {
             "name": "image scan and SBOM",
+            "if": "github.event_name != 'pull_request' || "
+            "(github.base_ref == 'main' && !github.event.pull_request.draft)",
             "runs-on": "ubuntu-latest",
             "timeout-minutes": 20,
             "outputs": {"sbom-complete": "${{ steps.coverage.outputs.complete }}"},
@@ -747,7 +755,10 @@ SECURITY_WORKFLOW = {
                 DOWNLOAD_GRYPE,
                 {
                     "name": "Build the application image (no push)",
-                    "env": {"REVISION": "${{ github.event.release.tag_name || github.sha }}"},
+                    "env": {
+                        "REVISION": "${{ github.event.release.tag_name || "
+                        "steps.source.outputs.commit }}"
+                    },
                     "run": sh(
                         r"""
                         revision="${REVISION//[^A-Za-z0-9._-]/-}"
@@ -855,7 +866,9 @@ SECRETS_WORKFLOW = {
     "permissions": READ_ONLY,
     "jobs": {
         "secrets": {
-            "name": "secret scan",
+            "name": "${{ github.event_name == 'pull_request' && "
+            "github.event.pull_request.head.repo.full_name == github.repository "
+            "&& 'covered by push' || 'secret scan' }}",
             "if": FORK_PRS_ONLY,
             "runs-on": "ubuntu-latest",
             "timeout-minutes": 10,
@@ -869,7 +882,11 @@ SECRETS_WORKFLOW = {
                 ),
             },
             "steps": [
-                action("actions/checkout", **{"fetch-depth": 0, "persist-credentials": False}),
+                action(
+                    "actions/checkout",
+                    ref=SCHEDULE_REF,
+                    **{"fetch-depth": 0, "persist-credentials": False},
+                ),
                 {
                     "name": "Install gitleaks",
                     "run": sh(
@@ -980,7 +997,13 @@ CODEQL_WORKFLOW = {
                         'paths-ignore:\n  - "**/tests/**"\n  - "e2e/**"\n  - "static/vendor/**"\n'
                     ),
                 ),
-                action("github/codeql-action/analyze", category="/language:${{ matrix.language }}"),
+                action(
+                    "github/codeql-action/analyze",
+                    ref=SCHEDULE_REF,
+                    sha="${{ github.event_name == 'schedule' && "
+                    "steps.source.outputs.commit || '' }}",
+                    category="/language:${{ matrix.language }}",
+                ),
             ],
         },
     },
@@ -1942,7 +1965,7 @@ WORKFLOW_MUTATIONS = {
         "anchore/scan-action/download-grype", "anchore/scan-action"
     ),
     ("security.yml", "missing lockfile trigger"): drop_line('      - "uv.lock"'),
-    ("security.yml", "all PR targets"): drop_line("    branches: [main]"),
+    ("security.yml", "all PR targets"): drop_line("    branches: [develop, main]"),
     ("security.yml", "a push trigger"): replace("\non:\n", "\non:\n  push:\n"),
     ("security.yml", "quoted 'if': false on a step"): after(
         "      - name: Audit them\n", "        'if': false\n"
@@ -2071,9 +2094,7 @@ WORKFLOW_MUTATIONS = {
     ("secrets.yml", "quoted 'if': false on the history scan"): after(
         SCAN_STEP, "        'if': false\n"
     ),
-    ("secrets.yml", "quoted 'if' on the job"): after(
-        "    name: secret scan\n", "    'if': ${{ false }}\n"
-    ),
+    ("secrets.yml", "quoted 'if' on the job"): after("  secrets:\n", "    'if': ${{ false }}\n"),
     ("secrets.yml", "continue-on-error"): after(JOB_FIELDS, "    continue-on-error: true\n"),
     ("secrets.yml", "job can write"): after(JOB_FIELDS, "    permissions: write-all\n"),
     ("secrets.yml", "defaults shell"): after(TOP, "defaults:\n  run:\n    shell: bash {0}\n"),
@@ -2135,8 +2156,13 @@ def test_the_normalizer_ignores_layout_and_not_commands():
 def test_a_pin_comment_that_names_no_release_is_reported_for_the_real_workflows():
     original = read(f"{WORKFLOWS}/codeql.yml")
     assert not unpinned_uses(original)
-    assert unpinned_uses(original.replace(" # v4.39.5", "", 1))
-    assert unpinned_uses(original.replace("@915412ff23e8b7659517e607487dbeae018f2934", "@v4", 1))
+    init = next(
+        line for line in original.splitlines() if "uses: github/codeql-action/init@" in line
+    )
+    without_release = init.split("#", 1)[0].rstrip()
+    by_tag = re.sub(r"@[0-9a-f]{40}", "@v4", init, count=1)
+    assert unpinned_uses(original.replace(init, without_release, 1))
+    assert unpinned_uses(original.replace(init, by_tag, 1))
 
 
 def lock_with(**changes):

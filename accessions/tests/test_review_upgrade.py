@@ -24,6 +24,8 @@ from core import demo, security_settings, seeding
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from core.models import AuditEvent, Lab
 
+from .test_check_derived_upgrade_from_main import EMPTY_RETENTION, table_counts
+
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
 
@@ -80,7 +82,11 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         seeding,
         "SEED_APPS",
         # Ruled (26): nor released reports, which came after results.
-        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results", "reports")),
+        tuple(
+            app
+            for app in seeding.SEED_APPS
+            if app not in ("turnaround", "results", "reports", "submissions")
+        ),
     )
     original_models = (
         Lab,
@@ -126,6 +132,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
 
         call_command("migrate", interactive=False, verbosity=0)
         specimen_tables = {"accessions_specimen", "accessions_rejectionreason"}  # specimens item
+        specimen_tables |= {"accessions_officialdeclaration", "accessions_officialorder"}
         specimen_tables.add("accessions_orderedtest")  # the order tests item
         external_tables = {  # external identifiers item
             "external_ids_externalsystem",
@@ -139,8 +146,68 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
         # The independent review item's results tables.
         specimen_tables |= {"results_review", "results_ordercompletion"}
-        # Ruled (26): the release reports item's tables, built on accessions.
-        specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
+        specimen_tables |= {"results_resultcall", "results_callline"}
+        specimen_tables.add("results_narrativesnippet")  # the narrative sign-out item
+        specimen_tables |= {"results_orderfile", "results_orderfilerevision"}  # order images
+        specimen_tables |= {  # necropsy cases
+            "results_necropsycase",
+            "results_casesummary",
+            "results_casedisposition",
+            "results_caseapproval",
+        }
+        # The pathology assignments item.
+        specimen_tables |= {"results_caseassignment", "results_preliminaryreportdeadline"}
+        # Keep the exact inventory, including later records built on orders and reports.
+        accession_tables.add("accessions_addonrequest")
+        report_tables = {
+            "reports_reportversion",
+            "reports_reportedorder",
+            "reports_reportnoticepreference",
+            "reports_reportnoticeroute",
+            "reports_amendment",
+            "reports_amendmenttarget",
+            "reports_amendmentwithdrawal",
+            "reports_recipientrevocation",
+            "reports_reportdelivery",
+            "reports_reportdispatch",
+            "reports_reportrecipient",
+        }
+        referral_tables = {
+            "referrals_laboratory",
+            "referrals_referral",
+            "referrals_resultsource",
+            "referrals_reviewsource",
+        }
+        # The notification records item depends on independent review.
+        specimen_tables |= {
+            "conditions_condition",
+            "conditions_rule",
+            "conditions_match",
+            "conditions_notification",
+        }
+        # The submission requests item.
+        specimen_tables |= {
+            "submissions_submission",
+            "submissions_receipt",
+            "submissions_requestcounter",
+        }
+        # The specimen retention item, empty after the upgrade.
+        specimen_tables |= EMPTY_RETENTION.keys()
+        assert EMPTY_RETENTION.items() <= table_counts().items()
+        # Ruled (34): legal cases and signed transfers depend on accessions.
+        specimen_tables |= {"custody_legalcase", "custody_custodyevent"}
+        billing_tables = {
+            "billing_assignedprice",
+            "billing_charge",
+            "billing_chargeorder",
+            "billing_invoice",
+            "billing_invoiceline",
+            "billing_payerchange",
+            "billing_price",
+            "billing_pricelist",
+            "billing_readiness",
+            "billing_reversal",
+        }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",
@@ -149,7 +216,14 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "turnaround_workingweek",
         }
         assert added == (
-            accession_tables | specimen_tables | external_tables | label_tables | turnaround_tables
+            accession_tables
+            | specimen_tables
+            | external_tables
+            | label_tables
+            | turnaround_tables
+            | report_tables
+            | referral_tables
+            | billing_tables
         )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)

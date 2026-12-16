@@ -88,13 +88,20 @@ def test_client_lands_in_portal_and_cannot_use_staff_routes(page: Page, sign_in_
     expect(
         page.get_by_role("heading", level=1, name="Example Companion Animal Hospital")
     ).to_be_visible()
-    # Ruled (26): the portal menu gains Reports (Reports in the client portal).
+    # The portal lists Requests between Home and Reports. Ruled (26): Reports remains
+    # available alongside the report email preferences.
     expect(page.get_by_role("navigation", name="Portal").get_by_role("link")).to_have_text(
-        ["Home", "Reports"]
+        ["Home", "Requests", "Reports", "Preferences"]
     )
     # Staff navigation is absent, and staff URLs are refused by the server.
     expect(page.get_by_role("link", name="Client organizations")).to_have_count(0)
-    for path in ("/clients/", "/clients/new/", "/lab/profile/", "/lab/announcements/"):
+    for path in (
+        "/clients/",
+        "/clients/new/",
+        "/lab/profile/",
+        "/lab/announcements/",
+        "/submissions/",
+    ):
         assert page.goto(path).status == 403, path
     assert page.goto("/").url.endswith("/portal/")
 
@@ -741,7 +748,10 @@ def test_results_pages_are_read_by_every_staff_role_and_entered_by_the_roles_tha
     from accessions.order_models import OrderedTest
     from catalog.models import Section
 
-    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    # The survey has one open local order. Both earlier herd orders await referral reports.
+    order = OrderedTest.objects.get(
+        accession__client_reference="SURV-26-031", status="ordered", referral_history__isnull=True
+    )
     section = Section.objects.get(code="CLINPATH")
     sign_in_as(role)
     for path in (
@@ -757,12 +767,39 @@ def test_results_pages_are_read_by_every_staff_role_and_entered_by_the_roles_tha
     ):
         status = page.goto(path).status
         assert status == (200 if enters else 403), f"{role} {path}"
+        if enters:
+            expect(page).to_have_url(re.compile(rf"{re.escape(path)}$"))
     page.goto(f"/results/orders/{order.pk}/")
     button = page.get_by_role("link", name="Enter results", exact=True)
     expect(button).to_have_count(1 if enters else 0)
     # The comment's own page: one link, named as nothing else on the order's page.
     comment = page.get_by_role("link", name=re.compile(r"^(Write a comment|Change the comment)$"))
     expect(comment).to_have_count(1 if enters else 0)
+
+
+def test_an_entrant_waits_for_the_referral_report_before_entry(page: Page, sign_in_as):
+    from accessions.order_models import OrderedTest
+    from referrals.selectors import current
+    from referrals.services import WAITING
+
+    # The two referrals include one shipped order and one still awaiting shipment.
+    orders = OrderedTest.objects.filter(
+        accession__client_reference="AMB-2207", status="ordered", referral_history__isnull=False
+    ).distinct()
+    assert len(orders) == 2
+    pending = current().filter(order__in=orders, received_on__isnull=True)
+    assert {row.shipped_on is not None for row in pending} == {False, True}
+    sign_in_as("technologist")
+    for order in orders:
+        detail = f"/results/orders/{order.pk}/"
+        assert page.goto(detail).status == 200
+        expect(page.get_by_role("main")).to_contain_text(WAITING)
+        for label in ("Enter results", "Write a comment", "Change the comment", "Mark complete"):
+            expect(page.get_by_role("link", name=label, exact=True)).to_have_count(0)
+        for action in ("enter", "comment", "complete"):
+            page.goto(f"{detail}{action}/")
+            expect(page).to_have_url(re.compile(rf"{detail}$"))
+            expect(page.get_by_role("main")).to_contain_text(WAITING)
 
 
 @pytest.mark.parametrize(

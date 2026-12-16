@@ -1,0 +1,108 @@
+{
+  "id": "reports-deliveries",
+  "routes": [
+    "reports:deliveries"
+  ],
+  "title": "Report deliveries",
+  "purpose": "Find report versions with additional copies.",
+  "summary": "Find report versions with additional copies. Check which mail and fax deliveries staff still need to record.",
+  "tasks": [
+    {
+      "title": "Find outstanding copies",
+      "steps": [
+        "Set [[Show]] to [[Mail and fax not recorded]]. The oldest releases appear first by default.",
+        "Select [[Delivery record]] to see who needs a copy."
+      ]
+    },
+    {
+      "title": "Check one version",
+      "steps": [
+        "Search for part of the report or accession number.",
+        "Select the number under [[Report]] to open that version."
+      ]
+    },
+    {
+      "title": "Record a copy you sent",
+      "steps": [
+        "Open [[Delivery record]] and find the row for the exact version, method and destination.",
+        "Choose [[Record delivery]] after sending it outside the application."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Each released version appears once, even if several copies are waiting. The pending dashboard count uses the same rule.",
+    "An unavailable recipient can still need attention. Do not send until you check the delivery record.",
+    "The application sends no physical mail or fax. Portal copies require no manual confirmation."
+  ],
+  "sections": [
+    {
+      "title": "Find versions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Enter part of the report number or accession number. Clear the search and filters to see all releases with additional recipients."
+        },
+        {
+          "label": "Show",
+          "description": "All deliveries includes portal, recorded and revoked copies. Mail and fax not recorded shows versions with at least one outstanding manual copy. Each version appears once."
+        },
+        {
+          "label": "No deliveries yet",
+          "description": "The list starts with the first report released with an additional recipient. Name recipients on the accession before release."
+        },
+        {
+          "label": "No deliveries match these filters",
+          "description": "Clear or change the search and filters. An invalid filter shows no versions until corrected."
+        }
+      ]
+    },
+    {
+      "title": "Columns and actions",
+      "items": [
+        {
+          "label": "Report",
+          "description": "Select the report number to view the released version. Sort by number to group versions of an accession."
+        },
+        {
+          "label": "Mail and fax not recorded",
+          "description": "Number of manual copies still to record for this version. A recorded or revoked copy leaves this count. A copy on hold because the recipient is unavailable stays visible until resolved."
+        },
+        {
+          "label": "Kind",
+          "description": "Preliminary or final, including corrections."
+        },
+        {
+          "label": "Released",
+          "description": "Date and time in laboratory time. Oldest first by default. The oldest release with a pending copy determines the age on the Client services dashboard."
+        },
+        {
+          "label": "Additional recipients",
+          "description": "All copies named on the version at release, including portal copies and those since revoked."
+        },
+        {
+          "label": "Delivery record",
+          "description": "Opens the recipient list for that accession at the selected version. Check the method and destination there before sending."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Client services staff, Laboratory supervisors and Administrators. Releasing a report requires separate permission."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/urls.py",
+    "reports/delivery_views.py",
+    "reports/delivery_models.py",
+    "reports/recipients.py",
+    "clients/permissions.py",
+    "reports/tests/test_report_deliveries.py",
+    "reports/templates/reports/deliveries.html",
+    "reports/deliveries.py",
+    "reports/dashboard.py",
+    "reports/delivery_forms.py",
+    "core/lists.py"
+  ]
+}

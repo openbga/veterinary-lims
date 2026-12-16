@@ -1,0 +1,83 @@
+{
+  "id": "retention-location",
+  "routes": [
+    "retention:location"
+  ],
+  "title": "Record location",
+  "purpose": "Add a dated local reference to the existing specimen record.",
+  "summary": "Add a dated local reference to the existing specimen record.",
+  "tasks": [
+    {
+      "title": "Add a reference",
+      "steps": [
+        "Check the specimen code.",
+        "Enter the [[Location reference]] and the [[Event date and time]].",
+        "Select [[Record location]]."
+      ]
+    },
+    {
+      "title": "Check a time that was refused",
+      "steps": [
+        "Check the laboratory time zone shown below [[Event date and time]].",
+        "Compare the time with receipt and the previous reference.",
+        "Use [[Cancel]] to return without saving if the details need checking."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The form shows the laboratory time zone. Enter the time of the event, even when entering it later.",
+    "Your account and the time of entry appear separately in history.",
+    "A cancelled accession or an existing disposal entry closes location entry."
+  ],
+  "sections": [
+    {
+      "title": "Location fields",
+      "items": [
+        {
+          "label": "Record location",
+          "description": "Technologists, Laboratory supervisors and Administrators can record a reference before or after a retention review. An existing reference must change. A supervisor can use Correct location on the record for a mistake in the latest entry."
+        },
+        {
+          "label": "Location reference",
+          "description": "Required local reference, up to 80 characters. Leave out personal and contact details."
+        },
+        {
+          "label": "Event date and time",
+          "description": "Required. Enter the date and clock time in the laboratory time zone shown. Use a time that exists once on that local day. The event cannot be in the future or before receipt, the derived specimen’s date or the preceding location event."
+        }
+      ]
+    },
+    {
+      "title": "Save and Cancel",
+      "items": [
+        {
+          "label": "Save",
+          "description": "The action named in the title adds an entry to history and returns to the record. Opening the form is an access record. Earlier entries remain available."
+        },
+        {
+          "label": "Validation and changed records",
+          "description": "Fix highlighted fields. If another change affects the record while you have the form open, the save is refused. Compare your input with the current record before reopening the form."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return without saving. If you have unsaved changes, you can keep editing or discard them."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/services.py",
+    "retention/templates/retention/form.html",
+    "retention/forms.py",
+    "templates/includes/form_page.html",
+    "core/access.py",
+    "retention/tests/test_dates.py",
+    "retention/tests/test_events.py",
+    "retention/tests/test_views.py"
+  ]
+}

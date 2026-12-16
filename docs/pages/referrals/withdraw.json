@@ -1,0 +1,66 @@
+{
+  "id": "referrals-withdraw",
+  "routes": [
+    "referrals:withdraw"
+  ],
+  "title": "Withdraw report",
+  "purpose": "Take the current returned report out of use with a reason.",
+  "summary": "Withdraw an outside report that should no longer support this order. The original is kept, and result entry waits for a replacement.",
+  "tasks": [
+    {
+      "title": "Withdraw the current report",
+      "steps": [
+        "Check the test, specimen, laboratory and outside accession number.",
+        "Enter a [[Reason for withdrawal]] and select [[Withdraw report]]."
+      ]
+    },
+    {
+      "title": "Leave the report in use",
+      "steps": [
+        "Choose [[Cancel]] to return without withdrawing the file."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators may withdraw a report or download it afterwards.",
+    "Withdrawal keeps the file and its history. It does not remove earlier results.",
+    "Staff must record a replacement and recheck every saved line before completing the order.",
+    "Reviewed sources are locked. A supervisor must reopen all released results of this order in an amendment before changing the source."
+  ],
+  "sections": [
+    {
+      "title": "Withdrawal",
+      "items": [
+        {
+          "label": "Reason for withdrawal",
+          "description": "Required text up to 2000 characters. Staff can read the reason beside the person and time in the referral history."
+        },
+        {
+          "label": "Withdraw report",
+          "description": "Takes the current report out of use. If the order was complete, it returns to entry. Shipped orders waiting for a replacement count as overdue after the configured deadline."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the referral without changing the file or results."
+        }
+      ]
+    },
+    {
+      "title": "Access and limits",
+      "paragraphs": [
+        "Only supervisors and administrators can withdraw an active report. They retain access to the withdrawn file. Other staff can see the withdrawal in the history. Portal accounts have no access. An earlier, already withdrawn or reviewed report cannot be withdrawn here. Cancelled work is locked. If the order or report changes while the form is open, return to the referral and check the current version."
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/panels.py",
+    "referrals/templates/referrals/form.html",
+    "attachments/services.py",
+    "referrals/evidence.py"
+  ]
+}

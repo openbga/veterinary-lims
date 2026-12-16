@@ -14,6 +14,8 @@ cancel_url.
 {% block content %}
 {% include "animals/_duplicate_notice.html" %}
 {% form_page form=form formset=formset formset_label="new animals" action=action cancel_url=cancel_url submit_label=submit_label keep=keep %}
+{# Prevent Enter in a text field from choosing the first Remove or Add button. #}
+<button type="submit" hidden disabled></button>
 <fieldset class="vr-form-section">
   <legend>Organizations</legend>
   <dl class="vr-facts">
@@ -59,6 +61,26 @@ cancel_url.
 <div class="vr-form-section">
   {% if can_add_row %}<button class="btn btn-outline-secondary" type="submit" name="add_animal" value="1" formnovalidate>{% icon name="plus-lg" %}Add new animal</button>{% else %}<p class="vr-muted mb-0">Up to 20 new animals at a time. Receive the accession, then record more animals on their organization's page.</p>{% endif %}
 </div>
+{% if official.available or official.forms or official.non_form_errors %}
+{{ official.management_form }}
+{% for error in official.non_form_errors %}<p class="vr-field-errors">{{ error }}</p>{% endfor %}
+{% for row in official %}
+<fieldset class="vr-form-section">
+  <legend>Official form {{ forloop.counter }}</legend>
+  {% for error in row.non_field_errors %}<p class="vr-field-errors">{{ error }}</p>{% endfor %}
+  {% for legend, fields in row.grouped %}
+  <div class="row g-3">
+    {% for field, css in fields %}<div class="{{ css }}">{{ field.as_field_group }}</div>{% endfor %}
+  </div>
+  {% endfor %}
+  <button class="btn btn-sm btn-outline-danger" type="submit" name="remove_official" value="{{ forloop.counter0 }}" formnovalidate>Remove<span class="visually-hidden"> official form {{ forloop.counter }}</span></button>
+</fieldset>
+{% endfor %}
+<div class="vr-form-section">
+  <p class="vr-muted small">For official work, select or add the animals first. Add a form for each animal and test, including tests in a panel. Order the tests separately after receipt. If a session limit signs you out, add the animal and form rows again before saving.</p>
+  {% if official.can_add %}<button class="btn btn-outline-secondary" type="submit" name="add_official" value="1" formnovalidate>{% icon name="plus-lg" %}Add official form</button>{% elif not official.available %}<p>No official tests are available. Check with a supervisor.</p>{% else %}<p>Up to 40 official forms per receipt.</p>{% endif %}
+</div>
+{% endif %}
 {% if form.confirm_duplicates %}
 <fieldset class="vr-form-section">
   <legend>Confirm</legend>

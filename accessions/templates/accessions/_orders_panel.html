@@ -15,7 +15,7 @@ page. An order placed from a panel shows the panel's code as its revision froze 
     {% for candidate in orderable_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'accessions:order-add' candidate.pk %}">{% icon name="plus-lg" %}Order tests on <span class="vr-id vr-id-wrap">{{ candidate.display_code }}</span></a>{% endfor %}
   </div>
   {% endif %}
-  <p class="vr-muted small">Tests can be ordered on an accepted specimen and on specimens made from it. An order is cancelled with a reason before its results are entered.</p>
+  <p class="vr-muted small">Tests can be ordered on an accepted specimen and on specimens made from it. For a later request, select Add-on after receipt when ordering. Cancel an order with a reason before entering results.</p>
   {% if on_specimen %}{% firstof "Order the tests the submitter asked for, or the laboratory needs, on this specimen." as empty_body %}{% else %}{% firstof "Order tests on each accepted specimen: the submitter's request, or what the laboratory needs." as empty_body %}{% endif %}
   {% list_results items=orders empty_title="No tests ordered yet" empty_body=empty_body action_url=add_url action_label="Order tests" %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="orders-heading">
@@ -26,7 +26,7 @@ page. An order placed from a panel shows the panel's code as its revision froze 
           <th scope="row"><a class="vr-row-link" href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.panel_revision_id %}<div class="small vr-muted">Panel <span class="vr-id">{{ order.panel_code }}</span></div>{% endif %}{% if order.outside_rule %}<div>{% status label="Outside the catalog's rule" tone="warning" plain=True %}</div>{% endif %}</th>
           {% if not on_specimen %}<td><span class="vr-id vr-id-wrap">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></td>{% endif %}
           <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
-          <td>{% if order.requested_by == "laboratory" %}The laboratory{% else %}The submitter{% endif %}</td>
+          <td>{% if order.is_add_on %}Add-on after receipt{% elif order.requested_by == "laboratory" %}The laboratory{% else %}The submitter{% endif %}</td>
           <td class="vr-nowrap"><time datetime="{{ order.ordered_at|date:'c' }}">{{ order.ordered_at|date:"Y-m-d H:i" }}</time></td>
           <td>{% include "accessions/_order_status.html" with plain=True %}</td>
         </tr>

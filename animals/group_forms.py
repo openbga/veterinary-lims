@@ -6,6 +6,7 @@ from clients.models import Client, ClientSite
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StyledForm
 from core.lookups import RemoteSelect
 
+from .forms import offer_confirmation
 from .group_selectors import group_premises, premises_option
 from .models import AnimalGroup, GroupKind, Species
 from .selectors import offered_species
@@ -49,6 +50,11 @@ class GroupForm(GroupedForm, StyledForm, forms.ModelForm):
         widget=PremisesSelect(),
         help_text="Search by client, site, code, PIN or LID. The client stays with the group.",
     )
+    confirm_duplicates = forms.BooleanField(
+        required=False,
+        label="This is a different group: save anyway",
+        help_text="Another active group of this organization has this name at this premises.",
+    )
     groups = (
         (
             "Group",
@@ -62,14 +68,17 @@ class GroupForm(GroupedForm, StyledForm, forms.ModelForm):
             ),
         ),
         ("Change record", (("reason", "col-12"),)),
+        ("Confirm", (("confirm_duplicates", "col-12"),)),
     )
 
     class Meta:
         model = AnimalGroup
         fields = ["premises", "name", "kind", "species", "production_class"]
 
-    def __init__(self, *args, client=None, **kwargs):
+    def __init__(self, *args, client=None, duplicates=False, **kwargs):
         super().__init__(*args, **kwargs)
+        # The "save anyway" box, only once the service has found a same-named group here.
+        offer_confirmation(self, duplicates)
         client_id = self.instance.client_id or getattr(client, "pk", None)
         site = self.fields["premises"]
         site.widget.client_id = client_id
@@ -82,6 +91,8 @@ class GroupForm(GroupedForm, StyledForm, forms.ModelForm):
 
     def details(self):
         data = dict(self.cleaned_data)
+        for name in ("confirm_duplicates", "confirm_duplicates_offered"):
+            data.pop(name, None)
         data["species_id"] = data.pop("species").pk
         data["premises_id"] = data.pop("premises").pk
         return data

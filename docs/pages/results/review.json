@@ -5,14 +5,24 @@
   ],
   "title": "Review an order's results",
   "purpose": "Accept a complete order's results, or return them to the entrant with a reason.",
-  "summary": "Check a complete order's values, flags, intervals and comment, then accept the results or return them to the entrant. Only a reviewer who did not enter or change a value of the order can decide.",
+  "summary": "Check the results, report images, captions and comment. Accept the order or return it with a reason. Leave the review to someone else if you entered or changed a value or image.",
   "tasks": [
     {
       "title": "Accept the results",
       "steps": [
-        "Check the animal or group, the values, the flags and the comment.",
+        "Check the animal or group, values, flags, comment and any pictures and captions under [[Images for the report]].",
+        "Under [[Results to review]], check each calculated result against its formula, rounding and saved inputs.",
         "Under Decision, choose [[Accept the results]] and select [[Save review]].",
         "Leave [[Reason for returning]] empty."
+      ]
+    },
+    {
+      "title": "Approve a narrative order",
+      "steps": [
+        "Check the supplied gross findings on a case or each narrative section and report choice. Review the other results, pictures and captions.",
+        "Choose [[Sign out and approve]]. Enter [[Your password]] again.",
+        "If your account has an authenticator app, also enter a code in [[Authenticator or recovery code]].",
+        "Leave [[Reason for returning]] empty and select [[Save review]]."
       ]
     },
     {
@@ -28,26 +38,37 @@
       "steps": [
         "Select [[Cancel]]. Nothing is saved."
       ]
+    },
+    {
+      "title": "Review an amended result",
+      "steps": [
+        "Check [[Selected results on this order]] for the earlier report, reason and line codes. Read the result history and any corrected animal details.",
+        "Review the whole order, including any changes to the printed images. If you changed a value or image on this order, leave the review to someone else."
+      ]
     }
   ],
   "good_to_know": [
     "Accepting locks the results: they change only through an amendment.",
-    "You cannot review an order if you entered or changed any of its values. Writing its comment or marking it complete does not count, so you may add an interpretive comment and still review.",
-    "If the order, its accession, specimen or comment changed since the page was shown, nothing is saved. Your decision and reason stay on the page: check, then save again.",
+    "You cannot review an order if you entered or changed any of its values or images. A narrative comment counts as part of the value. Writing its comment or marking it complete does not count.",
+    "A change to the order, files, comment, accession or specimen stops the save. Check the current details before trying again.",
     "A returned order is changed by an entrant, who gives a reason for each changed value and marks it complete again. It then waits for review again.",
-    "If your session ends while you type, what you typed is given back after you sign in. Saving it is checked against the page as it stood."
+    "After a session limit, sign in and check the whole order again. A password is never restored."
   ],
   "sections": [
     {
       "title": "Page content",
       "items": [
         {
+          "label": "Selected results on this order",
+          "description": "Earlier reviews stay in the history. An entrant can correct the selected lines or printed images on this order. A new review covers the whole order."
+        },
+        {
           "label": "Returned before",
           "description": "Shown when the latest earlier review returned the order: who, when and the reason."
         },
         {
           "label": "Animal and specimen",
-          "description": "The animal, species, sex, breed, age at collection and collection day as the accession copied them, the test, when the order was marked complete and by whom, and who entered or changed its values."
+          "description": "The animal details and collection date on this accession, including any corrections, the test, when the order was marked complete and by whom, and who entered or changed its values."
         },
         {
           "label": "Group and specimen",
@@ -55,7 +76,7 @@
         },
         {
           "label": "Results to review",
-          "description": "Each line with its value and, for an individual animal, the age used to judge it. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked."
+          "description": "Each line with its value and, for an individual animal, the age used to judge it. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species recorded on the accession. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows the input codes in order, the rounding rule, decimal places and both saved inputs with revision numbers. Check any automatic Not done reason before accepting."
         },
         {
           "label": "Comment on the order",
@@ -63,7 +84,27 @@
         },
         {
           "label": "History of the results",
-          "description": "Every value saved with who, when and why, the completions and the earlier reviews."
+          "description": "Every value saved with who, when and why, the completions and the earlier reviews. Each recalculation keeps the exact inputs used, even if the rounded result stayed the same."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Identification pending",
+          "description": "Check each number, amount and supplied identification against the record. Accepting a finding with a pending identification allows a preliminary report. A later identification on a released result needs an amendment and independent review again."
+        },
+        {
+          "label": "Narrative",
+          "description": "Read all sections, including those kept within the laboratory. Full report includes every filled section. Diagnosis only prints just the diagnoses from this line. The separate order comment still prints."
+        },
+        {
+          "label": "Images for the report",
+          "description": "Check the selected pictures and captions as clients will see them. Return the order if any picture or wording needs correction, including private details in the picture. Acceptance or sign-out locks the exact selection. Staff can see other files on Order results."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "On a referred order, check the performing laboratory and its accession number. Download returned report opens the exact source for the saved lines. If it changes while you review, reopen the order. Acceptance keeps this source and its recorded laboratory name."
         }
       ]
     },
@@ -85,6 +126,22 @@
         {
           "label": "Cancel",
           "description": "Returns to the review queue without saving."
+        },
+        {
+          "label": "Sign out and approve",
+          "description": "On an order with a narrative, sign-out approves all its results and serves as the review. Only a member of the Pathologist role with the review capability can sign out. The administrator role alone does not sign out: an administrator also needs the Pathologist role. Other reviewers can return the order. Even a narrative marked Not done needs sign-out. The signature records your name and the roles your account holds."
+        },
+        {
+          "label": "Your password",
+          "description": "Required each time you sign out. Leave it empty when returning an order. If too many attempts fail, wait before trying again. A changed order needs a fresh check and sign-out. A corrected narrative requires new approval even if its printed wording is unchanged."
+        },
+        {
+          "label": "Authenticator or recovery code",
+          "description": "Shown when your account has an authenticator app. Required with your password each time you sign out. Enter the current code from the app, or an unused recovery code, which is then used up. A refused password leaves the code unused. If an app is added while the page is open, the page asks for a code: enter it and sign out again. Signing out does not confirm your identity for any other change. Leave it empty when returning an order."
+        },
+        {
+          "label": "Gross findings",
+          "description": "A case order needs the same independent pathologist sign-out as a narrative. Signing here lets the findings appear on a preliminary report. The summary has its own signature on the case page."
         }
       ]
     },
@@ -101,7 +158,7 @@
       "items": [
         {
           "label": "You entered or changed a value",
-          "description": "Nobody reviews an order they entered or changed a value of. Someone else reviews it. Opening the page for such an order sends you back to its results with the reason."
+          "description": "An author of a result or image cannot review, even if the image stayed with staff or was withdrawn. A file without an image does not count. Sign-out is just as strict: a laboratory with one pathologist needs a second pathologist with the review capability to sign out that pathologist's narratives. Open the order to see who changed what."
         },
         {
           "label": "Order not complete, or reviewed already",
@@ -120,7 +177,15 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused."
+        "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused.",
+        "Signing out an order with a narrative also needs membership of the Pathologist role itself."
+      ]
+    },
+    {
+      "title": "Notification records",
+      "paragraphs": [
+        "When an accepted value matches an active condition set by the laboratory, acceptance also records that match. A return creates none. The same condition and result revision keep the first matching review and its target time. A new result revision needs its own match. Specimens marked as demonstrations can match only in the sealed demonstration.",
+        "Only Laboratory supervisors and Administrators can open the matches and document prior notifications. Acceptance sends no notification to an authority and makes no decision about reporting obligations."
       ]
     }
   ],
@@ -131,6 +196,33 @@
     "results/permissions.py",
     "results/review_selectors.py",
     "results/templates/results/review_form.html",
-    "results/urls.py"
+    "results/urls.py",
+    "results/display.py",
+    "results/views.py",
+    "results/templates/results/_value.html",
+    "catalog/calculations.py",
+    "results/calculations.py",
+    "results/services.py",
+    "results/tests/test_calculations.py",
+    "results/intervals.py",
+    "results/corrections.py",
+    "results/templates/results/_correction.html",
+    "results/findings.py",
+    "results/tests/test_findings.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py",
+    "conditions/services.py",
+    "conditions/permissions.py",
+    "results/signout.py",
+    "accounts/confirmation.py",
+    "core/signoffs.py",
+    "results/templates/results/_signout.html",
+    "results/templates/results/_narrative.html",
+    "results/order_images.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

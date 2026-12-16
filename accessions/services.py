@@ -51,6 +51,7 @@ from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
 
+from .add_ons import check_receipt_correction
 from .animal_records import (
     DuplicateIdentifier,
     hold_animal_identifiers,
@@ -71,9 +72,14 @@ from .group_subjects import (
 )
 from .models import Accession, AccessionSettings, Status, Subject, SubjectKind
 from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
-from .orders import REPORTED, refuse_changing_what_was_reviewed, reviewed_facts
+from .official import check_correction, mark_correction, prepare_receipt, save_receipt_forms
+from .orders import REPORTED, amendment_orders, refuse_changing_what_was_reviewed, reviewed_facts
 from .permissions import require_numbering_admin, require_receiver
+from .registry import Registry
 from .specimens import follow_accession_correction
+
+ACCESSION_CORRECTED = Registry()
+ACCESSION_CANCELLED = Registry()
 
 # The details a receipt records and a correction may change. The number and the submitting
 # organization never change.
@@ -145,6 +151,10 @@ ANIMAL_NOT_OFFERED = (
 )
 OWNER_KEEPS_ANIMALS = (
     "This accession has animals of the owner organization. Keep the owner, or cancel the "
+    "accession and receive it again."
+)
+OWNER_KEEPS_GROUP = (
+    "This accession has a group of the owner organization. Keep the owner, or cancel the "
     "accession and receive it again."
 )
 PREFIX_FORMAT = "Use up to four capital letters A to Z."
@@ -448,7 +458,8 @@ def _check_premises(accession, stored, errors, shown=None):
     prints them; one the
     accession already names may have been deactivated or taken out of kind premises since, and
     stays, while it is still the submitter's or the owner's (an owner correction that would leave
-    it outside both is refused, as the database refuses it, migration 0021)."""
+    it outside both is refused, as the database refuses it, migration 0021). A group's accession
+    keeps its premises (KEEP_PREMISES), so that refusal asks it to keep the owner instead."""
     from clients.models import ClientSite
 
     if accession.collection_premises_id is None:
@@ -457,7 +468,10 @@ def _check_premises(accession, stored, errors, shown=None):
     owners = {accession.submitter_id, accession.owner_id}
     if site is not None and site.pk == stored.get("collection_premises"):
         if site.client_id not in owners:
-            errors["collection_premises"] = PREMISES_KEEPS_OWNER
+            if _has_group(accession):
+                errors.setdefault("owner", OWNER_KEEPS_GROUP)
+            else:
+                errors["collection_premises"] = PREMISES_KEEPS_OWNER
         return
     if site is None or site.client_id not in owners or not site.is_premises or not site.is_active:
         errors["collection_premises"] = PREMISES_NOT_OFFERED
@@ -465,6 +479,15 @@ def _check_premises(accession, stored, errors, shown=None):
         errors["collection_premises"] = PREMISES_SHOWN_MISSING
     elif shown != (site.name, site.premises_number, site.location_identifier):
         errors["collection_premises"] = PREMISES_CHANGED.format(label=site.premises_label)
+
+
+def _has_group(accession):
+    """Whether a received accession has a group subject (Subject.is_group). Its subjects are
+    decided at receipt and never change, so they are read here without their lock."""
+    return (
+        accession.pk is not None
+        and Subject.objects.filter(accession_id=accession.pk, group__isnull=False).exists()
+    )
 
 
 def _born_after(label, number, birth_date):
@@ -560,6 +583,7 @@ def receive_accession(
     group=None,
     group_shown=None,
     group_counts=None,
+    official_forms=(),
     confirm_duplicates=False,
     premises_shown=None,
     **details,
@@ -570,7 +594,9 @@ def receive_accession(
     animals.services.create_animal's details with `client_id` (the submitter or the owner
     organization) and `identifiers` ((scheme, value) pairs), recorded here. A `group` at
     the collection premises may be given alone or with individual animals. Its signed
-    choice (`group_shown`) and `group_counts` describe it at collection. Returns the accession.
+    choice (`group_shown`) and `group_counts` describe it at collection. Each optional
+    official form names its test ID and revision and either an existing animal ID or the
+    zero-based position of a new animal. Returns the accession.
 
     `animal_order` may interleave existing and new animals in submission order. It lists
     zero-based positions in the distinct chosen animals followed by the new animals, once each.
@@ -624,6 +650,7 @@ def receive_accession(
         existing = _held_animals(chosen, accession)
         if group_id is not None:
             group = held_group(accession, group_id, group_shown)
+        prepared = prepare_receipt(official_forms, chosen, len(rows))
         accession.year, accession.sequence, accession.number = take_number(accession.received_at)
         save_unique(accession)
         recorded = []
@@ -673,6 +700,7 @@ def receive_accession(
             )
             save_unique(subject)
             subjects.append(subject)
+        save_receipt_forms(current, accession, subjects, prepared)
         record_event(
             actor=current,
             action="accession.received",
@@ -680,6 +708,46 @@ def receive_accession(
             after=_audited(accession, subjects=subjects),
         )
         return accession
+
+
+# Only the details a report prints. The submitting organization and site determine
+# portal access and stay fixed. The receiver, route, history and billing stay as entered.
+REPORT_DETAILS = (
+    "client_reference",
+    "veterinarian",
+    "veterinarian_licence",
+    "owner",
+    "owner_name",
+    "collection_premises",
+    "collected_on",
+    "received_at",
+    "priority",
+    "purpose",
+)
+
+
+def prepare_report_details(accession, changes, *, premises_shown):
+    """Validate the proposed report details and hold the parties before the accession.
+    The amendment service checks the revision again after locking and checks subject ownership.
+    """
+    if not isinstance(changes, dict) or set(changes) - set(REPORT_DETAILS):
+        raise ValidationError(
+            "Choose only details printed on this report. Keep the submitting site."
+        )
+    if "received_at" in changes and (
+        not isinstance(changes["received_at"], datetime.datetime)
+        or timezone.is_naive(changes["received_at"])
+    ):
+        raise ValidationError({"received_at": "Use a receipt date and time with its time zone."})
+    if "collected_on" in changes and type(changes["collected_on"]) is not datetime.date:
+        raise ValidationError({"collected_on": "Give the collection date."})
+    stored = snapshot(accession)
+    for name, value in _records(changes).items():
+        if isinstance(value, str) and "\x00" in value:
+            raise ValidationError({name: "Remove the unsupported character."})
+        setattr(accession, name, value)
+    _check_details(accession, stored=stored, premises_shown=_premises_claim(premises_shown))
+    return accession
 
 
 @transaction.atomic
@@ -730,6 +798,11 @@ def correct_accession(
             raise ValidationError(ACCESSION_CHANGED)
         if locked.status == Status.CANCELLED:
             raise ValidationError(CANCELLED)
+        if locked.is_reported and amendment_orders(locked.pk) is not None:
+            raise ValidationError(
+                "An amendment is open. Release it before correcting other details."
+            )
+        check_receipt_correction(accession, locked)
         # The independent review item: what reviewed results were judged against, read under the
         # accession's lock before the change.
         reviewed = reviewed_facts(accession_id)
@@ -764,10 +837,25 @@ def correct_accession(
                 # The date of birth as copied at receipt, whatever the animal's record says now.
                 if subject.birth_date is not None and accession.collected_on < subject.birth_date:
                     raise _born_after(
-                        subject.animal.label, subject.animal.number, subject.birth_date
+                        subject.animal_label, subject.animal.number, subject.birth_date
                     )
         before = _audited(locked)
         accession.revision = locked.revision + 1
+        paperwork_changed = any(
+            getattr(accession, field) != getattr(locked, field)
+            for field in (
+                "received_at",
+                "collected_on",
+                "veterinarian_id",
+                "owner_id",
+                "owner_name",
+                "client_reference",
+                "collection_premises_id",
+                "purpose",
+            )
+        )
+        if paperwork_changed:
+            mark_correction(accession)
         save_unique(accession)
         after = _audited(accession)
         if counts is not None:
@@ -796,7 +884,11 @@ def correct_accession(
         follow_accession_correction(
             actor=current, accession=accession, before=locked, reason=reason
         )
+        if paperwork_changed:
+            check_correction(accession)
         refuse_changing_what_was_reviewed(reviewed, accession_id)
+        for record in ACCESSION_CORRECTED.values():
+            record(actor=current, accession=accession, before=locked, reason=reason)
         return accession
 
 
@@ -835,6 +927,8 @@ def cancel_accession(*, actor, accession_id, expected_revision, reason):
             after={"status": accession.status, "number": accession.number},
             reason=reason,
         )
+        for record in ACCESSION_CANCELLED.values():
+            record(accession)
         return accession
 
 

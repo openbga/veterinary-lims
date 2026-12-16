@@ -9,7 +9,7 @@ figures (all of them), counted_at, turnaround (turnaround.selectors.section_dead
 recent_clients (None when this dashboard does not show Recently added organizations).
 {% endcomment %}
 {% block page_dateline %}{% include "includes/dateline.html" with counted_at=counted_at %}{% endblock %}
-{% block page_actions %}{% if can_manage_clients %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_manage_clients and dashboard.key != "billing" %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
 {% block content %}
 {% if dashboard_choices %}{% include "includes/section_tabs.html" with tabs=dashboard_choices label="Dashboards" %}{% endif %}
 {% announcements %}
@@ -86,7 +86,7 @@ recent_clients (None when this dashboard does not show Recently added organizati
 {% sheet id="queue-definitions" title="Queue definitions" %}
   <p>Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure.</p>
   <dl class="vr-dashboard-definitions">{% for figure in figures %}
-    {% fact label=figure.label %}{{ figure.definition }}{% for part in figure.parts %} {{ part.label }}: {{ part.count }}.{% endfor %}{% if figure.oldest_at %} Oldest since <time datetime="{{ figure.oldest_at|date:'c' }}">{{ figure.oldest_at|date:"Y-m-d H:i T" }}</time>.{% endif %}{% endfact %}
+    {% fact label=figure.label %}{{ figure.definition }}{% for part in figure.parts %} {{ part.label }}: {{ part.count }}.{% endfor %}{% if figure.date_only %} {{ figure.oldest_label }} <time datetime="{{ figure.oldest_at|date:'Y-m-d' }}">{{ figure.oldest_at|date:"Y-m-d" }}</time>.{% elif figure.oldest_at %} Oldest since <time datetime="{{ figure.oldest_at|date:'c' }}">{{ figure.oldest_at|date:"Y-m-d H:i T" }}</time>.{% endif %}{% endfact %}
   {% endfor %}</dl>
 {% endsheet %}
 {% endif %}

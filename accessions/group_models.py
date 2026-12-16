@@ -39,13 +39,14 @@ class GroupSubjectFields(models.Model):
 
     @property
     def name(self):
-        return self.group_snapshot["name"] if self.is_group else self.animal.name
+        # An animal's name as the accession shows it, including a name an amendment corrected.
+        return self.group_snapshot["name"] if self.is_group else self.animal_name
 
     @property
     def label(self):
         if self.is_group:
             return f"{self.number} {self.name}"
-        return self.animal.label
+        return self.animal_label
 
     @property
     def species_name(self):

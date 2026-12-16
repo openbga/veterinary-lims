@@ -85,7 +85,7 @@
         },
         {
           "label": "History",
-          "description": "Creation and changes with the account and time. Changes show the reason and the earlier and new values."
+          "description": "Creation and changes with the account and time. Changes show the reason and the earlier and new values. When a save was confirmed as a different group from an active group with the same name at the same premises, the entry names that group’s number."
         }
       ]
     }

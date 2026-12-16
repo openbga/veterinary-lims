@@ -1,0 +1,8 @@
+{% extends "core/record_form.html" %}
+{% block page_intro %}
+{% if current_url %}
+<p class="vr-page-intro">Copy any wording you want to keep before opening the <a href="{{ current_url }}">current version</a>.</p>
+{% elif retire %}
+<p class="vr-page-intro">Retire “{{ previous.title }}” from your list of wording for new results. Existing results and earlier versions stay as they are.</p>
+{% endif %}
+{% endblock %}

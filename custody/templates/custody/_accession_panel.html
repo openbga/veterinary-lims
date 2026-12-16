@@ -1,0 +1,13 @@
+{% load ui custody_panel %}
+{% if legal_case or can_mark_case %}
+{% panel title="Legal case" heading_id="custody-heading" class="mb-3" %}
+  {% fill actions %}
+    {% if legal_case %}<a class="btn btn-outline-secondary btn-sm" href="{% custody_link legal_case %}">Custody record</a>
+    {% elif accession.is_cancelled %}<button type="button" class="btn btn-outline-secondary btn-sm" disabled>Mark as legal case</button>
+    {% else %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'custody:mark' accession.pk %}">Mark as legal case</a>{% endif %}
+  {% endfill %}
+  {% if legal_case %}<p>{% status label="Legal case" tone="warning" plain=True %} {% if accession.is_cancelled %}The custody record is read-only after cancellation.{% else %}The custody record lists signed transfers for each specimen.{% endif %}</p>
+  {% elif accession.is_cancelled %}<p>This accession was cancelled and cannot be marked as a legal case.</p>
+  {% else %}<p class="vr-muted">Mark this accession to start a permanent custody record for its specimens.</p>{% endif %}
+{% endpanel %}
+{% endif %}

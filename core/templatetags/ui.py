@@ -314,7 +314,9 @@ COMPONENTS = {
         derive=history_panel_values,
     ),
     "page_meta": Component(I + "page_meta.html", body="block"),
-    "more_actions": Component(I + "more_actions.html", ("label", "small", "id"), body="block"),
+    "more_actions": Component(
+        I + "more_actions.html", ("label", "small", "id", "fixed"), body="block"
+    ),
     "record_layout": Component(
         I + "record_layout.html", ("aside_label", "stacked_lead"), body="block"
     ),

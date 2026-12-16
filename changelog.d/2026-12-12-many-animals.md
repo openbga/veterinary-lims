@@ -10,4 +10,4 @@ Preview a list of animals, receive their shared tests, enter results by column a
 
 ## Technical notes
 
-Run the accessions 0053 migration before use. It adds permanent links between receipt rows, animals and specimens. It leaves released copies unchanged. Reversal is refused once accession records or their history exist.
+Run `manage.py migrate` before use. Migration `accessions.0053_many_animals` adds permanent links between receipt rows, animals and specimens, and the empty merge migration `accessions.0061` joins it to the other accession migrations. Released copies stay unchanged. Reversal is refused once accession records or their history exist.

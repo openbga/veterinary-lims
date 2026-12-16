@@ -37,7 +37,7 @@
         },
         {
           "label": "Cancel accession",
-          "description": "Marks the accession Cancelled and records an audit event with the reason. Nothing else changes: the number, the animals and every detail stay as they were."
+          "description": "Marks the accession Cancelled and records an audit event with the reason. The number, animals and details stay as they were. Reverses all active charges and closes billing for this accession."
         },
         {
           "label": "Cancel",
@@ -61,6 +61,7 @@
     "accessions/services.py",
     "accessions/models.py",
     "accessions/permissions.py",
-    "accessions/templates/accessions/cancel_form.html"
+    "accessions/templates/accessions/cancel_form.html",
+    "billing/charges.py"
   ]
 }
