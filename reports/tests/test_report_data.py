@@ -364,13 +364,14 @@ def test_csv_escapes_every_formula_like_start_and_recovers_exact_text(snapshot, 
 
 
 def test_original_v1_attachments_remain_byte_identical(snapshot):
-    # Digests of the synthetic example as exported before amendment support.
+    # Digests of the synthetic example as exported before amendment support. The CSV's digest
+    # includes the animal columns every results CSV has carried since they were added.
     data = report_data.project(*snapshot)
     assert hashlib.sha256(report_data.json_bytes(data)).hexdigest() == (
         "7ddab4f1d9fa1b452ed5ff8618faa880decf191944a68574f17802d2f25449e8"
     )
     assert hashlib.sha256(report_data.csv_bytes(data)).hexdigest() == (
-        "b21b66a1f81e706b080df3bc25f1fbfd2f9d33deecd426de0d524da8ba65f48a"
+        "5b77ec7c658d0ae47472877915d6851a94ad9a41ed5370c6fc64436ac30f3fc4"
     )
 
 
