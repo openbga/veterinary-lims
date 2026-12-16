@@ -6,6 +6,7 @@ from datetime import date
 import pytest
 from django.core.exceptions import ValidationError
 from django.urls import reverse
+from django.utils import timezone
 
 from catalog.intervals import NO_UNIT, create_interval
 from jobs.models import Notice
@@ -55,8 +56,9 @@ def test_returned_correction_reopens_the_call_but_releases_only_report_details(
     assert not uncalled_results(tech).exists() and not returned_orders().exists()
     enter(tech, order, {"ALB": "32.0"}, reason=REASON)
     assert uncalled_results(tech).get().revision == 2
-    with pytest.raises(ValidationError, match="selected result changed"):
-        record_call(**data)
+    # The old selection can log a call made before the correction, never one made after it.
+    with pytest.raises(ValidationError, match="corrected before the call time"):
+        record_call(**(data | {"called_at": timezone.now()}))
     complete(tech, order)
     assert review_queue(releaser, mine=True).get().flagged == 1
     review(releaser, order, decision="returned", reason="Check the correction.")
