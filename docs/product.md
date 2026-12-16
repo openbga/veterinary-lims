@@ -69,7 +69,7 @@ their own roadmap items, and show announcements and recently added organizations
 
 | Role | Work |
 | --- | --- |
-| Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
+| Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
 | Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Keeps reportable conditions and notification records. Planned: opens amendments; places holds |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
@@ -338,7 +338,9 @@ staff keep personal details out of it.
 
 ## Record keeping, audit and history
 
-Every change is an audit event with the person, the time and the request identifier. Access records
+Every change is an audit event with the person, the time and the request identifier.
+Assistant connections and every call an assistant makes are recorded by name and outcome, never
+with what was asked or answered ([assistant access](assistant-access.md)). Access records
 note what a person opened, never what was shown. Sign-offs keep exactly what was signed, with a
 checksum. The laboratory states its retention policy on its profile; nothing is deleted by the
 application.

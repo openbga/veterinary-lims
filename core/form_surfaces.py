@@ -89,6 +89,10 @@ FORM_SURFACES = {
     "lab-contact-edit": "lg",
     "session-limits-edit": "lg",
     "second-factor-edit": "lg",
+    "assistants:edit": "lg",
+    "assistants:client-add": "lg",
+    "assistants:client-edit": "lg",
+    "assistants:end": "lg",
 }
 
 

@@ -33,6 +33,7 @@ what exists.
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
 | `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
+| `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`) and what an assistant may ask (`assistants/registry.py`), each person's connections and the administrators' activity list |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
 Views and forms handle HTTP input, display and validation. Domain services use the Django ORM,
@@ -190,6 +191,19 @@ no permissions and no admin. Change events carry the same request ID (`AuditEven
 Not covered: code that signs another account in during a request (nothing here does) does not
 change the account recorded, and a deployment's own template-response hook that replaces a
 deferred page leaves the records with the answer Django ends with.
+
+## Assistant access
+
+`assistants.middleware.ProtocolBoundaryMiddleware`, before the session middleware, answers 404 for
+the MCP and OAuth addresses while the policy is off or `PUBLIC_URL` is not an HTTPS origin, and
+removes cookies from the machine addresses so that no browser session reaches them. Every token
+and every call is decided in one transaction that holds, in order, the account
+(`accounts.acting.hold_actor`), the policy's advisory lock (`assistants.base.hold_policy`, shared;
+administrators' changes take it exclusively) and the connection's row, so a role removal, a
+deactivation or a policy change either commits first and is seen, or waits. The call's activity
+record is written in that transaction. Connections, codes and tokens keep only digests; database
+triggers (assistants migration 0002) refuse changes to an approval's terms, reviving an ended
+connection, reusing a code or token, and any change or deletion of an activity record.
 
 ## Security settings
 

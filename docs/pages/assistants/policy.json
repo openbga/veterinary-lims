@@ -1,0 +1,197 @@
+{
+  "id": "assistants-policy",
+  "routes": ["assistants:settings"],
+  "title": "Assistant access",
+  "purpose": "See whether assistant access is on, who may connect an AI assistant, which assistants are allowed, the connection limits, what an assistant can ask and the history of changes.",
+  "summary": "Whether people can connect an AI assistant that acts as them, who may connect, which assistants are allowed and what an assistant can ask. Only the Administrator role can open this page.",
+  "tasks": [
+    {
+      "title": "Turn on assistant access",
+      "steps": [
+        "Select [[Add assistant]] to register an assistant, or list trusted hosts in [[Metadata hosts]] on the edit form.",
+        "Select [[Edit assistant access]], choose the [[Staff roles]] or [[Allow portal accounts]], and check [[Enable assistant access]].",
+        "Write the reason, confirm it is you if asked and select [[Save changes]].",
+        "Give people the [[Server address]] to enter in their assistant."
+      ]
+    },
+    {
+      "title": "Change or block a registered assistant",
+      "steps": [
+        "In [[Registered assistants]], select the assistant's name.",
+        "Change it, or clear [[Active]] to block it, then write the reason and save."
+      ]
+    },
+    {
+      "title": "Stop one person's connection",
+      "steps": [
+        "Select [[All assistant connections]], find the row and select [[End connection]]."
+      ]
+    },
+    {
+      "title": "Stop every connection",
+      "steps": [
+        "Select [[Edit assistant access]], clear [[Enable assistant access]], write the reason and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "See what assistants did",
+      "steps": [
+        "Select [[Assistant activity]] to see approvals, refusals, ended connections and requests, and export them."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Access is off until an administrator turns it on. While it is off, the server address and the approval page answer as not found.",
+    "In this release an assistant can only ask whom its connection acts for. Nothing from an accession, animal, specimen, result or report reaches it.",
+    "Turning access off ends every connection. Turning it on again does not bring them back: each person approves again.",
+    "Nobody can connect until the deployment's public HTTPS address is set, a staff role or portal accounts are allowed, and an assistant or metadata host is allowed."
+  ],
+  "sections": [
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only staff with the Administrator role open this page, the edit forms, All assistant connections, End connection and Assistant activity; the Assistant access entry appears under Setup in their menu. Other staff roles and client portal accounts are refused. The page itself opens whether access is on or off, so settings can be prepared before turning it on.",
+        "An assistant connects through the Model Context Protocol and acts as the person who approved it, never as anyone else. Each person approves their own connection on the Connect an assistant page and ends it on Assistant connections in their account menu."
+      ]
+    },
+    {
+      "title": "Header and actions",
+      "items": [
+        {
+          "label": "On / Off",
+          "description": "Whether assistant access is on. Off until an administrator saves it on."
+        },
+        {
+          "label": "Last set by",
+          "description": "The administrator who last saved Edit assistant access, and when. Not shown until the settings are first saved. Saving a registered assistant does not change it. Security settings also lists Assistant access with who turned it on or off."
+        },
+        {
+          "label": "Assistant activity",
+          "description": "Opens the history of approvals, refusals, renewals, ended connections and assistant requests, with a CSV export."
+        },
+        {
+          "label": "All assistant connections",
+          "description": "Opens every account's connections, where an administrator ends one with a reason."
+        },
+        {
+          "label": "Edit assistant access",
+          "description": "Opens the form for the switch, who can connect, metadata hosts and the connection limits. Every save needs a reason and asks you to confirm it is you unless you did so recently in this browser."
+        }
+      ]
+    },
+    {
+      "title": "Notices",
+      "items": [
+        {
+          "label": "Demonstration",
+          "description": "Shown on a sealed public demonstration. Only assistants whose client ID the deployment operator lists in the ASSISTANT_DEMO_CLIENTS deployment setting can connect there, whatever is registered or allowed on this page."
+        },
+        {
+          "label": "No server address",
+          "description": "Shown while access is on but the deployment's public address (the PUBLIC_URL deployment setting) is not an HTTPS address with a host name and no path. Until the deployment operator sets it, the server address and the approval page answer as not found and nobody can connect."
+        },
+        {
+          "label": "No one can connect",
+          "description": "Shown while access is on but no staff role is selected and portal accounts are not allowed, or no active registered assistant and no metadata host is listed."
+        }
+      ]
+    },
+    {
+      "title": "Connection settings",
+      "paragraphs": [
+        "While access is off the panel says so: no one can connect, and the server's addresses answer as not found. The values below are shown either way."
+      ],
+      "items": [
+        {
+          "label": "Server address",
+          "description": "The address a person enters in their assistant: the deployment's public HTTPS address followed by /mcp, for example https://lab.example/mcp. Not configured when the public address is missing or not HTTPS."
+        },
+        {
+          "label": "Staff roles",
+          "description": "The roles whose holders may connect. A staff member must hold one of them directly, Administrators included. None until chosen."
+        },
+        {
+          "label": "Portal accounts",
+          "description": "Allowed or Not allowed. When allowed, client portal accounts with current portal access may connect. Not allowed until changed."
+        },
+        {
+          "label": "Metadata hosts",
+          "description": "Hosts trusted to describe assistants. An assistant whose client ID is an HTTPS address on a listed host is identified by the client metadata document published at that address, which gives its name and return addresses. None until listed."
+        },
+        {
+          "label": "Maximum lifetime",
+          "description": "Days from approval after which a connection ends. 30 days until changed."
+        },
+        {
+          "label": "End after inactivity",
+          "description": "Days without an accepted request, counted from the last use or from approval, after which a connection ends. 7 days until changed."
+        },
+        {
+          "label": "Calls per minute",
+          "description": "The most requests each connection may make in a minute; more are refused as Rate limited. 60 until changed."
+        }
+      ]
+    },
+    {
+      "title": "Registered assistants",
+      "paragraphs": [
+        "Assistants the laboratory registered by hand, ordered by name, with their count. A registration takes precedence over a metadata document for the same client ID. No registered assistants is the empty state."
+      ],
+      "items": [
+        {
+          "label": "Add assistant",
+          "description": "Opens the form to register an assistant with its name, exact client ID and return addresses."
+        },
+        {
+          "label": "Assistant",
+          "description": "The name people see when they approve a connection. Select it to edit the registration."
+        },
+        {
+          "label": "Status",
+          "description": "Active: the assistant may connect, subject to every other setting. Inactive: that client ID cannot connect, even through a metadata host."
+        },
+        {
+          "label": "Client ID",
+          "description": "The assistant's exact public identifier."
+        },
+        {
+          "label": "Return addresses",
+          "description": "The exact addresses a person's decision may be sent back to."
+        }
+      ]
+    },
+    {
+      "title": "What an assistant can ask",
+      "paragraphs": [
+        "Every question an assistant can ask, declared in the application. In this release there is one, See whom this connection acts for (whoami). Its answer is the person's name, their staff roles or, for a portal account, their client organization, the laboratory's name and the kinds of look-up the connection may use, which is none in this release. Assistants cannot change anything.",
+        "The footer states that nothing from an accession, an animal, a specimen, a result or a report reaches an assistant."
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History",
+          "description": "The 20 most recent changes, newest first: Assistant access changed, Assistant registered or Assistant registration changed (with the assistant's name), each with the administrator, the time and the reason. The before and after values are kept with each change. No changes recorded is the empty state."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "assistants/urls.py",
+    "assistants/policy_views.py",
+    "assistants/policy.py",
+    "assistants/policy_forms.py",
+    "assistants/models.py",
+    "assistants/base.py",
+    "assistants/clients.py",
+    "assistants/registry.py",
+    "assistants/middleware.py",
+    "assistants/templates/assistants/policy.html",
+    "assistants/tests/test_policy.py",
+    "assistants/tests/test_history.py",
+    "core/security_settings.py",
+    "core/templatetags/navigation.py",
+    "config/settings.py"
+  ]
+}

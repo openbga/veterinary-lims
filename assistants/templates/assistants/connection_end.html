@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+End connection (assistants.connection_views.end_connection), administrators only: ends someone's
+connection with a reason after the administrator confirms it is them.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs section="All assistant connections" section_url=cancel_url %}{% endblock %}
+{% block content %}
+{% notice tone="warning" label="Access stops immediately" %}End access for <strong class="text-break">{{ connection.client_name }}</strong> through <strong class="text-break">{{ connection.user.get_username }}</strong>, approved <time datetime="{{ connection.approved_at|date:'c' }}">{{ connection.approved_at|date:"Y-m-d H:i" }}</time>. The account holder must approve a new connection to restore access.{% endnotice %}
+{% if form.confirm_refused %}{% notice tone="warning" blocking=True %}{{ form.confirm_refused }}{% endnotice %}{% endif %}
+{% form_page form=form no_submit=form.confirm_refused cancel_url=cancel_url submit_label="End connection" destructive=True %}
+  {% form_sections form=form %}
+{% endform_page %}
+{% endblock %}

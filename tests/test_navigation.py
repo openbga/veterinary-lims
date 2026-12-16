@@ -56,6 +56,11 @@ ENTRANCE_ROUTES = {
 
 # Not pages: POST-only actions that redirect, and downloads, PDFs, archives and probes.
 NON_PAGE_ROUTES = {
+    "assistants:mcp",
+    "assistants:token",
+    "assistants:protected",
+    "assistants:authorization-server",
+    "assistants:disconnect",
     "announcement-withdraw",
     "lab-logo-remove",
     "lab-logo-image",

@@ -1,0 +1,131 @@
+{
+  "id": "assistants-consent",
+  "routes": ["assistants:authorize"],
+  "title": "Connect an assistant",
+  "purpose": "Approve or decline an AI assistant's request to connect to your account and act as you.",
+  "summary": "An assistant asks to connect to your account and act as you. Check which assistant it is and where your decision goes, then approve or decline it.",
+  "tasks": [
+    {
+      "title": "Approve a request you started",
+      "steps": [
+        "Check [[Assistant]], [[Assistant ID]] and [[Return to]] against the assistant where you started, and that [[Your account]] is yours.",
+        "Read [[What the assistant can read]].",
+        "Confirm it is you if asked, then select [[Approve connection]]. Your browser returns to the assistant."
+      ]
+    },
+    {
+      "title": "Refuse a request",
+      "steps": [
+        "Select [[Decline]]. The assistant is told you refused, and no connection is made."
+      ]
+    },
+    {
+      "title": "Check or end connections you approved",
+      "steps": [
+        "Open [[Assistant connections]] from your account menu."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Approve only a request you just started yourself. If you do not recognize it, select Decline.",
+    "When [[Return to this computer]] appears, a program on this computer receives your decision. Continue only if you started the request there.",
+    "The assistant can read your name, your roles or organization and the laboratory's name. Nothing from an accession or other record leaves, and it cannot change anything.",
+    "The page is valid for 10 minutes, and only the newest one in this browser counts. If it is refused, start again from your assistant."
+  ],
+  "sections": [
+    {
+      "title": "Connection request",
+      "items": [
+        {
+          "label": "Assistant",
+          "description": "The assistant's name, from the laboratory's registration or from the assistant's published metadata on a host the laboratory trusts."
+        },
+        {
+          "label": "Return to",
+          "description": "The host, and port if any, that receives your decision. It must be one of the exact return addresses known for this assistant."
+        },
+        {
+          "label": "Your account",
+          "description": "The username you are signed in as. The assistant acts as this account and nobody else."
+        },
+        {
+          "label": "Connection limits",
+          "description": "Up to the laboratory's maximum lifetime in days, ending earlier after the set number of days without use. An administrator can end it sooner."
+        },
+        {
+          "label": "Assistant ID",
+          "description": "The assistant's exact client ID."
+        },
+        {
+          "label": "Return to this computer",
+          "description": "Shown when the decision goes to a program on this computer (an http address on 127.0.0.1 or [::1])."
+        }
+      ]
+    },
+    {
+      "title": "What the assistant can read",
+      "paragraphs": [
+        "The assistant acts as you and as nobody else. It can ask one question, See whom this connection acts for, whose answer is your name, your staff roles or, for a portal account, your client organization, the laboratory's name and the kinds of look-up the connection may use, which is none in this release. Nothing from an accession, an animal, a specimen, a result, a report or any other record leaves the laboratory, and the assistant cannot make changes.",
+        "What you approve is fixed with the connection. It never grows afterwards: anything new would need a new approval."
+      ]
+    },
+    {
+      "title": "Your decision",
+      "items": [
+        {
+          "label": "Confirm it is you",
+          "description": "Shown only when your last confirmation in this browser is not recent enough: Your password (if the account has a usable one) and Authenticator or recovery code (if it has an authenticator app). Needed to approve, not to decline. An account with no way to confirm cannot approve."
+        },
+        {
+          "label": "Approve connection",
+          "description": "Checks the request, your account and the laboratory's settings again, creates the connection and sends your browser back to the assistant. Each approval is a new connection, recorded in Assistant activity as Connection approved."
+        },
+        {
+          "label": "Decline",
+          "description": "Refuses the request, records Connection refused in Assistant activity and sends your browser back to the assistant. No password or code is needed."
+        },
+        {
+          "label": "Return to the assistant",
+          "description": "Shown after either choice while the browser moves on to the assistant. If it stays there, select Continue to send your decision to the host named."
+        }
+      ]
+    },
+    {
+      "title": "When a request is refused",
+      "items": [
+        {
+          "label": "Connection unavailable",
+          "description": "This request is invalid or has expired. Shown, without returning to the assistant, when the assistant or its return address is not allowed or the request cannot be verified. Start again from your assistant; if it continues, contact your administrator."
+        },
+        {
+          "label": "Who may connect",
+          "description": "The laboratory must allow one of your staff roles (held directly) or portal accounts with current portal access. Your password must not be marked as compromised, and if the laboratory requires a second sign-in factor for your account you must have set one up. Otherwise the assistant is told access was refused."
+        },
+        {
+          "label": "Settings changed meanwhile",
+          "description": "If an administrator changed assistant access or any registered assistant after the page opened, or the page is over 10 minutes old, approving is refused. Start again from your assistant."
+        },
+        {
+          "label": "Page not found",
+          "description": "The page answers as not found while assistant access is off, while the deployment's public HTTPS address is not set, or when it is not opened over HTTPS."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "assistants/urls.py",
+    "assistants/consent.py",
+    "assistants/connection_forms.py",
+    "assistants/authorization.py",
+    "assistants/base.py",
+    "assistants/clients.py",
+    "assistants/registry.py",
+    "assistants/middleware.py",
+    "assistants/models.py",
+    "accounts/confirmation.py",
+    "assistants/templates/assistants/consent.html",
+    "assistants/templates/assistants/consent_return.html",
+    "assistants/tests/test_consent.py",
+    "assistants/tests/test_history.py"
+  ]
+}
