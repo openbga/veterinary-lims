@@ -543,6 +543,9 @@ returns to its previous status without releasing a new version.
 4. Staff [enter results](#enter-results) on the original order. The reviewer can open the
    same report. The released copy names the performing laboratory beside the test.
 
+A referral cannot be undone. To test in-house instead, cancel the order with a reason and order
+the test again; the cancelled order keeps its referral history.
+
 A correction needs a reason. **Replace report** keeps earlier versions. **Withdraw report**
 lets a supervisor remove the current file from use until a replacement is recorded.
 After replacement, check and save every previously entered line against the new report,
