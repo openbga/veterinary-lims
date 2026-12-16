@@ -22,7 +22,8 @@ from .policy_forms import ClientForm, PolicyForm
 @login_required
 @require_safe
 def settings_page(request):
-    from .registry import TOOLS
+    from .models import Disclosure, Group
+    from .registry import catalog
 
     with one_reading():
         require_role(reading_account(request), "admin")
@@ -53,7 +54,11 @@ def settings_page(request):
             "registered": registered,
             "assistant_allowed": settings.metadata_hosts
             or any(client.is_active for client in registered),
-            "tools": TOOLS,
+            "tools": catalog(settings),
+            "group_names": [Group(key).label for key in Group.values if key in settings.groups],
+            "class_names": [
+                Disclosure(key).label for key in Disclosure.values if key in settings.classes
+            ],
             "history": history,
         }
     return render(request, "assistants/policy.html", context)

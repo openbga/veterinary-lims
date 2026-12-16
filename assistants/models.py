@@ -11,6 +11,30 @@ from django.utils import timezone
 from core.request_logging import current_request_id
 
 
+class Group(models.TextChoices):
+    """Groups of look-ups the administrator switches on or off together."""
+
+    ACCESSIONS = "accessions", "Accessions and specimens"
+    ANIMALS = "animals", "Animals"
+    ORDERS = "orders", "Orders and worklists"
+    RESULTS = "results", "Results and reports"
+    CATALOG = "catalog", "The catalog"
+    CLIENTS = "clients", "Client organizations"
+
+
+class Disclosure(models.TextChoices):
+    """The class of every field a look-up can return (assistants.schema.Field)."""
+
+    FACTS = "facts", "Record facts"
+    OWNERS = "owners", "Owner and submitter details"
+    PREMISES = "premises", "Premises and location identifiers"
+    TEXT = "text", "Text people wrote"
+
+
+# Record facts are returned whenever a look-up is on; these start off.
+OPTIONAL_CLASSES = (Disclosure.OWNERS, Disclosure.PREMISES, Disclosure.TEXT)
+
+
 def _codes():
     return ArrayField(models.CharField(max_length=80), default=list, blank=True)
 
@@ -26,6 +50,8 @@ class Policy(models.Model):
     lifetime_days = models.PositiveSmallIntegerField(default=30)
     idle_days = models.PositiveSmallIntegerField(default=7)
     calls_per_minute = models.PositiveIntegerField(default=60)
+    groups = _codes()
+    classes = _codes()
     revision = models.PositiveIntegerField(default=0)
     changed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
@@ -73,6 +99,9 @@ class Connection(models.Model):
     redirect_uri = models.CharField(max_length=2048)
     resource = models.CharField(max_length=512)
     tools = _codes()
+    # The optional classes the person approved. What a call returns is also narrowed to the
+    # classes the policy allows at that moment.
+    classes = _codes()
     approved_at = models.DateTimeField(default=timezone.now)
     expires_at = models.DateTimeField()
     # A digest of the account's stored password at approval (assistants.base.standing): a new
@@ -148,6 +177,7 @@ class Activity(models.Model):
         DENIED = "denied", "Refused"
         INVALID = "invalid", "Invalid request"
         LIMITED = "limited", "Rate limited"
+        NOT_FOUND = "not_found", "Not found"
 
     occurred_at = models.DateTimeField(default=timezone.now)
     request_ref = models.CharField(max_length=32, blank=True, default=current_request_id)
@@ -164,6 +194,12 @@ class Activity(models.Model):
     action = models.CharField(max_length=12, choices=Action)
     outcome = models.CharField(max_length=12, choices=Outcome)
     operation = models.CharField(max_length=80, blank=True)
+    # A look-up records the record it opened or the number of rows it returned, and the classes
+    # of the fields it returned: never the search text or the answer.
+    object_type = models.CharField(max_length=80, blank=True)
+    object_id = models.CharField(max_length=40, blank=True)
+    row_count = models.PositiveIntegerField(null=True)
+    classes = _codes()
 
     class Meta:
         default_permissions = ()
