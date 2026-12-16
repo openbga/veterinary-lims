@@ -450,6 +450,8 @@ def test_demo_reset_checks_sso_migration_and_reseeds_without_a_provider(disabled
     monkeypatch.setattr(
         seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "reports")
     )
+    # The Pathologist dashboard's assigned case keeps its history, whose rule refuses too.
+    monkeypatch.setattr("results.pathology_seed.seed_pathology", lambda *args, **kwargs: None)
     executor = MigrationExecutor(connection)
     latest = executor.loader.graph.leaf_nodes()
     options = {"announce_accounts": True, "stdout": StringIO(), "verbosity": 0}
