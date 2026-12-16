@@ -17,6 +17,7 @@ from accessions.tests.test_order_upgrade import RolledBack, _in_thread, _waiting
 from core.models import AuditEvent
 from results.models import OrderComment, Result
 from results.tests.conftest import enter
+from results.tests.titre_migrations import before_titre_results
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -125,7 +126,8 @@ def test_orders_from_before_upgrade_and_take_results(restore, tech, specimen, pa
 @pytest.mark.parametrize("kept", ["result", "comment", "event"])
 def test_reversing_is_refused_while_anything_is_kept(restore, tech, order, sup, kept):
     if kept == "result":
-        enter(tech, order, {"NOTE": "Seen."})
+        with before_titre_results():
+            enter(tech, order, {"NOTE": "Seen."})
     elif kept == "comment":
         enter(tech, order, {}, comment="Lipaemic.")
     else:
@@ -203,11 +205,13 @@ def _race(add, *, commit):
 
 
 def test_a_result_committed_while_the_guard_waits_refuses_the_reverse(restore, tech, order):
-    outcome = _race(lambda: enter(tech, order, {"NOTE": "Seen."}), commit=True)
+    with before_titre_results():
+        outcome = _race(lambda: enter(tech, order, {"NOTE": "Seen."}), commit=True)
     assert outcome is not None and "manage.py migrate" in str(outcome)
     assert Result.objects.count() == 1 and set(RULES) <= triggers()
 
 
 def test_a_result_rolled_back_while_the_guard_waits_lets_the_reverse_go_ahead(restore, tech, order):
-    assert _race(lambda: enter(tech, order, {"NOTE": "Seen."}), commit=False) is None
+    with before_titre_results():
+        assert _race(lambda: enter(tech, order, {"NOTE": "Seen."}), commit=False) is None
     assert applied() == ["0001_results"] and not triggers()
