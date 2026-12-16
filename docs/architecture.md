@@ -31,6 +31,7 @@ what exists.
 | `results` | Results of ordered tests: a line per component of the order's frozen test revision with its revisions and the order's comment (`results/models.py`), reading typed values and flagging numbers (`results/values.py`), the one call for the reference interval that applies (`results/intervals.py`), entry and completion (`results/services.py`), and the reads later items share (`results/selectors.py`); its panels on the accession's and the order's pages come through `core/panels.py` |
 | `conditions` | The laboratory's versioned list, matches made in the transaction that accepts a review and the private record of prior notifications, corrections and withdrawals |
 | `reports` | Released report versions of an accession (`reports/models.py`): the frozen copy of what each reports (`reports/content.py`), the release (`reports/services.py`), the PDF drawn from the copy alone (`reports/pdf.py`, ReportLab with the labels app's vendored font and pinned settings), the reads the dashboards and the portal share (`reports/selectors.py`), and the Reports panel on the accession's page through `core/panels.py` |
+| `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
@@ -73,7 +74,7 @@ tests are ordered by the client services, technologist and supervisor roles and 
 by the client services and supervisor roles (`accessions/order_permissions.py`); every staff role
 reads them all, the section worklists included.
 Labels are printed by the roles that record specimens and the label size set by the supervisor
-role (`labels/permissions.py`); every staff role reads them all and scans. No portal page shows accessions yet.
+role (`labels/permissions.py`); every staff role reads them all and scans. Accessions in the portal use the reports app’s scope.
 
 A capability given directly (`accounts.models.CapabilityEnd`) and a portal access
 (`PortalAccess.ends_at`) may end ([accounts/grant_ends.py](../accounts/grant_ends.py)). The form
@@ -95,7 +96,7 @@ Use the same scoped query in lists, pages, lookups, counts and actions. Portal r
 starts from the signed-in account's own organization, a record of another organization is
 indistinguishable from a missing one (404), staff accounts are refused (403), and an account with
 no grant, an ended grant or a grant left from another organization sees only what it sent itself,
-no site and only the contacts who serve the whole organization. An account's kind is fixed for
+no site and only the contacts who serve the whole organization, and sends no new request. An account's kind is fixed for
 life (a database trigger refuses turning one into the other), and moving a portal account to
 another organization resets its portal access in the same transaction (`clients/signals.py`).
 Checking a record's URL alone is insufficient for a file download: the registered owner's
@@ -1281,6 +1282,24 @@ version, released on one of the laboratory's last 30 days, that the account has 
 record of; At the laboratory: the accession's status neither Cancelled nor Final, with the part
 whose status is Preliminary and the oldest receipt) from two aggregate queries over the same scope and the same filters the Reports list's
 Show filter applies; the home draws them through `core.panels` ("portal.home").
+
+### Submission requests
+
+A declaration is independent of the animal register. Portal users cannot search for a match.
+`submissions.selectors` intersects the current organization with authorship, whole-organization
+access or access to the active site. The same scope covers history, waiting counts and original
+PDFs. A link to the resulting accession also requires `reports.portal.portal_accessions`.
+
+`submissions.services` holds the acting account at READ COMMITTED and, under that hold,
+requires its portal grant in force (`require_sender`): an ended, reset or missing grant refuses a
+new request, and a site-limited grant must name one of its active sites. It serializes retries by
+submission token. The submitted copy includes the sender and the catalog labels, versions and
+panel members. Its QR contains the public request number alone. For receipt, the service locks
+the request, checks the receiver and holds the selected identities and catalog records. Stable
+row keys associate the specimens with existing animals by ID and new ones by their position
+among the new animals. The ordinary receipt services, the one-to-one receipt with any differences
+and their reason, and the audit events commit together. PostgreSQL protects both copies against
+changes and removal. A cancelled accession keeps its receipt.
 
 ## Turnaround
 

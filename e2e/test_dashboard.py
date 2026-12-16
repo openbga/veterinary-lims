@@ -17,6 +17,7 @@ FIGURES = {
     "Specimens not decided yet": "/accessions/specimens/?decision=pending&cancelled=no",
     "Accessions with no specimen": "/accessions/?status=received&specimens=none",
     "Active organizations without an active contact": "/clients/?active=yes&contacts=none",
+    "Requests waiting for receipt": "/submissions/?status=waiting",
     "Deviations without client consultation": (
         "/accessions/specimens/?decision=deviation&consulted=no&cancelled=no"
     ),

@@ -102,8 +102,9 @@ every staff role reads them.
 3. A superuser creates the organization's portal accounts with **Add portal account**. Select
    **Set access** on an account to link a contact and to choose whether it sees the whole
    organization or listed sites. For access needed only for a while, set **Last day of this
-   access (optional)**; after that day ends in the laboratory's time zone the account sees only
-   what it sent itself. Changing access that was saved before asks for a reason.
+   access (optional)**; after that day ends in the laboratory's time zone the account sends no
+   new requests and sees only what it sent itself. Changing access that was saved before asks for
+   a reason.
 4. Select **Timeline** on the organization's page to read every recorded change to the
    organization, its sites, contacts and portal access, with who made it and why.
 
@@ -487,6 +488,9 @@ another under the title; the choice has its own address and is kept for the next
 dashboard answers what needs the person now, then what is at risk. Every count, and every part of
 one (STAT, received before today), opens its list with the same filters and the same number.
 
+**Requests waiting for receipt** on the Client services dashboard shows the oldest submission
+and opens the list of requests that still need [receipt](#receive-a-portal-request).
+
 Client services start the day from **Needs you now**: decide the specimens not decided yet
 (oldest first; the part received before today has waited longest), record the specimens of
 accessions that have none, and add a contact to active organizations that lack one. Under
@@ -644,7 +648,36 @@ animal. Tap an accession to see every released version, the current one first an
 marked as replaced. Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
 Each download is recorded.
 Downloading the current version in any format clears it from **New reports** for your account.
-An account with no access in force sees no submission.
+An account without current access sees no accessions.
+
+### Submit a request
+
+1. On the portal home, select **New request**. Give the collection date and, if available,
+   a reference. With access to listed sites, choose one of them as the submitting site; with
+   access to the whole organization the site is optional.
+2. Give an animal name or identifier, choose the species and enter the specimen details. Select
+   **Show tests and panels** and choose from the current offering. Add specimens or animals as needed.
+3. Select **Submit request** once. Open **Print requisition** for the original PDF. The QR code
+   contains only the request number. Submission creates no animal, accession, specimen or order.
+
+Sending a request needs portal access in force. After its last day or a reset, New request is
+not offered and the page is refused. Ask the laboratory for access.
+
+**Requests not yet received** opens the waiting list. **Requests** includes received requests
+too. You can always read your own requests for your current organization. Other requests require
+access to the whole organization or to the request's active site. The accession link depends on
+your current access to the accession itself.
+
+### Receive a portal request
+
+1. In **Submission requests**, search by the requisition number. Open the request and select
+   **Receive request**. Client services, Laboratory supervisors and Administrators can do this.
+2. Compare the original with what arrived. For each animal, search the submitting organization's
+   records and choose a match or record a new animal. Update the actual details as needed.
+3. Give a **Reason for differences** if anything changed, then select **Receive request**.
+   This opens one accession with specimens awaiting decisions. The original request stays as
+   submitted. The accession links back to the request for the requested tests and panels.
+   Staff make receipt decisions and place orders separately.
 
 ## Report emails
 
@@ -832,7 +865,5 @@ Built. See [Report emails](#report-emails).
 
 #### 11. Later client journeys
 
-**Planned:** read and download invoices
-([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)), and submit a request
-with animals, specimens and tests, then print its requisition to send with the specimens
-([Submission requests from the portal](roadmap.md#submission-requests-from-the-portal)).
+[Submit a request](#submit-a-request) and print its requisition.
+Reading and downloading [invoices](roadmap.md#invoices-in-the-client-portal) is planned.

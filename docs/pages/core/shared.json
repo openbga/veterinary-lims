@@ -36,7 +36,7 @@
         },
         {
           "label": "Menus",
-          "description": "Select a menu destination to change pages. The current destination is marked when it appears in your menu, and keyboard focus has a visible outline. The staff sidebar shows the destinations your roles can use and omits empty sections. Related record pages and direct links keep their own access checks, so a readable record may have no sidebar destination for your role; no sidebar item is marked on that page. The client portal has a Home destination."
+          "description": "Select a menu destination to change pages. The current destination is marked when it appears in your menu, and keyboard focus has a visible outline. The staff sidebar shows the destinations your roles can use and omits empty sections. Related record pages and direct links keep their own access checks, so a readable record may have no sidebar destination for your role; no sidebar item is marked on that page. The client portal has Home, Requests and Reports."
         },
         {
           "label": "On a phone",
@@ -81,7 +81,7 @@
         },
         {
           "label": "Laboratory supervisor and Client services",
-          "description": "May add and change client organizations, their sites and contacts, and the portal access of their accounts. Every other staff role can only read them. A Laboratory supervisor can also withdraw a file from a record that carries files."
+          "description": "May add and change client organizations, sites, contacts and portal access. Submission requests opens the list of portal requests to read, print or receive. Administrators can do this work too. A Laboratory supervisor can also withdraw a file from a record that carries files."
         },
         {
           "label": "Laboratory supervisor and Administrator",
@@ -89,7 +89,7 @@
         },
         {
           "label": "Technologist, Pathologist and Billing",
-          "description": "Can read client organizations and the laboratory profile. These roles alone cannot open Notification records or Reportable conditions."
+          "description": "Can read client organizations and the laboratory profile. These roles alone cannot open Submission requests, Notification records or Reportable conditions."
         },
         {
           "label": "Administrator",
@@ -152,6 +152,8 @@
     "static/js/sidebar.js",
     "core/preferences.py",
     "attachments/services.py",
+    "submissions/selectors.py",
+    "accessions/permissions.py",
     "conditions/permissions.py"
   ]
 }

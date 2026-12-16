@@ -208,14 +208,19 @@ def test_unapply_preserves_guard_order(
     message,
     external_removed,
 ):
-    # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    # Run the external identifiers guard on its own release schema and seed.
+    migrate("submissions", "zero")
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("labels", "zero")
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround", "results")),
+        tuple(
+            a
+            for a in seeding.SEED_APPS
+            if a not in ("labels", "turnaround", "results", "submissions")
+        ),
     )
     if external_kept:
         command("seed_demo")
@@ -294,7 +299,11 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
-    # The notification records item adds one application, with no other settings change.
+    # Removing the one submissions registration and the one application the notification
+    # records item adds (with no other settings change) restores the exact parent (37d9f457).
+    submissions = b'    "submissions",\n'
+    assert contents.count(submissions) == 1
+    contents = contents.replace(submissions, b"")
     conditions = b'    "conditions",\n'
     assert contents.count(conditions) == 1
     contents = contents.replace(conditions, b"")

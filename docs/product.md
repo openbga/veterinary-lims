@@ -53,7 +53,8 @@ Staff accounts hold one or more roles, checked on the server. A client portal ac
 role. Superuser status alone grants no role.
 
 Each staff role has its own dashboard, and a person with several roles chooses which to see. The
-Client services dashboard counts receipt work: specimens not decided yet, accessions with no
+Client services dashboard counts receipt work, including requests waiting for receipt,
+specimens not decided yet, accessions with no
 specimen, organizations without a contact, deviations where the client is not recorded as
 consulted, and accessions received today. Each count opens its list with the same filters. The
 Technologist dashboard, which a Pathologist also sees, has a row for each section with open
@@ -74,7 +75,7 @@ their own roadmap items, and show announcements and recently added organizations
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Planned: keeps price lists, charges and invoices |
-| Client portal account | Reads its organization's work and released reports within its portal access. Planned: invoices, and submitting requests |
+| Client portal account | Submits requests, prints requisitions and reads its organization's work and released reports within its portal access. Invoices are planned. |
 
 ## Capabilities
 
@@ -115,13 +116,20 @@ A portal account sees the accessions its organization submitted, narrowed to its
 each was submitted from) when its access is narrowed; an accession with no site needs access to the
 whole organization. It sees only released report versions, never results that are not yet
 released. Another organization's accession answers as not found. Each report download is an access
-record. **Planned.** An organization named on
+record.
+
+A portal account with access in force may submit a request and print its original requisition.
+An account limited to listed sites names one of them; only whole-organization access sends a
+request without a site. After its last day or a reset the account sends no new requests, but it
+can still read its own requests for its current organization. Other requests of that organization
+need access to the whole organization or to the request's active site. Receiving a request opens
+one accession. Access to that accession is checked separately.
+
+**Planned.** An organization named on
 an accession as a recipient with portal delivery sees that accession too
 ([Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record)).
 Billing contacts see their organization's issued invoices
-([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)). Portal accounts submit
-requests that client services receive into accessions
-([Submission requests from the portal](roadmap.md#submission-requests-from-the-portal)).
+([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)).
 
 ## Entities and relationships
 
@@ -387,7 +395,7 @@ Where research found no source, the product chooses the option that is cheapest 
 
 ## First version
 
-The first version is complete when the roadmap item "Submission requests from the portal" ships.
+The first version requires all the items below.
 Each requirement below is built by exactly one roadmap item.
 
 | # | Requirement | Roadmap item |
@@ -434,7 +442,7 @@ Each requirement below is built by exactly one roadmap item.
 | 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |
 | 41 | A JSON and CSV copy of each report version | Machine-readable copy of each report version ([built](roadmap.md#built), [format](report-data-v1.md)) |
 | 42 | Catalog and reference data import and export | Catalog and reference data import from CSV ([built](roadmap.md#built)) |
-| 43 | Submission requests from the portal | [Submission requests from the portal](roadmap.md#submission-requests-from-the-portal) |
+| 43 | Submission requests from the portal | Submission requests from the portal ([built](roadmap.md#built)) |
 
 Already in place for the first version: accounts with roles, capabilities and second factors,
 optional single sign-on for staff through the laboratory's OpenID Connect provider, client

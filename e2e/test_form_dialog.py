@@ -304,6 +304,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from submissions.models import Submission
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -388,6 +389,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "catalog:choice-value-edit", args=[choices.pk, choices.values.first().pk]
         ),
         "accessions:receive": reverse("accessions:receive"),
+        "submissions:receive": reverse("submissions:receive", args=[Submission.objects.get().pk]),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
@@ -448,7 +450,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "session-limits-edit": reverse("session-limits-edit", args=["portal"]),
         "second-factor-edit": reverse("second-factor-edit"),
     }
-    portal_paths = {"portal_reports:preferences": reverse("portal_reports:preferences")}
+    portal_paths = {
+        "portal_reports:preferences": reverse("portal_reports:preferences"),
+        "portal_submissions:new": reverse("portal_submissions:new"),
+    }
     assert set(paths) | set(portal_paths) == set(FORM_SURFACES), (
         "A form route was added or removed. Update this test."
     )

@@ -80,6 +80,7 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 
 | Feature | How it works |
 | --- | --- |
+| Submission requests from the portal | Clients list animals and specimens, choose tests and panels offered for each species and specimen type and print a requisition. The QR code carries only the request number. Client services compares the original with what arrived, records differences with a reason and opens one accession. Counts on both home pages open the requests waiting for receipt. |
 | Reports in the client portal | A Reports page in the client portal lists the accessions the portal account may see: its organization's as submitter, narrowed to the sites they were submitted from when the account's access is narrowed. Each row shows number, client reference, animals, date received and status, and the current report opens in one tap; on a phone the rows stack. Each accession shows its released versions to read and download, the current one marked and replaced ones marked as replaced. Nothing unreleased is shown. Each download is an access record. Another organization's accession, version or file answers as not found |
 | Machine-readable copy of each report version | Staff and authorized clients can download a JSON copy and a results CSV for any released version, including replaced versions. Each file uses the same frozen copy as the PDF. The CSV has one row per reviewed result line. [Report data format](report-data-v1.md) |
 | Titre results | A supervisor sets a dilution series and optional cutoffs by species. Each order keeps those settings. Staff record the reported dilution, including a `<` or `>` qualifier, and the result history keeps its exact reciprocal. Staff and clients with access can read the dilution and the saved interpretation on the released report. |
@@ -530,23 +531,6 @@ The lab can set a date for access to end.
 - **Depends on:** Amended reports; Dashboards by role, starting with client services.
 - **Leaves out:** sending fax or mail from the application; reports by email
   ([open decision](#open-decisions) 5).
-
-### Submission requests from the portal
-
-- **Delivers:** A practice could list the animals and specimens, select tests offered for each
-  species and print a requisition with a QR code. The portal would keep the request history.
-  Receipt would still be a separate step. Client services would compare the shipment with the
-  request and correct any differences when opening the accession.
-- **Dashboard:** adds Requests waiting for receipt (submitted requests not yet received into an
-  accession, with the oldest submission) to the Client services dashboard, and Requests not yet
-  received (the same, for the requests the account may see) to the portal home. Each opens its list of
-  requests filtered to them.
-- **Depends on:** Reports in the client portal; Panels; Specimens, condition on receipt and
-  rejection; Client portal home with work and reports.
-- **Port from:** OpenBGA Environmental LIMS `commercial/submissions.py` (a client-submitted request
-  frozen at each submit, accepted into intake).
-- **Leaves out:** requests from practice software; payment at submission. This item completes the
-  first version.
 
 ### Official tests and regulatory form fields
 

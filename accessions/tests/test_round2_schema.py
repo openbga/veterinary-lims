@@ -260,6 +260,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             "turnaround",
             "results",
             "reports",
+            "submissions",
             "conditions",
         )
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]

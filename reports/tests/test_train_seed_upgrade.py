@@ -47,6 +47,7 @@ RESULTS_LEAF = ("results", "0005_titre_results")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 REPORTS_LEAF = ("reports", "0003_report_notices")
+SUBMISSIONS = ("submissions", "0001_initial")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -224,10 +225,18 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert [row.pk for row in listed.context["page_obj"]] == [accession.pk]
 
     saved = rows(*before, ReportVersion, ReportedOrder)
+    installed = _applied()
+    assert SUBMISSIONS in installed
     for target in (BASE_ACCESSIONS, REPORT_TABLES, NO_REPORTS):
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
+    assert rows(*before, ReportVersion, ReportedOrder) == saved
+    # The empty submissions child reverses before its accession parent refuses. A reset
+    # requires the full current schema, so restore exactly that child first.
+    assert _applied() == installed - {SUBMISSIONS}
+    _migrate(SUBMISSIONS)
+    assert _applied() == installed
     assert rows(*before, ReportVersion, ReportedOrder) == saved
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
