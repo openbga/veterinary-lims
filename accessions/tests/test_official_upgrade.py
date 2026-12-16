@@ -45,6 +45,20 @@ def migrate(*targets):
     MigrationExecutor(connection).migrate(list(targets))
 
 
+def reverse(node):
+    """Reverse `node` and the applied migrations that follow it, and nothing else.
+
+    Catalog 0008 and accessions 0051 also lead to items that reached main before official forms,
+    such as titres. The current demo seed writes their columns, so a seed on a shallow checkout
+    stands on a schema without official forms alone.
+    """
+    executor = MigrationExecutor(connection)
+    graph = executor.loader.graph
+    applied = executor.loader.applied_migrations
+    plan = [(graph.nodes[key], True) for key in graph.backwards_plan(node) if key in applied]
+    executor.migrate(None, plan=plan)
+
+
 def seed_prior_state(monkeypatch):
     """Shallow checkouts use the actual old tables and all normal demo services."""
     monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
@@ -57,14 +71,15 @@ def test_populated_predecessor_keeps_every_revision_order_and_released_byte(
     tmp_path, restore_tip, monkeypatch
 ):
     assert connection.settings_dict["NAME"].startswith("test_")
-    migrate(OLD_ACCESSIONS, OLD_CATALOG)
     repo = Path(__file__).resolve().parents[2]
     found = subprocess.run(
         ["git", "cat-file", "-e", f"{BASE}^{{commit}}"], cwd=repo, capture_output=True
     )
     if found.returncode:
+        reverse(CATALOG)
         seed_prior_state(monkeypatch)
     else:
+        migrate(OLD_ACCESSIONS, OLD_CATALOG)
         archive = subprocess.check_output(["git", "archive", BASE], cwd=repo)
         with tarfile.open(fileobj=BytesIO(archive)) as source:
             source.extractall(path=tmp_path, filter="data")
@@ -92,13 +107,13 @@ def test_populated_predecessor_keeps_every_revision_order_and_released_byte(
     }
     assert not OfficialDeclaration.objects.exists() and not OfficialOrder.objects.exists()
     with pytest.raises(IntegrityError, match="Accession records or their history exist"):
-        migrate(OLD_ACCESSIONS)
+        reverse(ACCESSIONS)
     assert ACCESSIONS in MigrationExecutor(connection).loader.applied_migrations
     assert rows(*models) == before
 
 
 def test_empty_reverse_and_catalog_guard_in_isolation(restore_tip, sup, serum, clinpath):
-    migrate(OLD_ACCESSIONS, OLD_CATALOG)
+    reverse(CATALOG)  # the current catalog code reads the titre settings column
     assert "accessions_officialorder" not in connection.introspection.table_names()
     migrate(CATALOG)
     test = create_test(
@@ -116,14 +131,14 @@ def test_empty_reverse_and_catalog_guard_in_isolation(restore_tip, sup, serum, c
     )
     original = test.current_revision.content
     with pytest.raises(IntegrityError, match="Official form requirements exist"):
-        migrate(OLD_CATALOG)
+        reverse(CATALOG)
     assert CATALOG in MigrationExecutor(connection).loader.applied_migrations
     test.refresh_from_db()
     assert test.current_revision.content == original
 
 
 def test_shallow_checkout_fixture_seeds_real_predecessor_releases(restore_tip, monkeypatch):
-    migrate(OLD_ACCESSIONS, OLD_CATALOG)
+    reverse(CATALOG)
     seed_prior_state(monkeypatch)
     before = rows(ReportVersion, TestRevision, OrderedTest)
     assert len(before["reports.ReportVersion"]) == 3

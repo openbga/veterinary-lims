@@ -82,6 +82,13 @@ STAFF_NAV = (
     ),
     # Accessioning: submissions as they arrive
     NavItem(
+        "submissions",
+        "Submission requests",
+        "submissions:list",
+        "journal-text",
+        ("submissions:detail", "submissions:receive"),
+    ),
+    NavItem(
         "accessions",
         "Accessions",
         "accessions:list",
@@ -132,6 +139,18 @@ STAFF_NAV = (
         "results:review-queue",
         "check2",
         ("results:review",),
+    ),
+    NavItem(
+        "notification-records",
+        "Notification records",
+        "conditions:match-list",
+        "clock-history",
+        (
+            "conditions:match-detail",
+            "conditions:notification-record",
+            "conditions:notification-correct",
+            "conditions:notification-withdraw",
+        ),
     ),
     NavItem(
         "external-identifiers",
@@ -264,6 +283,19 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "reportable-conditions",
+        "Reportable conditions",
+        "conditions:condition-list",
+        "list-check",
+        (
+            "conditions:component-list",
+            "conditions:condition-detail",
+            "conditions:condition-create",
+            "conditions:condition-revise",
+            "conditions:condition-retire",
+        ),
+    ),
+    NavItem(
         "rejection-reasons",
         "Rejection reasons",
         "accessions:rejection-reason-list",
@@ -285,6 +317,7 @@ STAFF_NAV = (
             "external_ids:system-edit",
         ),
     ),
+    NavItem("catalog-csv", "Catalog CSV files", "catalog:csv", "download", ("catalog:csv-import",)),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -323,12 +356,20 @@ STAFF_NAV = (
 PORTAL_NAV = (
     NavItem("portal-home", "Home", "portal:home"),
     NavItem(
+        "portal-requests",
+        "Requests",
+        "portal_submissions:list",
+        "journal-text",
+        ("portal_submissions:detail", "portal_submissions:new"),
+    ),
+    NavItem(
         "portal-reports",
         "Reports",
         "portal_reports:accessions",
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
+    NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
 )
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
@@ -342,11 +383,13 @@ STAFF_SECTIONS = (
         "desk",
         "Accessioning",
         (
+            "submissions",
             "accessions",
             "specimens",
             "worklists",
             "result-entry",
             "result-review",
+            "notification-records",
             "external-identifiers",
             "scan",
             "turnaround",
@@ -365,8 +408,10 @@ STAFF_SECTIONS = (
             "choice-lists",
             "code-maps",
             "reference-intervals",
+            "reportable-conditions",
             "rejection-reasons",
             "external-systems",
+            "catalog-csv",
         ),
     ),
     (
@@ -388,6 +433,7 @@ STAFF_MENU_ROLES = {
     "clients": ROLES,  # every staff role reads client organizations; CLIENT_ROLES change them
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "specimens": ROLES,  # every staff role reads the Specimens list (accessions.specimen_list)
+    "submissions": ("client_services", "supervisor"),
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,
@@ -403,6 +449,7 @@ STAFF_MENU_ROLES = {
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
+    "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
@@ -411,6 +458,8 @@ STAFF_MENU_ROLES = {
     "record-retention": ("admin",),
     "scan": ROLES,  # every staff role scans a label and opens the specimen
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
+    "notification-records": ("supervisor",),
+    "reportable-conditions": ("supervisor",),
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles

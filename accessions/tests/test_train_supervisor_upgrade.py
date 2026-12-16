@@ -25,6 +25,11 @@ pytestmark = pytest.mark.django_db(transaction=True)
 BASE = "b6fcdb1"
 BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
+SUBMISSIONS = ("submissions", "0001_initial")
+FORMS = ("accessions", "0057_official_forms")
+REPORT_FORMS = ("reports", "0012_official_forms")
+# An empty merge migration joins the two reports leaves (0003 and 0012).
+REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 
 
 @pytest.fixture(autouse=True)
@@ -93,10 +98,22 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert [
         (migration.app_label, migration.name, backwards)
+        for migration, backwards in executor.migration_plan(leaves)
+    ] == [
+        (*AFTER, False),
+        (*FORMS, False),
+        (*REPORT_FORMS, False),
+        (*REPORTS_MERGE, False),
+        (*SUBMISSIONS, False),
+    ]
+    # Stop at the supervisor release to exercise its exact schema before the later apps.
+    assert [
+        (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan([AFTER])
     ] == [(*AFTER, False)]
 
     call_command("migrate", *AFTER, interactive=False, verbosity=0, stdout=StringIO())
+    assert SUBMISSIONS not in MigrationExecutor(connection).loader.applied_migrations
     index = _index()
     assert index is not None
     assert "USING btree (decided_at) WHERE (decided_at IS NOT NULL)" in index

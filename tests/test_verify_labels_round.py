@@ -29,8 +29,9 @@ def test_adoption_matches_archive_and_every_changed_hunk_carries_a_ruling(part):
     # carry this additional ruling. The assertions and archived originals are retained.
     # Ruled (26, enter results): the same test, also scoped away from the results app.
     # Ruled (26, reports): the same test, also seeded without the reports example.
+    # Ruled (26, submission requests): the same test, also scoped away from submissions.
     scoped_upgrade = part == "upgrade" and hashlib.sha256(new).hexdigest() == (
-        "1f26c8e166fea12d4f5cd3f5e9e746f041d91717db92bb3293046aa60fd498c7"
+        "560cb3023c0552877e2a686c27a6a0fce89c128b5d604cbbd6c47e92d2d44e2c"
     )
     unmarked = [
         "\n".join(hunk)

@@ -4,9 +4,46 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-12)
+## December 2026 (2026-12-08 to 2026-12-15)
 
 ### High impact
+
+- **Added:** Get an email when reports are ready (2026-12-12, Reports)
+
+  Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
+
+  <details><summary>Technical notes</summary>
+
+  Stop the old scheduler before upgrading. Run `python manage.py migrate`, update the web service
+  and restart scheduled jobs on the same release. Old workers cannot handle report notices.
+  Stop the scheduler again before rolling back and keep the schema and existing notices.
+  The migrations add report notice routes and account preferences and allow a contact without
+  an account to receive a notice. Existing releases generate no email. Review contact responsibilities
+  and site assignments before enabling delivery. Set `PUBLIC_URL` to the portal's external HTTPS
+  origin. Portal accounts start with report emails on and can turn them off in Preferences.
+  The demonstration keeps report emails off.
+
+  </details>
+
+- **Added:** Move catalog records with CSV files (2026-12-12, Catalog CSV files)
+
+  Supervisors and administrators can export catalog and reference data, preview each file and save all its changes together.
+
+- **Added:** Record and report titres (2026-12-12, Tests)
+
+  Enter reported dilutions, including values with `<` or `>`. Reports keep the dilution and
+  its interpretation under the laboratory's species cutoffs.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Earlier orders and
+  results keep their original values. The catalog and results migrations refuse reversal
+  while their respective titre records or history exist.
+
+  No series or cutoffs ship with a new laboratory. Fresh and reset demonstrations include
+  an invented example under **DEMO-TITRE**.
+
+  </details>
 
 - **Added:** Record official paperwork for each animal (2026-12-12, Tests)
 
@@ -25,6 +62,28 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   test revisions and report files untouched.
 
   Audit entries for ordering and cancelling an official order keep the same declaration identifier.
+
+  </details>
+
+- **Added:** Submit requests through the client portal (2026-12-12, Submission requests)
+
+  Clients can print a numbered requisition. Client services can compare the request with what arrived and record differences at receipt.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the new pages. The submissions migration adds
+  a request counter, the original requests and PDFs, and their separate receipt records. Reversal
+  is refused while these records or their audit history exist.
+
+  </details>
+
+- **Added:** Track matches without a notification (2026-12-12, Notification records)
+
+  Supervisors and administrators can check matches against the laboratory’s list and record notifications already made through its own channels.
+
+  <details><summary>Technical notes</summary>
+
+  Apply the conditions migrations and update every process that accepts reviews before publishing the first condition. The list starts empty. Earlier reviews are unchanged. Both migrations refuse reversal while records or their history exist. A cancelled accession keeps read-only matches. Demonstration specimens can match only in a sealed demonstration. Recording a notification sends no message.
 
   </details>
 
@@ -721,6 +780,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** Use the main branch for installations (2026-12-15)
+
+  The default branch on GitHub is now `develop` for work in progress. The Docker trial
+  and both Render Blueprints continue to use `main`.
+
+  <details><summary>Technical notes</summary>
+
+  For a new installation, clone with `--branch main`. Existing deployments that track
+  `main` need no change.
+
+  </details>
+
+- **Added:** Download report data and results (2026-12-12)
+
+  Staff and clients can download a JSON copy or a results CSV for each released report version.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 

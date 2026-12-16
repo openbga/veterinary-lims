@@ -124,7 +124,7 @@
         },
         {
           "label": "Client's reference",
-          "description": "The submitter's own number for the submission, as written, or Not given."
+          "description": "The submitter's own number for the submission, as written, or Not given. Report emails include this reference. Keep personal and clinical details out of it."
         },
         {
           "label": "Collection date",
@@ -141,6 +141,15 @@
         {
           "label": "How it came",
           "description": "Courier, Mail, Drop-off or Other."
+        }
+      ]
+    },
+    {
+      "title": "Submission request",
+      "items": [
+        {
+          "label": "Request number",
+          "description": "For an accession opened from a portal request, Client services staff, Laboratory supervisors and Administrators can open the request number to compare the original declaration with what arrived and read the reason for any differences."
         }
       ]
     },
@@ -314,7 +323,7 @@
         },
         {
           "label": "Release report",
-          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule)."
+          "description": "Opens the release page for the next version. Shown to staff who hold Can review and release results whenever a version can be released now (the release page's own rule). Each release can email the submitter's portal users with access and its Results and reports contacts for this organization or site."
         }
       ]
     },
@@ -372,6 +381,9 @@
     "accessions/official.py",
     "accessions/templates/accessions/_official_panel.html",
     "reports/content.py",
-    "reports/pdf.py"
+    "reports/pdf.py",
+    "submissions/panels.py",
+    "submissions/templates/submissions/_accession_panel.html",
+    "reports/notices.py"
   ]
 }

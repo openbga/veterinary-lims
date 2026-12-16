@@ -8,6 +8,7 @@ from django.urls import URLResolver, get_resolver
 
 # Dedicated editing pages only. Record pages with inline actions remain record pages.
 FORM_SURFACES = {
+    "portal_reports:preferences": "lg",
     "clients:client-create": "lg",
     "clients:client-edit": "lg",
     "clients:contact-create": "lg",
@@ -19,6 +20,7 @@ FORM_SURFACES = {
     "animals:species-edit": "lg",
     "animals:breed-create": "lg",
     "animals:breed-edit": "lg",
+    "catalog:csv-import": "xl",
     "catalog:section-create": "lg",
     "catalog:section-edit": "lg",
     "catalog:specimen-type-create": "lg",
@@ -40,6 +42,8 @@ FORM_SURFACES = {
     "catalog:choice-value-create": "lg",
     "catalog:choice-value-edit": "lg",
     "accessions:receive": "xl",
+    "submissions:receive": "xl",
+    "portal_submissions:new": "xl",
     "accessions:correct": "lg",
     "accessions:official-form": "lg",
     "accessions:cancel": "lg",
@@ -71,6 +75,12 @@ FORM_SURFACES = {
     "results:enter": "xl",
     "results:comment": "lg",
     "results:complete": "lg",
+    "conditions:condition-create": "lg",
+    "conditions:condition-revise": "lg",
+    "conditions:condition-retire": "lg",
+    "conditions:notification-record": "lg",
+    "conditions:notification-correct": "lg",
+    "conditions:notification-withdraw": "lg",
     "announcement-create": "lg",
     "announcement-edit": "lg",
     "lab-profile-edit": "lg",

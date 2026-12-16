@@ -80,7 +80,11 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         seeding,
         "SEED_APPS",
         # Ruled (26): nor released reports, which came after results.
-        tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results", "reports")),
+        tuple(
+            app
+            for app in seeding.SEED_APPS
+            if app not in ("turnaround", "results", "reports", "submissions")
+        ),
     )
     original_models = (
         Lab,
@@ -139,8 +143,26 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
         # The independent review item's results tables.
         specimen_tables |= {"results_review", "results_ordercompletion"}
-        # Ruled (26): the release reports item's tables, built on accessions.
-        specimen_tables |= {"reports_reportversion", "reports_reportedorder"}
+        # Keep the exact inventory, including later records built on orders and reports.
+        report_tables = {
+            "reports_reportversion",
+            "reports_reportedorder",
+            "reports_reportnoticepreference",
+            "reports_reportnoticeroute",
+        }
+        # The notification records item depends on independent review.
+        specimen_tables |= {
+            "conditions_condition",
+            "conditions_rule",
+            "conditions_match",
+            "conditions_notification",
+        }
+        # The submission requests item.
+        specimen_tables |= {
+            "submissions_submission",
+            "submissions_receipt",
+            "submissions_requestcounter",
+        }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",
@@ -149,7 +171,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "turnaround_workingweek",
         }
         assert added == (
-            accession_tables | specimen_tables | external_tables | label_tables | turnaround_tables
+            accession_tables
+            | specimen_tables
+            | external_tables
+            | label_tables
+            | turnaround_tables
+            | report_tables
         )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)

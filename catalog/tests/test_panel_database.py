@@ -347,7 +347,13 @@ def test_the_service_commits_under_the_rule_and_a_stray_revision_beside_it_is_re
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_and_applies_them_again(restore):
-    assert applied()[-3:] == ["0007_panels", "0008_panel_rules", "0014_official_forms"]
+    assert applied()[-5:] == [
+        "0007_panels",
+        "0008_panel_rules",
+        "0009_titre_settings",
+        "0014_official_forms",
+        "0015_merge_0009_titre_settings_0014_official_forms",  # joins the two catalog leaves
+    ]
     assert tables() == PANEL_TABLES and PANEL_TRIGGERS <= triggers()
     assert PANEL_FUNCTIONS <= functions()
 
@@ -364,7 +370,13 @@ def test_an_empty_database_reverses_both_migrations_and_applies_them_again(resto
     assert "catalog_test" in connection.introspection.table_names()  # nothing earlier went
 
     migrate()
-    assert applied()[-3:] == ["0007_panels", "0008_panel_rules", "0014_official_forms"]
+    assert applied()[-5:] == [
+        "0007_panels",
+        "0008_panel_rules",
+        "0009_titre_settings",
+        "0014_official_forms",
+        "0015_merge_0009_titre_settings_0014_official_forms",  # joins the two catalog leaves
+    ]
     assert tables() == PANEL_TABLES and PANEL_TRIGGERS <= triggers()
     assert PANEL_FUNCTIONS <= functions()
 
@@ -387,7 +399,8 @@ def test_the_rules_hold_again_after_a_reverse_and_an_apply(restore, keeper, gluc
 
 @pytest.mark.django_db(transaction=True)
 def test_reversing_0008_is_refused_while_a_panel_exists(restore, wellness):
-    migrate([("catalog", "0008_panel_rules")])  # Exercise 0008 itself.
+    # Exercise 0008 itself: isolate the panel guard after titres and official forms.
+    migrate([("catalog", "0008_panel_rules")])
     before = applied()
     with pytest.raises(DatabaseError, match="0008_panel_rules cannot be unapplied") as error:
         migrate(BEFORE_RULES)
@@ -406,6 +419,7 @@ def test_reversing_0008_is_refused_while_a_panel_exists(restore, wellness):
 
 @pytest.mark.django_db(transaction=True)
 def test_reversing_is_refused_while_only_the_history_of_a_panel_exists(restore, keeper):
+    migrate([("catalog", "0008_panel_rules")])  # isolate the panel guard after titres
     AuditEvent.objects.create(
         actor=keeper, action="panel.created", object_type="catalog.panel", object_id="1"
     )

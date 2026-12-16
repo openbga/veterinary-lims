@@ -35,6 +35,12 @@ DERIVED = "0030_derived_specimens"
 # 0050 after them; the upgrade ends there.
 LEAF = "0057_official_forms"
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
+# The submissions app is installed after 0051. Upgrading an old demo creates no requests.
+EMPTY_SUBMISSION_TABLES = {
+    "submissions_requestcounter": 0,
+    "submissions_submission": 0,
+    "submissions_receipt": 0,
+}
 DEMO_PASSWORD = "synthetic-demo-check-0000"
 
 
@@ -132,6 +138,8 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "accessions_officialdeclaration": 0,
         "accessions_officialorder": 0,
     }
+    assert before_counts.keys().isdisjoint(EMPTY_SUBMISSION_TABLES)
+    upgraded_counts = before_counts | EMPTY_SUBMISSION_TABLES
     assert before_counts["accessions_specimen"] >= 5
     assert before_counts["accessions_orderedtest"] > 0
     for table in ("labels_labelprint", "results_result", "external_ids_externalidentifier"):
@@ -141,7 +149,7 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # The upgrade: every row as it was, the new columns at their defaults.
     migrate()
     assert applied()[-2:] == ["0051_specimen_decided_at_index", LEAF]
-    assert table_counts() == before_counts
+    assert table_counts() == upgraded_counts
     after = specimen_rows()
     assert [{k: row[k] for k in main_columns} for row in after] == before_rows
     assert all(
@@ -153,7 +161,7 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     # seed_demo on the upgraded demonstration adds nothing (its accessions exist).
     monkeypatch.setenv("DEMO_PASSWORD", DEMO_PASSWORD)
     call_command("seed_demo")
-    assert table_counts() == before_counts
+    assert table_counts() == upgraded_counts
 
     # Pages over every pre-upgrade record open.
     User = get_user_model()
@@ -200,19 +208,19 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     with pytest.raises(IntegrityError, match="demonstration mark"), transaction.atomic():
         Specimen.objects.filter(pk=serum.pk).update(is_demonstration=True)
 
-    # The reverse is refused while the demonstration's rows exist; nothing changes.
+    # The reverse is refused while the demonstration's rows exist.
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([MAIN_LEAF])
     # Ruled (F-01): the app's last migration refuses first with the app's own guard (Ruled (26):
     # the release reports item's 0050, after the panels item's 0032), so the app stays whole at
     # its leaf.
     assert applied()[-2:] == ["0051_specimen_decided_at_index", LEAF]
+    # Only the empty submissions app and a dependent report rule (reports 0012, after the reports
+    # merge migration) came down before the accession guard refused. Restore them before
+    # reset_demo checks for pending migrations.
     assert table_counts() == before_counts
-
-    # A dependent report rule can be removed before the accession guard refuses.
-    # Reapply any such rule before reset_demo checks for pending migrations.
     migrate()
-    assert table_counts() == before_counts
+    assert table_counts() == upgraded_counts
 
     # reset_demo: the release's demonstration, every specimen marked, aliquots and portion.
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")

@@ -62,7 +62,7 @@
         },
         {
           "label": "Client's reference",
-          "description": "Optional, up to 60 characters."
+          "description": "Optional, up to 60 characters. Report emails include this reference. Keep personal and clinical details out of it."
         },
         {
           "label": "Submitting veterinarian",
@@ -153,6 +153,7 @@
     "templates/core/record_form.html",
     "accessions/official.py",
     "reports/content.py",
-    "reports/pdf.py"
+    "reports/pdf.py",
+    "reports/notices.py"
   ]
 }

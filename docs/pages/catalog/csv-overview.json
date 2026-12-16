@@ -1,0 +1,84 @@
+{
+  "id": "catalog-csv",
+  "routes": [
+    "catalog:csv"
+  ],
+  "title": "Catalog CSV files",
+  "purpose": "Download examples, export the current catalog and start an import for one kind of record.",
+  "summary": "Laboratory supervisors and Administrators can move catalog records to another installation. Each kind has a starter, a complete export and its own import preview.",
+  "tasks": [
+    {
+      "title": "Move your setup",
+      "steps": [
+        "Choose [[Export]] for each kind you need.",
+        "At the destination, set up [[Sections]] and [[Choice lists]] with the same codes.",
+        "Follow [[Files in import order]]. Choose the import link for each file and select [[Preview]].",
+        "Review the rows, give a reason for any changes and choose [[Import file]]."
+      ]
+    },
+    {
+      "title": "Prepare a file from a sample",
+      "steps": [
+        "Choose [[Starter]] in the row you need.",
+        "Replace the invented row and file source. Keep the header and version.",
+        "Open that row’s import link. Its Help explains the columns."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A refused row stops its whole file. Files already imported stay saved.",
+    "Exports include retired records. An active record may need active references when you import it for the first time.",
+    "Units match the printed symbol exactly. An interval in a component’s former unit cannot be added under its new one.",
+    "The files move the current setup. Earlier revisions, audit history, animals, accessions, orders and results stay at the source."
+  ],
+  "sections": [
+    {
+      "title": "Files in import order",
+      "items": [
+        {
+          "label": "Import",
+          "description": "Each link opens a dialog for that kind. Import species before breeds. Load specimen types and units before tests. Panels and reference intervals depend on tests."
+        },
+        {
+          "label": "Set up first",
+          "description": "Lists the records an import may need at the destination. Sections and Choice lists open their respective pages. Check the codes and the meanings of local references, including all choice values."
+        },
+        {
+          "label": "Invented example · Starter",
+          "description": "Downloads a UTF-8 CSV with the header, version and an invented example naming its source. The test example refers to section EXAMPLE. Each starter illustrates a file format. Replace the example with your own data."
+        },
+        {
+          "label": "Current records · Export",
+          "description": "Downloads all current records of this kind in the import format, including retired records, inactive components, ended and withdrawn intervals and demonstration markers. An empty list gives a header only. Only Laboratory supervisors and Administrators may download or import."
+        },
+        {
+          "label": "Download complete export",
+          "description": "Offered when the file exceeds import limits. The download is complete. Split it only between whole records, keep the order and copy the header to each file. If one record exceeds the cell or component limit, transfer it by hand and remove that row from your import copy."
+        }
+      ]
+    },
+    {
+      "title": "Preparing the destination",
+      "paragraphs": [
+        "Species, specimen types, units, tests and panels use local codes. A breed matches by species and name, ignoring capitalization. Components match by test and code. Intervals match by component, species, breed, sex, age bounds with units, first day and occurrence number.",
+        "Existing records keep their history. Omitted rows stay as they are. Include all components of a test. Check the refusal messages for retired references, former units, duplicate keys and records already using a name. A file can free a name or unit symbol for another row. To swap two, free one in a separate correction first.",
+        "Each successful import records the source, checksum, counts and individual changes. Keep the files you need. When editing CSV in a spreadsheet, open the columns as text to preserve symbols, codes, dates and decimal places."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/permissions.py",
+    "animals/permissions.py",
+    "catalog/csv_views.py",
+    "catalog/csv_format.py",
+    "catalog/csv_state.py",
+    "catalog/importing.py",
+    "catalog/tests/test_catalog_csv.py",
+    "catalog/tests/test_catalog_csv_views.py",
+    "catalog/tests/test_catalog_csv_locks.py",
+    "catalog/templates/catalog/csv_overview.html",
+    "core/templatetags/navigation.py",
+    "catalog/templates/catalog/csv_import.html"
+  ]
+}
