@@ -88,6 +88,10 @@
         {
           "label": "Entered",
           "description": "When the line was last saved and by whom; changed when it has been changed since its first entry."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
         }
       ]
     },
@@ -151,6 +155,10 @@
         {
           "label": "Review results",
           "description": "Opens the review page. Shown only while the order is complete, to a person with a staff role and the capability Can review and release results who did not enter or change any value of the order."
+        },
+        {
+          "label": "Call log",
+          "description": "Opens the staff log for the whole accession. Check which result revisions are still waiting for a call and which were given by telephone or in person. Staff who can enter results can record a call."
         }
       ]
     },
@@ -183,6 +191,9 @@
     "catalog/calculations.py",
     "results/calculations.py",
     "results/services.py",
-    "results/tests/test_calculations.py"
+    "results/tests/test_calculations.py",
+    "results/call_views.py",
+    "results/call_selectors.py",
+    "results/calls.py"
   ]
 }

@@ -208,6 +208,10 @@ def _history(order):
                 detail = f"{detail + ' · ' if detail else ''}{display.flag_label(entry.revision)}"
             if limits:
                 detail = f"{detail + ' · ' if detail else ''}Interval {limits}"
+            if critical := display.critical_label(entry.revision):
+                detail = f"{detail} · {critical}"
+            if thresholds := display.critical_limits(entry.revision):
+                detail = f"{detail} · {thresholds}"
             if note:  # no interval matched, or one in another unit, not compared: every revision
                 detail = f"{detail + ' · ' if detail else ''}{note}"
             if entry.revision.calculation:

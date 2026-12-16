@@ -125,6 +125,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Track critical results and calls (2026-12-12, Critical results without a call)
+
+  Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person. On a phone, the order links in the call log have larger tap targets.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0011_critical_limits and results.0007_critical_results first. Existing intervals have no critical limits and earlier results keep their flags. Replace every older result writer before enabling critical limits. PostgreSQL refuses incomplete comparisons even for an unflagged value. After activation, roll back only to a compatible application version. Reversal cannot discard limits, saved comparisons or call history.
+
+  </details>
+
 - **Added:** Track matches without a notification (2026-12-12, Notification records)
 
   Supervisors and administrators can check matches against the laboratory’s list and record notifications already made through its own channels.

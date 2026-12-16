@@ -145,6 +145,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         specimen_tables |= {"results_result", "results_resultrevision", "results_ordercomment"}
         # The independent review item's results tables.
         specimen_tables |= {"results_review", "results_ordercompletion"}
+        specimen_tables |= {"results_resultcall", "results_callline"}
         # Keep the exact inventory, including later records built on orders and reports.
         report_tables = {
             "reports_reportversion",

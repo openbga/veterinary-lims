@@ -34,6 +34,12 @@
       "paragraphs": [
         "A titre shows the reported dilution, any < or > and the interpretation for the species copied at receipt. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation.",
         "Each calculated line shows its formula, rounding and saved inputs. Enter any missing input before completing the order. When both inputs are saved but a calculation cannot give a number, check the automatic Not done reason. A line with a reason counts as complete."
+      ],
+      "items": [
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        }
       ]
     },
     {
@@ -64,6 +70,7 @@
     "results/templates/results/_value.html",
     "catalog/calculations.py",
     "results/calculations.py",
-    "results/tests/test_calculations.py"
+    "results/tests/test_calculations.py",
+    "results/intervals.py"
   ]
 }

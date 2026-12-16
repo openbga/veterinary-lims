@@ -81,7 +81,7 @@
         },
         {
           "label": "Flags",
-          "description": "How many lines are flagged, or None."
+          "description": "The number of lines with Low, High, Critical low or Critical high. A line with both an ordinary and a critical mark counts once. None means no lines are flagged."
         }
       ]
     },

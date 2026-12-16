@@ -1117,6 +1117,22 @@ flag. A qualified value is flagged only by what it says for certain. Every save 
 and from the second on the reason; the comment on an order (`OrderComment`) is audited with its
 text before and after.
 
+The same interval supplies optional critical limits. Each result revision keeps their scale and
+the independent critical mark. The comparison uses the same unit and strict qualifier rules as
+the ordinary flags. Upgrades leave earlier values unmarked. The staff queue and dashboard count
+the same current marked revisions, excluding those on any call that still stands. The oldest
+time is the save time of the earliest revision still on that list.
+
+A call records the caller, recipient, method, time and read-back answer for one accession.
+`results.calls` holds the actor, then the accession, any call being corrected, and the selected
+orders, current results and exact revisions in key order within each table. It rejects changed
+selections. A superseded revision can be given only if it was critical and its correction was
+saved after the call time, or, on a correction, if the call already names it.
+Corrections keep the caller and name the recorder and reason. A withdrawal supersedes the call
+without carrying any lines. PostgreSQL preserves each version and checks the links at commit.
+The audit event in the same transaction carries only identifiers. Neither a call nor its absence
+changes a report or a release decision.
+
 `results.services` holds the acting account, refuses an isolation stricter than READ COMMITTED,
 then locks after `accessions.orders` and into the catalog's order, never going back up either: the
 order's accession FOR UPDATE, its specimen FOR SHARE, the order FOR UPDATE, the order's results

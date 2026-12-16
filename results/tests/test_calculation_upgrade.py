@@ -55,10 +55,11 @@ def test_kept_calculation_stops_reversal_before_rules_change(calculated, tech): 
     enter(tech, calculated, {"A": "5", "B": "8"})
     with pytest.raises(DatabaseError, match="0006_calculated_results cannot be unapplied"):
         migrate([RESULTS])
-    enter(tech, calculated, {"A": "7"}, reason="Check after refusal.")
-    answer = calculated.results.get(component__code="R")
-    assert [v.value_text for v in answer.revisions.order_by("number")] == ["0.62", "0.88"]
-    assert answer.calculation["inputs"][0]["revision"] == 2
+    with before_titre_results():
+        enter(tech, calculated, {"A": "7"}, reason="Check after refusal.")
+        answer = calculated.results.get(component__code="R")
+        assert [v.value_text for v in answer.revisions.order_by("number")] == ["0.62", "0.88"]
+        assert answer.calculation["inputs"][0]["revision"] == 2
 
 
 @pytest.mark.parametrize("history_only", [False, True])

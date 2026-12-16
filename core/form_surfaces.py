@@ -91,6 +91,8 @@ FORM_SURFACES = {
     "conditions:notification-record": "lg",
     "conditions:notification-correct": "lg",
     "conditions:notification-withdraw": "lg",
+    "results:record-call": "lg",
+    "results:correct-call": "lg",
     "announcement-create": "lg",
     "announcement-edit": "lg",
     "lab-profile-edit": "lg",

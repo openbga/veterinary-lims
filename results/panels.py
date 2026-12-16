@@ -19,8 +19,19 @@ def _summary(lines):
         for line in lines
         if line.result is not None and line.result.flag
     ]
+    critical = [
+        f"{line.component.code} {display.critical_label(line.result)}"
+        for line in lines
+        if line.result is not None and line.result.critical_flag
+    ]
     demo = any(line.result is not None and line.result.is_demo for line in lines)
-    return {"entered": entered, "total": len(lines), "flagged": flagged, "demo": demo}
+    return {
+        "entered": entered,
+        "total": len(lines),
+        "flagged": flagged,
+        "critical": critical,
+        "demo": demo,
+    }
 
 
 def accession_panel(accession, roles):
@@ -41,7 +52,10 @@ def accession_panel(accession, roles):
                 **_summary(lines),
             }
         )
-    return {"result_orders": orders}
+    return {
+        "result_orders": orders,
+        "call_log_url": reverse("results:call-log", kwargs={"pk": accession.pk}),
+    }
 
 
 def order_panel(order, roles):

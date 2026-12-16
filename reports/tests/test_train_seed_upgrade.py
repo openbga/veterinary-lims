@@ -30,13 +30,14 @@ from accessions.tests.test_check_derived_upgrade_from_main import (
     table_counts,
 )
 from accounts.models import User
+from catalog.interval_models import ReferenceInterval
 from catalog.models import Component, TestRevision
 from catalog.revisions import revision_components
 from core.models import AuditEvent, Lab
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
 from reports.tests.conftest import pdf_text, release
 from reports.tests.test_upgrade import rows
-from results.models import OrderCompletion, Result, ResultRevision, Review
+from results.models import OrderCompletion, Result, ResultCall, ResultRevision, Review
 from results.tests.conftest import complete, enter, grant_review, review
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -48,21 +49,24 @@ BASE_RESULTS = ("results", "0002_result_database_rules")
 BASE_CATALOG = ("catalog", "0008_panel_rules")
 CATALOG = ("catalog", "0009_titre_settings")
 CALCULATIONS = ("catalog", "0010_calculation_settings")
+CRITICAL_LIMITS = ("catalog", "0011_critical_limits")
 ACCESSIONS = ("accessions", "0050_report_statuses")
 ACCESSIONS_LEAF = ("accessions", "0057_official_forms")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
-RESULTS_LEAF = ("results", "0006_calculated_results")
+CALCULATED_RESULTS = ("results", "0006_calculated_results")
+RESULTS_LEAF = ("results", "0007_critical_results")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 REPORT_NOTICES = ("reports", "0003_report_notices")
 REPORT_FORMS = ("reports", "0012_official_forms")
 CATALOG_FORMS = ("catalog", "0014_official_forms")
 # Empty merge migrations join the catalog leaves (0009 and 0014 in 0015, then 0010 with 0015 in
-# 0016) and the reports leaves (0003, 0012).
+# 0016, then 0011 with 0016 in 0017) and the reports leaves (0003, 0012).
 CATALOG_MERGE = ("catalog", "0015_merge_0009_titre_settings_0014_official_forms")
-CATALOG_LEAF = ("catalog", "0016_merge_0010_calculation_settings_0015_merge")
+CALCULATIONS_MERGE = ("catalog", "0016_merge_0010_calculation_settings_0015_merge")
+CATALOG_LEAF = ("catalog", "0017_merge_0011_critical_limits_0016_merge")
 REPORTS_LEAF = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 SUBMISSIONS = ("submissions", "0001_initial")
 NO_REPORTS = ("reports", None)
@@ -129,10 +133,13 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ACCOUNTS,
         RESULTS,
         TITRE_RESULTS,
+        CALCULATED_RESULTS,
         RESULTS_LEAF,
         CATALOG,
         CALCULATIONS,
         CATALOG_MERGE,
+        CRITICAL_LIMITS,
+        CALCULATIONS_MERGE,
         CATALOG_LEAF,
         REPORT_TABLES,
         REPORT_RULES,
@@ -148,7 +155,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     run_main(base_tree, "migrate", "--check")
     run_main(base_tree, "seed_demo", "--verbosity=0")
     # Compare every field the predecessor had using its own models, then verify the
-    # added titre and calculation fields separately after the upgrade.
+    # added titre, calculation and critical fields separately after the upgrade.
     historical = (
         MigrationExecutor(connection).loader.project_state([BASE_RESULTS, BASE_CATALOG]).apps
     )
@@ -158,6 +165,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         Specimen,
         OrderedTest,
         historical.get_model("catalog", "Component"),
+        historical.get_model("catalog", "ReferenceInterval"),
         TestRevision,
         historical.get_model("results", "Result"),
         historical.get_model("results", "ResultRevision"),
@@ -175,8 +183,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for steps in (
         [ACCESSIONS, prior, ACCESSIONS_LEAF],
         [ACCOUNTS],
-        [RESULTS, TITRE_RESULTS, RESULTS_LEAF],
-        [CATALOG_FORMS, CATALOG, CATALOG_MERGE, CALCULATIONS, CATALOG_LEAF],
+        [RESULTS, TITRE_RESULTS, CALCULATED_RESULTS, RESULTS_LEAF],
+        [
+            CATALOG_FORMS,
+            CATALOG,
+            CATALOG_MERGE,
+            CALCULATIONS,
+            CALCULATIONS_MERGE,
+            CRITICAL_LIMITS,
+            CATALOG_LEAF,
+        ],
         [REPORT_RULES, REPORT_FORMS, REPORT_NOTICES, REPORTS_LEAF],
         [RETENTION, RETENTION_LEAF],
     ):
@@ -188,10 +204,15 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert EMPTY_RETENTION.items() <= table_counts().items()
     assert {"preliminary", "final"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
+    assert not ReferenceInterval.objects.exclude(critical_low=None, critical_high=None).exists()
+    assert not ResultCall.objects.exists()
     assert not Component.objects.filter(titre__isnull=False).exists()
     for model in (Component, Result, ResultRevision):
         assert not model.objects.filter(calculation__isnull=False).exists()
     for model in (Result, ResultRevision):
+        assert not model.objects.exclude(
+            critical_low=None, critical_high=None, critical_flag=""
+        ).exists()
         assert not model.objects.exclude(
             titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
         ).exists()

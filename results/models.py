@@ -209,6 +209,11 @@ class ValueFields(models.Model):
     interval_revision = models.PositiveIntegerField(null=True, blank=True, editable=False)
     interval_low = _number("Low limit")
     interval_high = _number("High limit")
+    critical_low = _number("Critical low limit")
+    critical_high = _number("Critical high limit")
+    critical_flag = models.CharField(
+        max_length=10, choices=Flag.choices, blank=True, default="", db_default="", editable=False
+    )
     interval_unit_symbol = models.CharField(max_length=40, blank=True, editable=False)
     interval_is_demo = models.BooleanField(default=False, editable=False)
     flag = models.CharField(
@@ -368,6 +373,13 @@ class Result(ValueFields):
     class Meta:
         verbose_name = "result"
         ordering = ["order", "pk"]
+        indexes = [
+            models.Index(
+                fields=["changed_at", "id"],
+                condition=~Q(critical_flag=""),
+                name="result_critical_marked",
+            ),
+        ]
         constraints = [
             models.UniqueConstraint(
                 fields=["order", "component"],
@@ -377,6 +389,12 @@ class Result(ValueFields):
             models.CheckConstraint(condition=Q(revision__gte=1), name="result_revision_positive"),
             *value_rules("result"),
         ]
+
+    @property
+    def ordered_component(self):
+        from .call_selectors import component_of
+
+        return component_of(self)
 
     def __str__(self):
         return f"{self.order_id}/{self.component_id}"
@@ -453,4 +471,5 @@ class OrderComment(models.Model):
 
 
 # Independent review of results and each completion of an order (the independent review item).
+from .call_models import CallLine, CallMethod, ResultCall  # noqa: E402, F401
 from .review_models import Decision, OrderCompletion, Review  # noqa: E402, F401

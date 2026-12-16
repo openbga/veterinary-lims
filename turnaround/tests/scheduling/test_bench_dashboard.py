@@ -111,19 +111,21 @@ def test_cancelled_accessions_and_retired_sections(client, make_user, cs, bench,
 
 
 def test_a_pathologist_sees_the_bench_and_the_panel_has_moved(client, make_user, bench):
-    # Both bench roles see returned orders. Waiting for your review requires a capability
-    # these accounts lack.
+    # Both bench roles see returned orders and critical results without a call. Waiting for
+    # your review requires a capability these accounts lack.
     expected_keys = {
         "technologist": [
             "accessions.sections",
             "accessions.undecided",
             "results.returned_to_you",
             "retention.due",
+            "results.critical_without_call",
         ],
         "pathologist": [
             "accessions.sections",
             "accessions.undecided",
             "results.returned_to_you",
+            "results.critical_without_call",
         ],
     }
     for role, expected in expected_keys.items():
