@@ -463,6 +463,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_NARRATIVE,
         REPORT_IMAGES,
         REPORT_CASES,
+        RESULTS_LEAF,  # the pathology assignments follow the necropsy cases rule
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
