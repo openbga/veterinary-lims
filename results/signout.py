@@ -1,10 +1,15 @@
 """Independent approval of a complete order with a narrative component.
 
+The signer must belong to the Pathologist role itself (is_pathologist): the sign-off names
+them as the pathologist, so the admin role, which does the other operational roles' work, does
+not sign out unless the account is also a pathologist.
+
 The page carries a keyed digest of the exact reading, not the text. A password is checked once
-for this POST, outside the transaction so a failed attempt stays recorded. Inside review_order's
-transaction the acting account's row is also held FOR SHARE because password-only changes may
-proceed while the ordinary access gate is held. Approval rechecks the password binding and the
-page under lock. It never accepts or creates a reusable session confirmation.
+for this POST, and a code too when the account has an authenticator app, outside the transaction
+so a failed attempt stays recorded. Inside review_order's transaction the acting account's row is
+also held FOR SHARE because password-only changes may proceed while the ordinary access gate is
+held. Approval rechecks the password binding, the account's authenticator apps and the page under
+lock. It never accepts or creates a reusable session confirmation.
 """
 
 import json
@@ -18,7 +23,6 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 from django.views.decorators.debug import sensitive_variables
 
 from accounts import confirmation
-from accounts.roles import require_role
 from catalog.models import ResultKind
 from catalog.revisions import revision_components
 from core import signoffs
@@ -32,8 +36,31 @@ from .selectors import order_results
 
 STALE = "The information for sign-out changed. Check the order and sign out again."
 PASSWORD = "Enter your password again to sign out this order."
+CODE = "Enter a code from your authenticator app, or a recovery code, to sign out this order."
+AGAIN_WITH_CODE = "Enter your password again with the code."
 LIMIT = "Too many attempts to confirm it is you. Wait a minute, then try again."
+NOT_PATHOLOGIST = "Only a member of the Pathologist role can sign out this order."
 FIELD = confirmation.PASSWORD_FIELD
+CODE_FIELD = confirmation.CODE_FIELD
+SIGNING_ROLE = "pathologist"
+
+
+def is_pathologist(user):
+    """Whether `user` (an active staff account) belongs to the Pathologist role group itself. The
+    admin role alone does not count. Inside review_order the memberships are held (accounts.acting)
+    so this reading stays true until commit."""
+    return bool(
+        user is not None
+        and user.is_authenticated
+        and user.is_active
+        and user.client_id is None
+        and user.groups.filter(name=SIGNING_ROLE).exists()
+    )
+
+
+def require_pathologist(user):
+    if not is_pathologist(user):
+        raise PermissionDenied(NOT_PATHOLOGIST)
 
 
 def required(order):
@@ -114,13 +141,18 @@ class _Checked:
     checked_at: float
     shown: str
     token: object
+    # The account's authenticator apps when it confirmed, and the authenticator whose code it gave
+    # (None without an app).
+    apps: frozenset = frozenset()
+    authenticator: int | None = None
 
 
 @sensitive_variables()
 def confirm(actor, order_id, request):
-    """Consume the password on this request. Only review_order calls this, before its locks."""
+    """Consume the password, and a code when the account has an authenticator app, on this
+    request. Only review_order calls this, before its locks."""
     require_reviewer(actor)
-    require_role(actor, "pathologist")
+    require_pathologist(actor)
     if (
         request is None
         or request is not context.request
@@ -131,9 +163,16 @@ def confirm(actor, order_id, request):
         raise PermissionDenied
     request._signout_attempted = True
     confirmation.mark_sensitive(request)
+    state = confirmation.read(actor)
     password = request.POST.get(FIELD)
+    code = (request.POST.get(CODE_FIELD) or "").strip()
+    missing = {}
     if not password:
-        raise ValidationError({FIELD: PASSWORD})
+        missing[FIELD] = PASSWORD
+    if state.app and not code:
+        missing[CODE_FIELD] = CODE
+    if missing:
+        raise ValidationError(missing)
     if not ratelimit.consume(request, action="reauthenticate", user=actor):
         raise ValidationError({FIELD: LIMIT})
     # A password accepted elsewhere in this same request cannot stand for this attempt.
@@ -145,10 +184,33 @@ def confirm(actor, order_id, request):
     checked = request.__dict__.pop(confirmation.CHECKED, None)
     if not accepted or not checked:
         raise ValidationError({FIELD: "Incorrect password."})
+    authenticator = None
+    if state.app:
+        from accounts.forms import MFAReauthenticateForm
+
+        # Checked, and the code marked used, as on Confirm it is you. The form is not saved, so
+        # the session gets no confirmation that a later change could reuse.
+        code_form = MFAReauthenticateForm(data={"code": code}, user=actor)
+        if not code_form.is_valid():
+            raise ValidationError(
+                {
+                    FIELD: AGAIN_WITH_CODE,
+                    CODE_FIELD: code_form.errors.get("code") or ["Incorrect code."],
+                }
+            )
+        code_form.authenticator.record_usage()
+        authenticator = code_form.authenticator.pk
     # Keep only an opaque, single-use marker on the live request.
     token = request._narrative_approval = object()
     return _Checked(
-        actor.pk, order_id, checked, monotonic(), request.POST.get("approval", ""), token
+        actor.pk,
+        order_id,
+        checked,
+        monotonic(),
+        request.POST.get("approval", ""),
+        token,
+        state.apps,
+        authenticator,
     )
 
 
@@ -158,15 +220,16 @@ def hold_signer(current):
     share_lock(type(current), [current.pk])
     current.refresh_from_db()
     require_reviewer(current)
-    require_role(current, "pathologist")
+    require_pathologist(current)
 
 
 @sensitive_variables()
-def approve(*, current, order, comment, checked):
+def approve(*, current, order, comment, checked, at=None):
     """In the review transaction, after checking the reviewer's independence and all claims."""
     require_reviewer(current)
-    require_role(current, "pathologist")
+    require_pathologist(current)
     request = context.request
+    state = confirmation.read(current)
     if (
         not isinstance(checked, _Checked)
         or request is None
@@ -177,6 +240,9 @@ def approve(*, current, order, comment, checked):
         or not 0 <= monotonic() - checked.checked_at < confirmation.window()
         or not current.has_usable_password()
         or not constant_time_compare(current.password, checked.password_hash)
+        # The account's apps are the ones it confirmed with, and the code's authenticator stays.
+        or state.apps != checked.apps
+        or (checked.authenticator is not None and checked.authenticator not in state.authenticators)
     ):
         raise ValidationError({FIELD: PASSWORD})
     reading = facts(order, comment, order_results(order))
@@ -189,4 +255,5 @@ def approve(*, current, order, comment, checked):
         record_id=order.pk,
         facts=reading,
         request_ref=getattr(request, "request_id", ""),
+        signed_at=at,
     )

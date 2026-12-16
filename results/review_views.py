@@ -28,7 +28,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from accessions.order_selectors import Row
 from accessions.specimens import is_conflict
 from accounts import confirmation
-from accounts.roles import ROLES, has_role, require_staff
+from accounts.roles import ROLES, require_staff
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
@@ -100,11 +100,15 @@ def _review_reading(reader, order, lines):
     comment = comment_of(order)
     pathology = signout.required(order)
     approval = ""
-    if pathology and has_role(reader, "pathologist") and all(line.result for line in lines):
+    code = False
+    if pathology and signout.is_pathologist(reader) and all(line.result for line in lines):
         approval = signout.claim(reader, order, signout.facts(order, comment, lines))
+        # Sign-out asks for a code too while the account has an authenticator app.
+        code = confirmation.read(reader).app
     return {
         "pathology": pathology,
         "approval": approval,
+        "signout_code": code,
         "pictures": order_images.review_pictures(order),
         "comment": comment,
         "authors": _names(User.objects.filter(pk__in=authors).order_by("last_name", "username")),
@@ -126,6 +130,14 @@ def _review_form(data, order, reading):
             password.required = False
             password.help_text = "Required every time you sign out. Leave blank for a return."
             form.fields[signout.FIELD] = password
+            if reading["signout_code"]:
+                code = confirmation.code_field()
+                code.required = False
+                code.help_text = (
+                    "Required every time you sign out, because your account has an "
+                    "authenticator app. Leave blank for a return."
+                )
+                form.fields[signout.CODE_FIELD] = code
             form.fields["approval"] = forms.CharField(widget=Drawn(approval), required=False)
             form.initial["approval"] = approval
         form.fields["decision"].choices = choices
@@ -151,7 +163,7 @@ def _said_now(form, order, reading):
 
 @transaction.non_atomic_requests  # one_reading opens its own transaction
 @login_required
-@sensitive_post_parameters(signout.FIELD)
+@sensitive_post_parameters(signout.FIELD, signout.CODE_FIELD)
 def review(request, pk):
     """Accept an order's results or return them to the entrant (results.reviews.review_order)."""
     order_url = reverse("results:order", kwargs={"pk": pk})

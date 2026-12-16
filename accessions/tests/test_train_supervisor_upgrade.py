@@ -13,7 +13,16 @@ from django.db.migrations.executor import MigrationExecutor
 from accessions.models import Accession, Subject
 from accessions.order_models import OrderedTest
 from accessions.specimen_models import Specimen
-from accessions.tests.test_check_derived_upgrade_from_main import run_main, table_counts
+from accessions.tests.test_check_derived_upgrade_from_main import (
+    CUSTODY,
+    EMPTY_CUSTODY,
+    EMPTY_RETENTION,
+    EMPTY_SUBMISSION_TABLES,
+    RETENTION,
+    RETENTION_LEAF,
+    run_main,
+    table_counts,
+)
 from core.audit import record_event
 from core.models import AuditEvent
 from reports.models import ReportedOrder, ReportVersion
@@ -26,46 +35,86 @@ BASE = "b6fcdb1"
 BEFORE = ("accessions", "0050_report_statuses")
 AFTER = ("accessions", "0051_specimen_decided_at_index")
 AMEND = ("accessions", "0052_amended_reports")
+ORDERS = ("accessions", "0053_add_on_tests")
 JOBS = ("jobs", "0002_report_notices")
 NOTICES = ("reports", "0003_report_notices")
 REPORTS = ("reports", "0004_amended_reports")
 INPUTS = ("reports", "0005_amendment_inputs")
 REPORT_FINDINGS = ("reports", "0006_culture_findings")
-TITRES = ("catalog", "0009_titre_settings")
-FORMULAS = ("catalog", "0010_calculation_settings")
-LIMITS = ("catalog", "0011_critical_limits")
-LISTS = ("catalog", "0012_culture_lists")
-ENDPOINTS = ("results", "0005_titre_results")
+# An empty merge migration joins the culture findings item to the add-on tests merge.
+FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
 CALCULATIONS = ("results", "0006_calculated_results")
-CRITICAL = ("results", "0007_critical_results")
+LISTS = ("catalog", "0012_culture_lists")
 FINDINGS = ("results", "0008_culture_findings")
 NARRATIVE = ("catalog", "0013_narrative")
 SIGN_OUT = ("results", "0009_narrative")
 SIGNED_REPORTS = ("reports", "0007_narrative")
+# An empty merge migration joins the narrative sign-out item to the culture findings merge.
+NARRATIVE_MERGE = ("reports", "0017_merge_0007_narrative_0016_merge")
 ORDER_FILES = ("results", "0010_order_images")
 PRINT_IMAGES = ("reports", "0008_order_images")
-UPGRADE = (
-    AFTER,
-    AMEND,
-    TITRES,
-    FORMULAS,
-    LIMITS,
+# And another joins the order images item to that merge.
+IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
+ADD_ONS = ("reports", "0005_add_on_tests")
+SUBMISSIONS = ("submissions", "0001_initial")
+FORMS = ("accessions", "0057_official_forms")
+# The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
+ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
+CATALOG_FORMS = ("catalog", "0014_official_forms")
+REPORT_FORMS = ("reports", "0012_official_forms")
+# An empty merge migration joins the two reports leaves (0003 and 0012).
+REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
+# Another joins the amended reports item's 0004 to them.
+REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
+# Merges join the add-on tests item (accessions 0053, reports 0005) to them.
+ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
+ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
+# The titre, calculation, critical limit and culture list items, reversed with catalog 0008, and
+# their merges.
+LATER_CATALOG = (
+    ("catalog", "0009_titre_settings"),
+    ("catalog", "0015_merge_0009_titre_settings_0014_official_forms"),
+    ("catalog", "0010_calculation_settings"),
+    ("catalog", "0016_merge_0010_calculation_settings_0015_merge"),
+    ("catalog", "0011_critical_limits"),
+    ("catalog", "0017_merge_0011_critical_limits_0016_merge"),
     LISTS,
+    ("catalog", "0018_merge_0012_culture_lists_0017_merge"),
     NARRATIVE,
-    JOBS,
-    ENDPOINTS,
-    CALCULATIONS,
-    CRITICAL,
-    FINDINGS,
-    SIGN_OUT,
-    ORDER_FILES,
-    NOTICES,
-    REPORTS,
-    INPUTS,
-    REPORT_FINDINGS,
-    SIGNED_REPORTS,
-    PRINT_IMAGES,
+    ("catalog", "0019_merge_0013_narrative_0018_merge"),
 )
+LATER_RESULTS = (
+    ("results", "0005_titre_results"),
+    ("results", "0006_calculated_results"),
+    ("results", "0007_critical_results"),
+    FINDINGS,
+)
+# Tables the full upgrade adds to the predecessor's, all empty.
+UPGRADE_TABLES = {
+    "reports_reportnoticeroute": 0,
+    "reports_reportnoticepreference": 0,
+    "reports_amendment": 0,
+    "reports_amendmenttarget": 0,
+    "reports_amendmentwithdrawal": 0,
+    "accessions_officialdeclaration": 0,
+    "accessions_officialorder": 0,
+    "results_resultcall": 0,
+    "results_callline": 0,
+    "results_narrativesnippet": 0,
+    "results_orderfile": 0,
+    "results_orderfilerevision": 0,
+    "accessions_addonrequest": 0,
+    **EMPTY_RETENTION,
+    **EMPTY_CUSTODY,
+    **EMPTY_SUBMISSION_TABLES,
+}
+
+
+@pytest.fixture(autouse=True)
+def restore_tip():
+    yield
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())
 
 
 @pytest.fixture
@@ -106,7 +155,27 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         MigrationExecutor(connection).migrate([target])
     executor = MigrationExecutor(connection)
     prior = set(executor.loader.applied_migrations)
-    assert set(UPGRADE).isdisjoint(prior)
+    assert (
+        not {
+            AFTER,
+            AMEND,
+            ORDERS,
+            JOBS,
+            NOTICES,
+            REPORTS,
+            ADD_ONS,
+            INPUTS,
+            REPORT_FINDINGS,
+            FINDINGS,
+            LISTS,
+            NARRATIVE,
+            SIGN_OUT,
+            SIGNED_REPORTS,
+            ORDER_FILES,
+            PRINT_IMAGES,
+        }
+        & prior
+    )
     old = executor.loader.project_state(list(prior)).apps
     with connection.cursor() as cursor:
         for table, name in (
@@ -138,6 +207,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     )
     before_rows = rows(*models)
     before_counts = table_counts()
+    assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
+    assert EMPTY_CUSTODY.keys().isdisjoint(before_counts)
     assert all(before_rows.values())
     old_versions = old.get_model("reports.ReportVersion")
     assert {"preliminary", "final"} <= set(old_versions.objects.values_list("kind", flat=True))
@@ -146,45 +217,96 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [AMEND]
-    assert graph.leaf_nodes("reports") == [PRINT_IMAGES]
-    assert graph.leaf_nodes("catalog") == [NARRATIVE]
+    assert graph.leaf_nodes("accessions") == [ORDERS_MERGE]
+    assert graph.leaf_nodes("reports") == [IMAGES_MERGE]
     assert graph.leaf_nodes("results") == [ORDER_FILES]
-    assert graph.leaf_nodes("jobs") == [JOBS]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
+    assert {parent.key for parent in graph.node_map[FINDINGS_MERGE].parents} == {
+        REPORT_FINDINGS,
+        ADD_ONS_MERGE,
+    }
     assert {parent.key for parent in graph.node_map[SIGNED_REPORTS].parents} == {
         REPORT_FINDINGS,
         SIGN_OUT,
+    }
+    assert {parent.key for parent in graph.node_map[NARRATIVE_MERGE].parents} == {
+        SIGNED_REPORTS,
+        FINDINGS_MERGE,
     }
     assert {parent.key for parent in graph.node_map[PRINT_IMAGES].parents} == {
         SIGNED_REPORTS,
         ORDER_FILES,
     }
+    assert {parent.key for parent in graph.node_map[IMAGES_MERGE].parents} == {
+        PRINT_IMAGES,
+        NARRATIVE_MERGE,
+    }
+    assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
+    assert graph.leaf_nodes("retention") == [RETENTION_LEAF]
+    assert {parent.key for parent in graph.node_map[RETENTION_LEAF].parents} == {RETENTION}
+    assert {parent.key for parent in graph.node_map[RETENTION].parents} == {
+        AFTER,
+        ("accounts", "0001_initial"),
+        ("catalog", "0008_panel_rules"),
+        ("reports", "0002_report_rules"),
+    }
     assert [
         (migration.app_label, migration.name, backwards)
         for migration, backwards in executor.migration_plan(leaves)
-    ] == [(*step, False) for step in UPGRADE]
+    ] == [
+        (*step, False)
+        for step in (
+            CATALOG_FORMS,
+            AFTER,
+            FORMS,
+            AMEND,
+            ACCESSIONS_LEAF,
+            ORDERS,
+            ORDERS_MERGE,
+            *LATER_CATALOG,
+            CUSTODY,  # Ruled (34): custody follows the index.
+            JOBS,
+            REPORT_FORMS,
+            NOTICES,
+            REPORTS_MERGE,
+            REPORTS,
+            REPORTS_LEAF,
+            ADD_ONS,
+            ADD_ONS_MERGE,
+            *LATER_RESULTS,
+            INPUTS,
+            REPORT_FINDINGS,
+            FINDINGS_MERGE,
+            SIGN_OUT,
+            SIGNED_REPORTS,
+            NARRATIVE_MERGE,
+            ORDER_FILES,
+            PRINT_IMAGES,
+            IMAGES_MERGE,
+            RETENTION,
+            RETENTION_LEAF,
+            SUBMISSIONS,
+        )
+    ]
+    # Stop at the supervisor release to exercise its exact schema before the later apps.
+    assert [
+        (migration.app_label, migration.name, backwards)
+        for migration, backwards in executor.migration_plan([AFTER])
+    ] == [(*AFTER, False)]
 
-    call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    call_command("migrate", *AFTER, interactive=False, verbosity=0, stdout=StringIO())
+    assert SUBMISSIONS not in MigrationExecutor(connection).loader.applied_migrations
     index = _index()
     assert index is not None
     assert "USING btree (decided_at) WHERE (decided_at IS NOT NULL)" in index
     assert rows(*models) == before_rows
-    assert table_counts() == {
-        **before_counts,
-        "reports_reportnoticeroute": 0,
-        "reports_reportnoticepreference": 0,
-        "reports_amendment": 0,
-        "reports_amendmenttarget": 0,
-        "results_resultcall": 0,
-        "results_callline": 0,
-        "results_narrativesnippet": 0,
-        "results_orderfile": 0,
-        "results_orderfilerevision": 0,
-    }
+    assert table_counts() == before_counts
+    # The later items, built on the supervisor release, upgrade with empty tables.
+    call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    assert table_counts() == before_counts | UPGRADE_TABLES
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReportVersion.objects.filter(amendment__isnull=False).exists()
 
@@ -195,6 +317,14 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert AFTER in MigrationExecutor(connection).loader.applied_migrations
     assert _index() == index
     assert rows(*models) == before_rows
+    # The empty submissions, retention and custody apps came down before the accession guard
+    # refused; restore them.
+    gone = EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY
+    assert table_counts() == {
+        name: count for name, count in (before_counts | UPGRADE_TABLES).items() if name not in gone
+    }
+    call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    assert table_counts() == before_counts | UPGRADE_TABLES
 
 
 def test_empty_rollback_succeeds_and_history_only_rollback_refuses(cs):

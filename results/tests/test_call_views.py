@@ -146,11 +146,42 @@ def test_the_signed_choice_is_bound_to_the_recorder_and_the_displayed_revision(
     client.force_login(tech)
     refused = client.post(address, data | {"revisions": [token + "1"]})
     assert "revisions" in refused.context["form"].errors
-    enter(sup, order, {"RATIO": "13"}, reason="Check the number.")
+    # A value that was never critical is not offered once corrected.
+    note = order.results.get(component__code="NOTE").revisions.get()
+    data = form_data(client, address, note)
+    enter(sup, order, {"NOTE": "Another synthetic note."}, reason="Check the note.")
     refused = client.post(address, data)
     assert "revisions" in refused.context["form"].errors
     assert refused.context["form"]["recipient"].value() == data["recipient"]
     assert not ResultCall.objects.exists()
+
+
+def test_a_call_given_before_a_correction_can_name_the_earlier_critical_revision(
+    client,
+    tech,
+    sup,
+    order,
+    marked,  # noqa: F811
+):
+    address = url("record-call", order)
+    client.force_login(tech)
+    data = form_data(client, address, marked)  # its call time comes before the correction
+    enter(sup, order, {"RATIO": "13"}, reason="Check the number.")
+    current = marked.result.revisions.get(number=2)
+    corrected = timezone.localtime(current.changed_at, laboratory_zone())
+    form = client.get(address).context["form"]
+    labels = dict(form.fields["revisions"].choices)
+    shown = {
+        row.number: str(labels[key])
+        for key, row in form.offered.items()
+        if row.result_id == marked.result_id
+    }
+    assert shown[1].endswith(f" · revision 1 (corrected at {corrected:%Y-%m-%d %H:%M})")
+    assert shown[2].endswith(" · revision 2")
+    assert client.post(address, data).url == url("call-log", order)
+    assert ResultCall.objects.get().lines.get().revision == marked
+    waiting = client.get(reverse(QUEUE)).context["page_obj"]
+    assert [(row.pk, row.revision) for row in waiting] == [(marked.result_id, 2)]
 
 
 def test_correction_cannot_replace_someone_elses_call_or_a_superseded_one(

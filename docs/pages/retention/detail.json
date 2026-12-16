@@ -1,0 +1,128 @@
+{
+  "id": "retention-detail",
+  "routes": [
+    "retention:detail"
+  ],
+  "title": "Retention record",
+  "purpose": "Check the latest location reference, the first due day and the history for one specimen.",
+  "summary": "Check the latest location reference, the first due day and the history for one specimen. Derived specimens have separate records.",
+  "tasks": [
+    {
+      "title": "Check a date",
+      "steps": [
+        "Compare [[Final release (day zero)]] with the first due day.",
+        "Look in [[History]] for the report, class versions and periods used in the last review."
+      ]
+    },
+    {
+      "title": "Find out why no date appears",
+      "steps": [
+        "Check the message above [[Retention record]].",
+        "In [[Current test classes]], follow an ordered test or class link for details.",
+        "Supervisors can use [[Review retention]] when all orders qualify."
+      ]
+    },
+    {
+      "title": "Check who entered an event",
+      "steps": [
+        "Look for [[Recorded by]] and [[Entry time]] on a recorded disposal.",
+        "Compare the event time with the entry in [[History]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The longest confirmed period applies to the whole specimen. The final release day counts as day zero.",
+    "When clocks go back, compare the UTC offsets. For example, 01:30:00-04:00 is an hour earlier than 01:30:00-05:00 on the same day.",
+    "A new class version or a change to the release or linked records can require a new review. Earlier dates stay in [[History]].",
+    "[[Derived from]] opens the parent’s own retention record.",
+    "The date marks when a record becomes due. The laboratory decides its own policy."
+  ],
+  "sections": [
+    {
+      "title": "Record and dates",
+      "items": [
+        {
+          "label": "Specimen and accession",
+          "description": "Technologists, Laboratory supervisors and Administrators can read this page. The heading identifies the specimen. Accession and Specimen open their source records. Derived from links to the parent’s retention record when there is one. Opening this page records access to the record and its history."
+        },
+        {
+          "label": "Status and first due day",
+          "description": "The heading shows the accession status and the retention status. Needs review means there is no current date and a supervisor can review the record now. Without a current date, Accession cancelled, No eligible orders, Awaiting final report or No retention class names what prevents a review, and the notice above the record gives the full reason. Scheduled means the date is later than today. Due today and overdue use the laboratory’s local date."
+        },
+        {
+          "label": "Last location reference and Location date and time",
+          "description": "The latest reference and its event time, including any correction. Not recorded means there is no reference on this specimen."
+        },
+        {
+          "label": "Latest report and Final release (day zero)",
+          "description": "Open the latest released report by its code. A final release supplies the local starting date. The longest confirmed period in calendar days after that date gives the first due day."
+        },
+        {
+          "label": "Disposal date and time, Recorded by and Entry time",
+          "description": "The recorded event time appears separately from the account and time of entry. Disposal recorded closes the open date. Review disposal entry flags changed facts after that entry. Both statuses keep the entry in history."
+        }
+      ]
+    },
+    {
+      "title": "Current test classes",
+      "items": [
+        {
+          "label": "Ordered test and Order status",
+          "description": "Each row links to one noncancelled order. A testable specimen needs at least one. Every such order must be reviewed and included as reviewed in the latest final report."
+        },
+        {
+          "label": "Class, Standard days and Positive days",
+          "description": "The class link opens this test’s current class and earlier versions. No class means no period has been set. A dash under Positive days means there is no separate positive period."
+        },
+        {
+          "label": "Review retention",
+          "description": "Laboratory supervisors and Administrators can confirm the current report, class versions and any required classifications. An unavailable action has an explanation above the record."
+        }
+      ]
+    },
+    {
+      "title": "Entries and history",
+      "items": [
+        {
+          "label": "Record location",
+          "description": "Add a dated reference. Location and disposal entries are unavailable on a cancelled accession or after a disposal entry."
+        },
+        {
+          "label": "Record disposal",
+          "description": "Record a past event when the confirmed date has arrived. The reported event must also be on or after that date."
+        },
+        {
+          "label": "Correct location and Withdraw disposal entry",
+          "description": "Laboratory supervisors and Administrators can correct the latest location on an open record or withdraw a mistaken disposal entry. Both actions require a reason."
+        },
+        {
+          "label": "History",
+          "description": "Entries appear in order of recording, with account and time. Reviews identify the report, local day, time zone, class versions, classifications and applied periods. Reasons and earlier entries remain visible."
+        },
+        {
+          "label": "Event time and Entry time",
+          "description": "Event time shows when the recorded event happened. Entry time shows when someone saved it. Here and above the history, each time shows seconds and the laboratory’s UTC offset at that instant."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/services.py",
+    "retention/templates/retention/detail.html",
+    "retention/templates/retention/_status.html",
+    "retention/templates/retention/_history_times.html",
+    "retention/templates/retention/_time.html",
+    "retention/templatetags/retention_times.py",
+    "retention/templatetags/retention_status.py",
+    "retention/tests/test_time_display.py",
+    "core/access.py",
+    "retention/tests/test_dates.py",
+    "retention/tests/test_events.py",
+    "retention/tests/test_views.py"
+  ]
+}

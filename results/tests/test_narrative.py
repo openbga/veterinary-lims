@@ -4,6 +4,10 @@ from dataclasses import replace
 from functools import partial
 
 import pytest
+from allauth.account.internal.flows.login import AUTHENTICATION_METHODS_SESSION_KEY
+from allauth.mfa.models import Authenticator
+from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
+from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, connection, transaction
 from django.test import Client
@@ -13,6 +17,7 @@ from accessions.order_models import OrderStatus
 from accessions.tests.conftest import PASSWORD
 from accessions.tests.order_fixtures import place
 from accessions.tests.test_order_concurrency import race
+from accounts.tests.test_confirm_identity import code_for, with_authenticator
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ResultKind
 from core import signoffs
@@ -235,7 +240,7 @@ def test_password_required_each_time_and_never_redisplayed(client, waiting, revi
 
 
 @pytest.mark.parametrize(
-    "change", ["actor", "comment", "result", "grant", "role", "password", "time"]
+    "change", ["actor", "comment", "result", "grant", "role", "password", "app", "time"]
 )
 def test_stale_or_foreign_approval_saves_nothing(
     client, waiting, tech, reviewer, make_user, monkeypatch, change
@@ -264,6 +269,15 @@ def test_stale_or_foreign_approval_saves_nothing(
             return checked
 
         monkeypatch.setattr(signout, "confirm", changed_between_check_and_approval)
+    elif change == "app":
+        original = signout.confirm
+
+        def app_added_between_check_and_approval(*args, **kwargs):
+            checked = original(*args, **kwargs)
+            TOTP.activate(reviewer, generate_totp_secret())
+            return checked
+
+        monkeypatch.setattr(signout, "confirm", app_added_between_check_and_approval)
     elif change == "time":
         ticks = iter([0, signout.confirmation.window() + 1])
         monkeypatch.setattr(signout, "monotonic", lambda: next(ticks))
@@ -312,9 +326,8 @@ def test_concurrent_text_change_fails_approval_of_the_old_reading(client, waitin
     assert not SignOff.objects.exists()
 
 
-@pytest.mark.parametrize("role", ["admin", "pathologist"])
-def test_signing_needs_an_active_account_and_a_separate_grant(client, waiting, make_user, role):
-    signer = make_user("candidate", role)
+def test_signing_needs_an_active_account_and_a_separate_grant(client, waiting, make_user):
+    signer = make_user("candidate", "pathologist")
     client.force_login(signer)
     assert client.get(page(waiting)).status_code == 403
     with pytest.raises(PermissionDenied):
@@ -328,6 +341,48 @@ def test_signing_needs_an_active_account_and_a_separate_grant(client, waiting, m
     signer.is_active = True
     signer.save(update_fields=["is_active"])
     assert approve(client, waiting, signer).sign_off.signed_by == signer
+
+
+def test_admin_role_alone_returns_but_does_not_sign_out(client, waiting, make_user):
+    admin = grant_review(make_user("lab-admin", "admin"))
+    client.force_login(admin)
+    drawn = client.get(page(waiting))
+    assert drawn.status_code == 200
+    assert signout.FIELD not in Controls(drawn).inputs
+    assert dict(drawn.context["form"].fields["decision"].choices) == {
+        "returned": "Return them to the entrant"
+    }
+    forged = {**Controls(drawn).claim(), "decision": "accepted", signout.FIELD: PASSWORD}
+    assert client.post(page(waiting), forged).status_code == 403
+    with pytest.raises(PermissionDenied, match="Pathologist role"):
+        review(admin, waiting)
+    assert not SignOff.objects.exists() and not Review.objects.exists()
+    admin.groups.add(Group.objects.get_or_create(name="pathologist")[0])
+    signature = approve(client, waiting, admin).sign_off
+    assert signature.signed_by == admin
+    assert signature.signer_roles == "Administrator, Pathologist"
+
+
+def test_an_account_with_an_authenticator_app_also_gives_a_code(client, waiting, reviewer):
+    client.force_login(reviewer)
+    assert signout.CODE_FIELD not in Controls(client.get(page(waiting))).inputs
+    secret = with_authenticator(reviewer)
+    posted = approval(client, waiting, reviewer)
+    assert Controls(client.get(page(waiting))).inputs[signout.CODE_FIELD] == ""
+    code = code_for(secret)
+    wrong = f"{(int(code) + 1) % 10**6:06d}"
+    for password, typed in ((PASSWORD, ""), (PASSWORD, wrong), ("incorrect-example", code)):
+        response = client.post(
+            page(waiting), {**posted, signout.FIELD: password, signout.CODE_FIELD: typed}
+        )
+        assert response.status_code == 200 and not SignOff.objects.exists()
+        assert Controls(response).inputs[signout.CODE_FIELD] == ""
+    # The refused password left the code unused, so it still signs out.
+    response = client.post(page(waiting), {**posted, signout.CODE_FIELD: code})
+    assert response.status_code == 302 and SignOff.objects.count() == 1
+    assert Authenticator.objects.get(user=reviewer).last_used_at is not None
+    # Sign-out records no confirmation in the session that a later change could reuse.
+    assert not client.session.get(AUTHENTICATION_METHODS_SESSION_KEY)
 
 
 def test_diagnoses_on_distinct_lines_stay_distinct_in_history(client, pathology, tech):

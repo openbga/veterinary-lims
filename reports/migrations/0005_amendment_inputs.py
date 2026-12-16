@@ -28,8 +28,7 @@ CREATE FUNCTION reports_needs_correction(test_id bigint) RETURNS boolean AS $$
     JOIN reports_reportedorder p ON p.id = t.reported_id
     JOIN results_resultrevision v ON v.id = t.original_id
     JOIN results_result r ON r.id = v.result_id
-    WHERE p.order_id = test_id
-      AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = t.amendment_id)
+    WHERE p.order_id = test_id AND reports_amendment_open(t.amendment_id)
 $$ LANGUAGE sql STABLE;
 
 -- Each calculated target must follow a selected input and vice versa. Checking
@@ -81,8 +80,7 @@ BEGIN
           AND NOT EXISTS (
               SELECT FROM reports_amendmenttarget t
               JOIN results_resultrevision v ON v.id = t.original_id
-              WHERE v.result_id = r.id AND t.rejudged
-                AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = t.amendment_id)
+              WHERE v.result_id = r.id AND t.rejudged AND reports_amendment_open(t.amendment_id)
           )
     ) THEN
         RAISE EXCEPTION 'Select and rejudge every titre affected by a change of species.'

@@ -323,6 +323,9 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         }
         help_texts = {
             "submitter_site": "The submitting organization's site it came from, when named.",
+            "owner_name": "Enter the owner's name when there is no separate owner organization. "
+            "If the submitter owns the animal and the form needs an owner, enter the submitter's "
+            "name as printed on the form. This name stays out of the change history.",
             "veterinarian": "A contact of the submitting organization.",
             "bill_to": "The submitting organization unless changed.",
             "collection_premises": "The farm, ranch or premises where the specimens were "

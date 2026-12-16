@@ -1,8 +1,9 @@
-"""Opening and reading an amendment of the latest released version.
+"""Opening, reading and withdrawing an amendment of the latest released version.
 
-Keep one immutable instruction per base version. It is open until a release names it.
-The supervisor corrects report details at opening, so an effect on an unselected result
-rejects the entire instruction. Later result edits and reviews use their usual services.
+Keep one open immutable instruction per accession. It is open until a release names it or a
+supervisor withdraws it before anything is corrected under it. The supervisor corrects report
+details at opening, so an effect on an unselected result rejects the entire instruction. Later
+result edits and reviews use their usual services.
 """
 
 import datetime
@@ -13,7 +14,9 @@ from typing import NamedTuple
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.db.models import BooleanField, F, Func
+from django.utils import timezone
 
+from accessions.add_ons import check_receipt_correction
 from accessions.days import laboratory_today
 from accessions.models import Accession, Subject
 from accessions.order_models import OrderedTest, OrderStatus
@@ -36,12 +39,21 @@ from results.calculations import descendants
 from results.corrections import Correction
 from results.intervals import order_judgement_inputs
 from results.models import TEXT_MAX, Result, ResultRevision
+from results.review_models import Review
 from results.review_selectors import reviewed_by
 from results.services import rejudge_locked
 from results.values import storable
 
-from .content import content_sha256, instant, person, printed_result, read_accession
-from .models import Amendment, AmendmentTarget, ReportedOrder, ReportedState, ReportVersion
+from .add_ons import new_add_ons
+from .content import DECIDED, content_sha256, instant, person, printed_result, read_accession
+from .models import (
+    Amendment,
+    AmendmentTarget,
+    AmendmentWithdrawal,
+    ReportedOrder,
+    ReportedState,
+    ReportVersion,
+)
 from .permissions import require_supervisor
 
 NOT_AVAILABLE = "Open an amendment on the latest released report. Only one can be open at a time."
@@ -49,6 +61,11 @@ STALE = "This report or accession changed. Reopen the amendment form and check t
 EMPTY = "Select a released result to correct or change a report detail."
 NOT_ELIGIBLE = "Choose results reported as reviewed in the version being amended."
 WAITING = "Correct, complete and independently review every reopened order before release."
+NOT_OPEN = "This amendment is no longer open. Check the reports of this accession."
+CORRECTED = (
+    "Something was corrected under this amendment. Complete, review and release it instead "
+    "of withdrawing it."
+)
 SUBJECT_FIELDS = (
     "amended_name",
     "species",
@@ -59,6 +76,52 @@ SUBJECT_FIELDS = (
     "estimated_age_value",
     "estimated_age_unit",
     "estimated_age_given_on",
+)
+# Each printed detail of the accession and its parties, with the instruction fields that
+# correct it. The first field names a difference that the instruction does not.
+ACCESSION_PRINT = (
+    (("accession", "client_reference"), ("client_reference",)),
+    (("accession", "purpose"), ("purpose",)),
+    (("accession", "priority"), ("priority",)),
+    (("accession", "collected_on"), ("collected_on",)),
+    (("accession", "received_at"), ("received_at",)),
+    (("submitter", "organization"), ("submitter",)),
+    (("submitter", "site"), ("submitter_site",)),
+    (("submitter", "veterinarian"), ("veterinarian_id",)),
+    (("submitter", "licence"), ("veterinarian_licence",)),
+    (("owner",), ("owner_name", "owner_id")),
+    (("premises",), ("collection_premises_id",)),
+)
+# The same for each printed animal. The age follows its basis and the collection date.
+ANIMAL_PRINT = (
+    ("name", ("amended_name",)),
+    ("species", ("species_id",)),
+    ("breed", ("breed_id", "breed_text")),
+    ("sex", ("sex",)),
+    (
+        "age",
+        (
+            "age_text",
+            "birth_date",
+            "estimated_age_value",
+            "estimated_age_unit",
+            "estimated_age_given_on",
+        ),
+    ),
+)
+# What a report prints of a specimen it already listed. A specimen received or made since,
+# or decided for the first time, is new work rather than a correction.
+SPECIMEN_PRINT = (
+    ("type", "specimen type"),
+    ("animal", "animal"),
+    ("collected_on", "Collection date"),
+    ("derived", "kind of specimen"),
+    ("parent", "made from"),
+    ("made_on", "Date made"),
+)
+DECISION_PRINT = (
+    ("statement", "Statement for the report"),
+    ("rejection_reason", "reason for rejecting"),
 )
 
 
@@ -79,7 +142,9 @@ class Proposal(NamedTuple):
 
 
 def _current(accession_id):
-    return Amendment.objects.filter(base__accession_id=accession_id, successor__isnull=True)
+    return Amendment.objects.filter(
+        base__accession_id=accession_id, successor__isnull=True, withdrawal__isnull=True
+    )
 
 
 def open_instruction(accession_id):
@@ -88,6 +153,16 @@ def open_instruction(accession_id):
         .select_related("opened_by", "base")
         .defer("base__content", "base__release", "base__pdf")
         .first()
+    )
+
+
+def withdrawals(accession_id):
+    """The accession's withdrawn amendments, oldest first, with who opened and withdrew each."""
+    return (
+        AmendmentWithdrawal.objects.filter(amendment__base__accession_id=accession_id)
+        .select_related("amendment__base", "amendment__opened_by", "withdrawn_by")
+        .defer("amendment__base__content", "amendment__base__release", "amendment__base__pdf")
+        .order_by("withdrawn_at", "pk")
     )
 
 
@@ -174,7 +249,11 @@ def correction_of(order_id):
     """Read in one snapshot, or under the accession and order locks."""
     targets = list(
         _targets()
-        .filter(reported__order_id=order_id, amendment__successor__isnull=True)
+        .filter(
+            reported__order_id=order_id,
+            amendment__successor__isnull=True,
+            amendment__withdrawal__isnull=True,
+        )
         .select_related("amendment__base")
         .defer("amendment__base__pdf", "amendment__base__content", "amendment__base__release")
     )
@@ -232,7 +311,7 @@ def proposal(accession_id, *, locked=None):
     if not accession or not accession.is_reported:
         return None
     base = ReportVersion.objects.filter(accession=accession).order_by("-number").first()
-    if not base or _current(accession_id).exists():
+    if not base or _current(accession_id).exists() or new_add_ons(base):
         return None
     subjects = (
         Subject.objects.filter(accession=accession)
@@ -406,6 +485,16 @@ def _prepare_details(page, proposed, animal_changes):
     return details
 
 
+def _reason(reason, purpose):
+    if (
+        not isinstance(reason, str)
+        or not (reason := storable(reason).strip())
+        or len(reason) > TEXT_MAX
+    ):
+        raise ValidationError({"reason": f"Give a reason of 1 to {TEXT_MAX} characters {purpose}."})
+    return reason
+
+
 def _expanded_selection(page, selected):
     """A supervisor selects inputs. Seal all dependent calculations with those inputs.
 
@@ -496,6 +585,52 @@ def _save_details(page, proposed, instruction, actor):
     )
 
 
+def _read(content, path):
+    for key in path:
+        if not isinstance(content, dict):
+            return None
+        content = content.get(key)
+    return content
+
+
+def _field_label(model, field):
+    if field == "amended_name":
+        return "animal name"
+    return model._meta.get_field(field).verbose_name
+
+
+def _printed_differences(base, current, places):
+    """Each printed detail that reads otherwise than in the base copy, in print order:
+    (instruction key, the fields that correct it, its public label).
+
+    `places` maps an animal's place on the accession to its instruction key. Specimens
+    have no instruction fields. Results are compared separately.
+    """
+    for path, fields in ACCESSION_PRINT:
+        if _read(base, path) != _read(current, path):
+            yield "accession", fields, f"Accession — {_field_label(Accession, fields[0])}"
+    released = {item.get("place"): item for item in _read(base, ("animals",)) or []}
+    for animal in _read(current, ("animals",)) or []:
+        old = released.get(animal.get("place"), {})
+        for key, fields in ANIMAL_PRINT:
+            if old.get(key) != animal.get(key):
+                label = f"Animal {animal.get('number')} — {_field_label(Subject, fields[0])}"
+                yield places.get(animal.get("place")), fields, label
+    released = {item.get("code"): item for item in _read(base, ("specimens",)) or []}
+    for specimen in _read(current, ("specimens",)) or []:
+        old = released.get(specimen.get("code"))
+        if old is None:
+            continue
+        compared = list(SPECIMEN_PRINT)
+        if old.get("decision") == specimen.get("decision"):
+            compared.extend(DECISION_PRINT)
+        elif old.get("decision") in DECIDED:
+            compared.append(("decision_label", "decision"))
+        for key, label in compared:
+            if old.get(key) != specimen.get(key):
+                yield None, (), f"Specimen {specimen.get('code')} — {label}"
+
+
 def _changed_in_print(page, details):
     """A detail correction must change the released copy of a named field.
 
@@ -505,32 +640,11 @@ def _changed_in_print(page, details):
     """
     base = json.loads(page.base.content)
     current = read_accession(page.accession.pk).content
-    for field in details.get("accession", {}):
-        if field in ("owner_id", "owner_name"):
-            old, new = base["owner"], current["owner"]
-        elif field in ("veterinarian_id", "veterinarian_licence"):
-            key = "veterinarian" if field == "veterinarian_id" else "licence"
-            old, new = base["submitter"][key], current["submitter"][key]
-        elif field == "collection_premises_id":
-            old, new = base["premises"], current["premises"]
-        else:
-            old, new = base["accession"][field], current["accession"][field]
-        if old != new:
-            return True
-    printed = {
-        "amended_name": "name",
-        "species_id": "species",
-        "sex": "sex",
-        "breed_id": "breed",
-        "breed_text": "breed",
-    }
-    for subject in page.subjects:
-        for field in details.get(str(subject.pk), {}):
-            key = printed.get(field, "age")
-            index = subject.sequence - 1
-            if base["animals"][index][key] != current["animals"][index][key]:
-                return True
-    return False
+    places = {subject.sequence: str(subject.pk) for subject in page.subjects}
+    return any(
+        key and set(fields) & set(details.get(key, {}))
+        for key, fields, _label in _printed_differences(base, current, places)
+    )
 
 
 def _apply(page, proposed, selected, rejudge, instruction, actor):
@@ -566,7 +680,13 @@ def _apply(page, proposed, selected, rejudge, instruction, actor):
             action="orderedtest.reopened",
             obj=order,
             before=previous,
-            after={"status": order.status, "revision": order.revision, "amendment": instruction.pk},
+            after={
+                "status": order.status,
+                "revision": order.revision,
+                "amendment": instruction.pk,
+                "report": page.base.code,
+            },
+            reason=instruction.reason,
         )
     if lines:
         rejudge_locked(actor=actor, lines=lines, reason=instruction.reason)
@@ -592,14 +712,7 @@ def open_amendment(
     require_supervisor(actor)
     if type(accession_id) is not int or not isinstance(shown, str):
         raise ValidationError(STALE)
-    if (
-        not isinstance(reason, str)
-        or not (reason := storable(reason).strip())
-        or len(reason) > TEXT_MAX
-    ):
-        raise ValidationError(
-            {"reason": f"Give a reason of 1 to {TEXT_MAX} characters for the report."}
-        )
+    reason = _reason(reason, "for the report")
     if not isinstance(results, (list, tuple, set)) or any(type(pk) is not int for pk in results):
         raise ValidationError(NOT_ELIGIBLE)
     selected = set(results)
@@ -624,6 +737,7 @@ def open_amendment(
             raise ValidationError(NOT_AVAILABLE)
         if locked.revision != proposed.revision or page.claim != shown:
             raise ValidationError(STALE)
+        check_receipt_correction(proposed, locked)
         if selected - page.candidates.keys():
             raise ValidationError(NOT_ELIGIBLE)
         selected = _expanded_selection(page, selected)
@@ -635,6 +749,7 @@ def open_amendment(
         instruction = Amendment.objects.create(
             base=page.base,
             opened_by=current,
+            opened_at=timezone.now(),
             reason=reason,
             details=changes,
             target_count=len(selected),
@@ -644,36 +759,146 @@ def open_amendment(
             actor=current,
             action="amendment.opened",
             obj=instruction,
-            after={"base": page.base.pk, "results": sorted(selected), "details": list(changes)},
+            after={
+                "base": page.base.pk,
+                "report": page.base.code,
+                "results": sorted(selected),
+                "details": list(changes),
+            },
+            reason=reason,
         )
         return instruction
 
 
-def _detail_labels(instruction, animals):
-    # Only labels are public. Never put the private before/after record in the report.
-    for key, fields in sorted(instruction.details.items()):
-        subject = key != "accession"
-        prefix = f"Animal {animals[int(key)]}" if subject else "Accession"
-        model = Subject if subject else Accession
-        for field in sorted(fields):
-            name = (
-                "animal name"
-                if field == "amended_name"
-                else model._meta.get_field(field).verbose_name
-            )
-            yield f"{prefix} — {name}"
-
-
-def summary(instruction, reported):
-    """Freeze the change list and include the exact review and result revisions in
-    the signed release preview. Old copies are never reconstructed from these rows.
+def withdrawal_refusal(instruction):
+    """Why the open `instruction` cannot be withdrawn now, or None. A detail named at opening
+    or any new revision of a selected result is a correction, which only a release closes.
+    Read in one snapshot, or under the accession lock as withdraw_amendment does.
     """
-    animals = dict(
-        Subject.objects.filter(accession=instruction.base.accession_id).values_list(
-            "pk", "animal__number"
+    if instruction.details:
+        return CORRECTED
+    targets = list(
+        AmendmentTarget.objects.filter(amendment=instruction).select_related(
+            "original__result", "reported__order"
         )
     )
-    changes = list(_detail_labels(instruction, animals))
+    latest = {}
+    for order_id, review_id in (
+        Review.objects.filter(order_id__in={t.reported.order_id for t in targets})
+        .order_by("order_id", "-number")
+        .distinct("order_id")
+        .values_list("order_id", "pk")
+    ):
+        latest[order_id] = review_id
+    if len(targets) != instruction.target_count or any(
+        target.rejudged
+        or target.original.result.revision != target.original.number
+        or target.reported.order.status != OrderStatus.IN_PROGRESS
+        or latest.get(target.reported.order_id) != target.reported.review_id
+        for target in targets
+    ):
+        return CORRECTED
+    return None
+
+
+@transaction.atomic
+def withdraw_amendment(*, actor, accession_id, amendment_id, reason):
+    """Close the open amendment unused, and return its reopened orders to their reviews.
+
+    The released version stays current and unchanged. The withdrawal is appended to the
+    instruction; nothing about its opening is rewritten.
+    """
+    from .services import _require_read_committed
+
+    if not isinstance(actor, User):
+        raise PermissionDenied
+    require_supervisor(actor)
+    if type(accession_id) is not int or type(amendment_id) is not int:
+        raise ValidationError(NOT_OPEN)
+    reason = _reason(reason, "for withdrawing the amendment")
+    with holding(actor) as current:
+        require_supervisor(current)
+        _require_read_committed()
+        if Accession.objects.select_for_update().filter(pk=accession_id).first() is None:
+            raise ValidationError(NOT_OPEN)
+        instruction = _current(accession_id).select_related("base").first()
+        if instruction is None or instruction.pk != amendment_id:
+            raise ValidationError(NOT_OPEN)
+        reopened = set(instruction.targets.values_list("reported__order_id", flat=True))
+        orders = list(
+            OrderedTest.objects.select_for_update(of=("self",))
+            .filter(pk__in=reopened)
+            .order_by("pk")
+        )
+        if refusal := withdrawal_refusal(instruction):
+            raise ValidationError(refusal)
+        withdrawal = AmendmentWithdrawal.objects.create(
+            amendment=instruction, withdrawn_by=current, reason=reason
+        )
+        code = instruction.base.code
+        for order in orders:
+            previous = {"status": order.status, "revision": order.revision}
+            order.revision += 1
+            order.status = OrderStatus.REVIEWED
+            order.save(update_fields=["revision", "status"])
+            record_event(
+                actor=current,
+                action="orderedtest.amendment_withdrawn",
+                obj=order,
+                before=previous,
+                after={
+                    "status": order.status,
+                    "revision": order.revision,
+                    "amendment": instruction.pk,
+                    "report": code,
+                },
+                reason=reason,
+            )
+        record_event(
+            actor=current,
+            action="amendment.withdrawn",
+            obj=instruction,
+            after={"report": code, "orders": [order.pk for order in orders]},
+            reason=reason,
+        )
+        return withdrawal
+
+
+def _detail_labels(instruction, animals, base, current):
+    """The fields the instruction names, then every other printed detail that reads
+    otherwise than in the base copy, such as an ordinary correction or a renamed
+    animal since that release. Only labels are public. Never put the private
+    before/after record in the report.
+    """
+    labels = []
+    for key, fields in sorted(instruction.details.items()):
+        subject = key != "accession"
+        prefix = f"Animal {animals[int(key)][1]}" if subject else "Accession"
+        model = Subject if subject else Accession
+        labels.extend(f"{prefix} — {_field_label(model, field)}" for field in sorted(fields))
+    places = {sequence: str(pk) for pk, (sequence, _number) in animals.items()}
+    for key, fields, label in _printed_differences(base, current, places):
+        named = set(instruction.details.get(key, {})) if key else set()
+        if not named & set(fields) and label not in labels:
+            labels.append(label)
+    return labels
+
+
+def summary(instruction, reported, current):
+    """Freeze the change list and include the exact review and result revisions in
+    the signed release preview. Old copies are never reconstructed from these rows.
+    `current` is the copy being read now, without its amendment.
+    """
+    animals = {
+        pk: (sequence, number)
+        for pk, sequence, number in Subject.objects.filter(
+            accession=instruction.base.accession_id
+        ).values_list("pk", "sequence", "animal__number")
+    }
+    base = json.loads(
+        ReportVersion.objects.filter(pk=instruction.base_id).values_list("content", flat=True)[0]
+    )
+    changes = _detail_labels(instruction, animals, base, current)
     reviews = {order_id: review_id for order_id, _, review_id in reported}
     corrected = set()
     selected = set()

@@ -51,6 +51,7 @@ from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
 
+from .add_ons import check_receipt_correction
 from .animal_records import (
     DuplicateIdentifier,
     hold_animal_identifiers,
@@ -60,6 +61,7 @@ from .animal_records import (
 from .days import laboratory_date
 from .models import Accession, AccessionSettings, Status, Subject
 from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_number
+from .official import check_correction, mark_correction, prepare_receipt, save_receipt_forms
 from .orders import REPORTED, amendment_orders, refuse_changing_what_was_reviewed, reviewed_facts
 from .permissions import require_numbering_admin, require_receiver
 from .specimens import follow_accession_correction
@@ -541,6 +543,7 @@ def receive_accession(
     submitter_id,
     animals=(),
     new_animals=(),
+    official_forms=(),
     confirm_duplicates=False,
     premises_shown=None,
     **details,
@@ -550,7 +553,8 @@ def receive_accession(
     submitter or of the owner organization, and `new_animals`, each a dict of
     animals.services.create_animal's details with `client_id` (the submitter or the owner
     organization) and `identifiers` ((scheme, value) pairs), recorded here. Returns the
-    accession.
+    accession. Each optional official form names its test ID and revision and either an
+    existing animal ID or the zero-based position of a new animal.
 
     `received_by` defaults to the acting account and `received_at` to now. A new animal's
     refusal raises NewAnimalError naming it. An identifier another animal of its organization
@@ -589,6 +593,7 @@ def receive_accession(
         if not chosen and not rows:
             raise ValidationError({"animals": NO_ANIMALS})
         existing = _held_animals(chosen, accession)
+        prepared = prepare_receipt(official_forms, chosen, len(rows))
         accession.year, accession.sequence, accession.number = take_number(accession.received_at)
         save_unique(accession)
         recorded = []
@@ -624,6 +629,7 @@ def receive_accession(
             subject.age_at_collection(accession.collected_on)
             save_unique(subject)
             subjects.append(subject)
+        save_receipt_forms(current, accession, subjects, prepared)
         record_event(
             actor=current,
             action="accession.received",
@@ -717,6 +723,7 @@ def correct_accession(
             raise ValidationError(
                 "An amendment is open. Release it before correcting other details."
             )
+        check_receipt_correction(accession, locked)
         if _compared(accession) == compared:
             raise ValidationError(NO_CHANGE)
         # The independent review item: what reviewed results were judged against, read under the
@@ -742,6 +749,21 @@ def correct_accession(
                     )
         before = _audited(locked)
         accession.revision = locked.revision + 1
+        paperwork_changed = any(
+            getattr(accession, field) != getattr(locked, field)
+            for field in (
+                "received_at",
+                "collected_on",
+                "veterinarian_id",
+                "owner_id",
+                "owner_name",
+                "client_reference",
+                "collection_premises_id",
+                "purpose",
+            )
+        )
+        if paperwork_changed:
+            mark_correction(accession)
         save_unique(accession)
         after = _audited(accession)
         for name in PERSONAL_FIELDS:
@@ -764,6 +786,8 @@ def correct_accession(
         follow_accession_correction(
             actor=current, accession=accession, before=locked, reason=reason
         )
+        if paperwork_changed:
+            check_correction(accession)
         refuse_changing_what_was_reviewed(reviewed, accession_id)
         return accession
 

@@ -1,0 +1,13 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}Receiver paperwork on an existing accession. The test and animal are fixed when correcting.{% endcomment %}
+{% block content %}
+<p class="vr-muted">Accession <span class="vr-id">{{ accession.number }}</span> received {{ accession.received_at|date:"Y-m-d" }}. A new entry applies to future orders. Existing orders keep their original serial on every report. Before result entry, cancel the order with a reason and place it again to use a corrected form.</p>
+{% if form.available or form.is_bound %}
+{{ block.super }}
+{% else %}
+{% form_page form=form cancel_url=cancel_url no_submit=True no_required_note=True %}
+{% notice tone="neutral" label="No official forms available" %}Choose an accession with an animal and an active official test with a result line. Ask a supervisor to check the catalog.{% endnotice %}
+{% endform_page %}
+{% endif %}
+{% endblock %}

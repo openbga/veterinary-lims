@@ -1,7 +1,8 @@
 """PostgreSQL rules installed by reports.0004.
 
 No old row is rewritten. The review and receipt triggers keep their original functions.
-A separate path handles the one authorized reopen transition and a change to a subject's
+A separate path handles the one authorized reopen transition, the return of a reopened
+order to its acceptance when its amendment is withdrawn, and a change to a subject's
 copied facts. Each of those paths is closed again on rollback of the migration.
 """
 
@@ -14,6 +15,14 @@ BEGIN
     END IF;
 END;
 $$ LANGUAGE plpgsql;
+
+-- An amendment is open until a release names it or a supervisor withdraws it.
+CREATE FUNCTION reports_amendment_open(instruction_id bigint) RETURNS boolean AS $$
+    SELECT NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = instruction_id)
+        AND NOT EXISTS (
+            SELECT FROM reports_amendmentwithdrawal WHERE amendment_id = instruction_id
+        )
+$$ LANGUAGE sql STABLE;
 
 -- What the amendment service and worklist require at completion. A change followed
 -- by a return to the original value is not itself a correction. Numeric scale is
@@ -33,8 +42,7 @@ CREATE FUNCTION reports_needs_correction(test_id bigint) RETURNS boolean AS $$
     JOIN reports_reportedorder p ON p.id = t.reported_id
     JOIN results_resultrevision v ON v.id = t.original_id
     JOIN results_result r ON r.id = v.result_id
-    WHERE p.order_id = test_id
-      AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = t.amendment_id)
+    WHERE p.order_id = test_id AND reports_amendment_open(t.amendment_id)
 $$ LANGUAGE sql STABLE;
 
 -- Before and after are stored on the instruction, outside the public copy and audit.
@@ -108,6 +116,14 @@ BEGIN
         RAISE EXCEPTION 'Only the latest released version can be amended.'
             USING ERRCODE = 'check_violation';
     END IF;
+    -- A withdrawn amendment leaves its version current, so the version can take another.
+    IF EXISTS (
+        SELECT FROM reports_amendment m JOIN reports_reportversion b ON b.id = m.base_id
+        WHERE b.accession_id = held.id AND reports_amendment_open(m.id)
+    ) THEN
+        RAISE EXCEPTION 'Only one amendment can be open at a time.'
+            USING ERRCODE = 'check_violation';
+    END IF;
     PERFORM reports_verify_details(held.id, NEW.details, 0);
     RETURN NEW;
 END;
@@ -141,7 +157,7 @@ BEGIN
             ORDER BY number DESC LIMIT 1
         )
         OR (NEW.rejudged AND instruction.details = '{}'::jsonb)
-        OR EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = NEW.amendment_id)
+        OR NOT reports_amendment_open(NEW.amendment_id)
         OR instruction.target_count <= (
             SELECT count(*) FROM reports_amendmenttarget WHERE amendment_id = NEW.amendment_id
         )
@@ -155,12 +171,16 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER reports_name_target BEFORE INSERT OR UPDATE OR DELETE ON reports_amendmenttarget
     FOR EACH ROW EXECUTE FUNCTION reports_name_target();
 
--- Keep the ordinary review transition checks unchanged. Only a move from reviewed
--- to in progress goes through the new trigger. A fresh acceptance can never reuse a
--- previous instruction, even if the next version has yet to be released.
+-- Keep the ordinary review transition checks unchanged. Only a move from reviewed to in
+-- progress, and from in progress straight back to reviewed, go through the new triggers.
+-- A fresh acceptance can never reuse a previous instruction, even if the next version has
+-- yet to be released.
 DROP TRIGGER results_order_review_state ON accessions_orderedtest;
 CREATE TRIGGER results_order_review_state BEFORE UPDATE ON accessions_orderedtest
-    FOR EACH ROW WHEN (OLD.status <> 'reviewed' OR NEW.status <> 'in_progress')
+    FOR EACH ROW WHEN (
+        (OLD.status <> 'reviewed' OR NEW.status <> 'in_progress')
+        AND (OLD.status <> 'in_progress' OR NEW.status <> 'reviewed')
+    )
     EXECUTE FUNCTION results_order_review_state();
 CREATE TRIGGER reports_review_at_insert BEFORE INSERT ON accessions_orderedtest
     FOR EACH ROW EXECUTE FUNCTION results_order_review_state();
@@ -177,7 +197,7 @@ BEGIN
             AND p.review_id = (
                 SELECT id FROM results_review WHERE order_id = OLD.id ORDER BY number DESC LIMIT 1
             )
-            AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = t.amendment_id)
+            AND reports_amendment_open(t.amendment_id)
         )
     THEN
         RAISE EXCEPTION 'An order is kept as it was reviewed unless reopened for amendment.'
@@ -189,6 +209,58 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER reports_reopen_order BEFORE UPDATE ON accessions_orderedtest
     FOR EACH ROW WHEN (OLD.status = 'reviewed' AND NEW.status = 'in_progress')
     EXECUTE FUNCTION reports_reopen_order();
+
+-- In progress straight to reviewed: an ordinary acceptance at the order's revision, as
+-- results_order_review_state requires, or the return of a reopened order to the acceptance
+-- its base version reports, once its amendment is withdrawn with nothing corrected and no
+-- other amendment holds the order open.
+CREATE FUNCTION reports_restore_order() RETURNS trigger AS $$
+DECLARE
+    latest record;
+BEGIN
+    PERFORM reports_amendment_isolation();
+    SELECT id, decision, order_revision INTO latest
+        FROM results_review WHERE order_id = NEW.id ORDER BY number DESC LIMIT 1;
+    IF NEW.revision IS NOT DISTINCT FROM OLD.revision + 1
+        AND latest.decision IS NOT DISTINCT FROM 'accepted'
+        AND (
+            latest.order_revision IS NOT DISTINCT FROM OLD.revision
+            OR (
+                to_jsonb(NEW) - ARRAY['revision','status'] IS NOT DISTINCT FROM
+                    to_jsonb(OLD) - ARRAY['revision','status']
+                AND NOT EXISTS (
+                    SELECT FROM reports_amendmenttarget t
+                    JOIN reports_reportedorder p ON p.id = t.reported_id
+                    WHERE p.order_id = OLD.id AND reports_amendment_open(t.amendment_id)
+                )
+                AND EXISTS (
+                    SELECT FROM reports_amendmenttarget t
+                    JOIN reports_reportedorder p ON p.id = t.reported_id
+                    JOIN reports_amendmentwithdrawal w ON w.amendment_id = t.amendment_id
+                    WHERE p.order_id = OLD.id AND p.review_id = latest.id
+                )
+                AND NOT EXISTS (
+                    SELECT FROM reports_amendmenttarget t
+                    JOIN reports_reportedorder p ON p.id = t.reported_id
+                    JOIN reports_amendmentwithdrawal w ON w.amendment_id = t.amendment_id
+                    JOIN results_resultrevision v ON v.id = t.original_id
+                    JOIN results_result r ON r.id = v.result_id
+                    WHERE p.order_id = OLD.id AND p.review_id = latest.id
+                        AND r.revision <> v.number
+                )
+            )
+        )
+    THEN
+        RETURN NEW;
+    END IF;
+    RAISE EXCEPTION 'An order is reviewed only by a review that accepts it at the revision '
+        'it was reviewed at, and takes its next revision.'
+        USING ERRCODE = 'check_violation';
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER reports_restore_order BEFORE UPDATE ON accessions_orderedtest
+    FOR EACH ROW WHEN (OLD.status = 'in_progress' AND NEW.status = 'reviewed')
+    EXECUTE FUNCTION reports_restore_order();
 
 -- A direct completion or re-acceptance must not strand a reopened order without
 -- any correction. The result service applies the same rule to the final state
@@ -252,8 +324,7 @@ BEGIN
         SELECT FROM reports_amendmenttarget t
         JOIN reports_reportedorder p ON p.id = t.reported_id
         JOIN results_resultrevision v ON v.id = t.original_id
-        WHERE p.order_id = order_key
-            AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = t.amendment_id)
+        WHERE p.order_id = order_key AND reports_amendment_open(t.amendment_id)
         HAVING count(*) > 0 AND NOT COALESCE(bool_or(v.result_id = line), false)
     ) THEN
         RAISE EXCEPTION 'Only selected result lines of a reopened order may change.'
@@ -389,8 +460,7 @@ BEGIN
     PERFORM reports_amendment_isolation();
     SELECT m.id, m.details->item INTO instruction_id, fields FROM reports_amendment m
         JOIN reports_reportversion b ON b.id = m.base_id
-        WHERE b.accession_id = case_id
-        AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = m.id);
+        WHERE b.accession_id = case_id AND reports_amendment_open(m.id);
     IF NOT FOUND AND item = 'accession' THEN
         RETURN NEW; -- the ordinary correction service
     END IF;
@@ -451,7 +521,7 @@ END;
 $$ LANGUAGE plpgsql;
 CREATE FUNCTION reports_instruction_complete() RETURNS trigger AS $$
 BEGIN
-    IF NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = NEW.id) THEN
+    IF reports_amendment_open(NEW.id) THEN
         PERFORM reports_verify_instruction(NEW, false);
     END IF;
     RETURN NULL;
@@ -470,8 +540,7 @@ BEGIN
     PERFORM FROM accessions_accession WHERE id = NEW.accession_id FOR SHARE;
     SELECT m.* INTO instruction FROM reports_amendment m
         JOIN reports_reportversion b ON b.id = m.base_id
-        WHERE b.accession_id = NEW.accession_id
-        AND NOT EXISTS (SELECT FROM reports_reportversion WHERE amendment_id = m.id);
+        WHERE b.accession_id = NEW.accession_id AND reports_amendment_open(m.id);
     IF NEW.amendment_id IS DISTINCT FROM instruction.id THEN
         RAISE EXCEPTION 'The next version must name the open amendment on this accession.'
             USING ERRCODE = 'check_violation';
@@ -500,9 +569,91 @@ END;
 $$ LANGUAGE plpgsql;
 CREATE TRIGGER reports_verify_release BEFORE INSERT ON reports_reportversion
     FOR EACH ROW EXECUTE FUNCTION reports_verify_release();
+
+-- A supervisor withdraws an open amendment only while nothing was corrected under it: no
+-- detail named at opening and no new revision of a selected result. Hold the accession and
+-- the reopened orders first, so a correction committed meanwhile is seen and refuses this.
+CREATE FUNCTION reports_withdraw_amendment() RETURNS trigger AS $$
+DECLARE
+    instruction reports_amendment;
+BEGIN
+    IF TG_OP <> 'INSERT' THEN
+        RAISE EXCEPTION 'A withdrawal and its reason are kept as recorded.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    PERFORM reports_amendment_isolation();
+    PERFORM FROM accessions_accession a
+        JOIN reports_reportversion b ON b.accession_id = a.id
+        JOIN reports_amendment m ON m.base_id = b.id
+        WHERE m.id = NEW.amendment_id FOR UPDATE OF a;
+    PERFORM FROM accessions_orderedtest o
+        JOIN reports_reportedorder p ON p.order_id = o.id
+        JOIN reports_amendmenttarget t ON t.reported_id = p.id
+        WHERE t.amendment_id = NEW.amendment_id ORDER BY o.id FOR NO KEY UPDATE OF o;
+    SELECT * INTO instruction FROM reports_amendment WHERE id = NEW.amendment_id FOR UPDATE;
+    IF instruction.id IS NULL OR NOT reports_amendment_open(instruction.id) THEN
+        RAISE EXCEPTION 'Only an open amendment can be withdrawn.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    IF instruction.details IS DISTINCT FROM '{}'::jsonb
+        OR instruction.target_count IS DISTINCT FROM (
+            SELECT count(*) FROM reports_amendmenttarget WHERE amendment_id = instruction.id
+        )
+        OR EXISTS (
+            SELECT FROM reports_amendmenttarget t
+            JOIN reports_reportedorder p ON p.id = t.reported_id
+            JOIN accessions_orderedtest o ON o.id = p.order_id
+            JOIN results_resultrevision v ON v.id = t.original_id
+            JOIN results_result r ON r.id = v.result_id
+            WHERE t.amendment_id = instruction.id AND (
+                t.rejudged OR r.revision <> v.number OR o.status <> 'in_progress'
+                OR p.review_id IS DISTINCT FROM (
+                    SELECT id FROM results_review WHERE order_id = o.id
+                    ORDER BY number DESC LIMIT 1
+                )
+            )
+        )
+    THEN
+        RAISE EXCEPTION 'Something was corrected under this amendment. Complete and release it '
+            'instead of withdrawing it.' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+CREATE TRIGGER reports_withdraw_amendment
+    BEFORE INSERT OR UPDATE OR DELETE ON reports_amendmentwithdrawal
+    FOR EACH ROW EXECUTE FUNCTION reports_withdraw_amendment();
+
+-- The same transaction returns every reopened order to its review, unless a later amendment
+-- holds it open again.
+CREATE FUNCTION reports_withdrawal_restored() RETURNS trigger AS $$
+BEGIN
+    IF EXISTS (
+        SELECT FROM reports_amendmenttarget t
+        JOIN reports_reportedorder p ON p.id = t.reported_id
+        JOIN accessions_orderedtest o ON o.id = p.order_id
+        WHERE t.amendment_id = NEW.amendment_id AND o.status <> 'reviewed'
+        AND NOT EXISTS (
+            SELECT FROM reports_amendmenttarget h
+            JOIN reports_reportedorder q ON q.id = h.reported_id
+            WHERE q.order_id = o.id AND reports_amendment_open(h.amendment_id)
+        )
+    ) THEN
+        RAISE EXCEPTION 'A withdrawn amendment returns each reopened order to its review.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+CREATE CONSTRAINT TRIGGER reports_withdrawal_restored AFTER INSERT ON reports_amendmentwithdrawal
+    DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION reports_withdrawal_restored();
 """
 
 DROP = """
+DROP TRIGGER reports_withdrawal_restored ON reports_amendmentwithdrawal;
+DROP FUNCTION reports_withdrawal_restored();
+DROP TRIGGER reports_withdraw_amendment ON reports_amendmentwithdrawal;
+DROP FUNCTION reports_withdraw_amendment();
 DROP TRIGGER reports_verify_release ON reports_reportversion;
 DROP FUNCTION reports_verify_release();
 DROP TRIGGER reports_instruction_complete ON reports_amendment;
@@ -522,6 +673,8 @@ DROP TRIGGER reports_selected_lines ON results_result;
 DROP FUNCTION reports_selected_lines();
 DROP TRIGGER reports_correction_required ON accessions_orderedtest;
 DROP FUNCTION reports_correction_required();
+DROP TRIGGER reports_restore_order ON accessions_orderedtest;
+DROP FUNCTION reports_restore_order();
 DROP TRIGGER reports_reopen_order ON accessions_orderedtest;
 DROP FUNCTION reports_reopen_order();
 DROP TRIGGER reports_review_at_insert ON accessions_orderedtest;
@@ -554,16 +707,18 @@ DROP TRIGGER reports_open_amendment ON reports_amendment;
 DROP FUNCTION reports_open_amendment();
 DROP FUNCTION reports_verify_details(bigint, jsonb, integer);
 DROP FUNCTION reports_needs_correction(bigint);
+DROP FUNCTION reports_amendment_open(bigint);
 DROP FUNCTION reports_amendment_isolation();
 """
 
 GUARD = """
 DO $$
 BEGIN
-    LOCK TABLE reports_amendment, reports_amendmenttarget, reports_reportversion
-        IN ACCESS EXCLUSIVE MODE;
+    LOCK TABLE reports_amendment, reports_amendmenttarget, reports_amendmentwithdrawal,
+        reports_reportversion IN ACCESS EXCLUSIVE MODE;
     IF EXISTS (SELECT FROM reports_amendment)
         OR EXISTS (SELECT FROM reports_amendmenttarget)
+        OR EXISTS (SELECT FROM reports_amendmentwithdrawal)
         OR EXISTS (SELECT FROM core_auditevent WHERE object_type LIKE 'reports.amendment%')
     THEN
         RAISE EXCEPTION 'Amendment records or their history exist. Keep the rules and run '

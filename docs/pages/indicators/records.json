@@ -1,0 +1,97 @@
+{
+  "id": "indicators-records",
+  "routes": [
+    "indicators:records"
+  ],
+  "title": "Records counted",
+  "purpose": "These records make up one indicator for one month.",
+  "summary": "These records make up one indicator for one month. Laboratory supervisors and Administrators can follow an identifier to the underlying record.",
+  "tasks": [
+    {
+      "title": "Check the count",
+      "steps": [
+        "Check the date range, section or reason, and whether this is a saved or live list.",
+        "Compare the count beside [[Records counted]] with the selected number."
+      ]
+    },
+    {
+      "title": "Check a deadline",
+      "steps": [
+        "On the list for a turnaround figure, compare [[First completion]] with [[Due]].",
+        "For an open order, which has no first completion, compare [[Due]] with the day named under the title.",
+        "Select the order to see the underlying work."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Live lists can change when records are corrected. Saved counts keep the labels and dates that applied when counted.",
+    "A record opened from the list may have changed since the count.",
+    "A share opens only the records in the numerator. Open the denominator separately on Laboratory indicators.",
+    "An order an amendment reopened can still be listed as On time or Late. Turnaround uses its first completion."
+  ],
+  "sections": [
+    {
+      "title": "Which records appear",
+      "items": [
+        {
+          "label": "Period and scope",
+          "description": "The date range and time zone apply to the selected measure. Section or Reason appears when the link includes that restriction. Live means the month has not closed. The link keeps its end date. A month closed since you opened the table takes you to the latest count."
+        },
+        {
+          "label": "Day of the count",
+          "description": "A turnaround list names the day its open orders were compared with their due day: today for a live list, or the laboratory day a saved count ran. An open order is past due if its due day is before that day."
+        },
+        {
+          "label": "Saved count",
+          "description": "Month close, Catch-up or Recount identifies a saved count. Its number and counting time are shown. A link from a saved count keeps that exact revision. The breadcrumb returns to the same count."
+        },
+        {
+          "label": "Records counted",
+          "description": "The total is for all pages. Records are in record number order of creation. Select an identifier for the current record. No records counted means the number is zero. Choose 25, 50 or 100 rows per page and select Show."
+        }
+      ]
+    },
+    {
+      "title": "Columns by measure",
+      "items": [
+        {
+          "label": "Accession and Received",
+          "description": "The accession number and receipt time."
+        },
+        {
+          "label": "Specimen and Decided",
+          "description": "The received specimen identifier and decision time. Outcome gives the decision and marks a cancelled accession where included. A rejection has its reason and code. A dash means there was no rejection."
+        },
+        {
+          "label": "Order and Section",
+          "description": "The specimen and ordered test code identify the order. Section shows the name and code at the time of counting. Demonstration specimens are marked."
+        },
+        {
+          "label": "Reviewed",
+          "description": "The latest accepted review time for the order that month."
+        },
+        {
+          "label": "Received, Target in business days and Due",
+          "description": "The local accession receipt time, numeric target and due date from the calendar used for the count. A zero-day target falls on the first working day on or after receipt."
+        },
+        {
+          "label": "First completion and Outcome",
+          "description": "A first completion on or before the local due day is On time. A later one is Late, whatever the order’s status now. An order never completed shows a dash under First completion: Open past due (counted late) if its due day is before the day of the count, otherwise Open, not yet due. The lists include only orders with a numeric target and leave out orders finished at an unknown time."
+        },
+        {
+          "label": "Version and Released",
+          "description": "The report number opens that version. The release time determines the month. Outcome identifies Amended, Preliminary or Final."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "indicators/urls.py",
+    "indicators/views.py",
+    "indicators/models.py",
+    "indicators/templates/indicators/records.html",
+    "indicators/counting.py",
+    "indicators/presentation.py",
+    "core/grids.py"
+  ]
+}

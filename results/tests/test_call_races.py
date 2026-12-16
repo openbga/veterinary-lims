@@ -24,17 +24,37 @@ def test_a_concurrent_edit_never_transfers_a_call_to_the_next_revision(
     sup,
     marked,  # noqa: F811
 ):
+    """A critical value given before the correction keeps its own revision either way."""
     record = partial(calls.record_call, **call_data(tech, marked))
     change = entering(sup, order, {"RATIO": "14"}, reason="Check the number.")
     if call_first:
         call, changed = race(record, change)
+    else:
+        changed, call = race(change, record)
+    assert not isinstance(changed, ValidationError) and not isinstance(call, ValidationError)
+    assert call.lines.get().revision == marked
+    assert uncalled_results(tech).get().revision == 2
+
+
+@pytest.mark.parametrize("call_first", [True, False])
+def test_a_concurrent_edit_refuses_a_superseded_value_that_was_never_critical(
+    call_first,
+    order,
+    tech,
+    sup,
+    marked,  # noqa: F811
+):
+    note = order.results.get(component__code="NOTE").revisions.get()
+    record = partial(calls.record_call, **call_data(tech, note))
+    change = entering(sup, order, {"NOTE": "Another synthetic note."}, reason="Check the note.")
+    if call_first:
+        call, changed = race(record, change)
         assert not isinstance(changed, ValidationError)
-        assert call.lines.get().revision == marked
+        assert call.lines.get().revision == note
     else:
         _, refused = race(change, record)
         assert isinstance(refused, ValidationError) and calls.STALE in refused.messages
         assert not ResultCall.objects.exists()
-    assert uncalled_results(tech).get().revision == 2
 
 
 def test_corrections_compete_for_the_same_previous_call(tech, sup, marked):  # noqa: F811

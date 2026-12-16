@@ -7,7 +7,6 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from io import BytesIO, StringIO
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -21,15 +20,24 @@ from accessions.models import Accession, Status, Subject
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.services import cancel_accession
 from accessions.specimen_models import Specimen
-from accessions.tests.migration_helpers import current_subject_columns
 from accessions.tests.order_fixtures import cancel
-from accessions.tests.test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main
+from accessions.tests.test_check_derived_upgrade_from_main import (
+    CUSTODY,
+    DEMO_PASSWORD,
+    EMPTY_RETENTION,
+    RETENTION,
+    RETENTION_LEAF,
+    run_main,
+    table_counts,
+)
 from accounts.models import User
 from catalog.interval_models import ReferenceInterval
 from catalog.models import Component, TestRevision
 from catalog.revisions import revision_components
 from catalog.tests.titre_migrations import before_titre_settings
 from core.models import AuditEvent, Lab
+from indicators.models import Member, MonthlyRevision
+from jobs.actor import system_account_id
 from reports import pdf
 from reports.content import canonical, person, read_accession
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
@@ -40,6 +48,7 @@ from reports.tests.test_upgrade import rows
 from results.models import OrderCompletion, Result, ResultCall, ResultRevision, Review
 from results.tests.conftest import complete, enter, grant_review, review
 from results.tests.titre_migrations import before_titre_results
+from turnaround.models import Completion
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -49,14 +58,24 @@ BASE_ACCOUNTS = ("accounts", "0004_single_sign_on")
 BASE_RESULTS = ("results", "0002_result_database_rules")
 BASE_CATALOG = ("catalog", "0008_panel_rules")
 BASE_JOBS = ("jobs", "0001_initial")
+BASE_TURNAROUND = ("turnaround", "0001_initial")
+TURNAROUND_LEAF = ("turnaround", "0002_dated_demonstration")
+NO_INDICATORS = ("indicators", None)
+INDICATORS_LEAF = ("indicators", "0001_monthly_indicators")
+NOTICE_JOBS = ("jobs", "0002_report_notices")
 CATALOG = ("catalog", "0009_titre_settings")
-CALCULATION_SETTINGS = ("catalog", "0010_calculation_settings")
+CALCULATIONS = ("catalog", "0010_calculation_settings")
 CRITICAL_LIMITS = ("catalog", "0011_critical_limits")
 CULTURE_LISTS = ("catalog", "0012_culture_lists")
-CATALOG_LEAF = ("catalog", "0013_narrative")
 ACCESSIONS = ("accessions", "0050_report_statuses")
 DASHBOARD = ("accessions", "0051_specimen_decided_at_index")
-ACCESSIONS_LEAF = ("accessions", "0052_amended_reports")
+AMEND = ("accessions", "0052_amended_reports")
+ACCESSIONS_FORMS = ("accessions", "0057_official_forms")
+# An empty merge migration with the accession guard joins 0052 and 0057.
+ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
+# The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
+ORDERS = ("accessions", "0053_add_on_tests")
+ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
@@ -65,15 +84,38 @@ CRITICAL_RESULTS = ("results", "0007_critical_results")
 CULTURE_FINDINGS = ("results", "0008_culture_findings")
 RESULTS_NARRATIVE = ("results", "0009_narrative")
 RESULTS_LEAF = ("results", "0010_order_images")
-JOBS_LEAF = ("jobs", "0002_report_notices")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
-NOTICES = ("reports", "0003_report_notices")
-AMENDMENTS = ("reports", "0004_amended_reports")
+REPORT_NOTICES = ("reports", "0003_report_notices")
+REPORT_AMEND = ("reports", "0004_amended_reports")
+REPORT_FORMS = ("reports", "0012_official_forms")
+CATALOG_FORMS = ("catalog", "0014_official_forms")
+# Empty merge migrations join the catalog leaves (0009 and 0014 in 0015, then 0010 with 0015 in
+# 0016, 0011 with 0016 in 0017, 0012 with 0017 in 0018 and 0013 with 0018 in 0019) and the reports
+# leaves (0003 and 0012 in 0013, then 0004 with 0013 in 0014).
+CATALOG_MERGE = ("catalog", "0015_merge_0009_titre_settings_0014_official_forms")
+CALCULATIONS_MERGE = ("catalog", "0016_merge_0010_calculation_settings_0015_merge")
+CRITICAL_MERGE = ("catalog", "0017_merge_0011_critical_limits_0016_merge")
+CULTURE_MERGE = ("catalog", "0018_merge_0012_culture_lists_0017_merge")
+NARRATIVE_SETTINGS = ("catalog", "0013_narrative")
+CATALOG_LEAF = ("catalog", "0019_merge_0013_narrative_0018_merge")
+REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
+REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
+SUBMISSIONS = ("submissions", "0001_initial")
+# The add-on tests item adds reports 0005 after 0004; an empty merge (0015) joins it to 0014.
+ADD_ONS = ("reports", "0005_add_on_tests")
+ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
+# The calculations and cultures items add reports 0005 and 0006 after 0004; an empty merge (0016)
+# joins them to the add-on tests merge.
 INPUTS = ("reports", "0005_amendment_inputs")
-REPORTED_FINDINGS = ("reports", "0006_culture_findings")
-REPORTS_NARRATIVE = ("reports", "0007_narrative")
-REPORTS_LEAF = ("reports", "0008_order_images")
+REPORT_FINDINGS = ("reports", "0006_culture_findings")
+FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
+# The narrative sign-out item adds reports 0007; an empty merge (0017) joins it to 0016.
+REPORT_NARRATIVE = ("reports", "0007_narrative")
+NARRATIVE_MERGE = ("reports", "0017_merge_0007_narrative_0016_merge")
+# The order images item adds reports 0008; another empty merge (0018) joins it to 0017.
+REPORT_IMAGES = ("reports", "0008_order_images")
+IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -130,15 +172,25 @@ def _seed():
 
 @pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
-    predecessor = (BASE_RESULTS, BASE_ACCOUNTS, BASE_ACCESSIONS, BASE_CATALOG, BASE_JOBS)
-    for target in (NO_REPORTS, *predecessor):
+    targets = (
+        BASE_RESULTS,
+        BASE_ACCOUNTS,
+        BASE_ACCESSIONS,
+        BASE_JOBS,
+        BASE_CATALOG,
+        BASE_TURNAROUND,
+    )
+    for target in (NO_INDICATORS, NO_REPORTS, *targets):
         _migrate(target)
-    applied = _applied()
-    assert set(predecessor) <= applied
+    assert set(targets) <= _applied()
     assert {
         ACCESSIONS,
         DASHBOARD,
+        AMEND,
+        ACCESSIONS_FORMS,
         ACCESSIONS_LEAF,
+        ORDERS,
+        ORDERS_MERGE,
         ACCOUNTS,
         RESULTS,
         TITRE_RESULTS,
@@ -147,21 +199,39 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
         RESULTS_LEAF,
+        CATALOG_FORMS,
         CATALOG,
-        CALCULATION_SETTINGS,
+        CALCULATIONS,
+        CATALOG_MERGE,
         CRITICAL_LIMITS,
+        CALCULATIONS_MERGE,
+        CRITICAL_MERGE,
         CULTURE_LISTS,
+        CULTURE_MERGE,
+        NARRATIVE_SETTINGS,
         CATALOG_LEAF,
-        JOBS_LEAF,
         REPORT_TABLES,
         REPORT_RULES,
-        NOTICES,
-        AMENDMENTS,
-        INPUTS,
-        REPORTED_FINDINGS,
-        REPORTS_NARRATIVE,
+        REPORT_NOTICES,
+        REPORT_AMEND,
+        REPORT_FORMS,
+        REPORTS_MERGE,
         REPORTS_LEAF,
-    }.isdisjoint(applied)
+        ADD_ONS,
+        ADD_ONS_MERGE,
+        INPUTS,
+        REPORT_FINDINGS,
+        FINDINGS_MERGE,
+        REPORT_NARRATIVE,
+        NARRATIVE_MERGE,
+        REPORT_IMAGES,
+        IMAGES_MERGE,
+        NOTICE_JOBS,
+        TURNAROUND_LEAF,
+        INDICATORS_LEAF,
+    }.isdisjoint(_applied())
+    assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
+    assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
     assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
     with connection.cursor() as cursor:
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
@@ -172,8 +242,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert connection.settings_dict["NAME"].startswith("test_")
     run_main(base_tree, "migrate", "--check")
     run_main(base_tree, "seed_demo", "--verbosity=0")
-    # Compare all original columns at their historical definitions, then check
-    # the new subject, titre, calculation and critical fields separately.
+    # Compare every field the predecessor had using its own models, then verify the
+    # added titre, calculation, critical and amendment fields separately after the upgrade.
     historical = MigrationExecutor(connection).loader.project_state(list(_applied())).apps
     before = tuple(
         historical.get_model(m._meta.label)
@@ -183,6 +253,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             Subject,
             Specimen,
             OrderedTest,
+            Completion,
             Component,
             ReferenceInterval,
             TestRevision,
@@ -197,9 +268,15 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
-    applied = _applied()
+    assert {AMEND, ACCESSIONS_FORMS} == {
+        node.key for node in graph.node_map[ACCESSIONS_LEAF].parents
+    }
+    for parent in (AMEND, ACCESSIONS_FORMS):
+        # Ruled (26): the supervisor dashboard item's index (accessions 0051) follows 0050.
+        assert DASHBOARD in {node.key for node in graph.node_map[parent].parents}
+    # Each app's latest migrations, in the order the upgrade applies them.
     for steps in (
-        [ACCESSIONS, DASHBOARD, ACCESSIONS_LEAF],
+        [ACCESSIONS, DASHBOARD, ACCESSIONS_FORMS, AMEND, ACCESSIONS_LEAF, ORDERS, ORDERS_MERGE],
         [ACCOUNTS],
         [
             RESULTS,
@@ -210,26 +287,52 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             RESULTS_NARRATIVE,
             RESULTS_LEAF,
         ],
-        [CATALOG, CALCULATION_SETTINGS, CRITICAL_LIMITS, CULTURE_LISTS, CATALOG_LEAF],
-        [BASE_JOBS, JOBS_LEAF],
         [
-            REPORT_TABLES,
-            REPORT_RULES,
-            NOTICES,
-            AMENDMENTS,
-            INPUTS,
-            REPORTED_FINDINGS,
-            REPORTS_NARRATIVE,
-            REPORTS_LEAF,
+            CATALOG_FORMS,
+            CATALOG,
+            CATALOG_MERGE,
+            CALCULATIONS,
+            CALCULATIONS_MERGE,
+            CRITICAL_LIMITS,
+            CRITICAL_MERGE,
+            CULTURE_LISTS,
+            CULTURE_MERGE,
+            NARRATIVE_SETTINGS,
+            CATALOG_LEAF,
         ],
+        [
+            REPORT_RULES,
+            REPORT_FORMS,
+            REPORT_NOTICES,
+            REPORTS_MERGE,
+            REPORT_AMEND,
+            REPORTS_LEAF,
+            ADD_ONS,
+            ADD_ONS_MERGE,
+            INPUTS,
+            REPORT_FINDINGS,
+            FINDINGS_MERGE,
+            REPORT_NARRATIVE,
+            NARRATIVE_MERGE,
+            REPORT_IMAGES,
+            IMAGES_MERGE,
+        ],
+        [NOTICE_JOBS],
+        [RETENTION, RETENTION_LEAF],
+        [TURNAROUND_LEAF],
+        [INDICATORS_LEAF],
     ):
         app, leaf = steps[0][0], steps[-1]
         assert graph.leaf_nodes(app) == [leaf]
         plan = [node for node in graph.forwards_plan(leaf) if node[0] == app]
         assert plan[-len(steps) :] == steps
-        assert set(steps) <= applied
+        assert set(steps) <= _applied()
+    assert EMPTY_RETENTION.items() <= table_counts().items()
     assert {"preliminary", "final", "amended"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
+    assert not MonthlyRevision.objects.exists() and not Member.objects.exists()
+    assert system_account_id() is None
+    assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert not ReferenceInterval.objects.exclude(critical_low=None, critical_high=None).exists()
     assert not ResultCall.objects.exists()
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
@@ -264,6 +367,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         )
     _seed()
     assert rows(*before) == saved and not ReportVersion.objects.exists()
+    assert not MonthlyRevision.objects.exists() and not Member.objects.exists()
+    assert system_account_id() is None
 
     accession = Accession.objects.get(client_reference="CAH-8821")
     reviewer = grant_review(User.objects.get(username="demo_pathologist"))
@@ -311,13 +416,40 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert [row.pk for row in listed.context["page_obj"]] == [accession.pk]
 
     saved = rows(*before, ReportVersion, ReportedOrder)
-    for target in (BASE_ACCESSIONS, REPORT_TABLES, NO_REPORTS):
+    installed = _applied()
+    assert SUBMISSIONS in installed
+    assert CUSTODY in installed
+    # The empty retention app and an independent later report rule (reports 0012, with the merge
+    # migrations after it, the add-on tests and culture findings merges among them) reverse
+    # before a guard refuses. Before the accession guard, so do the empty submissions child and
+    # empty custody (Ruled (34)); before the report guard, the amended reports, amendment inputs,
+    # culture findings and add-on tests rules, with no amendment, finding or add-on recorded. A
+    # different app's migration can have reversed before the refusal, and a reset requires the
+    # full current schema, so restore it each time.
+    later = {
+        RETENTION,
+        RETENTION_LEAF,
+        REPORT_FORMS,
+        REPORTS_MERGE,
+        REPORTS_LEAF,
+        ADD_ONS_MERGE,
+        FINDINGS_MERGE,
+        NARRATIVE_MERGE,
+    }
+    reports_first = {REPORT_AMEND, ADD_ONS, INPUTS, REPORT_FINDINGS, REPORT_NARRATIVE}
+    for target, reversed_first in (
+        (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
+        (REPORT_TABLES, later | reports_first),
+        (NO_REPORTS, later | reports_first),
+    ):
         with pytest.raises(IntegrityError, match="manage.py migrate"):
             _migrate(target)
         assert {ACCESSIONS, REPORT_TABLES, REPORT_RULES} <= _applied()
-        # A different app's migration can have reversed before the refusal.
+        assert _applied() == installed - reversed_first
         call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+        assert _applied() == installed
         assert rows(*before, ReportVersion, ReportedOrder) == saved
+    assert EMPTY_RETENTION.items() <= table_counts().items()
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
     _release_examples(client)
@@ -441,44 +573,30 @@ def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_pas
         ).exists()
 
 
-FROM_AMENDMENTS = (
-    (BASE_CATALOG,),
+# Develop holds both the amended reports and the titre and calculation items. The amendment inputs,
+# culture findings and narrative items follow them: take down only what they add, with the empty
+# merges and the add-on tests rule after reports 0004, and upgrade again.
+BEFORE_INPUTS = (
+    (REPORT_AMEND, CRITICAL_RESULTS, CRITICAL_LIMITS),
     (
-        CATALOG,
-        CALCULATION_SETTINGS,
-        CRITICAL_LIMITS,
+        CRITICAL_MERGE,
         CULTURE_LISTS,
+        CULTURE_MERGE,
+        NARRATIVE_SETTINGS,
         CATALOG_LEAF,
-        TITRE_RESULTS,
-        CALCULATED_RESULTS,
-        CRITICAL_RESULTS,
-        CULTURE_FINDINGS,
-        RESULTS_NARRATIVE,
-        RESULTS_LEAF,
-        INPUTS,
-        REPORTED_FINDINGS,
-        REPORTS_NARRATIVE,
         REPORTS_LEAF,
-    ),
-)
-FROM_CALCULATIONS = (
-    (DASHBOARD, REPORT_RULES, BASE_JOBS, CALCULATED_RESULTS, CALCULATION_SETTINGS),
-    (
-        ACCESSIONS_LEAF,
-        CRITICAL_LIMITS,
-        CULTURE_LISTS,
-        CATALOG_LEAF,
-        JOBS_LEAF,
-        CRITICAL_RESULTS,
+        ADD_ONS,
+        ADD_ONS_MERGE,
         CULTURE_FINDINGS,
-        RESULTS_NARRATIVE,
-        RESULTS_LEAF,
-        NOTICES,
-        AMENDMENTS,
         INPUTS,
-        REPORTED_FINDINGS,
-        REPORTS_NARRATIVE,
-        REPORTS_LEAF,
+        REPORT_FINDINGS,
+        FINDINGS_MERGE,
+        RESULTS_NARRATIVE,
+        REPORT_NARRATIVE,
+        NARRATIVE_MERGE,
+        RESULTS_LEAF,
+        REPORT_IMAGES,
+        IMAGES_MERGE,
     ),
 )
 
@@ -515,7 +633,10 @@ def predecessor_upgrade(previous, upgrade):
             AuditEvent,
         )
     ]
-    if AMENDMENTS not in upgrade:
+    amended = (
+        old.get_model("reports.ReportVersion").objects.filter(amendment__isnull=False).exists()
+    )
+    if amended:
         historical.extend(
             [old.get_model("reports.Amendment"), old.get_model("reports.AmendmentTarget")]
         )
@@ -544,13 +665,13 @@ def predecessor_upgrade(previous, upgrade):
             findings__isnull=True,
             narrative__isnull=True,
         ).exists()
-    if AMENDMENTS not in upgrade:
+    if amended:
         with pytest.raises(IntegrityError, match="Amendment records"):
-            _migrate(AMENDMENTS)
+            _migrate(REPORT_AMEND)
         # The empty findings rule can reverse before the amendment-input guard blocks.
         assert INPUTS in _applied()
         MigrationExecutor(connection).migrate(latest)
-        assert REPORTS_LEAF in _applied()
+        assert IMAGES_MERGE in _applied()
     else:
         with pytest.raises(IntegrityError, match="0006_calculated_results cannot be unapplied"):
             _migrate(TITRE_RESULTS)
@@ -561,21 +682,16 @@ def predecessor_upgrade(previous, upgrade):
     assert rows(*historical) == before
 
 
-def test_released_amendment_survives_adding_titres_and_calculations(
+def test_released_amendment_survives_adding_amendment_inputs_and_findings(
     accession, reviewed_order, releaser, sup, tech
 ):
     Lab.objects.update_or_create(
         pk=1, defaults={"name": "Example Laboratory", "address_line1": "10 Example Street"}
     )
-    with predecessor_upgrade(*FROM_AMENDMENTS):
-        # This release did not yet have a titre note to display. Restrict today's
-        # readers and writers to the original columns, without changing the schema.
-        with (
-            before_titre_settings(),
-            before_titre_results(),
-            patch.object(Result, "titre_interpretation", ""),
-            patch.object(ResultRevision, "titre_interpretation", ""),
-        ):
+    with predecessor_upgrade(*BEFORE_INPUTS):
+        # This release predates culture findings. Restrict today's readers and writers to the
+        # columns in place, without changing the schema.
+        with before_titre_settings(), before_titre_results():
             original = release(releaser, accession).version
             amend(sup, accession, line(reviewed_order))
             enter(tech, reviewed_order, {"ALB": "31.9"}, reason=REASON)
@@ -586,11 +702,10 @@ def test_released_amendment_survives_adding_titres_and_calculations(
 
 
 @pytest.mark.usefixtures("seed_before_reports")
-def test_saved_calculations_and_titres_survive_adding_amendments():
-    with predecessor_upgrade(*FROM_CALCULATIONS) as old:
-        # The current demonstration writers need the nullable subject column.
-        # Remove it before saving the report with the historical models.
-        with current_subject_columns(), before_titre_settings(), before_titre_results():
+def test_saved_calculations_and_titres_survive_adding_amendment_inputs():
+    with predecessor_upgrade(*BEFORE_INPUTS) as old:
+        # Save the report with the historical models, before culture findings.
+        with before_titre_settings(), before_titre_results():
             _seed()
             accession = Accession.objects.get(client_reference="CAH-8821")
             reading = read_accession(accession.pk)

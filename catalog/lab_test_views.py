@@ -44,6 +44,7 @@ from .models import (
     Test,
     Unit,
 )
+from .official_forms import requirements
 from .permissions import KEEPER_ROLES, can_keep_catalog, require_catalog_keeper
 from .selectors import for_species
 
@@ -82,6 +83,7 @@ TEST_LABELS = {
     "section": "Section",
     "turnaround": "Turnaround target",
     "submitter_note": "Note for submitters",
+    "official_form": "Official paperwork",
     "species": "Offered for species",
     "specimen_types": "Specimen types accepted",
     "is_active": "Active",
@@ -165,6 +167,8 @@ class _Names:
         }
 
     def shown(self, name, value):
+        if name == "official_form":
+            return requirements(value)
         if isinstance(value, bool):
             return "Yes" if value else "No"
         if name == "titre":
@@ -343,6 +347,7 @@ def test_detail(request, pk):
             "page_title": test.name,
             "list_url": reverse("catalog:test-list", query=return_list_params(request, TestFilter)),
             "test": test,
+            "official": requirements(test.official_form),
             "species": list(test.species.order_by("common_name")),
             "specimen_types": list(test.specimen_types.order_by("name")),
             "components": components,
@@ -384,6 +389,7 @@ def test_revision(request, pk, number):
             "test": test,
             "revision": revision,
             "frozen": frozen,
+            "official": requirements(revision.official_form),
             "lines": lines,
             "in_force": test.current_revision_id == revision.pk,
             "revision_label": f"Revision {revision.number}",

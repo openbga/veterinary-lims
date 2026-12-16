@@ -21,6 +21,7 @@
       "steps": [
         "Check every narrative section and report choice, the other results and the pictures and captions that will print.",
         "Choose [[Sign out and approve]]. Enter [[Your password]] again.",
+        "If your account has an authenticator app, also enter a code in [[Authenticator or recovery code]].",
         "Leave [[Reason for returning]] empty and select [[Save review]]."
       ]
     },
@@ -120,11 +121,15 @@
         },
         {
           "label": "Sign out and approve",
-          "description": "On an order with a narrative, sign-out approves all its results and serves as the review. Only a pathologist with the review capability can sign out. Administrators can do this work with that capability. Other reviewers can return the order. Even a narrative marked Not done needs sign-out."
+          "description": "On an order with a narrative, sign-out approves all its results and serves as the review. Only a member of the Pathologist role with the review capability can sign out. The administrator role alone does not sign out: an administrator also needs the Pathologist role. Other reviewers can return the order. Even a narrative marked Not done needs sign-out. The signature records your name and the roles your account holds."
         },
         {
           "label": "Your password",
           "description": "Required each time you sign out. Leave it empty when returning an order. If too many attempts fail, wait before trying again. A changed order needs a fresh check and sign-out. A corrected narrative requires new approval even if its printed wording is unchanged."
+        },
+        {
+          "label": "Authenticator or recovery code",
+          "description": "Shown when your account has an authenticator app. Required with your password each time you sign out. Enter the current code from the app, or an unused recovery code, which is then used up. A refused password leaves the code unused. If an app is added while the page is open, the page asks for a code: enter it and sign out again. Signing out does not confirm your identity for any other change. Leave it empty when returning an order."
         }
       ]
     },
@@ -141,7 +146,7 @@
       "items": [
         {
           "label": "You entered or changed a value",
-          "description": "An author of a result or image cannot review, even if the image stayed with staff or was withdrawn. A file without an image does not count. Open the order to see who changed what."
+          "description": "An author of a result or image cannot review, even if the image stayed with staff or was withdrawn. A file without an image does not count. Sign-out is just as strict: a laboratory with one pathologist needs a second pathologist with the review capability to sign out that pathologist's narratives. Open the order to see who changed what."
         },
         {
           "label": "Order not complete, or reviewed already",
@@ -160,7 +165,15 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused."
+        "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused.",
+        "Signing out an order with a narrative also needs membership of the Pathologist role itself."
+      ]
+    },
+    {
+      "title": "Notification records",
+      "paragraphs": [
+        "When an accepted value matches an active condition set by the laboratory, acceptance also records that match. A return creates none. The same condition and result revision keep the first matching review and its target time. A new result revision needs its own match. Specimens marked as demonstrations can match only in the sealed demonstration.",
+        "Only Laboratory supervisors and Administrators can open the matches and document prior notifications. Acceptance sends no notification to an authority and makes no decision about reporting obligations."
       ]
     }
   ],
@@ -186,7 +199,11 @@
     "results/tests/test_findings.py",
     "reports/content.py",
     "reports/tests/test_culture_findings.py",
+    "conditions/services.py",
+    "conditions/permissions.py",
     "results/signout.py",
+    "accounts/confirmation.py",
+    "core/signoffs.py",
     "results/templates/results/_signout.html",
     "results/templates/results/_narrative.html",
     "results/order_images.py"

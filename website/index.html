@@ -99,7 +99,7 @@
                srcset="assets/shots/dashboard-1440.webp 1440w, assets/shots/dashboard-2880.webp 2880w"
                sizes="(min-width: 1280px) 1184px, 92vw"
                width="1440" height="800"
-               alt="The dashboard of a client services account: a work queue of active organizations without an active contact, beside the recently added client organizations of the demo laboratory with their account codes, locations and status."></picture></div>
+               alt="The Client services dashboard shows specimens awaiting a decision, accessions without specimens, organizations missing contacts and Requests waiting for receipt."></picture></div>
           <figcaption>The dashboard in the public demo. Every screen on this page shows invented records.</figcaption>
         </figure>
       </div>
@@ -156,7 +156,17 @@
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Test catalog</h3>
-            <p>Choose which species and specimen types each test covers. Set up numbers with optional units, list choices, text or titres. Each order keeps the catalog revision in effect when staff placed it.</p>
+            <p>Choose which species and specimen types each test covers. Set up numbers with optional units, list choices, text or titres. Each order keeps its test revision. For official work, set the required paperwork and receipt window. Reports show the form number, edition and serial used on each order.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Catalog CSV files</h3>
+            <p>Export species, breeds, specimen types, units, tests with components, panels and reference intervals. Preview each file at the destination and correct any refused rows before saving the whole file.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Legal cases and chain of custody</h3>
+            <p>Record the parties, time and seal for each specimen transfer. Staff sign each entry and correction with their password. The private custody PDF keeps the original entries and reasons for corrections.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
@@ -185,8 +195,18 @@
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Specimen retention</h3>
+            <p>See each specimen’s dated location references and disposal history. A supervisor confirms the lab’s retention periods by test. The Technologist dashboard links to the due list.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Tests ordered and section worklists</h3>
             <p>Order a test or an entire panel for an accepted specimen. The catalog matches tests to the animal's species and specimen type. Exceptions and cancellations need a reason. Each section's worklist puts STAT orders first.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Add-on tests after receipt</h3>
+            <p>Record who asked for more tests, when and how, and who checked that enough specimen remained. After a final report, the next release must be final and identify the report it replaces.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
@@ -231,7 +251,12 @@
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Dashboards by role</h3>
-            <p>Client services can find specimens awaiting a decision. Technologists can open urgent and overdue orders. Supervisors can compare monthly rejection rates. Administrators can check scheduled jobs and email delivery.</p>
+            <p>Client services can find requests waiting for receipt and specimens awaiting a decision. Technologists can open urgent and overdue orders. Supervisors can check receipt decisions. Administrators can check scheduled jobs and email delivery.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Monthly laboratory indicators</h3>
+            <p>Compare workload, rejection and deviation shares, turnaround by section and amended reports. Open a count for its records. If you count a closed month again, the earlier figures stay available.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
@@ -250,13 +275,23 @@
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Reportable conditions and notification records</h3>
+            <p>Supervisors and administrators set their own list and targets. When a reviewed value matches, they can see how long it has waited and record a notification already made. The LIMS sends nothing.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Versioned reports</h3>
             <p>Release a preliminary report while tests are pending. A supervisor can reopen a released result for correction and a fresh independent review. Each numbered version stays available as PDF, JSON and results CSV.</p>
           </li>
           <li>
             <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
+            <h3>Submission requests from the portal</h3>
+            <p>Clients list animals and specimens, choose available tests and panels and print a numbered requisition. Client services records any differences when receiving the request.</p>
+          </li>
+          <li>
+            <span class="mark mark-built"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-check-circle-fill"></use></svg>Built</span>
             <h3>Reports in the client portal</h3>
-            <p>Clients can download current and replaced reports for their organization or permitted sites. Amendments explain what changed and why. The lab records each download. Clients can turn off report emails in Preferences.</p>
+            <p>Clients can download current and replaced reports for their organization or permitted sites. An amended PDF names the earlier report and explains what changed and why. The lab records each download. Clients can turn off report emails in Preferences.</p>
           </li>
           <li>
             <span class="mark mark-planned"><svg class="icon" aria-hidden="true" focusable="false"><use href="assets/icons.svg#i-calendar3"></use></svg>Planned</span>
@@ -278,10 +313,10 @@
       <div class="wrap">
         <div class="section-intro">
           <h2 id="next-title">Next on<br>the roadmap.</h2>
-          <p>Choose a planned feature to see how it would work, what it depends on and where its scope ends.</p>
+          <p>The roadmap shows development priorities and longer-term plans.</p>
         </div>
         <!-- roadmap:next -->
-        <p class="journey-note"><a href="roadmap/#next">Read the next steps on the roadmap</a></p>
+        <p class="journey-note"><a href="roadmap/#next">See development priorities on the roadmap</a></p>
       </div>
     </section>
 
@@ -318,8 +353,8 @@
             <div class="window"><picture>
               <source media="(prefers-color-scheme: dark)" srcset="assets/shots/organization-dark-1440.webp">
               <img src="assets/shots/organization-1440.webp" width="1440" height="900" loading="lazy" decoding="async"
-                   alt="The record of an example companion-animal hospital: active, account EXCAH, its organization type, account owner, email, phone and mailing address, two sites with codes and phones, and two contacts with their responsibilities and the sites they serve."></picture></div>
-            <figcaption>An example practice with its sites and contacts.</figcaption>
+                   alt="The example companion-animal hospital’s record shows its active status, account EXCAH, contact information, animals and sites."></picture></div>
+            <figcaption>An example practice with its animals and sites.</figcaption>
           </figure>
         </div>
 
@@ -327,13 +362,13 @@
           <div class="feature-text">
             <p class="eyebrow">Client portal</p>
             <h3>Portal access for clients</h3>
-            <p>A portal account belongs to one organization. It sees the whole organization or only listed sites, until an optional last day. Its home shows what the laboratory has on file for the organization and how to reach the laboratory.</p>
+            <p>A portal account belongs to one organization. It sees the whole organization or only listed sites, until an optional last day. Its home shows new reports, work at the laboratory and requests waiting for receipt. People can still see requests they sent for their current organization after site access ends.</p>
           </div>
           <figure class="shot">
             <div class="window"><picture>
               <source media="(prefers-color-scheme: dark)" srcset="assets/shots/portal-dark-1440.webp">
               <img src="assets/shots/portal-1440.webp" width="1440" height="900" loading="lazy" decoding="async"
-                   alt="The portal home of an example companion-animal hospital with access to the whole organization: its details, two sites and two contacts on file, and the demo laboratory's logo, address, phone and email."></picture></div>
+                   alt="The practice’s portal home links to new reports, work at the laboratory and requests waiting for receipt. The practice can start a new request here."></picture></div>
             <figcaption>The portal home of an example practice.</figcaption>
           </figure>
         </div>
@@ -348,7 +383,7 @@
             <div class="window"><picture>
               <source media="(prefers-color-scheme: dark)" srcset="assets/shots/phone-portal-dark-780.webp">
               <img src="assets/shots/phone-portal-780.webp" width="780" height="1688" loading="lazy" decoding="async"
-                   alt="The same portal home on a phone: the practice's name and details stacked in one column, its first site below, and a Home button in the bar at the bottom of the screen."></picture></div>
+                   alt="The practice’s portal home on a phone shows work and requests in one column, with Home, Requests and Reports in the bottom navigation bar."></picture></div>
             <figcaption>The portal home at 390 pixels wide.</figcaption>
           </figure>
         </div>
@@ -400,7 +435,7 @@
         </div>
         <div class="terminal">
           <div class="commands" role="region" aria-label="Commands for the Docker trial" tabindex="0">
-          <pre><code>git clone https://github.com/openbga/veterinary-lims.git
+          <pre><code>git clone --branch main https://github.com/openbga/veterinary-lims.git
 cd veterinary-lims
 docker compose --profile app up --build --wait
 <span class="comment"># Type a password of at least 15 characters, not a common or predictable one, and press Enter.</span>
