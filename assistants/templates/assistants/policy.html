@@ -32,6 +32,8 @@ of changes. Edits open the two forms below; each asks again who is making it and
     {% fact label="Staff roles" value=role_names|join:", " empty="None" %}
     {% fact label="Portal accounts" %}{{ settings.allow_portal|yesno:"Allowed,Not allowed" }}{% endfact %}
     {% fact label="Metadata hosts" value=settings.metadata_hosts|join:", " empty="None" class="vr-break-anywhere" wide=True %}
+    {% fact label="Look-ups" value=group_names|join:", " empty="None" wide=True %}
+    {% fact label="Also return" value=class_names|join:", " empty="Record facts only" wide=True %}
     {% fact label="Maximum lifetime" %}{{ settings.lifetime_days }} day{{ settings.lifetime_days|pluralize }}{% endfact %}
     {% fact label="End after inactivity" %}{{ settings.idle_days }} day{{ settings.idle_days|pluralize }}{% endfact %}
     {% fact label="Calls per minute" %}{{ settings.calls_per_minute }} per connection{% endfact %}
@@ -65,18 +67,23 @@ of changes. Edits open the two forms below; each asks again who is making it and
 {% panel title="What an assistant can ask" heading_id="tools-heading" table=True flush=True count=tools|length class="mb-3" %}
   <div class="vr-table-wrap">
     <table class="table vr-table" aria-labelledby="tools-heading">
-      <thead><tr><th scope="col">Question</th><th scope="col">What it answers</th></tr></thead>
+      <thead><tr>
+        <th scope="col">Look-up</th><th scope="col">Who and group</th><th scope="col">Status</th>
+        <th scope="col">Fields returned under these settings</th>
+      </tr></thead>
       <tbody>
       {% for tool in tools %}
         <tr>
-          <th scope="row" class="vr-wrap">{{ tool.title }}<br><code>{{ tool.name }}</code></th>
-          <td class="vr-wrap">{{ tool.description }}</td>
+          <th scope="row" class="vr-wrap">{{ tool.title }}<br><code>{{ tool.name }}</code><div class="vr-muted small fw-normal">{{ tool.description }}</div></th>
+          <td class="vr-wrap"><div>{{ tool.audience }}<div class="vr-muted small">{{ tool.groups|join:", " }}</div></div></td>
+          <td>{% if tool.enabled %}{% status label="On" tone="success" plain=True %}{% else %}{% status label="Off" plain=True %}{% endif %}</td>
+          <td class="vr-wrap">{% if tool.enabled %}{{ tool.fields|join:"; " }}{% else %}<span class="vr-muted">None while off</span>{% endif %}</td>
         </tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
-  {% fill footer %}<p class="vr-muted small mb-0">Nothing from an accession, an animal, a specimen, a result or a report reaches an assistant. Look-ups of records are planned work.</p>{% endfill %}
+  {% fill footer %}<p class="vr-muted small mb-0">Each look-up applies the rules of the page that shows the same record. Nothing is ordered, entered, reviewed or released through an assistant. A field without a class is never returned.</p>{% endfill %}
 {% endpanel %}
 {% history_panel events=history newest_first=True empty_title="No changes recorded" empty_body="Changes to assistant access and registrations appear here with their reasons." %}
   {% for event in history %}

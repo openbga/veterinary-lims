@@ -1,6 +1,8 @@
 {
   "id": "assistants-activity",
-  "routes": ["assistants:activity"],
+  "routes": [
+    "assistants:activity"
+  ],
   "title": "Assistant activity",
   "purpose": "Review every assistant connection approval, refusal, renewal and end and every request an assistant made, filter them and export them as CSV.",
   "summary": "Every approval, refusal, renewal and end of an assistant connection, and every request an assistant made, newest first. Requests and answers themselves are never kept. Only the Administrator role can open this page.",
@@ -65,7 +67,7 @@
         },
         {
           "label": "Outcome",
-          "description": "Any outcome, or one of Allowed, Refused, Invalid request and Rate limited."
+          "description": "Any outcome, or one of Allowed, Refused, Invalid request, Rate limited and Not found."
         },
         {
           "label": "From / To",
@@ -94,11 +96,11 @@
         },
         {
           "label": "Event",
-          "description": "What happened, with what was asked for under an Assistant request (such as whoami, tools/list or initialize) and, for Connection ended, By and the username of whoever ended it, or Limits or the server."
+          "description": "What happened, with what was asked for under an Assistant request (such as whoami, get_accession, tools/list or initialize) and, for Connection ended, By and the username of whoever ended it, or Limits or the server. For a look-up it also shows Opened and the kind and ID of the record opened, such as accessions.accession 12, or the number of rows a list returned, and the classes of the fields returned, such as Record facts. The text searched for and the answer are never kept."
         },
         {
           "label": "Outcome",
-          "description": "Allowed, or Refused, Invalid request or Rate limited, shown as a warning."
+          "description": "Allowed, or Refused, Invalid request, Rate limited or Not found, shown as a warning. Not found is a look-up of a record that does not exist or that the person may not open."
         },
         {
           "label": "Request ID",
@@ -158,6 +160,10 @@
           "description": "As on the page, with what was asked for in its own column."
         },
         {
+          "label": "Record opened / Rows returned / Classes returned",
+          "description": "For a look-up: the kind and ID of the record it opened, or the number of rows a list returned, and the classes of the fields it returned. Blank for other events."
+        },
+        {
           "label": "Ended by",
           "description": "For Connection ended, the username of whoever ended it, or Limits or the server. Blank for other events."
         },
@@ -175,18 +181,19 @@
     }
   ],
   "sources": [
-    "assistants/urls.py",
     "assistants/activity_views.py",
-    "assistants/models.py",
-    "assistants/base.py",
     "assistants/authorization.py",
+    "assistants/base.py",
     "assistants/consent.py",
-    "assistants/transport.py",
     "assistants/discovery.py",
+    "assistants/models.py",
+    "assistants/registry.py",
     "assistants/templates/assistants/activity.html",
+    "assistants/tests/test_connection_views.py",
+    "assistants/transport.py",
+    "assistants/urls.py",
     "core/forms.py",
     "core/grids.py",
-    "templates/includes/grid_toolbar.html",
-    "assistants/tests/test_connection_views.py"
+    "templates/includes/grid_toolbar.html"
   ]
 }
