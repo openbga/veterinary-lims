@@ -75,6 +75,7 @@ def approve(
     redirect_uri,
     challenge,
     tools,
+    classes=(),
     expected_revision,
 ):
     """Recheck the confirmed choice under the account and policy gates.
@@ -97,7 +98,8 @@ def approve(
         and clients.redirect_allowed(client, redirect_uri)
         and valid_challenge(challenge)
         and base.eligible(account, policy)
-        and _selection(tools, registry.offer(account, policy).tools)
+        and _selection(tools, (offered := registry.offer(account, policy)).tools)
+        and (not classes or _selection(classes, offered.classes))
     ):
         base.record(
             Activity.Action.REFUSAL,
@@ -116,6 +118,7 @@ def approve(
         redirect_uri=redirect_uri,
         resource=resource,
         tools=list(tools),
+        classes=list(classes),
         approved_at=now,
         expires_at=now + timedelta(days=policy.lifetime_days),
         standing=base.standing(account),
