@@ -22,7 +22,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders. Keeps reportable conditions and notification records |
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
@@ -31,8 +31,8 @@ more roles. Client portal accounts belong to one organization and hold no role.
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
 defines one: **Can review and release results** lets a person with a staff role review results
-others entered ([journey 5](#5-review-results)); releasing reports with it is planned ([journey
-6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
+others entered ([journey 5](#5-review-results)) and release reports
+([journey 6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
 ## Signing in and accounts
@@ -196,12 +196,15 @@ choice list each have a code that never changes once saved, and each is retired 
    submitters.
 3. On the test's page, choose **Add component** for each line its result reports: a name, a code,
    the result kind and the print order. A numeric result has decimal places and, unless it has
-   none, a unit; a choice result has a choice list; a text result has neither. A component's code,
-   kind and list never change: to change one, retire the component and add another.
+   none, a unit. A choice result has a list. A text result needs neither. For a titre, enter
+   the laboratory's **Dilution series** in increasing order, separated by spaces. Each entry uses
+   `1:` followed by a positive whole number of up to 12 digits without leading zeros. For each
+   species with a rule, enter its code followed by the last negative and first positive dilutions
+   on one line under **Species cutoffs**. No series or cutoffs come with a new laboratory.
+   A component's code, kind and list never change. To replace one, retire the component and add another.
 4. Each saved change to the test or its components is kept as a numbered revision under
    **Revisions**, and the newest is in force. Open an earlier revision to read the test exactly as
-   it was. Orders, when they are built, are made against the revision in force and their results
-   keep it. Retiring or reactivating the test alone makes no revision.
+   it was. Orders and their results keep the revision that was in force when ordered. Retiring or reactivating the test alone makes no revision.
 5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
    component's name or code. A test offered for every species is listed under any species.
 
@@ -504,6 +507,10 @@ follow a count to the specimens behind it.
 Administrators start from whether the laboratory's jobs and email are running: failed jobs and
 notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
 
+Supervisors and administrators can open **Matches without a notification** under **At risk**.
+The count includes overdue matches. **Overdue** opens just those past the laboratory's target.
+The oldest review is the earliest matching review still waiting for a notification record.
+
 ## Turnaround targets and overdue work
 
 From the dashboard, follow a section's overdue or due-today count to its open orders.
@@ -532,7 +539,9 @@ Technologists, pathologists and laboratory supervisors (and administrators) ente
    received, with how many lines have a result.
 2. Open the order and choose **Enter results**. There is one line for each component of the test as
    it was ordered. Type a number in the unit shown (choose **<** or **>** first for a value beyond
-   what the method measures), choose a value from the list, or write text. Write **Not done
+   what the method measures), choose a value from the list, or write text. For a titre, type
+   the reported dilution from the series shown, including any **<** or **>** before it in the
+   same field. Write **Not done
    because** instead of a value for a line that was not done. A comment on the order has its own
    page: choose **Write a comment** (or **Change the comment**, with a reason) on the order's page.
 3. Choose **Save results**. Each number is compared with the reference interval for the animal's
@@ -551,6 +560,38 @@ interval. If someone else saves the order, or a unit or list value is corrected 
 while the form is open, nothing is saved and what was typed is kept. A cancelled order or
 accession, a reviewed order and a specimen that may not take tests take no results.
 
+A titre keeps the reported dilution, qualifier and exact reciprocal. The order keeps the
+laboratory's cutoffs for the species copied at receipt, even after a catalog edit. A value at or
+below the negative cutoff is **Negative**. A value at or above the positive cutoff is **Positive**.
+A value between them is **Suspect**. A qualified value gets an interpretation only if the
+qualifier makes it certain. If the value could span outcomes or the order has no rule for that
+species, the result says why. Review, history and reports show the dilution and the saved outcome.
+
+## Record a notification
+
+Only Laboratory supervisors and Administrators can use **Reportable conditions** and
+**Notification records**. The laboratory decides which conditions belong on the list, what
+action to take and which channel to use. Saving an entry sends nothing.
+
+1. In **Reportable conditions**, choose **New condition** and select a test line. Enter the
+   laboratory's code and name, list version, category, authority, target in elapsed minutes and
+   source. Include the jurisdiction and date in the citation.
+2. Enter an exact text, select one or more choices, or give one number per line with its qualifier.
+   Choose **Publish condition**. An accepted review can now match this condition. Use **Revise
+   condition** or **Retire condition** with a reason to change future matching.
+3. Open **Notification records** and select **Pending** or **Overdue**. Check the reviewed
+   value, list version and authority on the match. Time runs from the first matching review,
+   including nights and weekends. A list change leaves pending matches in place.
+4. After a notification has been made, choose **Record notification**. Enter the authority,
+   person reached, person who notified them, time, channel, case class and follow-up. The system
+   separately records your account and the time you save.
+5. Use **Correct notification** to replace a mistaken entry or **Withdraw notification record**
+   if the record does not belong here. Give the reason. Withdrawal restores the pending match
+   with its original review time. Both actions leave all prior entries in history.
+
+When an accession is cancelled, its matches become read-only under **Earlier review**.
+A specimen marked as a demonstration can match only in the sealed demonstration.
+
 ## Release a report
 
 A holder of **Can review and release results** releases an accession's report once at least one
@@ -567,9 +608,10 @@ of its tests is reviewed.
    made from what the page showed and kept with its checksum. It never changes. If a test is
    reviewed or returned, or a detail changes, while the page is open, nothing is released and the
    page shows the report as it reads now.
-4. Each version's page shows what it reports, what it replaces and what replaced it; choose
-   **Download PDF**. Every staff role reads and downloads every version, and each download is
-   recorded.
+4. Each version's page shows what it reports, what it replaces and what replaced it. Every staff
+   role can use **Download PDF**, **Download JSON** and **Download CSV** for each version. The
+   CSV has one row per reviewed result line. Each download is recorded.
+   [Report data format](report-data-v1.md)
 
 The PDF carries the laboratory's name and address, the report number and the page number on every
 page, and ends with **End of report** and the number. A test ordered after the final version is
@@ -579,12 +621,15 @@ again from a test ordered after the final version until a version reports it. An
 released version is no longer cancelled. The **Accessions** list's filter **Report:
 Reviewed, not yet released** finds accessions with a reviewed test no version reports yet.
 
+Each release records [report emails](#report-emails) for the submitting organization.
+The report stays released even if delivery fails.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
-at the laboratory**, counts the **new reports** (the current report, released in the last 30 days
-and not opened by the account) and what is **at the laboratory** (neither cancelled nor final, with
-the part that is preliminary); each count opens the Reports list filtered to it. Below, it shows the
+at the laboratory**, counts the **new reports** (current versions released in the last 30 days
+that the account has yet to download) and what is **at the laboratory** (neither cancelled nor
+final, with the part that is preliminary). Each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
 laboratory. An account with no access set, or after its last day, sees no sites and only the
@@ -596,8 +641,31 @@ see (all of them with access to the whole organization, or those sent from its s
 first, each with its number, your reference, the animals, the date received, its status and its
 current report, which opens in one tap. Search by your reference, the accession number or an
 animal. Tap an accession to see every released version, the current one first and the others
-marked as replaced. Only released reports are shown, and results are read in the report. Each report
-opened is recorded by the laboratory. An account with no access in force sees no submission.
+marked as replaced. Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
+Each download is recorded.
+Downloading the current version in any format clears it from **New reports** for your account.
+An account with no access in force sees no submission.
+
+## Report emails
+
+When a preliminary or final report is ready, the laboratory can email you its name, the
+accession number, your reference if supplied and a link to the submission in the portal.
+Sign in to open the PDF. The message adds no results, animal names, owner names or PDF. Your
+reference is sent as the laboratory recorded it.
+
+1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
+2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
+3. Select **Save preferences**. You return to Home. Your portal access and security emails stay
+   the same.
+
+The laboratory also sends notices to active contacts with an email address and the **Results
+and reports** responsibility at the submitting organization. A contact with no sites listed
+receives notices for the whole organization. Otherwise the submission must come from an active
+site they serve. Ask the laboratory to change this contact if you still receive emails.
+
+An address shared by a contact and an account gets one notice per version. Before each attempt
+the laboratory checks that at least one original account or contact still qualifies at the same
+address. Changing your address does not forward an old notice.
 
 ## Announcements
 
@@ -629,12 +697,16 @@ after, never a password.
 
 Forms and pages use the deployment's time zone (`TIME_ZONE`). The laboratory profile records the
 zone selected at setup; an administrator can align the profile's copy with
-`setup_lab --sync-timezone`. Email notices identify the change and tell the recipient to sign in;
-they never carry record content. A notice is recorded with the change and sent after it commits;
-a failure leaves the change in place and the scheduled jobs retry it. With email off, notices are
-recorded as not sent.
+`setup_lab --sync-timezone`. The application records each email notice with the change and
+sends it after the change commits. A failure leaves the change in place and the scheduled jobs
+retry it. With email off, notices stay **Not sent**.
 
 ## The public demonstration
+
+As `demo_client`, try **Preferences** in the portal. As `demo_admin`, open **Scheduled jobs**
+and look for **Report ready** under **Email notices**. The demonstration records six notices
+as **Not sent** for the practice's two releases and the farm's preliminary report. A separate
+example shows a failed account notice.
 
 The demonstration has example records for "Example Veterinary Diagnostic Laboratory": one staff
 account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pathologist`,
@@ -645,7 +717,7 @@ few breeds each, with one dog breed retired as a duplicate. Seven sections, nine
 and twelve units show the reference lists, one of each retired; the units carry no UCUM codes. The
 example organizations have a few animals each: a practice's patients with their owners' names, a
 dairy's cows with official ear tags, horses and a goat, one identifier deactivated as mistyped, two
-calves sharing a farm tag and one animal deactivated. Nine tests across clinical pathology,
+calves sharing a farm tag and one animal deactivated. Ten tests across clinical pathology,
 serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
 test catalog: some offered for every species and some for named ones, one test, one component and
 one choice value retired, and one test changed after it was added, so its earlier revision is kept.
@@ -670,11 +742,16 @@ its animals, the agency's record number on its survey, and a referral laboratory
 the accession and added to its specimen, with one system retired. The dog's chemistry profile and
 heartworm antigen, ordered together as the wellness screen, have results and are complete: one
 value low, one high, one with no matching interval, one below what is measured, one line not done, a comment, and one value changed with its
-reason; the STAT cat's blood count is in progress and the dog's urinalysis is still to enter. Every
+reason. In Serology, **DEMO-TITRE** has an open order on the practice dog's serum. The
+dilution series, cutoffs and reported value are invented examples. The STAT cat's blood count is
+in progress. Every
 value is invented and marked as a demonstration value. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
+
+On a fresh demonstration, the supervisor's **Notification records** include two invented
+conditions, one with a prior notification recorded. Both use invented demonstration values.
 
 ## Planned journeys
 
@@ -742,7 +819,6 @@ Built: see [Release a report](#release-a-report).
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |
 | Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
-| Record the notification of a reportable result | [Reportable conditions and notification records](roadmap.md#reportable-conditions-and-notification-records) |
 
 ### Clients
 
@@ -752,11 +828,7 @@ Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 #### 10. Get told a report is ready
 
-**Planned** ([Report-ready email notices](roadmap.md#report-ready-email-notices)).
-
-When a version is released you get an email naming the laboratory, the accession number and your
-reference, with a link to the portal. It carries no results. Sign in to read the report (journey 9).
-Turn the notice off under **Preferences**.
+Built. See [Report emails](#report-emails).
 
 #### 11. Later client journeys
 

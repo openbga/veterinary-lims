@@ -3,7 +3,7 @@
 {% comment %}
 One accession as the client portal shows it: its number, your reference, when it was received and
 collected, its status and animals, and its released report versions, the current one first and
-marked, the others marked as replaced, each to open as a PDF. Context (reports.portal_views.
+marked, the others marked as replaced, each with PDF, JSON and CSV downloads. Context (reports.portal_views.
 accession): accession (one the account may see, with listed_subjects), versions (reports.selectors.
 accession_versions, current first), current (the current version, or None).
 {% endcomment %}
@@ -16,15 +16,23 @@ accession_versions, current first), current (the current version, or None).
   {% if accession.status == "cancelled" %}{% firstof "No report released" as empty_title %}{% firstof "The laboratory cancelled this accession. No report is released for it." as empty_body %}{% else %}{% firstof "No report released yet" as empty_title %}{% firstof "The laboratory releases the report once tests are reviewed. It is listed here then." as empty_body %}{% endif %}
   {% list_results items=versions empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-label="Report versions">
-      <thead><tr><th scope="col">Report</th><th scope="col">Kind</th><th scope="col">Released</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">PDF</span></th></tr></thead>
+      <thead><tr><th scope="col">Report</th><th scope="col">Kind</th><th scope="col">Released</th><th scope="col">Status</th><th scope="col" aria-label="Downloads"></th></tr></thead>
       <tbody>
         {% for version in versions %}
         <tr>
           <th scope="row"><span class="vr-id">{{ version.code }}</span></th>
           <td>{{ version.get_kind_display }}</td>
           <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_shown }}</time></td>
-          <td>{% if version.is_current %}{% status label="Current" tone="success" plain=True %}{% else %}{% status label="Replaced" tone="neutral" plain=True %} <span class="vr-muted small">by <span class="vr-id">{{ version.replaced_by }}</span></span>{% endif %}</td>
-          <td><a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' version.pk %}">{% icon name="file-earmark-text" %}PDF<span class="visually-hidden"> of {{ version.code }}</span></a></td>
+          <td><div>
+            {% if version.is_current %}{% status label="Current" tone="success" plain=True %}{% else %}{% status label="Replaced" tone="neutral" plain=True %}<div class="vr-muted small">by <span class="vr-id vr-nowrap">{{ version.replaced_by }}</span></div>{% endif %}
+          </div></td>
+          <td><div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' version.pk %}">{% icon name="file-earmark-text" %}PDF<span class="visually-hidden"> of {{ version.code }}</span></a>
+            {% more_actions label="Actions" small=True fixed=True %}
+              <li><a class="dropdown-item" href="{% url 'portal_reports:json' version.pk %}" download>JSON<span class="visually-hidden"> of {{ version.code }}</span></a></li>
+              <li><a class="dropdown-item" href="{% url 'portal_reports:csv' version.pk %}" download>CSV<span class="visually-hidden"> of {{ version.code }}</span></a></li>
+            {% endmore_actions %}
+          </div></td>
         </tr>
         {% endfor %}
       </tbody>

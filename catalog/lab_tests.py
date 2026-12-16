@@ -46,6 +46,7 @@ from animals.services import normalise_code
 from core.audit import record_event, snapshot
 from core.constraints import save_unique
 
+from . import titres
 from .intervals import check_unit_change
 from .models import (
     DECIMALS_MAX,
@@ -349,7 +350,7 @@ def _check_kind(component):
             errors["decimals"] = "Only a numeric result has decimal places."
         if component.kind == ResultKind.CHOICE and component.choice_list_id is None:
             errors["choice_list"] = "Choose the list a choice result is chosen from."
-        if component.kind == ResultKind.TEXT and component.choice_list_id is not None:
+        if component.kind != ResultKind.CHOICE and component.choice_list_id is not None:
             errors["choice_list"] = "Only a choice result has a choice list."
     if errors:
         raise ValidationError(errors)
@@ -371,6 +372,9 @@ def _new_component(
     unit=None,
     decimals=None,
     choice_list=None,
+    titre_series="",
+    titre_cutoffs="",
+    titre_demo=False,
     order=None,
     is_active=True,
 ):
@@ -380,6 +384,13 @@ def _new_component(
     whole_number(numbers, "order", WHOLE_ORDER)
     decimals, order = numbers["decimals"], numbers["order"]
     retired = not test.is_active or is_active is False
+    titre = titres.settings_for(
+        is_titre=kind == ResultKind.TITRE,
+        series=titre_series,
+        cutoffs=titre_cutoffs,
+        demo=titre_demo,
+    )
+    titres.check_species(titre, held)  # the caller holds the species its cutoffs name
     if unit is not None:
         (unit,) = _chosen(held, Unit, [unit], field="unit", keep=_ids([unit]) if retired else ())
     if choice_list is not None:
@@ -398,6 +409,7 @@ def _new_component(
         unit=unit,
         decimals=decimals,
         choice_list=choice_list,
+        titre=titre,
         order=next_order(test) if order is None else order,
         is_active=is_active,
     )
@@ -428,17 +440,28 @@ def add_component(
     unit=None,
     decimals=None,
     choice_list=None,
+    titre_series="",
+    titre_cutoffs="",
+    titre_demo=False,
     order=None,
     is_active=True,
     reason="",
 ):
     """Add a component to an active test, printed after its others unless `order` is given, and
     freeze the test's next revision. The returned component's `revision_made` is that revision."""
-    actor = _held_keeper(actor)
-    test = _held_test(test_id)
+    actor = _held_keeper(actor)  # step 1
+    test = _held_test(test_id)  # step 2 (the new component is the test's, inserted below)
     if not test.is_active:
         raise ValidationError(TEST_RETIRED)
-    held = _references(test, units=_ids([unit]), lists=_ids([choice_list]))
+    titre = titres.settings_for(
+        is_titre=kind == ResultKind.TITRE,
+        series=titre_series,
+        cutoffs=titre_cutoffs,
+        demo=titre_demo,
+    )
+    held = _references(  # step 5, once
+        test, units=_ids([unit]), lists=_ids([choice_list]), species=titres.species_ids(titre)
+    )
     component = _new_component(
         test,
         held,
@@ -448,6 +471,9 @@ def add_component(
         unit=unit,
         decimals=decimals,
         choice_list=choice_list,
+        titre_series=titre_series,
+        titre_cutoffs=titre_cutoffs,
+        titre_demo=titre_demo,
         order=order,
         is_active=is_active,
     )
@@ -475,11 +501,20 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
     component = Component.objects.select_for_update().get(pk=component_id)  # step 3
     if component.revision != expected_revision:
         raise ValidationError(COMPONENT_CHANGED)
+    previous = component.titre if component.kind == ResultKind.TITRE else None
+    titre = titres.settings_for(
+        is_titre=component.kind == ResultKind.TITRE,
+        series=data.get("titre_series", titres.series_text(previous) if previous else ""),
+        cutoffs=data.get("titre_cutoffs", titres.cutoff_text(previous) if previous else ""),
+        demo=previous["is_demo"] if previous else False,
+    )
     held = _references(  # step 5, once: its unit and list too, in case it is reactivated
         test,
+        species=titres.species_ids(titre),
         units=_ids([data.get("unit"), component.unit_id]),
         lists=_ids([component.choice_list_id]),
     )
+    titres.check_species(titre, held, previous)
     if data.get("unit") is not None:
         # The unit as read under its lock, never the caller's object.
         (data["unit"],) = _chosen(
@@ -495,6 +530,7 @@ def update_component(*, actor, component_id, expected_revision, reason, **data):
     if "unit" in data:  # reference intervals are in the component's unit (catalog.intervals)
         check_unit_change(component, getattr(data["unit"], "pk", data["unit"]))
     before = snapshot(component)
+    component.titre = titre
     for name in COMPONENT_FIELDS:
         if name in data:
             setattr(component, name, data[name])

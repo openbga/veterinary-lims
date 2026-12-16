@@ -609,11 +609,12 @@ def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", "Synthetic-shared-fixture-4821")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Synthetic-private-fixture-7713")
     call_command("seed_demo", verbosity=0)
-    assert Test.objects.count() == len(DEMO_TESTS)
+    assert Test.objects.exclude(code="DEMO-TITRE").count() == len(DEMO_TESTS)
+    assert Test.objects.get(code="DEMO-TITRE").components.get().titre["is_demo"]
     assert ChoiceList.objects.count() == len(DEMO_CHOICE_LISTS)
     assert set(Test.objects.filter(is_active=False).values_list("code", flat=True)) == {"FEC-SMEAR"}
     kinds = set(Component.objects.values_list("kind", flat=True))
-    assert kinds == {ResultKind.NUMERIC, ResultKind.CHOICE, ResultKind.TEXT}
+    assert kinds == {ResultKind.NUMERIC, ResultKind.CHOICE, ResultKind.TEXT, ResultKind.TITRE}
     heartworm = Test.objects.get(code="HW-AG")
     assert list(heartworm.species.values_list("code", flat=True)) == ["DOG"]
     assert not Test.objects.get(code="UA").species.exists()  # every species

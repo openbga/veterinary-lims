@@ -415,6 +415,10 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     )
     assert (surviving_order.exists(), surviving_history.exists()) == (False, False)
     # Ruled (derived-specimens): six original orders and the separately seeded derived order.
-    assert OrderedTest.objects.filter(specimen__parent__isnull=True).count() == 6
-    assert OrderedTest.objects.count() == 7
-    assert AuditEvent.objects.filter(action="orderedtest.ordered").count() == 7
+    original = OrderedTest.objects.exclude(test__code="DEMO-TITRE")
+    assert original.filter(specimen__parent__isnull=True).count() == 6
+    assert original.count() == 7
+    titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
+    events = AuditEvent.objects.filter(action="orderedtest.ordered")
+    assert events.exclude(object_id=str(titre.pk)).count() == 7
+    assert events.filter(object_id=str(titre.pk)).count() == 1

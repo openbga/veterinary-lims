@@ -61,13 +61,15 @@ orders, with its STAT, overdue and due-today parts. The Administrator dashboard 
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
 receipt, and receipt outcomes by month: specimens decided, rejected and accepted with a deviation.
+The Administrator and Laboratory supervisor dashboards both show **Matches without a
+notification**, the overdue portion and the oldest matching review.
 The other roles' dashboards are **Planned** in
 their own roadmap items, and show announcements and recently added organizations until then.
 
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Planned: opens amendments; places holds |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals; receives, corrects and cancels accessions; records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results and marks orders complete. Keeps reportable conditions and notification records. Planned: opens amendments; places holds |
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Enters results and marks orders complete. Planned: narrative reports, signs out pathology |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
@@ -152,12 +154,12 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Subject | Accession, animal or group, species, breed, sex, age at collection, and for a group the number in the group, affected and dead | Built for animals (groups are planned). A copy taken when the accession is received, so later edits to the animal do not change it; a corrected collection date works the age again from the copied date of birth or estimate |
 | Specimen | Identifier, subject and specimen type. Receipt records hold containers, collection date, coolant, container problems and decision. Derived records hold the parent, kind and date made | Built. A derived specimen extends its parent's identifier, stays with its animal and can take its own tests. The source must be accepted, including acceptance with a deviation. Corrections require a reason |
 | Section, specimen type, unit | Code; a section has a name and an optional lead supervisor; a specimen type a name, container or tube, coolant and whether it can be divided; a unit its printed symbol, an optional UCUM code and a description | Built. A code never changes once saved; names unique among active records; a unit's symbol stored exactly as written; retired, not deleted |
-| Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text), unit and decimal places for numeric, choice list for choice, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
+| Test and component | Test: code, name, section, species offered for (every species when none), specimen types accepted, turnaround target as text, note for submitters. Component: code, name, result kind (numeric, choice, text, titre), unit and decimal places for numeric, choice list for choice, dilution series and optional species cutoffs for titre, print order. Choice list: code, name and values with a label, order and whether the value is an abnormal finding | Built. Each saved change kept as a numbered revision that never changes; an order will keep the revision in force, and results what they were entered against. A component's code, kind and list never change; retired, not deleted |
 | Reference interval | Component, species, optional sex, age range and breed, low and high limits, unit, source, dates in use | The most specific match applies; equal matches are refused when saved |
 | Code map | The laboratory's record by kind and local code (`DOG/BEAGLE`, `CBC/WBC`, `POS-NEG/POS`), the external code system, the code, display text, release, first day, an optional end and a note | Built. At most one map of a record and system in use on any day; ended, never deleted; an end given or moved is today or later and never removed, and a new map may have both days past; what it points at and its first day never change; corrections need a reason and apply to every day the map is in use. The product ships no codes of any external system |
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, the reviewer's acceptance reviewed (a return puts it back in progress), and cancelling cancelled, before any result. Each completion and each review keeps who and when. One order of a test per specimen that is not cancelled; never deleted |
 | Turnaround | Working weekdays, named holidays, numeric business-day target per test code, first completion time | Built. All staff see overdue and due-today work by section. The monthly report groups orders by test and local month of receipt. Supervisors and administrators keep the calendar and targets with a history of changes. |
-| Result | Ordered test, component, value as typed, qualifier, choice or text, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
+| Result | Ordered test, component, value as typed, qualifier, choice or text, titre reciprocal and interpretation, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built, apart from amendments. Never changed once released, also by the database; numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
@@ -188,7 +190,7 @@ A retired species or breed stays on the records that use it and is not offered f
 `setup_lab` loads a starter list of seventeen common species by name and never changes a species
 that exists. Every staff role reads the Species page.
 
-Species shapes every step. Built: the first two points below; **Planned:** the rest.
+Species shapes each step from ordering to the report.
 
 - An animal and each subject on an accession carry a species, and a subject keeps the breed, sex and
   age as they were at collection.
@@ -200,13 +202,16 @@ Species shapes every step. Built: the first two points below; **Planned:** the r
   does not change a reported flag. The intervals themselves are built: the laboratory keeps them
   under **Reference data**, and **Which interval applies** shows the choice the results will make
   ([workflows](workflows.md#reference-intervals)).
-- Titre interpretation cutoffs and susceptibility breakpoints are set by species.
+- A titre uses the species copied at receipt and the laboratory's cutoffs kept with the ordered
+  test revision. A result with no rule for that species or an uncertain qualified value explains
+  why there is no interpretation.
 - Reports print species, breed, sex and age with every subject.
+- **Planned** susceptibility results will use breakpoints set by species.
 
-The product ships common species names. It ships no breed list, reference intervals or breakpoints
+The product ships common species names. It ships no breed list, reference intervals, titre settings or breakpoints
 ([open decisions](roadmap.md#open-decisions) 2 and 7): the laboratory enters its own, or imports
 them through [Catalog CSV files](workflows.md#catalog-csv-files).
-The demonstration's intervals are invented and marked as demonstration values wherever they appear.
+The demonstration's intervals and titre settings are invented and marked as examples.
 
 ## Life cycle of an accession
 
@@ -251,7 +256,7 @@ section has a worklist of its open orders.
 | Numeric | Value as typed with an optional qualifier, unit, interval applied, low or high flag | Enter results with species reference intervals ([built](roadmap.md#built)) |
 | Choice | A value from the component's list (for example positive, negative, suspect) | same |
 | Text | Free text | same |
-| Titre | Endpoint dilution kept as its reciprocal, interpretation from cutoffs by species | [Titre results](roadmap.md#titre-results) |
+| Titre | Reported dilution with any `<` or `>`, exact reciprocal, species and interpretation from the ordered cutoffs | Titre results ([built](roadmap.md#built)) |
 | Calculated | Worked from other components by a stated formula, inputs shown | [Calculated results](roadmap.md#calculated-results) |
 | Culture | Growth or no growth, isolates with amount of growth and identification | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
 | Susceptibility | Per drug: measured value and interpretation from the laboratory's breakpoint table, with its edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
@@ -278,24 +283,50 @@ changes. The PDF identifies the laboratory, carries the report number on every p
 end of the report. Tests added after a final version reopen the accession; the next final version
 names the one it replaces.
 
+Staff and clients with access to the report can download each released version as a PDF, a
+JSON copy or a CSV of its reviewed results. Each download is recorded. Earlier versions
+keep their own data files. [Report data format](report-data-v1.md)
+
 ### Amendments
 
-A supervisor opens an amendment of a released accession with a reason. The results it names are
+**Planned** in [Amended reports](roadmap.md#amended-reports). A supervisor opens an amendment of a released accession with a reason. The results it names are
 reopened; each correction keeps the original value. Corrected orders are reviewed again by someone
 who did not correct them. The next version is released as an amended report, headed as an amendment
 to the report it replaces, with the reason. The replaced version stays readable by staff and in the
 portal, marked as replaced.
 
+## Reportable conditions and notification records
+
+The laboratory supplies its own list. Supervisors and administrators publish each condition with
+a local code, list version, source, category, authority and target time. Each condition refers to
+one test line and exact values. Acceptance of an independent review records a match for each
+applicable condition. A return records none. A changed policy applies only to future reviews.
+Specimens marked as demonstrations can match only in the sealed demonstration.
+Cancelling an accession takes its matches out of the queue and preserves their history.
+
+Only these two roles can read the matches and document a notification already made. The record
+names the authority, person reached, person who notified them, channel, time, case class and
+follow-up. A separate account and timestamp identify the recorder. Corrections and withdrawals
+keep their reasons and the earlier entries. Nothing is sent or added to a report. The elapsed
+time since review is a local work measure. The laboratory decides what applies and when to act.
+
 ## Notifications
 
-Email goes through a durable outbox, retried by the scheduled jobs, and carries no record content.
-The demonstration keeps email off. Today the outbox sends security notices to account holders.
+The outbox records security notices for account holders and report notices for clients.
+Scheduled jobs retry failed deliveries. The demonstration and submissions with demonstration
+specimens keep report emails off.
 
-**Planned.** When a report version is released, a notice goes to the submitting organization's portal
-accounts that may see it and to its contacts responsible for results, naming the laboratory, the
-accession number and the client's reference, with a link to the portal. It carries no result, animal
-name or owner name ([Report-ready email notices](roadmap.md#report-ready-email-notices)). Reports are
-not attached to email ([open decision](roadmap.md#open-decisions) 5).
+Each release records one notice per address for the submitting organization's active portal
+accounts that can read the accession and its active **Results and reports** contacts with email.
+A contact serves the whole organization or lists the active site the submission came from.
+Portal accounts can turn off report emails in **Preferences**. That choice leaves contact and
+security notices unchanged. Before each attempt, the laboratory checks that the original account
+or contact still qualifies at the same address.
+
+The email gives the laboratory name, accession number, the client's reference if supplied and
+a link to the portal. It adds no results, animal names, owner names or report attachment
+([open decision](roadmap.md#open-decisions) 5). The client's reference is sent as recorded, so
+staff keep personal details out of it.
 
 ## Record keeping, audit and history
 
@@ -336,8 +367,8 @@ and the product does not make a laboratory meet them. Read on the date given; th
 | Personnel authorized for reviewing and authorizing results | Can review and release results; reviewer not the entrant | ISO/IEC 17025:2017 §6.2.6, in the white paper, 2026-12-08 |
 | The laboratory information system protected from unauthorized access, safeguarded against tampering and loss, failures recorded; validated by the laboratory before use | Roles, capabilities, audit, release notes and a visible version that support the laboratory's own validation | ISO/IEC 17025:2017 §7.11.2 and §7.11.3, in the white paper, 2026-12-08 |
 | Results are messaged to the national network when "final and verified"; a patient may be one animal or a group; species coded with SNOMED CT | Review before release; groups as subjects; stable local codes, which the built code maps point at | NAHLN Quick User Guide; NAHLN HL7 Implementation Guide, Results, v5.0 (2020), 2026-12-08 |
-| Official testing under a quality system acceptable to APHIS, by trained and proficiency-tested staff, reporting on timelines set at approval | Later items for official tests, staff authorization and notification records | 9 CFR §71.22, 2026-12-08 |
-| Reportable disease lists are set by each State; the national list is a proposed rule | No shipped list; the laboratory enters its own | APHIS National List of Reportable Animal Diseases page (modified 2026-11-16), 2026-12-08 |
+| Reporting timelines set at approval | The laboratory enters its targets for notification records | US federal 9 CFR §71.22(f), 2026-12-12 |
+| Programs and states use different reporting periods. The national list is a proposal. | Each laboratory keeps its own list, sources and targets | US federal 9 CFR §147.52(f)(2), APHIS proposal and Washington State WAC 16-70-015, 2026-12-12 |
 | Animal identification number of 15 digits; premises identification number of seven characters with a check character | Format checks on those identifiers only | APHIS Official Animal Identification Device Standards v3.1 (2024), 2026-12-08 |
 | Web content of state and local governments to WCAG 2.1 Level AA from April 26, 2027 or April 26, 2028 | WCAG 2.1 AA as the design target | 28 CFR §35.200, 2026-12-08 |
 
@@ -373,13 +404,13 @@ Each requirement below is built by exactly one roadmap item.
 | 10 | Independent review by an authorized person who did not enter the results | Independent review of results ([built](roadmap.md#built)) |
 | 11 | Preliminary and final report versions, frozen, numbered, with a PDF and checksum | Release preliminary and final reports ([built](roadmap.md#built)) |
 | 12 | Released reports in the client portal, scoped to the organization | Reports in the client portal ([built](roadmap.md#built)) |
-| 13 | Report-ready email notices without results | [Report-ready email notices](roadmap.md#report-ready-email-notices) |
+| 13 | Report-ready email notices without results | Report-ready email notices ([built](roadmap.md#built)) |
 | 14 | Amended reports that cite the version replaced and the reason | [Amended reports](roadmap.md#amended-reports) |
 | 15 | Panels | Panels ([built](roadmap.md#built)) |
 | 16 | Add-on tests after receipt | [Add-on tests after receipt](roadmap.md#add-on-tests-after-receipt) |
 | 17 | Specimen labels with barcodes and a scan page | Specimen labels and scanning ([built](roadmap.md#built)) |
 | 18 | Derived specimens with lineage | Aliquots, blocks, slides and other derived specimens ([built](roadmap.md#built)) |
-| 19 | Titre results | [Titre results](roadmap.md#titre-results) |
+| 19 | Titre results | Titre results ([built](roadmap.md#built)) |
 | 20 | Calculated results with formula and inputs shown | [Calculated results](roadmap.md#calculated-results) |
 | 21 | Critical results and a call log | [Critical results and the call log](roadmap.md#critical-results-and-the-call-log) |
 | 22 | Cultures with isolates and identifications | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
@@ -401,7 +432,7 @@ Each requirement below is built by exactly one roadmap item.
 | 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) |
 | 39 | Recipients besides the submitter and a delivery record | [Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record) |
 | 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |
-| 41 | A JSON and CSV copy of each report version | [Machine-readable copy of each report version](roadmap.md#machine-readable-copy-of-each-report-version) |
+| 41 | A JSON and CSV copy of each report version | Machine-readable copy of each report version ([built](roadmap.md#built), [format](report-data-v1.md)) |
 | 42 | Catalog and reference data import and export | Catalog and reference data import from CSV ([built](roadmap.md#built)) |
 | 43 | Submission requests from the portal | [Submission requests from the portal](roadmap.md#submission-requests-from-the-portal) |
 

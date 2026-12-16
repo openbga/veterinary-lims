@@ -69,6 +69,7 @@ can still open the preliminary version and see which report replaced it.
 | Feature | How it works |
 | --- | --- |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
+| Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while other orders or specimen decisions are pending. Final release requires a decision on every specimen and review or cancellation of every order. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 
 ### Client portal and dashboards
@@ -80,7 +81,10 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 | Feature | How it works |
 | --- | --- |
 | Reports in the client portal | A Reports page in the client portal lists the accessions the portal account may see: its organization's as submitter, narrowed to the sites they were submitted from when the account's access is narrowed. Each row shows number, client reference, animals, date received and status, and the current report opens in one tap; on a phone the rows stack. Each accession shows its released versions to read and download, the current one marked and replaced ones marked as replaced. Nothing unreleased is shown. Each download is an access record. Another organization's accession, version or file answers as not found |
-| Client portal home with work and reports | Above the organization's details, two counts, each one row and one tap to the Reports list filtered to it. New reports: accessions whose current report version, released in the last 30 days, this account has not opened, by its access records. At the laboratory: accessions neither cancelled nor final, with the part that is preliminary and the oldest date received. Both come from two aggregate queries over what the account may see. An account with no access in force reads that the laboratory has given it none. No animal name, owner name or result is on the home page |
+| Machine-readable copy of each report version | Staff and authorized clients can download a JSON copy and a results CSV for any released version, including replaced versions. Each file uses the same frozen copy as the PDF. The CSV has one row per reviewed result line. [Report data format](report-data-v1.md) |
+| Titre results | A supervisor sets a dilution series and optional cutoffs by species. Each order keeps those settings. Staff record the reported dilution, including a `<` or `>` qualifier, and the result history keeps its exact reciprocal. Staff and clients with access can read the dilution and the saved interpretation on the released report. |
+| Report-ready email notices | Each preliminary and final release records one notice per address for the submitter's portal accounts with access and its active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number, client reference if supplied and a portal link. It carries no result, animal name, owner name or PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
+| Client portal home with work and reports | Above the organization's details, two counts, each one row and one tap to the Reports list filtered to it. New reports: accessions whose current report version, released in the last 30 days, this account has not downloaded in any format, by its access records. At the laboratory: accessions neither cancelled nor final, with the part that is preliminary and the oldest date received. Both come from two aggregate queries over what the account may see. An account with no access in force reads that the laboratory has given it none. No animal name, owner name or result is on the home page |
 | Laboratory supervisor dashboard | A row for each section the person leads, as on the bench, with the orders placed outside the catalog's rule as one more part. A person who leads none sees every section, and the page says so. At risk: specimens not decided since before today, and deviations without client consultation. Receipt outcomes for this month and the last, in the laboratory's calendar months: specimens decided, rejected and accepted with a deviation, as counts and shares, with the five most used rejection reasons. A table of the last twelve whole months has the rejected share drawn as a line. Every count opens the Specimens list. The records support ASVCP 3.0 (2019) Section 2 Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h |
 | Dashboards by role | Staff with several roles can switch dashboards. Client services can find accessions received today, accessions missing specimens, pending receipt decisions, deviations without client consultation and organizations without active contacts. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. |
 | Bench dashboard for technologists | Technologists and pathologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
@@ -104,19 +108,6 @@ The lab can set a date for access to end.
 | Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
 
 ## Next
-
-### Report-ready email notices
-
-- **Delivers:** when a version is released, an email notice through the outbox. It goes to each
-  portal account of the submitting organization that may see the accession and has not turned the
-  notice off, and to contacts with the Results and reports responsibility who have an email address.
-  The notice names the laboratory, the accession number and the client's reference, and links to the
-  portal. It carries no result, animal name or owner name.
-- **Demonstration:** email stays off, and notices show as not sent.
-- **Depends on:** Reports in the client portal.
-- **Port from:** the built outbox (`jobs/outbox.py`, `jobs/registry.py` `NOTICE_TOPICS`).
-- **Leaves out:** the report attached to the email ([open decision](#open-decisions) 5); text
-  messages; fax.
 
 ### Amended reports
 
@@ -278,15 +269,6 @@ The lab can set a date for access to end.
   replaces).
 - **Depends on:** Order tests on specimens; Amended reports.
 - **Leaves out:** requests for add-ons from the portal; charging for them.
-
-### Titre results
-
-- **Delivers:** a titre result kind for serology: the component's dilution series, the endpoint
-  entered as a dilution (`1:640`) and kept as its reciprocal, results above or below the series, and
-  an interpretation (positive, negative, suspect) from cutoffs the laboratory sets by species. Titres
-  print as dilutions.
-- **Depends on:** Enter results with species reference intervals.
-- **Leaves out:** paired-serum comparison; serovar panels beyond one component per serovar.
 
 ### Calculated results
 
@@ -549,16 +531,6 @@ The lab can set a date for access to end.
 - **Leaves out:** sending fax or mail from the application; reports by email
   ([open decision](#open-decisions) 5).
 
-### Machine-readable copy of each report version
-
-- **Delivers:** a JSON copy of each released version, made from the same frozen copy as its PDF, in a
-  documented and versioned format (`vl.report-data/1`), and a CSV of its results. Staff and the portal
-  can download both.
-- **Depends on:** Release preliminary and final reports.
-- **Port from:** OpenBGA QM LIMS `reporting/certificate_data.py` (a data copy of the issued
-  certificate); OpenBGA Environmental LIMS `reporting/results_csv.py`.
-- **Leaves out:** codes from external terminologies (Code maps to external terminologies); an API.
-
 ### Submission requests from the portal
 
 - **Delivers:** A practice could list the animals and specimens, select tests offered for each
@@ -575,25 +547,6 @@ The lab can set a date for access to end.
   frozen at each submit, accepted into intake).
 - **Leaves out:** requests from practice software; payment at submission. This item completes the
   first version.
-
-### Reportable conditions and notification records
-
-- **Delivers:** the laboratory's list of reportable conditions. Each has the authority to notify, a
-  category and target time the laboratory enters, the source it cites and a list version. Rules mark
-  a reviewed result of a named test and value as matching a condition. A queue shows matches with the
-  time elapsed since review. Each match gets a notification record: authority, person, channel, time,
-  case class and follow-up.
-- **Dashboard:** adds Matches without a notification (matches with no notification record,
-  with the part past the condition's target time and the oldest review) as at risk on the Laboratory
-  supervisor dashboard and on the dashboard of every role that may record a notification, opening the
-  queue of matches filtered to them.
-- **Basis:** read the cited text again before building. The National List of Reportable Animal
-  Diseases is a proposed rule (APHIS page, last modified 2026-11-16); 9 CFR §147.52(f)(2) (infected
-  flocks reported to the Official State Agency within 48 hours); 9 CFR §71.22(f) (reporting by
-  timelines set at approval); each State's own list and timing.
-- **Depends on:** Independent review of results; Laboratory supervisor dashboard.
-- **Leaves out:** a shipped list ([open decision](#open-decisions) 6); sending notices to
-  authorities, which stay by the laboratory's channel.
 
 ### Official tests and regulatory form fields
 
@@ -881,10 +834,11 @@ the rules, accreditation and contracts that apply to it.
 | [FDA CVM Vet-LIRN and AAVLD white paper: Comparison of AAVLD Requirements 2021 and ISO/IEC 17025:2017](https://aavld.memberclicks.net/assets/1_Oasis2020/Accreditation/Accreditation_Explained/FDA%20White%20Paper._Accreditation%20of%20VetLIRN%20Laboratories_Comparison%20of%20AAVLD%20Requirements-2021%20and%20ISO%2017025-2017.pdf) (2022-08-15) | 2026-12-08 | Reproduces ISO/IEC 17025:2017 clauses beside the AAVLD Requirements 2021. The licensed ISO text and the current AAVLD document were not read, so clause numbers can differ |
 | [AAVLD Requirements for an Accredited Veterinary Medical Diagnostic Laboratory](https://www.aphis.usda.gov/animal_health/nahln/downloads/AAVLD%20Requirements%202018.pdf), AC-1, version 2018-07 | 2026-12-08, read again 2026-12-09, 2026-12-10 and 2026-12-11 | §5.10.8 to §5.10.10 (interim, final, supplementary and replacement reports); §4.12.2 (inputs to management review, among them changes in the volume and type of work, client feedback and complaints); §5.8.3 and §5.8.4 (departures recorded at receipt, the client consulted when a specimen's suitability is in doubt). A later version exists and was not readable |
 | [ASVCP Guidelines: Principles of Quality Assurance and Standards for Veterinary Clinical Pathology, version 3.0](https://repository.up.ac.za/bitstream/handle/2263/76138/Arnold_ASVCP_2019.pdf) (2019), Vet Clin Pathol, doi 10.1111/vcp.12810 | 2026-12-09, read again 2026-12-11 | Section 2, Table 2: quality indicators with how often to monitor them (workload, suboptimal samples, turnaround and complaints at least monthly). Section 12, Table 2: post-analytical indicators, among them reports delivered outside the turnaround time and corrected or amended reports. Read in the University of Pretoria repository's copy; guidance, not a requirement |
-| [9 CFR §71.22](https://www.law.cornell.edu/cfr/text/9/71.22), approval of laboratories for official testing | 2026-12-08 | Read in Cornell LII's copy because the eCFR did not answer. (c) quality system, (e) training and proficiency, (f) reporting timelines, (h) approval renewal and certified staff |
+| [US federal, 9 CFR §71.22](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-C/part-71/section-71.22) | 2026-12-08, 2026-12-12 | eCFR current through 2026-12-10. Paragraph (f) refers to timelines set at approval. Paragraphs (c), (e) and (h) cover the quality system, training and proficiency, approval renewal and certified staff. |
 | [9 CFR §54.11](https://www.law.cornell.edu/cfr/text/9/54.11) (scrapie) and [9 CFR §55.8](https://www.law.cornell.edu/cfr/text/9/55.8) (chronic wasting disease) | 2026-12-08 | Retention for approved laboratories: 1 year for all cases, 5 years for positives. Cornell LII's copy |
-| [9 CFR §147.52](https://www.law.cornell.edu/cfr/text/9/147.52), NPIP authorized laboratories | 2026-12-08 | As amended 2025-09-30 (90 FR 46748). (f)(2): infected flocks confirmed by testing reported to the Official State Agency within 48 hours. Cornell LII's copy |
-| [APHIS, National List of Reportable Animal Diseases](https://www.aphis.usda.gov/livestock-poultry-disease/surveillance/reportable-diseases) | 2026-12-08 | Page last modified 2026-11-16; its material is supplementary to the proposed rule. A proposal, not in force |
+| [US federal, 9 CFR §147.52(f)(2)](https://www.ecfr.gov/current/title-9/chapter-I/subchapter-G/part-147/subpart-F/section-147.52#p-147.52(f)(2)) | 2026-12-08, 2026-12-12 | eCFR current through 2026-12-10. This program specifies a reporting period for particular confirmed cases. The application assumes no universal period or starting event. |
+| [US federal, APHIS](https://www.aphis.usda.gov/livestock-poultry-disease/surveillance/reportable-diseases) and [88 FR 58524](https://www.govinfo.gov/content/pkg/FR-2023-08-28/html/2023-18379.htm) | 2026-12-08, 2026-12-12 | The APHIS page revised 2026-12-10 describes a proposed national list. No list is installed. |
+| [Washington State, WAC 16-70-015](https://app.leg.wa.gov/wac/default.aspx?cite=16-70-015) | 2026-12-12 | Effective 2023-06-11. Timing depends on the circumstances. Each laboratory determines its own policy. |
 | [NAHLN HL7 Implementation Guide, Results, v5.0](https://vtsl.vetmed.vt.edu/vs/Documents/NAHLN_Results%20IG_v5.pdf) (2020-05-13) | 2026-12-08 | HL7 v2.6 with XML encoding; a patient may be one animal or a group; species coded with SNOMED CT in PID-35 |
 | [APHIS, Quick User Guide to NAHLN HL7 Messaging](https://www.aphis.usda.gov/sites/default/files/MessagingQuickGuide.pdf) | 2026-12-08 | Results are sent when "final and verified"; mapping local terms is the most demanding step. No date in the document |
 | [APHIS, Official Animal Identification Device Standards, v3.1](https://www.aphis.usda.gov/sites/default/files/animal-id-device-standards.pdf) (2024-11-05) | 2026-12-08, read again 2026-12-09 | Animal identification number (15 digits, country or manufacturer code first); premises identification number (seven characters, the last a check character "based on ISO/IEC 7064:2003", which system not named) and location identifier (six or eight characters, the State or Tribal code first), neither with O or I outside that code (Location Numbering Systems, Table 3). The sample numbers in its table illustrate the format and do not pass a check |

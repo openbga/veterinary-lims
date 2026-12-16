@@ -9,6 +9,7 @@ from animals.forms import CodeField
 from animals.models import Species
 from core.forms import REASON_HELP, GroupedForm, StyledForm
 
+from . import titres
 from .forms import StatusFilter
 from .lab_tests import _check_kind
 from .models import ChoiceList, ChoiceValue, Component, ResultKind, Section, SpecimenType, Test
@@ -153,6 +154,7 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
         ),
         ("Numeric results", (("unit", "col-md-8"), ("decimals", "col-md-4"))),
         ("Choice results", (("choice_list", "col-md-8"),)),
+        ("Titre results", (("titre_series", "col-12"), ("titre_cutoffs", "col-12"))),
         ("Status", (("is_active", "col-12"),)),
         ("Change record", (("reason", "col-12"),)),
     )
@@ -170,6 +172,19 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
         help_text=Component._meta.get_field("choice_list").help_text,
     )
 
+    titre_series = forms.CharField(
+        label="Dilution series",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 2, "spellcheck": "false"}),
+        help_text=f"Required for titres. {titres.SERIES_HELP} {titres.FORMAT}",
+    )
+    titre_cutoffs = forms.CharField(
+        label="Species cutoffs",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3, "spellcheck": "false"}),
+        help_text=titres.CUTOFF_HELP,
+    )
+
     class Meta:
         model = Component
         fields = ["name", "code", "kind", "order", "unit", "decimals", "choice_list"]
@@ -180,6 +195,11 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
         component = self.instance
         self.fields["unit"].queryset = offered_units(component.unit_id)
         self.fields["choice_list"].queryset = offered_choice_lists(component.choice_list_id)
+        if component.titre:
+            self.initial.setdefault("titre_series", titres.series_text(component.titre))
+            self.initial.setdefault("titre_cutoffs", titres.cutoff_text(component.titre))
+        elif component.pk:
+            del self.fields["titre_series"], self.fields["titre_cutoffs"]
 
     def clean(self):
         data = super().clean()
@@ -193,6 +213,11 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
             )
             try:
                 _check_kind(probe)
+                titres.settings_for(
+                    is_titre=kind == ResultKind.TITRE,
+                    series=data.get("titre_series", ""),
+                    cutoffs=data.get("titre_cutoffs", ""),
+                )
             except forms.ValidationError as exc:
                 for name, errors in exc.message_dict.items():
                     if name in self.fields:
@@ -221,6 +246,9 @@ class ComponentEditForm(ComponentForm):
             field.disabled = True
         self.fields["kind"].help_text = "A component's result kind never changes."
         self.fields["choice_list"].help_text = "A component's choice list never changes."
+        if self.instance.kind == ResultKind.TITRE:
+            # Its kind cannot change. Only the titre settings can apply on this form.
+            del self.fields["unit"], self.fields["decimals"], self.fields["choice_list"]
 
 
 class ChoiceListForm(GroupedForm, StyledForm, forms.ModelForm):
