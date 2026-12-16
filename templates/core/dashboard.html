@@ -12,7 +12,7 @@ recent_clients (None when this dashboard does not show Recently added organizati
 {% block page_actions %}{% if can_manage_clients and dashboard.key != "billing" %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
 {% block content %}
 {% if dashboard_choices %}{% include "includes/section_tabs.html" with tabs=dashboard_choices label="Dashboards" %}{% endif %}
-{% if dashboard.announcements %}{% announcements %}{% endif %}
+{% announcements %}
 <div class="vr-dashboard" data-dashboard="{{ dashboard.key }}">
   <div class="vr-dashboard-panels">
     {% for group in figure_groups %}

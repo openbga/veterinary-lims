@@ -381,7 +381,7 @@ def test_recent_organizations_panel_shows_the_newest_first_and_links_to_each(cli
     assert create in response.content
 
 
-def test_billing_hides_the_fallback_panels_and_create_link(client, staff, db):
+def test_billing_keeps_announcements_and_hides_the_fallback_panels(client, staff, db):
     from core.announcements import save_announcement
     from core.models import Announcement
 
@@ -401,7 +401,7 @@ def test_billing_hides_the_fallback_panels_and_create_link(client, staff, db):
     assert response.context["figures"]
     assert response.context["recent_clients"] is None
     assert response.context["turnaround"] is None
-    assert b"Synthetic service notice" not in response.content
+    assert b"Synthetic service notice" in response.content  # staff notices reach Billing too
     assert f'href="{reverse("clients:client-create")}"'.encode() not in response.content
 
 

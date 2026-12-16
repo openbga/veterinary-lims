@@ -107,8 +107,8 @@ register(
     Figure(
         key="billing.final_no_charges",
         label="Final with no charges",
-        definition="Accessions with a final report version and no recorded charge line other than "
-        "credits, with the oldest final release.",
+        definition="Accessions first finalized on or after the first price list's effective date "
+        "with no recorded charge line other than credits, with the oldest final release.",
         group="now",
         roles=BILLING_ROLES,
         url="accessions:list",

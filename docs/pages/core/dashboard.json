@@ -70,7 +70,7 @@
         },
         {
           "label": "Announcements",
-          "description": "Announcements showing now for your account, newest first, each with its tone label, title and message. The Billing dashboard omits this panel."
+          "description": "Announcements showing now for your account, newest first, each with its tone label, title and message. Every role’s dashboard shows them."
         }
       ]
     },
@@ -331,7 +331,7 @@
         },
         {
           "label": "Final with no charges",
-          "description": "Opens accessions with a final report version and no charge line except credits. A missing price, a zero amount or a reversed charge is still a recorded charge. The tile shows the oldest final release."
+          "description": "Opens accessions first finalized on or after the first price list’s effective date with no charge line except credits. Earlier work is not counted. A missing price, a zero amount or a reversed charge is still a recorded charge. The tile shows the oldest final release."
         },
         {
           "label": "Ready charges without a billing contact",

@@ -1,6 +1,6 @@
 """The Billing counts describe the exact authorized rows behind them."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal as D
 from zoneinfo import ZoneInfo
 
@@ -8,7 +8,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from accessions.days import laboratory_date
+from accessions.days import laboratory_date, laboratory_today
 from accessions.services import correct_accession
 from accessions.specimen_models import RejectionReason
 from billing.models import InvoiceKind, Item
@@ -204,12 +204,26 @@ def test_final_without_charges_includes_credit_only_but_excludes_a_zero_charge(
         assert figure["oldest_at"] == (final.released_at if count else None)
         assert _listed(client, figure["url"]) == ([accession] if count else [])
 
-    check(1)
+    check(0)  # no price list yet: billing has not started
     price(clerk)
+    check(1)
     _adjust(clerk, accession, description="Allowance", amount=D("0.11"), kind=Item.CREDIT)
     check(1)
     _adjust(clerk, accession, description="Specimen handling", amount=D("0.00"))
     check(0)
+
+
+def test_final_without_charges_starts_at_the_first_price_list(
+    client, clerk, add, accession, releaser
+):
+    reason = RejectionReason.objects.create(code="LEAKED", label="Leaked")
+    add(decision="rejected", rejection_reason=reason.pk, rejection_note="Leaked in transit")
+    release(releaser, accession)
+    price(clerk, effective_on=laboratory_today() + timedelta(days=1))
+    client.force_login(clerk)
+    figure = _dashboard(client)["billing.final_no_charges"]
+    assert figure["count"] == 0 and figure["oldest_at"] is None
+    assert _listed(client, figure["url"]) == []
 
 
 def test_ready_panel_needs_both_of_its_lists(client, clerk, ready, monkeypatch):

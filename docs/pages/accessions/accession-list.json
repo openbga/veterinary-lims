@@ -70,7 +70,7 @@
         },
         {
           "label": "Billing charges",
-          "description": "Final with no charges keeps accessions with a final report version and no charge line except credits. A missing price, a zero amount or a reversed charge is still a recorded charge. Available to Billing staff and Administrators."
+          "description": "Final with no charges keeps accessions first finalized on or after the first price list’s effective date with no charge line except credits. A missing price, a zero amount or a reversed charge is still a recorded charge. Available to Billing staff and Administrators."
         },
         {
           "label": "Client organization",

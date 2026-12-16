@@ -87,7 +87,6 @@ class Dashboard:
     # Turnaround by section, the panel the turnaround item put on the dashboard: on every staff
     # role's page until a role's own item moves its counts (the bench dashboard's section rows).
     turnaround_panel: bool = True
-    announcements: bool = True
 
 
 # The roles whose own dashboard item is built, and what it moved off their page.
@@ -96,7 +95,7 @@ _BUILT = {
     "supervisor": {"recent_organizations": False, "turnaround_panel": False},
     "technologist": {"recent_organizations": False, "turnaround_panel": False},
     "pathologist": {"recent_organizations": False, "turnaround_panel": False},
-    "billing": {"recent_organizations": False, "turnaround_panel": False, "announcements": False},
+    "billing": {"recent_organizations": False, "turnaround_panel": False},
 }
 
 # In the order that picks a person's dashboard when they have not chosen one.
