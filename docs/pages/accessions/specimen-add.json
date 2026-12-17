@@ -153,6 +153,12 @@
           "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
         }
       ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "To record an existing pool, use Record pool on the accession. The animal or group list excludes pools."
+      ]
     }
   ],
   "sources": [

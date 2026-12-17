@@ -253,7 +253,8 @@ def get_accession(context, args):
     _staff(context)
     accession = _accession(args["number"])
     premises = accession.collection_premises
-    subjects = list(accession_subjects(accession))
+    # A pool mixes specimens of animals already listed; its specimen is listed with the others.
+    subjects = [subject for subject in accession_subjects(accession) if not subject.is_pool]
     specimens = list(accession_specimens(accession))
     orders = list(accession_orders(accession))
     parents = {specimen.pk: specimen.code for specimen in specimens}

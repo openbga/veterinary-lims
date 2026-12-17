@@ -170,11 +170,11 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
 
     # Take down only the empty migrations merging the catalog leaves (0015 joins 0009 and 0014,
     # 0016 joins 0010 to it, 0017 joins 0011, 0018 joins 0012): they would otherwise come down
-    # before the refusal. The accessions guard on its tip (0061, merging the many animals item into
-    # 0060, which merges the group subjects item into 0059, which merges the add-on tests item into
-    # 0058, merging amended reports 0052 and official forms 0057) refuses before the titre,
-    # calculation, critical limit and culture list migrations (catalog 0009 to 0012, results 0005
-    # to 0008) are reached.
+    # before the refusal. The accessions guard on its tip (0062, merging the pooled specimens item
+    # into 0061, which merges the many animals item into 0060, which merges the group subjects
+    # item into 0059, which merges the add-on tests item into 0058, merging amended reports 0052
+    # and official forms 0057) refuses before the titre, calculation, critical limit and culture
+    # list migrations (catalog 0009 to 0012, results 0005 to 0008) are reached.
     _migrate([("catalog", "0014_official_forms")])
     leaves = _leaf("catalog"), _leaf("accessions")
     assert {
@@ -188,6 +188,6 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
         == leaves
         == (
             "0014_official_forms",
-            "0061_merge_0053_many_animals_0060_merge",
+            "0062_merge_0054_pool_records_0061_merge",
         )
     )

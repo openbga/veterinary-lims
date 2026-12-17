@@ -218,6 +218,19 @@
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused, and an order that does not exist shows the page-not-found page. The facts and the history are read together, so they agree with each other. An order is never deleted: it is cancelled."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool",
+          "description": "The external identifier for this order. Open the specimen to check its members."
+        },
+        {
+          "label": "Pool member limit",
+          "description": "The laboratory’s maximum number of member records on the test revision ordered. Later changes to the test do not change this order."
+        }
+      ]
     }
   ],
   "sources": [
@@ -248,6 +261,7 @@
     "results/templates/results/_case_link.html",
     "referrals/panels.py",
     "referrals/templates/referrals/_order_panel.html",
-    "referrals/services.py"
+    "referrals/services.py",
+    "catalog/models.py"
   ]
 }

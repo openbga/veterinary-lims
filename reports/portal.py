@@ -30,7 +30,7 @@ from django.db.models.functions import Cast, Coalesce
 from django.db.models.lookups import Exact
 
 from accessions.days import laboratory_today, laboratory_zone
-from accessions.models import Accession, Status, Subject
+from accessions.models import Accession, Status, Subject, SubjectKind
 from accounts.grant_ends import in_force
 from accounts.models import User
 from clients.models import ClientSite, PortalAccess
@@ -167,6 +167,8 @@ def public_subjects(scope):
             | Q(public_number__isnull=False)
             | Q(group__isnull=False, public_group__isnull=False)
         )
+        # A pool mixes specimens of animals the list already names.
+        .exclude(kind=SubjectKind.POOL)
         .order_by("sequence")
     )
 

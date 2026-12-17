@@ -49,12 +49,14 @@ from results.selectors import accession_results
 
 from .case_records import signed_cases
 from .models import Kind, ReportedState
+from .pools import copy_pools
 
 # The copy's layout; a later change to what a version holds takes the next number, and the PDF
 # and the pages draw each version by its own.
 FORMAT = 1
 GROUP_FORMAT = 2  # Only copies with a group need the additional facts and specimen link.
 BULK_FORMAT = 3  # Many-animal receipts keep the submitted reference and original specimen.
+POOL_FORMAT = 4  # Each pool specimen refers to one ordered membership by subject place.
 DECIDED = (Decision.ACCEPTED, Decision.DEVIATION, Decision.REJECTED)
 
 
@@ -127,6 +129,8 @@ def _count(value):
 def _subjects(subjects):
     animals, groups = [], []
     for subject in subjects:
+        if subject.is_pool:
+            continue
         if subject.is_group:
             groups.append(
                 {
@@ -306,7 +310,7 @@ def read_accession(accession_id):
         has_demonstration_specimen |= specimen.is_demonstration
         entry = {
             "code": specimen.display_code,
-            ("group" if specimen.subject.is_group else "animal"): specimen.subject.sequence,
+            specimen.subject.kind: specimen.subject.sequence,
             "type": specimen.specimen_type.name,
             "collected_on": specimen.collection_date.isoformat(),
             "received_at": instant(accession.received_at),
@@ -332,8 +336,9 @@ def read_accession(accession_id):
         for animal in animals:
             if animal["place"] in references:
                 animal["receipt"] = references[animal["place"]]
+    pools = copy_pools(accession, subjects)
     content = {
-        "format": layout,
+        "format": POOL_FORMAT if pools else layout,
         "laboratory": _laboratory(),
         "accession": {
             "number": accession.number,
@@ -353,6 +358,7 @@ def read_accession(accession_id):
         "premises": _premises(accession, subjects),
         "animals": animals,
         **({"groups": groups} if groups else {}),
+        **({"pools": pools} if pools else {}),
         "specimens": specimens,
     }
     amendment_ready = False

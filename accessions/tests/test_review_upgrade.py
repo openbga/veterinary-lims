@@ -107,6 +107,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         tables_before = set(connection.introspection.table_names())
         accession_tables = {model._meta.db_table for model in ACCESSION_MODELS}
         accession_tables |= {"accessions_bulkreceipt", "accessions_bulkrow"}
+        accession_tables |= {"accessions_pool", "accessions_poolmember", "accessions_poolrevision"}
         assert accession_tables.isdisjoint(tables_before)
 
         with monkeypatch.context() as previous_release:

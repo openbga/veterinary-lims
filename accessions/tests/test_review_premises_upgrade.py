@@ -37,6 +37,7 @@ ACCESSIONS_PANEL = ("accessions", "0031_order_panel")  # the panels item
 ACCESSIONS_PANEL_RULES = ("accessions", "0032_order_panel_rules")
 ACCESSIONS_GROUPS = ("accessions", "0052_group_subjects")
 ACCESSIONS_MANY = ("accessions", "0053_many_animals")
+ACCESSIONS_POOLS = ("accessions", "0054_pool_records")
 ANIMAL_GROUPS = ("animals", "0006_animal_groups")
 ACCESSIONS_STATUSES = ("accessions", "0050_report_statuses")  # the release reports item
 ACCESSIONS_FORMS = ("accessions", "0057_official_forms")
@@ -87,6 +88,8 @@ ACCESSIONS_ADD_ON_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merg
 ACCESSIONS_GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
 # The many animals item (accessions 0053) joins them in 0061.
 ACCESSIONS_MANY_MERGE = ("accessions", "0061_merge_0053_many_animals_0060_merge")
+# The pooled specimens item (accessions 0054) joins them in 0062.
+ACCESSIONS_POOLS_MERGE = ("accessions", "0062_merge_0054_pool_records_0061_merge")
 # The group subjects item lets the database accept a count correction (reports 0021).
 REPORTS_GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 REPORTS_ADD_ON_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
@@ -318,6 +321,8 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        ACCESSIONS_POOLS,
+        ACCESSIONS_POOLS_MERGE,
         ACCESSIONS_MANY,
         ACCESSIONS_MANY_MERGE,
         DELIVERIES_MERGE,
@@ -431,6 +436,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_POOLS,
+        ACCESSIONS_POOLS_MERGE,
         ACCESSIONS_MANY,
         ACCESSIONS_MANY_MERGE,
         BILLING,
@@ -481,6 +488,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        ACCESSIONS_POOLS,
+        ACCESSIONS_POOLS_MERGE,
         ACCESSIONS_MANY,
         ACCESSIONS_MANY_MERGE,
         BILLING,

@@ -41,7 +41,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches the accession number, specimen code, the animal or group number or name, and the test's code or name."
+          "description": "Matches the accession number, specimen code, the animal or group number or name, and the test's code or name. Search also matches part of an external pool identifier."
         },
         {
           "label": "Returned to",
@@ -61,8 +61,8 @@
           "description": "The accession number. It opens the order's results."
         },
         {
-          "label": "Animal or group",
-          "description": "The animal or group and its species as recorded on the accession. An animal's name and species reflect corrections recorded on this accession."
+          "label": "Subject",
+          "description": "The animal or group and its species as recorded on the accession. An animal's name and species reflect corrections recorded on this accession. A pool shows the external identifier."
         },
         {
           "label": "Specimen",
@@ -107,6 +107,7 @@
     "results/urls.py",
     "results/corrections.py",
     "results/order_images.py",
-    "results/dashboard.py"
+    "results/dashboard.py",
+    "accessions/group_models.py"
   ]
 }

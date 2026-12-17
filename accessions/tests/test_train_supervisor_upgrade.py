@@ -90,6 +90,9 @@ GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
 # The many animals item (0053) follows the group subjects item; 0061 merges it with 0060.
 MANY = ("accessions", "0053_many_animals")
 MANY_MERGE = ("accessions", "0061_merge_0053_many_animals_0060_merge")
+# The pooled specimens item (0054) follows the many animals item; 0062 merges it with 0061.
+POOLS = ("accessions", "0054_pool_records")
+POOLS_MERGE = ("accessions", "0062_merge_0054_pool_records_0061_merge")
 # The group subjects item lets the database accept a count correction (reports 0021).
 GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 # The titre, calculation, critical limit and culture list items, reversed with catalog 0008, and
@@ -270,7 +273,12 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [MANY_MERGE]
+    assert graph.leaf_nodes("accessions") == [POOLS_MERGE]
+    assert {parent.key for parent in graph.node_map[POOLS_MERGE].parents} == {POOLS, MANY_MERGE}
+    assert {parent.key for parent in graph.node_map[POOLS].parents} == {
+        MANY,
+        ("accounts", "0001_initial"),
+    }
     assert {parent.key for parent in graph.node_map[MANY_MERGE].parents} == {MANY, GROUPS_MERGE}
     assert {parent.key for parent in graph.node_map[MANY].parents} == {GROUPS}
     assert graph.leaf_nodes("reports") == [GROUP_COUNTS]
@@ -356,6 +364,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             GROUPS_MERGE,
             MANY,
             MANY_MERGE,
+            POOLS,
+            POOLS_MERGE,
             # Billing's leaf sorts before the catalog's and needs the add-on tests item.
             JOBS,
             NOTICES,
@@ -415,7 +425,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         IntegrityError, match="Accession records or their history exist.*manage.py migrate"
     ):
         _reverse()
-    assert {AFTER, GROUPS, MANY} <= set(MigrationExecutor(connection).loader.applied_migrations)
+    assert {AFTER, GROUPS, MANY, POOLS} <= set(
+        MigrationExecutor(connection).loader.applied_migrations
+    )
     assert _index() == index
     assert rows(*models) == before_rows
     # The empty submissions, retention and custody apps came down before the accession guard

@@ -66,6 +66,7 @@ from .orders import (
     refuse_changing_what_was_reviewed,
     reviewed_facts,
 )
+from .pool_rules import IDENTITY, RELEASED, check_edit
 from .receipt_checks import RECEIPT_CHECKS
 from .specimen_models import (
     MAX_CONTAINERS,
@@ -484,6 +485,8 @@ def _subject_of(accession, subject_id):
     )
     if subject is None:
         raise ValidationError({"subject": SUBJECT_NOT_ON_ACCESSION})
+    if subject.is_pool and subject.specimens.exists():
+        raise ValidationError({"subject": IDENTITY})
     return subject
 
 
@@ -500,7 +503,7 @@ def audited(specimen):
         "code": specimen.code,
         "accession": specimen.accession.number,
         "subject": specimen.subject_id,
-        ("group" if specimen.subject.is_group else "animal"): specimen.subject.number,
+        specimen.subject.kind: specimen.subject.number,
         "specimen_type": specimen.specimen_type_id,
         "specimen_type_code": specimen.specimen_type.code,
         "specimen_type_name": specimen.specimen_type.name,
@@ -524,7 +527,7 @@ def audited(specimen):
 
 def _compared(specimen):
     state = audited(specimen)
-    state.pop("group" if specimen.subject.is_group else "animal")
+    state.pop(specimen.subject.kind)
     for name in ("decided_at", "decided_by", "specimen_type_code", "specimen_type_name"):
         state.pop(name)
     state.pop("rejection_reason_code")
@@ -730,6 +733,7 @@ def correct_specimen(
             stored_reason=stored_reason,
             stored_decision=stored_decision,
         )
+        check_edit(specimen, before)
         if _compared(specimen) == compared:
             raise ValidationError(NO_CHANGE)
         if (
@@ -810,6 +814,8 @@ def follow_accession_correction(*, actor, accession, before, reason):
     )
     for specimen in equal:
         specimen.accession = accession
+        if specimen.subject.is_pool and accession.is_reported:
+            raise ValidationError(RELEASED)
         stored = audited(specimen)
         specimen.collected_on = None
         specimen.revision += 1

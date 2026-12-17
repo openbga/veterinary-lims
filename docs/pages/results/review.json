@@ -187,6 +187,21 @@
         "When an accepted value matches an active condition set by the laboratory, acceptance also records that match. A return creates none. The same condition and result revision keep the first matching review and its target time. A new result revision needs its own match. Specimens marked as demonstrations can match only in the sealed demonstration.",
         "Only Laboratory supervisors and Administrators can open the matches and document prior notifications. Acceptance sends no notification to an authority and makes no decision about reporting obligations."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Check the membership version and member list shown with the result. Saving a review records which membership you saw. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
+      ]
     }
   ],
   "sources": [
@@ -223,6 +238,7 @@
     "results/cases.py",
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
-    "results/services.py"
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py"
   ]
 }

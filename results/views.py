@@ -156,6 +156,12 @@ def _subject_facts(order, lines):
     subject, specimen = order.specimen.subject, order.specimen
     collected_on = specimen.collection_date
     age = age_on(subject, collected_on)
+    if subject.is_pool:
+        from accessions.pool_selectors import membership
+
+        pool_revision = membership(subject.pool)
+    else:
+        pool_revision = None
     kinds = {line.component.kind for line in lines}
     return {
         "has_numeric": ResultKind.NUMERIC in kinds,
@@ -166,6 +172,7 @@ def _subject_facts(order, lines):
             else ""
         ),
         "subject": subject,
+        "pool_revision": pool_revision,
         "collected_on": collected_on,
         "age_days": None if age is None else age.days,
         "age_text": None if age is None else age.describe(),
@@ -792,6 +799,7 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__subject__amended_name__icontains=text)
             | Q(specimen__subject__group_snapshot__name__icontains=text)
             | Q(specimen__subject__group_snapshot__number__icontains=text)
+            | Q(specimen__subject__pool__reference__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
         )
@@ -838,7 +846,7 @@ def _worklist_page(request, reader, roles, section):
         filter_fields={"priority": "priority"},
         template="results/worklist.html",
         title=f"{section.name}: result entry",
-        placeholder="Accession, specimen, animal, group or test",
+        placeholder="Accession, specimen, animal, group, pool or test",
         inline=("priority", "deadline", "progress"),
         count_chips=WORKLIST_COUNTS,
         noun="orders",

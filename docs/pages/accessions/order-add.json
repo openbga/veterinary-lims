@@ -167,6 +167,12 @@
           "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again. Check the remaining specimen and tick the confirmation again when you return."
         }
       ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "The test must have a recorded pool member limit that covers this pool. An exception to the usual specimen or species rules does not override that limit. If membership changed while this page was open, check the current list and choose again."
+      ]
     }
   ],
   "sources": [
@@ -184,6 +190,7 @@
     "accessions/add_ons.py",
     "reports/add_ons.py",
     "accessions/tests/test_add_ons.py",
-    "billing/charges.py"
+    "billing/charges.py",
+    "accessions/pool_rules.py"
   ]
 }

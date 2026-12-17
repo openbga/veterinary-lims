@@ -275,6 +275,7 @@ def _search(queryset, cleaned):
             | Q(specimen__subject__amended_name__icontains=text)
             | Q(specimen__subject__group_snapshot__name__icontains=text)
             | Q(specimen__subject__group_snapshot__number__icontains=text)
+            | Q(specimen__subject__pool__reference__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
         )
@@ -334,7 +335,7 @@ def review_queue_page(request):
             default_sort="queue",
             template="results/review_queue.html",
             title="Review results",
-            placeholder="Accession, specimen, animal, group or test",
+            placeholder="Accession, specimen, animal, group, pool or test",
             inline=("reviewer", "priority"),
         )
 
@@ -356,6 +357,6 @@ def returned_page(request):
             default_sort="queue",
             template="results/returned.html",
             title="Returned results",
-            placeholder="Accession, specimen, animal, group or test",
+            placeholder="Accession, specimen, animal, group, pool or test",
             inline=("entrant", "priority"),
         )

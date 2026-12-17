@@ -92,6 +92,7 @@ def _test_state(test):
             cls=DjangoJSONEncoder,
         )
     )
+    state["pool_member_limit"] = test.pool_member_limit
     state["official_form"] = test.official_form
     state["species"] = sorted(test.species.values_list("pk", flat=True))
     state["specimen_types"] = sorted(test.specimen_types.values_list("pk", flat=True))
@@ -205,6 +206,7 @@ def create_test(
     specimen_types,
     species=(),
     turnaround="",
+    pool_member_limit=None,
     submitter_note="",
     official_form=None,
     components=(),
@@ -276,7 +278,14 @@ def create_test(
                 }
             ) from exc
     reason = (reason or "").strip()
-    revision = freeze(test, actor=actor, reason=reason, held=held, official_form=official_form)
+    revision = freeze(
+        test,
+        actor=actor,
+        reason=reason,
+        held=held,
+        pool_member_limit=pool_member_limit,
+        official_form=official_form,
+    )
     test.revision_made = revision
     record_event(
         actor=actor,
@@ -333,6 +342,8 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
     _strip_test(test)
     test.full_clean()
     after = {**_test_state(test), **{name: _ids(chosen) for name, chosen in lists.items()}}
+    if "pool_member_limit" in data:
+        after["pool_member_limit"] = data["pool_member_limit"]
     if "official_form" in data:
         after["official_form"] = policy(data["official_form"])
     changed = {name for name in after if after[name] != before.get(name)}
@@ -350,7 +361,12 @@ def update_test(*, actor, test_id, expected_revision, reason, **data):
         None
         if changed == {"is_active"}
         else freeze(
-            test, actor=actor, reason=reason, held=held, official_form=after["official_form"]
+            test,
+            actor=actor,
+            reason=reason,
+            held=held,
+            pool_member_limit=after["pool_member_limit"],
+            official_form=after["official_form"],
         )
     )
     test.revision_made = revision

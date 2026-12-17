@@ -76,7 +76,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number, the specimen identifier, the animal or group number or name, or the test's code or name as the order shows them (the revision ordered), ignoring capitals."
+          "description": "Matches part of the accession number, the specimen identifier, the animal or group number or name, or the test's code or name as the order shows them (the revision ordered), ignoring capitals. Search also matches part of an external pool identifier."
         },
         {
           "label": "Priority",
@@ -104,8 +104,8 @@
           "description": "The accession number; it opens the order's results."
         },
         {
-          "label": "Animal or group",
-          "description": "The animal or group and its species as recorded on the accession. Group details stay as received. An animal's name and species reflect corrections on this accession."
+          "label": "Subject",
+          "description": "The animal or group and its species as recorded on the accession. Group details stay as received. An animal's name and species reflect corrections on this accession. A pool shows the external identifier."
         },
         {
           "label": "Specimen",
@@ -173,6 +173,7 @@
     "reports/amendments.py",
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
-    "results/services.py"
+    "results/services.py",
+    "accessions/group_models.py"
   ]
 }

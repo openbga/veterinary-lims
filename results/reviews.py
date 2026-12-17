@@ -287,6 +287,11 @@ def review_order(
                 "review": review.number,
                 "reviewed_at": now.isoformat(),
                 **({"sign_off": signature.pk} if signature else {}),
+                **(
+                    {"pool_membership": order.specimen.subject.pool.revisions.latest("number").pk}
+                    if order.specimen.subject.is_pool
+                    else {}
+                ),
             },
         )
         if accepted:

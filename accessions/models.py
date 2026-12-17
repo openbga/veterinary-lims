@@ -77,6 +77,7 @@ class SubjectKind(models.TextChoices):
 
     ANIMAL = "animal", "Animal"
     GROUP = "group", "Group"
+    POOL = "pool", "Pool"
 
 
 class AccessionCounter(Counter):
@@ -475,4 +476,5 @@ class Subject(GroupSubjectFields):
 from .bulk_models import BulkReceipt, BulkRow  # noqa: E402, F401
 from .official_models import OfficialDeclaration, OfficialOrder  # noqa: E402, F401
 from .order_models import OrderedTest  # noqa: E402, F401
+from .pool_models import Pool, PoolMember, PoolRevision  # noqa: E402, F401
 from .specimen_models import RejectionReason, Specimen  # noqa: E402, F401

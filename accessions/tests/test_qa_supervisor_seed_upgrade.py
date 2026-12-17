@@ -39,7 +39,8 @@ BEFORE = ("accessions", "0032_order_panel_rules")
 # The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
 # The group subjects item (0052) follows 0051; 0060 merges it with 0059 and carries the guard.
 # The many animals item (0053) follows 0052; 0061 merges it with 0060 and carries the guard too.
-AFTER = "0061_merge_0053_many_animals_0060_merge"
+# The pooled specimens item (0054) follows 0053; 0062 merges it with 0061 and carries the guard.
+AFTER = "0062_merge_0054_pool_records_0061_merge"
 # Tables of later items that the upgrade creates empty, besides those of reviews and reports.
 LATER_EMPTY = {
     **EMPTY_SUBMISSION_TABLES,

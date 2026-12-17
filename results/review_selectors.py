@@ -104,7 +104,9 @@ def _flagged():
 
 
 def _live(queryset):
-    return queryset.exclude(accession__status=Status.CANCELLED)
+    return queryset.exclude(accession__status=Status.CANCELLED).select_related(
+        "specimen__subject__pool"
+    )
 
 
 def urgency():

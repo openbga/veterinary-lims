@@ -44,7 +44,8 @@
     "A version never changes. A replaced one is kept as it was released and says which version replaced it.",
     "Each download is an access record: who and when.",
     "The SHA-256 shown is the checksum of the PDF as released: a copy with another checksum is not this version.",
-    "An amended report can still be preliminary if other work is pending. Each version keeps its own report number, date and PDF."
+    "An amended report can still be preliminary if other work is pending. Each version keeps its own report number, date and PDF.",
+    "Releasing a report locks all pool membership lists on the accession. The released copy keeps its member references."
   ],
   "sections": [
     {
@@ -155,6 +156,23 @@
       "paragraphs": [
         "Every staff role. Portal accounts and staff with no role are refused."
       ]
+    },
+    {
+      "title": "Pool membership",
+      "items": [
+        {
+          "label": "Pool",
+          "description": "The external identifier, species and membership version. The pool result appears once, separate from individual results."
+        },
+        {
+          "label": "Member specimen",
+          "description": "Each member specimen with its animal number, in the supplied order. Reference at receipt appears only for the exact original specimen and animal."
+        },
+        {
+          "label": "Subject",
+          "description": "In a report with pools, the specimen list identifies each animal, group or pool."
+        }
+      ]
     }
   ],
   "sources": [
@@ -179,6 +197,7 @@
     "reports/case_records.py",
     "referrals/evidence.py",
     "referrals/services.py",
-    "reports/bulk.py"
+    "reports/bulk.py",
+    "reports/pools.py"
   ]
 }

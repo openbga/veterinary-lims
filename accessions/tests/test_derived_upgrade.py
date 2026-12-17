@@ -18,7 +18,7 @@ DERIVED = ("accessions", "0030_derived_specimens")
 # The amended reports item (0052) and the official forms item (0057) both follow 0051. Their merge
 # carries the same guard, so it refuses first and the app stays whole.
 # The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
-LEAF = "0061_merge_0053_many_animals_0060_merge"
+LEAF = "0062_merge_0054_pool_records_0061_merge"
 
 
 def specimen_schema():
@@ -56,16 +56,18 @@ def test_a_derived_record_refuses_reverse_before_any_change(specimen):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-10:] == [
+    assert applied()[-12:] == [
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
         "0052_group_subjects",
         "0053_add_on_tests",
         "0053_many_animals",
+        "0054_pool_records",
         "0057_official_forms",
         "0058_merge_0052_amended_reports_0057_official_forms",
         "0059_merge_0053_add_on_tests_0058_merge",
         "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
         LEAF,
     ]
     assert Specimen.objects.get(pk=made.pk).parent_id == specimen.pk
@@ -83,15 +85,17 @@ def test_specimen_history_without_any_specimens_refuses_reverse(cs):
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([BEFORE])
     assert specimen_schema() == before
-    assert applied()[-10:] == [
+    assert applied()[-12:] == [
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
         "0052_group_subjects",
         "0053_add_on_tests",
         "0053_many_animals",
+        "0054_pool_records",
         "0057_official_forms",
         "0058_merge_0052_amended_reports_0057_official_forms",
         "0059_merge_0053_add_on_tests_0058_merge",
         "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
         LEAF,
     ]

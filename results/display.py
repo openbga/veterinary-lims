@@ -151,6 +151,8 @@ def judgement_note(values, subject=None):
         mark = " (demonstration settings)" if values.titre_is_demo else ""
         return f"{label} ({values.titre_species}){mark}"
     if values.judgement == Judgement.NO_INTERVAL:
+        if subject is not None and subject.is_pool:
+            return "No individual reference interval applies to this pool."
         if subject is not None and subject.is_group:
             return "No reference interval matches this group."
         return "No reference interval matches this animal."

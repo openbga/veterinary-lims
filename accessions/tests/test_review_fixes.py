@@ -766,8 +766,10 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
     ]
     assert plan == [
         ("reports", "0021_group_count_corrections"),  # the group count corrections it allows
+        ("accessions", "0062_merge_0054_pool_records_0061_merge"),  # joins the pool records item
         ("accessions", "0061_merge_0053_many_animals_0060_merge"),  # joins the many-animals item
         ("accessions", "0060_merge_0052_group_subjects_0059_merge"),  # joins the groups item
+        ("accessions", "0054_pool_records"),
         ("accessions", "0053_many_animals"),
         ("accessions", "0052_group_subjects"),
         ("animals", "0006_animal_groups"),
