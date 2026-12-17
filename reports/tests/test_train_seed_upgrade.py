@@ -139,6 +139,9 @@ DELIVERIES = ("reports", "0006_report_recipients")
 DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 # The group subjects item lets the database accept a count correction (reports 0021).
 GROUP_COUNTS = ("reports", "0021_group_count_corrections")
+# The price lists and invoices items build on the add-on tests rule (reports 0005).
+BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
 # The referrals item wraps the correction rule after the reports migrations up to 0008.
 REFERRALS = ("referrals", "0001_referral_laboratories")
 NO_REPORTS = ("reports", None)
@@ -518,6 +521,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         NARRATIVE_MERGE,
         IMAGES_MERGE,
         CASES_MERGE,
+        DELIVERIES_MERGE,
+        GROUP_COUNTS,
     }
     reports_first = {
         REPORT_AMEND,
@@ -701,6 +706,10 @@ def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
 BEFORE_INPUTS = (
     (REPORT_AMEND, CRITICAL_RESULTS, CRITICAL_LIMITS),
     (
+        # Billing's leaf sorts before the catalog's and needs the add-on tests rule.
+        ADD_ONS,
+        BILLING,
+        INVOICES,
         CRITICAL_MERGE,
         CULTURE_LISTS,
         CULTURE_MERGE,
@@ -713,7 +722,6 @@ BEFORE_INPUTS = (
         REPORT_FINDINGS,
         REPORT_NARRATIVE,
         REPORT_IMAGES,
-        ADD_ONS,
         REFERRALS,
         REPORTS_LEAF,
         ADD_ONS_MERGE,
@@ -723,6 +731,9 @@ BEFORE_INPUTS = (
         RESULTS_CASES,
         REPORT_CASES,
         CASES_MERGE,
+        DELIVERIES,
+        DELIVERIES_MERGE,
+        GROUP_COUNTS,
         RESULTS_LEAF,
     ),
 )
