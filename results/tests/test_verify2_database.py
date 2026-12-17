@@ -33,9 +33,11 @@ def test_judged_result_survives_installing_the_rules(tech, sup, order, dog, gram
                 and rule["foreign_key"] == ("catalog_referenceinterval", "id")
                 for rule in constraints.values()
             )
+        # Leaving the referral register out resets the model caches the helper adjusts, so it
+        # wraps the helper.
+        with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}), before_titre_results():
+            enter(tech, order, {"ALB": "4.0"})
         with before_titre_results():
-            with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}):
-                enter(tech, order, {"ALB": "4.0"})
             result = Result.objects.get(order=order, component=component)
             expected = (interval.pk, "judged", "low")
             for model in (Result, ResultRevision):

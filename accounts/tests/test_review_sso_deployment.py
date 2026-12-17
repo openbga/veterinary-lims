@@ -446,10 +446,10 @@ def test_demo_reset_checks_sso_migration_and_reseeds_without_a_provider(disabled
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
     # The report examples include an amendment, whose rules refuse to be unapplied while it
     # exists. Unapplying the sign-on migration takes the report migrations with it, so this
-    # test seeds the demonstration without them.
-    monkeypatch.setattr(
-        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "reports")
-    )
+    # test seeds the demonstration without them. The referral register keeps its history and
+    # refuses in the same way, so its examples are left out too.
+    kept = tuple(app for app in seeding.SEED_APPS if app not in ("reports", "referrals"))
+    monkeypatch.setattr(seeding, "SEED_APPS", kept)
     # So do the culture findings and narrative examples, whose rules refuse while they exist.
     monkeypatch.setattr("results.finding_seed.seed_findings", lambda *args, **kwargs: None)
     monkeypatch.setattr("results.narrative_seed.seed_narrative", lambda *args, **kwargs: None)
