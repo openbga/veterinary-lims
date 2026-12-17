@@ -69,7 +69,7 @@
         },
         {
           "label": "Email",
-          "description": "Required, a valid address, unique among accounts. This is the account's sign-in and recovery address. It is not a client contact. Creating an account sends no invitation or verification email."
+          "description": "Required, a valid address, unique among accounts. This is the account's sign-in and recovery address. Portal accounts also receive report emails here for submissions they may read, unless they turn them off in Preferences. A change of address does not forward waiting notices. Client contacts have separate addresses. Creating an account sends no invitation or verification email."
         },
         {
           "label": "Password-based authentication",
@@ -249,6 +249,8 @@
     "templates/admin/includes/confirm_identity.html",
     "config/settings.py",
     "accounts/single_sign_on.py",
-    "templates/admin/accounts/user/single_sign_on.html"
+    "templates/admin/accounts/user/single_sign_on.html",
+    "reports/notices.py",
+    "reports/portal.py"
   ]
 }

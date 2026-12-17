@@ -260,7 +260,8 @@ def test_official_identifiers_keep_repeated_spaces(page: Page, demo, paperwork, 
     native = dialog.locator(f"select[name=other_tests] option[value='{test.pk}']")
     assert label in native.evaluate("option => option.text").replace("\xa0", " ")
     pick(field(dialog, "Other tests, outside the catalog's rule"), str(test.pk))
-    selected = dialog.locator(".ts-control .item")
+    # The add-on item's request channel is another choice list in the same dialog.
+    selected = dialog.locator(f".ts-control .item[data-value='{test.pk}']")
     assert label in selected.inner_text().replace("\xa0", " ")
     fits(page, view)
     for route in ("accessions:order-panel", "accessions:order-add"):

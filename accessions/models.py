@@ -3,9 +3,10 @@
 An accession (Accession) names who sent it (the submitting organization, its site and
 veterinarian), whose animals they are (an owner or producer organization, or a name as text),
 who pays (bill_to), why the work is asked for, when the specimens were collected and when, how
-and by whom they were received. Its animals are its subjects (Subject): each keeps a copy of the
+and by whom they were received. It names one or more subjects. An animal keeps a copy of the
 animal's species, breed, sex and age at collection as they were when the accession was received,
-so a later change to the animal never changes what the accession recorded.
+so a later change to the animal never changes what the accession recorded. A group keeps a
+copy of its identity, species and premises, and the counts for this submission.
 
 Numbers come from accessions.numbering: a year's counter (AccessionCounter, core.numbering) and
 the prefix the administrator sets (AccessionSettings). A number is never given twice; a cancelled
@@ -23,6 +24,7 @@ from animals.vocabulary import Age, AgeUnit, Sex, age_at
 from core.blank_text import NOT_BLANK_PATTERN
 from core.numbering import Counter
 
+from .group_models import GROUP_CONSTRAINTS, GroupSubjectFields
 from .numbering import NUMBER_PATTERN, PREFIX_PATTERN
 
 # Said beside every free-text field whose wording the change history keeps as written.
@@ -66,13 +68,16 @@ class Status(models.TextChoices):
     IN_PROGRESS = "in_progress", "In progress"
     PRELIMINARY = "preliminary", "Preliminary"
     FINAL = "final", "Final"
+    AMENDED = "amended", "Amended"
     CANCELLED = "cancelled", "Cancelled"
 
 
 class SubjectKind(models.TextChoices):
-    """What an accession's subject is. Groups of animals (herds, flocks, pens) come later."""
+    """What an accession's subject is."""
 
     ANIMAL = "animal", "Animal"
+    GROUP = "group", "Group"
+    POOL = "pool", "Pool"
 
 
 class AccessionCounter(Counter):
@@ -304,9 +309,8 @@ class Accession(models.Model):
 
     @property
     def is_reported(self):
-        """Whether a report version of it is released (Preliminary or Final): it is then not
-        cancelled."""
-        return self.status in (Status.PRELIMINARY, Status.FINAL)
+        """A released preliminary, final or amended version rules out cancellation."""
+        return self.status in (Status.PRELIMINARY, Status.FINAL, Status.AMENDED)
 
     @property
     def owner_shown(self):
@@ -314,8 +318,9 @@ class Accession(models.Model):
         return self.owner.name if self.owner_id else self.owner_name
 
 
-class Subject(models.Model):
-    """An animal on an accession, with a copy of its species, breed, sex and the basis of its age
+class Subject(GroupSubjectFields):
+    """One animal or group at receipt. A group keeps its own identification, premises and counts.
+    An animal keeps a copy of its species, breed, sex and the basis of its age
     (its date of birth, or the estimated age, unit and the day it was given) as the animal's record
     gave them when the accession was received, and the age at collection worked from that basis
     (age_at_collection). The copy stays as it was when the animal's record changes later; a
@@ -333,12 +338,14 @@ class Subject(models.Model):
         blank=True,
         related_name="subjects",
     )
+    # Null keeps the existing name lookup. An amendment can also deliberately clear a name.
+    amended_name = models.CharField(max_length=80, null=True, editable=False)
     species = models.ForeignKey("animals.Species", on_delete=models.PROTECT, related_name="+")
     breed = models.ForeignKey(
         "animals.Breed", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
     )
     breed_text = models.CharField("Breed as written", max_length=80, blank=True)
-    sex = models.CharField(max_length=20, choices=Sex.choices)
+    sex = models.CharField(max_length=20, choices=Sex.choices, blank=True)
     birth_date = models.DateField("Date of birth", null=True, blank=True)
     estimated_age_value = models.DecimalField(
         "Estimated age", max_digits=6, decimal_places=2, null=True, blank=True
@@ -379,9 +386,7 @@ class Subject(models.Model):
                 name="accession_subject_animal_named",
                 violation_error_message="An animal subject names its animal.",
             ),
-            models.CheckConstraint(
-                condition=Q(sex__in=Sex.values), name="accession_subject_sex_value"
-            ),
+            *GROUP_CONSTRAINTS,
             models.CheckConstraint(
                 condition=Q(breed__isnull=True) | Q(breed_text=""),
                 name="accession_subject_breed_one_way",
@@ -414,6 +419,16 @@ class Subject(models.Model):
 
     def __str__(self):
         return f"{self.accession_id}/{self.sequence}"
+
+    @property
+    def animal_name(self):
+        if self.amended_name is not None:
+            return self.amended_name
+        return self.animal.name if self.animal_id else ""
+
+    @property
+    def animal_label(self):
+        return self.animal_name or (self.animal.number if self.animal_id else "")
 
     @property
     def breed_shown(self):
@@ -458,6 +473,8 @@ class Subject(models.Model):
 
 # Specimens and the laboratory's rejection reasons (the specimens item), and the tests ordered on
 # them (the order tests item).
+from .bulk_models import BulkReceipt, BulkRow  # noqa: E402, F401
 from .official_models import OfficialDeclaration, OfficialOrder  # noqa: E402, F401
 from .order_models import OrderedTest  # noqa: E402, F401
+from .pool_models import Pool, PoolMember, PoolRevision  # noqa: E402, F401
 from .specimen_models import RejectionReason, Specimen  # noqa: E402, F401

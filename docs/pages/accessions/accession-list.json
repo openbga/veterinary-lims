@@ -4,13 +4,13 @@
     "accessions:list"
   ],
   "title": "Accessions",
-  "purpose": "Find the submissions the laboratory has received by number, the client's reference or an animal, and open one to see its animals and history.",
-  "summary": "Every submission the laboratory has received, newest first, each with its accession number. Search by number, client's reference or animal, then open one. Client services staff receive new ones here.",
+  "purpose": "Find the submissions the laboratory has received by number, the client's reference, an animal or a group, and open the submission’s history.",
+  "summary": "Every submission the laboratory has received, newest first, each with its accession number. Search by number, client's reference, animal or group, then open one. Client services staff receive new ones here.",
   "tasks": [
     {
       "title": "Find an accession",
       "steps": [
-        "Type an accession number, the client's reference, or an animal's name, number or identifier in [[Search]] and select [[Apply]].",
+        "Type an accession number, the client's reference, an animal’s name, number or identifier, or a group’s name or number in [[Search]] and select [[Apply]].",
         "Select the accession number to open it."
       ]
     },
@@ -18,7 +18,7 @@
       "title": "Receive a submission",
       "steps": [
         "Select [[Receive accession]], choose the submitting organization and select [[Continue]].",
-        "Fill in the details and the animals, then select [[Receive accession]]. The accession gets its number then."
+        "Fill in the details and choose the animals or group, then select [[Receive accession]]. The accession gets its number then."
       ]
     },
     {
@@ -45,7 +45,8 @@
     "Every staff role can read this list. Only Client services staff, Laboratory supervisors and Administrators see [[Receive accession]]; only Administrators see [[Accession numbers]].",
     "Portal accounts and accounts without a laboratory role are refused. The portal does not show accessions yet.",
     "A cancelled accession stays in the list with its number. The number is never given to another accession.",
-    "Search finds an animal's identifier however it was spaced or hyphenated, and finds the accessions that animal is on."
+    "Search finds an animal's identifier however it was spaced or hyphenated, and finds the accessions that animal is on.",
+    "A test accepted again after a correction appears in Reviewed, not yet released until a new version includes that review."
   ],
   "sections": [
     {
@@ -53,11 +54,11 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For an animal's own identifiers (microchips, tags) only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. Search also finds an accession, or an accession whose animal, carries a number from another system (a practice's visit or requisition number, a referral laboratory's number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex - 922 but not EX922. An accession is listed once however many animals match."
+          "description": "Matches part of the accession number or of the client's reference, ignoring capitals, or part of the name, number or any identifier (active or inactive) of an animal on the accession. For an animal's own identifiers (microchips, tags) only the letters and digits count, so 840003456789012 finds 840 003 456 789 012. A group matches by its name or number at receipt. Search also finds an accession, or an accession whose animal, carries a number from another system (a practice's visit or requisition number, a referral laboratory's number): there capitals and spaces are ignored but punctuation counts, so EX-922 finds EX-922 and ex - 922 but not EX922. An accession is listed once however many animals match. A name corrected on this accession is searchable too. Search also matches part of an external pool identifier."
         },
         {
           "label": "Status",
-          "description": "Shown next to the search: Any status, Received, In progress, Preliminary, Final or Cancelled."
+          "description": "Any status, Received, In progress, Preliminary, Final, Amended or Cancelled."
         },
         {
           "label": "Priority",
@@ -65,7 +66,11 @@
         },
         {
           "label": "More filters",
-          "description": "Opens Client organization, Cancelled, Specimens, Received from, Received to and Report."
+          "description": "Opens Client organization, Cancelled, Specimens, Received from, Received to and Report. Billing staff and Administrators also see Billing charges."
+        },
+        {
+          "label": "Billing charges",
+          "description": "Final with no charges keeps accessions first finalized on or after the first price list’s effective date with no charge line except credits. A missing price, a zero amount or a reversed charge is still a recorded charge. Available to Billing staff and Administrators."
         },
         {
           "label": "Client organization",
@@ -85,7 +90,7 @@
         },
         {
           "label": "Report",
-          "description": "Any report, or Reviewed, not yet released: accessions that are not cancelled with a reviewed test that no released report version reports as reviewed, such as a test reviewed after the last preliminary version. The dashboards count the same accessions."
+          "description": "Reviewed, not yet released finds active accessions with a test whose latest acceptance is absent from all released versions. A new review of a previously reported order counts too. The dashboard uses the same rule."
         },
         {
           "label": "Receive accession",
@@ -117,8 +122,8 @@
           "description": "The organization that sent the submission. It never changes. Sortable."
         },
         {
-          "label": "Animals",
-          "description": "Each animal on the accession, by name or number, with its species, one per line. A dash when there is none. Not sortable."
+          "label": "Subjects",
+          "description": "Each animal, group or pool on the accession with its species, one per line. Pools show the external identifier. A dash when there is none. Not sortable."
         },
         {
           "label": "Client's reference",
@@ -134,7 +139,7 @@
         },
         {
           "label": "Status",
-          "description": "Received, In progress, Preliminary, Final or Cancelled. An accession stays Received while tests are ordered, shows In progress once one of its orders has results, Preliminary once a report version is released while the accession is not covered by a final one, and Final once a final version is released (a test ordered after it makes it Preliminary again until a version reports it). Sortable."
+          "description": "Received or In progress before release, Preliminary with pending work, Final after final release, Amended after an amended final report, or Cancelled. Ordering more work after final release returns the status to Preliminary. Sortable."
         }
       ]
     },
@@ -181,6 +186,8 @@
     "accessions/permissions.py",
     "accessions/templates/accessions/accession_list.html",
     "accessions/templates/accessions/_status.html",
-    "reports/selectors.py"
+    "reports/selectors.py",
+    "billing/dashboard_filters.py",
+    "accessions/group_models.py"
   ]
 }

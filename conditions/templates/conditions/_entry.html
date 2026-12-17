@@ -1,0 +1,5 @@
+{% if entry.notified_at %}
+  <div>{{ entry.notified_by }} notified {{ entry.person }} at {{ entry.authority }} via {{ entry.channel }} · {{ entry.notified_at|date:"Y-m-d H:i T" }}</div>
+  <div>Case class · {{ entry.case_class }}</div>
+  <div>Follow-up · {{ entry.follow_up|linebreaksbr }}</div>
+{% endif %}

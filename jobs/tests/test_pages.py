@@ -92,7 +92,12 @@ def test_never_run_notice_and_every_job_listed(signed_in):
     assert STALE_NOTICE not in text
     for label in ("Send email notices", "Remove kept typing"):
         assert label in text
-    assert [job.label for job in JOBS] == ["Send email notices", "Remove kept typing"]
+    assert [job.label for job in JOBS] == [
+        "Send email notices",
+        "Remove kept typing",
+        "Close monthly indicators",
+    ]
+    assert "Close monthly indicators" in text
     assert text.count("Never") >= len(JOBS)
 
 
@@ -162,8 +167,10 @@ def notice(clinic, recipient, **extra):
 
 def test_event_labels_cover_every_notice_event():
     from accounts.security_notices import PRECEDENCE
+    from reports.notices import READY
 
-    assert set(views.EVENT_LABELS) == set(PRECEDENCE)
+    assert set(views.EVENT_LABELS) == {*PRECEDENCE, READY}
+    assert views.EVENT_LABELS[READY] == "Report ready"
 
 
 def test_nothing_needs_attention_is_an_empty_state(signed_in):
@@ -269,3 +276,39 @@ def test_a_recipient_whose_name_is_an_address_is_not_shown_as_one(make_user):
     assert views.recipient_label(person) == f"Account {person.pk}"
     named = make_user("plain_name", first_name="Robin", last_name="Lead")
     assert views.recipient_label(named) == "Robin Lead"
+
+
+def test_recent_unsent_report_notices_by_reason_do_not_hide_failures_or_name_people(
+    signed_in,
+    clinic,
+    clinic_portal,
+):
+    from jobs.models import NotSentReason
+    from reports.notices import READY, TOPIC
+
+    def report(status, reason="", recipient=None):
+        return notice(
+            clinic,
+            recipient,
+            status=status,
+            topic=TOPIC,
+            events=[READY],
+            not_sent_reason=reason,
+            attempts=1 if status == NoticeStatus.FAILED else 0,
+        )
+
+    report(NoticeStatus.NOT_SENT, NotSentReason.MAIL_OFF)
+    report(NoticeStatus.NOT_SENT, NotSentReason.MAIL_OFF, clinic_portal)
+    report(NoticeStatus.NOT_SENT, NotSentReason.NO_LONGER_APPLIES)
+    old = report(NoticeStatus.NOT_SENT, NotSentReason.NO_LONGER_APPLIES)
+    Notice.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=8))
+    report(NoticeStatus.FAILED)
+    response = signed_in.get(reverse(OVERVIEW))
+    text = page_text(response)
+    assert "Report ready Not sent" in text
+    assert "2 in the last 7 days · Email is off on this deployment" in text
+    assert "1 in the last 7 days · No longer applies" in text
+    assert "Report notice" in text and "Report ready Failed" in text
+    assert len(response.context["notices"]) == 1
+    for secret in (clinic_portal.username, clinic_portal.email, clinic.account_number):
+        assert secret not in text

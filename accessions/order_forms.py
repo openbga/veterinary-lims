@@ -1,7 +1,7 @@
 """Forms of the order pages: order tests on a specimen, order a panel on one (OrderPanelForm,
 whose claim works as this one's), cancel an order, and filter a section's worklist.
 
-The order form offers, as boxes to tick, the tests the catalog offers for the animal's species and
+The order form offers, as boxes to tick, the tests the catalog offers for the recorded species and
 the specimen's type (accessions.order_selectors.offered_tests), and in a second list the other
 active tests, which need a reason. Tests already ordered on the specimen, and tests of a retired
 section, are not offered.
@@ -9,7 +9,7 @@ section, are not offered.
 What it shows and what it claims come from one reading (rule 30): the page calls `offer()` inside
 the reading it draws in (core.concurrency.one_reading), with the specimen read in that reading,
 and the claim is worked out from the very tests drawn. The claim (`shown`, signed) holds the
-specimen's revision and the revision number of every test offered. `expected_revision` carries a
+specimen's revision, every offered test revision and the add-on state. `expected_revision` carries a
 digest of that claim (claim_digest), which is what the form names as its `kept_revision`
 (accounts.kept): typing given back after a session limit keeps the digest of the claim it was
 typed against, while the page drawn again signs the claim of the records as they stand. If the
@@ -21,10 +21,12 @@ what was typed kept; drawn again, the page carries the claim of what it shows th
 """
 
 import json
+import re
 
 from django import forms
 from django.core import signing
 from django.db.models import Exists, OuterRef
+from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from django.utils.html import format_html
 
@@ -41,10 +43,20 @@ from core.forms import (
 )
 from core.ids import whole_number
 
+from .add_ons import AMENDMENT_OPEN, CONFIRM, ONLY_ADD_ON, REQUESTER_MAX, AddOn, add_on_state
+from .days import laboratory_zone
+from .forms import ReceivedAtField
 from .models import PERSON_NOTE, Priority
 from .official import current_forms
-from .order_models import NARRATIVE_MAX, OrderedTest, OrderStatus, RequestedBy
+from .order_models import (
+    NARRATIVE_MAX,
+    OrderedTest,
+    OrderStatus,
+    RequestChannel,
+    RequestedBy,
+)
 from .order_selectors import active_test_ids, offered_tests
+from .pool_rules import allows_members
 
 SHOWN_SALT = "accessions.order-form.shown"
 SHOWN_STALE = (
@@ -52,7 +64,7 @@ SHOWN_STALE = (
     "choices as they are now and save again; nothing was saved."
 )
 NONE_OFFERED = (
-    "The catalog offers no other test for this animal's species that accepts this specimen type. "
+    "The catalog offers no other test for this species that accepts this specimen type. "
     "Choose from the other tests below, with a reason."
 )
 DIGEST_MAX = 2_147_483_647  # what a kept copy stores as a revision (accounts.kept.REVISION_MAX)
@@ -113,26 +125,170 @@ class TestChoices(forms.ModelMultipleChoiceField):
         return f"{test.name} ({test.code}) · {test.section.name}"
 
 
-class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
-    """Order tests on `specimen` (with its accession and subject read along). Call offer() with
-    the specimen as read in the page's reading before drawing the form."""
+ORDER_GROUPS = (
+    ("Order", (("priority", "col-md-6"), ("requested_by", "col-md-6"))),
+    (
+        "For add-ons only",
+        (
+            ("requester", "col-md-6"),
+            ("channel", "col-md-6"),
+            ("requested_at", "col-md-6"),
+            ("sufficient", "col-12"),
+        ),
+    ),
+)
+
+
+class RequestTimeField(ReceivedAtField):
+    """The laboratory wall clock, with the receipt form's repeated-hour rule.
+    Reject date-only, offset and malformed input even on a direct POST.
+    """
+
+    def to_python(self, value):
+        if value and not re.fullmatch(r"\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d)?", str(value)):
+            raise forms.ValidationError("Enter the date and time as YYYY-MM-DD HH:MM:SS.")
+        with timezone.override(laboratory_zone()):
+            return super().to_python(value)
+
+
+def disable_add_on(widget):
+    """Keep the standard RadioSelect so that accounts.kept restores ordinary choices."""
+    create = widget.create_option
+
+    def create_option(name, value, *args, **kwargs):
+        option = create(name, value, *args, **kwargs)
+        if value == RequestedBy.ADD_ON:
+            option["attrs"]["disabled"] = True
+        return option
+
+    widget.create_option = create_option
+
+
+class OrderForm(GroupedForm, StyledForm, forms.Form):
+    """The same request and attestation apply to every test selected together."""
 
     kept_revision = "expected_revision"
+    never_kept_fields = ("sufficient",)
+
+    priority = forms.ChoiceField(
+        label="Priority",
+        choices=Priority.choices,
+        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
+        help_text="STAT orders come first on the section's worklist.",
+    )
+    requested_by = forms.ChoiceField(
+        label="Asked for by",
+        choices=RequestedBy.choices,
+        initial=RequestedBy.SUBMITTER,
+        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
+    )
+    # The digest of the claim drawn (claim_digest), not a record's own revision.
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
+
+    requester = forms.CharField(
+        label="Requested by",
+        max_length=REQUESTER_MAX,
+        required=False,
+        help_text="Name the person who requested the add-on. Staff only.",
+    )
+    channel = forms.ChoiceField(
+        label="Request channel",
+        required=False,
+        choices=[("", "Choose a channel"), *RequestChannel.choices],
+    )
+    requested_at = RequestTimeField(
+        label="Requested at",
+        required=False,
+        widget=forms.DateTimeInput(
+            attrs={"type": "datetime-local", "step": "1"}, format="%Y-%m-%dT%H:%M:%S"
+        ),
+        input_formats=[
+            "%Y-%m-%dT%H:%M",
+            "%Y-%m-%dT%H:%M:%S",
+            "%Y-%m-%d %H:%M",
+            "%Y-%m-%d %H:%M:%S",
+        ],
+        help_text="When the request arrived, after receipt. Use laboratory local time.",
+    )
+    sufficient = forms.BooleanField(
+        label="I checked that enough specimen remains for all requested tests.",
+        required=False,
+        help_text="Saving records your name and the time of the check.",
+    )
+
+    def __init__(self, *args, specimen, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.specimen = specimen
+        self.claim_token = ""
+        self.initial.setdefault("priority", specimen.accession.priority)
+        self.fields["shown"] = forms.CharField(required=False, widget=ClaimInput(self))
+
+    def offer_add_on(self, specimen):
+        state = add_on_state(specimen)
+        self.report = state.report
+        if self.report and self.report.open_amendment:
+            disable_add_on(self.fields["requested_by"].widget)
+            self.fields["requested_by"].help_text = AMENDMENT_OPEN
+        elif self.report and self.report.final:
+            self.fields["requested_by"].help_text = (
+                f"An add-on reopens this accession. The next release must be a final report "
+                f"replacing {self.report.code}."
+            )
+        if self.is_bound and "sufficient" in self.data:
+            # A redraw signs the current offer, which can include different panel members.
+            # Keep the request details, but always ask for a fresh check before retrying.
+            self.data = self.data.copy()
+            self.data.pop("sufficient")
+        return state.digest
+
+    def clean(self):
+        data = super().clean()
+        if data.get("requested_by") == RequestedBy.ADD_ON:
+            for name, message in {
+                "requester": "Name the person who requested the add-on.",
+                "channel": "Choose how the request arrived.",
+                "requested_at": "Give the date and time of the request.",
+                "sufficient": CONFIRM,
+            }.items():
+                if name in data and not data[name]:
+                    self.add_error(name, message)
+            if data.get("sufficient") and self.data.get("sufficient") != "on":
+                self.add_error("sufficient", CONFIRM)
+        elif any(data.get(name) for name in ("requester", "channel", "requested_at", "sufficient")):
+            self.add_error("requested_by", ONLY_ADD_ON)
+        return data
+
+    def request_details(self):
+        data = self.cleaned_data
+        if data["requested_by"] == RequestedBy.ADD_ON:
+            return AddOn(
+                data["requester"],
+                data["channel"],
+                data["requested_at"],
+                data["sufficient"],
+                self.add_on_shown,
+            )
+        return None
+
+
+class OrderTestsForm(OrderForm):
+    """Order tests on `specimen` (with its accession and subject read along). Call offer() with
+    the specimen as read in the page's reading before drawing the form."""
 
     groups = (
         (
             "Tests",
             (("tests", "col-12"), ("other_tests", "col-12"), ("outside_reason", "col-12")),
         ),
-        ("Order", (("priority", "col-md-6"), ("requested_by", "col-md-6"))),
+        *ORDER_GROUPS,
     )
 
     tests = TestChoices(
         queryset=Test.objects.none(),
-        label="Tests offered for this animal and specimen",
+        label="Tests offered for this species and specimen",
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        help_text="The active tests the catalog offers for the animal's species that accept this "
+        help_text="The active tests the catalog offers for the recorded species that accept this "
         "specimen type.",
     )
     other_tests = TestChoices(
@@ -151,28 +307,10 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         help_text="Only with another test. Kept with the order for a supervisor to read. "
         f"{PERSON_NOTE}",
     )
-    priority = forms.ChoiceField(
-        label="Priority",
-        choices=Priority.choices,
-        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        help_text="STAT orders come first on the section's worklist.",
-    )
-    requested_by = forms.ChoiceField(
-        label="Asked for by",
-        choices=RequestedBy.choices,
-        initial=RequestedBy.SUBMITTER,
-        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-    )
-    # The digest of the claim drawn (claim_digest), not a record's own revision.
-    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
 
     def __init__(self, *args, specimen, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.specimen = specimen
-        self.claim_token = ""
+        super().__init__(*args, specimen=specimen, **kwargs)
         self.codes_ordered = []
-        self.initial.setdefault("priority", specimen.accession.priority)
-        self.fields["shown"] = forms.CharField(required=False, widget=ClaimInput(self))
         if self.is_bound:
             # A post accepts any test: one retired or changed since the page was drawn is the
             # service's refusal.
@@ -190,7 +328,9 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
         inside = [test for test in inside if test.pk not in held]
         outside = [test for test in outside if test.pk not in held]
         claim = {
+            "a": self.offer_add_on(specimen),
             "s": specimen.revision,
+            **({"pool": specimen.pk} if specimen.subject.is_pool else {}),
             "t": {str(test.pk): test.current_revision.number for test in [*inside, *outside]},
         }
         labels = _official_labels(claim, specimen, [*inside, *outside])
@@ -201,7 +341,11 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             .exclude(status=OrderStatus.CANCELLED)
             .values_list("test__code", flat=True)
         )
-        if not inside:
+        if specimen.subject.is_pool:
+            self.fields[
+                "tests"
+            ].help_text = "Only tests with a recorded limit covering this pool are listed."
+        elif not inside:
             self.fields["tests"].help_text = NONE_OFFERED
         for name, drawn in (("tests", inside), ("other_tests", outside)):
             field = self.fields[name]
@@ -243,6 +387,8 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             return None
         if not isinstance(claim, dict) or type(claim.get("s")) is not int:
             return None
+        if claim.get("pool") != (self.specimen.pk if self.specimen.subject.is_pool else None):
+            return None
         if not isinstance(claim.get("t"), dict):
             return None
         return claim
@@ -261,6 +407,7 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             # Not the claim this page was drawn with: a copy given back after a session limit,
             # typed against records that changed since, or a page that was not drawn here.
             raise forms.ValidationError(SHOWN_STALE)
+        self.add_on_shown = claim.get("a")
         self.official_shown = {int(k): v for k, v in claim.get("forms", {}).items()}
         self.specimen_revision = claim["s"]
         for test in chosen:
@@ -283,15 +430,16 @@ class OrderTestsForm(GroupedForm, StyledForm, forms.Form):
             **({"official_shown": self.official_shown} if self.official_shown else {}),
             "priority": data["priority"],
             "requested_by": data["requested_by"],
+            "add_on": self.request_details(),
             "outside_reason": data["outside_reason"],
         }
 
 
 PANEL_SALT = "accessions.order-panel-form.shown"
-NO_PANELS = "The catalog offers no panel for this animal's species."
+NO_PANELS = "The catalog offers no panel for this species."
 HELD_NOTE = "Already ordered on this specimen and not cancelled: the panel is refused while it is."
 OUTSIDE_NOTE = (
-    "Outside the catalog's rule for this animal and specimen type: ordered only with the reason "
+    "Outside the catalog's rule for this species and specimen type: ordered only with the reason "
     "below."
 )
 NOT_ORDERABLE_NOTE = (
@@ -316,7 +464,7 @@ class PanelChoice(forms.ModelChoiceField):
         return f"{panel.name} ({panel.code})"
 
 
-class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
+class OrderPanelForm(OrderForm):
     """Order a panel on `specimen` (with its accession and subject read along). Call offer() with
     the specimen as read in the page's reading before drawing the form.
 
@@ -326,11 +474,9 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
     form's `kept_revision`, as OrderTestsForm's (rule 29). On a post the panel field accepts any
     panel, so that one retired or changed since the page was drawn is the service's refusal."""
 
-    kept_revision = "expected_revision"
-
     groups = (
         ("Panel", (("panel", "col-12"), ("outside_reason", "col-12"))),
-        ("Order", (("priority", "col-md-6"), ("requested_by", "col-md-6"))),
+        *ORDER_GROUPS,
     )
 
     panel = PanelChoice(
@@ -338,7 +484,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         label="Panel",
         empty_label=None,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        help_text="The active panels the catalog offers for the animal's species, each with the "
+        help_text="The active panels the catalog offers for the recorded species, each with the "
         "tests it orders. Every test of the panel is ordered, or none.",
         error_messages={"required": "Choose a panel."},
     )
@@ -348,30 +494,12 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         max_length=NARRATIVE_MAX,
         widget=forms.Textarea(attrs={"rows": 2}),
         help_text="Only when a test of the chosen panel is outside the catalog's rule for this "
-        "animal and specimen type. Kept with each such order for a supervisor to read. "
+        "species and specimen type. Kept with each such order for a supervisor to read. "
         f"{PERSON_NOTE}",
     )
-    priority = forms.ChoiceField(
-        label="Priority",
-        choices=Priority.choices,
-        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        help_text="STAT orders come first on the section's worklist.",
-    )
-    requested_by = forms.ChoiceField(
-        label="Asked for by",
-        choices=RequestedBy.choices,
-        initial=RequestedBy.SUBMITTER,
-        widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-    )
-    # The digest of the claim drawn (claim_digest), not a record's own revision.
-    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
 
     def __init__(self, *args, specimen, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.specimen = specimen
-        self.claim_token = ""
-        self.initial.setdefault("priority", specimen.accession.priority)
-        self.fields["shown"] = forms.CharField(required=False, widget=ClaimInput(self))
+        super().__init__(*args, specimen=specimen, **kwargs)
         widget = self.fields["panel"].widget
         describe_options(widget)
         if self.is_bound:
@@ -398,6 +526,18 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
             )
             .in_bulk(ids)
         )
+        if specimen.subject.is_pool:
+            count = specimen.subject.pool.revisions.latest("number").member_count
+            drawn = [
+                panel
+                for panel in drawn
+                if all(
+                    pk in tests
+                    and tests[pk].current_revision
+                    and allows_members(tests[pk].current_revision, count)
+                    for pk in panel.current_revision.test_ids
+                )
+            ]
         inside = set(
             orderable_tests(
                 species=specimen.subject.species_id, specimen_type=specimen.specimen_type_id
@@ -407,7 +547,9 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         )
         held = active_test_ids(specimen)
         claim = {
+            "a": self.offer_add_on(specimen),
             "s": specimen.revision,
+            **({"pool": specimen.pk} if specimen.subject.is_pool else {}),
             "p": {str(panel.pk): panel.current_revision.number for panel in drawn},
             "t": {
                 str(test.pk): test.current_revision.number if test.current_revision else 0
@@ -419,7 +561,11 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
         digest = claim_digest(claim)
         field = self.fields["panel"]
         if not drawn:
-            field.help_text = NO_PANELS
+            field.help_text = (
+                "No panel has a recorded limit covering this pool for every test."
+                if specimen.subject.is_pool
+                else NO_PANELS
+            )
         choices = []
         for panel in drawn:
             lines = []
@@ -463,6 +609,8 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
             return None
         if not isinstance(claim, dict) or type(claim.get("s")) is not int:
             return None
+        if claim.get("pool") != (self.specimen.pk if self.specimen.subject.is_pool else None):
+            return None
         if not isinstance(claim.get("p"), dict) or not isinstance(claim.get("t"), dict):
             return None
         return claim
@@ -489,6 +637,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
             if pk is None or type(shown) is not int:
                 raise forms.ValidationError(SHOWN_STALE)
             self.revisions_shown[pk] = shown
+        self.add_on_shown = claim.get("a")
         self.official_shown = {int(k): v for k, v in claim.get("forms", {}).items()}
         self.specimen_revision = claim["s"]
         self.panel_revision_shown = number
@@ -505,6 +654,7 @@ class OrderPanelForm(GroupedForm, StyledForm, forms.Form):
             **({"official_shown": self.official_shown} if self.official_shown else {}),
             "priority": data["priority"],
             "requested_by": data["requested_by"],
+            "add_on": self.request_details(),
             "outside_reason": data["outside_reason"],
         }
 

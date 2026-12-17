@@ -301,6 +301,8 @@ def test_the_record_page_lists_portal_accounts_of_that_organization_only(
     assert [u.username for u in page.context["portal_users"]] == ["clinic-portal"]
     assert b"clinic-portal@example.invalid" in page.content
     assert b"dairy-portal" not in page.content
+    assert b"check the recipient site and linked contact" in page.content
+    assert b"Each sees only its own organization" not in page.content
 
 
 @pytest.mark.parametrize(

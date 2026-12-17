@@ -18,7 +18,8 @@
       "title": "Find a notice that did not go out",
       "steps": [
         "In the [[Email notices]] panel, read the counts, then the table below them.",
-        "Check [[Status]], [[Last error]] and [[Next attempt]] for the notice."
+        "Check [[Status]], [[Last error]] and [[Next attempt]] for the notice.",
+        "If [[Report ready]] says [[Not sent]], read the count and reason. These notices will not be retried."
       ]
     },
     {
@@ -32,7 +33,7 @@
     "Only Administrators can open this page. The page reads and changes nothing, and the jobs themselves are started by the deployment's scheduler, not from here.",
     "The page warns when no job has ever run, or none has started in the last 30 minutes.",
     "The attention table lists at most 25 notices: failed ones and those waiting to be retried, newest first.",
-    "A notice names its record and who it was for only when you may open that record. Notices about a person's own sign-in factors are labelled Account notice and never say whose account."
+    "Account notice and Report notice hide the recipient and record. The table never shows an email address."
   ],
   "sections": [
     {
@@ -40,7 +41,7 @@
       "items": [
         {
           "label": "Not running",
-          "description": "A warning notice. With text that the scheduled jobs have never run on this deployment, or that none has run in the last 30 minutes (with the last start time). Email notices are still sent right after each change, but retries and the removal of kept typing need a scheduler that runs the run_scheduled_jobs command every few minutes."
+          "description": "A warning notice. With text that the scheduled jobs have never run on this deployment, or that none has run in the last 30 minutes (with the last start time). Email notices are still sent right after each change, but retries, removal of kept typing and monthly indicator counts need a scheduler that runs the run_scheduled_jobs command every few minutes."
         }
       ]
     },
@@ -55,6 +56,10 @@
           "description": "Send email notices: sends email notices that are waiting and retries those that could not be sent. Remove kept typing: removes what people were typing when a session limit signed them out, 24 hours after the sign-out."
         },
         {
+          "label": "Close monthly indicators",
+          "description": "Saves the figures and records for each completed laboratory month once. The first run covers twelve full months. A later run fills any gaps using current records and settings. Check dates and catch-up counts in Laboratory indicators under Count history."
+        },
+        {
           "label": "Last run",
           "description": "When the job last started, or Never."
         },
@@ -64,7 +69,7 @@
         },
         {
           "label": "Last run did",
-          "description": "For a run that succeeded, the counts in words, such as 3 notices sent, notices to retry or failed, notices not sent, kept copies of typing removed, or left for the next run; Nothing to do when all counts are zero. A dash otherwise."
+          "description": "For a successful run, check how many notices were sent, failed or wait for a retry, how many kept copies were removed or how many months closed. A busy record or month waits for the next run. Nothing to do means all counts were zero. A dash means no successful result for that run."
         }
       ]
     },
@@ -88,8 +93,12 @@
           "description": "Counts over the last seven days of notices that were sent, and of notices that were not sent."
         },
         {
+          "label": "Report ready",
+          "description": "Shows report notices marked Not sent in the last seven days, counted by reason. Email is off on this deployment includes the demonstration and submissions with demonstration specimens. No longer applies includes a recipient whose address or access changed before delivery. These notices need no retry."
+        },
+        {
           "label": "Notices that need attention",
-          "description": "A table of failed notices and notices waiting to be retried, newest first, at most 25. Columns: Recorded (when), Record (the record's page for those you may open, Account notice for a person's own sign-in factor notices, or Not available to you), For (the recipient's name or username, never an email address, or a dash), Notice (what it was about, for example Password marked as compromised, Authenticator added, Authenticator removed, New recovery codes), Status (Failed or Waiting to retry), Attempts, Last error and Next attempt (for notices waiting to retry). Nothing needs attention is the empty state."
+          "description": "A table of failed notices and notices waiting to be retried, newest first, at most 25. Columns: Recorded (when), Record (the record's page for those you may open, Account notice for a person's own sign-in factor notices, Report notice for a release, or Not available to you), For (the recipient's name or username, never an email address, or a dash), Notice (what it was about, for example Password marked as compromised, Authenticator added, Authenticator removed, New recovery codes, Report ready), Status (Failed or Waiting to retry), Attempts, Last error and Next attempt (for notices waiting to retry). Nothing needs attention is the empty state."
         }
       ]
     }
@@ -100,6 +109,9 @@
     "jobs/registry.py",
     "jobs/selectors.py",
     "jobs/models.py",
-    "jobs/templates/jobs/overview.html"
+    "jobs/templates/jobs/overview.html",
+    "reports/notices.py",
+    "jobs/outbox.py",
+    "indicators/services.py"
   ]
 }

@@ -6,7 +6,7 @@ import re
 import pytest
 from conftest import NARROW
 from django.urls import reverse
-from helpers import field
+from helpers import field, sign_out
 from PIL import Image
 from playwright.sync_api import Locator, Page, expect
 
@@ -296,15 +296,30 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+    from django.utils import timezone
+    from test_bulk_animals import example_column
+    from test_necropsy_cases import GROSS, case_orders
+    from test_pools import example_pool
+
     from accessions.models import Accession
     from accounts.models import User
-    from animals.models import Animal, Species
+    from animals.models import Animal, AnimalGroup, Species
     from authorizations.models import Authorization
     from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
     from core.announcements import save_announcement
     from core.models import Announcement, LabCertificate
+    from custody.tests.examples import demo_transfer
+    from indicators.models import MonthlyRevision
+    from results.calls import record_call
+    from results.case_selectors import opening_claim
+    from results.cases import open_case
+    from results.models import ResultRevision
+    from results.narrative_snippets import save_snippet
+    from results.order_images import add_file, claim
+    from results.tests.test_order_images_rendering import inspected
+    from submissions.models import Submission
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
@@ -321,6 +336,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     species = Species.objects.get(code="DOG")
     breed = species.breeds.first()
     animal = Animal.objects.filter(client=client, identifiers__isnull=False).first()
+    group = AnimalGroup.objects.get(name="Willow herd")
     identifier = animal.identifiers.first()
     cbc = Test.objects.get(code="CBC")
     choices = ChoiceList.objects.get(code="POS-NEG")
@@ -331,14 +347,85 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.filter(decision="pending").first()
     reason = RejectionReason.objects.first()
+    from billing_examples import billing_examples
+    from invoice_examples import invoice_examples
+    from referral_examples import referral_examples
+
     from accessions.order_models import OrderedTest
 
-    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    _, bill, line = billing_examples()
+    example = invoice_examples()
+    laboratory, unshipped, received = referral_examples()
+    order = (
+        OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
+        .order_by("pk")
+        .first()
+    )
+    actor = User.objects.get(username="demo_admin")
+    image = add_file(
+        actor=actor,
+        order_id=order.pk,
+        shown=claim(actor, order, "add"),
+        upload=inspected(),
+        caption="A square and circle",
+    )
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
+    from reports.tests.delivery_examples import pending_delivery
+
     ext_system = ExternalSystem.objects.first()
+    delivery = pending_delivery()
+    recipient_args = [delivery.version.accession_id, delivery.recipient_id]
+    from conditions.models import Condition, Match
+
+    condition = Condition.objects.get(code="DEMO-A")
+    waiting = Match.objects.filter(code="DEMO-A", entries__isnull=True).first()
+    recorded = Match.objects.get(code="DEMO-B", entries__isnull=False)
+    transfer = demo_transfer(demo.password)
+    custody_args = [transfer.case_id, transfer.specimen_id]
+    revision = ResultRevision.objects.filter(
+        result__order__test__code="CBC", result__component__code="WBC", critical_flag="high"
+    ).earliest("pk")
+    call = record_call(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=revision.result.order.accession_id,
+        revision_ids=[revision.pk],
+        recipient="Example recipient",
+        called_at=timezone.now(),
+        method="phone",
+        read_back=True,
+    )
+    snippet = save_snippet(
+        actor=User.objects.get(username="demo_admin"),
+        title="Dialog example",
+        text="Reusable example wording.",
+    )
+    available, pending_case = case_orders(2)
+    case = open_case(
+        actor=actor, order_id=pending_case.pk, shown=opening_claim(actor, pending_case), gross=GROSS
+    )
+    column = example_column(client, species)
+    target = example_pool()
     paths = {
+        "accessions:pool-add": reverse("accessions:pool-add", args=[target.accession_id]),
+        "accessions:pool-correct": reverse("accessions:pool-correct", args=[target.pk]),
+        "billing:publish": reverse("billing:publish"),
+        "billing:add": reverse("billing:add", args=[bill]),
+        "billing:resolve": reverse("billing:resolve", args=[bill, line]),
+        "billing:new-invoice": reverse("billing:new-invoice"),
+        "billing:invoice-export": reverse("billing:invoice-export"),
+        "billing:credit": reverse("billing:credit", args=[example.invoice.pk]),
+        "reports:recipient-add": reverse("reports:recipient-add", args=recipient_args[:1]),
+        "reports:recipient-replace": reverse("reports:recipient-replace", args=recipient_args),
+        "reports:recipient-revoke": reverse("reports:recipient-revoke", args=recipient_args),
+        "reports:delivery-record": reverse("reports:delivery-record", args=[delivery.pk]),
+        "referrals:laboratory-create": reverse("referrals:laboratory-create"),
+        "referrals:laboratory-edit": reverse("referrals:laboratory-edit", args=[laboratory]),
+        "referrals:refer": reverse("referrals:refer", args=[order.pk]),
+        "referrals:ship": reverse("referrals:ship", args=[unshipped]),
+        "referrals:receive": reverse("referrals:receive", args=[received]),
+        "referrals:withdraw": reverse("referrals:withdraw", args=[received]),
         "clients:client-create": reverse("clients:client-create"),
         "clients:client-edit": reverse("clients:client-edit", args=[client.pk]),
         "clients:contact-create": reverse("clients:contact-create", args=[client.pk]),
@@ -352,6 +439,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "animals:species-edit": reverse("animals:species-edit", args=[species.pk]),
         "animals:breed-create": reverse("animals:breed-create", args=[species.pk]),
         "animals:breed-edit": reverse("animals:breed-edit", args=[species.pk, breed.pk]),
+        "catalog:csv-import": reverse("catalog:csv-import", args=["species"]),
         "catalog:section-create": reverse("catalog:section-create"),
         "catalog:section-edit": reverse("catalog:section-edit", args=[Section.objects.first().pk]),
         "catalog:specimen-type-create": reverse("catalog:specimen-type-create"),
@@ -362,6 +450,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "catalog:unit-edit": reverse("catalog:unit-edit", args=[Unit.objects.first().pk]),
         "animal:create": reverse("animal:create"),
         "animal:edit": reverse("animal:edit", args=[animal.pk]),
+        "animal:group-create": reverse("animal:group-create"),
+        "animal:group-edit": reverse("animal:group-edit", args=[group.pk]),
         "animal:identifier-add": reverse("animal:identifier-add", args=[animal.pk]),
         "animal:identifier-edit": reverse(
             "animal:identifier-edit", args=[animal.pk, identifier.pk]
@@ -383,9 +473,17 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "catalog:choice-value-edit", args=[choices.pk, choices.values.first().pk]
         ),
         "accessions:receive": reverse("accessions:receive"),
+        "accessions:bulk-receive": reverse(
+            "accessions:bulk-receive", query={"submitter": client.pk}
+        ),
+        "submissions:receive": reverse("submissions:receive", args=[Submission.objects.get().pk]),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:official-form": reverse("accessions:official-form", args=[accession.pk]),
         "accessions:cancel": reverse("accessions:cancel", args=[accession.pk]),
+        "custody:mark": reverse("custody:mark", args=[accession.pk]),
+        "custody:record": reverse("custody:record", args=custody_args),
+        "custody:correct": reverse("custody:correct", args=[*custody_args, transfer.pk]),
+        "custody:handover": reverse("custody:handover", args=[*custody_args, transfer.pk]),
         "accessions:numbering": reverse("accessions:numbering"),
         "turnaround:weekdays": reverse("turnaround:weekdays"),
         "turnaround:holiday-create": reverse("turnaround:holiday-create"),
@@ -393,6 +491,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "turnaround:holiday-edit", args=[Holiday.objects.first().pk]
         ),
         "turnaround:target-edit": reverse("turnaround:target-edit", args=[cbc.pk]),
+        "retention:set-class": reverse("retention:set-class", args=[cbc.pk]),
+        "retention:location": reverse("retention:location", args=[specimen.pk]),
+        "retention:correct-location": reverse("retention:correct-location", args=[specimen.pk]),
+        "retention:review": reverse("retention:review", args=[specimen.pk]),
+        "retention:disposal": reverse("retention:disposal", args=[specimen.pk]),
+        "retention:withdraw": reverse("retention:withdraw", args=[specimen.pk]),
         "terminology:map-create": reverse("terminology:map-create"),
         "terminology:map-edit": reverse("terminology:map-edit", args=[CodeMap.objects.first().pk]),
         "catalog:interval-create": reverse("catalog:interval-create"),
@@ -412,9 +516,44 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "authorizations:withdraw", args=[Authorization.objects.order_by("pk").first().pk]
         ),
         "authorizations:notice": reverse("authorizations:notice"),
+        "reports:amend": reverse(
+            "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
+        ),
+        "results:case-assign": reverse("results:case-assign", args=[case.order_id]),
+        "results:case-take": reverse("results:case-take", args=[case.order_id]),
+        "results:preliminary-deadline": reverse("results:preliminary-deadline"),
+        "results:case-open": reverse("results:case-open", args=[available.pk]),
+        "results:case-summary": reverse("results:case-summary", args=[case.order_id]),
+        "results:case-disposition": reverse("results:case-disposition", args=[case.order_id]),
+        "indicators:recount": reverse(
+            "indicators:recount", args=[MonthlyRevision.objects.first().pk]
+        ),
+        "results:snippet-create": reverse("results:snippet-create"),
+        "results:snippet-edit": reverse("results:snippet-edit", args=[snippet.pk]),
+        "results:snippet-retire": reverse("results:snippet-retire", args=[snippet.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
+        "results:bulk-entry": column,
         "results:comment": reverse("results:comment", args=[order.pk]),
+        "results:file-add": reverse("results:file-add", args=[order.pk]),
+        "results:image-edit": reverse("results:image-edit", args=[order.pk, image.file_id]),
+        "results:file-withdraw": reverse("results:file-withdraw", args=[order.pk, image.file_id]),
         "results:complete": reverse("results:complete", args=[order.pk]),
+        "conditions:condition-create": reverse(
+            "conditions:condition-create", args=[condition.component_id]
+        ),
+        "conditions:condition-revise": reverse("conditions:condition-revise", args=[condition.pk]),
+        "conditions:condition-retire": reverse("conditions:condition-retire", args=[condition.pk]),
+        "conditions:notification-record": reverse(
+            "conditions:notification-record", args=[waiting.pk]
+        ),
+        "conditions:notification-correct": reverse(
+            "conditions:notification-correct", args=[recorded.pk]
+        ),
+        "conditions:notification-withdraw": reverse(
+            "conditions:notification-withdraw", args=[recorded.pk]
+        ),
+        "results:record-call": reverse("results:record-call", args=[call.accession_id]),
+        "results:correct-call": reverse("results:correct-call", args=[call.accession_id, call.pk]),
         "accessions:rejection-reason-create": reverse("accessions:rejection-reason-create"),
         "accessions:rejection-reason-edit": reverse(
             "accessions:rejection-reason-edit", args=[reason.pk]
@@ -435,13 +574,23 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "session-limits-edit": reverse("session-limits-edit", args=["portal"]),
         "second-factor-edit": reverse("second-factor-edit"),
     }
-    assert set(paths) == set(FORM_SURFACES), "A form route was added or removed: update this test."
+    portal_paths = {
+        "portal_reports:preferences": reverse("portal_reports:preferences"),
+        "portal_submissions:new": reverse("portal_submissions:new"),
+    }
+    assert set(paths) | set(portal_paths) == set(FORM_SURFACES), (
+        "A form route was added or removed. Update this test."
+    )
     dialog = page.locator("#vr-form-dialog")
-    for name, path in paths.items():
-        page.goto(path)
-        expect(dialog, name).to_be_visible()
-        expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
-        dialog.get_by_role("link", name="Cancel", exact=True).click()
-        expect(dialog, name).to_be_hidden()
-        expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
+    for routes in (paths, portal_paths):
+        if routes is portal_paths:
+            sign_out(page)
+            sign_in_as("client")
+        for name, path in routes.items():
+            page.goto(path)
+            expect(dialog, name).to_be_visible()
+            expect(dialog.get_by_role("heading", level=1), name).to_have_count(1)
+            dialog.get_by_role("link", name="Cancel", exact=True).click()
+            expect(dialog, name).to_be_hidden()
+            expect(page, name).not_to_have_url(re.compile(re.escape(path) + r"$"))
     assert page.console_errors == []

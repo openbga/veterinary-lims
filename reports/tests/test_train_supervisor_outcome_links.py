@@ -14,6 +14,7 @@ from accessions.models import Accession, Status
 from accessions.services import cancel_accession
 from accessions.specimen_models import Decision, DerivedKind
 from accessions.tests.order_fixtures import place
+from indicators.tests.receipt_tables import check_live_list, linked_specimens, receipt_tables
 from reports.models import Kind
 from reports.selectors import with_final, without_final
 from reports.tests.conftest import finish, release
@@ -207,7 +208,10 @@ def test_outcome_links_keep_released_cancelled_and_consulted_rows_in_their_month
 ):
     client.force_login(sup)
     dashboard, figures = supervisor_dashboard(client)
-    data = figures[OUTCOMES]["data"]
+    summary = figures[OUTCOMES]["data"]
+    assert f'href="{summary["url"]}#deviation"'.encode() in dashboard.content
+    dashboard = client.get(summary["url"])
+    data = receipt_tables(dashboard)
     previous_decided = [receipts[key] for key in ("reopened", "unreported", "older_rejection")]
     current_decided = [
         receipts[key]
@@ -220,7 +224,10 @@ def test_outcome_links_keep_released_cancelled_and_consulted_rows_in_their_month
             "current_rejection",
         )
     ]
-    assert data["count"] == data["shows"] == len(previous_decided) + len(current_decided)
+    assert summary["count"] == len(current_decided)
+    assert sum(c.totals["decisions"] for c in dashboard.context["columns"]) == (
+        len(previous_decided) + len(current_decided)
+    )
     assert data["current"]["deviation_share"] == Decimal("66.7")
     assert data["previous"]["rejected_share"] == Decimal("33.3")
     assert data["months"][-1]["first"] == data["previous"]["first"] == date(2025, 5, 1)
@@ -236,10 +243,10 @@ def test_outcome_links_keep_released_cancelled_and_consulted_rows_in_their_month
             filters = {"decided_from": [start.isoformat()], "decided_to": [end.isoformat()]}
             if field != "decided":
                 filters["decision"] = [field]
-            assert parse_qs(urlsplit(url).query) == filters
+            check_live_list(client, url, filters)
             assert f'href="{escape(url)}"'.encode() in dashboard.content
             selected = [row for row in expected if field == "decided" or row.decision == field]
-            expect_specimens(client, url, month[field], selected)
+            assert linked_specimens(client, url) == (month[field], {row.pk for row in selected})
 
     for key, specimen in (
         ("current", receipts["current_rejection"]),
@@ -248,11 +255,15 @@ def test_outcome_links_keep_released_cancelled_and_consulted_rows_in_their_month
         (reason,) = data[key]["reasons"]
         assert reason["code"] == leaked.code
         url = reason["url"]
-        assert parse_qs(urlsplit(url).query) == {
-            "decided_from": [data[key]["first"].isoformat()],
-            "decided_to": [data[key]["last"].isoformat()],
-            "decision": ["rejected"],
-            "reason": [str(leaked.pk)],
-        }
+        check_live_list(
+            client,
+            url,
+            {
+                "decided_from": [data[key]["first"].isoformat()],
+                "decided_to": [data[key]["last"].isoformat()],
+                "decision": ["rejected"],
+                "reason": [str(leaked.pk)],
+            },
+        )
         assert f'href="{escape(url)}"'.encode() in dashboard.content
-        expect_specimens(client, url, reason["count"], [specimen])
+        assert linked_specimens(client, url) == (reason["count"], {specimen.pk})

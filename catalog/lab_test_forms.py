@@ -9,6 +9,7 @@ from animals.forms import CodeField
 from animals.models import Species
 from core.forms import REASON_HELP, GroupedForm, StyledForm
 
+from . import calculations, titres
 from .forms import StatusFilter
 from .lab_tests import _check_kind
 from .models import ChoiceList, ChoiceValue, Component, ResultKind, Section, SpecimenType, Test
@@ -57,7 +58,10 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("turnaround", "col-md-6"),
             ),
         ),
-        ("Specimen types accepted", (("specimen_types", "col-12"),)),
+        (
+            "Specimen types accepted",
+            (("specimen_types", "col-12"), ("pool_member_limit", "col-12")),
+        ),
         ("Offered for species", (("species", "col-12"),)),
         ("For submitters", (("submitter_note", "col-12"),)),
         (
@@ -84,6 +88,15 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
         "Specimen types accepted",
         "Choose every specimen type the test can be run on.",
         required=True,
+    )
+    pool_member_limit = forms.IntegerField(
+        label="Pool member limit",
+        required=False,
+        min_value=2,
+        max_value=2**31 - 1,
+        widget=forms.TextInput(attrs={"inputmode": "numeric"}),
+        help_text="The laboratory's maximum number of member records for an existing pool. "
+        "Leave blank to exclude this test from new pool orders.",
     )
     species = _several(
         Species,
@@ -165,6 +178,7 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
             "code",
             "section",
             "turnaround",
+            "pool_member_limit",
             "specimen_types",
             "species",
             "submitter_note",
@@ -184,6 +198,7 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
                 max_days=settings["max_days"],
                 required_fields=settings["required_fields"],
             )
+        self.initial.setdefault("pool_member_limit", test.pool_member_limit)
         self.fields["section"].queryset = offered_sections(test.section_id if named else None)
         self.fields["specimen_types"].queryset = _offered_with(
             SpecimenType,
@@ -203,6 +218,12 @@ class TestForm(GroupedForm, StyledForm, forms.ModelForm):
 class TestEditForm(TestForm):
     """Edit: the code is shown on the record page and never changes, so it is not a field."""
 
+    def clean_pool_member_limit(self):
+        # A form loaded before this field shipped must not clear a later recorded limit.
+        if "pool_member_limit" not in self.data:
+            return self.initial["pool_member_limit"]
+        return self.cleaned_data["pool_member_limit"]
+
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = _reason_field()
 
@@ -211,6 +232,7 @@ class TestEditForm(TestForm):
             "name",
             "section",
             "turnaround",
+            "pool_member_limit",
             "specimen_types",
             "species",
             "submitter_note",
@@ -225,6 +247,16 @@ class TestEditForm(TestForm):
         }
 
 
+class CalculationInput(forms.ModelChoiceField):
+    def __init__(self):
+        super().__init__(queryset=Component.objects.none(), required=False, empty_label="No input")
+
+    def label_from_instance(self, obj):
+        unit = f" ({obj.unit.symbol})" if obj.unit_id else ""
+        status = "" if obj.is_active else " (retired)"
+        return f"{obj.code} · {obj.name}{unit}{status}"
+
+
 class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
     groups = (
         (
@@ -237,7 +269,18 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
             ),
         ),
         ("Numeric results", (("unit", "col-md-8"), ("decimals", "col-md-4"))),
+        (
+            "Calculated numeric results",
+            (
+                ("operation", "col-md-6"),
+                ("rounding", "col-md-6"),
+                ("first_input", "col-md-6"),
+                ("second_input", "col-md-6"),
+            ),
+        ),
         ("Choice results", (("choice_list", "col-md-8"),)),
+        ("Titre results", (("titre_series", "col-12"), ("titre_cutoffs", "col-12"))),
+        ("Culture results", (("amount_list", "col-md-6"), ("identification_list", "col-md-6"))),
         ("Status", (("is_active", "col-12"),)),
         ("Change record", (("reason", "col-12"),)),
     )
@@ -254,17 +297,101 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
         empty_label="No list",
         help_text=Component._meta.get_field("choice_list").help_text,
     )
+    amount_list = forms.ModelChoiceField(
+        queryset=offered_choice_lists(),
+        required=False,
+        help_text=Component._meta.get_field("amount_list").help_text,
+    )
+    identification_list = forms.ModelChoiceField(
+        queryset=offered_choice_lists(),
+        required=False,
+        help_text=Component._meta.get_field("identification_list").help_text,
+    )
+    expected_test_revision = forms.IntegerField(required=False, widget=forms.HiddenInput)
+    operation = forms.ChoiceField(
+        required=False,
+        choices=[("", "No calculation"), *calculations.Operation.choices],
+        help_text="Leave this section blank for manual entry. Sums and differences need "
+        "matching units. No units are converted.",
+    )
+    rounding = forms.ChoiceField(
+        required=False,
+        choices=[("", "No rounding"), *calculations.Rounding.choices],
+        help_text="Round to the decimal places above. This choice decides exact ties.",
+    )
+    first_input = CalculationInput()
+    second_input = CalculationInput()
+
+    titre_series = forms.CharField(
+        label="Dilution series",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 2, "spellcheck": "false"}),
+        help_text=f"Required for titres. {titres.SERIES_HELP} {titres.FORMAT}",
+    )
+    titre_cutoffs = forms.CharField(
+        label="Species cutoffs",
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 3, "spellcheck": "false"}),
+        help_text=titres.CUTOFF_HELP,
+    )
 
     class Meta:
         model = Component
-        fields = ["name", "code", "kind", "order", "unit", "decimals", "choice_list"]
+        fields = [
+            "name",
+            "code",
+            "kind",
+            "order",
+            "unit",
+            "decimals",
+            "choice_list",
+            "amount_list",
+            "identification_list",
+        ]
         field_classes = {"code": CodeField}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         component = self.instance
+        if component.pk and component.kind != ResultKind.NUMERIC:
+            for field in (
+                "operation",
+                "first_input",
+                "second_input",
+                "rounding",
+                "expected_test_revision",
+            ):
+                del self.fields[field]
+        elif component.test_id:
+            self.initial["expected_test_revision"] = component.test.current_revision_id
+            settings = calculations.form_settings(component.calculation)
+            self.initial.update(settings)
+            for field in ("first_input", "second_input"):
+                self.fields[field].queryset = (
+                    component.test.components.filter(
+                        Q(is_active=True) | Q(pk=settings.get(field)), kind=ResultKind.NUMERIC
+                    )
+                    .exclude(pk=component.pk)
+                    .select_related("unit")
+                    .order_by("code")
+                )
         self.fields["unit"].queryset = offered_units(component.unit_id)
         self.fields["choice_list"].queryset = offered_choice_lists(component.choice_list_id)
+        for name in ("amount_list", "identification_list"):
+            if component.pk and component.kind != ResultKind.CULTURE:
+                del self.fields[name]
+            else:
+                field = self.fields[name]
+                field.queryset = offered_choice_lists(getattr(component, f"{name}_id"))
+                field.empty_label = "No list"
+                field.disabled = bool(component.pk)
+                if component.pk:
+                    field.help_text = "This list is fixed once saved."
+        if component.titre:
+            self.initial.setdefault("titre_series", titres.series_text(component.titre))
+            self.initial.setdefault("titre_cutoffs", titres.cutoff_text(component.titre))
+        elif component.pk:
+            del self.fields["titre_series"], self.fields["titre_cutoffs"]
 
     def clean(self):
         data = super().clean()
@@ -275,9 +402,45 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
                 unit=data.get("unit"),
                 decimals=data.get("decimals"),
                 choice_list=data.get("choice_list"),
+                amount_list=data.get("amount_list"),
+                identification_list=data.get("identification_list"),
             )
             try:
                 _check_kind(probe)
+                if (
+                    kind == ResultKind.CULTURE
+                    and not self.instance.pk
+                    and not data.get("expected_test_revision")
+                ):
+                    raise forms.ValidationError(
+                        {"kind": "Reload to check the current test revision."}
+                    )
+                # Removing a formula is a deliberate selection of the blank options.
+                if self.instance.calculation and any(
+                    field not in self.data
+                    for field in ("operation", "first_input", "second_input", "rounding")
+                ):
+                    raise forms.ValidationError(
+                        {"operation": "Reload and check all four calculation choices."}
+                    )
+                settings = calculations.settings_for(
+                    kind=kind,
+                    operation=data.get("operation", ""),
+                    first_input=data.get("first_input"),
+                    second_input=data.get("second_input"),
+                    rounding=data.get("rounding", ""),
+                )
+                if (settings or self.instance.calculation) and not data.get(
+                    "expected_test_revision"
+                ):
+                    raise forms.ValidationError(
+                        {"operation": "Reload to check the current inputs."}
+                    )
+                titres.settings_for(
+                    is_titre=kind == ResultKind.TITRE,
+                    series=data.get("titre_series", ""),
+                    cutoffs=data.get("titre_cutoffs", ""),
+                )
             except forms.ValidationError as exc:
                 for name, errors in exc.message_dict.items():
                     if name in self.fields:
@@ -293,7 +456,17 @@ class ComponentEditForm(ComponentForm):
     reason = _reason_field()
 
     class Meta(ComponentForm.Meta):
-        fields = ["name", "kind", "order", "unit", "decimals", "choice_list", "is_active"]
+        fields = [
+            "name",
+            "kind",
+            "order",
+            "unit",
+            "decimals",
+            "choice_list",
+            "amount_list",
+            "identification_list",
+            "is_active",
+        ]
         help_texts = {
             "is_active": "Clear to retire the component. Results entered against it keep it; "
             "orders made from now on do not report it."
@@ -306,6 +479,8 @@ class ComponentEditForm(ComponentForm):
             field.disabled = True
         self.fields["kind"].help_text = "A component's result kind never changes."
         self.fields["choice_list"].help_text = "A component's choice list never changes."
+        if self.instance.kind in (ResultKind.TITRE, ResultKind.CULTURE, ResultKind.NARRATIVE):
+            del self.fields["unit"], self.fields["decimals"], self.fields["choice_list"]
 
 
 class ChoiceListForm(GroupedForm, StyledForm, forms.ModelForm):

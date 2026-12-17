@@ -11,6 +11,7 @@
       "title": "See what a test reports",
       "steps": [
         "Read the [[Components]] panel: each line shows its print order, result kind and unit or choice list.",
+        "For a calculated line, check the two codes and rounding rule under [[Result kind]] against the [[Decimal places]].",
         "Read [[Official paperwork]] for the form number, edition, time limit and required fields, or to confirm it is an ordinary test."
       ]
     },
@@ -45,7 +46,7 @@
   "good_to_know": [
     "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit test]], [[Add component]] and the component links; the server refuses other roles.",
     "Each saved change to the test or a component freezes a new numbered revision that becomes the one in force. Revisions are never changed or deleted. Retiring or reactivating the test makes none.",
-    "Orders, once they exist, are made against the revision in force, and their results keep that revision. Later changes never alter it.",
+    "A change to a calculation affects future orders. To retire an input, change or retire every active calculation that uses it first.",
     "A test's code never changes, and neither does a component's code, result kind or choice list. To change a kind, retire the component and add another.",
     "A retired test keeps its components and history. You cannot add or reactivate its components until the test is active again."
   ],
@@ -140,11 +141,11 @@
         },
         {
           "label": "Result kind",
-          "description": "Numeric, Choice from a list or Text. It never changes once saved."
+          "description": "Numeric, Choice from a list, Text, Titre, Culture or Narrative. The kind stays fixed. A titre shows its dilution series and any cutoffs by species, with the last negative and first positive values. The example settings are marked as demonstration settings. Calculated marks a numeric line with a formula. The two component codes appear in calculation order, followed by the rounding rule. Decimal places gives the precision."
         },
         {
           "label": "Unit or list",
-          "description": "The unit's symbol for a numeric result, or the choice list for a choice result (its name opens the list's page), or a dash."
+          "description": "The unit's symbol for a numeric result, or the choice list for a choice result (its name opens the list's page), or a dash. Culture shows the amount and identification lists."
         },
         {
           "label": "Decimal places",
@@ -198,6 +199,15 @@
       "paragraphs": [
         "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, components, revisions and history are read together, so they agree with each other. A test, a component or a revision cannot be deleted: records are retired, and the database refuses a deletion."
       ]
+    },
+    {
+      "title": "Existing pools",
+      "items": [
+        {
+          "label": "Pool member limit",
+          "description": "The laboratory’s current maximum number of member records for an existing pool. No pool orders means this test is excluded from new orders for pools. Earlier orders keep their own limit."
+        }
+      ]
     }
   ],
   "sources": [
@@ -209,6 +219,12 @@
     "catalog/permissions.py",
     "catalog/migrations/0004_test_catalog_rules.py",
     "catalog/templates/catalog/test_detail.html",
-    "catalog/official_forms.py"
+    "catalog/titres.py",
+    "catalog/calculations.py",
+    "catalog/migrations/0010_calculation_settings.py",
+    "catalog/tests/test_calculations.py",
+    "catalog/tests/test_culture_lists.py",
+    "catalog/official_forms.py",
+    "results/signout.py"
   ]
 }

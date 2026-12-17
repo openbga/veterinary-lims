@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'results:snippet-create' %}">{% icon name="plus-lg" %}New snippet</a>{% endblock %}
+{% block content %}
+{% panel title="My snippets" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter snippets" grid="results.snippets" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="snippets" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above." no_results_title="No snippets match this search" empty_title="No snippets yet" empty_body="Create a snippet to reuse your wording in a narrative result. Only you can see your snippets." %}
+    <div class="vr-table-wrap">
+      <table class="table table-hover vr-table" data-vr-grid="results.snippets" data-vr-grid-version="1" aria-label="My snippets">
+        <thead>
+          <tr>
+            {% sort_header label="Title" asc="title" desc="-title" col="title" locked=True %}
+            <th scope="col" data-vr-col="text" data-vr-col-label="Snippet text">Snippet text</th>
+            <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+            {% sort_header label="Last changed" asc="changed" desc="-changed" col="changed" %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for snippet in page_obj %}
+          <tr>
+            <th scope="row" class="vr-wrap"><a class="vr-row-link" href="{% url 'results:snippet' snippet.pk %}">{{ snippet.title }}</a></th>
+            <td class="vr-wrap">{{ snippet.text|truncatechars:100 }}</td>
+            <td>{% if snippet.retired %}{% status label="Retired" tone="neutral" plain=True %}{% else %}{% status label="Active" tone="success" plain=True %}{% endif %}</td>
+            <td><time datetime="{{ snippet.recorded_at|date:'c' }}">{{ snippet.recorded_at|date:"Y-m-d H:i" }}</time></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

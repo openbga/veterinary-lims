@@ -14,6 +14,7 @@ from django.db import OperationalError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.roles import require_staff
 from catalog.models import Section
@@ -158,7 +159,11 @@ def status_followed(before, after, marked=()):
     return [("Status", *shown)], detail
 
 
-TITLES = {"orderedtest.ordered": "Test ordered", "orderedtest.cancelled": "Order cancelled"}
+TITLES = {
+    "orderedtest.source_changed": "Reopened to check a changed report",
+    "orderedtest.ordered": "Test ordered",
+    "orderedtest.cancelled": "Order cancelled",
+}
 
 
 def _order_history(order):
@@ -177,6 +182,13 @@ def _order_history(order):
                 f"{after.get('test_name')} ({after.get('test_code')}), revision "
                 f"{after.get('test_revision')}, on {order.specimen.display_code}: {priority}."
             )
+            if order.is_add_on:
+                local = timezone.localtime(order.add_on.requested_at)
+                detail += (
+                    f" Add-on requested by {order.add_on.requester} via "
+                    f"{order.add_on.get_channel_display().lower()} on {local:%Y-%m-%d %H:%M:%S %Z}."
+                    " The person placing the order confirmed enough specimen remained."
+                )
             if after.get("outside_rule"):
                 detail += f" Outside the catalog's rule: {after.get('outside_reason')}"
         entries.append(
@@ -226,6 +238,7 @@ def order_add(request, pk):
     # What the page shows and what its claim vouches for come from this one reading (rule 30),
     # and recovered typing is taken in it (accounts.kept).
     with one_reading():
+        require_orderer(reading_account(request))
         specimen = _order_specimen(pk)
         accession = specimen.accession
         specimen_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
@@ -293,6 +306,7 @@ def order_panel_add(request, pk):
     # What the page shows and what its claim vouches for come from this one reading (rule 30),
     # and recovered typing is taken in it (accounts.kept).
     with one_reading():
+        require_orderer(reading_account(request))
         specimen = _order_specimen(pk)
         accession = specimen.accession
         specimen_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
@@ -452,6 +466,10 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__code__icontains=text)
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
+            | Q(specimen__subject__amended_name__icontains=text)
+            | Q(specimen__subject__group_snapshot__name__icontains=text)
+            | Q(specimen__subject__group_snapshot__number__icontains=text)
+            | Q(specimen__subject__pool__reference__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
             | Q(test__code__icontains=text)
@@ -476,7 +494,7 @@ def worklist(request, pk):
         filter_fields={"priority": "priority"},
         template="accessions/worklist.html",
         title=f"{section.name} worklist",
-        placeholder="Accession, specimen, animal or test",
+        placeholder="Accession, specimen, animal, group, pool or test",
         inline=("priority", "outside"),
         extra={"section": section},
         refine=_refine_worklist,

@@ -388,6 +388,7 @@ def test_demo_attribution_by_record_type_and_published_animal_roles(monkeypatch)
         ("animals.species", "demo_supervisor"),
         ("animals.breed", "demo_supervisor"),
         ("animals.animal", "demo_client_services"),
+        ("animals.animalgroup", "demo_client_services"),
         ("animals.animalidentifier", "demo_client_services"),
     }
     published = dict(

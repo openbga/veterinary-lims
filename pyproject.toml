@@ -57,6 +57,14 @@ testpaths = [
     "jobs/tests",
     "labels/tests",
     "reports/tests",
+    "submissions/tests",
+    "conditions/tests",
+    "retention/tests",
+    "custody/tests",
+    "indicators/tests",
+    "assistants/tests",
+    "referrals/tests",
+    "billing/tests",
 ]
 markers = [
     "confirmation: runs Confirm it is you (accounts.confirmation) for real instead of as confirmed",

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block content %}
+{% count_chips chips=count_chips label="Charge status" %}
+{% panel title="Charges" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter charges" grid="billing.charges" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="charges" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title="No matching charges" empty_title="No charges yet" empty_body="New orders appear here. To add a charge or credit, open the accession and choose Accession charges." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="billing.charges" data-vr-grid-version="1" aria-label="Charges">
+      <thead><tr>
+        {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
+        {% sort_header label="Item" asc="item" desc="-item" col="item" %}
+        {% sort_header label="Bill to" asc="payer" desc="-payer" col="payer" %}
+        {% sort_header label="Amount" asc="amount" desc="-amount" col="amount" %}
+        <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+        {% sort_header label="Recorded" asc="recorded" desc="-recorded" col="recorded" priority="low" %}
+        {% sort_header label="Ready" asc="ready" desc="-ready" col="ready" %}
+      </tr></thead>
+      {% chosen_query_string as list_query %}<tbody>
+      {% for line in page_obj %}<tr>
+        <th scope="row"><a class="vr-row-link vr-id" href="{% url 'billing:accession' line.accession_id %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}#charge-{{ line.pk }}">{{ line.accession.number }}<span class="visually-hidden"> line {{ line.pk }}</span></a></th>
+        <td><div>{{ line.description }}<div class="vr-muted small">{{ line.get_kind_display }}</div></div></td>
+        <td>{{ line.bill_to_name }}</td>
+        <td class="text-end vr-nowrap">{% include "billing/_amount.html" %}</td>
+        <td>{% include "billing/_charge_status.html" %}</td>
+        <td><time datetime="{{ line.recorded_at|date:'c' }}">{{ line.recorded_at|date:"Y-m-d H:i" }}</time></td>
+        <td>{% if line.ready_at %}<time datetime="{{ line.ready_at|date:'c' }}">{{ line.ready_at|date:"Y-m-d H:i" }}</time>{% else %}—{% endif %}</td>
+      </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

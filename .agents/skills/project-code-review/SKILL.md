@@ -1,6 +1,6 @@
 ---
 name: project-code-review
-description: The pre-PR quality gate for OpenBGA Veterinary LIMS. It reviews the current diff against AGENTS.md (server-side authorization including roles, capabilities, client ownership and lookups, changes committed with their audit events, stale-edit checks, exact values, immutable history), the frontend rules and ui-standards, migrations, tests and page help, fixes what it finds in place, runs the CI checks plus the affected pytest and browser journeys, checks UI changes at phone and desktop widths and captures before/after screenshots, and ends with a summary table. Use it whenever you finish a change and before you commit, push or open a pull request, and whenever someone asks to review, check or verify the work on a branch.
+description: The pre-PR quality gate for OpenBGA Veterinary LIMS. It reviews the current diff against AGENTS.md (server-side authorization including roles, capabilities, client ownership and lookups, changes committed with their audit events, stale-edit checks, exact values, immutable history), the frontend rules and ui-standards, migrations, tests and page help, fixes what it finds in place, runs the affected tests and browser journeys locally, checks UI changes at phone and desktop widths and captures before/after screenshots, and ends with a summary table. Use it whenever you finish a change and before you commit, push or open a pull request, and whenever someone asks to review, check or verify the work on a branch.
 ---
 
 # Pre-PR review and gate
@@ -12,8 +12,9 @@ unless the change makes it wrong.
 ## 0. Scope the diff
 
 ```sh
-git fetch origin main -q
-git diff --name-only origin/main...HEAD   # committed on this branch
+base=develop  # set base=main only for a release promotion
+git fetch origin "$base" -q
+git diff --name-only "origin/$base...HEAD"   # committed on this branch
 git status --short                            # plus uncommitted and untracked work
 ```
 
@@ -87,7 +88,10 @@ Code that reimplements one of them is a finding. Fix violations in place:
 
 ## 5. Run the gate
 
-From the repository root, with your own test database so parallel runs don't collide:
+Verify the change locally. For workflow-only edits, run `actionlint` and the affected
+workflow tests. Check documentation against its source. For application changes,
+use a separate local test database and run the relevant commands below. Record the
+revision and results once and reuse them while the tested inputs stay unchanged.
 
 ```sh
 export DEBUG=true   # and your local DATABASE_URL (see README)
@@ -99,12 +103,17 @@ uv run python manage.py collectstatic --noinput -v0
 TEST_DATABASE_NAME=test_veterinary_lims_<you> uv run pytest <affected paths> -q
 ```
 
-Affected paths are the changed apps' `tests/`, the `tests/test_*.py` that cover what you changed
-(`test_ui_standards`, `test_css_tokens`, `test_include_isolation`, `test_controls`, `test_icons`,
-`test_navigation` and `test_page_docs` for any template change), and the full `uv run pytest`
-when shared code (`core/`, `templates/includes/`, `static/css/app.css`, settings) or a
-migration changed. Fix and rerun until green. Run each failing test once more by itself before
-calling it flaky.
+For focused changes targeting `develop`, including those in `core/`, run
+regression tests for the changed behaviour and affected callers. Cover failure cases
+and permission boundaries.
+
+For any template change, also run `test_ui_standards`, `test_css_tokens`,
+`test_include_isolation`, `test_controls`, `test_icons`, `test_navigation` and `test_page_docs`.
+
+Run the full local suite (`uv run pytest`) for migrations,
+changes to shared infrastructure or shared contracts, and changes with broad or
+uncertain impact. Fix failures and rerun affected checks. Reuse passing results for
+unchanged inputs. Rerun each failing test in isolation before calling it flaky.
 
 When templates, `static/js` or `static/css` changed, run the browser journeys that open those
 pages, plus the layout checks for any UI diff. Use an isolated port and database (CONTRIBUTING,
@@ -132,7 +141,7 @@ relevant pairs to the PR description. Never commit the screenshots.
 
 ## 7. Summary
 
-End with this table, then a short list of anything that needs a human:
+Report only applicable rows. Include the tested commit and note unresolved issues.
 
 ```markdown
 ## Review summary

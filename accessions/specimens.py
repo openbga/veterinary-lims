@@ -66,6 +66,8 @@ from .orders import (
     refuse_changing_what_was_reviewed,
     reviewed_facts,
 )
+from .pool_rules import IDENTITY, RELEASED, check_edit
+from .receipt_checks import RECEIPT_CHECKS
 from .specimen_models import (
     MAX_CONTAINERS,
     NARRATIVE_MAX,
@@ -95,7 +97,7 @@ CANCELLED = (
 NO_CHANGE = "Change at least one detail before saving."
 ALREADY_DECIDED = "This specimen is already decided. Correct it with a reason instead."
 NOT_UNDECIDED = "A decided specimen is not put back to undecided."
-SUBJECT_NOT_ON_ACCESSION = "Choose one of this accession's animals."
+SUBJECT_NOT_ON_ACCESSION = "Choose an animal or group on this accession."
 TYPE_NOT_OFFERED = "Choose an active specimen type."
 TYPE_RENAMED = (
     "This specimen type is now called {name}. Check the choice and save again; nothing was saved."
@@ -469,7 +471,7 @@ def _check_collection(specimen, accession, subject):
     elif day > laboratory_date(accession.received_at):
         errors["collected_on"] = COLLECTED_AFTER_RECEIPT
     elif subject.birth_date is not None and day < subject.birth_date:
-        label = subject.animal.name or subject.animal.number
+        label = subject.animal_name or subject.animal.number
         errors["collected_on"] = BORN_AFTER.format(animal=label, born=subject.birth_date)
     if errors:
         raise ValidationError(errors)
@@ -483,6 +485,8 @@ def _subject_of(accession, subject_id):
     )
     if subject is None:
         raise ValidationError({"subject": SUBJECT_NOT_ON_ACCESSION})
+    if subject.is_pool and subject.specimens.exists():
+        raise ValidationError({"subject": IDENTITY})
     return subject
 
 
@@ -499,7 +503,7 @@ def audited(specimen):
         "code": specimen.code,
         "accession": specimen.accession.number,
         "subject": specimen.subject_id,
-        "animal": specimen.subject.animal.number,
+        specimen.subject.kind: specimen.subject.number,
         "specimen_type": specimen.specimen_type_id,
         "specimen_type_code": specimen.specimen_type.code,
         "specimen_type_name": specimen.specimen_type.name,
@@ -523,7 +527,8 @@ def audited(specimen):
 
 def _compared(specimen):
     state = audited(specimen)
-    for name in ("decided_at", "decided_by", "animal", "specimen_type_code", "specimen_type_name"):
+    state.pop(specimen.subject.kind)
+    for name in ("decided_at", "decided_by", "specimen_type_code", "specimen_type_name"):
         state.pop(name)
     state.pop("rejection_reason_code")
     state.pop("rejection_reason_label")
@@ -728,6 +733,7 @@ def correct_specimen(
             stored_reason=stored_reason,
             stored_decision=stored_decision,
         )
+        check_edit(specimen, before)
         if _compared(specimen) == compared:
             raise ValidationError(NO_CHANGE)
         if (
@@ -735,7 +741,7 @@ def correct_specimen(
         ) and Specimen.objects.filter(parent=specimen).exists():
             raise ValidationError(
                 "Other specimens were made from this one. It cannot be rejected or moved "
-                "to another animal."
+                "to another animal or group."
             )
         # The order tests item: no rejecting, retyping or moving a specimen with open orders.
         refuse_change_with_orders(
@@ -784,6 +790,8 @@ def follow_accession_correction(*, actor, accession, before, reason):
             }
         )
     if received > laboratory_date(before.received_at):
+        for check in RECEIPT_CHECKS.values():
+            check(accession, before)
         earlier = (
             Specimen.objects.filter(accession=accession, made_on__lt=received)
             .order_by("made_on", "pk")
@@ -806,6 +814,8 @@ def follow_accession_correction(*, actor, accession, before, reason):
     )
     for specimen in equal:
         specimen.accession = accession
+        if specimen.subject.is_pool and accession.is_reported:
+            raise ValidationError(RELEASED)
         stored = audited(specimen)
         specimen.collected_on = None
         specimen.revision += 1

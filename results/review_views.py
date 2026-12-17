@@ -15,6 +15,7 @@ or comment corrected, the reader now an author of a value) is said from that fin
 the refusal's own account of these, read a moment earlier, is left out (from_reading).
 """
 
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
@@ -22,9 +23,11 @@ from django.db import OperationalError, transaction
 from django.db.models import F, Q
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.debug import sensitive_post_parameters
 
 from accessions.order_selectors import Row
 from accessions.specimens import is_conflict
+from accounts import confirmation
 from accounts.roles import ROLES, require_staff
 from authorizations.permissions import require_evidence
 from core.concurrency import one_reading, reading_account
@@ -32,7 +35,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import ListQuery, list_response
 
-from . import reviews
+from . import corrections, order_images, reviews, signout, sources
 from . import services as entry
 from .forms import (
     ReturnedFilter,
@@ -95,8 +98,21 @@ def _review_reading(reader, order, lines):
     from accounts.models import User
 
     authors = value_authors(order)
+    comment = comment_of(order)
+    pathology = signout.required(order)
+    approval = ""
+    code = False
+    if pathology and signout.is_pathologist(reader) and all(line.result for line in lines):
+        approval = signout.claim(reader, order, signout.facts(order, comment, lines))
+        # Sign-out asks for a code too while the account has an authenticator app.
+        code = confirmation.read(reader).app
     return {
-        "comment": comment_of(order),
+        "source": sources.source_of(order),
+        "pathology": pathology,
+        "approval": approval,
+        "signout_code": code,
+        "pictures": order_images.review_pictures(order),
+        "comment": comment,
         "authors": _names(User.objects.filter(pk__in=authors).order_by("last_name", "username")),
         "refusal": reviews.refusal_of(order, reviewer_id=reader.pk, authors=authors),
         "completion": latest_completion(order),
@@ -107,6 +123,26 @@ def _review_reading(reader, order, lines):
 def _review_form(data, order, reading):
     shown = review_claim_text(order, reading["comment"])
     form = ReviewForm(data, initial={"expected_revision": order.revision, "shown": shown})
+    if reading["pathology"]:
+        choices = [("returned", "Return them to the entrant")]
+        form.fields["decision"].help_text = ""
+        if approval := reading["approval"]:
+            choices.insert(0, ("accepted", "Sign out and approve"))
+            password = confirmation.password_field()
+            password.required = False
+            password.help_text = "Required every time you sign out. Leave blank for a return."
+            form.fields[signout.FIELD] = password
+            if reading["signout_code"]:
+                code = confirmation.code_field()
+                code.required = False
+                code.help_text = (
+                    "Required every time you sign out, because your account has an "
+                    "authenticator app. Leave blank for a return."
+                )
+                form.fields[signout.CODE_FIELD] = code
+            form.fields["approval"] = forms.CharField(widget=Drawn(approval), required=False)
+            form.initial["approval"] = approval
+        form.fields["decision"].choices = choices
     if form.is_bound:
         # A page drawn again carries what it shows now, whatever was posted.
         form.fields["expected_revision"].widget = Drawn(order.revision)
@@ -129,6 +165,7 @@ def _said_now(form, order, reading):
 
 @transaction.non_atomic_requests  # one_reading opens its own transaction
 @login_required
+@sensitive_post_parameters(signout.FIELD, signout.CODE_FIELD)
 def review(request, pk):
     """Accept an order's results or return them to the entrant (results.reviews.review_order)."""
     order_url = reverse("results:order", kwargs={"pk": pk})
@@ -144,7 +181,10 @@ def review(request, pk):
             valid = form.is_valid()
         if valid:
             try:
-                done = reviews.review_order(actor=request.user, order_id=order.pk, **form.values())
+                values = form.values()
+                if signout.required(order):
+                    values["signing_request"] = request
+                done = reviews.review_order(actor=request.user, order_id=order.pk, **values)
             except ValidationError as exc:
                 refusal = exc
             except OperationalError as exc:
@@ -156,7 +196,13 @@ def review(request, pk):
                 messages.success(
                     request,
                     f"{done.order.test_code} on {done.order.specimen.display_code} "
-                    + ("is reviewed." if accepted else "is returned to the entrant."),
+                    + (
+                        "is signed out."
+                        if done.review.sign_off_id
+                        else "is reviewed."
+                        if accepted
+                        else "is returned to the entrant."
+                    ),
                 )
                 return redirect(reverse("results:review-queue"))
     with one_reading():
@@ -187,13 +233,14 @@ def review(request, pk):
                 "order": order,
                 "accession": order.accession,
                 "rows": _rows(lines, order.specimen.subject),
+                "correction": corrections.correction_of(order),
                 "history": _history(order),
                 "crumbs": _crumbs(order, "Review"),
                 "cancel_url": reverse("results:review-queue"),
                 "keep": "results-review",
                 "keep_id": order.pk,
                 **reading,
-                **_subject_facts(order),
+                **_subject_facts(order, lines),
                 **roles,
             },
         )
@@ -228,6 +275,10 @@ def _search(queryset, cleaned):
             | Q(specimen__code__icontains=text)
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
+            | Q(specimen__subject__amended_name__icontains=text)
+            | Q(specimen__subject__group_snapshot__name__icontains=text)
+            | Q(specimen__subject__group_snapshot__number__icontains=text)
+            | Q(specimen__subject__pool__reference__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
         )
@@ -287,7 +338,7 @@ def review_queue_page(request):
             default_sort="queue",
             template="results/review_queue.html",
             title="Review results",
-            placeholder="Accession, specimen, animal or test",
+            placeholder="Accession, specimen, animal, group, pool or test",
             inline=("reviewer", "priority"),
         )
 
@@ -309,6 +360,6 @@ def returned_page(request):
             default_sort="queue",
             template="results/returned.html",
             title="Returned results",
-            placeholder="Accession, specimen, animal or test",
+            placeholder="Accession, specimen, animal, group, pool or test",
             inline=("entrant", "priority"),
         )

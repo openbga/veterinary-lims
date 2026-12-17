@@ -7,6 +7,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions import seed as accession_seed
 from accounts.setup import setup_lab
@@ -311,6 +312,12 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
     audit = stored_rows((AuditEvent,))
     executor = MigrationExecutor(connection)
     latest = executor.loader.graph.leaf_nodes()
+    # At the guard the titre migration has already been reversed. Compare every column
+    # that existed at that point, then the full current rows again after reapplying.
+    prior = executor.loader.project_state(BEFORE_GUARDS).apps.get_model("catalog", "Component")
+    historical = tuple(prior if model is Component else model for model in TEST_CATALOG_MODELS)
+    before = stored_rows(historical)
+    assert not Component.objects.filter(titre__isnull=False).exists()
     rewrite = "UPDATE catalog_testrevision SET reason = 'Transient edit' WHERE id = %s"
     chem = Test.objects.get(code="CHEM")
     history = list(chem.revisions.values_list("number", "reason", "content__test__turnaround"))
@@ -319,7 +326,7 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
         # before any trigger is dropped, so the guards stay and nothing is lost.
         with pytest.raises(DatabaseError, match="0004_test_catalog_rules cannot be unapplied"):
             executor.migrate(BEFORE_GUARDS)
-        assert stored_rows(TEST_CATALOG_MODELS) == seeded
+        assert stored_rows(historical) == before
         assert stored_rows((AuditEvent,)) == audit
         reject_sql(rewrite, (chem.current_revision_id,), "never changes and is never deleted")
         reject_sql(
@@ -403,10 +410,13 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
     """Exercise the requested rehearsal in pytest's disposable database."""
     from django.db.migrations.exceptions import IrreversibleError
 
-    # Rule 26: seeded without results, whose own guard (results 0002, a later item) would refuse
-    # first with its own wording; this rehearsal is about the catalog's.
-    with monkeypatch.context() as patch:
+    from catalog.tests.test_lab_tests import original_demo_tests
+
+    # The later result, referral and charge history guards would refuse first. Keep the
+    # predecessor seed for this reversal and exercise the full catalog on reset.
+    with monkeypatch.context() as patch, modify_settings(INSTALLED_APPS={"remove": "billing"}):
         patch.setattr(results_seed, "seed_records", lambda ctx: None)
+        patch.setattr("referrals.seed.seed_records", lambda ctx: None)
         call_command("seed_demo", verbosity=0)
     before = stored_rows(REFERENCE_MODELS)
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
@@ -423,7 +433,18 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
     finally:
         MigrationExecutor(connection).migrate(latest)
     call_command("reset_demo", interactive=False, verbosity=0)
-    assert (Test.objects.count(), ChoiceList.objects.count()) == (9, 4)
+    assert (
+        original_demo_tests().count(),
+        ChoiceList.objects.count(),
+    ) == (9, 6)
+    finding = Test.objects.get(code="DEMO-FIND").components.get()
+    assert finding.kind == "culture"
+    assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}
+    assert Test.objects.get(code="DEMO-TITRE").components.get().kind == "titre"
+    assert (
+        Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
+        == "ratio"
+    )
     assert demo.is_sealed(Lab.objects.get())
     seeded = stored_rows(TEST_CATALOG_MODELS)
     events = stored_rows((AuditEvent,))

@@ -4,8 +4,8 @@
     "dashboard"
   ],
   "title": "Dashboard",
-  "purpose": "Start page for laboratory staff: one dashboard per role showing the work that needs you now, what is at risk and what arrived today, with turnaround by section and recently added client organizations.",
-  "summary": "Your start page: the work waiting for your role, what is at risk and what arrived today, each count opening the list behind it. Laboratory announcements appear at the top. Client portal accounts do not see it.",
+  "purpose": "Start page for laboratory staff. Each role has its own dashboard with links to the records that need attention.",
+  "summary": "Open the work waiting for your role and see what needs attention. Select a count to open the list behind it. Staff with several roles can switch dashboards.",
   "tasks": [
     {
       "title": "Work through what needs you now",
@@ -24,8 +24,10 @@
     {
       "title": "Find orders that need attention",
       "steps": [
-        "On the Technologist, Pathologist and Laboratory supervisor dashboards, under [[Needs you now]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
-        "On the Client services, Administrator and Billing dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row."
+        "On the Technologist and Laboratory supervisor dashboards, under [[Needs you now]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
+        "On the Client services and Administrator dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row.",
+        "On the [[Pathologist]] dashboard, choose [[Your cases]] or [[Cases nobody has taken]].",
+        "Under [[At risk]], choose [[Your cases waiting on other sections]] or its [[Only one open]] part."
       ]
     },
     {
@@ -36,10 +38,10 @@
       ]
     },
     {
-      "title": "Open or add an organization",
+      "title": "Check what is ready to invoice",
       "steps": [
-        "In [[Recently added organizations]], select the organization's name, or [[All organizations]] for the full list.",
-        "To add one, select [[New organization]] at the top right, enter at least the name and save."
+        "On the Billing dashboard, select the [[Charge lines]] count under [[Ready to invoice]].",
+        "Select a count under [[Issued invoices and credit notes]] to open documents by type and issue dates."
       ]
     }
   ],
@@ -47,7 +49,7 @@
     "You see one role's dashboard at a time. The one you chose last opens next time. Without a choice you get the first of your roles, Administrator first and Billing last.",
     "Each count is the number of rows in the list it opens, counted when the page opens. Reload to refresh. [[Counted at]] gives the time of the count.",
     "A figure is shown only if you may open its list. One that cannot be counted reads Could not be counted and the rest of the page still shows.",
-    "Client services, Technologist, Laboratory supervisor and Administrator have their own figures; a Pathologist sees the Technologist ones. Billing sees announcements and two panels.",
+    "Billing totals use the laboratory currency. The date ranges follow the laboratory's calendar, and credit notes have negative amounts.",
     "Receipt figures show departures recorded at receipt and whether the client was consulted, supporting AAVLD (2018-07) §5.8.3, §5.8.4 and ISO/IEC 17025:2017 §7.4.3. They do not make a lab meet them."
   ],
   "sections": [
@@ -64,11 +66,11 @@
         },
         {
           "label": "New organization",
-          "description": "Shown to Laboratory supervisors, Client services staff and Administrators, on every dashboard they open. Opens the form to create a client organization. Other staff roles do not see it."
+          "description": "Laboratory supervisors, Client services staff and Administrators can open the form to create a client organization from this header. The Billing dashboard omits this action."
         },
         {
           "label": "Announcements",
-          "description": "Announcements showing now for your account, newest first, each with its tone label, title and message. Nothing is drawn when there are none. Announcements are written on the Announcements page."
+          "description": "Announcements showing now for your account, newest first, each with its tone label, title and message. Every role’s dashboard shows them."
         }
       ]
     },
@@ -133,21 +135,41 @@
           "description": "Needs you now. Status Incomplete. Counts active client organizations that have no active contact (an organization with no contacts at all counts). Opens the Client organizations list with Status set to Active and Contacts set to No active contact. Add the people the laboratory deals with there."
         },
         {
+          "label": "Requests waiting for receipt",
+          "description": "Portal requests the laboratory has yet to receive. Oldest submission gives the earliest time one of those requests was sent. Open the count to see Submission requests with Status set to Waiting for receipt."
+        },
+        {
           "label": "Deviations without client consultation",
           "description": "At risk. Status Client not consulted. Specimens accepted with a deviation, on accessions that are not cancelled and have no final report released, where the client is not recorded as consulted. Oldest is the earliest time the current decision was made. Opens the Specimens list with Decision set to Accepted with a deviation, Client consulted set to No, Accession set to Not cancelled and Final report set to No final report."
         },
         {
           "label": "Accessions received today",
           "description": "Received today. Status Received. Accessions received on the laboratory's current day that are not cancelled. The part STAT counts those with priority STAT. Opens the Accessions list with Received from and Received to both set to today and Cancelled set to Not cancelled."
+        },
+        {
+          "label": "Referred, not shipped",
+          "description": "Under Needs you now, orders with a referral and no shipping date. Select the count to open Send-outs with the oldest referral first by default. Cancelled orders and accessions are excluded."
+        },
+        {
+          "label": "Referrals without results",
+          "description": "Under At risk once at least one referral laboratory has a deadline. A shipment appears the day after its due date, counted in calendar days after shipment in the laboratory’s time zone. Longest overdue starts at midnight after the earliest due date. A returned report ends the wait. Withdrawal reopens it. Cancelled orders and accessions are excluded."
+        },
+        {
+          "label": "Mail and fax not recorded",
+          "description": "Under Needs you now, each released report version with outstanding mail or fax counts once, even if several copies are waiting. Oldest release uses the earliest release time among them. Select the count to open Report deliveries with the same filter, oldest first. Recording or revoking the last pending copy removes the version from this count."
         }
       ]
     },
     {
       "title": "Technologist dashboard",
       "paragraphs": [
-        "What to pick up next and where work is piling up, for technologists and, until their own dashboard is built, pathologists. No performance figures."
+        "What to pick up next and where work is piling up for technologists."
       ],
       "items": [
+        {
+          "label": "Specimens due for disposal",
+          "description": "On the Technologist dashboard only. Each specimen with a current retention review counts once from its first due day until a disposal entry is recorded. Oldest due shows the earliest such date in the laboratory’s calendar. Select the count to open Specimen retention with Due for disposal applied. Needs review on that page shows records a supervisor can review now."
+        },
         {
           "label": "Open orders by section",
           "description": "One row for each section with open orders (ordered or in progress, on accessions that are not cancelled), counted as its worklist counts them, with the oldest order's days since receipt and a bar that compares its open orders with the busiest section's. Its STAT, Overdue and Due today parts sit at the end of the row, or under the section's name on a phone. The count opens the section's worklist. Sections with at least one order you are authorized to enter come first. Within each group, rows with STAT orders come first, then the oldest. A retired section keeps its row, marked retired, until its open orders are done, as its worklist still lists them. Each row reads with its section code to screen readers, as two sections may share a name. If any deadline is counted with a demonstration target or holiday, a note under the rows says so."
@@ -175,6 +197,39 @@
         {
           "label": "Returned to you",
           "description": "Needs you now. Status Returned. Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again, with the oldest return. Opens Returned results filtered to Returned to: You."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Under At risk, the number of current critical result revisions without a call and the time the oldest one was marked. Open the list to see the results. A new critical revision returns to this list even when a call covers an earlier value. Cancelled work is excluded."
+        }
+      ]
+    },
+    {
+      "title": "Pathologist dashboard",
+      "items": [
+        {
+          "label": "Your cases",
+          "description": "Open narrative and necropsy orders assigned to you. The count and its STAT, Overdue and Due today parts open matching rows. The oldest date uses receipt of the accession."
+        },
+        {
+          "label": "Cases nobody has taken",
+          "description": "Unassigned open narrative and necropsy orders. Open a case to take it."
+        },
+        {
+          "label": "Returned to you",
+          "description": "Orders a reviewer returned to you that still need completion. Open the count to check the orders and the oldest return."
+        },
+        {
+          "label": "Your cases waiting on other sections",
+          "description": "Your cases whose accession has ordered or in-progress work in a different section. Select Only one open to see the cases with exactly one such order."
+        },
+        {
+          "label": "Necropsies without a preliminary report",
+          "description": "Shown when the laboratory sets a deadline. Counts cases with gross findings recorded longer ago than the configured elapsed hours and no released report of their reviewed findings."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Current critical result revisions without a recorded call. Open the count to see them in order, oldest mark first."
         }
       ]
     },
@@ -191,7 +246,7 @@
         },
         {
           "label": "Reviewed, not yet released",
-          "description": "Needs you now, on the same dashboards as Waiting for your review. Status Ready to release. Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those tests' reviews. Opens the Accessions list with Report set to Reviewed, not yet released; release each from its accession."
+          "description": "Needs you now, on the same dashboards as Waiting for your review. Counts active accessions with a reviewed test whose latest acceptance has not yet appeared in a released version. A fresh acceptance after an amendment counts. Oldest uses those reviews. Select the count to open the filtered Accessions list."
         }
       ]
     },
@@ -223,15 +278,19 @@
         },
         {
           "label": "Receipt outcomes",
-          "description": "Under How the laboratory is doing: this month to date beside last month, each a calendar month in the laboratory's time zone. Specimens decided (the workload), and those rejected and accepted with a deviation, each with its share of the specimens decided to one decimal place. A month with none decided shows no share. The five most used rejection reasons follow, each with its code."
-        },
-        {
-          "label": "The last twelve whole months",
-          "description": "The same counts for each of the last twelve whole months, with the rejected share drawn as a line from the table. A gap in the line is a month with none decided."
+          "description": "Under How the laboratory is doing, Rejected and Accepted with a deviation give each share of all received specimens decided this calendar month through today, in the laboratory’s time zone. A month with none decided shows no share."
         },
         {
           "label": "Counting by month",
-          "description": "A specimen counts in the month of its current decision: a corrected decision counts once, in the month of the correction. Specimens of cancelled accessions count. Every count opens the Specimens list filtered to those decision dates, that decision and, for a reason, that reason."
+          "description": "Use the date of the current decision. Changing that decision moves the specimen to the new month. Decisions on cancelled accessions count. Pending and derived specimens are excluded."
+        },
+        {
+          "label": "Laboratory indicators",
+          "description": "Select either share for its table and chart. Compare twelve full months and this month to date, see the most common rejection reasons or follow a count to its records. Supervisors and Administrators can also check workload, turnaround, amended reports and earlier counts."
+        },
+        {
+          "label": "Critical results without a call",
+          "description": "Under At risk, the number of current critical result revisions without a call and the time the oldest one was marked. Open the list to see the results. A new critical revision returns to this list even when a call covers an earlier value. Cancelled work is excluded."
         }
       ]
     },
@@ -264,9 +323,32 @@
       ]
     },
     {
-      "title": "Dashboards not yet built",
-      "paragraphs": [
-        "The Billing dashboard shows the announcements, Recently added organizations and Turnaround by section until its own item is built."
+      "title": "Billing",
+      "items": [
+        {
+          "label": "Ready to invoice / Charge lines",
+          "description": "Opens charges that a final report made ready and that are still available for invoicing. The count includes ready manual credits."
+        },
+        {
+          "label": "Bill-to organizations",
+          "description": "Counts each current payer once across the ready lines, including a payer that became inactive. Select the count to open those organizations."
+        },
+        {
+          "label": "Amount / Oldest day ready",
+          "description": "The signed total of the ready lines in the laboratory currency and the earliest laboratory day any line became ready."
+        },
+        {
+          "label": "Final with no charges",
+          "description": "Opens accessions first finalized on or after the first price list’s effective date with no charge line except credits. Earlier work is not counted. A missing price, a zero amount or a reversed charge is still a recorded charge. The tile shows the oldest final release."
+        },
+        {
+          "label": "Ready charges without a billing contact",
+          "description": "Opens ready charges whose current payer is inactive or lacks an active contact with the Billing responsibility."
+        },
+        {
+          "label": "Issued invoices and credit notes",
+          "description": "Counts and signed totals for each document type. This month runs through today. Previous month covers the entire prior calendar month. Both use local issue dates. Select a count to open the matching documents."
+        }
       ]
     },
     {
@@ -297,7 +379,7 @@
     {
       "title": "Turnaround by section",
       "paragraphs": [
-        "On the dashboards whose section rows do not carry the same counts: Client services, Administrator and Billing."
+        "Shown on the Client services and Administrator dashboards."
       ],
       "items": [
         {
@@ -320,6 +402,23 @@
         "The receipt figures surface departures from specified conditions recorded at receipt and whether the client was consulted before testing went ahead. That supports AAVLD Requirements (version 2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. The figures show what is recorded; they do not make a laboratory meet either text.",
         "Receipt outcomes count workload and suboptimal samples (rejected, accepted with a deviation) monthly, which supports ASVCP Guidelines version 3.0 (2019) Section 2, Table 2, AAVLD Requirements (2018-07) §4.12.2 g and ISO/IEC 17025:2017 §8.9.2 h. They do not make a laboratory meet them, and the targets for the shares are the laboratory's."
       ]
+    },
+    {
+      "title": "Notification records",
+      "items": [
+        {
+          "label": "Matches without a notification",
+          "description": "In At risk on the Laboratory supervisor and Administrator dashboards, select this count to open all Pending matches across the laboratory. It includes Overdue matches. A withdrawal returns a current match to this count. Cancelled accessions stay in history and leave both counts."
+        },
+        {
+          "label": "Overdue",
+          "description": "Opens only pending matches past the target set by the laboratory at review. Targets run continuously, including weekends. Recording a prior notification removes that match from both counts. No message is sent."
+        },
+        {
+          "label": "Oldest review",
+          "description": "The earliest review still waiting in this count. The clock starts at the first matching acceptance for that condition and result revision. Reload for a fresh count."
+        }
+      ]
     }
   ],
   "sources": [
@@ -331,6 +430,9 @@
     "accessions/dashboard/__init__.py",
     "clients/dashboard.py",
     "reports/dashboard.py",
+    "retention/dashboard.py",
+    "retention/selectors.py",
+    "templates/core/_figure_row.html",
     "clients/permissions.py",
     "accounts/roles.py",
     "templates/core/dashboard.html",
@@ -352,6 +454,24 @@
     "results/review_views.py",
     "results/review_selectors.py",
     "accessions/dashboard/outcomes.py",
-    "accessions/templates/accessions/_receipt_outcomes.html"
+    "accessions/templates/accessions/_receipt_outcomes.html",
+    "reports/selectors.py",
+    "results/call_selectors.py",
+    "results/call_views.py",
+    "results/pathology_dashboard.py",
+    "results/pathology_selectors.py",
+    "submissions/dashboard.py",
+    "submissions/selectors.py",
+    "conditions/dashboard.py",
+    "conditions/selectors.py",
+    "indicators/views.py",
+    "referrals/dashboard.py",
+    "referrals/selectors.py",
+    "reports/deliveries.py",
+    "billing/dashboard.py",
+    "billing/dashboard_filters.py",
+    "billing/selectors.py",
+    "billing/templates/billing/_ready_dashboard.html",
+    "billing/templates/billing/_issued_dashboard.html"
   ]
 }

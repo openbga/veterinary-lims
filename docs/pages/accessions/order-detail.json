@@ -4,15 +4,16 @@
     "accessions:order-detail"
   ],
   "title": "Ordered test",
-  "purpose": "See one ordered test: the test and revision ordered, its specimen and animal, priority, status and result lines, and its history with the reason for any cancellation.",
+  "purpose": "See one ordered test: the test and revision ordered, its specimen and animal or group, priority, status and result lines, and its history with the reason for any cancellation.",
   "summary": "One ordered test: which test and revision, on which specimen, how urgent, who asked, where it stands, the panel it came from, the result lines it lists, and the history of its ordering and cancellation.",
   "tasks": [
     {
       "title": "Check what was ordered and where it stands",
       "steps": [
-        "Read the [[Order]] panel for the test, its revision, the specimen, the animal, the priority and the [[Status]].",
+        "Read the [[Order]] panel for the test, its revision, the specimen, the animal or group, the priority and the [[Status]].",
         "Read [[Result lines]] for the lines the revision ordered lists.",
-        "For an official test, check [[Official form]] for the number, edition and serial used on this order."
+        "For an official test, check [[Official form]] for the number, edition and serial used on this order.",
+        "For an add-on, read [[Add-on request]] to see who asked, how and when, and who confirmed there was enough specimen."
       ]
     },
     {
@@ -37,9 +38,9 @@
       ]
     },
     {
-      "title": "Open the specimen, the animal or the accession",
+      "title": "Open the specimen, the animal, group or accession",
       "steps": [
-        "Select the identifier, the animal or the accession number in the [[Order]] panel, or use the breadcrumb."
+        "Select the identifier, the animal, group or accession number in the [[Order]] panel, or use the breadcrumb."
       ]
     }
   ],
@@ -72,7 +73,11 @@
         },
         {
           "label": "Outside the catalog's rule notice",
-          "description": "Shown when the order was placed for a test the catalog did not offer for the animal's species or this specimen type. It repeats the reason given."
+          "description": "Shown when the order was placed for a test the catalog did not offer for the recorded species or this specimen type. It repeats the reason given."
+        },
+        {
+          "label": "Refer order",
+          "description": "Before a result is entered, Client services, a Laboratory supervisor or an Administrator can refer this order to an active laboratory. Open the laboratory name in the Referral panel to record shipment or a report, or to see previous versions. A cancelled order or accession cannot take a referral."
         }
       ]
     },
@@ -101,7 +106,7 @@
         },
         {
           "label": "Status",
-          "description": "Ordered, In progress, Complete, Reviewed or Cancelled. Ordering sets Ordered and cancelling sets Cancelled; the other statuses follow when results are entered and reviewed. An order is cancelled only while it is Ordered."
+          "description": "Ordered, In progress, Complete, Reviewed or Cancelled. Ordering sets Ordered and cancelling sets Cancelled; the other statuses follow when results are entered and reviewed. An order is cancelled only while it is Ordered. A report amendment returns an affected order to In progress for correction, completion and fresh review."
         },
         {
           "label": "Priority",
@@ -109,15 +114,15 @@
         },
         {
           "label": "Asked for by",
-          "description": "The submitter, on the submission form, or The laboratory."
+          "description": "The submitter, on the submission form, The laboratory or Add-on after receipt."
         },
         {
           "label": "Specimen",
           "description": "The specimen's identifier, linked to its page, with its type."
         },
         {
-          "label": "Animal",
-          "description": "The animal's number or name, linked to its page, with its species as copied when the accession was received."
+          "label": "Animal or group",
+          "description": "The animal or group, linked to its page, with its species as recorded at receipt. An amendment can correct an animal's name or species on the accession alone."
         },
         {
           "label": "Accession",
@@ -138,11 +143,39 @@
       ]
     },
     {
+      "title": "Add-on request",
+      "paragraphs": [
+        "Only orders marked Add-on after receipt show this panel. Each order placed together keeps the same request and check. The record stays available to staff after cancellation. These details stay off the report."
+      ],
+      "items": [
+        {
+          "label": "Requested by",
+          "description": "The name recorded for the person who requested the additional work."
+        },
+        {
+          "label": "Request channel",
+          "description": "Telephone, Email or Portal message."
+        },
+        {
+          "label": "Requested at",
+          "description": "The date and local time the request arrived after receipt."
+        },
+        {
+          "label": "Enough specimen confirmed by",
+          "description": "The staff member who confirmed there was enough specimen for all the tests in the request."
+        },
+        {
+          "label": "Checked at",
+          "description": "The date and local time the staff member saved the confirmation with the order."
+        }
+      ]
+    },
+    {
       "title": "Result lines",
       "items": [
         {
           "label": "Result lines panel",
-          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list or Text; the unit is a dash when there is none. With none it says No result lines."
+          "description": "The lines the revision ordered lists, in print order, with a count: Line, Code, Result kind and Unit. A result kind reads Numeric (with its decimal places), Choice from a list, Text, Titre or Culture. The unit is a dash when there is none. With none it says No result lines."
         }
       ]
     },
@@ -151,11 +184,23 @@
       "items": [
         {
           "label": "Results panel",
-          "description": "Each line with its value, flag and the reference interval it was judged against, or that no interval matches. Values invented by the demonstration say so."
+          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings. A Growth finding lists the reference numbers and amounts with the supplied identifications or Identification pending."
         },
         {
           "label": "Results and history",
           "description": "Opens the order's results page, with the history of every value and, for technologists, pathologists and supervisors, the entry form."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Record necropsy case",
+          "description": "On an accepted BODY order with one text component, use Record necropsy case first if a case is needed. Saving ordinary results first leaves the order without a case and prevents adding one later. The case keeps the first entry’s time and author."
+        },
+        {
+          "label": "Necropsy case",
+          "description": "See the supplied findings, linked section results, summary, private disposition and history. The findings and summary need separate independent signatures."
         }
       ]
     },
@@ -164,7 +209,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change, oldest first, with the person, the time and the reason. Test ordered gives the test's name and code, the revision, the specimen and the priority, and for an order outside the rule the reason given. Order cancelled gives the cancellation reason. With nothing recorded it says No recorded changes."
+          "description": "Each recorded change, oldest first, with the person, the time and the reason. Test ordered gives the test's name and code, the revision, the specimen and the priority, and for an order outside the rule the reason given. Order cancelled gives the cancellation reason. With nothing recorded it says No recorded changes. For an add-on, the original entry includes the request and the check."
         }
       ]
     },
@@ -173,11 +218,26 @@
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused, and an order that does not exist shows the page-not-found page. The facts and the history are read together, so they agree with each other. An order is never deleted: it is cancelled."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool",
+          "description": "The external identifier for this order. Open the specimen to check its members."
+        },
+        {
+          "label": "Pool member limit",
+          "description": "The laboratory’s maximum number of member records on the test revision ordered. Later changes to the test do not change this order."
+        }
+      ]
     }
   ],
   "sources": [
     "accessions/order_urls.py",
     "accessions/order_views.py",
+    "catalog/revisions.py",
+    "results/display.py",
     "accessions/order_models.py",
     "accessions/orders.py",
     "accessions/order_permissions.py",
@@ -188,7 +248,20 @@
     "results/panels.py",
     "results/templates/results/_order_panel.html",
     "catalog/panel_models.py",
+    "reports/amendments.py",
+    "results/intervals.py",
+    "results/templates/results/_value.html",
+    "results/findings.py",
+    "results/tests/test_findings.py",
     "accessions/official.py",
-    "accessions/official_models.py"
+    "accessions/official_models.py",
+    "accessions/add_ons.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "results/templates/results/_case_link.html",
+    "referrals/panels.py",
+    "referrals/templates/referrals/_order_panel.html",
+    "referrals/services.py",
+    "catalog/models.py"
   ]
 }

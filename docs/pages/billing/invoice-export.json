@@ -1,0 +1,69 @@
+{
+  "id": "billing-invoice-export",
+  "routes": ["billing:invoice-export"],
+  "title": "Export accounting CSV",
+  "purpose": "Choose the period of issued invoices and credit notes to send to the laboratory's accounting system.",
+  "summary": "Billing staff and administrators can download a CSV of invoices and credit notes issued in a chosen period. The file contains one row per document line.",
+  "tasks": [
+    {
+      "title": "Download the period’s charges",
+      "steps": [
+        "Enter the first and last days in [[Issued from]] and [[Issued through]].",
+        "Select [[Check period]].",
+        "Confirm the dates and select [[Download CSV]]."
+      ]
+    },
+    {
+      "title": "Choose a different period",
+      "steps": [
+        "Select [[Change dates]].",
+        "Enter the new dates and select [[Check period]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The date on the issued invoice or credit note decides which period includes it. Both dates count.",
+    "The CSV covers every payer. Search and filters on Invoices apply only to the list.",
+    "The download includes documents issued by the time it starts. If the period is empty, the CSV has only column headers.",
+    "The file uses the payer name and account code from the issued document. Credit notes have negative amounts and identify the original invoice line."
+  ],
+  "sections": [
+    {
+      "title": "Dates and actions",
+      "items": [
+        {
+          "label": "Issued from / Issued through",
+          "description": "Required. The first and last laboratory dates to include. They start at the first day of the current month and today. Use the same date for both to export one day. The end must be on or after the start."
+        },
+        {
+          "label": "Check period",
+          "description": "Shows the selected period and tells you if it has no issued documents. Correct any marked dates and check again. Checking the period leaves no download record."
+        },
+        {
+          "label": "Change dates / Cancel",
+          "description": "Change dates returns to the date fields with the selected dates filled in. Cancel closes the dialog or returns to Invoices."
+        },
+        {
+          "label": "Download CSV",
+          "description": "Saves a CSV for the dates shown. An empty period still produces a file with column headers. The laboratory can trace the download to the account, dates and documents included."
+        }
+      ]
+    },
+    {
+      "title": "File contents",
+      "paragraphs": [
+        "Each row gives the document number, type and issue date, the payer ID, name and account code as issued, the currency, the line number and signed amount, the charge ID, accession number, charge and ready dates, and the charge type and description.",
+        "A credit note row also gives the original invoice number and line number. A manual credit on an invoice has a negative amount on that invoice. Amounts use a decimal point and two places.",
+        "Import account codes and accession numbers as text to keep leading zeros. Text that could be treated as a formula has a protective leading apostrophe."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/invoice_csv.py",
+    "billing/invoice_csv_views.py",
+    "billing/permissions.py",
+    "billing/models.py",
+    "billing/templates/billing/invoice_export.html"
+  ]
+}

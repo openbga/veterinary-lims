@@ -1,0 +1,5 @@
+{% load ui %}
+{% comment %}A current deadline only applies while waiting for a report. Context: row, today.{% endcomment %}
+{% if row.order.is_cancelled or row.order.accession.is_cancelled or row.received_on and not row.withdrawn or not row.shipped_on %}—
+{% elif row.due_day %}<time datetime="{{ row.due_day|date:'Y-m-d' }}">{{ row.due_day|date:"Y-m-d" }}</time> {% due_pill due=row.due_day today=today soon_days=0 plain=True %}
+{% else %}<span class="vr-muted">No deadline</span>{% endif %}

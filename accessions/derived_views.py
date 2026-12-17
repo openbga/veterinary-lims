@@ -47,7 +47,7 @@ def derived_form(request, pk, correcting=False):
             if accession.is_cancelled:
                 messages.error(request, CANCELLED)
                 return redirect(record_url)
-            if not correcting and not record.is_testable:
+            if not correcting and (record.subject.is_pool or not record.is_testable):
                 messages.error(request, "Select a parent accepted for testing.")
                 return redirect(record_url)
         parent = record.parent if correcting else record

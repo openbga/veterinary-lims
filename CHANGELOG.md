@@ -4,9 +4,95 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-12)
+## December 2026 (2026-12-08 to 2026-12-16)
 
 ### High impact
+
+- **Added:** Connect an AI assistant that acts as you (2026-12-16, Assistant access)
+
+  Administrators can turn on assistant access in Setup > Assistant access. It starts off and nobody
+  can connect until they choose the staff roles or portal accounts allowed and the assistants, by
+  registering one with its exact return addresses or by accepting the hosts of client metadata
+  documents. They also set how long a connection lasts, when an unused one ends and how many calls it
+  may make a minute. Every change asks the administrator to confirm it is them, takes a reason and is
+  kept in the page's history, and Security settings shows whether assistant access is on and who
+  turned it on or off.
+
+  A person then connects an AI assistant through the Model Context Protocol. They sign in as usual,
+  confirm it is them and approve a page that names the assistant and where the decision goes back to,
+  with a warning when that is a program on their own computer. The assistant acts as them and nobody
+  else. In this release it can ask only whom it acts for: their name and roles or organization, the
+  laboratory's name and the kinds of look-up it may use. Nothing from an accession or any other record
+  leaves. Every call is checked against the account as it stands then. A connection the person can no
+  longer use ends, and so does one whose person changed their password or was deactivated or marked
+  compromised since approving it. **Assistant connections** in the account menu lists a person's
+  connections and ends any of them. Administrators end anyone's connection with a reason and list and
+  export every approval, refusal, renewal, end and call under **Assistant activity**, without the
+  content of what was asked or answered. A refused or rate-limited call, exchange or renewal is kept once a
+  minute for each connection.
+
+  <details><summary>Technical notes</summary>
+
+  Assistant access needs `PUBLIC_URL` set to the laboratory's public HTTPS origin, with no path; the
+  server is `<PUBLIC_URL>/mcp`, and `/oauth/authorize`, `/oauth/token`,
+  `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server` answer
+  404 while it is off. Keep query strings, headers and bodies on those addresses out of proxy and
+  platform logs. A sealed public demonstration allows only the client IDs listed in the new optional
+  setting `ASSISTANT_DEMO_CLIENTS` (comma-separated). The new `assistants` app adds migrations
+  `assistants.0001_initial` and `assistants.0002_protect_history` (database rules that keep the
+  activity record and the terms of each approval unchanged); unapplying them is refused once a
+  setting, a registration, a connection or an activity record exists. A new middleware,
+  `assistants.middleware.ProtocolBoundaryMiddleware`, sits before the security middleware. No new
+  dependencies. See docs/assistant-access.md.
+
+  </details>
+
+- **Added:** Let a connected assistant look up records you can open (2026-12-16, Assistant access)
+
+  Administrators choose under **Edit assistant access** which groups of look-ups a connected AI
+  assistant may use: accessions and specimens, animals, orders and worklists, results and reports,
+  the catalog, and client organizations. Staff can then ask their assistant to find and open an
+  accession with its animals, specimens, receipt decisions and ordered tests, find and open an
+  animal, read a section's worklist, read an order's results with their intervals, flags and review,
+  list an accession's report versions, find a record by another system's identifier, read the test
+  catalog with the reference intervals in use, and find and open a client organization with its
+  sites. Portal accounts can list their own submissions and the released report versions of each.
+
+  Each look-up acts as the person and applies the rules of the page that shows the same record, so a
+  record they may not open answers as not found. Answers come in pages of at most 50 rows, and each
+  record carries the address of its page. Look-ups return record facts. Owner and submitter details,
+  premises and location identifiers, and text people wrote are separate settings, each off at the
+  start. **Assistant access** lists the fields every look-up returns under the settings as they
+  stand. The approval page names the look-ups and classes a connection will receive, and a
+  connection never gains more later. **Assistant activity** records the record each look-up opened
+  or the number of rows it returned and the classes returned, never the search or the answer.
+
+  <details><summary>Technical notes</summary>
+
+  Migration `assistants.0003_lookups` adds the look-up groups and classes to the assistant policy,
+  the approved classes to each connection (kept unchanged by the existing database rule), and the
+  record, row count and classes to each activity record, with the outcome Not found. Connections
+  approved before this change keep only the identity question; people approve again to use
+  look-ups. No new dependencies.
+
+  </details>
+
+- **Added:** Amend a released report (2026-12-12, Accessions)
+
+  Supervisors can reopen selected results or correct report details, or withdraw an amendment opened in error. Clients can read the amendment and download every earlier version.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before starting the updated application. The accessions and
+  reports migrations add the Amended status, accession-specific names, amendment and withdrawal
+  history and PostgreSQL checks on reopening, correction, withdrawal and release. The amendment
+  includes calculations that use a selected input. A corrected species requires a fresh assessment
+  of affected titres. Amended JSON uses `vl.report-data/2` for the earlier report number, reason and
+  changed items. Earlier JSON files, results CSV columns and released PDFs stay unchanged.
+  Keep these migrations once there are amendments. A rollback of the accessions migration requires
+  an empty accessions app and no accession history.
+
+  </details>
 
 - **Added:** Authorize staff to enter and review results (2026-12-12, Staff authorizations)
 
@@ -22,6 +108,234 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   in Staff authorizations. Run `python manage.py check_authorizations` and resolve gaps for active
   tests and outstanding orders before reopening entry and review. Keep all writers on this
   release or later. Existing results, reviews and released reports keep their history.
+
+  </details>
+
+- **Added:** Billing dashboard (2026-12-12, Dashboard)
+
+  Billing staff can open ready charges, missing charges and contact gaps from the dashboard and see monthly invoice and credit note totals. Missing charges count work first finalized from the first price list's effective date, and staff announcements show there as on other dashboards.
+
+- **Added:** Calculate results from two inputs (2026-12-12, Tests)
+
+  Supervisors can set a formula and rounding rule. Saving either input recalculates the result
+  and keeps the working in the order's history.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Earlier orders and
+  results keep their original values. Catalog 0010 and results 0006 refuse reversal while their
+  respective calculations or history exist.
+
+  No formulas ship with a new laboratory. Fresh and reset demonstrations include an invented
+  ratio under **DEMO-CALC**.
+
+  </details>
+
+- **Added:** Choose images for reports (2026-12-12)
+
+  Attach files to an order, caption each image and choose which pictures to send for independent review and release. Withdrawing a picture keeps it out of later reports; versions already released keep it.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate`. Once an order has a file, the image migrations cannot be reversed.
+  The database keeps originals, smaller copies for review and the pictures in each released report.
+  Reports with pictures use JSON schema `vl.report-data/5` for their captions. The results CSV and
+  previous releases keep their formats.
+
+  </details>
+
+- **Added:** Compare monthly laboratory indicators (2026-12-12, Dashboard)
+
+  Supervisors and administrators can check workload, receipt decisions, turnaround and amended reports. Open a count for its records.
+  Turnaround counts each order by its first completion and open orders past their due day as late, and shows those not yet due.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before updating the application and scheduler. Keep the indicators
+  migration once counts or their history exist. The turnaround migration dates the two
+  historical examples only during creation of a fresh sealed demonstration. It leaves existing
+  orders unchanged. The first `close_indicators` run saves the last
+  twelve full months using current records, calendar and targets. Later runs fill gaps. A supervisor
+  can count a month again with a reason. Earlier counts stay available.
+
+  </details>
+
+- **Added:** Download invoices in the client portal (2026-12-12, Invoices)
+
+  Linked Billing contacts with whole-organization access can download issued invoices and credit notes. Home counts copies still new to each account.
+
+- **Added:** Export issued invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff can download a CSV of invoices and credit notes by issue date, with one row per charge.
+
+- **Added:** Get an email when reports are ready (2026-12-12, Reports)
+
+  Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
+
+  <details><summary>Technical notes</summary>
+
+  Stop the old scheduler before upgrading. Run `python manage.py migrate`, update the web service
+  and restart scheduled jobs on the same release. Old workers cannot handle report notices.
+  Stop the scheduler again before rolling back and keep the schema and existing notices.
+  The migrations add report notice routes and account preferences and allow a contact without
+  an account to receive a notice. Existing releases generate no email. Review contact responsibilities
+  and site assignments before enabling delivery. Set `PUBLIC_URL` to the portal's external HTTPS
+  origin. Portal accounts start with report emails on and can turn them off in Preferences.
+  The demonstration keeps report emails off.
+
+  </details>
+
+- **Added:** Issue invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff and administrators can issue numbered PDFs for ready charges and credit individual lines without changing the original invoice. An invoice period ends on the laboratory’s today at the latest, and a selection that totals below zero is refused in favour of a credit note.
+
+  <details><summary>Technical notes</summary>
+
+  Apply billing migration 0002 and drain older billing writers before first issue. The migration adds no retrospective invoices. Keep the schema on code rollback. Older billing screens can show issued work as ready. Resume billing on the current version. The migration refuses reversal once issued documents or their history exist.
+
+  </details>
+
+- **Added:** Move catalog records with CSV files (2026-12-12, Catalog CSV files)
+
+  Supervisors and administrators can export catalog and reference data, preview each file and save all its changes together.
+
+- **Added:** Pathologist dashboard and case assignments (2026-12-12)
+
+  Pathologists can take unassigned narrative and necropsy orders or open their assigned cases
+  filtered by urgency and due date. The dashboard links to cases waiting on other sections.
+  Supervisors can assign cases, record reasons for assignment changes and set an optional
+  alert for necropsies whose recorded findings no released report includes yet. Only members
+  of the Pathologist role can take or be given a case, because only they can sign it out.
+
+  <details><summary>Technical notes</summary>
+
+  Run `uv run python manage.py migrate` to add the append-only assignment and deadline history.
+  Existing cases start unassigned. The preliminary report deadline starts unset.
+
+  </details>
+
+- **Added:** Price lists and accession charges (2026-12-12, Charges)
+
+  Billing can publish prices, find unpriced orders and see which charges a final report made ready to invoice. A credit cannot exceed the accession’s priced total, and the price list form names any later-dated list.
+
+  <details><summary>Technical notes</summary>
+
+  Run migrations before switching order and release traffic to the new application. The billing
+  tables start empty. Earlier orders keep their history without automatic charges. No prices are
+  supplied. The first price list sets the laboratory currency. To roll back the application,
+  keep the new tables. Reversing the migration is refused once billing history exists.
+
+  </details>
+
+- **Added:** Receive and report on animal groups (2026-12-12, Groups)
+
+  Under **Clients**, open **Groups** to record a herd, flock, pen, tank, lot or other group
+  at a client’s premises. Give it one species and, if known, a production class. Changes need
+  a reason. Earlier accessions keep the group and premises details recorded at receipt. If an
+  active group of the organization already has the name at that premises, the form names it and
+  saves only when you confirm this is a different group.
+
+  On **Receive accession**, select the group and its collection premises. Record the numbers in
+  the group, affected and dead. Leave an unknown count blank. A zero means none were reported.
+  **Correct details** can change those counts, with a reason, until a final report is released.
+  Choose the group when recording a specimen. Its number and name identify the group on labels,
+  worklists and reports. Portal access still follows the submitting organization and site, and an organization a report
+  is shared with sees the group once a shared version names it. Assistant look-ups of an accession
+  give the group's number and name as received.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before starting the updated application. Migration
+  `animals.0006_animal_groups` adds client groups. Migration `accessions.0052_group_subjects`
+  adds a group choice and exact counts to accession subjects. Migration
+  `reports.0021_group_count_corrections` lets the database accept a corrected count while the
+  accession has no final report; it rewrites no rows and is reversible. Existing animal records and
+  released report copies need no conversion. Replace all application workers before recording
+  groups. Once group records exist, roll back only to a build that can read group subjects and
+  format 2 reports. The accessions migration refuses reversal while
+  accession records or history exist. The animals migration also protects group records,
+  numbers and history.
+
+  </details>
+
+- **Added:** Receive many animals on one accession (2026-12-12, Accessions)
+
+  Preview a list of animals, receive their shared tests, enter results by column and read each animal’s report row.
+  An existing animal's age matches when it is exact or counts completed units (3 years at 3 years
+  and 2 months), and its name matches whatever the case.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before use. Migration `accessions.0053_many_animals` adds permanent links between receipt rows, animals and specimens, and the empty merge migration `accessions.0061` joins it to the other accession migrations. Released copies stay unchanged. Reversal is refused once accession records or their history exist.
+
+  </details>
+
+- **Added:** Record add-on tests after receipt (2026-12-12, Accessions)
+
+  Staff can record who requested extra tests and confirm enough specimen remains. After final release, add-ons require a new final report.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before reopening ordering and release. Accessions migration 0053
+  keeps each add-on request with its order. Reports migration 0005 prevents an interim preliminary
+  release after a final report and keeps new add-ons separate from amendments. Existing orders
+  and released reports stay unchanged. The accessions migration refuses reversal while accession
+  records or their history exist. The reports migration refuses reversal while add-on requests exist.
+
+  </details>
+
+- **Added:** Record and report titres (2026-12-12, Tests)
+
+  Enter reported dilutions, including values with `<` or `>`. Reports keep the dilution and
+  its interpretation under the laboratory's species cutoffs.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Earlier orders and
+  results keep their original values. The catalog and results migrations refuse reversal
+  while their respective titre records or history exist.
+
+  No series or cutoffs ship with a new laboratory. Fresh and reset demonstrations include
+  an invented example under **DEMO-TITRE**.
+
+  </details>
+
+- **Added:** Record and sign necropsy cases (2026-12-12, Results)
+
+  Release independently approved gross findings in a preliminary report and include a signed case summary with the section results. Record the body's disposition from a list or in your own words, also after a cancellation.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving requests. Use specimen type code `BODY` and an order with one text component. Existing orders stay unchanged. Case versions use `vl.report-data/7`. Rollback is blocked once a case exists.
+
+  </details>
+
+- **Added:** Record and sign out narrative results (2026-12-12, My snippets)
+
+  Choose the full narrative or diagnoses alone for the report. An independent member of the Pathologist role signs out the order with their password, and with a code when their account has an authenticator app. The administrator role alone does not sign out, and nobody signs out a narrative they entered or changed. Assistant look-ups return a narrative's diagnoses only when the laboratory allows text people wrote.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0013, results.0009 and reports.0007 with `manage.py migrate`. Stored narratives
+  and snippet history restrict rollback. Pathologists need the separate Can review and release
+  results capability to sign out. An administrator who signs out needs the Pathologist role as well.
+
+  </details>
+
+- **Added:** Record existing pools and their members (2026-12-12, Accessions)
+
+  Record an external pool identifier and its members on an accession, then report the pool’s result once.
+  An identifier may be any printable text and is compared without capitals, spaces or punctuation.
+  A new pool can be recorded after a preliminary report, until a final report is released.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` (accessions migration 0054, then the empty merge migration 0062) and
+  update all application workers before using pool records.
+  Reversal is refused while accession records or their history exist. The laboratory sets each
+  test’s pool member limit. A blank excludes new pool orders. Renaming a test or adding a component
+  preserves its limit. Report copies containing pools use format 4. Earlier test revisions, report
+  copies and PDFs remain unchanged.
 
   </details>
 
@@ -42,6 +356,110 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   test revisions and report files untouched.
 
   Audit entries for ordering and cancelling an official order keep the same declaration identifier.
+
+  </details>
+
+- **Added:** Record supplied culture findings (2026-12-12, Result entry)
+
+  A reviewed finding can show a pending identification on a preliminary report. A later amendment keeps the earlier version available.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Update all entry
+  and release processes before using the new result kind. Existing orders and reports keep
+  their original copies. The migrations refuse to discard findings, their history or the
+  catalog entries they use.
+
+  The laboratory supplies separate amount and identification lists. Fresh and reset
+  demonstrations include invented local codes and an open **DEMO-FIND** order.
+
+  </details>
+
+- **Added:** Review specimen retention and disposal history (2026-12-12, Specimen retention)
+
+  Technologists and supervisors can find due specimens and record dated location references and past disposal events.
+  Event and entry times show the laboratory’s UTC offset so staff can tell repeated clock times apart.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before serving this release. `retention.0001_records` adds empty tables.
+  `retention.0002_cancelled_records` makes PostgreSQL refuse new location entries and corrections
+  on cancelled accessions. Both migrations preserve existing records. Supervisors set local
+  classes and review each specimen against the final report. No default periods are supplied.
+
+  Reversing 0002 restores the earlier database rule. Reversing 0001 is refused while retention
+  records or their audit history exist. If a reversal stops there, run `manage.py migrate` again
+  to restore the cancellation check.
+
+  </details>
+
+- **Added:** Share reports and record deliveries (2026-12-12, Report deliveries)
+
+  Name additional portal recipients for future report versions and track which mail and fax deliveries staff still need to record. A recipient that is no longer available gets no copy and the release says why, and a copy sent before a revocation can still be recorded. A connected assistant's portal look-ups show a recipient the same report versions and status as its portal pages.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving this release. Migration `reports.0006_report_recipients`
+  keeps existing versions and notices under their original access rules. It cannot be reversed
+  once recipient or delivery history exists. Update all release workers before adding recipients.
+
+  </details>
+
+- **Added:** Sign specimen transfers for legal cases (2026-12-12, Accessions)
+
+  Mark an accession as a legal case, sign transfers and corrections, and download a private PDF. Both copies show the laboratory time and UTC offset. **Correct handover** fixes a name two consecutive transfers share with one signed correction of each.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before serving the new pages. The custody migration adds case and
+  event tables. Existing accessions start unmarked. The migration refuses reversal while custody
+  records or their history exist. Signing requires a usable account password. The database checks
+  that each transfer's recipient hands over the next one when a transaction commits, so both
+  corrections of a handover are saved together or not at all.
+
+  </details>
+
+- **Added:** Submit requests through the client portal (2026-12-12, Submission requests)
+
+  Clients can print a numbered requisition. Client services can compare the request with what arrived and record differences at receipt.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the new pages. The submissions migration adds
+  a request counter, the original requests and PDFs, and their separate receipt records. Reversal
+  is refused while these records or their audit history exist.
+
+  </details>
+
+- **Added:** Track critical results and calls (2026-12-12, Critical results without a call)
+
+  Find results beyond the laboratory's critical limits and record exactly which revisions you gave by telephone or in person. On a phone, the order links in the call log have larger tap targets.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0011_critical_limits and results.0007_critical_results first. Existing intervals have no critical limits and earlier results keep their flags. Replace every older result writer before enabling critical limits. PostgreSQL refuses incomplete comparisons even for an unflagged value. After activation, roll back only to a compatible application version. Reversal cannot discard limits, saved comparisons or call history.
+
+  </details>
+
+- **Added:** Track matches without a notification (2026-12-12, Notification records)
+
+  Supervisors and administrators can check matches against the laboratory’s list and record notifications already made through its own channels.
+
+  <details><summary>Technical notes</summary>
+
+  Apply the conditions migrations and update every process that accepts reviews before publishing the first condition. The list starts empty. Earlier reviews are unchanged. Both migrations refuse reversal while records or their history exist. A cancelled accession keeps read-only matches. Demonstration specimens can match only in a sealed demonstration. Recording a notification sends no message.
+
+  </details>
+
+- **Added:** Track referrals to other laboratories (2026-12-12, Send-outs)
+
+  Follow referred orders through shipment and receipt, then release results with the performing laboratory’s name.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving requests. The referrals migration adds the
+  laboratory register and source history. Existing orders and report copies stay unchanged.
+  Reversal is refused after a referral laboratory has been recorded.
 
   </details>
 
@@ -739,6 +1157,26 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** Use the main branch for installations (2026-12-15)
+
+  The default branch on GitHub is now `develop` for work in progress. The Docker trial
+  and both Render Blueprints continue to use `main`.
+
+  <details><summary>Technical notes</summary>
+
+  For a new installation, clone with `--branch main`. Existing deployments that track
+  `main` need no change.
+
+  </details>
+
+- **Added:** Download report data and results (2026-12-12)
+
+  Staff and clients can download a JSON copy or a results CSV for each released report version.
+
+- **Fixed:** Filter lists with JavaScript disabled (2026-12-12)
+
+  Search and all filters now appear above the list when JavaScript is disabled, including on phones.
+
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 
   The Administrator dashboard shows whether the scheduled jobs and the email the laboratory relies on
@@ -894,6 +1332,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
 
 ### Low impact
+
+- **Changed:** Signatures name every role the signer holds (2026-12-16)
+
+  A signature by an administrator who also holds another role, such as Pathologist or Client services, now records both roles, for example Administrator, Pathologist. Signatures made earlier keep the roles they recorded.
 
 - **Fixed:** Find released reports in the public demo (2026-12-12)
 

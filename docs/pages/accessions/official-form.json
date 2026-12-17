@@ -84,7 +84,7 @@
         },
         {
           "label": "Accession fields",
-          "description": "The test may require the owner or producer, client's reference, collection premises or submitting veterinarian. Supply missing details on the accession first. Check and correct the form if a required party changes before ordering."
+          "description": "The test may require the owner or producer, client's reference, collection premises or submitting veterinarian. Supply missing details on the accession first. Check and correct the form if a required party changes before ordering. Each form keeps the details it required as they stood when it was saved, including a typed owner's name, so a replaced form keeps the earlier name."
         }
       ]
     },

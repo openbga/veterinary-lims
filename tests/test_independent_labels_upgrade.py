@@ -12,6 +12,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, connection, transaction
 from django.db.migrations.recorder import MigrationRecorder
+from django.test import modify_settings  # Ruled (26): the old seed runs without billing.
 
 from accessions.models import Accession, Status
 from accessions.specimen_models import Decision, Specimen
@@ -162,15 +163,19 @@ def test_upgrade_preserves_populated_previous_release_through_both_label_migrati
 @pytest.mark.django_db(transaction=True)
 def test_parent_rollback_keeps_records_with_and_without_print_history(demo_env, monkeypatch):
     # Ruled (26): isolate the labels and accessions guards from other apps on this parent.
+    migrate("submissions", "zero")
+    migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("external_ids", "zero")
-    with monkeypatch.context() as old_seed:
+    with monkeypatch.context() as old_seed, modify_settings(INSTALLED_APPS={"remove": "billing"}):
         old_seed.setattr(
             seeding,
             "SEED_APPS",
             tuple(
-                a for a in seeding.SEED_APPS if a not in ("external_ids", "turnaround", "results")
+                a
+                for a in seeding.SEED_APPS
+                if a not in ("external_ids", "turnaround", "results", "submissions")
             ),
         )
         old_seed.setattr("labels.seed.seed_records", lambda ctx: None)

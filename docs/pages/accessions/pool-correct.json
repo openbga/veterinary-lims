@@ -1,0 +1,75 @@
+{
+  "id": "accessions-pool-correct",
+  "routes": [
+    "accessions:pool-correct"
+  ],
+  "title": "Correct pool membership",
+  "purpose": "Record a corrected membership list with a reason while keeping the earlier list.",
+  "summary": "Client services staff, Laboratory supervisors and Administrators can correct the member list before anyone saves a result on the pool or releases a report.",
+  "tasks": [
+    {
+      "title": "Correct the recorded list",
+      "steps": [
+        "Check the pool identifier and specimen number against the supplied source.",
+        "Update [[Member specimens]] in the order shown on the corrected record.",
+        "Enter a [[Reason for correction]] and select [[Save correction]]."
+      ]
+    },
+    {
+      "title": "Check the history",
+      "steps": [
+        "Return to the pool specimen.",
+        "Compare the current list with earlier lists under [[Pool membership]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The pool identifier and specimen number stay fixed.",
+    "Every order still in effect must allow the revised member count under its original test revision.",
+    "Earlier lists keep their order and member references. Staff can see who recorded each list and when."
+  ],
+  "sections": [
+    {
+      "title": "Pool membership",
+      "items": [
+        {
+          "label": "Member specimens",
+          "description": "Required. Choose eligible individual specimens in the supplied order. Each must belong to a different animal of the same species on this accession. Choices show the specimen, animal number, species and any reference from a many-animal receipt. Accepted specimens, including those with a deviation, and their derived specimens are eligible. The current selection appears first. Change a member or the order of the list. Only the pool’s recorded species is offered."
+        },
+        {
+          "label": "Reason for correction",
+          "description": "Required. Explain the change. The reason remains in staff history and stays off the report."
+        }
+      ]
+    },
+    {
+      "title": "Saving and access",
+      "items": [
+        {
+          "label": "Save correction",
+          "description": "Client services staff, Laboratory supervisors and Administrators can save the complete list on an open, unreleased accession before the first result on this pool. A limit from an existing order still applies if its test was later changed or retired. The pool specimen and its orders stay in place. Earlier order and result entry forms require another check."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the specimen without changing the list."
+        },
+        {
+          "label": "Changed records",
+          "description": "If the accession, membership or listed specimens change while the page is open, the save is refused. Check the current list and your entries before saving again."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/pool_views.py",
+    "accessions/pool_forms.py",
+    "accessions/pool_models.py",
+    "accessions/pools.py",
+    "accessions/pool_rules.py",
+    "accessions/pool_selectors.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/pool_form.html",
+    "accessions/tests/test_pool_records.py"
+  ]
+}
