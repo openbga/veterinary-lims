@@ -213,6 +213,12 @@ class ResolveForm(ClaimedForm):
 
 
 class ChargeFilter(SearchFilter):
+    billing_contact = forms.ChoiceField(
+        label="Billing contact",
+        required=False,
+        choices=[("", "Any billing contact"), ("missing", "Ready without a billing contact")],
+    )
+
     state = forms.ChoiceField(
         label="Status",
         required=False,

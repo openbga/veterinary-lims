@@ -6,6 +6,7 @@ from django.db.models import (
     BigIntegerField,
     Case,
     CharField,
+    Exists,
     F,
     OuterRef,
     Prefetch,
@@ -15,6 +16,7 @@ from django.db.models import (
 )
 from django.db.models.functions import Coalesce
 
+from clients.models import ClientContact, Responsibility
 from core.forms import SearchFilter
 from core.lists import ListQuery
 
@@ -70,9 +72,25 @@ def charges(actor):
     return _lines()
 
 
+READY = {"state": "ready"}
+MISSING_BILLING_CONTACT = {"billing_contact": "missing"}
+
+
 def ready_charges(actor):
     """One row per eligible charge, with bill_to_id, signed_amount, currency_code and ready_at."""
-    return charges(actor).filter(state="ready")
+    return CHARGES.filtered(actor, READY)
+
+
+def _charge_filters(queryset, cleaned):
+    if cleaned.get("billing_contact") == MISSING_BILLING_CONTACT["billing_contact"]:
+        reachable = ClientContact.objects.filter(
+            client_id=OuterRef("bill_to_id"),
+            client__is_active=True,
+            is_active=True,
+            responsibilities__contains=[Responsibility.BILLING],
+        )
+        return queryset.filter(**READY).exclude(Exists(reachable))
+    return queryset
 
 
 def invoices(actor):
@@ -86,6 +104,7 @@ CHARGES = ListQuery(
     form_class=ChargeFilter,
     search_fields=("accession__number", "bill_to_name", "description"),
     filter_fields={"state": "state", "kind": "kind"},
+    refine=_charge_filters,
     roles=BILLING_ROLES,
 )
 PRICES = ListQuery(

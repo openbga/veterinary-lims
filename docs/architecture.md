@@ -1585,6 +1585,14 @@ nor current payer details. The private attachment carries one access record per 
 and one period audit event with the dates and document and line counts, including for an empty
 export. The response is sent once its history is recorded. [CSV format](accounting-csv.md)
 
+### Billing dashboard
+
+The dashboard reads the same filtered queries as its Charges, Accessions, Client
+organizations and Invoices links in one snapshot. The Billing role gates the financial
+figures and both financial filters on shared staff lists. Ready lines use the effective
+payer and its current contact responsibilities. The issue figures use each document's
+stored issue date and signed total.
+
 ## Turnaround
 
 Each order uses the code in its frozen test revision to find the laboratory's numeric target.

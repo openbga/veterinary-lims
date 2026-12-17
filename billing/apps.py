@@ -11,9 +11,12 @@ class BillingConfig(AppConfig):
 
         from . import (
             charges,
+            dashboard_filters,
             lookups,  # noqa: F401  Register the billing-only payer lookup.
             pricing,
         )
+
+        dashboard_filters.register(self.name)
 
         for registry, callback in (
             (orders.BEFORE_PLACEMENT, pricing.hold_lists),

@@ -5,6 +5,7 @@ from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
 from django.db.models.expressions import RawSQL
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts import roles as role_rules
 from accounts.models import User
@@ -143,7 +144,7 @@ def test_the_contact_figure_is_on_the_client_services_dashboard_only(client, sta
         expected = [NO_CONTACT] if role == "client_services" else []
         assert [label for label in labels(response) if label == NO_CONTACT] == expected, role
         # Every role until its own dashboard item is built; the built ones moved it.
-        built = role in ("technologist", "pathologist", "admin", "supervisor")
+        built = role in ("technologist", "pathologist", "admin", "supervisor", "billing")
         assert (response.context["recent_clients"] is None) == built, role
 
 
@@ -366,7 +367,7 @@ def test_recent_organizations_panel_shows_the_newest_first_and_links_to_each(cli
     for number in range(10):
         Client.objects.create(name=f"Example Clinic {number:02}", account_number=f"EX{number:02}")
     newest = Client.objects.get(name="Example Clinic 09")
-    client.force_login(staff("dash-recent", "billing"))  # a role whose dashboard is not built
+    client.force_login(staff("dash-recent", "client_services"))
     response = client.get(reverse("dashboard"))
     recent = list(response.context["recent_clients"])
     assert len(recent) == 8 and recent[0] == newest
@@ -377,7 +378,45 @@ def test_recent_organizations_panel_shows_the_newest_first_and_links_to_each(cli
     assert "Example Clinic 01" not in html and "Example Clinic 00" not in html
     assert f'href="{reverse("clients:client-list")}"' in html  # All client organizations
     create = f'href="{reverse("clients:client-create")}"'.encode()
-    assert create not in response.content  # billing cannot add one
+    assert create in response.content
+
+
+def test_billing_keeps_announcements_and_hides_the_fallback_panels(client, staff, db):
+    from core.announcements import save_announcement
+    from core.models import Announcement
+
+    admin = staff("dash-announcement-admin", "admin")
+    save_announcement(
+        actor=admin,
+        instance=Announcement(
+            title="Synthetic service notice",
+            body="Sample body",
+            starts_at=timezone.now(),
+            show_to_staff=True,
+        ),
+    )
+    client.force_login(staff("dash-billing", "billing"))
+    response = client.get(reverse("dashboard"))
+    assert response.status_code == 200
+    assert response.context["figures"]
+    assert response.context["recent_clients"] is None
+    assert response.context["turnaround"] is None
+    assert b"Synthetic service notice" in response.content  # staff notices reach Billing too
+    assert f'href="{reverse("clients:client-create")}"'.encode() not in response.content
+
+
+def test_billing_uses_the_fallback_when_the_app_is_absent(client, staff, db):
+    from django.test import modify_settings
+
+    client.force_login(staff("dash-billing-fallback", "billing"))
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        response = client.get(reverse("dashboard"))
+    assert response.status_code == 200
+    assert response.context["dashboard"].key == "billing"
+    assert response.context["figures"] == []
+    assert response.context["recent_clients"] is not None
+    assert b"Recently added organizations" in response.content
+    assert f'href="{reverse("clients:client-create")}"'.encode() not in response.content
 
 
 def test_recent_panel_offers_creation_to_managers_and_an_empty_state(client, staff, db):
