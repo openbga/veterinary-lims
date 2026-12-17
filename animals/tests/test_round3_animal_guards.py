@@ -72,17 +72,23 @@ def migrate_while_write_is_pending(target, table, write):
 
 
 def unapply_other_apps_first(target):
-    """Unapply the other apps' migrations that a reverse of animals to `target` would take with
-    it, so that the reverse under test meets the animals guard first. A later app's guard may
-    lock the audit table, which the pending write holds, before the animals tables."""
+    """Unapply the other migrations that a reverse of animals to `target` would take with it, so
+    that the reverse under test meets the animals guard first. A later app's guard may lock the
+    audit table, which the pending write holds, before the animals tables, and the animal groups
+    (0006) and the accession group subjects on them would already be unapplied when the guard
+    refuses."""
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     earliest = {}
     for migration, backwards in executor.migration_plan([("animals", target)]):
-        if backwards and migration.app_label != "animals":
+        if backwards:
             earliest[migration.app_label] = migration.name  # the plan unapplies newest first
     targets = []
     for app, name in earliest.items():
+        if app == "animals":
+            # Keep the animals migration under test; unapply only the later ones.
+            targets.append((app, name))
+            continue
         parents = [p for p in graph.node_map[(app, name)].parents if p.key[0] == app]
         targets.append((app, parents[0].key[1] if parents else None))
     if targets:
@@ -134,16 +140,17 @@ def test_guards_take_exclusive_locks_while_an_identifier_write_is_pending(
 
 
 def test_0005_reverse_waits_for_orm_identifier_insert_then_refuses(clinic, dog):
-    animal = Animal.objects.create(number="AN-000001", client=clinic, species=dog)
-    before = applied_animal_migrations()
-    unchanged = rows(Animal, AuditEvent)
-    triggers = taxonomy_triggers()
-
-    def write():
-        AnimalIdentifier.objects.create(animal=animal, scheme="ear_tag", value="Bay 15")
-
     writer_error = None
     try:
+        unapply_other_apps_first(RULES)
+        animal = Animal.objects.create(number="AN-000001", client=clinic, species=dog)
+        before = applied_animal_migrations()
+        unchanged = rows(Animal, AuditEvent)
+        triggers = taxonomy_triggers()
+
+        def write():
+            AnimalIdentifier.objects.create(animal=animal, scheme="ear_tag", value="Bay 15")
+
         try:
             migration_error = migrate_while_write_is_pending(
                 RULES, AnimalIdentifier._meta.db_table, write
@@ -184,6 +191,10 @@ def test_new_animal_committed_while_migration_waits_blocks_reverse(clinic, dog, 
             # them down before the write, so the first lock the migration asks on
             # animals_animal is the animals guard's. migrate(LATEST) applies them again.
             MigrationExecutor(connection).migrate([("accessions", None)])
+        elif start == LATEST:
+            # The animal groups (0006) and the accession group subjects on them stand on 0005;
+            # take them down first, so a refused reverse keeps every animals migration.
+            unapply_other_apps_first(target)
         before = applied_animal_migrations()
 
         def write():
