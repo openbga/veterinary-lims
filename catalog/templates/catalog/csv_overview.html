@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block page_intro %}<p class="vr-page-intro">Move the current catalog between installations, one kind of record per file.</p>{% endblock %}
+{% block content %}
+{% if complete_url %}
+  {% notice tone="info" label=label %}<a href="{{ complete_url }}">Download complete export</a>{% endnotice %}
+{% endif %}
+{% panel title="Files in import order" table=True class="mb-3" %}
+  <div class="vr-table-wrap">
+    <table class="table vr-table">
+      <thead><tr><th scope="col">Import</th><th scope="col">Set up first</th><th scope="col">Invented example</th><th scope="col">Current records</th></tr></thead>
+      <tbody>
+      {% for fmt in formats %}
+        <tr>
+          <th scope="row" class="vr-wrap"><a class="vr-row-link" href="{% url 'catalog:csv-import' fmt.key %}">Import {{ fmt.label|lower }}</a></th>
+          <td>{{ fmt.requires }}</td>
+          <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:csv-file' fmt.key 'starter' %}" aria-label="Starter for {{ fmt.label|lower }}">{% icon name="download" %} Starter</a></td>
+          <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:csv-file' fmt.key 'export' %}" aria-label="Export {{ fmt.label|lower }}">{% icon name="download" %} Export</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endpanel %}
+{% panel title="Before you import" %}
+  <p>Set up <a href="{% url 'catalog:section-list' %}">Sections</a> and <a href="{% url 'catalog:choice-list-list' %}">Choice lists</a> with matching codes first. Match units by their exact printed symbol. The test starter uses section EXAMPLE.</p>
+  <p>Exports include retired records and ended intervals. A new active record may need an active reference. An interval in a component’s former unit cannot be added under its new unit.</p>
+  <p>Keep the header and replace the invented row and file source with your own data. Preview every file before saving. One refused row stops the whole file.</p>
+{% endpanel %}
+{% endblock %}

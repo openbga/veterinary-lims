@@ -121,6 +121,7 @@ def open_orders(today=None):
     )
     return (
         with_frozen_test(queryset)
+        .select_related("specimen__subject__pool")
         .alias(
             specimen_order=specimen_print_order(),
             urgency=Case(When(priority=Priority.STAT, then=Value(0)), default=Value(1)),
@@ -205,6 +206,10 @@ def offered_tests(specimen):
         .select_related("section", "current_revision")
         .order_by("name", "pk")
     )
+    if specimen.subject.is_pool:
+        count = specimen.subject.pool.revisions.latest("number").member_count
+        eligible = Q(current_revision__content__test__pool_member_limit__gte=count)
+        inside, outside = inside.filter(eligible), outside.filter(eligible)
     return inside, outside
 
 

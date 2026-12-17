@@ -26,7 +26,7 @@ register(
         unit="order",
         tone="warning",
         status="Not shipped",
-        order=400,
+        order=450,  # after the submissions item's requests waiting for receipt
     )
 )
 register(

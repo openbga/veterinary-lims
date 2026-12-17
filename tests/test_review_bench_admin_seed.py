@@ -17,10 +17,12 @@ from accessions.models import Accession, Priority
 from accessions.order_selectors import open_orders
 from accounts.models import User
 from core.models import AuditEvent
+from indicators.seed import REFERENCES as INDICATOR_REFERENCES
 from jobs.models import Notice, NoticeStatus, NotSentReason
 from jobs.outbox import MAX_ATTEMPTS
 from reports.models import ReportNoticeRoute, ReportVersion
 from reports.notices import READY, TOPIC
+from reports.portal import portal_readers
 
 DEMO_PASSWORD = "synthetic-test-password-only"
 
@@ -50,12 +52,27 @@ def _check_seed(moment, zone):
     assert set(notice.data) == {"at", "by"}
     assert datetime.fromisoformat(notice.data["at"]) == moment
     assert notice.data["by"] == "self"
-    # The two versions of the practice's report and both farm versions each
+    # The two versions of the practice's report, both farm versions and the herd's report each
     # reach one portal account and one contact. Neither path tries to send during seeding.
-    assert ReportVersion.objects.filter(amendment__isnull=True).count() == 3
-    assert ReportVersion.objects.filter(amendment__isnull=False).count() == 1
-    assert Notice.objects.filter(topic=TOPIC).count() == 8
-    for version in ReportVersion.objects.select_related("accession"):
+    dated = Q(accession__client_reference__in=INDICATOR_REFERENCES)
+    versions = ReportVersion.objects.select_related("accession")
+    billing = versions.filter(accession__client_reference__in=("DEMO-BILL-01", "DEMO-BILL-02"))
+    assert billing.filter(kind="final", amendment__isnull=True).count() == billing.count() == 2
+    assert not Notice.objects.filter(topic=TOPIC, object_id__in=billing.values("pk")).exists()
+    published = versions.exclude(dated).exclude(pk__in=billing.values("pk"))
+    assert published.filter(amendment__isnull=True).count() == 4
+    assert published.filter(amendment__isnull=False).count() == 1
+    assert Notice.objects.filter(topic=TOPIC).count() == 10
+    # The two historical SOUTH submissions have no eligible readers or Results contacts.
+    examples = ReportVersion.objects.filter(dated)
+    assert examples.filter(amendment__isnull=True).count() == 2
+    assert examples.filter(amendment__isnull=False).count() == 2
+    for version in examples.select_related("accession"):
+        assert version.accession.submitter_site.code == "SOUTH"
+        assert not portal_readers(version.accession).exists()
+        assert not Notice.objects.filter(topic=TOPIC, object_id=version.pk).exists()
+        assert not ReportNoticeRoute.objects.filter(version=version).exists()
+    for version in published.select_related("accession"):
         account, contact = Notice.objects.filter(topic=TOPIC, object_id=version.pk).order_by("pk")
         for row in (account, contact):
             assert row.status == NoticeStatus.NOT_SENT
@@ -141,7 +158,7 @@ def test_seed_twice_then_reset_at_lab_midnight(
     content = page.content.decode()
     assert "Account notice" in content
     assert "Report ready" in content and "Not sent" in content
-    assert "8 in the last 7 days" in content
+    assert "10 in the last 7 days" in content
     assert notice.last_error in content
     for personal_value in (
         notice.recipient.username,

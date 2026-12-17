@@ -10,19 +10,28 @@ order).
 
 from importlib import import_module
 
+from django.apps import apps
+
 PANELS = {
     "animals.animal": (("reports.panels.animal_panel", "reports/_animal_panel.html"),),
     "results.comparison": (("reports.panels.comparison_panel", "reports/_comparison.html"),),
     "accessions.accession": (
         ("results.panels.accession_panel", "results/_accession_panel.html"),
         ("reports.panels.accession_panel", "reports/_accession_panel.html"),
+        ("submissions.panels.accession_panel", "submissions/_accession_panel.html"),
+        ("custody.panels.accession_panel", "custody/_accession_panel.html"),
+        ("billing.panels.accession_panel", "billing/_accession_panel.html"),
     ),
     "accessions.order": (
         ("referrals.panels.order_panel", "referrals/_order_panel.html"),
         ("results.panels.order_panel", "results/_order_panel.html"),
     ),
     # The client portal's home (record: the signed-in portal account).
-    "portal.home": (("reports.portal_panels.home_panel", "reports/portal/_home_panel.html"),),
+    "portal.home": (
+        ("reports.portal_panels.home_panel", "reports/portal/_home_panel.html"),
+        ("submissions.panels.home_panel", "submissions/_home_panel.html"),
+        ("billing.portal.home_panel", "billing/portal/_home_panel.html"),
+    ),
 }
 
 
@@ -30,6 +39,8 @@ def page_panels(page, record, roles):
     """The context of every panel registered for `page`, and `extra_panels`, their templates."""
     context, templates = {}, []
     for path, template in PANELS.get(page, ()):
+        if not apps.is_installed(path.partition(".")[0]):
+            continue
         module, name = path.rsplit(".", 1)
         context.update(getattr(import_module(module), name)(record, roles))
         templates.append(template)

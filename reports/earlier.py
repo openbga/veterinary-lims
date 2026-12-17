@@ -131,7 +131,7 @@ def _frozen_lines(rows):
                     row = requested.get((version.pk, test["order"], line["code"]))
                     if (
                         not row
-                        or animals.get(specimen["animal"]) != row.animal_number
+                        or animals.get(specimen.get("animal")) != row.animal_number
                         or specimen["collected_on"] != row.day.isoformat()
                         or line.get("unit", "") != row.unit_symbol
                     ):

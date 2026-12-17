@@ -290,7 +290,7 @@ def test_the_portal_reports_pages_fit_a_phone_and_stay_legible_in_both_themes(
     if view.phone:
         # Rows stack as cards: the head is out of the way and each cell carries its label.
         expect(page.locator(f"{CLASS} > thead")).to_be_hidden()
-        for label in ("Received", "Client reference", "Animals", "Status", "Report"):
+        for label in ("Received", "Client reference", "Animals and groups", "Status", "Report"):
             expect(row.locator(f"[data-vr-label='{label}']")).to_be_visible()
         cells = row.locator("th, td")
         tops = [cells.nth(i).bounding_box()["y"] for i in range(cells.count())]

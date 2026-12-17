@@ -1,0 +1,120 @@
+{
+  "id": "conditions-condition-form",
+  "routes": [
+    "conditions:condition-create",
+    "conditions:condition-revise"
+  ],
+  "title": "Define or revise a condition",
+  "purpose": "Supervisors and administrators can publish one condition for a named test line and the exact values the laboratory has listed.",
+  "summary": "Supervisors and administrators can publish one condition for a named test line and the exact values the laboratory has listed.",
+  "tasks": [
+    {
+      "title": "Publish an entry",
+      "steps": [
+        "Check the test and component at the top. Enter [[Condition code]], [[Condition name]], [[List version]] and [[Category]].",
+        "Enter [[Authority to notify]], [[Target time]] and [[Source]].",
+        "Enter or select the matching values and select [[Publish condition]]."
+      ]
+    },
+    {
+      "title": "Publish a replacement",
+      "steps": [
+        "Check the new details, including the current unit or available choices.",
+        "Enter [[Reason for the revision]] and select [[Publish condition]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "There are no preset conditions or targets. The laboratory chooses the source and what it requires.",
+    "One exact value is enough for a match. A qualifier is part of the recorded number.",
+    "A new revision applies only at future acceptances. The old revision and earlier matches stay on record."
+  ],
+  "sections": [
+    {
+      "title": "Condition",
+      "items": [
+        {
+          "label": "Condition code",
+          "description": "Required on creation. Use a unique code of up to 20 letters, digits, underscores or hyphens starting with a letter or digit. It is saved in capitals. The code and line then stay fixed."
+        },
+        {
+          "label": "Condition name",
+          "description": "Required, up to 120 characters. The label in the condition and notification lists."
+        },
+        {
+          "label": "List version",
+          "description": "Required, up to 80 characters. Identify the laboratory’s edition of the source list. Saving also assigns this code a numbered revision."
+        },
+        {
+          "label": "Category",
+          "description": "Required, up to 80 characters. The group assigned by the laboratory."
+        }
+      ]
+    },
+    {
+      "title": "Local policy",
+      "items": [
+        {
+          "label": "Authority to notify",
+          "description": "Required, up to 160 characters. Name the intended office. The software does not contact it."
+        },
+        {
+          "label": "Target time",
+          "description": "Required, 1 to 2,147,483,647 whole minutes. Times use the laboratory time zone. The elapsed target runs continuously from the first matching review of this result revision. It includes nights, weekends and holidays and does not determine any reporting obligation."
+        },
+        {
+          "label": "Source",
+          "description": "Required, up to 2,000 characters. Identify the source, date and jurisdiction for this policy."
+        }
+      ]
+    },
+    {
+      "title": "Exact match",
+      "items": [
+        {
+          "label": "Matching values for numbers",
+          "description": "Enter one or more different numbers, one per line, up to 2,000 characters in all and 40 per number. Use up to 12 whole digits, a point for decimals and the precision of the test line. Enter a leading minus for negatives. Include < or > only as part of the value recorded. Each qualifier is distinct. Trailing decimal zeros do not change a number. The unit must agree. A unit change leaves this field empty for your review."
+        },
+        {
+          "label": "Matching values for choices",
+          "description": "Select one or more active choices on this line. A renamed choice keeps its identity. If the available choices change while the page is open, reload and check them before publishing."
+        },
+        {
+          "label": "Matching value for text",
+          "description": "Enter one exact text up to 2,000 characters. Leading and trailing whitespace is removed. Capitalization, spaces inside the text and line breaks matter. The same line breaks match across browsers, even if their stored encodings differ."
+        },
+        {
+          "label": "Reason for the revision",
+          "description": "Required on revision, up to 2,000 characters. Explain the change, leaving out names and contact details."
+        },
+        {
+          "label": "Publish condition",
+          "description": "Saves all required fields together. Any one listed value can match. Use another local code for a different test line."
+        },
+        {
+          "label": "Cancel",
+          "description": "If someone has changed the record, the page keeps what you entered and refuses the save. Reload the record and compare before trying again. Cancel leaves without saving."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/templates/conditions/form.html",
+    "results/values.py",
+    "animals/models.py"
+  ]
+}

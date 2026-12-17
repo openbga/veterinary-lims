@@ -1,0 +1,29 @@
+{% load ui %}
+{% panel title="Billing details" heading_id="billing-details" class="h-100" %}
+  <dl class="vr-facts">
+    {% if document.is_credit %}
+      {% fact label="Original invoice" %}<a class="vr-id" href="{% url 'billing:invoice' document.original_id %}">{{ document.original.code }}</a>{% endfact %}
+      {% fact label="Reason" %}{{ document.reason|linebreaksbr }}{% endfact %}
+    {% endif %}
+    {% fact label="Bill to" %}{{ document.payer_name }}{% for part in document.payer_address %}<br>{{ part }}{% endfor %}{% endfact %}
+    {% if document.payer_account %}
+      {% fact label="Account code" value=document.payer_account %}
+    {% else %}
+      {% fact label="Client ID" value=document.payer_id|stringformat:"d" %}
+    {% endif %}
+    {% fact label="Ready" %}{{ document.ready_from|date:"Y-m-d" }} through {{ document.ready_to|date:"Y-m-d" }}{% endfact %}
+    {% fact label="Laboratory" %}{{ document.laboratory_name }}{% for part in document.laboratory_address %}<br>{{ part }}{% endfor %}{% if document.laboratory_phone %}<br>{{ document.laboratory_phone }}{% endif %}{% if document.laboratory_email %}<br>{{ document.laboratory_email }}{% endif %}{% endfact %}
+    {% if document.pk %}
+      {% fact label="Issued by" value=document.issued_by_name %}
+      {% fact label="PDF SHA-256" %}<span class="vr-wrap">{{ document.pdf_sha256 }}</span>{% endfact %}
+    {% else %}
+      {% fact label="Issuing as" value=document.issued_by_name %}
+    {% endif %}
+    {% if notes %}
+      {% fact label="Credit notes" %}<ul class="list-unstyled mb-0">{% for note in notes %}<li><a class="vr-id" href="{% url 'billing:invoice' note.pk %}">{{ note.code }}</a> · {{ note.currency }} {{ note.total|floatformat:"2u" }}</li>{% endfor %}</ul>{% endfact %}
+    {% endif %}
+    {% if document.pk and not document.is_credit %}
+      {% fact label="Available to credit" %}{{ document.currency }} {{ remaining|floatformat:"2u" }}{% endfact %}
+    {% endif %}
+  </dl>
+{% endpanel %}

@@ -57,6 +57,7 @@ import logging
 from collections.abc import Callable
 from contextlib import nullcontext
 from dataclasses import dataclass, field
+from datetime import date, datetime
 from urllib.parse import urlencode
 
 from django.apps import apps
@@ -88,13 +89,13 @@ class Dashboard:
     turnaround_panel: bool = True
 
 
-# The roles whose own dashboard item is built, and what it moved off their page. A Pathologist
-# sees the Technologist dashboard until the Pathologist dashboard is built.
+# The roles whose own dashboard item is built, and what it moved off their page.
 _BUILT = {
     "admin": {"recent_organizations": False},
     "supervisor": {"recent_organizations": False, "turnaround_panel": False},
     "technologist": {"recent_organizations": False, "turnaround_panel": False},
     "pathologist": {"recent_organizations": False, "turnaround_panel": False},
+    "billing": {"recent_organizations": False, "turnaround_panel": False},
 }
 
 # In the order that picks a person's dashboard when they have not chosen one.
@@ -179,7 +180,9 @@ class Figure:
     oldest_label: str = "Oldest"  # how the date beside the count reads
     measure: Callable | None = None  # (user, today) -> the page's own counts; see above
     listed: Callable | None = None  # (response, part key or None) -> the number the page shows
-    enabled: Callable | None = None  # SQL predicate to include a list-backed count, even at zero
+    # () -> SQL predicate: whether the laboratory has enabled this list-backed figure, read in the
+    # same statement as its count, which then shows even at zero.
+    enabled: Callable | None = None
     kind = "figure"
 
     @property
@@ -266,6 +269,7 @@ class Panel:
     order: int = 100
     listed: Callable | None = None
     links: Callable | None = None  # (data) -> [(url, count)]: every number it shows, with its link
+    linked_queries: tuple = ()  # additional lists that must also be readable
     kind = "panel"
 
     @property
@@ -312,7 +316,13 @@ def figures():
 def available(roles):
     """The dashboards a person holding `roles` (accounts.roles.effective_roles) may open, in
     DASHBOARDS' order."""
-    return [dashboard for dashboard in DASHBOARDS if dashboard.key in roles]
+    return [
+        Dashboard(dashboard.key, dashboard.title)
+        if dashboard.key == "billing" and not apps.is_installed("billing")
+        else dashboard
+        for dashboard in DASHBOARDS
+        if dashboard.key in roles
+    ]
 
 
 def chosen(requested, saved, roles):
@@ -335,6 +345,9 @@ def shown_on(dashboard, roles, capabilities):
         if (not figure.roles or dashboard.key in figure.roles)
         and (not figure.capability or figure.capability in capabilities)
         and figure.query.readable(roles, capabilities)
+        and all(
+            query.readable(roles, capabilities) for query in getattr(figure, "linked_queries", ())
+        )
     ]
 
 
@@ -521,7 +534,9 @@ def _count_figure(figure, user, today):
         return None
     shown["url"] = url
     shown["count"] = totals["count"]
-    shown["oldest_at"] = totals.get("oldest")
+    oldest = totals.get("oldest")
+    shown["oldest_at"] = oldest
+    shown["date_only"] = isinstance(oldest, date) and not isinstance(oldest, datetime)
     shown["parts"] = [
         {"key": part.key, "label": part.label, "count": totals[f"part_{index}"], "url": link}
         for index, part, link in parts

@@ -29,7 +29,7 @@ An accession's orders are read under its lock: every service that adds or change
 that lock first, so the one-open-order rule, the accession's status and a specimen's open orders
 are decided from a reading no other change can alter before the transaction ends. A change to a
 specimen (accessions.specimens.correct_specimen) holds the same lock and asks
-refuse_change_with_orders before it rejects the specimen or changes its type or animal.
+refuse_change_with_orders before it rejects the specimen or changes its type, animal or group.
 
 The accession's status follows its orders and its released reports (follow_orders, the one
 function that sets it), in the transaction of every order change, specimen change and release:
@@ -70,6 +70,8 @@ from jobs.locks import share_lock
 
 from .add_ons import checked_request
 from .models import Accession, Priority, Status
+from .official import for_placement
+from .official_models import OfficialOrder
 from .order_models import (
     CANCELLABLE_STATUSES,
     NARRATIVE_MAX,
@@ -80,6 +82,7 @@ from .order_models import (
     RequestedBy,
 )
 from .order_permissions import require_order_canceller, require_orderer
+from .pool_rules import require_limits
 from .registry import Registry
 from .specimen_models import Specimen
 from .specimen_selectors import orderable_specimens
@@ -112,15 +115,15 @@ TEST_CHANGED = (
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this choice."
 ALREADY_ORDERED = "Already ordered on this specimen: {names}."
 OUTSIDE_NEEDS_REASON = (
-    "The catalog does not offer {names} for this animal's species and specimen type. Say why it "
+    "The catalog does not offer {names} for this species and specimen type. Say why it "
     "is ordered all the same."
 )
 ONLY_OUTSIDE = (
-    "Only for a test the catalog does not offer for this animal and specimen. Every test chosen "
+    "Only for a test the catalog does not offer for this species and specimen. Every test chosen "
     "is offered: leave this empty."
 )
 PANEL_NOT_OFFERED = (
-    "{name} is not offered for ordering: it is retired, or not offered for this animal's species. "
+    "{name} is not offered for ordering: it is retired, or not offered for this species. "
     "A panel is not ordered outside its species, even with a reason: order its tests one by one "
     "instead, giving the reason for any test outside the catalog's rule."
 )
@@ -136,17 +139,17 @@ ALREADY_CANCELLED = "This order is already cancelled."
 HAS_RESULTS = "This order has results. An order is cancelled only before its results are entered."
 SPECIMEN_HAS_ORDERS = (
     "Tests are ordered on this specimen ({names}). Cancel them before rejecting it or changing "
-    "its type or animal."
+    "its type, animal or group."
 )
 # The independent review item: a reviewed order is never cancelled (its results change only
 # through an amendment), so the specimen it was tested on is kept as it is.
 SPECIMEN_HAS_REVIEWED = (
     "Results of tests on this specimen are reviewed ({names}): they change only through an "
-    "amendment, so the specimen is not rejected and its type and animal stay as they are."
+    "amendment, so the specimen is not rejected and its type and subject stay as they are."
 )
 REVIEWED_FACTS_CHANGED = (
     "Results of {names} are reviewed: what they were judged against (the collection day, and the "
-    "animal's species, breed, sex and age on that day as the accession copied them) changes only "
+    "species and any individual breed, sex and age as the accession recorded them) changes only "
     "through an amendment. Nothing was saved."
 )
 CONFLICT = (
@@ -289,8 +292,8 @@ def _instant(moment):
 def audited(order):
     """What the history keeps of an order: what was ordered (the test and the revision frozen),
     on which specimen, how urgently, who asked, the reason for ordering outside the catalog's rule
-    as written, and its status and cancellation, the instants to the microsecond; for an order
-    from a panel, the panel's code and the revision it was ordered from."""
+    as written, and its status and cancellation, the instants to the microsecond. An order from a
+    panel includes the panel's code and revision. An official order includes its declaration ID."""
     content = order.test_revision.content["test"]
     panel = (
         {"panel": order.panel_revision.code, "panel_revision": order.panel_revision.number}
@@ -307,9 +310,15 @@ def audited(order):
             "checked_by": order.ordered_by_id,
             "checked_at": _instant(order.ordered_at),
         }
+    official = (
+        {"official_declaration": order.official_order.declaration_id}
+        if content.get("official_form") is not None
+        else {}
+    )
     return {
         **request,
         **panel,
+        **official,
         "accession": order.accession.number,
         "specimen": order.specimen.code,
         "test": order.test_id,
@@ -342,6 +351,11 @@ FOLLOWS_ORDERS = (Status.RECEIVED, Status.IN_PROGRESS)
 # used (accessions.registry), as the judgement readers are.
 REPORTED_STATUS = Registry()
 AMENDMENT_ORDERS = Registry()
+
+# Effects on later apps run before commit under the same accession lock.
+BEFORE_PLACEMENT = Registry()
+ORDERS_PLACED = Registry()
+ORDER_CANCELLED = Registry()
 
 
 def amendment_orders(accession_id):
@@ -478,11 +492,17 @@ def _place(
     outside_reason,
     add_on,
     panel_revision=None,
+    official_shown=None,
     already=ALREADY_ORDERED,
 ):
     """Under the locks order_tests and order_panel hold: refuse a test already ordered on the
     specimen and not cancelled, and the outside-the-rule reason given wrongly or missing; then
     order every test, each audited, and make the accession's status follow. Every test or none."""
+    if specimen.subject.is_pool:
+        membership = specimen.subject.pool.revisions.latest("number")
+        require_limits(
+            (test.current_revision for test in tests), membership.member_count, field="tests"
+        )
     held = set(
         OrderedTest.objects.filter(specimen_id=specimen.pk)
         .exclude(status=OrderStatus.CANCELLED)
@@ -498,8 +518,11 @@ def _place(
         )
     if outside_reason and not outside:
         raise ValidationError({"outside_reason": ONLY_OUTSIDE})
+    for prepare in BEFORE_PLACEMENT.values():
+        prepare()
     ordered_at = timezone.now()
     request = checked_request(requested_by, add_on, specimen, ordered_at)
+    forms = for_placement(accession, specimen, tests, official_shown)
     orders = []
     for test in tests:
         is_outside = test.pk not in offered
@@ -514,7 +537,7 @@ def _place(
             outside_rule=is_outside,
             outside_reason=outside_reason if is_outside else "",
             ordered_by=current,
-            ordered_at=ordered_at,
+            ordered_at=ordered_at,  # Respect the demonstration's dated receipt clock.
         )
         save_unique(order)
         if request:
@@ -525,12 +548,16 @@ def _place(
                 requested_at=request.requested_at,
                 sufficient=request.sufficient,
             )
+        if test.pk in forms:
+            OfficialOrder.objects.create(order=order, declaration=forms[test.pk])
         record_event(actor=current, action="orderedtest.ordered", obj=order, after=audited(order))
         orders.append(order)
     codes = ", ".join(order.test_code for order in orders)
     if panel_revision is not None:
         codes = f"panel {panel_revision.code} ({codes})"
     follow_orders(accession, actor=current, cause=f"Ordered {codes} on {specimen.code}")
+    for record in ORDERS_PLACED.values():
+        record(accession, orders)
     return orders
 
 
@@ -542,6 +569,7 @@ def order_tests(
     expected_revision,
     tests,
     revisions_shown,
+    official_shown=None,
     priority=Priority.ROUTINE,
     requested_by=RequestedBy.SUBMITTER,
     add_on=None,
@@ -550,7 +578,7 @@ def order_tests(
     """Order a list, tuple or set of Tests or their ids on an accepted specimen of an open
     accession. Each order keeps the test's current revision. `expected_revision` is the specimen
     revision the form showed and `revisions_shown` maps each test's id to the revision
-    number it showed. A test the catalog does not offer for the animal's species or the specimen's
+    number it showed. A test the catalog does not offer for the recorded species or the specimen's
     type is ordered only with `outside_reason`, which is refused when every test is offered. A
     test already ordered on the specimen and not cancelled is refused. Every test chosen is
     ordered, or none. Returns the orders, in the order of the tests' ids."""
@@ -585,6 +613,7 @@ def order_tests(
             specimen,
             tests,
             offered,
+            official_shown=official_shown,
             priority=priority,
             requested_by=requested_by,
             outside_reason=outside_reason,
@@ -614,6 +643,7 @@ def order_panel(
     panel,
     panel_revision_shown,
     revisions_shown,
+    official_shown=None,
     priority=Priority.ROUTINE,
     requested_by=RequestedBy.SUBMITTER,
     add_on=None,
@@ -624,7 +654,7 @@ def order_panel(
     (so it shows which panel it came from). `panel_revision_shown` is the panel revision number the
     form showed and `revisions_shown` maps each of its tests' ids to the revision number shown.
 
-    The panel must be active and offered for the animal's species. Each of its tests is judged as
+    The panel must be active and offered for the recorded species. Each of its tests is judged as
     order_tests judges it: a retired test, one that reports nothing or one of a retired section
     refuses the panel; a test the catalog does not offer for this species or specimen type is
     ordered only with `outside_reason`; a test already ordered on the specimen and not cancelled
@@ -678,6 +708,7 @@ def order_panel(
             specimen,
             tests,
             offered,
+            official_shown=official_shown,
             priority=priority,
             requested_by=requested_by,
             outside_reason=outside_reason,
@@ -738,6 +769,8 @@ def cancel_order(*, actor, order_id, expected_revision, reason):
             actor=current,
             cause=f"Cancelled {order.test_code} on {order.specimen.code}",
         )
+        for record in ORDER_CANCELLED.values():
+            record(order)
         return order
 
 
@@ -769,6 +802,16 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
     if active:
         names = ", ".join(order.test_code for order in active)
         raise ValidationError(SPECIMEN_HAS_ORDERS.format(names=names))
+    if (
+        specimen.subject_id != stored_subject
+        and OfficialOrder.objects.filter(order__specimen_id=specimen.pk).exists()
+    ):
+        raise ValidationError(
+            {
+                "subject": "This specimen keeps the animal named on its cancelled official order. "
+                "Record a separate specimen for another animal."
+            }
+        )
 
 
 # --- What a reviewed order's results were judged against ---------------------------------------

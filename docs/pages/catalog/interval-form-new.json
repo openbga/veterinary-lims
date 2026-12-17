@@ -34,6 +34,13 @@
         "First end the old interval from its page, today at the latest.",
         "Then add the new one with [[In use from]] on the day the old one ends."
       ]
+    },
+    {
+      "title": "Set critical limits",
+      "steps": [
+        "Enter the laboratory’s [[Critical low limit]], [[Critical high limit]] or both. Leave both empty if neither applies.",
+        "Give at least one ordinary limit as well. Check the unit beside the component and select [[Add interval]]."
+      ]
     }
   ],
   "good_to_know": [
@@ -47,7 +54,7 @@
     {
       "title": "Fields",
       "paragraphs": [
-        "The form is grouped as Result, Subject, Limits, and Source and dates. Adding an interval asks for no reason. An interval cannot be changed after it is saved except for its source and end, so check the values before saving. The page can be opened with a component already chosen from a link."
+        "The form is grouped as Result, Subject, Limits, Critical limits, and Source and dates. Adding an interval asks for no reason. An interval cannot be changed after it is saved except for its source and end, so check the values before saving. The page can be opened with a component already chosen from a link."
       ],
       "items": [
         {
@@ -89,6 +96,14 @@
         {
           "label": "High limit",
           "description": "Optional when a low limit is given. Kept as typed. The low limit cannot be above the high limit: The low limit cannot be above the high limit."
+        },
+        {
+          "label": "Critical low limit",
+          "description": "Optional. The laboratory sets this in the component’s unit. A saved number strictly below this limit is marked Critical low. Use up to 12 digits before the decimal point and 6 after it."
+        },
+        {
+          "label": "Critical high limit",
+          "description": "Optional. A saved number strictly above this limit is marked Critical high. Use the same unit and precision as for the critical low limit. The critical high limit may equal the critical low limit or exceed it."
         },
         {
           "label": "Source",
@@ -145,6 +160,7 @@
     "templates/core/record_form.html",
     "animals/vocabulary.py",
     "catalog/tests/test_intervals.py",
-    "catalog/tests/test_interval_views.py"
+    "catalog/tests/test_interval_views.py",
+    "results/intervals.py"
   ]
 }

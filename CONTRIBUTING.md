@@ -7,8 +7,8 @@ report vulnerabilities through the [security policy](SECURITY.md).
 ## Before you start
 
 Search existing issues and pull requests. Discuss new workflows, schema changes and dependencies
-in an issue before starting implementation. Branch from `main` and open your pull request
-against `main`. The [product scope](docs/product.md) and [architecture](docs/architecture.md)
+in an issue before starting implementation. Branch from `develop` and open your pull request
+against `develop`. The [product scope](docs/product.md) and [architecture](docs/architecture.md)
 describe the intended scope and the design constraints; the [roadmap](docs/roadmap.md) lists the
 planned work.
 
@@ -26,8 +26,8 @@ planned work.
   desktop in both light and dark themes. Update the operator help in `docs/pages/` for changes
   to a page, field, action, permission or workflow.
 - For a change visible to users, deployers or integrators, add a release note and regenerate
-  `CHANGELOG.md`. For internal-only changes, explain this in the pull request so a maintainer
-  can apply the `no-changelog` label if needed.
+  `CHANGELOG.md`. Explain internal-only changes in the PR. The `no-changelog` exemption
+  applies only to release PRs without observable changes.
 
 ### Release notes
 
@@ -62,8 +62,11 @@ uv run python manage.py check
 uv run python manage.py makemigrations --check --dry-run
 uv run python manage.py changelog --check
 uv run python manage.py collectstatic --noinput
-uv run pytest
+uv run pytest tests/test_dockerignore.py  # add the affected test files
 ```
+
+Use `uv run pytest` for the complete unit suite. Include affected dependents when changing
+shared code. Run the complete suite for migration or shared infrastructure changes.
 
 PostgreSQL must allow the configured user to create a separate test database. To run concurrent
 test sessions, set `TEST_DATABASE_NAME` to a unique disposable database name beginning with
@@ -86,21 +89,18 @@ On Linux, add `--with-deps` to the browser installation command.
 
 ### What runs on GitHub
 
-Run the unit tests and browser journeys that cover your change locally. Include the commands
-and results in the pull request. To run both complete suites on GitHub, select **Actions →
-full tests → Run workflow** and choose the branch.
+Development uses local verification. Run the affected tests and browser journeys before
+opening a PR into `develop`. Include a regression test and cover affected callers and
+failure cases. Broaden the local checks for migrations, access control or shared code.
+For workflow-only changes, run `actionlint` and the relevant workflow tests locally.
+Record the tested commit, commands and results for the reviewer.
 
-Pull requests into `main` run one application job. It checks formatting and lint with Ruff,
-runs Django system checks, checks for missing migrations, collects static files and verifies
-that Docker includes every installed application. When migration files change, it also applies
-the migrations to an empty database.
+GitHub scans pushes for secrets and scans fork PRs whose pushes happened elsewhere.
+A ready PR touching dependency or scanner inputs also gets a dependency audit.
 
-The same job checks that the changelog is current and that application changes include a release
-note. Dependabot and the `no-changelog` label exempt a pull request only from adding a note.
-Adding or removing that label reruns the job.
-
-On pushes to `main`, GitHub builds the container and tests migrations, demo setup, the sign-in
-page, static files and health endpoints.
+A ready PR into `main` runs the application checks, including migration and changelog
+checks, packaging tests and the website build. A push to `main` tests the packaged
+container. Reserve full GitHub test suites for releases.
 
 ### Security checks
 
@@ -185,6 +185,14 @@ in `website/index.html`.
 
 Describe the change, why it matters and how you tested it. Call out changes to permissions,
 stored history or migrations. Include before and after screenshots for interface changes.
+
+## Before publishing a release
+
+Promote the reviewed `develop` branch to `main` by pull request. In
+**Actions → full tests → Run workflow**, select `main` and enter the full SHA of
+the reviewed release candidate. Verify that the unit and browser suites, container smoke test
+and security checks passed for that commit. Record the run link with the SHA and tag only the
+tested revision. If the candidate changes, repeat verification before publication.
 
 ## Licence of contributions
 

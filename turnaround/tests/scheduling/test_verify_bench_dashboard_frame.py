@@ -132,16 +132,17 @@ def find_orders_steps(response):
     )
 
 
-def test_pathologist_help_places_this_dashboard_with_the_section_rows(client, make_user):
+def test_pathologist_help_points_to_cases_and_keeps_sections_on_the_bench(client, make_user):
     client.force_login(make_user("pathologist-help", "pathologist"))
     response = client.get(reverse("dashboard"))
     assert response.context["dashboard"].key == "pathologist"
     assert response.context["turnaround"] is None
     steps = find_orders_steps(response)
-    # A task that sends all 'other dashboards' to the old panel must explicitly
-    # include both role pages in its instructions for the bench.
-    if any("other dashboards" in s.casefold() and "[[Turnaround by section]]" in s for s in steps):
-        assert any("pathologist" in s.casefold() for s in steps if "[[STAT]]" in s)
+    assert "accessions.sections" not in by_key(response)
+    assert "results.your_cases" in by_key(response)
+    assert any("[[Pathologist]]" in s and "[[Your cases]]" in s for s in steps)
+    assert any("[[Your cases waiting on other sections]]" in s for s in steps)
+    assert all("pathologist" not in s.casefold() for s in steps if "[[Turnaround by section]]" in s)
 
 
 def test_named_bench_help_destination_is_visible_with_work(dashboard, order_at, chem):  # noqa: F811

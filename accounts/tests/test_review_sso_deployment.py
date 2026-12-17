@@ -18,11 +18,13 @@ from django.db.migrations import AlterField
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.recorder import MigrationRecorder
 from django.db.models.functions import Now
+from django.test import modify_settings
 from django.urls import reverse
 from django.utils import timezone
 from packaging.requirements import Requirement
 
 from accounts.models import AccountSession, SignInEvent, SingleSignOnLink, User
+from core import seeding
 from core.audit import record_event
 from core.models import AuditEvent
 
@@ -443,10 +445,24 @@ def test_demo_reset_checks_sso_migration_and_reseeds_without_a_provider(disabled
     monkeypatch.setenv("DEMO_PASSWORD", "a-long-unique-passphrase-93")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "Synthetic-private-fixture-7713")
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
+    # The report examples include an amendment, whose rules refuse to be unapplied while it
+    # exists. Unapplying the sign-on migration takes the report migrations with it, so this
+    # test seeds the demonstration without them. The referral register keeps its history and
+    # refuses in the same way, so its examples are left out too.
+    kept = tuple(app for app in seeding.SEED_APPS if app not in ("reports", "referrals"))
+    monkeypatch.setattr(seeding, "SEED_APPS", kept)
+    # So do the culture findings and narrative examples, whose rules refuse while they exist.
+    monkeypatch.setattr("results.finding_seed.seed_findings", lambda *args, **kwargs: None)
+    monkeypatch.setattr("results.narrative_seed.seed_narrative", lambda *args, **kwargs: None)
+    # The Pathologist dashboard's assigned case keeps its history, whose rule refuses too.
+    monkeypatch.setattr("results.pathology_seed.seed_pathology", lambda *args, **kwargs: None)
     executor = MigrationExecutor(connection)
     latest = executor.loader.graph.leaf_nodes()
     options = {"announce_accounts": True, "stdout": StringIO(), "verbosity": 0}
-    call_command("seed_demo", **options)
+    # Each seeded order also records billing's missing-price charge, whose rule refuses too, so
+    # the demonstration is seeded without the billing app.
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        call_command("seed_demo", **options)
     try:
         executor.migrate([BEFORE_SSO])
         with pytest.raises(CommandError, match="migrations the database lacks"):

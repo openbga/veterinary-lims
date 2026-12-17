@@ -106,9 +106,20 @@ BEGIN
           AND r.after_number < v.number
           AND NOT EXISTS (SELECT FROM reports_recipientrevocation WHERE recipient_id = r.id)
           AND NEW.organization_name = o.name AND NEW.contact_name = coalesce(c.name, '')
-          AND NEW.site_name = coalesce(s.name, ''))
+          AND NEW.site_name = coalesce(s.name, '')
+          AND EXISTS (SELECT FROM clients_client x WHERE x.id = r.organization_id AND x.is_active)
+          AND (r.site_id IS NULL OR EXISTS (
+            SELECT FROM clients_clientsite y
+            WHERE y.id = r.site_id AND y.client_id = r.organization_id AND y.is_active))
+          AND (r.contact_id IS NULL OR EXISTS (
+            SELECT FROM clients_clientcontact z
+            WHERE z.id = r.contact_id AND z.client_id = r.organization_id AND z.is_active))
+          AND (r.site_id IS NULL
+            OR NOT EXISTS (SELECT FROM clients_clientcontact_sites WHERE clientcontact_id = r.contact_id)
+            OR EXISTS (SELECT FROM clients_clientcontact_sites
+                WHERE clientcontact_id = r.contact_id AND clientsite_id = r.site_id)))
     THEN
-        RAISE EXCEPTION 'A delivery belongs to a recipient of this version at release.'
+        RAISE EXCEPTION 'A delivery belongs to an available recipient of this version at release.'
             USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;
@@ -124,10 +135,22 @@ BEGIN
           ON s.recipient_id = r.id
         WHERE r.accession_id = NEW.accession_id AND r.after_number < NEW.number
           AND (s.id IS NULL OR s.through_number >= NEW.number)
+          -- A route whose organization, site or contact is no longer available gets no copy.
+          AND EXISTS (SELECT FROM clients_client x WHERE x.id = r.organization_id AND x.is_active)
+          AND (r.site_id IS NULL OR EXISTS (
+            SELECT FROM clients_clientsite y
+            WHERE y.id = r.site_id AND y.client_id = r.organization_id AND y.is_active))
+          AND (r.contact_id IS NULL OR EXISTS (
+            SELECT FROM clients_clientcontact z
+            WHERE z.id = r.contact_id AND z.client_id = r.organization_id AND z.is_active))
+          AND (r.site_id IS NULL
+            OR NOT EXISTS (SELECT FROM clients_clientcontact_sites WHERE clientcontact_id = r.contact_id)
+            OR EXISTS (SELECT FROM clients_clientcontact_sites
+                WHERE clientcontact_id = r.contact_id AND clientsite_id = r.site_id))
           AND NOT EXISTS (SELECT FROM reports_reportdelivery
                           WHERE recipient_id = r.id AND version_id = NEW.id))
     THEN
-        RAISE EXCEPTION 'Record every recipient of the report at release.'
+        RAISE EXCEPTION 'Record every recipient of the report at release unless it is unavailable.'
             USING ERRCODE = 'check_violation';
     END IF;
     RETURN NULL;
@@ -147,9 +170,10 @@ BEGIN
         JOIN accessions_accession a ON a.id = r.accession_id
         WHERE d.id = NEW.delivery_id FOR UPDATE OF a;
     IF NOT FOUND OR held.method NOT IN ('mail', 'fax') OR NEW.sent_at < held.released_at
-       OR EXISTS (SELECT FROM reports_recipientrevocation WHERE recipient_id = held.id)
+       OR EXISTS (SELECT FROM reports_recipientrevocation
+                  WHERE recipient_id = held.id AND revoked_at <= NEW.sent_at)
     THEN
-        RAISE EXCEPTION 'Record only a current mail or fax delivery after release.'
+        RAISE EXCEPTION 'Record only a mail or fax delivery sent after release and before any revocation.'
             USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;

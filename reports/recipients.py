@@ -35,27 +35,38 @@ from .models import (
 )
 
 CHANGED = "Report recipients changed. Check the recipients on the new preview before release."
-UNAVAILABLE = (
-    "An additional recipient is no longer available. Ask Client services to replace or revoke "
-    "the recipient before release."
-)
 STALE = "The accession or its recipients changed. Reload and check them before saving."
 CANCELLED = "You cannot change report recipients on a cancelled accession."
 INACTIVE = "The organization, site or contact is no longer available for delivery."
 ALREADY_RECORDED = "This delivery has already been recorded."
-STOPPED = "This recipient was revoked. Do not send this copy."
+STOPPED = "This recipient was revoked at {at}. Record only a copy sent before then."
 
 
-def eligible_recipients():
-    """The same live check for the preview, portal, notices and manual dispatch."""
+def available_routes():
+    """Recipients whose organization, site and contact can still take a copy, revoked or not."""
     sites = ClientContact.sites.through.objects.filter(clientcontact_id=OuterRef("contact_id"))
     return ReportRecipient.objects.filter(
         Q(site=None) | Q(site__is_active=True, site__client=F("organization")),
         Q(contact=None) | Q(contact__is_active=True, contact__client=F("organization")),
         Q(site=None) | ~Exists(sites) | Exists(sites.filter(clientsite_id=OuterRef("site_id"))),
         organization__is_active=True,
-        revocation=None,
     )
+
+
+def eligible_recipients():
+    """The same live check for the preview, portal, notices and manual dispatch."""
+    return available_routes().filter(revocation=None)
+
+
+def skipped_because(row):
+    """Why a current recipient gets no copy of the next release."""
+    if not row.organization.is_active:
+        return "The organization is inactive."
+    if row.site and (not row.site.is_active or row.site.client_id != row.organization_id):
+        return "The site is inactive or belongs to another organization."
+    if row.contact and (not row.contact.is_active or row.contact.client_id != row.organization_id):
+        return "The contact is inactive or belongs to another organization."
+    return "The contact no longer serves the site."
 
 
 def _current(accession_id):
@@ -99,10 +110,18 @@ def _token(purpose, data):
 
 
 class Preview(NamedTuple):
-    rows: list
+    rows: list  # every current recipient; an unavailable one carries skipped_because
     ids: list
     digest: str
-    refusal: str
+
+    @property
+    def copies(self):
+        """The recipients that receive this release."""
+        return [row for row in self.rows if row.available]
+
+    @property
+    def skipped(self):
+        return [row for row in self.rows if not row.available]
 
 
 def preview(accession_id):
@@ -128,11 +147,10 @@ def preview(accession_id):
         ]
         for row in rows
     ]
+    for row in rows:
+        row.skipped_because = "" if row.available else skipped_because(row)
     return Preview(
-        rows,
-        [row.pk for row in rows],
-        _token("release.recipients", state) if state else "",
-        UNAVAILABLE if any(not row.available for row in rows) else "",
+        rows, [row.pk for row in rows], _token("release.recipients", state) if state else ""
     )
 
 
@@ -146,7 +164,7 @@ def freeze(version, delivery):
             site_name=row.site.name if row.site else "",
             contact_name=row.contact.name if row.contact else "",
         )
-        for row in delivery.rows
+        for row in delivery.copies
     )
 
 
@@ -300,6 +318,7 @@ def _stop(actor, target_id, number, reason):
         action="reportrecipient.revoked",
         obj=change,
         after={"recipient": target_id, "through_number": number},
+        reason=reason,
     )
     return change
 
@@ -317,8 +336,10 @@ def add_recipient(
     destination="",
     replaces_id=None,
     reason="",
+    note="",
 ):
-    """Add or replace a direction. Never give a new recipient an earlier version."""
+    """Add or replace a direction. Never give a new recipient an earlier version. The optional
+    note says, for example, who asked for it."""
     with _manager(actor) as current:
         row = ReportRecipient(
             organization_id=_key(organization_id),
@@ -326,6 +347,7 @@ def add_recipient(
             contact_id=_key(contact_id, True),
             method=method,
             destination=_text("destination", destination),
+            note=_text("note", note),
             added_by=current,
             replaces_id=_key(replaces_id, True),
         )
@@ -351,6 +373,7 @@ def add_recipient(
                 "after_number": row.after_number,
                 "replaces": row.replaces_id,
             },
+            reason=row.note,
         )
         return row
 
@@ -360,6 +383,11 @@ def revoke_recipient(*, actor, accession_id, recipient_id, shown, reason):
     with _manager(actor) as current:
         accession = _edit(current, accession_id, "revoke", _key(recipient_id), shown)
         return _stop(current, recipient_id, _latest(accession), reason)
+
+
+def stopped(revocation):
+    at = timezone.localtime(revocation.revoked_at)
+    return STOPPED.format(at=f"{at:%Y-%m-%d %H:%M} {at.tzname()}")
 
 
 def dispatch_token(actor, delivery):
@@ -386,10 +414,9 @@ def record_dispatch(*, actor, delivery_id, shown, sent_at=None):
         _accession(delivery.version.accession_id)
         if ReportDispatch.objects.filter(delivery=delivery).exists():
             raise ValidationError(ALREADY_RECORDED)
-        if RecipientRevocation.objects.filter(recipient=delivery.recipient).exists():
-            raise ValidationError(STOPPED)
-        if not eligible_recipients().filter(pk=delivery.recipient_id).exists():
+        if not available_routes().filter(pk=delivery.recipient_id).exists():
             raise ValidationError(INACTIVE)
+        revocation = RecipientRevocation.objects.filter(recipient=delivery.recipient).first()
         now = timezone.now()
         if sent_at is None:
             sent_at = now
@@ -399,6 +426,9 @@ def record_dispatch(*, actor, delivery_id, shown, sent_at=None):
             or not delivery.version.released_at <= sent_at <= now
         ):
             raise ValidationError({"sent_at": "Enter a time from the release through now."})
+        if revocation and sent_at >= revocation.revoked_at:
+            # A copy sent before the revocation is still a fact to record.
+            raise ValidationError({"sent_at": stopped(revocation)})
         sent = ReportDispatch.objects.create(
             delivery=delivery,
             sent_by=current,

@@ -5,12 +5,12 @@
   ],
   "title": "Add specimen",
   "purpose": "Record a specimen that came with an accession, its condition on arrival and, if you can, the decision to accept or reject it.",
-  "summary": "Record one specimen of one of the accession's animals: its type, containers, how it arrived and the receipt decision. It takes the accession's number and its place on it as its identifier.",
+  "summary": "Record one specimen of an animal or group on the accession, including its type, containers, how it arrived and the receipt decision. It takes the accession's number and its place on it as its identifier.",
   "tasks": [
     {
       "title": "Record an accepted specimen",
       "steps": [
-        "Choose the [[Animal]] and the [[Specimen type]], and check [[Containers]] and [[Collection date]].",
+        "Choose the animal or group and the [[Specimen type]], and check [[Containers]] and [[Collection date]].",
         "Choose [[Coolant on arrival]] and tick any [[Container problems]] you see.",
         "Leave [[Decision]] on Accepted and select [[Record specimen]]. The accession's page shows it in the [[Specimens]] panel."
       ]
@@ -58,8 +58,8 @@
       "title": "Specimen",
       "items": [
         {
-          "label": "Animal",
-          "description": "Required. One of the animals on this accession, shown as its number, its name when it has one, and its species. When the accession has one animal it is already chosen. Any other animal is refused with Choose one of this accession's animals."
+          "label": "Animal or group",
+          "description": "Required. Choose an animal or group on this accession by number, name and species. For an animal-only accession the field is Animal. A single choice is selected for you."
         },
         {
           "label": "Specimen type",
@@ -152,6 +152,12 @@
           "label": "Access",
           "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
         }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "To record an existing pool, use Record pool on the accession. The animal or group list excludes pools."
       ]
     }
   ],

@@ -16,25 +16,33 @@
       ]
     },
     {
+      "title": "Correct a report image",
+      "steps": [
+        "Under [[Results to correct]], select a result on the order with the picture. Explain the correction and select [[Open amendment]].",
+        "Open the order and change the print choice or caption in [[Images and files]]. You can leave the result value unchanged.",
+        "Mark the order complete for a fresh independent review. Check the picture and caption on the release preview."
+      ]
+    },
+    {
       "title": "Correct an accession or an animal on this report",
       "steps": [
         "Write the reason. Expand [[Accession details]] or the panel for the animal’s number and correct the relevant fields.",
-        "If changing the collection date, species, breed, sex or age affects a test, select its affected results too. Check orders on derived specimens.",
-        "Select [[Open amendment]]. If no results need correction, the next step is to check the release preview."
+        "If you change a reviewed collection date, species, breed, sex or age, select results on each affected order. Check orders on derived specimens too.",
+        "Select [[Open amendment]]. If the correction leaves every reviewed fact and result assessment unchanged, check the release preview."
       ]
     },
     {
       "title": "Recover after someone else makes a change",
       "steps": [
         "Select [[Reopen with current details]] if that link appears. Check the updated version and enter only the corrections still needed.",
-        "If an amendment is already open, follow its progress from the accession’s Reports panel."
+        "If an amendment is already open, follow its progress from the accession’s Reports panel. A supervisor can withdraw it there while nothing is corrected under it."
       ]
     }
   ],
   "good_to_know": [
-    "The reason appears on the report and its PDF. Leave out personal details and result values.",
+    "The reason and a list of changes appear on the report, its PDF and its JSON data. Leave personal details and result values out of the reason.",
     "Changes to an animal apply to this accession alone. The animal’s own record and other accessions stay as they were.",
-    "Only one amendment can be open for the latest version. Clients continue to see the previous release until the new version is released.",
+    "Only one amendment can be open at a time. Withdraw one opened in error from the Reports panel before anything is corrected. Clients see the previous release until a new version is released.",
     "Every selected order needs a correction and a new independent review. Other lines and the order comment stay locked.",
     "A laboratory supervisor or administrator can open an amendment. Review and release each require the separate Can review and release results permission."
   ],
@@ -48,7 +56,19 @@
         },
         {
           "label": "Results to correct",
-          "description": "The reviewed results on the latest released version. Each checkbox names the specimen, test, line and original value. Leave all clear for a correction to printed details alone. When there are no eligible lines you can still correct details."
+          "description": "The reviewed results on the latest released version. Each checkbox names the specimen, test, line and original value. Select an input to correct a calculation. The amendment includes every calculation that uses the input, even through another calculation. Leave all clear for a correction to printed details alone. When there are no eligible lines you can still correct details. To record a later identification, select the released finding. The corrected line needs a reason and a fresh independent review. An identification still pending keeps the new report preliminary."
+        },
+        {
+          "label": "Narrative result",
+          "description": "Select the narrative to correct a section or the report choice. The amended order needs a fresh independent sign-out. Even an internal correction names the affected line in the amendment. Keep private wording out of the reason shown to clients."
+        },
+        {
+          "label": "Report images",
+          "description": "Select a result to reopen its order. Adding, removing or replacing a printed picture or changing its caption counts as a correction. A change to staff files alone or an edit undone before completion does not count. Earlier reports keep their approved images."
+        },
+        {
+          "label": "Case summaries to correct",
+          "description": "Select each released summary whose wording needs a change. This opens the summary for correction. Enter a different summary with a private reason, then have an independent pathologist sign it. Use Results to correct for the gross findings or section results. A new review also needs a fresh summary signature for final release."
         }
       ]
     },
@@ -111,7 +131,11 @@
         },
         {
           "label": "Affected results",
-          "description": "Select the numeric lines that need a fresh assessment. The laboratory records the revised assessments and reopens the orders for review. If the form names pending work, finish and release it before correcting the details."
+          "description": "Select all affected numeric inputs and, for a species change, all affected titres. Review covers the specimen’s collection date too. If you change that date on an order with just a titre, select the titre for another review even if its interpretation stays the same. Finish and release any pending work the form names first."
+        },
+        {
+          "label": "List of changes",
+          "description": "The amended report names every printed detail that differs from the version being amended, not only the details corrected here. This includes corrections made with Correct details since that release, a renamed animal record and corrected specimens, as well as each corrected result line."
         },
         {
           "label": "Reopen with current details",
@@ -139,8 +163,19 @@
     "accessions/services.py",
     "accessions/models.py",
     "results/corrections.py",
+    "results/calculations.py",
+    "results/intervals.py",
+    "results/reviews.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py",
     "accessions/add_ons.py",
     "reports/add_ons.py",
+    "results/narrative.py",
+    "results/tests/test_pathology_reports.py",
+    "results/order_images.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py",
     "referrals/evidence.py",
     "reports/content.py",
     "referrals/services.py"

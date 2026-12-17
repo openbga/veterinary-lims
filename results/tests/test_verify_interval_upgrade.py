@@ -42,6 +42,7 @@ def study(sup, component, dog, unit):
 
 
 @pytest.mark.parametrize("had_match", [False, True], ids=["no-match", "judged"])
+@pytest.mark.usefixtures("order_before_billing")
 def test_0003_preserves_the_numeric_decision_and_revision(tech, order, dog, sup, grams, had_match):
     """Ruled (VI-01): the interval foreign key is in the first migration, so no state of the app
     holds a judged number without its interval id and nothing upgrades from one. At every
@@ -173,6 +174,7 @@ def test_judged_requires_matching_unit_ids_even_when_interval_copy_is_exact(
         Result.objects.filter(pk=result.pk).update(judgement="judged", revision=F("revision") + 1)
 
 
+@pytest.mark.usefixtures("order_before_billing")
 def test_0003_preserves_an_interval_kept_only_in_superseded_history(tech, order, dog, sup, grams):
     """Ruled (VI-01): no migration state holds a judged revision without its interval id, so a
     copy kept only in superseded history is never without it: at every state such a revision is
@@ -240,6 +242,7 @@ def test_0003_preserves_an_interval_kept_only_in_superseded_history(tech, order,
         assert row.interval_id is None and row.judgement == "not_judged"
 
 
+@pytest.mark.usefixtures("order_before_billing")
 def test_upgrade_from_the_first_review_installs_the_current_integrity_rules(tech, order):
     """Ruled (VI-04): the first review's 0002 never left this night's test databases, and the
     folded migrations are the only path: going down to 0001 removes every rule, and coming back

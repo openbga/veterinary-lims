@@ -1,0 +1,113 @@
+{
+  "id": "billing-invoices",
+  "routes": [
+    "billing:invoices"
+  ],
+  "title": "Invoices",
+  "purpose": "Find an issued invoice or credit note, start a new invoice or export an issue period.",
+  "summary": "Billing staff and administrators can open issued documents, download their PDFs, start an invoice or export an issue period.",
+  "tasks": [
+    {
+      "title": "Find a document",
+      "steps": [
+        "In [[Search]], enter a document number, organization name or account code.",
+        "Choose [[Type]] to narrow the list to invoices or credit notes. Select [[Apply]].",
+        "Open the document number to check its lines or download the PDF."
+      ]
+    },
+    {
+      "title": "Start an invoice",
+      "steps": [
+        "Choose [[New invoice]].",
+        "Select a bill-to organization and readiness dates. Check the preview before issuing."
+      ]
+    },
+    {
+      "title": "Check a month’s documents",
+      "steps": [
+        "On the Billing dashboard, select the count for the document type and month you want to open.",
+        "Under [[More filters]], enter the first day in [[Issued from]] and the last in [[Issued through]].",
+        "Choose [[Apply]]."
+      ]
+    },
+    {
+      "title": "Export an issue period",
+      "steps": [
+        "Choose [[Export accounting CSV]].",
+        "Enter the first and last issue dates, then choose [[Check period]].",
+        "Select [[Download CSV]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The date filters use the day of issue. A new invoice uses the days the charges became ready.",
+    "Search uses the name and account code on the issued copy. A later rename leaves them unchanged.",
+    "Credit notes have their own numbers and negative totals. They leave the original invoice unchanged.",
+    "The CSV covers all payers for its selected dates, even when this list is filtered."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "New invoice",
+          "description": "Choose the payer and a readiness period. If the list is empty, start here to check for ready charges."
+        },
+        {
+          "label": "Export accounting CSV",
+          "description": "Choose an inclusive period of laboratory issue dates. Download all invoices and credit notes issued on those days, one row per charge."
+        },
+        {
+          "label": "Search / Type",
+          "description": "Find part of a document number, payer name or account code as issued. Enter up to 200 characters. Type defaults to All types. Choose Invoice or Credit note to narrow it."
+        },
+        {
+          "label": "More filters / Issued from / Issued through",
+          "description": "Optional. Use either or both local issue dates. Both days count. The end must be on or after the start."
+        },
+        {
+          "label": "Apply / Clear all",
+          "description": "Apply combines the filters. Invalid dates show errors and no rows. Clear all removes the filters, including when there are no matches."
+        },
+        {
+          "label": "Number / Type",
+          "description": "Open a numbered invoice or credit note. The document page lists its lines, related documents and PDF. Separate sequences start at INV-000001 and CN-000001."
+        },
+        {
+          "label": "Bill to",
+          "description": "The organization and account code as issued. If there was no code, the list shows the local client ID. Notes keep the original invoice’s payer."
+        },
+        {
+          "label": "Issued / Lines / Total",
+          "description": "Issue date, number of lines and signed amount in the laboratory currency. A manual credit already reduces the invoice total. Later credit notes appear as separate documents."
+        },
+        {
+          "label": "Table controls",
+          "description": "Newest issue first by default. Select Number, Bill to, Issued, Lines or Total to sort. Columns changes the layout. Rows per page offers 25, 50 or 100. Use the page controls to move through results. The account keeps the layout, sort and page size. On a phone, open Filter and sort."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can use this page. Other staff and client portal accounts have no access.",
+        "Every numbered document stays available. Open an invoice to credit a line. Linked Billing contacts with whole-organization access at the active payer can download issued documents from the portal. The laboratory handles payments separately."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/invoice_views.py",
+    "billing/invoice_forms.py",
+    "billing/selectors.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/invoices.py",
+    "billing/templates/billing/invoices.html",
+    "core/lists.py",
+    "core/grids.py",
+    "billing/portal.py",
+    "billing/invoice_csv.py",
+    "billing/invoice_csv_views.py"
+  ]
+}

@@ -7,7 +7,7 @@ from core.lists import ListQuery
 
 from .delivery_forms import DeliveryFilter
 from .models import DeliveryMethod, ReportDelivery, ReportRecipient, ReportVersion
-from .recipients import eligible_recipients
+from .recipients import available_routes
 
 
 def _versions(user):
@@ -47,7 +47,8 @@ def copies():
             "dispatch__sent_by",
         )
         .defer("version__pdf", "version__content", "version__release")
-        .annotate(available=Exists(eligible_recipients().filter(pk=OuterRef("recipient_id"))))
+        # A revoked route stays available for recording a copy sent before the revocation.
+        .annotate(available=Exists(available_routes().filter(pk=OuterRef("recipient_id"))))
         .order_by("-version__number", "pk")
     )
 
@@ -68,7 +69,7 @@ def history(accession):
                 "at": row.added_at,
                 "actor": row.added_by,
                 "detail": row.destination,
-                "reason": "",
+                "reason": row.note,
             }
         )
         if hasattr(row, "revocation"):

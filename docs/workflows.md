@@ -3,7 +3,7 @@
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
 organizations and portal access, species and breeds, sections, specimen types and units, the test
-catalog, animals, receiving accessions, code maps to external terminologies, recording specimens and their
+catalog, animals and groups, receiving accessions, code maps to external terminologies, recording specimens and their
 condition on receipt, tracing derived specimens, announcements, account administration and the public demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
@@ -22,11 +22,11 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders |
-| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
-| Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
-| Pathologist | `pathologist` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
-| Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals and groups; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders. Keeps reportable conditions and notification records |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals and groups; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
+| Technologist | `technologist` | Records animals and groups; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
+| Pathologist | `pathologist` | Enters results, keeps personal text snippets and, with the review capability, signs out narratives, gross findings and case summaries entered by others. |
+| Billing | `billing` | Publishes price lists, checks charges, records prices, manual charges and credits, and issues invoices and credit notes. Downloads accounting CSVs. Reads client organizations, animals, groups, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -61,6 +61,21 @@ from the account menu and signs out the sessions they do not recognize. Sign-in 
 the account menu, lists their own recent sign-ins, sign-outs and failed attempts. A new client
 organization form keeps what was typed when a limit signs the person out and gives it back once
 after the next sign-in. [Sign-in limits behind a proxy](operations.md#sign-in-limits-behind-a-proxy)
+
+### Connect an AI assistant
+
+When the laboratory has turned on assistant access for their role or portal account, a person can
+connect an AI assistant that acts as them. They start the connection in the assistant; the browser
+opens **Connect an assistant**, which names the assistant and where the decision goes back to.
+They confirm it is them and approve, or decline. The page lists the look-ups the laboratory allows
+and the classes of fields they return. The assistant can then ask whom it acts for and look up the
+records the person could open in the application, by the same rules: accessions, animals,
+worklists, results and reports, the catalog and client organizations for staff, and their own
+submissions and released reports for a portal account. **Assistant connections** in the account menu lists their connections and ends any of
+them. Administrators choose who may connect and which assistants in Setup > Assistant access, end
+anyone's connection with a reason, choose the groups of look-ups and the optional classes of
+fields returned, and read and export every approval and call under
+**Assistant activity**. [Assistant access](assistant-access.md)
 
 ## Setting up a laboratory
 
@@ -102,8 +117,9 @@ every staff role reads them.
 3. A superuser creates the organization's portal accounts with **Add portal account**. Select
    **Set access** on an account to link a contact and to choose whether it sees the whole
    organization or listed sites. For access needed only for a while, set **Last day of this
-   access (optional)**; after that day ends in the laboratory's time zone the account sees only
-   what it sent itself. Changing access that was saved before asks for a reason.
+   access (optional)**; after that day ends in the laboratory's time zone the account sends no
+   new requests and sees only what it sent itself. Changing access that was saved before asks for
+   a reason.
 4. Select **Timeline** on the organization's page to read every recorded change to the
    organization, its sites, contacts and portal access, with who made it and why.
 
@@ -200,14 +216,32 @@ choice list each have a code that never changes once saved, and each is retired 
    submitters.
 3. On the test's page, choose **Add component** for each line its result reports: a name, a code,
    the result kind and the print order. A numeric result has decimal places and, unless it has
-   none, a unit; a choice result has a choice list; a text result has neither. A component's code,
-   kind and list never change: to change one, retire the component and add another.
+   none, a unit. A choice result has a list. A text result needs neither. For a titre, enter
+   the laboratory's **Dilution series** in increasing order, separated by spaces. Each entry uses
+   `1:` followed by a positive whole number of up to 12 digits without leading zeros. For each
+   species with a rule, enter its code followed by the last negative and first positive dilutions
+   on one line under **Species cutoffs**. No series or cutoffs come with a new laboratory.
+   For **Culture**, choose separate active **Amount list** and **Identification list** entries
+   for the terms your laboratory uses on supplied records. Setup includes no default terms.
+   A component's code, kind and lists never change. To replace one, retire the component and add another.
 4. Each saved change to the test or its components is kept as a numbered revision under
    **Revisions**, and the newest is in force. Open an earlier revision to read the test exactly as
-   it was. Orders, when they are built, are made against the revision in force and their results
-   keep it. Retiring or reactivating the test alone makes no revision.
+   it was. Orders and their results keep the revision that was in force when ordered. Retiring or reactivating the test alone makes no revision.
 5. Filter **Tests** by section, species, specimen type and status, or search by a test's or a
    component's name or code. A test offered for every species is listed under any species.
+
+### Set up a calculated result
+
+Add the two numeric inputs to the same test first. Add another **Numeric** component and set
+its unit and **Decimal places**. Under **Calculated numeric results**, choose the **Operation**,
+**First input**, **Second input** and **Rounding**. Difference subtracts the second input from
+the first. Ratio divides the first by the second. A sum or difference needs matching units on
+all three lines. The laboratory chooses the unit for a product or ratio. No units are converted.
+
+For a tie such as 0.625 at two decimal places, **Half to even** gives 0.62 and **Half away from
+zero** gives 0.63. A calculated line can feed another calculation, which uses the rounded
+number. A line cannot depend on itself. Before retiring an input, change or retire the lines
+that use it. Existing orders keep the original settings.
 
 ## Panels
 
@@ -230,6 +264,64 @@ panel's other tests one by one. Every test of the panel is ordered, or none. Eac
 panel it came from, as the panel stood when it was ordered. Cancel one test of a panel on its own
 with a reason; the panel's other orders stay.
 
+## Record a group
+
+Client services staff, Technologists, Laboratory supervisors and Administrators can keep groups.
+Every staff role can read them.
+
+1. On the client’s page, check that the organization has an active site of kind **Farm, ranch
+   or premises**. Under **Groups**, choose **Add group**.
+2. Choose the premises, enter the group’s name and select its kind and one species. Add a
+   production class if given. Choose **Create group** and check the permanent group number.
+   If an active group of the organization at that premises already has the name (letter case
+   and spacing aside), the form lists it and keeps what you typed: use that group, or tick
+   **This is a different group: save anyway** and save again.
+3. To change the register, open the group by its number and choose **Edit group**. Give a reason.
+   Clear **Active** to stop offering it on new receipts. Its organization and number stay fixed.
+   A new name, another premises or making the group active again is checked the same way.
+
+On **Receive accession**, choose the group’s premises as **Collection premises**. Under
+**Group at collection**, choose the group and enter the numbers in the group, affected and
+dead as supplied. Leave an unknown count blank. Enter 0 when none were affected or none died.
+A known group size must be positive. Neither count can exceed a known group size.
+
+The group can be the only subject. An individual animal on the same submission has its own
+record. Choose the group when recording a specimen for it. The specimen, its derived specimens
+and their orders carry the group’s identity. The report gives the group details, counts and
+results for that accession. Group results use no individual age, sex or breed.
+
+A change to the group or premises leaves earlier receipts alone. Correct the counts on the
+accession with a reason until a final report is released. A released copy keeps the counts it
+printed. A client’s access still
+depends on the submitting organization and submitting site.
+
+## Catalog CSV files
+
+Laboratory supervisors and Administrators can move the current catalog to another installation
+under **Reference data**, **Catalog CSV files**. Each file covers one kind of record. The transfer
+leaves earlier revisions, audit history, animals, accessions, results and reports where they are.
+
+1. Choose **Export** for each kind you need, or **Starter** for a file with an invented row.
+   Replace the example and its file source with your own. Keep the header, version, exact unit
+   symbols and decimal places. The Help drawer for each import explains its columns.
+2. At the destination, set up sections and choice lists with the same codes and check their
+   meaning. Load species before breeds, then specimen types and units, tests with all their
+   components, panels and reference intervals. Test and panel lists are JSON arrays in a cell.
+3. Choose the import for that kind, select the UTF-8 **CSV file** and choose **Preview**.
+   Review additions, changes and unchanged rows. Fix any refused lines and preview again.
+   Omitted rows stay in the catalog. A test row must include its retired components too.
+4. Give a **Reason for changes** when correcting records. Choose **Import file** within
+   30 minutes. Each file saves all changes together or none. If a record or reference changed
+   meanwhile, review the new preview before importing. The history keeps a checksum and counts.
+   Keep the files you need.
+
+Exports include retired records and ended intervals. A new active record can require an active
+reference even if the original record kept a retired one. An interval in a component's former
+unit cannot be added under its new unit. Never relabel limits to bypass a refusal. A withdrawn
+interval and its replacement can share a first day. Preserve their occurrence numbers and order.
+For a large export, follow the warning before downloading the complete file. Split only between
+whole CSV records, copying the header to each part. Save each part separately and in order.
+
 ## Receive an accession
 
 Client services, Laboratory supervisors and Administrators receive submissions under
@@ -246,29 +338,89 @@ depends on the submitter and any additional report recipients.
    its premises identification number and location identifier), the collection date,
    when it was received and by whom (now and you, unless changed), how it came (courier, mail,
    drop-off, other), routine or STAT, the purpose of testing and the clinical history.
-3. Under **Animals**, search the submitter's and the owner organization's animals by name, number
+3. Choose a [group at collection](#record-a-group) or select individual animals. Under **Animals**, search the submitter's and the owner organization's animals by name, number
    or identifier. For an animal the laboratory does not have yet, choose **Add new animal** and give
    its organization, species, sex and, where known, name, breed, date of birth or estimated age and
    an identifier; **Remove** takes a row out. A new animal is numbered with the accession; an
    estimated age is the age on the collection date, and a practice's new patient takes the owner's
    name given above.
-4. Choose **Receive accession**. The accession is numbered at once, such as `26-000123` (the year
+4. For any intended official work, [record the paperwork](#official-paperwork) for each
+   animal and test first. Choose **Receive accession**. The accession is numbered at once, such as `26-000123` (the year
    of receipt in the laboratory's time zone and a sequence that starts again each year), and keeps a
    copy of each animal's species, breed, sex and age at collection: a later change to the animal
    does not change it.
 5. On the accession's page, **Correct details** changes any detail except the number, the
-   submitting organization and the animals, with a reason. A corrected collection date works each
-   animal's age again from what was copied on receipt. The collection premises offered are the
+   submitting organization and the subjects, with a reason. A group keeps its collection
+   premises and the group details recorded at receipt; to change those, cancel the accession and
+   receive it again. A corrected collection date works each animal's age again from what was
+   copied on receipt. The collection premises offered are the
    submitter's and the stored owner's; to choose a premises of a new owner, save the owner first.
    **Cancel accession** cancels it with a reason; it keeps its number, which is
    never given again, and is not changed after.
 
-Find accessions in the list by number, client's reference or an animal's name, number or
+Find accessions by number, client’s reference, a group’s name or number, or an animal’s name, number or
 identifier, and filter by status, priority, organization (the submitter or the owner) and the days
 received. Each change is recorded on the accession's page with the values before and after and the
 reason; the licence number and the owner's name are recorded as changed, never shown. An
 Administrator sets the number prefix (up to four letters, for new numbers only) with **Accession
 numbers** on the list.
+
+## Receive many animals
+
+For one species, one accepted specimen per animal and the same tests on every specimen,
+choose **Receive many animals** after selecting the organizations on **Receive accession**.
+For separate decisions, deviations or different tests, use the ordinary receipt.
+
+1. Set the receipt details, species, specimen type and coolant condition. Choose up to ten
+   tests and confirm **Accepted for every specimen**.
+2. Paste comma- or tab-separated rows into **Animal rows** or choose a UTF-8 **CSV file**.
+   Include column names and up to 100 animals, with a maximum of 128 KiB. For example
+
+   ```csv
+   identifier,tube,name,sex,age
+   AN-000123,,,,
+   ,003,Hazel,female,2 years
+   ```
+
+   An identifier must match one active animal of the submitter or owner. A tube creates a
+   new animal under the owner, or the submitter if no owner is named. Its reference belongs
+   to this accession alone. Name, sex and age at collection are optional. For an existing
+   animal they must agree with the register.
+3. Select **Preview rows**. Check matches and correct refused lines in **Animal rows**.
+   Preview again after changes. Within 15 minutes select **Receive accession** to save the
+   entire list. If any row fails, nothing is received.
+4. In **Results**, staff who enter results can choose a line under **Enter results by column**.
+   Match each completed reading to the reference and specimen. Enter new values down the
+   column and choose **Save results**. Blanks stay empty. A refused cell prevents every save
+   in that column until corrected.
+5. Complete each order and obtain independent review as usual. **Results by animal** on the
+   report keeps the receipt order and references. Later or reassigned specimens appear separately.
+
+## Record an existing pool
+
+Client services staff, Technologists, Laboratory supervisors and Administrators can record an
+externally identified pool on an accession, including one received from a list, until a final
+report is released. After a preliminary report, a new pool's member list is fixed when saved.
+
+1. Open the accession and choose **Record pool** in **Specimens**. Copy the **External pool
+   identifier** as written; capitals, spaces and punctuation do not make another pool. Select
+   **Member specimens** in the order supplied. Each must identify a different animal of the same
+   species on this accession. A derived specimen keeps its parent.
+2. Copy the pool's receipt details and recorded acceptance, including any deviation, and select
+   **Record pool**. The pool gets its own specimen identifier. Check **Pool membership** on that
+   specimen. Its external identifier stays fixed.
+3. In **Tests**, a Laboratory supervisor or Administrator can enter the laboratory's **Pool member
+   limit**. A blank excludes the test from new pool orders. Each order keeps the limit in force
+   at the time, including each test in a panel.
+4. Open the pool specimen to record orders. Enter and review the result once against that specimen.
+   The report lists the ordered member references and shows the result under the pool. Individual
+   results and rows from a many-animal receipt stay separate.
+
+Before anyone saves a result on the pool or releases a report, Client services
+staff, Laboratory supervisors and Administrators may choose **Correct pool membership** on the
+specimen. Supply the corrected list and a reason. Every open order must allow the new list.
+Earlier lists remain available with who changed them and when. A stale form requires another
+check against the current records.
 
 ## Code maps to external terminologies
 
@@ -309,7 +461,9 @@ ships none: each is the laboratory's own.
    page. Choose a numeric component, the species and, where the laboratory has a separate interval,
    a sex, an age range (from a lower age, included, to under an upper age, in days, weeks, months
    or years) and a breed. Give a low limit, a high limit or both, as the laboratory writes them,
-   the source and the first day in use. The interval is in the component's unit.
+   the source and the first day in use. The interval is in the component's unit. To mark critical
+   results, enter the laboratory's **Critical low limit**, **Critical high limit** or both.
+   Leave both blank if the laboratory uses neither. These limits are separate from Low and High.
 2. The most specific interval that matches an animal applies: one for its breed first, then one
    with an age range, then by sex (Castrated male or Spayed female before Male or Female, which
    include castrated and spayed animals, before every sex). An animal whose sex, age or breed is
@@ -330,7 +484,7 @@ an open accession and decide each on receipt; Client services, Laboratory superv
 Administrators correct them; every staff role reads them. A cancelled accession takes no specimen
 and its specimens are not changed.
 
-1. On the accession's page, under **Specimens**, choose **Add specimen**. Choose the animal and the
+1. On the accession's page, under **Specimens**, choose **Add specimen**. Choose the animal or group and the
    specimen type, give the number of containers, and change the collection date only when this
    specimen was collected on another day than the accession's.
 2. Record the coolant as found when the package was opened (none, cold packs still cold or warm,
@@ -365,6 +519,60 @@ the wording the report prints, and is retired rather than deleted. The product s
 5. Client services, supervisors and administrators can correct the kind, type or date with a
    reason. The record keeps its parent and identifier. A received specimen with descendants
    cannot be rejected or reassigned to another animal.
+
+## Official paperwork
+
+1. A Laboratory supervisor or Administrator opens a test and selects **Official test**.
+   Enter **Form number**, **Form edition** and **Maximum time from draw to receipt**.
+   Select any additional **Required fields**. The laboratory chooses these settings.
+   A test needs an active section and a result line before its paperwork can be recorded.
+2. At receipt, select or add the animals first. Choose **Add official form** for each animal
+   and intended official test, including each official test in a panel. Select the animal and
+   test revision. Check the form number and edition. Enter the **Form serial** printed on
+   the individual copy and the **Draw date**. The laboratory counts local calendar days,
+   including the last allowed day. Zero allows receipt only on the date of the draw.
+3. Complete the fields the test requires. If the submitting organization owns the animal
+   and the form asks for an owner, enter its printed name in **Owner's name**.
+   Home premises can differ from collection premises. Record the veterinarian's accreditation
+   separately from a general licence. Confirm the absence of markings only when the form
+   says so. An incomplete or invalid form stops the entire receipt.
+4. For a request after receipt, open **Official forms** on the accession and choose
+   **Record official form**. Explain the request. To replace earlier details or confirm a
+   newer test revision, select **Correct form** and give a reason. Receivers can expand
+   **Form details** and read earlier entries. If a session limit interrupts receipt, add
+   the animal and form rows again before saving.
+5. [Order the tests](#order-tests-on-specimens) separately. Check the serial beside each
+   test. Its draw date must match the specimen's collection date. A missing or changed
+   form stops the whole order, including a panel or an order outside the catalog's rule.
+
+A correction applies to future orders. Every existing order keeps its original form number,
+edition and serial on later reports. Before result entry, cancel an order with a reason and
+place it again to use a corrected serial. A cancelled official order still names the original
+animal. Record a separate specimen for a different animal. The laboratory report displays
+the identifiers only. It does not issue an official form.
+
+## Legal cases and chain of custody
+
+1. In **Accessions**, open the submission. Client services, Laboratory supervisors and
+   Administrators can choose **Mark as legal case** and confirm the permanent designation.
+2. In **Custody record**, those roles and Technologists can choose **Record transfer** for an
+   existing specimen. Enter both parties, the time in the laboratory's time zone and the seal
+   reference. The next transfer starts with the last recipient.
+3. Review the details and sign with your password. Each signature needs a fresh password entry.
+   The signature identifies the staff member recording the transfer. It does not authenticate
+   either party.
+4. To correct an entry, a staff member who can mark cases chooses **Correct transfer** in the
+   history, changes the details, gives a reason and signs again. The new entry keeps its place
+   between the same neighboring transfers. The signed original stays visible. When the name of
+   the person who received one transfer and handed over the next is wrong in both, choose
+   **Correct handover** on the first of them instead: one password entry signs a correction of
+   each transfer with the same name and reason.
+5. **Download PDF** gives the current record with every signature and correction. The application
+   records who opened the record or downloaded the file. A cancelled accession cannot be
+   marked. Any existing custody record stays available to read and download after cancellation.
+
+The designation leaves retention, reporting and client access unchanged. Each received or
+derived specimen has its own history. The laboratory decides when to use this record.
 
 ## Order tests on specimens
 
@@ -431,6 +639,9 @@ returns to its previous status without releasing a new version.
    This ends the wait on the dashboard. Only staff can open that file.
 4. Staff [enter results](#enter-results) on the original order. The reviewer can open the
    same report. The released copy names the performing laboratory beside the test.
+
+A referral cannot be undone. To test in-house instead, cancel the order with a reason and order
+the test again; the cancelled order keeps its referral history.
 
 A correction needs a reason. **Replace report** keeps earlier versions. **Withdraw report**
 lets a supervisor remove the current file from use until a replacement is recorded.
@@ -503,6 +714,9 @@ another under the title; the choice has its own address and is kept for the next
 dashboard answers what needs the person now, then what is at risk. Every count, and every part of
 one (STAT, received before today), opens its list with the same filters and the same number.
 
+**Requests waiting for receipt** on the Client services dashboard shows the oldest submission
+and opens the list of requests that still need [receipt](#receive-a-portal-request).
+
 Client services start the day from **Needs you now**: decide the specimens not decided yet
 (oldest first; the part received before today has waited longest), record the specimens of
 accessions that have none, and add a contact to active organizations that lack one. Under
@@ -524,14 +738,58 @@ after the earliest due date. Both lists exclude cancelled work and respect your 
 
 Technologists start from their dashboard's section rows: the section with STAT orders first,
 then the one whose oldest order has waited longest. The count opens that section's worklist;
-STAT, Overdue and Due today open the same orders filtered.
+STAT, Overdue and Due today open the same orders filtered. **Specimens due for disposal**
+shows the number of distinct specimens and the oldest first due day. Select it to open
+[Specimen retention](#specimen-retention) with **Due for disposal** applied.
 
 Supervisors start from the sections they lead (STAT and overdue first, and orders placed outside
-the catalog's rule), then what is stuck at receipt; each month they read the receipt outcomes and
-follow a count to the specimens behind it.
+the catalog's rule), then what is stuck at receipt. Under **How the laboratory is doing**, either
+current receipt share opens the corresponding monthly table.
 
 Administrators start from whether the laboratory's jobs and email are running: failed jobs and
 notices open the Scheduled jobs page, and At risk says in words whether the scheduler runs.
+
+Supervisors and administrators can open **Matches without a notification** under **At risk**.
+The count includes overdue matches. **Overdue** opens just those past the laboratory's target.
+The oldest review is the earliest matching review still waiting for a notification record.
+
+Billing staff start with **Ready to invoice**. Select the **Charge lines** count to see unissued
+lines that a final report made ready, or the **Bill-to organizations** count to see their current
+payers. Check **Final with no charges** for accessions first finalized on or after the first price
+list's effective date with no recorded charge except credits. Earlier work predates billing and
+is not counted. Under **At risk**, open ready charges for inactive payers or
+payers without an active contact who has the Billing responsibility. **Issued invoices and
+credit notes** shows counts and signed amounts by type for this month through today and the
+previous whole month. The months use the laboratory's local issue dates.
+
+## Monthly laboratory indicators
+
+As a supervisor or administrator, open **Laboratory indicators** from the supervisor dashboard.
+The newest column covers this month through today. Scroll to compare the twelve full months
+before it. Each line runs from oldest to newest. A dash and a gap mean there was no denominator.
+
+1. Choose **Orders finished on time** and expand a section. All its rows use the accession's
+   receipt month and orders with a numeric target. Open **Finished** to see each order with a
+   known first completion, its target, due day and first completion, even if an amendment has
+   since reopened it. **On time** lists those first completed by the due day.
+   **Open past due (counted late)** lists open orders whose due day had passed on the day of
+   counting. **Counted** adds these to **Finished**, and the share divides **On time** by it.
+   **Open, not yet due** lists open orders still within their target. They stay outside the
+   share until they finish or pass their due day. Once they finish, count a saved month again.
+2. Check workload by month of receipt for accessions, current decision for received specimens
+   and accepted review for orders. Cancelled orders and cancelled accessions are excluded.
+   Receipt shares still include decisions on cancelled accessions. Select a rejection reason
+   to see the specimens behind it.
+3. Under **Amended reports**, compare amended versions with all versions released that month.
+   Replaced versions still count. Choose a number for the versions.
+4. A month marked **Preview** uses current records while it awaits its first scheduled count.
+   Select a linked month to see the saved figures. If the lab corrected a holiday, for example,
+   choose **Count again**, explain why and save. **Count history** keeps both counts and the
+   records behind each one. The new count uses the records and settings at that time.
+
+In a fresh demonstration, try the two earlier months with releases from the dairy's SOUTH
+premises. Both contain a corrected report reference. The laboratory keeps its own indicator
+targets and decides what follow-up the figures call for.
 
 ## Turnaround targets and overdue work
 
@@ -549,8 +807,11 @@ independent of this calculation.
 For monthly counts, choose the month in which the laboratory received the accession. Completion
 on the due day counts as on time. The report identifies orders missing a target or a completion
 time. Cancelled orders and orders on cancelled accessions leave the queues and the counts.
-Both reports calculate deadlines when opened, so changing a holiday, weekday or target can
-change an earlier month's figures.
+The Turnaround page calculates deadlines when opened, so changing a holiday, weekday or
+target can change an earlier month's figures there. Its report counts only orders Complete or
+Reviewed now as on time or late, so an order reopened by an amendment shows as open. Laboratory
+indicators keep saved counts as they were, count an order by its first completion and count an
+open order past its due day as late.
 
 ## Enter results
 
@@ -561,7 +822,9 @@ Technologists, pathologists and laboratory supervisors (and administrators) ente
    received, with how many lines have a result.
 2. Open the order and choose **Enter results**. There is one line for each component of the test as
    it was ordered. Type a number in the unit shown (choose **<** or **>** first for a value beyond
-   what the method measures), choose a value from the list, or write text. Write **Not done
+   what the method measures), choose a value from the list, or write text. For a titre, type
+   the reported dilution from the series shown, including any **<** or **>** before it in the
+   same field. Write **Not done
    because** instead of a value for a line that was not done. A comment on the order has its own
    page: choose **Write a comment** (or **Change the comment**, with a reason) on the order's page.
 3. Choose **Save results**. Each number is compared with the reference interval for the animal's
@@ -580,6 +843,150 @@ interval. If someone else saves the order, or a unit or list value is corrected 
 while the form is open, nothing is saved and what was typed is kept. A cancelled order or
 accession, a reviewed order and a specimen that may not take tests take no results.
 
+A titre keeps the reported dilution, qualifier and exact reciprocal. The order keeps the
+laboratory's cutoffs for the species on the accession, even after a catalog edit. A value at or
+below the negative cutoff is **Negative**. A value at or above the positive cutoff is **Positive**.
+A value between them is **Suspect**. A qualified value gets an interpretation only if the
+qualifier makes it certain. If the value could span outcomes or the order has no rule for that
+species, the result says why. Review, history and reports show the dilution and the saved outcome.
+
+### Record a supplied finding
+
+On a **Culture** line, copy **No growth** or **Growth** from the supplied record. No growth
+has no references. For Growth, match each number on the record to an existing isolate number
+under this order's specimen. Choose its reported **Amount** and **Identification** from the
+laboratory's lists. Leave both fields blank for numbers absent from the record. You need at
+least one amount for Growth.
+
+If the record gives an amount without an identification, leave **Identification** at **Not
+supplied**. Check that **Identification pending** appears after saving. The order can go to
+independent review. Any released copy stays preliminary while an identification is pending.
+The printed note keeps the amount and reference number.
+
+To record a later or corrected identification, give a reason and check the earlier wording
+in **History**. If the finding has already been released, a supervisor must
+[open an amendment](#7-amend-a-released-report) and the order needs independent review again.
+The earlier version stays available. The fresh demonstration includes an open **DEMO-FIND**
+order with an invented **No growth** entry.
+
+### Record and sign out a narrative
+
+A supervisor or administrator chooses **Narrative** as the component's **Result kind**.
+A fresh demonstration includes an open **DEMO-NARR** order with invented text.
+
+1. On **Enter results**, copy the supplied wording into **Gross description**, **Microscopic
+   description**, **Diagnoses** and **Narrative comment**. Enter one diagnosis per line.
+   Only the diagnoses are required. An alternative is **Not done because** with the sections
+   and **Report content** left empty.
+2. Under **Report content**, choose **Full report** for all filled sections or **Diagnosis
+   only** to keep both descriptions and the narrative comment within the laboratory. The
+   separate order comment always prints. Save the results and mark the order complete.
+3. An independent pathologist with **Can review and release results** checks every section,
+   the print choice and any other results on the order. Choose **Sign out and approve**,
+   enter **Your password** and select **Save review**. This signs the complete order, even
+   when the narrative was marked **Not done**. A reviewer can instead return it with a reason.
+
+Pathologists and administrators can keep reusable wording in **My snippets**. When entering
+a narrative, choose a snippet and its destination in **Insert into**, then select **Insert
+snippet**. Edit the inserted text as needed. Changing or retiring a snippet leaves results
+already entered unchanged.
+
+Anyone who entered or corrected any value on this order must leave sign-out to someone else.
+The report shows the pathologist's name and the sign-out time. Correcting a released narrative
+requires an amendment, a reason and a new sign-out, even if only an internal description changes.
+
+### Choose images for a report
+
+1. On **Order results**, open **Images and files** and select **Add file**. Choose one
+   file within the size shown. An order can have up to 20 current files. For a still image
+   of up to 16 million pixels, write a one-line **Caption**. Leave the caption blank for
+   other files. The system checks the file type and records the original's SHA-256 checksum.
+2. Select **Print in report** for pictures clients should see. Check the picture itself
+   and the caption for private details. Up to 12 pictures can print across the accession.
+   Select **Add file**, then check the preview. A new demonstration's **DEMO-NARR** order
+   shows one diagram chosen for the report and one kept for staff.
+3. Before review, use **Edit image** to change the caption or choice with a reason.
+   A supervisor or administrator can **Withdraw file** with a reason. Staff can download
+   current originals. Withdrawn originals are available only to supervisors and administrators.
+4. An independent reviewer checks **Images for the report** before accepting the order or
+   signing out. Anyone who added, changed or withdrew an image on that order cannot review
+   it. Check the copies and captions again before release. The PDF includes both and the
+   [JSON includes captions](report-data-v5.md). The results CSV keeps its existing columns.
+
+To correct a released picture, open an amendment and select a result on the same order.
+Change the picture selection or caption, mark the order complete and obtain a fresh review.
+Changes to staff-only files alone do not count as a correction. Earlier reports stay available
+with their original pictures.
+
+### Record a necropsy case
+
+For a laboratory that uses this feature, a supervisor or administrator sets the specimen
+type **Code** to `BODY` and allows that type on a test with one **Text** component. Choose
+a clear component name such as **Gross findings**. The code identifies the type even if its
+name changes. This is a local convention. It does not turn other orders into cases.
+
+1. On an existing order for a received, accepted **BODY** record, choose **Record necropsy
+   case** before entering results. A result entrant records the supplied **Gross findings**.
+   The first save records the time and author. Each order has its own case.
+2. Under **Necropsy case**, check the animal and **Section results**. Links follow existing
+   derived specimen records for that same animal, body and accession. Orders from other
+   sections appear with their current review status. Cancelled orders are excluded.
+3. Select **Mark complete**. An independent member of the Pathologist role with **Can review
+   and release results** checks the findings and chooses **Sign out and approve** with their
+   password.
+   A releaser can now issue a preliminary report while the summary is pending.
+4. A result entrant chooses **Record summary**. Once the findings and linked results have
+   independent approval, a pathologist with the review capability chooses **Sign case summary**,
+   checks the summary and results together and enters their password, and a code when their
+   account has an authenticator app. Anyone who wrote or changed the summary, a covered result
+   or an image on a covered order cannot sign, so a laboratory with one pathologist needs a
+   second one to sign that pathologist's cases.
+5. Check **Release report**. Each case needs a current signed summary for a final version.
+   A change to the linked orders or their approvals requires fresh sign-out. Previous
+   reports keep their original wording and files.
+
+Staff can use **Record disposition** to record the supplied choice and date, including
+after release and after the order or accession is cancelled. Choose **Cremation**,
+**Disposal** or **Return**, or choose **Other** and describe it on one line, and a date from
+receipt through today. The disposition and its history stay with staff and do not affect
+release.
+
+Before review, use **Results and history** to correct the gross findings. Give a reason
+for changes. To correct released wording, a supervisor selects the result or the case
+summary in an amendment. Sign the corrected findings and check the summary again.
+A selected summary needs changed wording and a new signature before release.
+
+### Assign and find pathology cases
+
+On the **Pathologist** dashboard, select **Your cases** to find your open narrative and necropsy
+orders. The parts show **STAT**, **Overdue** and **Due today**. The oldest date uses the
+accession’s receipt. **Cases nobody has taken** opens unassigned work. Select **Only one open**
+under **Your cases waiting on other sections** to see cases with a single other-section order
+still ordered or in progress.
+
+In **Case assignment** on the order or case record, choose **Take case** to take unassigned work.
+A supervisor chooses **Assign pathologist** and selects an active pathologist. Supervisors can
+also reassign the case or select **Clear assignment**. Give a reason when changing an existing assignment.
+The case history keeps the past assignments, who made each change, and when. Independent review
+and sign-out continue to require **Can review and release results**.
+
+In **Pathology cases**, a supervisor may open **Preliminary report deadline** and set the number
+of elapsed hours from the first gross findings. Once the deadline is set, the dashboard shows
+cases beyond it whose reviewed findings no released report includes yet. A report that shows
+the case as pending does not clear it. Clear the hours to hide the alert.
+
+### Check a calculated result
+
+Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding
+and the saved inputs with their revision numbers. **Waiting for** identifies a missing input.
+When both are saved, the line shows **Not done** and a reason if either was not done, either has
+a qualifier, the divisor is zero or the rounded answer exceeds 12 digits before the decimal point.
+
+To correct a calculation, change its input and give the reason. Every calculation that uses that
+input updates in the same save. Review the formula and inputs on **Review results**. The order's
+history keeps each calculation even if the rounded value stayed the same. The demonstration's
+**DEMO-CALC** order has an invented ratio to try.
+
 ## Compare earlier results
 
 At entry and review, check **Earlier results** for up to three values per line, most recent
@@ -595,6 +1002,59 @@ Only this laboratory's reviewed values in the latest release of each accession q
 That release can be preliminary, final or amended. An open amendment temporarily removes
 the accession from comparisons. Lines left undone and tests performed elsewhere stay out.
 
+## Record a call
+
+Every staff role can read **Critical results without a call** and the accession's **Call log**.
+Technologists, Pathologists, Laboratory supervisors and Administrators can record calls.
+
+1. Open **Critical results without a call** from the menu or from the Technologist, Pathologist
+   or Laboratory supervisor dashboard.
+   The count is for current result revisions. **Marked** shows when each was saved, oldest first.
+   A number must be strictly past a critical limit in the same unit. With `<` or `>`, every
+   possible value must be past that limit. A critical mark can appear alongside Low or High.
+2. Choose the accession to open **Call log**. You can also open it from the accession's **Results**
+   or from **Order results**, including for results without a critical mark.
+3. For a conversation that took place, choose **Record call**. Give the recipient, choose
+   **Telephone** or **In person**, enter the actual call time in the laboratory's time zone,
+   and say whether the recipient read the results back. Select each revision given and save.
+   Your account is the caller. If a selected result changed, check the new revision before saving.
+   If you gave a critical value before it was corrected, select that earlier revision: its label
+   shows when it was corrected, and the call time must come before then.
+4. For another conversation, record another call. To fix an error, the caller with entry access
+   or a supervisor can choose **Correct call**, make the correction and give a reason. Choose
+   **Withdraw this call** for a whole record entered in error. The history keeps every version.
+
+The list clears a result once a current call record names that revision. Removing the last such
+link puts it back. A new critical revision appears even if its rounded value is unchanged. A call
+about an earlier revision never clears a later one, but the log shows that the recipient was
+given a value since corrected. The laboratory sets its own deadlines. Recording a call sends no
+message and leaves review, release and reports unchanged.
+
+## Record a notification
+
+Only Laboratory supervisors and Administrators can use **Reportable conditions** and
+**Notification records**. The laboratory decides which conditions belong on the list, what
+action to take and which channel to use. Saving an entry sends nothing.
+
+1. In **Reportable conditions**, choose **New condition** and select a test line. Enter the
+   laboratory's code and name, list version, category, authority, target in elapsed minutes and
+   source. Include the jurisdiction and date in the citation.
+2. Enter an exact text, select one or more choices, or give one number per line with its qualifier.
+   Choose **Publish condition**. An accepted review can now match this condition. Use **Revise
+   condition** or **Retire condition** with a reason to change future matching.
+3. Open **Notification records** and select **Pending** or **Overdue**. Check the reviewed
+   value, list version and authority on the match. Time runs from the first matching review,
+   including nights and weekends. A list change leaves pending matches in place.
+4. After a notification has been made, choose **Record notification**. Enter the authority,
+   person reached, person who notified them, time, channel, case class and follow-up. The system
+   separately records your account and the time you save.
+5. Use **Correct notification** to replace a mistaken entry or **Withdraw notification record**
+   if the record does not belong here. Give the reason. Withdrawal restores the pending match
+   with its original review time. Both actions leave all prior entries in history.
+
+When an accession is cancelled, its matches become read-only under **Earlier review**.
+A specimen marked as a demonstration can match only in the sealed demonstration.
+
 ## Release a report
 
 A holder of **Can review and release results** releases an accession's report once at least one
@@ -602,10 +1062,10 @@ of its tests is reviewed.
 
 1. On the accession, the **Reports** panel lists the versions released so far. Choose **Release
    report**.
-2. The page shows what the next version will hold and whether it is **preliminary** (some tests are
-   not reviewed yet, or a specimen is not decided; they are listed as pending, without values) or
-   **final** (every test reviewed or cancelled and every specimen accepted or rejected), with the
-   versions it replaces. When it cannot be released (nothing reviewed yet, nothing new since the
+2. Check the next version and the versions it replaces. It stays **preliminary** while a test,
+   specimen decision, identification or case summary is pending. Unreviewed tests appear without values.
+   A **final** report requires every test reviewed or cancelled, a decision on each specimen and no
+   pending identification or case summary. When it cannot be released (nothing reviewed yet, nothing new since the
    last version, a cancelled accession, the laboratory's address missing) it says why.
 3. Earlier results start off for each version. To include them, choose **Preview with earlier
    results** and check the values under each test. **Remove earlier results** returns to the
@@ -616,9 +1076,10 @@ of its tests is reviewed.
    made from what the page showed and kept with its checksum. It never changes. If a test is
    reviewed or returned, or a detail changes, while the page is open, nothing is released and the
    page shows the report as it reads now.
-5. Each version's page shows what it reports, what it replaces and what replaced it; choose
-   **Download PDF**. Every staff role reads and downloads every version, and each download is
-   recorded.
+5. Each version's page shows what it reports, what it replaces and what replaced it. Every staff
+   role can use **Download PDF**, **Download JSON** and **Download CSV** for each version. The
+   CSV has one row per reviewed result line and one for each signed case summary. Each download is recorded.
+   [Report data format](report-data-v1.md)
 
 The PDF carries the laboratory's name and address, the report number and the page number on every
 page, and ends with **End of report** and the number. A test ordered after the final version is
@@ -642,7 +1103,8 @@ mail and fax deliveries. Releasing reports still requires **Can review and relea
    who serves it. For **Portal**, a named contact restricts access to accounts linked to that
    person. A site lets accounts limited to that site see the copy. Without a site, only accounts
    with access to the whole organization can see it.
-3. For **Mail** or **Fax**, enter the full mailing address or fax number. Save the recipient.
+3. For **Mail** or **Fax**, enter the full mailing address or fax number. Add an optional
+   **Note**, for example who asked for the recipient. Save the recipient.
    This choice starts at the next release. Changing recipients alone does not release a version.
 4. To stop sharing, choose **Recipient actions** and **Revoke recipient** or **Replace recipient**.
    Give the reason. The old recipient immediately loses access through this choice, including
@@ -652,12 +1114,111 @@ mail and fax deliveries. Releasing reports still requires **Can review and relea
    **Delivery record** for the version. Verify the destination and send the copy outside the
    application. Choose **Record delivery**, enter the time or leave it blank for now, and
    confirm you sent it. The record keeps your account and the time. Record each copy once.
+   After a revocation you can still record a copy sent before it, with that earlier time.
+
+If a recipient's organization, site or contact is no longer available at release, the release
+page marks it **No copy** with the reason. The version is released without that copy and the
+confirmation names the recipient. Replace or revoke it to keep the list current.
+
+## Specimen retention
+
+Open **Accessioning** → **Specimen retention** as a Technologist, Laboratory supervisor or
+Administrator. Search for the specimen ID, accession or last location reference. Each derived
+specimen has its own entry. **Record location** adds a dated local reference to the history.
+
+A supervisor or administrator opens **Retention classes**, selects a test and uses
+**Set retention class** to enter the laboratory’s period in whole calendar days. A longer
+positive period is optional. Each change creates a version and requires a reason.
+
+**Needs review** lists records with no current schedule that a supervisor can review now. On a
+specimen with a current final report, **Review retention** lets a supervisor confirm the
+classes for all its noncancelled, reviewed orders. A two-period class needs an explicit
+classification. The application never reads a classification from a result or flag. Final
+release is day zero in the laboratory’s time zone. The first due day is that date plus the
+longest applicable period.
+
+A new report, a changed accession or specimen, or a new class version requires another review
+of open entries. Records without eligible orders, a final report or a class stay unscheduled
+and are not counted under **Needs review**. Their status names the reason instead: **Accession
+cancelled**, **No eligible orders**, **Awaiting final report** or **No retention class**. The
+due list includes the first due day and every later day until an outcome is recorded.
+
+**Record disposal** records the date and time of a past event on a due record. The history
+also shows who recorded it and when. A supervisor can **Correct location** or **Withdraw
+disposal entry** with a reason. Withdrawing an incorrect entry preserves it and shows the
+current schedule again if it still applies. No entry deletes a specimen or report.
+
+## Price lists and charges
+
+Only Billing staff and administrators can use these pages. Ordering and releasing reports
+still require the usual roles and capabilities.
+
+1. In **Price lists**, choose **New price list**. Check the local effective date. Enter the
+   laboratory’s three-letter currency code carefully. Publishing the first list fixes it.
+2. Enter amounts with up to two decimal places. Use zero for no charge. Leave a test or panel
+   blank to flag new orders for pricing. A blank accession fee or STAT surcharge omits it.
+   Enter each named fee on its own line, for example `Example courier = 4.50`.
+3. Choose **Publish price list**. Each publication replaces the whole list for new orders on
+   its effective date until another takes effect. The latest publication wins for the same
+   date. New forms start with the last publication, which may have a future date. Check all
+   amounts and give a reason for a revision. Earlier orders keep their original prices.
+   When a later-dated list is already published, the form and the confirmation say when it
+   takes effect. A list dated earlier applies to new orders only until then.
+4. Open **Charges** and choose **Missing price**. Open an accession and choose **Assign price**
+   on the line. Supply the amount and reason. An unpriced order can proceed through release.
+   An older order placed before this feature was installed has no automatic line.
+5. For a named fee, manual charge or credit, use **Accession charges** on the accession, then
+   **Add charge or credit**. Give a reason. A named fee takes its current price. For other
+   lines enter a description and amount. Enter credits as positive amounts to subtract. A
+   credit cannot exceed the accession’s priced total.
+   To change the organization, ask Client services to correct **Bill to** on the accession.
+   The change applies to active, unissued lines. Prices stay fixed and history keeps earlier assignments.
+
+A panel has one charge until its last member is cancelled. A single cancellation reverses
+that test’s charge. The first active order and first active STAT order determine the optional
+fees. Cancelling the last eligible order reverses the corresponding fee. Cancelling the
+accession reverses all active lines. Referrals and add-ons carry no separate surcharge.
+
+**Ready to invoice** means a final report covers the work, including an amended final.
+A preliminary release leaves new charges waiting. A later add-on leaves earlier ready lines
+alone. A manual entry on a completed accession or a price supplied after its covering final
+becomes ready when recorded.
+
+## Invoices and credit notes
+
+1. In **Invoices**, choose **New invoice**. Select the bill-to organization and the first and
+   last laboratory days when charges became ready. Both dates count. The last day can be today
+   at the latest.
+2. Choose **Preview invoice**. Check the laboratory, payer, period and every line. The preview
+   includes zero prices and subtracts manual credits. Missing prices stay in **Charges**.
+   You can issue a zero total. A negative total is refused: include the charges the credits
+   offset, or issue a credit note from the invoice that billed the work.
+3. Choose **Issue invoice** to keep the numbered document and PDF. If the set of charges or
+   the parties changed, preview again. Overlapping periods pick up only unissued lines.
+4. Open an invoice number to **Download PDF**. Each download leaves an access record.
+   Eligible billing contacts can also [download the issued PDF](#download-invoices-and-credit-notes)
+   in the portal. Issue sends no email. The laboratory handles payments and statements separately.
+5. To reduce an issued amount, open the invoice and select **Issue credit note**. Enter a
+   positive amount for each affected line and give a reason suitable for printing. Leave
+   unaffected lines blank. The note can cover part or all of the amount left on each line,
+   up to the invoice total after manual credits and earlier notes. An invoice at zero or
+   below takes no further credit. The note has its own number and PDF. The original never changes.
+
+## Accounting export
+
+1. In **Invoices**, choose **Export accounting CSV**.
+2. Enter **Issued from** and **Issued through** and choose **Check period**. Both laboratory
+   issue dates count. The CSV includes all payers in those dates.
+3. Choose **Download CSV**. The file has one row per issued invoice or credit note line. For
+   an empty period, it contains the column headers. The download leaves an audit record.
+
+See the [accounting CSV columns](accounting-csv.md) for import and reconciliation.
 
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
-at the laboratory**, counts the **new reports** (the current report, released in the last 30 days
-and not opened by the account) and what is **at the laboratory** (excluding cancelled,
+at the laboratory**, counts the **new reports** (current versions released in the last 30 days
+that the account has yet to download) and what is **at the laboratory** (excluding cancelled,
 final and completed amended submissions). Each count opens the Reports list filtered to it. Below, it shows the
 organization's details, the sites and contacts that the account's access allows, and the
 laboratory's name, address and contact details. The account cannot change any of it; it asks the
@@ -672,8 +1233,39 @@ current report, which opens in one tap. Search by client reference, the accessio
 animal. Tap an accession to see the versions you can read, the current one first and the others
 marked as replaced. A report marked **Amended** explains the correction and names the version it
 replaces. Until release you still see the old reference, animal details and dates, even in search.
-Only released reports are shown, and results are read in the report. Each report
-opened is recorded by the laboratory. An account with no access in force sees no submission.
+Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
+Each download is recorded.
+Downloading the current version in any format clears it from **New reports** for your account.
+An account without current access sees no accessions.
+
+### Submit a request
+
+1. On the portal home, select **New request**. Give the collection date and, if available,
+   a reference. With access to listed sites, choose one of them as the submitting site; with
+   access to the whole organization the site is optional.
+2. Give an animal name or identifier, choose the species and enter the specimen details. Select
+   **Show tests and panels** and choose from the current offering. Add specimens or animals as needed.
+3. Select **Submit request** once. Open **Print requisition** for the original PDF. The QR code
+   contains only the request number. Submission creates no animal, accession, specimen or order.
+
+Sending a request needs portal access in force. After its last day or a reset, New request is
+not offered and the page is refused. Ask the laboratory for access.
+
+**Requests not yet received** opens the waiting list. **Requests** includes received requests
+too. You can always read your own requests for your current organization. Other requests require
+access to the whole organization or to the request's active site. The accession link depends on
+your current access to the accession itself.
+
+### Receive a portal request
+
+1. In **Submission requests**, search by the requisition number. Open the request and select
+   **Receive request**. Client services, Laboratory supervisors and Administrators can do this.
+2. Compare the original with what arrived. For each animal, search the submitting organization's
+   records and choose a match or record a new animal. Update the actual details as needed.
+3. Give a **Reason for differences** if anything changed, then select **Receive request**.
+   This opens one accession with specimens awaiting decisions. The original request stays as
+   submitted. The accession links back to the request for the requested tests and panels.
+   Staff make receipt decisions and place orders separately.
 
 The list and home counts also include versions shared with your organization through
 [portal delivery](#report-recipients-and-delivery). The list marks these **Shared with you**.
@@ -681,14 +1273,34 @@ The submitter’s reference, dates, animals and status come from the latest vers
 you. A change of access takes effect on the next request, including for a download link already
 open.
 
+## Download invoices and credit notes
+
+For staff setting up access, check **Billing** under the contact's **Responsibilities**.
+On the organization's page choose **Set access** for the account. Select that person as
+**Linked contact** and choose **The whole organization**. The organization, account and
+contact must all be active. The contact's **Sites served** describe their work. An account
+limited to **Listed sites only** cannot open a document that may cover multiple sites.
+
+1. On **Home**, choose **New invoices** to find invoices and credit notes this account has
+   never downloaded, including older ones. Choose **Invoices** to see all documents issued
+   to your organization as payer, even when another organization submitted the work.
+2. Search by document number. An invoice number also finds its credit notes. Use **Type**
+   to choose only invoices or only credit notes. Under **More filters**, set either or
+   both issue dates. Select **Apply**.
+3. Select a document number to download its original PDF. Each download leaves an access
+   record. Refresh the page to see the updated count. Another account's count stays the same.
+
+The invoice keeps its issued total. A later credit note has its own PDF and negative amount.
+Contact the laboratory about payment or a correction.
+
 ## Report emails
 
 For each preliminary, final or amended version you can read at release, including as an
 additional recipient, the laboratory can email you its name, the accession number and a link
-to the submission in the portal. Notices for the submitter may include the client reference.
-The laboratory leaves it out for additional recipients, even when the address is shared.
-Sign in to open the PDF. The message says when a report was amended. It contains no correction
-reason, results, animal names, owner names or PDF.
+to the submission in the portal. Notices for the submitter may include the client reference,
+sent as the laboratory recorded it. The laboratory leaves it out for additional recipients,
+even when the address is shared. Sign in to open the PDF. The message says when a report was
+amended. It adds no correction reason, results, animal names, owner names or PDF.
 
 1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
 2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
@@ -751,14 +1363,14 @@ account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pa
 `demo_client_services`, `demo_billing`) and two portal accounts. `demo_client` belongs to a
 companion-animal hospital and sees its whole organization; `demo_client_farm` belongs to a dairy
 farm and sees one premises until a last day about three months ahead. The starter species carry a
-few breeds each, with one dog breed retired as a duplicate. Seven sections, nine specimen types
-and twelve units show the reference lists, one of each retired; the units carry no UCUM codes. The
+few breeds each, with one dog breed retired as a duplicate. The sections, specimen types and units
+each include a retired example. The laboratory can supply UCUM codes for the units. The
 example organizations have a few animals each: a practice's patients with their owners' names, a
 dairy's cows with official ear tags, horses and a goat, one identifier deactivated as mistyped, two
-calves sharing a farm tag and one animal deactivated. Nine tests across clinical pathology,
-serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
-test catalog: some offered for every species and some for named ones, one test, one component and
-one choice value retired, and one test changed after it was added, so its earlier revision is kept.
+calves sharing a farm tag and one animal deactivated. The test catalog includes examples for every
+species and others for named species. One test, one component and one choice value are retired.
+A changed test retains its earlier revision. Sign in as `demo_pathologist` to see the assigned
+`DEMO-CASE` order and the unassigned `DEMO-NARR` order on the Pathologist dashboard.
 Three panels show panels: a canine wellness screen, a liver profile with bile acids added in its
 second revision, and a retired feline screen.
 Invented reference intervals for the blood count and the chemistry profile, for dogs and cats, show
@@ -780,11 +1392,16 @@ its animals, the agency's record number on its survey, and a referral laboratory
 the accession and added to its specimen, with one system retired. The dog's chemistry profile and
 heartworm antigen, ordered together as the wellness screen, have results and are complete: one
 value low, one high, one with no matching interval, one below what is measured, one line not done, a comment, and one value changed with its
-reason; the STAT cat's blood count is in progress and the dog's urinalysis is still to enter. Every
+reason. In Serology, **DEMO-TITRE** has an open order on the practice dog's serum. The
+dilution series, cutoffs and reported value are invented examples. The STAT cat's blood count is
+in progress. Every
 value is invented and marked as a demonstration value. The sign-in page lists the
 shared accounts and their password; `demo_admin` keeps a private password. A daily job erases the
 database and seeds it again, so nothing entered there lasts ([Public
 demonstration](operations.md#public-demonstration)). Use synthetic data only.
+
+On a fresh demonstration, the supervisor's **Notification records** include two invented
+conditions, one with a prior notification recorded. Both use invented demonstration values.
 
 ## Planned journeys
 
@@ -835,7 +1452,9 @@ Built: see [Release a report](#release-a-report).
    the number of the current report. Enter a reason that the client can read.
 2. Select the result lines that need correction, change accession or animal details, or do both.
    Animal changes apply to this accession only. Include every line whose judgement changes,
-   including on derived specimens. Choose **Open amendment** to fix the selection and reason.
+   including on derived specimens. For a calculation, select the input you need to correct.
+   The amendment includes every calculation that uses it. A species correction also requires
+   the affected titres. Choose **Open amendment** to fix the selection and reason.
 3. Follow each order link in **Reports**. An entrant uses **Enter results** to correct selected
    values with a reason. The earlier values stay in **History**. If a change to the animal or
    date already caused a new judgement, check it before continuing.
@@ -845,18 +1464,21 @@ Built: see [Release a report](#release-a-report).
    releasing the amendment. It stays preliminary if work remains. The earlier versions stay
    readable and each names the version that replaced it.
 
+If the amendment was opened in error and nothing has been corrected under it yet, a supervisor
+chooses **Withdraw amendment** in **Reports** instead and gives a reason. The released report stays
+current, each reopened order is reviewed again as reported, and the withdrawal is listed in
+**Reports** and in each order's **History**. After a correction, finish and release the amendment.
+
 #### 8. Later staff journeys
+
+Billing staff and administrators can [export the month's invoices and credit notes](#accounting-export).
 
 **Planned**, each in the roadmap item named:
 
 | Journey | Roadmap item |
 | --- | --- |
-| Record a culture's isolates and their identification, then susceptibility | [Cultures and isolates](roadmap.md#cultures-and-isolates), [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
-| Write and sign out a pathology report | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
-| Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
+| Record susceptibility results | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
-| Record the notification of a reportable result | [Reportable conditions and notification records](roadmap.md#reportable-conditions-and-notification-records) |
 
 ### Clients
 
@@ -868,9 +1490,10 @@ Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 Built. See [Report emails](#report-emails).
 
-#### 11. Later client journeys
+#### 11. Download an invoice
 
-**Planned:** read and download invoices
-([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)), and submit a request
-with animals, specimens and tests, then print its requisition to send with the specimens
-([Submission requests from the portal](roadmap.md#submission-requests-from-the-portal)).
+See [Download invoices and credit notes](#download-invoices-and-credit-notes).
+
+#### 12. Later client journeys
+
+[Submit a request](#submit-a-request) and print its requisition.

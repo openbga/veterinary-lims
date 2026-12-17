@@ -19,6 +19,8 @@ report version exists:
   technologist changes just that note. An independent review and amended preliminary report R2
   follow. The farm's portal account, narrowed to NORTH, can read both versions.
 
+- one group submission with a final report at the same farm site (reports.group_seed).
+
 The practice's first accession is left as the earlier seeds leave it: its chemistry profile is
 reviewed and no version reports it, so the Accessions list's filter Reviewed, not yet released
 shows it, and its heartworm antigen still waits for review.
@@ -51,6 +53,7 @@ from results.models import Review
 from results.reviews import ReviewClaim, received_of, review_order
 from results.services import complete_order, save_results
 
+from . import group_seed
 from .amendments import open_amendment, proposal
 from .content import content_sha256, read_accession
 from .models import ReportVersion
@@ -263,7 +266,7 @@ def seed_records(ctx):
     if len(accounts) < len(names):
         return 0
     left_out = 0
-    for example in (_recheck, _dairy):
+    for example in (_recheck, _dairy, group_seed.example):
         try:
             with transaction.atomic():
                 example(ctx, accounts)

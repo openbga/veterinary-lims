@@ -38,7 +38,7 @@ from accessions.order_selectors import accession_orders
 from catalog.revisions import revision_components
 from core.models import AuditEvent
 
-from .models import OrderComment, Result, ResultRevision
+from .models import OrderComment, OrderFileRevision, Result, ResultRevision
 from .sources import sources_checked, waiting_for_source
 
 
@@ -112,11 +112,18 @@ def value_authors(order):
     """The ids of the accounts that entered or changed any value of `order` (an OrderedTest or its
     id): the authors of its results' revisions, the first entries included. The comment is not a
     value. Independent review asks this to refuse a reviewer who is one of them."""
-    return set(
+    authors = set(
         ResultRevision.objects.filter(result__order_id=_id(order))
         .values_list("changed_by_id", flat=True)
         .distinct()
     )
+    authors.update(
+        OrderFileRevision.objects.filter(file__order_id=_id(order), file__rendition__isnull=False)
+        .order_by()
+        .values_list("changed_by_id", flat=True)
+        .distinct()
+    )
+    return authors
 
 
 def result_counts(queryset):
@@ -191,6 +198,7 @@ ORDER_TITLES = {
     "orderedtest.source_changed": "Reopened to check a changed report",
     "orderedtest.results_started": "Results started",
     "orderedtest.reopened": "Reopened for amendment",
+    "orderedtest.amendment_withdrawn": "Amendment withdrawn",
     "orderedtest.completed": "Marked complete",
     "orderedtest.reviewed": "Reviewed: results accepted",
     "orderedtest.returned": "Returned to the entrant",
@@ -204,8 +212,9 @@ COMMENT_TITLES = {
 def order_history(order):
     """The history of `order`'s results, oldest first: each revision of each line (its values,
     and for a change its reason), the comment as written and changed, and the order's moves to in
-    progress and complete, and its reviews (accepted, or returned with the reason). The order's
-    own history (ordered, cancelled) is accessions'."""
+    progress and complete, and its reviews (accepted, or returned with the reason), its reopening
+    for an amendment and the amendment's withdrawal, each with its reason. The order's own
+    history (ordered, cancelled) is accessions'."""
     names = {
         line.component_id: f"{line.name} ({line.code})"
         for line in revision_components(order.test_revision)
@@ -229,6 +238,35 @@ def order_history(order):
                 sort=(revision.changed_at, 1, revision.result_id, revision.number),
             )
         )
+    files = (
+        OrderFileRevision.objects.filter(file__order=order)
+        .select_related("file__attachment", "changed_by")
+        .defer("file__rendition")
+    )
+    for row in files:
+        state = (
+            "Withdrawn" if row.withdrawn else "Print in report" if row.selected else "Staff only"
+        )
+        title = (
+            "File withdrawn"
+            if row.withdrawn
+            else "File added"
+            if row.number == 1
+            else "Image edited"
+        )
+        detail = " · ".join(filter(None, [row.file.attachment.original_name, row.caption, state]))
+        entries.append(
+            HistoryEntry(
+                row.changed_at,
+                row.changed_by,
+                title,
+                "",
+                None,
+                row.reason,
+                detail,
+                (row.changed_at, 1, row.file_id, row.number),
+            )
+        )
     comment = OrderComment.objects.filter(order_id=order.pk).values_list("pk", flat=True).first()
     events = AuditEvent.objects.filter(
         object_type="accessions.orderedtest",
@@ -241,20 +279,41 @@ def order_history(order):
             object_id=str(comment),
             action__in=list(COMMENT_TITLES),
         )
+    # For a narrative, read any return reason and the frozen signer's name from
+    # the review itself. The audit event carries only the identifiers.
+    from .signout import required
+
+    approvals = {}
+    if required(order):
+        approvals = {row.number: row for row in order.reviews.select_related("sign_off")}
     for event in events.select_related("actor").order_by("occurred_at", "pk"):
         after = event.after or {}
         if event.action in COMMENT_TITLES:
             title, detail = COMMENT_TITLES[event.action], after.get("text", "")
         else:
             title, detail = ORDER_TITLES[event.action], ""
+            if event.action == "orderedtest.reopened" and after.get("report"):
+                detail = f"Amendment to report {after['report']}"
+            elif event.action == "orderedtest.amendment_withdrawn":
+                detail = (
+                    f"Amendment to report {after.get('report', '')} withdrawn. "
+                    "The order returns to its reported review."
+                )
+        reason, actor = event.reason, event.actor
+        if review := approvals.get(after.get("review")):
+            reason = review.reason
+            if signature := review.sign_off:
+                title = "Signed out · Approved"
+                detail = f"{signature.signer_name} ({signature.signer_roles})"
+                actor = None
         entries.append(
             HistoryEntry(
                 at=event.occurred_at,
-                actor=event.actor,
+                actor=actor,
                 title=title,
                 line="",
                 revision=None,
-                reason=event.reason,
+                reason=reason,
                 detail=detail,
                 sort=(event.occurred_at, 2, 0, 0),
             )

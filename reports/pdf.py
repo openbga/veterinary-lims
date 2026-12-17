@@ -2,8 +2,8 @@
 
 render(content, release) lays out the copy (reports.content) and the release's details (its
 number, kind, time, who released it and the versions it replaces) on US Letter pages with
-ReportLab, which needs no system library and fetches nothing: no image, no remote font, no link
-is read. The text is drawn in the vendored DejaVu Sans Condensed (labels.fonts), embedded as a
+ReportLab, without external fetches. Images come from the frozen copy.
+The text is drawn in the vendored DejaVu Sans Condensed (labels.fonts), embedded as a
 subset. A character the font cannot draw as written (labels.fonts.drawable: a right-to-left
 script, a script the font lacks, an invisible formatting character) is printed as its code point
 (`[U+4E2D]`), never as an empty box or as nothing, and the frozen copy keeps it as written.
@@ -28,6 +28,8 @@ settings pinned (labels.pdf_settings, labels.render's fixed moment), so nothing 
 was drawn, the account or the host is written into the file.
 """
 
+import base64
+import hashlib
 import io
 import unicodedata
 from xml.sax.saxutils import escape
@@ -39,6 +41,7 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 from reportlab.pdfgen import canvas
 from reportlab.platypus import (
+    Flowable,
     KeepTogether,
     Paragraph,
     SimpleDocTemplate,
@@ -47,20 +50,24 @@ from reportlab.platypus import (
     TableStyle,
 )
 
+from catalog.official_forms import keep_spaces
 from labels import fonts, pdf_settings
 from labels.render import _fixed
 
+from .bulk import by_animal
 from .display import (
     KIND_TITLES,
     NUMBERS_DEMO,
     VALUE_DEMO,
-    animal_name,
     earlier_values,
     made_from,
     moment,
     panel_of,
+    pending_summary,
     received_deviation,
     replaces_text,
+    specimen_subject,
+    subjects_by_place,
     tests_in,
 )
 from .models import MAX_PDF_BYTES, Kind
@@ -152,7 +159,22 @@ def _styles():
     }
 
 
-def _table(rows, widths, styles, *, header=True):
+def _animal_sections(data, width):
+    """Keep identifiers with their results, including every part of a very long row."""
+    # Reserve space for the frame, section heading, repeated header and cell padding.
+    room = PAGE[1] - 2 * MARGIN - inch
+    sections = [data[0]]
+    for reference, animal, specimen, readings in data[1:]:
+        label = reference
+        while readings.wrap(width, room)[1] > room:
+            first, readings = readings.split(width, room)
+            sections.append([label, animal, specimen, first])
+            label = Paragraph(f"{reference.text}<br/>(continued)", reference.style)
+        sections.append([label, animal, specimen, readings])
+    return sections
+
+
+def _table(rows, widths, styles, *, header=True, animal_results=False, caption=None):
     """A table of text cells: the first row a header repeated on every page it runs onto."""
     data = [
         [
@@ -161,21 +183,40 @@ def _table(rows, widths, styles, *, header=True):
         ]
         for index, row in enumerate(rows)
     ]
-    # A row taller than what is left of a page (a long text result, comment or statement) runs on
-    # to the next page instead of failing the layout.
+    # Ordinary rows can continue within a cell. Animal rows break only between
+    # identified sections so that a page never opens with unattributed values.
+    padding = 3
+    if animal_results:
+        data = _animal_sections(data, widths[-1] - 2 * padding)
+    # A roster can span many sheets. Keep its full external identifier and the
+    # column names with every member, and never separate a member across sheets.
+    if caption:
+        data.insert(0, [Paragraph(markup(caption), styles["head"]), *([""] * (len(widths) - 1))])
+    headings = int(header) + int(bool(caption))
     table = Table(
-        data, colWidths=widths, repeatRows=1 if header else 0, hAlign="LEFT", splitInRow=1
+        data,
+        colWidths=widths,
+        repeatRows=headings,
+        hAlign="LEFT",
+        splitInRow=0 if animal_results or caption else 1,
     )
     commands = [
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 3),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 3),
+        ("LEFTPADDING", (0, 0), (-1, -1), padding),
+        ("RIGHTPADDING", (0, 0), (-1, -1), padding),
         ("TOPPADDING", (0, 0), (-1, -1), 2),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
         ("LINEBELOW", (0, 0), (-1, -1), 0.25, colors.grey),
     ]
+    if caption:
+        commands.extend(
+            [
+                ("SPAN", (0, 0), (-1, 0)),
+                ("TOPPADDING", (0, 0), (-1, 0), 7),
+            ]
+        )
     if header:
-        commands.append(("LINEBELOW", (0, 0), (-1, 0), 0.75, colors.black))
+        commands.append(("LINEBELOW", (0, headings - 1), (-1, headings - 1), 0.75, colors.black))
     table.setStyle(TableStyle(commands))
     return table
 
@@ -224,16 +265,8 @@ def _story(content, release, styles, width):
     )
     pending = tests_in(content, "pending")
     reviewed = tests_in(content, "reviewed")
-    if release["kind"] == Kind.PRELIMINARY:
-        story.append(
-            Paragraph(
-                markup(
-                    "Preliminary: some of the tests ordered are not reviewed yet, or a specimen "
-                    "is not decided yet. A later version reports them."
-                ),
-                styles["body"],
-            )
-        )
+    if release["kind"] == Kind.PRELIMINARY and (summary := pending_summary(content)):
+        story.append(Paragraph(markup(summary), styles["body"]))
     story.append(Spacer(0, 4))
     story.append(
         _facts(
@@ -299,36 +332,87 @@ def _story(content, release, styles, width):
             )
         )
 
-    story.append(Paragraph("Animals", styles["h2"]))
-    animals = {animal["place"]: animal for animal in content["animals"]}
-    story.append(
-        _table(
-            [("#", "Animal", "Name", "Species", "Breed", "Sex", "Age at collection")]
-            + [
-                (
-                    str(animal["place"]),
-                    animal["number"],
-                    animal["name"],
-                    animal["species"],
-                    animal["breed"] or "Not given",
-                    animal["sex"],
-                    animal["age"] or "Not known",
-                )
-                for animal in content["animals"]
-            ],
-            [w * width for w in (0.05, 0.14, 0.16, 0.16, 0.19, 0.14, 0.16)],
-            styles,
+    subjects = subjects_by_place(content)
+    if content["animals"]:
+        story.append(Paragraph("Animals", styles["h2"]))
+        story.append(
+            _table(
+                [("#", "Animal", "Name", "Species", "Breed", "Sex", "Age at collection")]
+                + [
+                    (
+                        str(animal["place"]),
+                        animal["number"],
+                        animal["name"],
+                        animal["species"],
+                        animal["breed"] or "Not given",
+                        animal["sex"],
+                        animal["age"] or "Not known",
+                    )
+                    for animal in content["animals"]
+                ],
+                [w * width for w in (0.05, 0.14, 0.16, 0.16, 0.19, 0.14, 0.16)],
+                styles,
+            )
         )
-    )
+
+    for group in content.get("groups", []):
+        story.append(Paragraph("Group at collection", styles["h2"]))
+        story.append(
+            _facts(
+                [
+                    ("Group number", group["number"]),
+                    ("Name", group["name"]),
+                    ("Kind", group["kind"]),
+                    ("Species", group["species"]),
+                    ("Production class", group["production_class"] or "Not given"),
+                    ("Number in group", group["total"] or "Unknown"),
+                    ("Number affected", group["affected"] or "Unknown"),
+                    ("Number dead", group["dead"] or "Unknown"),
+                ],
+                styles,
+                width,
+            )
+        )
+
+    for pool in content.get("pools", []):
+        story.append(
+            _table(
+                [("Member specimen", "Animal number", "Reference at receipt")]
+                + [
+                    (
+                        member["specimen"],
+                        member["number"],
+                        ("Tube " if member.get("tube") else "") + member.get("reference", "—"),
+                    )
+                    for member in pool["members"]
+                ],
+                [width * 0.36, width * 0.30, width * 0.34],
+                styles,
+                caption=(
+                    f"Pool {pool['number']} · {pool['species']} · Membership {pool['revision']}"
+                ),
+            )
+        )
 
     story.append(Paragraph("Specimens", styles["h2"]))
     story.append(
         _table(
-            [("Specimen", "Animal", "Type", "Collected", "Received", "Decision on receipt")]
+            [
+                (
+                    "Specimen",
+                    "Subject"
+                    if content.get("pools")
+                    else ("Animal or group" if content.get("groups") else "Animal"),
+                    "Type",
+                    "Collected",
+                    "Received",
+                    "Decision on receipt",
+                )
+            ]
             + [
                 (
                     specimen["code"],
-                    animal_name(animals.get(specimen["animal"])),
+                    specimen_subject(subjects, specimen),
                     specimen["type"],
                     specimen["collected_on"],
                     moment(specimen["received_at"]),
@@ -363,13 +447,25 @@ def _story(content, release, styles, width):
             )
         )
 
-    story.append(Paragraph("Results", styles["h2"]))
+    animal_rows, details = by_animal(content)
+    if animal_rows:
+        story.append(Paragraph("Results by animal", styles["h2"]))
+        story.append(
+            _table(
+                [("Reference", "Animal", "Original specimen", "Results and review"), *animal_rows],
+                [w * width for w in (0.15, 0.18, 0.17, 0.50)],
+                styles,
+                animal_results=True,
+            )
+        )
+    if not animal_rows or any(s["tests"] for s in details):
+        story.append(Paragraph("Results", styles["h2"]))
     if not any(specimen["tests"] for specimen in content["specimens"]):
         story.append(Paragraph("No tests were ordered.", styles["body"]))
-    for specimen in content["specimens"]:
+    for specimen in details:
         if not specimen["tests"]:
             continue
-        animal = animal_name(animals.get(specimen["animal"]))
+        animal = specimen_subject(subjects, specimen)
         heading = f"Specimen {specimen['code']} · {specimen['type']} · {animal}"
         if specimen.get("derived"):
             heading = f"{heading} · {specimen['derived']} of {specimen['parent']}"
@@ -379,23 +475,16 @@ def _story(content, release, styles, width):
         for test in specimen["tests"]:
             story.extend(_test(test, styles, width))
 
-    if release["kind"] == Kind.PRELIMINARY:
+    if release["kind"] == Kind.PRELIMINARY and pending:
         story.append(Paragraph("Tests pending", styles["h2"]))
-        if pending:
-            story.append(
-                _table(
-                    [("Specimen", "Test")]
-                    + [(code, f"{test['name']} ({test['code']})") for code, test in pending],
-                    [width * 0.25, width * 0.75],
-                    styles,
-                )
+        story.append(
+            _table(
+                [("Specimen", "Test")]
+                + [(code, f"{test['name']} ({test['code']})") for code, test in pending],
+                [width * 0.25, width * 0.75],
+                styles,
             )
-        else:
-            story.append(
-                Paragraph(
-                    markup("No test is pending; a specimen is not decided yet."), styles["body"]
-                )
-            )
+        )
     story.append(Spacer(0, 6))
     story.append(
         Paragraph(
@@ -416,8 +505,43 @@ def _story(content, release, styles, width):
     return story
 
 
+class _ReportPicture(Flowable):
+    """Expose an in-memory JPEG with an unambiguous ReportLab resource name.
+
+    Canvas keys an ImageReader by decoded pixels alone. The same byte sequence
+    can depict different pictures at different widths. For a JPEG source with
+    jpeg_fh(), the canvas uses str(source) and embeds the JPEG unchanged.
+    """
+
+    def __init__(self, picture, available):
+        super().__init__()
+        self.jpeg = base64.b64decode(picture["jpeg"], validate=True)
+        digest = hashlib.sha256(self.jpeg).hexdigest()
+        if digest != picture["sha256"]:
+            raise ValueError("An image checksum differs from the approved copy.")
+        w, h = picture["width"], picture["height"]
+        self.name = f"report-image-{w}x{h}-{digest}"
+        self.hAlign = "LEFT"
+        scale = min(available / w, 3.75 * inch / h, 1)
+        self.width, self.height = w * scale, h * scale
+
+    def __str__(self):
+        return self.name
+
+    def jpeg_fh(self):
+        return io.BytesIO(self.jpeg)
+
+    def draw(self):
+        self.canv.drawImage(self, 0, 0, self.width, self.height)
+
+
 def _test(test, styles, width):
     title = [Paragraph(markup(f"{test['name']} ({test['code']})"), styles["h3"])]
+    if form := test.get("official_form"):
+        label = (
+            f"Official form {form['number']} · edition {form['edition']} · serial {form['serial']}"
+        )
+        title.append(Paragraph(keep_spaces(markup(label)), styles["small"]))
     if test.get("panel"):
         title.append(Paragraph(markup(panel_of(test)), styles["small"]))
     if test["state"] != "reviewed":
@@ -425,12 +549,29 @@ def _test(test, styles, width):
         return [KeepTogether([*title, state])]
     if laboratory := test.get("performing_laboratory"):
         title.append(Paragraph(markup(f"Performed by {laboratory}"), styles["body"]))
-    rows = [("Line", "Result", "Unit", "Reference interval", "Flag")]
+    parts = list(title)
+    header = ("Line", "Result", "Unit", "Reference interval", "Flag")
+    rows = []
+    widths = [w * width for w in (0.27, 0.27, 0.11, 0.23, 0.12)]
     notes = []
     for line in test["lines"]:
         value = line["value"]
         if line.get("demo"):
             value = f"{value} ({VALUE_DEMO})"
+        if line.get("narrative") or test.get("case"):
+            if rows:
+                parts.append(_table([header, *rows], widths, styles))
+                rows.clear()
+            if case := test.get("case"):
+                recorded = moment(case["first_recorded_at"])
+                parts.append(
+                    Paragraph(
+                        markup(f"Gross findings · First recorded {recorded}"), styles["small"]
+                    )
+                )
+            parts.append(Paragraph(markup(f"{line['name']} ({line['code']})"), styles["h3"]))
+            parts.append(Paragraph(markup(value), styles["body"]))
+            continue
         rows.append(
             (
                 f"{line['name']} ({line['code']})",
@@ -442,20 +583,33 @@ def _test(test, styles, width):
         )
         if line.get("note"):
             notes.append(f"{line['name']}: {line['note']}")
-    parts = [
-        *title,
-        _table(rows, [w * width for w in (0.27, 0.27, 0.11, 0.23, 0.12)], styles),
-    ]
+    if rows:
+        parts.append(_table([header, *rows], widths, styles))
     for note in notes:
         parts.append(Paragraph(markup(note), styles["small"]))
     if test.get("comment"):
         parts.append(Paragraph(markup(f"Comment: {test['comment']}"), styles["body"]))
+    for picture in test.get("images", ()):
+        image = _ReportPicture(picture, width)
+        caption = Paragraph(markup(picture["caption"]), styles["body"])
+        parts.append(KeepTogether([Spacer(0, 6), image, caption]))
+    by = "Signed out by pathologist" if test.get("signed_out") else "Reviewed by"
     parts.append(
         Paragraph(
-            markup(f"Reviewed by {test['reviewed_by']} on {moment(test['reviewed_at'])}."),
+            markup(f"{by} {test['reviewed_by']} on {moment(test['reviewed_at'])}."),
             styles["small"],
         )
     )
+    if case := test.get("case"):
+        if summary := case["summary"]:
+            parts.append(Paragraph("Case summary", styles["h3"]))
+            parts.append(Paragraph(markup(summary["text"]), styles["body"]))
+            attribution = (
+                f"Signed by pathologist {summary['signed_by']} on {moment(summary['signed_at'])}."
+            )
+            parts.append(Paragraph(markup(attribution), styles["small"]))
+        else:
+            parts.append(Paragraph("Case summary pending pathologist sign-out.", styles["body"]))
     held = len(title) + 1  # the title, the panel it came from and the table, kept together
     if previous := earlier_values(test):
         parts.append(Paragraph("Earlier results", styles["h3"]))

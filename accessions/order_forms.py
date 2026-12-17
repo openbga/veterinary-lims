@@ -1,7 +1,7 @@
 """Forms of the order pages: order tests on a specimen, order a panel on one (OrderPanelForm,
 whose claim works as this one's), cancel an order, and filter a section's worklist.
 
-The order form offers, as boxes to tick, the tests the catalog offers for the animal's species and
+The order form offers, as boxes to tick, the tests the catalog offers for the recorded species and
 the specimen's type (accessions.order_selectors.offered_tests), and in a second list the other
 active tests, which need a reason. Tests already ordered on the specimen, and tests of a retired
 section, are not offered.
@@ -28,8 +28,10 @@ from django.core import signing
 from django.db.models import Exists, OuterRef
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
+from django.utils.html import format_html
 
 from catalog.models import Component, Panel, Test
+from catalog.official_forms import keep_spaces
 from catalog.selectors import orderable_tests, panels_for_species
 from core.forms import (
     REASON_HELP,
@@ -45,8 +47,16 @@ from .add_ons import AMENDMENT_OPEN, CONFIRM, ONLY_ADD_ON, REQUESTER_MAX, AddOn,
 from .days import laboratory_zone
 from .forms import ReceivedAtField
 from .models import PERSON_NOTE, Priority
-from .order_models import NARRATIVE_MAX, OrderedTest, OrderStatus, RequestChannel, RequestedBy
+from .official import current_forms
+from .order_models import (
+    NARRATIVE_MAX,
+    OrderedTest,
+    OrderStatus,
+    RequestChannel,
+    RequestedBy,
+)
 from .order_selectors import active_test_ids, offered_tests
+from .pool_rules import allows_members
 
 SHOWN_SALT = "accessions.order-form.shown"
 SHOWN_STALE = (
@@ -54,7 +64,7 @@ SHOWN_STALE = (
     "choices as they are now and save again; nothing was saved."
 )
 NONE_OFFERED = (
-    "The catalog offers no other test for this animal's species that accepts this specimen type. "
+    "The catalog offers no other test for this species that accepts this specimen type. "
     "Choose from the other tests below, with a reason."
 )
 DIGEST_MAX = 2_147_483_647  # what a kept copy stores as a revision (accounts.kept.REVISION_MAX)
@@ -80,6 +90,34 @@ class ClaimInput(forms.HiddenInput):
 
     def format_value(self, value):
         return self.form.claim_token
+
+
+def _official_labels(claim, specimen, tests):
+    """Bind the forms shown on both order pages. No extra read for ordinary work."""
+    official = [test for test in tests if test.official_form is not None]
+    if not official:
+        return {}
+    available = current_forms(
+        specimen.subject_id, [test.pk for test in official], identifiers_only=True
+    )
+    labels = {}
+    claim["forms"] = {}
+    for test in official:
+        entry = available.get(test.pk)
+        if entry and entry.test_revision_id == test.current_revision_id:
+            claim["forms"][str(test.pk)] = entry.pk
+            labels[test.pk] = f" · Official form {entry.label}"
+        else:
+            labels[test.pk] = " · Official form needed on the accession"
+    return labels
+
+
+def _choice_label(name, form, *, native=False):
+    if not form:
+        return name
+    if native:
+        return name + keep_spaces(form)
+    return format_html('{}<span class="vr-verbatim">{}</span>', name, form)
 
 
 class TestChoices(forms.ModelMultipleChoiceField):
@@ -247,10 +285,10 @@ class OrderTestsForm(OrderForm):
 
     tests = TestChoices(
         queryset=Test.objects.none(),
-        label="Tests offered for this animal and specimen",
+        label="Tests offered for this species and specimen",
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        help_text="The active tests the catalog offers for the animal's species that accept this "
+        help_text="The active tests the catalog offers for the recorded species that accept this "
         "specimen type.",
     )
     other_tests = TestChoices(
@@ -292,8 +330,10 @@ class OrderTestsForm(OrderForm):
         claim = {
             "a": self.offer_add_on(specimen),
             "s": specimen.revision,
+            **({"pool": specimen.pk} if specimen.subject.is_pool else {}),
             "t": {str(test.pk): test.current_revision.number for test in [*inside, *outside]},
         }
+        labels = _official_labels(claim, specimen, [*inside, *outside])
         self.claim_token = signing.dumps(claim, salt=SHOWN_SALT)
         digest = claim_digest(claim)
         self.codes_ordered = sorted(
@@ -301,7 +341,11 @@ class OrderTestsForm(OrderForm):
             .exclude(status=OrderStatus.CANCELLED)
             .values_list("test__code", flat=True)
         )
-        if not inside:
+        if specimen.subject.is_pool:
+            self.fields[
+                "tests"
+            ].help_text = "Only tests with a recorded limit covering this pool are listed."
+        elif not inside:
             self.fields["tests"].help_text = NONE_OFFERED
         for name, drawn in (("tests", inside), ("other_tests", outside)):
             field = self.fields[name]
@@ -312,7 +356,17 @@ class OrderTestsForm(OrderForm):
                 drawn = sorted([*drawn, *extra], key=lambda test: (test.name, test.pk))
             else:
                 field.queryset = Test.objects.filter(pk__in=[test.pk for test in drawn])
-            field.widget.choices = [(test.pk, field.label_from_instance(test)) for test in drawn]
+            field.widget.choices = [
+                (
+                    test.pk,
+                    _choice_label(
+                        field.label_from_instance(test),
+                        labels.get(test.pk),
+                        native=name == "other_tests",
+                    ),
+                )
+                for test in drawn
+            ]
         if self.is_bound:
             # Drawn again, the page carries the claim of what it shows now.
             self.data = self.data.copy()
@@ -333,6 +387,8 @@ class OrderTestsForm(OrderForm):
             return None
         if not isinstance(claim, dict) or type(claim.get("s")) is not int:
             return None
+        if claim.get("pool") != (self.specimen.pk if self.specimen.subject.is_pool else None):
+            return None
         if not isinstance(claim.get("t"), dict):
             return None
         return claim
@@ -352,6 +408,7 @@ class OrderTestsForm(OrderForm):
             # typed against records that changed since, or a page that was not drawn here.
             raise forms.ValidationError(SHOWN_STALE)
         self.add_on_shown = claim.get("a")
+        self.official_shown = {int(k): v for k, v in claim.get("forms", {}).items()}
         self.specimen_revision = claim["s"]
         for test in chosen:
             number = claim["t"].get(str(test.pk))
@@ -370,6 +427,7 @@ class OrderTestsForm(OrderForm):
             "expected_revision": self.specimen_revision,
             "tests": sorted(chosen),
             "revisions_shown": self.revisions_shown,
+            **({"official_shown": self.official_shown} if self.official_shown else {}),
             "priority": data["priority"],
             "requested_by": data["requested_by"],
             "add_on": self.request_details(),
@@ -378,10 +436,10 @@ class OrderTestsForm(OrderForm):
 
 
 PANEL_SALT = "accessions.order-panel-form.shown"
-NO_PANELS = "The catalog offers no panel for this animal's species."
+NO_PANELS = "The catalog offers no panel for this species."
 HELD_NOTE = "Already ordered on this specimen and not cancelled: the panel is refused while it is."
 OUTSIDE_NOTE = (
-    "Outside the catalog's rule for this animal and specimen type: ordered only with the reason "
+    "Outside the catalog's rule for this species and specimen type: ordered only with the reason "
     "below."
 )
 NOT_ORDERABLE_NOTE = (
@@ -426,7 +484,7 @@ class OrderPanelForm(OrderForm):
         label="Panel",
         empty_label=None,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        help_text="The active panels the catalog offers for the animal's species, each with the "
+        help_text="The active panels the catalog offers for the recorded species, each with the "
         "tests it orders. Every test of the panel is ordered, or none.",
         error_messages={"required": "Choose a panel."},
     )
@@ -436,7 +494,7 @@ class OrderPanelForm(OrderForm):
         max_length=NARRATIVE_MAX,
         widget=forms.Textarea(attrs={"rows": 2}),
         help_text="Only when a test of the chosen panel is outside the catalog's rule for this "
-        "animal and specimen type. Kept with each such order for a supervisor to read. "
+        "species and specimen type. Kept with each such order for a supervisor to read. "
         f"{PERSON_NOTE}",
     )
 
@@ -468,6 +526,18 @@ class OrderPanelForm(OrderForm):
             )
             .in_bulk(ids)
         )
+        if specimen.subject.is_pool:
+            count = specimen.subject.pool.revisions.latest("number").member_count
+            drawn = [
+                panel
+                for panel in drawn
+                if all(
+                    pk in tests
+                    and tests[pk].current_revision
+                    and allows_members(tests[pk].current_revision, count)
+                    for pk in panel.current_revision.test_ids
+                )
+            ]
         inside = set(
             orderable_tests(
                 species=specimen.subject.species_id, specimen_type=specimen.specimen_type_id
@@ -479,17 +549,23 @@ class OrderPanelForm(OrderForm):
         claim = {
             "a": self.offer_add_on(specimen),
             "s": specimen.revision,
+            **({"pool": specimen.pk} if specimen.subject.is_pool else {}),
             "p": {str(panel.pk): panel.current_revision.number for panel in drawn},
             "t": {
                 str(test.pk): test.current_revision.number if test.current_revision else 0
                 for test in tests.values()
             },
         }
+        labels = _official_labels(claim, specimen, tests.values())
         self.claim_token = signing.dumps(claim, salt=PANEL_SALT)
         digest = claim_digest(claim)
         field = self.fields["panel"]
         if not drawn:
-            field.help_text = NO_PANELS
+            field.help_text = (
+                "No panel has a recorded limit covering this pool for every test."
+                if specimen.subject.is_pool
+                else NO_PANELS
+            )
         choices = []
         for panel in drawn:
             lines = []
@@ -504,7 +580,12 @@ class OrderPanelForm(OrderForm):
                     note = OUTSIDE_NOTE
                 else:
                     note = ""
-                lines.append({"text": f"{test.name} ({test.code})", "note": note})
+                lines.append(
+                    {
+                        "text": _choice_label(f"{test.name} ({test.code})", labels.get(test.pk)),
+                        "note": note,
+                    }
+                )
             choices.append((panel.pk, Described(field.label_from_instance(panel), lines)))
         if self.is_bound:
             listed = {panel.pk for panel in drawn}
@@ -527,6 +608,8 @@ class OrderPanelForm(OrderForm):
         except signing.BadSignature:
             return None
         if not isinstance(claim, dict) or type(claim.get("s")) is not int:
+            return None
+        if claim.get("pool") != (self.specimen.pk if self.specimen.subject.is_pool else None):
             return None
         if not isinstance(claim.get("p"), dict) or not isinstance(claim.get("t"), dict):
             return None
@@ -555,6 +638,7 @@ class OrderPanelForm(OrderForm):
                 raise forms.ValidationError(SHOWN_STALE)
             self.revisions_shown[pk] = shown
         self.add_on_shown = claim.get("a")
+        self.official_shown = {int(k): v for k, v in claim.get("forms", {}).items()}
         self.specimen_revision = claim["s"]
         self.panel_revision_shown = number
         return data
@@ -567,6 +651,7 @@ class OrderPanelForm(OrderForm):
             "panel": data["panel"].pk,
             "panel_revision_shown": self.panel_revision_shown,
             "revisions_shown": self.revisions_shown,
+            **({"official_shown": self.official_shown} if self.official_shown else {}),
             "priority": data["priority"],
             "requested_by": data["requested_by"],
             "add_on": self.request_details(),

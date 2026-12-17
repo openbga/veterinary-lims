@@ -11,9 +11,12 @@ from django.db import IntegrityError, connection, transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from accessions.models import Status
 from accessions.services import cancel_accession
 from accessions.tests.test_add_ons import record
 from accessions.tests.test_order_concurrency import race
+from assistants import lookups
+from assistants.schema import Context
 from clients.models import Client, ClientContact, ClientSite, PortalAccess
 from core.models import AccessKind, AccessRecord, AuditEvent
 from jobs.models import Notice
@@ -139,6 +142,45 @@ def test_sharing_a_later_version_never_shares_its_predecessor_or_revives_on_read
     ]
 
 
+def test_assistant_look_ups_show_a_recipient_what_its_portal_shows(
+    settings,
+    make_user,
+    reader,
+    clinic,
+    accession,
+    reviewed_order,
+    other,
+    releaser,
+    cs,
+    sup,
+    specimen,
+    titre,
+):
+    settings.PUBLIC_URL = "https://lab.example"
+    original = publish(releaser, accession)
+    grant(cs, accession, other)
+    amend(sup, accession, details={"client_reference": "Updated example"})
+    shared = publish(releaser, accession)
+    # An add-on test: the work is in progress again, with nothing new released.
+    record(cs, specimen, titre)
+    accession.refresh_from_db()
+    assert accession.status == Status.PRELIMINARY
+    submitter = portal_account(make_user, "submitter", clinic, whole=True)
+    for account, codes, status in (
+        (reader, [shared.code], "Amended"),
+        (submitter, [shared.code, original.code], "Preliminary"),
+    ):
+        context = Context(account, frozenset())
+        rows = lookups.portal_accession_list(context, {"offset": 0, "limit": 25}).data
+        shown = lookups.portal_report_versions(context, {"number": accession.number}).data
+        assert [(row["current_report"], row["status"]) for row in rows] == [(shared.code, status)]
+        assert [version["code"] for version in shown["versions"]] == codes
+        assert shown["status"] == status and shown["versions"][0]["current"]
+        # The same versions as the account's portal page.
+        page = portal.portal_scope(account).versions.filter(accession=accession)
+        assert sorted(codes) == sorted(page.values_list("code", flat=True))
+
+
 def test_a_site_and_a_contact_both_apply_even_with_a_whole_organization_grant(
     client,
     make_user,
@@ -261,9 +303,9 @@ def test_release_preview_stale_grants_party_changes_and_rollback(
     ClientSite.objects.filter(pk=local.pk).update(name="Changed after the preview")
     assert recipients.CHANGED in client.post(url, {"shown": shown}).content.decode()
     ClientSite.objects.filter(pk=local.pk).update(is_active=False)
-    assert recipients.UNAVAILABLE in client.get(url).context["refusals"]
-    with pytest.raises(ValidationError, match="no longer available"):
-        publish(releaser, accession)
+    page = client.get(url)
+    assert not page.context["refusals"]
+    assert "The site is inactive or belongs to another organization." in page.content.decode()
     ClientSite.objects.filter(pk=local.pk).update(is_active=True)
     with patch("reports.services.record_event", side_effect=RuntimeError("audit failed")):
         with pytest.raises(RuntimeError, match="audit failed"):
@@ -416,6 +458,9 @@ def test_pending_queue_distinct_versions_partial_dispatch_and_frozen_destination
     assert ReportDispatch.objects.count() == 2
     dispatch(cs, last.deliveries.get(recipient=manual))
     waiting([])
+    # A copy sent before the revocation is still recorded.
+    late_fax = last.deliveries.get(recipient=fax)
+    assert dispatch(cs, late_fax, sent_at=last.released_at).delivery == late_fax
     Client.objects.filter(pk=other.pk).update(name="New directory name")
     screen = client.get(reverse("reports:recipients", args=[accession.pk]))
     assert screen.status_code == 200 and other.name in screen.content.decode()
@@ -589,3 +634,31 @@ def test_release_cannot_commit_with_a_missing_copy(accession, reviewed_order, re
     assert not ReportVersion.objects.exists()
     assert not Notice.objects.exists()
     assert not AuditEvent.objects.filter(action="reportversion.released").exists()
+
+
+def test_an_unavailable_recipient_gets_no_copy_and_the_release_says_why(
+    client, cs, accession, reviewed_order, releaser, other, local, reader
+):
+    shared = grant(cs, accession, other, site_id=local.pk, note="Requested by the owner")
+    kept = grant(cs, accession, other, "mail", destination=MAIL)
+    added = AuditEvent.objects.get(action="reportrecipient.added", object_id=str(shared.pk))
+    assert shared.note == added.reason == "Requested by the owner"
+    ClientSite.objects.filter(pk=local.pk).update(is_active=False)
+    client.force_login(releaser)
+    url = reverse("reports:release", args=[accession.pk])
+    shown = client.get(url).context["form"]["shown"].value()
+    response = client.post(url, {"shown": shown}, follow=True)
+    version = ReportVersion.objects.get()
+    assert [row.recipient for row in version.deliveries.all()] == [kept]
+    notes = [str(m) for m in response.context["messages"]]
+    assert any(
+        "No copy for" in note and "The site is inactive" in note and local.name in note
+        for note in notes
+    )
+    released = AuditEvent.objects.get(action="reportversion.released")
+    assert released.after["skipped"] == [shared.pk] and released.after["deliveries"] == 1
+    assert not portal.portal_versions(reader).exists()
+    with pytest.raises(IntegrityError, match="available recipient"), transaction.atomic():
+        ReportDelivery.objects.create(
+            version=version, recipient=shared, organization_name=other.name, site_name=local.name
+        )

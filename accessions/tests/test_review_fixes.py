@@ -765,22 +765,64 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         if backwards
     ]
     assert plan == [
+        ("reports", "0021_group_count_corrections"),  # the group count corrections it allows
+        ("accessions", "0062_merge_0054_pool_records_0061_merge"),  # joins the pool records item
+        ("accessions", "0061_merge_0053_many_animals_0060_merge"),  # joins the many-animals item
+        ("accessions", "0060_merge_0052_group_subjects_0059_merge"),  # joins the groups item
+        ("accessions", "0054_pool_records"),
+        ("accessions", "0053_many_animals"),
+        ("accessions", "0052_group_subjects"),
+        ("animals", "0006_animal_groups"),
         ("animals", "0005_species_and_breed_keep_their_ids"),
         ("labels", "0002_label_database_rules"),  # the specimen labels item
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
+        ("turnaround", "0002_dated_demonstration"),  # the monthly indicators item
         ("turnaround", "0001_initial"),
+        ("results", "0012_pathology_assignments"),
+        ("reports", "0020_merge_0006_report_recipients_0019_merge"),
+        ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),  # joins the necropsy cases
+        ("reports", "0009_necropsy_cases"),
+        ("results", "0011_necropsy_cases"),
+        ("reports", "0018_merge_0008_order_images_0017_merge"),  # joins the order images
+        ("referrals", "0001_referral_laboratories"),  # after the reports wrappers it extends
+        ("reports", "0008_order_images"),
+        ("results", "0010_order_images"),
+        ("reports", "0017_merge_0007_narrative_0016_merge"),  # joins the narrative sign-out
+        ("reports", "0007_narrative"),
+        ("results", "0009_narrative"),
+        ("reports", "0016_merge_0006_culture_findings_0015_merge"),  # joins the culture findings
+        ("reports", "0006_culture_findings"),
+        ("results", "0008_culture_findings"),
+        ("results", "0007_critical_results"),
+        ("reports", "0005_amendment_inputs"),
+        ("results", "0006_calculated_results"),
+        ("results", "0005_titre_results"),
+        ("reports", "0015_merge_0005_add_on_tests_0014_merge"),  # joins the add-ons
+        ("reports", "0014_merge_0004_amended_reports_0013_merge"),  # joins amendments to them
         ("reports", "0006_report_recipients"),
-        ("referrals", "0001_referral_laboratories"),
+        ("billing", "0002_invoices"),
+        ("billing", "0001_price_lists_and_charges"),  # the price lists item
         ("reports", "0005_add_on_tests"),
         ("reports", "0004_amended_reports"),
+        ("retention", "0002_cancelled_records"),
+        ("retention", "0001_records"),
+        ("reports", "0013_merge_0003_report_notices_0012_official_forms"),  # merges the two leaves
+        ("reports", "0012_official_forms"),
         ("reports", "0003_report_notices"),
         ("reports", "0002_report_rules"),  # Ruled (26): the release reports item
         ("reports", "0001_reports"),
+        ("conditions", "0002_cancelled_accessions"),
+        ("conditions", "0001_notification_records"),
         ("results", "0004_review_database_rules"),  # the independent review item
         ("results", "0003_review_and_completion"),
         ("results", "0002_result_database_rules"),  # the enter results item
         ("results", "0001_results"),
+        ("submissions", "0001_initial"),
+        ("custody", "0001_legal_cases"),  # Ruled (34): before its parent accessions 0051.
+        ("accessions", "0059_merge_0053_add_on_tests_0058_merge"),
+        ("accessions", "0058_merge_0052_amended_reports_0057_official_forms"),
+        ("accessions", "0057_official_forms"),
         ("accessions", "0053_add_on_tests"),
         ("accessions", "0052_amended_reports"),
         (
@@ -806,14 +848,24 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
     assert _tables() == set()
     executor = _executor()
     executor.migrate(executor.loader.graph.leaf_nodes())
-    assert "accessions_subject" in _tables()
+    assert {"accessions_subject", "accessions_bulkreceipt", "accessions_bulkrow"} <= _tables()
 
 
 @pytest.mark.django_db(transaction=True)
 def test_unapplying_animals_with_an_accession_is_refused_before_anything_is_dropped(cs, rex, today):
-    receive_accession(
-        actor=cs, submitter_id=rex.client_id, animals=[rex.pk], collected_on=today, route="courier"
-    )
+    from .migration_helpers import current_subject_columns
+
+    # Exercise 0005's guard on its predecessor schema. With 0052 in place the
+    # accession guard refuses even earlier, before animals can be reached.
+    _executor().migrate([("animals", "0005_species_and_breed_keep_their_ids")])
+    with current_subject_columns():
+        receive_accession(
+            actor=cs,
+            submitter_id=rex.client_id,
+            animals=[rex.pk],
+            collected_on=today,
+            route="courier",
+        )
     with pytest.raises(IntegrityError, match="animals.0005"):
         _executor().migrate([("animals", "0002_database_rules")])
     assert "accessions_subject" in _tables() and Accession.objects.count() == 1

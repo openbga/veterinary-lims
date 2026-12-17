@@ -54,15 +54,23 @@ def test_a_demonstration_seeded_before_reports_upgrades_and_releases(monkeypatch
     monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
     try:
         migrate(ZERO)
+        assert ("results", "0012_pathology_assignments") not in applied()
         with (
             monkeypatch.context() as before_reports,
-            modify_settings(INSTALLED_APPS={"remove": "referrals"}),
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
         ):
             before_reports.setattr(
                 seeding,
                 "SEED_APPS",
-                tuple(app for app in seeding.SEED_APPS if app not in ("reports", "referrals")),
+                # The two dated indicator examples also require released reports.
+                tuple(
+                    app
+                    for app in seeding.SEED_APPS
+                    if app not in ("reports", "indicators", "referrals")
+                ),
             )
+            # Assignments depend on report history and had no example on this predecessor.
+            before_reports.setattr("results.pathology_seed.seed_pathology", lambda *a, **kw: None)
             call_command("seed_demo", verbosity=0, stdout=io.StringIO())
         earlier = (Lab, Accession, Specimen, OrderedTest, Result, ResultRevision, Review)
         earlier += (AuditEvent,)

@@ -57,8 +57,8 @@ def test_report_emails_and_demo_suppression(page: Page, demo, view: View, mailou
     sign_in(page, "demo_admin", demo.password)
     page.goto("/lab/scheduled-jobs/")
     panel = page.get_by_role("region", name="Email notices")
-    # The three original releases still have six suppressed notices. The farm's
-    # amendment reaches the same two recipients and stays unsent as well.
+    # The four original releases, the farm's herd among them, still have eight suppressed
+    # notices. The farm's amendment reaches the same two recipients and stays unsent as well.
     suppressed = Notice.objects.filter(
         topic=TOPIC,
         status=NoticeStatus.NOT_SENT,
@@ -68,9 +68,9 @@ def test_report_emails_and_demo_suppression(page: Page, demo, view: View, mailou
     )
     originals = ReportVersion.objects.filter(amendment__isnull=True)
     amended = ReportVersion.objects.filter(amendment__isnull=False)
-    assert suppressed.filter(object_id__in=originals.values("pk")).count() == 6
+    assert suppressed.filter(object_id__in=originals.values("pk")).count() == 8
     assert suppressed.filter(object_id__in=amended.values("pk")).count() == 2
-    expect(panel).to_contain_text(re.compile(r"Report ready\s*Not sent\s*8 in the last 7 days"))
+    expect(panel).to_contain_text(re.compile(r"Report ready\s*Not sent\s*10 in the last 7 days"))
     expect(panel).to_contain_text("Email is off on this deployment")
     expect(panel).to_contain_text("Account notice")
     expect(panel).to_contain_text("DemonstrationFailure")
