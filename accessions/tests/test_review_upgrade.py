@@ -146,6 +146,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         # The independent review item's results tables.
         specimen_tables |= {"results_review", "results_ordercompletion"}
         specimen_tables |= {"results_resultcall", "results_callline"}
+        specimen_tables.add("results_narrativesnippet")  # the narrative sign-out item
         # Keep the exact inventory, including later records built on orders and reports.
         accession_tables.add("accessions_addonrequest")
         report_tables = {

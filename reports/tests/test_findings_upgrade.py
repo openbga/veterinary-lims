@@ -23,14 +23,19 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 BEFORE = ("catalog", "0011_critical_limits")
 # Taking catalog down to 0011 also takes down develop's critical limits merge and the empty merges
-# that join the culture findings item to develop's catalog and reports migrations.
+# that join the culture findings and narrative items to develop's catalog and reports migrations.
 AFTER = [
     ("catalog", "0017_merge_0011_critical_limits_0016_merge"),
     ("catalog", "0012_culture_lists"),
     ("catalog", "0018_merge_0012_culture_lists_0017_merge"),
+    ("catalog", "0013_narrative"),
+    ("catalog", "0019_merge_0013_narrative_0018_merge"),
     ("results", "0008_culture_findings"),
     ("reports", "0006_culture_findings"),
     ("reports", "0016_merge_0006_culture_findings_0015_merge"),
+    ("results", "0009_narrative"),
+    ("reports", "0007_narrative"),
+    ("reports", "0017_merge_0007_narrative_0016_merge"),
 ]
 
 

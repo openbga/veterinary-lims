@@ -771,6 +771,9 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("turnaround", "0002_dated_demonstration"),  # the monthly indicators item
         ("turnaround", "0001_initial"),
+        ("reports", "0017_merge_0007_narrative_0016_merge"),  # joins the narrative sign-out
+        ("reports", "0007_narrative"),
+        ("results", "0009_narrative"),
         ("reports", "0016_merge_0006_culture_findings_0015_merge"),  # joins the culture findings
         ("reports", "0006_culture_findings"),
         ("results", "0008_culture_findings"),

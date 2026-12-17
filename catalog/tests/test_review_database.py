@@ -409,6 +409,8 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
     """Exercise the requested rehearsal in pytest's disposable database."""
     from django.db.migrations.exceptions import IrreversibleError
 
+    from catalog.tests.test_lab_tests import original_demo_tests
+
     # Rule 26: seeded without results, whose own guard (results 0002, a later item) would refuse
     # first with its own wording; this rehearsal is about the catalog's.
     with monkeypatch.context() as patch:
@@ -430,7 +432,7 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
         MigrationExecutor(connection).migrate(latest)
     call_command("reset_demo", interactive=False, verbosity=0)
     assert (
-        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count(),
+        original_demo_tests().count(),
         ChoiceList.objects.count(),
     ) == (9, 6)
     finding = Test.objects.get(code="DEMO-FIND").components.get()

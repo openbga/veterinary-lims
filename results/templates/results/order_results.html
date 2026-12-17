@@ -26,6 +26,10 @@ button).
 {% notice tone="neutral" label="Accession cancelled" %}This accession is cancelled: its orders take no results, and what was entered is kept.{% endnotice %}
 {% elif order.is_cancelled %}
 {% notice tone="neutral" label="Order cancelled" %}This order is cancelled: it takes no results.{% endnotice %}
+{% elif order.status == "reviewed" and latest_review.sign_off %}
+{% with signature=latest_review.sign_off %}
+{% notice tone="success" label="Signed out" %}Approved by {{ signature.signer_name }} ({{ signature.signer_roles }}) on <time datetime="{{ signature.signed_at|date:'c' }}">{{ signature.signed_at|date:"Y-m-d H:i" }}</time>. Results can change only through an amendment.{% endnotice %}
+{% endwith %}
 {% elif order.status == "reviewed" %}
 {% notice tone="success" label="Reviewed" %}Reviewed{% if latest_review %} by {{ latest_review.reviewed_by.get_full_name|default:latest_review.reviewed_by.username }} on <time datetime="{{ latest_review.reviewed_at|date:'c' }}">{{ latest_review.reviewed_at|date:"Y-m-d H:i" }}</time>{% endif %}: its results change only through an amendment.{% endnotice %}
 {% elif returned and order.status == "in_progress" %}

@@ -67,6 +67,8 @@ def value_row(line, by_id):
     return {
         "line": line.component,
         "value": value_label(result),
+        "narrative": result.narrative if result else None,
+        "is_demo": bool(result and result.is_demo),
         "flag": flag_label(result),
         "critical": critical_label(result),
         "critical_limits": critical_limits(result),

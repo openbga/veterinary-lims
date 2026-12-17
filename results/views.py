@@ -25,6 +25,7 @@ from django.core.exceptions import ValidationError
 from django.db import OperationalError, transaction
 from django.db.models import Q
 from django.shortcuts import redirect, render
+from django.template.defaultfilters import linebreaksbr
 from django.urls import reverse
 
 from accessions.days import laboratory_today
@@ -40,7 +41,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
 from turnaround.selectors import filter_deadline, scheduled_orders
 
-from . import corrections, display, findings
+from . import corrections, display, findings, narrative
 from .forms import (
     CommentForm,
     CompleteForm,
@@ -51,6 +52,8 @@ from .forms import (
 )
 from .intervals import age_on
 from .models import Flag
+from .narrative_forms import InsertSnippetForm
+from .narrative_snippets import personal_snippets
 from .permissions import ENTRY_ROLES, can_review, require_entrant
 from .review_selectors import latest_review, returned_figures, returned_orders, returned_url
 from .reviews import refusal_of
@@ -196,6 +199,10 @@ def _history(order):
         changes, detail = [], entry.detail
         if entry.revision is not None:
             now = display.value_label(entry.revision)
+            if entry.revision.narrative:
+                now = narrative.staff_label(entry.revision.narrative)
+                if entry.revision.is_demo:
+                    now += f" ({display.VALUE_DEMO_MARK})"
             if entry.revision.findings:
                 now = " · ".join(
                     [now, *(findings.describe(row) for row in entry.revision.findings)]
@@ -221,6 +228,11 @@ def _history(order):
             if entry.revision.calculation:
                 working = display.working(entry.revision.calculation)
                 detail = f"{detail + ' · ' if detail else ''}{working}"
+            if entry.revision.kind == ResultKind.NARRATIVE:
+                detail = linebreaksbr(detail)
+                changes = [
+                    (label, linebreaksbr(old), linebreaksbr(new)) for label, old, new in changes
+                ]
         entries.append(
             {
                 "title": entry.title,
@@ -457,7 +469,17 @@ def _stale_claims(request, order, form):
     return ValidationError(errors) if errors else None
 
 
-def _entry_context(order, form, reading):
+def _entry_context(order, form, reading, reader):
+    snippets = []
+    if any(row.get("narrative") for row in form.rows):
+        from accounts.roles import has_role
+
+        if has_role(reader, "pathologist"):
+            snippets = list(personal_snippets(reader).filter(retired=False))
+            if snippets:
+                for row in form.rows:
+                    if row.get("narrative"):
+                        row["snippets"] = InsertSnippetForm(row["value"].name, snippets)
     comment = reading["comment"]
     lines = reading["lines"]
     return {
@@ -470,6 +492,7 @@ def _entry_context(order, form, reading):
         "accession": order.accession,
         "correction": reading["correction"],
         "rows": list(zip(form.rows, _rows(lines), strict=True)),
+        "snippets": snippets,
         "crumbs": _crumbs(order, "Enter"),
         "cancel_url": reverse("results:order", kwargs={"pk": order.pk}),
         **_subject_facts(order, lines),
@@ -520,7 +543,9 @@ def enter(request, pk):
             if refusal is not None:
                 _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
             _read_now(form, order, reading)
-        return render(request, "results/entry_form.html", _entry_context(order, form, reading))
+        return render(
+            request, "results/entry_form.html", _entry_context(order, form, reading, request.user)
+        )
 
 
 # --- The order's comment ------------------------------------------------------------------------

@@ -96,6 +96,10 @@
         {
           "label": "Supplied finding",
           "description": "Growth lists each numbered reference, amount and identification as saved. Identification pending keeps the report preliminary. No growth has no references. History keeps earlier entries with the time, author and reason for each change."
+        },
+        {
+          "label": "Narrative",
+          "description": "Staff see all saved sections and the report choice. Diagnosis only keeps both descriptions and the narrative comment off the report. The order comment prints separately. Sign-out records who approved the whole order and when. History keeps earlier text and sign-outs."
         }
       ]
     },
@@ -208,6 +212,8 @@
     "results/findings.py",
     "results/tests/test_findings.py",
     "reports/content.py",
-    "reports/tests/test_culture_findings.py"
+    "reports/tests/test_culture_findings.py",
+    "results/signout.py",
+    "results/narrative.py"
   ]
 }

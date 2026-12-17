@@ -1,0 +1,8 @@
+{% if form.confirm_password %}
+<p>Signing out approves every result on this order and locks it for release. The report names you as the pathologist. Check the report content selected for each narrative.</p>
+{{ form.approval }}
+{{ form.confirm_password.as_field_group }}
+{% if form.confirm_code %}{{ form.confirm_code.as_field_group }}{% endif %}
+{% else %}
+<p>Only a member of the Pathologist role with permission to review results, who did not enter or change a value on this order, can sign it out. You can return it to the entrant with a reason.</p>
+{% endif %}

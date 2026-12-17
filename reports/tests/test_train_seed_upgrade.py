@@ -81,7 +81,8 @@ RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
 CALCULATED_RESULTS = ("results", "0006_calculated_results")
 CRITICAL_RESULTS = ("results", "0007_critical_results")
-RESULTS_LEAF = ("results", "0008_culture_findings")
+CULTURE_FINDINGS = ("results", "0008_culture_findings")
+RESULTS_LEAF = ("results", "0009_narrative")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 REPORT_NOTICES = ("reports", "0003_report_notices")
@@ -89,12 +90,14 @@ REPORT_AMEND = ("reports", "0004_amended_reports")
 REPORT_FORMS = ("reports", "0012_official_forms")
 CATALOG_FORMS = ("catalog", "0014_official_forms")
 # Empty merge migrations join the catalog leaves (0009 and 0014 in 0015, then 0010 with 0015 in
-# 0016, 0011 with 0016 in 0017 and 0012 with 0017 in 0018) and the reports leaves (0003 and 0012
-# in 0013, then 0004 with 0013 in 0014).
+# 0016, 0011 with 0016 in 0017, 0012 with 0017 in 0018 and 0013 with 0018 in 0019) and the reports
+# leaves (0003 and 0012 in 0013, then 0004 with 0013 in 0014).
 CATALOG_MERGE = ("catalog", "0015_merge_0009_titre_settings_0014_official_forms")
 CALCULATIONS_MERGE = ("catalog", "0016_merge_0010_calculation_settings_0015_merge")
 CRITICAL_MERGE = ("catalog", "0017_merge_0011_critical_limits_0016_merge")
-CATALOG_LEAF = ("catalog", "0018_merge_0012_culture_lists_0017_merge")
+CULTURE_MERGE = ("catalog", "0018_merge_0012_culture_lists_0017_merge")
+NARRATIVE_SETTINGS = ("catalog", "0013_narrative")
+CATALOG_LEAF = ("catalog", "0019_merge_0013_narrative_0018_merge")
 REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
@@ -106,6 +109,9 @@ ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 INPUTS = ("reports", "0005_amendment_inputs")
 REPORT_FINDINGS = ("reports", "0006_culture_findings")
 FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
+# The narrative sign-out item adds reports 0007; an empty merge (0017) joins it to 0016.
+REPORT_NARRATIVE = ("reports", "0007_narrative")
+NARRATIVE_MERGE = ("reports", "0017_merge_0007_narrative_0016_merge")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -186,6 +192,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         TITRE_RESULTS,
         CALCULATED_RESULTS,
         CRITICAL_RESULTS,
+        CULTURE_FINDINGS,
         RESULTS_LEAF,
         CATALOG_FORMS,
         CATALOG,
@@ -195,6 +202,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CALCULATIONS_MERGE,
         CRITICAL_MERGE,
         CULTURE_LISTS,
+        CULTURE_MERGE,
+        NARRATIVE_SETTINGS,
         CATALOG_LEAF,
         REPORT_TABLES,
         REPORT_RULES,
@@ -208,6 +217,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         INPUTS,
         REPORT_FINDINGS,
         FINDINGS_MERGE,
+        REPORT_NARRATIVE,
+        NARRATIVE_MERGE,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -260,7 +271,14 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     for steps in (
         [ACCESSIONS, DASHBOARD, ACCESSIONS_FORMS, AMEND, ACCESSIONS_LEAF, ORDERS, ORDERS_MERGE],
         [ACCOUNTS],
-        [RESULTS, TITRE_RESULTS, CALCULATED_RESULTS, CRITICAL_RESULTS, RESULTS_LEAF],
+        [
+            RESULTS,
+            TITRE_RESULTS,
+            CALCULATED_RESULTS,
+            CRITICAL_RESULTS,
+            CULTURE_FINDINGS,
+            RESULTS_LEAF,
+        ],
         [
             CATALOG_FORMS,
             CATALOG,
@@ -270,6 +288,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CRITICAL_LIMITS,
             CRITICAL_MERGE,
             CULTURE_LISTS,
+            CULTURE_MERGE,
+            NARRATIVE_SETTINGS,
             CATALOG_LEAF,
         ],
         [
@@ -284,6 +304,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             INPUTS,
             REPORT_FINDINGS,
             FINDINGS_MERGE,
+            REPORT_NARRATIVE,
+            NARRATIVE_MERGE,
         ],
         [NOTICE_JOBS],
         [RETENTION, RETENTION_LEAF],
@@ -310,7 +332,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert not Component.objects.exclude(amount_list=None, identification_list=None).exists()
     for model in (Result, ResultRevision):
         assert not model.objects.exclude(
-            critical_low=None, critical_high=None, critical_flag="", findings__isnull=True
+            critical_low=None,
+            critical_high=None,
+            critical_flag="",
+            findings__isnull=True,
+            narrative__isnull=True,
         ).exists()
         assert not model.objects.exclude(
             titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
@@ -398,8 +424,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORTS_LEAF,
         ADD_ONS_MERGE,
         FINDINGS_MERGE,
+        NARRATIVE_MERGE,
     }
-    reports_first = {REPORT_AMEND, ADD_ONS, INPUTS, REPORT_FINDINGS}
+    reports_first = {REPORT_AMEND, ADD_ONS, INPUTS, REPORT_FINDINGS, REPORT_NARRATIVE}
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
         (REPORT_TABLES, later | reports_first),
@@ -536,22 +563,27 @@ def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_pas
         ).exists()
 
 
-# Develop holds both the amended reports and the titre and calculation items. The amendment inputs
-# and culture findings items follow them: take down only what they add, with the empty merges and
-# the add-on tests rule after reports 0004, and upgrade again.
+# Develop holds both the amended reports and the titre and calculation items. The amendment inputs,
+# culture findings and narrative items follow them: take down only what they add, with the empty
+# merges and the add-on tests rule after reports 0004, and upgrade again.
 BEFORE_INPUTS = (
     (REPORT_AMEND, CRITICAL_RESULTS, CRITICAL_LIMITS),
     (
         CRITICAL_MERGE,
         CULTURE_LISTS,
+        CULTURE_MERGE,
+        NARRATIVE_SETTINGS,
         CATALOG_LEAF,
         REPORTS_LEAF,
         ADD_ONS,
         ADD_ONS_MERGE,
-        RESULTS_LEAF,
+        CULTURE_FINDINGS,
         INPUTS,
         REPORT_FINDINGS,
         FINDINGS_MERGE,
+        RESULTS_LEAF,
+        REPORT_NARRATIVE,
+        NARRATIVE_MERGE,
     ),
 )
 
@@ -614,14 +646,14 @@ def predecessor_upgrade(previous, upgrade):
     assert not ResultCall.objects.exists()
     assert not Component.objects.exclude(amount_list=None, identification_list=None).exists()
     for model in (Result, ResultRevision):
-        assert not model.objects.filter(findings__isnull=False).exists()
+        assert not model.objects.exclude(findings__isnull=True, narrative__isnull=True).exists()
     if amended:
         with pytest.raises(IntegrityError, match="Amendment records"):
             _migrate(REPORT_AMEND)
         # The empty findings rule can reverse before the amendment-input guard blocks.
         assert INPUTS in _applied()
         MigrationExecutor(connection).migrate(latest)
-        assert FINDINGS_MERGE in _applied()
+        assert NARRATIVE_MERGE in _applied()
     else:
         # The demonstration's critical comparison keeps the critical results columns: their
         # guard refuses before the calculation guard is reached.

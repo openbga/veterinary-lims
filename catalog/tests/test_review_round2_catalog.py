@@ -530,15 +530,14 @@ def test_tc04_raw_sql_in_one_statement(keeper, antibody_test):
 def test_tc04_seed_demo_and_reset_demo_leave_every_test_at_its_newest(
     monkeypatch, settings, tmp_path
 ):
+    from catalog.tests.test_lab_tests import original_demo_tests
+
     monkeypatch.setenv("DEMO_PASSWORD", "synthetic-review-password-only")
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", "separate-review-admin-password")
     monkeypatch.setenv("ALLOW_DEMO_RESET", "true")
     settings.MEDIA_ROOT = str(tmp_path)
     call_command("seed_demo", verbosity=0)
-    assert (
-        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count() == 9
-        and points_at_newest() == []
-    )
+    assert original_demo_tests().count() == 9 and points_at_newest() == []
     finding = Test.objects.get(code="DEMO-FIND").components.get()
     assert finding.kind == "culture"
     assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}
@@ -550,10 +549,7 @@ def test_tc04_seed_demo_and_reset_demo_leave_every_test_at_its_newest(
     call_command("seed_demo", verbosity=0)
     assert points_at_newest() == []
     call_command("reset_demo", interactive=False, verbosity=0)
-    assert (
-        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count() == 9
-        and points_at_newest() == []
-    )
+    assert original_demo_tests().count() == 9 and points_at_newest() == []
     finding = Test.objects.get(code="DEMO-FIND").components.get()
     assert finding.kind == "culture"
     assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}

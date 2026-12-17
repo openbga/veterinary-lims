@@ -156,6 +156,18 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "my-snippets",
+        "My snippets",
+        "results:snippets",
+        "journal-text",
+        (
+            "results:snippet",
+            "results:snippet-create",
+            "results:snippet-edit",
+            "results:snippet-retire",
+        ),
+    ),
+    NavItem(
         "critical-results",
         "Critical results without a call",
         "results:critical-results",
@@ -447,6 +459,7 @@ STAFF_SECTIONS = (
             "specimens",
             "worklists",
             "result-entry",
+            "my-snippets",
             "critical-results",
             "result-review",
             "notification-records",
@@ -501,6 +514,7 @@ STAFF_MENU_ROLES = {
     "turnaround": ROLES,
     "specimen-retention": ("technologist", "supervisor"),  # retention.permissions.RECORD_ROLES
     "critical-results": ROLES,
+    "my-snippets": ("pathologist",),
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them

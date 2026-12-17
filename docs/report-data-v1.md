@@ -45,6 +45,11 @@ line, `note` keeps the numbered references, amounts and supplied identifications
 A missing identification appears as **Identification pending**. The CSV keeps this wording
 in the same result line's `note` column. This applies to both JSON versions.
 
+For a signed narrative, JSON `value` and CSV `result` contain the printed headings and text,
+with each diagnosis on its own line. **Diagnosis only** omits both descriptions and the
+narrative comment. The separate test `comment` is unchanged. The name and time at sign-out
+appear in `reviewed_by` and `reviewed_at`.
+
 ## Results CSV
 
 The attachment has media type `text/csv; charset=utf-8`. It starts with a UTF-8 byte order

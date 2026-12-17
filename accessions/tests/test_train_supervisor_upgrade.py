@@ -46,6 +46,11 @@ FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
 CALCULATIONS = ("results", "0006_calculated_results")
 LISTS = ("catalog", "0012_culture_lists")
 FINDINGS = ("results", "0008_culture_findings")
+NARRATIVE = ("catalog", "0013_narrative")
+SIGN_OUT = ("results", "0009_narrative")
+SIGNED_REPORTS = ("reports", "0007_narrative")
+# An empty merge migration joins the narrative sign-out item to the culture findings merge.
+NARRATIVE_MERGE = ("reports", "0017_merge_0007_narrative_0016_merge")
 ADD_ONS = ("reports", "0005_add_on_tests")
 SUBMISSIONS = ("submissions", "0001_initial")
 FORMS = ("accessions", "0057_official_forms")
@@ -71,6 +76,8 @@ LATER_CATALOG = (
     ("catalog", "0017_merge_0011_critical_limits_0016_merge"),
     LISTS,
     ("catalog", "0018_merge_0012_culture_lists_0017_merge"),
+    NARRATIVE,
+    ("catalog", "0019_merge_0013_narrative_0018_merge"),
 )
 LATER_RESULTS = (
     ("results", "0005_titre_results"),
@@ -89,6 +96,7 @@ UPGRADE_TABLES = {
     "accessions_officialorder": 0,
     "results_resultcall": 0,
     "results_callline": 0,
+    "results_narrativesnippet": 0,
     "accessions_addonrequest": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
@@ -154,6 +162,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             REPORT_FINDINGS,
             FINDINGS,
             LISTS,
+            NARRATIVE,
+            SIGN_OUT,
+            SIGNED_REPORTS,
         }
         & prior
     )
@@ -199,13 +210,21 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [ORDERS_MERGE]
-    assert graph.leaf_nodes("reports") == [FINDINGS_MERGE]
-    assert graph.leaf_nodes("results") == [FINDINGS]
+    assert graph.leaf_nodes("reports") == [NARRATIVE_MERGE]
+    assert graph.leaf_nodes("results") == [SIGN_OUT]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
     assert {parent.key for parent in graph.node_map[FINDINGS_MERGE].parents} == {
         REPORT_FINDINGS,
         ADD_ONS_MERGE,
+    }
+    assert {parent.key for parent in graph.node_map[SIGNED_REPORTS].parents} == {
+        REPORT_FINDINGS,
+        SIGN_OUT,
+    }
+    assert {parent.key for parent in graph.node_map[NARRATIVE_MERGE].parents} == {
+        SIGNED_REPORTS,
+        FINDINGS_MERGE,
     }
     assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
     assert len(leaves) == len({app for app, _ in leaves})
@@ -245,6 +264,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             INPUTS,
             REPORT_FINDINGS,
             FINDINGS_MERGE,
+            SIGN_OUT,
+            SIGNED_REPORTS,
+            NARRATIVE_MERGE,
             RETENTION,
             RETENTION_LEAF,
             SUBMISSIONS,

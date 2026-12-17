@@ -63,10 +63,11 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
 {% endhistory_panel %}
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label keep=keep keep_id=keep_id %}
   <fieldset class="vr-form-section">
-    <legend>Review</legend>
-    <p class="vr-muted">Accept the results when the values, flags, intervals and comment are right. Return them when something must be checked or corrected: the entrant changes what is needed and marks the order complete again.</p>
+    <legend>{% if pathology %}Pathologist sign-out{% else %}Review{% endif %}</legend>
+    {% if not pathology %}<p class="vr-muted">Accept the results when the values, flags, intervals and comment are right. Return them when something must be checked or corrected: the entrant changes what is needed and marks the order complete again.</p>{% endif %}
     {{ form.decision.as_field_group }}
     {{ form.reason.as_field_group }}
+    {% if pathology %}{% include "results/_signout.html" %}{% endif %}
   </fieldset>
   {{ form.expected_revision }}{{ form.shown }}
 {% endform_page %}

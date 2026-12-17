@@ -134,6 +134,10 @@
         {
           "label": "Enter results and Mark complete",
           "description": "Shown only to roles that enter results. Enter results opens the order's entry form; Mark complete opens the completion page of an order that is ready. Both pages check the order again when they open and when you save."
+        },
+        {
+          "label": "Narrative orders",
+          "description": "An entrant records the supplied wording and chooses which sections to print. A pathologist with the review capability who never entered or changed a value on the order signs it out after completion."
         }
       ]
     },
@@ -157,6 +161,9 @@
     "core/due.py",
     "templates/includes/count_chips.html",
     "templates/includes/progress.html",
-    "results/corrections.py"
+    "results/corrections.py",
+    "results/signout.py",
+    "results/narrative.py",
+    "results/review_views.py"
   ]
 }

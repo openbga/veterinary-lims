@@ -222,6 +222,7 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         # the reversed results migrations and are created empty too.
         "results_resultcall",
         "results_callline",
+        "results_narrativesnippet",  # the pathologist's snippets, with sign-out
         "conditions_condition",
         "conditions_rule",
         "conditions_match",
@@ -229,7 +230,10 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     ):
         assert table not in before_counts
         expected_counts[table] = 0
-    refused_counts = dict(expected_counts)  # what a refused reverse to main keeps
+    # What a refused reverse to main keeps: the later results items' empty tables come down with
+    # their migrations before the accession guard refuses.
+    reversed_first = {"results_narrativesnippet"}
+    refused_counts = {name: n for name, n in expected_counts.items() if name not in reversed_first}
     expected_counts |= EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY
 
     # The upgrade: every row as it was, the new columns at their defaults.
@@ -314,11 +318,11 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "0058_merge_0052_amended_reports_0057_official_forms",
         LEAF,
     ]
-    # Only the empty submissions, retention and custody apps and a dependent report rule (reports
-    # 0012, after the reports merge migrations) came down before the accession guard refused. The
-    # amendment tables follow accessions 0052, below the refusing merge, so they stay. Restore
-    # the rest before reset_demo checks for pending migrations, preserving every pre-upgrade
-    # count through both steps.
+    # Only the empty submissions, retention and custody apps, the later results items' empty
+    # tables and a dependent report rule (reports 0012, after the reports merge migrations) came
+    # down before the accession guard refused. The amendment tables follow accessions 0052, below
+    # the refusing merge, so they stay. Restore the rest before reset_demo checks for pending
+    # migrations, preserving every pre-upgrade count through both steps.
     assert table_counts() == refused_counts
     migrate()
     assert table_counts() == expected_counts

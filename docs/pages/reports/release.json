@@ -63,6 +63,12 @@
         "An amendment identifies the report it corrects. Its reason and the affected details and result lines appear on the PDF. Unrelated pending work keeps it preliminary. An amended final report changes the accession status to Amended. Email recipients learn that the report changed. The email omits the reason, results and PDF.",
         "An add-on after a final report reopens the accession. Its status reads Preliminary while work remains, but the next release must be a final report replacing the last one. The requester, channel and specimen check remain in the staff order history. A replacement for an amended final does not repeat the earlier amendment reason.",
         "A reviewed titre prints as the reported dilution, including any < or >. The report keeps the interpretation for the species recorded on the accession, or the reason no interpretation applied."
+      ],
+      "items": [
+        {
+          "label": "Signed out by pathologist",
+          "description": "The name and time are those of the pathologist who approved the whole order. The narrative shows only the sections selected for release. Diagnosis only omits both descriptions and the narrative comment from the report, PDF, JSON and CSV. Any separate order comment still appears."
+        }
       ]
     },
     {
@@ -150,6 +156,8 @@
     "reports/amendments.py",
     "reports/tests/test_culture_findings.py",
     "reports/add_ons.py",
-    "reports/tests/test_add_ons.py"
+    "reports/tests/test_add_ons.py",
+    "results/narrative.py",
+    "results/tests/test_pathology_reports.py"
   ]
 }

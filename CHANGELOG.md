@@ -177,6 +177,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Record and sign out narrative results (2026-12-12, My snippets)
+
+  Choose the full narrative or diagnoses alone for the report. An independent member of the Pathologist role signs out the order with their password, and with a code when their account has an authenticator app. The administrator role alone does not sign out, and nobody signs out a narrative they entered or changed. Assistant look-ups return a narrative's diagnoses only when the laboratory allows text people wrote.
+
+  <details><summary>Technical notes</summary>
+
+  Apply catalog.0013, results.0009 and reports.0007 with `manage.py migrate`. Stored narratives
+  and snippet history restrict rollback. Pathologists need the separate Can review and release
+  results capability to sign out. An administrator who signs out needs the Pathologist role as well.
+
+  </details>
+
 - **Added:** Record official paperwork for each animal (2026-12-12, Tests)
 
   Supervisors and administrators can choose a test's form number, edition, required fields and
@@ -1142,6 +1154,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
 
 ### Low impact
+
+- **Changed:** Signatures name every role the signer holds (2026-12-16)
+
+  A signature by an administrator who also holds another role, such as Pathologist or Client services, now records both roles, for example Administrator, Pathologist. Signatures made earlier keep the roles they recorded.
 
 - **Fixed:** Find released reports in the public demo (2026-12-12)
 

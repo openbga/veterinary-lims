@@ -61,7 +61,8 @@
       "title": "Fields",
       "paragraphs": [
         "Choose the result kind when you add a component. Fill in the section for that kind. A text result needs only the component details. Saving returns to the test's page.",
-        "For a supplied finding, choose Culture under Result kind. Use two different active choice lists in Culture results. Both lists stay fixed for this component. The laboratory supplies the codes and labels."
+        "For a supplied finding, choose Culture under Result kind. Use two different active choice lists in Culture results. Both lists stay fixed for this component. The laboratory supplies the codes and labels.",
+        "For a narrative, select Narrative and fill in the component details. It takes no unit or choice list. Each entrant chooses what the report will show. Any order with this component needs independent sign-out by a pathologist."
       ],
       "items": [
         {
@@ -74,7 +75,7 @@
         },
         {
           "label": "Result kind",
-          "description": "Choose Numeric, Choice from a list, Text, Titre or Culture. Once saved, the result kind stays fixed. To change it, retire this component and add another."
+          "description": "Choose Numeric, Choice from a list, Text, Titre, Culture or Narrative. Once saved, the result kind stays fixed. To change it, retire this component and add another."
         },
         {
           "label": "Print order",
@@ -205,6 +206,7 @@
     "catalog/migrations/0010_calculation_settings.py",
     "catalog/tests/test_calculations.py",
     "results/calculations.py",
-    "catalog/tests/test_culture_lists.py"
+    "catalog/tests/test_culture_lists.py",
+    "results/signout.py"
   ]
 }
