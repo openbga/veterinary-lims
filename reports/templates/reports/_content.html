@@ -9,6 +9,16 @@ the tests pending. Context: report (reports.display.shown of the copy), id_prefi
 (heading ids, unique on the page). Values, limits and numbers from the demonstration seed are
 marked.
 {% endcomment %}
+{% if report.amendment %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-amendment-heading">
+  <h2 class="h6" id="{{ id_prefix }}-amendment-heading">Amendment to report <span class="vr-id">{{ report.amendment.base }}</span></h2>
+  <p>{{ report.amendment.reason|linebreaksbr }}</p>
+  {% if report.amendment.changes %}
+  <h3 class="h6">What changed</h3>
+  <ul class="mb-0">{% for change in report.amendment.changes %}<li>{{ change }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}
 <section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-lab-heading">
   <h2 class="h6" id="{{ id_prefix }}-lab-heading">Laboratory</h2>
   <p class="mb-0"><strong>{{ report.laboratory.name }}</strong></p>
@@ -40,6 +50,7 @@ marked.
   </dl>
 </section>
 {% endif %}
+{% if report.animals %}
 <section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-animals-heading">
   <h2 class="h6" id="{{ id_prefix }}-animals-heading">Animals</h2>
   <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="{{ id_prefix }}-animals-heading">
@@ -51,10 +62,39 @@ marked.
     </tbody>
   </table></div>
 </section>
+{% endif %}
+{% for group in report.groups %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-groups-heading">
+  <h2 class="h6" id="{{ id_prefix }}-groups-heading">Group at collection</h2>
+  <dl class="vr-facts mb-0">
+    {% fact label="Group number" value=group.number class="vr-id" %}
+    {% fact label="Name" value=group.name %}
+    {% fact label="Kind" value=group.kind %}
+    {% fact label="Species" value=group.species %}
+    {% fact label="Production class" value=group.production_class empty="Not given" %}
+    {% fact label="Number in group" value=group.total|default_if_none:"Unknown" %}
+    {% fact label="Number affected" value=group.affected|default_if_none:"Unknown" %}
+    {% fact label="Number dead" value=group.dead|default_if_none:"Unknown" %}
+  </dl>
+</section>
+{% endfor %}
+{% for pool in report.pools %}
+<section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-pool-{{ pool.place }}">
+  <h2 class="h6 vr-break-anywhere" id="{{ id_prefix }}-pool-{{ pool.place }}">Pool {{ pool.number }} · {{ pool.species }} · Membership {{ pool.revision }}</h2>
+  <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="{{ id_prefix }}-pool-{{ pool.place }}">
+    <thead><tr><th scope="col">Member specimen</th><th scope="col">Animal number</th><th scope="col">Reference at receipt</th></tr></thead>
+    <tbody>
+      {% for member in pool.members %}
+      <tr><th scope="row" class="vr-id vr-id-wrap">{{ member.specimen }}</th><td>{{ member.number }}</td><td>{% if member.tube %}Tube {% endif %}{{ member.reference|default:"—" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endfor %}
 <section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-specimens-heading">
   <h2 class="h6" id="{{ id_prefix }}-specimens-heading">Specimens</h2>
   <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="{{ id_prefix }}-specimens-heading">
-    <thead><tr><th scope="col">Specimen</th><th scope="col">Animal</th><th scope="col">Type</th><th scope="col">Collected</th><th scope="col">Received</th><th scope="col">Decision on receipt</th></tr></thead>
+    <thead><tr><th scope="col">Specimen</th><th scope="col">{% if report.pools %}Subject{% elif report.groups %}Animal or group{% else %}Animal{% endif %}</th><th scope="col">Type</th><th scope="col">Collected</th><th scope="col">Received</th><th scope="col">Decision on receipt</th></tr></thead>
     <tbody>
       {% for specimen in report.specimens %}
       <tr><th scope="row"><span class="vr-id">{{ specimen.code }}</span></th><td>{{ specimen.animal_name }}</td><td>{{ specimen.type }}</td><td class="vr-nowrap">{{ specimen.collected_on }}</td><td class="vr-nowrap">{{ specimen.received_shown }}</td><td>{% if specimen.made_from %}{{ specimen.made_from }}{% else %}{{ specimen.decision_label }}{% if specimen.rejection_reason %}: {{ specimen.rejection_reason }}{% endif %}{% endif %}</td></tr>
@@ -75,27 +115,53 @@ marked.
 </section>
 {% endif %}
 <section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-results-heading">
-  <h2 class="h6" id="{{ id_prefix }}-results-heading">Results</h2>
+  <h2 class="h6" id="{{ id_prefix }}-results-heading">{% if report.animal_rows %}Results by animal{% else %}Results{% endif %}</h2>
+  {% if report.animal_rows %}
+  <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="{{ id_prefix }}-results-heading">
+    <thead><tr><th scope="col">Reference</th><th scope="col">Animal</th><th scope="col">Original specimen</th><th scope="col">Results and review</th></tr></thead>
+    <tbody>
+      {% for reference, animal, specimen, results in report.animal_rows %}
+        <tr><th scope="row">{{ reference }}</th><td>{{ animal }}</td><td>{{ specimen }}</td><td>{{ results|linebreaksbr }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% endif %}
   {% if not report.has_tests %}<p class="vr-muted mb-0">No tests were ordered.</p>{% endif %}
-  {% for specimen in report.specimens %}{% if specimen.tests %}
+  {% for specimen in report.detail_specimens %}{% if specimen.tests %}
   <h3 class="h6 mt-3">Specimen <span class="vr-id">{{ specimen.code }}</span> <span class="vr-muted">· {{ specimen.type }} · {{ specimen.animal_name }}{% if specimen.derived %} · {{ specimen.derived }} of {{ specimen.parent }}{% endif %}</span></h3>
   {% if specimen.received_deviation %}<p class="mb-2">{{ specimen.received_deviation|linebreaksbr }}</p>{% endif %}
   {% for test in specimen.tests %}
   <div class="mb-3">
     <p class="mb-1"><strong>{{ test.name }}</strong> <span class="vr-id vr-muted">{{ test.code }}</span>
       {% if test.state == "reviewed" %}{% status label="Reviewed" tone="success" plain=True %}{% elif test.state == "pending" %}{% status label="Pending" tone="hold" plain=True %}{% else %}{% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</p>
+    {% if test.official_form %}<p class="vr-muted small mb-1 vr-verbatim">Official form {{ test.official_form.number }} · edition {{ test.official_form.edition }} · serial {{ test.official_form.serial }}</p>{% endif %}
     {% if test.panel_shown %}<p class="vr-muted small mb-1">{{ test.panel_shown }}</p>{% endif %}
     {% if test.state == "reviewed" %}
+    {% if test.performing_laboratory %}<p class="mb-1">Performed by {{ test.performing_laboratory }}</p>{% endif %}
+    {% if test.case %}<p><strong>Gross findings</strong> · First recorded {{ test.first_recorded }}</p>{% endif %}
     <div class="vr-table-wrap"><table class="table vr-table mb-1" aria-label="{{ test.name }} ({{ test.code }}) on {{ specimen.code }}">
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th><th scope="col">Unit</th><th scope="col">Reference interval</th><th scope="col">Flag</th></tr></thead>
       <tbody>
         {% for line in test.lines %}
-        <tr><th scope="row">{{ line.name }} <span class="vr-id vr-muted">{{ line.code }}</span></th><td>{{ line.shown }}{% if line.note %}<div class="vr-muted small">{{ line.note }}</div>{% endif %}</td><td>{{ line.unit }}</td><td>{{ line.interval|default:"—" }}</td><td>{% if line.flag %}{% status label=line.flag tone="warning" plain=True %}{% else %}—{% endif %}</td></tr>
+        <tr><th scope="row">{{ line.name }} <span class="vr-id vr-muted">{{ line.code }}</span></th><td{% if line.narrative or test.case %} class="vr-wrap"{% endif %}>{% if line.narrative or test.case %}{{ line.shown|linebreaksbr }}{% else %}{{ line.shown }}{% endif %}{% if line.note %}<div class="vr-muted small">{{ line.note|linebreaksbr }}</div>{% endif %}</td><td>{{ line.unit }}</td><td>{{ line.interval|default:"—" }}</td><td>{% if line.flag %}{% status label=line.flag tone="warning" plain=True %}{% else %}—{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table></div>
     {% if test.comment %}<p class="mb-1">Comment: {{ test.comment|linebreaksbr }}</p>{% endif %}
-    <p class="vr-muted small mb-0">Reviewed by {{ test.reviewed_by }} on {{ test.reviewed }}.</p>
+    {% if test.images %}
+      <div class="row g-3">
+        {% for picture in test.images %}
+          <div class="col-md-6">{% include "results/_order_picture.html" with picture=picture only %}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <p class="vr-muted small mb-0">{% if test.signed_out %}Signed out by pathologist{% else %}Reviewed by{% endif %} {{ test.reviewed_by }} on {{ test.reviewed }}.</p>
+    {% if test.case %}
+      {% if test.case.summary %}
+        <p class="vr-wrap"><strong>Case summary</strong><br>{{ test.case.summary.text|linebreaksbr }}</p>
+        <p class="vr-muted small">Signed by pathologist {{ test.case.summary.signed_by }} on {{ test.summary_signed }}.</p>
+      {% else %}<p>Case summary pending pathologist sign-out.</p>{% endif %}
+    {% endif %}
     {% endif %}
   </div>
   {% endfor %}

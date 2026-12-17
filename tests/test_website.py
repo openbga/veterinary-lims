@@ -115,15 +115,51 @@ def test_roadmap_items_render_as_cards_with_their_fields():
     assert 'href="https://github.com/openbga/veterinary-lims/blob/main/docs/product.md"' in page
 
 
+def test_roadmap_preserves_the_column_labels_when_rows_stack_on_a_phone():
+    page = builder.render_roadmap(
+        FRAME,
+        '## Built\n\n| ID | Title | "Decision" & reason |\n'
+        "| --- | --- | --- |\n| 1 | Test | Ready |",
+    )
+    assert '<td data-label="Title">Test</td>' in page
+    assert '<td data-label="&quot;Decision&quot; &amp; reason">Ready</td>' in page
+
+
 def test_roadmap_summary_names_each_stage_and_counts_the_rest():
     many = "## Next\n\n" + "\n\n".join(f"### Item {n}\n\n- **Delivers:** x." for n in range(9))
     page = builder.render_roadmap(FRAME, ITEMS.split("## Next")[0] + many)
     board = page.split('aria-label="Roadmap at a glance">')[1].split("</nav>")[0]
     assert "<li>Clients</li>" in board  # a stage without items lists its table's first column
     assert '<li><a href="#item-5">Item 5</a></li>' in board and "Item 6" not in board
-    assert '<li class="more">and 3 more</li>' in board
+    assert '<li class="more"><a href="#next">and 3 more</a></li>' in board
+    index = page.split('<details class="feature-index">')[1].split("</details>")[0]
+    assert re.findall(r'href="#([^"]+)"', index) == [f"item-{n}" for n in range(9)]
+    assert '<details class="feature-index">' not in builder.render_roadmap(FRAME, ITEMS)
     # A stage with neither shows its opening sentence.
     assert "<p>Not ready to build.</p>" in builder.render_roadmap(FRAME, ITEMS)
+
+
+def test_built_workflows_are_reachable_from_the_roadmap_index(site):
+    _, sections = builder.parse_roadmap((ROOT / "docs/roadmap.md").read_text())
+    built = next(section for section in sections if section.slug == "built")
+    page = (site / "roadmap" / "index.html").read_text()
+    board = page.split('aria-label="Roadmap at a glance">')[1].split("</nav>")[0]
+    assert built.items
+    for topic in built.items:
+        assert f'href="#{topic.slug}"' in board
+    assert 'href="#roadmap-index"' in page
+
+
+def test_roadmap_metadata_describes_the_canonical_page(site):
+    page = (site / "roadmap" / "index.html").read_text()
+    canonical = SITE_URL + "roadmap/"
+    assert f'<link rel="canonical" href="{canonical}">' in page
+    assert f'<meta property="og:url" content="{canonical}">' in page
+    title = re.search(r"<title>([^<]+)</title>", page)[1]
+    description = re.search(r'<meta name="description" content="([^"]+)">', page)[1]
+    assert f'<meta property="og:title" content="{title}">' in page
+    assert f'<meta property="og:description" content="{description}">' in page
+    assert f'<meta name="description" content="{description}">' not in OVERVIEW
 
 
 @pytest.mark.parametrize(
@@ -155,17 +191,39 @@ def test_broken_local_links_fail_the_check(tmp_path):
 def test_overview_lists_the_next_items_in_the_roadmaps_order(site):
     """The journey built next is the roadmap's Next section, in its order, each step a link to
     its card; the overview has no list of its own to keep in step."""
-    _, sections = builder.parse_roadmap((ROOT / "docs/roadmap.md").read_text())
-    upcoming = next(section for section in sections if section.slug == "next")
+    text = (ROOT / "docs/roadmap.md").read_text()
     page = (site / "index.html").read_text()
+    assert page == builder.render_next(OVERVIEW, text)
+    _, sections = builder.parse_roadmap(text)
+    upcoming = next(section for section in sections if section.slug == "next")
+    if not upcoming.items:
+        assert '<ol class="journey"' not in page
+        assert builder._summary(upcoming) in page
+        assert "<!-- roadmap:" not in page
+        # Preserve the populated roadmap contract even between development priorities.
+        _, sections = builder.parse_roadmap(ITEMS)
+        upcoming = next(section for section in sections if section.slug == "next")
+        page = builder.render_next(OVERVIEW, ITEMS)
     journey = page.split('<ol class="journey"')[1].split("</ol>")[0]
     assert re.findall(r'href="roadmap/#([^"]+)"', journey) == [item.slug for item in upcoming.items]
     assert "<!-- roadmap:" not in page
-    # Seven rows of two columns; the line of the first column ends at its seventh step.
+    # The line ends at the last step of the first column.
     rows = (len(upcoming.items) + 1) // 2
     assert f'style="--rows: {rows}"' in journey and journey.count('class="column-end"') == 1
     with pytest.raises(builder.SiteError, match="Next section with items"):
         builder.render_next(OVERVIEW, ITEMS.split("## Next")[0])
+
+
+def test_next_can_be_empty_or_explain_why_without_an_empty_list_or_unescaped_markup():
+    base = ITEMS.split("## Next")[0] + "## Next\n\n"
+    for explanation, expected in (
+        ("", "No further feature has been selected yet."),
+        ("Discussing checks & controls. See [Later](#later).", "Discussing checks &amp; controls."),
+    ):
+        page = builder.render_next(OVERVIEW, base + explanation)
+        assert f"<p>{expected}</p>" in page
+        assert '<ol class="journey"' not in page
+        assert "<!-- roadmap:" not in page
 
 
 def test_each_capability_says_built_or_planned_and_planned_ones_link_to_the_roadmap():
@@ -173,6 +231,7 @@ def test_each_capability_says_built_or_planned_and_planned_ones_link_to_the_road
     assert {kind for kind, _ in tiles} == {"built", "planned"}
     status = {re.search(r"<h3>(.*?)</h3>", tile)[1]: kind for kind, tile in tiles}
     assert status["Versioned reports"] == "built"
+    assert status["Monthly laboratory indicators"] == "built"
     assert status["Reports in the client portal"] == "built"
     for kind, tile in tiles:
         links = re.findall(r'href="roadmap/#[^"]+"', tile)

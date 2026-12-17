@@ -1,0 +1,1 @@
+<div>{% if version.pk == policy.pk %}Revision {{ version.revision }}{% else %}<a href="{% url 'conditions:condition-detail' version.pk %}">Revision {{ version.revision }}</a>{% endif %} · {{ version.list_version }}</div>

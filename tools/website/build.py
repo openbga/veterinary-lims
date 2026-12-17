@@ -48,12 +48,12 @@ SHARED = (
 
 # The roadmap's stages, by the slug of their heading, with the title each section shows.
 STAGES = {
-    "built": "What is in place.",
-    "next": "What comes next.",
-    "later": "After that.",
-    "exploring": "Being explored.",
+    "built": "What your lab can use today",
+    "next": "Development priorities",
+    "later": "Longer-term plans",
+    "exploring": "Ideas for feedback",
 }
-BOARD_LIMIT = 6  # names listed per stage in the summary; the rest are counted
+BOARD_LIMIT = 6  # planned items listed per stage in the summary
 
 
 class SiteError(Exception):
@@ -236,12 +236,16 @@ def render_blocks(blocks, caption):
             prose.append(f"<p>{inline(content[0])}</p>")
         elif kind == "table":
             flush()
-            head = "".join(f'<th scope="col">{inline(cell)}</th>' for cell in content[0])
+            headers, data = content
+            head = "".join(f'<th scope="col">{inline(cell)}</th>' for cell in headers)
             rows = "\n".join(
                 f'<tr><th scope="row">{inline(row[0])}</th>'
-                + "".join(f"<td>{inline(cell)}</td>" for cell in row[1:])
+                + "".join(
+                    f'<td data-label="{escape(plain(headers[i]))}">{inline(cell)}</td>'
+                    for i, cell in enumerate(row[1:], start=1)
+                )
                 + "</tr>"
-                for row in content[1]
+                for row in data
             )
             html.append(
                 f'<div class="table-scroll">\n<table>\n<caption>{escape(caption)}</caption>\n'
@@ -274,6 +278,15 @@ def render_section(section, tinted):
     if stage:
         heading = f'<p class="status status-{section.slug}">{title}</p>\n{heading}'
     parts = [heading, render_blocks(section.blocks, plain(section.title))]
+    if section.slug != "built" and len(section.items) > BOARD_LIMIT:
+        links = "\n".join(
+            f'<li><a href="#{item.slug}">{escape(plain(item.title))}</a></li>'
+            for item in section.items
+        )
+        parts.append(
+            f'<details class="feature-index"><summary>Browse all {len(section.items)} '
+            f"features</summary>\n<ul>\n{links}\n</ul>\n</details>"
+        )
     if section.items:
         parts.append(
             '<ul class="items">\n'
@@ -283,6 +296,11 @@ def render_section(section, tinted):
                 for item in section.items
             )
             + "\n</ul>"
+        )
+    if stage:
+        parts.append(
+            '<p class="links"><a class="text-link" href="#roadmap-index">'
+            "Back to the roadmap index</a></p>"
         )
     body = "\n".join(part for part in parts if part)
     return (
@@ -301,12 +319,15 @@ def _summary(section):
     if not names:
         opening = next((block[1] for block in section.blocks if block[0] == "p"), "")
         return f"<p>{escape(SENTENCE_END.split(plain(opening))[0])}</p>" if opening else ""
+    # The built headings are the index to the workflows available now.
+    limit = len(names) if section.slug == "built" and section.items else BOARD_LIMIT
     rows = [
         f'<li><a href="#{slug}">{escape(name)}</a></li>' if slug else f"<li>{escape(name)}</li>"
-        for name, slug in names[:BOARD_LIMIT]
+        for name, slug in names[:limit]
     ]
-    if len(names) > BOARD_LIMIT:
-        rows.append(f'<li class="more">and {len(names) - BOARD_LIMIT} more</li>')
+    if len(names) > limit:
+        remaining = len(names) - limit
+        rows.append(f'<li class="more"><a href="#{section.slug}">and {remaining} more</a></li>')
     return "<ul>\n" + "\n".join(rows) + "\n</ul>"
 
 
@@ -347,8 +368,14 @@ def render_next(page, text):
     item ends its line there."""
     _, sections = parse_roadmap(text)
     upcoming = next((section for section in sections if section.slug == "next"), None)
-    if not upcoming or not upcoming.items:
-        raise SiteError("docs/roadmap.md needs a Next section with items for the overview.")
+    if upcoming is None:
+        raise SiteError(
+            "docs/roadmap.md needs a Next section with items or a status for the overview."
+        )
+    if not upcoming.items:
+        # The roadmap can finish its current priorities before another is selected.
+        status = _summary(upcoming) or "<p>No further feature has been selected yet.</p>"
+        return fill(page, {"next": status}, "website/index.html")
     rows = (len(upcoming.items) + 1) // 2
     steps = "\n".join(
         ('<li class="column-end">' if number == rows else "<li>")

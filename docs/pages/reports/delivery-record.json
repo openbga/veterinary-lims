@@ -1,0 +1,99 @@
+{
+  "id": "reports-delivery-record",
+  "routes": [
+    "reports:delivery-record"
+  ],
+  "title": "Record delivery",
+  "purpose": "Record one report copy you mailed or faxed.",
+  "summary": "Record one report copy you mailed or faxed. The laboratory records your account and the time you sent it.",
+  "tasks": [
+    {
+      "title": "Check the copy",
+      "steps": [
+        "Check the report number, [[Released]], [[Recipient]] and the mailing address or fax number.",
+        "Confirm that [[Sent by]] shows your name. If a colleague sent this copy, ask them to record it."
+      ]
+    },
+    {
+      "title": "Record when you sent it",
+      "steps": [
+        "Leave [[Sent at]] blank for now, or enter the actual time in laboratory time.",
+        "Check [[I sent this report to the destination shown.]] after sending.",
+        "Select [[Record delivery]]. Check the entry under [[Delivery record]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The application records a delivery you already made. It sends no mail or fax.",
+    "You can record each copy only once. Check the report number and destination before saving.",
+    "A restored form needs a fresh confirmation. Review the time before checking the box again.",
+    "For a revoked recipient, record only a copy sent before the revocation. The page shows when it was revoked."
+  ],
+  "sections": [
+    {
+      "title": "Check the delivery",
+      "items": [
+        {
+          "label": "Released",
+          "description": "Report kind and release time in the laboratory’s time zone. The report number above identifies the exact version."
+        },
+        {
+          "label": "Recipient",
+          "description": "The organization and any site and contact named at release. Record numbers distinguish similar names."
+        },
+        {
+          "label": "Mail or Fax",
+          "description": "The original destination for this copy. If it is wrong, cancel and review the recipient instructions before sending anything."
+        },
+        {
+          "label": "Sent by",
+          "description": "Your signed-in account. Only the person who sent the copy should record it."
+        }
+      ]
+    },
+    {
+      "title": "Record or cancel",
+      "items": [
+        {
+          "label": "Sent at",
+          "description": "Optional. Enter the actual sending date and time in laboratory time, between release and now. Leave blank to use the time you save."
+        },
+        {
+          "label": "I sent this report to the destination shown.",
+          "description": "Required each time you try to record the delivery. After an error or interruption, check the details again."
+        },
+        {
+          "label": "Record delivery",
+          "description": "Records this copy, your account and the sending time in the delivery record. The entry cannot be edited."
+        },
+        {
+          "label": "Cannot record delivery",
+          "description": "A recorded or unavailable copy cannot be recorded. A revoked copy can be recorded only with a time before the revocation. Your text remains visible after a conflict. Return to the delivery record and check with the laboratory."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the delivery record without saving."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Client services staff, Laboratory supervisors and Administrators. Releasing a report requires separate permission."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/urls.py",
+    "reports/delivery_views.py",
+    "reports/delivery_models.py",
+    "reports/recipients.py",
+    "clients/permissions.py",
+    "reports/tests/test_report_deliveries.py",
+    "reports/templates/reports/record_delivery.html",
+    "reports/delivery_forms.py",
+    "reports/tests/test_delivery_forms.py",
+    "accounts/kept.py",
+    "reports/deliveries.py"
+  ]
+}

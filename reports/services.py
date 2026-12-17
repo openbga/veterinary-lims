@@ -9,14 +9,16 @@ Lock order, fitted after the one results.services and results.reviews document (
 account, the accession FOR UPDATE, then what belongs to it), never going back up:
 
 1. the acting account (accounts.acting.holding);
-2. the accession FOR UPDATE. Every writer of the accession's specimens (accessions.specimens),
+2. the additional recipient organizations, sites and contacts FOR SHARE, in the order
+   used by accession changes (reports.recipients). Compare this set again at step 3.
+3. the accession FOR UPDATE. Every writer of the accession's specimens (accessions.specimens),
    orders (accessions.orders), results, comments and reviews (results.services, results.reviews)
    and its cancellation (accessions.services) takes this row first, so none runs while a version
    is released, and the release reads every one of them as committed. Two releases of one
    accession take turns here, so its versions are numbered one after the other.
-3. registered release effects, after the version and reported orders are saved. The export
-   outbox holds the target list, then the code map keys in terminology's lock order.
-The laboratory's profile, the organizations, sites, people's names and the
+4. registered release effects (RELEASED), after the version and reported orders are saved. The
+   export outbox holds the target list, then the code map keys in terminology's lock order.
+The laboratory's profile, other organizations, sites, people's names and the
 catalog's wording a version copies are read as committed: each is a copy of what that record said
 when the version was released; their writers lock them before any accession, so locking them here
 could wait in a cycle. Whatever the page showed is compared with the copy made under the lock (the
@@ -24,7 +26,8 @@ claim, below), so a version is never released with anything other than what the 
 
 What the page showed. The release page draws the copy a version would hold (reports.content.
 read_accession, in one snapshot) and carries a claim of it: the copy's SHA-256 and how many
-versions the accession had. Both are compared with the copy read under the lock; any difference
+versions the accession had. A separate digest binds its additional recipients without ever
+putting an address in the report. Compare them all under lock. Any difference
 (a review, a return, a cancelled order, a specimen decided or corrected, a name changed, another
 release) refuses the release and saves nothing.
 
@@ -35,7 +38,7 @@ first version, if preliminary, needs a reviewed order. Every version after the f
 kind of the latest, needs new laboratory work since the latest version (new_work): an order
 reviewed that it does not report as reviewed, an order it reports as pending now cancelled, or a
 specimen it lists as not decided decided now so that the accession meets the conditions of a final.
-A changed detail alone waits for amended reports. Its kind is decided from the copy alone
+Changing details alone requires an amendment. Its kind is decided from the copy alone
 (reports.content.kind_of), and the database checks the same against the accession's rows (migration
 0002). A PDF that cannot be made refuses the release with a message; no number is taken.
 
@@ -45,7 +48,8 @@ accession's next (`26-000123-R2`), issued when the transaction commits: a refuse
 release takes none. Its audit event names the version, its kind, number, checksums, size and the
 versions it replaces, never a person's name or contact details (the copy holds those; the audit
 trail does not). In the same transaction the accession's status follows (accessions.orders.
-follow_orders, the one status rule): Preliminary or Final, with its own audit event.
+follow_orders, the one status rule): Preliminary or Final, with its own audit event. The
+outbox records report-ready notices here too, for a first attempt only after commit.
 
 Arguments are typed at this boundary: the actor an account, the accession its whole-number id or
 the record, and `shown` a ReleaseClaim.
@@ -71,7 +75,8 @@ from core.audit import record_event
 from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 
-from . import pdf
+from . import case_records, notices, pdf, recipients
+from .add_ons import FINAL_REQUIRED, new_add_ons
 from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_releaser
@@ -95,8 +100,9 @@ NOTHING_REVIEWED = (
 )
 NOTHING_NEW = (
     "Nothing new to report since {code}: a next version is released once a test is reviewed or "
-    "an order it reports as pending is cancelled, or once a specimen decided lets the report be "
-    "final. A change to anything else {code} says waits for amended reports."
+    "a case summary is signed, a pending order is cancelled, or a decision lets it be "
+    "final. Ask a supervisor to open an amendment for other corrections to {code}. "
+    "Only amended reports can correct released results."
 )
 NO_LABORATORY = (
     "Record the laboratory's name and address in Setup, Laboratory profile: every report prints "
@@ -132,11 +138,13 @@ class ReleaseClaim(NamedTuple):
 
     content_sha256: str
     versions: int
+    recipients: str = ""  # No grant on a previously drawn page.
 
 
 class Released(NamedTuple):
     version: ReportVersion
     replaced: list  # the codes of the versions it replaces
+    skipped: list = []  # (label, why) of each additional recipient left without a copy
 
 
 def _held(actor):
@@ -159,6 +167,7 @@ def _claim(shown):
         not isinstance(shown, ReleaseClaim)
         or type(shown.content_sha256) is not str
         or type(shown.versions) is not int
+        or type(shown.recipients) is not str
     ):
         raise ValidationError(SHOWN_MISSING)
     return shown
@@ -184,7 +193,14 @@ def new_work(reading, latest):
     preliminary, a specimen it lists as not decided is decided now, and the accession meets the
     conditions of a final. An order placed after `latest` and pending, or placed after it and
     cancelled, is not new work; nor is any other change to what a version prints (references,
-    names, addresses, dates, premises): that waits for amended reports."""
+    names, addresses, dates, premises). A correction alone needs an amendment."""
+    approved = case_records.approval_ids(reading.content)
+    if approved and set(approved.values()) - set(
+        ReportedOrder.objects.filter(version_id=latest.pk).values_list(
+            "case_approval_id", flat=True
+        )
+    ):
+        return True
     reported = dict(
         ReportedOrder.objects.filter(version_id=latest.pk).values_list("order_id", "state")
     )
@@ -217,8 +233,9 @@ def refusals(reading, versions):
     - A cancelled accession, or one with no specimen, takes none.
     - A version reports something: a reviewed order, a cancelled order or a rejected specimen.
     - The first version: a preliminary one needs a reviewed order.
-    - Every version after the first, whatever the kind of the latest: only with new laboratory work
-      since the latest version (new_work). A changed detail alone waits for amended reports.
+    - Every version after the first needs new laboratory work (new_work) or an amendment.
+      An open amendment takes precedence and requires a new review of each reopened order.
+    - A new add-on after a final version waits for the next final.
     - The kind follows the roadmap's definition alone (reports.content.kind_of).
     - The laboratory's name and address are recorded."""
     found = []
@@ -230,11 +247,21 @@ def refusals(reading, versions):
     latest = versions[-1] if versions else None
     if reading.kind is None:
         found.append(NO_SPECIMEN)
+    elif amendment := content.get("amendment"):
+        from .amendments import SUMMARY_WAITING, WAITING
+
+        if not reading.amendment_ready or not latest or latest.code != amendment["base"]:
+            if amendment["results"] or not amendment.get("case_summaries"):
+                found.append(WAITING)
+            if amendment.get("case_summaries"):
+                found.append(SUMMARY_WAITING)
     elif not (ReportedState.REVIEWED in states or ReportedState.CANCELLED in states or rejected):
         found.append(NOTHING_TO_REPORT)
     elif latest is None:
         if reading.kind == Kind.PRELIMINARY and not reading.reviewed:
             found.append(NOTHING_REVIEWED)
+    elif latest.kind == Kind.FINAL and reading.kind != Kind.FINAL and new_add_ons(latest):
+        found.append(FINAL_REQUIRED.format(code=latest.code))
     elif not new_work(reading, latest):
         found.append(NOTHING_NEW.format(code=latest.code))
     laboratory = content["laboratory"]
@@ -250,10 +277,9 @@ def _versions(accession_id):
 
 @transaction.atomic
 def release_report(*, actor, accession_id, shown):
-    """Release the accession's next report version: preliminary while a test ordered is not
-    reviewed or a specimen not decided, final once every order is reviewed or cancelled and
-    every specimen decided. It replaces every earlier version. Refused, with nothing saved, when
-    the actor may not release, the accession takes no release now (refusals), or it reads
+    """Release the accession's next report version, preliminary while a test, specimen decision
+    or identification is pending. It replaces every earlier version. Refused, with nothing saved,
+    when the actor may not release, the accession takes no release now (refusals), or it reads
     otherwise than the page showed (`shown`). Returns Released."""
     _held(actor)  # who asks, before anything is locked
     accession_id = _key(accession_id)
@@ -261,14 +287,18 @@ def release_report(*, actor, accession_id, shown):
     with holding(actor) as current:
         current = _held(current)
         _require_read_committed()
-        locked = Accession.objects.select_for_update().filter(pk=accession_id).first()  # step 2
+        held = recipients.hold_parties(accession_id)
+        locked = Accession.objects.select_for_update().filter(pk=accession_id).first()  # step 3
         if locked is None:
             raise ValidationError(NO_ACCESSION)
+        delivery = recipients.preview(accession_id)
         reading = read_accession(accession_id)
         versions = _versions(accession_id)
         errors = {}
         for message in refusals(reading, versions):
             _add(errors, message)
+        if delivery.ids != held or shown.recipients != delivery.digest:
+            _add(errors, recipients.CHANGED)
         digest = content_sha256(reading.content)
         if shown.versions != len(versions):
             _add(errors, RELEASED_SINCE)
@@ -300,8 +330,10 @@ def release_report(*, actor, accession_id, shown):
             logger.error("A report PDF could not be made: %s", type(exc).__name__)
             raise ValidationError(PDF_FAILED) from None
         content_text = canonical(reading.content)
+        amendment_id = reading.content.get("amendment", {}).get("id")
         version = ReportVersion.objects.create(
             accession=locked,
+            amendment_id=amendment_id,
             number=number,
             code=code,
             kind=kind,
@@ -315,14 +347,25 @@ def release_report(*, actor, accession_id, shown):
             pdf_size=len(document),
             orders_count=len(reading.orders),
         )
+        approvals = case_records.approval_ids(reading.content)
         ReportedOrder.objects.bulk_create(
-            ReportedOrder(version=version, order_id=order_id, state=state, review_id=review_id)
+            ReportedOrder(
+                version=version,
+                order_id=order_id,
+                state=state,
+                review_id=review_id,
+                case_approval_id=approvals.get(order_id),
+            )
             for order_id, state, review_id in reading.orders
         )
         counts = {
             state: sum(1 for _order, found, _review in reading.orders if found == state)
             for state in ReportedState.values
         }
+        recipients.freeze(version, delivery)
+        notice_count = notices.record(
+            version, has_demonstration_specimen=reading.has_demonstration_specimen
+        )
         record_event(
             actor=current,
             action="reportversion.released",
@@ -338,6 +381,10 @@ def release_report(*, actor, accession_id, shown):
                 "pdf_sha256": version.pdf_sha256,
                 "pdf_size": version.pdf_size,
                 "orders": counts,
+                "report_ready": notice_count,
+                **({"deliveries": len(delivery.copies)} if delivery.copies else {}),
+                **({"skipped": [row.pk for row in delivery.skipped]} if delivery.skipped else {}),
+                **({"amendment": amendment_id} if amendment_id else {}),
             },
         )
         # The accession's status follows: Preliminary or Final (accessions.orders.follow_orders,
@@ -345,7 +392,8 @@ def release_report(*, actor, accession_id, shown):
         follow_orders(locked, actor=current, cause=f"Report {code} released", released=True)
         for record in RELEASED.values():
             record(version)
-        return Released(version, replaced)
+        skipped = [(row.label, row.skipped_because) for row in delivery.skipped]
+        return Released(version, replaced, skipped)
 
 
 def _sha256_bytes(data):

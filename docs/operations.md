@@ -83,6 +83,21 @@ supply an isolated restored database.
    serves `/ready/`. Sign in and open a known client organization. Record the result of the
    drill.
 
+## Enable critical limits after an upgrade
+
+1. Run `python manage.py migrate` first. Confirm that `catalog.0011_critical_limits` and
+   `results.0007_critical_results` are applied. Existing intervals start with no critical
+   limits. Leave those fields empty during the rollout.
+2. Replace every process that can write results, including web instances, workers and
+   scheduled or manual commands. Let any in-flight work on the older release finish.
+3. Only then let supervisors add intervals with critical limits. Each matching result must
+   now save the limits it used, even when the number is inside the ordinary interval and
+   carries no flag. PostgreSQL rejects an older writer that omits those limits.
+
+After activation, keep the migrated database and use an application version that supports
+critical limits and the call log for any rollback. Reversing these migrations is blocked
+where it would discard limits, saved comparisons or call history.
+
 ## Recover production
 
 For a bad application release, check whether the previous revision works with the current
@@ -104,6 +119,17 @@ after changing them, and do not replace them while it starts or runs. Bytecode c
 unchecked-hash mode is not compared with its source, so do not ship the configuration that way.
 The [safeguards reference](safeguards.md) separates what the application does from what stays
 with the laboratory and its host.
+
+## Assistant access
+
+Assistant access is off until an administrator turns it on in Setup > Assistant access
+([assistant access](assistant-access.md)). Before then, and whenever `PUBLIC_URL` is not an HTTPS
+origin with no path, its addresses (`/mcp`, `/oauth/authorize`, `/oauth/token` and the two
+`/.well-known/` metadata addresses) answer 404. To offer it, set `PUBLIC_URL` to the laboratory's
+public HTTPS origin, route those addresses from the root, and keep query strings, headers and
+bodies on them out of proxy and platform logs. On a sealed public demonstration, list the client
+IDs allowed in `ASSISTANT_DEMO_CLIENTS` (comma-separated; empty allows none). Fetching a client's
+metadata document needs outbound HTTPS from the web service to the hosts the administrator lists.
 
 ## Marking a password as compromised
 
@@ -266,12 +292,32 @@ Store credentials in the host's secret settings. Set `PUBLIC_URL` to the externa
 so sign-in links reach the correct deployment. "Email me a sign-in code" and password reset by
 email are offered only once a real `EMAIL_BACKEND` is set.
 
-Notices today are the security notices about a person's sign-in factors (an authenticator added
-or removed, new recovery codes, a password marked as compromised). Each names the laboratory, the
-username, what changed and when, never a code or secret. Each is recorded with the change and sent
-after the change commits. An SMTP failure leaves the change in place: the notice waits and the
+Security notices cover changes to sign-in factors, new recovery codes and a password marked as
+compromised. Each names the laboratory, username, change and time. It includes no code or secret.
+
+A new report version also records a [report email](workflows.md#report-emails) per eligible
+address. Before deploying the change, review the submitting organizations' **Results and reports**
+contacts, their sites and portal grants. Stop the old scheduler before the web service can
+record any report notices. Old workers cannot handle them. Run `python manage.py migrate`,
+upgrade the web service and restart scheduled jobs with the same release. Past releases generate
+no notices. Stop scheduled jobs again before rolling back. Keep the new schema and leave the
+scheduler stopped until a compatible worker can handle any waiting report notices. A migration
+guard protects existing routes, preferences and history.
+
+Check waiting notices before rotating `SECRET_KEY`. The deployment does not load fallback
+keys from the environment. If a waiting report notice can no longer verify the original address
+after rotation, its next attempt marks it **Not sent**.
+
+The report link uses `PUBLIC_URL`, then `RENDER_EXTERNAL_URL`, then a non-local
+`ALLOWED_HOSTS` entry over HTTPS. Use an HTTPS base address without credentials, query or
+fragment. Local development with `DEBUG` also permits HTTP on loopback. An invalid address
+leaves delivery waiting for a retry. Seeding, the public demonstration and submissions with
+any demonstration specimen record report notices as **Not sent**.
+
+Each notice is recorded with the change and sent after it commits.
+An SMTP failure leaves the change in place. The notice waits and the
 scheduled jobs retry it. The `veterinary_lims.notifications` logger records each failed attempt
-with the notice id, the recipient's account id and the error's class, never an address or the
+with the notice id, the account id when present and the error's class, never an address or the
 server's message. Administrators see failed notices and those waiting to be retried on the
 Scheduled jobs page. With `EMAIL_BACKEND` set to the dummy backend, notices are recorded as not
 sent and are never sent later, even after mail is configured. `EMAIL_TIMEOUT` (10 seconds by
@@ -292,6 +338,15 @@ same image, settings and database as the web service. Each run handles the follo
   application still attempts to send a notice right after each change.
 - `remove_kept_typing` removes typing kept across a sign-out after 24 hours. After those 24
   hours the application no longer offers it back, even if it remains in the database until a run.
+- `close_indicators` closes completed months for Laboratory indicators. Without the scheduler,
+  unclosed months show a live preview.
+
+The first indicator run closes the last twelve full calendar months in the laboratory time
+zone. Each later run fills missing months, including gaps after a long interruption. It uses
+the records, calendar and targets available when it runs. A close after the first day of the
+following month is marked **Catch-up**. Check the actual dates in **Count history**. Each
+month commits separately. A busy month waits for the next run. To resume after a failure,
+run `python manage.py run_scheduled_jobs --job close_indicators`. Existing counts stay intact.
 
 The jobs are registered in `jobs/registry.py`.
 

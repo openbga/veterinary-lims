@@ -1,0 +1,22 @@
+{% load ui %}
+{% panel title="Line items" heading_id="invoice-lines" table=True count=document.line_count class="mb-3" %}
+  {% list_results items=lines empty_title="No ready charges" empty_body="Check the organization and readiness dates, or look for missing prices in Charges." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="invoice-lines">
+      <thead><tr>
+        <th scope="col">Item</th><th scope="col">Accession</th>
+        <th scope="col">Charged</th><th scope="col">Ready</th>
+        {% if document.is_credit %}<th scope="col">Invoice line</th>{% endif %}
+        <th scope="col" class="text-end">Amount ({{ document.currency }})</th>
+        {% if notes %}<th scope="col" class="text-end">Credited ({{ document.currency }})</th>{% endif %}
+      </tr></thead>
+      <tbody>{% for line in lines %}<tr id="line-{{ line.position }}">
+        <th scope="row" class="vr-wrap">{{ line.position }} · {{ line.description }}<div class="vr-muted small">{{ line.get_kind_display }} · Charge {{ line.charge_id }}</div></th>
+        <td><a class="vr-id" href="{% url 'billing:accession' line.accession_id %}#charge-{{ line.charge_id }}">{{ line.accession_number }}</a></td>
+        <td>{{ line.charged_on|date:"Y-m-d" }}</td><td>{{ line.ready_on|date:"Y-m-d" }}</td>
+        {% if document.is_credit %}<td><a href="{% url 'billing:invoice' document.original_id %}#line-{{ line.original.position }}">Line {{ line.original.position }}</a></td>{% endif %}
+        <td class="text-end vr-nowrap">{{ line.amount|floatformat:"2u" }}</td>
+        {% if notes %}<td class="text-end vr-nowrap">{{ line.credited|floatformat:"2u"|default:"—" }}</td>{% endif %}
+      </tr>{% endfor %}</tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}

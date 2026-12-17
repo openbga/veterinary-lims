@@ -1,0 +1,27 @@
+<div class="vr-outcomes">
+  <h3 class="vr-outcomes-title">Issued invoices and credit notes</h3>
+  <div class="vr-table-wrap">
+    <table class="table vr-table vr-outcomes-compare" aria-label="Issued invoices and credit notes">
+      <thead>
+        <tr>
+          <th scope="col">Period</th>
+          <th scope="col" class="text-end">Invoices</th>
+          <th scope="col" class="text-end">Credit notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for period in data.periods %}
+        <tr>
+          <th scope="row">{{ period.name }}<small class="d-block vr-muted"><time datetime="{{ period.first|date:'Y-m-d' }}">{{ period.first|date:"M j" }}</time> to <time datetime="{{ period.last|date:'Y-m-d' }}">{{ period.last|date:"M j, Y" }}</time></small></th>
+          {% for document in period.documents %}
+          <td class="text-end">
+            <a href="{{ document.url }}" aria-label="{{ period.name }}{% if forloop.first %} invoices{% else %} credit notes{% endif %}, {{ document.count }}">{{ document.count|floatformat:"0g" }}</a>
+            <small class="d-block vr-muted">{% if data.currency %}{{ data.currency }} {{ document.total|floatformat:"2u" }}{% else %}—{% endif %}</small>
+          </td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

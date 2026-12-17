@@ -1,0 +1,5 @@
+{% if case_open %}
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'results:case-open' order.pk %}">Record necropsy case</a>
+{% elif order.necropsy_case %}
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'results:case' order.pk %}">Necropsy case</a>
+{% endif %}

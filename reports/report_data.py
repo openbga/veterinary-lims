@@ -1,4 +1,4 @@
-"""Version 1 of the JSON and results CSV for a released report."""
+"""Versioned public JSON and results CSV generated from the frozen report alone."""
 
 import csv
 import io
@@ -9,12 +9,19 @@ from datetime import datetime
 from .models import ReportedState
 
 SCHEMA = "vl.report-data/1"
+AMENDMENT_SCHEMA = "vl.report-data/2"
+IMAGE_SCHEMA = "vl.report-data/5"
+CASE_SCHEMA = "vl.report-data/7"
 CSV_COLUMNS = (
     "report_number",
     "version",
     "kind",
     "released_at",
     "accession_number",
+    "animal_place",
+    "animal_number",
+    "animal_name",
+    "species",
     "specimen",
     "specimen_type",
     "collected_on",
@@ -59,6 +66,14 @@ def _test(test):
             _pick(test, "comment", "reviewed_by", "reviewed_at"),
             lines=[_line(line) for line in test["lines"]],
         )
+        if case := test.get("case"):
+            summary = case["summary"]
+            data["case"] = {
+                "first_recorded_at": case["first_recorded_at"],
+                "summary": _pick(summary, "text", "signed_by", "signed_at") if summary else None,
+            }
+        if test.get("images"):
+            data["images"] = [_pick(image, "caption") for image in test["images"]]
     return data
 
 
@@ -92,7 +107,7 @@ def project(content, release):
     if not submitter["veterinarian"]:
         submitter["licence"] = ""
     premises = content.get("premises")
-    return {
+    data = {
         "schema": SCHEMA,
         "report": {
             **_pick(release, "code", "number", "kind"),
@@ -129,6 +144,23 @@ def project(content, release):
         "specimens": [_specimen(specimen) for specimen in content["specimens"]],
     }
 
+    if "amendment" in content:
+        amendment = content["amendment"]
+        # An amendment also has internal attribution, primary keys and revision
+        # links. Only the three fields printed on the report are public.
+        changes = amendment["changes"]
+        if not isinstance(changes, list) or not all(
+            isinstance(item, str) for item in (amendment["base"], amendment["reason"], *changes)
+        ):
+            raise ValueError("An amendment has text labels for its changes.")
+        data["schema"] = AMENDMENT_SCHEMA
+        data["report"]["amendment"] = _pick(amendment, "base", "reason", "changes")
+    if any(test.get("images") for row in data["specimens"] for test in row["tests"]):
+        data["schema"] = IMAGE_SCHEMA
+    if any("case" in test for row in data["specimens"] for test in row["tests"]):
+        data["schema"] = CASE_SCHEMA
+    return data
+
 
 def json_bytes(data):
     return (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
@@ -143,8 +175,15 @@ def _result_rows(data):
         report["released_at"],
         data["accession"]["number"],
     )
+    animals = {animal["place"]: animal for animal in data["animals"]}
     for specimen in data["specimens"]:
+        # The animal as the report's Animals table prints it, or blank cells if none matches.
+        animal = animals.get(specimen["animal"], {})
         specimen_cells = (
+            animal.get("place", ""),
+            animal.get("number", ""),
+            animal.get("name", ""),
+            animal.get("species", ""),
             specimen["code"],
             specimen["type"],
             specimen["collected_on"],
@@ -172,6 +211,23 @@ def _result_rows(data):
                     test["comment"],
                     test["reviewed_by"],
                     test["reviewed_at"],
+                )
+            if summary := test.get("case", {}).get("summary"):
+                yield (
+                    *common,
+                    *specimen_cells,
+                    *test_cells,
+                    "",
+                    "Case summary",
+                    summary["text"],
+                    "",
+                    "",
+                    "",
+                    "",
+                    "true" if test["lines"][0]["demo"] else "false",
+                    "",
+                    summary["signed_by"],
+                    summary["signed_at"],
                 )
 
 

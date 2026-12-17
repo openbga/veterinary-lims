@@ -17,6 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 
+from accessions.add_ons import add_on_state
 from accessions.days import laboratory_date, laboratory_zone
 from accessions.models import Accession, Status
 from accessions.order_forms import (
@@ -348,6 +349,7 @@ def test_the_form_offers_inside_tests_as_boxes_and_the_others_in_the_other_list(
     assert 'name="outside_reason"' in page and 'name="priority"' in page
     claim = signing.loads(hidden(page, "shown"), salt=SHOWN_SALT)
     assert claim == {
+        "a": add_on_state(specimen).digest,
         "s": specimen.revision,
         "t": {
             str(test.pk): test.current_revision.number
@@ -911,7 +913,7 @@ def test_the_order_page_shows_the_frozen_revision_and_the_lines_in_print_order(
     assert "mmol/L" in page and "1 decimal place" in page
     assert "Chemistry" in page and "The laboratory" in page and "STAT" in page
     assert specimen.code in page and "Rex" in page
-    assert "The catalog did not offer this test for the animal" not in page
+    assert "The catalog did not offer this test for" not in page
     assert "Test ordered" in page and f"revision {ordered}, on {specimen.code}: STAT." in page
 
 
@@ -921,6 +923,7 @@ def test_the_order_page_shows_the_outside_the_rule_notice_and_the_reason(
     (order,) = place(tech, specimen, lab.bvdv, outside_reason="Synthetic herd screening reason")
     client.force_login(tech)
     page = client.get(reverse("accessions:order-detail", args=[order.pk])).content.decode()
+    assert "The catalog did not offer this test for the recorded species" in page
     assert "Reason given: Synthetic herd screening reason" in page
     assert "Outside the catalog" in page
     assert "Outside the catalog&#x27;s rule: Synthetic herd screening reason" in page  # history

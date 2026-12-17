@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+A supervisor withdraws the open amendment of an accession, with a reason, while nothing is
+corrected under it. The released version stays current and unchanged; each reopened order returns
+to its review. Context from reports.views.amend_withdraw: form (WithdrawForm), instruction,
+accession, orders, crumbs, cancel_url.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>Report <span class="vr-id">{{ instruction.base.code }}</span></li>
+  <li>Opened by {{ instruction.opened_by.get_full_name|default:instruction.opened_by.username }} on <time datetime="{{ instruction.opened_at|date:'c' }}">{{ instruction.opened_at|date:"Y-m-d H:i" }}</time></li>
+{% endpage_meta %}{% endblock %}
+{% block content %}
+{% form_page form=form cancel_url=cancel_url submit_label="Withdraw amendment" destructive=True %}
+  {{ form.amendment }}
+  <fieldset class="vr-form-section">
+    <legend>Amendment to report <span class="vr-id">{{ instruction.base.code }}</span></legend>
+    <p>Report <span class="vr-id">{{ instruction.base.code }}</span> stays current and unchanged. No new version is released. Each reopened order returns to its review, and releases and Correct details are no longer held.</p>
+    <p class="vr-muted mb-1">Reason the amendment was opened</p>
+    <p>{{ instruction.reason|linebreaksbr }}</p>
+    {% if orders %}
+    <p class="vr-muted mb-1">Reopened orders</p>
+    <ul>{% for order, codes in orders %}<li><span class="vr-id">{{ order.specimen.display_code }} · {{ order.test_code }} / {{ codes }}</span></li>{% endfor %}</ul>
+    {% endif %}
+    {{ form.reason.as_field_group }}
+  </fieldset>
+{% endform_page %}
+{% endblock %}

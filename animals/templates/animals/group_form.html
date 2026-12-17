@@ -1,0 +1,18 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}
+New group or edit group. A form opened from a client or existing group keeps that organization.
+holders: the other active groups of the organization with the same name at the same premises
+(animals.groups.DuplicateGroup), above a form that now offers "save anyway". Links open in the
+same tab; the form keeps what was typed.
+{% endcomment %}
+{% block page_intro %}{% if client %}{% if object %}<span class="vr-id">{{ object.number }}</span> · {% endif %}{{ client.name }}{% endif %}{% endblock %}
+{% block content %}
+{% if holders %}
+{% notice tone="warning" label="Check group" blocking=True %}
+  <p class="mb-1">This organization already has {% if holders|length > 1 %}active groups{% else %}an active group{% endif %} with this name at this premises: {% for holder in holders %}<a href="{% url 'animal:group-detail' holder.pk %}">{{ holder.number }} {{ holder.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  <p class="mb-0">Use {% if holders|length > 1 %}one of those groups{% else %}that group{% endif %} on submissions. If this is a different group, tick the box at the end of the form and save again.</p>
+{% endnotice %}
+{% endif %}
+{{ block.super }}
+{% endblock %}

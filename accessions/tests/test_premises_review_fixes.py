@@ -25,6 +25,7 @@ from clients.premises import LID_LENGTH_MESSAGE, PIN_CHARACTERS
 from clients.services import create_site
 from core.models import AuditEvent
 
+from .migration_helpers import current_subject_columns
 from .test_premises import race
 from .test_views import correct_data
 
@@ -110,7 +111,8 @@ def test_installing_the_rule_refuses_a_stored_submitting_site_moved_away(
     restore_schema, receive, rex, site, other
 ):
     MigrationExecutor(connection).migrate([ACCESSIONS_FIELD])
-    record = receive(animals=[rex.pk], submitter_site=site.pk)
+    with current_subject_columns():
+        record = receive(animals=[rex.pk], submitter_site=site.pk)
     ClientSite.objects.filter(pk=site.pk).update(client=other)  # no rule at 0020
     with pytest.raises(DatabaseError) as refusal:
         executor = MigrationExecutor(connection)

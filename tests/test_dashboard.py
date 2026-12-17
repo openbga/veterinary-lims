@@ -3,15 +3,17 @@
 import pytest
 from django.contrib.auth.models import Permission
 from django.contrib.contenttypes.models import ContentType
+from django.core.exceptions import PermissionDenied
 from django.db.models.expressions import RawSQL
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts import roles as role_rules
 from accounts.models import User
 from accounts.roles import ROLES
 from clients.models import Client, ClientContact
 from clients.views import CLIENT_LIST
-from core import dashboards
+from core import dashboards, preferences
 from core.dashboards import Figure, Part
 from core.lists import ListQuery
 from core.models import UserPreference
@@ -67,6 +69,44 @@ def organizations(db):
         client=former, name="Former Contact", email="former@example.invalid", is_active=False
     )
     return bare
+
+
+def test_dashboard_roles_are_scoped_to_the_reader_even_when_a_nested_read_fails(
+    staff, django_assert_num_queries
+):
+    reader = staff("dash-reader", "client_services")
+    other = staff("dash-other", "technologist")
+    fresh = User.objects.get(pk=reader.pk)
+    with role_rules.dashboard_roles(reader):
+        with django_assert_num_queries(0):
+            role_rules.require_staff(reader)
+            role_rules.require_role(reader, "client_services")
+        with pytest.raises(PermissionDenied), role_rules.dashboard_roles(other):
+            role_rules.require_role(other, "client_services")
+        with django_assert_num_queries(0):
+            role_rules.require_role(reader, "client_services")
+        reader.groups.clear()
+        assert not role_rules.effective_roles(fresh)
+        assert not role_rules.held_roles(reader)
+    assert not role_rules.effective_roles(reader)
+
+
+def test_dashboard_membership_is_fresh_before_saving_a_choice_and_on_the_next_page(
+    client, staff, monkeypatch
+):
+    reader = staff("dash-changing", "client_services")
+    client.force_login(reader)
+    save = preferences.save
+
+    def change_before_save(request, key, value):
+        reader.groups.clear()
+        assert not role_rules.effective_roles(request.user)
+        return save(request, key, value)
+
+    monkeypatch.setattr(preferences, "save", change_before_save)
+    response = client.get(reverse("dashboard"), {"view": "client_services"})
+    assert response.context["dashboard"].key == "client_services"
+    assert client.get(reverse("dashboard")).status_code == 403
 
 
 def test_each_role_lands_on_its_own_dashboard_first_in_the_written_order(client, staff, db):
@@ -143,7 +183,7 @@ def test_the_contact_figure_is_on_the_client_services_dashboard_only(client, sta
         expected = [NO_CONTACT] if role == "client_services" else []
         assert [label for label in labels(response) if label == NO_CONTACT] == expected, role
         # Every role until its own dashboard item is built; the built ones moved it.
-        built = role in ("technologist", "pathologist", "admin", "supervisor")
+        built = role in ("technologist", "pathologist", "admin", "supervisor", "billing")
         assert (response.context["recent_clients"] is None) == built, role
 
 
@@ -366,7 +406,7 @@ def test_recent_organizations_panel_shows_the_newest_first_and_links_to_each(cli
     for number in range(10):
         Client.objects.create(name=f"Example Clinic {number:02}", account_number=f"EX{number:02}")
     newest = Client.objects.get(name="Example Clinic 09")
-    client.force_login(staff("dash-recent", "billing"))  # a role whose dashboard is not built
+    client.force_login(staff("dash-recent", "client_services"))
     response = client.get(reverse("dashboard"))
     recent = list(response.context["recent_clients"])
     assert len(recent) == 8 and recent[0] == newest
@@ -377,7 +417,45 @@ def test_recent_organizations_panel_shows_the_newest_first_and_links_to_each(cli
     assert "Example Clinic 01" not in html and "Example Clinic 00" not in html
     assert f'href="{reverse("clients:client-list")}"' in html  # All client organizations
     create = f'href="{reverse("clients:client-create")}"'.encode()
-    assert create not in response.content  # billing cannot add one
+    assert create in response.content
+
+
+def test_billing_keeps_announcements_and_hides_the_fallback_panels(client, staff, db):
+    from core.announcements import save_announcement
+    from core.models import Announcement
+
+    admin = staff("dash-announcement-admin", "admin")
+    save_announcement(
+        actor=admin,
+        instance=Announcement(
+            title="Synthetic service notice",
+            body="Sample body",
+            starts_at=timezone.now(),
+            show_to_staff=True,
+        ),
+    )
+    client.force_login(staff("dash-billing", "billing"))
+    response = client.get(reverse("dashboard"))
+    assert response.status_code == 200
+    assert response.context["figures"]
+    assert response.context["recent_clients"] is None
+    assert response.context["turnaround"] is None
+    assert b"Synthetic service notice" in response.content  # staff notices reach Billing too
+    assert f'href="{reverse("clients:client-create")}"'.encode() not in response.content
+
+
+def test_billing_uses_the_fallback_when_the_app_is_absent(client, staff, db):
+    from django.test import modify_settings
+
+    client.force_login(staff("dash-billing-fallback", "billing"))
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        response = client.get(reverse("dashboard"))
+    assert response.status_code == 200
+    assert response.context["dashboard"].key == "billing"
+    assert response.context["figures"] == []
+    assert response.context["recent_clients"] is not None
+    assert b"Recently added organizations" in response.content
+    assert f'href="{reverse("clients:client-create")}"'.encode() not in response.content
 
 
 def test_recent_panel_offers_creation_to_managers_and_an_empty_state(client, staff, db):

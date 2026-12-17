@@ -1,0 +1,113 @@
+{
+  "id": "animals-group-list",
+  "routes": [
+    "animal:group-list"
+  ],
+  "title": "Groups",
+  "purpose": "Find a group by client, premises, name or number.",
+  "summary": "Find a herd, flock, pen, tank, lot or other group and check which organization and premises it belongs to. Open the group by selecting its number.",
+  "tasks": [
+    {
+      "title": "Find a group",
+      "steps": [
+        "Enter its name, number, client or premises in [[Search]] and select [[Apply]].",
+        "Select the group number to check its details and history."
+      ]
+    },
+    {
+      "title": "Find one client’s active groups",
+      "steps": [
+        "Choose Active in [[Status]].",
+        "Open [[More filters]], choose the [[Client organization]] and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Record a group",
+      "steps": [
+        "Select [[New group]] and choose the client and premises together.",
+        "Enter the group name, kind and species, then select [[Create group]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read groups. Client services staff, Technologists, Laboratory supervisors and Administrators can create and edit them.",
+    "Each group has one species. To receive work on a group, choose its collection premises on the accession.",
+    "Record the numbers in the group, affected and dead on each accession. Those counts can differ from one submission to the next."
+  ],
+  "sections": [
+    {
+      "title": "Find and record groups",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches part of the group number, name, production class, premises name or organization name, ignoring capitals."
+        },
+        {
+          "label": "Status",
+          "description": "Show active, inactive or all groups."
+        },
+        {
+          "label": "Kind",
+          "description": "Herd, flock, pen, tank, lot or other."
+        },
+        {
+          "label": "More filters",
+          "description": "Choose one client organization or species, or both."
+        },
+        {
+          "label": "New group",
+          "description": "Opens the form to record a group at a client’s premises. Only staff who can keep groups see this action."
+        }
+      ]
+    },
+    {
+      "title": "Groups",
+      "items": [
+        {
+          "label": "Number",
+          "description": "The permanent number opens the group. Newest groups appear first."
+        },
+        {
+          "label": "Name",
+          "description": "The name or identifier the client uses."
+        },
+        {
+          "label": "Kind",
+          "description": "Herd, flock, pen, tank, lot or other."
+        },
+        {
+          "label": "Species",
+          "description": "The one species in this group."
+        },
+        {
+          "label": "Production class",
+          "description": "The client’s description, or a dash when none was given."
+        },
+        {
+          "label": "Client organization",
+          "description": "The client the group belongs to."
+        },
+        {
+          "label": "Premises",
+          "description": "The name of the group’s current site."
+        },
+        {
+          "label": "Status",
+          "description": "Active or inactive. To be offered at receipt the group, organization, species and premises must all be active."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "animals/record_urls.py",
+    "animals/group_views.py",
+    "animals/group_forms.py",
+    "animals/groups.py",
+    "animals/group_selectors.py",
+    "animals/group_lookups.py",
+    "animals/models.py",
+    "animals/permissions.py",
+    "animals/templates/animals/group_list.html",
+    "accessions/group_subjects.py"
+  ]
+}

@@ -158,9 +158,8 @@ def test_a_role_without_the_client_services_dashboard_sees_no_receipt_count(
     client, make_user, board, role
 ):
     client.force_login(make_user(f"other-{role}", role))
-    # Bench dashboard item (rule 26): the Technologist dashboard, which a Pathologist also sees,
-    # shows Specimens not decided yet, as the client services dashboard defines it.
-    expected = {"accessions.undecided"} if role in ("technologist", "pathologist") else set()
+    # The bench keeps Specimens not decided yet. Pathologists now have their own case queues.
+    expected = {"accessions.undecided"} if role == "technologist" else set()
     # Laboratory supervisor dashboard item (rule 26): Deviations without client consultation, as
     # the client services dashboard defines it, is at risk on the supervisor's dashboard.
     if role == "supervisor":
@@ -169,6 +168,7 @@ def test_a_role_without_the_client_services_dashboard_sees_no_receipt_count(
         response = client.get(DASHBOARD, {"view": view} if view else {})
         assert response.status_code == 200
         assert set(RECEIPT_FIGURES) & set(_by_key(response)) == expected, role
+        assert ("results.your_cases" in _by_key(response)) == (role == "pathologist")
 
 
 def test_oldest_dates_are_the_oldest_rows_of_the_list(client, make_user, board):

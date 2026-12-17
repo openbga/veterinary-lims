@@ -278,7 +278,9 @@ def test_a_specimen_may_be_rejected_once_its_orders_are_cancelled_or_were_never_
 @pytest.mark.django_db
 def test_an_order_is_never_deleted(order, cs):
     refused("DELETE FROM accessions_orderedtest WHERE id = %s", [order.pk], match="never deleted")
-    with pytest.raises(IntegrityError, match="never deleted"), transaction.atomic():
+    # An order's charges protect it before the delete reaches the database's refusal.
+    refusal = "never deleted|referenced through protected foreign keys"
+    with pytest.raises(IntegrityError, match=refusal), transaction.atomic():
         OrderedTest.objects.all().delete()
     cancel(cs, order)
     refused("DELETE FROM accessions_orderedtest WHERE id = %s", [order.pk], match="never deleted")

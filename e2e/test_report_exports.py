@@ -71,6 +71,15 @@ def test_staff_and_client_download_the_files_for_each_version(page: Page, demo, 
         assert payload["report"]["kind"] == version.kind
         rows = list(csv.DictReader(io.StringIO(exports[version.pk, "CSV"].decode("utf-8-sig"))))
         assert rows and {row["report_number"] for row in rows} == {version.code}
+        animals = {animal["place"]: animal for animal in payload["animals"]}
+        specimens = {specimen["code"]: specimen for specimen in payload["specimens"]}
+        for row in rows:
+            animal = animals[specimens[row["specimen"]]["animal"]]
+            assert (row["animal_place"], row["animal_number"], row["species"]) == (
+                str(animal["place"]),
+                animal["number"],
+                animal["species"],
+            )
 
     page.context.clear_cookies()
     sign_in(page, "demo_client", demo.password)
@@ -138,17 +147,52 @@ def test_a_different_client_cannot_request_report_data_by_address(page: Page, de
     assert not AccessRecord.objects.filter(kind="file").exists()
 
 
+@pytest.fixture
+def single_release_farm_submission(demo):
+    """Seed another NORTH submission for just this test. The amended example keeps both copies."""
+    from accessions.services import receive_accession
+    from accounts.models import User
+    from reports import seed
+
+    farm = accession_named("DF-0912")
+    desk = User.objects.get(username=seed.DESK)
+    entrant = User.objects.get(username=seed.ENTRANT)
+    reviewer = User.objects.get(username=seed.PATHOLOGIST)
+    submission = receive_accession(
+        actor=desk,
+        submitter_id=farm.submitter_id,
+        submitter_site=farm.submitter_site,
+        client_reference="DF-SINGLE",
+        purpose=farm.purpose,
+        collected_on=farm.collected_on,
+        received_at=farm.received_at,
+        route=farm.route,
+        history="Separate demonstration submission for a single preliminary release.",
+        animals=[farm.subjects.get().animal],
+    )
+    serum = seed._specimen(entrant, submission, "SERUM")
+    feces = seed._specimen(entrant, submission, "FECES")
+    order = seed._order(desk, serum, "BVDV-PCR")
+    seed._order(desk, feces, "FEC-FLOT")
+    seed._finish(order, seed.BVDV, entrant, reviewer)
+    seed._release(reviewer, submission)
+    return submission
+
+
 def test_single_version_actions_are_unclipped_and_return_keyboard_focus(
-    page: Page, demo, view: View
+    page: Page, demo, view: View, single_release_farm_submission
 ):
     from django.urls import reverse
 
-    dairy = accession_named("DF-0912")
+    dairy = single_release_farm_submission
     [version] = versions_of(dairy)
     sign_in(page, "demo_client_farm", demo.password)
     page.goto(reverse("portal_reports:accession", kwargs={"pk": dairy.pk}))
     table = page.get_by_role("table", name="Report versions")
-    actions = table.get_by_role("button", name="Actions", exact=True)
+    row = table.get_by_role("row").filter(
+        has=page.get_by_role("rowheader", name=version.code, exact=True)
+    )
+    actions = row.get_by_role("button", name="Actions", exact=True)
     links = {
         label: table.get_by_role("link", name=f"{label} of {version.code}", exact=True)
         for label in FORMATS

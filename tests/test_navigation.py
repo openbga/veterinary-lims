@@ -21,7 +21,7 @@ from django.urls.resolvers import URLResolver
 from django.views.defaults import bad_request
 
 from accounts.models import User
-from clients.models import Client
+from clients.models import Client, ClientContact, PortalAccess, Responsibility
 from core.templatetags.navigation import (
     ACCOUNT_ROUTES,
     ITEMS,
@@ -56,11 +56,17 @@ ENTRANCE_ROUTES = {
 
 # Not pages: POST-only actions that redirect, and downloads, PDFs, archives and probes.
 NON_PAGE_ROUTES = {
+    "assistants:mcp",
+    "assistants:token",
+    "assistants:protected",
+    "assistants:authorization-server",
+    "assistants:disconnect",
     "announcement-withdraw",
     "lab-logo-remove",
     "lab-logo-image",
     "lab-certificate-remove",
     "terminology:map-import-template",
+    "catalog:csv-file",
     "health",
     "lookup",
     "preference",
@@ -82,9 +88,16 @@ NON_PAGE_ROUTES = {
     "reports:version-pdf",
     "reports:version-json",
     "reports:version-csv",
+    "custody:pdf",
+    "billing:invoice-pdf",
+    "billing:invoice-csv",
     "portal_reports:pdf",
     "portal_reports:json",
     "portal_reports:csv",
+    # Submission requests: frozen printable requisitions
+    "submissions:pdf",
+    "portal_submissions:pdf",
+    "portal_billing:pdf",
 }
 
 # Items whose label is not the title (h1) of the page they open, with the title expected. The
@@ -117,12 +130,39 @@ def admin_user(staff):
 
 @pytest.fixture
 def client_user(db):
-    return User.objects.create_user(
+    user = User.objects.create_user(
         "nav-client",
         "nav-client@example.invalid",
         "test-password-729!",
         client=Client.objects.create(name="Example Clinic"),
     )
+    # Access in force: New request opens only for an account that may send requests.
+    PortalAccess.objects.create(user=user, client=user.client, whole_organization=True)
+    return user
+
+
+@pytest.fixture
+def item_reader(admin_user, client_user):
+    """Only the Invoices destination needs a linked Billing contact."""
+    user = User.objects.create_user(
+        "nav-invoices", "nav-invoices@example.invalid", client=client_user.client
+    )
+    contact = ClientContact.objects.create(
+        client=user.client,
+        name="Example contact",
+        email=user.email,
+        responsibilities=[Responsibility.BILLING],
+    )
+    PortalAccess.objects.create(
+        user=user, client=user.client, whole_organization=True, contact=contact
+    )
+
+    def reader(key):
+        if key == "portal-invoices":
+            return user
+        return client_user if key in PORTAL_KEYS else admin_user
+
+    return reader
 
 
 def route_names(resolver=None, namespace=None):
@@ -225,11 +265,13 @@ COMMON_MENU = {
     "dashboard",
     "clients",
     "animals",
+    "groups",
     "accessions",
     "specimens",
     "worklists",
     "turnaround",
     "result-entry",
+    "critical-results",
     "species",
     "sections",
     "specimen-types",
@@ -240,17 +282,29 @@ COMMON_MENU = {
     "code-maps",
     "reference-intervals",
     "rejection-reasons",
+    "send-outs",
+    "referral-laboratories",
     "external-identifiers",
     "external-systems",
     "lab-profile",
     "scan",
 }
 ROLE_MENUS = {
-    "supervisor": COMMON_MENU | {"label-size"},
-    "technologist": COMMON_MENU,
-    "pathologist": COMMON_MENU,
-    "client_services": COMMON_MENU,
-    "billing": COMMON_MENU,
+    "supervisor": COMMON_MENU
+    | {
+        "label-size",
+        "catalog-csv",
+        "notification-records",
+        "reportable-conditions",
+        "submissions",
+        "specimen-retention",
+        "pathology-cases",
+        "report-deliveries",
+    },
+    "technologist": COMMON_MENU | {"specimen-retention"},
+    "pathologist": COMMON_MENU | {"my-snippets", "pathology-cases"},
+    "client_services": COMMON_MENU | {"submissions", "report-deliveries"},
+    "billing": COMMON_MENU | {"price-lists", "charges", "invoices"},
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.
     "admin": STAFF_KEYS - {"accounts-roles", "result-review"},
 }
@@ -364,14 +418,16 @@ def test_staff_menu_respects_account_boundaries(staff, kind):
     assert links == ([reverse("admin:index")] if kind == "owner" else [])
 
 
-def test_pages_without_arguments_mark_their_declared_item(client, admin_user, client_user):
+def test_pages_without_arguments_mark_their_declared_item(client, item_reader, client_user):
     rendered = 0
     for name, key in ROUTE_ITEMS.items():
         url = no_argument_url(name) if not name.startswith("admin:") else None
         if url is None:
             continue  # needs a record: covered by the declaration test above
+        if name == "accessions:bulk-receive":
+            url = reverse(name, query={"submitter": client_user.client_id})
         portal = key in PORTAL_KEYS
-        client.force_login(client_user if portal else admin_user)
+        client.force_login(item_reader(key))
         response = client.get(url)
         assert response.status_code == 200, (name, response.status_code)
         current = portal_current(response) if portal else sidebar_current(response)
@@ -380,12 +436,12 @@ def test_pages_without_arguments_mark_their_declared_item(client, admin_user, cl
     assert rendered >= 8  # every list, overview and create form; fewer means routes went missing
 
 
-def test_item_labels_equal_their_page_titles(client, admin_user, client_user):
+def test_item_labels_equal_their_page_titles(client, item_reader):
     problems = []
     for item in STAFF_NAV + PORTAL_NAV:
         if item.url_name.startswith("admin:"):
             continue
-        client.force_login(client_user if item.key in PORTAL_KEYS else admin_user)
+        client.force_login(item_reader(item.key))
         title = heading(client.get(reverse(item.url_name)))
         expected = TITLE_MISMATCHES.get(item.key, item.label)
         if title != expected:

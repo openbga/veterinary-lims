@@ -18,7 +18,12 @@ SALT = "reports.release.shown"
 def claim_text(accession_id, claim):
     """The signed text of `claim` (a ReleaseClaim) for the accession with this id."""
     return signing.dumps(
-        {"accession": accession_id, "content": claim.content_sha256, "versions": claim.versions},
+        {
+            "accession": accession_id,
+            "content": claim.content_sha256,
+            "versions": claim.versions,
+            "recipients": claim.recipients,
+        },
         salt=SALT,
     )
 
@@ -34,9 +39,10 @@ def parse_claim(text, accession_id):
     if not isinstance(found, dict) or found.get("accession") != accession_id:
         return None
     content, versions = found.get("content"), found.get("versions")
-    if type(content) is not str or type(versions) is not int:
+    recipients = found.get("recipients", "")
+    if type(content) is not str or type(versions) is not int or type(recipients) is not str:
         return None
-    return ReleaseClaim(content, versions)
+    return ReleaseClaim(content, versions, recipients)
 
 
 class ReleaseForm(StyledForm, forms.Form):

@@ -1,0 +1,65 @@
+{
+  "id": "custody-handover",
+  "routes": ["custody:handover"],
+  "title": "Correct handover",
+  "purpose": "Correct the name of the person who received one transfer and handed over the next.",
+  "summary": "Fix a name that two consecutive transfers share, such as a misspelled recipient. Each transfer gets a signed correction with the same reason. The originals stay in the history.",
+  "tasks": [
+    {
+      "title": "Correct a shared name",
+      "steps": [
+        "Check the specimen, the current name and the two transfers it links.",
+        "Enter the [[Corrected name]] and the [[Reason for correction]] without personal details.",
+        "Enter [[Your password]] and choose [[Sign both corrections]]."
+      ]
+    },
+    {
+      "title": "Change another detail",
+      "steps": [
+        "To change a time, seal reference or another party, choose [[Cancel]] and use [[Correct transfer]] on the custody record."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "One password entry signs both corrections. Each correction has its own signature and checksum, and the history shows which entries were corrected together.",
+    "The last transfer has no following transfer. Use Correct transfer to change its recipient.",
+    "If someone changes the record, reopen it to compare the new details. A refused form keeps your typing except the password."
+  ],
+  "sections": [
+    {
+      "title": "Handover",
+      "items": [
+        {"label": "Specimen", "description": "The fixed identifier of the specimen on the legal case."},
+        {"label": "Current name", "description": "The recipient of this transfer as currently recorded. The following transfer names the same person as handing over."},
+        {"label": "Received", "description": "The transfer number, the person who handed it over and the entry number of the current entry being corrected."},
+        {"label": "Handed over", "description": "The following transfer, its recipient and the entry number of its current entry. Only the current entry of a transfer can be corrected."},
+        {"label": "Corrected name", "description": "Required, up to 160 characters on a single line. It replaces the recipient of this transfer and the person handing over the next one. It must differ from the current name, from the person who handed over this transfer and from the recipient of the next."},
+        {"label": "Reason for correction", "description": "Required, up to 1,000 characters. Explain why the name is being replaced. Both corrections keep the same reason in the signed history."}
+      ]
+    },
+    {
+      "title": "Signature",
+      "items": [
+        {"label": "Your password", "description": "Required each time, even if you just confirmed your identity. You need a usable password on your account. An incorrect password counts toward the sign-in limits."},
+        {"label": "Sign both corrections", "description": "Client services staff, Laboratory supervisors and Administrators can sign. Adds two numbered entries in one step: a correction of this transfer's recipient, then a correction of the next transfer's giver. Times, seal references and the other parties stay as signed. Nothing is saved unless both are. The form returns to the custody record."},
+        {"label": "Cancel", "description": "Returns to the custody record without signing."}
+      ]
+    },
+    {
+      "title": "When the form cannot be sent",
+      "items": [
+        {"label": "Last transfer", "description": "The entry belongs to the specimen's last transfer, so no other transfer names its recipient. Use Correct transfer instead."},
+        {"label": "Already corrected", "description": "A later entry replaced this one. Open the current entry from the custody record."},
+        {"label": "Cancelled accession", "description": "The custody record of a cancelled accession is read-only."},
+        {"label": "Changed record", "description": "Someone signed another entry or changed the accession or specimen after you opened the form. Reopen the record and compare the current details."},
+        {"label": "No password", "description": "An account without a usable password cannot sign custody entries."}
+      ]
+    }
+  ],
+  "sources": [
+    "custody/urls.py", "custody/views.py", "custody/forms.py", "custody/services.py",
+    "custody/chain.py", "custody/models.py", "custody/templates/custody/handover.html",
+    "custody/migrations/0001_legal_cases.py", "accessions/specimen_permissions.py",
+    "accounts/confirmation.py", "core/signoffs.py", "custody/tests/test_custody.py"
+  ]
+}

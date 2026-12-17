@@ -37,6 +37,12 @@ JOBS = (
         "accounts.kept.remove_expired",
     ),
     Job(
+        "close_indicators",
+        "Close monthly indicators",
+        "Saves each completed month's laboratory figures and the records behind them once.",
+        "indicators.services.close_months",
+    ),
+    Job(
         "dispatch_exports",
         "Hand off report exports",
         "Makes queued report files available to administrators here and retries failed attempts.",
@@ -48,6 +54,7 @@ JOBS_BY_NAME = {job.name: job for job in JOBS}
 # topic -> dotted path of `prepare(notice) -> outbox.Prepared | None` (None: no longer applies).
 NOTICE_TOPICS = {
     "accounts.security": "accounts.security_notices.prepare_security_notice",
+    "reports.release": "reports.notices.prepare",
 }
 
 

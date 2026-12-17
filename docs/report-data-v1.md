@@ -10,6 +10,12 @@ the same version produces the same bytes after a correction or a subsequent rele
 For example, `26-000123-R1.json` and `26-000123-R1-results.csv` still describe R1 after
 R2 is released. Arrays and rows follow the order recorded at release.
 
+The version 1 JSON below describes ordinary releases without pictures. An [amended report](report-data-v2.md)
+without pictures uses version 2. A [report with pictures](report-data-v5.md) uses version 5
+and carries their captions. A [reviewed case](report-data-v7.md) uses version 7, including
+when it has pictures. All versions use the same results CSV columns. A later amendment leaves
+earlier files in their original formats.
+
 ## JSON copy
 
 The UTF-8 attachment has media type `application/json` and a top-level `schema` of
@@ -36,15 +42,27 @@ use JSON integers. Result fields are text so a qualifier, trailing zeros, a choi
 label, a multiline observation or a **Not done** explanation retains its exact wording.
 The data contains report identifiers as printed.
 
+For a reviewed culture finding, `value` holds **Growth** or **No growth**. On a Growth
+line, `note` keeps the numbered references, amounts and supplied identifications as printed.
+A missing identification appears as **Identification pending**. The CSV keeps this wording
+in the same result line's `note` column. This applies to both JSON versions.
+
+For a signed narrative, JSON `value` and CSV `result` contain the printed headings and text,
+with each diagnosis on its own line. **Diagnosis only** omits both descriptions and the
+narrative comment. The separate test `comment` is unchanged. The name and time at sign-out
+appear in `reviewed_by` and `reviewed_at`.
+
 ## Results CSV
 
 The attachment has media type `text/csv; charset=utf-8`. It starts with a UTF-8 byte order
-mark, then a header and one row per component of a reviewed test. A version with no
+mark, then a header and one row per component of a reviewed test. Each signed case summary
+adds one row. A version with no
 reviewed results has the header alone. Columns appear in this order.
 
 | Columns | Contents |
 | --- | --- |
 | `report_number`, `version`, `kind`, `released_at`, `accession_number` | Frozen report and submission identifiers and release details. |
+| `animal_place`, `animal_number`, `animal_name`, `species` | The specimen's animal as the report's Animals table prints it: its place (the JSON `animals[].place`), its printed identifier, name and species. |
 | `specimen`, `specimen_type`, `collected_on`, `received_at`, `parent_specimen` | Specimen details and, for a derived specimen, the parent specimen code. |
 | `panel_code`, `panel_name`, `test_code`, `test_name` | Test details and the panel it was ordered from, if any. |
 | `component_code`, `component_name`, `result`, `unit`, `reference_interval`, `flag`, `note`, `demonstration` | The reported component result and its remarks. The demonstration marker is `true` or `false`. |

@@ -18,6 +18,17 @@ from core.page_docs import (
 # Each exclusion is deliberately named: a newly mounted page must acquire help.
 # Actions/downloads are explained on their invoking page, not a second endpoint.
 NON_PAGE_ROUTES = {
+    "assistants:mcp": "Model Context Protocol server address for assistants (JSON-RPC over POST)",
+    "assistants:token": "OAuth token address for assistants (JSON)",
+    "assistants:protected": "OAuth protected resource metadata for assistants (JSON)",
+    "assistants:authorization-server": "OAuth authorization server metadata (JSON)",
+    "assistants:disconnect": "POST-only End connection on Assistant connections",
+    "submissions:pdf": "Requisition download on the staff submission request page",
+    "portal_submissions:pdf": "Requisition download on the portal request page",
+    "custody:pdf": "Private PDF download explained on the custody record",
+    "portal_billing:pdf": "Private PDF download explained on the portal Invoices page",
+    "billing:invoice-csv": "Accounting CSV download, explained on Export accounting CSV",
+    "billing:invoice-pdf": "Stored invoice or credit note PDF, explained on the issued document",
     "attachments:download": "Binary file download of a stored file; the pages that list files "
     "explain it",
     "health": "JSON process health probe",
@@ -48,6 +59,7 @@ NON_PAGE_ROUTES = {
     "lab-logo-remove": "POST action on the laboratory profile",
     "lab-logo-image": "Logo image previewed on the laboratory profile",
     "lab-certificate-remove": "POST action on the laboratory profile",
+    "catalog:csv-file": "CSV starters and complete exports explained on Catalog CSV files",
     "terminology:map-import-template": "CSV download of a blank import file; the import page "
     "explains it",
     "exports:download": "Private JSON file of a local handoff, explained on the dispatch",

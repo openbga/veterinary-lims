@@ -4,8 +4,8 @@
     "portal_reports:accession"
   ],
   "title": "Submission",
-  "purpose": "Find and download every released report version of one submission.",
-  "summary": "One submission the laboratory received from your organization. Find its details and download any released report version as PDF, JSON or CSV.",
+  "purpose": "Find and download the released report versions of one submission available to your account.",
+  "summary": "Find this submission’s details and download any released report version available to you as PDF, JSON or CSV. Shared with you means another organization submitted the work.",
   "tasks": [
     {
       "title": "Open the current report",
@@ -28,8 +28,9 @@
     }
   ],
   "good_to_know": [
-    "A preliminary report is released while some tests are not finished; the final report replaces it once all are.",
-    "A replaced version says which version replaced it. Use the current one.",
+    "A preliminary report means a test, specimen decision, identification or case summary was pending at release. Earlier versions remain available.",
+    "An amended report corrects a previous version. Open its PDF or JSON for the reason and what changed. If work remains, the amended report is still preliminary.",
+    "The [[Current]] report is the newest version available to you. For a shared report, your list can omit earlier versions.",
     "Downloading the current PDF, JSON or CSV clears it from New reports for your account. The laboratory records each download.",
     "A submission the laboratory cancelled has no report: the page says it was cancelled."
   ],
@@ -43,7 +44,7 @@
         },
         {
           "label": "Kind",
-          "description": "Preliminary or Final."
+          "description": "Preliminary or Final. Amended (preliminary) and Amended (final) identify a correction to an earlier release. Identification pending means the report includes a finding without an identification. Look for a newer version for any later update."
         },
         {
           "label": "Released",
@@ -51,7 +52,7 @@
         },
         {
           "label": "Status",
-          "description": "Current, or Replaced by the version named."
+          "description": "Current marks the latest version available to you. Replaced names the next version you may read."
         },
         {
           "label": "PDF",
@@ -59,7 +60,7 @@
         },
         {
           "label": "Open report",
-          "description": "Downloads the current version's PDF. This button appears after the laboratory releases a report."
+          "description": "Downloads the current version's PDF. This button appears after the laboratory releases a report. Open the PDF to see any pictures and captions released with the report."
         },
         {
           "label": "Actions",
@@ -67,11 +68,15 @@
         },
         {
           "label": "JSON",
-          "description": "Downloads the selected version's frozen report details. It includes results for reviewed tests and the names and status of pending or cancelled tests."
+          "description": "Downloads the selected version's frozen report details. It includes results for reviewed tests and the names and status of pending or cancelled tests. A correction includes the earlier report number, reason and changed items. If the PDF contains pictures, the JSON includes their captions only."
         },
         {
           "label": "CSV",
-          "description": "Downloads one row per reviewed result line for the selected version. A version with no reviewed result lines has only the column headings."
+          "description": "Downloads one row per reviewed result line and one for each signed case summary for the selected version. Each row names its animal (place, number, name and species) and specimen as the report prints them. A version with no reviewed result lines has only the column headings. Pictures and captions are omitted."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -79,23 +84,25 @@
       "title": "Submission",
       "items": [
         {
-          "label": "Accession number, Your reference, Submitting site",
-          "description": "As the laboratory recorded them on receipt."
+          "label": "Accession number, Client reference, Submitting site",
+          "description": "The laboratory’s number, the submitter’s reference and the site that sent the work. Once there is a report, details come from the latest version you may read."
         },
         {
           "label": "Collected and Received",
           "description": "The collection date and when the laboratory received the submission."
         },
         {
-          "label": "Animals",
-          "description": "The animals of the submission, with their species."
+          "label": "Animals and groups",
+          "description": "The animals or group on the submission, with their species. The group name and number are those recorded at receipt."
         }
       ]
     },
     {
       "title": "Who sees what",
       "paragraphs": [
-        "Only client portal accounts that may see the submission: its organization's accounts with access to the whole organization or to the site it was sent from. Any other address answers as not found."
+        "You can follow submissions from your whole organization or the sites the laboratory has given you access to.",
+        "Shared with you marks a report submitted by another organization. You can read only the versions the laboratory shared. You need current access to the whole recipient organization or the recipient site named on the copy. Without a named site, only whole-organization access applies. If the laboratory named a contact, your account must also be linked to that contact.",
+        "When sharing ends, the affected copies disappear unless you have another way to read them. Adding the same recipient again covers future releases only. If you cannot find a report you expect, ask the laboratory."
       ]
     }
   ],
@@ -104,6 +111,14 @@
     "reports/selectors.py",
     "reports/templates/reports/portal/accession.html",
     "reports/downloads.py",
-    "reports/report_data.py"
+    "reports/report_data.py",
+    "reports/tests/test_culture_findings.py",
+    "reports/pdf.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py",
+    "reports/portal.py",
+    "reports/recipients.py",
+    "reports/tests/test_report_deliveries.py"
   ]
 }

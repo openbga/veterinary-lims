@@ -1,0 +1,41 @@
+{% extends layout %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section=list_title section_url=list_url current=submission.number %}{% endblock %}
+{% block page_meta %}
+{% page_meta %}
+  <li>{% include "submissions/_status.html" with receipt=receipt only %}</li>
+  <li>{{ submission.organization }}</li>
+  {% if submission.site_name %}<li>{{ submission.site_name }}</li>{% endif %}
+  <li><time datetime="{{ submission.submitted_at|date:'c' }}">{{ submission.submitted_at|date:"Y-m-d H:i T" }}</time></li>
+{% endpage_meta %}
+{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url pdf_route submission.pk %}">{% icon name="printer" %}Print requisition <span class="visually-hidden"> (PDF)</span></a>
+{% if not portal and not receipt %}<a class="btn btn-primary" href="{% url 'submissions:receive' submission.pk %}">Receive request</a>{% endif %}
+{% endblock %}
+{% block content %}
+{% record_layout %}
+  {% fill lead %}
+    {% panel title="Request details" %}
+      <dl class="vr-facts">
+        {% fact label="Submitted by" value=submission.sender %}
+        {% fact label="Reference" value=submission.reference %}
+        {% fact label="Collection date" value=submission.declaration.collected_on %}
+        {% if accession %}{% fact label="Accession" %}<a class="vr-id" href="{% if portal %}{% url 'portal_reports:accession' accession.pk %}{% else %}{% url 'accessions:detail' accession.pk %}{% endif %}">{{ accession.number }}</a>{% endfact %}{% endif %}
+      </dl>
+    {% endpanel %}
+  {% endfill %}
+  {% include "submissions/_animals.html" with heading="As submitted" heading_id="declared-animals" animals=submission.declaration.animals only %}
+  {% if receipt and not portal %}
+    {% include "submissions/_animals.html" with heading="At receipt" heading_id="received-animals" animals=receipt.actual.animals only %}
+  {% endif %}
+  {% history_panel events=submission %}
+    {% history_item title="Request submitted" at=submission.submitted_at detail=submission.sender %}
+    {% if receipt %}
+      {% if portal %}{% history_item title="Received by the laboratory" at=receipt.received_at %}
+      {% else %}{% history_item title="Accession opened" at=receipt.received_at detail=receipt.receiver changes=receipt.differences reason=receipt.reason %}{% endif %}
+    {% endif %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=submission.number %}{% endblock %}

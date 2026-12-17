@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% notice tone="danger" blocking=True %}{{ message }}{% endnotice %}
+{% endblock %}
