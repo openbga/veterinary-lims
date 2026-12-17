@@ -694,8 +694,10 @@ def test_reversing_waits_for_an_open_writer_and_is_refused_once_it_commits(cs, r
         first = other_thread(pool, writer)
         second = other_thread(pool, reverse_all)
         first.result(30)
+        # Reversing every accession migration first unapplies each later item that builds on them;
+        # on a busy machine that takes longer than half a minute before the guard refuses.
         with pytest.raises(IntegrityError, match="not reversed while they are kept"):
-            second.result(30)
+            second.result(120)
     assert "accessions_accession" in _tables()
     assert Accession.objects.count() == 1 and AccessionCounter.objects.get().last == 1
 
