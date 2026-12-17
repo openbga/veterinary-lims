@@ -84,6 +84,9 @@ ANIMAL_GROUPS = ("animals", "0006_animal_groups")
 # The group subjects item (0052) follows 0051 and animals 0006; 0060 merges it with 0059.
 GROUPS = ("accessions", "0052_group_subjects")
 GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
+# The many animals item (0053) follows the group subjects item; 0061 merges it with 0060.
+MANY = ("accessions", "0053_many_animals")
+MANY_MERGE = ("accessions", "0061_merge_0053_many_animals_0060_merge")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
@@ -218,6 +221,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ORDERS_MERGE,
         GROUPS,
         GROUPS_MERGE,
+        MANY,
+        MANY_MERGE,
         ANIMAL_GROUPS,
         ACCOUNTS,
         RESULTS,
@@ -268,6 +273,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
     assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
     assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
+    receipt_tables = {"accessions_bulkreceipt", "accessions_bulkrow"}
+    assert receipt_tables.isdisjoint(connection.introspection.table_names())
     with connection.cursor() as cursor:
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
         names = {c.name for c in columns}
@@ -304,6 +311,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
+    assert receipt_tables <= set(connection.introspection.table_names())
+    assert {parent.key for parent in graph.node_map[MANY_MERGE].parents} == {MANY, GROUPS_MERGE}
+    assert {parent.key for parent in graph.node_map[MANY].parents} == {GROUPS}
     assert {AMEND, ACCESSIONS_FORMS} == {
         node.key for node in graph.node_map[ACCESSIONS_LEAF].parents
     }
@@ -322,6 +332,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             ORDERS_MERGE,
             GROUPS,
             GROUPS_MERGE,
+            MANY,
+            MANY_MERGE,
         ],
         [ANIMAL_GROUPS],
         [ACCOUNTS],

@@ -297,6 +297,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from django.utils import timezone
+    from test_bulk_animals import example_column
     from test_necropsy_cases import GROSS, case_orders
 
     from accessions.models import Accession
@@ -466,6 +467,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "catalog:choice-value-edit", args=[choices.pk, choices.values.first().pk]
         ),
         "accessions:receive": reverse("accessions:receive"),
+        "accessions:bulk-receive": reverse(
+            "accessions:bulk-receive", query={"submitter": client.pk}
+        ),
         "submissions:receive": reverse("submissions:receive", args=[Submission.objects.get().pk]),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:official-form": reverse("accessions:official-form", args=[accession.pk]),
@@ -517,6 +521,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "results:snippet-edit": reverse("results:snippet-edit", args=[snippet.pk]),
         "results:snippet-retire": reverse("results:snippet-retire", args=[snippet.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
+        "results:bulk-entry": example_column(client, species),
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:file-add": reverse("results:file-add", args=[order.pk]),
         "results:image-edit": reverse("results:image-edit", args=[order.pk, image.file_id]),

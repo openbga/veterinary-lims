@@ -51,7 +51,7 @@ from core.audit import record_event, snapshot
 from core.constraints import save_unique
 from jobs.locks import share_lock
 
-from .add_ons import check_receipt_correction
+from .add_ons import check_receipt_correction, final_released
 from .animal_records import (
     DuplicateIdentifier,
     hold_animal_identifiers,
@@ -111,7 +111,7 @@ REPORT_RELEASED = (
     "A report of this accession is released: an accession is cancelled only before its first "
     "report version. Nothing was changed."
 )
-GROUP_COUNTS_RELEASED = "A report has been released. Group counts are locked in this form."
+GROUP_COUNTS_RELEASED = "A final report has been released. Group counts are locked in this form."
 
 ALREADY_CANCELLED = "This accession is already cancelled."
 NO_ANIMALS = "Choose at least one animal or group, or record a new animal."
@@ -579,6 +579,7 @@ def receive_accession(
     submitter_id,
     animals=(),
     new_animals=(),
+    animal_order=None,
     group=None,
     group_shown=None,
     group_counts=None,
@@ -597,6 +598,8 @@ def receive_accession(
     official form names its test ID and revision and either an existing animal ID or the
     zero-based position of a new animal. Returns the accession.
 
+    `animal_order` may interleave existing and new animals in submission order. It lists
+    zero-based positions in the distinct chosen animals followed by the new animals, once each.
     `received_by` defaults to the acting account and `received_at` to now. A new animal's
     refusal raises NewAnimalError naming it. An identifier another animal of its organization
     holds raises animals.services.DuplicateIdentifier, with `index` (the new animal, from 0) and
@@ -611,6 +614,13 @@ def receive_accession(
     submitter_id = _key(submitter_id, "submitter", Client)
     chosen = list(dict.fromkeys(_key(animal, "animals", Animal) for animal in animals))
     rows = _new_animal_rows(new_animals)
+    positions = range(len(chosen) + len(rows))
+    if animal_order is not None:
+        if not isinstance(animal_order, (list, tuple)) or sorted(
+            _whole(index, "animals") for index in animal_order
+        ) != list(positions):
+            raise ValidationError({"animals": "List each animal once in submission order."})
+        positions = tuple(animal_order)
     group_id = _key(group, "group", AnimalGroup) if group is not None else None
     if group_id is None and (group_shown is not None or group_counts is not None):
         raise ValidationError({"group": GROUP_REQUIRED})
@@ -670,7 +680,9 @@ def receive_accession(
                 )
             recorded.append(animal)
         subjects = []
-        for sequence, animal in enumerate([*existing, *recorded], start=1):
+        animals = [*existing, *recorded]
+        for sequence, position in enumerate(positions, start=1):
+            animal = animals[position]
             subject = Subject(accession=accession, sequence=sequence, animal=animal)
             subject.copy_basis(animal)
             subject.age_at_collection(accession.collected_on)
@@ -752,8 +764,8 @@ def correct_accession(
     """Correct an accession's details (DETAIL_FIELDS) with a reason. The number, the submitting
     organization and the animals never change; a corrected collection date works each animal's
     age again from the basis copied at receipt. A newly chosen collection premises needs
-    `premises_shown`, as on receipt. Group counts can change here until the first report is
-    released. The history keeps every earlier value, except
+    `premises_shown`, as on receipt. Group counts can change here, with the reason, until a final
+    report is released. The history keeps every earlier value, except
     the licence number and the owner's name, of which it records that they changed."""
     require_receiver(actor)  # who asks, before the reason and before anything is locked
     reason = _reason(reason)
@@ -810,7 +822,8 @@ def correct_accession(
                 raise ValidationError(GROUP_REQUIRED)
             supplied = check_group_counts(group_counts)
             if supplied != counts_of(group):
-                if locked.is_reported:
+                # Read under the accession's lock, which a release takes too.
+                if final_released(locked):
                     raise ValidationError(GROUP_COUNTS_RELEASED)
                 counts = supplied
         if counts is None and _compared(accession) == compared:

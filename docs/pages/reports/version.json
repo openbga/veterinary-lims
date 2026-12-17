@@ -111,6 +111,12 @@
       ]
     },
     {
+      "title": "Results by animal",
+      "paragraphs": [
+        "For animals received together from a list, each row shows the original reference and specimen with the animal’s results. Pending tests have no values. The report lists later specimens and any reassigned specimens separately with their current animal."
+      ]
+    },
+    {
       "title": "Official paperwork",
       "items": [
         {
@@ -172,6 +178,7 @@
     "results/cases.py",
     "reports/case_records.py",
     "referrals/evidence.py",
-    "referrals/services.py"
+    "referrals/services.py",
+    "reports/bulk.py"
   ]
 }

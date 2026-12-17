@@ -17,6 +17,7 @@ from accessions.tests.test_check_derived_upgrade_from_main import (
     CUSTODY,
     EMPTY_CUSTODY,
     EMPTY_DELIVERY_TABLES,
+    EMPTY_RECEIPT_TABLES,
     EMPTY_RETENTION,
     EMPTY_SUBMISSION_TABLES,
     RETENTION,
@@ -84,7 +85,11 @@ ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
 ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 # The group subjects item (accessions 0052) joins them in 0060.
 GROUPS = ("accessions", "0052_group_subjects")
+ANIMAL_GROUPS = ("animals", "0006_animal_groups")
 GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
+# The many animals item (0053) follows the group subjects item; 0061 merges it with 0060.
+MANY = ("accessions", "0053_many_animals")
+MANY_MERGE = ("accessions", "0061_merge_0053_many_animals_0060_merge")
 # The group subjects item lets the database accept a count correction (reports 0021).
 GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 # The titre, calculation, critical limit and culture list items, reversed with catalog 0008, and
@@ -143,6 +148,7 @@ UPGRADE_TABLES = {
     "billing_readiness": 0,
     "billing_reversal": 0,
     **EMPTY_DELIVERY_TABLES,
+    **EMPTY_RECEIPT_TABLES,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
     **EMPTY_SUBMISSION_TABLES,
@@ -255,6 +261,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     before_counts = table_counts()
     assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
     assert EMPTY_CUSTODY.keys().isdisjoint(before_counts)
+    assert EMPTY_RECEIPT_TABLES.keys().isdisjoint(before_counts)
     assert all(before_rows.values())
     old_versions = old.get_model("reports.ReportVersion")
     assert {"preliminary", "final"} <= set(old_versions.objects.values_list("kind", flat=True))
@@ -263,7 +270,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [GROUPS_MERGE]
+    assert graph.leaf_nodes("accessions") == [MANY_MERGE]
+    assert {parent.key for parent in graph.node_map[MANY_MERGE].parents} == {MANY, GROUPS_MERGE}
+    assert {parent.key for parent in graph.node_map[MANY].parents} == {GROUPS}
     assert graph.leaf_nodes("reports") == [GROUP_COUNTS]
     assert {parent.key for parent in graph.node_map[GROUP_COUNTS].parents} == {
         DELIVERIES_MERGE,
@@ -318,7 +327,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
     assert {parent.key for parent in graph.node_map[GROUPS].parents} == {
         AFTER,
-        ("animals", "0006_animal_groups"),
+        ANIMAL_GROUPS,
     }
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
@@ -345,6 +354,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             ORDERS_MERGE,
             GROUPS,
             GROUPS_MERGE,
+            MANY,
+            MANY_MERGE,
             # Billing's leaf sorts before the catalog's and needs the add-on tests item.
             JOBS,
             NOTICES,
@@ -404,7 +415,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         IntegrityError, match="Accession records or their history exist.*manage.py migrate"
     ):
         _reverse()
-    assert AFTER in MigrationExecutor(connection).loader.applied_migrations
+    assert {AFTER, GROUPS, MANY} <= set(MigrationExecutor(connection).loader.applied_migrations)
     assert _index() == index
     assert rows(*models) == before_rows
     # The empty submissions, retention and custody apps came down before the accession guard

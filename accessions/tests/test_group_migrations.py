@@ -4,6 +4,7 @@ import pytest
 from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 
+from accessions.bulk_models import BulkReceipt, BulkRow
 from accessions.models import Subject
 from accessions.tests.migration_helpers import subject_at_specimen_schema
 from animals.models import AnimalGroup
@@ -14,6 +15,7 @@ PREVIOUS = [
     ("accessions", "0059_merge_0053_add_on_tests_0058_merge"),
     ("animals", "0005_species_and_breed_keep_their_ids"),
 ]
+MANY = ("accessions", "0053_many_animals")
 GROUPS = [("accessions", "0052_group_subjects"), ("animals", "0006_animal_groups")]
 
 
@@ -39,7 +41,13 @@ def test_0051_subjects_keep_every_original_column_and_constraint(cs, rex):
         for invalid in ({"kind": "group"}, {"sex": ""}, {"animal": None}):
             with pytest.raises(IntegrityError), transaction.atomic():
                 old.objects.filter(pk=original.pk).update(**invalid)
+        MigrationExecutor(connection).migrate(GROUPS)
+        assert BulkReceipt._meta.db_table not in connection.introspection.table_names()
+        assert BulkRow._meta.db_table not in connection.introspection.table_names()
+        assert Subject.objects.values(*original_columns).get(pk=original.pk) == saved
         MigrationExecutor(connection).migrate(latest)
+        assert MANY in MigrationExecutor(connection).loader.applied_migrations
+        assert not BulkReceipt.objects.exists() and not BulkRow.objects.exists()
         assert subject_columns() == original_columns | {
             "group_id",
             "group_snapshot",
@@ -57,7 +65,7 @@ def test_0051_subjects_keep_every_original_column_and_constraint(cs, rex):
                 Subject.objects.filter(pk=original.pk).update(**invalid)
         with pytest.raises(IntegrityError, match="Accession records or their history exist"):
             MigrationExecutor(connection).migrate(PREVIOUS)
-        assert set(GROUPS) <= set(MigrationExecutor(connection).loader.applied_migrations)
+        assert {*GROUPS, MANY} <= set(MigrationExecutor(connection).loader.applied_migrations)
         assert Subject.objects.values(*original_columns).get(pk=original.pk) == saved
     finally:
         MigrationExecutor(connection).migrate(latest)

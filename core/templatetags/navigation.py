@@ -116,6 +116,7 @@ STAFF_NAV = (
         "inbox",
         (
             "accessions:receive",
+            "accessions:bulk-receive",
             "accessions:detail",
             "results:call-log",
             "results:record-call",
@@ -163,6 +164,7 @@ STAFF_NAV = (
             "results:worklist",
             "results:order",
             "results:enter",
+            "results:bulk-entry",
             "results:comment",
             "results:file-add",
             "results:image-edit",

@@ -98,7 +98,13 @@
     {
       "title": "Group at collection",
       "paragraphs": [
-        "For a group, the report prints the group number, name, kind, species, production class, premises and counts for this accession. Unknown means the count was left blank. Check the group counts before releasing the first report, because Correct details locks those fields after release. The specimen list and results name the group. Later changes to the register leave the released version unchanged."
+        "For a group, the report prints the group number, name, kind, species, production class, premises and counts for this accession. Unknown means the count was left blank. Check the group counts before releasing a final report, because Correct details locks those fields after a final release. The specimen list and results name the group. Later changes to the register leave the released version unchanged."
+      ]
+    },
+    {
+      "title": "Results by animal",
+      "paragraphs": [
+        "For animals received together from a list, each row shows the original reference and specimen with the animal’s results. Pending tests have no values. The report lists later specimens and any reassigned specimens separately with their current animal."
       ]
     },
     {
@@ -195,6 +201,7 @@
     "referrals/services.py",
     "reports/recipients.py",
     "reports/delivery_models.py",
-    "billing/charges.py"
+    "billing/charges.py",
+    "reports/bulk.py"
   ]
 }

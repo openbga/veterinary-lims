@@ -45,7 +45,7 @@
   "good_to_know": [
     "The number, submitter, subjects and a group's premises stay fixed; cancel and receive again to change them. Correct a released report with Open amendment in the Reports panel.",
     "A corrected collection date updates the animals’ ages. If it affects a reviewed result, correct the report through an amendment. Release any open amendment before making a separate correction here.",
-    "The history says that the licence number or the owner's name changed, never the values.",
+    "Group counts can be corrected, with a reason, until a final report is released. The history keeps the earlier counts and the reason, but only notes that a licence number or owner's name changed.",
     "The owner organization can change only while every animal stays one of the submitter's or the owner's, and the collection premises stays a site of the submitter or the owner.",
     "A correction needs a reason and at least one changed detail. If someone else changed the accession after you opened the form, saving is refused."
   ],
@@ -118,7 +118,7 @@
         },
         {
           "label": "Number in group, Number affected, Number dead",
-          "description": "Enter whole numbers up to 19 digits. A known group size must be positive. Each other count may be zero and cannot exceed a known group size. Clear a field to record that its count is unknown. The history keeps the earlier counts and your reason. After the first preliminary or final report is released, the counts stay visible and are locked on this form. You can still correct other permitted details. Each released report keeps its printed counts."
+          "description": "Enter whole numbers up to 19 digits. A known group size must be positive. Each other count may be zero and cannot exceed a known group size. Clear a field to record that its count is unknown. The history keeps the earlier counts and your reason. A corrected count prints on the next release. After a final report is released, the counts stay visible and are locked on this form. You can still correct other permitted details. Each released report keeps its printed counts."
         },
         {
           "label": "Save corrections",

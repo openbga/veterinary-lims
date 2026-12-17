@@ -1098,11 +1098,11 @@ def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, spec
     with modify_settings(INSTALLED_APPS={"remove": "billing"}):
         order_from(cs, specimen, screen)
     before = applied()
-    # Ruled (26): the release reports item's 0050 follows them. The tip (0060, merging the group
-    # subjects item's 0052 with 0059), 0059 (merging 0058 with the add-on tests item's 0053) and
-    # 0058 (merging 0052 and 0057) have the same whole-app guard; the tip refuses first. The tests
-    # below also target the earlier rules.
-    assert before[-11:] == [
+    # Ruled (26): the release reports item's 0050 follows them. The tip (0061, merging the many
+    # animals item's 0053 with 0060), 0060 (merging the group subjects item's 0052 with 0059), 0059
+    # (merging 0058 with the add-on tests item's 0053) and 0058 (merging 0052 and 0057) have the
+    # same whole-app guard; the tip refuses first. The tests below also target the earlier rules.
+    assert before[-13:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
@@ -1110,10 +1110,12 @@ def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, spec
         "0052_amended_reports",
         "0052_group_subjects",
         "0053_add_on_tests",
+        "0053_many_animals",
         "0057_official_forms",
         "0058_merge_0052_amended_reports_0057_official_forms",
         "0059_merge_0053_add_on_tests_0058_merge",
         "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
     ]
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_RULES)
@@ -1158,7 +1160,7 @@ def test_an_empty_database_reverses_both_and_applies_them_again(restore, request
 
     migrate()
     # Ruled (26): the release reports item's 0050 follows them.
-    assert applied()[-11:] == [
+    assert applied()[-13:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
@@ -1166,10 +1168,12 @@ def test_an_empty_database_reverses_both_and_applies_them_again(restore, request
         "0052_amended_reports",
         "0052_group_subjects",
         "0053_add_on_tests",
+        "0053_many_animals",
         "0057_official_forms",
         "0058_merge_0052_amended_reports_0057_official_forms",
         "0059_merge_0053_add_on_tests_0058_merge",
         "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
     ]
     assert "panel_revision_id" in columns() and rule_present()
     # A panel is ordered again, under the rule; an ordinary order names none.

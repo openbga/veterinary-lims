@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import (
+    bulk_views,
     call_views,
     case_views,
     narrative_views,
@@ -13,6 +14,11 @@ from . import (
 app_name = "results"
 
 urlpatterns = [
+    path(
+        "accessions/<int:pk>/column/<int:revision>/<int:component>/",
+        bulk_views.enter,
+        name="bulk-entry",
+    ),
     path("snippets/", narrative_views.snippet_list, name="snippets"),
     path("snippets/new/", narrative_views.snippet_form, name="snippet-create"),
     path("snippets/<int:pk>/", narrative_views.snippet_detail, name="snippet"),

@@ -220,7 +220,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   On **Receive accession**, select the group and its collection premises. Record the numbers in
   the group, affected and dead. Leave an unknown count blank. A zero means none were reported.
-  **Correct details** can change those counts before the accession's first report is released.
+  **Correct details** can change those counts, with a reason, until a final report is released.
   Choose the group when recording a specimen. Its number and name identify the group on labels,
   worklists and reports. Portal access still follows the submitting organization and site, and an organization a report
   is shared with sees the group once a shared version names it. Assistant look-ups of an accession
@@ -238,6 +238,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   format 2 reports. The accessions migration refuses reversal while
   accession records or history exist. The animals migration also protects group records,
   numbers and history.
+
+  </details>
+
+- **Added:** Receive many animals on one accession (2026-12-12, Accessions)
+
+  Preview a list of animals, receive their shared tests, enter results by column and read each animal’s report row.
+  An existing animal's age matches when it is exact or counts completed units (3 years at 3 years
+  and 2 months), and its name matches whatever the case.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before use. Migration `accessions.0053_many_animals` adds permanent links between receipt rows, animals and specimens, and the empty merge migration `accessions.0061` joins it to the other accession migrations. Released copies stay unchanged. Reversal is refused once accession records or their history exist.
 
   </details>
 

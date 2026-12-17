@@ -91,6 +91,10 @@
         {
           "label": "Licence or accreditation number",
           "description": "Optional, up to 40 characters. The submitting veterinarian's number, where given. It needs a veterinarian to be chosen; otherwise it is refused with A licence or accreditation number is the submitting veterinarian's: choose the veterinarian too. Not shown in the change history."
+        },
+        {
+          "label": "Receive many animals",
+          "description": "Opens a new form with the same organizations. Choose it before filling in the details to paste rows or upload a CSV. Each animal must have one accepted specimen of the same type and the same tests."
         }
       ]
     },
@@ -297,6 +301,7 @@
     "catalog/official_forms.py",
     "reports/content.py",
     "reports/pdf.py",
-    "reports/notices.py"
+    "reports/notices.py",
+    "accessions/bulk_views.py"
   ]
 }
