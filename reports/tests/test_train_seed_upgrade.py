@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import IntegrityError, OperationalError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -124,6 +125,10 @@ REPORT_CASES = ("reports", "0009_necropsy_cases")
 CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # The referrals item wraps the correction rule after the reports migrations up to 0008.
 REFERRALS = ("referrals", "0001_referral_laboratories")
+# The price lists item keeps charges with each accession from the same parents.
+BILLING = ("billing", "0001_price_lists_and_charges")
+# The invoices item builds on it.
+INVOICES = ("billing", "0002_invoices")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -464,6 +469,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_IMAGES,
         REPORT_CASES,
         RESULTS_LEAF,  # the pathology assignments follow the necropsy cases rule
+        REFERRALS,  # the referrals item extends the report rules, with no referral recorded
+        BILLING,  # the price lists item, with no charge recorded
+        INVOICES,  # and the invoices item, with no invoice issued
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
@@ -637,6 +645,10 @@ def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
 BEFORE_INPUTS = (
     (REPORT_AMEND, CRITICAL_RESULTS, CRITICAL_LIMITS),
     (
+        # The price lists and invoices items follow the add-on tests rule, so they come first.
+        ADD_ONS,
+        BILLING,
+        INVOICES,
         CRITICAL_MERGE,
         CULTURE_LISTS,
         CULTURE_MERGE,
@@ -649,7 +661,6 @@ BEFORE_INPUTS = (
         REPORT_FINDINGS,
         REPORT_NARRATIVE,
         REPORT_IMAGES,
-        ADD_ONS,
         REFERRALS,
         REPORTS_LEAF,
         ADD_ONS_MERGE,
@@ -742,15 +753,25 @@ def predecessor_upgrade(previous, upgrade):
 
 
 def test_released_amendment_survives_adding_amendment_inputs_and_findings(
-    accession, reviewed_order, releaser, sup, tech
+    request, releaser, sup, tech
 ):
+    # The order predates billing: placed without it, it records no missing-price charge,
+    # whose rule would refuse to reach the predecessor.
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        accession = request.getfixturevalue("accession")
+        reviewed_order = request.getfixturevalue("reviewed_order")
     Lab.objects.update_or_create(
         pk=1, defaults={"name": "Example Laboratory", "address_line1": "10 Example Street"}
     )
     with predecessor_upgrade(*BEFORE_INPUTS):
-        # This release predates culture findings. Restrict today's readers and writers to the
-        # columns in place, without changing the schema.
-        with before_titre_settings(), before_titre_results():
+        # This release predates culture findings, the referral register and billing. Restrict
+        # today's readers and writers to the columns and apps in place, without changing the
+        # schema.
+        with (
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
+            before_titre_settings(),
+            before_titre_results(),
+        ):
             original = release(releaser, accession).version
             amend(sup, accession, line(reviewed_order))
             enter(tech, reviewed_order, {"ALB": "31.9"}, reason=REASON)
@@ -763,8 +784,13 @@ def test_released_amendment_survives_adding_amendment_inputs_and_findings(
 @pytest.mark.usefixtures("seed_before_reports")
 def test_saved_calculations_and_titres_survive_adding_amendment_inputs():
     with predecessor_upgrade(*BEFORE_INPUTS) as old:
-        # Save the report with the historical models, before culture findings.
-        with before_titre_settings(), before_titre_results():
+        # Save the report with the historical models, before culture findings, referrals and
+        # billing.
+        with (
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
+            before_titre_settings(),
+            before_titre_results(),
+        ):
             _seed()
             accession = Accession.objects.get(client_reference="CAH-8821")
             reading = read_accession(accession.pk)
