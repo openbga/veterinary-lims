@@ -24,7 +24,9 @@ give the group's number and name as received.
 
 Run `manage.py migrate` before starting the updated application. Migration
 `animals.0006_animal_groups` adds client groups. Migration `accessions.0052_group_subjects`
-adds a group choice and exact counts to accession subjects. Existing animal records and
+adds a group choice and exact counts to accession subjects. Migration
+`reports.0021_group_count_corrections` lets the database accept a corrected count while the
+accession has no final report; it rewrites no rows and is reversible. Existing animal records and
 released report copies need no conversion. Replace all application workers before recording
 groups. Once group records exist, roll back only to a build that can read group subjects and
 format 2 reports. The accessions migration refuses reversal while

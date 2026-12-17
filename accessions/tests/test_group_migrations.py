@@ -9,8 +9,10 @@ from accessions.models import Subject
 from accessions.tests.migration_helpers import subject_at_specimen_schema
 from animals.models import AnimalGroup
 
+# The schema just before groups: every accessions migration apart from the groups item and the
+# merge that joins it, and animals before its groups.
 PREVIOUS = [
-    ("accessions", "0051_specimen_decided_at_index"),
+    ("accessions", "0059_merge_0053_add_on_tests_0058_merge"),
     ("animals", "0005_species_and_breed_keep_their_ids"),
 ]
 MANY = ("accessions", "0053_many_animals")
@@ -45,7 +47,6 @@ def test_0051_subjects_keep_every_original_column_and_constraint(cs, rex):
         assert BulkRow._meta.db_table not in connection.introspection.table_names()
         assert Subject.objects.values(*original_columns).get(pk=original.pk) == saved
         MigrationExecutor(connection).migrate(latest)
-        assert POOLS in latest
         assert {MANY, POOLS} <= set(MigrationExecutor(connection).loader.applied_migrations)
         assert not BulkReceipt.objects.exists() and not BulkRow.objects.exists()
         assert subject_columns() == original_columns | {

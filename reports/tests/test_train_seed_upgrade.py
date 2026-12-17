@@ -137,6 +137,8 @@ CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # joins it to 0019.
 DELIVERIES = ("reports", "0006_report_recipients")
 DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
+# The group subjects item lets the database accept a count correction (reports 0021).
+GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 # The referrals item wraps the correction rule after the reports migrations up to 0008.
 REFERRALS = ("referrals", "0001_referral_laboratories")
 NO_REPORTS = ("reports", None)
@@ -263,6 +265,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CASES_MERGE,
         DELIVERIES,
         DELIVERIES_MERGE,
+        GROUP_COUNTS,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -391,6 +394,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CASES_MERGE,
             DELIVERIES,
             DELIVERIES_MERGE,
+            GROUP_COUNTS,
         ],
         [NOTICE_JOBS],
         [REFERRALS],
