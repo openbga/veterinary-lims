@@ -101,6 +101,10 @@
         {
           "label": "Susceptibility",
           "description": "Check each drug's value, its interpretation and the breakpoint used against the isolate's identification. The interpretation was worked when the result was saved, from the breakpoints then in use; accepting the order accepts it as shown. A drug with No interpretation says why."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "On a referred order, check the performing laboratory and its accession number. Download returned report opens the exact source for the saved lines. If it changes while you review, reopen the order. Acceptance keeps this source and its recorded laboratory name."
         }
       ]
     },
@@ -218,6 +222,9 @@
     "results/case_selectors.py",
     "results/cases.py",
     "results/susceptibility.py",
-    "results/templates/results/_susceptibility.html"
+    "results/templates/results/_susceptibility.html",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

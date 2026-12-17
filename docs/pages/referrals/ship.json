@@ -1,0 +1,70 @@
+{
+  "id": "referrals-ship",
+  "routes": [
+    "referrals:ship"
+  ],
+  "title": "Record shipment or correct shipment",
+  "purpose": "Record the date and tracking number of a referred order’s shipment.",
+  "summary": "Add the shipping details to this referral or correct them with a reason before the returned report is recorded.",
+  "tasks": [
+    {
+      "title": "Record a shipment",
+      "steps": [
+        "Check the order and referral laboratory. Enter the [[Shipping date]] and [[Tracking number]].",
+        "Select [[Record shipment]]."
+      ]
+    },
+    {
+      "title": "Correct a shipping record",
+      "steps": [
+        "Change the date or number, then enter a [[Reason for correction]].",
+        "Select [[Correct shipment]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The date cannot be earlier than accession receipt or later than today in the laboratory’s time zone.",
+    "A shipping date starts the wait for the outside report. The referral laboratory’s current deadline sets the due date.",
+    "After receipt, correct shipping details on the Replace report form.",
+    "A reason is required for a correction. Earlier entries stay in the referral history."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Shipping date",
+          "description": "Required. Choose a day from the date the laboratory received the accession through today. Dates use the laboratory’s time zone."
+        },
+        {
+          "label": "Tracking number",
+          "description": "Required text up to 120 characters. It is searchable on Send-outs and remains staff-only."
+        },
+        {
+          "label": "Reason for correction",
+          "description": "Required when changing a shipment, up to 2000 characters."
+        },
+        {
+          "label": "Record shipment or Correct shipment",
+          "description": "Keeps the date, tracking number, recorder and time. An unchanged correction is refused. After receipt, these details can be corrected with a replacement report."
+        }
+      ]
+    },
+    {
+      "title": "Due date and access",
+      "paragraphs": [
+        "The shipping date plus the configured number of calendar days is the due date. Zero means due that day. There is no overdue reminder without a deadline. A change to the shipping date or deadline updates the due date for an outstanding report.",
+        "Client services staff, Laboratory supervisors and Administrators can use this action. A cancelled order or accession cannot be changed. If the order or source has changed, reopen the referral and check it before trying again. Cancel leaves the record as it was."
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/panels.py",
+    "referrals/templates/referrals/form.html"
+  ]
+}

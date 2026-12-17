@@ -411,10 +411,11 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
 
     from catalog.tests.test_lab_tests import original_demo_tests
 
-    # Rule 26: seeded without results, whose own guard (results 0002, a later item) would refuse
-    # first with its own wording; this rehearsal is about the catalog's.
+    # The later result and referral history guards would refuse first. Keep the
+    # predecessor seed for this reversal and exercise the full catalog on reset.
     with monkeypatch.context() as patch:
         patch.setattr(results_seed, "seed_records", lambda ctx: None)
+        patch.setattr("referrals.seed.seed_records", lambda ctx: None)
         call_command("seed_demo", verbosity=0)
     before = stored_rows(REFERENCE_MODELS)
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()

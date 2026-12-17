@@ -33,6 +33,7 @@
 !retention/**/*.py
 !custody/**/*.py
 !assistants/**/*.py
+!referrals/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json
 !static/**

@@ -115,6 +115,10 @@
         {
           "label": "Susceptibility",
           "description": "A reviewed susceptibility result appears under its test as a table per isolate: each drug's value, interpretation and the breakpoint used, as saved. The version keeps this copy, so later changes to the breakpoints do not alter it."
+        },
+        {
+          "label": "Performed by",
+          "description": "For a reviewed referral, the test names the laboratory recorded with the accepted source. The outside file, tracking number and referral laboratory’s accession number stay with staff."
         }
       ]
     },
@@ -178,6 +182,8 @@
     "results/case_selectors.py",
     "results/cases.py",
     "reports/case_records.py",
-    "results/susceptibility.py"
+    "results/susceptibility.py",
+    "referrals/evidence.py",
+    "referrals/services.py"
   ]
 }

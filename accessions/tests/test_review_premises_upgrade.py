@@ -43,6 +43,7 @@ ACCESSIONS_DECIDED_INDEX = (
 )  # Ruled (26): the supervisor dashboard item
 ACCESSIONS_ADD_ON = ("accessions", "0053_add_on_tests")
 REPORTS_ADD_ON = ("reports", "0005_add_on_tests")
+REFERRALS = ("referrals", "0001_referral_laboratories")
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
 REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
 REPORTS_FINDINGS = ("reports", "0006_culture_findings")
@@ -321,6 +322,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
+        REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
@@ -423,6 +425,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
+        REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
@@ -463,6 +466,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
+        REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,

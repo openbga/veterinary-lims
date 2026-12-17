@@ -35,6 +35,7 @@ what exists.
 | `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
 | `retention` | Local retention class versions and reviews, specimen location references and past disposal entries. The Technologist dashboard uses the specimen retention list’s dates and filters. |
 | `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
+| `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`), what an assistant may ask (`assistants/registry.py`) and the look-ups, each field declared with its class (`assistants/schema.py`, `assistants/lookups.py`), each person's connections and the administrators' activity list |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
@@ -1513,6 +1514,22 @@ row keys associate the specimens with existing animals by ID and new ones by the
 among the new animals. The ordinary receipt services, the one-to-one receipt with any differences
 and their reason, and the audit events commit together. PostgreSQL protects both copies against
 changes and removal. A cancelled accession keeps its receipt.
+
+## Referrals
+
+A referral's current state is its latest numbered record on the order. Each receipt owns
+one inspected, staff-only attachment. Withdrawal keeps the bytes and the original record.
+Only the referral service can add or withdraw this evidence. It holds the acting account,
+accession, specimen and order in the same order as result entry, then the referral and file.
+A new record or withdrawal advances the order revision, invalidating outstanding entry and
+review forms. Register changes leave recorded names alone. Both dashboard counts use the
+send-out list's filters and the current register's optional calendar-day deadline.
+
+PostgreSQL ties the current source to each result revision and review. A new source requires
+the entrant to recheck every saved line. The release freezes the name from the accepted
+review. An amendment can correct the attribution alone. Earlier source records, reviews
+and PDF versions stay intact. The guarded migration refuses reversal once a laboratory
+or referral has been recorded.
 
 ## Turnaround
 

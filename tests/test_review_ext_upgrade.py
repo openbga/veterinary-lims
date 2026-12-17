@@ -300,6 +300,10 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # The referrals item adds one installed app; removing it restores the settings pinned below.
+    registration = b'    "referrals",\n'
+    assert contents.count(registration) == 1
+    contents = contents.replace(registration, b"")
     # Assistant access adds its application, its protocol-boundary middleware and the demo's
     # allowed clients; removing exactly those restores develop's settings, pinned after the loop.
     for added in (

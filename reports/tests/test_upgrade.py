@@ -9,6 +9,7 @@ import pytest
 from django.core.management import call_command
 from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.models import Accession
 from accessions.order_models import OrderedTest
@@ -54,12 +55,19 @@ def test_a_demonstration_seeded_before_reports_upgrades_and_releases(monkeypatch
     try:
         migrate(ZERO)
         assert ("results", "0012_pathology_assignments") not in applied()
-        with monkeypatch.context() as before_reports:
+        with (
+            monkeypatch.context() as before_reports,
+            modify_settings(INSTALLED_APPS={"remove": "referrals"}),
+        ):
             before_reports.setattr(
                 seeding,
                 "SEED_APPS",
                 # The two dated indicator examples also require released reports.
-                tuple(app for app in seeding.SEED_APPS if app not in ("reports", "indicators")),
+                tuple(
+                    app
+                    for app in seeding.SEED_APPS
+                    if app not in ("reports", "indicators", "referrals")
+                ),
             )
             # Assignments depend on report history and had no example on this predecessor.
             before_reports.setattr("results.pathology_seed.seed_pathology", lambda *a, **kw: None)

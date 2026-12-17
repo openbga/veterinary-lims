@@ -253,6 +253,8 @@ COMMON_MENU = {
     "reference-intervals",
     "breakpoints",  # the antimicrobial susceptibility item
     "rejection-reasons",
+    "send-outs",
+    "referral-laboratories",
     "external-identifiers",
     "external-systems",
     "lab-profile",

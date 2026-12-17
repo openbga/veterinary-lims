@@ -21,6 +21,7 @@ button).
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if can_complete %}<a class="btn btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete</a>{% endif %}{% if can_review %}{% if can_enter %}<a class="btn btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}<a class="btn btn-primary" href="{% url 'results:review' order.pk %}">{% icon name="check2" %}Review results</a>{% elif can_enter %}<a class="btn btn-primary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results</a>{% endif %}{% endblock %}
 {% block content %}
+{% if source.template %}{% include source.template with source=source only %}{% endif %}
 {% if correction %}{% include "results/_correction.html" with correction=correction %}{% endif %}
 {% if accession.is_cancelled %}
 {% notice tone="neutral" label="Accession cancelled" %}This accession is cancelled: its orders take no results, and what was entered is kept.{% endnotice %}

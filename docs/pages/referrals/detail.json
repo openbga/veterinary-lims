@@ -1,0 +1,118 @@
+{
+  "id": "referrals-detail",
+  "routes": [
+    "referrals:detail"
+  ],
+  "title": "Referral",
+  "purpose": "Check the referral, shipping record, returned report and their history on one original order.",
+  "summary": "Follow a referred order from the first assignment through shipment and report receipt. See which report each result and review used.",
+  "tasks": [
+    {
+      "title": "Check the shipment",
+      "steps": [
+        "Check [[Original order]] and [[Referral laboratory]].",
+        "Select [[Record shipment]] to add its shipping date and tracking number, or [[Correct shipment]] to change a recorded shipment."
+      ]
+    },
+    {
+      "title": "Record the report",
+      "steps": [
+        "After shipment, select [[Record report]].",
+        "Enter the outside accession number and date received. Choose the report and confirm it belongs to the order."
+      ]
+    },
+    {
+      "title": "Check the source for a result",
+      "steps": [
+        "Select [[Download returned report]] to open the current source.",
+        "Read [[History]] to see earlier reports and which revisions used them. Select [[Order results]] for the order’s results."
+      ]
+    },
+    {
+      "title": "Correct an entry",
+      "steps": [
+        "Before the report arrives, select [[Correct referral]] or [[Correct shipment]]. After receipt, select [[Replace report]].",
+        "Enter the corrected details and a reason. For a replacement, choose the file again and confirm it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "All staff can read this record. Client services, Laboratory supervisors and Administrators record or correct referral details.",
+    "Only supervisors and administrators can withdraw a report or download a withdrawn one. No outside file is shared with clients.",
+    "A replacement requires staff to check every earlier result against the new file. The earlier file stays in the history.",
+    "A reviewed report is locked. To correct a released source, a supervisor must select all results on that order in an amendment."
+  ],
+  "sections": [
+    {
+      "title": "Referral",
+      "items": [
+        {
+          "label": "Original order",
+          "description": "Opens the test on the original specimen. Results stay on that order."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "The name selected for this order. Open it to see the current name and deadline in the register."
+        },
+        {
+          "label": "Referral recorded",
+          "description": "When staff first recorded the referral. If the entry was made later, the shipping date can be earlier. Corrections keep the original time."
+        },
+        {
+          "label": "Shipping date and Tracking number",
+          "description": "The latest details recorded for the shipment. Correct either with a reason until a report is received."
+        },
+        {
+          "label": "Report due",
+          "description": "The shipping date plus the current calendar-day deadline. An order waiting without a deadline is marked No deadline. The due date is hidden on cancellation or receipt."
+        }
+      ]
+    },
+    {
+      "title": "Returned report",
+      "items": [
+        {
+          "label": "Record report",
+          "description": "Available after shipment. One checked file, the return date and the other laboratory’s accession number are required."
+        },
+        {
+          "label": "Download returned report",
+          "description": "Downloads the current source for staff. Each download is recorded. No portal account may read this page or download any of its files."
+        },
+        {
+          "label": "Replace report",
+          "description": "Use this to replace a file or correct details after receipt. Earlier results must be checked and saved again."
+        },
+        {
+          "label": "Withdraw report",
+          "description": "Supervisors and administrators can take the current report out of use with a reason. Staff must record a replacement before entry can continue."
+        },
+        {
+          "label": "Order results",
+          "description": "Opens the original order’s results, with entry and review according to the staff member’s role and grants."
+        }
+      ]
+    },
+    {
+      "title": "History and restrictions",
+      "paragraphs": [
+        "The history records each change in order with its date, recorder and reason where required. Each receipt records the confirmation, file and result revisions or reviews that used it. Staff may read earlier versions. Only supervisors and administrators can open withdrawn files. A cancelled accession or order cannot be changed. The accepted source remains locked until a supervisor opens all of that order’s results in an amendment."
+      ]
+    }
+  ],
+  "sources": [
+    "referrals/urls.py",
+    "referrals/views.py",
+    "referrals/forms.py",
+    "referrals/services.py",
+    "referrals/models.py",
+    "referrals/selectors.py",
+    "referrals/panels.py",
+    "referrals/templates/referrals/_status.html",
+    "referrals/history.py",
+    "referrals/templates/referrals/detail.html",
+    "referrals/templates/referrals/_event.html",
+    "referrals/templates/referrals/_due.html",
+    "attachments/services.py"
+  ]
+}

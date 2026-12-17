@@ -39,6 +39,9 @@ class Migration(migrations.Migration):
     dependencies = [
         ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),
         ("results", "0013_susceptibility"),
+        # The referrals item wraps reports_needs_correction too: come after it, so that each
+        # reversal unwraps its own layer.
+        ("referrals", "0001_referral_laboratories"),
     ]
 
     operations = [migrations.RunSQL(CREATE, DROP)]

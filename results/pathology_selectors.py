@@ -54,8 +54,11 @@ def preliminary_deadline():
 
 
 def preliminary_enabled():
-    setting = preliminary_deadline()
-    return setting is not None and setting.hours is not None
+    """SQL: the laboratory's current deadline sets hours, so the alert is on."""
+    current = PreliminaryReportDeadline.objects.order_by("-number").values("number")[:1]
+    return Exists(
+        PreliminaryReportDeadline.objects.filter(number=Subquery(current), hours__isnull=False)
+    )
 
 
 def _uncancelled():

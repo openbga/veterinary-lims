@@ -144,6 +144,10 @@
         {
           "label": "Cancel",
           "description": "Returns to the accession without opening an amendment."
+        },
+        {
+          "label": "Correct a referral source",
+          "description": "Select every result on the order when correcting the performing laboratory or replacing the source report. Replace the report through Send-outs, then check and save the lines with a reason even if the values match. The order needs fresh completion and independent review."
         }
       ]
     }
@@ -170,6 +174,9 @@
     "results/order_images.py",
     "results/case_selectors.py",
     "results/cases.py",
-    "reports/case_records.py"
+    "reports/case_records.py",
+    "referrals/evidence.py",
+    "reports/content.py",
+    "referrals/services.py"
   ]
 }

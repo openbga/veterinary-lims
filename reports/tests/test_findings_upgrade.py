@@ -3,6 +3,7 @@
 import pytest
 from django.db import IntegrityError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.order_models import OrderedTest
 from accessions.tests.test_order_upgrade import migrate
@@ -34,13 +35,14 @@ AFTER = [
     ("results", "0008_culture_findings"),
     ("results", "0009_narrative"),
     ("results", "0010_order_images"),
+    ("reports", "0006_culture_findings"),
+    ("reports", "0007_narrative"),
+    ("reports", "0008_order_images"),
+    ("referrals", "0001_referral_laboratories"),
     ("results", "0011_necropsy_cases"),
     ("results", "0013_susceptibility"),
-    ("reports", "0006_culture_findings"),
     ("reports", "0016_merge_0006_culture_findings_0015_merge"),
-    ("reports", "0007_narrative"),
     ("reports", "0017_merge_0007_narrative_0016_merge"),
-    ("reports", "0008_order_images"),
     ("reports", "0018_merge_0008_order_images_0017_merge"),
     ("reports", "0009_necropsy_cases"),
     ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),
@@ -74,7 +76,12 @@ def test_exact_prior_columns_and_released_bytes_survive(order, tech, releaser, v
                 AuditEvent,
             )
         ]
-        with before_titre_settings(), before_titre_results():
+        # The predecessor has no referral register: enter results there without its evidence.
+        with (
+            modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+            before_titre_settings(),
+            before_titre_results(),
+        ):
             enter(tech, order, dict(FULL_PANEL, HW=value("NEG").pk))
             complete(tech, order)
             review(releaser, order)

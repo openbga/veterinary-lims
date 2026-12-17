@@ -69,6 +69,7 @@ SUSCEPTIBILITY_REPORTS = ("reports", "0020_susceptibility")
 RESULTS_LEAF = ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility")
 ADD_ONS = ("reports", "0005_add_on_tests")
 SUBMISSIONS = ("submissions", "0001_initial")
+REFERRALS = ("referrals", "0001_referral_laboratories")
 FORMS = ("accessions", "0057_official_forms")
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
@@ -126,6 +127,10 @@ UPGRADE_TABLES = {
     "results_caseassignment": 0,
     "results_preliminaryreportdeadline": 0,
     "accessions_addonrequest": 0,
+    "referrals_laboratory": 0,
+    "referrals_referral": 0,
+    "referrals_resultsource": 0,
+    "referrals_reviewsource": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
     **EMPTY_SUBMISSION_TABLES,
@@ -202,6 +207,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             SUSCEPTIBILITY,
             SUSCEPTIBILITY_REPORTS,
             RESULTS_LEAF,
+            REFERRALS,
         }
         & prior
     )
@@ -313,21 +319,22 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             *LATER_RESULTS,
             SIGN_OUT,
             ORDER_FILES,
+            NOTICES,
+            REPORTS,
+            INPUTS,
+            REPORT_FINDINGS,
+            SIGNED_REPORTS,
+            PRINT_IMAGES,
+            ADD_ONS,
+            REFERRALS,  # after the reports wrappers of its correction rule
             CASES,
             SUSCEPTIBILITY,
             REPORT_FORMS,
-            NOTICES,
             REPORTS_MERGE,
-            REPORTS,
             REPORTS_LEAF,
-            ADD_ONS,
             ADD_ONS_MERGE,
-            INPUTS,
-            REPORT_FINDINGS,
             FINDINGS_MERGE,
-            SIGNED_REPORTS,
             NARRATIVE_MERGE,
-            PRINT_IMAGES,
             IMAGES_MERGE,
             CASE_REPORTS,
             CASES_MERGE,

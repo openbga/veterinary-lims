@@ -138,6 +138,10 @@
         {
           "label": "Narrative orders",
           "description": "An entrant records the supplied wording and chooses which sections to print. A pathologist with the review capability who never entered or changed a value or image on the order signs it out after completion."
+        },
+        {
+          "label": "Awaiting report",
+          "description": "On a referred order without a current outside report, this link opens the referral instead of offering result entry. If a report was replaced, the order only becomes ready after staff check and save all lines against the new report."
         }
       ]
     },
@@ -166,6 +170,9 @@
     "results/narrative.py",
     "results/review_views.py",
     "results/review_selectors.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

@@ -34,7 +34,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import ListQuery, list_response
 
-from . import corrections, order_images, reviews, signout
+from . import corrections, order_images, reviews, signout, sources
 from . import services as entry
 from .forms import (
     ReturnedFilter,
@@ -106,6 +106,7 @@ def _review_reading(reader, order, lines):
         # Sign-out asks for a code too while the account has an authenticator app.
         code = confirmation.read(reader).app
     return {
+        "source": sources.source_of(order),
         "pathology": pathology,
         "approval": approval,
         "signout_code": code,
