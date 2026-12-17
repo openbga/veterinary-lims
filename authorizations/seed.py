@@ -13,7 +13,7 @@ from .services import grant
 # installation is evidence of authorization. The administrator's example ends in three weeks.
 EXAMPLES = {
     "demo_admin": (Action.ENTRY, ("CLINPATH", "MOLDX", "HISTO")),
-    "demo_technologist": (Action.ENTRY, ("CLINPATH", "SEROLOGY", "MOLDX", "PARASIT")),
+    "demo_technologist": (Action.ENTRY, ("CLINPATH", "SEROLOGY", "MOLDX", "PARASIT", "HISTO")),
     "demo_supervisor": (Action.BOTH, ("CLINPATH", "SEROLOGY", "MOLDX")),
     "demo_pathologist": (Action.BOTH, ("CLINPATH", "SEROLOGY", "MOLDX", "PARASIT", "HISTO")),
 }

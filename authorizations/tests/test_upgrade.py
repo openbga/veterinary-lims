@@ -66,7 +66,7 @@ def test_demo_uses_only_explicit_grants_and_preserves_released_history(monkeypat
     monkeypatch.setenv("DEMO_ADMIN_PASSWORD", DEMO_PASSWORD + "-separate")
     call_command("seed_demo", stdout=StringIO())
     records = list(Authorization.objects.order_by("pk").values())
-    assert len(records) == 15
+    assert len(records) == 16
     assert Authorization.objects.filter(ends_on__isnull=False).count() == 1
     call_command("check_authorizations", stdout=StringIO())
     versions = list(ReportVersion.objects.order_by("pk").values("pk", "pdf", "content_sha256"))
