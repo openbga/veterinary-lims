@@ -146,7 +146,7 @@ def test_a_new_pool_may_follow_a_preliminary_report_until_a_final_one(
     release(releaser, accession)
     for reopened in [False, True]:
         if reopened:
-            place(cs, c, titre, requested_by="add_on", add_on=request_for(c))
+            place(cs, a, titre, requested_by="add_on", add_on=request_for(a))
         accession.refresh_from_db()
         assert final_released(accession)
         with pytest.raises(ValidationError, match=FINAL_RELEASED):
