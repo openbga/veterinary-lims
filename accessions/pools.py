@@ -10,15 +10,15 @@ from django.db import transaction
 from django.utils.crypto import constant_time_compare
 
 from accounts.acting import holding
-from animals.models import Species
+from animals.models import KEY_MAX, Species, identifier_key
 from core.audit import record_event
 from jobs.locks import share_lock
 
 from . import specimens
 from .models import Subject, SubjectKind
 from .order_models import OrderedTest, OrderStatus
-from .pool_models import Pool, PoolMember, PoolRevision
-from .pool_rules import RELEASED, require_limits
+from .pool_models import REFERENCE_FORMAT, Pool, PoolMember, PoolRevision
+from .pool_rules import FINAL_RELEASED, RELEASED, pools_open, require_limits
 from .pool_selectors import has_pool_results, member_choices
 from .specimen_models import TESTABLE, Specimen
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
@@ -51,7 +51,10 @@ def _selected(options, members, shown):
 def _held_records(actor, accession_id, specimen_id=None):
     specimens._require_read_committed()
     accession = specimens._locked_accession(specimens._key(accession_id, "accession"))
-    if accession.is_reported:
+    # A new pool may follow a preliminary report; a recorded membership is fixed once released.
+    if specimen_id is None and not pools_open(accession):
+        raise ValidationError(FINAL_RELEASED)
+    if specimen_id is not None and accession.is_reported:
         raise ValidationError(RELEASED)
     subjects = list(Subject.objects.select_for_update().filter(accession=accession).order_by("pk"))
     registered = list(
@@ -122,6 +125,15 @@ def _append(actor, specimen, pool, selected, *, reason="", orders=()):
     return specimen
 
 
+def _reference(value):
+    """The identifier as written on the external record and the key it is compared by."""
+    reference = specimens._text(value, "reference", 60)
+    key = identifier_key(reference)
+    if not reference.isprintable() or not 1 <= len(key) <= KEY_MAX:
+        raise ValidationError({"reference": REFERENCE_FORMAT})
+    return {"reference": reference, "reference_key": key}
+
+
 @transaction.atomic
 def record_pool(*, actor, accession_id, reference, members, pool_shown, **receipt):
     """Add an accession-local subject, its explicit receipt and the complete membership."""
@@ -143,11 +155,7 @@ def record_pool(*, actor, accession_id, reference, members, pool_shown, **receip
             species_id=selected[0].subject.species_id,
             kind=SubjectKind.POOL,
         )
-        pool = Pool(
-            subject=subject,
-            accession=accession,
-            reference=specimens._text(reference, "reference", 60),
-        )
+        pool = Pool(subject=subject, accession=accession, **_reference(reference))
         pool.full_clean()
         pool.save(force_insert=True)
         specimen = specimens.add_specimen(

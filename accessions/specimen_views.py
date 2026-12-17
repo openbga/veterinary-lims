@@ -27,7 +27,7 @@ from external_ids.views import identifier_panel
 
 from .models import Accession
 from .order_views import specimen_order_panel
-from .pool_rules import RELEASED
+from .pool_rules import RELEASED, pools_open
 from .pool_selectors import membership_open, revision_history
 from .specimen_forms import (
     AddSpecimenForm,
@@ -144,8 +144,7 @@ def specimen_panel(accession, roles):
     return {
         "specimens": specimens,
         "can_record_pool": bool(held.intersection(RECORD_ROLES))
-        and not accession.is_cancelled
-        and not accession.is_reported
+        and pools_open(accession)
         and any(len(subjects) > 1 for subjects in eligible.values()),
         "can_record_specimens": bool(held.intersection(RECORD_ROLES))
         and not accession.is_cancelled,

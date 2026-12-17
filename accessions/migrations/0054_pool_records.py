@@ -1,5 +1,4 @@
 import django.db.models.deletion
-import django.db.models.functions.text
 import django.utils.timezone
 from django.conf import settings
 from django.db import migrations, models
@@ -25,9 +24,9 @@ CREATE FUNCTION accessions_pool_identity() RETURNS trigger AS $$
 BEGIN
     PERFORM 1 FROM accessions_subject s JOIN accessions_accession a ON a.id = s.accession_id
     WHERE s.id = NEW.subject_id AND s.kind = 'pool' AND a.id = NEW.accession_id
-        AND a.status IN ('received', 'in_progress') FOR UPDATE OF a;
+        AND a.status IN ('received', 'in_progress', 'preliminary') FOR UPDATE OF a;
     IF NOT FOUND THEN
-        RAISE EXCEPTION 'An external pool needs its own subject of this unreleased accession.'
+        RAISE EXCEPTION 'An external pool needs its own subject of an accession without a final report.'
             USING ERRCODE = 'check_violation';
     END IF;
     RETURN NEW;
@@ -66,7 +65,8 @@ BEGIN
             OR EXISTS (SELECT 1 FROM accessions_specimen WHERE subject_id = NEW.subject_id
                 AND id <> NEW.id)
             OR EXISTS (SELECT 1 FROM accessions_accession WHERE id = NEW.accession_id
-                AND status NOT IN ('received', 'in_progress'))
+                AND status NOT IN ('received', 'in_progress')
+                AND NOT (TG_OP = 'INSERT' AND status = 'preliminary'))
         THEN
             RAISE EXCEPTION 'An external pool keeps one accepted specimen, fixed on release.'
                 USING ERRCODE = 'check_violation';
@@ -135,8 +135,12 @@ BEGIN
         RAISE EXCEPTION 'Pool records require READ COMMITTED isolation.'
             USING ERRCODE = 'check_violation';
     END IF;
+    -- A new pool's first list may follow a preliminary report; a later list needs an unreleased
+    -- accession, so a released membership stays as released.
     PERFORM 1 FROM accessions_accession a JOIN accessions_pool h ON h.accession_id = a.id
-    WHERE h.subject_id = NEW.pool_id AND a.status IN ('received', 'in_progress') FOR UPDATE OF a;
+    WHERE h.subject_id = NEW.pool_id
+        AND (a.status IN ('received', 'in_progress') OR (NEW.number = 1 AND a.status = 'preliminary'))
+    FOR UPDATE OF a;
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Only an open unreleased accession accepts a pool membership.'
             USING ERRCODE = 'check_violation';
@@ -297,6 +301,7 @@ class Migration(migrations.Migration):
                     "reference",
                     models.CharField(max_length=60, verbose_name="External pool identifier"),
                 ),
+                ("reference_key", models.CharField(editable=False, max_length=240)),
             ],
         ),
         migrations.CreateModel(
@@ -482,8 +487,7 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="pool",
             constraint=models.UniqueConstraint(
-                models.F("accession"),
-                django.db.models.functions.text.Lower("reference"),
+                fields=("accession", "reference_key"),
                 name="pool_reference_per_accession",
                 violation_error_message="This pool identifier is already on the accession.",
             ),
@@ -491,9 +495,12 @@ class Migration(migrations.Migration):
         migrations.AddConstraint(
             model_name="pool",
             constraint=models.CheckConstraint(
-                condition=models.Q(("reference__regex", "^[A-Za-z0-9][A-Za-z0-9._/-]*$")),
+                condition=models.Q(
+                    models.Q(("reference_key", ""), _negated=True),
+                    models.Q(("reference__regex", "[[:cntrl:]]"), _negated=True),
+                ),
                 name="pool_reference_format",
-                violation_error_message="Start with a letter or digit. Use letters, digits, dots, underscores, slashes and hyphens.",
+                violation_error_message="Use up to 60 printable characters with at least one letter or digit.",
             ),
         ),
         migrations.AddConstraint(

@@ -7,15 +7,17 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 
+from accessions.add_ons import final_released
 from accessions.derived import add_derived_specimen
 from accessions.orders import cancel_order
 from accessions.pool_models import PoolRevision
-from accessions.pool_rules import RELEASED
+from accessions.pool_rules import FINAL_RELEASED, RELEASED
 from accessions.pool_selectors import membership_open
 from accessions.pools import HAS_RESULTS
 from accessions.specimens import correct_specimen
 from accessions.tests.order_fixtures import place
 from accessions.tests.pool_fixtures import amend, choice, set_limit, source_records, store
+from accessions.tests.test_add_ons import request_for
 from accessions.tests.test_bulk_receipt import submission  # noqa: F401
 from accessions.tests.test_bulk_results import received, route  # noqa: F401
 from accessions.tests.test_order_concurrency import race
@@ -116,8 +118,42 @@ def test_entry_correction_review_and_one_frozen_result(
     set_limit(sup, titre, sources)
     version.refresh_from_db()
     assert (version.content, bytes(version.pdf)) == original
-    with pytest.raises(ValidationError, match=RELEASED):
+    with pytest.raises(ValidationError, match=FINAL_RELEASED):
         store(cs, [b, c], reference="EXT-OTHER")
+
+
+def test_a_new_pool_may_follow_a_preliminary_report_until_a_final_one(
+    sources, titre, cs, tech, sup, releaser, client
+):
+    a, b, c = sources
+    first = store(cs, [a, b])
+    accession = first.accession
+    limited = set_limit(sup, titre, sources)
+    (done,) = place(cs, first, limited)
+    (pending,) = place(cs, c, limited)
+    finish(done, tech, releaser, VALUE)
+    release(releaser, accession)
+    accession.refresh_from_db()
+    assert not final_released(accession)
+    client.force_login(cs)
+    add = reverse("accessions:pool-add", args=[accession.pk])
+    assert client.get(add).status_code == 200
+    later = store(cs, [b, c], reference="EXT-LATER")
+    assert not membership_open(later)
+    with pytest.raises(ValidationError, match=RELEASED):
+        amend(cs, later, [a, c])
+    finish(pending, tech, releaser)
+    release(releaser, accession)
+    for reopened in [False, True]:
+        if reopened:
+            place(cs, c, titre, requested_by="add_on", add_on=request_for(c))
+        accession.refresh_from_db()
+        assert final_released(accession)
+        with pytest.raises(ValidationError, match=FINAL_RELEASED):
+            store(cs, [a, c], reference=f"EXT-FINAL-{reopened}")
+        response = client.get(add, follow=True)
+        assert FINAL_RELEASED in response.content.decode()
+    assert accession.subjects.filter(kind="pool").count() == 2
 
 
 def test_three_individual_orders_stay_in_the_column_and_the_pool_is_separate(

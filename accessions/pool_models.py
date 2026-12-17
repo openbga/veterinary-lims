@@ -3,10 +3,12 @@
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
-from django.db.models.functions import Lower
 from django.utils import timezone
 
+from animals.models import KEY_MAX
 from core.blank_text import NOT_BLANK_PATTERN
+
+REFERENCE_FORMAT = "Use up to 60 printable characters with at least one letter or digit."
 
 
 def original_receipt(specimen, subject):
@@ -23,21 +25,23 @@ class Pool(models.Model):
     accession = models.ForeignKey(
         "accessions.Accession", on_delete=models.PROTECT, related_name="pools"
     )
+    # Kept as written on the external record: any printable text.
     reference = models.CharField("External pool identifier", max_length=60)
+    # The identifier as compared (animals.models.identifier_key: case, accents' composition,
+    # spaces and punctuation ignored), so "P-07" and "p 07" are one pool on the accession.
+    reference_key = models.CharField(max_length=KEY_MAX, editable=False)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                "accession",
-                Lower("reference"),
+                fields=["accession", "reference_key"],
                 name="pool_reference_per_accession",
                 violation_error_message="This pool identifier is already on the accession.",
             ),
             models.CheckConstraint(
-                condition=Q(reference__regex=r"^[A-Za-z0-9][A-Za-z0-9._/-]*$"),
+                condition=~Q(reference_key="") & ~Q(reference__regex=r"[[:cntrl:]]"),
                 name="pool_reference_format",
-                violation_error_message="Start with a letter or digit. Use letters, digits, dots, "
-                "underscores, slashes and hyphens.",
+                violation_error_message=REFERENCE_FORMAT,
             ),
         ]
 

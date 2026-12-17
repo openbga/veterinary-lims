@@ -395,11 +395,13 @@ For separate decisions, deviations or different tests, use the ordinary receipt.
 ## Record an existing pool
 
 Client services staff, Technologists, Laboratory supervisors and Administrators can record an
-externally identified pool on an unreleased accession, including one received from a list.
+externally identified pool on an accession, including one received from a list, until a final
+report is released. After a preliminary report, a new pool's member list is fixed when saved.
 
 1. Open the accession and choose **Record pool** in **Specimens**. Copy the **External pool
-   identifier** and select **Member specimens** in the order supplied. Each must identify a
-   different animal of the same species on this accession. A derived specimen keeps its parent.
+   identifier** as written; capitals, spaces and punctuation do not make another pool. Select
+   **Member specimens** in the order supplied. Each must identify a different animal of the same
+   species on this accession. A derived specimen keeps its parent.
 2. Copy the pool's receipt details and recorded acceptance, including any deviation, and select
    **Record pool**. The pool gets its own specimen identifier. Check **Pool membership** on that
    specimen. Its external identifier stays fixed.

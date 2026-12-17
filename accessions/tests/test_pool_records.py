@@ -78,10 +78,28 @@ def test_record_preserves_identity_order_and_scope(sources, cs, tech, sup, titre
     assert event.after["members"] == [c.pk, b.pk]
     with pytest.raises(ValidationError, match="already on"):
         store(cs, [b, c], reference="ext-a")
+    with pytest.raises(ValidationError, match="already on"):
+        store(cs, [b, c], reference=" Ext / A ")
     other = store(cs, [a, c], reference="EXT-B")
     assert other.subject != target.subject and other.pk != target.pk
     assert Pool.objects.count() == 2
     check_deferred()
+
+
+def test_an_identifier_is_kept_as_written_and_compared_by_its_key(sources, cs):
+    a, b, c = sources
+    target = store(cs, [a, b], reference="Lot 7 / Pen B (ÉTÉ)")
+    pool = target.subject.pool
+    assert (pool.reference, pool.reference_key) == ("Lot 7 / Pen B (ÉTÉ)", "lot7penbété")
+    for same in ["LOT-7 PEN-B ÉTÉ", "lot7penbÉtÉ"]:
+        with pytest.raises(ValidationError, match="already on"):
+            store(cs, [b, c], reference=same)
+    for refused in ["Lot\t7", "--- / ---", "\u200bLot 7", "L" * 61]:
+        with pytest.raises(ValidationError):
+            store(cs, [b, c], reference=refused)
+    widest = store(cs, [b, c], reference="Ⅻ-" + "x" * 58)
+    assert len(widest.subject.pool.reference) == 60
+    assert Pool.objects.count() == 2
 
 
 def test_no_bad_subject_or_partial_records(sources, cs, make_user, cow, farm, receive, serum):

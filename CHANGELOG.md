@@ -306,6 +306,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Record existing pools and their members (2026-12-12, Accessions)
 
   Record an external pool identifier and its members on an accession, then report the pool’s result once.
+  An identifier may be any printable text and is compared without capitals, spaces or punctuation.
+  A new pool can be recorded after a preliminary report, until a final report is released.
 
   <details><summary>Technical notes</summary>
 

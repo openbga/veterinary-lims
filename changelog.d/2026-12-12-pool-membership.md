@@ -7,6 +7,8 @@ area: Accessions
 link: accessions:list
 ---
 Record an external pool identifier and its members on an accession, then report the pool’s result once.
+An identifier may be any printable text and is compared without capitals, spaces or punctuation.
+A new pool can be recorded after a preliminary report, until a final report is released.
 
 ## Technical notes
 

@@ -10,7 +10,7 @@ from core.concurrency import one_reading, reading_account
 
 from .models import Accession, Specimen
 from .pool_forms import CorrectPoolForm, RecordPoolForm
-from .pool_rules import RELEASED
+from .pool_rules import FINAL_RELEASED, RELEASED, pools_open
 from .pool_selectors import member_choices, membership_open
 from .pools import HAS_RESULTS, correct_pool, record_pool
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
@@ -70,8 +70,14 @@ def pool_form(request, pk, correcting=False):
             title = "Correct pool membership"
             crumbs.append((specimen.display_code, record))
         if previous is None:
-            if accession.is_cancelled or accession.is_reported:
-                messages.error(request, CANCELLED if accession.is_cancelled else RELEASED)
+            if accession.is_cancelled:
+                messages.error(request, CANCELLED)
+                return redirect(record)
+            if correcting and accession.is_reported:
+                messages.error(request, RELEASED)
+                return redirect(record)
+            if not correcting and not pools_open(accession):
+                messages.error(request, FINAL_RELEASED)
                 return redirect(record)
             if specimen and not membership_open(specimen):
                 messages.error(request, HAS_RESULTS)

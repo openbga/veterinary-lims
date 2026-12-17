@@ -5,7 +5,7 @@
   ],
   "title": "Record pool",
   "purpose": "Record an existing external pool and its members on this accession.",
-  "summary": "Copy the supplied identifier and membership list. Client services staff, Technologists, Laboratory supervisors and Administrators can record a pool before any report has been released.",
+  "summary": "Copy the supplied identifier and membership list. Client services staff, Technologists, Laboratory supervisors and Administrators can record a pool until a final report has been released.",
   "tasks": [
     {
       "title": "Record an existing pool",
@@ -26,7 +26,7 @@
   ],
   "good_to_know": [
     "The external identifier stays fixed. Each pool has a separate specimen number on the accession.",
-    "A group or another pool cannot be a member. The first result on the pool or a report release locks the member list.",
+    "A group or another pool cannot be a member. The first result on the pool or a report release locks the member list. A pool recorded after a preliminary report is locked when saved.",
     "A report shows each result under the pool. A member’s individual results stay separate."
   ],
   "sections": [
@@ -35,7 +35,7 @@
       "items": [
         {
           "label": "External pool identifier",
-          "description": "Required. Start with a letter or digit. Use up to 60 letters, digits, periods, underscores, slashes and hyphens. Identifiers are unique on this accession, ignoring capitalization. The identifier cannot be changed later."
+          "description": "Required. Copy up to 60 printable characters as written, with at least one letter or digit. Identifiers are unique on this accession, ignoring capitals, spaces and punctuation, so P-07 and p 07 are the same pool. The identifier cannot be changed later."
         },
         {
           "label": "Member specimens",
