@@ -82,6 +82,10 @@ REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 ACCESSIONS_ADD_ON_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
 # The group subjects item (accessions 0052) joins them in 0060.
 ACCESSIONS_GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
+# An empty merge joins the report recipients item to the necropsy cases merge, and the group
+# subjects item lets the database accept a count correction (reports 0021).
+DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
+REPORTS_GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 REPORTS_ADD_ON_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 CUSTODY = ("custody", "0001_legal_cases")  # Ruled (34): depends on accessions 0051.
 # The monthly indicators' dated demonstration trigger depends on accessions 0030.
@@ -330,6 +334,8 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         BILLING,
         INVOICES,
         REFERRALS,
+        REPORTS_GROUP_COUNTS,
+        DELIVERIES_MERGE,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -346,6 +352,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         RETENTION,
         CUSTODY,
         TURNAROUND_DATED,
+        ACCESSIONS_GROUPS_MERGE,
         ACCESSIONS_GROUPS,
         ANIMAL_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
@@ -438,6 +445,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REFERRALS,
+        REPORTS_GROUP_COUNTS,
+        DELIVERIES_MERGE,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -453,6 +462,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         RETENTION,
         CUSTODY,
         TURNAROUND_DATED,
+        ACCESSIONS_GROUPS_MERGE,
         ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
@@ -483,6 +493,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REFERRALS,
+        REPORTS_GROUP_COUNTS,
+        DELIVERIES_MERGE,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -498,6 +510,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         RETENTION,
         CUSTODY,
         TURNAROUND_DATED,
+        ACCESSIONS_GROUPS_MERGE,
         ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,

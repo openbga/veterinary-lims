@@ -85,6 +85,8 @@ ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 # The group subjects item (accessions 0052) joins them in 0060.
 GROUPS = ("accessions", "0052_group_subjects")
 GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
+# The group subjects item lets the database accept a count correction (reports 0021).
+GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 # The titre, calculation, critical limit and culture list items, reversed with catalog 0008, and
 # their merges.
 LATER_CATALOG = (
@@ -262,7 +264,11 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [GROUPS_MERGE]
-    assert graph.leaf_nodes("reports") == [DELIVERIES_MERGE]
+    assert graph.leaf_nodes("reports") == [GROUP_COUNTS]
+    assert {parent.key for parent in graph.node_map[GROUP_COUNTS].parents} == {
+        DELIVERIES_MERGE,
+        GROUPS_MERGE,
+    }
     assert {parent.key for parent in graph.node_map[DELIVERIES].parents} == {
         ORDERS,
         ("clients", "0003_site_premises_numbers"),
@@ -337,6 +343,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             ACCESSIONS_LEAF,
             ORDERS,
             ORDERS_MERGE,
+            GROUPS,
+            GROUPS_MERGE,
             # Billing's leaf sorts before the catalog's and needs the add-on tests item.
             JOBS,
             NOTICES,
@@ -366,6 +374,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASES_MERGE,
             DELIVERIES,
             DELIVERIES_MERGE,
+            GROUP_COUNTS,
             PATHOLOGY_ASSIGNMENTS,
             RETENTION,
             RETENTION_LEAF,
