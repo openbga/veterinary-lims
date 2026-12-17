@@ -319,12 +319,12 @@ def test_rename_move_and_reactivation_ask_and_save_when_confirmed(values, clinic
         subject, **changes, confirm_duplicates=True, confirmation=notice.value.confirmation
     )
     assert saved.revision == subject.revision + 1
-    event = AuditEvent.objects.filter(action="animal_group.updated").latest("pk")
+    event = AuditEvent.objects.filter(action="animal_group.updated").latest("occurred_at")
     assert event.after["confirmed_duplicate_of"] == [holder.number]
     assert "confirmed_duplicate_of" not in event.before
     # Its name (apart from letter case and spacing) and premises stay: not asked again.
     kept = edit(saved, kind="pen", name=saved.name.upper(), production_class="Pullets")
-    assert "confirmed_duplicate_of" not in AuditEvent.objects.latest("pk").after
+    assert "confirmed_duplicate_of" not in AuditEvent.objects.latest("occurred_at").after
     assert not edit(kept, is_active=False).is_active
 
 

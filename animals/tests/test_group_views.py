@@ -360,7 +360,7 @@ def test_rename_and_reactivation_ask_on_the_edit_page(client, keeper, group, cha
         url, data | {"confirm_duplicates_offered": offered(first), "confirm_duplicates": "on"}
     )
     assert saved.status_code == 302
-    event = AuditEvent.objects.filter(action="animal_group.updated").latest("pk")
+    event = AuditEvent.objects.filter(action="animal_group.updated").latest("occurred_at")
     assert event.after["confirmed_duplicate_of"] == [holder.number]
 
 

@@ -8,8 +8,10 @@ from accessions.models import Subject
 from accessions.tests.migration_helpers import subject_at_specimen_schema
 from animals.models import AnimalGroup
 
+# The schema just before groups: every accessions migration apart from the groups item and the
+# merge that joins it, and animals before its groups.
 PREVIOUS = [
-    ("accessions", "0051_specimen_decided_at_index"),
+    ("accessions", "0059_merge_0053_add_on_tests_0058_merge"),
     ("animals", "0005_species_and_breed_keep_their_ids"),
 ]
 GROUPS = [("accessions", "0052_group_subjects"), ("animals", "0006_animal_groups")]
