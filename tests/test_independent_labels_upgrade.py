@@ -12,7 +12,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, connection, transaction
 from django.db.migrations.recorder import MigrationRecorder
-from django.test import modify_settings
+from django.test import modify_settings  # Ruled (26): the old seed runs without billing.
 
 from accessions.models import Accession, Status
 from accessions.specimen_models import Decision, Specimen

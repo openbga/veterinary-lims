@@ -58,12 +58,13 @@ def test_entry_parser_budget_follows_permission_to_read_order(
 
 def test_only_named_results_routes_get_a_record_budget(settings, parser_budgets, tech, order):
     settings.DATA_UPLOAD_MAX_NUMBER_FIELDS = 10
-    # The amendment form's budget is checked with the amendment pages.
+    # The amendment and price list forms' budgets are checked with their own pages.
     assert set(request_limits.FIELD_LIMITS) == {
         "results:enter",
         "results:record-call",
         "results:correct-call",
         "reports:amend",
+        "billing:publish",
     }
     body, observed = parser_budgets
     client = Client(enforce_csrf_checks=True)

@@ -5,6 +5,7 @@ from decimal import Decimal
 import pytest
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions.tests.test_order_upgrade import migrate
@@ -45,7 +46,12 @@ def test_preexisting_numbers_keep_their_interval_and_history_without_a_new_mark(
     def rows():
         return [list(model.objects.order_by("pk").values()) for model in previous]
 
-    with before_titre_settings(), before_titre_results():
+    # The predecessor has no referral register: enter results there without its evidence.
+    with (
+        modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+        before_titre_settings(),
+        before_titre_results(),
+    ):
         interval("RATIO", high="2.00")
         enter(tech, order, {"RATIO": "3"})
         enter(tech, order, {"RATIO": "4"}, reason="Check the number.")
