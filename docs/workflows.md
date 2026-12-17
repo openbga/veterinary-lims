@@ -818,6 +818,25 @@ for changes. To correct released wording, a supervisor selects the result or the
 summary in an amendment. Sign the corrected findings and check the summary again.
 A selected summary needs changed wording and a new signature before release.
 
+### Assign and find pathology cases
+
+On the **Pathologist** dashboard, select **Your cases** to find your open narrative and necropsy
+orders. The parts show **STAT**, **Overdue** and **Due today**. The oldest date uses the
+accession’s receipt. **Cases nobody has taken** opens unassigned work. Select **Only one open**
+under **Your cases waiting on other sections** to see cases with a single other-section order
+still ordered or in progress.
+
+In **Case assignment** on the order or case record, choose **Take case** to take unassigned work.
+A supervisor chooses **Assign pathologist** and selects an active pathologist. Supervisors can
+also reassign the case or select **Clear assignment**. Give a reason when changing an existing assignment.
+The case history keeps the past assignments, who made each change, and when. Independent review
+and sign-out continue to require **Can review and release results**.
+
+In **Pathology cases**, a supervisor may open **Preliminary report deadline** and set the number
+of elapsed hours from the first gross findings. Once the deadline is set, the dashboard shows
+cases beyond it whose reviewed findings no released report includes yet. A report that shows
+the case as pending does not clear it. Clear the hours to hide the alert.
+
 ### Check a calculated result
 
 Enter the inputs and choose **Save results**. Each calculated line shows the formula, rounding
@@ -835,7 +854,8 @@ history keeps each calculation even if the rounded value stayed the same. The de
 Every staff role can read **Critical results without a call** and the accession's **Call log**.
 Technologists, Pathologists, Laboratory supervisors and Administrators can record calls.
 
-1. Open **Critical results without a call** from the menu or the bench or supervisor dashboard.
+1. Open **Critical results without a call** from the menu or from the Technologist, Pathologist
+   or Laboratory supervisor dashboard.
    The count is for current result revisions. **Marked** shows when each was saved, oldest first.
    A number must be strictly past a critical limit in the same unit. With `<` or `>`, every
    possible value must be past that limit. A critical mark can appear alongside Low or High.
@@ -1065,14 +1085,14 @@ account per role (`demo_admin`, `demo_supervisor`, `demo_technologist`, `demo_pa
 `demo_client_services`, `demo_billing`) and two portal accounts. `demo_client` belongs to a
 companion-animal hospital and sees its whole organization; `demo_client_farm` belongs to a dairy
 farm and sees one premises until a last day about three months ahead. The starter species carry a
-few breeds each, with one dog breed retired as a duplicate. Seven sections, nine specimen types
-and twelve units show the reference lists, one of each retired; the units carry no UCUM codes. The
+few breeds each, with one dog breed retired as a duplicate. The sections, specimen types and units
+each include a retired example. The laboratory can supply UCUM codes for the units. The
 example organizations have a few animals each: a practice's patients with their owners' names, a
 dairy's cows with official ear tags, horses and a goat, one identifier deactivated as mistyped, two
-calves sharing a farm tag and one animal deactivated. Ten tests across clinical pathology,
-serology, molecular diagnostics, parasitology and histopathology, with four choice lists, show the
-test catalog: some offered for every species and some for named ones, one test, one component and
-one choice value retired, and one test changed after it was added, so its earlier revision is kept.
+calves sharing a farm tag and one animal deactivated. The test catalog includes examples for every
+species and others for named species. One test, one component and one choice value are retired.
+A changed test retains its earlier revision. Sign in as `demo_pathologist` to see the assigned
+`DEMO-CASE` order and the unassigned `DEMO-NARR` order on the Pathologist dashboard.
 Three panels show panels: a canine wellness screen, a liver profile with bile acids added in its
 second revision, and a retired feline screen.
 Invented reference intervals for the blood count and the chemistry profile, for dogs and cats, show

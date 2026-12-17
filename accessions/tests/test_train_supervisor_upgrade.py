@@ -59,6 +59,8 @@ CASES = ("results", "0011_necropsy_cases")
 CASE_REPORTS = ("reports", "0009_necropsy_cases")
 # And another joins the necropsy cases item to that merge.
 CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
+# The pathology assignments item builds on the necropsy cases.
+PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 ADD_ONS = ("reports", "0005_add_on_tests")
 SUBMISSIONS = ("submissions", "0001_initial")
 FORMS = ("accessions", "0057_official_forms")
@@ -111,6 +113,8 @@ UPGRADE_TABLES = {
     "results_casesummary": 0,
     "results_casedisposition": 0,
     "results_caseapproval": 0,
+    "results_caseassignment": 0,
+    "results_preliminaryreportdeadline": 0,
     "accessions_addonrequest": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
@@ -183,6 +187,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             PRINT_IMAGES,
             CASES,
             CASE_REPORTS,
+            PATHOLOGY_ASSIGNMENTS,
         }
         & prior
     )
@@ -229,7 +234,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [ORDERS_MERGE]
     assert graph.leaf_nodes("reports") == [CASES_MERGE]
-    assert graph.leaf_nodes("results") == [CASES]
+    assert graph.leaf_nodes("results") == [PATHOLOGY_ASSIGNMENTS]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
     assert {parent.key for parent in graph.node_map[FINDINGS_MERGE].parents} == {
@@ -256,6 +261,13 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert {parent.key for parent in graph.node_map[CASES_MERGE].parents} == {
         CASE_REPORTS,
         IMAGES_MERGE,
+    }
+    assert {parent.key for parent in graph.node_map[PATHOLOGY_ASSIGNMENTS].parents} == {
+        AMEND,
+        ("accounts", "0001_initial"),  # the user model it records
+        ("core", "0002_database_rules"),
+        CASE_REPORTS,
+        CASES,
     }
     assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
     assert len(leaves) == len({app for app, _ in leaves})
@@ -304,6 +316,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASES,
             CASE_REPORTS,
             CASES_MERGE,
+            PATHOLOGY_ASSIGNMENTS,
             RETENTION,
             RETENTION_LEAF,
             SUBMISSIONS,

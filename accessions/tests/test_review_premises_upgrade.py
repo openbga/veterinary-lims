@@ -61,6 +61,8 @@ REPORTS_CASES = ("reports", "0009_necropsy_cases")
 RESULTS_CASES = ("results", "0011_necropsy_cases")
 # And one joins the necropsy cases item (reports 0009) to that.
 REPORTS_CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
+# The pathology assignments item (results 0012) builds on the necropsy cases.
+PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
 REPORTS_AMEND = ("reports", "0004_amended_reports")
@@ -300,6 +302,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
         REPORTS_IMAGES_MERGE,
         REPORTS_IMAGES,
         RESULTS_IMAGES,
@@ -401,6 +404,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
         REPORTS_IMAGES_MERGE,
         REPORTS_IMAGES,
         RESULTS_IMAGES,
@@ -440,6 +444,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
+        PATHOLOGY_ASSIGNMENTS,
         REPORTS_IMAGES_MERGE,
         REPORTS_IMAGES,
         RESULTS_IMAGES,

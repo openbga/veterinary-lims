@@ -46,6 +46,7 @@ from reports.tests.test_amendments import REASON, amend, line
 from reports.tests.test_database import sha
 from reports.tests.test_upgrade import rows
 from results.models import OrderCompletion, Result, ResultCall, ResultRevision, Review
+from results.pathology_models import CaseAssignment, PreliminaryReportDeadline
 from results.tests.conftest import complete, enter, grant_review, review
 from results.tests.titre_migrations import before_titre_results
 from turnaround.models import Completion
@@ -84,7 +85,8 @@ CRITICAL_RESULTS = ("results", "0007_critical_results")
 CULTURE_FINDINGS = ("results", "0008_culture_findings")
 RESULTS_NARRATIVE = ("results", "0009_narrative")
 RESULTS_IMAGES = ("results", "0010_order_images")
-RESULTS_LEAF = ("results", "0011_necropsy_cases")
+RESULTS_CASES = ("results", "0011_necropsy_cases")
+RESULTS_LEAF = ("results", "0012_pathology_assignments")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 REPORT_NOTICES = ("reports", "0003_report_notices")
@@ -203,6 +205,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
         RESULTS_IMAGES,
+        RESULTS_CASES,
         RESULTS_LEAF,
         CATALOG_FORMS,
         CATALOG,
@@ -293,6 +296,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CULTURE_FINDINGS,
             RESULTS_NARRATIVE,
             RESULTS_IMAGES,
+            RESULTS_CASES,
             RESULTS_LEAF,
         ],
         [
@@ -456,6 +460,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_NARRATIVE,
         REPORT_IMAGES,
         REPORT_CASES,
+        RESULTS_LEAF,  # the pathology assignments follow the necropsy cases rule
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
@@ -593,6 +598,36 @@ def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_pas
         ).exists()
 
 
+def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
+    _migrate(RESULTS_CASES)
+    tables = {model._meta.db_table for model in (CaseAssignment, PreliminaryReportDeadline)}
+    assert tables.isdisjoint(connection.introspection.table_names())
+    assert RESULTS_CASES in _applied() and CASES_MERGE in _applied()
+    with before_titre_results():
+        _seed()
+    narrative = OrderedTest.objects.get(test__code="DEMO-NARR")
+    assert narrative.results.get().kind == "narrative"
+    assert not OrderedTest.objects.filter(test__code="DEMO-CASE").exists()
+    models = (OrderedTest, Result, ResultRevision, Review, ReportVersion, ReportedOrder, AuditEvent)
+    before = rows(*models)
+    assert all(before.values())
+
+    _migrate(RESULTS_LEAF)
+    assert tables <= set(connection.introspection.table_names())
+    assert rows(*models) == before
+    _seed()
+    assert rows(*models) == before
+    assert not CaseAssignment.objects.exists() and not PreliminaryReportDeadline.objects.exists()
+
+    call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
+    assignment = CaseAssignment.objects.get()
+    assert assignment.order.test_code == "DEMO-CASE"
+    assert assignment.pathologist.username == "demo_pathologist"
+    assert assignment.recorded_by.username == "demo_supervisor"
+    assert not OrderedTest.objects.get(test__code="DEMO-NARR").case_assignments.exists()
+    assert not PreliminaryReportDeadline.objects.exists()
+
+
 # Develop holds both the amended reports and the titre and calculation items. The amendment inputs,
 # culture findings and narrative items follow them: take down only what they add, with the empty
 # merges and the add-on tests rule after reports 0004, and upgrade again.
@@ -617,9 +652,10 @@ BEFORE_INPUTS = (
         RESULTS_IMAGES,
         REPORT_IMAGES,
         IMAGES_MERGE,
-        RESULTS_LEAF,
+        RESULTS_CASES,
         REPORT_CASES,
         CASES_MERGE,
+        RESULTS_LEAF,
     ),
 )
 

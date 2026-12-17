@@ -54,7 +54,7 @@ def demo_env(monkeypatch):
 
 
 def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(restore):
-    assert applied()[-9:] == [
+    assert applied()[-10:] == [
         "0003_review_and_completion",
         "0004_review_database_rules",
         "0005_titre_results",
@@ -64,6 +64,7 @@ def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(res
         "0009_narrative",
         "0010_order_images",
         "0011_necropsy_cases",
+        "0012_pathology_assignments",
     ]
     migrate([BEFORE_REVIEW])
     assert applied()[-1] == BEFORE_REVIEW[1]
@@ -87,6 +88,7 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
         before.setattr("results.titre_seed.seed_titre", lambda ctx, **actors: None)
         before.setattr("results.calculation_seed.seed_calculation", lambda ctx, **actors: None)
         before.setattr("results.narrative_seed.seed_narrative", lambda ctx, **actors: None)
+        before.setattr("results.pathology_seed.seed_pathology", lambda ctx, **actors: None)
         before.setattr("results.finding_seed.seed_findings", lambda ctx, **actors: None)
         before.setattr("core.management.commands.seed_demo.DEMO_CAPABILITIES", {})
         call_command("seed_demo", verbosity=0, stdout=StringIO())

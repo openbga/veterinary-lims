@@ -12,7 +12,8 @@
       "steps": [
         "Select [[Enter results]].",
         "Type the values, then select [[Save results]]. A change to a saved value needs a reason.",
-        "To change a calculated result, correct the input and save it. Check the new result in [[Results]]."
+        "To change a calculated result, correct the input and save it. Check the new result in [[Results]].",
+        "For a narrative or necropsy order, check [[Case assignment]]. A supervisor can choose [[Assign pathologist]]. A pathologist can choose [[Take case]] on unassigned work."
       ]
     },
     {
@@ -37,7 +38,8 @@
     {
       "title": "See what a value was before",
       "steps": [
-        "Read [[History]]: a change shows the earlier value struck through, the new one, who changed it, when and why."
+        "Read [[History]]: a change shows the earlier value struck through, the new one, who changed it, when and why.",
+        "Check [[History]] for earlier assignments and the reasons for changes."
       ]
     }
   ],
@@ -67,6 +69,30 @@
         {
           "label": "Collected",
           "description": "The specimen's own collection date, or the accession's."
+        }
+      ]
+    },
+    {
+      "title": "Case assignment",
+      "paragraphs": [
+        "Shown for narrative orders, necropsy cases and orders eligible for Record necropsy case. If ordinary results are entered first, earlier assignments remain in History."
+      ],
+      "items": [
+        {
+          "label": "Assigned pathologist",
+          "description": "Shows who is responsible, who made the assignment and when. Unassigned means nobody currently has the case. A supervisor can replace someone marked no longer eligible."
+        },
+        {
+          "label": "Assign pathologist",
+          "description": "A supervisor or administrator may assign an open case, change its assignee or clear the assignment. A change after the first assignment needs a reason."
+        },
+        {
+          "label": "Take case",
+          "description": "Pathologists may take an unassigned open case. Assignment leaves all independent review and sign-out requirements in place."
+        },
+        {
+          "label": "Assignment closed",
+          "description": "The order no longer qualifies for assignment. The record retains its earlier assignments, actors and reasons."
         }
       ]
     },
@@ -254,6 +280,10 @@
     "reports/amendments.py",
     "results/case_selectors.py",
     "results/cases.py",
-    "results/templates/results/_case_link.html"
+    "results/templates/results/_case_link.html",
+    "results/pathology_views.py",
+    "results/templates/results/_assignment.html",
+    "results/pathology_assignments.py",
+    "results/pathology_selectors.py"
   ]
 }

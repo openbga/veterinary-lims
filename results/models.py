@@ -501,4 +501,5 @@ from .call_models import CallLine, CallMethod, ResultCall  # noqa: E402, F401
 from .case_models import CaseApproval, CaseDisposition, CaseSummary, NecropsyCase  # noqa: E402, F401
 from .narrative_models import NarrativeSnippet  # noqa: E402, F401
 from .order_image_models import OrderFile, OrderFileRevision  # noqa: E402, F401
+from .pathology_models import CaseAssignment, PreliminaryReportDeadline  # noqa: E402, F401
 from .review_models import Decision, OrderCompletion, Review  # noqa: E402, F401

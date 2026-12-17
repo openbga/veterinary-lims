@@ -17,6 +17,8 @@ from accessions.specimen_models import Specimen
 from catalog.models import ResultKind, Test, TestRevision
 from catalog.revisions import revision_components
 from core.models import AuditEvent
+from results import narrative_seed, pathology_seed
+from results.pathology_models import CaseAssignment
 
 from .conftest import PASSWORD
 
@@ -47,6 +49,31 @@ def audited_narrative_order():
     return order
 
 
+def audited_pathology_order_ids():
+    """Check the two later examples separately from the original order seed."""
+    narrative = audited_narrative_order()
+    assert narrative.test_code == narrative_seed.CODE
+    assert not narrative.case_assignments.exists() and not narrative.is_stat
+    case = OrderedTest.objects.select_related("test_revision").get(test__code=pathology_seed.CODE)
+    assert case.is_stat and not case.panel_revision_id
+    assignment = CaseAssignment.objects.get(order=case)
+    assert assignment.pathologist.username == "demo_pathologist"
+    assert assignment.recorded_by.username == "demo_supervisor"
+    assert (
+        AuditEvent.objects.filter(
+            action="results.case_assignment_changed", object_id=str(assignment.pk)
+        ).count()
+        == 1
+    )
+    ids = [case.pk, narrative.pk]
+    for order_id in ids:
+        assert (
+            AuditEvent.objects.filter(action="orderedtest.ordered", object_id=str(order_id)).count()
+            == 1
+        )
+    return ids
+
+
 @pytest.fixture
 def seeded(db, monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
@@ -70,7 +97,8 @@ def test_the_seed_orders_tests_across_at_least_two_sections(seeded):
 
 @pytest.mark.django_db
 def test_exactly_one_order_is_stat_one_outside_the_rule_and_one_cancelled(seeded):
-    assert OrderedTest.objects.filter(priority="stat").count() == 1
+    original = OrderedTest.objects.exclude(pk__in=audited_pathology_order_ids())
+    assert original.filter(priority="stat").count() == 1
     (outside,) = OrderedTest.objects.filter(outside_rule=True)
     assert outside.outside_reason == OUTSIDE_REASON
     assert outside.requested_by == "laboratory"
@@ -172,8 +200,8 @@ def test_an_order_the_laboratory_refuses_is_left_out_alone(db, monkeypatch):
     call_command("seed_demo", verbosity=1, stdout=out)
     assert not OrderedTest.objects.filter(test__code="BVDV-PCR").exists()
     assert not OrderedTest.objects.filter(status="cancelled").exists()
-    narrative = audited_narrative_order()
-    original = OrderedTest.objects.exclude(pk=narrative.pk).exclude(
+    pathology_ids = audited_pathology_order_ids()
+    original = OrderedTest.objects.exclude(pk__in=pathology_ids).exclude(
         test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]
     )
     assert original.count() == 4

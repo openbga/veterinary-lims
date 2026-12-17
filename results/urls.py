@@ -1,6 +1,14 @@
 from django.urls import path
 
-from . import call_views, case_views, narrative_views, order_image_views, review_views, views
+from . import (
+    call_views,
+    case_views,
+    narrative_views,
+    order_image_views,
+    pathology_views,
+    review_views,
+    views,
+)
 
 app_name = "results"
 
@@ -14,6 +22,12 @@ urlpatterns = [
         narrative_views.snippet_form,
         {"retire": True},
         name="snippet-retire",
+    ),
+    path("pathology/", pathology_views.worklist, name="pathology-cases"),
+    path("pathology/deadline/", pathology_views.deadline_form, name="preliminary-deadline"),
+    path("orders/<int:pk>/assign/", pathology_views.assignment_form, name="case-assign"),
+    path(
+        "orders/<int:pk>/take/", pathology_views.assignment_form, {"claim": True}, name="case-take"
     ),
     path("worklists/", views.worklist_index, name="worklists"),
     path("worklists/<int:pk>/", views.worklist, name="worklist"),

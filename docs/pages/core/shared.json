@@ -89,7 +89,7 @@
         },
         {
           "label": "Technologist, Pathologist and Billing",
-          "description": "Can read client organizations and the laboratory profile. These roles alone cannot open Submission requests, Notification records or Reportable conditions. Their other destinations depend on their roles and capabilities."
+          "description": "Can read client organizations and the laboratory profile. These roles alone cannot open Submission requests, Notification records or Reportable conditions. Pathologists can open Pathology cases, as laboratory supervisors can. Their other destinations depend on their roles and capabilities."
         },
         {
           "label": "Specimen retention",
@@ -160,6 +160,8 @@
     "attachments/services.py",
     "submissions/selectors.py",
     "accessions/permissions.py",
-    "conditions/permissions.py"
+    "conditions/permissions.py",
+    "results/permissions.py",
+    "results/pathology_forms.py"
   ]
 }

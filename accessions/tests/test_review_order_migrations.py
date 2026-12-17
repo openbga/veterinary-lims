@@ -29,7 +29,7 @@ from .migration_helpers import (
     current_receipt_columns,
     order_panel_column,
 )
-from .test_order_seed import audited_narrative_order
+from .test_order_seed import audited_pathology_order_ids
 
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
@@ -428,8 +428,8 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     )
     assert (surviving_order.exists(), surviving_history.exists()) == (False, False)
     # Ruled (derived-specimens): six original orders and the separately seeded derived order.
-    narrative = audited_narrative_order()
-    original = OrderedTest.objects.exclude(pk=narrative.pk).exclude(
+    pathology_ids = audited_pathology_order_ids()
+    original = OrderedTest.objects.exclude(pk__in=pathology_ids).exclude(
         test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]
     )
     assert original.filter(specimen__parent__isnull=True).count() == 6
@@ -449,6 +449,6 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     )
     titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
     events = AuditEvent.objects.filter(action="orderedtest.ordered")
-    later_ids = [str(order.pk) for order in (titre, calculation, finding, narrative)]
+    later_ids = [str(pk) for pk in (titre.pk, calculation.pk, finding.pk, *pathology_ids)]
     assert events.exclude(object_id__in=later_ids).count() == 7
     assert events.filter(object_id=str(titre.pk)).count() == 1

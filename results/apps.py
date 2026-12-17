@@ -14,7 +14,7 @@ class ResultsConfig(AppConfig):
         from accessions.orders import register_judgement_inputs
         from accessions.receipt_checks import RECEIPT_CHECKS
 
-        from . import case_selectors, order_images
+        from . import case_selectors, order_images, pathology_forms  # noqa: F401
         from .findings import keep_reference_kind
         from .intervals import order_judgement_inputs
 

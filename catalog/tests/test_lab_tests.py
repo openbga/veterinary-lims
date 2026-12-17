@@ -601,14 +601,18 @@ def test_setup_lab_loads_no_tests_or_choice_lists():
 
 
 def original_demo_tests():
-    """Check the added narrative example separately, then verify all original codes."""
+    """Check the later pathology examples separately, then verify all original codes."""
     from catalog.demo_catalog import DEMO_TESTS
 
     narrative = Test.objects.get(code="DEMO-NARR", section__code="HISTO", is_active=True)
     component = narrative.components.get()
     assert (component.code, component.kind) == ("NARRATIVE", ResultKind.NARRATIVE)
+    case = Test.objects.get(code="DEMO-CASE", section__code="HISTO", is_active=True)
+    component = case.components.get()
+    assert (component.code, component.kind) == ("GROSS", ResultKind.TEXT)
+    assert case.specimen_types.get().code == "BODY"
     original = Test.objects.exclude(
-        code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND", narrative.code]
+        code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND", narrative.code, case.code]
     )
     assert set(original.values_list("code", flat=True)) == {item["code"] for item in DEMO_TESTS}
     return original

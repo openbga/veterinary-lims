@@ -266,9 +266,10 @@ ROLE_MENUS = {
         "reportable-conditions",
         "submissions",
         "specimen-retention",
+        "pathology-cases",
     },
     "technologist": COMMON_MENU | {"specimen-retention"},
-    "pathologist": COMMON_MENU | {"my-snippets"},
+    "pathologist": COMMON_MENU | {"my-snippets", "pathology-cases"},
     "client_services": COMMON_MENU | {"submissions"},
     "billing": COMMON_MENU,
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.

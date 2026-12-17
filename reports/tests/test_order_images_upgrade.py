@@ -44,6 +44,7 @@ def test_previous_release_has_no_backfilled_images_and_keeps_every_download(
             ("results", "0011_necropsy_cases", False),
             ("reports", "0009_necropsy_cases", False),
             ("reports", "0019_merge_0009_necropsy_cases_0018_merge", False),
+            ("results", "0012_pathology_assignments", False),
         }
         old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
         historical = [

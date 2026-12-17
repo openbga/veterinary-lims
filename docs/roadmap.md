@@ -64,7 +64,7 @@ waited. Each order shows the specimen and the animal it belongs to. Staff can
 | Enter results with species reference intervals | Record a number as typed, including a `<` or `>` qualifier, select a value, enter text or give a reason for a test line left undone. The LIMS preserves the interval and flags high or low values. If no interval matches, it says so. It skips comparisons across different units. Each change retains the previous value and reason. Every line needs a value or reason before completion. |
 | Titre results | A supervisor sets a dilution series and optional cutoffs by species. Each order keeps those settings. Staff record the reported dilution, including a `<` or `>` qualifier, and the result history keeps its exact reciprocal. Staff and clients with access can read the dilution and the saved interpretation on the released report. |
 | Calculated results | A supervisor [sets a formula](workflows.md#set-up-a-calculated-result) for two numeric inputs on the same order. Each order keeps the operation (sum, difference, product or ratio), decimal places and rounding rule. Saving a changed input updates every result that depends on it. Staff can check the formula and exact inputs at entry, at review and in the order's history, even when the rounded result stays the same. |
-| Critical results and the call log | Staff see results beyond the laboratory’s optional critical limits. The bench and supervisor dashboards show the count without a call and the oldest mark. The [call log](workflows.md#record-a-call) keeps who gave which result revisions to whom, when, how and whether they were read back. A new critical revision returns to the list. |
+| Critical results and the call log | Staff see results beyond the laboratory’s optional critical limits. The Technologist, Pathologist and Laboratory supervisor dashboards show the count without a call and the oldest mark. The [call log](workflows.md#record-a-call) keeps who gave which result revisions to whom, when, how and whether they were read back. A new critical revision returns to the list. |
 
 ### Cultures and isolates
 
@@ -138,8 +138,24 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 | Laboratory supervisor dashboard | Supervisors see the sections they lead, including orders placed outside the catalog's rule. Those who lead none see every section. Check specimens still awaiting a decision since before today and deviations without client consultation. This month's rejection and deviation shares link to Laboratory indicators. |
 | Monthly laboratory indicators | Supervisors and administrators can [compare workload, receipt outcomes, turnaround by section and amended reports](workflows.md#monthly-laboratory-indicators) across twelve full months and this month to date. Each table and chart uses the same figures. Open any count for its records. The scheduled jobs preserve each closed month. A recount requires a reason and keeps the earlier figures. The lab sets its own goals. These records support ASVCP Guidelines 3.0 (2019), Sections 2 and 12, Table 2 in each, AAVLD Requirements (2018-07) §4.12.2 and ISO/IEC 17025:2017 §8.9.2 as reproduced in the FDA and Vet-LIRN white paper (2022). |
 | Dashboards by role | Staff with several roles can switch dashboards. Client services can find accessions received today, accessions missing specimens, pending receipt decisions, deviations without client consultation and organizations without active contacts. The records support AAVLD Requirements (2018-07) §5.8.3 and §5.8.4 and ISO/IEC 17025:2017 §7.4.3. |
-| Bench dashboard for technologists | Technologists and pathologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
+| Bench dashboard for technologists | Technologists see open orders by section, with STAT work first and the oldest waiting time. Open a queue for urgent, overdue or due-today orders. A retired section stays visible until its orders are complete. |
 | Administrator dashboard | Check when scheduled jobs last ran successfully, see failed and pending email notices, and open the current announcements. |
+
+### Pathologist dashboard
+
+Pathologists can open their assigned cases, unassigned work and cases waiting on another section.
+Each count opens the worklist with its filters applied. **Your cases** gives the oldest receipt
+and the STAT, Overdue and Due today parts. **Your cases waiting on other sections** includes the
+part with only one other-section order still open. **Waiting for your review** appears for holders
+of **Can review and release results**.
+
+A supervisor assigns a narrative or necropsy order, or a pathologist takes an unassigned case.
+The history keeps who made each assignment and when, with a reason for changes. An optional
+laboratory deadline shows necropsies with gross findings recorded and no report released on the
+accession after the configured hours. Cancelled work stays out of these queues.
+
+In the [public demo](https://openbga-veterinary-lims.onrender.com/), sign in as `demo_pathologist`
+to find an assigned necropsy case waiting on another section and an unassigned narrative order.
 
 ### Client access and audit records
 
@@ -177,29 +193,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   veterinary breakpoints. Its tables are licensed and are not shipped.
 - **Depends on:** Cultures and isolates.
 - **Leaves out:** shipped breakpoints; stewardship tiers or drug suppression rules; instrument files.
-
-### Pathologist dashboard
-
-- **Delivers:** the Pathologist dashboard, replacing the bench dashboard a pathologist sees until
-  then. It answers which case to sign out next, which cases nobody has taken and which wait on other
-  sections.
-- **Assignment:** narrative and necropsy orders gain an assigned pathologist, set by a supervisor or
-  by a pathologist taking the case, recorded with who and when.
-- **Needing the person now:** Your cases (open narrative and necropsy orders assigned to the person,
-  not signed out, with the STAT part and the oldest receipt); Cases nobody has taken (open narrative
-  and necropsy orders with no assigned pathologist); and Waiting for your review where the person
-  holds the capability.
-- **At risk:** Your cases waiting on other sections (the person's cases whose accession has open
-  orders in another section, with the part where only one such order is open); and Necropsies without
-  a preliminary report (necropsy orders with gross findings recorded and no released version on the
-  accession after the hours the laboratory sets; the row is absent until a supervisor sets them).
-- **Lists and turnaround:** each count opens the Accessions list or a worklist with a filter it gains
-  for it. When Turnaround targets and overdue work is built, Your cases carries its overdue and
-  due-today parts.
-- **Demonstration:** the seed has an assigned case, an unassigned one and a necropsy waiting on
-  another section.
-- **Depends on:** Necropsy cases; Bench dashboard for technologists.
-- **Leaves out:** counts or turnaround per pathologist; case distribution rules; workload units.
 
 ### Runs and plate layouts
 

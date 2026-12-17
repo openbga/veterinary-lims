@@ -257,6 +257,8 @@ def test_panels_move_with_the_selected_dashboard_for_an_administrator(
     assert response.context["dashboard"].key == role
     assert ADMIN_FIGURES & shown.keys() == (ADMIN_FIGURES if role == "admin" else set())
     assert ("conditions.pending" in shown) is (role in {"admin", "supervisor"})
-    assert ("accessions.sections" in shown) is (role in {"pathologist", "technologist"})
+    assert ("accessions.sections" in shown) is (role == "technologist")
+    assert ("results.your_cases" in shown) is (role == "pathologist")
+    assert ("results.cases_waiting_on_sections" in shown) is (role == "pathologist")
     assert (b'id="recent-heading"' in response.content) is recent
     assert (b'aria-label="Overdue orders, all sections:' in response.content) is turnaround

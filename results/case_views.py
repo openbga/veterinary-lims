@@ -22,6 +22,7 @@ from . import cases, signout
 from .case_forms import CaseForm
 from .case_models import CaseApproval, CaseDisposition, CaseSummary
 from .case_selectors import LOCKED, UNAVAILABLE, can_open, case_reading
+from .pathology_views import assignment_context
 from .permissions import can_enter, can_review, require_entrant, require_reviewer
 from .selectors import order_results, value_authors
 from .services import CONFLICT
@@ -36,6 +37,7 @@ ACTIONS = {
 }
 TOC = (
     ("findings-heading", "Gross findings"),
+    ("case-assignment-heading", "Case assignment"),
     ("summary-heading", "Case summary"),
     ("disposition-heading", "Body disposition"),
     ("sections-heading", "Section results"),
@@ -102,6 +104,10 @@ def case_detail(request, pk):
         active = not order.accession.is_cancelled and not order.is_cancelled
         reviewer = active and can_review(reader)
         access.note(request, AccessKind.HISTORY, target=page.case)
+        assignment = assignment_context(reader, order, case=True)
+        history = sorted(
+            [*_history(page.case), *assignment["assignment_history"]], key=lambda entry: entry["at"]
+        )
         return render(
             request,
             "results/case_detail.html",
@@ -111,7 +117,8 @@ def case_detail(request, pk):
                 "order": order,
                 "page": page,
                 "gross": order_results(order)[0].result,
-                "history": _history(page.case),
+                "history": history,
+                **assignment,
                 "toc": (
                     (*TOC[:-1], ("case-specimens", "Derived specimens"), TOC[-1])
                     if page.specimens

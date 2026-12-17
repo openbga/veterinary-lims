@@ -28,6 +28,13 @@
         "Read [[Body disposition]]. Use [[Record disposition]] to add or correct the date or choice.",
         "Look in [[History]] for earlier entries, reasons and signatures."
       ]
+    },
+    {
+      "title": "Check who has the case",
+      "steps": [
+        "In [[Case assignment]], check the assigned pathologist. A supervisor can choose [[Assign pathologist]] and a pathologist can choose [[Take case]] when it is unassigned.",
+        "Check [[History]] for earlier assignments and the reasons for changes."
+      ]
     }
   ],
   "good_to_know": [
@@ -78,6 +85,30 @@
       ]
     },
     {
+      "title": "Case assignment",
+      "paragraphs": [
+        "An open case remains assignable after sign-out of the findings until its summary has a current signature."
+      ],
+      "items": [
+        {
+          "label": "Assigned pathologist",
+          "description": "Shows who is responsible, who made the assignment and when. Unassigned means nobody currently has the case. A supervisor can replace someone marked no longer eligible."
+        },
+        {
+          "label": "Assign pathologist",
+          "description": "A supervisor or administrator may assign an open case, change its assignee or clear the assignment. A change after the first assignment needs a reason."
+        },
+        {
+          "label": "Take case",
+          "description": "Pathologists may take an unassigned open case. Assignment leaves all independent review and sign-out requirements in place."
+        },
+        {
+          "label": "Assignment closed",
+          "description": "The order no longer qualifies for assignment. The record retains its earlier assignments, actors and reasons."
+        }
+      ]
+    },
+    {
       "title": "Access and changes",
       "paragraphs": [
         "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
@@ -98,6 +129,10 @@
     "results/templates/results/case_detail.html",
     "results/templates/results/_case_sections.html",
     "reports/case_records.py",
-    "reports/tests/test_necropsy_cases.py"
+    "reports/tests/test_necropsy_cases.py",
+    "results/pathology_views.py",
+    "results/templates/results/_assignment.html",
+    "results/pathology_assignments.py",
+    "results/pathology_selectors.py"
   ]
 }
