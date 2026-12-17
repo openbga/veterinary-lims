@@ -20,7 +20,7 @@ from results.models import Result
 from results.review_models import Decision, Review
 
 from .content import FORMAT_WITH_EARLIER
-from .models import ReportedState, ReportVersion
+from .models import Amendment, ReportedState, ReportVersion
 
 LIMIT = 3
 RECIPIENTS = (
@@ -36,11 +36,17 @@ CHANGED = (
 def eligible():
     """One row per released line, never a fallback to a replaced version.
 
-    The latest report of an accession under amendment has a correction. The
-    amended successor, once issued, qualifies in its own right.
+    An accession under an open amendment (neither released nor withdrawn,
+    reports.amendments) is left out. The amended successor, once issued,
+    qualifies in its own right; a withdrawn amendment leaves its base current.
     """
     latest = ReportVersion.objects.filter(accession_id=OuterRef("order__accession_id"))
     reviews = Review.objects.filter(order_id=OuterRef("order_id"))
+    under_amendment = Amendment.objects.filter(
+        base__accession_id=OuterRef("order__accession_id"),
+        successor__isnull=True,
+        withdrawal__isnull=True,
+    )
     rows = (
         Result.objects.filter(
             not_done_reason="",
@@ -49,11 +55,11 @@ def eligible():
             order__specimen__subject__animal_id__isnull=False,
             order__reported_in__state=ReportedState.REVIEWED,
             order__reported_in__version_id=Subquery(latest.order_by("-number").values("pk")[:1]),
-            order__reported_in__version__correction__isnull=True,
             order__reported_in__review__decision=Decision.ACCEPTED,
             order__reported_in__review_id=Subquery(reviews.order_by("-number").values("pk")[:1]),
         )
         .exclude(order__accession__status=Status.CANCELLED)
+        .exclude(Exists(under_amendment))
         .annotate(
             animal_id=F("order__specimen__subject__animal_id"),
             accession_id=F("order__accession_id"),
