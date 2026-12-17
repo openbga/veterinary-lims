@@ -46,7 +46,7 @@ def test_0051_subjects_keep_every_original_column_and_constraint(cs, rex):
         assert BulkRow._meta.db_table not in connection.introspection.table_names()
         assert Subject.objects.values(*original_columns).get(pk=original.pk) == saved
         MigrationExecutor(connection).migrate(latest)
-        assert MANY in latest
+        assert MANY in MigrationExecutor(connection).loader.applied_migrations
         assert not BulkReceipt.objects.exists() and not BulkRow.objects.exists()
         assert subject_columns() == original_columns | {
             "group_id",
