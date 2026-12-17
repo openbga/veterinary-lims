@@ -11,6 +11,7 @@ from catalog.models import ResultKind, Section
 
 from .narrative import Narrative, PrintMode
 from .narrative_snippets import save_snippet
+from .order_image_seed import seed_images
 from .services import Line, ShownClaim, save_results
 
 CODE = "DEMO-NARR"
@@ -71,6 +72,7 @@ def seed_narrative(ctx, *, supervisor, entrant):
                 shown=ShownClaim({}, {}),
                 demo=True,
             )
+            seed_images(order, entrant)
             for user in User.objects.filter(username__in=("demo_pathologist", "demo_admin")):
                 save_snippet(
                     actor=user,

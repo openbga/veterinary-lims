@@ -5,7 +5,7 @@
   ],
   "title": "Order results",
   "purpose": "Read an order's values, flags, reference intervals and titre interpretations, its comment and the history of every value.",
-  "summary": "Check saved values, flags, interpretations, calculations and supplied findings. History keeps earlier wording, the reasons for changes and the reviews.",
+  "summary": "Check saved results, the images chosen for the report and files kept for staff. History keeps earlier wording, the reasons for changes and the reviews.",
   "tasks": [
     {
       "title": "Enter or change results",
@@ -46,7 +46,7 @@
     "A value after < or > is flagged only when every value it allows lies outside the interval: <5 against 3 to 10 is not flagged.",
     "An interval in another unit than the line is found but not compared, and the page says so.",
     "A returned order shows who returned it, when and why. Change what is needed, with a reason, and mark it complete again: it then waits for review again.",
-    "[[Review results]] is shown only to a reviewer who did not enter or change a value of the order. Demonstration values and limits are marked as such."
+    "[[Review results]] is available only to a reviewer who never entered or changed a value or image on this order. Demonstration values and limits are marked."
   ],
   "sections": [
     {
@@ -133,7 +133,7 @@
       "items": [
         {
           "label": "Selected results on this order",
-          "description": "Shows the earlier report number and the reason for amendment. Only the listed lines may change. After correction the order requires another completion and independent review."
+          "description": "Shows the earlier report and reason. You can correct the listed lines or the pictures printed for this order. Mark the corrected order complete for a fresh independent review."
         },
         {
           "label": "Reviewed",
@@ -162,15 +162,40 @@
         },
         {
           "label": "Mark complete",
-          "description": "Shown when the order is in progress and every line has a value or a reason it was not done. An order reopened for amendment also needs a correction to a selected result or a new assessment based on corrected details."
+          "description": "Available on an order in progress with a value or reason on every line. An amendment needs a corrected or reassessed result or a change to the printed pictures or captions."
         },
         {
           "label": "Review results",
-          "description": "Opens the review page. Shown only while the order is complete, to a person with a staff role and the capability Can review and release results who did not enter or change any value of the order."
+          "description": "Opens the review page for a complete order. A staff member with Can review and release results can review only if they never entered or changed a value or image on this order."
         },
         {
           "label": "Call log",
           "description": "Opens the staff log for the whole accession. Check which result revisions are still waiting for a call and which were given by telephone or in person. Staff who can enter results can record a call."
+        }
+      ]
+    },
+    {
+      "title": "Images and files",
+      "items": [
+        {
+          "label": "Add file",
+          "description": "Technologists, pathologists, supervisors and administrators can attach one inspected file at a time before review. Up to 20 current files per order. A change on a complete or reopened order needs a reason."
+        },
+        {
+          "label": "Print in report",
+          "description": "The preview shows a copy with the caption printed after approval. All images need captions. The report can contain up to 12 images across this accession. Staff only means the file stays off the report."
+        },
+        {
+          "label": "Download original",
+          "description": "Every staff role can download a current original. Check the SHA-256 beside it against the download. The size is for the original. Not scanned means the system checked the file format without scanning for viruses. The download is recorded."
+        },
+        {
+          "label": "Edit image",
+          "description": "Change the caption or print choice with a reason. Earlier wording, choices and authors stay in History. Images and other files are locked after review or cancellation. To correct a released image, ask a supervisor to open an amendment on this order."
+        },
+        {
+          "label": "Withdraw file",
+          "description": "Supervisors and administrators can withdraw a file with a reason. The image leaves the report selection and preview. Only these roles can download a withdrawn original. Earlier reports stay unchanged."
         }
       ]
     },
@@ -214,6 +239,10 @@
     "reports/content.py",
     "reports/tests/test_culture_findings.py",
     "results/signout.py",
-    "results/narrative.py"
+    "results/narrative.py",
+    "results/order_images.py",
+    "results/templates/results/_order_files.html",
+    "attachments/services.py",
+    "reports/amendments.py"
   ]
 }

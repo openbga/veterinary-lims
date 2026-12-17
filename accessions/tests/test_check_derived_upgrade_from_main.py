@@ -223,6 +223,8 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "results_resultcall",
         "results_callline",
         "results_narrativesnippet",  # the pathologist's snippets, with sign-out
+        "results_orderfile",  # order images
+        "results_orderfilerevision",
         "conditions_condition",
         "conditions_rule",
         "conditions_match",
@@ -232,7 +234,11 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         expected_counts[table] = 0
     # What a refused reverse to main keeps: the later results items' empty tables come down with
     # their migrations before the accession guard refuses.
-    reversed_first = {"results_narrativesnippet"}
+    reversed_first = {
+        "results_narrativesnippet",
+        "results_orderfile",
+        "results_orderfilerevision",
+    }
     refused_counts = {name: n for name, n in expected_counts.items() if name not in reversed_first}
     expected_counts |= EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY
 

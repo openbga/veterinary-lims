@@ -54,6 +54,8 @@ class Review(models.Model):
     # The order's revision the decision was taken on: the results, comment and status the
     # reviewer saw (results.reviews compares it under the order's lock).
     order_revision = models.PositiveIntegerField(editable=False)
+    # The exact selected revisions in print order, or NULL for no images (also old reviews).
+    image_manifest = models.JSONField(null=True, editable=False)
     sign_off = models.OneToOneField(
         "core.SignOff",
         on_delete=models.PROTECT,

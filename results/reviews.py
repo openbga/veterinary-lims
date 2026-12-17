@@ -56,7 +56,7 @@ from accessions.registry import Registry
 from accounts.acting import holding
 from jobs.locks import share_lock
 
-from . import signout
+from . import order_images, signout
 from .models import OrderComment
 from .permissions import require_reviewer
 from .review_models import Decision, Review
@@ -224,6 +224,7 @@ def review_order(
         order = _locked_order(order_id, errors=errors)  # steps 2 to 4
         found = OrderComment.objects.filter(order_id=order.pk).values_list("pk", flat=True)
         share_lock(OrderComment, list(found))  # step 5
+        order_images.lock_files(order)
         comment = OrderComment.objects.filter(order_id=order.pk).first()
         if NON_FIELD_ERRORS in errors and REVIEWED in errors[NON_FIELD_ERRORS]:
             errors[NON_FIELD_ERRORS] = [
@@ -265,6 +266,7 @@ def review_order(
             decision=decision,
             reason=reason,
             order_revision=order.revision,
+            image_manifest=order_images.manifest(order.pk) or None,
             reviewed_at=now,
             reviewed_by=current,
             sign_off=signature,

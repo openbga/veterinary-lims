@@ -58,6 +58,17 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
   <h2 class="h6" id="review-comment-heading">Comment on the order</h2>
   {% if comment and comment.text %}<p class="mb-0" id="review-comment">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0" id="review-comment">No comment on this order.</p>{% endif %}
 </section>
+{% if pictures %}
+<section class="vr-form-section mb-3" aria-labelledby="review-images-heading">
+  <h2 class="h6" id="review-images-heading">Images for the report</h2>
+  <p>Check each picture and caption for accuracy and private details before approving.</p>
+  <div class="row g-3">
+    {% for picture in pictures %}
+      <div class="col-md-6">{% include "results/_order_picture.html" with picture=picture only %}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% history_panel events=history title="History of the results" heading_id="review-history-heading" empty_title="No results yet" empty_body="Each value saved is listed here; a change shows the earlier value and its reason." %}
   {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
 {% endhistory_panel %}

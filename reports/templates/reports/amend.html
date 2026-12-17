@@ -18,7 +18,10 @@ Context from reports.views.amend: form, base, accession, crumbs, cancel_url.
   <fieldset class="vr-form-section">
     <legend>Amendment to report <span class="vr-id">{{ base.code }}</span></legend>
     {{ form.reason.as_field_group }}
-    {% if form.page.candidates %}{{ form.results.as_field_group }}{% else %}<p class="vr-muted">There are no reviewed results to reopen. You can still correct report details.</p>{% endif %}
+    {% if form.page.candidates %}
+      {{ form.results.as_field_group }}
+      <p class="vr-muted">To correct the report images or captions on an order, select a result on that order. You can leave its value unchanged.</p>
+    {% else %}<p class="vr-muted">There are no reviewed results to reopen. You can still correct report details.</p>{% endif %}
   </fieldset>
   {% if form.stale %}<p><a href="{{ request.path }}">Reopen with current details</a></p>{% endif %}
   {% panel title="Accession details" heading_id="amend-accession" collapsible=True open=form.is_bound class="mb-3" %}

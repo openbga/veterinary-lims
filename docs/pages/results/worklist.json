@@ -44,7 +44,7 @@
   ],
   "good_to_know": [
     "The due date is the Turnaround page's. A test with no numeric target has no due date. Overdue and due-today rows have a coloured edge; the words by the date say which.",
-    "Ready to complete requires a value or reason on every line. An order reopened for amendment also needs a correction on a selected line or a fresh assessment after a detail change.",
+    "Ready to complete needs all lines entered. A reopened order also needs a corrected or reassessed result or a change to a picture or caption in the report.",
     "The figures above the list count all of the section's open orders, whatever search or filter is in force. Selecting one shows that filter alone.",
     "An order leaves this list when it is marked complete or cancelled.",
     "Sorting by a column replaces the STAT-first, oldest-first order."
@@ -88,7 +88,7 @@
         },
         {
           "label": "Lines entered",
-          "description": "Any progress, Not started, Partly entered or Ready to complete. An order reopened for amendment with all values present still counts as Partly entered until a selected result is corrected or reassessed."
+          "description": "Any progress, Not started, Partly entered or Ready to complete. An order reopened for amendment with all values present still counts as Partly entered until a selected result is corrected or reassessed or a printed picture or caption changes."
         },
         {
           "label": "Apply",
@@ -137,7 +137,7 @@
         },
         {
           "label": "Narrative orders",
-          "description": "An entrant records the supplied wording and chooses which sections to print. A pathologist with the review capability who never entered or changed a value on the order signs it out after completion."
+          "description": "An entrant records the supplied wording and chooses which sections to print. A pathologist with the review capability who never entered or changed a value or image on the order signs it out after completion."
         }
       ]
     },
@@ -164,6 +164,8 @@
     "results/corrections.py",
     "results/signout.py",
     "results/narrative.py",
-    "results/review_views.py"
+    "results/review_views.py",
+    "results/review_selectors.py",
+    "reports/amendments.py"
   ]
 }

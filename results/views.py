@@ -41,7 +41,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
 from turnaround.selectors import filter_deadline, scheduled_orders
 
-from . import corrections, display, findings, narrative
+from . import corrections, display, findings, narrative, order_images
 from .forms import (
     CommentForm,
     CompleteForm,
@@ -301,6 +301,8 @@ def order_page(request, pk):
             "rows": _rows(lines),
             "comment": comment,
             "comment_label": _comment_label(comment),
+            "order_files": order_images.staff_files(order),
+            "supervisor": "supervisor" in roles["user_roles"],
             "missing": missing,
             "takes_results": open_,
             "can_enter": enters,

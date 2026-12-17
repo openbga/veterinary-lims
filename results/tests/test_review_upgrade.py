@@ -54,7 +54,7 @@ def demo_env(monkeypatch):
 
 
 def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(restore):
-    assert applied()[-7:] == [
+    assert applied()[-8:] == [
         "0003_review_and_completion",
         "0004_review_database_rules",
         "0005_titre_results",
@@ -62,6 +62,7 @@ def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(res
         "0007_critical_results",
         "0008_culture_findings",
         "0009_narrative",
+        "0010_order_images",
     ]
     migrate([BEFORE_REVIEW])
     assert applied()[-1] == BEFORE_REVIEW[1]

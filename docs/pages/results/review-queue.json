@@ -28,7 +28,7 @@
     }
   ],
   "good_to_know": [
-    "An order whose values you entered or changed shows a note and opens its results page. Someone else reviews it.",
+    "If you entered or changed a value or image on an order, it opens its results page. Someone else reviews it.",
     "Reviewing needs a staff role and the capability Can review and release results. Without it the page is refused.",
     "A reviewed or returned order leaves the queue. A returned order or an order reopened for amendment comes back after a new completion.",
     "Orders on a cancelled accession are not listed.",
@@ -44,7 +44,7 @@
         },
         {
           "label": "Waiting for",
-          "description": "Your review, the default, lists only the orders whose values you did not enter or change, which you may review. Any reviewer lists every complete order."
+          "description": "Your review excludes orders on which you entered or changed a value or image, including a staff-only image. Any reviewer lists every complete order."
         },
         {
           "label": "Priority",

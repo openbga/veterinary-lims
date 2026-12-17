@@ -42,7 +42,7 @@ from accessions.models import Priority, Status
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_selectors import accession_orders, with_frozen_test, with_order_details
 
-from .models import Result, ResultRevision
+from .models import OrderFileRevision, Result, ResultRevision
 from .review_models import Decision, OrderCompletion, Review
 
 
@@ -55,6 +55,10 @@ def _authored_by(account):
     changed: a revision of one of its results by that account, the first entries included."""
     return Exists(
         ResultRevision.objects.filter(result__order_id=OuterRef("pk"), changed_by_id=_id(account))
+    ) | Exists(
+        OrderFileRevision.objects.filter(
+            file__order_id=OuterRef("pk"), file__rendition__isnull=False, changed_by_id=_id(account)
+        )
     )
 
 

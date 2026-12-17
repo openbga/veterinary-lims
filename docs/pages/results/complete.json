@@ -23,9 +23,9 @@
   ],
   "good_to_know": [
     "The order is refused while a line has neither a value nor a reason it was not done.",
-    "If someone saves a value while this page is open, the completion is refused: open it again.",
+    "If someone changes the order or a file while this page is open, check the current details and open it again.",
     "A complete order leaves the section's result entry list and waits for review.",
-    "Mark a returned or reopened order complete again after checking it. For an amendment, the order needs a correction to a selected line or a new assessment of a selected result.",
+    "A reopened order needs a corrected or reassessed result or a change to the printed images or captions. Then mark the order complete again.",
     "If your session ends while this page is open, nothing is kept: sign in again and mark the order complete again."
   ],
   "sections": [
@@ -33,7 +33,8 @@
       "title": "Values to check",
       "paragraphs": [
         "A titre shows the reported dilution, any < or > and the interpretation for the species recorded on the accession. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation.",
-        "Each calculated line shows its formula, rounding and saved inputs. Enter any missing input before completing the order. When both inputs are saved but a calculation cannot give a number, check the automatic Not done reason. A line with a reason counts as complete."
+        "Each calculated line shows its formula, rounding and saved inputs. Enter any missing input before completing the order. When both inputs are saved but a calculation cannot give a number, check the automatic Not done reason. A line with a reason counts as complete.",
+        "Before completing, check Images and files on Order results. Only the selected pictures and captions go to independent review for the report."
       ],
       "items": [
         {
@@ -87,6 +88,8 @@
     "reports/tests/test_culture_findings.py",
     "results/signout.py",
     "results/narrative.py",
-    "results/review_views.py"
+    "results/review_views.py",
+    "results/order_images.py",
+    "reports/amendments.py"
   ]
 }

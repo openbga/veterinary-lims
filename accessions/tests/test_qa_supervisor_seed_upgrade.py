@@ -51,6 +51,8 @@ LATER_EMPTY = {
     "conditions_match": 0,
     "conditions_notification": 0,
     "results_narrativesnippet": 0,
+    "results_orderfile": 0,
+    "results_orderfilerevision": 0,
 }
 BASE = "5b08fdb"
 REFERENCE = "CAH-8790"

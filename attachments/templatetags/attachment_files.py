@@ -23,8 +23,11 @@ def _supervisor(user):
 def record_files(owner, audience, user):
     """{"files": [...], "supervisor": bool} for `owner`, a record the page has already decided
     the reader may open. The portal never gets a withdrawn file, nor the supervisor flag."""
+    from attachments.owners import kind_of, label_of
     from attachments.selectors import files_of
 
+    if audience == "portal" and kind_of(label_of(owner)).staff_only:
+        return {"files": [], "supervisor": False}
     files = list(files_of(owner))
     if audience == "portal":
         return {"files": [item for item in files if item.withdrawn_at is None], "supervisor": False}

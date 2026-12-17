@@ -82,7 +82,8 @@ TITRE_RESULTS = ("results", "0005_titre_results")
 CALCULATED_RESULTS = ("results", "0006_calculated_results")
 CRITICAL_RESULTS = ("results", "0007_critical_results")
 CULTURE_FINDINGS = ("results", "0008_culture_findings")
-RESULTS_LEAF = ("results", "0009_narrative")
+RESULTS_NARRATIVE = ("results", "0009_narrative")
+RESULTS_LEAF = ("results", "0010_order_images")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 REPORT_NOTICES = ("reports", "0003_report_notices")
@@ -112,6 +113,9 @@ FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
 # The narrative sign-out item adds reports 0007; an empty merge (0017) joins it to 0016.
 REPORT_NARRATIVE = ("reports", "0007_narrative")
 NARRATIVE_MERGE = ("reports", "0017_merge_0007_narrative_0016_merge")
+# The order images item adds reports 0008; another empty merge (0018) joins it to 0017.
+REPORT_IMAGES = ("reports", "0008_order_images")
+IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -193,6 +197,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CALCULATED_RESULTS,
         CRITICAL_RESULTS,
         CULTURE_FINDINGS,
+        RESULTS_NARRATIVE,
         RESULTS_LEAF,
         CATALOG_FORMS,
         CATALOG,
@@ -219,6 +224,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         FINDINGS_MERGE,
         REPORT_NARRATIVE,
         NARRATIVE_MERGE,
+        REPORT_IMAGES,
+        IMAGES_MERGE,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -277,6 +284,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CALCULATED_RESULTS,
             CRITICAL_RESULTS,
             CULTURE_FINDINGS,
+            RESULTS_NARRATIVE,
             RESULTS_LEAF,
         ],
         [
@@ -306,6 +314,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             FINDINGS_MERGE,
             REPORT_NARRATIVE,
             NARRATIVE_MERGE,
+            REPORT_IMAGES,
+            IMAGES_MERGE,
         ],
         [NOTICE_JOBS],
         [RETENTION, RETENTION_LEAF],
@@ -425,8 +435,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ADD_ONS_MERGE,
         FINDINGS_MERGE,
         NARRATIVE_MERGE,
+        IMAGES_MERGE,
     }
-    reports_first = {REPORT_AMEND, ADD_ONS, INPUTS, REPORT_FINDINGS, REPORT_NARRATIVE}
+    reports_first = {
+        REPORT_AMEND,
+        ADD_ONS,
+        INPUTS,
+        REPORT_FINDINGS,
+        REPORT_NARRATIVE,
+        REPORT_IMAGES,
+    }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
         (REPORT_TABLES, later | reports_first),
@@ -581,9 +599,12 @@ BEFORE_INPUTS = (
         INPUTS,
         REPORT_FINDINGS,
         FINDINGS_MERGE,
-        RESULTS_LEAF,
+        RESULTS_NARRATIVE,
         REPORT_NARRATIVE,
         NARRATIVE_MERGE,
+        RESULTS_LEAF,
+        REPORT_IMAGES,
+        IMAGES_MERGE,
     ),
 )
 
@@ -653,7 +674,7 @@ def predecessor_upgrade(previous, upgrade):
         # The empty findings rule can reverse before the amendment-input guard blocks.
         assert INPUTS in _applied()
         MigrationExecutor(connection).migrate(latest)
-        assert NARRATIVE_MERGE in _applied()
+        assert IMAGES_MERGE in _applied()
     else:
         # The demonstration's critical comparison keeps the critical results columns: their
         # guard refuses before the calculation guard is reached.

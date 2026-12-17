@@ -53,6 +53,10 @@ REPORTS_NARRATIVE = ("reports", "0007_narrative")
 RESULTS_NARRATIVE = ("results", "0009_narrative")
 # Another joins the narrative sign-out item (reports 0007) to it.
 REPORTS_NARRATIVE_MERGE = ("reports", "0017_merge_0007_narrative_0016_merge")
+REPORTS_IMAGES = ("reports", "0008_order_images")
+RESULTS_IMAGES = ("results", "0010_order_images")
+# And another joins the order images item (reports 0008) to that.
+REPORTS_IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
 REPORTS_AMEND = ("reports", "0004_amended_reports")
@@ -289,6 +293,9 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        REPORTS_IMAGES_MERGE,
+        REPORTS_IMAGES,
+        RESULTS_IMAGES,
         REPORTS_NARRATIVE_MERGE,
         REPORTS_NARRATIVE,
         RESULTS_NARRATIVE,
@@ -384,6 +391,9 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        REPORTS_IMAGES_MERGE,
+        REPORTS_IMAGES,
+        RESULTS_IMAGES,
         REPORTS_NARRATIVE_MERGE,
         REPORTS_NARRATIVE,
         RESULTS_NARRATIVE,
@@ -417,6 +427,9 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        REPORTS_IMAGES_MERGE,
+        REPORTS_IMAGES,
+        RESULTS_IMAGES,
         REPORTS_NARRATIVE_MERGE,
         REPORTS_NARRATIVE,
         RESULTS_NARRATIVE,

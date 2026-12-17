@@ -24,6 +24,18 @@ def before_titres(models, added):
         applied = MigrationRecorder(connection).applied_migrations()
         if ("results", "0009_narrative") not in applied:
             scope.enter_context(patch("results.narrative_seed.seed_narrative", return_value=None))
+        if ("results", "0010_order_images") not in applied:
+            from results.models import OrderFileRevision
+
+            # No image rows or examples exist on a pre-image installation.
+            scope.enter_context(patch("results.narrative_seed.seed_images", return_value=None))
+            scope.enter_context(
+                patch.object(
+                    OrderFileRevision.objects,
+                    "filter",
+                    return_value=OrderFileRevision.objects.none(),
+                )
+            )
         for model in models:
             if model._meta.label == "results.Review":
                 if ("results", "0003_review_and_completion") not in applied:
@@ -50,8 +62,10 @@ def before_titres(models, added):
             # Every gap must match exactly the releases still to be applied.
             missing = set()
             if options.label == "results.Review":
-                assert ("results", "0009_narrative") not in applied
-                missing.add("sign_off_id")
+                if ("results", "0009_narrative") not in applied:
+                    missing.add("sign_off_id")
+                if ("results", "0010_order_images") not in applied:
+                    missing.add("image_manifest")
             elif model is ReferenceInterval:
                 assert ("catalog", "0011_critical_limits") not in applied
                 missing.update({"critical_low", "critical_high"})
