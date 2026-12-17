@@ -167,9 +167,10 @@ class ContactForm(StyledForm, forms.ModelForm):
         choices=Responsibility.choices,
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        help_text="What this person deals with. Responsibilities route work; they do not "
-        "record authority to receive results. A Results and reports contact with an email "
-        "address is emailed a portal link when a report is released.",
+        help_text="Choosing Billing lets linked portal accounts with whole-organization access "
+        "download all invoices and credit notes while the contact and organization are active. "
+        "Responsibilities do not record authority to receive results. A Results and reports "
+        "contact with an email address is emailed a portal link when a report is released.",
     )
     sites = SiteChoices(
         label="Sites served",
@@ -383,7 +384,8 @@ class PortalAccessForm(StyledForm, forms.Form):
         required=False,
         empty_label="No linked contact",
         label="Linked contact",
-        help_text="The contact this account belongs to.",
+        help_text="Linking an active Billing contact lets this account download all invoices "
+        "and credit notes if it has whole-organization access and the organization is active.",
     )
     scope = forms.ChoiceField(
         choices=SCOPE_CHOICES,

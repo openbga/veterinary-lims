@@ -158,6 +158,7 @@ urlpatterns = [
     path("results/", include("results.urls")),
     path("portal/", include("clients.portal_urls")),
     path("portal/", include("reports.portal_urls")),
+    path("portal/", include("billing.portal_urls")),
     path("attachments/", include("attachments.urls")),
     path("labels/", include("labels.urls")),
     path("reports/", include("reports.urls")),

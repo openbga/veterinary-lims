@@ -63,6 +63,7 @@
       "title": "Access and history",
       "paragraphs": [
         "Only Billing staff and administrators can use this page. Other staff and client portal accounts have no access.",
+        "The payer’s eligible portal billing contacts can download the new PDF, including the printed reason. Issue sends no email.",
         "After a session limit, sign in again in this browser within 24 hours and reopen the same form. Recovered entries still refer to the amounts you originally saw. If those changed, keep a copy of your entries and check a fresh form before issuing."
       ]
     }
@@ -78,6 +79,7 @@
     "billing/templates/billing/credit.html",
     "billing/forms.py",
     "accounts/kept.py",
-    "billing/invoice_pdf.py"
+    "billing/invoice_pdf.py",
+    "billing/portal.py"
   ]
 }

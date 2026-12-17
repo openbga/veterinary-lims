@@ -77,7 +77,7 @@
         },
         {
           "label": "Issue invoice",
-          "description": "Save the complete selection under the next invoice number. This fixes the issuing person, parties, dates, lines, amounts and PDF. It sends nothing. The button is unavailable with no lines, with a total below zero or if the laboratory name or address is missing."
+          "description": "Save the complete selection under the next invoice number. This fixes the issuing person, parties, dates, lines, amounts and PDF. The PDF becomes available to the payer’s eligible portal billing contacts. Issue sends no email. The button is unavailable with no lines, with a total below zero or if the laboratory name or address is missing."
         },
         {
           "label": "Inactive organization",
@@ -112,6 +112,7 @@
     "billing/templates/billing/invoice_preview.html",
     "billing/templates/billing/_invoice_facts.html",
     "billing/templates/billing/_invoice_lines.html",
-    "billing/invoice_pdf.py"
+    "billing/invoice_pdf.py",
+    "billing/portal.py"
   ]
 }

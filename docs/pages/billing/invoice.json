@@ -100,7 +100,7 @@
       "title": "Access and history",
       "paragraphs": [
         "Only Billing staff and administrators can use this page. Other staff and client portal accounts have no access.",
-        "Issuing never sends a document, changes an earlier PDF or records payment. The laboratory handles delivery and payments separately."
+        "The active payer’s linked Billing contacts with whole-organization access can download the same PDF from the portal. Issuing sends no email, changes no earlier PDF and records no payment."
       ]
     }
   ],
@@ -117,6 +117,7 @@
     "billing/templates/billing/_invoice_lines.html",
     "billing/invoice_pdf.py",
     "core/access.py",
-    "attachments/downloads.py"
+    "attachments/downloads.py",
+    "billing/portal.py"
   ]
 }

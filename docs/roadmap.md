@@ -147,6 +147,13 @@ noncredit charge, and ready charges whose payer is inactive or lacks an active B
 Counts and signed amounts for invoices and credit notes cover this month to date and the previous
 calendar month. Each count opens its filtered list.
 
+### Invoices in the client portal
+
+Portal accounts with whole-organization access linked to an active Billing contact can
+[download the invoices and credit notes](workflows.md#download-invoices-and-credit-notes)
+issued to their organization as payer. **New invoices** on Home opens the documents this
+account has yet to download, regardless of age. Each download leaves an access record.
+
 ### Accounting export of issued invoices
 
 Billing staff and administrators can [download the accounting CSV](workflows.md#accounting-export)
@@ -292,16 +299,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
   specimens.
 - **Leaves out:** automatic retesting of a positive pool's members, which staff order.
-
-### Invoices in the client portal
-
-- **Delivers:** a portal list of the organization's issued invoices with their PDFs, for portal
-  accounts the laboratory marks as billing contacts.
-- **Dashboard:** adds New invoices (issued invoices and credit notes that this account has not
-  downloaded, by its access records) to the portal home of those accounts, opening the invoice list
-  filtered to them.
-- **Depends on:** Invoices; Client portal home with work and reports.
-- **Leaves out:** paying online.
 
 ### Report recipients and the delivery record
 

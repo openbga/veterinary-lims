@@ -143,6 +143,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Download invoices in the client portal (2026-12-12, Invoices)
+
+  Linked Billing contacts with whole-organization access can download issued invoices and credit notes. Home counts copies still new to each account.
+
 - **Added:** Export issued invoices and credit notes (2026-12-12, Invoices)
 
   Billing staff can download a CSV of invoices and credit notes by issue date, with one row per charge.
@@ -1079,6 +1083,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Download report data and results (2026-12-12)
 
   Staff and clients can download a JSON copy or a results CSV for each released report version.
+
+- **Fixed:** Filter lists with JavaScript disabled (2026-12-12)
+
+  Search and all filters now appear above the list when JavaScript is disabled, including on phones.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 

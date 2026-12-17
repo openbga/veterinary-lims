@@ -91,7 +91,7 @@
       "title": "Access and history",
       "paragraphs": [
         "Only Billing staff and administrators can use this page. Other staff and client portal accounts have no access.",
-        "Every numbered document stays available. Open the invoice to credit a line. Delivery and payments are handled separately."
+        "Every numbered document stays available. Open an invoice to credit a line. Linked Billing contacts with whole-organization access at the active payer can download issued documents from the portal. The laboratory handles payments separately."
       ]
     }
   ],
@@ -106,6 +106,7 @@
     "billing/templates/billing/invoices.html",
     "core/lists.py",
     "core/grids.py",
+    "billing/portal.py",
     "billing/invoice_csv.py",
     "billing/invoice_csv_views.py"
   ]

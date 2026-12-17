@@ -1544,7 +1544,7 @@ The billing app registers callbacks with the order, accession and report service
 write under the clinical action’s existing accession lock, in its transaction. An order
 without a price still records a line. A panel line links every original member. A price
 decision, payer correction, reversal or readiness decision adds a record. Billing
-and Administrator can read the amounts. Other roles authorize their own clinical actions
+and Administrator can read the amounts on staff pages. Other roles authorize their own clinical actions
 without receiving prices in the response, report, notification or clinical audit entry.
 
 `billing.selectors.ready_charges(actor)` returns eligible lines once each, including
@@ -1573,6 +1573,14 @@ The database keeps the parties, dates, issuing name, original charge links, sign
 and exact PDF with its SHA-256. The download reads those bytes and records file access.
 A credit note copies the original parties even after a rename. A later payer change leaves
 issued work alone. An older writer trying to move issued work fails the transaction.
+
+In the portal, the payer on the issued copy determines ownership even when a different
+organization submitted the work or later takes over billing. The portal checks the active
+account, organization, whole-organization grant and linked active Billing contact in the
+same reading as the documents. A site grant cannot open a PDF covering multiple sites.
+The home count and list use the same per-account File access history. Only a served PDF
+counts, with no age limit. The portal sends the stored bytes through the same private file
+response and access recording as the staff download.
 
 Apply billing migration 0002 before enabling issue. It creates no retrospective documents.
 Drain old billing writers before first issue. A code rollback leaves the migration in place.

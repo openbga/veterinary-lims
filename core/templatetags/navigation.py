@@ -18,8 +18,10 @@ Staff menu visibility follows work capabilities below; views still enforce recor
 from dataclasses import dataclass
 
 from django import template
+from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import NoReverseMatch, reverse
+from django.utils.module_loading import import_string
 
 from accounts.roles import ROLES, roles_and_capabilities
 
@@ -501,8 +503,15 @@ PORTAL_NAV = (
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
+    NavItem("portal-invoices", "Invoices", "portal_billing:invoices", "file-earmark-text"),
     NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
 )
+
+# A conditional portal destination uses its app's own check. The page may supply
+# the decision it already made in the same reading, e.g. for its home panel.
+PORTAL_CHECKS = {
+    "portal-invoices": ("portal_billing_access", "billing.portal.has_invoice_access"),
+}
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
 # links to readable pages outside their menu. Admin's operational roles are expanded by
@@ -758,6 +767,15 @@ def nav_item(context, key):
 @register.inclusion_tag("includes/nav_link.html", takes_context=True)
 def portal_nav_item(context, key):
     """One client-portal top-bar item, marked current when the page belongs to it."""
+    if check := PORTAL_CHECKS.get(key):
+        field, path = check
+        if not apps.is_installed(path.partition(".")[0]):
+            return {"portal": True}
+        allowed = context.get(field)
+        if allowed is None:
+            allowed = import_string(path)(context["request"].user)
+        if not allowed:
+            return {"portal": True}
     return _item_context(context, key, portal=True)
 
 
