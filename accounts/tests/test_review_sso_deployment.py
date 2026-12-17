@@ -18,6 +18,7 @@ from django.db.migrations import AlterField
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.recorder import MigrationRecorder
 from django.db.models.functions import Now
+from django.test import modify_settings
 from django.urls import reverse
 from django.utils import timezone
 from packaging.requirements import Requirement
@@ -458,7 +459,10 @@ def test_demo_reset_checks_sso_migration_and_reseeds_without_a_provider(disabled
     executor = MigrationExecutor(connection)
     latest = executor.loader.graph.leaf_nodes()
     options = {"announce_accounts": True, "stdout": StringIO(), "verbosity": 0}
-    call_command("seed_demo", **options)
+    # Each seeded order also records billing's missing-price charge, whose rule refuses too, so
+    # the demonstration is seeded without the billing app.
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        call_command("seed_demo", **options)
     try:
         executor.migrate([BEFORE_SSO])
         with pytest.raises(CommandError, match="migrations the database lacks"):

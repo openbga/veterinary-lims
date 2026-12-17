@@ -12,7 +12,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection
 from django.utils import timezone
 
-from accessions.days import laboratory_today
+from accessions.days import day_start, laboratory_today
 from accessions.services import correct_accession
 from accessions.tests.order_fixtures import place
 from billing import invoice_pdf
@@ -26,6 +26,7 @@ from billing.invoices import (
 from billing.models import Invoice, InvoiceLine, Item, PayerChange, Readiness
 from billing.selectors import charges, invoices, priced_total, ready_charges
 from core.models import AuditEvent
+from core.seeding import clock
 from reports.tests.conftest import finish, pdf_text, release
 
 from .conftest import price
@@ -154,24 +155,37 @@ def test_zero_price_is_ready_unpriced_is_absent_and_a_negative_total_is_refused(
     line = charges(clerk).get(state="missing")
     assert line.amount is None and line.invoice_id is None
     if amount:
-        # A credit with nothing to offset yet waits for the work it reduces.
-        _adjust(clerk, accession, amount=amount, description="Courier allowance", kind=Item.CREDIT)
-        assert preview_invoice(**selection(clerk, clinic)).refusal == NEGATIVE
-        with pytest.raises(ValidationError, match="less than zero"):
-            issue(clerk, clinic)
-        assert not Invoice.objects.exists()
+        # A credit cannot exceed the accession's uninvoiced priced total, here nothing yet.
+        with pytest.raises(ValidationError, match="priced total of 0.00"):
+            _adjust(
+                clerk, accession, amount=amount, description="Courier allowance", kind=Item.CREDIT
+            )
+        _resolve(clerk, accession, line, amount=D("3.42"))
+        # A credit made ready on a later day than the work it reduces totals less than zero
+        # when that day is selected alone.
+        tomorrow = laboratory_today() + timedelta(days=1)
+        with clock(day_start(tomorrow) + timedelta(hours=9)):
+            _adjust(
+                clerk, accession, amount=amount, description="Courier allowance", kind=Item.CREDIT
+            )
+            assert preview_invoice(**selection(clerk, clinic)).refusal == NEGATIVE
+            with pytest.raises(ValidationError, match="less than zero"):
+                issue(clerk, clinic)
+            assert not Invoice.objects.exists()
+            later = issue(clerk, clinic, ready_from=tomorrow - timedelta(days=1))
+        assert later.lines.get(charge=line).amount == D("3.42")
+        assert later.line_count == 3 and later.total == D("3.42") - amount
+        assert later.code == "INV-000001" and Invoice.objects.count() == 1
     else:
         doc = issue(clerk, clinic)
         assert doc.total == 0 and doc.lines.get(kind=Item.TEST).amount == 0
         with pytest.raises(ValidationError, match="no amount"):
             credit(clerk, doc, {doc.lines.get().pk: D("0.01")})
-    _resolve(clerk, accession, line, amount=D("3.42"))
-    later = issue(clerk, clinic)
-    assert later.lines.get(charge=line).amount == D("3.42")
-    assert later.line_count == 1 + 2 * bool(amount)
-    assert later.total == D("3.42") - amount
-    assert later.code == f"INV-{2 - bool(amount):06d}"
-    assert Invoice.objects.count() == 2 - bool(amount)
+        _resolve(clerk, accession, line, amount=D("3.42"))
+        later = issue(clerk, clinic)
+        assert later.lines.get(charge=line).amount == D("3.42")
+        assert later.line_count == 1 and later.total == D("3.42")
+        assert later.code == "INV-000002" and Invoice.objects.count() == 2
 
 
 def test_period_uses_both_local_days_across_dst_and_readiness_time(
