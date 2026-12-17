@@ -30,7 +30,6 @@ def predecessor_schema():
         ("results", "0002_result_database_rules"),
         ("accounts", "0004_single_sign_on"),
         ("accessions", "0032_order_panel_rules"),
-        ("catalog", "0008_panel_rules"),
     ):
         MigrationExecutor(connection).migrate([target])
     with connection.cursor() as cursor:
@@ -38,7 +37,6 @@ def predecessor_schema():
         assert "amended_name" not in {c.name for c in columns}
     # Today's fixtures and service reads use the later subject columns. This check exercises
     # them without report tables. The archived seed checks use the exact predecessor schema.
-    # Keep the predecessor database intact while the fixture creates its ordinary test.
     with current_subject_columns(), before_titre_settings():
         yield
 

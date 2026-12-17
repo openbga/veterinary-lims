@@ -44,6 +44,11 @@ ACCESSIONS_DECIDED_INDEX = (
 ACCESSIONS_ADD_ON = ("accessions", "0053_add_on_tests")
 REPORTS_ADD_ON = ("reports", "0005_add_on_tests")
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
+REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
+REPORTS_FINDINGS = ("reports", "0006_culture_findings")
+RESULTS_FINDINGS = ("results", "0008_culture_findings")
+# An empty merge migration joins the culture findings item (reports 0006) to the add-ons.
+REPORTS_FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
 REPORTS_AMEND = ("reports", "0004_amended_reports")
@@ -280,6 +285,10 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        REPORTS_FINDINGS_MERGE,
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REPORTS_ADD_ON,
@@ -368,6 +377,10 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
+        REPORTS_FINDINGS_MERGE,
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REPORTS_ADD_ON,
@@ -394,6 +407,10 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
+        REPORTS_FINDINGS_MERGE,
+        REPORTS_FINDINGS,
+        RESULTS_FINDINGS,
+        REPORTS_INPUTS,
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REPORTS_ADD_ON,

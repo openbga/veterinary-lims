@@ -85,7 +85,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   Run `python manage.py migrate` before starting the updated application. The accessions and
   reports migrations add the Amended status, accession-specific names, amendment and withdrawal
-  history and PostgreSQL checks on reopening, correction, withdrawal and release. Existing reports and PDFs stay unchanged.
+  history and PostgreSQL checks on reopening, correction, withdrawal and release. The amendment
+  includes calculations that use a selected input. A corrected species requires a fresh assessment
+  of affected titres. Amended JSON uses `vl.report-data/2` for the earlier report number, reason and
+  changed items. Earlier JSON files, results CSV columns and released PDFs stay unchanged.
   Keep these migrations once there are amendments. A rollback of the accessions migration requires
   an empty accessions app and no accession history.
 
@@ -191,6 +194,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   test revisions and report files untouched.
 
   Audit entries for ordering and cancelling an official order keep the same declaration identifier.
+
+  </details>
+
+- **Added:** Record supplied culture findings (2026-12-12, Result entry)
+
+  A reviewed finding can show a pending identification on a preliminary report. A later amendment keeps the earlier version available.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application. Update all entry
+  and release processes before using the new result kind. Existing orders and reports keep
+  their original copies. The migrations refuse to discard findings, their history or the
+  catalog entries they use.
+
+  The laboratory supplies separate amount and identification lists. Fresh and reset
+  demonstrations include invented local codes and an open **DEMO-FIND** order.
 
   </details>
 

@@ -66,7 +66,7 @@ from core.audit import record_event
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
-from . import calculations, corrections
+from . import calculations, corrections, findings
 from .intervals import judge
 from .models import (
     TEXT_MAX,
@@ -143,7 +143,7 @@ def _shape(template):
 # after a refusal leaves these out of it and says them from its own reading (results.views).
 _READ = frozenset(
     {ORDER_CHANGED, CANCELLED_ACCESSION, CANCELLED_ORDER, REVIEWED, CHOICE_NOT_OFFERED}
-    | {COMMENT_CHANGED}
+    | {COMMENT_CHANGED, findings.NOT_OFFERED, findings.CHANGED}
 )
 _READ_SHAPES = tuple(_shape(template) for template in (UNIT_CHANGED, CHOICE_CHANGED, NOT_TESTABLE))
 
@@ -201,6 +201,7 @@ class Line(NamedTuple):
 
     value: object = ""
     not_done: str = ""
+    findings: tuple[findings.Reference, ...] = ()
 
 
 class ShownClaim(NamedTuple):
@@ -256,7 +257,11 @@ def _lines(lines):
         raise ValidationError(UNKNOWN_LINE)
     given = {}
     for key, line in dict(lines).items():
-        if type(key) is not int or not isinstance(line, Line):
+        if (
+            type(key) is not int
+            or not isinstance(line, Line)
+            or not isinstance(line.findings, tuple)
+        ):
             raise ValidationError(UNKNOWN_LINE)
         given[key] = line
     return given
@@ -376,6 +381,7 @@ class _Wanted(NamedTuple):
     text: str  # the text of a text line
     choice_id: int | None
     not_done: str
+    references: tuple[findings.Reference, ...] = ()
 
 
 def _read_line(line, given, errors):
@@ -406,6 +412,8 @@ def _read_line(line, given, errors):
             return _Wanted(line, read_number(value, decimals=line.decimals or 0), "", None, "")
         if line.kind == ResultKind.TITRE:
             return _Wanted(line, read_titre(value, line.titre), "", None, "")
+        if line.kind == ResultKind.CULTURE:
+            return _Wanted(line, None, value, None, "", given.findings)
         if line.kind == ResultKind.TEXT:
             if not isinstance(value, str):
                 raise ValidationError("Enter the result as text.")
@@ -430,6 +438,8 @@ def _differs(wanted, result):
         return not same_number(wanted.reading, _SavedNumber(*saved))
     if wanted.choice_id is not None:
         return wanted.choice_id != result.choice_id
+    if wanted.line.kind == ResultKind.CULTURE and findings.changed(wanted.references, result):
+        return True
     return wanted.text != result.value_text
 
 
@@ -449,6 +459,79 @@ def _with_calculations(components, manual, saved):
         for line, answer in calculations.recalculated(components, changed, saved):
             wanted.append(_Wanted(line, answer.reading, "", None, answer.not_done))
     return wanted
+
+
+def _judgements(order, wanted):
+    return {
+        w.line.component_id: judge(
+            w.reading,
+            component_id=w.line.component_id,
+            unit_id=w.line.unit_id,
+            subject=order.specimen.subject,
+            collected_on=order.specimen.collection_date,
+        )
+        for w in wanted
+        if w.line.kind == ResultKind.NUMERIC and w.reading is not None
+    }
+
+
+def _write_lines(
+    order,
+    components,
+    wanted,
+    saved,
+    judged,
+    units,
+    choices,
+    *,
+    actor,
+    at,
+    reason,
+    demo,
+    references=None,
+):
+    """Save inputs ahead of dependants and return the written lines in print order.
+
+    With demo=None an amendment is reassessing existing values. Keep their original
+    wording and demonstration marks, including those on calculated results.
+    """
+    codes = {line.component_id: line.code for line in components}
+    written = set()
+    private_reason = any(w.line.kind == ResultKind.CULTURE for w in wanted)
+    for w in wanted:
+        pk = w.line.component_id
+        original = saved.get(pk)
+        values = _values(w, judged, units, choices, order.specimen.subject)
+        if demo is None and (
+            values["value_text"] != original.value_text
+            or values["unit_symbol"] != original.unit_symbol
+        ):
+            raise ValidationError(
+                "Catalog wording or unit changed. Check the order before correcting its details."
+            )
+        values["is_demo"] = original.is_demo if demo is None else demo
+        if w.line.kind == ResultKind.CULTURE:
+            values["findings"] = (
+                original.findings
+                if demo is None
+                else findings.snapshot(w.references, references, choices, original)
+            )
+        if w.line.calculation:
+            copy = calculations.snapshot(w.line, saved, codes)
+            values["calculation"] = copy
+            values["is_demo"] |= any(row["is_demo"] for row in copy["inputs"])
+        saved[pk] = _write(
+            order,
+            w,
+            original,
+            values,
+            actor=actor,
+            at=at,
+            reason=reason,
+            private_reason=private_reason,
+        )
+        written.add(pk)
+    return [saved[pk] for pk in codes if pk in written]
 
 
 @transaction.atomic
@@ -474,9 +557,12 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         order, components, given_lines, saved = _locked_lines(order_id, given, errors)
         if order.revision != expected_revision:
             _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
+        references, by_line = findings.held_references(order, given_lines, given, errors)
         read = {}
         for line in given_lines:
             pk = line.component_id
+            if f"line-{pk}" in errors:
+                continue
             reading = _read_line(line, given[pk], errors)
             if reading is not None:
                 read[pk] = reading
@@ -488,25 +574,13 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         # Step 6: the catalog. Components of the lines that change first, then the units and the
         # values compared or copied, each FOR SHARE.
         share_lock(Component, [w.line.component_id for w in wanted])
-        judged = {}
-        if not errors:
-            judged = {
-                w.line.component_id: judge(
-                    w.reading,
-                    component_id=w.line.component_id,
-                    unit_id=w.line.unit_id,
-                    subject=order.specimen.subject,
-                    collected_on=order.specimen.collection_date,
-                )
-                for w in wanted
-                if w.line.kind == ResultKind.NUMERIC and w.reading is not None
-            }
+        judged = _judgements(order, wanted) if not errors else {}
         interval_units = {
             j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
         }
         calculated = [w.line for w in wanted if w.line.calculation and w.reading is not None]
         units, choices = _compare_claims(
-            given_lines, given, saved, shown, errors, interval_units, calculated
+            given_lines, given, saved, shown, errors, interval_units, calculated, by_line
         )
         if errors:
             raise ValidationError(errors)
@@ -519,27 +593,20 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         if reason and not changes_saved:
             raise ValidationError({"reason": REASON_UNUSED})
 
-        now = timezone.now()
-        written = set()
-        codes = {line.component_id: line.code for line in components}
-        for w in wanted:
-            values = _values(w, judged, units, choices, order.specimen.subject)
-            values["is_demo"] = demo
-            if w.line.calculation:
-                copy = calculations.snapshot(w.line, saved, codes)
-                values["calculation"] = copy
-                values["is_demo"] = demo or any(row["is_demo"] for row in copy["inputs"])
-            result = _write(
-                order,
-                w,
-                saved.get(w.line.component_id),
-                values,
-                actor=current,
-                at=now,
-                reason=reason,
-            )
-            saved[w.line.component_id] = result
-            written.add(w.line.component_id)
+        results = _write_lines(
+            order,
+            components,
+            wanted,
+            saved,
+            judged,
+            units,
+            choices,
+            actor=current,
+            at=timezone.now(),
+            reason=reason,
+            demo=demo,
+            references=references,
+        )
         if order.status == OrderStatus.ORDERED:
             _move_status(
                 order,
@@ -557,7 +624,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
             correction = corrections.correction_of(order)
             if correction and not correction.changed:
                 raise ValidationError(corrections.UNCHANGED)
-        return Saved(order, [saved[pk] for pk in codes if pk in written])
+        return Saved(order, results)
 
 
 def _locked_lines(order_id, given, errors):
@@ -602,7 +669,9 @@ def _chosen(line, given):
     return value if type(value) is int else None
 
 
-def _compare_claims(given_lines, given, saved, shown, errors, more_units=(), calculated=()):
+def _compare_claims(
+    given_lines, given, saved, shown, errors, more_units=(), calculated=(), by_line=None
+):
     """Step 6's catalog step 5 and the comparison of what the form showed, independent of every
     other error: the units of the numbers given (and `more_units`, the intervals' units) FOR
     SHARE, then the values chosen FOR SHARE, each ascending id; the unit beside each number given,
@@ -622,7 +691,7 @@ def _compare_claims(given_lines, given, saved, shown, errors, more_units=(), cal
         for line in given_lines
         if (value := _chosen(line, given[line.component_id])) is not None
     }
-    choice_ids = {value for _, value in chosen.values()}
+    choice_ids = {value for _, value in chosen.values()} | findings.choice_ids(by_line or {})
     share_lock(ChoiceValue, choice_ids)
     choices = ChoiceValue.objects.in_bulk(choice_ids)
     for pk, unit_id in claimed_units.items():
@@ -644,6 +713,14 @@ def _compare_claims(given_lines, given, saved, shown, errors, more_units=(), cal
             _add(errors, key, SHOWN_MISSING)
         elif claimed != value.revision:
             _add(errors, key, CHOICE_CHANGED.format(label=value.label))
+    if by_line:
+        for line in given_lines:
+            pk = line.component_id
+            if pk in by_line:
+                for name, error in findings.choice_errors(
+                    line, by_line[pk], choices, saved.get(pk), shown
+                ):
+                    _add(errors, name, error)
     return units, choices
 
 
@@ -669,7 +746,10 @@ def compare_claims(*, actor, order_id, expected_revision, lines, shown):
         affected = calculations.descendants(
             components, (pk for pk, line in given.items() if _typed(line))
         )
-        _compare_claims(given_lines, given, saved, shown, errors, calculated=affected)
+        _, by_line = findings.held_references(order, given_lines, given, errors, claims_only=True)
+        _compare_claims(
+            given_lines, given, saved, shown, errors, calculated=affected, by_line=by_line
+        )
         return errors
 
 
@@ -791,56 +871,59 @@ def rejudge_locked(*, actor, lines, reason):
     revisions cannot review the order, even where the interval and flag stay the same.
     """
     require_entrant(actor)
-    share_lock(Component, [result.component_id for _, result, _ in lines])
+    grouped = {}
+    for order, result, _ in lines:
+        grouped.setdefault(order, {})[result.component_id] = result
     pending = []
-    units, choices = set(), set()
     errors = {}
-    for order, result, component in lines:
-        line = Line(result.choice_id or result.value_text, result.not_done_reason)
-        wanted = _read_line(component, line, errors)
+    for order, saved in grouped.items():
+        components = revision_components(order.test_revision)
+        manual = []
+        for line in components:
+            if line.component_id not in saved or line.calculation:
+                continue
+            result = saved[line.component_id]
+            given = Line(result.choice_id or result.value_text, result.not_done_reason)
+            manual.append(_read_line(line, given, errors))
         if errors:
             raise ValidationError(errors)
-        judged = {}
-        if wanted.reading is not None:
-            found = judge(
-                wanted.reading,
-                component_id=component.component_id,
-                unit_id=component.unit_id,
-                subject=order.specimen.subject,
-                collected_on=order.specimen.collection_date,
-            )
-            judged[component.component_id] = found
-            if component.unit_id:
-                units.add(component.unit_id)
-            if found.interval and found.interval.unit_id:
-                units.add(found.interval.unit_id)
-        if result.choice_id:
-            choices.add(result.choice_id)
-        pending.append((order, result, wanted, judged))
+        wanted = _with_calculations(components, manual, saved)
+        if {w.line.component_id for w in wanted} != saved.keys():
+            raise ValidationError("Select every affected input before correcting these details.")
+        pending.append((order, components, wanted, saved))
+
+    share_lock(Component, [result.component_id for _, result, _ in lines])
+    units, choices = set(), set()
+    judgements = {}
+    for order, _, wanted, _ in pending:
+        judged = judgements[order] = _judgements(order, wanted)
+        units.update(w.line.unit_id for w in wanted if w.line.unit_id and w.reading is not None)
+        units.update(
+            j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
+        )
+        choices.update(w.choice_id for w in wanted if w.choice_id)
     share_lock(Unit, units)
     share_lock(ChoiceValue, choices)
     units = Unit.objects.in_bulk(units)
     choices = ChoiceValue.objects.in_bulk(choices)
     now = timezone.now()
-    for order, result, wanted, judged in pending:
-        values = _values(wanted, judged, units, choices, order.specimen.subject)
-        if values["value_text"] != result.value_text or values["unit_symbol"] != result.unit_symbol:
-            raise ValidationError(
-                "Catalog wording or unit changed. Check the order before correcting its details."
-            )
-        _write(
+    for order, components, wanted, saved in pending:
+        _write_lines(
             order,
+            components,
             wanted,
-            result,
-            # A calculated value keeps its stored formula and input copies.
-            {**values, "is_demo": result.is_demo, "calculation": result.calculation},
+            saved,
+            judgements[order],
+            units,
+            choices,
             actor=actor,
             at=now,
             reason=reason,
+            demo=None,
         )
 
 
-def _write(order, w, result, values, *, actor, at, reason):
+def _write(order, w, result, values, *, actor, at, reason, private_reason):
     if result is None:
         result = Result(
             order=order,
@@ -871,7 +954,11 @@ def _write(order, w, result, values, *, actor, at, reason):
         **values,
     )
     record_event(
-        actor=actor, action=action, obj=result, after=_audited(order, w.line, result), reason=reason
+        actor=actor,
+        action=action,
+        obj=result,
+        after=_audited(order, w.line, result),
+        reason="" if private_reason else reason,
     )
     return result
 

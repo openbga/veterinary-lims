@@ -289,3 +289,103 @@ def test_each_download_reads_only_the_frozen_columns_of_one_version(
             for entry in seen
             for table in ('"accessions_orderedtest"', '"results_result"', '"catalog_test"')
         )
+
+
+@pytest.mark.parametrize("first_download", FORMATS)
+def test_amended_downloads_show_only_printed_corrections_and_keep_every_earlier_copy(
+    client, make_user, clinic, site, owned, tech, sup, releaser, first_download
+):
+    from reports.tests.test_amendments import REASON, amend, line
+    from results.tests.conftest import complete, enter, review
+
+    accession, original = owned
+    order = accession.orders.get()
+    account = portal_account(make_user, "amended-data", clinic, sites=[site])
+    other = portal_account(make_user, "unopened-data", clinic, whole=True)
+    sup.first_name, sup.last_name = "Private", "Opener"
+    sup.save(update_fields=["first_name", "last_name"])
+
+    def files(scope, version):
+        return {fmt: client.get(route(scope, fmt, version.pk)).content for fmt in FORMATS}
+
+    client.force_login(account)
+    frozen = files("portal", original)
+    assert json.loads(frozen["json"])["schema"] == "vl.report-data/1"
+    assert home_figures(account).new == 0
+    amend(sup, accession, line(order), details={"client_reference": "New reference"})
+    enter(tech, order, {"ALB": "32.0"}, reason="Private entry correction")
+    complete(tech, order)
+    review(releaser, order)
+    assert files("portal", original) == frozen
+    assert home_figures(account).new == 0
+    revised = release(releaser, accession).version
+    assert home_figures(account).new == home_figures(other).new == 1
+    assert files("portal", original) == frozen
+    assert home_figures(account).new == 1
+    url = route("portal", first_download, revised.pk)
+    recorded = downloads()
+    assert client.head(url).status_code == 405 and downloads() == recorded
+    assert client.get(url).status_code == 200
+    assert downloads() == [*recorded, record_for(account, "client", revised)]
+    assert home_figures(account).new == 0 and home_figures(other).new == 1
+    current = files("portal", revised)
+    data = json.loads(current["json"])
+    assert data["schema"] == "vl.report-data/2"
+    assert data["report"]["amendment"] == {
+        "base": original.code,
+        "reason": REASON,
+        "changes": [
+            "Accession — Client's reference",
+            f"{order.specimen.display_code} — BIOPANEL / ALB",
+        ],
+    }
+    assert data["report"]["replaces"] == [{"code": original.code, "kind": "final"}]
+    assert data["accession"]["client_reference"] == "New reference"
+    assert data["specimens"][0]["tests"][0]["lines"][0]["value"] == "32.0"
+    rows = csv_rows(current["csv"])
+    assert rows[0]["result"] == "32.0" and csv_rows(frozen["csv"])[0]["result"] == "31.5"
+    assert {row["report_number"] for row in rows} == {revised.code}
+    assert list(rows[0]) == list(csv_rows(frozen["csv"])[0])
+    for attachment in current.values():
+        assert b"Private Opener" not in attachment and b"Private entry correction" not in attachment
+
+    amend(sup, accession, details={"client_reference": "Next reference"})
+    latest = release(releaser, accession).version
+    assert home_figures(account).new == 1
+    for reader, scope in ((tech, "staff"), (account, "portal")):
+        client.force_login(reader)
+        assert files(scope, original) == frozen
+        assert files(scope, revised) == current
+        assert home_figures(account).new == 1
+        new = client.get(route(scope, "json", latest.pk)).json()
+        assert new["report"]["amendment"]["base"] == revised.code
+        assert new["report"]["amendment"]["changes"] == ["Accession — Client's reference"]
+
+    ClientSite.objects.filter(pk=site.pk).update(is_active=False)
+    recorded = downloads()
+    for version in (original, revised, latest):
+        for fmt in FORMATS:
+            assert client.get(route("portal", fmt, version.pk)).status_code == 404
+    assert downloads() == recorded
+
+
+def test_an_ordinary_final_release_after_a_preliminary_correction_keeps_the_original_schema(
+    client, accession, reviewed_order, second, tech, sup, releaser
+):
+    from reports.tests.test_amendments import amend
+
+    original = release(releaser, accession).version
+    amend(sup, accession, details={"client_reference": "Updated reference"})
+    revised = release(releaser, accession).version
+    finish(second, tech, releaser)
+    final = release(releaser, accession).version
+    client.force_login(tech)
+    first, amendment, last = [
+        client.get(route("staff", "json", version.pk)).json()
+        for version in (original, revised, final)
+    ]
+    assert first["schema"] == last["schema"] == "vl.report-data/1"
+    assert amendment["schema"] == "vl.report-data/2"
+    assert amendment["report"]["kind"] == "preliminary"
+    assert "amendment" not in last["report"] and last["report"]["kind"] == "final"
+    assert [row["code"] for row in last["report"]["replaces"]] == [original.code, revised.code]

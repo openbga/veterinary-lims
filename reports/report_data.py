@@ -1,4 +1,4 @@
-"""Version 1 of the JSON and results CSV for a released report."""
+"""Versioned public JSON and results CSV generated from the frozen report alone."""
 
 import csv
 import io
@@ -9,6 +9,7 @@ from datetime import datetime
 from .models import ReportedState
 
 SCHEMA = "vl.report-data/1"
+AMENDMENT_SCHEMA = "vl.report-data/2"
 CSV_COLUMNS = (
     "report_number",
     "version",
@@ -96,7 +97,7 @@ def project(content, release):
     if not submitter["veterinarian"]:
         submitter["licence"] = ""
     premises = content.get("premises")
-    return {
+    data = {
         "schema": SCHEMA,
         "report": {
             **_pick(release, "code", "number", "kind"),
@@ -132,6 +133,19 @@ def project(content, release):
         ],
         "specimens": [_specimen(specimen) for specimen in content["specimens"]],
     }
+
+    if "amendment" in content:
+        amendment = content["amendment"]
+        # An amendment also has internal attribution, primary keys and revision
+        # links. Only the three fields printed on the report are public.
+        changes = amendment["changes"]
+        if not isinstance(changes, list) or not all(
+            isinstance(item, str) for item in (amendment["base"], amendment["reason"], *changes)
+        ):
+            raise ValueError("An amendment has text labels for its changes.")
+        data["schema"] = AMENDMENT_SCHEMA
+        data["report"]["amendment"] = _pick(amendment, "base", "reason", "changes")
+    return data
 
 
 def json_bytes(data):

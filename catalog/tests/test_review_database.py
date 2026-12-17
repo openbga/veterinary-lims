@@ -430,9 +430,12 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
         MigrationExecutor(connection).migrate(latest)
     call_command("reset_demo", interactive=False, verbosity=0)
     assert (
-        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC"]).count(),
+        Test.objects.exclude(code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]).count(),
         ChoiceList.objects.count(),
-    ) == (9, 4)
+    ) == (9, 6)
+    finding = Test.objects.get(code="DEMO-FIND").components.get()
+    assert finding.kind == "culture"
+    assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}
     assert Test.objects.get(code="DEMO-TITRE").components.get().kind == "titre"
     assert (
         Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]

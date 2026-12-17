@@ -28,8 +28,8 @@
     }
   ],
   "good_to_know": [
-    "A preliminary report is released while some tests are not finished; the final report replaces it once all are.",
-    "An amended report corrects a previous version. Open its PDF for the reason and what changed. If work remains, the amended report is still preliminary.",
+    "A preliminary report means a test, specimen decision or identification was pending when the laboratory released it. Earlier versions remain available.",
+    "An amended report corrects a previous version. Open its PDF or JSON for the reason and what changed. If work remains, the amended report is still preliminary.",
     "A replaced version says which version replaced it. Use the current one.",
     "Downloading the current PDF, JSON or CSV clears it from New reports for your account. The laboratory records each download.",
     "A submission the laboratory cancelled has no report: the page says it was cancelled."
@@ -44,7 +44,7 @@
         },
         {
           "label": "Kind",
-          "description": "Preliminary or Final. Amended (preliminary) and Amended (final) identify a correction to an earlier release."
+          "description": "Preliminary or Final. Amended (preliminary) and Amended (final) identify a correction to an earlier release. Identification pending means the report includes a finding without an identification. Look for a newer version for any later update."
         },
         {
           "label": "Released",
@@ -68,7 +68,7 @@
         },
         {
           "label": "JSON",
-          "description": "Downloads the selected version's frozen report details. It includes results for reviewed tests and the names and status of pending or cancelled tests."
+          "description": "Downloads the selected version's frozen report details. It includes results for reviewed tests and the names and status of pending or cancelled tests. A correction includes the earlier report number, reason and changed items."
         },
         {
           "label": "CSV",
@@ -105,6 +105,7 @@
     "reports/selectors.py",
     "reports/templates/reports/portal/accession.html",
     "reports/downloads.py",
-    "reports/report_data.py"
+    "reports/report_data.py",
+    "reports/tests/test_culture_findings.py"
   ]
 }

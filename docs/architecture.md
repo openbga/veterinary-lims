@@ -1197,6 +1197,20 @@ the settings and their frozen copy. Results 0005 checks the saved value and inte
 the order and extends the revision equality check. The existing reviewed-order lock still applies.
 Each migration refuses reversal while its corresponding titre records or history exist.
 
+For a supplied culture finding the ordered revision fixes two distinct choice lists. The
+result and each numbered revision copy the selected codes, wording and list value revisions
+beside the existing reference numbers. The accession lock protects their direct parent and
+kind. The result transaction checks the submitted references and list revisions together.
+PostgreSQL rejects unrelated references, duplicate numbers, inconsistent copies and a change
+of kind while a current result cites the record. A changed list label never relabels a saved
+selection. The result history retains the correction reason. Audit events omit the supplied
+findings and their correction text.
+
+Reviewed references print in the result note. The frozen copy records whether any
+identification is pending, independent of the laboratory's labels. The public JSON and CSV
+share the printed note. Reports 0006 checks the kind against the reviewed rows and counts
+a change of references or supplied codes as a correction in an existing amendment.
+
 An optional `calculation` on a numeric component specifies two numeric component IDs from the
 same test, an operation and a rounding rule. Catalog 0010 checks the graph and the frozen copy.
 Under the order lock, result entry finds affected components in dependency order before taking
@@ -1334,9 +1348,12 @@ and of the PDF. `ReportedOrder` records how the version reports each of the acce
 (`reports.selectors.unreleased_figures`, equal to the Accessions list at `?report=unreleased`)
 counts against. A later acceptance of the same order counts until a version names that
 review. `reports.report_data` generates a [JSON copy and results CSV](report-data-v1.md)
-from the frozen release and content. The data download reads those two fields after checking the
-same scope as the PDF. Each download uses `attachments.downloads.file_response` and creates a
-`core.access` record of kind File on the version before serving the bytes.
+from the frozen release and content. [Amended JSON](report-data-v2.md) also names the
+earlier report, reason and changed items as printed. The data download reads those two
+fields after checking the same scope as the PDF. Each download uses
+`attachments.downloads.file_response` and creates a `core.access` record of kind File on the
+version before serving the bytes. A HEAD request or an authorization refusal creates no such
+record.
 
 `reports.dashboard` declares Reviewed, not yet released (`core.dashboards`): capability Can review
 and release results and no roles, so it is on every dashboard of a holder, as Waiting for your
@@ -1358,8 +1375,8 @@ settings, at start, adds nothing. Several narrowings of one figure by one app al
 `reports.services.release_report` holds the acting account, refuses an isolation stricter than
 READ COMMITTED, locks the accession FOR UPDATE (every writer of its specimens, orders, results,
 reviews and its cancellation takes that row first), reads the copy under that lock, decides the
-kind from it (final when every specimen is decided and every order reviewed or cancelled) and
-compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
+kind from it (final when every specimen is decided, every order reviewed or cancelled and no
+identification pending) and compares it with the page's signed claim (the copy's SHA-256 and the number of versions). It
 refuses a cancelled accession, one without a specimen, a preliminary version with nothing reviewed
 and a copy equal to the latest version's. A version may follow a final one for an amendment or a later order. In the same transaction the accession's status follows through its one status rule,
 `accessions.orders.follow_orders`, which asks the rule the reports app registers
@@ -1388,9 +1405,11 @@ account and referenced parties, then the accession, its subjects, specimens, ord
 The reason, selected lines and private detail changes are immutable. Audit entries identify
 records and changed fields without copying names or values.
 
-An order reopens only for its selected lines. A change in judgement inputs also needs the
-affected results on descendant specimens. Those results get a fresh judgement and revision
-under the supervisor's account. All authors of values remain excluded from review.
+A selected input also reopens every calculation that uses it, including indirect dependencies.
+New calculations keep the exact revised inputs even when rounding leaves the same answer.
+Other lines and the comment stay locked. A change in judgement inputs also needs the
+affected results on descendant specimens. A corrected species also affects titre
+interpretations. Those results get a fresh judgement and revision under the supervisor's account. All authors of values remain excluded from review.
 PostgreSQL checks the original acceptance and selection, the scope of detail and result
 writes and the new acceptance at release. The unique successor names its amendment.
 The release preview binds the reason, changes and new review and result revisions.

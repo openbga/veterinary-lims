@@ -34,6 +34,7 @@ from catalog.models import ResultKind
 from catalog.revisions import revision_components
 from core.audit import record_event
 from jobs.locks import share_lock
+from results.calculations import descendants
 from results.corrections import Correction
 from results.intervals import order_judgement_inputs
 from results.models import TEXT_MAX, Result, ResultRevision
@@ -197,10 +198,29 @@ def selected_orders(instruction):
         yield order, ", ".join(codes)
 
 
+def _reported_choice(choice):
+    # A sort order edit can advance the catalog revision without changing the finding.
+    if choice is not None:
+        return choice["id"], choice["code"], choice["label"]
+    return None
+
+
 def _value(row):
     """Compare the actual value, including qualifiers, ignoring numeric trailing zeros."""
     if row.not_done_reason:
         return "not done", row.not_done_reason
+    if row.kind == ResultKind.TITRE:
+        return row.qualifier, row.titre_reciprocal
+    if row.kind == ResultKind.CULTURE:
+        return row.value_text, [
+            (
+                item["specimen"],
+                item["reference"],
+                _reported_choice(item["amount"]),
+                _reported_choice(item["identification"]),
+            )
+            for item in row.findings or ()
+        ]
     if row.value_decimal is not None:
         return row.qualifier, row.value_decimal
     return row.kind, row.choice_id or row.value_text
@@ -463,29 +483,62 @@ def _reason(reason, purpose):
     return reason
 
 
+def _expanded_selection(page, selected):
+    """A supervisor selects inputs. Seal all dependent calculations with those inputs.
+
+    The claim and the target rows include the calculated revisions too. Follow the
+    ordered test's formula, even when the catalog has since changed.
+    """
+    by_order = defaultdict(dict)
+    inputs = defaultdict(set)
+    for pk, line in page.candidates.items():
+        order_id = line.reported.order_id
+        by_order[order_id][line.component.component_id] = pk
+        if pk in selected:
+            if line.component.calculation:
+                raise ValidationError("Select the input to correct a calculated result.")
+            inputs[order_id].add(line.component.component_id)
+    expanded = set(selected)
+    for order in page.orders:
+        if order.pk not in inputs:
+            continue
+        components = revision_components(order.test_revision)
+        for line in descendants(components, inputs[order.pk]):
+            result_id = by_order[order.pk].get(line.component_id)
+            if result_id is None:
+                raise ValidationError(NOT_ELIGIBLE)
+            expanded.add(result_id)
+    return expanded
+
+
 def _affected(page, selected, before, proposed):
     """Check every order, including those on descendants, before any row is changed."""
     rejudge = set()
-    entered = defaultdict(set)
+    numbers = defaultdict(set)
+    titres = defaultdict(set)
     for pk, order_id, kind in Result.objects.filter(order__accession=page.accession).values_list(
         "pk", "order_id", "kind"
     ):
         if kind == ResultKind.NUMERIC:
-            entered[order_id].add(pk)
+            numbers[order_id].add(pk)
+        elif kind == ResultKind.TITRE:
+            titres[order_id].add(pk)
     for order in page.orders:
         order.accession = proposed
-        if before[order.pk] == order_judgement_inputs(order):
+        after = order_judgement_inputs(order)
+        if before[order.pk] == after or order.status == OrderStatus.CANCELLED:
             continue
-        if order.status == OrderStatus.CANCELLED:
-            continue
+        affected = numbers[order.pk]
+        if before[order.pk].species != after.species:
+            affected |= titres[order.pk]
         named = {pk for pk in selected if page.candidates[pk].reported.order_id == order.pk}
-        if (order.status == OrderStatus.REVIEWED and not named) or entered[order.pk] - named:
+        if (order.status == OrderStatus.REVIEWED and not named) or affected - named:
             raise ValidationError(
                 f"This changes the judgement for {order.test_code} on "
                 f"{order.specimen.display_code}. Select its affected results. "
                 "If they are still pending, finish and release them first."
             )
-        rejudge.update(entered[order.pk] or named)
+        rejudge.update(affected or named)
     return rejudge
 
 
@@ -675,6 +728,7 @@ def open_amendment(
         check_receipt_correction(proposed, locked)
         if selected - page.candidates.keys():
             raise ValidationError(NOT_ELIGIBLE)
+        selected = _expanded_selection(page, selected)
         before = {order.pk: order_judgement_inputs(order) for order in page.orders}
         changes = _prepare_details(page, proposed, animals)
         if not selected and not changes:

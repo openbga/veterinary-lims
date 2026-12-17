@@ -215,9 +215,9 @@ Species shapes each step from ordering to the report.
   does not change a reported flag. The intervals themselves are built: the laboratory keeps them
   under **Reference data**, and **Which interval applies** shows the choice the results will make
   ([workflows](workflows.md#reference-intervals)).
-- A titre uses the species copied at receipt and the laboratory's cutoffs kept with the ordered
-  test revision. A result with no rule for that species or an uncertain qualified value explains
-  why there is no interpretation.
+- A titre uses the species recorded on the accession and the laboratory's cutoffs kept with the
+  ordered test revision. A result with no rule for that species or an uncertain qualified value
+  explains why there is no interpretation.
 - Reports print species, breed, sex and age with every subject.
 - **Planned** susceptibility results will use breakpoints set by species.
 
@@ -236,7 +236,7 @@ released version remains current.
 | Received | The accession is open; specimens are being decided and tests ordered |
 | In progress | At least one test has results |
 | Preliminary | A report version is released and no final one covers the accession: the latest is preliminary, or a test was ordered after the final version and no version reports it yet |
-| Final | The latest version is final (every order reviewed or cancelled, every specimen decided) and no test has been ordered since, or only ones cancelled since |
+| Final | The latest version is final (every order reviewed or cancelled, every specimen decided and no identification pending) and no test has been ordered since, or only ones cancelled since |
 | Amended | The current version is an amendment and all work is reported. An amendment with pending work stays Preliminary |
 | Cancelled | Cancelled with a reason before any version was released |
 
@@ -274,7 +274,7 @@ accounts cannot submit requests here.
 | Text | Free text | same |
 | Titre | Reported dilution with any `<` or `>`, exact reciprocal, species and interpretation from the ordered cutoffs | Titre results ([built](roadmap.md#built)) |
 | Calculated | Sum, difference, product or ratio of two numbers on the same order, with the formula, input revisions and rounding rule | Calculated results ([built](roadmap.md#built)) |
-| Culture | Growth or no growth, isolates with amount of growth and identification | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
+| Culture | A supplied finding of Growth or No growth. Each listed reference keeps its number, reported amount and identification or pending label. | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
 | Susceptibility | Per drug: measured value and interpretation from the laboratory's breakpoint table, with its edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Narrative | Gross and microscopic description, diagnoses, comment, signed out by a pathologist | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | Image | Captioned images, chosen ones printed in the report | [Images on results and reports](roadmap.md#images-on-results-and-reports) |
@@ -301,11 +301,11 @@ reviewed by the pathologist's sign-out, which asks for the password again.
 
 ### Reports and their versions
 
-A report version is released by a holder of Can review and release results. It is preliminary while
-some orders are not reviewed, and lists them as pending. It is final when every order is reviewed or
-cancelled and every specimen decided, and it names the preliminary versions it replaces. A version
-is a frozen copy of what it reports, a PDF made from that copy and the PDF's checksum, and it never
-changes. The PDF identifies the laboratory, carries the report number on every page and marks the
+A report version is released by a holder of Can review and release results. A test, specimen
+decision or identification still pending keeps it preliminary. Unreviewed tests appear without
+values. A reviewed finding can show the supplied amount and **Identification pending**.
+The final report names the preliminary versions it replaces. A version is a frozen copy of what
+it reports, a PDF made from that copy and the PDF's checksum, and it never changes. The PDF identifies the laboratory, carries the report number on every page and marks the
 end of the report. Tests added after a final version reopen the accession. For an add-on after
 a final or complete amended report, the next release must be final and name the version it
 replaces. Cancelling all the new orders restores the previous status. Staff release any open
@@ -322,17 +322,22 @@ reason appears on the report. The supervisor names the result lines to correct o
 details of the accession and its animals. A correction on an accession leaves the shared animal
 record unchanged. The submitting organization and site stay fixed.
 
-Each reopened order needs a correction and another independent review. If a detail changes the
-basis for judging a result, that result needs a new revision and review even when its value is
-unchanged. Other results and the order comment stay locked. Earlier values, completions and
-reviews remain attributable. A change to report details alone can proceed straight to release
-when it leaves every judgement unchanged.
+Selecting an input also selects every calculation that depends on it. Correcting the species
+requires a fresh assessment of affected titres using the cutoffs saved with the order.
+Each reopened order needs a correction and another independent review. The reviewer accepts
+the specimen’s collection date and the animal’s species, breed, sex and age at collection.
+Changing any of those facts requires a new review of each affected order. For example,
+changing the collection date on a titre-only order requires a new review even if the titre
+and its interpretation stay the same. The selected results get new revisions. Other results
+and the order comment stay locked. Earlier values, completions and reviews remain attributable.
+A correction to printed details alone can proceed straight to release when it leaves the
+facts used in every review and result assessment unchanged.
 
 The new version identifies the report it amends, the reason and what changed. The list of
 changes includes every printed detail that differs from the amended version, including
 corrections made since its release outside the amendment. The portal keeps showing the released
 details until the new version is released. Staff and clients can still read each replaced version
-and download its original PDF.
+and download its original PDF, JSON and results CSV.
 
 A supervisor can withdraw an amendment opened in error, with a reason, before anything is
 corrected under it: no detail correction at opening and no new revision of a selected result.
@@ -476,7 +481,7 @@ Each requirement below is built by exactly one roadmap item.
 | 19 | Titre results | Titre results ([built](roadmap.md#built)) |
 | 20 | Calculated results with formula and inputs shown | Calculated results ([built](roadmap.md#built)) |
 | 21 | Critical results and a call log | Critical results and the call log ([built](roadmap.md#built)) |
-| 22 | Cultures with isolates and identifications | [Cultures and isolates](roadmap.md#cultures-and-isolates) |
+| 22 | Supplied culture findings and identification history | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
 | 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | 24 | Narrative pathology with pathologist sign-out | [Narrative pathology reports and pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) |
 | 25 | Images on results and in reports | [Images on results and reports](roadmap.md#images-on-results-and-reports) |

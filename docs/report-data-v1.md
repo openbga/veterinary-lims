@@ -10,6 +10,10 @@ the same version produces the same bytes after a correction or a subsequent rele
 For example, `26-000123-R1.json` and `26-000123-R1-results.csv` still describe R1 after
 R2 is released. Arrays and rows follow the order recorded at release.
 
+The version 1 JSON below describes ordinary releases. An [amended report](report-data-v2.md)
+uses version 2 of the JSON and the same results CSV. A later amendment leaves earlier files
+in their original formats.
+
 ## JSON copy
 
 The UTF-8 attachment has media type `application/json` and a top-level `schema` of
@@ -35,6 +39,11 @@ laboratory offset. Fields with no text use empty strings. The report version num
 use JSON integers. Result fields are text so a qualifier, trailing zeros, a choice
 label, a multiline observation or a **Not done** explanation retains its exact wording.
 The data contains report identifiers as printed.
+
+For a reviewed culture finding, `value` holds **Growth** or **No growth**. On a Growth
+line, `note` keeps the numbered references, amounts and supplied identifications as printed.
+A missing identification appears as **Identification pending**. The CSV keeps this wording
+in the same result line's `note` column. This applies to both JSON versions.
 
 ## Results CSV
 

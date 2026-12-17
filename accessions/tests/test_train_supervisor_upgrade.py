@@ -39,6 +39,13 @@ ORDERS = ("accessions", "0053_add_on_tests")
 JOBS = ("jobs", "0002_report_notices")
 NOTICES = ("reports", "0003_report_notices")
 REPORTS = ("reports", "0004_amended_reports")
+INPUTS = ("reports", "0005_amendment_inputs")
+REPORT_FINDINGS = ("reports", "0006_culture_findings")
+# An empty merge migration joins the culture findings item to the add-on tests merge.
+FINDINGS_MERGE = ("reports", "0016_merge_0006_culture_findings_0015_merge")
+CALCULATIONS = ("results", "0006_calculated_results")
+LISTS = ("catalog", "0012_culture_lists")
+FINDINGS = ("results", "0008_culture_findings")
 ADD_ONS = ("reports", "0005_add_on_tests")
 SUBMISSIONS = ("submissions", "0001_initial")
 FORMS = ("accessions", "0057_official_forms")
@@ -53,7 +60,8 @@ REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 # Merges join the add-on tests item (accessions 0053, reports 0005) to them.
 ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
 ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
-# The titre, calculation and critical limit items, reversed with catalog 0008, and their merges.
+# The titre, calculation, critical limit and culture list items, reversed with catalog 0008, and
+# their merges.
 LATER_CATALOG = (
     ("catalog", "0009_titre_settings"),
     ("catalog", "0015_merge_0009_titre_settings_0014_official_forms"),
@@ -61,11 +69,14 @@ LATER_CATALOG = (
     ("catalog", "0016_merge_0010_calculation_settings_0015_merge"),
     ("catalog", "0011_critical_limits"),
     ("catalog", "0017_merge_0011_critical_limits_0016_merge"),
+    LISTS,
+    ("catalog", "0018_merge_0012_culture_lists_0017_merge"),
 )
 LATER_RESULTS = (
     ("results", "0005_titre_results"),
     ("results", "0006_calculated_results"),
     ("results", "0007_critical_results"),
+    FINDINGS,
 )
 # Tables the full upgrade adds to the predecessor's, all empty.
 UPGRADE_TABLES = {
@@ -130,7 +141,22 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         MigrationExecutor(connection).migrate([target])
     executor = MigrationExecutor(connection)
     prior = set(executor.loader.applied_migrations)
-    assert not {AFTER, AMEND, ORDERS, JOBS, NOTICES, REPORTS, ADD_ONS} & prior
+    assert (
+        not {
+            AFTER,
+            AMEND,
+            ORDERS,
+            JOBS,
+            NOTICES,
+            REPORTS,
+            ADD_ONS,
+            INPUTS,
+            REPORT_FINDINGS,
+            FINDINGS,
+            LISTS,
+        }
+        & prior
+    )
     old = executor.loader.project_state(list(prior)).apps
     with connection.cursor() as cursor:
         for table, name in (
@@ -173,7 +199,14 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [ORDERS_MERGE]
-    assert graph.leaf_nodes("reports") == [ADD_ONS_MERGE]
+    assert graph.leaf_nodes("reports") == [FINDINGS_MERGE]
+    assert graph.leaf_nodes("results") == [FINDINGS]
+    assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
+    assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
+    assert {parent.key for parent in graph.node_map[FINDINGS_MERGE].parents} == {
+        REPORT_FINDINGS,
+        ADD_ONS_MERGE,
+    }
     assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
@@ -209,6 +242,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             ADD_ONS,
             ADD_ONS_MERGE,
             *LATER_RESULTS,
+            INPUTS,
+            REPORT_FINDINGS,
+            FINDINGS_MERGE,
             RETENTION,
             RETENTION_LEAF,
             SUBMISSIONS,

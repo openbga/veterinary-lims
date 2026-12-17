@@ -5,3 +5,4 @@ of results.views._rows or results.panels.order_panel: value, flag, limits, note)
 a line with nothing entered).
 {% endcomment %}{% if row.value %}<div>{{ row.value }}{% if row.critical %} {% status label=row.critical tone="danger" plain=True %}{% endif %}{% if row.flag %} {% status label=row.flag tone="warning" plain=True %}{% endif %}</div>{% if row.limits %}<div class="vr-muted small">Interval {{ row.limits }}</div>{% endif %}{% if row.critical_limits %}<div class="vr-muted small">{{ row.critical_limits }}</div>{% endif %}{% if row.note %}<div class="vr-muted small">{{ row.note }}</div>{% endif %}{% elif not row.working %}<span class="vr-muted">{{ empty|default:"Not entered" }}</span>{% endif %}
 {% if row.working %}<div class="vr-muted small">{{ row.working }}</div>{% endif %}
+{% for finding in row.findings %}<div>{{ finding }}</div>{% endfor %}

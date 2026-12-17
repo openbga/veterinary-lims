@@ -83,6 +83,10 @@
           "description": "The frozen copy the version keeps, as the PDF prints it."
         },
         {
+          "label": "Identification pending",
+          "description": "A reviewed finding included a numbered reference and amount without an identification. The version remains preliminary. The PDF and the note on the JSON and CSV result line keep the wording released at the time. A later amendment leaves this version intact."
+        },
+        {
           "label": "Versions of this report",
           "description": "Every version of the accession's report, the current one first."
         }
@@ -110,7 +114,7 @@
         },
         {
           "label": "Download JSON",
-          "description": "Downloads this version's frozen report details, including pending or cancelled test names and the results of reviewed tests. The download is recorded."
+          "description": "Downloads this version's frozen report details, including pending or cancelled test names and the results of reviewed tests. For an amendment it includes the earlier report number, reason and changed items. The download is recorded."
         },
         {
           "label": "Download CSV",
@@ -132,10 +136,11 @@
     "reports/templates/reports/version.html",
     "reports/templates/reports/_content.html",
     "reports/amendments.py",
+    "reports/downloads.py",
+    "reports/report_data.py",
+    "reports/tests/test_culture_findings.py",
     "accessions/official.py",
     "reports/content.py",
-    "reports/pdf.py",
-    "reports/downloads.py",
-    "reports/report_data.py"
+    "reports/pdf.py"
   ]
 }

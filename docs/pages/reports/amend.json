@@ -19,8 +19,8 @@
       "title": "Correct an accession or an animal on this report",
       "steps": [
         "Write the reason. Expand [[Accession details]] or the panel for the animal’s number and correct the relevant fields.",
-        "If changing the collection date, species, breed, sex or age affects a test, select its affected results too. Check orders on derived specimens.",
-        "Select [[Open amendment]]. If no results need correction, the next step is to check the release preview."
+        "If you change a reviewed collection date, species, breed, sex or age, select results on each affected order. Check orders on derived specimens too.",
+        "Select [[Open amendment]]. If the correction leaves every reviewed fact and result assessment unchanged, check the release preview."
       ]
     },
     {
@@ -32,7 +32,7 @@
     }
   ],
   "good_to_know": [
-    "The reason and a list of changes appear on the report and its PDF. Leave personal details and result values out of the reason.",
+    "The reason and a list of changes appear on the report, its PDF and its JSON data. Leave personal details and result values out of the reason.",
     "Changes to an animal apply to this accession alone. The animal’s own record and other accessions stay as they were.",
     "Only one amendment can be open at a time. Withdraw one opened in error from the Reports panel before anything is corrected. Clients see the previous release until a new version is released.",
     "Every selected order needs a correction and a new independent review. Other lines and the order comment stay locked.",
@@ -48,7 +48,7 @@
         },
         {
           "label": "Results to correct",
-          "description": "The reviewed results on the latest released version. Each checkbox names the specimen, test, line and original value. Leave all clear for a correction to printed details alone. When there are no eligible lines you can still correct details."
+          "description": "The reviewed results on the latest released version. Each checkbox names the specimen, test, line and original value. Select an input to correct a calculation. The amendment includes every calculation that uses the input, even through another calculation. Leave all clear for a correction to printed details alone. When there are no eligible lines you can still correct details. To record a later identification, select the released finding. The corrected line needs a reason and a fresh independent review. An identification still pending keeps the new report preliminary."
         }
       ]
     },
@@ -111,7 +111,7 @@
         },
         {
           "label": "Affected results",
-          "description": "Select the numeric lines that need a fresh assessment. The laboratory records the revised assessments and reopens the orders for review. If the form names pending work, finish and release it before correcting the details."
+          "description": "Select all affected numeric inputs and, for a species change, all affected titres. Review covers the specimen’s collection date too. If you change that date on an order with just a titre, select the titre for another review even if its interpretation stays the same. Finish and release any pending work the form names first."
         },
         {
           "label": "List of changes",
@@ -138,6 +138,11 @@
     "accessions/services.py",
     "accessions/models.py",
     "results/corrections.py",
+    "results/calculations.py",
+    "results/intervals.py",
+    "results/reviews.py",
+    "reports/content.py",
+    "reports/tests/test_culture_findings.py",
     "accessions/add_ons.py",
     "reports/add_ons.py"
   ]

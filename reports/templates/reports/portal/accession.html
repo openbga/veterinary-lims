@@ -12,7 +12,7 @@ accession_versions, current first), current (the current version, or None).
 {% block page_actions %}{% if current %}<a class="btn btn-primary" href="{% url 'portal_reports:pdf' current.pk %}">{% icon name="download" %}Open report <span class="vr-id">{{ current.code }}</span></a>{% endif %}{% endblock %}
 {% block content %}
 {% panel title="Reports" heading_id="portal-versions-heading" count=versions|length table=True class="mb-3" %}
-  <p class="vr-muted small">The laboratory releases a preliminary report while some tests are not finished, and the final report once all are. An amended report explains what changed and why. Earlier versions stay here as they were released.</p>
+  <p class="vr-muted small">A preliminary report means a test, specimen decision or identification was pending at release. An amended report explains what changed and why. Earlier versions stay here as they were released.</p>
   {% if accession.status == "cancelled" %}{% firstof "No report released" as empty_title %}{% firstof "The laboratory cancelled this accession. No report is released for it." as empty_body %}{% else %}{% firstof "No report released yet" as empty_title %}{% firstof "The laboratory releases the report once tests are reviewed. It is listed here then." as empty_body %}{% endif %}
   {% list_results items=versions empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-label="Report versions">

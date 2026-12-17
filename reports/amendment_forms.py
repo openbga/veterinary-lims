@@ -105,8 +105,9 @@ class AmendmentForm(CorrectForm):
         required=False,
         widget=forms.CheckboxSelectMultiple,
         help_text=(
-            "Select only the lines that need correction. "
-            "Every selected order needs a correction and a new independent review."
+            "Select only the lines that need correction. Select an input to include every "
+            "calculation that uses it. Every selected order needs a correction and a new "
+            "independent review."
         ),
     )
 
@@ -114,7 +115,9 @@ class AmendmentForm(CorrectForm):
         super().__init__(*args, instance=copy(page.accession), **kwargs)
         self.page = page
         self.initial["shown"] = signing.dumps(page.claim, salt=SALT)
-        self.fields["results"].choices = [(str(pk), _label(c)) for pk, c in page.candidates.items()]
+        self.fields["results"].choices = [
+            (str(pk), _label(c)) for pk, c in page.candidates.items() if not c.component.calculation
+        ]
         self.fields["results"].widget.attrs.pop("class", None)
         for name in list(self.fields):
             if name not in (*REPORT_DETAILS, "reason", "results", "shown", "premises_claim"):
