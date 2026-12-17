@@ -171,6 +171,10 @@ def counts_after_reviews(before, historical):
         "reports_amendmenttarget": 0,
         "accessions_addonrequest": 0,
         "reports_amendmentwithdrawal": 0,
+        "referrals_laboratory": 0,
+        "referrals_referral": 0,
+        "referrals_resultsource": 0,
+        "referrals_reviewsource": 0,
     }
     assert before.keys().isdisjoint(added)
     return {**before, **added}
@@ -238,8 +242,8 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     ):
         assert table not in before_counts
         expected_counts[table] = 0
-    # What a refused reverse to main keeps: the later results items' empty tables come down with
-    # their migrations before the accession guard refuses.
+    # What a refused reverse to main keeps: the later results and referrals items' empty tables
+    # come down with their migrations before the accession guard refuses.
     reversed_first = {
         "results_narrativesnippet",
         "results_orderfile",
@@ -250,6 +254,10 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "results_caseapproval",
         "results_caseassignment",
         "results_preliminaryreportdeadline",
+        "referrals_laboratory",
+        "referrals_referral",
+        "referrals_resultsource",
+        "referrals_reviewsource",
     }
     refused_counts = {name: n for name, n in expected_counts.items() if name not in reversed_first}
     expected_counts |= EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY

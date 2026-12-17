@@ -41,7 +41,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
 from turnaround.selectors import filter_deadline, scheduled_orders
 
-from . import corrections, display, findings, narrative, order_images
+from . import corrections, display, findings, narrative, order_images, sources
 from .forms import (
     CommentForm,
     CompleteForm,
@@ -284,7 +284,8 @@ def order_page(request, pk):
         order, lines = _read(pk)
         if order is None:
             return render(request, "404.html", status=404)
-        open_ = takes_results(order)
+        source = sources.source_of(order)
+        open_ = closure(order, source=source) is None
         enters = open_ and bool(roles["user_roles"].intersection(ENTRY_ROLES))
         missing = _missing(lines)
         comment = comment_of(order)
@@ -298,6 +299,7 @@ def order_page(request, pk):
                 [*history, *assignment["assignment_history"]], key=lambda entry: entry["at"]
             )
         context = {
+            "source": source,
             "case_open": enters and can_open(order),
             "latest_review": latest,
             "returned": latest is not None
@@ -320,6 +322,7 @@ def order_page(request, pk):
             "can_complete": enters
             and order.status == OrderStatus.IN_PROGRESS
             and not missing
+            and not source.recheck
             and (not correction or correction.changed),
             "history": history,
             "crumbs": _crumbs(order),
@@ -503,6 +506,7 @@ def _entry_context(order, form, reading, reader):
         "form": form,
         "order": order,
         "accession": order.accession,
+        "source": sources.source_of(order),
         "correction": reading["correction"],
         "rows": list(zip(form.rows, _rows(lines), strict=True)),
         "snippets": snippets,
@@ -696,6 +700,10 @@ def complete(request, pk):
             messages.error(request, "This order does not take results now.")
             return redirect(order_url)
         correction = corrections.correction_of(order)
+        source = sources.source_of(order)
+        if request.method != "POST" and source.recheck:
+            messages.error(request, source.recheck_message)
+            return redirect(order_url)
         if request.method != "POST" and correction and not correction.changed:
             messages.error(request, corrections.UNCHANGED)
             return redirect(order_url)
@@ -721,6 +729,7 @@ def complete(request, pk):
             {
                 "page_title": f"Mark {order.test_code} on {order.specimen.display_code} complete",
                 "submit_label": "Mark complete",
+                "source": source,
                 "form": form,
                 "order": order,
                 "rows": _rows(lines, order.specimen.subject),

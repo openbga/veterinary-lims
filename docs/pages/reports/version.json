@@ -114,6 +114,10 @@
         {
           "label": "Details kept on the accession",
           "description": "The form's private animal description, home premises, accreditation number and correction reason stay off reports. The laboratory's report does not issue or complete an official form."
+        },
+        {
+          "label": "Performed by",
+          "description": "Each reviewed referred test keeps the name of the performing laboratory from the accepted source. A later rename, retirement or amendment leaves this version intact. The returned file is available to staff through the referral."
         }
       ]
     },
@@ -160,6 +164,8 @@
     "reports/tests/test_order_images.py",
     "results/case_selectors.py",
     "results/cases.py",
-    "reports/case_records.py"
+    "reports/case_records.py",
+    "referrals/evidence.py",
+    "referrals/services.py"
   ]
 }

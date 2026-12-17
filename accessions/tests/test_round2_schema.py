@@ -270,7 +270,11 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             "conditions",
             "retention",
             "custody",
+            "referrals",
         )
+        downstream = {
+            "referrals_referral",
+        }
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]
         with override_settings(INSTALLED_APPS=previous_apps), monkeypatch.context() as prior:
             prior.setattr(
@@ -282,6 +286,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             assert demo.is_sealed(Lab.objects.get())
             assert not ContentType.objects.filter(app_label="accessions").exists()
             assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
+            assert downstream.isdisjoint(connection.introspection.table_names())
             before = stored_rows(Lab, Animal, AnimalIdentifier, AuditEvent)
 
         call_command("migrate", interactive=False, verbosity=0)
@@ -289,6 +294,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
         assert ContentType.objects.filter(app_label="accessions", model="accession").exists()
         assert {RETENTION, RETENTION_LEAF} <= applied_migrations()
         assert EMPTY_RETENTION.items() <= table_counts().items()
+        assert downstream <= set(connection.introspection.table_names())
         assert stored_rows(Lab, Animal, AnimalIdentifier, AuditEvent) == before
         assert not Accession.objects.exists()
 

@@ -41,7 +41,7 @@ from accessions.selectors import accession_subjects, collection_premises, with_p
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
-from results import display, narrative, order_images
+from results import display, narrative, order_images, sources
 from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
@@ -226,6 +226,7 @@ def read_accession(accession_id):
     accepted = reviewed_by(
         [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
     )
+    performing = sources.performing_laboratories(accepted)
     images = order_images.approved_images(accepted)
     cases = signed_cases(accession.pk) if accepted else {}
     comments = {
@@ -249,6 +250,8 @@ def read_accession(accession_id):
         if order.panel_revision_id is not None:  # as the order shows the panel it came from
             test.update({"panel": order.panel_code, "panel_name": order.panel_name})
         if state == ReportedState.REVIEWED:
+            if review.pk in performing:
+                test["performing_laboratory"] = performing[review.pk]
             if order.pk in cases:
                 test["case"] = {**cases[order.pk], "review": review.pk}
             test.update(

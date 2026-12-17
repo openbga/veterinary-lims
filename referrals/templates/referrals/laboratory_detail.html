@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One laboratory. Context: laboratory, list_url, send_outs_url, supervisor, history.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs section="Referral laboratories" section_url=list_url current=laboratory.name %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if laboratory.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li>Code <span class="vr-id">{{ laboratory.code }}</span></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if supervisor %}<a class="btn btn-outline-secondary" href="{% url 'referrals:laboratory-edit' laboratory.pk %}">Edit laboratory</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not laboratory.is_active %}{% notice tone="neutral" label="Retired" %}This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use.{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Referral laboratory" heading_id="laboratory-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Name" value=laboratory.name %}
+      {% fact label="Code" class="vr-id" value=laboratory.code %}
+      {% fact label="Calendar days after shipment" %}{{ laboratory.deadline_days|default_if_none:"No deadline" }}{% endfact %}
+    </dl>
+    <a class="btn btn-outline-secondary" href="{{ send_outs_url }}">Laboratory send-outs</a>
+  {% endpanel %}
+  {% endfill %}
+  {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this laboratory appear here with their reasons." %}
+    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=laboratory.code %}{% endblock %}

@@ -3,6 +3,7 @@
 import pytest
 from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
 from catalog.lab_tests import update_component
@@ -35,7 +36,12 @@ def test_numeric_and_titre_history_survive_calculation_upgrade(order, ordered, t
     def rows():
         return [list(model.objects.order_by("pk").values()) for model in previous]
 
-    with before_titre_settings(), before_titre_results():
+    # The predecessor has no referral register: enter results there without its evidence.
+    with (
+        modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+        before_titre_settings(),
+        before_titre_results(),
+    ):
         enter(tech, order, {"ALB": "<3.0"})
         enter(tech, order, {"ALB": "3.1"}, reason="Check the invented input.")
         enter(tech, ordered, {"END": ">1:83"})
@@ -55,7 +61,8 @@ def test_kept_calculation_stops_reversal_before_rules_change(calculated, tech): 
     enter(tech, calculated, {"A": "5", "B": "8"})
     with pytest.raises(DatabaseError, match="0006_calculated_results cannot be unapplied"):
         migrate([RESULTS])
-    with before_titre_results():
+    # The referral register reversed before the refusal.
+    with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}), before_titre_results():
         enter(tech, calculated, {"A": "7"}, reason="Check after refusal.")
         answer = calculated.results.get(component__code="R")
         assert [v.value_text for v in answer.revisions.order_by("number")] == ["0.62", "0.88"]

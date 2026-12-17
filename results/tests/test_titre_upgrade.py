@@ -3,6 +3,7 @@
 import pytest
 from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
 from catalog.lab_tests import add_component
@@ -68,8 +69,9 @@ def test_a_kept_result_stops_reversal_before_the_rules_change(ordered, tech):  #
     enter(tech, ordered, {"END": ">1:83"})
     with pytest.raises(DatabaseError, match="0005_titre_results cannot be unapplied"):
         migrate([BEFORE_RESULTS])
-    # The later calculation migration reversed first. Exercise the titre rules as installed.
-    with before_titre_results():
+    # The later calculation migration and the referral register reversed first. Exercise the
+    # titre rules as installed.
+    with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}), before_titre_results():
         saved = ordered.results.get()
         assert saved.titre_reciprocal == 83
         assert saved.revisions.get().titre_interpretation == "positive"

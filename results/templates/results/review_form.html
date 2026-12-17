@@ -19,6 +19,7 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
   <li>Specimen <span class="vr-id">{{ order.specimen.display_code }}</span></li>
 {% endpage_meta %}{% endblock %}
 {% block content %}
+{% if source.template %}{% include source.template with source=source only %}{% endif %}
 {% if correction %}{% include "results/_correction.html" with correction=correction %}{% endif %}
 {% with last=earlier|last %}{% if last and last.decision == "returned" %}
 {% notice tone="neutral" label="Returned before" %}Returned to the entrant by {{ last.reviewed_by.get_full_name|default:last.reviewed_by.username }} on <time datetime="{{ last.reviewed_at|date:'c' }}">{{ last.reviewed_at|date:"Y-m-d H:i" }}</time>: {{ last.reason }}{% endnotice %}

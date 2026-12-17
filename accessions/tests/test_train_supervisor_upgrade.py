@@ -63,6 +63,7 @@ CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 ADD_ONS = ("reports", "0005_add_on_tests")
 SUBMISSIONS = ("submissions", "0001_initial")
+REFERRALS = ("referrals", "0001_referral_laboratories")
 FORMS = ("accessions", "0057_official_forms")
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
@@ -116,6 +117,10 @@ UPGRADE_TABLES = {
     "results_caseassignment": 0,
     "results_preliminaryreportdeadline": 0,
     "accessions_addonrequest": 0,
+    "referrals_laboratory": 0,
+    "referrals_referral": 0,
+    "referrals_resultsource": 0,
+    "referrals_reviewsource": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
     **EMPTY_SUBMISSION_TABLES,
@@ -188,6 +193,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASES,
             CASE_REPORTS,
             PATHOLOGY_ASSIGNMENTS,
+            REFERRALS,
         }
         & prior
     )
@@ -296,22 +302,23 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             *LATER_CATALOG,
             CUSTODY,  # Ruled (34): custody follows the index.
             JOBS,
-            REPORT_FORMS,
-            NOTICES,
-            REPORTS_MERGE,
-            REPORTS,
-            REPORTS_LEAF,
-            ADD_ONS,
-            ADD_ONS_MERGE,
             *LATER_RESULTS,
+            SIGN_OUT,
+            ORDER_FILES,
+            NOTICES,
+            REPORTS,
             INPUTS,
             REPORT_FINDINGS,
-            FINDINGS_MERGE,
-            SIGN_OUT,
             SIGNED_REPORTS,
-            NARRATIVE_MERGE,
-            ORDER_FILES,
             PRINT_IMAGES,
+            ADD_ONS,
+            REFERRALS,  # after the reports wrappers of its correction rule
+            REPORT_FORMS,
+            REPORTS_MERGE,
+            REPORTS_LEAF,
+            ADD_ONS_MERGE,
+            FINDINGS_MERGE,
+            NARRATIVE_MERGE,
             IMAGES_MERGE,
             CASES,
             CASE_REPORTS,

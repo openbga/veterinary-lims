@@ -167,6 +167,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "reports_amendmenttarget",
             "reports_amendmentwithdrawal",
         }
+        referral_tables = {
+            "referrals_laboratory",
+            "referrals_referral",
+            "referrals_resultsource",
+            "referrals_reviewsource",
+        }
         # The notification records item depends on independent review.
         specimen_tables |= {
             "conditions_condition",
@@ -199,6 +205,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             | label_tables
             | turnaround_tables
             | report_tables
+            | referral_tables
         )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)

@@ -97,6 +97,10 @@
         {
           "label": "Images for the report",
           "description": "Check the selected pictures and captions as clients will see them. Return the order if any picture or wording needs correction, including private details in the picture. Acceptance or sign-out locks the exact selection. Staff can see other files on Order results."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "On a referred order, check the performing laboratory and its accession number. Download returned report opens the exact source for the saved lines. If it changes while you review, reopen the order. Acceptance keeps this source and its recorded laboratory name."
         }
       ]
     },
@@ -212,6 +216,9 @@
     "results/templates/results/_narrative.html",
     "results/order_images.py",
     "results/case_selectors.py",
-    "results/cases.py"
+    "results/cases.py",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html",
+    "results/services.py"
   ]
 }

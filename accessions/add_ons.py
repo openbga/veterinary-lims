@@ -17,6 +17,7 @@ from .order_models import AddOnRequest, OrderedTest, RequestChannel, RequestedBy
 from .registry import Registry
 
 REPORT_READERS = Registry()
+RECEIPT_CHECKS = Registry()
 STALE = (
     "The accession, its orders or its report changed. Check the request and the remaining "
     "specimen again. Nothing was saved."
@@ -127,3 +128,6 @@ def check_receipt_correction(proposed, locked):
         raise ValidationError(
             {"received_at": "Receipt must precede all add-ons, even cancelled ones."}
         )
+    if proposed.received_at != locked.received_at:
+        for check in RECEIPT_CHECKS.values():
+            check(proposed, locked)

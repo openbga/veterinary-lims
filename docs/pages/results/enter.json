@@ -135,6 +135,10 @@
         {
           "label": "Gross findings",
           "description": "To start a case, cancel this form and choose Record necropsy case first. Saving ordinary results first prevents adding a case to that order. On a case order this text is required. Not done is unavailable for a case. Give a reason to change saved findings. An approved result stays locked unless a supervisor reopens it for amendment."
+        },
+        {
+          "label": "Referral laboratory",
+          "description": "Check the outside accession number and use Download returned report to read the source. Each saved line keeps the report revision used. If the report changes, check and save all earlier lines with a reason, even when the values stay the same."
         }
       ]
     },
@@ -217,6 +221,8 @@
     "results/templates/results/_narrative_entry.html",
     "static/js/narrative.js",
     "results/case_selectors.py",
-    "results/cases.py"
+    "results/cases.py",
+    "referrals/evidence.py",
+    "referrals/templates/referrals/_source.html"
   ]
 }

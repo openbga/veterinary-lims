@@ -3,6 +3,7 @@
 import pytest
 from django.db import IntegrityError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
 from catalog.models import Component, TestRevision
@@ -35,10 +36,11 @@ def test_ordinary_releases_retain_every_original_column_without_a_backfilled_sig
             ("catalog", "0013_narrative", False),
             ("catalog", "0019_merge_0013_narrative_0018_merge", False),
             ("results", "0009_narrative", False),
-            ("reports", "0007_narrative", False),
-            ("reports", "0017_merge_0007_narrative_0016_merge", False),
             ("results", "0010_order_images", False),
+            ("reports", "0007_narrative", False),
             ("reports", "0008_order_images", False),
+            ("referrals", "0001_referral_laboratories", False),
+            ("reports", "0017_merge_0007_narrative_0016_merge", False),
             ("reports", "0018_merge_0008_order_images_0017_merge", False),
             ("results", "0011_necropsy_cases", False),
             ("reports", "0009_necropsy_cases", False),
@@ -59,7 +61,8 @@ def test_ordinary_releases_retain_every_original_column_without_a_backfilled_sig
                 AuditEvent,
             )
         ]
-        with before_titre_results():
+        # The predecessor has no referral register: enter results there without its evidence.
+        with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}), before_titre_results():
             enter(tech, order, dict(FULL_PANEL, HW=value("NEG").pk))
             complete(tech, order)
             review(reviewer, order)

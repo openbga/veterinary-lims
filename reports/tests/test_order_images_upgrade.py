@@ -5,6 +5,7 @@ import json
 import pytest
 from django.db import IntegrityError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
 from attachments.models import Attachment, AttachmentBlob
@@ -40,6 +41,7 @@ def test_previous_release_has_no_backfilled_images_and_keeps_every_download(
         } == {
             ("results", "0010_order_images", False),
             ("reports", "0008_order_images", False),
+            ("referrals", "0001_referral_laboratories", False),
             ("reports", "0018_merge_0008_order_images_0017_merge", False),
             ("results", "0011_necropsy_cases", False),
             ("reports", "0009_necropsy_cases", False),
@@ -51,7 +53,8 @@ def test_previous_release_has_no_backfilled_images_and_keeps_every_download(
             old.get_model(model._meta.label)
             for model in (ResultRevision, Review, ReportVersion, ReportedOrder, AuditEvent)
         ]
-        with before_titre_results():
+        # The predecessor has no referral register: enter results there without its evidence.
+        with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}), before_titre_results():
             enter(tech, order, dict(FULL_PANEL, HW=value("NEG").pk))
             complete(tech, order)
             review(reviewer, order)

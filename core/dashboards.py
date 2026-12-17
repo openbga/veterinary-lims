@@ -62,7 +62,7 @@ from urllib.parse import urlencode
 
 from django.apps import apps
 from django.db import connection, transaction
-from django.db.models import Count, Min, Q
+from django.db.models import Case, Count, Min, Q, When
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
@@ -179,7 +179,9 @@ class Figure:
     oldest_label: str = "Oldest"  # how the date beside the count reads
     measure: Callable | None = None  # (user, today) -> the page's own counts; see above
     listed: Callable | None = None  # (response, part key or None) -> the number the page shows
-    enabled: Callable | None = None  # () -> whether the laboratory has enabled this figure
+    # () -> SQL predicate: whether the laboratory has enabled this list-backed figure, read in the
+    # same statement as its count, which then shows even at zero.
+    enabled: Callable | None = None
     kind = "figure"
 
     @property
@@ -469,7 +471,12 @@ def _totals(figure, user, today):
             parts.append((index, part, figure.link(figure.part_filters(part, today))))
         return totals, parts
     rows = figure.query.filtered(user, params)
-    totals = {"count": Count("pk", distinct=True)}
+    total = Count("pk", distinct=True)
+    if figure.enabled is not None:
+        # A missing rule gives NULL. A configured queue with no work gives zero.
+        # Evaluate the predicate and the rows in the same statement.
+        total = Case(When(figure.enabled(), then=total))
+    totals = {"count": total}
     for index, part in enumerate(figure.parts):
         part_params = figure.part_filters(part, today)
         subset = figure.query.filtered(user, part_params)
@@ -502,8 +509,6 @@ def _count_figure(figure, user, today):
     }
     try:
         with _savepoint():
-            if figure.enabled is not None and not figure.enabled():
-                return None
             url = figure.link(figure.filters(today))
             totals, parts = _totals(figure, user, today)
     except Exception as error:  # one figure's failure must not take the page down
@@ -514,6 +519,8 @@ def _count_figure(figure, user, today):
         shown["failed"] = True
         shown["url"] = _plain_link(figure)
         return shown
+    if figure.enabled is not None and totals["count"] is None:
+        return None
     shown["url"] = url
     shown["count"] = totals["count"]
     oldest = totals.get("oldest")
@@ -546,9 +553,9 @@ def counted(dashboard, user, roles, capabilities, today):
     no figure are left out. With the time counted."""
     at = timezone.now()
     rows = [
-        shown
+        row
         for figure in shown_on(dashboard, roles, capabilities)
-        if (shown := count(figure, user, today)) is not None
+        if (row := count(figure, user, today)) is not None
     ]
     groups = []
     for group in GROUPS:

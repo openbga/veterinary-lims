@@ -447,6 +447,8 @@ def _test(test, styles, width):
     if test["state"] != "reviewed":
         state = Paragraph(markup(STATE_TEXT[test["state"]]), styles["body"])
         return [KeepTogether([*title, state])]
+    if laboratory := test.get("performing_laboratory"):
+        title.append(Paragraph(markup(f"Performed by {laboratory}"), styles["body"]))
     parts = list(title)
     header = ("Line", "Result", "Unit", "Reference interval", "Flag")
     rows = []
