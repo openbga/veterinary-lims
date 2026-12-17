@@ -11,9 +11,12 @@ CREATE FUNCTION reports_susceptibility_values(copy jsonb) RETURNS jsonb AS $$
     ), '[]'::jsonb))
 $$ LANGUAGE sql IMMUTABLE STRICT;
 
-ALTER FUNCTION reports_needs_correction(bigint)
+-- Wrap the layer reports 0008 named, below the referrals item's own wrapper of
+-- reports_needs_correction: the layers are joined by AND, and each migration then unwraps only
+-- its own layer, whichever of the two is reversed first.
+ALTER FUNCTION reports_needs_correction_before_images(bigint)
     RENAME TO reports_needs_correction_before_susceptibility;
-CREATE FUNCTION reports_needs_correction(test_id bigint) RETURNS boolean AS $$
+CREATE FUNCTION reports_needs_correction_before_images(test_id bigint) RETURNS boolean AS $$
     SELECT reports_needs_correction_before_susceptibility(test_id) AND NOT EXISTS (
         SELECT FROM reports_amendmenttarget t
         JOIN reports_reportedorder p ON p.id = t.reported_id
@@ -28,9 +31,9 @@ $$ LANGUAGE sql STABLE;
 """
 
 DROP = """
-DROP FUNCTION reports_needs_correction(bigint);
+DROP FUNCTION reports_needs_correction_before_images(bigint);
 ALTER FUNCTION reports_needs_correction_before_susceptibility(bigint)
-    RENAME TO reports_needs_correction;
+    RENAME TO reports_needs_correction_before_images;
 DROP FUNCTION reports_susceptibility_values(jsonb);
 """
 
@@ -39,9 +42,6 @@ class Migration(migrations.Migration):
     dependencies = [
         ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),
         ("results", "0013_susceptibility"),
-        # The referrals item wraps reports_needs_correction too: come after it, so that each
-        # reversal unwraps its own layer.
-        ("referrals", "0001_referral_laboratories"),
     ]
 
     operations = [migrations.RunSQL(CREATE, DROP)]
