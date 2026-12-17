@@ -671,8 +671,10 @@ def test_the_selector_reads_no_more_when_the_parties_were_read_along(
     at_north, django_assert_num_queries
 ):
     loaded = with_parties(Accession.objects.filter(pk=at_north.pk)).get()
+    # The pages and the report pass the subjects they have read, which show any group.
+    subjects = list(loaded.subjects.all())
     with django_assert_num_queries(0):
-        assert collection_premises(loaded).site_name == "North barn"
+        assert collection_premises(loaded, subjects=subjects).site_name == "North barn"
 
 
 # --- The pages -----------------------------------------------------------------------------------

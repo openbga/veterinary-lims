@@ -93,6 +93,8 @@ MANY_MERGE = ("accessions", "0061_merge_0053_many_animals_0060_merge")
 # The pooled specimens item (0054) follows the many animals item; 0062 merges it with 0061.
 POOLS = ("accessions", "0054_pool_records")
 POOLS_MERGE = ("accessions", "0062_merge_0054_pool_records_0061_merge")
+# The group subjects item lets the database accept a count correction (reports 0021).
+GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 # The titre, calculation, critical limit and culture list items, reversed with catalog 0008, and
 # their merges.
 LATER_CATALOG = (
@@ -279,7 +281,11 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     }
     assert {parent.key for parent in graph.node_map[MANY_MERGE].parents} == {MANY, GROUPS_MERGE}
     assert {parent.key for parent in graph.node_map[MANY].parents} == {GROUPS}
-    assert graph.leaf_nodes("reports") == [DELIVERIES_MERGE]
+    assert graph.leaf_nodes("reports") == [GROUP_COUNTS]
+    assert {parent.key for parent in graph.node_map[GROUP_COUNTS].parents} == {
+        DELIVERIES_MERGE,
+        GROUPS_MERGE,
+    }
     assert {parent.key for parent in graph.node_map[DELIVERIES].parents} == {
         ORDERS,
         ("clients", "0003_site_premises_numbers"),
@@ -354,7 +360,6 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             ACCESSIONS_LEAF,
             ORDERS,
             ORDERS_MERGE,
-            ANIMAL_GROUPS,
             GROUPS,
             GROUPS_MERGE,
             MANY,
@@ -390,6 +395,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASES_MERGE,
             DELIVERIES,
             DELIVERIES_MERGE,
+            GROUP_COUNTS,
             PATHOLOGY_ASSIGNMENTS,
             RETENTION,
             RETENTION_LEAF,
