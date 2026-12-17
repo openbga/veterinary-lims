@@ -44,6 +44,7 @@ def test_ordinary_releases_retain_every_original_column_without_a_backfilled_sig
             ("results", "0011_necropsy_cases", False),
             ("reports", "0009_necropsy_cases", False),
             ("reports", "0019_merge_0009_necropsy_cases_0018_merge", False),
+            ("reports", "0020_merge_0006_report_recipients_0019_merge", False),
             ("results", "0012_pathology_assignments", False),
         ]
         old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
