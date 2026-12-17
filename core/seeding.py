@@ -33,6 +33,7 @@ SEED_APPS = (
     "submissions",
     "indicators",
     "referrals",
+    "billing",
 )
 PHASES = ("seed_setup", "seed_records")
 

@@ -93,7 +93,7 @@
         },
         {
           "label": "Billing",
-          "description": "Use Charges, Price lists and Invoices. Billing staff and Administrators can publish prices, manage accession charges and issue invoices and credit notes."
+          "description": "Use the Billing dashboard, Charges, Price lists and Invoices. Billing staff and Administrators can publish prices, manage accession charges, issue invoices and credit notes, and open the billing filters in Accessions and Client organizations."
         },
         {
           "label": "Specimen retention",

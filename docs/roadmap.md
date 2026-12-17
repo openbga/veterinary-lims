@@ -138,6 +138,15 @@ for one bill-to organization over the dates its charges became ready. Issue keep
 (`INV-000123`), parties, amounts and PDF. Staff can credit all or part of an original line
 with a reason. Each credit note has its own number and PDF. The invoice stays unchanged.
 
+### Billing dashboard
+
+Billing staff can [open the records that need attention](workflows.md#the-dashboard) from their
+dashboard. It shows ready, unissued charges with their signed total, number of payers and oldest day
+ready. It also shows accessions first finalized since the first price list took effect that have no
+noncredit charge, and ready charges whose payer is inactive or lacks an active Billing contact.
+Counts and signed amounts for invoices and credit notes cover this month to date and the previous
+calendar month. Each count opens its filtered list.
+
 ### Client portal and dashboards
 
 When a practice checks the portal, it can see which submissions are still at the laboratory.
@@ -276,27 +285,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
   specimens.
 - **Leaves out:** automatic retesting of a positive pool's members, which staff order.
-
-### Billing dashboard
-
-- **Delivers:** the Billing dashboard, replacing the announcements and organizations a billing
-  account sees until then. It answers what is ready to invoice, what was missed and what will stop
-  an invoice.
-- **Needing the person now:** Ready to invoice (charge lines that are ready and on no issued invoice,
-  with the number of bill-to organizations, the total amount and the oldest day ready); and Final with
-  no charges (accessions with a final version and no charge line other than credits, with the oldest
-  release).
-- **At risk:** Ready charges without a billing contact (ready charges whose bill-to organization is
-  inactive or has no active contact with the Billing responsibility).
-- **How billing is doing:** invoices and credit notes issued in the current month to date and in the
-  previous whole month, as counts and amounts. Amounts are exact decimals in the laboratory's
-  currency.
-- **Lists and demonstration:** each count opens the list of charges, the Accessions list or the Client
-  organizations list with a filter it gains for it. The seed has ready charges, one final accession
-  without charges and one bill-to organization without a billing contact.
-- **Depends on:** Invoices; Dashboards by role, starting with client services.
-- **Leaves out:** balances, ageing and payments, which stay in the laboratory's accounting system;
-  revenue by client or test; forecasts.
 
 ### Accounting export of issued invoices
 

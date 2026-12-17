@@ -25,6 +25,7 @@
     {
       "title": "Check a month’s documents",
       "steps": [
+        "On the Billing dashboard, select the count for the document type and month you want to open.",
         "Under [[More filters]], enter the first day in [[Issued from]] and the last in [[Issued through]].",
         "Choose [[Apply]]."
       ]
