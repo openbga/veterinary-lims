@@ -25,8 +25,13 @@ class Examples(NamedTuple):
 def invoice_examples():
     billing_examples()
     actor = User.objects.get(username="demo_billing")
+    # The demonstration seed issues documents of its own. Bill a client that has none, so each
+    # journey counts only the documents issued here.
     accession = (
-        Accession.objects.filter(status__in=(Status.FINAL, Status.AMENDED)).order_by("pk").first()
+        Accession.objects.filter(status__in=(Status.FINAL, Status.AMENDED))
+        .exclude(bill_to__in=Invoice.objects.values("payer"))
+        .order_by("pk")
+        .first()
     )
     payer = accession.bill_to
 

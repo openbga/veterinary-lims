@@ -9,6 +9,7 @@ from helpers import field, native_select, sign_in
 from invoice_examples import invoice_examples
 from playwright.sync_api import Page, expect
 
+from billing.models import Invoice
 from core.models import AuditEvent
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -73,7 +74,12 @@ def test_choose_and_download_accounting_period(page: Page, sign_in_as, view):
     assert file.suggested_filename == f"accounting-{start}-to-{end}.csv"
     with file.path().open(encoding="utf-8-sig", newline="") as content:
         rows = list(csv.DictReader(content))
-    assert {row["document_number"] for row in rows} == {example.invoice.code, example.note.code}
+    # The period also holds any documents the demonstration seed issued that day.
+    issued = set(
+        Invoice.objects.filter(issued_on__range=(start, end)).values_list("code", flat=True)
+    )
+    assert {example.invoice.code, example.note.code} <= issued
+    assert {row["document_number"] for row in rows} == issued
     assert rows[-1]["line_amount"] == "-1.25"
     assert rows[-1]["original_invoice_number"] == example.invoice.code
     assert AuditEvent.objects.filter(action="billing.accounting_csv_downloaded").count() == 1

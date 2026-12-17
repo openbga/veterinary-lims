@@ -2,8 +2,8 @@
 
 Each applies the rule of the page that shows the same record: every staff page here checks
 accounts.roles.require_staff (the worklist also turnaround.permissions.require_reader); a portal
-look-up reads only what reports.portal.portal_accessions lists for the account. A record the
-person may not open answers as not found. Every field is declared with its class
+look-up reads only what reports.portal.portal_scope lets the account see, as the portal shows
+it. A record the person may not open answers as not found. Every field is declared with its class
 (assistants.schema.Field); the registry returns only those of the classes allowed.
 """
 
@@ -28,8 +28,7 @@ from catalog.selectors import for_species
 from clients.models import Client, ClientSite, OrganizationType
 from external_ids.models import ExternalSystem, RecordKind
 from external_ids.selectors import identifier_carriers
-from reports.models import ReportVersion
-from reports.portal import portal_accessions, public_details
+from reports.portal import portal_scope, public_details
 from reports.selectors import accession_versions
 from results.review_selectors import latest_review
 from results.selectors import order_results
@@ -538,7 +537,7 @@ REPORTS = {
 }
 
 
-def _versions(context, accession, route):
+def _versions(context, accession, route, *, versions=None):
     return [
         {
             "code": version.code,
@@ -549,7 +548,7 @@ def _versions(context, accession, route):
             "replaced_by": version.replaced_by or None,
             "url": context.url(route, version.pk if route == "reports:version" else accession.pk),
         }
-        for version in list(reversed(accession_versions(accession)))[:PAGE_LIMIT]
+        for version in list(reversed(accession_versions(accession, versions=versions)))[:PAGE_LIMIT]
     ]
 
 
@@ -851,16 +850,18 @@ PORTAL_ROW = {
 
 
 def _portal_status(accession):
-    return accession.get_status_display()
+    # As the portal shows it: an additional recipient sees the state of its last released copy.
+    return Status(accession.public_status).label
 
 
 def portal_accession_list(context, args):
-    current = ReportVersion.objects.filter(accession_id=OuterRef("pk")).order_by("-number")
-    rows = public_details(portal_accessions(context.user)).annotate(
-        current_report=Subquery(current.values("code")[:1])
-    )
+    scope = portal_scope(context.user)
+    # The account's latest released copy, which for an additional recipient is the last one
+    # shared with it.
+    current = scope.versions.filter(accession_id=OuterRef("pk")).order_by("-number")
+    rows = public_details(scope).annotate(current_report=Subquery(current.values("code")[:1]))
     if status := args.get("status"):
-        rows = rows.filter(status=status)
+        rows = rows.filter(public_status=status)
     found, next_offset = page(
         rows.order_by("-public_received", "-pk"), args["offset"], args["limit"]
     )
@@ -878,15 +879,17 @@ def portal_accession_list(context, args):
 
 
 def portal_report_versions(context, args):
-    accession = (
-        portal_accessions(context.user).filter(number__iexact=args["number"].strip()).first()
-    )
+    scope = portal_scope(context.user)
+    accession = scope.accessions.filter(number__iexact=args["number"].strip()).first()
     if accession is None:
         raise Unavailable
     data = {
         "accession": accession.number,
         "status": _portal_status(accession),
-        "versions": _versions(context, accession, "portal_reports:accession"),
+        # Only the versions the portal shows this account.
+        "versions": _versions(
+            context, accession, "portal_reports:accession", versions=scope.versions
+        ),
     }
     return Result(data, record=accession)
 
@@ -1093,7 +1096,8 @@ TOOLS = (
     Tool(
         "portal_report_versions",
         "List a submission's reports",
-        "List the released report versions of one submission by its exact accession number, "
+        "List the released report versions the client portal shows this account for one "
+        "submission by its exact accession number, "
         "newest first, with whether each is current or which version replaced it.",
         (Group.RESULTS,),
         "portal",

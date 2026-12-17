@@ -71,6 +71,8 @@ RESULTS_CASES = ("results", "0011_necropsy_cases")
 REPORTS_CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # The pathology assignments item (results 0012) builds on the necropsy cases.
 PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
+# Another joins the report recipients item (reports 0006) to the necropsy cases merge.
+DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
 REPORTS_AMEND = ("reports", "0004_amended_reports")
@@ -88,9 +90,7 @@ ACCESSIONS_GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_me
 ACCESSIONS_MANY_MERGE = ("accessions", "0061_merge_0053_many_animals_0060_merge")
 # The pooled specimens item (accessions 0054) joins them in 0062.
 ACCESSIONS_POOLS_MERGE = ("accessions", "0062_merge_0054_pool_records_0061_merge")
-# An empty merge joins the report recipients item to the necropsy cases merge, and the group
-# subjects item lets the database accept a count correction (reports 0021).
-DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
+# The group subjects item lets the database accept a count correction (reports 0021).
 REPORTS_GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 REPORTS_ADD_ON_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 CUSTODY = ("custody", "0001_legal_cases")  # Ruled (34): depends on accessions 0051.
@@ -325,6 +325,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         ACCESSIONS_POOLS_MERGE,
         ACCESSIONS_MANY,
         ACCESSIONS_MANY_MERGE,
+        DELIVERIES_MERGE,
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
@@ -345,7 +346,6 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         INVOICES,
         REFERRALS,
         REPORTS_GROUP_COUNTS,
-        DELIVERIES_MERGE,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -442,6 +442,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_MANY_MERGE,
         BILLING,
         INVOICES,
+        DELIVERIES_MERGE,
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
@@ -460,7 +461,6 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         REPORTS_ADD_ON_MERGE,
         REFERRALS,
         REPORTS_GROUP_COUNTS,
-        DELIVERIES_MERGE,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -494,6 +494,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_MANY_MERGE,
         BILLING,
         INVOICES,
+        DELIVERIES_MERGE,
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
@@ -512,7 +513,6 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         REPORTS_ADD_ON_MERGE,
         REFERRALS,
         REPORTS_GROUP_COUNTS,
-        DELIVERIES_MERGE,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
