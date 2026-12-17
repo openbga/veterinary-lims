@@ -168,6 +168,7 @@ def charges(request):
             title="Charges",
             placeholder="Accession, bill-to organization or item",
             inline=("state", "kind"),
+            more=("billing_contact",),
             count_chips=(
                 CountChip("state", "missing", "Missing price", "warning"),
                 CountChip("state", "ready", "Ready to invoice", "success"),

@@ -27,6 +27,7 @@ NON_PAGE_ROUTES = {
     "portal_submissions:pdf": "Requisition download on the portal request page",
     "custody:pdf": "Private PDF download explained on the custody record",
     "portal_billing:pdf": "Private PDF download explained on the portal Invoices page",
+    "billing:invoice-csv": "Accounting CSV download, explained on Export accounting CSV",
     "billing:invoice-pdf": "Stored invoice or credit note PDF, explained on the issued document",
     "attachments:download": "Binary file download of a stored file; the pages that list files "
     "explain it",

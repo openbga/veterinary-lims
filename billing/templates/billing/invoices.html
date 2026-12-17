@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load ui %}
-{% block page_actions %}<a class="btn btn-primary" href="{% url 'billing:new-invoice' %}">{% icon name="plus-lg" %}New invoice</a>{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'billing:invoice-export' %}">{% icon name="download" %}Export accounting CSV</a>
+<a class="btn btn-primary" href="{% url 'billing:new-invoice' %}">{% icon name="plus-lg" %}New invoice</a>
+{% endblock %}
 {% block content %}
 {% url 'billing:new-invoice' as create_url %}
 {% panel title="Invoices" table=True hidden_title=True %}

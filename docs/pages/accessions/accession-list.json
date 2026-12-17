@@ -66,7 +66,11 @@
         },
         {
           "label": "More filters",
-          "description": "Opens Client organization, Cancelled, Specimens, Received from, Received to and Report."
+          "description": "Opens Client organization, Cancelled, Specimens, Received from, Received to and Report. Billing staff and Administrators also see Billing charges."
+        },
+        {
+          "label": "Billing charges",
+          "description": "Final with no charges keeps accessions first finalized on or after the first price list’s effective date with no charge line except credits. A missing price, a zero amount or a reversed charge is still a recorded charge. Available to Billing staff and Administrators."
         },
         {
           "label": "Client organization",
@@ -182,6 +186,7 @@
     "accessions/permissions.py",
     "accessions/templates/accessions/accession_list.html",
     "accessions/templates/accessions/_status.html",
-    "reports/selectors.py"
+    "reports/selectors.py",
+    "billing/dashboard_filters.py"
   ]
 }

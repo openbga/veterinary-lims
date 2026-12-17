@@ -4,6 +4,7 @@ from django.core.validators import MaxLengthValidator
 from django.db import models
 
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StaffChoiceField, StyledForm
+from core.lists import ScopedFilters
 from core.lookups import RemoteSelect, role_holders
 from core.vocabulary import US_STATES
 from core.widgets import ListOrOtherField, TelInput
@@ -347,7 +348,14 @@ class SiteEditForm(SiteForm):
         }
 
 
+SCOPED_LIST_FILTERS = ScopedFilters()
+
+
 class ClientFilter(ActiveFilter):
+    def __init__(self, *args, actor=None, requested=None, **kwargs):
+        self.base_fields = SCOPED_LIST_FILTERS.form_fields(actor, type(self).base_fields, requested)
+        super().__init__(*args, **kwargs)
+
     organization_type = forms.ChoiceField(
         required=False,
         choices=[("", "Any type"), *OrganizationType.choices],

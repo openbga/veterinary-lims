@@ -138,12 +138,28 @@ for one bill-to organization over the dates its charges became ready. Issue keep
 (`INV-000123`), parties, amounts and PDF. Staff can credit all or part of an original line
 with a reason. Each credit note has its own number and PDF. The invoice stays unchanged.
 
+### Billing dashboard
+
+Billing staff can [open the records that need attention](workflows.md#the-dashboard) from their
+dashboard. It shows ready, unissued charges with their signed total, number of payers and oldest day
+ready. It also shows accessions first finalized since the first price list took effect that have no
+noncredit charge, and ready charges whose payer is inactive or lacks an active Billing contact.
+Counts and signed amounts for invoices and credit notes cover this month to date and the previous
+calendar month. Each count opens its filtered list.
+
 ### Invoices in the client portal
 
 Portal accounts with whole-organization access linked to an active Billing contact can
 [download the invoices and credit notes](workflows.md#download-invoices-and-credit-notes)
 issued to their organization as payer. **New invoices** on Home opens the documents this
 account has yet to download, regardless of age. Each download leaves an access record.
+
+### Accounting export of issued invoices
+
+Billing staff and administrators can [download the accounting CSV](workflows.md#accounting-export)
+for an inclusive period of laboratory issue dates. It has one row per issued invoice or credit
+note line, with the payer and source references as issued, the currency and the signed amount.
+The download leaves an audit record.
 
 ### Client portal and dashboards
 
@@ -283,35 +299,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
   specimens.
 - **Leaves out:** automatic retesting of a positive pool's members, which staff order.
-
-### Billing dashboard
-
-- **Delivers:** the Billing dashboard, replacing the announcements and organizations a billing
-  account sees until then. It answers what is ready to invoice, what was missed and what will stop
-  an invoice.
-- **Needing the person now:** Ready to invoice (charge lines that are ready and on no issued invoice,
-  with the number of bill-to organizations, the total amount and the oldest day ready); and Final with
-  no charges (accessions with a final version and no charge line other than credits, with the oldest
-  release).
-- **At risk:** Ready charges without a billing contact (ready charges whose bill-to organization is
-  inactive or has no active contact with the Billing responsibility).
-- **How billing is doing:** invoices and credit notes issued in the current month to date and in the
-  previous whole month, as counts and amounts. Amounts are exact decimals in the laboratory's
-  currency.
-- **Lists and demonstration:** each count opens the list of charges, the Accessions list or the Client
-  organizations list with a filter it gains for it. The seed has ready charges, one final accession
-  without charges and one bill-to organization without a billing contact.
-- **Depends on:** Invoices; Dashboards by role, starting with client services.
-- **Leaves out:** balances, ageing and payments, which stay in the laboratory's accounting system;
-  revenue by client or test; forecasts.
-
-### Accounting export of issued invoices
-
-- **Delivers:** a CSV of issued invoices and credit notes for a period, one line per charge, for the
-  laboratory's accounting system.
-- **Depends on:** Invoices.
-- **Port from:** OpenBGA Environmental LIMS `commercial/invoice_csv.py`.
-- **Leaves out:** formats of particular accounting packages.
 
 ### Report recipients and the delivery record
 
@@ -469,7 +456,7 @@ software. None of these ideas is scheduled.
 | Practice management, appointments and medical records of a clinic | The LIMS tracks submissions to the lab. The clinic keeps its appointment book and medical records in its practice system. |
 | In-clinic analyzer software | The LIMS does not operate clinic analyzers. |
 | Surveillance and herd databases of animal health authorities | The authorities maintain these databases. Sending selected results is [planned](#nahln-results-message) and depends on a partner laboratory. |
-| Payments, ledgers, statements and collections | These stay in the lab's accounting system. An [invoice export](#accounting-export-of-issued-invoices) is planned. |
+| Payments, ledgers, statements and collections | These stay in the lab's accounting system. Billing staff and administrators can [export issued invoices and credit notes](#accounting-export-of-issued-invoices). |
 | Document control, training records, internal audits and corrective action | OpenBGA Lab Ops keeps quality records for a laboratory |
 | Studies under Good Laboratory Practice and controlled-substance records | Different records with their own rules; not asked for by evidence |
 | AI features inside the application, where it would call a model to draft, interpret, sort or decide | Not asked for by evidence, and they add a data processor the laboratory did not choose. Assistant access is a different thing: the application calls no model, and the laboratory chooses which assistant, if any, may connect |

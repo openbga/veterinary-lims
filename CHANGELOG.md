@@ -94,6 +94,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Billing dashboard (2026-12-12, Dashboard)
+
+  Billing staff can open ready charges, missing charges and contact gaps from the dashboard and see monthly invoice and credit note totals. Missing charges count work first finalized from the first price list's effective date, and staff announcements show there as on other dashboards.
+
 - **Added:** Calculate results from two inputs (2026-12-12, Tests)
 
   Supervisors can set a formula and rounding rule. Saving either input recalculates the result
@@ -142,6 +146,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Download invoices in the client portal (2026-12-12, Invoices)
 
   Linked Billing contacts with whole-organization access can download issued invoices and credit notes. Home counts copies still new to each account.
+
+- **Added:** Export issued invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff can download a CSV of invoices and credit notes by issue date, with one row per charge.
 
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
