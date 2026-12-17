@@ -1,0 +1,131 @@
+{
+  "id": "catalog-breakpoint-form",
+  "routes": [
+    "catalog:breakpoint-create"
+  ],
+  "title": "New breakpoint",
+  "purpose": "Add an antimicrobial susceptibility breakpoint: the measure, species, organism group, drug and optional body site it applies to, its limits and the document it comes from.",
+  "summary": "Add the limits used to interpret one drug's susceptibility result for a species and organism group. Only Laboratory supervisors and Administrators can open this form.",
+  "tasks": [
+    {
+      "title": "Add a breakpoint",
+      "steps": [
+        "Choose the [[Measure]], [[Species]], [[Organism group]] and [[Drug]]. Leave [[Body site]] at Every site unless the limits differ by site.",
+        "Enter the [[Susceptible limit]] and, when the document gives one, the [[Resistant limit]].",
+        "Enter the [[Document]] and [[Edition]], and select [[Create breakpoint]]. The breakpoint's page opens."
+      ]
+    },
+    {
+      "title": "Add a breakpoint for one body site",
+      "steps": [
+        "Choose the received specimen type in [[Body site]], such as urine, and fill in the rest. A row for the isolate's site is used before a row for every site."
+      ]
+    },
+    {
+      "title": "Give a category between the limits",
+      "steps": [
+        "With both limits entered, set [[Between the limits]] to Intermediate or Susceptible-dose dependent. Leave it at None to give no interpretation there."
+      ]
+    },
+    {
+      "title": "Replace a breakpoint that has changed",
+      "steps": [
+        "First end the old breakpoint from its page.",
+        "Then add the new one with the same drug, species, organism group and body site."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only one breakpoint in use can cover the same measure, species, organism group, drug and body site. End the old one first.",
+    "Nothing you save here can be edited later. A wrong breakpoint is ended with a reason and another is added.",
+    "For an MIC the resistant limit is above the susceptible limit. For a zone diameter it is below it.",
+    "The product ships no breakpoints. Saving one records the limits as typed; nothing checks them against the document you name.",
+    "Drug choices are the values of lists that a susceptibility component uses as its panel. Add the component first if a drug is missing."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Applies to, Limits, Source and Change record. A breakpoint cannot be changed after it is saved except by ending it, so check the values before saving."
+      ],
+      "items": [
+        {
+          "label": "Measure",
+          "description": "Required. MIC (µg/mL) or Zone diameter (mm). A susceptibility component reports one of these, and only breakpoints of the same measure are used for it."
+        },
+        {
+          "label": "Species",
+          "description": "Required. The choices are active species."
+        },
+        {
+          "label": "Organism group",
+          "description": "Required. The choices are active organism groups. A group retired meanwhile is refused with Choose an active organism group. The breakpoint applies to an isolate whose identification is a member of the group."
+        },
+        {
+          "label": "Drug",
+          "description": "Required. The choices are active values of the lists that susceptibility components use as their panel, shown as the label, its code and the list's name."
+        },
+        {
+          "label": "Body site",
+          "description": "Optional; Every site when empty. The choices are active specimen types. A breakpoint with a body site applies to an isolate that came from a received specimen of that type, and is used before one for every site."
+        },
+        {
+          "label": "Susceptible limit",
+          "description": "Required, zero or more, up to 12 digits before the point and 6 after. Kept exactly as typed. MIC: susceptible at or below this value. Zone diameter: susceptible at or above it."
+        },
+        {
+          "label": "Resistant limit",
+          "description": "Optional, same format. MIC: resistant at or above this value. Zone diameter: resistant at or below it. Without it, only values in the susceptible range get an interpretation. For an MIC it must be above the susceptible limit; for a zone diameter below it: For an MIC the resistant limit is above the susceptible limit; for a zone diameter it is below."
+        },
+        {
+          "label": "Between the limits",
+          "description": "Optional. The category of a value between the two limits: None: no interpretation, Intermediate or Susceptible-dose dependent. A category needs a resistant limit: A category between the limits needs a resistant limit."
+        },
+        {
+          "label": "Document",
+          "description": "Required, up to 120 characters. The document the row comes from, for example CLSI VET01S. Surrounding spaces are removed."
+        },
+        {
+          "label": "Edition",
+          "description": "Required, up to 60 characters. Its edition, for example 7th edition (2024)."
+        },
+        {
+          "label": "Note",
+          "description": "Optional. Kept with the breakpoint's history. Adding a breakpoint asks for no reason."
+        },
+        {
+          "label": "Demonstration values",
+          "description": "Not a field. Only the demonstration's seeded breakpoints carry this mark. A breakpoint added here never does."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Create breakpoint",
+          "description": "Saves and opens the breakpoint's page with the message Breakpoint added. The addition is recorded with the person and time. If a field is wrong, the form shows the message on that field and saves nothing. A breakpoint in use that covers the same measure, species, organism group, drug and body site is refused: A breakpoint in use already covers this measure, species, organism group, drug and body site. End it first."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the Breakpoints list without saving."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/breakpoint_models.py",
+    "catalog/breakpoint_views.py",
+    "catalog/breakpoint_forms.py",
+    "catalog/breakpoints.py",
+    "catalog/permissions.py",
+    "catalog/migrations/0020_susceptibility.py",
+    "templates/core/record_form.html",
+    "catalog/interval_models.py"
+  ]
+}

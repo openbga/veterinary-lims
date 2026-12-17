@@ -22,6 +22,10 @@ from .conftest import PASSWORD
 def seed(db, monkeypatch):
     monkeypatch.setenv("DEMO_PASSWORD", PASSWORD)
     monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
+    # The susceptibility example adds an isolate of its own (results.susceptibility_seed).
+    monkeypatch.setattr(
+        "results.susceptibility_seed.seed_susceptibility", lambda ctx, **actors: None
+    )
 
     def run():
         output = io.StringIO()

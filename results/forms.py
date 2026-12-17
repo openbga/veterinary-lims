@@ -22,13 +22,13 @@ from django import forms
 from django.core.exceptions import ValidationError
 
 from accessions.order_models import OrderedTest
-from catalog.models import ResultKind
+from catalog.models import SUSCEPTIBILITY_UNITS, ResultKind
 from catalog.titres import series_text
 from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
 from turnaround.forms import DEADLINE_CHOICES
 
-from . import findings, narrative_forms
+from . import findings, narrative_forms, susceptibility
 from .case_models import NecropsyCase
 from .models import PERSON_NOTE, TEXT_MAX
 from .permissions import can_enter
@@ -74,6 +74,11 @@ def posted_fields(request, pk):
     extra = 2 * count * findings.references(order).count() if count else 0
     # Four sections, print choice, not-done reason and up to two local snippet controls.
     extra += (8 - FIELDS_PER_LINE) * sum(line["kind"] == ResultKind.NARRATIVE for line in lines)
+    extra += sum(
+        susceptibility.drug_count(line)
+        for line in lines
+        if susceptibility.is_susceptibility(line["kind"])
+    )
     return FIELDS_BESIDE_LINES + FIELDS_PER_LINE * len(lines) + extra
 
 
@@ -144,9 +149,12 @@ class EntryForm(StyledForm, forms.Form):
             not_done = f"{name}-not-done"
             qualifier = None
             findings_rows = []
+            drugs = []
             sections = []
             gross = False
-            if component.kind == ResultKind.NUMERIC:
+            if susceptibility.is_susceptibility(component.kind):
+                drugs = self._drug_fields(component, result, offered[component.component_id])
+            elif component.kind == ResultKind.NUMERIC:
                 qualifier = f"{name}-qualifier"
                 self.fields[qualifier] = forms.ChoiceField(
                     label="Qualifier",
@@ -226,7 +234,9 @@ class EntryForm(StyledForm, forms.Form):
                 self.fields[not_done].help_text = "A case requires the supplied gross findings."
             if result is not None:
                 self.initial.setdefault(not_done, result.not_done_reason)
-                if result.choice_id:
+                if drugs:
+                    pass
+                elif result.choice_id:
                     self.initial.setdefault(name, str(result.choice_id))
                 elif qualifier and result.qualifier and not result.not_done_reason:
                     self.initial.setdefault(qualifier, result.qualifier)
@@ -236,7 +246,8 @@ class EntryForm(StyledForm, forms.Form):
             self.rows.append(
                 {
                     "line": line,
-                    "value": self[name],
+                    "value": None if drugs else self[name],
+                    "drugs": drugs,
                     "qualifier": self[qualifier] if qualifier else None,
                     "not_done": self[not_done],
                     "references": findings_rows,
@@ -274,6 +285,38 @@ class EntryForm(StyledForm, forms.Form):
                 row[field] = self[key]
             rows.append(row)
         return rows
+
+    def _drug_fields(self, component, result, offered):
+        """A value box per drug of the panel: the active drugs, and the drugs the line holds."""
+        unit = SUSCEPTIBILITY_UNITS[component.kind]
+        kept = susceptibility.saved_values(result)
+        rows = []
+        for drug in offered:
+            key = susceptibility.field_name(component.component_id, drug.pk)
+            self.fields[key] = forms.CharField(
+                label=drug.label if drug.is_active else f"{drug.label} · retired",
+                required=False,
+                max_length=40,
+                help_text=f"{unit}. Leave empty when not tested.",
+                widget=forms.TextInput(
+                    attrs={"autocomplete": "off", "spellcheck": "false", "inputmode": "decimal"}
+                ),
+            )
+            self.initial.setdefault(key, kept.get(drug.pk, ""))
+            rows.append(self[key])
+        return rows
+
+    def measurements_for(self, component, data):
+        if not susceptibility.is_susceptibility(component.kind):
+            return ()
+        prefix = f"line-{component.component_id}-drug-"
+        rows = []
+        for key, text in data.items():
+            if key.startswith(prefix) and key in self.fields and (text or "").strip():
+                drug = whole_number(key[len(prefix) :])
+                if drug is not None:
+                    rows.append(susceptibility.Measurement(drug, text.strip()))
+        return tuple(sorted(rows))
 
     def references_for(self, component, data):
         if component.kind != ResultKind.CULTURE:
@@ -331,6 +374,7 @@ class EntryForm(StyledForm, forms.Form):
                 value=value,
                 not_done=self.cleaned_data.get(f"{name}-not-done") or "",
                 findings=self.references_for(component, self.cleaned_data),
+                susceptibility=self.measurements_for(component, self.cleaned_data),
             )
         return lines
 
@@ -354,6 +398,7 @@ class EntryForm(StyledForm, forms.Form):
                 value=value,
                 not_done=data.get(f"{name}-not-done") or "",
                 findings=self.references_for(component, data),
+                susceptibility=self.measurements_for(component, data),
             )
         return {
             "expected_revision": whole_number(data.get("expected_revision") or ""),

@@ -1,0 +1,141 @@
+{
+  "id": "catalog-breakpoint-detail",
+  "routes": [
+    "catalog:breakpoint-detail"
+  ],
+  "title": "Breakpoint",
+  "purpose": "See one antimicrobial susceptibility breakpoint: what it applies to, its limits, its source and its recorded history, and end it.",
+  "summary": "One breakpoint: what it applies to, its limits exactly as typed, where they come from and when it was added or ended. Supervisors and Administrators can end it.",
+  "tasks": [
+    {
+      "title": "Read what a breakpoint applies to",
+      "steps": [
+        "Read the [[Breakpoint]] panel: drug, measure, species, organism group and body site say which results it interprets, and the limits say how."
+      ]
+    },
+    {
+      "title": "See whether it is in use",
+      "steps": [
+        "Look at the status under the title, In use or Ended. An ended breakpoint also shows [[Ended]] with who ended it, when and why."
+      ]
+    },
+    {
+      "title": "End a breakpoint",
+      "steps": [
+        "Select [[End breakpoint]].",
+        "Write the reason and select [[End breakpoint]] again."
+      ]
+    },
+    {
+      "title": "Open the organism group",
+      "steps": [
+        "Select the group's name next to [[Organism group]] to see which identifications it covers."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[End breakpoint]]; the server refuses other roles.",
+    "A breakpoint never changes once saved, and it is never deleted. Ending it is the only change, and it needs a reason.",
+    "Ending a breakpoint does not change saved results. Each keeps its own copy of the breakpoint it used.",
+    "Without a resistant limit, a value outside the susceptible range gets no interpretation.",
+    "A breakpoint marked [[Demonstration values]] is invented and must not be used to interpret results."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "In use / Ended",
+          "description": "In use until the breakpoint is ended; Ended afterwards. Recorded, not worked out from a date."
+        },
+        {
+          "label": "Demonstration values",
+          "description": "Shown beside the status for an invented breakpoint, with a notice at the top saying the values are not the breakpoints of any published table and must not be used to interpret results."
+        },
+        {
+          "label": "Measure",
+          "description": "MIC (µg/mL) or Zone diameter (mm), shown in the header."
+        },
+        {
+          "label": "End breakpoint",
+          "description": "Opens the page where the breakpoint is ended. Shown to Laboratory supervisors and Administrators, and only while the breakpoint is in use. The server refuses other roles."
+        }
+      ]
+    },
+    {
+      "title": "Breakpoint panel",
+      "items": [
+        {
+          "label": "Drug",
+          "description": "The drug's label, its code and the name of the list it belongs to."
+        },
+        {
+          "label": "Measure",
+          "description": "MIC (µg/mL) or Zone diameter (mm)."
+        },
+        {
+          "label": "Species",
+          "description": "The species the breakpoint is for."
+        },
+        {
+          "label": "Organism group",
+          "description": "The group of identifications it is for, linked to the group's page."
+        },
+        {
+          "label": "Body site",
+          "description": "The type of received specimen the isolate must come from, or Every site."
+        },
+        {
+          "label": "Susceptible limit",
+          "description": "As typed. MIC: susceptible at or below it. Zone diameter: susceptible at or above it."
+        },
+        {
+          "label": "Resistant limit",
+          "description": "As typed, or None. MIC: resistant at or above it. Zone diameter: resistant at or below it."
+        },
+        {
+          "label": "Between the limits",
+          "description": "The category given to a value between the limits: Intermediate, Susceptible-dose dependent, or None: no interpretation."
+        },
+        {
+          "label": "Document, Edition",
+          "description": "Where the row comes from, as the laboratory wrote it."
+        },
+        {
+          "label": "Added",
+          "description": "When the breakpoint was added and by whom."
+        },
+        {
+          "label": "Ended",
+          "description": "Shown for an ended breakpoint: when, by whom and the reason."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Breakpoint added and Breakpoint ended, oldest first, with the person, the time and the reason. A breakpoint with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Rules",
+      "paragraphs": [
+        "Which breakpoint applies to a result: among the breakpoints in use for the result's measure, the animal's species, the drug and an organism group that lists the isolate's identification, one for the isolate's body site is used before one for every site. If two apply equally, or none does, the result gets no interpretation and says why.",
+        "Every active staff account with a laboratory role can open this page. The facts and history are read together, so they agree. The database refuses any change to a saved breakpoint other than ending it, and refuses deleting one."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/breakpoint_models.py",
+    "catalog/breakpoint_views.py",
+    "catalog/breakpoint_forms.py",
+    "catalog/breakpoints.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/breakpoint_detail.html",
+    "catalog/migrations/0020_susceptibility.py"
+  ]
+}

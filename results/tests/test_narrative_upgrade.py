@@ -34,16 +34,20 @@ def test_ordinary_releases_retain_every_original_column_without_a_backfilled_sig
             ("catalog", "0018_merge_0012_culture_lists_0017_merge", False),
             ("catalog", "0013_narrative", False),
             ("catalog", "0019_merge_0013_narrative_0018_merge", False),
+            ("catalog", "0020_susceptibility", False),
             ("results", "0009_narrative", False),
+            ("results", "0010_order_images", False),
+            ("results", "0011_necropsy_cases", False),
+            ("results", "0013_susceptibility", False),
             ("reports", "0007_narrative", False),
             ("reports", "0017_merge_0007_narrative_0016_merge", False),
-            ("results", "0010_order_images", False),
             ("reports", "0008_order_images", False),
             ("reports", "0018_merge_0008_order_images_0017_merge", False),
-            ("results", "0011_necropsy_cases", False),
             ("reports", "0009_necropsy_cases", False),
             ("reports", "0019_merge_0009_necropsy_cases_0018_merge", False),
+            ("reports", "0020_susceptibility", False),
             ("results", "0012_pathology_assignments", False),
+            ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility", False),
         ]
         old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
         historical = [

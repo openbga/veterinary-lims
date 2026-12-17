@@ -106,6 +106,10 @@ marked.
         {% endfor %}
       </tbody>
     </table></div>
+    {% for line in test.lines %}{% if line.susceptibility %}
+    <h4 class="h6 mt-2 mb-1">{{ line.name }} <span class="vr-id vr-muted">{{ line.code }}</span></h4>
+    {% include "results/_susceptibility.html" with table=line.susceptibility demo=line.demo %}
+    {% endif %}{% endfor %}
     {% if test.comment %}<p class="mb-1">Comment: {{ test.comment|linebreaksbr }}</p>{% endif %}
     {% if test.images %}
       <div class="row g-3">

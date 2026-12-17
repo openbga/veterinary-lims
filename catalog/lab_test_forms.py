@@ -12,7 +12,16 @@ from core.forms import REASON_HELP, GroupedForm, StyledForm
 from . import calculations, titres
 from .forms import StatusFilter
 from .lab_tests import _check_kind
-from .models import ChoiceList, ChoiceValue, Component, ResultKind, Section, SpecimenType, Test
+from .models import (
+    SUSCEPTIBILITY_KINDS,
+    ChoiceList,
+    ChoiceValue,
+    Component,
+    ResultKind,
+    Section,
+    SpecimenType,
+    Test,
+)
 from .official_forms import EDITION_MAX, FORM_NUMBER_MAX, MAX_DAYS, REQUIRED_FIELDS, policy
 from .selectors import offered_choice_lists, offered_sections, offered_units
 
@@ -257,7 +266,7 @@ class ComponentForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("second_input", "col-md-6"),
             ),
         ),
-        ("Choice results", (("choice_list", "col-md-8"),)),
+        ("Choice and susceptibility results", (("choice_list", "col-md-8"),)),
         ("Titre results", (("titre_series", "col-12"), ("titre_cutoffs", "col-12"))),
         ("Culture results", (("amount_list", "col-md-6"), ("identification_list", "col-md-6"))),
         ("Status", (("is_active", "col-12"),)),
@@ -460,6 +469,9 @@ class ComponentEditForm(ComponentForm):
         self.fields["choice_list"].help_text = "A component's choice list never changes."
         if self.instance.kind in (ResultKind.TITRE, ResultKind.CULTURE, ResultKind.NARRATIVE):
             del self.fields["unit"], self.fields["decimals"], self.fields["choice_list"]
+        elif self.instance.kind in SUSCEPTIBILITY_KINDS:
+            del self.fields["unit"], self.fields["decimals"]
+            self.fields["choice_list"].help_text = "The panel's drug list never changes."
 
 
 class ChoiceListForm(GroupedForm, StyledForm, forms.ModelForm):

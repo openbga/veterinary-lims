@@ -77,6 +77,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Record antimicrobial susceptibility on culture isolates (2026-12-16, Breakpoints)
+
+  Supervisors keep the laboratory's breakpoints by measure, species, organism group, drug and body site, each with its document and edition. Staff enter an MIC or zone diameter per drug on an isolate's order, and each value is interpreted when saved. The report prints a table per isolate with the breakpoint used.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application (catalog 0020, results
+  0013 and reports 0020). The product ships no breakpoints: published tables such as CLSI VET01S are
+  licensed, so the laboratory enters the rows it uses. A breakpoint never changes once saved; it is
+  ended with a reason and another added. Results keep a copy of the breakpoint they were
+  interpreted with. Machine-readable report copies that hold a susceptibility use the schema
+  `vl.report-data/8`. Fresh and reset demonstrations include an invented **DEMO-AST** order on a
+  demonstration isolate, with invented breakpoints marked as demonstration values.
+
+  </details>
+
 - **Added:** Amend a released report (2026-12-12, Accessions)
 
   Supervisors can reopen selected results or correct report details, or withdraw an amendment opened in error. Clients can read the amendment and download every earlier version.

@@ -63,6 +63,12 @@ RESULTS_CASES = ("results", "0011_necropsy_cases")
 REPORTS_CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # The pathology assignments item (results 0012) builds on the necropsy cases.
 PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
+# The susceptibility item's results and reports migrations depend on the accession rules.
+SUSCEPTIBILITY = {
+    ("results", "0013_susceptibility"),
+    ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility"),
+    ("reports", "0020_susceptibility"),
+}
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
 REPORTS_AMEND = ("reports", "0004_amended_reports")
@@ -298,7 +304,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     stored_sites = rows(ClientSite, AuditEvent)
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
-    assert applied_migrations() == before - {
+    assert applied_migrations() == before - SUSCEPTIBILITY - {
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
@@ -400,7 +406,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     start = applied_migrations()
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
-    assert start - applied_migrations() == {
+    assert start - applied_migrations() == SUSCEPTIBILITY | {
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,

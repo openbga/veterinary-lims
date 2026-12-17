@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's antimicrobial susceptibility breakpoints. Context (core.lists.list_response):
+page_obj (Breakpoint, each with its drug, species, organism group and body site), filter_form
+(catalog.breakpoint_forms.BreakpointFilter: status, species, measure), q, sort, per_page,
+active_filters and the toolbar context; can_keep_catalog (catalog.permissions). Limits are shown
+exactly as typed; a breakpoint invented for the demonstration says "Demonstration values".
+{% endcomment %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'catalog:organism-group-list' %}">Organism groups</a>{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:breakpoint-create' %}">{% icon name="plus-lg" %}New breakpoint</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:breakpoint-create' as create_url %}{% endif %}
+{% panel title="Breakpoints" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter breakpoints" grid="catalog.breakpoints" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="breakpoints" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No breakpoints are hidden by an invalid filter." no_results_title="No breakpoints match these filters" empty_title="No breakpoints yet" empty_body="Add the breakpoints the laboratory uses, by measure, species, organism group, drug and, where they differ, body site, with the document and edition each comes from. The product ships none." action_url=create_url action_label="New breakpoint" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.breakpoints" data-vr-grid-version="1" aria-labelledby="breakpoints-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Drug" asc="drug" desc="-drug" col="drug" locked=True %}
+          {% sort_header label="Measure" asc="measure" desc="-measure" col="measure" %}
+          {% sort_header label="Species" asc="species" desc="-species" col="species" %}
+          {% sort_header label="Organism group" asc="group" desc="-group" col="group" %}
+          {% sort_header label="Body site" asc="site" desc="-site" col="site" priority="low" %}
+          <th scope="col" data-vr-col="limits" data-vr-col-label="Limits">Limits</th>
+          {% sort_header label="Source" asc="document" desc="-document" col="document" priority="low" %}
+          <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for row in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:breakpoint-detail' row.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row.drug.label }}</a></th>
+          <td>{{ row.get_measure_display }}</td>
+          <td>{{ row.species.common_name }}</td>
+          <td>{{ row.organism_group.name }}</td>
+          <td>{{ row.body_site.name|default:"Every site" }}</td>
+          <td><div><span class="vr-nowrap">S {{ row.susceptible }}{% if row.resistant is not None %}, R {{ row.resistant }}{% endif %}</span>{% if row.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</div></td>
+          <td>{{ row.document }}, {{ row.edition }}</td>
+          <td>{% if row.is_active %}{% status label="In use" tone="success" plain=True %}{% else %}{% status label="Ended" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

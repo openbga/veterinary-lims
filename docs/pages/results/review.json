@@ -97,6 +97,10 @@
         {
           "label": "Images for the report",
           "description": "Check the selected pictures and captions as clients will see them. Return the order if any picture or wording needs correction, including private details in the picture. Acceptance or sign-out locks the exact selection. Staff can see other files on Order results."
+        },
+        {
+          "label": "Susceptibility",
+          "description": "Check each drug's value, its interpretation and the breakpoint used against the isolate's identification. The interpretation was worked when the result was saved, from the breakpoints then in use; accepting the order accepts it as shown. A drug with No interpretation says why."
         }
       ]
     },
@@ -212,6 +216,8 @@
     "results/templates/results/_narrative.html",
     "results/order_images.py",
     "results/case_selectors.py",
-    "results/cases.py"
+    "results/cases.py",
+    "results/susceptibility.py",
+    "results/templates/results/_susceptibility.html"
   ]
 }

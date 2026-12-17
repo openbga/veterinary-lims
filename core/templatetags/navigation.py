@@ -354,6 +354,21 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "breakpoints",
+        "Breakpoints",
+        "catalog:breakpoint-list",
+        "rulers",
+        (
+            "catalog:breakpoint-create",
+            "catalog:breakpoint-detail",
+            "catalog:breakpoint-end",
+            "catalog:organism-group-list",
+            "catalog:organism-group-create",
+            "catalog:organism-group-detail",
+            "catalog:organism-group-edit",
+        ),
+    ),
+    NavItem(
         "reportable-conditions",
         "Reportable conditions",
         "conditions:condition-list",
@@ -497,6 +512,7 @@ STAFF_SECTIONS = (
             "choice-lists",
             "code-maps",
             "reference-intervals",
+            "breakpoints",
             "reportable-conditions",
             "rejection-reasons",
             "external-systems",
@@ -543,6 +559,7 @@ STAFF_MENU_ROLES = {
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
+    "breakpoints": ROLES,  # every staff role reads them; catalog KEEPER_ROLES change them
     "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them

@@ -41,6 +41,11 @@ LEAF = "0059_merge_0053_add_on_tests_0058_merge"
 # Ruled (34): custody depends on the index. Upgrading adds two empty tables.
 CUSTODY = ("custody", "0001_legal_cases")
 EMPTY_CUSTODY = {"custody_legalcase": 0, "custody_custodyevent": 0}
+EMPTY_BREAKPOINTS = {
+    "catalog_breakpoint": 0,
+    "catalog_organismgroup": 0,
+    "catalog_organismgroup_members": 0,
+}
 RETENTION = ("retention", "0001_records")
 RETENTION_LEAF = ("retention", "0002_cancelled_records")
 EMPTY_RETENTION = {
@@ -253,6 +258,8 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     }
     refused_counts = {name: n for name, n in expected_counts.items() if name not in reversed_first}
     expected_counts |= EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY
+    expected_counts |= EMPTY_BREAKPOINTS  # the catalog's breakpoints stay through the refusal
+    refused_counts |= EMPTY_BREAKPOINTS
 
     # The upgrade: every row as it was, the new columns at their defaults.
     migrate()

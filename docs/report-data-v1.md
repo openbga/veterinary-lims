@@ -13,7 +13,8 @@ R2 is released. Arrays and rows follow the order recorded at release.
 The version 1 JSON below describes ordinary releases without pictures. An [amended report](report-data-v2.md)
 without pictures uses version 2. A [report with pictures](report-data-v5.md) uses version 5
 and carries their captions. A [reviewed case](report-data-v7.md) uses version 7, including
-when it has pictures. All versions use the same results CSV columns. A later amendment leaves
+when it has pictures. A [reviewed susceptibility](report-data-v8.md) uses version 8. All versions
+use the same results CSV columns. A later amendment leaves
 earlier files in their original formats.
 
 ## JSON copy

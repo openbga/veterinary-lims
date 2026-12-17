@@ -41,7 +41,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
 from turnaround.selectors import filter_deadline, scheduled_orders
 
-from . import corrections, display, findings, narrative, order_images
+from . import corrections, display, findings, narrative, order_images, susceptibility
 from .forms import (
     CommentForm,
     CompleteForm,
@@ -373,6 +373,10 @@ def _entry_reading(order, lines, posted=None):
                 )
                 values.extend(lists[field])
             offered[component.component_id] = lists
+        if susceptibility.is_susceptibility(component.kind):
+            found = susceptibility.offered_drugs(component, line.result, posted)
+            offered[component.component_id] = found
+            values.extend(found)
         if component.kind == ResultKind.CHOICE:
             current = line.result.choice_id if line.result else None
             found = list(offered_choice_values(component.choice_list_id, current))
@@ -456,6 +460,16 @@ def _read_now(form, order, reading):
                 component, items, reading["values"], line.result, claim
             ):
                 _add_once(form, key, error)
+        if susceptibility.is_susceptibility(component.kind):
+            kept = susceptibility.saved_values(line.result)
+            for value in reading["offered"].get(component.component_id, []):
+                key = susceptibility.field_name(component.component_id, value.pk)
+                if not (form.data.get(key) or "").strip():
+                    continue
+                if not value.is_active and value.pk not in kept:
+                    _add_once(form, key, susceptibility.NOT_OFFERED)
+                if claim.values.get(value.pk) not in (None, value.revision):
+                    _add_once(form, key, susceptibility.CHANGED)
         if component.kind != ResultKind.CHOICE:
             continue
         chosen = reading["values"].get(whole_number(form.data.get(name) or ""))

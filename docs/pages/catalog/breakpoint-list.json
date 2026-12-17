@@ -1,0 +1,158 @@
+{
+  "id": "catalog-breakpoint-list",
+  "routes": [
+    "catalog:breakpoint-list"
+  ],
+  "title": "Breakpoints",
+  "purpose": "Find the laboratory's antimicrobial susceptibility breakpoints by drug, species, organism group and status, and open one to see its limits, source and history.",
+  "summary": "The limits the laboratory uses to interpret susceptibility results, by drug, species and organism group. Open one for its source and history. Only Laboratory supervisors and Administrators add or end them.",
+  "tasks": [
+    {
+      "title": "Find a breakpoint",
+      "steps": [
+        "Type a drug, organism group, document or edition in [[Search]], or set [[Species]] or [[Measure]], and select [[Apply]].",
+        "Select the drug's name to open the breakpoint."
+      ]
+    },
+    {
+      "title": "Add a breakpoint",
+      "steps": [
+        "Select [[New breakpoint]], fill in what it applies to, its limits and its source, and select [[Create breakpoint]]."
+      ]
+    },
+    {
+      "title": "See breakpoints that have ended",
+      "steps": [
+        "Set [[Status]] to Ended, or to All to see both, and select [[Apply]]."
+      ]
+    },
+    {
+      "title": "Check which organisms a group covers",
+      "steps": [
+        "Select [[Organism groups]], then the group's name to see its identifications and the breakpoints in use for it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New breakpoint]]; client portal accounts and accounts without a laboratory role are refused.",
+    "The product ships no breakpoints, because published tables such as CLSI VET01S are licensed. The laboratory enters its own, each with the document and edition it comes from.",
+    "Values marked [[Demonstration values]] are invented for the demonstration and must not be used to interpret results.",
+    "A breakpoint is never edited or deleted. A wrong or superseded one is ended with a reason and another is added.",
+    "Limits are shown exactly as typed. S is the susceptible limit and R the resistant limit."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the drug's name or code, the organism group's name, the document or the edition, ignoring case."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search: In use (the default), Ended or All. In use are breakpoints that have not been ended."
+        },
+        {
+          "label": "Species",
+          "description": "Shown next to the search: Any species, or one species, retired ones included. Keeps the breakpoints for that species."
+        },
+        {
+          "label": "Measure",
+          "description": "Shown next to the search: Any measure, MIC (µg/mL) or Zone diameter (mm)."
+        },
+        {
+          "label": "New breakpoint",
+          "description": "Laboratory supervisors and Administrators add a breakpoint here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Organism groups",
+          "description": "Opens the list of organism groups, which breakpoints are kept for. Shown to every staff role."
+        },
+        {
+          "label": "Breakpoint row link",
+          "description": "The drug's name opens the breakpoint's page. The Breakpoints link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Drug",
+          "description": "The drug, from the laboratory's drug list. The default sort is by drug, ascending. This column is always shown."
+        },
+        {
+          "label": "Measure",
+          "description": "MIC (µg/mL) or Zone diameter (mm). Sortable."
+        },
+        {
+          "label": "Species",
+          "description": "The species the breakpoint is for. Sortable."
+        },
+        {
+          "label": "Organism group",
+          "description": "The group of identifications the breakpoint is for. Sortable."
+        },
+        {
+          "label": "Body site",
+          "description": "Every site, or the type of received specimen the isolate must come from. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Limits",
+          "description": "S followed by the susceptible limit and, when there is one, R followed by the resistant limit, exactly as typed. Demonstration values appears beside it for an invented breakpoint. Not sortable."
+        },
+        {
+          "label": "Source",
+          "description": "The document and edition the row comes from. Sortable. Hidden by default on narrow screens."
+        },
+        {
+          "label": "Status",
+          "description": "In use or Ended. Not sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all rows and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the default list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching rows, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The first column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "The product ships no breakpoints: a new laboratory starts with none, and the list says No breakpoints yet, with New breakpoint for those who may add one. The demonstration's breakpoints are invented, marked Demonstration values here and on every page that shows one.",
+        "When nothing matches the search and filters, the list says No breakpoints match these filters. An invalid filter shows no rows and the message Correct the highlighted filter above. No breakpoints are hidden by an invalid filter.",
+        "A breakpoint is never changed once saved, except that it can be ended, and it is never deleted. The database refuses any other change. Ended breakpoints stay in the list under Ended or All."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/breakpoint_models.py",
+    "catalog/breakpoint_views.py",
+    "catalog/breakpoint_forms.py",
+    "catalog/breakpoints.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/breakpoint_list.html",
+    "catalog/migrations/0020_susceptibility.py"
+  ]
+}

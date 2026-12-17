@@ -167,6 +167,8 @@ STAFF = [
     "/code-maps/import/",
     "/code-maps/not-yet-mapped/",
     "/intervals/",
+    "/breakpoints/",
+    "/organism-groups/",
     "/intervals/{interval}/",
     "/intervals/new/",
     "/intervals/{interval}/edit/",

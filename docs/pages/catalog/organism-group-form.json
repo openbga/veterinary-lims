@@ -1,0 +1,104 @@
+{
+  "id": "catalog-organism-group-form",
+  "routes": [
+    "catalog:organism-group-create",
+    "catalog:organism-group-edit"
+  ],
+  "title": "Organism group",
+  "purpose": "Add an organism group or change its name, members and status, so that breakpoints can be kept for the identifications it covers.",
+  "summary": "Name a set of identifications that share breakpoints and choose its members. Adding and changing are for Laboratory supervisors and Administrators.",
+  "tasks": [
+    {
+      "title": "Add an organism group",
+      "steps": [
+        "Enter the [[Name]] and [[Code]], and choose the identifications in [[Members]].",
+        "Select [[Create organism group]]. The group's page opens."
+      ]
+    },
+    {
+      "title": "Change the members",
+      "steps": [
+        "Open the group and select [[Edit organism group]].",
+        "Change [[Members]], write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Retire a group",
+      "steps": [
+        "Edit the group, clear [[Active]], write the reason and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The code is set when you add the group and never changes. The edit form does not show it.",
+    "Members come from the identification lists used by culture components. Add the identification to its list first if it is missing.",
+    "Changing a group affects results saved after the change. Results already saved keep the group as it was.",
+    "Retiring a group does not remove its breakpoints. They apply to no new result until the group is active again.",
+    "A change needs a reason and at least one difference. A stale form is refused and your input kept."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "Adding a group asks for no reason. Editing asks for a reason and the group's current revision."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 80 characters. Printed with each interpretation, for example Enterobacterales. Can be changed later."
+        },
+        {
+          "label": "Code",
+          "description": "Add form only. Required. A short code such as ENTEROBACTERALES, using capital letters, digits, hyphens and underscores. Letters are saved as capitals. Another group's code is refused: Another organism group already uses this code. It never changes once saved."
+        },
+        {
+          "label": "Members",
+          "description": "Optional. The identifications the group covers. The choices are active values of the lists that culture components use for identifications, plus the group's current members, marked retired when they are. Each shows the label, its code and the list's name. A breakpoint for the group applies to an isolate whose identification is a member."
+        },
+        {
+          "label": "Active",
+          "description": "Edit form only. Clear to retire the group. Its breakpoints then apply to no new result. A retired group shows a notice at the top of the form."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Edit form only, required. Kept with the change in the history."
+        },
+        {
+          "label": "Note",
+          "description": "Add form only, optional. Kept with the group's history."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Create organism group",
+          "description": "Saves and opens the group's page with the message that it was added."
+        },
+        {
+          "label": "Save changes",
+          "description": "Saves the changes with their reason and opens the group's page with Changes recorded with their reason. Saving with nothing different from the saved record is refused: Change at least one detail before saving. If someone changed the group after you opened the form, saving is refused: This organism group changed. Reload and review the current record."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns without saving: to the Organism groups list when adding, to the group's page when editing."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save these forms. Other roles are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/breakpoint_models.py",
+    "catalog/breakpoint_views.py",
+    "catalog/breakpoint_forms.py",
+    "catalog/breakpoints.py",
+    "catalog/permissions.py",
+    "templates/core/record_form.html",
+    "catalog/lab_test_forms.py"
+  ]
+}

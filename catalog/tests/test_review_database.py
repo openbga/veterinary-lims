@@ -434,7 +434,7 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
     assert (
         original_demo_tests().count(),
         ChoiceList.objects.count(),
-    ) == (9, 6)
+    ) == (9, 9)  # the supplied finding and susceptibility examples add five lists
     finding = Test.objects.get(code="DEMO-FIND").components.get()
     assert finding.kind == "culture"
     assert {finding.amount_list.code, finding.identification_list.code} == {"DEMO-AMT", "DEMO-ID"}

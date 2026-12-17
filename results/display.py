@@ -8,7 +8,7 @@ from animals.vocabulary import describe_days
 from catalog.calculations import describe, inputs
 from catalog.intervals import critical_label as thresholds_label
 
-from . import findings
+from . import findings, susceptibility
 from .models import Judgement
 
 DEMO_MARK = "demonstration values"
@@ -78,6 +78,9 @@ def value_row(line, by_id):
         "findings": [findings.describe(item) for item in result.findings]
         if result and result.findings
         else [],
+        "susceptibility": susceptibility.table(result.susceptibility)
+        if result and result.susceptibility
+        else None,
     }
 
 

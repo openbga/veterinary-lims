@@ -247,6 +247,15 @@ class ResultKind(models.TextChoices):
     TITRE = "titre", "Titre"
     CULTURE = "culture", "Culture"
     NARRATIVE = "narrative", "Narrative"
+    MIC = "mic", "Susceptibility: MIC (µg/mL)"
+    ZONE = "zone", "Susceptibility: zone diameter (mm)"
+
+
+# Antimicrobial susceptibility: a line per drug of the component's list (its panel), each with a
+# measured value and an interpretation worked from the laboratory's breakpoints
+# (catalog.breakpoints). The kind says what is measured.
+SUSCEPTIBILITY_KINDS = (ResultKind.MIC, ResultKind.ZONE)
+SUSCEPTIBILITY_UNITS = {ResultKind.MIC: "µg/mL", ResultKind.ZONE: "mm"}
 
 
 class ChoiceList(models.Model):
@@ -498,8 +507,8 @@ class Component(models.Model):
         null=True,
         blank=True,
         related_name="components",
-        help_text="Choice results only: the list the result is chosen from. It never changes "
-        "once saved.",
+        help_text="Choice results: the list the result is chosen from. Susceptibility results: "
+        "the drugs of the panel. It never changes once saved.",
     )
     amount_list = models.ForeignKey(
         ChoiceList,
@@ -574,6 +583,13 @@ class Component(models.Model):
                     choice_list__isnull=True,
                     unit__isnull=True,
                     decimals__isnull=True,
+                )
+                | Q(
+                    kind__in=SUSCEPTIBILITY_KINDS,
+                    titre__isnull=True,
+                    choice_list__isnull=False,
+                    unit__isnull=True,
+                    decimals__isnull=True,
                 ),
                 name="component_kind_details",
                 violation_error_message="Check the details for this result kind.",
@@ -603,6 +619,8 @@ class Component(models.Model):
 
 
 # Reference intervals, kept beside the catalog's own records (catalog.interval_models).
+# Antimicrobial susceptibility breakpoints and organism groups (catalog.breakpoint_models).
+from .breakpoint_models import Breakpoint, OrganismGroup  # noqa: E402, F401
 from .interval_models import ReferenceInterval  # noqa: E402, F401
 
 # Panels of tests ordered together (catalog.panel_models).

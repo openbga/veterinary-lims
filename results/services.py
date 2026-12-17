@@ -66,7 +66,7 @@ from core.audit import record_event
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 
-from . import calculations, corrections, findings, narrative
+from . import calculations, corrections, findings, narrative, susceptibility
 from .intervals import judge
 from .models import (
     TEXT_MAX,
@@ -144,6 +144,7 @@ def _shape(template):
 _READ = frozenset(
     {ORDER_CHANGED, CANCELLED_ACCESSION, CANCELLED_ORDER, REVIEWED, CHOICE_NOT_OFFERED}
     | {COMMENT_CHANGED, findings.NOT_OFFERED, findings.CHANGED}
+    | {susceptibility.NOT_OFFERED, susceptibility.CHANGED}
 )
 _READ_SHAPES = tuple(_shape(template) for template in (UNIT_CHANGED, CHOICE_CHANGED, NOT_TESTABLE))
 
@@ -202,6 +203,7 @@ class Line(NamedTuple):
     value: object = ""
     not_done: str = ""
     findings: tuple[findings.Reference, ...] = ()
+    susceptibility: tuple[susceptibility.Measurement, ...] = ()
 
 
 class ShownClaim(NamedTuple):
@@ -261,6 +263,7 @@ def _lines(lines):
             type(key) is not int
             or not isinstance(line, Line)
             or not isinstance(line.findings, tuple)
+            or not isinstance(line.susceptibility, tuple)
         ):
             raise ValidationError(UNKNOWN_LINE)
         given[key] = line
@@ -383,6 +386,8 @@ class _Wanted(NamedTuple):
     not_done: str
     references: tuple[findings.Reference, ...] = ()
     narrative: dict | None = None
+    measured: dict | None = None  # a susceptibility line's readings by drug id
+    susceptibility: dict | None = None  # and the copy worked from them under lock
 
 
 def _read_line(line, given, errors, *, gross=False):
@@ -395,7 +400,9 @@ def _read_line(line, given, errors, *, gross=False):
     except ValidationError as exc:
         _add(errors, key, exc.messages)
         return None
-    empty_value = value is None or (isinstance(value, str) and not value.strip())
+    empty_value = (
+        value is None or (isinstance(value, str) and not value.strip())
+    ) and not given.susceptibility
     if not_done and not empty_value:
         _add(errors, key, BOTH)
         return None
@@ -420,6 +427,14 @@ def _read_line(line, given, errors, *, gross=False):
             )
         if line.kind == ResultKind.CULTURE:
             return _Wanted(line, None, value, None, "", given.findings)
+        if susceptibility.is_susceptibility(line.kind):
+            if value not in ("", None):
+                raise ValidationError(susceptibility.NEEDS_DRUG)
+            measured = susceptibility.validate(line, given.susceptibility, errors)
+            if len(measured) != len(given.susceptibility):
+                _add(errors, key, "Check the drug values marked below.")
+                return None
+            return _Wanted(line, None, "", None, "", measured=measured)
         if line.kind == ResultKind.TEXT:
             if not isinstance(value, str):
                 raise ValidationError("Enter the result as text.")
@@ -448,6 +463,8 @@ def _differs(wanted, result):
         return wanted.choice_id != result.choice_id
     if wanted.line.kind == ResultKind.NARRATIVE:
         return wanted.narrative != result.narrative
+    if susceptibility.is_susceptibility(wanted.line.kind):
+        return wanted.susceptibility != result.susceptibility
     if wanted.line.kind == ResultKind.CULTURE and findings.changed(wanted.references, result):
         return True
     return wanted.text != result.value_text
@@ -596,8 +613,18 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         }
         calculated = [w.line for w in wanted if w.line.calculation and w.reading is not None]
         units, choices = _compare_claims(
-            given_lines, given, saved, shown, errors, interval_units, calculated, by_line
+            given_lines,
+            given,
+            saved,
+            shown,
+            errors,
+            interval_units,
+            calculated,
+            by_line,
+            drugs=_drugs(given_lines, given),
         )
+        if not errors:
+            wanted = _interpreted(order, wanted, choices, saved, errors)
         if errors:
             raise ValidationError(errors)
 
@@ -643,6 +670,29 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         return Saved(order, results)
 
 
+def _interpreted(order, wanted, choices, saved, errors):
+    """Each susceptibility line given with its copy worked now (results.susceptibility), the
+    breakpoints used held FOR SHARE; a line that reads as saved is left out."""
+    if not any(w.measured is not None for w in wanted):
+        return wanted
+    try:
+        isolate = susceptibility.isolate_of(order)
+    except ValidationError as exc:
+        for w in wanted:
+            if w.measured is not None:
+                _add(errors, f"line-{w.line.component_id}", exc.messages)
+        return wanted
+    kept = []
+    for w in wanted:
+        if w.measured is not None:
+            copy = susceptibility.work(w.line, w.measured, choices, isolate)
+            w = w._replace(susceptibility=copy, text=susceptibility.summary(copy))
+            if not _differs(w, saved.get(w.line.component_id)):
+                continue
+        kept.append(w)
+    return kept
+
+
 def _locked_lines(order_id, given, errors):
     """Steps 2 to 5 for a save of lines: the order (_locked_order, its closure said in `errors`),
     its test revision's lines given (a line of another test is said in `errors` and left out, so
@@ -685,8 +735,48 @@ def _chosen(line, given):
     return value if type(value) is int else None
 
 
+def _drugs(given_lines, given):
+    """The drugs given on each susceptibility line: a component's id to (line, drug ids)."""
+    return {
+        line.component_id: (line, {item.drug for item in given[line.component_id].susceptibility})
+        for line in given_lines
+        if susceptibility.is_susceptibility(line.kind)
+        and all(
+            isinstance(item, susceptibility.Measurement) and type(item.drug) is int
+            for item in given[line.component_id].susceptibility
+        )
+    }
+
+
+def _drug_errors(drugs, choices, saved, shown, errors):
+    """Each drug given is a value of the line's list, active or already on the line, and reads as
+    the page showed it."""
+    for pk, (line, ids) in drugs.items():
+        kept = susceptibility.saved_values(saved.get(pk))
+        for drug_id in sorted(ids):
+            key, value = susceptibility.field_name(pk, drug_id), choices.get(drug_id)
+            if value is None or value.choice_list_id != line.choice_list_id:
+                _add(errors, key, susceptibility.NOT_OFFERED)
+                continue
+            if not value.is_active and drug_id not in kept:
+                _add(errors, key, susceptibility.NOT_OFFERED)
+            claimed = shown.values.get(drug_id)
+            if claimed is None:
+                _add(errors, key, SHOWN_MISSING)
+            elif claimed != value.revision:
+                _add(errors, key, susceptibility.CHANGED)
+
+
 def _compare_claims(
-    given_lines, given, saved, shown, errors, more_units=(), calculated=(), by_line=None
+    given_lines,
+    given,
+    saved,
+    shown,
+    errors,
+    more_units=(),
+    calculated=(),
+    by_line=None,
+    drugs=None,
 ):
     """Step 6's catalog step 5 and the comparison of what the form showed, independent of every
     other error: the units of the numbers given (and `more_units`, the intervals' units) FOR
@@ -708,6 +798,7 @@ def _compare_claims(
         if (value := _chosen(line, given[line.component_id])) is not None
     }
     choice_ids = {value for _, value in chosen.values()} | findings.choice_ids(by_line or {})
+    choice_ids |= {pk for _, ids in (drugs or {}).values() for pk in ids}
     share_lock(ChoiceValue, choice_ids)
     choices = ChoiceValue.objects.in_bulk(choice_ids)
     for pk, unit_id in claimed_units.items():
@@ -737,6 +828,7 @@ def _compare_claims(
                     line, by_line[pk], choices, saved.get(pk), shown
                 ):
                     _add(errors, name, error)
+    _drug_errors(drugs or {}, choices, saved, shown, errors)
     return units, choices
 
 
@@ -764,7 +856,14 @@ def compare_claims(*, actor, order_id, expected_revision, lines, shown):
         )
         _, by_line = findings.held_references(order, given_lines, given, errors, claims_only=True)
         _compare_claims(
-            given_lines, given, saved, shown, errors, calculated=affected, by_line=by_line
+            given_lines,
+            given,
+            saved,
+            shown,
+            errors,
+            calculated=affected,
+            by_line=by_line,
+            drugs=_drugs(given_lines, given),
         )
         return errors
 
@@ -810,6 +909,7 @@ def _values(w, judged, units, choices, subject):
     values = {
         "value_text": "",
         "narrative": w.narrative,
+        "susceptibility": None,
         "qualifier": Qualifier.NONE,
         "value_decimal": None,
         "titre_reciprocal": None,
@@ -875,7 +975,7 @@ def _values(w, judged, units, choices, subject):
     elif w.choice_id is not None:
         values.update(value_text=choices[w.choice_id].label, choice_id=w.choice_id)
     elif not w.not_done:
-        values.update(value_text=w.text)
+        values.update(value_text=w.text, susceptibility=w.susceptibility)
     return values
 
 
@@ -905,6 +1005,19 @@ def rejudge_locked(*, actor, lines, reason):
                 # and the print choice when copying a value for a new collection day.
                 manual.append(
                     _Wanted(line, None, result.value_text, None, "", narrative=result.narrative)
+                )
+                continue
+            if susceptibility.is_susceptibility(line.kind) and result.susceptibility is not None:
+                # Interpreted when saved with the breakpoints then in use: kept as it reads.
+                manual.append(
+                    _Wanted(
+                        line,
+                        None,
+                        result.value_text,
+                        None,
+                        "",
+                        susceptibility=result.susceptibility,
+                    )
                 )
                 continue
             given = Line(result.choice_id or result.value_text, result.not_done_reason)

@@ -30,7 +30,7 @@ from accounts.models import User
 from animals.models import Animal, Breed, Species
 from animals.services import _check_choices, normal_age
 from animals.vocabulary import check_sex
-from catalog.models import ResultKind
+from catalog.models import SUSCEPTIBILITY_KINDS, ResultKind
 from catalog.revisions import revision_components
 from core.audit import record_event
 from jobs.locks import share_lock
@@ -224,6 +224,14 @@ def _value(row):
         return row.qualifier, row.titre_reciprocal
     if row.kind == ResultKind.NARRATIVE:
         return row.kind, row.narrative
+    if row.kind in SUSCEPTIBILITY_KINDS:
+        copy = dict(row.susceptibility or {})
+        # A drug's catalog revision can advance without changing what is reported.
+        copy["rows"] = [
+            {**item, "drug": {k: v for k, v in item["drug"].items() if k != "revision"}}
+            for item in copy.get("rows", ())
+        ]
+        return row.kind, copy
     if row.kind == ResultKind.CULTURE:
         return row.value_text, [
             (

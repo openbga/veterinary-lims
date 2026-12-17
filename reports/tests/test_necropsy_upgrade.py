@@ -34,9 +34,12 @@ def test_pre_case_image_report_preserves_all_downloads(
             for step, backwards in executor.migration_plan(executor.loader.graph.leaf_nodes())
         ] == [
             ("results", "0011_necropsy_cases", False),
+            ("results", "0013_susceptibility", False),
             ("reports", "0009_necropsy_cases", False),
             ("reports", "0019_merge_0009_necropsy_cases_0018_merge", False),
+            ("reports", "0020_susceptibility", False),
             ("results", "0012_pathology_assignments", False),
+            ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility", False),
         ]
         old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
         historical = [

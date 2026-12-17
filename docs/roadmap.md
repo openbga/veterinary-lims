@@ -78,6 +78,25 @@ A later identification on a released result goes through amendment and independe
 The earlier version remains available. This feature records findings supplied to the laboratory.
 It provides no identification methods, instrument imports or default organism list.
 
+### Antimicrobial susceptibility
+
+Staff can [record a susceptibility](workflows.md#record-a-susceptibility) on an order for a culture
+isolate: an MIC or zone diameter per drug of the panel, with any qualifier as reported. Each value
+is interpreted when saved as susceptible, intermediate, susceptible-dose dependent, resistant or
+none, from the breakpoint a supervisor entered for the species, the isolate's organism group, the
+drug and the body site, with its document and edition. The result keeps a copy of the breakpoint
+used, and the report prints a table per isolate.
+
+| Feature | How it works |
+| --- | --- |
+| Breakpoint table | Supervisors add rows by measure, species, organism group, drug and optional body site (the received specimen's type), with the susceptible and resistant limits, the category between them, and the document and edition. A row never changes: it is ended with a reason and another added. The product ships none: CLSI VET01S, 7th edition (2024), is licensed. |
+| Organism groups | Each group lists the identifications it covers, from the laboratory's identification lists. The isolate's identification comes from its culture finding. |
+| Interpretation | A row for the isolate's body site is used before one for every site. No row, two equal rows, no single identification or a qualified value that spans categories gives no interpretation, with the reason. |
+| Corrections and reports | Saving again with a reason works every interpretation again from the table then in use. A released result is corrected by amendment. The PDF, JSON (`vl.report-data/8`) and CSV carry each drug's value, interpretation and breakpoint. |
+
+This feature leaves out shipped breakpoints, stewardship tiers or drug suppression rules, and
+instrument files.
+
 ### Narrative pathology reports and pathologist sign-out
 
 Staff can [record a narrative result](workflows.md#record-and-sign-out-a-narrative) and choose
@@ -181,18 +200,6 @@ The lab can set a date for access to end.
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Antimicrobial susceptibility
-
-- **Delivers:** a susceptibility order on an isolate with the laboratory's panel of drugs. Each drug
-  has a measured value (MIC or zone diameter) and an interpretation (susceptible, intermediate,
-  susceptible-dose dependent, resistant, or none) worked from a breakpoint table the laboratory
-  enters by species, organism group, drug and body site, with its document and edition. The
-  breakpoint used is kept with each result, and the report has a table per isolate.
-- **Basis:** CLSI VET01S, 7th edition (2024), is the laboratory's reference where it uses CLSI
-  veterinary breakpoints. Its tables are licensed and are not shipped.
-- **Depends on:** Cultures and isolates.
-- **Leaves out:** shipped breakpoints; stewardship tiers or drug suppression rules; instrument files.
 
 ### Runs and plate layouts
 

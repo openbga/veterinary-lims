@@ -731,6 +731,36 @@ in **History**. If the finding has already been released, a supervisor must
 The earlier version stays available. The fresh demonstration includes an open **DEMO-FIND**
 order with an invented **No growth** entry.
 
+### Record a susceptibility
+
+A supervisor keeps the laboratory's breakpoints under **Reference data**, **Breakpoints**. First
+add an **Organism group** for each set of organisms a breakpoint is kept for and list the
+identifications it covers. Then add each breakpoint: the **Measure** (MIC or zone diameter), the
+**Species**, the **Organism group**, the **Drug** from the panel's list, an optional **Body site**
+(the type of the received specimen, such as urine), the **Susceptible limit**, an optional
+**Resistant limit** and the category **Between the limits**, with the **Document** and **Edition**
+it comes from. The product ships none. A breakpoint never changes: **End breakpoint** with a reason
+and add the corrected one.
+
+The panel is a test with a component of the kind **Susceptibility: MIC (µg/mL)** or
+**Susceptibility: zone diameter (mm)**, whose list holds the panel's drugs. Order it on the
+culture isolate.
+
+1. Record the isolate's identification on its culture finding first. Without one identification,
+   the values are saved with no interpretation and the reason.
+2. On **Enter results**, type each drug's value as reported, such as `<=0.25`, `4` or `>32`. Leave
+   a drug empty when it was not tested.
+3. Save. Each value is interpreted with the breakpoint in use for the species, the isolate's
+   organism group and the drug, a row for the isolate's body site before one for every site. A
+   qualified value is interpreted only when every value it allows has the same category. The
+   result keeps a copy of each breakpoint used.
+
+Changing a value, or saving after the identification or the breakpoints change, needs a reason
+and works every interpretation again. A released susceptibility is corrected through
+[an amendment](#7-amend-a-released-report). The report prints a table per isolate with the drug,
+value, interpretation and the breakpoint used. The fresh demonstration includes a **DEMO-AST** order
+on a demonstration isolate, with invented breakpoints marked as demonstration values.
+
 ### Record and sign out a narrative
 
 A supervisor or administrator chooses **Narrative** as the component's **Result kind**.
@@ -1197,7 +1227,6 @@ current, each reopened order is reviewed again as reported, and the withdrawal i
 
 | Journey | Roadmap item |
 | --- | --- |
-| Record susceptibility results | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | Send a test to a referral laboratory and enter its results | [Referral to another laboratory](roadmap.md#referral-to-another-laboratory) |

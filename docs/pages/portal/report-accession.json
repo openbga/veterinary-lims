@@ -77,6 +77,10 @@
         {
           "label": "Case summary",
           "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
+        },
+        {
+          "label": "Susceptibility",
+          "description": "In the PDF, a susceptibility result shows a table per isolate: each drug's value, interpretation and the breakpoint used. In the CSV each drug is a row, with the interpretation in the flag column and the breakpoint in the reference_interval column."
         }
       ]
     },

@@ -40,6 +40,9 @@ AFTER = "0059_merge_0053_add_on_tests_0058_merge"
 # Tables of later items that the upgrade creates empty, besides those of reviews and reports.
 LATER_EMPTY = {
     **EMPTY_SUBMISSION_TABLES,
+    "catalog_breakpoint": 0,
+    "catalog_organismgroup": 0,
+    "catalog_organismgroup_members": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
     "accessions_officialdeclaration": 0,
