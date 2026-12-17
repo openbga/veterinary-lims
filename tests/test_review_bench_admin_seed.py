@@ -52,7 +52,7 @@ def _check_seed(moment, zone):
     assert set(notice.data) == {"at", "by"}
     assert datetime.fromisoformat(notice.data["at"]) == moment
     assert notice.data["by"] == "self"
-    # The two versions of the practice's report and both farm versions each
+    # The two versions of the practice's report, both farm versions and the herd's report each
     # reach one portal account and one contact. Neither path tries to send during seeding.
     dated = Q(accession__client_reference__in=INDICATOR_REFERENCES)
     versions = ReportVersion.objects.select_related("accession")
@@ -60,9 +60,9 @@ def _check_seed(moment, zone):
     assert billing.filter(kind="final", amendment__isnull=True).count() == billing.count() == 2
     assert not Notice.objects.filter(topic=TOPIC, object_id__in=billing.values("pk")).exists()
     published = versions.exclude(dated).exclude(pk__in=billing.values("pk"))
-    assert published.filter(amendment__isnull=True).count() == 3
+    assert published.filter(amendment__isnull=True).count() == 4
     assert published.filter(amendment__isnull=False).count() == 1
-    assert Notice.objects.filter(topic=TOPIC).count() == 8
+    assert Notice.objects.filter(topic=TOPIC).count() == 10
     # The two historical SOUTH submissions have no eligible readers or Results contacts.
     examples = ReportVersion.objects.filter(dated)
     assert examples.filter(amendment__isnull=True).count() == 2
@@ -158,7 +158,7 @@ def test_seed_twice_then_reset_at_lab_midnight(
     content = page.content.decode()
     assert "Account notice" in content
     assert "Report ready" in content and "Not sent" in content
-    assert "8 in the last 7 days" in content
+    assert "10 in the last 7 days" in content
     assert notice.last_error in content
     for personal_value in (
         notice.recipient.username,

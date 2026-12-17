@@ -91,9 +91,9 @@ def test_populated_predecessor_keeps_every_revision_order_and_released_byte(
         run_main(tmp_path, "seed_demo", "--verbosity=0")
     models = (Accession, OrderedTest, TestRevision, ReportVersion, AuditEvent)
     before = rows(*models)
-    # The current seed adds the dairy farm's amended R2 and the final reports of the two billing
-    # examples; the archived release seeds three.
-    assert len(before["reports.ReportVersion"]) == (6 if found.returncode else 3)
+    # The current seed adds the dairy farm's amended R2, the final reports of the two billing
+    # examples and the herd's final report; the archived release seeds three.
+    assert len(before["reports.ReportVersion"]) == (7 if found.returncode else 3)
     assert all(v["content"] and bytes(v["pdf"]) for v in before["reports.ReportVersion"])
     assert all(
         "official_form" not in item["content"]["test"] for item in before["catalog.TestRevision"]
@@ -147,7 +147,8 @@ def test_shallow_checkout_fixture_seeds_real_predecessor_releases(restore_tip, m
     reverse(CATALOG)
     seed_prior_state(monkeypatch)
     before = rows(ReportVersion, TestRevision, OrderedTest)
-    # With the dairy farm's amended R2 and the final reports of the two billing examples.
-    assert len(before["reports.ReportVersion"]) == 6
+    # With the dairy farm's amended R2, the final reports of the two billing examples and the
+    # herd's final report.
+    assert len(before["reports.ReportVersion"]) == 7
     migrate(REPORTS)
     assert rows(ReportVersion, TestRevision, OrderedTest) == before
