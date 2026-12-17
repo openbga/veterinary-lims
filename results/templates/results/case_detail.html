@@ -3,8 +3,8 @@
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% if not active %}{% status label="Cancelled" tone="neutral" plain=True %}{% elif page.signed %}{% status label="Summary signed" tone="success" plain=True %}{% elif order.status == "reviewed" %}{% status label="Gross findings signed" tone="info" plain=True %}{% else %}{% include "accessions/_order_status.html" with plain=True %}{% endif %}</li>
-  <li>{{ order.specimen.subject.animal_label }}</li>
-  <li>{{ order.specimen.subject.species.common_name }}</li>
+  <li>{{ order.specimen.subject.label }}</li>
+  <li>{{ order.specimen.subject.species_name }}</li>
   <li>{{ order.test_code }}</li>
   <li>{{ order.accession.get_status_display }}</li>
 {% endpage_meta %}{% endblock %}

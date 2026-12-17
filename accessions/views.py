@@ -44,9 +44,9 @@ from .forms import (
     NumberingForm,
     ReceiveForm,
     ReceiveStartForm,
-    quiet,
     quiet_formset,
 )
+from .group_subjects import COUNT_LABELS
 from .models import Accession, Priority, Purpose, Route, Status
 from .official import OfficialFormError
 from .official_forms import change_rows, receipt_rows, receipt_values
@@ -224,6 +224,10 @@ def _premises(state, names):
     return f"{label} (site #{site_id})"
 
 
+def _count(value):
+    return "Unknown" if value is None else str(value)
+
+
 def _entry(event, names, marked=()):
     before, after = event.before or {}, event.after or {}
     title = {
@@ -254,13 +258,24 @@ def _entry(event, names, marked=()):
         for field, label in PERSONAL_LABELS.items():
             if after.get(f"{field}_changed"):
                 changes.append((label, "Not shown", "Changed"))
+        if "group" in after:
+            for field, label in COUNT_LABELS.items():
+                old, new = before["group"][field], after["group"][field]
+                if old != new:
+                    changes.append((label, _count(old), _count(new)))
         if after.get("ages_moved_by_days"):
             days = after["ages_moved_by_days"]
             detail = f"Each animal's age at collection moved by {days} day{'s' * (abs(days) != 1)}."
     elif event.action == "accession.amended":
         detail = "See Reports for the amendment and its reason."
-    elif event.action == "accession.received" and after.get("animals"):
-        detail = f"Animals: {', '.join(after['animals'])}."
+    elif event.action == "accession.received":
+        parts = []
+        if after.get("animals"):
+            parts.append(f"Animals: {', '.join(after['animals'])}.")
+        if group := after.get("group"):
+            parts.append(f"Group {group['number']} {group['name']}.")
+            parts.extend(f"{label}: {_count(group[key])}." for key, label in COUNT_LABELS.items())
+        detail = " ".join(parts)
     elif event.action == "accession.status_followed":  # the order tests item
         changes, detail = status_followed(before, after, marked)
     return {
@@ -339,7 +354,7 @@ def accession_list(request):
         default_sort="-received",
         template="accessions/accession_list.html",
         title="Accessions",
-        placeholder="Number, client's reference or animal",
+        placeholder="Number, client's reference, animal or group",
         inline=("status", "priority"),
         more=("client", "cancelled", "specimens", "received_from", "received_to")
         + tuple(LIST_FILTERS.keys()),
@@ -376,7 +391,9 @@ def accession_detail(request, pk):
             "accession": accession,
             "subjects": subjects,
             **paperwork,
-            "premises": collection_premises(accession),
+            "animals": [subject for subject in subjects if not subject.is_group],
+            "group": next((subject for subject in subjects if subject.is_group), None),
+            "premises": collection_premises(accession, subjects=subjects),
             "can_receive": bool(roles["user_roles"].intersection(RECEIVE_ROLES)),
             "cancelled_notice": CANCELLED_NOTICE,
             "history": _history(accession),
@@ -476,7 +493,7 @@ def accession_receive(request):
             for key in ("add_animal", "remove_animal", "add_official", "remove_official")
         ):
             data = _rows_changed(change_rows(data), organizations)
-            form = quiet(ReceiveForm(data, duplicates=duplicates, **kwargs))
+            form = ReceiveForm(data, duplicates=duplicates, **kwargs).redraw()
             formset = quiet_formset(NewAnimals(data, **rows))
             official = receipt_rows(form, formset, changing=True)
         else:
@@ -525,10 +542,14 @@ def accession_receive(request):
                     form.add_error(None, CONFLICT)
                 else:
                     count = accession.subjects.count()
+                    group = form.cleaned_data.get("group")
+                    animals = count - int(group is not None)
+                    parts = [f"{animals} animal{'s' * (animals != 1)}"] if animals else []
+                    if group:
+                        parts.append(f"group {group.number}")
                     messages.success(
                         request,
-                        f"Accession {accession.number} received with {count} "
-                        f"animal{'s' * (count != 1)}.",
+                        f"Accession {accession.number} received with {' and '.join(parts)}.",
                     )
                     return redirect("accessions:detail", pk=accession.pk)
     else:
@@ -542,7 +563,7 @@ def accession_receive(request):
             },
             **kwargs,
         )
-        offered = form.fields["animals"].queryset.exists()
+        offered = "group" in form.fields or form.fields["animals"].queryset.exists()
         formset = NewAnimals(initial=None, **rows)
         if not offered:
             formset = NewAnimals(

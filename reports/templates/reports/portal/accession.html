@@ -46,7 +46,7 @@ accession_versions, current first), current (the current version, or None).
     {% fact label="Submitting site" value=accession.public_site %}
     {% fact label="Collected" %}<time datetime="{{ accession.public_collected|date:'Y-m-d' }}">{{ accession.public_collected|date:"Y-m-d" }}</time>{% endfact %}
     {% fact label="Received" %}<time datetime="{{ accession.public_received|date:'c' }}">{{ accession.public_received|date:"Y-m-d H:i" }}</time>{% endfact %}
-    {% fact label="Animals" wide=True %}{% for subject in accession.listed_subjects %}{{ subject.public_name|default:subject.public_number }} <span class="vr-muted">{{ subject.public_species }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
+    {% fact label="Animals and groups" wide=True %}{% for subject in accession.listed_subjects %}{% if subject.is_group %}{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span>{% else %}{{ subject.public_name|default:subject.public_number }} <span class="vr-muted">{{ subject.public_species }}</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
   </dl>
 {% endpanel %}
 {% endblock %}

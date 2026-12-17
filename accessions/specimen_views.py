@@ -145,6 +145,7 @@ LABELS = {
     "kind": "Kind",
     "made_on": "Date made",
     "animal": "Animal",
+    "group": "Group",
     "specimen_type_code": "Specimen type",
     "containers": "Containers",
     "collected_on": "Collection date",
@@ -211,6 +212,11 @@ def _specimen_history(specimen, parent):
             for name, label in LABELS.items():
                 if name not in after or before.get(name) == after.get(name):
                     continue
+                if name in ("animal", "group") and name not in before:
+                    previous = before.get("group") or before.get("animal")
+                    if previous:
+                        changes.append(("Animal or group", previous, after[name]))
+                        continue
                 pair = [_value(name, before.get(name)), _value(name, after.get(name))]
                 if name == "specimen_type_code":
                     pair = [_type_name(state, names) for state in (before, after)]

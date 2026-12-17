@@ -25,7 +25,14 @@ def current_subject_columns():
     or any assertion about the predecessor schema. Nested uses preserve the outer one.
     """
     table = "accessions_subject"
-    later = {"amended_name": "varchar(80)"}
+    later = {
+        "amended_name": "varchar(80)",
+        "group_id": "bigint",
+        "group_snapshot": "jsonb",
+        "group_total": "numeric(19,0)",
+        "group_affected": "numeric(19,0)",
+        "group_dead": "numeric(19,0)",
+    }
     with connection.cursor() as cursor:
         present = {c.name for c in connection.introspection.get_table_description(cursor, table)}
         added = [name for name in later if name not in present]

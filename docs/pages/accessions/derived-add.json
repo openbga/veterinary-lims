@@ -5,12 +5,12 @@
   ],
   "title": "Add derived specimen",
   "purpose": "Record material the laboratory made from the specimen shown.",
-  "summary": "Record the preparation, its type and the day it was made. It takes its animal and accession from the parent and receives its own identifier.",
+  "summary": "Record the preparation, its type and the day it was made. It takes its animal or group and accession from the parent and receives its own identifier.",
   "tasks": [
     {
       "title": "Record a preparation",
       "steps": [
-        "Check the parent identifier and animal above the form.",
+        "Check the parent identifier and animal or group above the form.",
         "Choose the [[Kind]] and [[Specimen type]] and enter the [[Date made]].",
         "Select [[Record derived specimen]] to open its record."
       ]
@@ -38,7 +38,7 @@
         },
         {
           "label": "Specimen type",
-          "description": "Required. Choose the material made from the laboratory's active specimen types. The catalog uses this type and the animal's species when offering tests. If the chosen type is renamed before saving, check its current name and save again."
+          "description": "Required. Choose the material made from the laboratory's active specimen types. The catalog uses this type and the recorded species when offering tests. If the chosen type is renamed before saving, check its current name and save again."
         },
         {
           "label": "Date made",
@@ -51,7 +51,7 @@
       "items": [
         {
           "label": "Parent specimen",
-          "description": "The identifier and animal above the form identify the immediate parent. The parent, animal and accession carry into the new specimen. A preparation from a demonstration specimen carries the same demonstration label. Open another parent's page to change where the preparation belongs."
+          "description": "The identifier and animal or group above the form identify the immediate parent. The parent, animal or group and accession carry into the new specimen. A preparation from a demonstration specimen carries the same demonstration label. Open another parent's page to change where the preparation belongs."
         },
         {
           "label": "Record derived specimen",

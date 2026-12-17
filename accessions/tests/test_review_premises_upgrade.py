@@ -35,6 +35,8 @@ ACCESSIONS_RULE = ("accessions", "0021_collection_premises_rules")
 ACCESSIONS_DERIVED = ("accessions", "0030_derived_specimens")  # the derived specimens item
 ACCESSIONS_PANEL = ("accessions", "0031_order_panel")  # the panels item
 ACCESSIONS_PANEL_RULES = ("accessions", "0032_order_panel_rules")
+ACCESSIONS_GROUPS = ("accessions", "0052_group_subjects")
+ANIMAL_GROUPS = ("animals", "0006_animal_groups")
 ACCESSIONS_STATUSES = ("accessions", "0050_report_statuses")  # the release reports item
 ACCESSIONS_FORMS = ("accessions", "0057_official_forms")
 ACCESSIONS_DECIDED_INDEX = (
@@ -80,6 +82,10 @@ REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms"
 REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 # Empty-but-guarded and empty merges join the add-on tests item (accessions 0053, reports 0005).
 ACCESSIONS_ADD_ON_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
+# The group subjects item (accessions 0052) joins them in 0060.
+ACCESSIONS_GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
+# The group subjects item lets the database accept a count correction (reports 0021).
+REPORTS_GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 REPORTS_ADD_ON_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
 CUSTODY = ("custody", "0001_legal_cases")  # Ruled (34): depends on accessions 0051.
 # The monthly indicators' dated demonstration trigger depends on accessions 0030.
@@ -259,9 +265,13 @@ def test_each_accession_guard_protects_records_and_history_in_its_own_phase(
 def test_site_guard_keeps_site_numbers_and_history_after_the_accession_fields_are_gone(
     restore_schema, cs, clinic, kept_in
 ):
-    # Exercise the site guard after both the site-dependent notices and accession fields
-    # are gone. Its refusal must preserve every migration and every recorded row.
-    migrate(ACCESSIONS_BEFORE, ("reports", "0002_report_rules"))
+    # Exercise the site guard after the site-dependent notices, accession fields and group
+    # tables are gone. Its refusal must preserve every migration and every recorded row.
+    migrate(
+        ACCESSIONS_BEFORE,
+        ("reports", "0002_report_rules"),
+        ("animals", "0005_species_and_breed_keep_their_ids"),
+    )
     if kept_in == "site":
         ClientSite.objects.create(
             client=clinic, name="Synthetic barn", kind="premises", location_identifier="ZZ1001"
@@ -325,6 +335,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         BILLING,
         INVOICES,
         REFERRALS,
+        REPORTS_GROUP_COUNTS,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -341,6 +352,9 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         RETENTION,
         CUSTODY,
         TURNAROUND_DATED,
+        ACCESSIONS_GROUPS_MERGE,
+        ACCESSIONS_GROUPS,
+        ANIMAL_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -432,6 +446,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REFERRALS,
+        REPORTS_GROUP_COUNTS,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -447,6 +462,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         RETENTION,
         CUSTODY,
         TURNAROUND_DATED,
+        ACCESSIONS_GROUPS_MERGE,
+        ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -477,6 +494,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REFERRALS,
+        REPORTS_GROUP_COUNTS,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -492,6 +510,8 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         RETENTION,
         CUSTODY,
         TURNAROUND_DATED,
+        ACCESSIONS_GROUPS_MERGE,
+        ACCESSIONS_GROUPS,
         ACCESSIONS_DECIDED_INDEX,
         ACCESSIONS_STATUSES,
         ACCESSIONS_PANEL_RULES,
@@ -501,6 +521,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_FIELD,
         CLIENTS_PREMISES,
         REPORTS_NOTICES,
+        ANIMAL_GROUPS,
     }
     migrate()
     assert accession_schema() == (True, True)
@@ -529,6 +550,7 @@ def test_seed_is_idempotent_and_reset_restores_the_demonstration_premises(demo_e
     assert demo.is_sealed(Lab.objects.get())
     expected = [
         ("AMB-2207", "EXDAIRY", "EXDAIRY", "NORTH", "ZZ0001A", "ZZ1001", True),
+        ("GR-DEMO-17", None, "EXDAIRY", "NORTH", "ZZ0001A", "ZZ1001", True),
         ("SURV-26-031", "EXDAIRY", "EXDAIRY", "SOUTH", "ZZ00028", "", True),
     ]
     assert seeded_premises() == expected

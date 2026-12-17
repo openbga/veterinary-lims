@@ -10,7 +10,7 @@
     {
       "title": "Complete the order",
       "steps": [
-        "Check the values listed, including calculated results, reported titres and interpretations.",
+        "Check the values listed, including calculated results, titres and interpretations. An animal's numbers show the age used for comparison; group orders have no individual age.",
         "Select [[Mark complete]]."
       ]
     },

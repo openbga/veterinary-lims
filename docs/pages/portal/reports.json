@@ -10,7 +10,7 @@
     {
       "title": "Open the latest report of a submission",
       "steps": [
-        "Search for the accession number, [[Client reference]] or an animal.",
+        "Search for the accession number, [[Client reference]] or an animal or group.",
         "Select the report number in [[Report]]. The PDF opens or downloads."
       ]
     },
@@ -58,8 +58,8 @@
           "description": "The number the submitting organization provided, when recorded."
         },
         {
-          "label": "Animals",
-          "description": "The animals of the submission, with their species."
+          "label": "Animals and groups",
+          "description": "The animals or group on the submission, with their species. The group name and number are those recorded at receipt."
         },
         {
           "label": "Status",
@@ -85,7 +85,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Enter part of the accession number, client reference or an animal’s name or number. For a shared report, the search, dates and status use only the most recent version you may read."
+          "description": "Enter part of the accession number, client reference or the name or number of an animal or group. For a shared report, the search, dates and status use only the most recent version you may read."
         },
         {
           "label": "Status",

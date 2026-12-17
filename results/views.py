@@ -172,20 +172,21 @@ def _subject_facts(order, lines):
     }
 
 
-def _rows(lines, subject=None):
-    """Each line with what pages show of its result: value, flag, interval, note; with `subject`
-    (the animal as the accession copied it) also the age its number was judged at, which a
-    correction of the collection day after it was saved does not change."""
+def _rows(lines, subject):
+    """Each line with what pages show of its result: value, flag, interval, note (naming the
+    accession's animal or group, `subject`, when no interval matched) and, for an individual
+    animal, the age its number was judged at, which a correction of the collection day after it
+    was saved does not change."""
     rows = []
     by_id = {line.component.component_id: line for line in lines}
     for line in lines:
         result = line.result
         rows.append(
             {
-                **display.value_row(line, by_id),
+                **display.value_row(line, by_id, subject),
                 "result": result,
                 "flag_tone": "warning" if result and result.flag in (Flag.LOW, Flag.HIGH) else "",
-                "age": display.judged_age(result, subject) if subject is not None else "",
+                "age": display.judged_age(result, subject),
             }
         )
     return rows
@@ -214,7 +215,11 @@ def _history(order):
                 changes = [(entry.line, before, now)]
             previous[entry.revision.result_id] = now
             limits = display.limits_label(entry.revision)
-            note = "" if entry.revision.findings else display.judgement_note(entry.revision)
+            note = (
+                ""
+                if entry.revision.findings
+                else display.judgement_note(entry.revision, order.specimen.subject)
+            )
             if entry.revision.flag:
                 detail = f"{detail + ' · ' if detail else ''}{display.flag_label(entry.revision)}"
             if limits:
@@ -310,7 +315,7 @@ def order_page(request, pk):
             "page_title": f"Results: {order.test_name} on {order.specimen.display_code}",
             "order": order,
             "accession": order.accession,
-            "rows": _rows(lines),
+            "rows": _rows(lines, order.specimen.subject),
             "comment": comment,
             "comment_label": _comment_label(comment),
             "order_files": order_images.staff_files(order),
@@ -508,7 +513,7 @@ def _entry_context(order, form, reading, reader):
         "accession": order.accession,
         "source": sources.source_of(order),
         "correction": reading["correction"],
-        "rows": list(zip(form.rows, _rows(lines), strict=True)),
+        "rows": list(zip(form.rows, _rows(lines, order.specimen.subject), strict=True)),
         "snippets": snippets,
         "crumbs": _crumbs(order, "Enter"),
         "cancel_url": reverse("results:order", kwargs={"pk": order.pk}),
@@ -785,6 +790,8 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
             | Q(specimen__subject__amended_name__icontains=text)
+            | Q(specimen__subject__group_snapshot__name__icontains=text)
+            | Q(specimen__subject__group_snapshot__number__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
         )
@@ -831,7 +838,7 @@ def _worklist_page(request, reader, roles, section):
         filter_fields={"priority": "priority"},
         template="results/worklist.html",
         title=f"{section.name}: result entry",
-        placeholder="Accession, specimen, animal or test",
+        placeholder="Accession, specimen, animal, group or test",
         inline=("priority", "deadline", "progress"),
         count_chips=WORKLIST_COUNTS,
         noun="orders",

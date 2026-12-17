@@ -263,6 +263,7 @@ COMMON_MENU = {
     "dashboard",
     "clients",
     "animals",
+    "groups",
     "accessions",
     "specimens",
     "worklists",

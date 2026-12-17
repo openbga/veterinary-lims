@@ -45,6 +45,7 @@ AFTER = [
     ("reports", "0009_necropsy_cases"),
     ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),
     ("reports", "0020_merge_0006_report_recipients_0019_merge"),
+    ("reports", "0021_group_count_corrections"),
     ("results", "0012_pathology_assignments"),
 ]
 

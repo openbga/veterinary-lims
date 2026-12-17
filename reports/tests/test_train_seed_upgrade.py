@@ -79,6 +79,11 @@ ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_
 # The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
 ORDERS = ("accessions", "0053_add_on_tests")
 ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
+BASE_ANIMALS = ("animals", "0005_species_and_breed_keep_their_ids")
+ANIMAL_GROUPS = ("animals", "0006_animal_groups")
+# The group subjects item (0052) follows 0051 and animals 0006; 0060 merges it with 0059.
+GROUPS = ("accessions", "0052_group_subjects")
+GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
@@ -128,12 +133,13 @@ CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # joins it to 0019.
 DELIVERIES = ("reports", "0006_report_recipients")
 DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
+# The group subjects item lets the database accept a count correction (reports 0021).
+GROUP_COUNTS = ("reports", "0021_group_count_corrections")
+# The price lists and invoices items build on the add-on tests rule (reports 0005).
+BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
 # The referrals item wraps the correction rule after the reports migrations up to 0008.
 REFERRALS = ("referrals", "0001_referral_laboratories")
-# The price lists item keeps charges with each accession from the same parents.
-BILLING = ("billing", "0001_price_lists_and_charges")
-# The invoices item builds on it.
-INVOICES = ("billing", "0002_invoices")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -188,7 +194,7 @@ def _seed():
     assert "Left out 1 example report" not in output.getvalue()
 
 
-@pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
+@pytest.mark.usefixtures("seed_before_portal", "seed_before_group_reports")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
     targets = (
         BASE_RESULTS,
@@ -197,6 +203,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         BASE_JOBS,
         BASE_CATALOG,
         BASE_TURNAROUND,
+        BASE_ANIMALS,
     )
     for target in (NO_INDICATORS, NO_REPORTS, *targets):
         _migrate(target)
@@ -209,6 +216,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ACCESSIONS_LEAF,
         ORDERS,
         ORDERS_MERGE,
+        GROUPS,
+        GROUPS_MERGE,
+        ANIMAL_GROUPS,
         ACCOUNTS,
         RESULTS,
         TITRE_RESULTS,
@@ -250,6 +260,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CASES_MERGE,
         DELIVERIES,
         DELIVERIES_MERGE,
+        GROUP_COUNTS,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -259,7 +270,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
     with connection.cursor() as cursor:
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
-        assert "amended_name" not in {c.name for c in columns}
+        names = {c.name for c in columns}
+        assert "amended_name" not in names and "group_id" not in names
         notices = connection.introspection.get_table_description(cursor, "jobs_notice")
         assert next(c for c in notices if c.name == "recipient_id").null_ok is False
 
@@ -300,7 +312,18 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert DASHBOARD in {node.key for node in graph.node_map[parent].parents}
     # Each app's latest migrations, in the order the upgrade applies them.
     for steps in (
-        [ACCESSIONS, DASHBOARD, ACCESSIONS_FORMS, AMEND, ACCESSIONS_LEAF, ORDERS, ORDERS_MERGE],
+        [
+            ACCESSIONS,
+            DASHBOARD,
+            ACCESSIONS_FORMS,
+            AMEND,
+            ACCESSIONS_LEAF,
+            ORDERS,
+            ORDERS_MERGE,
+            GROUPS,
+            GROUPS_MERGE,
+        ],
+        [ANIMAL_GROUPS],
         [ACCOUNTS],
         [
             RESULTS,
@@ -346,6 +369,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CASES_MERGE,
             DELIVERIES,
             DELIVERIES_MERGE,
+            GROUP_COUNTS,
         ],
         [NOTICE_JOBS],
         [REFERRALS],
@@ -359,6 +383,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert plan[-len(steps) :] == steps
         assert set(steps) <= _applied()
     assert EMPTY_RETENTION.items() <= table_counts().items()
+    assert not Subject.objects.filter(group_id__isnull=False).exists()
     assert {"preliminary", "final", "amended"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not MonthlyRevision.objects.exists() and not Member.objects.exists()
@@ -469,6 +494,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         IMAGES_MERGE,
         CASES_MERGE,
         DELIVERIES_MERGE,
+        GROUP_COUNTS,
     }
     reports_first = {
         REPORT_AMEND,
@@ -592,7 +618,7 @@ def _release_examples(client):
     assert specimen_accession.received_at <= first.released_at <= final.released_at <= now
 
 
-@pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
+@pytest.mark.usefixtures("seed_before_portal", "seed_before_group_reports")  # Ruled (26): portal
 def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_past(client, settings):
     # Pick a zone that is on a different calendar date from UTC for this run.
     settings.TIME_ZONE = "Pacific/Kiritimati" if timezone.now().hour >= 10 else "Pacific/Pago_Pago"
@@ -683,6 +709,7 @@ BEFORE_INPUTS = (
         CASES_MERGE,
         DELIVERIES,
         DELIVERIES_MERGE,
+        GROUP_COUNTS,
         RESULTS_LEAF,
     ),
 )

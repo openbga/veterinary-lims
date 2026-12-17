@@ -56,7 +56,7 @@ def _pending_calculation(line, lines):
     return " · ".join(parts)
 
 
-def value_row(line, by_id):
+def value_row(line, by_id, subject=None):
     """The same value, interpretation and working on all staff order pages."""
     result = line.result
     explanation = ""
@@ -73,7 +73,7 @@ def value_row(line, by_id):
         "critical": critical_label(result),
         "critical_limits": critical_limits(result),
         "limits": limits_label(result),
-        "note": "" if result and result.findings else judgement_note(result),
+        "note": "" if result and result.findings else judgement_note(result, subject),
         "working": explanation,
         "findings": [findings.describe(item) for item in result.findings]
         if result and result.findings
@@ -138,9 +138,10 @@ def critical_limits(values):
     return f"{label} ({DEMO_MARK})" if label and values.interval_is_demo else label
 
 
-def judgement_note(values):
+def judgement_note(values, subject=None):
     """What a number's comparison says beyond its flag: that no interval matched, or that the one
-    found is in another unit and was not compared. "" otherwise."""
+    found is in another unit and was not compared. "" otherwise. `subject`, the accession's
+    animal or group, names which one no interval matched; without it the note names the animal."""
     if values is None:
         return ""
     if values.findings:
@@ -150,6 +151,8 @@ def judgement_note(values):
         mark = " (demonstration settings)" if values.titre_is_demo else ""
         return f"{label} ({values.titre_species}){mark}"
     if values.judgement == Judgement.NO_INTERVAL:
+        if subject is not None and subject.is_group:
+            return "No reference interval matches this group."
         return "No reference interval matches this animal."
     if values.judgement == Judgement.OTHER_UNIT:
         return "The reference interval is in another unit: not compared."

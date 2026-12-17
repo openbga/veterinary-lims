@@ -108,7 +108,12 @@ def _search(queryset, cleaned, scope):
         animals = (
             public_subjects(scope)
             .filter(accession_id=OuterRef("pk"))
-            .filter(Q(public_name__icontains=text) | Q(public_number__icontains=text))
+            .filter(
+                Q(public_name__icontains=text)
+                | Q(public_number__icontains=text)
+                | Q(group_snapshot__name__icontains=text)
+                | Q(group_snapshot__number__icontains=text)
+            )
         )
         queryset = queryset.filter(
             Q(number__icontains=text) | Q(public_reference__icontains=text) | Exists(animals)
@@ -140,7 +145,7 @@ def accession_list(request):
             filter_fields={"status": "public_status"},
             template="reports/portal/accession_list.html",
             title="Reports",
-            placeholder="Number, client reference or animal",
+            placeholder="Number, client reference, animal or group",
             inline=("show", "status"),
             extra={"has_access": has_access(reader)},
             refine=_refine(reader, scope),

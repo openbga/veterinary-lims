@@ -68,7 +68,7 @@ def order_panel(order, roles):
     lines = order_results(order)
     by_id = {line.component.component_id: line for line in lines}
     return {
-        "result_rows": [display.value_row(line, by_id) for line in lines],
+        "result_rows": [display.value_row(line, by_id, order.specimen.subject) for line in lines],
         "case_open": can_open(order) and bool(roles["user_roles"].intersection(ENTRY_ROLES)),
         "results_url": reverse("results:order", kwargs={"pk": order.pk}),
         **_summary(lines),

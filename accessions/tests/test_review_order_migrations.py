@@ -117,6 +117,9 @@ def seed_previous_release(target, monkeypatch):
             code=f"{number}-{place}",
             **values,
         )
+        # The frozen model only knew individual animals, before the subject display properties.
+        row.subject.is_group = False
+        row.subject.number = row.subject.animal.number
         record_event(actor=actor, action="specimen.added", obj=row, after=specimens.audited(row))
 
     def add_order(actor, specimen, test_code, then=None, **values):
@@ -231,7 +234,8 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     ]
     with connection.cursor() as cursor:
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
-        assert "amended_name" not in {c.name for c in columns}
+        names = {c.name for c in columns}
+        assert "group_id" not in names and "amended_name" not in names
     before = rows(*historical_models, TestRevision, AuditEvent)
     assert all(before.values())
     assert demo.is_sealed(Lab.objects.get())
@@ -241,6 +245,7 @@ def test_specimen_release_demo_upgrades_unchanged_then_reset_seeds_orders(
     assert rows(*historical_models, TestRevision, AuditEvent) == before
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
+    assert not Subject.objects.filter(group_id__isnull=False).exists()
     assert not Subject.objects.filter(amended_name__isnull=False).exists()
     assert ORDER_TABLE in MigrationRecorder(connection).applied_migrations()
     assert ORDER_RULES in MigrationRecorder(connection).applied_migrations()
