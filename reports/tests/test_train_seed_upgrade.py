@@ -43,6 +43,7 @@ from reports import pdf
 from reports.content import canonical, person, read_accession
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
 from reports.tests.conftest import pdf_text, release
+from reports.tests.delivery_migrations import before_recipients
 from reports.tests.test_amendments import REASON, amend, line
 from reports.tests.test_database import sha
 from reports.tests.test_upgrade import rows
@@ -463,6 +464,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         NARRATIVE_MERGE,
         IMAGES_MERGE,
         CASES_MERGE,
+        DELIVERIES_MERGE,
     }
     reports_first = {
         REPORT_AMEND,
@@ -474,6 +476,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_CASES,
         RESULTS_LEAF,  # the pathology assignments follow the necropsy cases rule
         REFERRALS,  # the referrals item extends the report rules, with no referral recorded
+        DELIVERIES,  # the report recipients item, with no recipient recorded
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
@@ -669,6 +672,8 @@ BEFORE_INPUTS = (
         RESULTS_CASES,
         REPORT_CASES,
         CASES_MERGE,
+        DELIVERIES,
+        DELIVERIES_MERGE,
         RESULTS_LEAF,
     ),
 )
@@ -764,6 +769,7 @@ def test_released_amendment_survives_adding_amendment_inputs_and_findings(
             modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
             before_titre_settings(),
             before_titre_results(),
+            before_recipients(),
         ):
             original = release(releaser, accession).version
             amend(sup, accession, line(reviewed_order))
