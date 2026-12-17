@@ -1,10 +1,12 @@
 from django.urls import path
 
-from . import invoice_views, views
+from . import invoice_csv_views, invoice_views, views
 
 app_name = "billing"
 urlpatterns = [
     path("invoices/", invoice_views.invoices, name="invoices"),
+    path("invoices/export/", invoice_csv_views.period, name="invoice-export"),
+    path("invoices/export/csv/", invoice_csv_views.download, name="invoice-csv"),
     path("invoices/new/", invoice_views.new_invoice, name="new-invoice"),
     path(
         "invoices/preview/<int:payer_id>/<str:ready_from>/<str:ready_to>/",

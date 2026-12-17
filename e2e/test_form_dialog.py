@@ -402,6 +402,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "billing:add": reverse("billing:add", args=[bill]),
         "billing:resolve": reverse("billing:resolve", args=[bill, line]),
         "billing:new-invoice": reverse("billing:new-invoice"),
+        "billing:invoice-export": reverse("billing:invoice-export"),
         "billing:credit": reverse("billing:credit", args=[example.invoice.pk]),
         "referrals:laboratory-create": reverse("referrals:laboratory-create"),
         "referrals:laboratory-edit": reverse("referrals:laboratory-edit", args=[laboratory]),

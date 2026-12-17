@@ -417,7 +417,9 @@ an amended final, makes each priced line ready once. Later work waits for its ow
 An [invoice](roadmap.md#invoices) gathers every unissued charge ready for its payer during
 the chosen laboratory days. A payer correction affects only unissued work. A credit note can
 reduce an issued line up to the remaining amount on that line and the invoice. The original
-PDF stays available. Accounting export is planned.
+PDF stays available. Billing staff and administrators can [export issued documents](accounting-csv.md)
+by laboratory issue date. Each row preserves the original payer and source references, currency
+and signed line amount.
 
 ## Record keeping, audit and history
 
@@ -533,7 +535,7 @@ Each requirement below is built by exactly one roadmap item.
 | 34 | Referral to another laboratory | Referral to another laboratory ([built](roadmap.md#built)) |
 | 35 | Price lists and charge lines | Price lists and charges on accessions ([built](roadmap.md#built)) |
 | 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) ([built](roadmap.md#built)) |
-| 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
+| 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) ([built](roadmap.md#built)) |
 | 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) |
 | 39 | Recipients besides the submitter and a delivery record | [Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record) |
 | 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |

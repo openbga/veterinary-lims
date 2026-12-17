@@ -26,7 +26,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Enters results, keeps personal text snippets and, with the review capability, signs out narratives, gross findings and case summaries entered by others. |
-| Billing | `billing` | Publishes price lists, checks charges, records prices, manual charges and credits, and issues invoices and credit notes. Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Billing | `billing` | Publishes price lists, checks charges, records prices, manual charges and credits, and issues invoices and credit notes. Downloads accounting CSVs. Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -1058,6 +1058,16 @@ becomes ready when recorded.
    up to the invoice total after manual credits and earlier notes. An invoice at zero or
    below takes no further credit. The note has its own number and PDF. The original never changes.
 
+## Accounting export
+
+1. In **Invoices**, choose **Export accounting CSV**.
+2. Enter **Issued from** and **Issued through** and choose **Check period**. Both laboratory
+   issue dates count. The CSV includes all payers in those dates.
+3. Choose **Download CSV**. The file has one row per issued invoice or credit note line. For
+   an empty period, it contains the column headers. The download leaves an audit record.
+
+See the [accounting CSV columns](accounting-csv.md) for import and reconciliation.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
@@ -1288,6 +1298,8 @@ current, each reopened order is reviewed again as reported, and the withdrawal i
 
 #### 8. Later staff journeys
 
+Billing staff and administrators can [export the month's invoices and credit notes](#accounting-export).
+
 **Planned**, each in the roadmap item named:
 
 | Journey | Roadmap item |
@@ -1295,7 +1307,6 @@ current, each reopened order is reviewed again as reported, and the withdrawal i
 | Record susceptibility results | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| Export the month's invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 
 ### Clients
 

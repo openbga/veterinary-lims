@@ -275,7 +275,13 @@ STAFF_NAV = (
         "Invoices",
         "billing:invoices",
         "file-earmark-text",
-        ("billing:new-invoice", "billing:invoice-preview", "billing:invoice", "billing:credit"),
+        (
+            "billing:new-invoice",
+            "billing:invoice-preview",
+            "billing:invoice",
+            "billing:credit",
+            "billing:invoice-export",
+        ),
     ),
     NavItem(
         "price-lists",
