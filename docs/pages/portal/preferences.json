@@ -23,7 +23,7 @@
     }
   ],
   "good_to_know": [
-    "Report emails are on by default. Sign in to read the report. The email contains no results or PDF.",
+    "Report emails start on for this account, including for reports shared with you. Sign in to read the report. The email contains no results or PDF.",
     "The laboratory can also list you as a Results and reports contact. Ask the laboratory to update that contact if you still receive emails.",
     "This choice leaves security emails unchanged.",
     "If you see [[Email is off]], you can still save your choice. The laboratory is not sending report emails.",
@@ -35,11 +35,11 @@
       "items": [
         {
           "label": "Email me when a report is ready",
-          "description": "Checked by default. You can receive an email at your account address for each new preliminary, final or amended version your account may read. The laboratory checks your access, preference and address again before sending. Turning emails back on does not send missed notices."
+          "description": "Checked by default. Your choice covers preliminary, final and amended reports you can read when released, including reports shared with you. The laboratory checks the original recipient, access, preference and email address again before sending. Turning emails back on does not send missed notices."
         },
         {
           "label": "What the email includes",
-          "description": "The laboratory, the accession number, your reference if supplied and a link to the submission in the portal. Sign in to read the report. The link grants no access. Each address gets one notice per version even if a contact and an account share it."
+          "description": "The laboratory, accession number and a portal link. Messages to the submitter may include the client reference. A shared report notice omits that reference, even when an address serves both organizations. Each address receives at most one notice per version. The link gives no extra access."
         },
         {
           "label": "Email is off",
@@ -69,6 +69,8 @@
     "reports/models.py",
     "reports/templates/reports/portal/preferences.html",
     "clients/portal.py",
-    "jobs/outbox.py"
+    "jobs/outbox.py",
+    "reports/portal.py",
+    "reports/recipients.py"
   ]
 }

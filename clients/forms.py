@@ -384,8 +384,10 @@ class PortalAccessForm(StyledForm, forms.Form):
         required=False,
         empty_label="No linked contact",
         label="Linked contact",
-        help_text="Linking an active Billing contact lets this account download all invoices "
-        "and credit notes if it has whole-organization access and the organization is active.",
+        help_text="The contact this account belongs to. This link is required to read a shared "
+        "report addressed to that contact. Linking an active Billing contact lets this account "
+        "download all invoices and credit notes if it has whole-organization access and the "
+        "organization is active.",
     )
     scope = forms.ChoiceField(
         choices=SCOPE_CHOICES,

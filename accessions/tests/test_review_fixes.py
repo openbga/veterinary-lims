@@ -772,6 +772,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("turnaround", "0002_dated_demonstration"),  # the monthly indicators item
         ("turnaround", "0001_initial"),
         ("results", "0012_pathology_assignments"),
+        ("reports", "0020_merge_0006_report_recipients_0019_merge"),
         ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),  # joins the necropsy cases
         ("reports", "0009_necropsy_cases"),
         ("results", "0011_necropsy_cases"),
@@ -791,6 +792,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0005_titre_results"),
         ("reports", "0015_merge_0005_add_on_tests_0014_merge"),  # joins the add-ons
         ("reports", "0014_merge_0004_amended_reports_0013_merge"),  # joins amendments to them
+        ("reports", "0006_report_recipients"),
         ("billing", "0002_invoices"),
         ("billing", "0001_price_lists_and_charges"),  # the price lists item
         ("reports", "0005_add_on_tests"),

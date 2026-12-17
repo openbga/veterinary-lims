@@ -43,6 +43,7 @@ from reports import pdf
 from reports.content import canonical, person, read_accession
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
 from reports.tests.conftest import pdf_text, release
+from reports.tests.delivery_migrations import before_recipients
 from reports.tests.test_amendments import REASON, amend, line
 from reports.tests.test_database import sha
 from reports.tests.test_upgrade import rows
@@ -123,6 +124,10 @@ IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
 # The necropsy cases item adds reports 0009; another empty merge (0019) joins it to 0018.
 REPORT_CASES = ("reports", "0009_necropsy_cases")
 CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
+# The report recipients item adds reports 0006 after the add-on tests; another empty merge (0020)
+# joins it to 0019.
+DELIVERIES = ("reports", "0006_report_recipients")
+DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 # The referrals item wraps the correction rule after the reports migrations up to 0008.
 REFERRALS = ("referrals", "0001_referral_laboratories")
 # The price lists item keeps charges with each accession from the same parents.
@@ -243,6 +248,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         IMAGES_MERGE,
         REPORT_CASES,
         CASES_MERGE,
+        DELIVERIES,
+        DELIVERIES_MERGE,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -337,6 +344,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             IMAGES_MERGE,
             REPORT_CASES,
             CASES_MERGE,
+            DELIVERIES,
+            DELIVERIES_MERGE,
         ],
         [NOTICE_JOBS],
         [REFERRALS],
@@ -459,6 +468,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         NARRATIVE_MERGE,
         IMAGES_MERGE,
         CASES_MERGE,
+        DELIVERIES_MERGE,
     }
     reports_first = {
         REPORT_AMEND,
@@ -472,6 +482,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REFERRALS,  # the referrals item extends the report rules, with no referral recorded
         BILLING,  # the price lists item, with no charge recorded
         INVOICES,  # and the invoices item, with no invoice issued
+        DELIVERIES,  # the report recipients item, with no recipient recorded
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
@@ -670,6 +681,8 @@ BEFORE_INPUTS = (
         RESULTS_CASES,
         REPORT_CASES,
         CASES_MERGE,
+        DELIVERIES,
+        DELIVERIES_MERGE,
         RESULTS_LEAF,
     ),
 )
@@ -771,6 +784,7 @@ def test_released_amendment_survives_adding_amendment_inputs_and_findings(
             modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
             before_titre_settings(),
             before_titre_results(),
+            before_recipients(),
         ):
             original = release(releaser, accession).version
             amend(sup, accession, line(reviewed_order))

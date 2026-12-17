@@ -16,6 +16,7 @@ GROUPS = ("Needs you now", "At risk", "Received today")
 FIGURES = {
     "Specimens not decided yet": "/accessions/specimens/?decision=pending&cancelled=no",
     "Accessions with no specimen": "/accessions/?status=received&specimens=none",
+    "Mail and fax not recorded": "/reports/deliveries/?show=pending",
     "Active organizations without an active contact": "/clients/?active=yes&contacts=none",
     "Requests waiting for receipt": "/submissions/?status=waiting",
     "Deviations without client consultation": (
@@ -84,6 +85,7 @@ def test_client_services_dashboard_figures_open_the_lists_they_count(page: Page,
         expect(row.locator(".vr-queue-count")).to_contain_text(re.compile(r"\d"))
     # The seed leaves work in the figures that the receipt examples feed.
     assert figure_count(page, "Accessions with no specimen") >= 1
+    assert figure_count(page, "Mail and fax not recorded") == 0
     assert figure_count(page, "Deviations without client consultation") >= 1
     assert figure_count(page, "Accessions received today") >= 2
     expect(panel_of(page, "At risk")).to_contain_text("Deviations without client consultation")

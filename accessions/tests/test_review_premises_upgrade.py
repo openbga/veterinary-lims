@@ -45,6 +45,7 @@ ACCESSIONS_ADD_ON = ("accessions", "0053_add_on_tests")
 REPORTS_ADD_ON = ("reports", "0005_add_on_tests")
 BILLING = ("billing", "0001_price_lists_and_charges")
 INVOICES = ("billing", "0002_invoices")
+DELIVERIES = ("reports", "0006_report_recipients")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
 REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
@@ -66,6 +67,8 @@ RESULTS_CASES = ("results", "0011_necropsy_cases")
 REPORTS_CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # The pathology assignments item (results 0012) builds on the necropsy cases.
 PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
+# Another joins the report recipients item (reports 0006) to the necropsy cases merge.
+DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 # An empty merge migration with the accession guard joins 0052 and 0057.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
 REPORTS_AMEND = ("reports", "0004_amended_reports")
@@ -302,6 +305,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
     assert applied_migrations() == before - {
+        DELIVERIES_MERGE,
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
@@ -321,6 +325,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         BILLING,
         INVOICES,
         REFERRALS,
+        DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
@@ -409,6 +414,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     assert start - applied_migrations() == {
         BILLING,
         INVOICES,
+        DELIVERIES_MERGE,
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
@@ -426,6 +432,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REFERRALS,
+        DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,
@@ -452,6 +459,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     assert start - applied_migrations() == {
         BILLING,
         INVOICES,
+        DELIVERIES_MERGE,
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
@@ -469,6 +477,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         REFERRALS,
+        DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
         REPORTS_LEAF,

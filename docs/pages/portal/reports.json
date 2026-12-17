@@ -4,20 +4,20 @@
     "portal_reports:accessions"
   ],
   "title": "Reports",
-  "purpose": "Find the submissions the laboratory received from your organization and open their released reports.",
-  "summary": "The submissions the laboratory received from your organization that your account may see, newest first, each with its status and its current report, which opens in one tap.",
+  "purpose": "Find your organization’s submissions and reports shared with you.",
+  "summary": "See the status of your submissions and open the latest report you can read for each. Shared with you marks reports from another organization.",
   "tasks": [
     {
       "title": "Open the latest report of a submission",
       "steps": [
-        "Find the submission by its number, [[Your reference]] or an animal: type it in the search.",
+        "Search for the accession number, [[Client reference]] or an animal.",
         "Select the report number in [[Report]]. The PDF opens or downloads."
       ]
     },
     {
-      "title": "See every version of a report",
+      "title": "Find earlier versions",
       "steps": [
-        "Select the accession number. Its page offers a PDF, JSON copy and results CSV for each version, starting with the current one."
+        "Select the accession number. Its page offers a PDF, JSON copy and results CSV for each version you may read, starting with the current one."
       ]
     },
     {
@@ -36,7 +36,7 @@
   ],
   "good_to_know": [
     "Only released reports are shown. An amended report corrects an earlier version. Open the current PDF for the reason, changes and results.",
-    "You see your organization's submissions: all of them, or those sent from the sites your account may see.",
+    "For a report marked [[Shared with you]], you see only the released versions that the laboratory shared with your account.",
     "Downloading the current version in any format clears it from [[New reports]] for your account. The laboratory records who downloaded each file and when.",
     "With no access set, or after its last day, no submission is shown: ask the laboratory.",
     "An email link opens the submission in the portal. It gives no additional access and carries no results or PDF."
@@ -47,15 +47,15 @@
       "items": [
         {
           "label": "Number",
-          "description": "The laboratory's accession number. Opens the submission's page, where each released version has PDF, JSON and results CSV downloads."
+          "description": "The laboratory's accession number. Opens the submission's page, where each version available to you has PDF, JSON and results CSV downloads. Shared with you marks a report from another organization."
         },
         {
           "label": "Received",
           "description": "The day the laboratory received the submission."
         },
         {
-          "label": "Your reference",
-          "description": "Your own number for the submission, as written on the form."
+          "label": "Client reference",
+          "description": "The number the submitting organization provided, when recorded."
         },
         {
           "label": "Animals",
@@ -67,7 +67,7 @@
         },
         {
           "label": "Report",
-          "description": "The current report version (its number, the accession number, R and the version's number): opens the PDF. Not released yet when there is none."
+          "description": "Select the report number to open the latest PDF you can read. Not released yet means the laboratory is still working on your submission."
         }
       ]
     },
@@ -76,7 +76,7 @@
       "items": [
         {
           "label": "Preferences",
-          "description": "Report emails are on by default for this account. Each new version you can read can trigger an email with the laboratory, accession number, your reference if supplied, and a link to the submission. Sign in to download the report. The laboratory sends notices to Results and reports contacts separately."
+          "description": "Each release you may read can trigger one notice to your email address. Shared notices identify the laboratory and accession and link to the portal. The submitter’s Results and reports contacts can also receive notices. Change your account’s choice in Preferences."
         }
       ]
     },
@@ -85,7 +85,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Part of the accession number, your reference, or an animal's name or number. After release, searches use the latest released reference and animal name. The list uses the receipt date on that report."
+          "description": "Enter part of the accession number, client reference or an animal’s name or number. For a shared report, the search, dates and status use only the most recent version you may read."
         },
         {
           "label": "Status",
@@ -100,7 +100,9 @@
     {
       "title": "Who sees what",
       "paragraphs": [
-        "A client portal account sees the submissions its own organization sent: all of them with access to the whole organization, or those sent from the sites its access lists. Another organization's submission is never shown and its address answers as not found. Laboratory staff use the laboratory's own pages."
+        "You can follow submissions from your whole organization or the sites the laboratory has given you access to.",
+        "Shared with you marks a report submitted by another organization. You can read only the versions the laboratory shared. You need current access to the whole recipient organization or the recipient site named on the copy. Without a named site, only whole-organization access applies. If the laboratory named a contact, your account must also be linked to that contact.",
+        "When sharing ends, the affected copies disappear unless you have another way to read them. Adding the same recipient again covers future releases only. If you cannot find a report you expect, ask the laboratory."
       ]
     }
   ],
@@ -114,6 +116,8 @@
     "reports/notices.py",
     "reports/portal_urls.py",
     "templates/layouts/portal.html",
-    "reports/content.py"
+    "reports/content.py",
+    "reports/recipients.py",
+    "reports/tests/test_report_deliveries.py"
   ]
 }

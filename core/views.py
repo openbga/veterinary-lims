@@ -1,4 +1,3 @@
-from contextlib import nullcontext
 from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_required
@@ -10,7 +9,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils.cache import add_never_cache_headers
 
 from accessions.days import laboratory_today
-from accounts.roles import ROLES, has_role, require_staff, roles_and_capabilities
+from accounts.roles import dashboard_roles, has_role, require_staff
 from clients.models import Client
 from turnaround.selectors import section_deadlines
 
@@ -59,29 +58,29 @@ def _keep_choice(request, current):
 def dashboard(request):
     if request.user.client_id:
         return redirect("portal:home")
-    selection = _dashboard_selection(request)
-    billing = selection[0].key == "billing"
-    with one_reading() if billing else nullcontext():
-        if billing:
+    current, keep, response = _dashboard_page(request, financial=False)
+    if response is None:
+        with one_reading():
             # The financial totals and the permission to read them share one snapshot.
             reading_account(request)
             if request.user.client_id:
                 return redirect("portal:home")
-            selection = _dashboard_selection(request)
-        current, keep, choices, roles, capabilities = selection
-        response = _render_dashboard(request, current, choices, roles, capabilities)
+            current, keep, response = _dashboard_page(request, financial=True)
     if keep:
         _keep_choice(request, current)
     add_never_cache_headers(response)  # counted on each request
     return response
 
 
-def _dashboard_selection(request):
-    roles, capabilities = roles_and_capabilities(request.user)
-    if roles.isdisjoint(ROLES):
-        raise PermissionDenied("Your role does not permit this action.")
-    current, keep, choices = _dashboard_choice(request, roles)
-    return current, keep, choices, roles, capabilities
+def _dashboard_page(request, *, financial):
+    """Choose and count a dashboard with the reader's roles read once. The Billing dashboard is
+    left uncounted (None) outside the financial snapshot."""
+    with dashboard_roles(request.user) as (roles, capabilities):
+        require_staff(request.user)
+        current, keep, choices = _dashboard_choice(request, roles)
+        if current.key == "billing" and not financial:
+            return current, keep, None
+        return current, keep, _render_dashboard(request, current, choices, roles, capabilities)
 
 
 def _render_dashboard(request, current, choices, roles, capabilities):

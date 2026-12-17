@@ -166,6 +166,10 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "reports_amendment",
             "reports_amendmenttarget",
             "reports_amendmentwithdrawal",
+            "reports_recipientrevocation",
+            "reports_reportdelivery",
+            "reports_reportdispatch",
+            "reports_reportrecipient",
         }
         referral_tables = {
             "referrals_laboratory",
