@@ -5,6 +5,7 @@ from decimal import Decimal as D
 from zoneinfo import ZoneInfo
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
 
@@ -190,7 +191,7 @@ def test_issued_months_use_local_inclusive_dates_and_preserve_frozen_payer(
                 assert all(row.payer_name == frozen and row.kind == kind for row in listed)
 
 
-def test_final_without_charges_includes_credit_only_but_excludes_a_zero_charge(
+def test_final_without_charges_stays_listed_after_a_refused_credit_and_excludes_a_zero_charge(
     client, clerk, add, accession, releaser
 ):
     reason = RejectionReason.objects.create(code="LEAKED", label="Leaked")
@@ -207,7 +208,9 @@ def test_final_without_charges_includes_credit_only_but_excludes_a_zero_charge(
     check(0)  # no price list yet: billing has not started
     price(clerk)
     check(1)
-    _adjust(clerk, accession, description="Allowance", amount=D("0.11"), kind=Item.CREDIT)
+    # A credit needs a priced total to reduce, so the accession still has no charges.
+    with pytest.raises(ValidationError, match="priced total of 0.00"):
+        _adjust(clerk, accession, description="Allowance", amount=D("0.11"), kind=Item.CREDIT)
     check(1)
     _adjust(clerk, accession, description="Specimen handling", amount=D("0.00"))
     check(0)

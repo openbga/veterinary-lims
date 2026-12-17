@@ -11,9 +11,12 @@ from django.db import IntegrityError, connection, transaction
 from django.urls import reverse
 from django.utils import timezone
 
+from accessions.models import Status
 from accessions.services import cancel_accession
 from accessions.tests.test_add_ons import record
 from accessions.tests.test_order_concurrency import race
+from assistants import lookups
+from assistants.schema import Context
 from clients.models import Client, ClientContact, ClientSite, PortalAccess
 from core.models import AccessKind, AccessRecord, AuditEvent
 from jobs.models import Notice
@@ -137,6 +140,45 @@ def test_sharing_a_later_version_never_shares_its_predecessor_or_revives_on_read
         final.pk,
         original.pk,
     ]
+
+
+def test_assistant_look_ups_show_a_recipient_what_its_portal_shows(
+    settings,
+    make_user,
+    reader,
+    clinic,
+    accession,
+    reviewed_order,
+    other,
+    releaser,
+    cs,
+    sup,
+    specimen,
+    titre,
+):
+    settings.PUBLIC_URL = "https://lab.example"
+    original = publish(releaser, accession)
+    grant(cs, accession, other)
+    amend(sup, accession, details={"client_reference": "Updated example"})
+    shared = publish(releaser, accession)
+    # An add-on test: the work is in progress again, with nothing new released.
+    record(cs, specimen, titre)
+    accession.refresh_from_db()
+    assert accession.status == Status.PRELIMINARY
+    submitter = portal_account(make_user, "submitter", clinic, whole=True)
+    for account, codes, status in (
+        (reader, [shared.code], "Amended"),
+        (submitter, [shared.code, original.code], "Preliminary"),
+    ):
+        context = Context(account, frozenset())
+        rows = lookups.portal_accession_list(context, {"offset": 0, "limit": 25}).data
+        shown = lookups.portal_report_versions(context, {"number": accession.number}).data
+        assert [(row["current_report"], row["status"]) for row in rows] == [(shared.code, status)]
+        assert [version["code"] for version in shown["versions"]] == codes
+        assert shown["status"] == status and shown["versions"][0]["current"]
+        # The same versions as the account's portal page.
+        page = portal.portal_scope(account).versions.filter(accession=accession)
+        assert sorted(codes) == sorted(page.values_list("code", flat=True))
 
 
 def test_a_site_and_a_contact_both_apply_even_with_a_whole_organization_grant(

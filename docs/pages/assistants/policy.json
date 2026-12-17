@@ -175,7 +175,7 @@
       "title": "What an assistant can ask",
       "paragraphs": [
         "Every look-up the application declares, with its name, what it does, who may use it (staff, portal accounts or both) and its group, whether it is On or Off under the settings as they stand, and the fields it returns. The fields come from the same declarations the server uses to build each answer; the fields of a nested record follow its name, as Sites: Site code, Site kind, Active, and deeper ones are in brackets. A look-up that is off shows None while off.",
-        "See whom this connection acts for (whoami) is always available to a connection. Portal accounts get the two portal look-ups, for their own submissions and released reports, when Results and reports is on and portal accounts are allowed.",
+        "See whom this connection acts for (whoami) is always available to a connection. Portal accounts get the two portal look-ups, for the submissions and released report versions their Reports page shows, when Results and reports is on and portal accounts are allowed.",
         "The footer states that each look-up applies the rules of the page that shows the same record, that nothing is changed through an assistant and that a field without a class is never returned."
       ],
       "items": [

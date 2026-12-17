@@ -108,10 +108,20 @@ def test_manual_delivery_cannot_be_confirmed_again_after_expiry(
             revoke(sup, accession, route)
 
     restored = recover(client, cs, url, page, data, changed)
-    for response in (restored, client.post(url, data)):
-        blocked(response, change)
-        assert sent in response.content.decode()
-        assert not response.context["form"]["confirmed"].value()
+    if change == "recorded":
+        for response in (restored, client.post(url, data)):
+            blocked(response, change)
+            assert sent in response.content.decode()
+            assert not response.context["form"]["confirmed"].value()
+    else:
+        # A copy sent before the revocation can still be recorded, so the restored draft stays
+        # open and shows the revocation. Recording at the current time is refused.
+        assert restored.context["blocked"] == "" and "revoked" in restored.context["revoked"]
+        assert sent in restored.content.decode()
+        assert not restored.context["form"]["confirmed"].value()
+        response = client.post(url, data | {"sent_at": ""})
+        assert response.status_code == 200
+        assert "revoked" in " ".join(response.context["form"].errors["sent_at"])
     assert not ReportDispatch.objects.filter(sent_by=cs).exists()
 
 
