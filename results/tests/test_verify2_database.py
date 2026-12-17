@@ -20,6 +20,7 @@ from results.tests.titre_migrations import before_titre_results
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
+@pytest.mark.usefixtures("order_before_billing")
 def test_judged_result_survives_installing_the_rules(tech, sup, order, dog, grams):
     component = order.test.components.get(code="ALB")
     interval = study(sup, component, dog, grams)
@@ -33,9 +34,12 @@ def test_judged_result_survives_installing_the_rules(tech, sup, order, dog, gram
                 and rule["foreign_key"] == ("catalog_referenceinterval", "id")
                 for rule in constraints.values()
             )
-        # Leaving the referral register out resets the model caches the helper adjusts, so it
-        # wraps the helper.
-        with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}), before_titre_results():
+        # Leaving the referral register and billing out resets the model caches the helper
+        # adjusts, so it wraps the helper.
+        with (
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
+            before_titre_results(),
+        ):
             enter(tech, order, {"ALB": "4.0"})
         with before_titre_results():
             result = Result.objects.get(order=order, component=component)

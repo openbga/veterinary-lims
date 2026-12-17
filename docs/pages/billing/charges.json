@@ -1,0 +1,98 @@
+{
+  "id": "billing-charges",
+  "routes": [
+    "billing:charges"
+  ],
+  "title": "Charges",
+  "purpose": "Find charges, credits and orders that need a price.",
+  "summary": "Billing staff and administrators can see which lines need attention and which a final report has made ready to invoice.",
+  "tasks": [
+    {
+      "title": "Resolve a missing price",
+      "steps": [
+        "Choose [[Missing price]] and open an accession.",
+        "Select [[Assign price]] on the line. Enter the amount and reason, then save."
+      ]
+    },
+    {
+      "title": "Check what is ready",
+      "steps": [
+        "Select [[Ready to invoice]].",
+        "Use [[Search]] to find a bill-to organization. Select [[Apply]].",
+        "Open an accession to check the report and history."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A panel appears once, even when it orders several tests.",
+    "A zero amount is a price. A dash in [[Amount]] means no price was recorded.",
+    "A new order after a final report waits for its own final. The earlier lines stay ready."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Missing price / Ready to invoice",
+          "description": "Select either count to open that status across the whole list. Each count ignores other filters."
+        },
+        {
+          "label": "Search",
+          "description": "Search the accession number, current bill-to organization name or item description. Combine with Status and Type, then choose Apply. Clear all removes the filters. The latest entries appear first by default."
+        },
+        {
+          "label": "Status",
+          "description": "Missing price needs a decision. Waiting for final means a priced line still needs a final report. Ready to invoice means the covering final is released. Reversed lines stay visible and are excluded from totals."
+        },
+        {
+          "label": "Type",
+          "description": "Test and Panel are priced on placement. Accession fee and STAT surcharge are optional automatic fees. Named fee, Manual charge and Credit are recorded individually with a reason."
+        },
+        {
+          "label": "Accession",
+          "description": "Open the accession’s charge lines at the chosen entry. If this list is empty, open the accession and choose Accession charges to add a manual entry."
+        },
+        {
+          "label": "Item",
+          "description": "Test, panel or fee as recorded, or a manual description. Referrals and add-ons use ordinary pricing."
+        },
+        {
+          "label": "Bill to",
+          "description": "The payer, including later corrections to active charges."
+        },
+        {
+          "label": "Amount",
+          "description": "Signed amount with currency. Credits subtract. A reversed line shows its original amount. A dash means no amount."
+        },
+        {
+          "label": "Recorded / Ready",
+          "description": "Local entry time and the first time the line became ready. Assigning a missing price after final release makes that line ready when the price is assigned."
+        },
+        {
+          "label": "Table controls",
+          "description": "Select a sortable heading to change direction. Use Columns to choose which optional columns appear and in what order. Rows per page offers 25, 50 or 100. The page controls move through matching rows. Your account keeps the layout, sort and page size. On a phone use Filter and sort. Invalid filters show no rows. Clear the filters to see the full list."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can open this page or record billing decisions. Other staff and portal accounts have no access. Reports and notices omit financial amounts.",
+        "The original entries stay in history. If the underlying information changes while a form is open, check your entries against a fresh form before saving again."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/views.py",
+    "billing/forms.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/selectors.py",
+    "billing/pricing.py",
+    "billing/charges.py",
+    "billing/templates/billing/charges.html",
+    "billing/templates/billing/_amount.html",
+    "billing/templates/billing/_charge_status.html"
+  ]
+}

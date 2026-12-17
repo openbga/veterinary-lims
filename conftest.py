@@ -57,6 +57,17 @@ def before_turnaround_announcement(monkeypatch):
 
 
 @pytest.fixture
+def order_before_billing(request):
+    """Create just the order under its original app registry. The current migration
+    graph then tests the earlier clinical guard without first meeting a financial one.
+    """
+    from django.test import modify_settings
+
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        return request.getfixturevalue("order")
+
+
+@pytest.fixture
 def seed_before_indicators(monkeypatch):
     """Historical seed checks count the reports and accessions before the two dated
     examples or run while the reports migrations are unapplied."""

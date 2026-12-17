@@ -41,7 +41,7 @@ def predecessor_schema():
     with (
         current_subject_columns(),
         before_titre_settings(),
-        modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+        modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
     ):
         yield
 

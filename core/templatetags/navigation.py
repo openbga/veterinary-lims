@@ -263,6 +263,20 @@ STAFF_NAV = (
             "retention:withdraw",
         ),
     ),
+    NavItem(
+        "charges",
+        "Charges",
+        "billing:charges",
+        "list-check",
+        ("billing:accession", "billing:add", "billing:resolve"),
+    ),
+    NavItem(
+        "price-lists",
+        "Price lists",
+        "billing:prices",
+        "tag",
+        ("billing:price", "billing:publish"),
+    ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
         "species",
@@ -503,12 +517,14 @@ STAFF_SECTIONS = (
             "scan",
             "turnaround",
             "specimen-retention",
+            "charges",
         ),
     ),
     (
         "reference",
         "Reference data",
         (
+            "price-lists",
             "species",
             "sections",
             "specimen-types",
@@ -555,6 +571,8 @@ STAFF_MENU_ROLES = {
     "my-snippets": ("pathologist",),
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
+    "charges": ("billing",),
+    "price-lists": ("billing",),
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,

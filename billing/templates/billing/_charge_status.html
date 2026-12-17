@@ -1,0 +1,2 @@
+{% load ui %}
+{% if line.state == "missing" %}{% status label="Missing price" tone="warning" plain=True %}{% elif line.state == "ready" %}{% status label="Ready to invoice" tone="success" plain=True %}{% elif line.state == "reversed" %}{% status label="Reversed" tone="neutral" plain=True %}{% else %}{% status label="Waiting for final" tone="neutral" plain=True %}{% endif %}

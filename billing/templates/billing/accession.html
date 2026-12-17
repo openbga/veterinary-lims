@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section="Charges" section_url=list_url current=accession.number %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{{ accession.get_status_display }}</li><li>{{ accession.bill_to.name }}</li>
+  {% if missing %}<li>{% status label="Missing price" tone="warning" plain=True %} {{ missing }}</li>{% endif %}
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if currency and not accession.is_cancelled %}<a class="btn btn-primary" href="{% url 'billing:add' accession.pk %}">{% icon name="plus-lg" %}Add charge or credit</a>{% else %}<button type="button" class="btn btn-primary" disabled aria-describedby="billing-stop">Add charge or credit</button>{% endif %}{% endblock %}
+{% block content %}
+{% if accession.is_cancelled %}
+  {% notice label="Cancelled" tone="neutral" %}<p id="billing-stop">Charges are closed for this accession.</p>{% endnotice %}
+{% elif not currency %}
+  {% notice label="Currency needed" tone="warning" %}<p id="billing-stop"><a href="{% url 'billing:publish' %}">Publish a price list</a> to set the laboratory currency before assigning prices or adding charges.</p>{% endnotice %}
+{% elif missing %}
+  {% notice label="Missing price" tone="warning" %}Assign an amount to each unpriced item below. Enter zero if the laboratory makes no charge.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Billing details" heading_id="billing-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Accession" %}<a class="vr-id" href="{% url 'accessions:detail' accession.pk %}">{{ accession.number }}</a>{% endfact %}
+      {% fact label="Bill to" %}<a href="{% url 'clients:client-detail' accession.bill_to_id %}">{{ accession.bill_to.name }}</a>{% endfact %}
+      {% fact label="Priced total" %}{% if currency %}{{ currency }} {{ total|floatformat:"2u" }}{% else %}No currency set{% endif %}{% endfact %}
+      {% fact label="Missing prices" %}{{ missing }}{% endfact %}
+    </dl>
+    <p class="vr-muted small">The total includes credits and charges waiting for a final report. It excludes reversed lines and missing prices.</p>
+  {% endpanel %}
+  {% endfill %}
+  {% panel title="Charge lines" heading_id="lines-heading" count=lines|length table=True class="mb-3" %}
+    {% list_results items=lines empty_title="No charges yet" empty_body="New test and panel orders appear here. You can also record a charge or credit with a reason." %}
+      <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="lines-heading">
+        <thead><tr><th scope="col">Item</th><th scope="col">Orders</th><th scope="col">Price list</th><th scope="col" class="text-end">Amount</th><th scope="col">Status</th><th scope="col">Final report</th></tr></thead>
+        <tbody>{% for line in lines %}<tr id="charge-{{ line.pk }}">
+          <th scope="row" class="vr-wrap">{{ line.description }}<div class="vr-muted small">Line {{ line.pk }} · {{ line.get_kind_display }}</div></th>
+          <td>{% if line.member_count %}<ul class="list-unstyled mb-0">{% for member in line.members.all %}<li><a href="{% url 'accessions:order-detail' member.order_id %}">{{ member.order.specimen.display_code }} · {{ member.order.test_code }}</a>{% if member.order.is_cancelled %} (cancelled){% endif %}</li>{% endfor %}</ul>{% elif line.source_order_id %}<a href="{% url 'accessions:order-detail' line.source_order_id %}">First eligible order</a>{% else %}—{% endif %}</td>
+          <td><div>{% if line.price_list_id %}<a href="{% url 'billing:price' line.price_list_id %}">{{ line.price_list }}</a>{% else %}—{% endif %}{% if line.assigned %}<div>Assigned later</div>{% endif %}</div></td>
+          <td class="text-end vr-nowrap">{% include "billing/_amount.html" %}</td>
+          <td><div>{% include "billing/_charge_status.html" %}{% if line.state == "missing" and currency %}<div><a class="btn btn-outline-secondary btn-sm" href="{% url 'billing:resolve' accession.pk line.pk %}">Assign price<span class="visually-hidden"> for line {{ line.pk }}</span></a></div>{% endif %}</div></td>
+          <td>{% if line.readiness %}<a class="vr-id" href="{% url 'reports:version' line.readiness.version_id %}">{{ line.readiness.version.code }}</a>{% else %}—{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table></div>
+    {% endlist_results %}
+  {% endpanel %}
+  {% history_panel events=history empty_title="No billing history" empty_body="New charges and decisions will appear here." %}
+    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=accession.number %}{% endblock %}

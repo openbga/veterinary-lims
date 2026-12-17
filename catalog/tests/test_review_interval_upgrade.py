@@ -9,6 +9,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, connection
 from django.db.migrations.recorder import MigrationRecorder
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions.tests.migration_helpers import order_panel_column
@@ -63,6 +64,15 @@ def seed():
     # unapplied with it; today's order seed writes that column, added for the seed alone.
     with order_panel_column(), before_titre_settings():
         call_command("seed_demo", verbosity=0, stdout=StringIO())
+
+
+def seed_before_intervals(monkeypatch):
+    # Catalog 0004 predates intervals, results and billing. Keep their seed and
+    # order callbacks out of this run only, with all apps back for migration.
+    with monkeypatch.context() as previous, modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
+        previous.setattr(results_seed, "seed_records", lambda ctx: None)
+        seed()
 
 
 def reset():
@@ -161,11 +171,7 @@ def test_upgrade_seed_and_reset_preserve_the_expected_records(
     )
     with timezone.override(zone):
         monkeypatch.setattr(timezone, "now", lambda: stamp)
-        with monkeypatch.context() as previous:
-            # Prior seed_demo uses this same phase with only the test catalog.
-            previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
-            previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
-            seed()
+        seed_before_intervals(monkeypatch)
         before_catalog, before_audit = catalog_state(), audit_state()
         assert all(before_catalog)
         assert demo.is_sealed(Lab.objects.get())
@@ -229,10 +235,7 @@ def test_setup_lab_ships_no_intervals_and_cannot_be_reset(demo_env):
 
 @pytest.mark.usefixtures("seed_before_reports")  # Ruled (26): reports
 def test_upgrade_seed_preserves_a_retired_demo_component(before_intervals, demo_env, monkeypatch):
-    with monkeypatch.context() as previous:
-        previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
-        previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
-        seed()
+    seed_before_intervals(monkeypatch)
     with before_titre_settings():
         component = Component.objects.get(test__code="CBC", code="WBC")
         update_component(
@@ -271,10 +274,7 @@ def test_seed_uses_its_local_day_when_the_database_is_a_day_ahead(
 def test_each_unapply_guard_refuses_to_discard_rows_or_reuse_audited_ids(
     before_intervals, demo_env, monkeypatch, guarded_number, kept
 ):
-    with monkeypatch.context() as previous:
-        previous.setattr(catalog_seed, "seed_records", seed_test_catalog)
-        previous.setattr(results_seed, "seed_records", lambda ctx: None)  # Rule 26: later
-        seed()
+    seed_before_intervals(monkeypatch)
     migrate(guarded_number)
     actor = User.objects.get(username="demo_supervisor")
     component = Component.objects.defer(

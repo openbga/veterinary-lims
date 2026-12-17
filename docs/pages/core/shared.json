@@ -88,8 +88,12 @@
           "description": "Can open Notification records and Reportable conditions. They can publish and retire the laboratory’s list entries and document prior notifications. A review capability alone does not grant access."
         },
         {
-          "label": "Technologist, Pathologist and Billing",
-          "description": "Can read client organizations and the laboratory profile. These roles alone cannot open Submission requests, Notification records or Reportable conditions. Pathologists can open Pathology cases, as laboratory supervisors can. Their other destinations depend on their roles and capabilities."
+          "label": "Technologist and Pathologist",
+          "description": "Read accessions, orders, client organizations and the laboratory profile. Enter results and find open orders on the bench dashboard. These roles alone cannot open Submission requests, Notification records or Reportable conditions. Pathologists can open Pathology cases, as laboratory supervisors can. Review and release require a separate capability."
+        },
+        {
+          "label": "Billing",
+          "description": "Use Charges and Price lists. Billing staff and Administrators can publish prices and manage accession charges."
         },
         {
           "label": "Specimen retention",

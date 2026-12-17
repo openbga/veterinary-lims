@@ -16,6 +16,7 @@ PANELS = {
         ("reports.panels.accession_panel", "reports/_accession_panel.html"),
         ("submissions.panels.accession_panel", "submissions/_accession_panel.html"),
         ("custody.panels.accession_panel", "custody/_accession_panel.html"),
+        ("billing.panels.accession_panel", "billing/_accession_panel.html"),
     ),
     "accessions.order": (
         ("referrals.panels.order_panel", "referrals/_order_panel.html"),

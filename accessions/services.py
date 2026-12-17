@@ -64,7 +64,11 @@ from .numbering import PREFIX_PATTERN, SETTINGS_ID, ensure_settings_row, take_nu
 from .official import check_correction, mark_correction, prepare_receipt, save_receipt_forms
 from .orders import REPORTED, amendment_orders, refuse_changing_what_was_reviewed, reviewed_facts
 from .permissions import require_numbering_admin, require_receiver
+from .registry import Registry
 from .specimens import follow_accession_correction
+
+ACCESSION_CORRECTED = Registry()
+ACCESSION_CANCELLED = Registry()
 
 # The details a receipt records and a correction may change. The number and the submitting
 # organization never change.
@@ -789,6 +793,8 @@ def correct_accession(
         if paperwork_changed:
             check_correction(accession)
         refuse_changing_what_was_reviewed(reviewed, accession_id)
+        for record in ACCESSION_CORRECTED.values():
+            record(actor=current, accession=accession, before=locked, reason=reason)
         return accession
 
 
@@ -827,6 +833,8 @@ def cancel_accession(*, actor, accession_id, expected_revision, reason):
             after={"status": accession.status, "number": accession.number},
             reason=reason,
         )
+        for record in ACCESSION_CANCELLED.values():
+            record(accession)
         return accession
 
 

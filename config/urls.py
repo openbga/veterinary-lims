@@ -170,4 +170,5 @@ urlpatterns = [
     # and its pages under lab/ and account/ (assistants.middleware hides them while off).
     path("", include("assistants.urls")),
     path("referrals/", include("referrals.urls")),
+    path("billing/", include("billing.urls")),
 ]

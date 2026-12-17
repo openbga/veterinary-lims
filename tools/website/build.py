@@ -278,7 +278,7 @@ def render_section(section, tinted):
     if stage:
         heading = f'<p class="status status-{section.slug}">{title}</p>\n{heading}'
     parts = [heading, render_blocks(section.blocks, plain(section.title))]
-    if len(section.items) > BOARD_LIMIT:
+    if section.slug != "built" and len(section.items) > BOARD_LIMIT:
         links = "\n".join(
             f'<li><a href="#{item.slug}">{escape(plain(item.title))}</a></li>'
             for item in section.items
