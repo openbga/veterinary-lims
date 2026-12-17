@@ -1,6 +1,7 @@
 # Report data with pictures
 
-The JSON schema is `vl.report-data/5` when the released copy includes one or more pictures.
+The JSON schema is `vl.report-data/5` for a released copy with pictures and no reviewed case.
+[Reviewed cases](report-data-v7.md) use version 7 with the same caption fields.
 It keeps the [ordinary report fields](report-data-v1.md) and includes the
 [amendment object](report-data-v2.md) for a correction.
 

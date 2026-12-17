@@ -48,6 +48,10 @@
         {
           "label": "Narrative",
           "description": "Check the supplied wording, each diagnosis and the report choice. Full report includes all filled sections. Diagnosis only omits both descriptions and the narrative comment. Completing this order sends it for independent pathologist sign-out."
+        },
+        {
+          "label": "Gross findings",
+          "description": "Check the wording to be reported. An independent pathologist signs out the completed case order. The summary needs a separate signature before final release."
         }
       ]
     },
@@ -90,6 +94,8 @@
     "results/narrative.py",
     "results/review_views.py",
     "results/order_images.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "results/case_selectors.py",
+    "results/cases.py"
   ]
 }

@@ -220,7 +220,9 @@ def test_a_release_and_an_add_on_recheck_their_claims_after_waiting(
 @pytest.mark.django_db(transaction=True)
 def test_upgrade_keeps_complete_history_and_reverse_refuses_to_drop_a_request(request):
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
-    prior = [("accessions", "0052_amended_reports"), ("reports", "0004_amended_reports")]
+    # The predecessor keeps the necropsy case migrations, which add a column the release below
+    # writes; they do not depend on the add-on migrations.
+    prior = [("accessions", "0052_amended_reports"), ("reports", "0009_necropsy_cases")]
     try:
         MigrationExecutor(connection).migrate(prior)
         assert "accessions_addonrequest" not in connection.introspection.table_names()

@@ -385,7 +385,7 @@ class _Wanted(NamedTuple):
     narrative: dict | None = None
 
 
-def _read_line(line, given, errors):
+def _read_line(line, given, errors, *, gross=False):
     key = f"line-{line.component_id}"
     value, not_done = given.value, given.not_done
     if not_done is not None and not isinstance(not_done, str):
@@ -423,6 +423,8 @@ def _read_line(line, given, errors):
         if line.kind == ResultKind.TEXT:
             if not isinstance(value, str):
                 raise ValidationError("Enter the result as text.")
+            if gross:
+                value = narrative.normalize(value)
             return _Wanted(line, None, read_text(value), None, "")
         return _Wanted(line, None, "", _key(value, key, ChoiceValue), "")
     except ValidationError as exc:
@@ -505,7 +507,9 @@ def _write_lines(
     """
     codes = {line.component_id: line.code for line in components}
     written = set()
-    private_reason = any(w.line.kind in (ResultKind.CULTURE, ResultKind.NARRATIVE) for w in wanted)
+    private_reason = any(
+        w.line.kind in (ResultKind.CULTURE, ResultKind.NARRATIVE) for w in wanted
+    ) or (bool(reason) and hasattr(order, "necropsy_case"))
     for w in wanted:
         pk = w.line.component_id
         original = saved.get(pk)
@@ -571,7 +575,11 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
             pk = line.component_id
             if f"line-{pk}" in errors:
                 continue
-            reading = _read_line(line, given[pk], errors)
+            gross = line.kind == ResultKind.TEXT and hasattr(order, "necropsy_case")
+            reading = _read_line(line, given[pk], errors, gross=gross)
+            if reading and reading.not_done and gross:
+                _add(errors, f"line-{pk}", "A case requires the supplied gross findings.")
+                continue
             if reading is not None:
                 read[pk] = reading
             elif pk in saved and f"line-{pk}" not in errors:

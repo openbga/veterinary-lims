@@ -36,7 +36,30 @@ def before_titres(models, added):
                     return_value=OrderFileRevision.objects.none(),
                 )
             )
+        if ("results", "0011_necropsy_cases") not in applied:
+            from accessions.order_models import OrderedTest
+            from results.case_models import NecropsyCase
+
+            # An order could have no case or signed summary on this predecessor.
+            scope.enter_context(patch.object(OrderedTest, "necropsy_case", new_callable=property))
+            scope.enter_context(patch.object(NecropsyCase, "objects", NecropsyCase.objects.none()))
+        if ("reports", "0009_necropsy_cases") not in applied:
+            from reports.models import ReportedOrder
+
+            scope.enter_context(
+                patch("reports.case_records._reported", return_value=ReportedOrder.objects.none())
+            )
         for model in models:
+            if (
+                model._meta.label == "reports.ReportedOrder"
+                and ("reports", "0001_reports") not in applied
+            ):
+                continue
+            if (
+                model._meta.label == "reports.Amendment"
+                and ("reports", "0004_amended_reports") not in applied
+            ):
+                continue
             if model._meta.label == "results.Review":
                 if ("results", "0003_review_and_completion") not in applied:
                     continue
@@ -66,6 +89,11 @@ def before_titres(models, added):
                     missing.add("sign_off_id")
                 if ("results", "0010_order_images") not in applied:
                     missing.add("image_manifest")
+            elif options.label in {"reports.Amendment", "reports.ReportedOrder"}:
+                assert ("reports", "0009_necropsy_cases") not in applied
+                missing.add(
+                    "case_summaries" if options.label == "reports.Amendment" else "case_approval_id"
+                )
             elif model is ReferenceInterval:
                 assert ("catalog", "0011_critical_limits") not in applied
                 missing.update({"critical_low", "critical_high"})

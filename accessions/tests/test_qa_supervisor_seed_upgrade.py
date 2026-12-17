@@ -53,6 +53,10 @@ LATER_EMPTY = {
     "results_narrativesnippet": 0,
     "results_orderfile": 0,
     "results_orderfilerevision": 0,
+    "results_necropsycase": 0,
+    "results_caseapproval": 0,
+    "results_casedisposition": 0,
+    "results_casesummary": 0,
 }
 BASE = "5b08fdb"
 REFERENCE = "CAH-8790"

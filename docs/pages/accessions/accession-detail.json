@@ -349,6 +349,10 @@
         {
           "label": "Withdrawn amendments",
           "description": "Each amendment withdrawn without a release: the report it was for, who opened and withdrew it, when, and the reason for withdrawing it."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
         }
       ]
     },
@@ -432,6 +436,9 @@
     "custody/templates/custody/_accession_panel.html",
     "custody/services.py",
     "accessions/add_ons.py",
-    "reports/add_ons.py"
+    "reports/add_ons.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py"
   ]
 }

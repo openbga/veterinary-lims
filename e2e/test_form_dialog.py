@@ -297,6 +297,7 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from django.utils import timezone
+    from test_necropsy_cases import GROSS, case_orders
 
     from accessions.models import Accession
     from accounts.models import User
@@ -309,6 +310,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from custody.tests.examples import demo_transfer
     from indicators.models import MonthlyRevision
     from results.calls import record_call
+    from results.case_selectors import opening_claim
+    from results.cases import open_case
     from results.models import ResultRevision
     from results.narrative_snippets import save_snippet
     from results.order_images import add_file, claim
@@ -378,6 +381,10 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         actor=User.objects.get(username="demo_admin"),
         title="Dialog example",
         text="Reusable example wording.",
+    )
+    available, pending_case = case_orders(2)
+    case = open_case(
+        actor=actor, order_id=pending_case.pk, shown=opening_claim(actor, pending_case), gross=GROSS
     )
     paths = {
         "clients:client-create": reverse("clients:client-create"),
@@ -463,6 +470,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "reports:amend": reverse(
             "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
         ),
+        "results:case-open": reverse("results:case-open", args=[available.pk]),
+        "results:case-summary": reverse("results:case-summary", args=[case.order_id]),
+        "results:case-disposition": reverse("results:case-disposition", args=[case.order_id]),
         "indicators:recount": reverse(
             "indicators:recount", args=[MonthlyRevision.objects.first().pk]
         ),

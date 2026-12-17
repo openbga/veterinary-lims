@@ -274,6 +274,8 @@ def _order(pk):
 @transaction.non_atomic_requests  # one_reading opens its own transaction
 @login_required
 def order_page(request, pk):
+    from .case_selectors import can_open
+
     with one_reading():
         reader = reading_account(request)
         require_staff(reader)
@@ -289,6 +291,7 @@ def order_page(request, pk):
         correction = corrections.correction_of(order)
         reviewer = can_review(reader, roles["user_roles"], roles["user_capabilities"])
         context = {
+            "case_open": enters and can_open(order),
             "latest_review": latest,
             "returned": latest is not None
             and not latest.is_accepted

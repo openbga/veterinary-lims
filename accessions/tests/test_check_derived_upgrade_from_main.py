@@ -225,6 +225,10 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "results_narrativesnippet",  # the pathologist's snippets, with sign-out
         "results_orderfile",  # order images
         "results_orderfilerevision",
+        "results_necropsycase",  # necropsy cases
+        "results_casesummary",
+        "results_casedisposition",
+        "results_caseapproval",
         "conditions_condition",
         "conditions_rule",
         "conditions_match",
@@ -238,6 +242,10 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
         "results_narrativesnippet",
         "results_orderfile",
         "results_orderfilerevision",
+        "results_necropsycase",
+        "results_casesummary",
+        "results_casedisposition",
+        "results_caseapproval",
     }
     refused_counts = {name: n for name, n in expected_counts.items() if name not in reversed_first}
     expected_counts |= EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY

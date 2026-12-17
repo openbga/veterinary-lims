@@ -116,6 +116,10 @@
         {
           "label": "Reason for change",
           "description": "Edit only, required. Kept with the change in the test's history, and with the revision the change freezes. Saving without it is refused with A reason is required. Adding a component asks for none."
+        },
+        {
+          "label": "Text for a necropsy case",
+          "description": "For a test that can record a case, allow the BODY specimen type and use one Text component. Give it a clear name such as Gross findings. The entrant records the case before ordinary results."
         }
       ]
     },
@@ -207,6 +211,8 @@
     "catalog/tests/test_calculations.py",
     "results/calculations.py",
     "catalog/tests/test_culture_lists.py",
-    "results/signout.py"
+    "results/signout.py",
+    "results/case_selectors.py",
+    "results/cases.py"
   ]
 }

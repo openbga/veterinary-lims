@@ -55,6 +55,10 @@ ORDER_FILES = ("results", "0010_order_images")
 PRINT_IMAGES = ("reports", "0008_order_images")
 # And another joins the order images item to that merge.
 IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
+CASES = ("results", "0011_necropsy_cases")
+CASE_REPORTS = ("reports", "0009_necropsy_cases")
+# And another joins the necropsy cases item to that merge.
+CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 ADD_ONS = ("reports", "0005_add_on_tests")
 SUBMISSIONS = ("submissions", "0001_initial")
 FORMS = ("accessions", "0057_official_forms")
@@ -103,6 +107,10 @@ UPGRADE_TABLES = {
     "results_narrativesnippet": 0,
     "results_orderfile": 0,
     "results_orderfilerevision": 0,
+    "results_necropsycase": 0,
+    "results_casesummary": 0,
+    "results_casedisposition": 0,
+    "results_caseapproval": 0,
     "accessions_addonrequest": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
@@ -173,6 +181,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             SIGNED_REPORTS,
             ORDER_FILES,
             PRINT_IMAGES,
+            CASES,
+            CASE_REPORTS,
         }
         & prior
     )
@@ -218,8 +228,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
     assert graph.leaf_nodes("accessions") == [ORDERS_MERGE]
-    assert graph.leaf_nodes("reports") == [IMAGES_MERGE]
-    assert graph.leaf_nodes("results") == [ORDER_FILES]
+    assert graph.leaf_nodes("reports") == [CASES_MERGE]
+    assert graph.leaf_nodes("results") == [CASES]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
     assert {parent.key for parent in graph.node_map[FINDINGS_MERGE].parents} == {
@@ -241,6 +251,11 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     assert {parent.key for parent in graph.node_map[IMAGES_MERGE].parents} == {
         PRINT_IMAGES,
         NARRATIVE_MERGE,
+    }
+    assert {parent.key for parent in graph.node_map[CASE_REPORTS].parents} == {PRINT_IMAGES, CASES}
+    assert {parent.key for parent in graph.node_map[CASES_MERGE].parents} == {
+        CASE_REPORTS,
+        IMAGES_MERGE,
     }
     assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
     assert len(leaves) == len({app for app, _ in leaves})
@@ -286,6 +301,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             ORDER_FILES,
             PRINT_IMAGES,
             IMAGES_MERGE,
+            CASES,
+            CASE_REPORTS,
+            CASES_MERGE,
             RETENTION,
             RETENTION_LEAF,
             SUBMISSIONS,

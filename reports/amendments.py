@@ -44,6 +44,7 @@ from results.review_selectors import reviewed_by
 from results.services import rejudge_locked
 from results.values import storable
 
+from . import case_records
 from .add_ons import new_add_ons
 from .content import DECIDED, content_sha256, instant, person, printed_result, read_accession
 from .models import (
@@ -61,6 +62,7 @@ STALE = "This report or accession changed. Reopen the amendment form and check t
 EMPTY = "Select a released result to correct or change a report detail."
 NOT_ELIGIBLE = "Choose results reported as reviewed in the version being amended."
 WAITING = "Correct, complete and independently review every reopened order before release."
+SUMMARY_WAITING = "Correct each selected case summary and have it signed again."
 NOT_OPEN = "This amendment is no longer open. Check the reports of this accession."
 CORRECTED = (
     "Something was corrected under this amendment. Complete, review and release it instead "
@@ -139,6 +141,7 @@ class Proposal(NamedTuple):
     candidates: dict  # result ID to Candidate
     orders: list
     claim: str
+    case_summaries: dict
 
 
 def _current(accession_id):
@@ -193,6 +196,10 @@ def selected_orders(instruction):
         order = target.reported.order
         orders.setdefault(order.pk, order)
         selected[order.pk].add(target.original.result.component_id)
+    if instruction.case_summaries:
+        for pk, summary in case_records.candidates(instruction.base.accession_id).items():
+            if pk in instruction.case_summaries:
+                yield summary.case.order, "Case summary"
     for order_id, order in orders.items():
         codes = [
             c.code
@@ -348,6 +355,7 @@ def proposal(accession_id, *, locked=None):
         order.specimen = specimens[order.specimen_id]
         order.accession = accession
     candidates = _eligible(orders, base)
+    case_summaries = case_records.candidates(accession.pk)
     claim = content_sha256(
         {
             "accession": [accession.pk, accession.revision, base.pk],
@@ -363,13 +371,23 @@ def proposal(accession_id, *, locked=None):
             ],
             "specimens": [[s.pk, s.revision] for s in specimens.values()],
             "orders": [[o.pk, o.revision] for o in orders],
+            "case_summaries": sorted(case_summaries),
             "lines": [
                 [pk, c.original.pk, c.reported.pk, c.reported.review_id]
                 for pk, c in candidates.items()
             ],
         }
     )
-    return Proposal(accession, base, subjects, list(specimens.values()), candidates, orders, claim)
+    return Proposal(
+        accession,
+        base,
+        subjects,
+        list(specimens.values()),
+        candidates,
+        orders,
+        claim,
+        case_summaries,
+    )
 
 
 def _hold_animals(accession, changes):
@@ -668,7 +686,11 @@ def _apply(page, proposed, selected, rejudge, instruction, actor):
             lines.append((order, line.original.result, line.component))
     AmendmentTarget.objects.bulk_create(targets)
     _save_details(page, proposed, instruction, actor)
-    if not selected and not _changed_in_print(page, instruction.details):
+    if (
+        not selected
+        and not instruction.case_summaries
+        and not _changed_in_print(page, instruction.details)
+    ):
         raise ValidationError("These details match the released report. Choose a change to print.")
     for order in orders.values():
         previous = {"status": order.status, "revision": order.revision}
@@ -700,6 +722,7 @@ def open_amendment(
     shown,
     reason,
     results=(),
+    case_summaries=(),
     details=None,
     animals=None,
     premises_shown=None,
@@ -741,9 +764,10 @@ def open_amendment(
         if selected - page.candidates.keys():
             raise ValidationError(NOT_ELIGIBLE)
         selected = _expanded_selection(page, selected)
+        summaries = case_records.selected(page, case_summaries)
         before = {order.pk: order_judgement_inputs(order) for order in page.orders}
         changes = _prepare_details(page, proposed, animals)
-        if not selected and not changes:
+        if not selected and not changes and not summaries:
             raise ValidationError(EMPTY)
         rejudge = _affected(page, selected, before, proposed)
         instruction = Amendment.objects.create(
@@ -753,6 +777,7 @@ def open_amendment(
             reason=reason,
             details=changes,
             target_count=len(selected),
+            case_summaries=summaries,
         )
         _apply(page, proposed, selected, rejudge, instruction, current)
         record_event(
@@ -764,6 +789,7 @@ def open_amendment(
                 "report": page.base.code,
                 "results": sorted(selected),
                 "details": list(changes),
+                **({"case_summaries": summaries} if summaries else {}),
             },
             reason=reason,
         )
@@ -771,11 +797,12 @@ def open_amendment(
 
 
 def withdrawal_refusal(instruction):
-    """Why the open `instruction` cannot be withdrawn now, or None. A detail named at opening
-    or any new revision of a selected result is a correction, which only a release closes.
-    Read in one snapshot, or under the accession lock as withdraw_amendment does.
+    """Why the open `instruction` cannot be withdrawn now, or None. A detail named at opening,
+    any new revision of a selected result or a new entry of a named case summary is a
+    correction, which only a release closes. Read in one snapshot, or under the accession lock
+    as withdraw_amendment does.
     """
-    if instruction.details:
+    if instruction.details or case_records.summaries_corrected(instruction):
         return CORRECTED
     targets = list(
         AmendmentTarget.objects.filter(amendment=instruction).select_related(
@@ -898,7 +925,8 @@ def summary(instruction, reported, current):
     base = json.loads(
         ReportVersion.objects.filter(pk=instruction.base_id).values_list("content", flat=True)[0]
     )
-    changes = _detail_labels(instruction, animals, base, current)
+    summary_changes, summaries_ready = case_records.summary_changes(instruction)
+    changes = [*_detail_labels(instruction, animals, base, current), *summary_changes]
     reviews = {order_id: review_id for order_id, _, review_id in reported}
     corrected = set()
     selected = set()
@@ -937,5 +965,11 @@ def summary(instruction, reported, current):
         "reason": instruction.reason,
         "changes": changes,
         "results": targets,
+        **({"case_summaries": instruction.case_summaries} if instruction.case_summaries else {}),
         "reviews": [[pk, reviews[pk]] for pk in sorted(reviews)],
-    }, (selected == corrected and bool(changes) and len(targets) == instruction.target_count)
+    }, (
+        summaries_ready
+        and selected == corrected
+        and bool(changes)
+        and len(targets) == instruction.target_count
+    )

@@ -19,7 +19,7 @@
     {
       "title": "Approve a narrative order",
       "steps": [
-        "Check every narrative section and report choice, the other results and the pictures and captions that will print.",
+        "Check the supplied gross findings on a case or each narrative section and report choice. Review the other results, pictures and captions.",
         "Choose [[Sign out and approve]]. Enter [[Your password]] again.",
         "If your account has an authenticator app, also enter a code in [[Authenticator or recovery code]].",
         "Leave [[Reason for returning]] empty and select [[Save review]]."
@@ -130,6 +130,10 @@
         {
           "label": "Authenticator or recovery code",
           "description": "Shown when your account has an authenticator app. Required with your password each time you sign out. Enter the current code from the app, or an unused recovery code, which is then used up. A refused password leaves the code unused. If an app is added while the page is open, the page asks for a code: enter it and sign out again. Signing out does not confirm your identity for any other change. Leave it empty when returning an order."
+        },
+        {
+          "label": "Gross findings",
+          "description": "A case order needs the same independent pathologist sign-out as a narrative. Signing here lets the findings appear on a preliminary report. The summary has its own signature on the case page."
         }
       ]
     },
@@ -206,6 +210,8 @@
     "core/signoffs.py",
     "results/templates/results/_signout.html",
     "results/templates/results/_narrative.html",
-    "results/order_images.py"
+    "results/order_images.py",
+    "results/case_selectors.py",
+    "results/cases.py"
   ]
 }

@@ -78,6 +78,10 @@ def pending_summary(content):
         for line in test.get("lines", ())
     ):
         reasons.append("A reviewed finding has a pending identification.")
+    if any(
+        "case" in test and not test["case"]["summary"] for _, test in tests_in(content, "reviewed")
+    ):
+        reasons.append("A case summary is awaiting pathologist sign-out.")
     return " ".join(reasons)
 
 
@@ -112,6 +116,10 @@ def shown(content):
                     **test,
                     "lines": lines,
                     "reviewed": moment(test.get("reviewed_at")),
+                    "summary_signed": moment(
+                        (test.get("case", {}).get("summary") or {}).get("signed_at")
+                    ),
+                    "first_recorded": moment(test.get("case", {}).get("first_recorded_at")),
                     "panel_shown": panel_of(test),
                 }
             )

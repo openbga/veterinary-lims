@@ -18,6 +18,7 @@ Context from reports.views.amend: form, base, accession, crumbs, cancel_url.
   <fieldset class="vr-form-section">
     <legend>Amendment to report <span class="vr-id">{{ base.code }}</span></legend>
     {{ form.reason.as_field_group }}
+    {% if form.case_summaries %}{{ form.case_summaries.as_field_group }}{% endif %}
     {% if form.page.candidates %}
       {{ form.results.as_field_group }}
       <p class="vr-muted">To correct the report images or captions on an order, select a result on that order. You can leave its value unchanged.</p>
