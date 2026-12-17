@@ -63,6 +63,8 @@ CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # The pathology assignments item builds on the necropsy cases.
 PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 ADD_ONS = ("reports", "0005_add_on_tests")
+BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
 DELIVERIES = ("reports", "0006_report_recipients")
 # An empty merge migration joins the report recipients item to the necropsy cases merge.
 DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
@@ -125,6 +127,16 @@ UPGRADE_TABLES = {
     "referrals_referral": 0,
     "referrals_resultsource": 0,
     "referrals_reviewsource": 0,
+    "billing_assignedprice": 0,
+    "billing_charge": 0,
+    "billing_chargeorder": 0,
+    "billing_invoice": 0,
+    "billing_invoiceline": 0,
+    "billing_payerchange": 0,
+    "billing_price": 0,
+    "billing_pricelist": 0,
+    "billing_readiness": 0,
+    "billing_reversal": 0,
     **EMPTY_DELIVERY_TABLES,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
@@ -198,6 +210,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASES,
             CASE_REPORTS,
             PATHOLOGY_ASSIGNMENTS,
+            BILLING,
+            INVOICES,
             REFERRALS,
             DELIVERIES,
         }
@@ -316,19 +330,22 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             ACCESSIONS_LEAF,
             ORDERS,
             ORDERS_MERGE,
+            # Billing's leaf sorts before the catalog's and needs the add-on tests item.
+            JOBS,
+            NOTICES,
+            REPORTS,
+            ADD_ONS,
+            BILLING,
+            INVOICES,
             *LATER_CATALOG,
             CUSTODY,  # Ruled (34): custody follows the index.
-            JOBS,
             *LATER_RESULTS,
             SIGN_OUT,
             ORDER_FILES,
-            NOTICES,
-            REPORTS,
             INPUTS,
             REPORT_FINDINGS,
             SIGNED_REPORTS,
             PRINT_IMAGES,
-            ADD_ONS,
             REFERRALS,  # after the reports wrappers of its correction rule
             REPORT_FORMS,
             REPORTS_MERGE,

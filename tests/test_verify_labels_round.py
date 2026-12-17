@@ -31,8 +31,9 @@ def test_adoption_matches_archive_and_every_changed_hunk_carries_a_ruling(part):
     # Ruled (26, reports): the same test, also seeded without the reports example.
     # Ruled (26, submission requests): the same test, also scoped away from submissions.
     # Ruled (34): the same test, also scoped away from the custody app.
+    # Ruled (26, billing): the same test, also seeded without the billing app.
     scoped_upgrade = part == "upgrade" and hashlib.sha256(new).hexdigest() == (
-        "16f4e37429853d21618498130eaf5722cb50a2d8095ea1d9d5351461ccfc2512"
+        "61671077b35df047228eb41b12290ee468ec9bcf94e8e6d971fdc7569aa5c1a1"
     )
     unmarked = [
         "\n".join(hunk)

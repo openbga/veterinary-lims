@@ -59,6 +59,19 @@ STAFF = [
     "/accessions/orders/{order}/",
     "/accessions/orders/{order}/cancel/",
     "/referrals/",
+    "/billing/prices/",
+    "/billing/prices/new/",
+    "/billing/prices/{price_list}/",
+    "/billing/charges/",
+    "/billing/charges/{bill}/",
+    "/billing/charges/{bill}/new/",
+    "/billing/charges/{bill}/{line}/price/",
+    "/billing/invoices/",
+    "/billing/invoices/new/",
+    "/billing/invoices/{invoice}/",
+    "/billing/invoices/{invoice}/credit/",
+    "/billing/invoices/{note}/",
+    "{invoice_preview}",
     "/referrals/{received}/",
     "/referrals/{unshipped}/",
     "/referrals/{order}/refer/",
@@ -217,6 +230,7 @@ PORTAL = {
         "/portal/accessions/{portal_accession}/",
     ],
     "demo_client_farm": ["/portal/", "/portal/accessions/"],
+    "demo_client_invoices": ["/portal/", "/portal/invoices/"],
 }
 # Pages of an account that holds the capability to review and release results (the admin role
 # does not): the release page of the accession the demonstration leaves reviewed and unreleased.
@@ -276,8 +290,12 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     clinic = Client.objects.get(account_number="EXCAH").pk
     accession = Accession.objects.filter(status="received").order_by("number").first().pk
     specimen = Specimen.objects.get(decision=Decision.PENDING).pk
+    from billing_examples import billing_examples
+    from portal_invoice_examples import portal_invoice_examples
     from referral_examples import referral_examples
 
+    price_list, bill, line = billing_examples()
+    example = portal_invoice_examples(demo.password)
     laboratory, unshipped, received = referral_examples()
     order = (
         OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
@@ -353,6 +371,12 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 unshipped=unshipped,
                 received=received,
                 laboratory=laboratory,
+                price_list=price_list,
+                bill=bill,
+                line=line,
+                invoice=example.invoice.pk,
+                note=example.note.pk,
+                invoice_preview=example.preview_url,
                 orderable=orderable,
                 derived_accession=derived.accession_id,
                 derived=derived.pk,
@@ -423,6 +447,10 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 LISTS = [
     "/reports/deliveries/",
     "/submissions/",
+    "/portal/invoices/",
+    "/billing/invoices/",
+    "/billing/charges/",
+    "/billing/prices/",
     "/referrals/",
     "/referrals/laboratories/",
     "/clients/",
@@ -520,8 +548,13 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     """Owner requirement: on a phone the rows come first. The toolbar and the sort row collapse
     behind one "Filter and sort" button that opens a bottom sheet holding the whole toolbar and
     the sort links."""
+    from billing_examples import billing_examples
+    from portal_invoice_examples import portal_invoice_examples
+
     from reports.tests.delivery_examples import pending_delivery
 
+    billing_examples()
+    portal_invoice_examples(demo.password)
     post_announcement()
     pending_delivery()
     page.set_viewport_size(phone)
@@ -532,7 +565,7 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     worklist_section = Section.objects.get(code="CLINPATH").pk
     for url in LISTS:
         url = url.format(worklist_section=worklist_section)
-        account = "demo_admin"
+        account = "demo_client_invoices" if url == "/portal/invoices/" else "demo_admin"
         if account != signed_in:
             page.context.clear_cookies()
             sign_in(page, account, demo.password)

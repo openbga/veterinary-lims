@@ -195,6 +195,18 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
         assert EMPTY_RETENTION.items() <= table_counts().items()
         # Ruled (34): legal cases and signed transfers depend on accessions.
         specimen_tables |= {"custody_legalcase", "custody_custodyevent"}
+        billing_tables = {
+            "billing_assignedprice",
+            "billing_charge",
+            "billing_chargeorder",
+            "billing_invoice",
+            "billing_invoiceline",
+            "billing_payerchange",
+            "billing_price",
+            "billing_pricelist",
+            "billing_readiness",
+            "billing_reversal",
+        }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",
@@ -210,6 +222,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             | turnaround_tables
             | report_tables
             | referral_tables
+            | billing_tables
         )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)

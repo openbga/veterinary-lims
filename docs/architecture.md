@@ -35,6 +35,7 @@ what exists.
 | `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
 | `retention` | Local retention class versions and reviews, specimen location references and past disposal entries. The Technologist dashboard uses the specimen retention list’s dates and filters. |
 | `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
+| `billing` | Published prices, accession charges, payer and adjustment history, the final report supporting readiness, issued invoices and credit notes |
 | `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`), what an assistant may ask (`assistants/registry.py`) and the look-ups, each field declared with its class (`assistants/schema.py`, `assistants/lookups.py`), each person's connections and the administrators' activity list |
@@ -1557,6 +1558,75 @@ the entrant to recheck every saved line. The release freezes the name from the a
 review. An amendment can correct the attribution alone. Earlier source records, reviews
 and PDF versions stay intact. The guarded migration refuses reversal once a laboratory
 or referral has been recorded.
+
+## Price lists and accession charges
+
+The first publication fixes one currency. Each numbered publication replaces the whole
+list from its effective laboratory day. For the same day, the highest number wins.
+Publishing holds a conflicting lock on the price list table while order placement takes
+a shared lock before reading the clock. This works even before the first publication.
+PostgreSQL checks raw numeric values before rounding could hide a third decimal place.
+
+The billing app registers callbacks with the order, accession and report services. They
+write under the clinical action’s existing accession lock, in its transaction. An order
+without a price still records a line. A panel line links every original member. A price
+decision, payer correction, reversal or readiness decision adds a record. Billing
+and Administrator can read the amounts on staff pages. Other roles authorize their own clinical actions
+without receiving prices in the response, report, notification or clinical audit entry.
+
+`billing.selectors.ready_charges(actor)` returns eligible lines once each, including
+their charge IDs, current `bill_to_id`, `signed_amount`, `currency_code` and `ready_at`.
+Credits are negative. A priced line becomes ready once, on the first qualifying final.
+Assigning a price later uses the latest final that covers the order, with readiness
+dated at assignment. Later amendments and add-ons preserve existing readiness.
+New orders require their own coverage in a final.
+
+Apply migrations before enabling new writers. Drain earlier order writers during the
+changeover because only the new application records charges. Existing orders keep their
+history and acquire no retrospective prices. A missing billing table is an installation
+error and rolls back the action. The migration refuses reversal once financial records
+or their history exist.
+
+### Issued invoices and credit notes
+
+An invoice covers all unissued charges for one payer whose readiness falls on the selected
+laboratory days. Preview reserves nothing. Issue compares the signed selection after holding
+the actor, laboratory, payer and matching accessions. The database serializes issue with
+readiness, payer changes and reversals for that payer, including work on other accessions.
+Each document series takes its next number in the issuing transaction. A credit holds the
+original invoice while checking cumulative line amounts and the net invoice total.
+
+The database keeps the parties, dates, issuing name, original charge links, signed amounts
+and exact PDF with its SHA-256. The download reads those bytes and records file access.
+A credit note copies the original parties even after a rename. A later payer change leaves
+issued work alone. An older writer trying to move issued work fails the transaction.
+
+In the portal, the payer on the issued copy determines ownership even when a different
+organization submitted the work or later takes over billing. The portal checks the active
+account, organization, whole-organization grant and linked active Billing contact in the
+same reading as the documents. A site grant cannot open a PDF covering multiple sites.
+The home count and list use the same per-account File access history. Only a served PDF
+counts, with no age limit. The portal sends the stored bytes through the same private file
+response and access recording as the staff download.
+
+Apply billing migration 0002 before enabling issue. It creates no retrospective documents.
+Drain old billing writers before first issue. A code rollback leaves the migration in place.
+Older billing screens can show invoiced work as ready. Restore the current version before
+resuming billing. Reversal is refused while issued documents or their history exist.
+
+The accounting CSV selects by the stored laboratory issue date. The export reads the current
+staff role and the frozen document lines in one PostgreSQL snapshot. It reads neither the PDFs
+nor current payer details. The private attachment carries one access record per included document
+and one period audit event with the dates and document and line counts, including for an empty
+export. The response is sent once its history is recorded. [CSV format](accounting-csv.md)
+
+### Billing dashboard
+
+The dashboard reads the same filtered queries as its Charges, Accessions, Client
+organizations and Invoices links in one snapshot. The Billing role gates the financial
+figures and both financial filters on shared staff lists. Ready lines use the effective
+payer and its current contact responsibilities. The issue figures use each document's
+stored issue date and signed total.
 
 ## Turnaround
 

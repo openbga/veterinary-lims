@@ -166,7 +166,7 @@ def seed_previous_release(target, monkeypatch):
         else:
             previous.setattr(order_seed, "Specimen", historical_specimen)
             previous.setattr(order_seed, "seed_order", add_order)
-        with modify_settings(INSTALLED_APPS={"remove": ["referrals"]}):
+        with modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}):
             seed_demo()
     assert historical_specimen.objects.count() == 9
     return historical_specimen
@@ -313,7 +313,7 @@ def test_installing_rules_keeps_valid_orders_and_history_written_with_only_the_t
     with (
         order_panel_column(),
         monkeypatch.context() as previous,
-        modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+        modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
     ):
         previous.setattr(OrderedTest.objects, "get_queryset", orders_at_0006.all)
         previous.setattr(Accession, "objects", Accession.objects.only(*BEFORE_FIELDS))

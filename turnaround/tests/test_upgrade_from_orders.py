@@ -6,6 +6,7 @@ import pytest
 from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions.days import laboratory_date
@@ -35,7 +36,10 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
     try:
         # Ruled (26): an order release has neither turnaround nor results (a later item).
         MigrationExecutor(connection).migrate([("turnaround", None), ("results", None)])
-        with monkeypatch.context() as previous:
+        with (
+            monkeypatch.context() as previous,
+            modify_settings(INSTALLED_APPS={"remove": "billing"}),
+        ):
             previous.setattr(
                 seeding,
                 "SEED_APPS",
@@ -78,7 +82,8 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
         assert not any(rows(Completion, Holiday, Target, WorkingWeek).values())
         historical_order.update(status=OrderStatus.REVIEWED)
         assert not Completion.objects.filter(order=historical).exists()
-        call_command("seed_demo", verbosity=0, stdout=StringIO())
+        with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+            call_command("seed_demo", verbosity=0, stdout=StringIO())
         supervisor = User.objects.get(username="demo_supervisor")
         counts = monthly_counts(supervisor, laboratory_date(historical.accession.received_at))
         chemistry = next(row for row in counts if row["test_code"] == "CHEM")

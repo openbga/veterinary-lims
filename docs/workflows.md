@@ -26,7 +26,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Enters results, keeps personal text snippets and, with the review capability, signs out narratives, gross findings and case summaries entered by others. |
-| Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Billing | `billing` | Publishes price lists, checks charges, records prices, manual charges and credits, and issues invoices and credit notes. Downloads accounting CSVs. Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -659,6 +659,15 @@ Supervisors and administrators can open **Matches without a notification** under
 The count includes overdue matches. **Overdue** opens just those past the laboratory's target.
 The oldest review is the earliest matching review still waiting for a notification record.
 
+Billing staff start with **Ready to invoice**. Select the **Charge lines** count to see unissued
+lines that a final report made ready, or the **Bill-to organizations** count to see their current
+payers. Check **Final with no charges** for accessions first finalized on or after the first price
+list's effective date with no recorded charge except credits. Earlier work predates billing and
+is not counted. Under **At risk**, open ready charges for inactive payers or
+payers without an active contact who has the Billing responsibility. **Issued invoices and
+credit notes** shows counts and signed amounts by type for this month through today and the
+previous whole month. The months use the laboratory's local issue dates.
+
 ## Monthly laboratory indicators
 
 As a supervisor or administrator, open **Laboratory indicators** from the supervisor dashboard.
@@ -1026,6 +1035,72 @@ also shows who recorded it and when. A supervisor can **Correct location** or **
 disposal entry** with a reason. Withdrawing an incorrect entry preserves it and shows the
 current schedule again if it still applies. No entry deletes a specimen or report.
 
+## Price lists and charges
+
+Only Billing staff and administrators can use these pages. Ordering and releasing reports
+still require the usual roles and capabilities.
+
+1. In **Price lists**, choose **New price list**. Check the local effective date. Enter the
+   laboratory’s three-letter currency code carefully. Publishing the first list fixes it.
+2. Enter amounts with up to two decimal places. Use zero for no charge. Leave a test or panel
+   blank to flag new orders for pricing. A blank accession fee or STAT surcharge omits it.
+   Enter each named fee on its own line, for example `Example courier = 4.50`.
+3. Choose **Publish price list**. Each publication replaces the whole list for new orders on
+   its effective date until another takes effect. The latest publication wins for the same
+   date. New forms start with the last publication, which may have a future date. Check all
+   amounts and give a reason for a revision. Earlier orders keep their original prices.
+   When a later-dated list is already published, the form and the confirmation say when it
+   takes effect. A list dated earlier applies to new orders only until then.
+4. Open **Charges** and choose **Missing price**. Open an accession and choose **Assign price**
+   on the line. Supply the amount and reason. An unpriced order can proceed through release.
+   An older order placed before this feature was installed has no automatic line.
+5. For a named fee, manual charge or credit, use **Accession charges** on the accession, then
+   **Add charge or credit**. Give a reason. A named fee takes its current price. For other
+   lines enter a description and amount. Enter credits as positive amounts to subtract. A
+   credit cannot exceed the accession’s priced total.
+   To change the organization, ask Client services to correct **Bill to** on the accession.
+   The change applies to active, unissued lines. Prices stay fixed and history keeps earlier assignments.
+
+A panel has one charge until its last member is cancelled. A single cancellation reverses
+that test’s charge. The first active order and first active STAT order determine the optional
+fees. Cancelling the last eligible order reverses the corresponding fee. Cancelling the
+accession reverses all active lines. Referrals and add-ons carry no separate surcharge.
+
+**Ready to invoice** means a final report covers the work, including an amended final.
+A preliminary release leaves new charges waiting. A later add-on leaves earlier ready lines
+alone. A manual entry on a completed accession or a price supplied after its covering final
+becomes ready when recorded.
+
+## Invoices and credit notes
+
+1. In **Invoices**, choose **New invoice**. Select the bill-to organization and the first and
+   last laboratory days when charges became ready. Both dates count. The last day can be today
+   at the latest.
+2. Choose **Preview invoice**. Check the laboratory, payer, period and every line. The preview
+   includes zero prices and subtracts manual credits. Missing prices stay in **Charges**.
+   You can issue a zero total. A negative total is refused: include the charges the credits
+   offset, or issue a credit note from the invoice that billed the work.
+3. Choose **Issue invoice** to keep the numbered document and PDF. If the set of charges or
+   the parties changed, preview again. Overlapping periods pick up only unissued lines.
+4. Open an invoice number to **Download PDF**. Each download leaves an access record.
+   Eligible billing contacts can also [download the issued PDF](#download-invoices-and-credit-notes)
+   in the portal. Issue sends no email. The laboratory handles payments and statements separately.
+5. To reduce an issued amount, open the invoice and select **Issue credit note**. Enter a
+   positive amount for each affected line and give a reason suitable for printing. Leave
+   unaffected lines blank. The note can cover part or all of the amount left on each line,
+   up to the invoice total after manual credits and earlier notes. An invoice at zero or
+   below takes no further credit. The note has its own number and PDF. The original never changes.
+
+## Accounting export
+
+1. In **Invoices**, choose **Export accounting CSV**.
+2. Enter **Issued from** and **Issued through** and choose **Check period**. Both laboratory
+   issue dates count. The CSV includes all payers in those dates.
+3. Choose **Download CSV**. The file has one row per issued invoice or credit note line. For
+   an empty period, it contains the column headers. The download leaves an audit record.
+
+See the [accounting CSV columns](accounting-csv.md) for import and reconciliation.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
@@ -1084,6 +1159,26 @@ The list and home counts also include versions shared with your organization thr
 The submitter’s reference, dates, animals and status come from the latest version shared with
 you. A change of access takes effect on the next request, including for a download link already
 open.
+
+## Download invoices and credit notes
+
+For staff setting up access, check **Billing** under the contact's **Responsibilities**.
+On the organization's page choose **Set access** for the account. Select that person as
+**Linked contact** and choose **The whole organization**. The organization, account and
+contact must all be active. The contact's **Sites served** describe their work. An account
+limited to **Listed sites only** cannot open a document that may cover multiple sites.
+
+1. On **Home**, choose **New invoices** to find invoices and credit notes this account has
+   never downloaded, including older ones. Choose **Invoices** to see all documents issued
+   to your organization as payer, even when another organization submitted the work.
+2. Search by document number. An invoice number also finds its credit notes. Use **Type**
+   to choose only invoices or only credit notes. Under **More filters**, set either or
+   both issue dates. Select **Apply**.
+3. Select a document number to download its original PDF. Each download leaves an access
+   record. Refresh the page to see the updated count. Another account's count stays the same.
+
+The invoice keeps its issued total. A later credit note has its own PDF and negative amount.
+Contact the laboratory about payment or a correction.
 
 ## Report emails
 
@@ -1263,6 +1358,8 @@ current, each reopened order is reviewed again as reported, and the withdrawal i
 
 #### 8. Later staff journeys
 
+Billing staff and administrators can [export the month's invoices and credit notes](#accounting-export).
+
 **Planned**, each in the roadmap item named:
 
 | Journey | Roadmap item |
@@ -1270,7 +1367,6 @@ current, each reopened order is reviewed again as reported, and the withdrawal i
 | Record susceptibility results | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 
 ### Clients
 
@@ -1282,7 +1378,10 @@ Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 Built. See [Report emails](#report-emails).
 
-#### 11. Later client journeys
+#### 11. Download an invoice
+
+See [Download invoices and credit notes](#download-invoices-and-credit-notes).
+
+#### 12. Later client journeys
 
 [Submit a request](#submit-a-request) and print its requisition.
-Reading and downloading [invoices](roadmap.md#invoices-in-the-client-portal) is planned.

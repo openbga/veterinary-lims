@@ -71,8 +71,9 @@ across the laboratory and follow each count to its records. A scheduled count pr
 closed month. Counting it again requires a reason and keeps the earlier figures.
 The Administrator and Laboratory supervisor dashboards both show **Matches without a
 notification**, the overdue portion and the oldest matching review.
-The other roles' dashboards are **Planned** in
-their own roadmap items, and show announcements and recently added organizations until then.
+The Billing dashboard shows ready charges, final reports with no charges and ready charges
+whose payer has no active Billing contact or is inactive. It also shows the count and signed
+amount of invoices and credit notes for this month to date and the previous calendar month.
 
 | Role | Work |
 | --- | --- |
@@ -81,8 +82,8 @@ their own roadmap items, and show announcements and recently added organizations
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access, manages report recipients and records manual deliveries. Records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
-| Billing | Planned: keeps price lists, charges and invoices |
-| Client portal account | Submits requests, prints requisitions and reads its organization’s work and the report versions shared with it within its portal access. Invoices are planned. |
+| Billing | Publishes price lists, checks charges, assigns missing prices, records manual charges and credits, and issues invoices and credit notes. |
+| Client portal account | Submits requests, prints requisitions and reads its organization’s work and the report versions shared with it within its portal access. Linked Billing contacts with whole-organization access can download issued invoices and credit notes. |
 
 ## Capabilities
 
@@ -140,8 +141,11 @@ can still read its own requests for its current organization. Other requests of 
 need access to the whole organization or to the request's active site. Receiving a request opens
 one accession. Access to that accession is checked separately.
 
-**Planned.** Billing contacts see their organization's issued invoices
-([Invoices in the client portal](roadmap.md#invoices-in-the-client-portal)).
+A portal account with whole-organization access linked to an active contact there with Billing
+responsibility can download [invoices and credit notes](roadmap.md#invoices-in-the-client-portal)
+issued to its organization as payer. The organization must be active. A single PDF can cover
+several sites. Listed-site access cannot open it. **New invoices** counts all issued copies
+this account has yet to download.
 
 ## Entities and relationships
 
@@ -181,12 +185,15 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Ordered test | Specimen, test and the test revision ordered, priority, who asked, reason when ordered outside the catalog's rule, status, entrant, reviewer, cancellation reason | Built. Status: ordered, in progress, complete, reviewed, cancelled; ordering sets ordered, the first result in progress, the entrant's completion complete, the reviewer's acceptance reviewed (a return puts it back in progress), and cancelling cancelled, before any result. Each completion and each review keeps who and when. One order of a test per specimen that is not cancelled; never deleted |
 | Turnaround | Working weekdays, named holidays, numeric business-day target per test code, first completion time | Built. All staff see overdue and due-today work by section. The monthly report groups orders by test and local month of receipt. Supervisors and administrators keep the calendar and targets with a history of changes. |
 | Result | Ordered test, component, value as typed, qualifier, choice or text, titre reciprocal and interpretation, calculation and its input revisions, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
+| Price list | Effective date, currency, test and panel prices, automatic and named fees | Built. Each publication is a complete revision. No prices are supplied at setup. |
+| Charge | Accession, original payer, item, source price, amount, orders and covering final report | Built. Payer corrections, assigned prices, reversals and readiness keep the original line and their own history. |
+| Invoice or credit note | Number, laboratory, payer, readiness period, charge lines, signed total, currency, issuer, issue time, PDF and checksum | Built. A credit note identifies its original invoice and lines and explains the correction. Issued documents never change. |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built. The database keeps every released version unchanged, numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
 ## Identifiers
 
-Accession, animal and specimen numbers are built; the others are **Planned** with the items that use them.
+The laboratory can use these identifiers today.
 
 | Identifier | Form | Rule |
 | --- | --- | --- |
@@ -195,7 +202,8 @@ Accession, animal and specimen numbers are built; the others are **Planned** wit
 | Report version number | `26-000123-R1`, `26-000123-R2` | One sequence per accession across preliminary, final and amended versions |
 | Animal number | `AN-000123` | Built. The laboratory's own, given when the animal is recorded and never reused; the animal's other identifiers sit beside it |
 | Identifier from another system | As the other system writes it, without surrounding spaces, with that system and scheme | Built. Never parsed or reformatted; one record of each kind per system and value at a time; the laboratory's own numbers stay the records' identifiers |
-| Invoice number | `INV-000123` | Given at issue |
+| Invoice number | `INV-000123` | Given at issue, numbered consecutively |
+| Credit note number | `CN-000123` | Given at issue in a separate sequence |
 
 The format is an [open decision](roadmap.md#open-decisions) with this default.
 
@@ -410,6 +418,19 @@ address also serves the submitter. For an amendment the message says the report 
 and omits the reason. It adds no results, animal names, owner names or report attachment
 ([open decision](roadmap.md#open-decisions) 5).
 
+## Prices and charges
+
+Among staff, only Billing and administrators see amounts. One published currency applies throughout
+the laboratory. A zero price is explicit. A missing price waits for a decision and leaves
+clinical work open. Referral and add-on orders use ordinary pricing. A final report, including
+an amended final, makes each priced line ready once. Later work waits for its own final.
+An [invoice](roadmap.md#invoices) gathers every unissued charge ready for its payer during
+the chosen laboratory days. A payer correction affects only unissued work. A credit note can
+reduce an issued line up to the remaining amount on that line and the invoice. The original
+PDF stays available. Billing staff and administrators can [export issued documents](accounting-csv.md)
+by laboratory issue date. Each row preserves the original payer and source references, currency
+and signed line amount.
+
 ## Record keeping, audit and history
 
 Every change is an audit event with the person, the time and the request identifier.
@@ -522,10 +543,10 @@ Each requirement below is built by exactly one roadmap item.
 | 32 | Many animals on one accession | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | 33 | Pooled specimens | [Pooled specimens](roadmap.md#pooled-specimens) |
 | 34 | Referral to another laboratory | Referral to another laboratory ([built](roadmap.md#built)) |
-| 35 | Price lists and charge lines | [Price lists and charges on accessions](roadmap.md#price-lists-and-charges-on-accessions) |
-| 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) |
-| 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
-| 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) |
+| 35 | Price lists and charge lines | Price lists and charges on accessions ([built](roadmap.md#built)) |
+| 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) ([built](roadmap.md#built)) |
+| 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) ([built](roadmap.md#built)) |
+| 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) ([built](roadmap.md#built)) |
 | 39 | Recipients besides the submitter and a delivery record | [Built](roadmap.md#report-recipients-and-the-delivery-record) |
 | 40 | Turnaround targets and overdue lists | Turnaround targets and overdue work ([built](roadmap.md#built)) |
 | 41 | A JSON and CSV copy of each report version | Machine-readable copy of each report version ([built](roadmap.md#built), [format](report-data-v1.md)) |

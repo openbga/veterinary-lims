@@ -94,6 +94,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Billing dashboard (2026-12-12, Dashboard)
+
+  Billing staff can open ready charges, missing charges and contact gaps from the dashboard and see monthly invoice and credit note totals. Missing charges count work first finalized from the first price list's effective date, and staff announcements show there as on other dashboards.
+
 - **Added:** Calculate results from two inputs (2026-12-12, Tests)
 
   Supervisors can set a formula and rounding rule. Saving either input recalculates the result
@@ -139,6 +143,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Download invoices in the client portal (2026-12-12, Invoices)
+
+  Linked Billing contacts with whole-organization access can download issued invoices and credit notes. Home counts copies still new to each account.
+
+- **Added:** Export issued invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff can download a CSV of invoices and credit notes by issue date, with one row per charge.
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
@@ -153,6 +165,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   and site assignments before enabling delivery. Set `PUBLIC_URL` to the portal's external HTTPS
   origin. Portal accounts start with report emails on and can turn them off in Preferences.
   The demonstration keeps report emails off.
+
+  </details>
+
+- **Added:** Issue invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff and administrators can issue numbered PDFs for ready charges and credit individual lines without changing the original invoice. An invoice period ends on the laboratory’s today at the latest, and a selection that totals below zero is refused in favour of a credit note.
+
+  <details><summary>Technical notes</summary>
+
+  Apply billing migration 0002 and drain older billing writers before first issue. The migration adds no retrospective invoices. Keep the schema on code rollback. Older billing screens can show issued work as ready. Resume billing on the current version. The migration refuses reversal once issued documents or their history exist.
 
   </details>
 
@@ -172,6 +194,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   Run `uv run python manage.py migrate` to add the append-only assignment and deadline history.
   Existing cases start unassigned. The preliminary report deadline starts unset.
+
+  </details>
+
+- **Added:** Price lists and accession charges (2026-12-12, Charges)
+
+  Billing can publish prices, find unpriced orders and see which charges a final report made ready to invoice. A credit cannot exceed the accession’s priced total, and the price list form names any later-dated list.
+
+  <details><summary>Technical notes</summary>
+
+  Run migrations before switching order and release traffic to the new application. The billing
+  tables start empty. Earlier orders keep their history without automatic charges. No prices are
+  supplied. The first price list sets the laboratory currency. To roll back the application,
+  keep the new tables. Reversing the migration is refused once billing history exists.
 
   </details>
 
@@ -1060,6 +1095,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Download report data and results (2026-12-12)
 
   Staff and clients can download a JSON copy or a results CSV for each released report version.
+
+- **Fixed:** Filter lists with JavaScript disabled (2026-12-12)
+
+  Search and all filters now appear above the list when JavaScript is disabled, including on phones.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 

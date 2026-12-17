@@ -343,10 +343,14 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.filter(decision="pending").first()
     reason = RejectionReason.objects.first()
+    from billing_examples import billing_examples
+    from invoice_examples import invoice_examples
     from referral_examples import referral_examples
 
     from accessions.order_models import OrderedTest
 
+    _, bill, line = billing_examples()
+    example = invoice_examples()
     laboratory, unshipped, received = referral_examples()
     order = (
         OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
@@ -398,6 +402,12 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         actor=actor, order_id=pending_case.pk, shown=opening_claim(actor, pending_case), gross=GROSS
     )
     paths = {
+        "billing:publish": reverse("billing:publish"),
+        "billing:add": reverse("billing:add", args=[bill]),
+        "billing:resolve": reverse("billing:resolve", args=[bill, line]),
+        "billing:new-invoice": reverse("billing:new-invoice"),
+        "billing:invoice-export": reverse("billing:invoice-export"),
+        "billing:credit": reverse("billing:credit", args=[example.invoice.pk]),
         "reports:recipient-add": reverse("reports:recipient-add", args=recipient_args[:1]),
         "reports:recipient-replace": reverse("reports:recipient-replace", args=recipient_args),
         "reports:recipient-revoke": reverse("reports:recipient-revoke", args=recipient_args),
