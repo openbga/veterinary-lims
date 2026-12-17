@@ -5,7 +5,7 @@
   ],
   "title": "Client portal home",
   "purpose": "Send and track your requests, check for new reports and find contact details.",
-  "summary": "Send a request, check which requests the laboratory has received and open new reports. See the details and contacts on file for your organization.",
+  "summary": "Send a request, check which requests the laboratory has received and open new reports. With billing access, check new invoices. See the details and contacts on file for your organization.",
   "tasks": [
     {
       "title": "Open your new reports",
@@ -14,15 +14,17 @@
       ]
     },
     {
-      "title": "Check your organization's details",
+      "title": "Download invoices and credit notes",
       "steps": [
-        "Read the [[Your organization]] panel for the name, email, phone and mailing address the laboratory has on file."
+        "If you have billing access, select [[New invoices]] to see documents this account has yet to download.",
+        "Select a number to download the PDF. Choose [[Invoices]] to find a copy you downloaded before."
       ]
     },
     {
-      "title": "Find who the laboratory deals with at your organization",
+      "title": "Check your organization’s details and contacts",
       "steps": [
-        "Read the [[Contacts on file]] panel for names, roles, emails and phone numbers."
+        "Read [[Your organization]] for the name, email, phone and mailing address.",
+        "Read [[Contacts on file]] for names, roles, emails and phone numbers."
       ]
     },
     {
@@ -41,10 +43,10 @@
     }
   ],
   "good_to_know": [
-    "New reports: the current report, released in the last 30 days and not opened by this account. At the laboratory: neither cancelled nor final.",
-    "You can see your own requests for your current organization. Access to other requests depends on your organization or site access.",
-    "You cannot change the organization details, sites or contacts here. The laboratory keeps them.",
-    "With no access in force, you see no reports or sites and only contacts for the whole organization. You can still read your own requests.",
+    "Downloading the current PDF, JSON or CSV clears it from New reports for your account. New reports include current amendments. At the laboratory covers Received, In progress and Preliminary.",
+    "You can see your own requests for your current organization. Other requests and reports follow your organization or site access, plus any reports the laboratory shared with you.",
+    "The laboratory keeps your organization, sites and contacts. You can change your own report emails in [[Preferences]].",
+    "With no access in force, you cannot send requests and see no reports or sites, only contacts for the whole organization. You can still read your own requests.",
     "Announcements from the laboratory appear at the top and cannot be dismissed. Staff-only notes are never shown here."
   ],
   "sections": [
@@ -53,7 +55,11 @@
       "items": [
         {
           "label": "New request",
-          "description": "For an active organization, list animals and specimens and choose from the catalog. Sending a request does not open an accession."
+          "description": "Shown for an active organization when your account has access in force. List animals and specimens and choose from the catalog. Sending a request does not open an accession."
+        },
+        {
+          "label": "No access to send requests",
+          "description": "When your access has passed its last day, was reset or was never set, the panel says the laboratory has not given this account access to send requests and offers no New request. Ask the laboratory. You can still read the requests you sent."
         },
         {
           "label": "Requests not yet received",
@@ -70,11 +76,11 @@
       "items": [
         {
           "label": "New reports",
-          "description": "Submissions whose current report version (the latest released) was released on one of the laboratory's last 30 days and has not been opened by this account (by the laboratory's record of each report opened). A replaced version not opened does not count. Opens the Reports list showing New reports. Reads No new reports at zero."
+          "description": "Submissions whose latest report version available to you was released on one of the laboratory's last 30 days and has no PDF, JSON or CSV download by this account. Opens the Reports list showing New reports. Reads No new reports at zero."
         },
         {
           "label": "At the laboratory",
-          "description": "Submissions whose status is neither Cancelled nor Final, with the date the oldest was received. Opens the Reports list showing At the laboratory. Reads Nothing at the laboratory at zero."
+          "description": "Received, In progress and Preliminary submissions, including amended preliminary reports. For reports shared with you, the status and receipt date come from the latest version you can read. Select the count to see the submissions."
         },
         {
           "label": "With a preliminary report",
@@ -82,7 +88,29 @@
         },
         {
           "label": "No access",
-          "description": "Without access in force, this panel shows no accession or report counts. You can still use the Requests panel."
+          "description": "Without access in force, this panel shows no accession or report counts, and you cannot send new requests. You can still read your own requests in the Requests panel."
+        }
+      ]
+    },
+    {
+      "title": "Invoices and credit notes",
+      "items": [
+        {
+          "label": "New invoices",
+          "description": "Each invoice and credit note issued to your organization as payer counts until this account downloads it, regardless of age. Select the count to open that list. Refresh Home after a download. At zero you see No new invoices."
+        },
+        {
+          "label": "Invoices",
+          "description": "Open every issued copy in the portal menu. The menu link and home panel require current access to the whole organization and a link to an active contact there with Billing responsibility. The organization must be active. A single PDF may cover several sites."
+        }
+      ]
+    },
+    {
+      "title": "Report emails",
+      "items": [
+        {
+          "label": "Preferences",
+          "description": "Choose whether to get an email when a preliminary, final or amended report is ready. Each portal account makes its own choice. The laboratory manages separate notices to Results and reports contacts."
         }
       ]
     },
@@ -182,7 +210,7 @@
       "items": [
         {
           "label": "Client portal accounts only",
-          "description": "An active account that belongs to a client organization. Staff accounts are refused, and an account that is inactive is refused. Every query starts from your own organization."
+          "description": "An active client account sees its own organization’s details. Work counts require current portal access. A shared report counts only while your organization, site and contact access match the copy the laboratory shared."
         }
       ]
     }
@@ -200,6 +228,13 @@
     "reports/templates/reports/portal/_home_panel.html",
     "submissions/panels.py",
     "submissions/selectors.py",
-    "submissions/templates/submissions/_home_panel.html"
+    "submissions/templates/submissions/_home_panel.html",
+    "reports/notice_views.py",
+    "reports/notices.py",
+    "reports/portal_urls.py",
+    "reports/recipients.py",
+    "billing/portal.py",
+    "billing/templates/billing/portal/_home_panel.html",
+    "billing/portal_views.py"
   ]
 }

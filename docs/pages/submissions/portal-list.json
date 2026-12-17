@@ -26,7 +26,7 @@
   "good_to_know": [
     "A request stays in the list after receipt.",
     "A request number is different from an accession number.",
-    "You can still read requests you sent for your current organization after site access ends."
+    "After your access ends or is reset you can still read the requests you sent, but New request is not offered."
   ],
   "sections": [
     {
@@ -50,7 +50,11 @@
         },
         {
           "label": "New request",
-          "description": "Open the form to declare animals and specimens. An inactive organization cannot submit a request."
+          "description": "Open the form to declare animals and specimens. Shown only for an active organization and an account with access in force. An inactive organization cannot submit a request."
+        },
+        {
+          "label": "No access to send requests",
+          "description": "Shown instead of New request when your access has passed its last day, was reset or was never set. Ask the laboratory for access. The list still shows the requests you sent."
         }
       ]
     },
@@ -88,7 +92,7 @@
         },
         {
           "label": "Access",
-          "description": "You can read your own requests for your current organization even when access ends. Access to the whole organization also shows all its other requests. Listed sites give access to other requests from those active sites. A move to another organization ends access to the previous one."
+          "description": "You can read your own requests for your current organization even when access ends. Access to the whole organization also shows all its other requests. Listed sites give access to other requests from those active sites. A move to another organization ends access to the previous one. Sending a new request needs access in force."
         }
       ]
     }

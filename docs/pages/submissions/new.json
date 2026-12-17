@@ -32,9 +32,10 @@
     }
   ],
   "good_to_know": [
-    "You can only choose a site your account can see.",
+    "With access to listed sites, choose one of them: No site is not offered. Only whole-organization access sends a request without a site.",
     "The laboratory records receipt separately. Sending a request does not place orders.",
-    "The original request cannot be edited after submission."
+    "The original request cannot be edited after submission.",
+    "Sending needs access in force. After its last day or a reset this page is refused, but you can still read the requests you sent."
   ],
   "sections": [
     {
@@ -42,7 +43,7 @@
       "items": [
         {
           "label": "Submitting site",
-          "description": "Optional. Choose an active site your account can see or leave No site. Access to the resulting accession without a site requires whole-organization access."
+          "description": "With whole-organization access, optional: choose an active site of your organization or leave No site. With access to listed sites, required: choose one of those active sites; No site is not offered, and a request without one is refused with Choose one of your sites. Your access covers its listed sites only. Access to the resulting accession without a site requires whole-organization access."
         },
         {
           "label": "Reference",
@@ -99,11 +100,11 @@
       "items": [
         {
           "label": "Submit request",
-          "description": "Only portal accounts of active organizations can submit. The laboratory assigns one request number and keeps the original sender, details and printable requisition. Repeating the same submission returns that request. The laboratory receives it separately."
+          "description": "Only portal accounts with access in force, of active organizations, can submit. If the access ends, is reset or loses the chosen site before you submit, nothing is saved: the page is refused or asks you to choose again. The laboratory assigns one request number and keeps the original sender, details and printable requisition. Repeating the same submission returns that request. The laboratory receives it separately."
         },
         {
           "label": "Requests",
-          "description": "Return to the request list. You can read your own requests for your current organization even when access ends. Access to the whole organization also shows all its other requests. Listed sites give access to other requests from those active sites. A move to another organization ends access to the previous one."
+          "description": "Return to the request list. You can read your own requests for your current organization even when access ends, but you cannot send new ones. Access to the whole organization also shows all its other requests. Listed sites give access to other requests from those active sites. A move to another organization ends access to the previous one."
         }
       ]
     }
@@ -123,6 +124,7 @@
     "clients/portal.py",
     "accounts/kept.py",
     "animals/models.py",
-    "catalog/selectors.py"
+    "catalog/selectors.py",
+    "submissions/panels.py"
   ]
 }

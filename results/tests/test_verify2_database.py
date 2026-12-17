@@ -4,6 +4,7 @@ from decimal import Decimal
 
 import pytest
 from django.db import connection, transaction
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions.tests.test_order_concurrency import race
@@ -14,10 +15,12 @@ from results.models import Result, ResultRevision
 from results.tests.conftest import enter
 from results.tests.test_review_integrity import record_revision
 from results.tests.test_verify_interval_upgrade import study
+from results.tests.titre_migrations import before_titre_results
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
+@pytest.mark.usefixtures("order_before_billing")
 def test_judged_result_survives_installing_the_rules(tech, sup, order, dog, grams):
     component = order.test.components.get(code="ALB")
     interval = study(sup, component, dog, grams)
@@ -31,19 +34,27 @@ def test_judged_result_survives_installing_the_rules(tech, sup, order, dog, gram
                 and rule["foreign_key"] == ("catalog_referenceinterval", "id")
                 for rule in constraints.values()
             )
-        enter(tech, order, {"ALB": "4.0"})
-        result = Result.objects.get(order=order, component=component)
-        expected = (interval.pk, "judged", "low")
-        for model in (Result, ResultRevision):
-            row = model.objects.values_list("interval_id", "judgement", "flag").get()
-            assert row == expected
-        # Flush deferred foreign-key checks before changing this same table's triggers.
-        with connection.cursor() as cursor:
-            cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
-        migrate([("results", "0002_result_database_rules")])
-    result.refresh_from_db()
-    for row in (result, result.revisions.get(number=1)):
-        assert (row.interval_id, row.judgement, row.flag) == expected
+        # Leaving the referral register and billing out resets the model caches the helper
+        # adjusts, so it wraps the helper.
+        with (
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
+            before_titre_results(),
+        ):
+            enter(tech, order, {"ALB": "4.0"})
+        with before_titre_results():
+            result = Result.objects.get(order=order, component=component)
+            expected = (interval.pk, "judged", "low")
+            for model in (Result, ResultRevision):
+                row = model.objects.values_list("interval_id", "judgement", "flag").get()
+                assert row == expected
+            # Flush deferred foreign-key checks before changing this same table's triggers.
+            with connection.cursor() as cursor:
+                cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+            migrate([("results", "0002_result_database_rules")])
+    with before_titre_results():
+        result.refresh_from_db()
+        for row in (result, result.revisions.get(number=1)):
+            assert (row.interval_id, row.judgement, row.flag) == expected
 
 
 @pytest.mark.parametrize("held_first", ["lower", "higher"])

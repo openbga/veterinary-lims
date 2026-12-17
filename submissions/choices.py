@@ -16,11 +16,12 @@ from accessions.permissions import require_receiver
 from animals.selectors import offered_animals, offered_species, search_animals, with_identifiers
 from catalog.selectors import offered_specimen_types, orderable_tests, panels_for_species
 from clients.models import ClientSite
-from clients.portal import portal_sites
+from clients.portal import current_access, portal_sites
 
 from .selectors import require_portal
 
 STALE = "This choice changed or is no longer available. Check the current list and choose again."
+SITE_REQUIRED = "Choose one of your sites. Your access covers its listed sites only."
 
 
 def token(row):
@@ -123,6 +124,15 @@ class Choices:
             else portal_sites(self.user)
         )
         return _options(_record("site", site) for site in sites.order_by("name", "pk"))
+
+    @cached_property
+    def allows_no_site(self):
+        """Staff receive with or without a site. A portal account sends without one only with
+        whole-organization access: a site-limited grant covers its listed sites alone."""
+        if self.receiving:
+            return True
+        access = current_access(self.user)
+        return access is not None and access.whole_organization
 
     @cached_property
     def species(self):

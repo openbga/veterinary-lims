@@ -5,7 +5,7 @@
   ],
   "title": "Portal access",
   "purpose": "Set which contact a client portal account is linked to, what the account may see of its organization, and the last day of that access.",
-  "summary": "Set which sites or organization a portal account can see and when that access ends. The account can still read its own requests for its current organization.",
+  "summary": "Set which sites or organization a portal account can see and when that access ends. Without access in force the account sends no new requests but can still read its own.",
   "tasks": [
     {
       "title": "Set access for a new portal account",
@@ -27,14 +27,22 @@
         "Set [[Last day of this access (optional)]] to today or a later day. Leave it empty for no end.",
         "Once access was saved before, write the [[Reason for change]]. Then select [[Save access]]."
       ]
+    },
+    {
+      "title": "Give a billing contact access to invoices",
+      "steps": [
+        "Check that the organization, portal account and contact are active. The contact needs Billing under Responsibilities.",
+        "Select that person as [[Linked contact]]. Choose [[The whole organization]] only if this account may see records across all sites.",
+        "For a change, give the [[Reason for change]]. Select [[Save access]]."
+      ]
     }
   ],
   "good_to_know": [
-    "Until access is saved, an account sees only what it sent itself. The page says Access not set, also after the account moved here from another organization.",
+    "Until access is saved, an account sends no requests and sees only what it sent itself. The page says Access not set, also after the account moved here from another organization.",
     "Only Laboratory supervisors, Client services staff and Administrators can open this form. An account is only found under its own organization.",
     "Changing access that is already set needs a reason. If it changed since you opened the form, saving is refused and your input stays.",
-    "After the last day ends, in the laboratory's time zone, the account sees only what it sent itself. Nothing removes the access or reminds anyone; set a later day or clear it to give it again.",
-    "This form only sets what an account sees. It does not open, deactivate or change the account itself."
+    "After the last day, in the laboratory's time zone, the account sends no new requests and reads only what it sent itself. Nothing removes the access or reminds anyone; set a later day or clear it.",
+    "A report addressed to one contact needs a matching [[Linked contact]] as well as current portal access. Changing the link can change which shared copies this account can read."
   ],
   "sections": [
     {
@@ -45,11 +53,11 @@
       "items": [
         {
           "label": "Linked contact",
-          "description": "Optional; No linked contact leaves it empty. The contact this account belongs to. Only the organization's own contacts are offered: active ones, and the contact already linked even if it is now inactive. A contact of another organization is refused."
+          "description": "Optional. Choose No linked contact or a contact of this organization. The list includes active contacts and the person already linked, even if inactive. To read a report shared with a named contact, the account must be linked to that active contact. The link can also affect notices for that account. A Results and reports contact can receive separate notices for the submitting organization. A matching name, role or email alone gives no access to invoices."
         },
         {
           "label": "What this account sees",
-          "description": "Required. Whole-organization access includes all requests for this organization. Listed sites add requests from those active sites. A person can still read requests they sent for their current organization after access ends. They need separate access to the resulting accession and reports. Moving the account ends access to requests for its previous organization."
+          "description": "Required. Whole-organization access includes all requests for this organization, and the account may send a request with or without a site. Listed sites add requests from those active sites, and each new request must name one of them. A person can still read requests they sent for their current organization after access ends or is reset, but cannot send new ones. They need separate access to the resulting accession and reports. Moving the account ends access to requests for its previous organization. For reports, listed sites must include the active submitting site. Without a site on the submission, only whole-organization access applies. A report shared by another organization needs access to its named recipient site, or whole-organization access when it names none, and a matching link when it names a contact."
         },
         {
           "label": "Listed sites",
@@ -66,15 +74,30 @@
       ]
     },
     {
+      "title": "Report access and notices",
+      "paragraphs": [
+        "Portal reports require current access. A change takes effect on the next request, including when someone follows an earlier link. A report shared with this organization is visible only for the versions the laboratory released to that recipient.",
+        "Each release can notify eligible portal accounts at their account email address. Account holders can turn off report emails in Preferences. Staff manage notices to the submitting organization’s Results and reports contacts separately."
+      ]
+    },
+    {
+      "title": "Invoices in the client portal",
+      "paragraphs": [
+        "A whole-organization grant linked to an active contact with Billing responsibility lets an active portal account download all invoices and credit notes issued to that organization as payer. The organization must be active.",
+        "The contact’s Sites served describe the person’s work. They do not narrow this grant. Listed sites only gives no invoice access, even if every site is listed. A single PDF can cover several sites.",
+        "Removing the link, narrowing the grant, deactivating the contact or removing Billing prevents further downloads. The last day applies to invoices too."
+      ]
+    },
+    {
       "title": "Notices and saving",
       "items": [
         {
           "label": "Access not set",
-          "description": "Information notice: until the access is saved, the account sees only what it sends itself. Shown when no access exists, when it was granted for another organization (the account moved), or when it grants nothing."
+          "description": "Information notice: until the access is saved, the account sends no requests and sees only what it sent itself. Shown when no access exists, when it was granted for another organization (the account moved), or when it grants nothing."
         },
         {
           "label": "Access ended",
-          "description": "Warning notice: the last day has passed, so the account sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
+          "description": "Warning notice: the last day has passed, so the account sends no new requests and sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
         },
         {
           "label": "Save access",
@@ -107,6 +130,11 @@
     "clients/templates/clients/portal_access_form.html",
     "submissions/selectors.py",
     "submissions/views.py",
-    "reports/portal.py"
+    "reports/portal.py",
+    "submissions/services.py",
+    "reports/notices.py",
+    "reports/recipients.py",
+    "reports/tests/test_delivery_notices.py",
+    "billing/portal.py"
   ]
 }

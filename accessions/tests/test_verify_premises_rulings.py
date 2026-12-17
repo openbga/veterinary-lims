@@ -139,7 +139,12 @@ def test_new_provenance_keys_alone_prevent_the_client_reverse(cs, clinic, flag, 
     )
 
     try:
-        migrate(ACCESSIONS_BEFORE)
+        # Report notices and animal groups depend on the sites' premises numbers, so they go first.
+        migrate(
+            ACCESSIONS_BEFORE,
+            ("reports", "0002_report_rules"),
+            ("animals", "0005_species_and_breed_keep_their_ids"),
+        )
         site = ClientSite.objects.create(client=clinic, kind="premises", name="Synthetic gate")
         with transaction.atomic():
             record_event(

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section="Price lists" section_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "billing/_price_status.html" %}</li>
+  <li>Effective <time datetime="{{ row.effective_on|date:'Y-m-d' }}">{{ row.effective_on|date:"Y-m-d" }}</time></li>
+  <li>{{ row.currency }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'billing:publish' %}">{% icon name="plus-lg" %}New price list</a>{% endblock %}
+{% block content %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Publication" heading_id="publication-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Price list" value=row.number %}
+      {% fact label="Status" %}{% include "billing/_price_status.html" %}{% endfact %}
+      {% fact label="Effective date" %}{{ row.effective_on|date:"Y-m-d" }}{% endfact %}
+      {% fact label="Currency" value=row.currency %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% panel title="Prices" heading_id="prices-heading" count=row.entry_count table=True class="mb-3" %}
+    {% list_results items=entries empty_title="No prices" empty_body="Orders placed under this list need a price decision." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="prices-heading">
+      <thead><tr><th scope="col">Item</th><th scope="col">Type</th><th scope="col" class="text-end">Amount ({{ row.currency }})</th></tr></thead>
+      <tbody>{% for item in entries %}<tr>
+        <th scope="row" class="vr-wrap">{{ item.description }}</th><td>{{ item.get_kind_display }}</td>
+        <td class="text-end vr-nowrap">{{ item.amount|floatformat:"2u" }}</td>
+      </tr>{% endfor %}</tbody>
+    </table></div>
+    {% endlist_results %}
+  {% endpanel %}
+  {% history_panel events=history %}
+    {% history_item title="Published" at=row.recorded_at actor=row.recorded_by reason=row.reason %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

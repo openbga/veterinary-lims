@@ -2,7 +2,7 @@ from dataclasses import replace
 from datetime import timedelta
 
 import pytest
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.urls import reverse
 from django.utils import timezone
 
@@ -10,6 +10,7 @@ from accessions.models import Accession
 from accessions.tests.test_premises_kept_typing import end_session_and_keep, kept_token
 from animals.models import Animal
 from clients.models import ClientSite, PortalAccess
+from clients.services import reset_portal_access
 from core.models import AccessKind, AccessRecord
 from submissions.choices import Choices
 from submissions.models import Receipt, Submission
@@ -30,11 +31,23 @@ def _links(record):
     )
 
 
+def _sent_without_site(submit, draft, sender):
+    """Only whole-organization access sends a request without a site. The author still reads it
+    once the access is narrowed to listed sites again."""
+    grant = PortalAccess.objects.get(user=sender)
+    grant.whole_organization = True
+    grant.save()
+    record = submit(replace(draft, site=""))
+    grant.whole_organization = False
+    grant.save()
+    return record
+
+
 def test_peer_scope_uses_active_site_and_expiry(
-    client, make_user, submit, clinic, site, draft, other
+    client, make_user, submit, clinic, site, draft, other, sender
 ):
     record = submit()
-    no_site = submit(replace(draft, site=""))
+    no_site = _sent_without_site(submit, draft, sender)
     detail, pdf = _links(record)
     listing = reverse("portal_submissions:list")
     peer = make_user("peer", client=clinic)
@@ -146,7 +159,7 @@ def test_waiting_figures_open_matching_lists_and_show_oldest(
     site,
 ):
     first = submit()
-    no_site = submit(replace(draft, site=""))
+    no_site = _sent_without_site(submit, draft, sender)
     second = submit()
     receive(first)
     client.force_login(cs)
@@ -254,16 +267,84 @@ def test_no_script_rows_private_input_and_receipt(client, draft, sender, cs, cli
     assert "Count at intake." not in client.get(_links(record)[0]).content.decode()
 
 
-def test_expired_grant_never_restores_unavailable_site(sender, client, draft, clinic, site, submit):
+@pytest.mark.parametrize("loss", ["ended", "reset", "never set"])
+def test_access_ended_reset_or_never_set_sends_no_request(
+    client, make_user, sender, draft, submit, clinic, cs, loss
+):
+    record = submit()
+    new = reverse("portal_submissions:new")
+    client.force_login(sender)
+    drawn = _post(client.get(new), draft)
+    account = sender
+    if loss == "ended":
+        grant = PortalAccess.objects.get(user=sender)
+        grant.ends_at = timezone.now() - timedelta(hours=1)
+        grant.save()
+    elif loss == "reset":
+        reset_portal_access(
+            actor=cs, user_id=sender.pk, expected_client_id=clinic.pk, reason="Access withdrawn."
+        )
+    else:
+        account = make_user("unassigned", client=clinic)
+        client.force_login(account)
+    with pytest.raises(PermissionDenied, match="not given this account access"):
+        submit(actor=account)
+    # The page drawn while access was in force is refused too, and nothing is saved.
+    assert client.post(new, drawn).status_code == 403
+    assert client.get(new).status_code == 403
+    listing = reverse("portal_submissions:list")
+    for path in (reverse("portal:home"), listing):
+        html = client.get(path).content.decode()
+        assert "not given this account access to send requests" in html
+        assert f'href="{new}"' not in html
+    # What the account sent itself stays readable.
+    assert _rows(client, listing) == ({record.pk} if account == sender else set())
+    assert Submission.objects.get() == record
+
+
+def test_only_whole_organization_access_sends_without_a_site(
+    client, make_user, submit, draft, sender, clinic
+):
+    with pytest.raises(ValidationError, match="your sites") as refused:
+        submit(replace(draft, site=""))
+    assert list(refused.value.message_dict) == ["site"]
+    new = reverse("portal_submissions:new")
+    listing = reverse("portal_submissions:list")
+    client.force_login(sender)
+    assert f'href="{new}"' in client.get(listing).content.decode()
+    start = client.get(new)
+    site_field = start.context["form"].fields["site"]
+    assert site_field.required and ("", "No site") not in site_field.choices
+    reply = client.post(new, {**_post(start, draft), "site": ""})
+    assert reply.status_code == 200 and reply.context["form"].has_error("site")
+    assert not Submission.objects.exists()
+    assert submit().site_id is not None
+    writer = make_user("writer", client=clinic)
+    PortalAccess.objects.create(user=writer, client=clinic, whole_organization=True)
+    assert submit(replace(draft, site=""), actor=writer).site is None
+    client.force_login(writer)
+    start = client.get(new)
+    site_field = start.context["form"].fields["site"]
+    assert not site_field.required and ("", "No site") in site_field.choices
+    saved = client.post(new, {**_post(start, draft), "site": ""})
+    record = Submission.objects.filter(submitted_by=writer).latest("pk")
+    assert saved.url == _links(record)[0] and record.site is None
+    assert Submission.objects.count() == 3
+
+
+def test_recovered_form_never_restores_an_unavailable_site(
+    sender, client, draft, clinic, site, submit
+):
     client.force_login(sender)
     url = reverse("portal_submissions:new")
     start = client.get(url)
     page = client.post(url, {**_post(start, draft), "change": "animal"})
     data = {**_post(page, draft), "a2_name": "Keep this name"}
     end_session_and_keep(client, sender, kept_token(page), data)
+    # The access stays in force through another site; the chosen one is no longer covered.
     grant = PortalAccess.objects.get(user=sender)
-    grant.ends_at = timezone.now() - timedelta(hours=1)
-    grant.save()
+    grant.sites.add(ClientSite.objects.create(client=clinic, name="Branch clinic"))
+    grant.sites.remove(site)
     with pytest.raises(ValidationError, match="choice changed"):
         submit()
     client.force_login(sender)

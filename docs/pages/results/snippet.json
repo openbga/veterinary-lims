@@ -1,0 +1,37 @@
+{
+  "id": "results-snippet",
+  "routes": ["results:snippet"],
+  "title": "Snippet",
+  "purpose": "Read a personal snippet and its earlier versions.",
+  "summary": "Check the latest wording, see why it changed, edit it or stop offering it for new results. Only its owner can open this page.",
+  "tasks": [
+    {"title": "Change your wording", "steps": [
+      "Check [[Snippet text]] and select [[Edit]].",
+      "Change the title or text and give a [[Reason]].",
+      "Select [[Save changes]]."
+    ]},
+    {"title": "Stop using this snippet", "steps": [
+      "Select [[Retire snippet]].",
+      "Give a [[Reason]] and select [[Retire snippet]] to confirm."
+    ]}
+  ],
+  "good_to_know": [
+    "This page always opens the latest version, even from an older link.",
+    "Retiring a snippet is permanent. Create a new one if you need those words again.",
+    "Earlier versions stay in [[History]]. Changes here leave existing results as they were."
+  ],
+  "sections": [
+    {"title": "Current version", "items": [
+      {"label": "My snippets", "description": "Return to the list for your account. Only pathologists and administrators have access, each to their own wording."},
+      {"label": "Title and version", "description": "The heading is your current title. The number starts at 1 and goes up on every edit or retirement."},
+      {"label": "Active or retired", "description": "Only active snippets are offered for insertion. Retired snippets have no edit or retire actions."},
+      {"label": "Snippet text", "description": "The full wording copied when you insert this version. It becomes editable text in the draft."},
+      {"label": "Edit", "description": "Change your title or text and give a reason. The earlier version stays in history."},
+      {"label": "Retire snippet", "description": "Stop offering this snippet for insertion. This requires a reason and preserves your history."}
+    ]},
+    {"title": "History", "paragraphs": [
+      "The first entry shows the original text. Changes show the earlier and replacement wording. Each entry names the account and time and gives the reason for a change or retirement. The oldest entry comes first."
+    ]}
+  ],
+  "sources": ["results/urls.py", "results/narrative_views.py", "results/narrative_snippets.py", "results/narrative_models.py", "results/templates/results/snippet_detail.html"]
+}

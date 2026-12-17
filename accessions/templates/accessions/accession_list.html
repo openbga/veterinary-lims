@@ -19,7 +19,7 @@ can_receive and can_set_numbering (accessions.permissions).
           {% sort_header label="Number" asc="number" desc="-number" col="number" locked=True %}
           {% sort_header label="Received" asc="received" desc="-received" col="received" %}
           {% sort_header label="Submitting organization" asc="submitter" desc="-submitter" col="submitter" %}
-          <th scope="col" data-vr-col="animals" data-vr-col-label="Animals">Animals</th>
+          <th scope="col" data-vr-col="animals" data-vr-col-label="Subjects">Subjects</th>
           {% sort_header label="Client's reference" asc="reference" desc="-reference" col="reference" priority="low" %}
           {% sort_header label="Purpose" asc="purpose" desc="-purpose" col="purpose" priority="low" %}
           {% sort_header label="Priority" asc="priority" desc="-priority" col="priority" %}
@@ -32,7 +32,7 @@ can_receive and can_set_numbering (accessions.permissions).
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:detail' accession.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ accession.number }}</a></th>
           <td class="vr-nowrap"><time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time></td>
           <td>{{ accession.submitter.name }}</td>
-          <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{{ subject.animal.label }} <span class="vr-muted">{{ subject.species.common_name }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+          <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
           <td>{{ accession.client_reference|default:"—" }}</td>
           <td>{{ accession.get_purpose_display }}</td>
           <td>{% if accession.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>

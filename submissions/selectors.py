@@ -11,10 +11,25 @@ from core.lists import ListQuery
 
 from .models import Submission
 
+NO_ACCESS = (
+    "The laboratory has not given this account access to send requests. "
+    "Ask the laboratory if you should send them."
+)
+
 
 def require_portal(user):
     if not user or not user.is_authenticated or not user.is_active or not user.client_id:
         raise PermissionDenied("A portal account is required.")
+
+
+def require_sender(user):
+    """The grant in force that a new request needs. Without one (its last day passed, it was
+    reset or never set, or the account moved) an account still reads what it sent itself."""
+    require_portal(user)
+    grant = current_access(user)
+    if grant is None:
+        raise PermissionDenied(NO_ACCESS)
+    return grant
 
 
 def portal_requests(user):

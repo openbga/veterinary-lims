@@ -1,0 +1,120 @@
+{
+  "id": "portal-invoices",
+  "routes": ["portal_billing:invoices"],
+  "title": "Invoices",
+  "purpose": "Find and download invoices and credit notes issued to your organization.",
+  "summary": "See the documents the laboratory issued to your organization as payer. Select a number to download the PDF.",
+  "tasks": [
+    {
+      "title": "Download a new document",
+      "steps": [
+        "On [[Home]], choose [[New invoices]]. Or set [[Show]] to [[New invoices]] on this page and choose [[Apply]].",
+        "Select the invoice or credit note number to download its PDF."
+      ]
+    },
+    {
+      "title": "Find an invoice and its credit notes",
+      "steps": [
+        "Choose [[Clear all]] if filters are active.",
+        "Enter the invoice number in [[Search]] and choose [[Apply]].",
+        "Check [[Type]] to see which credit notes refer to the invoice."
+      ]
+    },
+    {
+      "title": "Find a copy you downloaded before",
+      "steps": [
+        "Set [[Show]] to [[All documents]].",
+        "Under [[More filters]], enter [[Issued from]] or [[Issued through]] if you know the dates.",
+        "Choose [[Apply]] and select the document number."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A document stays new for this account until you download it, however old it is. A colleague’s download leaves your count alone.",
+    "After downloading a PDF, reload the list to see its new status. You can download the same copy again.",
+    "A credit note has its own number and negative total. The original invoice stays unchanged.",
+    "The portal shows issued amounts. Contact the laboratory about payment or a correction."
+  ],
+  "sections": [
+    {
+      "title": "Columns and downloads",
+      "items": [
+        {
+          "label": "Number",
+          "description": "Select the number to download the exact PDF the laboratory issued. The laboratory records your account, the document and the time each time it serves a copy."
+        },
+        {
+          "label": "This account",
+          "description": "New means this account has never downloaded the PDF. Downloaded means it has. Reading the list leaves each status alone. Return to Home or refresh after downloading to see the updated count."
+        },
+        {
+          "label": "Type",
+          "description": "Invoice or Credit note. A credit note also gives the original invoice number. Each has a separate download status."
+        },
+        {
+          "label": "Issued",
+          "description": "The laboratory’s local issue date on the document."
+        },
+        {
+          "label": "Total",
+          "description": "The amount and currency on the issued copy. Credits on the original invoice are included in its total. Later credit notes appear separately with negative amounts. The portal does not calculate a balance or accept payments."
+        }
+      ]
+    },
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Enter up to 200 characters of an invoice or credit note number. An invoice number also finds credit notes for that invoice."
+        },
+        {
+          "label": "Show / Type",
+          "description": "Show defaults to All documents. New invoices includes invoices and credit notes still new to this account, with no age limit. Type defaults to All types. Choose Invoice or Credit note to see only that type."
+        },
+        {
+          "label": "More filters / Issued from / Issued through",
+          "description": "Enter either or both issue dates. The first and last day count. The end date must be on or after the start date."
+        },
+        {
+          "label": "Apply / Clear all",
+          "description": "Apply combines the filters. Remove one filter with its chip or use Clear all to remove every filter. On a phone, open Filter and sort. With JavaScript disabled, all filters appear above the list."
+        },
+        {
+          "label": "No invoices yet / No matching documents",
+          "description": "An empty list means the laboratory has issued no documents to this organization. If filters match nothing, choose Clear filters. An invalid filter shows no documents until you correct it or clear the filters."
+        },
+        {
+          "label": "Table controls",
+          "description": "The newest issue comes first by default. Select Number, Issued or Total to sort and select it again to reverse the order. Columns changes which columns you see and their order. The number stays visible. Rows per page offers 25, 50 or 100. Use the page links to move through longer lists. Your account keeps your column choices, sort and page size."
+        }
+      ]
+    },
+    {
+      "title": "Who can use Invoices",
+      "paragraphs": [
+        "Your active portal account needs current access to your whole organization and a link to an active contact there with Billing responsibility. The organization must also be active. The sites a contact serves describe their work. Access limited to listed sites cannot open invoices, which may cover several sites.",
+        "You see the documents issued to your organization as payer, even if another organization submitted the work. Every download checks access again. If the page or a saved link is unavailable, ask the laboratory to check your access."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/portal.py",
+    "billing/portal_urls.py",
+    "billing/portal_views.py",
+    "billing/invoice_forms.py",
+    "billing/models.py",
+    "billing/templates/billing/portal/invoices.html",
+    "billing/templates/billing/portal/_home_panel.html",
+    "clients/portal.py",
+    "clients/models.py",
+    "core/access.py",
+    "core/forms.py",
+    "core/lists.py",
+    "core/grids.py",
+    "static/css/app.css",
+    "templates/includes/grid_toolbar.html",
+    "templates/includes/list_results.html",
+    "templates/layouts/portal.html"
+  ]
+}

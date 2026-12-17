@@ -9,7 +9,7 @@ from django.urls import include, path, reverse
 from django.views import defaults
 from helpers import field, sign_in
 from playwright.sync_api import Page, expect
-from test_form_dialog import form_surface_paths
+from test_form_dialog import PORTAL_SURFACES, form_surface_paths
 
 from accessions.models import Accession
 from accessions.order_models import OrderedTest
@@ -32,9 +32,9 @@ def workspace(review, demo):
     """The staff workspace, each role's dashboard, reviewer-only pages and the portal."""
     page = review.page
     sign_in(page, "demo_admin", demo.password)
-    forms = form_surface_paths()
+    forms = form_surface_paths(demo)
     for name, address in forms.items():
-        if name != "portal_submissions:new":
+        if name not in PORTAL_SURFACES:
             review.visit(name, path=address)
 
     for kind in LabContact.Kind:
@@ -410,7 +410,7 @@ def test_shared_dialogs(page: Page, demo, view, settings):
         expect(returns_to or opener).to_be_focused()
 
     sign_in(page, "demo_admin", demo.password)
-    form_surface_paths()
+    form_surface_paths(demo)
     page.goto(reverse("lab-profile"))
     open_and_close("Remove logo", "Remove logo?")
     open_and_close(

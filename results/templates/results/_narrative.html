@@ -1,0 +1,8 @@
+{% comment %}All sections of a saved narrative, for staff checking the result only.{% endcomment %}
+<div><strong>{% if narrative.print_mode == "diagnosis" %}Diagnosis only{% else %}Full report{% endif %}</strong>{% if row.is_demo %} (demonstration value){% endif %}</div>
+{% if narrative.gross %}<div>Gross description</div><div>{{ narrative.gross|linebreaksbr }}</div>{% endif %}
+{% if narrative.microscopic %}<div>Microscopic description</div><div>{{ narrative.microscopic|linebreaksbr }}</div>{% endif %}
+<div>Diagnoses</div>
+{% for diagnosis in narrative.diagnoses %}<div>{{ diagnosis }}</div>{% endfor %}
+{% if narrative.comment %}<div>Narrative comment</div><div>{{ narrative.comment|linebreaksbr }}</div>{% endif %}
+{% if narrative.print_mode == "diagnosis" %}<div class="vr-muted small">Only the diagnoses from this line will appear on the report.</div>{% endif %}

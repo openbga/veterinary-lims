@@ -4,6 +4,7 @@ whether the accession is cancelled, finds one by its identifier, and meets an em
 way back. Run at a desktop and a phone width in both themes (the `view` fixture)."""
 
 import re
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from conftest import View
@@ -77,82 +78,108 @@ def footer(page: Page):
     return page.locator(".vr-pagination p.vr-count")
 
 
+def expect_specimens(page: Page, view: View, specimens, *, includes=None, excludes=None) -> None:
+    expected = sorted(specimen.display_code for specimen in specimens)
+    if not expected:
+        expect(rows(page)).to_have_count(0)
+        fits(page, view)
+        return
+
+    shown = []
+    next_page = page.get_by_role("link", name="Next page", exact=True)
+    params = parse_qs(urlsplit(page.url).query, keep_blank_values=True)
+    per_page = int(page.locator('.vr-pagination select[name="per_page"]').input_value())
+    for number, start in enumerate(range(0, len(expected), per_page), start=1):
+        if number > 1:
+            expect(next_page).to_be_visible()
+            next_page.click()
+            expect(page).to_have_url(re.compile(rf"[?&]page={number}(?:&|$)"))
+            assert parse_qs(urlsplit(page.url).query, keep_blank_values=True) == {
+                **params,
+                "page": [str(number)],
+            }
+        end = min(start + per_page, len(expected))
+        expect(footer(page)).to_contain_text(
+            f"Showing {start + 1:,}–{end:,} of {len(expected):,} specimens"
+        )
+        expect(rows(page)).to_have_count(end - start)
+        shown.extend(rows(page).locator("th[scope=row] a").all_text_contents())
+        if includes is not None:
+            expect(rows(page)).to_contain_text([includes] * (end - start))
+        if excludes is not None:
+            expect(page.locator("table.vr-table tbody")).not_to_contain_text(excludes)
+        fits(page, view)
+    expect(next_page).to_have_count(0)
+    assert sorted(shown) == expected
+
+
 def test_the_specimens_list_filters_by_decision_and_cancelled_and_finds_by_identifier(
     page: Page, demo, view: View
 ):
     from accessions.specimen_models import TESTABLE, Decision
 
     cancelled_codes = cancel_an_accession_with_specimens()
-    everything = received().count()
-    assert cancelled_codes and everything > len(cancelled_codes)
+    everything = received()
+    assert cancelled_codes and everything.count() > len(cancelled_codes)
 
     sign_in(page, "demo_technologist", demo.password)
     open_specimens(page, view)
     expect(rows(page).first).to_be_visible()
-    expect(rows(page)).to_have_count(everything)
-    expect(footer(page)).to_contain_text(f"of {everything} specimens")
-    for head in ("Specimen", "Accession", "Animal", "Decision"):
-        expect(
-            page.locator("table.vr-table > thead").get_by_text(head, exact=False).first
-        ).to_be_attached()
+    for head in ("Specimen", "Accession", "Subject", "Decision"):
+        header = page.locator("table.vr-table > thead").get_by_text(head, exact=True)
+        if view.phone:
+            expect(header).to_be_attached()
+        else:
+            expect(header).to_be_visible()
     # The row's specimen and accession are links, and the decision is worded, not coloured.
     first = rows(page).first
     expect(first.get_by_role("link")).to_have_count(2)
-    fits(page, view)
+    if view.phone:
+        expect(first.locator('td[data-vr-label="Subject"]')).to_be_visible()
+    expect_specimens(page, view, everything)
 
     # By decision.
     rejected = received().filter(decision=Decision.REJECTED)
     assert rejected.exists()
     filter_by(page, view, Decision="Rejected")
     expect(page).to_have_url(re.compile(r"decision=rejected"))
-    expect(rows(page)).to_have_count(rejected.count())
-    for row in rows(page).all():
-        expect(row).to_contain_text("Rejected")
-        expect(row).not_to_contain_text("Not decided yet")
-    fits(page, view)
+    assert "page" not in parse_qs(urlsplit(page.url).query, keep_blank_values=True)
+    expect_specimens(page, view, rejected, includes="Rejected", excludes="Not decided yet")
 
     # May take tests: accepted, or accepted with a deviation.
     page.goto("/accessions/specimens/")
     testable = received().filter(decision__in=TESTABLE)
     filter_by(page, view, Decision="May take tests")
     expect(page).to_have_url(re.compile(r"decision=testable"))
-    expect(rows(page)).to_have_count(testable.count())
-    for row in rows(page).all():
-        expect(row).to_contain_text(re.compile("Accepted"))
-        expect(row).not_to_contain_text(re.compile("Rejected|Not decided yet"))
-    fits(page, view)
+    expect_specimens(
+        page, view, testable, includes="Accepted", excludes=re.compile("Rejected|Not decided yet")
+    )
 
     # Whether the accession is cancelled, which the list says beside its number.
     page.goto("/accessions/specimens/")
     filter_by(page, view, Accession="Cancelled")
     expect(page).to_have_url(re.compile(r"cancelled=yes"))
-    expect(rows(page)).to_have_count(len(cancelled_codes))
-    for row in rows(page).all():
-        expect(row).to_contain_text("Cancelled")
-    for code in cancelled_codes:
-        expect(rows(page).filter(has_text=code)).to_have_count(1)
+    expect_specimens(page, view, everything.filter(code__in=cancelled_codes), includes="Cancelled")
     page.goto("/accessions/specimens/")
     filter_by(page, view, Accession="Not cancelled")
     expect(page).to_have_url(re.compile(r"cancelled=no"))
-    expect(rows(page)).to_have_count(everything - len(cancelled_codes))
-    expect(page.locator("table.vr-table tbody")).not_to_contain_text("Cancelled")
-    fits(page, view)
+    expect_specimens(page, view, everything.exclude(code__in=cancelled_codes), excludes="Cancelled")
 
     # Both filters together narrow the list further.
     page.goto("/accessions/specimens/")
     filter_by(page, view, Decision="May take tests", Accession="Cancelled")
     expect(page).to_have_url(re.compile(r"decision=testable"))
-    expect(rows(page)).to_have_count(testable.filter(code__in=cancelled_codes).count())
+    expect(page).to_have_url(re.compile(r"cancelled=yes"))
+    expect_specimens(page, view, testable.filter(code__in=cancelled_codes))
 
-    # By the specimen's identifier, in other capitals and as part of it.
+    # By the specimen's identifier, in lower case.
     page.goto("/accessions/specimens/")
     code = received().order_by("pk").first().code
-    expected = received().filter(code__icontains=code.lower()).count()
+    expected = received().filter(code__icontains=code.lower())
     search_for(page, view, code.lower())
-    expect(rows(page)).to_have_count(expected)
     expect(rows(page).first).to_contain_text(code)
     expect(footer(page)).to_contain_text("matching filters")
-    fits(page, view)
+    expect_specimens(page, view, expected)
 
     # By the accession's number.
     from accessions.models import Accession
@@ -160,8 +187,8 @@ def test_the_specimens_list_filters_by_decision_and_cancelled_and_finds_by_ident
     number = Accession.objects.get(specimens__code=code).number
     page.goto("/accessions/specimens/")
     search_for(page, view, number)
-    expect(rows(page)).to_have_count(received().filter(accession__number=number).count())
     expect(rows(page).first).to_contain_text(number)
+    expect_specimens(page, view, received().filter(accession__number=number), includes=number)
 
     # Nothing found says so and offers the way back.
     page.goto("/accessions/specimens/")
@@ -171,7 +198,7 @@ def test_the_specimens_list_filters_by_decision_and_cancelled_and_finds_by_ident
     fits(page, view)
     (open_filter_sheet(page) if view.phone else page).get_by_role("link", name="Clear all").click()
     expect(page).to_have_url(re.compile(r"/accessions/specimens/$"))
-    expect(rows(page)).to_have_count(everything)
+    expect_specimens(page, view, everything)
     assert page.console_errors == []
 
 

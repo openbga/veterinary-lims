@@ -12,6 +12,7 @@ import pytest
 from django.db import DatabaseError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.db.migrations.loader import MigrationLoader
+from django.test import modify_settings
 from django.utils import timezone
 
 from accessions.models import Accession
@@ -25,6 +26,8 @@ from .order_fixtures import place
 pytest_plugins = ["accessions.tests.order_fixtures"]
 
 WAIT = 15
+BULK_TABLES = {"accessions_bulkreceipt", "accessions_bulkrow"}
+POOL_TABLES = {"accessions_pool", "accessions_poolmember", "accessions_poolrevision"}
 BEFORE_ORDERS = ("accessions", "0004_specimen_database_rules")
 WITHOUT_RULES = ("accessions", "0005_ordered_tests")
 ORDER_RELEASE = ("accessions", "0006_ordered_test_database_rules")
@@ -146,13 +149,29 @@ def restore():
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(restore):
-    assert applied()[-1] == leaf() == "0051_specimen_decided_at_index"  # the supervisor item's leaf
+    assert applied()[-12:] == [
+        "0051_specimen_decided_at_index",
+        "0052_amended_reports",
+        "0052_group_subjects",
+        "0053_add_on_tests",
+        "0053_many_animals",
+        "0054_pool_records",
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        "0059_merge_0053_add_on_tests_0058_merge",
+        "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
+        "0062_merge_0054_pool_records_0061_merge",
+    ]
+    assert applied()[-1] == leaf() == "0062_merge_0054_pool_records_0061_merge"
+    assert BULK_TABLES | POOL_TABLES <= tables()
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert "orderedtest_one_open_per_specimen" in indexes()
 
     migrate([WITHOUT_RULES])  # through 0006: the order table stays, its rules go
     assert applied()[-1] == WITHOUT_RULES[1]
+    assert (BULK_TABLES | POOL_TABLES).isdisjoint(tables())
     assert "accessions_orderedtest" in tables()
     assert not ({*RULES, SPECIMEN_RULE} & triggers())
     assert not ({*RULES, SPECIMEN_RULE} & functions())
@@ -165,6 +184,7 @@ def test_an_empty_database_reverses_both_migrations_cleanly_and_upgrades_again(r
 
     migrate()
     assert applied()[-1] == leaf()
+    assert BULK_TABLES | POOL_TABLES <= tables()
     assert "accessions_orderedtest" in tables()
     assert {*RULES, SPECIMEN_RULE} <= triggers()
     assert {*RULES, SPECIMEN_RULE} <= functions()
@@ -205,7 +225,9 @@ def test_reversing_is_refused_while_anything_is_kept(
     elif kept == "reason":
         RejectionReason.objects.create(code="LEAKED", label="Leaked")
     elif kept == "order":
-        place(cs, add(decision="accepted"), chem)
+        # The order alone must reach the accession guard, with no dependent charges.
+        with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+            place(cs, add(decision="accepted"), chem)
     else:
         AuditEvent.objects.create(
             actor=sup,
@@ -238,6 +260,7 @@ def test_the_guard_of_0005_refuses_too_when_0006_is_already_down(
     with pytest.raises(DatabaseError, match="manage.py migrate"):
         migrate([BEFORE_ORDERS])
     assert applied()[-1] == WITHOUT_RULES[1]
+    assert (BULK_TABLES | POOL_TABLES).isdisjoint(tables())
     assert "accessions_orderedtest" in tables() and OrderedTest.objects.count() == 1
 
 

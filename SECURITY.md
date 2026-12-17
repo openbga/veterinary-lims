@@ -31,7 +31,7 @@ events below.
 | Push to any branch or tag | [Secret scan](.github/workflows/secrets.yml) |
 | Push to `main` | [Static analysis](.github/workflows/codeql.yml) in addition to the secret scan |
 | Pull request from a fork | Secret scan and, when targeting `main`, static analysis |
-| Pull request into `main` that changes dependencies, vendored files, container configuration, GitHub configuration, actions or scanner inputs | [Dependency audit and image scan](.github/workflows/security.yml) |
+| Ready pull request into `develop` or `main` changing dependencies, vendored files, container configuration, GitHub configuration, actions or scanner inputs | [Dependency audit](.github/workflows/security.yml), plus the image scan for `main` |
 | Published release | Dependency audit, image scan and software bill of materials |
 
 ### Coverage

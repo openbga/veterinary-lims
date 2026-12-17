@@ -16,7 +16,7 @@ from accessions.specimen_models import MAX_CONTAINERS, ContainerProblem, Coolant
 from animals.models import IdentifierScheme
 from core.forms import StyledForm
 
-from .choices import STALE, Choices, label, offered_label, token
+from .choices import SITE_REQUIRED, STALE, Choices, label, offered_label, token
 from .declarations import MAX_ANIMALS, MAX_SPECIMENS, AnimalLine, Declaration, SpecimenLine
 
 SALT = "submissions.rows"
@@ -149,13 +149,17 @@ class RequestForm(StyledForm, forms.Form):
         if data is not None:
             data["claim"] = initial["claim"]
         super().__init__(data=data, initial=initial)
+        # A site-limited portal account is never offered No site (submit_request refuses it).
+        open_site = self.choices.allows_no_site
         self.fields["site"] = _choice(
             "Submitting site",
             self.choices.sites,
-            empty="No site",
-            required=False,
+            empty="No site" if open_site else "Choose one",
+            required=not open_site,
             help_text="Access to the resulting accession depends on the site recorded at receipt.",
         )
+        if not open_site:
+            self.fields["site"].error_messages["required"] = SITE_REQUIRED
         if self.receiving:
             self.fields["route"] = forms.ChoiceField(
                 label="How it came", choices=[("", "Choose one"), *Route.choices]

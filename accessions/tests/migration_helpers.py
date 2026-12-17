@@ -1,13 +1,14 @@
 """Setup and reads for migration tests running before accessions 0020."""
 
 from contextlib import contextmanager
+from unittest.mock import patch
 
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
 from accessions.days import laboratory_date
-from accessions.models import Accession
+from accessions.models import Accession, OfficialDeclaration, OfficialOrder
 
 BEFORE_FIELDS = [
     field.attname
@@ -17,13 +18,43 @@ BEFORE_FIELDS = [
 
 
 @contextmanager
+def current_subject_columns():
+    """Support the current subject model only while a historical writer is exercised.
+
+    The columns are nullable. Remove only those introduced here, before a migration
+    or any assertion about the predecessor schema. Nested uses preserve the outer one.
+    """
+    table = "accessions_subject"
+    later = {
+        "amended_name": "varchar(80)",
+        "group_id": "bigint",
+        "group_snapshot": "jsonb",
+        "group_total": "numeric(19,0)",
+        "group_affected": "numeric(19,0)",
+        "group_dead": "numeric(19,0)",
+    }
+    with connection.cursor() as cursor:
+        present = {c.name for c in connection.introspection.get_table_description(cursor, table)}
+        added = [name for name in later if name not in present]
+        for name in added:
+            cursor.execute(f"ALTER TABLE accessions_subject ADD COLUMN {name} {later[name]}")
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            for name in reversed(added):
+                cursor.execute(f"ALTER TABLE accessions_subject DROP COLUMN {name}")
+
+
+@contextmanager
 def current_receipt_columns():
     """Let today's receipt and seed services populate a predecessor database. Restore the
     physical schema before running migrations or testing a guard."""
     with connection.cursor() as cursor:
         cursor.execute("ALTER TABLE accessions_accession ADD COLUMN collection_premises_id bigint")
     try:
-        yield
+        with current_subject_columns():
+            yield
     finally:
         with connection.cursor() as cursor:
             cursor.execute("ALTER TABLE accessions_accession DROP COLUMN collection_premises_id")
@@ -98,12 +129,33 @@ def order_panel_column():
             )
         }
     if "panel_revision_id" in columns:
-        yield
+        with current_subject_columns():
+            yield
         return
     with connection.cursor() as cursor:
         cursor.execute("ALTER TABLE accessions_orderedtest ADD COLUMN panel_revision_id bigint")
     try:
-        yield
+        with current_subject_columns(), before_official_forms():
+            yield
     finally:
         with connection.cursor() as cursor:
             cursor.execute("ALTER TABLE accessions_orderedtest DROP COLUMN panel_revision_id")
+
+
+@contextmanager
+def before_official_forms():
+    """Read empty form sets when seeding a schema with no form tables.
+
+    The existing demo makes an accession correction. It predates this feature,
+    which changes neither the seed nor the correction, and cannot have forms.
+    Keep the actual correction, checks, history, and all database writes.
+    """
+    missing = {OfficialDeclaration._meta.db_table, OfficialOrder._meta.db_table}
+    assert missing.isdisjoint(connection.introspection.table_names())
+    with (
+        patch.object(
+            OfficialDeclaration.objects, "filter", return_value=OfficialDeclaration.objects.none()
+        ),
+        patch.object(OfficialOrder.objects, "filter", return_value=OfficialOrder.objects.none()),
+    ):
+        yield

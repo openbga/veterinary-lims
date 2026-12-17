@@ -112,7 +112,7 @@ def test_a_pathologist_releases_a_preliminary_report_reads_it_and_downloads_its_
     # The preview: a preliminary report that lists the tests still pending.
     main = page.get_by_role("main")
     expect(main).to_contain_text(f"Release preliminary report {code}")
-    expect(main).to_contain_text("this is a preliminary report")
+    expect(main).to_contain_text("This is a preliminary report.")
     pending = page.get_by_role("region", name="Tests pending")
     expect(pending).to_contain_text("Heartworm antigen")
     expect(pending).to_contain_text("Urinalysis")

@@ -4,14 +4,14 @@ kept with it, and a link to the order's results page with its history. Context
 (results.panels.order_panel, in the page's reading): result_rows, results_url, entered, total.
 {% endcomment %}
 {% panel title="Results" heading_id="order-results-heading" count=entered table=True class="mb-3" %}
-  {% fill actions %}<a class="btn btn-outline-secondary btn-sm" href="{{ results_url }}">Results and history</a>{% endfill %}
+  {% fill actions %}{% include "results/_case_link.html" %}<a class="btn btn-outline-secondary btn-sm" href="{{ results_url }}">Results and history</a>{% endfill %}
   <p class="vr-muted small">{{ entered }} of {{ total }} lines have a value or the reason they were not done. The results page has their history and the entry form.</p>
   {% list_results items=result_rows empty_title="No result lines" empty_body="The revision ordered lists no result lines." %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="order-results-heading">
       <thead><tr><th scope="col">Line</th><th scope="col">Result</th></tr></thead>
       <tbody>
         {% for row in result_rows %}
-        <tr><th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th><td>{% include "results/_value.html" %}</td></tr>
+        <tr><th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th><td class="vr-wrap"><div>{% include "results/_value.html" %}</div></td></tr>
         {% endfor %}
       </tbody>
     </table></div>

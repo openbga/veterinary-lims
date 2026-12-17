@@ -10,17 +10,68 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 
 import accessions.order_seed as order_seed
-from accessions.models import Accession
+from accessions.models import Accession, Priority
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_seed import OUTSIDE_REASON, WITHDRAWN
 from accessions.specimen_models import Specimen
-from catalog.models import Test, TestRevision
+from catalog.models import ResultKind, Test, TestRevision
+from catalog.revisions import revision_components
 from core.models import AuditEvent
+from results import narrative_seed, pathology_seed
+from results.pathology_models import CaseAssignment
 
 from .conftest import PASSWORD
 
 # Earlier items' seed tests count the seed as they wrote it, without the dashboards examples.
 pytestmark = pytest.mark.usefixtures("seed_without_dashboards")
+
+
+def audited_narrative_order():
+    """Verify the later narrative example before counting the original order seed."""
+    order = OrderedTest.objects.select_related("ordered_by", "test_revision").get(
+        test__code="DEMO-NARR"
+    )
+    assert order.test_code == "DEMO-NARR"
+    assert order.priority == Priority.ROUTINE
+    assert order.panel_revision_id is None
+    assert order.ordered_by.username == "demo_technologist"
+    (line,) = revision_components(order.test_revision)
+    assert (line.code, line.kind) == ("NARRATIVE", ResultKind.NARRATIVE)
+    assert order.results.get(component_id=line.component_id).kind == ResultKind.NARRATIVE
+    event = AuditEvent.objects.get(
+        action="orderedtest.ordered", object_type="accessions.orderedtest", object_id=str(order.pk)
+    )
+    assert event.actor_id == order.ordered_by_id
+    assert event.after["test_code"] == order.test_code
+    assert event.after["test_revision"] == order.test_revision.number
+    assert event.after["priority"] == Priority.ROUTINE
+    assert "panel" not in event.after
+    return order
+
+
+def audited_pathology_order_ids():
+    """Check the two later examples separately from the original order seed."""
+    narrative = audited_narrative_order()
+    assert narrative.test_code == narrative_seed.CODE
+    assert not narrative.case_assignments.exists() and not narrative.is_stat
+    case = OrderedTest.objects.select_related("test_revision").get(test__code=pathology_seed.CODE)
+    assert case.is_stat and not case.panel_revision_id
+    assignment = CaseAssignment.objects.get(order=case)
+    assert assignment.pathologist.username == "demo_pathologist"
+    assert assignment.recorded_by.username == "demo_supervisor"
+    assert (
+        AuditEvent.objects.filter(
+            action="results.case_assignment_changed", object_id=str(assignment.pk)
+        ).count()
+        == 1
+    )
+    ids = [case.pk, narrative.pk]
+    for order_id in ids:
+        assert (
+            AuditEvent.objects.filter(action="orderedtest.ordered", object_id=str(order_id)).count()
+            == 1
+        )
+    return ids
 
 
 @pytest.fixture
@@ -46,7 +97,8 @@ def test_the_seed_orders_tests_across_at_least_two_sections(seeded):
 
 @pytest.mark.django_db
 def test_exactly_one_order_is_stat_one_outside_the_rule_and_one_cancelled(seeded):
-    assert OrderedTest.objects.filter(priority="stat").count() == 1
+    original = OrderedTest.objects.exclude(pk__in=audited_pathology_order_ids())
+    assert original.filter(priority="stat").count() == 1
     (outside,) = OrderedTest.objects.filter(outside_rule=True)
     assert outside.outside_reason == OUTSIDE_REASON
     assert outside.requested_by == "laboratory"
@@ -148,5 +200,27 @@ def test_an_order_the_laboratory_refuses_is_left_out_alone(db, monkeypatch):
     call_command("seed_demo", verbosity=1, stdout=out)
     assert not OrderedTest.objects.filter(test__code="BVDV-PCR").exists()
     assert not OrderedTest.objects.filter(status="cancelled").exists()
-    assert OrderedTest.objects.count() == 4
+    pathology_ids = audited_pathology_order_ids()
+    original = OrderedTest.objects.exclude(pk__in=pathology_ids).exclude(
+        test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]
+    )
+    assert original.count() == 4
+    finding = OrderedTest.objects.get(test__code="DEMO-FIND")
+    assert finding.panel_revision_id is None
+    assert (
+        AuditEvent.objects.filter(action="orderedtest.ordered", object_id=str(finding.pk)).count()
+        == 1
+    )
+    calculation = OrderedTest.objects.get(test__code="DEMO-CALC")
+    assert (
+        AuditEvent.objects.filter(
+            action="orderedtest.ordered", object_id=str(calculation.pk)
+        ).count()
+        == 1
+    )
+    titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
+    assert (
+        AuditEvent.objects.filter(action="orderedtest.ordered", object_id=str(titre.pk)).count()
+        == 1
+    )
     assert "Left out 3 example orders" in out.getvalue()

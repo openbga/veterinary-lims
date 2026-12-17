@@ -1,0 +1,1 @@
+{% load ui %}{% if accession.own_submission %}{% include "accessions/_status.html" with plain=True %}{% elif accession.public_status == "preliminary" %}{% status label="Preliminary" tone="hold" plain=True %}{% elif accession.public_status == "amended" %}{% status label="Amended" tone="success" plain=True %}{% else %}{% status label="Final" tone="success" plain=True %}{% endif %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Register or referral action. Context: page_title, crumbs, form, submit_label, cancel_url,
+keep, keep_id, laboratory on edit, order and row on a referral action.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if order %}
+<p>{{ order.test_name }} (<span class="vr-id">{{ order.test_code }}</span>) on specimen <span class="vr-id">{{ order.specimen.display_code }}</span>, accession <span class="vr-id">{{ order.accession.number }}</span>.</p>
+{% if row %}
+<p>{{ row.laboratory_name }}{% if row.shipped_on %} · Shipped {{ row.shipped_on|date:"Y-m-d" }} · Tracking <span class="vr-id">{{ row.tracking_number }}</span>{% endif %}{% if row.outside_accession %} · Outside accession <span class="vr-id">{{ row.outside_accession }}</span>{% endif %}</p>
+{% if destructive %}
+{% notice tone="warning" label="Withdraw report" %}Only supervisors will be able to download this report. Result entry waits for a replacement. Staff must check every saved line again.{% endnotice %}
+{% elif row.received_on %}
+{% notice tone="warning" label="Replace report" %}The earlier version stays in the history. Check every saved line against the replacement before marking the order complete again.{% endnotice %}
+{% endif %}
+{% endif %}
+{% elif laboratory %}
+<p>Code <span class="vr-id">{{ laboratory.code }}</span>. A new deadline applies to outstanding referrals. Earlier referrals keep the name recorded with them.</p>
+{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label multipart=form.is_multipart destructive=destructive keep=keep keep_id=keep_id %}{% endform_page %}
+{% endblock %}
