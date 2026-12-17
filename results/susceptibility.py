@@ -239,9 +239,10 @@ def offered_drugs(component, result, posted=None):
 
 
 def drift(order, component, result, drugs):
-    """The drugs of a saved line whose interpretation or breakpoint would read otherwise if the
-    line were saved now, from a page's reading (nothing locked). Saving any line of the order
-    works the line again, so the entry page says so before it is saved."""
+    """The drugs of a saved line whose interpretation or breakpoint, or the isolate's
+    identification, would read otherwise if the line were saved now, from a page's reading
+    (nothing locked). Saving any line of the order works the line again, so the entry page says
+    so before it is saved."""
     if result is None or not result.susceptibility:
         return []
     try:
@@ -262,6 +263,9 @@ def drift(order, component, result, drugs):
         bp = row["breakpoint"]
         return row["interpretation"], bp and (bp["id"], bp["revision"]), row["note"]
 
+    if now["organism"] != result.susceptibility["organism"]:
+        # A corrected identification relabels every drug, even where nothing else changes.
+        return [row["drug"]["label"] for row in now["rows"]]
     return [
         row["drug"]["label"] for row in now["rows"] if key(row) != key(saved[row["drug"]["id"]])
     ]

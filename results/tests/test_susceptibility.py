@@ -367,13 +367,13 @@ def test_the_entry_page_says_when_saving_would_change_an_interpretation(ast, tec
     measure(tech, x, (x.drug_a, "<=0.5"), (x.drug_b, "16"))
     client.force_login(tech)
     url = reverse("results:enter", kwargs={"pk": x.order.pk})
-    assert "Interpretation changes on saving" not in client.get(url).text
+    assert "since this line was saved" not in client.get(url).text
     breakpoints.end_breakpoint(
         actor=sup, breakpoint_id=x.at_site.pk, expected_revision=1, reason="Superseded."
     )
     page = client.get(url).text
-    assert "Interpretation changes on saving" in page
-    assert "Example drug A" in page.split("Interpretation changes on saving")[1][:600]
+    assert "since this line was saved" in page
+    assert "Example drug A" in page.split("since this line was saved")[1][:600]
 
 
 def test_a_panel_with_no_active_drugs_still_draws_the_entry_page(ast, tech, sup, client):
@@ -390,3 +390,13 @@ def test_a_panel_with_no_active_drugs_still_draws_the_entry_page(ast, tech, sup,
     page = client.get(reverse("results:enter", kwargs={"pk": x.order.pk}))
     assert page.status_code == 200
     assert "has no active drugs" in page.text
+
+
+def test_the_entry_page_says_when_the_identification_changed(ast, tech, client):
+    x = ast
+    identify(tech, x, x.organism)
+    measure(tech, x, (x.drug_c, "2"))  # no breakpoint for this drug either way
+    identify(tech, x, x.other)
+    client.force_login(tech)
+    page = client.get(reverse("results:enter", kwargs={"pk": x.order.pk})).text
+    assert "since this line was saved" in page

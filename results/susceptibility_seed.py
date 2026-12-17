@@ -57,13 +57,23 @@ def seed_susceptibility(ctx, *, supervisor, entrant):
     first = ctx.created.get("accessions", {}).get("first")
     if first is None or not ctx.created.get("catalog_tests"):
         return
-    example = (
-        OrderedTest.objects.filter(
-            accession=first, specimen__parent__isnull=True, specimen__is_demonstration=True
-        )
-        .select_related("specimen__specimen_type", "specimen__subject__species", "test__section")
-        .order_by("pk")
-        .first()
+    # A received specimen of its own: the supplied-finding example's numbered references are
+    # the isolates under its specimen (results.finding_seed).
+    taken = OrderedTest.objects.filter(test__code="DEMO-FIND").values("specimen_id")
+    example = next(
+        (
+            order
+            for order in OrderedTest.objects.filter(
+                specimen__parent__isnull=True, specimen__is_demonstration=True
+            )
+            .exclude(specimen_id__in=taken)
+            .select_related(
+                "specimen__specimen_type", "specimen__subject__species", "test__section"
+            )
+            .order_by("accession_id", "pk")
+            if order.specimen.is_testable and order.accession_id == first.pk
+        ),
+        None,
     )
     if not example:
         return
