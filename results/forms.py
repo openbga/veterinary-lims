@@ -246,7 +246,9 @@ class EntryForm(StyledForm, forms.Form):
             self.rows.append(
                 {
                     "line": line,
-                    "value": None if drugs else self[name],
+                    "value": None
+                    if susceptibility.is_susceptibility(component.kind)
+                    else self[name],
                     "drugs": drugs,
                     "qualifier": self[qualifier] if qualifier else None,
                     "not_done": self[not_done],

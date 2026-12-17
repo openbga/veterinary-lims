@@ -757,7 +757,10 @@ culture isolate.
 
 Changing a value, or saving after the identification or the breakpoints change, needs a reason
 and works every interpretation again. A released susceptibility is corrected through
-[an amendment](#7-amend-a-released-report). The report prints a table per isolate with the drug,
+[an amendment](#7-amend-a-released-report). An amendment that corrects the animal's species names
+the susceptibility and works every interpretation again from the values as typed. When the
+breakpoints or the identification have changed since a line was saved, **Enter results** says which
+drugs would read differently before you save. The report prints a table per isolate with the drug,
 value, interpretation and the breakpoint used. The fresh demonstration includes a **DEMO-AST** order
 on a demonstration isolate, with invented breakpoints marked as demonstration values.
 

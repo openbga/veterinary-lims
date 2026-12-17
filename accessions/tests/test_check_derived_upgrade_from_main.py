@@ -357,7 +357,8 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     call_command("reset_demo", interactive=False)
     assert Specimen.objects.exists()
     assert not Specimen.objects.filter(is_demonstration=False).exists()
-    derived = Specimen.objects.filter(parent__isnull=False)
+    # The release's aliquots and portion; the susceptibility example's isolate is its own.
+    derived = Specimen.objects.filter(parent__isnull=False).exclude(kind="isolate")
     assert derived.count() == 3
     reset_counts = table_counts()
     call_command("seed_demo")

@@ -359,3 +359,34 @@ def test_the_entry_page_draws_a_box_per_drug_and_saves_them(ast, tech, client):
     assert "Example drug A" in order_page.text
     assert "Susceptible" in order_page.text
     assert "Synthetic test table" in order_page.text
+
+
+def test_the_entry_page_says_when_saving_would_change_an_interpretation(ast, tech, sup, client):
+    x = ast
+    identify(tech, x, x.organism)
+    measure(tech, x, (x.drug_a, "<=0.5"), (x.drug_b, "16"))
+    client.force_login(tech)
+    url = reverse("results:enter", kwargs={"pk": x.order.pk})
+    assert "Interpretation changes on saving" not in client.get(url).text
+    breakpoints.end_breakpoint(
+        actor=sup, breakpoint_id=x.at_site.pk, expected_revision=1, reason="Superseded."
+    )
+    page = client.get(url).text
+    assert "Interpretation changes on saving" in page
+    assert "Example drug A" in page.split("Interpretation changes on saving")[1][:600]
+
+
+def test_a_panel_with_no_active_drugs_still_draws_the_entry_page(ast, tech, sup, client):
+    x = ast
+    for drug in (x.drug_a, x.drug_b, x.drug_c):
+        update_choice_value(
+            actor=sup,
+            choice_value_id=drug.pk,
+            expected_revision=1,
+            reason="Panel withdrawn.",
+            is_active=False,
+        )
+    client.force_login(tech)
+    page = client.get(reverse("results:enter", kwargs={"pk": x.order.pk}))
+    assert page.status_code == 200
+    assert "has no active drugs" in page.text

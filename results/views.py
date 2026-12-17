@@ -347,7 +347,7 @@ def _entry_reading(order, lines, posted=None):
     correction = corrections.correction_of(order)
     if correction:
         lines = [line for line in lines if line.component.component_id in correction.components]
-    offered, values = {}, []
+    offered, values, drift = {}, [], {}
     references = ()
     if any(line.component.kind == ResultKind.CULTURE for line in lines):
         references = list(findings.references(order))
@@ -377,6 +377,9 @@ def _entry_reading(order, lines, posted=None):
             found = susceptibility.offered_drugs(component, line.result, posted)
             offered[component.component_id] = found
             values.extend(found)
+            drift[component.component_id] = susceptibility.drift(
+                order, component, line.result, found
+            )
         if component.kind == ResultKind.CHOICE:
             current = line.result.choice_id if line.result else None
             found = list(offered_choice_values(component.choice_list_id, current))
@@ -394,6 +397,7 @@ def _entry_reading(order, lines, posted=None):
         "correction": correction,
         "lines": lines,
         "offered": offered,
+        "drift": drift,
         "references": references,
         "comment": comment_of(order),
         "claim": claim_text(units, values),
@@ -507,6 +511,9 @@ def _entry_context(order, form, reading, reader):
                 for row in form.rows:
                     if row.get("narrative"):
                         row["snippets"] = InsertSnippetForm(row["value"].name, snippets)
+    for row in form.rows:
+        if "drugs" in row:
+            row["drift"] = reading["drift"].get(row["line"].component.component_id) or []
     comment = reading["comment"]
     lines = reading["lines"]
     return {

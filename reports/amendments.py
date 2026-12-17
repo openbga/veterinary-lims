@@ -554,6 +554,7 @@ def _affected(page, selected, before, proposed):
     rejudge = set()
     numbers = defaultdict(set)
     titres = defaultdict(set)
+    susceptible = defaultdict(set)
     for pk, order_id, kind in Result.objects.filter(order__accession=page.accession).values_list(
         "pk", "order_id", "kind"
     ):
@@ -561,16 +562,22 @@ def _affected(page, selected, before, proposed):
             numbers[order_id].add(pk)
         elif kind == ResultKind.TITRE:
             titres[order_id].add(pk)
+        elif kind in SUSCEPTIBILITY_KINDS:
+            susceptible[order_id].add(pk)
     for order in page.orders:
         order.accession = proposed
         after = order_judgement_inputs(order)
         if before[order.pk] == after or order.status == OrderStatus.CANCELLED:
             continue
         affected = numbers[order.pk]
+        # A susceptibility was interpreted with the breakpoints for the species: it is named and
+        # worked again for the corrected species (results.services.rejudge_locked).
+        reworked = set()
         if before[order.pk].species != after.species:
             affected |= titres[order.pk]
+            reworked = susceptible[order.pk]
         named = {pk for pk in selected if page.candidates[pk].reported.order_id == order.pk}
-        if (order.status == OrderStatus.REVIEWED and not named) or affected - named:
+        if (order.status == OrderStatus.REVIEWED and not named) or (affected | reworked) - named:
             raise ValidationError(
                 f"This changes the judgement for {order.test_code} on "
                 f"{order.specimen.display_code}. Select its affected results. "

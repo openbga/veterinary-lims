@@ -19,6 +19,7 @@ from typing import NamedTuple
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 
+from accessions.models import Subject
 from accessions.specimen_models import DerivedKind, Specimen
 from catalog import breakpoints
 from catalog.breakpoint_models import Interpretation
@@ -125,12 +126,15 @@ def isolate_of(order):
         organism, note = next(iter(found.values())), ""
     elif found:
         note = "No interpretation: the isolate has more than one identification."
-    return Isolate(specimen, organism, note, specimen.subject.species, received.specimen_type)
+    # The subject as it stands, which an amendment may have corrected in this transaction.
+    species = Subject.objects.select_related("species").get(pk=specimen.subject_id).species
+    return Isolate(specimen, organism, note, species, received.specimen_type)
 
 
-def work(line, read, drugs, isolate):
+def work(line, read, drugs, isolate, *, lock=True):
     """The copy a result keeps: the isolate's facts and a row per drug given, in the list's
-    order, with its interpretation and the breakpoint used (held FOR SHARE)."""
+    order, with its interpretation and the breakpoint used (held FOR SHARE unless `lock` is
+    false, for a page's reading)."""
     rows = []
     for drug in sorted((drugs[pk] for pk in read), key=lambda v: (v.order, v.code, v.pk)):
         qualifier, number, text = read[drug.pk]
@@ -142,7 +146,7 @@ def work(line, read, drugs, isolate):
                 drug_id=drug.pk,
                 identification_id=isolate.organism["id"],
                 site_id=isolate.site.pk,
-                lock=True,
+                lock=lock,
             )
         interpretation = Interpretation.NONE
         if found is not None:
@@ -232,3 +236,32 @@ def offered_drugs(component, result, posted=None):
             Q(is_active=True) | Q(pk__in=current), choice_list_id=component.choice_list_id
         ).order_by("order", "code", "pk")
     )
+
+
+def drift(order, component, result, drugs):
+    """The drugs of a saved line whose interpretation or breakpoint would read otherwise if the
+    line were saved now, from a page's reading (nothing locked). Saving any line of the order
+    works the line again, so the entry page says so before it is saved."""
+    if result is None or not result.susceptibility:
+        return []
+    try:
+        isolate = isolate_of(order)
+        read = {
+            row["drug"]["id"]: read_value(row["value"], component.kind)
+            for row in result.susceptibility["rows"]
+        }
+        by_id = {value.pk: value for value in drugs}
+        if not read.keys() <= by_id.keys():
+            return []
+        now = work(component, read, by_id, isolate, lock=False)
+    except ValidationError:
+        return []
+    saved = {row["drug"]["id"]: row for row in result.susceptibility["rows"]}
+
+    def key(row):
+        bp = row["breakpoint"]
+        return row["interpretation"], bp and (bp["id"], bp["revision"]), row["note"]
+
+    return [
+        row["drug"]["label"] for row in now["rows"] if key(row) != key(saved[row["drug"]["id"]])
+    ]

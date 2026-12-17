@@ -446,7 +446,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     }
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
-    assert start - applied_migrations() == {
+    assert start - applied_migrations() == SUSCEPTIBILITY | {
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,

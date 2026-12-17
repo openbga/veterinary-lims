@@ -29,6 +29,10 @@ collection day).
     <p class="vr-muted small">Calculated when you save the inputs.{% if entry.line.component.unit_symbol %} Unit {{ entry.line.component.unit_symbol }}.{% endif %}</p>
     {% include "results/_value.html" with row=shown %}
     {% else %}
+    {% if entry.line.component.kind == "mic" or entry.line.component.kind == "zone" %}
+    {% if entry.drift %}{% notice tone="warning" label="Interpretation changes on saving" %}The breakpoints or the isolate's identification changed since this line was saved. Saving the order works every interpretation again, and these drugs would read differently: {{ entry.drift|join:", " }}. Give a reason when you save.{% endnotice %}{% endif %}
+    {% if not entry.drugs %}<p class="vr-muted small">The panel's drug list has no active drugs. Ask a supervisor to add them, or say why the line was not done.</p>{% endif %}
+    {% endif %}
     {% if entry.drugs %}
     <p class="vr-muted small">Type each measured value as reported, with &lt;=, &lt;, &gt;= or &gt; before it when given so. The interpretation is worked from the laboratory's breakpoints for the isolate's identification, species and body site when you save.</p>
     <div class="row g-2">

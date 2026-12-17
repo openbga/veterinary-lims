@@ -531,9 +531,13 @@ def _write_lines(
         pk = w.line.component_id
         original = saved.get(pk)
         values = _values(w, judged, units, choices, order.specimen.subject)
-        if demo is None and (
-            values["value_text"] != original.value_text
-            or values["unit_symbol"] != original.unit_symbol
+        if (
+            demo is None
+            and not susceptibility.is_susceptibility(w.line.kind)
+            and (
+                values["value_text"] != original.value_text
+                or values["unit_symbol"] != original.unit_symbol
+            )
         ):
             raise ValidationError(
                 "Catalog wording or unit changed. Check the order before correcting its details."
@@ -1008,17 +1012,12 @@ def rejudge_locked(*, actor, lines, reason):
                 )
                 continue
             if susceptibility.is_susceptibility(line.kind) and result.susceptibility is not None:
-                # Interpreted when saved with the breakpoints then in use: kept as it reads.
-                manual.append(
-                    _Wanted(
-                        line,
-                        None,
-                        result.value_text,
-                        None,
-                        "",
-                        susceptibility=result.susceptibility,
-                    )
-                )
+                # Worked again from the values as typed for the corrected subject.
+                measured = {
+                    row["drug"]["id"]: susceptibility.read_value(row["value"], line.kind)
+                    for row in result.susceptibility["rows"]
+                }
+                manual.append(_Wanted(line, None, "", None, "", measured=measured))
                 continue
             given = Line(result.choice_id or result.value_text, result.not_done_reason)
             manual.append(_read_line(line, given, errors))
@@ -1039,10 +1038,19 @@ def rejudge_locked(*, actor, lines, reason):
             j.interval.unit_id for j in judged.values() if j.interval and j.interval.unit_id
         )
         choices.update(w.choice_id for w in wanted if w.choice_id)
+        choices.update(pk for w in wanted if w.measured for pk in w.measured)
     share_lock(Unit, units)
     share_lock(ChoiceValue, choices)
     units = Unit.objects.in_bulk(units)
     choices = ChoiceValue.objects.in_bulk(choices)
+    worked = []
+    for order, components, wanted, saved in pending:
+        errors = {}
+        wanted = _interpreted(order, wanted, choices, {}, errors)
+        if errors:
+            raise ValidationError(errors)
+        worked.append((order, components, wanted, saved))
+    pending = worked
     now = timezone.now()
     for order, components, wanted, saved in pending:
         _write_lines(

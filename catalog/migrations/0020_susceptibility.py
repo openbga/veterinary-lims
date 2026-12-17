@@ -37,6 +37,22 @@ CREATE TRIGGER catalog_breakpoint_kept BEFORE UPDATE OR DELETE ON catalog_breakp
     FOR EACH ROW EXECUTE FUNCTION catalog_breakpoint_kept();
 """
 
+GUARD = """
+DO $$
+BEGIN
+    LOCK TABLE catalog_breakpoint, catalog_organismgroup IN ACCESS EXCLUSIVE MODE;
+    IF EXISTS (SELECT FROM catalog_breakpoint) OR EXISTS (SELECT FROM catalog_organismgroup)
+        OR EXISTS (SELECT FROM catalog_component WHERE kind IN ('mic', 'zone'))
+    THEN
+        RAISE EXCEPTION 'catalog.0020_susceptibility cannot be unapplied while breakpoints, '
+            'organism groups or susceptibility components exist. Run "manage.py migrate" to '
+            'restore later migrations.'
+            USING ERRCODE = 'check_violation';
+    END IF;
+END;
+$$;
+"""
+
 DROP = """
 DROP TRIGGER catalog_breakpoint_kept ON catalog_breakpoint;
 DROP FUNCTION catalog_breakpoint_kept();
@@ -456,4 +472,5 @@ class Migration(migrations.Migration):
             ),
         ),
         migrations.RunSQL(CREATE, DROP),
+        migrations.RunSQL(migrations.RunSQL.noop, GUARD),
     ]

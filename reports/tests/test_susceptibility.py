@@ -8,6 +8,7 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 
+from catalog import breakpoints
 from reports.models import ReportVersion
 from reports.report_data import SUSCEPTIBILITY_SCHEMA
 from reports.tests.conftest import pdf_text, release
@@ -77,3 +78,38 @@ def test_a_reviewed_susceptibility_prints_a_table_per_isolate_and_is_amended(
     assert ReportVersion.objects.count() == 2
     text = " ".join(" ".join(pdf_text(amended.pdf)).split())
     assert "16" in text and "Intermediate" not in text
+
+
+def test_a_species_correction_works_the_susceptibility_again_for_the_new_species(
+    ast,  # noqa: F811
+    accession,
+    subject,
+    cattle,
+    tech,
+    releaser,
+    sup,
+):
+    x = ast
+    identify(tech, x, x.organism)
+    row = measure(tech, x, (x.drug_a, "<=0.5"))
+    assert row.susceptibility["rows"][0]["interpretation"] == "susceptible"
+    for order in (x.culture_order, x.order):
+        complete(tech, order)
+        review(releaser, order)
+    release(releaser, accession)
+    culture = x.culture_order.results.get()
+    changes = {subject.pk: {"species": cattle, "breed": None, "sex": "female"}}
+    # The interpretation was worked for the species: the line must be named.
+    with pytest.raises(ValidationError, match="changes the judgement"):
+        amend(sup, accession, culture, animals=changes)
+    instruction = amend(sup, accession, culture, row, animals=changes)
+    assert instruction.targets.get(original__result=row).rejudged
+    row.refresh_from_db()
+    # Worked again from the value as typed: no breakpoint is kept for cattle here.
+    assert row.revision == 2 and row.susceptibility["species"]["code"] == "CATTLE"
+    assert row.susceptibility["rows"][0]["value"] == "≤0.5"
+    assert row.susceptibility["rows"][0]["note"] == breakpoints.NO_BREAKPOINT
+    assert row.revisions.get(number=1).susceptibility["rows"][0]["interpretation"] == (
+        "susceptible"
+    )
+    complete(tech, x.order)
