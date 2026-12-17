@@ -66,6 +66,7 @@ from django.utils import timezone
 from accessions.days import laboratory_zone
 from accessions.models import Accession, Status
 from accessions.orders import follow_orders
+from accessions.registry import Registry
 from accessions.specimen_models import Decision
 from accounts.acting import holding
 from core.audit import record_event
@@ -73,13 +74,17 @@ from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
 from results.reviews import guard_results, on_hold
 
-from . import notices, pdf, recipients
+from . import case_records, notices, pdf, recipients
 from .add_ons import FINAL_REQUIRED, new_add_ons
 from .content import DECIDED, canonical, content_sha256, kind_of, person, read_accession
 from .models import CODE_SEPARATOR, Kind, ReportedOrder, ReportedState, ReportVersion
 from .permissions import require_releaser
 
 logger = logging.getLogger(__name__)
+
+# Later apps may record the effects of a release under the accession lock. They see
+# the version and every ReportedOrder in the same transaction, including amendments.
+RELEASED = Registry()
 
 ISOLATION = (
     "Reports are released only at READ COMMITTED isolation: at a stricter level a reading under "
@@ -95,7 +100,7 @@ NOTHING_REVIEWED = (
 )
 NOTHING_NEW = (
     "Nothing new to report since {code}: a next version is released once a test is reviewed or "
-    "an order it reports as pending is cancelled, or once a specimen decided lets the report be "
+    "a case summary is signed, a pending order is cancelled, or a decision lets it be "
     "final. Ask a supervisor to open an amendment for other corrections to {code}. "
     "Only amended reports can correct released results."
 )
@@ -139,6 +144,7 @@ class ReleaseClaim(NamedTuple):
 class Released(NamedTuple):
     version: ReportVersion
     replaced: list  # the codes of the versions it replaces
+    skipped: list = []  # (label, why) of each additional recipient left without a copy
 
 
 def _held(actor):
@@ -188,6 +194,13 @@ def new_work(reading, latest):
     conditions of a final. An order placed after `latest` and pending, or placed after it and
     cancelled, is not new work; nor is any other change to what a version prints (references,
     names, addresses, dates, premises). A correction alone needs an amendment."""
+    approved = case_records.approval_ids(reading.content)
+    if approved and set(approved.values()) - set(
+        ReportedOrder.objects.filter(version_id=latest.pk).values_list(
+            "case_approval_id", flat=True
+        )
+    ):
+        return True
     reported = dict(
         ReportedOrder.objects.filter(version_id=latest.pk).values_list("order_id", "state")
     )
@@ -237,10 +250,13 @@ def refusals(reading, versions, *, locked=False):
     if reading.kind is None:
         found.append(NO_SPECIMEN)
     elif amendment := content.get("amendment"):
-        from .amendments import WAITING
+        from .amendments import SUMMARY_WAITING, WAITING
 
         if not reading.amendment_ready or not latest or latest.code != amendment["base"]:
-            found.append(WAITING)
+            if amendment["results"] or not amendment.get("case_summaries"):
+                found.append(WAITING)
+            if amendment.get("case_summaries"):
+                found.append(SUMMARY_WAITING)
     elif not (ReportedState.REVIEWED in states or ReportedState.CANCELLED in states or rejected):
         found.append(NOTHING_TO_REPORT)
     elif latest is None:
@@ -266,10 +282,9 @@ def _versions(accession_id):
 
 @transaction.atomic
 def release_report(*, actor, accession_id, shown):
-    """Release the accession's next report version: preliminary while a test ordered is not
-    reviewed or a specimen not decided, final once every order is reviewed or cancelled and
-    every specimen decided. It replaces every earlier version. Refused, with nothing saved, when
-    the actor may not release, the accession takes no release now (refusals), or it reads
+    """Release the accession's next report version, preliminary while a test, specimen decision
+    or identification is pending. It replaces every earlier version. Refused, with nothing saved,
+    when the actor may not release, the accession takes no release now (refusals), or it reads
     otherwise than the page showed (`shown`). Returns Released."""
     _held(actor)  # who asks, before anything is locked
     accession_id = _key(accession_id)
@@ -289,8 +304,6 @@ def release_report(*, actor, accession_id, shown):
             _add(errors, message)
         if delivery.ids != held or shown.recipients != delivery.digest:
             _add(errors, recipients.CHANGED)
-        if delivery.refusal:
-            _add(errors, delivery.refusal)
         digest = content_sha256(reading.content)
         if shown.versions != len(versions):
             _add(errors, RELEASED_SINCE)
@@ -339,8 +352,15 @@ def release_report(*, actor, accession_id, shown):
             pdf_size=len(document),
             orders_count=len(reading.orders),
         )
+        approvals = case_records.approval_ids(reading.content)
         ReportedOrder.objects.bulk_create(
-            ReportedOrder(version=version, order_id=order_id, state=state, review_id=review_id)
+            ReportedOrder(
+                version=version,
+                order_id=order_id,
+                state=state,
+                review_id=review_id,
+                case_approval_id=approvals.get(order_id),
+            )
             for order_id, state, review_id in reading.orders
         )
         counts = {
@@ -367,14 +387,18 @@ def release_report(*, actor, accession_id, shown):
                 "pdf_size": version.pdf_size,
                 "orders": counts,
                 "report_ready": notice_count,
-                **({"deliveries": len(delivery.rows)} if delivery.rows else {}),
+                **({"deliveries": len(delivery.copies)} if delivery.copies else {}),
+                **({"skipped": [row.pk for row in delivery.skipped]} if delivery.skipped else {}),
                 **({"amendment": amendment_id} if amendment_id else {}),
             },
         )
         # The accession's status follows: Preliminary or Final (accessions.orders.follow_orders,
         # with reports.selectors.reported_status).
         follow_orders(locked, actor=current, cause=f"Report {code} released", released=True)
-        return Released(version, replaced)
+        for record in RELEASED.values():
+            record(version)
+        skipped = [(row.label, row.skipped_because) for row in delivery.skipped]
+        return Released(version, replaced, skipped)
 
 
 def _sha256_bytes(data):

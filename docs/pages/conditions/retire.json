@@ -1,0 +1,65 @@
+{
+  "id": "conditions-retire",
+  "routes": [
+    "conditions:condition-retire"
+  ],
+  "title": "Retire condition",
+  "purpose": "Supervisors and administrators can stop future matches for an active condition while retaining earlier matches and all revisions.",
+  "summary": "Supervisors and administrators can stop future matches for an active condition while retaining earlier matches and all revisions.",
+  "tasks": [
+    {
+      "title": "Stop future matches",
+      "steps": [
+        "Check the condition at the top.",
+        "Enter [[Reason for retirement]] and select [[Retire condition]]."
+      ]
+    },
+    {
+      "title": "Leave the condition active",
+      "steps": [
+        "Select [[Cancel]] to return without changing it."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Retirement applies only to future reviews. Current matches stay pending until a notification is recorded.",
+    "History retains the earlier values, the reason, who retired the condition and when.",
+    "To use the same code again, open the latest revision and publish a new revision with matching values."
+  ],
+  "sections": [
+    {
+      "title": "Retirement",
+      "items": [
+        {
+          "label": "Reason for retirement",
+          "description": "Required, up to 2,000 characters. Explain why matching should stop for this code. Leave out names and contact details."
+        },
+        {
+          "label": "Retire condition",
+          "description": "Available only on the latest active revision. Adds an inactive revision to the history. No earlier records change."
+        },
+        {
+          "label": "Cancel",
+          "description": "If someone has changed the record, the page keeps what you entered and refuses the save. Reload the record and compare before trying again. Cancel leaves without saving."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Only active Laboratory supervisors and Administrators can open these pages or save changes. They see the whole laboratory, including sections they do not lead. A review grant alone gives no access."
+      ]
+    }
+  ],
+  "sources": [
+    "conditions/urls.py",
+    "conditions/views.py",
+    "conditions/permissions.py",
+    "conditions/selectors.py",
+    "conditions/forms.py",
+    "conditions/models.py",
+    "conditions/services.py",
+    "conditions/migrations/0001_notification_records.py",
+    "conditions/templates/conditions/form.html"
+  ]
+}

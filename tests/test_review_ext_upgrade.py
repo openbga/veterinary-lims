@@ -10,6 +10,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.db import DatabaseError, connection
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 from django.urls import reverse
 from django.utils.html import strip_tags
 
@@ -187,12 +188,14 @@ def test_reverse_refuses_an_independent_record_or_audit_event(
 @pytest.mark.parametrize(
     ("app", "target", "external_kept", "message", "external_removed"),
     [
-        ("animals", "0002", True, r"Refusing to unapply animals\.0005", False),
+        # The accession group subjects stand on the animal groups (animals 0006), which stand on
+        # 0005, so unapplying animals meets the guard of the accessions migrations first.
+        ("animals", "0002", True, "Accession records or their history exist", False),
         ("accessions", "0002", True, "Systems or identifiers of other systems", False),
         ("accessions", "0002", False, "Accession records or their history exist", True),
     ],
     ids=[
-        "animals-guard-first",
+        "accessions-guard-before-animals",
         "external-guard-before-accessions",
         "accessions-guard-after-empty-external",
     ],
@@ -208,21 +211,30 @@ def test_unapply_preserves_guard_order(
     message,
     external_removed,
 ):
-    # Ruled (26): run the external identifiers guard on its own release schema and seed.
+    # Run the external identifiers guard on its own release schema and seed.
+    migrate("submissions", "zero")
+    migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("labels", "zero")
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(a for a in seeding.SEED_APPS if a not in ("labels", "turnaround", "results")),
+        tuple(
+            a
+            for a in seeding.SEED_APPS
+            if a not in ("labels", "turnaround", "results", "submissions")
+        ),
     )
-    if external_kept:
-        command("seed_demo")
-    else:
-        with monkeypatch.context() as earlier:
-            earlier.setattr(seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != APP))
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        if external_kept:
             command("seed_demo")
+        else:
+            with monkeypatch.context() as earlier:
+                earlier.setattr(
+                    seeding, "SEED_APPS", tuple(a for a in seeding.SEED_APPS if a != APP)
+                )
+                command("seed_demo")
     before_applied, before_tables = schema()
     before_rows = stored_rows(*EARLIER_MODELS)
     assert all(before_rows.values())
@@ -299,12 +311,64 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
     assert contents.count(holds) == 1
     contents = contents.replace(holds, b"")
     assert sha256(contents).hexdigest() == (
-        "addbf4a4cf7facf91f3274837f37c0167179d307be7c55f9b034e2c5fd250a8f"
+        "ff56b6aa59b1abdeb9d06488c9b25d381d277fa5cd39bbc3091e81dd73eb0ce8"
     )
-    # Only the referral app registration changed since the previous fingerprint.
+    # Removing only the billing app restores the exact settings of the referral release.
+    billing = b'    "billing",\n'
+    assert contents.count(billing) == 1
+    contents = contents.replace(billing, b"")
+    assert sha256(contents).hexdigest() == (
+        "1a6e31a121da4eac9a2a2492d73ea605134e431fdf42ef5d769fea46b01b34b8"
+    )
+    # The referrals item adds one installed app; removing it restores the settings pinned below.
     registration = b'    "referrals",\n'
     assert contents.count(registration) == 1
     contents = contents.replace(registration, b"")
+    # Assistant access adds its application, its protocol-boundary middleware and the demo's
+    # allowed clients; removing exactly those restores develop's settings, pinned after the loop.
+    for added in (
+        b'    "assistants",\n',
+        b"    # While assistant access is off its protocol and OAuth addresses do not exist; the\n"
+        b"    # protocol's addresses never read a browser's cookies (assistants.middleware).\n"
+        b'    "assistants.middleware.ProtocolBoundaryMiddleware",\n',
+        b"# A sealed public demonstration accepts no assistant until its operator names one"
+        b" by client ID\n# (assistants.base.demo_allows).\n"
+        b"ASSISTANT_DEMO_CLIENTS = tuple(\n"
+        b"    value.strip()\n"
+        b'    for value in os.environ.get("ASSISTANT_DEMO_CLIENTS", "").split(",")\n'
+        b"    if value.strip()\n"
+        b")\n",
+    ):
+        assert contents.count(added) == 1
+        contents = contents.replace(added, b"")
+    assert sha256(contents).hexdigest() == (
+        "39941208f76ad4bc29aaa1b4b6873bc31024bc7d9916bca3ba95dd5a1b7cec21"
+    )
+    # The monthly indicators add one installed app and change no security fact.
+    indicators = b'    "indicators",\n'
+    assert contents.count(indicators) == 1
+    contents = contents.replace(indicators, b"")
+    # Retention and legal custody each add one installed app to 37d9f457, next to the submissions
+    # registration and the notification records application. Every prior byte remains pinned below.
+    assert sha256(contents).hexdigest() == (
+        "5625ca109ca70e90f848588972da3bf2813ea131029c68579962ba37b1dd74b0"
+    )
+    # Ruled (34): removing custody, with the other added apps below, restores the exact release
+    # settings at 37d9f457.
+    custody = b'    "custody",\n'
+    assert contents.count(custody) == 1
+    contents = contents.replace(custody, b"")
+    retention = b'    "retention",\n'
+    assert contents.count(retention) == 1
+    contents = contents.replace(retention, b"")
+    # Removing the one submissions registration and the one application the notification
+    # records item adds (with no other settings change) restores the exact parent (37d9f457).
+    submissions = b'    "submissions",\n'
+    assert contents.count(submissions) == 1
+    contents = contents.replace(submissions, b"")
+    conditions = b'    "conditions",\n'
+    assert contents.count(conditions) == 1
+    contents = contents.replace(conditions, b"")
     assert sha256(contents).hexdigest() == (
         "ee7d93581dab7851b668cf431b3a2e42f402e4b15e4ec2fcded751c5d5e8aef0"
     )

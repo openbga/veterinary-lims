@@ -38,9 +38,44 @@ EMPTY_DELIVERY_TABLES = {
 }
 MAIN_LEAF = ("accessions", "0021_collection_premises_rules")
 DERIVED = "0030_derived_specimens"
-# A refused reverse must leave the accessions app at its current leaf.
-LEAF = "0053_add_on_tests"
+# Rule 26: the panels item adds accessions 0031 and 0032 after 0030, and the release reports item
+# 0050 after them; the upgrade ends there.
+# The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them
+# and carries the same accession guard.
+# The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
+# The group subjects item (0052) follows 0051; 0060 merges it with 0059 and carries the guard.
+# The many animals item (0053) follows the group subjects item; 0061 merges it with 0060, carries
+# the guard and adds the two empty receipt tables. The pooled specimens item (0054) follows 0053;
+# 0062 merges it with 0061, carries the guard and adds the three empty pool tables.
+MANY = "0053_many_animals"
+POOLS = "0054_pool_records"
+EMPTY_RECEIPT_TABLES = {
+    "accessions_bulkreceipt": 0,
+    "accessions_bulkrow": 0,
+    "accessions_pool": 0,
+    "accessions_poolmember": 0,
+    "accessions_poolrevision": 0,
+}
+GROUPS = "0052_group_subjects"
+LEAF = "0062_merge_0054_pool_records_0061_merge"
+# Ruled (34): custody depends on the index. Upgrading adds two empty tables.
+CUSTODY = ("custody", "0001_legal_cases")
+EMPTY_CUSTODY = {"custody_legalcase": 0, "custody_custodyevent": 0}
+RETENTION = ("retention", "0001_records")
+RETENTION_LEAF = ("retention", "0002_cancelled_records")
+EMPTY_RETENTION = {
+    "retention_retentionclass": 0,
+    "retention_schedule": 0,
+    "retention_appliedclass": 0,
+    "retention_event": 0,
+}
 NEW_COLUMNS = {"parent_id", "kind", "made_on", "is_demonstration"}
+# The submissions app is installed after 0051. Upgrading an old demo creates no requests.
+EMPTY_SUBMISSION_TABLES = {
+    "submissions_requestcounter": 0,
+    "submissions_submission": 0,
+    "submissions_receipt": 0,
+}
 DEMO_PASSWORD = "synthetic-demo-check-0000"
 
 
@@ -113,8 +148,10 @@ def table_counts():
 
 def historical_reports_schema(accessions, catalog):
     """Restore the actual pre-review, pre-reports app leaves before an archived seed."""
+    migrate([("indicators", None)])
     targets = (
         ("reports", None),
+        ("turnaround", "0001_initial"),
         ("results", "0002_result_database_rules"),
         ("accounts", "0004_single_sign_on"),
         ("jobs", "0001_initial"),
@@ -126,8 +163,11 @@ def historical_reports_schema(accessions, catalog):
     loader = MigrationExecutor(connection).loader
     earlier = set(loader.applied_migrations)
     assert set(targets[1:]) <= earlier
-    assert not any(app == "reports" for app, _ in earlier)
+    assert not any(app in ("reports", "indicators") for app, _ in earlier)
+    assert ("turnaround", "0002_dated_demonstration") not in earlier
     with connection.cursor() as cursor:
+        cursor.execute("SELECT to_regprocedure('turnaround_date_fresh_example()')")
+        assert cursor.fetchone() == (None,)
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
         assert "amended_name" not in {c.name for c in columns}
         notices = connection.introspection.get_table_description(cursor, "jobs_notice")
@@ -141,6 +181,8 @@ def counts_after_reviews(before, historical):
     added = {
         "results_ordercompletion": orders.objects.filter(status="complete").count(),
         "results_review": 0,
+        "indicators_monthlyrevision": 0,
+        "indicators_member": 0,
         "reports_reportversion": 0,
         "reports_reportedorder": 0,
         "reports_reportnoticeroute": 0,
@@ -149,6 +191,17 @@ def counts_after_reviews(before, historical):
         "reports_amendmenttarget": 0,
         **EMPTY_DELIVERY_TABLES,
         "accessions_addonrequest": 0,
+        "billing_assignedprice": 0,
+        "billing_charge": 0,
+        "billing_chargeorder": 0,
+        "billing_invoice": 0,
+        "billing_invoiceline": 0,
+        "billing_payerchange": 0,
+        "billing_price": 0,
+        "billing_pricelist": 0,
+        "billing_readiness": 0,
+        "billing_reversal": 0,
+        "reports_amendmentwithdrawal": 0,
         "referrals_laboratory": 0,
         "referrals_referral": 0,
         "referrals_resultsource": 0,
@@ -183,26 +236,82 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     main_columns = set(specimen_rows()[0])
     assert main_columns.isdisjoint(NEW_COLUMNS)
     before_rows = specimen_rows()
-    before_counts = table_counts()
+    before_counts = {
+        **table_counts(),
+        "accessions_officialdeclaration": 0,
+        "accessions_officialorder": 0,
+    }
+    assert before_counts.keys().isdisjoint(EMPTY_SUBMISSION_TABLES)
+    assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
+    assert EMPTY_CUSTODY.keys().isdisjoint(before_counts)
+    assert EMPTY_RECEIPT_TABLES.keys().isdisjoint(before_counts)
     assert before_counts["accessions_specimen"] >= 5
     assert before_counts["accessions_orderedtest"] > 0
     for table in ("labels_labelprint", "results_result", "external_ids_externalidentifier"):
         if table in before_counts:
             assert before_counts[table] > 0, table
 
-    expected_counts = counts_after_reviews(before_counts, historical)
+    expected_counts = counts_after_reviews(before_counts, historical) | EMPTY_RECEIPT_TABLES
     for table in (
         "catalog_panel",
         "catalog_panel_species",
         "catalog_panel_tests",
         "catalog_panelrevision",
+        # The call log of the critical results item and the notification records item come after
+        # the reversed results migrations and are created empty too.
+        "results_resultcall",
+        "results_callline",
+        "results_narrativesnippet",  # the pathologist's snippets, with sign-out
+        "results_orderfile",  # order images
+        "results_orderfilerevision",
+        "results_necropsycase",  # necropsy cases
+        "results_casesummary",
+        "results_casedisposition",
+        "results_caseapproval",
+        "results_caseassignment",  # pathology assignments
+        "results_preliminaryreportdeadline",
+        "conditions_condition",
+        "conditions_rule",
+        "conditions_match",
+        "conditions_notification",
     ):
         assert table not in before_counts
         expected_counts[table] = 0
+    # What a refused reverse to main keeps: the later results and referrals items' empty tables
+    # come down with their migrations before the accession guard refuses.
+    reversed_first = {
+        "results_narrativesnippet",
+        "results_orderfile",
+        "results_orderfilerevision",
+        "results_necropsycase",
+        "results_casesummary",
+        "results_casedisposition",
+        "results_caseapproval",
+        "results_caseassignment",
+        "results_preliminaryreportdeadline",
+        "referrals_laboratory",
+        "referrals_referral",
+        "referrals_resultsource",
+        "referrals_reviewsource",
+    }
+    refused_counts = {name: n for name, n in expected_counts.items() if name not in reversed_first}
+    expected_counts |= EMPTY_SUBMISSION_TABLES | EMPTY_RETENTION | EMPTY_CUSTODY
 
     # The upgrade: every row as it was, the new columns at their defaults.
     migrate()
-    assert applied()[-1] == LEAF
+    assert applied()[-11:] == [
+        "0052_amended_reports",
+        GROUPS,
+        "0053_add_on_tests",
+        MANY,
+        POOLS,
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        "0059_merge_0053_add_on_tests_0058_merge",
+        "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
+        LEAF,
+    ]
     assert table_counts() == expected_counts
     after = specimen_rows()
     assert [{k: row[k] for k in main_columns} for row in after] == before_rows
@@ -262,14 +371,34 @@ def test_a_demonstration_seeded_by_main_upgrades_reseeds_refuses_reverse_and_res
     with pytest.raises(IntegrityError, match="demonstration mark"), transaction.atomic():
         Specimen.objects.filter(pk=serum.pk).update(is_demonstration=True)
 
-    # The reverse is refused while the demonstration's rows exist; nothing changes.
+    # The reverse is refused while the demonstration's rows exist. Ruled (34): empty custody
+    # reverses before the accession guard refuses. All rows stay.
     with pytest.raises(IntegrityError, match="manage.py migrate"):
         migrate([MAIN_LEAF])
     # Ruled (F-01): the app's last migration refuses first with the app's own guard (Ruled (26):
     # the release reports item's 0050, after the panels item's 0032), so the app stays whole at
     # its leaf.
-    assert applied()[-1] == LEAF
-    migrate()  # the dependent amendment tables were empty and reversed first
+    assert applied()[-11:] == [
+        "0052_amended_reports",
+        GROUPS,
+        "0053_add_on_tests",
+        MANY,
+        POOLS,
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        "0059_merge_0053_add_on_tests_0058_merge",
+        "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
+        LEAF,
+    ]
+    # Only the empty submissions, retention and custody apps, the later results items' empty
+    # tables and a dependent report rule (reports 0012, after the reports merge migrations) came
+    # down before the accession guard refused. The amendment, receipt and pool tables follow
+    # accessions 0052, 0053 and 0054, below the refusing merge, so they stay. Restore the rest
+    # before reset_demo checks for pending migrations, preserving every pre-upgrade count through
+    # both steps.
+    assert table_counts() == refused_counts
+    migrate()
     assert table_counts() == expected_counts
 
     # reset_demo: the release's demonstration, every specimen marked, aliquots and portion.
@@ -301,5 +430,17 @@ def test_an_empty_database_reverses_0030_to_main_and_upgrades_again():
         assert columns().isdisjoint(NEW_COLUMNS)
     finally:
         migrate()
-    assert applied()[-1] == LEAF
+    assert applied()[-11:] == [
+        "0052_amended_reports",
+        GROUPS,
+        "0053_add_on_tests",
+        MANY,
+        POOLS,
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        "0059_merge_0053_add_on_tests_0058_merge",
+        "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
+        LEAF,
+    ]
     assert NEW_COLUMNS <= columns()

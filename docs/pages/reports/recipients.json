@@ -39,7 +39,7 @@
   "good_to_know": [
     "The submitter keeps its usual access. Additional recipients start with the next release. Changing this list alone does not issue a report.",
     "Replacing or revoking a recipient immediately ends access through that entry, even for previous versions. Copies already sent or downloaded cannot be recalled.",
-    "An [[Unavailable]] recipient blocks release. Check the organization, site and contact. Do not send a copy marked unavailable.",
+    "An [[Unavailable]] recipient gets no copy of the next release. Check the organization, site and contact. Do not send a copy marked unavailable.",
     "A cancelled accession keeps its history. You cannot add, replace or revoke recipients on it."
   ],
   "sections": [
@@ -93,7 +93,7 @@
         },
         {
           "label": "Revoked",
-          "description": "This instruction ended. Leave unsent copies unsent. Deliveries already recorded keep their sender and time."
+          "description": "This instruction ended. Leave unsent copies unsent. You can still record a copy sent before the revocation. Deliveries already recorded keep their sender and time."
         },
         {
           "label": "Unavailable",

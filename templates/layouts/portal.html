@@ -17,7 +17,9 @@ core/templatetags/navigation.py (PORTAL_NAV); Home is current on the landing pag
   <nav class="vr-portal-nav" aria-label="Portal">
     <ul class="nav">
       {% portal_nav_item "portal-home" %}
+      {% portal_nav_item "portal-requests" %}
       {% portal_nav_item "portal-reports" %}
+      {% portal_nav_item "portal-invoices" %}
       {% portal_nav_item "portal-preferences" %}
     </ul>
   </nav>

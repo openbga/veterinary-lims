@@ -23,12 +23,12 @@
     {
       "title": "Find an order",
       "steps": [
-        "Type an accession, specimen, animal or test in [[Search]], or set [[Priority]], and select [[Apply]]."
+        "Type an accession, specimen, animal, group or test in [[Search]], or set [[Priority]], and select [[Apply]]."
       ]
     }
   ],
   "good_to_know": [
-    "An order whose values you entered or changed shows a note and opens its results page. Someone else reviews it.",
+    "If you entered or changed a value or image on an order, it opens its results page. Someone else reviews it.",
     "Reviewing needs a staff role and the capability Can review and release results. Without it the page is refused.",
     "A reviewed or returned order leaves the queue. A returned order or an order reopened for amendment comes back after a new completion.",
     "Orders on a cancelled accession are not listed.",
@@ -40,11 +40,11 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches the accession number, specimen code, the animal's number or name, and the test's code or name."
+          "description": "Matches the accession number, specimen code, the animal or group number or name, and the test's code or name. Search also matches part of an external pool identifier."
         },
         {
           "label": "Waiting for",
-          "description": "Your review, the default, lists only the orders whose values you did not enter or change, which you may review. Any reviewer lists every complete order. Your review leaves out orders on hold. Any reviewer shows them as On hold and opens the results page. Neither acceptance nor return is available until all holds end."
+          "description": "Your review excludes orders on which you entered or changed a value or image, including a staff-only image. Any reviewer lists every complete order. Your review leaves out orders on hold. Any reviewer shows them as On hold and opens the results page. Neither acceptance nor return is available until all holds end."
         },
         {
           "label": "Priority",
@@ -60,8 +60,8 @@
           "description": "The accession number. It opens the order's review page. For an order you entered or changed, it opens the results page instead, with a note that someone else reviews it."
         },
         {
-          "label": "Animal",
-          "description": "The animal and its species. The name and species reflect corrections recorded on the accession."
+          "label": "Subject",
+          "description": "The animal or group and its species as recorded on the accession. An animal's name and species reflect corrections recorded on the accession. A pool shows the external identifier."
         },
         {
           "label": "Specimen",
@@ -81,7 +81,11 @@
         },
         {
           "label": "Flags",
-          "description": "How many lines are flagged, or None."
+          "description": "The number of lines with Low, High, Critical low or Critical high. A line with both an ordinary and a critical mark counts once. None means no lines are flagged."
+        },
+        {
+          "label": "Narrative orders",
+          "description": "Only an independent member of the Pathologist role with Can review and release results can approve an order with a narrative line. The administrator role alone does not sign out. Another independent reviewer can return the order with a reason."
         }
       ]
     },
@@ -105,6 +109,9 @@
     "results/permissions.py",
     "results/templates/results/review_queue.html",
     "results/urls.py",
+    "results/signout.py",
+    "results/narrative.py",
+    "accessions/group_models.py",
     "holds/rules.py"
   ]
 }

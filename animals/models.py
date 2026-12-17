@@ -23,6 +23,7 @@ from django.db.models import F, Q
 from django.db.models.functions import Lower, Trim
 from django.utils import timezone
 
+from core.blank_text import NOT_BLANK_PATTERN
 from core.numbering import Counter
 
 from .vocabulary import AgeUnit, Sex, age_at
@@ -443,3 +444,67 @@ class AnimalIdentifier(models.Model):
         }.get(self.scheme)
         if pattern and self.value and not re.fullmatch(pattern, self.value):
             raise ValidationError({"value": FORMAT_ERRORS[self.scheme]})
+
+
+class GroupKind(models.TextChoices):
+    HERD = "herd", "Herd"
+    FLOCK = "flock", "Flock"
+    PEN = "pen", "Pen"
+    TANK = "tank", "Tank"
+    LOT = "lot", "Lot"
+    OTHER = "other", "Other"
+
+
+class GroupNumberCounter(Counter):
+    """The last group number issued by this laboratory."""
+
+
+class AnimalGroup(models.Model):
+    """One client's single-species group. Numbers of animals belong to the submission."""
+
+    number = models.CharField(max_length=22, unique=True, editable=False)
+    client = models.ForeignKey(
+        "clients.Client",
+        on_delete=models.PROTECT,
+        related_name="animal_groups",
+        verbose_name="client organization",
+    )
+    premises = models.ForeignKey(
+        "clients.ClientSite",
+        on_delete=models.PROTECT,
+        related_name="animal_groups",
+        verbose_name="premises",
+    )
+    name = models.CharField(
+        "Group name",
+        max_length=80,
+        help_text="Use the client's name or identifier for this group. Leave out personal details.",
+    )
+    kind = models.CharField("Group kind", max_length=10, choices=GroupKind.choices)
+    species = models.ForeignKey(Species, on_delete=models.PROTECT, related_name="animal_groups")
+    production_class = models.CharField(
+        max_length=80, blank=True, help_text="As the client describes it, if known."
+    )
+    is_active = models.BooleanField("Active", default=True)
+    revision = models.PositiveIntegerField(default=1)
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, editable=False, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["name", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(number__regex=r"^GR-[0-9]{6,}$"), name="animal_group_number"
+            ),
+            models.CheckConstraint(
+                condition=Q(kind__in=GroupKind.values), name="animal_group_kind"
+            ),
+            models.CheckConstraint(
+                condition=Q(name__regex=NOT_BLANK_PATTERN), name="animal_group_name"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.number} {self.name}"

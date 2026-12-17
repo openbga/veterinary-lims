@@ -1,0 +1,91 @@
+{
+  "id": "retention-review",
+  "routes": [
+    "retention:review"
+  ],
+  "title": "Review retention",
+  "purpose": "Confirm which periods apply to the orders in a final report.",
+  "summary": "Confirm which periods apply to the orders in a final report. The longest period determines the first due day for this specimen.",
+  "tasks": [
+    {
+      "title": "Check the report and classes",
+      "steps": [
+        "Compare the specimen code, report and release date under [[Review basis]] with the record.",
+        "Check each ordered test’s class version and periods."
+      ]
+    },
+    {
+      "title": "Record the review",
+      "steps": [
+        "Where a classification appears, choose Standard or Positive for that order.",
+        "Enter a [[Reason]] and select [[Review retention]].",
+        "Check the first due day on the specimen’s retention record."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only supervisors and administrators can record a review.",
+    "No classification comes from result wording, flags or numbers. A test with one period needs no classification.",
+    "The local final release date counts as day zero. A review entered later uses that same starting date.",
+    "A new review keeps the previous review in history."
+  ],
+  "sections": [
+    {
+      "title": "Review fields",
+      "items": [
+        {
+          "label": "Review retention",
+          "description": "Laboratory supervisors and Administrators can review one testable specimen with at least one noncancelled order. The accession must be final. Its latest final report must include every noncancelled order on this specimen as reviewed. Each test must have a class. A current disposal entry closes review."
+        },
+        {
+          "label": "Review basis",
+          "description": "The fixed report, release date, ordered test codes, class versions and periods apply to this review only. The longest applicable number of calendar days after day zero determines the first due day. The date must fit in the calendar."
+        },
+        {
+          "label": "Classification for each ordered test",
+          "description": "Required for each test with two periods. Choose Standard or Positive. Each option shows its period in days. No option is selected automatically. A test with one period uses its standard days."
+        },
+        {
+          "label": "Reason",
+          "description": "Required. Give the reason in up to 1,000 characters. History keeps it with your account and the entry time. Leave out personal and contact details."
+        },
+        {
+          "label": "Changed information",
+          "description": "A new review must change the basis or a classification. Earlier entries remain visible in History. A later release, changes to the accession or specimen, a new class version or a different laboratory time zone can put the record back in Needs review."
+        }
+      ]
+    },
+    {
+      "title": "Save and Cancel",
+      "items": [
+        {
+          "label": "Save",
+          "description": "The action named in the title adds an entry to history and returns to the record. Opening the form is an access record. Earlier entries remain available."
+        },
+        {
+          "label": "Validation and changed records",
+          "description": "Fix highlighted fields. If another change affects the record while you have the form open, the save is refused. Compare your input with the current record before reopening the form."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return without saving. If you have unsaved changes, you can keep editing or discard them."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/services.py",
+    "retention/templates/retention/form.html",
+    "retention/forms.py",
+    "templates/includes/form_page.html",
+    "core/access.py",
+    "retention/tests/test_dates.py",
+    "retention/tests/test_events.py",
+    "retention/tests/test_views.py"
+  ]
+}

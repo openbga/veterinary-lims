@@ -14,9 +14,11 @@ from accessions.models import Accession, Status
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.migration_helpers import current_subject_columns
 from accessions.tests.order_fixtures import place
+from catalog.tests.titre_migrations import before_titre_settings
 from core.models import AuditEvent
 from reports.selectors import reported_status
 from results.tests.conftest import enter
+from results.tests.titre_migrations import before_titre_results
 
 
 @pytest.fixture
@@ -26,6 +28,7 @@ def predecessor_schema():
         ("reports", None),
         ("jobs", "0001_initial"),
         ("catalog", "0008_panel_rules"),
+        ("animals", "0005_species_and_breed_keep_their_ids"),
         ("results", "0002_result_database_rules"),
         ("accounts", "0004_single_sign_on"),
         ("accessions", "0032_order_panel_rules"),
@@ -33,10 +36,15 @@ def predecessor_schema():
         MigrationExecutor(connection).migrate([target])
     with connection.cursor() as cursor:
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
-        assert "amended_name" not in {c.name for c in columns}
+        names = {c.name for c in columns}
+        assert "group_id" not in names and "amended_name" not in names
     # Today's fixtures and service reads use the later subject columns. This check exercises
     # them without report tables. The archived seed checks use the exact predecessor schema.
-    with current_subject_columns(), modify_settings(INSTALLED_APPS={"remove": ["referrals"]}):
+    with (
+        current_subject_columns(),
+        before_titre_settings(),
+        modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
+    ):
         yield
 
 
@@ -65,7 +73,7 @@ def test_order_and_results_services_work_in_the_predecessor_schema(
     assert not OrderedTest.objects.exists()
     assert not AuditEvent.objects.filter(action="orderedtest.ordered").exists()
 
-    with CaptureQueriesContext(connection) as normal:
+    with before_titre_results(), CaptureQueriesContext(connection) as normal:
         (order,) = place(tech, specimen, panel)
         assert Accession.objects.get(pk=specimen.accession_id).status == Status.RECEIVED
         enter(tech, order, {"ALB": "31.5"})

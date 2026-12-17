@@ -25,31 +25,38 @@ writes it as the one text its SHA-256 is taken over: keys sorted, no spaces, UTF
 
 kind_of(content) decides from that copy alone: final when the accession has a specimen, every
 specimen with a receipt decision of its own is decided (accepted, accepted with a deviation, or
-rejected) and every order is reviewed or cancelled; preliminary otherwise (the database checks the
-same against the accession's rows when a version is written, reports migration 0002).
+rejected), every order is reviewed or cancelled, every reported identification is supplied and every
+case has a current signed summary. PostgreSQL checks the same facts at release.
 """
 
 import hashlib
 import json
 from typing import NamedTuple
 
+from accessions.bulk_models import references_at_receipt
 from accessions.days import laboratory_zone
 from accessions.models import Accession
+from accessions.official import report_forms
 from accessions.order_models import OrderStatus
 from accessions.selectors import accession_subjects, collection_premises, with_parties
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
-from results import display, sources
+from results import display, narrative, order_images, sources
 from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
 
+from .case_records import signed_cases
 from .models import Kind, ReportedState
+from .pools import copy_pools
 
 # The copy's layout; a later change to what a version holds takes the next number, and the PDF
 # and the pages draw each version by its own.
 FORMAT = 1
+GROUP_FORMAT = 2  # Only copies with a group need the additional facts and specimen link.
+BULK_FORMAT = 3  # Many-animal receipts keep the submitted reference and original specimen.
+POOL_FORMAT = 4  # Each pool specimen refers to one ordered membership by subject place.
 DECIDED = (Decision.ACCEPTED, Decision.DEVIATION, Decision.REJECTED)
 
 
@@ -102,8 +109,8 @@ def _laboratory():
     }
 
 
-def _premises(accession):
-    printed = collection_premises(accession)
+def _premises(accession, subjects):
+    printed = collection_premises(accession, subjects=subjects)
     if printed is None:
         return None
     return {
@@ -114,9 +121,31 @@ def _premises(accession):
     }
 
 
-def _animals(accession):
-    animals = []
-    for subject in accession_subjects(accession):
+def _count(value):
+    """Exact text for every public copy, including counts above JavaScript's safe range."""
+    return None if value is None else str(int(value))
+
+
+def _subjects(subjects):
+    animals, groups = [], []
+    for subject in subjects:
+        if subject.is_pool:
+            continue
+        if subject.is_group:
+            groups.append(
+                {
+                    "place": subject.sequence,
+                    "number": subject.number,
+                    "name": subject.name,
+                    "kind": subject.group_kind,
+                    "species": subject.species_name,
+                    "production_class": subject.group_snapshot["production_class"],
+                    "total": _count(subject.group_total),
+                    "affected": _count(subject.group_affected),
+                    "dead": _count(subject.group_dead),
+                }
+            )
+            continue
         animal = subject.animal
         animals.append(
             {
@@ -129,7 +158,7 @@ def _animals(accession):
                 "age": subject.age_text,
             }
         )
-    return animals
+    return animals, groups
 
 
 def specimen_rows(accession):
@@ -157,26 +186,40 @@ def _lineage(row):
     }
 
 
-def _line(line):
-    return {"code": line.component.code, "name": line.component.name, **printed_result(line.result)}
+def _line(line, subject):
+    return {
+        "code": line.component.code,
+        "name": line.component.name,
+        **printed_result(line.result, subject),
+    }
 
 
-def printed_result(result):
-    """The public fields frozen from a saved result or one of its revisions."""
+def printed_result(result, subject=None):
+    """The public fields frozen from a saved result or one of its revisions. `subject`, the
+    accession's animal or group, names which one no interval matched."""
     if result is None:  # a reviewed order has every line; kept for a copy read otherwise
         return {"value": ""}
     if result.not_done_reason:
         value = f"Not done: {result.not_done_reason}"
+    elif result.narrative:
+        value = narrative.printed(result.narrative)
     else:
         value = result.value_text
-    return {
+    printed = {
         "value": value,
         "unit": result.unit_symbol,
         "interval": display.limits_label(result),
         "flag": display.flag_label(result),
-        "note": display.judgement_note(result),
+        "note": display.judgement_note(result, subject),
         "demo": result.is_demo,
     }
+    # The released note is already the complete, printable text for all formats.
+    # Do not infer pending status from a label the laboratory can edit.
+    if result.narrative:
+        printed["narrative"] = True
+    if result.findings and any(row["identification"] is None for row in result.findings):
+        printed["identification_pending"] = True
+    return printed
 
 
 def _state(order):
@@ -197,6 +240,8 @@ def kind_of(content):
     decided = all(specimen["decision"] in DECIDED for specimen in specimens if specimen["decision"])
     closed = all(
         test["state"] in (ReportedState.REVIEWED, ReportedState.CANCELLED)
+        and ("case" not in test or test["case"]["summary"] is not None)
+        and not any(line.get("identification_pending") for line in test.get("lines", ()))
         for specimen in specimens
         for test in specimen["tests"]
     )
@@ -209,10 +254,13 @@ def read_accession(accession_id):
     if accession is None:
         return None
     orders = accession_results(accession)
+    official = report_forms(order for order, _lines in orders)
     accepted = reviewed_by(
         [order for order, _lines in orders if order.status == OrderStatus.REVIEWED]
     )
     performing = sources.performing_laboratories(accepted)
+    images = order_images.approved_images(accepted)
+    cases = signed_cases(accession.pk) if accepted else {}
     comments = {
         comment.order_id: comment.text
         for comment in OrderComment.objects.filter(order__accession_id=accession.pk)
@@ -229,16 +277,26 @@ def read_accession(accession_id):
             "name": order.test_name,
             "state": state,
         }
+        if order.pk in official:
+            test["official_form"] = official[order.pk]
         if order.panel_revision_id is not None:  # as the order shows the panel it came from
             test.update({"panel": order.panel_code, "panel_name": order.panel_name})
         if state == ReportedState.REVIEWED:
             if review.pk in performing:
                 test["performing_laboratory"] = performing[review.pk]
+            if order.pk in cases:
+                test["case"] = {**cases[order.pk], "review": review.pk}
             test.update(
                 {
-                    "lines": [_line(line) for line in lines],
+                    "lines": [_line(line, order.specimen.subject) for line in lines],
+                    **({"images": images[order.pk]} if order.pk in images else {}),
                     "comment": comments.get(order.pk, ""),
-                    "reviewed_by": person(review.reviewed_by),
+                    "reviewed_by": (
+                        review.sign_off.signer_name
+                        if review.sign_off_id
+                        else person(review.reviewed_by)
+                    ),
+                    **({"signed_out": True} if review.sign_off_id else {}),
                     "reviewed_at": instant(review.reviewed_at),
                 }
             )
@@ -252,7 +310,7 @@ def read_accession(accession_id):
         has_demonstration_specimen |= specimen.is_demonstration
         entry = {
             "code": specimen.display_code,
-            "animal": specimen.subject.sequence,
+            specimen.subject.kind: specimen.subject.sequence,
             "type": specimen.specimen_type.name,
             "collected_on": specimen.collection_date.isoformat(),
             "received_at": instant(accession.received_at),
@@ -270,8 +328,17 @@ def read_accession(accession_id):
         }
         specimens.append(entry)
 
+    subjects = list(accession_subjects(accession))
+    animals, groups = _subjects(subjects)
+    layout = GROUP_FORMAT if groups else FORMAT
+    if references := references_at_receipt(accession.pk):
+        layout = BULK_FORMAT
+        for animal in animals:
+            if animal["place"] in references:
+                animal["receipt"] = references[animal["place"]]
+    pools = copy_pools(accession, subjects)
     content = {
-        "format": FORMAT,
+        "format": POOL_FORMAT if pools else layout,
         "laboratory": _laboratory(),
         "accession": {
             "number": accession.number,
@@ -288,8 +355,10 @@ def read_accession(accession_id):
             "licence": accession.veterinarian_licence,
         },
         "owner": accession.owner_shown or "",
-        "premises": _premises(accession),
-        "animals": _animals(accession),
+        "premises": _premises(accession, subjects),
+        "animals": animals,
+        **({"groups": groups} if groups else {}),
+        **({"pools": pools} if pools else {}),
         "specimens": specimens,
     }
     amendment_ready = False
@@ -297,7 +366,7 @@ def read_accession(accession_id):
         from .amendments import open_instruction, summary
 
         if instruction := open_instruction(accession.pk):
-            content["amendment"], amendment_ready = summary(instruction, reported)
+            content["amendment"], amendment_ready = summary(instruction, reported, content)
     reviewed = sum(1 for _order, state, _review in reported if state == ReportedState.REVIEWED)
     return Reading(
         accession,

@@ -36,6 +36,7 @@ class Judged(NamedTuple):
     judgement: str
     interval: object  # catalog.ReferenceInterval or None
     flag: str
+    critical_flag: str = Flag.NONE
 
 
 def age_on(subject, day):
@@ -106,6 +107,9 @@ def interval_for_line(component_id, inputs):
 def judge(reading, *, component_id, unit_id, subject, collected_on):
     """Judge `reading` (results.values.Reading) for a line of `component_id` whose number is in
     `unit_id` (None for none), for `subject` collected on `collected_on`."""
+    if subject.is_pool:
+        # External pool records carry no individual reference interval or flag.
+        return Judged(collected_on, None, Judgement.NO_INTERVAL, None, Flag.NONE)
     inputs = judgement_inputs(subject, collected_on)
     age_days = inputs.age_days
     interval = interval_for_line(component_id, inputs)
@@ -114,4 +118,10 @@ def judge(reading, *, component_id, unit_id, subject, collected_on):
     if interval.unit_id != unit_id:
         return Judged(collected_on, age_days, Judgement.OTHER_UNIT, interval, Flag.NONE)
     flag = flag_of(reading.number, reading.qualifier, low=interval.low, high=interval.high)
-    return Judged(collected_on, age_days, Judgement.JUDGED, interval, flag)
+    critical = flag_of(
+        reading.number,
+        reading.qualifier,
+        low=interval.critical_low,
+        high=interval.critical_high,
+    )
+    return Judged(collected_on, age_days, Judgement.JUDGED, interval, flag, critical)

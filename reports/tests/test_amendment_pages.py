@@ -86,7 +86,9 @@ def test_amendment_form_restricts_both_requests_and_rejects_a_tampered_copy(
     assert instruction.base == original and instruction.details == {}
     assert instruction.targets.get().original.result_id == line(reviewed_order).pk
     html = client.get(detail).content.decode()
-    assert url not in html and REASON in html
+    # Open amendment gives way to Withdraw amendment, whose address extends this one.
+    assert f'href="{url}"' not in html and f'href="{url}withdraw/"' in html
+    assert REASON in html
     assert reverse("results:order", args=[reviewed_order.pk]) in html
     assert reverse("accessions:correct", args=[accession.pk]) not in html
     assert client.post(url, data).status_code == 302 and Amendment.objects.count() == 1

@@ -25,6 +25,7 @@ from django.core.exceptions import ValidationError
 from django.db import OperationalError, transaction
 from django.db.models import Q
 from django.shortcuts import redirect, render
+from django.template.defaultfilters import linebreaksbr
 from django.urls import reverse
 
 from accessions.days import laboratory_today
@@ -40,7 +41,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
 from turnaround.selectors import filter_deadline, scheduled_orders
 
-from . import corrections, display, sources
+from . import corrections, display, findings, narrative, order_images, sources
 from .forms import (
     CommentForm,
     CompleteForm,
@@ -51,6 +52,8 @@ from .forms import (
 )
 from .intervals import age_on
 from .models import Flag
+from .narrative_forms import InsertSnippetForm
+from .narrative_snippets import personal_snippets
 from .permissions import ENTRY_ROLES, can_review, require_entrant
 from .review_selectors import latest_review, returned_figures, returned_orders, returned_url
 from .reviews import ALREADY_REVIEWED, AUTHOR, ON_HOLD, on_hold, refusal_of
@@ -147,37 +150,50 @@ def _crumbs(order, *last):
     return crumbs
 
 
-def _subject_facts(order):
+def _subject_facts(order, lines):
     """The animal as the accession copied it, and its age on the specimen's collection day: the
     age a number is judged at (results.intervals), not the age on the day of receipt."""
     subject, specimen = order.specimen.subject, order.specimen
     collected_on = specimen.collection_date
     age = age_on(subject, collected_on)
+    if subject.is_pool:
+        from accessions.pool_selectors import membership
+
+        pool_revision = membership(subject.pool)
+    else:
+        pool_revision = None
+    kinds = {line.component.kind for line in lines}
     return {
+        "has_numeric": ResultKind.NUMERIC in kinds,
+        "titre_hint": (
+            "Titres use the laboratory's cutoffs saved with the order for the species "
+            "recorded on this accession."
+            if ResultKind.TITRE in kinds
+            else ""
+        ),
         "subject": subject,
+        "pool_revision": pool_revision,
         "collected_on": collected_on,
         "age_days": None if age is None else age.days,
         "age_text": None if age is None else age.describe(),
     }
 
 
-def _rows(lines, subject=None):
-    """Each line with what pages show of its result: value, flag, interval, note; with `subject`
-    (the animal as the accession copied it) also the age its number was judged at, which a
-    correction of the collection day after it was saved does not change."""
+def _rows(lines, subject):
+    """Each line with what pages show of its result: value, flag, interval, note (naming the
+    accession's animal or group, `subject`, when no interval matched) and, for an individual
+    animal, the age its number was judged at, which a correction of the collection day after it
+    was saved does not change."""
     rows = []
+    by_id = {line.component.component_id: line for line in lines}
     for line in lines:
         result = line.result
         rows.append(
             {
-                "line": line.component,
+                **display.value_row(line, by_id, subject),
                 "result": result,
-                "value": display.value_label(result),
-                "limits": display.limits_label(result),
-                "note": display.judgement_note(result),
-                "flag": display.flag_label(result),
                 "flag_tone": "warning" if result and result.flag in (Flag.LOW, Flag.HIGH) else "",
-                "age": display.judged_age(result, subject) if subject is not None else "",
+                "age": display.judged_age(result, subject),
             }
         )
     return rows
@@ -191,6 +207,14 @@ def _history(order):
         changes, detail = [], entry.detail
         if entry.revision is not None:
             now = display.value_label(entry.revision)
+            if entry.revision.narrative:
+                now = narrative.staff_label(entry.revision.narrative)
+                if entry.revision.is_demo:
+                    now += f" ({display.VALUE_DEMO_MARK})"
+            if entry.revision.findings:
+                now = " · ".join(
+                    [now, *(findings.describe(row) for row in entry.revision.findings)]
+                )
             before = previous.get(entry.revision.result_id)
             if before is None:
                 detail = f"{entry.line}: {now}"
@@ -198,13 +222,29 @@ def _history(order):
                 changes = [(entry.line, before, now)]
             previous[entry.revision.result_id] = now
             limits = display.limits_label(entry.revision)
-            note = display.judgement_note(entry.revision)
+            note = (
+                ""
+                if entry.revision.findings
+                else display.judgement_note(entry.revision, order.specimen.subject)
+            )
             if entry.revision.flag:
                 detail = f"{detail + ' · ' if detail else ''}{display.flag_label(entry.revision)}"
             if limits:
                 detail = f"{detail + ' · ' if detail else ''}Interval {limits}"
+            if critical := display.critical_label(entry.revision):
+                detail = f"{detail} · {critical}"
+            if thresholds := display.critical_limits(entry.revision):
+                detail = f"{detail} · {thresholds}"
             if note:  # no interval matched, or one in another unit, not compared: every revision
                 detail = f"{detail + ' · ' if detail else ''}{note}"
+            if entry.revision.calculation:
+                working = display.working(entry.revision.calculation)
+                detail = f"{detail + ' · ' if detail else ''}{working}"
+            if entry.revision.kind == ResultKind.NARRATIVE:
+                detail = linebreaksbr(detail)
+                changes = [
+                    (label, linebreaksbr(old), linebreaksbr(new)) for label, old, new in changes
+                ]
         entries.append(
             {
                 "title": entry.title,
@@ -219,7 +259,11 @@ def _history(order):
 
 
 def _missing(lines):
-    return [line.component.code for line in lines if line.result is None]
+    return [
+        line.component.code
+        for line in lines
+        if line.result is None and not line.component.calculation
+    ]
 
 
 def _read(pk):
@@ -242,6 +286,9 @@ def _order(pk):
 @transaction.non_atomic_requests  # one_reading opens its own transaction
 @login_required
 def order_page(request, pk):
+    from .case_selectors import can_open
+    from .pathology_views import assignment_context
+
     with one_reading():
         reader = reading_account(request)
         require_staff(reader)
@@ -262,8 +309,15 @@ def order_page(request, pk):
             if reviewer
             else None
         )
+        assignment = assignment_context(reader, order, [line.component for line in lines])
+        history = _history(order)
+        if assignment.get("assignment_history"):
+            history = sorted(
+                [*history, *assignment["assignment_history"]], key=lambda entry: entry["at"]
+            )
         context = {
             "source": source,
+            "case_open": enters and can_open(order),
             "latest_review": latest,
             "returned": latest is not None
             and not latest.is_accepted
@@ -276,9 +330,11 @@ def order_page(request, pk):
             "page_title": f"Results: {order.test_name} on {order.specimen.display_code}",
             "order": order,
             "accession": order.accession,
-            "rows": _rows(lines),
+            "rows": _rows(lines, order.specimen.subject),
             "comment": comment,
             "comment_label": _comment_label(comment),
+            "order_files": order_images.staff_files(order),
+            "supervisor": "supervisor" in roles["user_roles"],
             "missing": missing,
             "takes_results": open_,
             "can_enter": enters,
@@ -288,9 +344,10 @@ def order_page(request, pk):
             and not missing
             and not source.recheck
             and (not correction or correction.changed),
-            "history": _history(order),
+            "history": history,
             "crumbs": _crumbs(order),
-            **_subject_facts(order),
+            **assignment,
+            **_subject_facts(order, lines),
             **roles,
         }
         return render(request, "results/order_results.html", context)
@@ -314,8 +371,31 @@ def _entry_reading(order, lines, posted=None):
     if correction:
         lines = [line for line in lines if line.component.component_id in correction.components]
     offered, values = {}, []
+    references = ()
+    if any(line.component.kind == ResultKind.CULTURE for line in lines):
+        references = list(findings.references(order))
     for line in lines:
         component = line.component
+        if component.kind == ResultKind.CULTURE:
+            lists = {}
+            saved = findings.saved_rows(line.result)
+            for field in findings.FIELDS:
+                current = {findings.selected(row, field) for row in saved.values()}
+                if posted:
+                    current.update(
+                        whole_number(
+                            posted.get(f"line-{component.component_id}-{record.pk}-{field}")
+                        )
+                        for record in references
+                    )
+                lists[field] = list(
+                    ChoiceValue.objects.filter(
+                        Q(is_active=True) | Q(pk__in=current),
+                        choice_list_id=component.culture[field]["id"],
+                    ).order_by("order", "code", "pk")
+                )
+                values.extend(lists[field])
+            offered[component.component_id] = lists
         if component.kind == ResultKind.CHOICE:
             current = line.result.choice_id if line.result else None
             found = list(offered_choice_values(component.choice_list_id, current))
@@ -333,6 +413,7 @@ def _entry_reading(order, lines, posted=None):
         "correction": correction,
         "lines": lines,
         "offered": offered,
+        "references": references,
         "comment": comment_of(order),
         "claim": claim_text(units, values),
         "symbols": symbols,
@@ -346,6 +427,7 @@ def _entry_form(data, order, reading):
         data,
         lines=_with_current_symbols(reading["lines"], reading["symbols"]),
         offered=reading["offered"],
+        references=reading["references"],
         initial={"expected_revision": order.revision},
     )
     form.fields["expected_revision"].widget = Drawn(order.revision)
@@ -386,7 +468,17 @@ def _read_now(form, order, reading):
         if component.unit_id and component.unit_id in reading["units"]:
             unit = reading["units"][component.unit_id]
             if claim.units.get(unit.pk) not in (None, unit.revision):
-                _add_once(form, name, UNIT_CHANGED.format(symbol=unit.symbol))
+                message = UNIT_CHANGED.format(symbol=unit.symbol)
+                if component.calculation:
+                    _add_once(form, None, f"{component.code}. {message}")
+                else:
+                    _add_once(form, name, message)
+        if component.kind == ResultKind.CULTURE:
+            items = form.references_for(component, form.data)
+            for key, error in findings.choice_errors(
+                component, items, reading["values"], line.result, claim
+            ):
+                _add_once(form, key, error)
         if component.kind != ResultKind.CHOICE:
             continue
         chosen = reading["values"].get(whole_number(form.data.get(name) or ""))
@@ -413,8 +505,19 @@ def _stale_claims(request, order, form):
     return ValidationError(errors) if errors else None
 
 
-def _entry_context(order, form, reading):
+def _entry_context(order, form, reading, reader):
+    snippets = []
+    if any(row.get("narrative") for row in form.rows):
+        from accounts.roles import has_role
+
+        if has_role(reader, "pathologist"):
+            snippets = list(personal_snippets(reader).filter(retired=False))
+            if snippets:
+                for row in form.rows:
+                    if row.get("narrative"):
+                        row["snippets"] = InsertSnippetForm(row["value"].name, snippets)
     comment = reading["comment"]
+    lines = reading["lines"]
     return {
         "comment": comment,
         "comment_label": _comment_label(comment),
@@ -425,10 +528,11 @@ def _entry_context(order, form, reading):
         "accession": order.accession,
         "source": sources.source_of(order),
         "correction": reading["correction"],
-        "rows": list(zip(form.rows, _rows(reading["lines"]), strict=True)),
+        "rows": list(zip(form.rows, _rows(lines, order.specimen.subject), strict=True)),
+        "snippets": snippets,
         "crumbs": _crumbs(order, "Enter"),
         "cancel_url": reverse("results:order", kwargs={"pk": order.pk}),
-        **_subject_facts(order),
+        **_subject_facts(order, lines),
     }
 
 
@@ -476,7 +580,9 @@ def enter(request, pk):
             if refusal is not None:
                 _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
             _read_now(form, order, reading)
-        return render(request, "results/entry_form.html", _entry_context(order, form, reading))
+        return render(
+            request, "results/entry_form.html", _entry_context(order, form, reading, request.user)
+        )
 
 
 # --- The order's comment ------------------------------------------------------------------------
@@ -649,7 +755,7 @@ def complete(request, pk):
                 "rows": _rows(lines, order.specimen.subject),
                 "missing": _missing(lines),
                 "crumbs": _crumbs(order, "Mark complete"),
-                **_subject_facts(order),
+                **_subject_facts(order, lines),
                 "cancel_url": order_url,
             },
         )
@@ -699,6 +805,9 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
             | Q(specimen__subject__amended_name__icontains=text)
+            | Q(specimen__subject__group_snapshot__name__icontains=text)
+            | Q(specimen__subject__group_snapshot__number__icontains=text)
+            | Q(specimen__subject__pool__reference__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
         )
@@ -745,7 +854,7 @@ def _worklist_page(request, reader, roles, section):
         filter_fields={"priority": "priority"},
         template="results/worklist.html",
         title=f"{section.name}: result entry",
-        placeholder="Accession, specimen, animal or test",
+        placeholder="Accession, specimen, animal, group, pool or test",
         inline=("priority", "deadline", "progress"),
         count_chips=WORKLIST_COUNTS,
         noun="orders",

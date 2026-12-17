@@ -39,7 +39,7 @@
   "good_to_know": [
     "A rejected specimen, and every specimen of a cancelled accession, takes no label, first print or reprint. A label puts a specimen into the laboratory's work, and these take no tests.",
     "The scan page still opens a specimen that takes no label, so a label printed earlier still leads to its page.",
-    "A name the label font cannot draw is replaced by the animal's number or the type's code, never a blank box. [[Printed differently]] lists those labels before you print.",
+    "A name the label font cannot draw is replaced by the animal or group number or the type's code, never a blank box. [[Printed differently]] lists those labels before you print.",
     "If a specimen, a name or the label size changed since the page was drawn, nothing is printed. Ticks are not kept when a session ends: after signing in, tick the specimens again.",
     "The PDF is not stored. The print record is: who printed, when, which specimens, the copies and the size."
   ],
@@ -57,7 +57,7 @@
         },
         {
           "label": "Printed differently notice",
-          "description": "Shown when the label of at least one specimen cannot carry a name as written. It lists each such specimen's identifier and what the label prints in the name's place: the animal's number instead of its name, or the specimen type's code instead of its name. See Names the label font cannot draw."
+          "description": "Shown when the label of at least one specimen cannot carry a name as written. It lists each such specimen's identifier and what the label prints in the name's place: the animal or group number instead of its name, or the specimen type's code instead of its name. See Names the label font cannot draw."
         }
       ]
     },
@@ -77,7 +77,7 @@
         },
         {
           "label": "On the label",
-          "description": "What the label says besides the identifier: the animal as its name and its number, for example Bella · AN-000123, or its number alone when it has no name, and below it the specimen type's name. For a specimen that takes no label this says No label: rejected or No label: the accession is cancelled."
+          "description": "What the label says besides the identifier: the animal or group as its name and its number, for example Bella · AN-000123, or its number alone when it has no name, and below it the specimen type's name. For a specimen that takes no label this says No label: rejected or No label: the accession is cancelled."
         },
         {
           "label": "Decision",
@@ -118,15 +118,15 @@
       "title": "What a label holds",
       "paragraphs": [
         "Each label is one page at the label size, with a margin of 1.5 mm where thermal printers may not print. The specimen identifier is printed three ways: as bold text, as a QR code at the left and as a Code 128 barcode along the bottom. Beside the QR code, below the identifier, are the animal and the specimen type, in the largest letters from 4.5 to 9 points at which every line fits; long lines wrap.",
-        "Both codes hold the specimen identifier only: no animal name, no owner, no person's details and no web address. A scanned label means nothing to someone without an account; a scanner or the Scan a specimen page looks the identifier up.",
+        "Both codes hold the specimen identifier only: no animal or group name, no owner, no person's details and no web address. A scanned label means nothing to someone without an account; a scanner or the Scan a specimen page looks the identifier up.",
         "Nothing is cut or shrunk below what can be read. A label whose barcode or QR code would print too small, or whose text does not fit in the smallest letters, is refused and nothing is recorded. The message names the identifier and says Choose a larger label size. A supervisor sets the size on Label size."
       ]
     },
     {
       "title": "Names the label font cannot draw",
       "paragraphs": [
-        "Labels use DejaVu Sans Condensed. It draws Latin letters with their accents, Greek, Cyrillic, Armenian and Georgian. A name it cannot draw as written is not printed. The Printed differently notice lists the label before you print, and the label carries the animal's number instead of the animal's name, or the specimen type's code instead of its name. A label never shows a blank box or a question mark. Invisible formatting characters (joiners, variation selectors) and an accent with no letter before it are treated the same way. Spaces other than the ordinary space, such as an em space, are printed as typed.",
-        "Not drawn as written: names in a right-to-left script such as Hebrew or Arabic; names in a script the font lacks, such as Chinese, Japanese, Korean, the Indic scripts or Thai; and names that contain an invisible formatting or control character. The identifier, the animal's number and the type's code are letters, digits and hyphens, which the font always draws."
+        "Labels use DejaVu Sans Condensed. It draws Latin letters with their accents, Greek, Cyrillic, Armenian and Georgian. A name it cannot draw as written is not printed. The Printed differently notice lists the label before you print, and the label carries the animal or group number instead of the animal's name, or the specimen type's code instead of its name. A label never shows a blank box or a question mark. Invisible formatting characters (joiners, variation selectors) and an accent with no letter before it are treated the same way. Spaces other than the ordinary space, such as an em space, are printed as typed.",
+        "Not drawn as written: names in a right-to-left script such as Hebrew or Arabic; names in a script the font lacks, such as Chinese, Japanese, Korean, the Indic scripts or Thai; and names that contain an invisible formatting or control character. The identifier, the animal or group number and the type's code are letters, digits and hyphens, which the font always draws."
       ]
     },
     {
@@ -145,7 +145,7 @@
         },
         {
           "label": "What a print record keeps",
-          "description": "The accession, the identifiers printed, the copies of each, the number of labels, the size and the time, with who printed. It keeps no animal name and no person's details beyond the account that printed. A print record is never changed or deleted. The PDF itself is drawn when you print and is not stored."
+          "description": "The accession, the identifiers printed, the copies of each, the number of labels, the size and the time, with who printed. It keeps no animal or group name and no person's details beyond the account that printed. A print record is never changed or deleted. The PDF itself is drawn when you print and is not stored."
         }
       ]
     },

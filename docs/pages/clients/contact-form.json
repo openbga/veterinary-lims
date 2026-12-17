@@ -40,7 +40,7 @@
     "Only Laboratory supervisors, Client services staff and Administrators can add or change contacts.",
     "A contact needs an email address or a phone number. Keep only the details the work needs.",
     "Check [[Results and reports]] under [[Responsibilities]] for notices about this organization’s own submissions. Choosing that Role alone has no effect on delivery.",
-    "Active contacts appear on a portal account's home page as far as its access allows: all of them for whole-organization access, otherwise those serving the whole organization or its listed sites.",
+    "Selecting [[Billing]] under [[Responsibilities]] allows a linked portal account with whole-organization access to download issued invoices and credit notes.",
     "If someone else changed the contact after you opened the form, saving is refused. Reload and review first."
   ],
   "sections": [
@@ -68,15 +68,15 @@
         },
         {
           "label": "Responsibilities",
-          "description": "Optional. Choose Ordering and submissions, Results and reports, Billing, Supplies and shipping, Quality, Technical or General. An active contact with Results and reports and an email address can receive a portal link for each report version on this organization’s submissions. With sites listed, the submitting site must be active and on that list. The email contains no results and grants no portal access. For a report shared by another organization, notices go to eligible portal accounts only."
+          "description": "Optional. Choose Ordering and submissions, Results and reports, Billing, Supplies and shipping, Quality, Technical or General. An active contact with Results and reports and an email address can receive a portal link for each report version on this organization’s submissions. With sites listed, the submitting site must be active and on that list. The email contains no results and grants no portal access. For a report shared by another organization, notices go to eligible portal accounts only. With Billing, a linked active portal account with whole-organization access can download every invoice and credit note issued to this active organization. The Role field alone gives no access."
         },
         {
           "label": "Sites served",
-          "description": "Checkboxes of the organization's sites, shown only when the organization has an active site (or the contact already serves one). Inactive sites the contact already serves stay listed, marked inactive; a new site must be active. Leave all clear for the whole organization. A site of another organization or an inactive new site is refused."
+          "description": "Checkboxes of the organization's sites, shown only when the organization has an active site (or the contact already serves one). Inactive sites the contact already serves stay listed, marked inactive; a new site must be active. Leave all clear for the whole organization. A site of another organization or an inactive new site is refused. A contact’s sites describe their work. They do not limit a linked account’s whole-organization access to invoices."
         },
         {
           "label": "Active",
-          "description": "Edit only. Clear it for a contact who has left. The record and its history are kept."
+          "description": "Edit only. Clear it for a contact who has left. The record and its history are kept. Deactivation or clearing Billing stops further invoice downloads through this contact."
         },
         {
           "label": "Reason for change",
@@ -116,6 +116,7 @@
     "clients/portal.py",
     "core/widgets.py",
     "clients/templates/clients/contact_form.html",
-    "reports/notices.py"
+    "reports/notices.py",
+    "billing/portal.py"
   ]
 }

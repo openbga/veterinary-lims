@@ -1,0 +1,8 @@
+{% extends "core/record_form.html" %}
+{% load ui %}
+{% comment %}Record the external identity and ordered members, or correct only the list.{% endcomment %}
+{% block content %}
+<p class="vr-muted">Accession <span class="vr-id">{{ accession.number }}</span>{% if specimen %}, pool <span class="vr-id vr-id-wrap">{{ specimen.subject.number }}</span> ({{ specimen.display_code }}). Each correction keeps the earlier list and its reason.{% else %}. Record an existing pool from the supplied membership list. Its results belong to the pool as a whole.{% endif %}</p>
+{% if not form.fields.members.choices %}{% notice tone="hold" label="No eligible specimens" %}This accession has no eligible individual specimens to list.{% endnotice %}{% endif %}
+{{ block.super }}
+{% endblock %}

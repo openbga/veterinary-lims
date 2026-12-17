@@ -48,6 +48,8 @@ class ReportRecipient(models.Model):
     )
     method = models.CharField(max_length=6, choices=DeliveryMethod.choices)
     destination = models.CharField(max_length=500, blank=True)
+    # Optional: for example who asked for this recipient. Kept with the direction.
+    note = models.CharField(max_length=500, blank=True)
     after_number = models.PositiveIntegerField()
     added_at = models.DateTimeField(default=timezone.now)
     added_by = models.ForeignKey(

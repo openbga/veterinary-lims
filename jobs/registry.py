@@ -36,6 +36,12 @@ JOBS = (
         "the sign-out.",
         "accounts.kept.remove_expired",
     ),
+    Job(
+        "close_indicators",
+        "Close monthly indicators",
+        "Saves each completed month's laboratory figures and the records behind them once.",
+        "indicators.services.close_months",
+    ),
 )
 JOBS_BY_NAME = {job.name: job for job in JOBS}
 

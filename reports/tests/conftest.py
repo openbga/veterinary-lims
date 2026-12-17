@@ -100,3 +100,9 @@ def pdf_text(data):
         return pages
     finally:
         document.close()
+
+
+@pytest.fixture
+def seed_before_group_reports(monkeypatch):
+    """The archived release fixtures use the exact pre-group demonstration reports."""
+    monkeypatch.setattr("reports.group_seed.example", lambda ctx, accounts: None)

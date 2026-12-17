@@ -76,6 +76,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("destination", models.CharField(blank=True, max_length=500)),
+                ("note", models.CharField(blank=True, max_length=500)),
                 ("after_number", models.PositiveIntegerField()),
                 ("added_at", models.DateTimeField(default=django.utils.timezone.now)),
             ],

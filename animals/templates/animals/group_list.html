@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Staff groups by client and premises. Context from group_views.group_list and core.lists.
+{% endcomment %}
+{% block page_actions %}{% if can_keep_groups %}<a class="btn btn-primary" href="{% url 'animal:group-create' %}">{% icon name="plus-lg" %}New group</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_groups %}{% url 'animal:group-create' as create_url %}{% endif %}
+{% panel title="Groups" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter groups" grid="animals.groups" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="groups" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter to see groups." no_results_title="No groups match these filters" empty_title="No groups yet" empty_body="Record a single species at a client’s premises to receive work for a herd, flock, pen, tank, lot or other group." action_url=create_url action_label="New group" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="animals.groups" data-vr-grid-version="1" aria-label="Groups">
+      <thead>
+        <tr>
+          {% sort_header label="Number" asc="number" desc="-number" col="number" locked=True %}
+          {% sort_header label="Name" asc="name" desc="-name" col="name" %}
+          {% sort_header label="Kind" asc="kind" desc="-kind" col="kind" %}
+          {% sort_header label="Species" asc="species" desc="-species" col="species" %}
+          {% sort_header label="Production class" asc="production_class" desc="-production_class" col="production_class" priority="low" %}
+          {% sort_header label="Client organization" asc="client" desc="-client" col="client" %}
+          {% sort_header label="Premises" asc="premises" desc="-premises" col="premises" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for group in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:group-detail' group.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ group.number }}</a></th>
+          <td>{{ group.name }}</td>
+          <td>{{ group.get_kind_display }}</td>
+          <td>{{ group.species.common_name }}</td>
+          <td>{{ group.production_class|default:"—" }}</td>
+          <td>{{ group.client.name }}</td>
+          <td>{{ group.premises.name }}</td>
+          <td>{% if group.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

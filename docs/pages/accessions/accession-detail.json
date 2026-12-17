@@ -4,7 +4,7 @@
     "accessions:detail"
   ],
   "title": "Accession",
-  "purpose": "See a submission, its animals and specimens, the orders and results on it, its released reports and the history of corrections.",
+  "purpose": "See a submission, its animals or group and specimens, the orders and results on it, its released reports and the history of corrections.",
   "summary": "Check one submission and follow each specimen, order and result through review and release. See earlier reports and any open amendment in the Reports panel.",
   "tasks": [
     {
@@ -12,6 +12,7 @@
       "steps": [
         "Read the facts at the top for the submitter, owner, collection date and how it arrived.",
         "Read the [[Animals]] table for each animal's species, breed, sex and age at collection.",
+        "In [[Official forms]], check the serial for each animal and test. Receivers can select [[Form details]], [[Record official form]] or [[Correct form]].",
         "Select an animal's number in the [[Animals]] table, a specimen's identifier in the [[Specimens]] panel, or the organization's name in the facts, to open it."
       ]
     },
@@ -50,7 +51,7 @@
     "Every staff role reads this page. Client services staff, Supervisors and Administrators see [[Correct details]] until it is cancelled, and [[Cancel accession]] until a report is released.",
     "Client services staff, Technologists, Supervisors and Administrators can add specimens and order on open accessions. Derived specimens follow the receipt decision of their source.",
     "A report amendment can correct the animal details kept on this accession. It leaves the animal’s own record and other accessions unchanged.",
-    "The number, the submitting organization and the animals never change. A cancelled accession is not changed at all.",
+    "The number, the submitting organization and the subjects never change. A cancelled accession is not changed at all.",
     "The licence number and the owner's name are kept out of the change history. It says only that they changed."
   ],
   "sections": [
@@ -116,7 +117,7 @@
         },
         {
           "label": "Collection premises",
-          "description": "The farm, ranch or premises where the specimens were collected: the site's name, with its PIN and LID on lines below when it has them, or Not named. A Demonstration values mark says the numbers are invented, not those of any real place. An Inactive mark says the site has been deactivated since; the accession keeps it. The numbers are the site's own now, so a number corrected on the site is corrected here, and the site's history keeps the earlier value. Reports are meant to print them, but no report does yet."
+          "description": "The farm, ranch or premises where the specimens were collected: the site's name, with its PIN and LID on lines below when it has them, or Not named. A Demonstration values mark says the numbers are invented, not those of any real place. An Inactive mark says the site has been deactivated since; the accession keeps it. For a group the name and numbers stay as recorded at receipt. For other submissions the numbers are the site's own now, so a number corrected on the site is corrected here, and the site's history keeps the earlier value. Each released report and its PDF keep the site's name and any PIN and LID as they appeared at release. A later change to the site leaves that version unchanged."
         },
         {
           "label": "Bill to",
@@ -145,6 +146,32 @@
       ]
     },
     {
+      "title": "Group at collection",
+      "items": [
+        {
+          "label": "Group",
+          "description": "The number and name at receipt. Select the link to open the current group record."
+        },
+        {
+          "label": "Kind, Species, Production class",
+          "description": "The details the accession copied from the group. Later changes to the group leave this copy unchanged."
+        },
+        {
+          "label": "Number in group, Number affected, Number dead",
+          "description": "Counts on this submission. Zero means none. Unknown means the count was left blank. Correct details records a change with a reason."
+        }
+      ]
+    },
+    {
+      "title": "Submission request",
+      "items": [
+        {
+          "label": "Request number",
+          "description": "For an accession opened from a portal request, Client services staff, Laboratory supervisors and Administrators can open the request number to compare the original declaration with what arrived and read the reason for any differences."
+        }
+      ]
+    },
+    {
       "title": "Animals",
       "items": [
         {
@@ -166,6 +193,31 @@
         {
           "label": "Identifiers",
           "description": "The animal's active identifiers now, each with its scheme and value, one per line, or a dash. Unlike the other columns these are read from the animal's current record."
+        },
+        {
+          "label": "Reference at receipt",
+          "description": "For a list received together, each row keeps its original animal identifier or tube number and specimen code. A tube number belongs only to this accession."
+        }
+      ]
+    },
+    {
+      "title": "Official forms",
+      "items": [
+        {
+          "label": "Animal, Test and Form",
+          "description": "Each row links the animal and test revision and lists the form number, edition, serial and draw date. Recorded shows who saved it and when. Replaced entries and earlier test revisions remain visible."
+        },
+        {
+          "label": "Form details",
+          "description": "Client services, Supervisors and Administrators can expand the row to see the recorded animal identifier, description, markings, home premises and veterinarian accreditation number. These staff can also read the reason."
+        },
+        {
+          "label": "Record official form",
+          "description": "Available to receivers on an open accession when the catalog has an active official test with a result line. Record one form per animal and test before ordering, including tests in a panel."
+        },
+        {
+          "label": "Correct form",
+          "description": "For an existing form, correct the latest entry with a reason. Check the current catalog revision first. Existing orders keep their original serial on every report. Before result entry, cancel an order and place it again to use a correction."
         }
       ]
     },
@@ -189,8 +241,8 @@
           "description": "The identifier opens the specimen. Received specimens are numbered within the accession. A derived identifier adds a dot and a number to its parent’s identifier. Its row shows its kind and its parent. Demonstration specimens are labelled."
         },
         {
-          "label": "Animal (specimens)",
-          "description": "The animal the specimen came from: its number or name, with its species as copied on receipt."
+          "label": "Subject (specimens)",
+          "description": "The specimen’s animal, group or pool with its species. A pool shows its external identifier."
         },
         {
           "label": "Type",
@@ -273,6 +325,18 @@
         {
           "label": "Enter results",
           "description": "Opens the entry form. Shown to technologists, pathologists and supervisors on an open accession, while the order is not reviewed and its specimen may take tests."
+        },
+        {
+          "label": "Critical low, Critical high",
+          "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Call log",
+          "description": "Opens the staff log for the whole accession. Check which result revisions are still waiting for a call and which were given by telephone or in person. Staff who can enter results can record a call."
+        },
+        {
+          "label": "Enter results by column",
+          "description": "On an accession received from a list, choose the test and line to enter new results for the original specimens. Only staff who may enter results see links for lines with empty cells on open orders."
         }
       ]
     },
@@ -310,6 +374,44 @@
         {
           "label": "Report recipients",
           "description": "Client services staff, Laboratory supervisors and Administrators can name additional recipients for future releases, stop sharing and record mail or fax deliveries. Check the delivery record for earlier versions. A cancelled accession allows no changes."
+        },
+        {
+          "label": "Withdraw amendment",
+          "description": "Shown to a supervisor or administrator while nothing has been corrected under the open amendment. Opens a form for the reason. The released report stays current and each reopened order returns to its review."
+        },
+        {
+          "label": "Withdrawn amendments",
+          "description": "Each amendment withdrawn without a release: the report it was for, who opened and withdrew it, when, and the reason for withdrawing it."
+        },
+        {
+          "label": "Case summary",
+          "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
+        }
+      ]
+    },
+    {
+      "title": "Legal case",
+      "items": [
+        {
+          "label": "Mark as legal case",
+          "description": "Client services staff, Laboratory supervisors and Administrators can permanently mark an accession unless it was cancelled. Marking starts a custody record for its specimens. It leaves reports, status and retention settings alone."
+        },
+        {
+          "label": "Custody record",
+          "description": "On a legal case, the same staff and Technologists can read the signed transfers for each specimen and download the custody PDF. Each transfer and correction needs a fresh password. After cancellation the record remains available to read. Opening a marked accession records a custody read when this panel is visible. Portal accounts have no access."
+        }
+      ]
+    },
+    {
+      "title": "Charges",
+      "items": [
+        {
+          "label": "Charges",
+          "description": "Only Billing staff and administrators see the total number of lines, including reversals, the count ready to invoice and a warning for missing prices. New orders keep the price in effect when placed. A missing price does not delay testing or release."
+        },
+        {
+          "label": "Accession charges",
+          "description": "Open this accession’s prices and billing history. Billing staff and administrators can assign missing prices and add charges or credits with reasons. Cancelling the accession closes billing and reverses active lines. Invoiced lines keep the payer at issue. Open the invoice to credit an issued line."
         }
       ]
     },
@@ -322,7 +424,11 @@
         },
         {
           "label": "History",
-          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receiving lists the animals put on the accession. A correction lists each changed detail from its earlier value to its new one, and lists a change of Collection premises with the site name, organization name and account code recorded for each choice (the organization record ID when no code was given), with a dash for none, and says how many days each animal's age moved when the collection date changed. Older entries that did not record an account code identify the site by its record ID. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
+          "description": "Receipt, corrections and cancellation, oldest first, each with who did it, when and the reason. Receipt lists each animal and any group with its original counts. A correction lists each changed detail from its earlier value to its new one, and lists a change of Collection premises with the site name, organization name and account code recorded for each choice (the organization record ID when no code was given), with a dash for none, and says how many days each animal's age moved when the collection date changed. Older entries that did not record an account code identify the site by its record ID. The licence number and the owner's name show as Not shown to Changed. With nothing recorded it says No recorded changes."
+        },
+        {
+          "label": "Animal rows received",
+          "description": "Records who received the list and when. The Animals section shows its references in the submitted order."
         }
       ]
     },
@@ -339,6 +445,15 @@
       "title": "Access",
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, animals and change history are read together so they agree with each other. The page footer gives the accession number, when the page was produced and who viewed it."
+      ]
+    },
+    {
+      "title": "Existing pools",
+      "items": [
+        {
+          "label": "Record pool",
+          "description": "Opens the form for an existing external pool and its ordered member list. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators on an open, unreleased accession with eligible specimens from different animals of one species."
+        }
       ]
     }
   ],
@@ -363,12 +478,36 @@
     "results/templates/results/_accession_panel.html",
     "reports/panels.py",
     "reports/templates/reports/_accession_panel.html",
+    "accessions/templates/accessions/_group_facts.html",
+    "results/call_views.py",
+    "results/call_selectors.py",
+    "results/calls.py",
     "reports/notices.py",
     "reports/amendments.py",
+    "accessions/official_views.py",
+    "accessions/official.py",
+    "accessions/templates/accessions/_official_panel.html",
+    "reports/content.py",
+    "reports/pdf.py",
+    "submissions/panels.py",
+    "submissions/templates/submissions/_accession_panel.html",
+    "custody/panels.py",
+    "custody/templatetags/custody_panel.py",
+    "custody/templates/custody/_accession_panel.html",
+    "custody/services.py",
     "accessions/add_ons.py",
     "reports/add_ons.py",
+    "results/case_selectors.py",
+    "results/cases.py",
+    "reports/case_records.py",
     "reports/delivery_views.py",
     "reports/recipients.py",
+    "billing/panels.py",
+    "billing/templates/billing/_accession_panel.html",
+    "billing/charges.py",
+    "accessions/bulk.py",
+    "results/bulk.py",
+    "accessions/pool_views.py",
     "holds/rules.py"
   ]
 }

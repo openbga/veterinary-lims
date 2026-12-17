@@ -8,7 +8,7 @@ sites, contacts (with sites), portal_users (each with current_access: its portal
 organization, or None), can_invite (a superuser, who opens accounts in the admin console),
 inactive_notice, history (AuditEvent, newest first; shown oldest first), toc (on-this-page
 anchors), animals (the first ANIMALS_SHOWN, active first, with species, breed and
-active_identifiers), animal_count, can_keep_animals (and the organization is active). can_manage_clients comes from the workspace context processor. Contacts have no page of
+active_identifiers), animal_count, animal_groups, group_count, has_premises, can_keep_animals (and the organization is active). can_manage_clients comes from the workspace context processor. Contacts have no page of
 their own: the name links to the edit form for those who may change it. Feature work adds its
 panels for the organization's records (submissions, reports) after the lead panel.
 {% endcomment %}
@@ -64,6 +64,28 @@ panels for the organization's records (submissions, reports) after the lead pane
   {% endlist_results %}
 {% endpanel %}
 
+
+{% panel title="Groups" heading_id="groups-heading" count=group_count table=True class="mb-3" %}
+  {% fill actions %}{% if can_keep_animals %}{% if has_premises %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animal:group-create' %}?client={{ client.pk }}">Add group</a>{% else %}<button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="group-needs-premises">Add group</button>{% endif %}{% endif %}{% endfill %}
+  {% if can_keep_animals and not has_premises %}<p class="vr-muted small" id="group-needs-premises">An active premises is required to add a group.</p>{% endif %}
+  {% list_results items=animal_groups empty_title="No groups" empty_body="Groups at this organization’s premises appear here." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Number</th><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Species</th><th scope="col">Premises</th></tr></thead>
+      <tbody>
+        {% for group in animal_groups %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:group-detail' group.pk %}">{{ group.number }}</a>{% if not group.is_active %} {% status label="Inactive" tone="neutral" plain=True %}{% endif %}</th>
+          <td>{{ group.name }}</td>
+          <td>{{ group.get_kind_display }}</td>
+          <td>{{ group.species.common_name }}</td>
+          <td>{{ group.premises.name }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+    {% if group_count > animal_groups|length %}<p class="small mb-0"><a href="{% url 'animal:group-list' %}?client={{ client.pk }}">All {{ group_count }} groups of {{ client.name }}</a></p>{% endif %}
+  {% endlist_results %}
+{% endpanel %}
 
 {% panel title="Sites" heading_id="sites-heading" count=sites|length table=True class="mb-3" %}
   {% fill actions %}{% if can_manage_clients %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'clients:site-create' client.pk %}">Add site</a>{% endif %}{% endfill %}

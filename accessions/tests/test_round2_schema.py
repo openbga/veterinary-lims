@@ -22,6 +22,12 @@ from animals.models import Animal, AnimalIdentifier
 from core import demo, seeding
 from core.models import AuditEvent, Lab
 
+from .test_check_derived_upgrade_from_main import (
+    EMPTY_RETENTION,
+    RETENTION,
+    RETENTION_LEAF,
+    table_counts,
+)
 from .test_database import other_thread
 from .test_review_upgrade import stored_rows
 
@@ -260,11 +266,19 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             "turnaround",
             "results",
             "reports",
+            "submissions",
+            "conditions",
+            "retention",
+            "custody",
             "referrals",
+            "billing",
             "holds",
         )
         downstream = {
             "referrals_referral",
+            "billing_charge",
+            "billing_invoice",
+            "billing_invoiceline",
             "holds_hold",
             "holds_heldorder",
             "holds_lift",
@@ -280,12 +294,15 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             call_command("seed_demo", verbosity=0)
             assert demo.is_sealed(Lab.objects.get())
             assert not ContentType.objects.filter(app_label="accessions").exists()
+            assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
             assert downstream.isdisjoint(connection.introspection.table_names())
             before = stored_rows(Lab, Animal, AnimalIdentifier, AuditEvent)
 
         call_command("migrate", interactive=False, verbosity=0)
         assert (INITIAL in applied_migrations()) and (RULES in applied_migrations())
         assert ContentType.objects.filter(app_label="accessions", model="accession").exists()
+        assert {RETENTION, RETENTION_LEAF} <= applied_migrations()
+        assert EMPTY_RETENTION.items() <= table_counts().items()
         assert downstream <= set(connection.introspection.table_names())
         assert stored_rows(Lab, Animal, AnimalIdentifier, AuditEvent) == before
         assert not Accession.objects.exists()

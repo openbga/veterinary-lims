@@ -1,0 +1,74 @@
+{
+  "id": "billing-new-invoice",
+  "routes": [
+    "billing:new-invoice"
+  ],
+  "title": "New invoice",
+  "purpose": "Choose whose ready charges to preview and the dates to include.",
+  "summary": "Choose the bill-to organization and the days its charges became ready. The preview lets you check the exact lines before you decide whether to issue.",
+  "tasks": [
+    {
+      "title": "Preview one organization’s charges",
+      "steps": [
+        "Search for the organization in [[Bill to]]. Check the account code or client ID beside the name.",
+        "Check [[Ready from]] and [[Ready through]]. Choose [[Preview invoice]]."
+      ]
+    },
+    {
+      "title": "Check an earlier period",
+      "steps": [
+        "Set [[Ready from]] to its first day and [[Ready through]] to its last.",
+        "Choose [[Preview invoice]]. Compare the payer’s name and address with your records."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The dates use the laboratory’s calendar. Both the first and last day count.",
+    "Reusing a period picks up only charges that have yet to appear on an invoice.",
+    "A missing price keeps a line out of the preview. A zero price counts."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Bill to",
+          "description": "Required. Search by name, account code, client ID, general email or city. The list shows the local client ID when there is no account code. Organizations marked Inactive remain available for earlier work."
+        },
+        {
+          "label": "Ready from / Ready through",
+          "description": "Both are required. The default runs from the first day of this month through today. Change selection on the preview returns the dates and payer you chose. The end may equal or follow the start, up to the laboratory’s today."
+        },
+        {
+          "label": "Preview invoice",
+          "description": "Show every unissued charge that became ready in this period for this payer. A final report must cover the work. A price assigned after that final makes the line ready on the day of assignment. Waiting, reversed and unpriced lines stay out."
+        },
+        {
+          "label": "Cancel",
+          "description": "Close the form without taking a number or changing a line."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can use this page. Other staff and client portal accounts have no access.",
+        "The preview makes no reservation. If a session limit interrupts entry, sign in again in this browser within 24 hours and reopen the form to recover the selection."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/invoice_views.py",
+    "billing/invoice_forms.py",
+    "billing/selectors.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/invoices.py",
+    "billing/templates/billing/new_invoice.html",
+    "billing/lookups.py",
+    "core/lookups.py",
+    "accounts/kept.py",
+    "billing/charges.py"
+  ]
+}

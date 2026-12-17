@@ -27,6 +27,7 @@ from core.panels import page_panels
 from turnaround.selectors import order_deadline
 
 from .models import Priority, Status
+from .official import report_forms
 from .order_forms import CancelOrderForm, OrderPanelForm, OrderTestsForm, WorklistFilter
 from .order_models import OrderedTest
 from .order_permissions import (
@@ -357,6 +358,7 @@ def order_detail(request, pk):
         context = {
             "page_title": f"{order.test_name} on {order.specimen.display_code}",
             "order": order,
+            "official": report_forms([order]).get(order.pk),
             "components": entry.components,
             "accession": accession,
             "accession_url": _accession_url(accession),
@@ -465,6 +467,9 @@ def _refine_worklist(queryset, cleaned):
             | Q(specimen__subject__animal__number__icontains=text)
             | Q(specimen__subject__animal__name__icontains=text)
             | Q(specimen__subject__amended_name__icontains=text)
+            | Q(specimen__subject__group_snapshot__name__icontains=text)
+            | Q(specimen__subject__group_snapshot__number__icontains=text)
+            | Q(specimen__subject__pool__reference__icontains=text)
             | Q(frozen_code__icontains=text)
             | Q(frozen_name__icontains=text)
             | Q(test__code__icontains=text)
@@ -489,7 +494,7 @@ def worklist(request, pk):
         filter_fields={"priority": "priority"},
         template="accessions/worklist.html",
         title=f"{section.name} worklist",
-        placeholder="Accession, specimen, animal or test",
+        placeholder="Accession, specimen, animal, group, pool or test",
         inline=("priority", "outside"),
         extra={"section": section},
         refine=_refine_worklist,

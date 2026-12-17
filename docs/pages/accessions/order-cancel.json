@@ -46,7 +46,7 @@
         },
         {
           "label": "Cancel order",
-          "description": "Marks the order Cancelled and records who cancelled it, when and why. It returns to the order's page with the message naming the test's code and the specimen followed by cancelled. The accession's status then follows its remaining orders."
+          "description": "Marks the order Cancelled and records who cancelled it, when and why. It returns to the order's page with the message naming the test's code and the specimen followed by cancelled. The accession's status then follows its remaining orders. Reverses the individual charge or, for a panel, its single charge when the last member is cancelled. The last eligible cancellation also reverses any related accession fee or STAT surcharge."
         },
         {
           "label": "Cancel",
@@ -72,6 +72,7 @@
     "accessions/order_models.py",
     "accessions/order_permissions.py",
     "accessions/templates/accessions/order_cancel_form.html",
-    "reports/services.py"
+    "reports/services.py",
+    "billing/charges.py"
   ]
 }
