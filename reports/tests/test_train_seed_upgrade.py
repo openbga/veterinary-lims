@@ -503,6 +503,10 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_IMAGES,
         REPORT_CASES,
         RESULTS_LEAF,  # the pathology assignments follow the necropsy cases rule
+        DELIVERIES,  # the report recipients rule follows the add-on tests rule
+        BILLING,  # so do the price lists and invoices items
+        INVOICES,
+        REFERRALS,  # the referrals item wraps the correction rule
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
