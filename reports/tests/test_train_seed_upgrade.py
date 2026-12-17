@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db import IntegrityError, OperationalError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -472,6 +473,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_IMAGES,
         REPORT_CASES,
         RESULTS_LEAF,  # the pathology assignments follow the necropsy cases rule
+        REFERRALS,  # the referrals item extends the report rules, with no referral recorded
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
@@ -756,9 +758,13 @@ def test_released_amendment_survives_adding_amendment_inputs_and_findings(
         pk=1, defaults={"name": "Example Laboratory", "address_line1": "10 Example Street"}
     )
     with predecessor_upgrade(*BEFORE_INPUTS):
-        # This release predates culture findings. Restrict today's readers and writers to the
-        # columns in place, without changing the schema.
-        with before_titre_settings(), before_titre_results():
+        # This release predates culture findings and the referral register. Restrict today's
+        # readers and writers to the columns and apps in place, without changing the schema.
+        with (
+            modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+            before_titre_settings(),
+            before_titre_results(),
+        ):
             original = release(releaser, accession).version
             amend(sup, accession, line(reviewed_order))
             enter(tech, reviewed_order, {"ALB": "31.9"}, reason=REASON)
@@ -771,8 +777,12 @@ def test_released_amendment_survives_adding_amendment_inputs_and_findings(
 @pytest.mark.usefixtures("seed_before_reports")
 def test_saved_calculations_and_titres_survive_adding_amendment_inputs():
     with predecessor_upgrade(*BEFORE_INPUTS) as old:
-        # Save the report with the historical models, before culture findings.
-        with before_titre_settings(), before_titre_results():
+        # Save the report with the historical models, before culture findings and referrals.
+        with (
+            modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+            before_titre_settings(),
+            before_titre_results(),
+        ):
             _seed()
             accession = Accession.objects.get(client_reference="CAH-8821")
             reading = read_accession(accession.pk)
