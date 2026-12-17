@@ -188,12 +188,14 @@ def test_reverse_refuses_an_independent_record_or_audit_event(
 @pytest.mark.parametrize(
     ("app", "target", "external_kept", "message", "external_removed"),
     [
-        ("animals", "0002", True, r"Refusing to unapply animals\.0005", False),
+        # The accession group subjects stand on the animal groups (animals 0006), which stand on
+        # 0005, so unapplying animals meets the guard of the accessions migrations first.
+        ("animals", "0002", True, "Accession records or their history exist", False),
         ("accessions", "0002", True, "Systems or identifiers of other systems", False),
         ("accessions", "0002", False, "Accession records or their history exist", True),
     ],
     ids=[
-        "animals-guard-first",
+        "accessions-guard-before-animals",
         "external-guard-before-accessions",
         "accessions-guard-after-empty-external",
     ],
