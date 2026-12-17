@@ -53,6 +53,13 @@ def before_turnaround_announcement(monkeypatch):
     pathologist = accounts["demo_pathologist"]
     assert pathologist.endswith("; reviews results")
     accounts["demo_pathologist"] = pathologist.removesuffix("; reviews results")
+    # Ruled (26): the Billing dashboard item's addition to the billing account's sentence.
+    billing = accounts["demo_billing"]
+    added = (
+        ". Publishes price lists, manages accession charges and issues invoices and credit notes."
+    )
+    assert billing.endswith(added)
+    accounts["demo_billing"] = billing.removesuffix(added)
     monkeypatch.setattr(seed_demo, "ANNOUNCED_ACCOUNTS", tuple(accounts.items()))
 
 

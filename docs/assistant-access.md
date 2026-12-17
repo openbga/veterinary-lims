@@ -100,7 +100,9 @@ supported.
 Each look-up has fixed wording and a described input and answer, and acts as the person. It
 applies the rules of the page that shows the same record: staff look-ups need a staff role, as
 the staff pages do; a portal account's look-ups read only the submissions its Reports page lists,
-for its organization and the sites its access covers, and only released report versions. A
+for its organization and the sites its access covers, and only released report versions. For a
+submission shared with the organization as an additional recipient, they list only the versions
+shared with it and give the status of the last one, as the portal does. A
 record the person may not open, another organization's included, answers as not found. Lists
 come in pages of at most 50 rows in a stated order, and each record carries the address of its
 page in the application. A list inside a record stops at 50 entries; an accession gives its

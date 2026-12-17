@@ -152,6 +152,15 @@ for one bill-to organization over the dates its charges became ready. Issue keep
 (`INV-000123`), parties, amounts and PDF. Staff can credit all or part of an original line
 with a reason. Each credit note has its own number and PDF. The invoice stays unchanged.
 
+### Billing dashboard
+
+Billing staff can [open the records that need attention](workflows.md#the-dashboard) from their
+dashboard. It shows ready, unissued charges with their signed total, number of payers and oldest day
+ready. It also shows accessions first finalized since the first price list took effect that have no
+noncredit charge, and ready charges whose payer is inactive or lacks an active Billing contact.
+Counts and signed amounts for invoices and credit notes cover this month to date and the previous
+calendar month. Each count opens its filtered list.
+
 ### Invoices in the client portal
 
 Portal accounts with whole-organization access linked to an active Billing contact can
@@ -165,15 +174,6 @@ Billing staff and administrators can [download the accounting CSV](workflows.md#
 for an inclusive period of laboratory issue dates. It has one row per issued invoice or credit
 note line, with the payer and source references as issued, the currency and the signed amount.
 The download leaves an audit record.
-
-### Billing dashboard
-
-Billing staff can [open the records that need attention](workflows.md#the-dashboard) from their
-dashboard. It shows ready, unissued charges with their signed total, number of payers and oldest day
-ready. It also shows accessions first finalized since the first price list took effect that have no
-noncredit charge, and ready charges whose payer is inactive or lacks an active Billing contact.
-Counts and signed amounts for invoices and credit notes cover this month to date and the previous
-calendar month. Each count opens its filtered list.
 
 ### Client portal and dashboards
 
@@ -223,7 +223,7 @@ The lab can set a date for access to end.
 | Roles and capabilities | The server checks staff roles for each action. Separate permissions, such as review and release, can go to a person or group. Personal grants can expire. |
 | Audit and access records | The change history records who did what and keeps earlier entries. Access records show what someone opened. Sign-offs preserve the signed content and its checksum. |
 | Assistant access (MCP), connections | Off until an administrator turns it on and names the staff roles, portal accounts and assistants allowed. A person [connects an AI assistant](assistant-access.md) that then acts as them, after confirming it is them. Each call rechecks the person. Each person ends their own connections; administrators end any with a reason and list and export every approval and call, without the content of what was asked or answered. |
-| Assistant access (MCP), look-ups | The administrator switches on [groups of look-ups](assistant-access.md#what-an-assistant-can-look-up): accessions and specimens, animals, orders and worklists, results and reports, the catalog and client organizations. Portal accounts list their own submissions and released report versions. Each look-up applies the rules of the page that shows the same record; one the person may not open answers as not found. Pages hold at most 50 rows in a stated order, with each record's address. Every field is declared with a class: record facts, and owner and submitter details, premises identifiers and text people wrote, each off at the start. The settings page lists the fields each look-up returns, and the activity record keeps the record opened or the row count and the classes, never the search or the answer. Animal records are not human patient records (45 CFR §160.103). |
+| Assistant access (MCP), look-ups | The administrator switches on [groups of look-ups](assistant-access.md#what-an-assistant-can-look-up): accessions and specimens, animals, orders and worklists, results and reports, the catalog and client organizations. Portal accounts list the submissions and released report versions their portal shows. Each look-up applies the rules of the page that shows the same record; one the person may not open answers as not found. Pages hold at most 50 rows in a stated order, with each record's address. Every field is declared with a class: record facts, and owner and submitter details, premises identifiers and text people wrote, each off at the start. The settings page lists the fields each look-up returns, and the activity record keeps the record opened or the row count and the classes, never the search or the answer. Animal records are not human patient records (45 CFR §160.103). |
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
