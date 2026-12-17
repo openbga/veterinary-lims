@@ -11,7 +11,7 @@ Supervisors keep the laboratory's breakpoints by measure, species, organism grou
 ## Technical notes
 
 Run `python manage.py migrate` before serving the updated application (catalog 0020, results
-0013 and reports 0020). The product ships no breakpoints: published tables such as CLSI VET01S are
+0013 and 0014, reports 0022 and 0023). The product ships no breakpoints: published tables such as CLSI VET01S are
 licensed, so the laboratory enters the rows it uses. A breakpoint never changes once saved; it is
 ended with a reason and another added. Results keep a copy of the breakpoint they were
 interpreted with. Machine-readable report copies that hold a susceptibility use the schema

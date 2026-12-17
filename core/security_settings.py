@@ -53,7 +53,7 @@ SETTINGS_MODULE = "config.settings"
 # says so and names the file. Whoever changes either file in this repository checks each fact
 # against it and updates the value (tests/test_security_settings.py prints it).
 RELEASE_FILES = ("config/settings.py", "config/logging.py")
-RELEASE_SETTINGS_SHA256 = "1a6e31a121da4eac9a2a2492d73ea605134e431fdf42ef5d769fea46b01b34b8"
+RELEASE_SETTINGS_SHA256 = "ff56b6aa59b1abdeb9d06488c9b25d381d277fa5cd39bbc3091e81dd73eb0ce8"
 RELEASE_LOGGING_SHA256 = "ca4aaff0aa4cc877d50260cad2bbd5918b5cfbf88d26cbaa5b50e4e888e99fe0"
 MODULE = "settings module"
 FILES = (MODULE, *RELEASE_FILES)
@@ -1021,9 +1021,10 @@ def _records(facts):
             "Kept out of",
             "Email, logs and audit details",
             "release",
-            "Report emails give the laboratory, accession number, client reference if supplied "
-            "and a portal link. They add no results, animal names, owner names or PDF; the "
-            "client reference is sent as recorded, so it should hold no personal details. "
+            "Report emails give the laboratory, accession number and a portal link. The "
+            "submitter’s email may include the client reference, sent as recorded, so it should "
+            "hold no personal details. A notice for an additional recipient omits it, even at a "
+            "shared address. Report emails contain no results, animal names, owner names or PDF. "
             "The request log and the sign-in log "
             "hold no record content, typed sign-in name or password. A file's audit details "
             "hold its size, type and checksum, never its name.",

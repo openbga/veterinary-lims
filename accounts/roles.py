@@ -9,6 +9,9 @@ admin console. No role implies one, the admin role included, and no group receiv
 grant to a person may have a last day (accounts.grant_ends), after which it gives nothing.
 """
 
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 from django.core.exceptions import PermissionDenied
 from django.db.models import Exists, OuterRef
 
@@ -33,6 +36,24 @@ ROLE_LABELS = {
 CAPABILITIES = {"review_results": "Can review and release results"}
 
 
+_DASHBOARD_ROLES = ContextVar("dashboard_roles", default=None)
+
+
+@contextmanager
+def dashboard_roles(user):
+    """Read the dashboard reader's groups once for all its read-only figures.
+
+    Only this account instance shares the reading. A fresh account, a role lock and
+    any work after rendering must still read their own memberships.
+    """
+    roles, capabilities = roles_and_capabilities(user)
+    token = _DASHBOARD_ROLES.set((user, frozenset(roles)))
+    try:
+        yield roles, capabilities
+    finally:
+        _DASHBOARD_ROLES.reset(token)
+
+
 def effective_roles(user):
     """Internal work roles, including admin's operational access; no membership changes.
 
@@ -40,6 +61,9 @@ def effective_roles(user):
     """
     if not user.is_authenticated or not user.is_active or user.client_id is not None:
         return set()
+    reading = _DASHBOARD_ROLES.get()
+    if reading is not None and user is reading[0]:
+        return set(reading[1])
     return expand_roles(user.groups.values_list("name", flat=True))
 
 

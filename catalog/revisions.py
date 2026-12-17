@@ -27,6 +27,7 @@ from .models import ChoiceList, ChoiceValue, ResultKind, Section, SpecimenType, 
 from .official_forms import policy
 
 SCHEMA = "vl.test-revision/1"
+_UNCHANGED = object()
 INHERIT = object()  # Component changes keep the official requirements of the current revision.
 
 
@@ -109,6 +110,7 @@ def _content(test, held):
             for pk in (line.choice_list_id, line.amount_list_id, line.identification_list_id)
         ],
     )
+    limit = test.pool_member_limit
     return {
         "schema": SCHEMA,
         "test": {
@@ -126,6 +128,7 @@ def _content(test, held):
             ],
             "turnaround": test.turnaround,
             "submitter_note": test.submitter_note,
+            **({"pool_member_limit": limit} if limit is not None else {}),
             **({"official_form": test.official_form} if test.official_form is not None else {}),
         },
         "components": [
@@ -158,7 +161,9 @@ def _content(test, held):
     }
 
 
-def freeze(test, *, actor, reason="", held=None, official_form=INHERIT):
+def freeze(
+    test, *, actor, reason="", held=None, pool_member_limit=_UNCHANGED, official_form=INHERIT
+):
     """Write a new revision of `test` when what it is differs from its current revision, and make
     it current. Call it with `test` as read under its row lock (SELECT ... FOR UPDATE), after the
     change is saved, in the change's transaction. The current revision compared with is read here,
@@ -166,6 +171,14 @@ def freeze(test, *, actor, reason="", held=None, official_form=INHERIT):
     the lock order), so that no reference record is locked twice or out of order. Returns the new
     revision, or None when nothing a result depends on changed."""
     now = content(test, held)
+    if pool_member_limit is None:
+        now["test"].pop("pool_member_limit", None)
+    elif pool_member_limit is not _UNCHANGED:
+        if type(pool_member_limit) is not int or not 2 <= pool_member_limit <= 2**31 - 1:
+            raise ValidationError(
+                {"pool_member_limit": "Give a whole number for multiple members or leave it blank."}
+            )
+        now["test"]["pool_member_limit"] = pool_member_limit
     current = (
         TestRevision.objects.filter(pk=test.current_revision_id).first()
         if test.current_revision_id is not None

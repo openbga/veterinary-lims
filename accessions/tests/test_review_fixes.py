@@ -765,6 +765,16 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         if backwards
     ]
     assert plan == [
+        # The susceptibility item's merge with the group count corrections.
+        ("reports", "0023_merge_0021_group_count_corrections_0022_susceptibility"),
+        ("reports", "0021_group_count_corrections"),  # the group count corrections it allows
+        ("accessions", "0062_merge_0054_pool_records_0061_merge"),  # joins the pool records item
+        ("accessions", "0061_merge_0053_many_animals_0060_merge"),  # joins the many-animals item
+        ("accessions", "0060_merge_0052_group_subjects_0059_merge"),  # joins the groups item
+        ("accessions", "0054_pool_records"),
+        ("accessions", "0053_many_animals"),
+        ("accessions", "0052_group_subjects"),
+        ("animals", "0006_animal_groups"),
         ("animals", "0005_species_and_breed_keep_their_ids"),
         ("labels", "0002_label_database_rules"),  # the specimen labels item
         ("labels", "0001_label_size_and_prints"),
@@ -773,9 +783,10 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("turnaround", "0001_initial"),
         # The antimicrobial susceptibility item, merged with the pathology assignments.
         ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility"),
-        ("reports", "0020_susceptibility"),
+        ("reports", "0022_susceptibility"),
         ("results", "0013_susceptibility"),
         ("results", "0012_pathology_assignments"),
+        ("reports", "0020_merge_0006_report_recipients_0019_merge"),
         ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),  # joins the necropsy cases
         ("reports", "0009_necropsy_cases"),
         ("results", "0011_necropsy_cases"),
@@ -795,6 +806,9 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0005_titre_results"),
         ("reports", "0015_merge_0005_add_on_tests_0014_merge"),  # joins the add-ons
         ("reports", "0014_merge_0004_amended_reports_0013_merge"),  # joins amendments to them
+        ("reports", "0006_report_recipients"),
+        ("billing", "0002_invoices"),
+        ("billing", "0001_price_lists_and_charges"),  # the price lists item
         ("reports", "0005_add_on_tests"),
         ("reports", "0004_amended_reports"),
         ("retention", "0002_cancelled_records"),
@@ -840,14 +854,24 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
     assert _tables() == set()
     executor = _executor()
     executor.migrate(executor.loader.graph.leaf_nodes())
-    assert "accessions_subject" in _tables()
+    assert {"accessions_subject", "accessions_bulkreceipt", "accessions_bulkrow"} <= _tables()
 
 
 @pytest.mark.django_db(transaction=True)
 def test_unapplying_animals_with_an_accession_is_refused_before_anything_is_dropped(cs, rex, today):
-    receive_accession(
-        actor=cs, submitter_id=rex.client_id, animals=[rex.pk], collected_on=today, route="courier"
-    )
+    from .migration_helpers import current_subject_columns
+
+    # Exercise 0005's guard on its predecessor schema. With 0052 in place the
+    # accession guard refuses even earlier, before animals can be reached.
+    _executor().migrate([("animals", "0005_species_and_breed_keep_their_ids")])
+    with current_subject_columns():
+        receive_accession(
+            actor=cs,
+            submitter_id=rex.client_id,
+            animals=[rex.pk],
+            collected_on=today,
+            route="courier",
+        )
     with pytest.raises(IntegrityError, match="animals.0005"):
         _executor().migrate([("animals", "0002_database_rules")])
     assert "accessions_subject" in _tables() and Accession.objects.count() == 1

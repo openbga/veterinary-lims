@@ -2,8 +2,8 @@
 
 Each applies the rule of the page that shows the same record: every staff page here checks
 accounts.roles.require_staff (the worklist also turnaround.permissions.require_reader); a portal
-look-up reads only what reports.portal.portal_accessions lists for the account. A record the
-person may not open answers as not found. Every field is declared with its class
+look-up reads only what reports.portal.portal_scope lets the account see, as the portal shows
+it. A record the person may not open answers as not found. Every field is declared with its class
 (assistants.schema.Field); the registry returns only those of the classes allowed.
 """
 
@@ -28,8 +28,7 @@ from catalog.selectors import for_species
 from clients.models import Client, ClientSite, OrganizationType
 from external_ids.models import ExternalSystem, RecordKind
 from external_ids.selectors import identifier_carriers
-from reports.models import ReportVersion
-from reports.portal import portal_accessions, public_details
+from reports.portal import portal_scope, public_details
 from reports.selectors import accession_versions
 from results.review_selectors import latest_review
 from results.selectors import order_results
@@ -143,6 +142,8 @@ def find_accessions(context, args):
 SUBJECT = {
     "animal_number": _f("Animal number"),
     "name": _f("Animal name"),
+    "group_number": _f("Group number"),
+    "group_name": _f("Group name"),
     "species": _f("Species", nullable=False),
     "breed": _f("Breed"),
     "sex": _f("Sex", nullable=False),
@@ -153,6 +154,7 @@ SPECIMEN = {
     "type": _f("Specimen type", nullable=False),
     "derived_from": _f("Derived from"),
     "animal_number": _f("Animal number"),
+    "group_number": _f("Group number"),
     "decision": _f("Receipt decision"),
     "rejection_reason": _f("Rejection reason"),
     "deviation": _f("Deviation", TEXT),
@@ -195,10 +197,14 @@ ACCESSION = {
 def _subject(subject):
     animal = subject.animal
     name = subject.amended_name if subject.amended_name is not None else (animal and animal.name)
+    # A group is named by the copy its accession took at receipt.
+    group = subject.is_group
     return {
         "animal_number": animal.number if animal else None,
         "name": name or None,
-        "species": subject.species.common_name,
+        "group_number": subject.number if group else None,
+        "group_name": subject.name if group else None,
+        "species": subject.species_name,
         "breed": subject.breed.name if subject.breed_id else (subject.breed_text or None),
         "sex": subject.get_sex_display(),
         "age_at_collection": subject.age_text or None,
@@ -212,6 +218,7 @@ def _specimen(specimen, parents):
         "type": specimen.specimen_type.name,
         "derived_from": parents.get(specimen.parent_id),
         "animal_number": subject.animal.number if subject and subject.animal_id else None,
+        "group_number": subject.number if subject and subject.is_group else None,
         "decision": specimen.get_decision_display() if specimen.decision else None,
         "rejection_reason": specimen.rejection_reason.label
         if specimen.rejection_reason_id
@@ -246,7 +253,8 @@ def get_accession(context, args):
     _staff(context)
     accession = _accession(args["number"])
     premises = accession.collection_premises
-    subjects = list(accession_subjects(accession))
+    # A pool mixes specimens of animals already listed; its specimen is listed with the others.
+    subjects = [subject for subject in accession_subjects(accession) if not subject.is_pool]
     specimens = list(accession_specimens(accession))
     orders = list(accession_orders(accession))
     parents = {specimen.pk: specimen.code for specimen in specimens}
@@ -529,7 +537,7 @@ REPORTS = {
 }
 
 
-def _versions(context, accession, route):
+def _versions(context, accession, route, *, versions=None):
     return [
         {
             "code": version.code,
@@ -540,7 +548,7 @@ def _versions(context, accession, route):
             "replaced_by": version.replaced_by or None,
             "url": context.url(route, version.pk if route == "reports:version" else accession.pk),
         }
-        for version in list(reversed(accession_versions(accession)))[:PAGE_LIMIT]
+        for version in list(reversed(accession_versions(accession, versions=versions)))[:PAGE_LIMIT]
     ]
 
 
@@ -842,16 +850,18 @@ PORTAL_ROW = {
 
 
 def _portal_status(accession):
-    return accession.get_status_display()
+    # As the portal shows it: an additional recipient sees the state of its last released copy.
+    return Status(accession.public_status).label
 
 
 def portal_accession_list(context, args):
-    current = ReportVersion.objects.filter(accession_id=OuterRef("pk")).order_by("-number")
-    rows = public_details(portal_accessions(context.user)).annotate(
-        current_report=Subquery(current.values("code")[:1])
-    )
+    scope = portal_scope(context.user)
+    # The account's latest released copy, which for an additional recipient is the last one
+    # shared with it.
+    current = scope.versions.filter(accession_id=OuterRef("pk")).order_by("-number")
+    rows = public_details(scope).annotate(current_report=Subquery(current.values("code")[:1]))
     if status := args.get("status"):
-        rows = rows.filter(status=status)
+        rows = rows.filter(public_status=status)
     found, next_offset = page(
         rows.order_by("-public_received", "-pk"), args["offset"], args["limit"]
     )
@@ -869,15 +879,17 @@ def portal_accession_list(context, args):
 
 
 def portal_report_versions(context, args):
-    accession = (
-        portal_accessions(context.user).filter(number__iexact=args["number"].strip()).first()
-    )
+    scope = portal_scope(context.user)
+    accession = scope.accessions.filter(number__iexact=args["number"].strip()).first()
     if accession is None:
         raise Unavailable
     data = {
         "accession": accession.number,
         "status": _portal_status(accession),
-        "versions": _versions(context, accession, "portal_reports:accession"),
+        # Only the versions the portal shows this account.
+        "versions": _versions(
+            context, accession, "portal_reports:accession", versions=scope.versions
+        ),
     }
     return Result(data, record=accession)
 
@@ -1084,7 +1096,8 @@ TOOLS = (
     Tool(
         "portal_report_versions",
         "List a submission's reports",
-        "List the released report versions of one submission by its exact accession number, "
+        "List the released report versions the client portal shows this account for one "
+        "submission by its exact accession number, "
         "newest first, with whether each is current or which version replaced it.",
         (Group.RESULTS,),
         "portal",

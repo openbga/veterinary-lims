@@ -3,7 +3,7 @@
 This guide follows a submission from the client's practice to the report the client reads. The
 first part describes what the application does today: signing in, setting up a laboratory, client
 organizations and portal access, species and breeds, sections, specimen types and units, the test
-catalog, animals, receiving accessions, code maps to external terminologies, recording specimens and their
+catalog, animals and groups, receiving accessions, code maps to external terminologies, recording specimens and their
 condition on receipt, tracing derived specimens, announcements, account administration and the public demonstration.
 [Planned journeys](#planned-journeys) follow, each marked **Planned** and linked to
 the [roadmap](roadmap.md) item that builds it. The Help drawer on each staff and portal page lists
@@ -22,11 +22,11 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Role | Group name | What it does today |
 | --- | --- | --- |
 | Administrator | `admin` | Sets up the laboratory (profile, security settings, announcements, scheduled jobs, the accession number prefix) and does the work of every other role |
-| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders. Keeps reportable conditions and notification records |
-| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
-| Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
+| Laboratory supervisor | `supervisor` | Creates and changes client organizations, sites, contacts and portal access; keeps species and breeds; records animals and groups; receives, corrects and cancels accessions; records, decides and corrects specimens; keeps the rejection reasons; orders tests and cancels orders. Keeps reportable conditions and notification records |
+| Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals and groups; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
+| Technologist | `technologist` | Records animals and groups; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Enters results, keeps personal text snippets and, with the review capability, signs out narratives, gross findings and case summaries entered by others. |
-| Billing | `billing` | Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Billing | `billing` | Publishes price lists, checks charges, records prices, manual charges and credits, and issues invoices and credit notes. Downloads accounting CSVs. Reads client organizations, animals, groups, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -260,6 +260,37 @@ panel's other tests one by one. Every test of the panel is ordered, or none. Eac
 panel it came from, as the panel stood when it was ordered. Cancel one test of a panel on its own
 with a reason; the panel's other orders stay.
 
+## Record a group
+
+Client services staff, Technologists, Laboratory supervisors and Administrators can keep groups.
+Every staff role can read them.
+
+1. On the client’s page, check that the organization has an active site of kind **Farm, ranch
+   or premises**. Under **Groups**, choose **Add group**.
+2. Choose the premises, enter the group’s name and select its kind and one species. Add a
+   production class if given. Choose **Create group** and check the permanent group number.
+   If an active group of the organization at that premises already has the name (letter case
+   and spacing aside), the form lists it and keeps what you typed: use that group, or tick
+   **This is a different group: save anyway** and save again.
+3. To change the register, open the group by its number and choose **Edit group**. Give a reason.
+   Clear **Active** to stop offering it on new receipts. Its organization and number stay fixed.
+   A new name, another premises or making the group active again is checked the same way.
+
+On **Receive accession**, choose the group’s premises as **Collection premises**. Under
+**Group at collection**, choose the group and enter the numbers in the group, affected and
+dead as supplied. Leave an unknown count blank. Enter 0 when none were affected or none died.
+A known group size must be positive. Neither count can exceed a known group size.
+
+The group can be the only subject. An individual animal on the same submission has its own
+record. Choose the group when recording a specimen for it. The specimen, its derived specimens
+and their orders carry the group’s identity. The report gives the group details, counts and
+results for that accession. Group results use no individual age, sex or breed.
+
+A change to the group or premises leaves earlier receipts alone. Correct the counts on the
+accession with a reason until a final report is released. A released copy keeps the counts it
+printed. A client’s access still
+depends on the submitting organization and submitting site.
+
 ## Catalog CSV files
 
 Laboratory supervisors and Administrators can move the current catalog to another installation
@@ -290,8 +321,8 @@ whole CSV records, copying the header to each part. Save each part separately an
 ## Receive an accession
 
 Client services, Laboratory supervisors and Administrators receive submissions under
-**Accessioning**, **Accessions**; every staff role reads them. A portal account sees no accession
-yet.
+**Accessioning**, **Accessions**. Every staff role reads them. [Portal access](#what-a-portal-account-sees)
+depends on the submitter and any additional report recipients.
 
 1. In **Accessions**, choose **Receive accession**. Choose the submitting organization and, when
    the animals belong to another organization the laboratory keeps (a farm a practice submits for),
@@ -303,7 +334,7 @@ yet.
    its premises identification number and location identifier), the collection date,
    when it was received and by whom (now and you, unless changed), how it came (courier, mail,
    drop-off, other), routine or STAT, the purpose of testing and the clinical history.
-3. Under **Animals**, search the submitter's and the owner organization's animals by name, number
+3. Choose a [group at collection](#record-a-group) or select individual animals. Under **Animals**, search the submitter's and the owner organization's animals by name, number
    or identifier. For an animal the laboratory does not have yet, choose **Add new animal** and give
    its organization, species, sex and, where known, name, breed, date of birth or estimated age and
    an identifier; **Remove** takes a row out. A new animal is numbered with the accession; an
@@ -315,18 +346,77 @@ yet.
    copy of each animal's species, breed, sex and age at collection: a later change to the animal
    does not change it.
 5. On the accession's page, **Correct details** changes any detail except the number, the
-   submitting organization and the animals, with a reason. A corrected collection date works each
-   animal's age again from what was copied on receipt. The collection premises offered are the
+   submitting organization and the subjects, with a reason. A group keeps its collection
+   premises and the group details recorded at receipt; to change those, cancel the accession and
+   receive it again. A corrected collection date works each animal's age again from what was
+   copied on receipt. The collection premises offered are the
    submitter's and the stored owner's; to choose a premises of a new owner, save the owner first.
    **Cancel accession** cancels it with a reason; it keeps its number, which is
    never given again, and is not changed after.
 
-Find accessions in the list by number, client's reference or an animal's name, number or
+Find accessions by number, client’s reference, a group’s name or number, or an animal’s name, number or
 identifier, and filter by status, priority, organization (the submitter or the owner) and the days
 received. Each change is recorded on the accession's page with the values before and after and the
 reason; the licence number and the owner's name are recorded as changed, never shown. An
 Administrator sets the number prefix (up to four letters, for new numbers only) with **Accession
 numbers** on the list.
+
+## Receive many animals
+
+For one species, one accepted specimen per animal and the same tests on every specimen,
+choose **Receive many animals** after selecting the organizations on **Receive accession**.
+For separate decisions, deviations or different tests, use the ordinary receipt.
+
+1. Set the receipt details, species, specimen type and coolant condition. Choose up to ten
+   tests and confirm **Accepted for every specimen**.
+2. Paste comma- or tab-separated rows into **Animal rows** or choose a UTF-8 **CSV file**.
+   Include column names and up to 100 animals, with a maximum of 128 KiB. For example
+
+   ```csv
+   identifier,tube,name,sex,age
+   AN-000123,,,,
+   ,003,Hazel,female,2 years
+   ```
+
+   An identifier must match one active animal of the submitter or owner. A tube creates a
+   new animal under the owner, or the submitter if no owner is named. Its reference belongs
+   to this accession alone. Name, sex and age at collection are optional. For an existing
+   animal they must agree with the register.
+3. Select **Preview rows**. Check matches and correct refused lines in **Animal rows**.
+   Preview again after changes. Within 15 minutes select **Receive accession** to save the
+   entire list. If any row fails, nothing is received.
+4. In **Results**, staff who enter results can choose a line under **Enter results by column**.
+   Match each completed reading to the reference and specimen. Enter new values down the
+   column and choose **Save results**. Blanks stay empty. A refused cell prevents every save
+   in that column until corrected.
+5. Complete each order and obtain independent review as usual. **Results by animal** on the
+   report keeps the receipt order and references. Later or reassigned specimens appear separately.
+
+## Record an existing pool
+
+Client services staff, Technologists, Laboratory supervisors and Administrators can record an
+externally identified pool on an accession, including one received from a list, until a final
+report is released. After a preliminary report, a new pool's member list is fixed when saved.
+
+1. Open the accession and choose **Record pool** in **Specimens**. Copy the **External pool
+   identifier** as written; capitals, spaces and punctuation do not make another pool. Select
+   **Member specimens** in the order supplied. Each must identify a different animal of the same
+   species on this accession. A derived specimen keeps its parent.
+2. Copy the pool's receipt details and recorded acceptance, including any deviation, and select
+   **Record pool**. The pool gets its own specimen identifier. Check **Pool membership** on that
+   specimen. Its external identifier stays fixed.
+3. In **Tests**, a Laboratory supervisor or Administrator can enter the laboratory's **Pool member
+   limit**. A blank excludes the test from new pool orders. Each order keeps the limit in force
+   at the time, including each test in a panel.
+4. Open the pool specimen to record orders. Enter and review the result once against that specimen.
+   The report lists the ordered member references and shows the result under the pool. Individual
+   results and rows from a many-animal receipt stay separate.
+
+Before anyone saves a result on the pool or releases a report, Client services
+staff, Laboratory supervisors and Administrators may choose **Correct pool membership** on the
+specimen. Supply the corrected list and a reason. Every open order must allow the new list.
+Earlier lists remain available with who changed them and when. A stale form requires another
+check against the current records.
 
 ## Code maps to external terminologies
 
@@ -390,7 +480,7 @@ an open accession and decide each on receipt; Client services, Laboratory superv
 Administrators correct them; every staff role reads them. A cancelled accession takes no specimen
 and its specimens are not changed.
 
-1. On the accession's page, under **Specimens**, choose **Add specimen**. Choose the animal and the
+1. On the accession's page, under **Specimens**, choose **Add specimen**. Choose the animal or group and the
    specimen type, give the number of containers, and change the collection date only when this
    specimen was collected on another day than the accession's.
 2. Record the coolant as found when the package was opened (none, cold packs still cold or warm,
@@ -632,6 +722,10 @@ with the STAT part. The **Specimens** list under **Accessioning** gives every st
 filters: decision, cancelled or not, received and decided dates, client consulted and the reason
 for rejecting.
 
+**Mail and fax not recorded** opens [Report deliveries](#report-recipients-and-delivery).
+The count includes each version once if any current mail or fax copy still needs a record.
+The dashboard shows the oldest such release.
+
 **Referred, not shipped** opens orders that still lack a shipping date, oldest referral
 first by default. **Referrals without results** appears once a referral laboratory has a deadline.
 It opens shipped orders without a current report when the laboratory date has passed
@@ -654,6 +748,15 @@ notices open the Scheduled jobs page, and At risk says in words whether the sche
 Supervisors and administrators can open **Matches without a notification** under **At risk**.
 The count includes overdue matches. **Overdue** opens just those past the laboratory's target.
 The oldest review is the earliest matching review still waiting for a notification record.
+
+Billing staff start with **Ready to invoice**. Select the **Charge lines** count to see unissued
+lines that a final report made ready, or the **Bill-to organizations** count to see their current
+payers. Check **Final with no charges** for accessions first finalized on or after the first price
+list's effective date with no recorded charge except credits. Earlier work predates billing and
+is not counted. Under **At risk**, open ready charges for inactive payers or
+payers without an active contact who has the Billing responsibility. **Issued invoices and
+credit notes** shows counts and signed amounts by type for this month through today and the
+previous whole month. The months use the laboratory's local issue dates.
 
 ## Monthly laboratory indicators
 
@@ -978,7 +1081,8 @@ of its tests is reviewed.
    A **final** report requires every test reviewed or cancelled, a decision on each specimen and no
    pending identification or case summary. When it cannot be released (nothing reviewed yet, nothing new since the
    last version, a cancelled accession, the laboratory's address missing) it says why.
-3. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
+3. Check **Additional report recipients** when shown. If the recipients change, review the new
+   preview before releasing. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
    made from what the page showed and kept with its checksum. It never changes. If a test is
    reviewed or returned, or a detail changes, while the page is open, nothing is released and the
    page shows the report as it reads now.
@@ -996,8 +1100,35 @@ released version is no longer cancelled. The **Accessions** list's filter **Repo
 Reviewed, not yet released** finds accessions whose latest accepting review has yet to be
 reported. It includes orders reviewed again for an amendment.
 
-Each release records [report emails](#report-emails) for the submitting organization.
-The report stays released even if delivery fails.
+Each release records [report emails](#report-emails) for eligible accounts and contacts.
+The report stays released even if email delivery fails.
+
+## Report recipients and delivery
+
+Client services, Laboratory supervisors and Administrators can manage recipients and record
+mail and fax deliveries. Releasing reports still requires **Can review and release results**.
+
+1. On the accession, open **Reports**, then **Report recipients**. Choose **Add recipient**.
+2. Select an active organization other than the submitter. You may name a site and a contact
+   who serves it. For **Portal**, a named contact restricts access to accounts linked to that
+   person. A site lets accounts limited to that site see the copy. Without a site, only accounts
+   with access to the whole organization can see it.
+3. For **Mail** or **Fax**, enter the full mailing address or fax number. Add an optional
+   **Note**, for example who asked for the recipient. Save the recipient.
+   This choice starts at the next release. Changing recipients alone does not release a version.
+4. To stop sharing, choose **Recipient actions** and **Revoke recipient** or **Replace recipient**.
+   Give the reason. The old recipient immediately loses access through this choice, including
+   earlier copies. Other valid routes still work. Replacing or adding the same recipient again
+   applies only to future releases.
+5. Open **Report deliveries** and filter **Show** to **Mail and fax not recorded**. Choose
+   **Delivery record** for the version. Verify the destination and send the copy outside the
+   application. Choose **Record delivery**, enter the time or leave it blank for now, and
+   confirm you sent it. The record keeps your account and the time. Record each copy once.
+   After a revocation you can still record a copy sent before it, with that earlier time.
+
+If a recipient's organization, site or contact is no longer available at release, the release
+page marks it **No copy** with the reason. The version is released without that copy and the
+confirmation names the recipient. Replace or revoke it to keep the list current.
 
 ## Specimen retention
 
@@ -1027,6 +1158,72 @@ also shows who recorded it and when. A supervisor can **Correct location** or **
 disposal entry** with a reason. Withdrawing an incorrect entry preserves it and shows the
 current schedule again if it still applies. No entry deletes a specimen or report.
 
+## Price lists and charges
+
+Only Billing staff and administrators can use these pages. Ordering and releasing reports
+still require the usual roles and capabilities.
+
+1. In **Price lists**, choose **New price list**. Check the local effective date. Enter the
+   laboratory’s three-letter currency code carefully. Publishing the first list fixes it.
+2. Enter amounts with up to two decimal places. Use zero for no charge. Leave a test or panel
+   blank to flag new orders for pricing. A blank accession fee or STAT surcharge omits it.
+   Enter each named fee on its own line, for example `Example courier = 4.50`.
+3. Choose **Publish price list**. Each publication replaces the whole list for new orders on
+   its effective date until another takes effect. The latest publication wins for the same
+   date. New forms start with the last publication, which may have a future date. Check all
+   amounts and give a reason for a revision. Earlier orders keep their original prices.
+   When a later-dated list is already published, the form and the confirmation say when it
+   takes effect. A list dated earlier applies to new orders only until then.
+4. Open **Charges** and choose **Missing price**. Open an accession and choose **Assign price**
+   on the line. Supply the amount and reason. An unpriced order can proceed through release.
+   An older order placed before this feature was installed has no automatic line.
+5. For a named fee, manual charge or credit, use **Accession charges** on the accession, then
+   **Add charge or credit**. Give a reason. A named fee takes its current price. For other
+   lines enter a description and amount. Enter credits as positive amounts to subtract. A
+   credit cannot exceed the accession’s priced total.
+   To change the organization, ask Client services to correct **Bill to** on the accession.
+   The change applies to active, unissued lines. Prices stay fixed and history keeps earlier assignments.
+
+A panel has one charge until its last member is cancelled. A single cancellation reverses
+that test’s charge. The first active order and first active STAT order determine the optional
+fees. Cancelling the last eligible order reverses the corresponding fee. Cancelling the
+accession reverses all active lines. Referrals and add-ons carry no separate surcharge.
+
+**Ready to invoice** means a final report covers the work, including an amended final.
+A preliminary release leaves new charges waiting. A later add-on leaves earlier ready lines
+alone. A manual entry on a completed accession or a price supplied after its covering final
+becomes ready when recorded.
+
+## Invoices and credit notes
+
+1. In **Invoices**, choose **New invoice**. Select the bill-to organization and the first and
+   last laboratory days when charges became ready. Both dates count. The last day can be today
+   at the latest.
+2. Choose **Preview invoice**. Check the laboratory, payer, period and every line. The preview
+   includes zero prices and subtracts manual credits. Missing prices stay in **Charges**.
+   You can issue a zero total. A negative total is refused: include the charges the credits
+   offset, or issue a credit note from the invoice that billed the work.
+3. Choose **Issue invoice** to keep the numbered document and PDF. If the set of charges or
+   the parties changed, preview again. Overlapping periods pick up only unissued lines.
+4. Open an invoice number to **Download PDF**. Each download leaves an access record.
+   Eligible billing contacts can also [download the issued PDF](#download-invoices-and-credit-notes)
+   in the portal. Issue sends no email. The laboratory handles payments and statements separately.
+5. To reduce an issued amount, open the invoice and select **Issue credit note**. Enter a
+   positive amount for each affected line and give a reason suitable for printing. Leave
+   unaffected lines blank. The note can cover part or all of the amount left on each line,
+   up to the invoice total after manual credits and earlier notes. An invoice at zero or
+   below takes no further credit. The note has its own number and PDF. The original never changes.
+
+## Accounting export
+
+1. In **Invoices**, choose **Export accounting CSV**.
+2. Enter **Issued from** and **Issued through** and choose **Check period**. Both laboratory
+   issue dates count. The CSV includes all payers in those dates.
+3. Choose **Download CSV**. The file has one row per issued invoice or credit note line. For
+   an empty period, it contains the column headers. The download leaves an audit record.
+
+See the [accounting CSV columns](accounting-csv.md) for import and reconciliation.
+
 ## What a portal account sees
 
 A portal account signs in at the same page and lands on the portal home. Its first panel, **Your work
@@ -1041,9 +1238,9 @@ shown. The portal has a top navigation bar and no sidebar.
 
 **Reports** lists the submissions the laboratory received from the organization that the account may
 see (all of them with access to the whole organization, or those sent from its sites), newest
-first, each with its number, your reference, the animals, the date received, its status and its
-current report, which opens in one tap. Search by your reference, the accession number or an
-animal. Tap an accession to see every released version, the current one first and the others
+first, each with its number, client reference, animals, receipt date, status and
+current report, which opens in one tap. Search by client reference, the accession number or an
+animal. Tap an accession to see the versions you can read, the current one first and the others
 marked as replaced. A report marked **Amended** explains the correction and names the version it
 replaces. Until release you still see the old reference, animal details and dates, even in search.
 Choose **PDF** on its row, or open **Actions** and choose **JSON** or **CSV**.
@@ -1080,13 +1277,40 @@ your current access to the accession itself.
    submitted. The accession links back to the request for the requested tests and panels.
    Staff make receipt decisions and place orders separately.
 
+The list and home counts also include versions shared with your organization through
+[portal delivery](#report-recipients-and-delivery). The list marks these **Shared with you**.
+The submitter’s reference, dates, animals and status come from the latest version shared with
+you. A change of access takes effect on the next request, including for a download link already
+open.
+
+## Download invoices and credit notes
+
+For staff setting up access, check **Billing** under the contact's **Responsibilities**.
+On the organization's page choose **Set access** for the account. Select that person as
+**Linked contact** and choose **The whole organization**. The organization, account and
+contact must all be active. The contact's **Sites served** describe their work. An account
+limited to **Listed sites only** cannot open a document that may cover multiple sites.
+
+1. On **Home**, choose **New invoices** to find invoices and credit notes this account has
+   never downloaded, including older ones. Choose **Invoices** to see all documents issued
+   to your organization as payer, even when another organization submitted the work.
+2. Search by document number. An invoice number also finds its credit notes. Use **Type**
+   to choose only invoices or only credit notes. Under **More filters**, set either or
+   both issue dates. Select **Apply**.
+3. Select a document number to download its original PDF. Each download leaves an access
+   record. Refresh the page to see the updated count. Another account's count stays the same.
+
+The invoice keeps its issued total. A later credit note has its own PDF and negative amount.
+Contact the laboratory about payment or a correction.
+
 ## Report emails
 
-When a preliminary, final or amended report is ready, the laboratory can email you its name, the
-accession number, your reference if supplied and a link to the submission in the portal.
-Sign in to open the PDF. The message says when a report was amended. It adds no correction
-reason, results, animal names, owner names or PDF. Your reference is sent as the laboratory
-recorded it.
+For each preliminary, final or amended version you can read at release, including as an
+additional recipient, the laboratory can email you its name, the accession number and a link
+to the submission in the portal. Notices for the submitter may include the client reference,
+sent as the laboratory recorded it. The laboratory leaves it out for additional recipients,
+even when the address is shared. Sign in to open the PDF. The message says when a report was
+amended. It adds no correction reason, results, animal names, owner names or PDF.
 
 1. Open **Preferences** in the portal. **Email me when a report is ready** starts checked.
 2. Clear the checkbox to stop getting these emails for this account, or check it to start again.
@@ -1257,13 +1481,13 @@ current, each reopened order is reviewed again as reported, and the withdrawal i
 
 #### 8. Later staff journeys
 
+Billing staff and administrators can [export the month's invoices and credit notes](#accounting-export).
+
 **Planned**, each in the roadmap item named:
 
 | Journey | Roadmap item |
 | --- | --- |
-| Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 
 ### Clients
 
@@ -1275,7 +1499,10 @@ Built: see [What a portal account sees](#what-a-portal-account-sees).
 
 Built. See [Report emails](#report-emails).
 
-#### 11. Later client journeys
+#### 11. Download an invoice
+
+See [Download invoices and credit notes](#download-invoices-and-credit-notes).
+
+#### 12. Later client journeys
 
 [Submit a request](#submit-a-request) and print its requisition.
-Reading and downloading [invoices](roadmap.md#invoices-in-the-client-portal) is planned.

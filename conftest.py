@@ -53,7 +53,25 @@ def before_turnaround_announcement(monkeypatch):
     pathologist = accounts["demo_pathologist"]
     assert pathologist.endswith("; reviews results")
     accounts["demo_pathologist"] = pathologist.removesuffix("; reviews results")
+    # Ruled (26): the Billing dashboard item's addition to the billing account's sentence.
+    billing = accounts["demo_billing"]
+    added = (
+        ". Publishes price lists, manages accession charges and issues invoices and credit notes."
+    )
+    assert billing.endswith(added)
+    accounts["demo_billing"] = billing.removesuffix(added)
     monkeypatch.setattr(seed_demo, "ANNOUNCED_ACCOUNTS", tuple(accounts.items()))
+
+
+@pytest.fixture
+def order_before_billing(request):
+    """Create just the order under its original app registry. The current migration
+    graph then tests the earlier clinical guard without first meeting a financial one.
+    """
+    from django.test import modify_settings
+
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        return request.getfixturevalue("order")
 
 
 @pytest.fixture
@@ -76,9 +94,10 @@ def seed_before_reports(monkeypatch, seed_before_indicators):
 @pytest.fixture
 def seed_before_portal(monkeypatch, seed_before_indicators):
     """Rule 26: tests written for the seed before the client portal's reports count the report
-    versions the seed releases. They seed without the portal's farm example (reports.seed._dairy),
-    which releases one more; its pages stay installed."""
+    versions the seed releases. They seed without the portal's farm example and the later
+    Billing dashboard examples; the pages stay installed."""
     monkeypatch.setattr("reports.seed._dairy", lambda ctx, accounts: None)
+    monkeypatch.setattr("billing.seed.seed_records", lambda ctx: None)
 
 
 @pytest.fixture

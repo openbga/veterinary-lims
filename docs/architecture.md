@@ -21,9 +21,9 @@ what exists.
 | `accounts` | User identities, roles, explicit capabilities and their end dates, authentication and its limits, sessions, sign-in history, the second-factor rule's enforcement, compromised passwords, Confirm it is you, deactivation records, kept typing, single sign-on through the laboratory's OpenID Connect provider for linked staff accounts, the account administration console and the initial setup command |
 | `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the dashboards by role and the registry of figures each app declares in its `dashboard.py` (`core.dashboards`, counted through the list's own `core.lists.ListQuery`), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
-| `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals under client organizations with their identifiers and numbers |
+| `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals with their identifiers and single-species groups at client premises |
 | `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), panels and their revisions (`catalog.panel_models`, `catalog.panels`), reference intervals (`catalog.intervals`), antimicrobial susceptibility breakpoints and organism groups (`catalog.breakpoint_models`, `catalog.breakpoints`: which row applies and how a value is interpreted), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
-| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (the animals on it with a copy of their species, breed, sex and age at collection), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
+| `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (individual animals, a group at collection and external pools), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `turnaround` | Laboratory working weekdays, holidays, numeric test targets and first completion times. Reads ordered tests for the dashboard, section deadlines and counts by receipt month. |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
 | `external_ids` | Identifiers that other systems give accessions, animals and specimens, the laboratory's list of those systems, the one matching rule (`external_ids/identifiers.py`), and the reads later apps share (`external_ids/selectors.py`) |
@@ -35,6 +35,7 @@ what exists.
 | `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
 | `retention` | Local retention class versions and reviews, specimen location references and past disposal entries. The Technologist dashboard uses the specimen retention list’s dates and filters. |
 | `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
+| `billing` | Published prices, accession charges, payer and adjustment history, the final report supporting readiness, issued invoices and credit notes |
 | `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`), what an assistant may ask (`assistants/registry.py`) and the look-ups, each field declared with its class (`assistants/schema.py`, `assistants/lookups.py`), each person's connections and the administrators' activity list |
@@ -69,7 +70,7 @@ needs a named person rather than a role; no role implies one, and the frame defi
 have a client organization and cannot hold staff roles or capabilities. Client organizations are
 changed by the supervisor and client services roles (`clients/permissions.py`); species and breeds
 by the supervisor role (`animals/permissions.py`), and so are sections, specimen types and units
-(`catalog/permissions.py`), as are tests, components and choice lists; animals by the client
+(`catalog/permissions.py`), as are tests, components and choice lists; animals and groups by the client
 services, technologist and supervisor roles (`animals/permissions.py`); accessions are received,
 corrected and cancelled by the client services and supervisor roles, and the number prefix is set
 by the admin role (`accessions/permissions.py`); specimens are recorded and decided by the client
@@ -96,14 +97,17 @@ deletes its end and a grant given anew starts without one. Known limits: a chang
 the grant before the end and commits after it is a holder's change, since nothing waits for an
 end, and paths that bypass `save()` (`QuerySet.update`, raw SQL) take no gate.
 
-Use the same scoped query in lists, pages, lookups, counts and actions. Portal reads start from
-`clients.portal` (`client_scope`, `current_access`, `portal_sites`, `portal_contacts`): every query
-starts from the signed-in account's own organization, a record of another organization is
-indistinguishable from a missing one (404), staff accounts are refused (403), and an account with
-no grant, an ended grant or a grant left from another organization sees only what it sent itself,
-no site and only the contacts who serve the whole organization, and sends no new request. An account's kind is fixed for
-life (a database trigger refuses turning one into the other), and moving a portal account to
-another organization resets its portal access in the same transaction (`clients/signals.py`).
+Use the same scoped query in lists, pages, lookups, counts and actions. Portal reads start
+with the signed-in account’s organization and current access in `clients.portal`. A report
+from another organization needs an authorized delivery to an additional recipient. A record
+outside the account’s scope returns 404. Staff accounts receive 403. Without a current grant
+for this organization, the account sees no accessions, shared reports or sites and sends no
+new request. It can still read the requests it sent itself and see the contacts who serve the
+whole organization.
+
+A database trigger prevents switching between staff and portal accounts. Moving a portal
+account to another organization resets its portal access in the same transaction
+(`clients/signals.py`).
 Checking a record's URL alone is insufficient for a file download: the registered owner's
 `readable` selector must also pass (`attachments/owners.py`).
 
@@ -480,18 +484,23 @@ account's row shared and sends only while it exists, is active and has an email 
 from a fixed allow-list with the security contact read then. [Security
 notices](../accounts/security_notices.py) and [two-factor views](../accounts/mfa_views.py)
 
-For `reports.release`, [report notices](../reports/notices.py) group the addresses of the
-submitting organization's eligible portal accounts and contacts, ignoring case and surrounding
-spaces. A notice refers to the version and carries only the accession number and event code.
-A contact needs no sign-in account. Each original route keeps a protected account or contact
-id and a keyed digest of the address scoped to the version. Before sending, the handler takes
-shared locks without waiting on the accession, site and original recipients, their grants,
-preferences and site links. An account access change also closes the account's gate. An attempt
-deferred by a busy row or gate costs no retry. At least one original route must still qualify
-with the same address. The message takes the laboratory, accession number and client reference
-from the frozen copy and links to the accession's authorized page in the portal. Seeding,
-a demonstration marker or any demonstration specimen on the accession suppresses report mail.
-The check runs when recording a notice and again before sending.
+For `reports.release`, [report notices](../reports/notices.py) group eligible portal accounts
+and the submitter’s active Results and reports contacts by address, ignoring case and
+surrounding spaces. A contact needs no sign-in account and must serve the whole organization
+or the active submitting site. A notice refers to the version and carries only the accession
+number and event code. Each original route keeps a protected account or contact ID and a keyed
+digest of the address scoped to the version. Additional portal routes also identify the
+original delivery.
+
+Before sending, the handler takes shared locks without waiting on the accession, site and
+original recipients, their grants, preferences and site links. An account access change also
+closes the account’s gate. An attempt deferred by a busy row or gate costs no retry. At least
+one original route must still qualify with the same address. The message takes the laboratory
+and accession number from the frozen copy and links to the accession’s authorized page in the
+portal. The client reference appears only when every original route was a submitter route.
+A shared address keeps the shorter message even if the additional recipient no longer
+qualifies. Seeding, a demonstration marker or any demonstration specimen on the accession
+suppresses report mail. The check runs when recording a notice and again before sending.
 
 `ReportNoticePreference` belongs to the portal account. No row means enabled at revision zero.
 The service locks the acting account even for a first change, checks the form's original state,
@@ -795,22 +804,68 @@ the day of receipt, a day that has not come yet, and the list's received-from an
 days. A receipt time typed in an hour clocks repeat takes the occurrence nearer to now among those
 that have come; the page's default keeps the exact instant it showed.
 
-Its animals are subjects (`Subject`, `kind` animal; groups come later): each points at the animal
+Each subject names one animal, group or external pool. At most one group can be named on an accession.
+A group has a permanent number and client. Its premises must be one of that client’s sites of kind
+premises. A receipt rechecks its signed selection after holding the clients, premises, species and
+group. The subject keeps the name, number, species, kind, production class and premises details
+from that reading. The database verifies that copy and keeps it fixed. Three nullable
+`numeric(19,0)` counts distinguish a blank from zero. Corrections keep the earlier counts, actor
+and reason. The service and database both check each count against a known group size.
+
+Group names are not unique: creating a group, or an edit that leaves it active under another name
+or premises or makes it active again, looks for other active groups of the organization with the
+same name (`animals.group_selectors.name_key`: NFKC, case folded, spaces collapsed) at the same
+premises. Every change to a group first takes the organization's group-name lock
+(`animals.groups.hold_group_names`, an advisory lock, after the acting account and before any row
+lock), so those groups are read as one consistent state. When there are any, the service raises
+`DuplicateGroup` with a token signed (its own salt) over the acting account, organization,
+premises, group, name key and the sorted ids of the groups shown, and saves only when a confirmed
+save sends back a token whose facts still hold; the audit event names the groups confirmed.
+
+A report with a group and no pool uses format 2. It adds a list of groups, records counts as decimal strings
+or null and refers to the group on a specimen by its place on the accession. Ordinary animal reports
+keep format 1. Both pages and PDFs read the released copy, including the group’s original
+premises details, independently of the current register.
+
+A list received together has an immutable link between each reference, subject and original
+specimen. Tube numbers stay local to the accession. Preview runs the receipt, specimen and
+ordering services inside a transaction that rolls back. Receipt checks the signed preview
+against the same input and current records under lock, then commits every row and its audit
+events together. A unique receipt nonce prevents concurrent reuse. Entering a column uses
+normal result entry for each order in one transaction. Completion and review remain per order.
+
+Reports for those lists without pools use format 3. Each animal carries its receipt reference and original
+specimen code. The table groups results only while that specimen belongs to that animal.
+Later and reassigned specimens retain their separate detail. Released copies are never rebuilt.
+
+An external pool has a separate accession subject and one received specimen. Membership
+revisions keep the ordered links to the individual specimens and their original subjects.
+A correction takes the accession, subjects, specimens and orders in that order. The database
+advances the specimen and open order revisions together so an earlier order, result or review
+form cannot silently apply to a different list. The test revision holds the laboratory's
+optional `pool_member_limit`. Missing means no new pool order. The first saved result on the
+pool or any report release closes membership corrections.
+
+Format 4 adds `pools` to copies that include a pool. Each pool lists its external number,
+species, membership revision and ordered specimen and animal references, including original
+receipt references when present. The pool specimen refers to the pool by subject place and
+keeps its own orders. The copies contain no staff-only reasons for corrections.
+
+Each individual animal subject points at the animal
 and keeps a copy of its species, breed and sex and of the basis of its age (the date of birth, or
 the estimated age, unit and the day it was given) as the animal's record gave them at receipt. The
 age at collection (`age_days`, exact to six decimal places, `age_text`) is always worked from that
 copied basis with `animals.vocabulary.age_at`; a corrected collection date works it again, and
 refuses a date before the copied date of birth. A later change to the animal never changes an
 accession already received. `accessions.selectors.accession_subjects` is how later apps read an
-accession's animals. Which animals an accession has is a rule of the services: they add subjects
-only at receipt (later items add theirs through services), and the database does not refuse a
-later consistent subject.
+accession’s subjects. Receipt adds individual and group subjects. Recording an external pool
+adds only its own subject.
 
 `accessions.services.receive_accession` takes its locks in the order `animals.services` documents:
 the acting account and the account named as receiver, held as an actor is (`hold_actors` and
 `scope`, which `create_animal` reuses), the identifier lock of each organization a new animal goes under
 (with or without identifiers, as `create_animal` takes it), the submitting, owner and bill-to organizations, the site and veterinarian
-and the chosen animals FOR SHARE, the numbering settings, the accession counter, and then each new
+and the chosen animals FOR SHARE, then a chosen group’s species and group FOR SHARE, the numbering settings, the accession counter, and then each new
 animal through `create_animal` (its species and breed, the animal counter), with the owner's name
 and the day of an estimate taken from the submission. All of the services' use of
 `animals.services` is in `accessions/animal_records.py`. A new animal whose identifier another
@@ -1479,23 +1534,42 @@ The release preview binds the reason, changes and new review and result revision
 Completeness remains preliminary or final. An amendment to a complete report with no pending
 work gives the accession status Amended.
 
+### Report recipients and manual delivery
+
+Client services, supervisors and administrators can name an additional organization and
+optional site and contact, replace or revoke a recipient with a reason and record mail
+or fax sent outside the application. The service holds the actor, parties and accession
+in that order. The release preview binds the recipient list separately from report content.
+Under the same locks, the release rechecks eligibility and creates one immutable delivery
+per recipient before recording notices. Each dispatch identifies its delivery, sender,
+sending time and recording time. The dashboard counts each version with outstanding mail or
+fax once and uses the same filter as Report deliveries.
+
+Migration `reports.0006_report_recipients` leaves earlier versions without deliveries.
+Earlier notice routes remain submitter routes. Recipient and delivery history prevents
+rolling back the delivery tables.
+
 ### Reports in the client portal
 
-`reports.portal` decides what a portal account sees, from its access as `clients.portal.
-current_access` reads it: the accessions its organization submitted (`client_scope` on the
-submitter), all of them with a whole-organization grant, those submitted from one of
-`portal_sites` with a site grant, none without an access in force; and the versions of those
-accessions. `reports.portal_views` (`client_required`, one reading) lists them, shows one with its
-versions (`reports.selectors.accession_versions`) and serves a version's PDF, JSON or results CSV.
-Each successful GET records a File access on the version. Anything outside the scope answers 404.
-After the first release the submission's reference, animal labels and dates come from the
-latest released copy. The list uses them for search and ordering and the home uses the same
-receipt time. Unreleased corrections stay private even when a reader filters the list.
-`reports.portal.home_figures` gives the portal home its two counts (New reports: the current
-version, released on one of the laboratory's last 30 days, that the account has no File access
-record of; At the laboratory: excluding Cancelled, Final and Amended, with the part
-whose status is Preliminary and the oldest receipt) from two aggregate queries over the same scope and the same filters the Reports list's
-Show filter applies; the home draws them through `core.panels` ("portal.home").
+`reports.portal.portal_scope` reads the account's current access once. A whole-organization
+grant covers its organization's submissions. A site grant covers submissions from those
+active sites. An additional portal recipient may read only versions with a delivery under a
+current grant. A site-limited account needs the named recipient site. A named contact also
+requires a matching account link. Each named party must still be active. Revocation ends
+access through that recipient immediately. Re-adding the same recipient covers future
+versions only.
+
+The list, submission, search, counts and PDF, JSON and results CSV downloads use the same
+authorized versions in one reading per request. Each successful download records File access on the
+version. HEAD requests and refusals leave no File access record. After the first release, the
+reference, subject labels and dates come from the latest version the account may read.
+The submitter can follow current work. Additional recipients see only the state of their
+latest shared copy. Unreleased corrections stay private even when a reader filters the list.
+
+`reports.portal.home_figures` uses two aggregate queries over the list's filters. New reports
+counts latest authorized versions released on one of the last 30 laboratory days with no
+File access by this account. At the laboratory excludes Cancelled, Final and Amended, and
+gives the preliminary count and oldest receipt.
 
 ### Submission requests
 
@@ -1530,6 +1604,75 @@ the entrant to recheck every saved line. The release freezes the name from the a
 review. An amendment can correct the attribution alone. Earlier source records, reviews
 and PDF versions stay intact. The guarded migration refuses reversal once a laboratory
 or referral has been recorded.
+
+## Price lists and accession charges
+
+The first publication fixes one currency. Each numbered publication replaces the whole
+list from its effective laboratory day. For the same day, the highest number wins.
+Publishing holds a conflicting lock on the price list table while order placement takes
+a shared lock before reading the clock. This works even before the first publication.
+PostgreSQL checks raw numeric values before rounding could hide a third decimal place.
+
+The billing app registers callbacks with the order, accession and report services. They
+write under the clinical action’s existing accession lock, in its transaction. An order
+without a price still records a line. A panel line links every original member. A price
+decision, payer correction, reversal or readiness decision adds a record. Billing
+and Administrator can read the amounts on staff pages. Other roles authorize their own clinical actions
+without receiving prices in the response, report, notification or clinical audit entry.
+
+`billing.selectors.ready_charges(actor)` returns eligible lines once each, including
+their charge IDs, current `bill_to_id`, `signed_amount`, `currency_code` and `ready_at`.
+Credits are negative. A priced line becomes ready once, on the first qualifying final.
+Assigning a price later uses the latest final that covers the order, with readiness
+dated at assignment. Later amendments and add-ons preserve existing readiness.
+New orders require their own coverage in a final.
+
+Apply migrations before enabling new writers. Drain earlier order writers during the
+changeover because only the new application records charges. Existing orders keep their
+history and acquire no retrospective prices. A missing billing table is an installation
+error and rolls back the action. The migration refuses reversal once financial records
+or their history exist.
+
+### Issued invoices and credit notes
+
+An invoice covers all unissued charges for one payer whose readiness falls on the selected
+laboratory days. Preview reserves nothing. Issue compares the signed selection after holding
+the actor, laboratory, payer and matching accessions. The database serializes issue with
+readiness, payer changes and reversals for that payer, including work on other accessions.
+Each document series takes its next number in the issuing transaction. A credit holds the
+original invoice while checking cumulative line amounts and the net invoice total.
+
+The database keeps the parties, dates, issuing name, original charge links, signed amounts
+and exact PDF with its SHA-256. The download reads those bytes and records file access.
+A credit note copies the original parties even after a rename. A later payer change leaves
+issued work alone. An older writer trying to move issued work fails the transaction.
+
+In the portal, the payer on the issued copy determines ownership even when a different
+organization submitted the work or later takes over billing. The portal checks the active
+account, organization, whole-organization grant and linked active Billing contact in the
+same reading as the documents. A site grant cannot open a PDF covering multiple sites.
+The home count and list use the same per-account File access history. Only a served PDF
+counts, with no age limit. The portal sends the stored bytes through the same private file
+response and access recording as the staff download.
+
+Apply billing migration 0002 before enabling issue. It creates no retrospective documents.
+Drain old billing writers before first issue. A code rollback leaves the migration in place.
+Older billing screens can show invoiced work as ready. Restore the current version before
+resuming billing. Reversal is refused while issued documents or their history exist.
+
+The accounting CSV selects by the stored laboratory issue date. The export reads the current
+staff role and the frozen document lines in one PostgreSQL snapshot. It reads neither the PDFs
+nor current payer details. The private attachment carries one access record per included document
+and one period audit event with the dates and document and line counts, including for an empty
+export. The response is sent once its history is recorded. [CSV format](accounting-csv.md)
+
+### Billing dashboard
+
+The dashboard reads the same filtered queries as its Charges, Accessions, Client
+organizations and Invoices links in one snapshot. The Billing role gates the financial
+figures and both financial filters on shared staff lists. Ready lines use the effective
+payer and its current contact responsibilities. The issue figures use each document's
+stored issue date and signed total.
 
 ## Turnaround
 

@@ -297,11 +297,13 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
 
 def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
     from django.utils import timezone
+    from test_bulk_animals import example_column
     from test_necropsy_cases import GROSS, case_orders
+    from test_pools import example_pool
 
     from accessions.models import Accession
     from accounts.models import User
-    from animals.models import Animal, Species
+    from animals.models import Animal, AnimalGroup, Species
     from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
@@ -333,6 +335,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     species = Species.objects.get(code="DOG")
     breed = species.breeds.first()
     animal = Animal.objects.filter(client=client, identifiers__isnull=False).first()
+    group = AnimalGroup.objects.get(name="Willow herd")
     identifier = animal.identifiers.first()
     cbc = Test.objects.get(code="CBC")
     choices = ChoiceList.objects.get(code="POS-NEG")
@@ -343,10 +346,14 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     derived = Specimen.objects.filter(parent__isnull=False).first()
     pending = Specimen.objects.filter(decision="pending").first()
     reason = RejectionReason.objects.first()
+    from billing_examples import billing_examples
+    from invoice_examples import invoice_examples
     from referral_examples import referral_examples
 
     from accessions.order_models import OrderedTest
 
+    _, bill, line = billing_examples()
+    example = invoice_examples()
     laboratory, unshipped, received = referral_examples()
     order = (
         OrderedTest.objects.filter(status="ordered", referral_history__isnull=True)
@@ -364,7 +371,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
+    from reports.tests.delivery_examples import pending_delivery
+
     ext_system = ExternalSystem.objects.first()
+    delivery = pending_delivery()
+    recipient_args = [delivery.version.accession_id, delivery.recipient_id]
     from conditions.models import Condition, Match
 
     condition = Condition.objects.get(code="DEMO-A")
@@ -393,7 +404,21 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     case = open_case(
         actor=actor, order_id=pending_case.pk, shown=opening_claim(actor, pending_case), gross=GROSS
     )
+    column = example_column(client, species)
+    target = example_pool()
     paths = {
+        "accessions:pool-add": reverse("accessions:pool-add", args=[target.accession_id]),
+        "accessions:pool-correct": reverse("accessions:pool-correct", args=[target.pk]),
+        "billing:publish": reverse("billing:publish"),
+        "billing:add": reverse("billing:add", args=[bill]),
+        "billing:resolve": reverse("billing:resolve", args=[bill, line]),
+        "billing:new-invoice": reverse("billing:new-invoice"),
+        "billing:invoice-export": reverse("billing:invoice-export"),
+        "billing:credit": reverse("billing:credit", args=[example.invoice.pk]),
+        "reports:recipient-add": reverse("reports:recipient-add", args=recipient_args[:1]),
+        "reports:recipient-replace": reverse("reports:recipient-replace", args=recipient_args),
+        "reports:recipient-revoke": reverse("reports:recipient-revoke", args=recipient_args),
+        "reports:delivery-record": reverse("reports:delivery-record", args=[delivery.pk]),
         "referrals:laboratory-create": reverse("referrals:laboratory-create"),
         "referrals:laboratory-edit": reverse("referrals:laboratory-edit", args=[laboratory]),
         "referrals:refer": reverse("referrals:refer", args=[order.pk]),
@@ -424,6 +449,8 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "catalog:unit-edit": reverse("catalog:unit-edit", args=[Unit.objects.first().pk]),
         "animal:create": reverse("animal:create"),
         "animal:edit": reverse("animal:edit", args=[animal.pk]),
+        "animal:group-create": reverse("animal:group-create"),
+        "animal:group-edit": reverse("animal:group-edit", args=[group.pk]),
         "animal:identifier-add": reverse("animal:identifier-add", args=[animal.pk]),
         "animal:identifier-edit": reverse(
             "animal:identifier-edit", args=[animal.pk, identifier.pk]
@@ -445,6 +472,9 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
             "catalog:choice-value-edit", args=[choices.pk, choices.values.first().pk]
         ),
         "accessions:receive": reverse("accessions:receive"),
+        "accessions:bulk-receive": reverse(
+            "accessions:bulk-receive", query={"submitter": client.pk}
+        ),
         "submissions:receive": reverse("submissions:receive", args=[Submission.objects.get().pk]),
         "accessions:correct": reverse("accessions:correct", args=[accession.pk]),
         "accessions:official-form": reverse("accessions:official-form", args=[accession.pk]),
@@ -496,6 +526,7 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "results:snippet-edit": reverse("results:snippet-edit", args=[snippet.pk]),
         "results:snippet-retire": reverse("results:snippet-retire", args=[snippet.pk]),
         "results:enter": reverse("results:enter", args=[order.pk]),
+        "results:bulk-entry": column,
         "results:comment": reverse("results:comment", args=[order.pk]),
         "results:file-add": reverse("results:file-add", args=[order.pk]),
         "results:image-edit": reverse("results:image-edit", args=[order.pk, image.file_id]),

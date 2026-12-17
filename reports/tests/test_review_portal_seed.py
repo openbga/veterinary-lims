@@ -79,4 +79,5 @@ def test_each_report_example_stands_or_falls_alone_and_is_counted(monkeypatch, f
         versions = ReportVersion.objects.filter(accession__client_reference="DF-0912")
         assert versions.filter(amendment__isnull=True).count() == 1
         assert versions.filter(amendment__isnull=False).count() == 1
-        assert farm.new == 1 and farm.preliminary == 1
+        assert farm.new == 2 and farm.preliminary == 1
+    assert ReportVersion.objects.filter(accession__client_reference="GR-DEMO-17").count() == 1

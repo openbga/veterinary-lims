@@ -4,8 +4,8 @@
     "portal_reports:accession"
   ],
   "title": "Submission",
-  "purpose": "Find and download every released report version of one submission.",
-  "summary": "One submission the laboratory received from your organization. Find its details and download any released report version as PDF, JSON or CSV.",
+  "purpose": "Find and download the released report versions of one submission available to your account.",
+  "summary": "Find this submission’s details and download any released report version available to you as PDF, JSON or CSV. Shared with you means another organization submitted the work.",
   "tasks": [
     {
       "title": "Open the current report",
@@ -30,7 +30,7 @@
   "good_to_know": [
     "A preliminary report means a test, specimen decision, identification or case summary was pending at release. Earlier versions remain available.",
     "An amended report corrects a previous version. Open its PDF or JSON for the reason and what changed. If work remains, the amended report is still preliminary.",
-    "A replaced version says which version replaced it. Use the current one.",
+    "The [[Current]] report is the newest version available to you. For a shared report, your list can omit earlier versions.",
     "Downloading the current PDF, JSON or CSV clears it from New reports for your account. The laboratory records each download.",
     "A submission the laboratory cancelled has no report: the page says it was cancelled."
   ],
@@ -52,7 +52,7 @@
         },
         {
           "label": "Status",
-          "description": "Current, or Replaced by the version named."
+          "description": "Current marks the latest version available to you. Replaced names the next version you may read."
         },
         {
           "label": "PDF",
@@ -88,23 +88,25 @@
       "title": "Submission",
       "items": [
         {
-          "label": "Accession number, Your reference, Submitting site",
-          "description": "The number and submitting site identify this submission. Once there is a report, the reference, collection and receipt dates and animal details follow the latest release."
+          "label": "Accession number, Client reference, Submitting site",
+          "description": "The laboratory’s number, the submitter’s reference and the site that sent the work. Once there is a report, details come from the latest version you may read."
         },
         {
           "label": "Collected and Received",
           "description": "The collection date and when the laboratory received the submission."
         },
         {
-          "label": "Animals",
-          "description": "The animals of the submission, with their species."
+          "label": "Animals and groups",
+          "description": "The animals or group on the submission, with their species. The group name and number are those recorded at receipt."
         }
       ]
     },
     {
       "title": "Who sees what",
       "paragraphs": [
-        "Only client portal accounts that may see the submission: its organization's accounts with access to the whole organization or to the site it was sent from. Any other address answers as not found."
+        "You can follow submissions from your whole organization or the sites the laboratory has given you access to.",
+        "Shared with you marks a report submitted by another organization. You can read only the versions the laboratory shared. You need current access to the whole recipient organization or the recipient site named on the copy. Without a named site, only whole-organization access applies. If the laboratory named a contact, your account must also be linked to that contact.",
+        "When sharing ends, the affected copies disappear unless you have another way to read them. Adding the same recipient again covers future releases only. If you cannot find a report you expect, ask the laboratory."
       ]
     }
   ],
@@ -118,6 +120,9 @@
     "reports/pdf.py",
     "results/case_selectors.py",
     "results/cases.py",
-    "reports/case_records.py"
+    "reports/case_records.py",
+    "reports/portal.py",
+    "reports/recipients.py",
+    "reports/tests/test_report_deliveries.py"
   ]
 }

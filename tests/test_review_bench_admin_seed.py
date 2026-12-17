@@ -55,7 +55,11 @@ def _check_seed(moment, zone):
     # The two versions of the practice's report and both farm versions each
     # reach one portal account and one contact. Neither path tries to send during seeding.
     dated = Q(accession__client_reference__in=INDICATOR_REFERENCES)
-    published = ReportVersion.objects.exclude(dated)
+    versions = ReportVersion.objects.select_related("accession")
+    billing = versions.filter(accession__client_reference__in=("DEMO-BILL-01", "DEMO-BILL-02"))
+    assert billing.filter(kind="final", amendment__isnull=True).count() == billing.count() == 2
+    assert not Notice.objects.filter(topic=TOPIC, object_id__in=billing.values("pk")).exists()
+    published = versions.exclude(dated).exclude(pk__in=billing.values("pk"))
     assert published.filter(amendment__isnull=True).count() == 3
     assert published.filter(amendment__isnull=False).count() == 1
     assert Notice.objects.filter(topic=TOPIC).count() == 8

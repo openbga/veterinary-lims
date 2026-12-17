@@ -10,7 +10,7 @@
     {
       "title": "Complete the order",
       "steps": [
-        "Check the values listed, including calculated results, reported titres and interpretations.",
+        "Check the values listed, including calculated results, titres and interpretations. An animal's numbers show the age used for comparison; group orders have no individual age.",
         "Select [[Mark complete]]."
       ]
     },
@@ -77,6 +77,21 @@
       "paragraphs": [
         "Technologists, pathologists and supervisors (and administrators)."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Check the pool identifier, membership version and member list before marking the order complete. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
+      ]
     }
   ],
   "sources": [
@@ -102,6 +117,8 @@
     "results/case_selectors.py",
     "results/cases.py",
     "referrals/evidence.py",
-    "referrals/templates/referrals/_source.html"
+    "referrals/templates/referrals/_source.html",
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py"
   ]
 }

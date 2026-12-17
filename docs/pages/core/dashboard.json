@@ -4,8 +4,8 @@
     "dashboard"
   ],
   "title": "Dashboard",
-  "purpose": "Start page for laboratory staff: one dashboard per role showing the work that needs you now, what is at risk and what arrived today, with turnaround by section and recently added client organizations.",
-  "summary": "Your start page: the work waiting for your role, what is at risk and what arrived today, each count opening the list behind it. Laboratory announcements appear at the top. Client portal accounts do not see it.",
+  "purpose": "Start page for laboratory staff. Each role has its own dashboard with links to the records that need attention.",
+  "summary": "Open the work waiting for your role and see what needs attention. Select a count to open the list behind it. Staff with several roles can switch dashboards.",
   "tasks": [
     {
       "title": "Work through what needs you now",
@@ -25,7 +25,7 @@
       "title": "Find orders that need attention",
       "steps": [
         "On the Technologist and Laboratory supervisor dashboards, under [[Needs you now]], select a section's count, or its [[STAT]], [[Overdue]] or [[Due today]] part.",
-        "On the Client services, Administrator and Billing dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row.",
+        "On the Client services and Administrator dashboards, in [[Turnaround by section]], select [[Overdue]] or [[Due today]], or the [[All sections]] row.",
         "On the [[Pathologist]] dashboard, choose [[Your cases]] or [[Cases nobody has taken]].",
         "Under [[At risk]], choose [[Your cases waiting on other sections]] or its [[Only one open]] part."
       ]
@@ -38,10 +38,10 @@
       ]
     },
     {
-      "title": "Open or add an organization",
+      "title": "Check what is ready to invoice",
       "steps": [
-        "In [[Recently added organizations]], select the organization's name, or [[All organizations]] for the full list.",
-        "To add one, select [[New organization]] at the top right, enter at least the name and save."
+        "On the Billing dashboard, select the [[Charge lines]] count under [[Ready to invoice]].",
+        "Select a count under [[Issued invoices and credit notes]] to open documents by type and issue dates."
       ]
     }
   ],
@@ -49,7 +49,7 @@
     "You see one role's dashboard at a time. The one you chose last opens next time. Without a choice you get the first of your roles, Administrator first and Billing last.",
     "Each count is the number of rows in the list it opens, counted when the page opens. Reload to refresh. [[Counted at]] gives the time of the count.",
     "A figure is shown only if you may open its list. One that cannot be counted reads Could not be counted and the rest of the page still shows.",
-    "Client services, Technologist, Laboratory supervisor, Pathologist and Administrator have their own figures. Billing sees announcements and two panels.",
+    "Billing totals use the laboratory currency. The date ranges follow the laboratory's calendar, and credit notes have negative amounts.",
     "Receipt figures show departures recorded at receipt and whether the client was consulted, supporting AAVLD (2018-07) §5.8.3, §5.8.4 and ISO/IEC 17025:2017 §7.4.3. They do not make a lab meet them."
   ],
   "sections": [
@@ -66,11 +66,11 @@
         },
         {
           "label": "New organization",
-          "description": "Shown to Laboratory supervisors, Client services staff and Administrators, on every dashboard they open. Opens the form to create a client organization. Other staff roles do not see it."
+          "description": "Laboratory supervisors, Client services staff and Administrators can open the form to create a client organization from this header. The Billing dashboard omits this action."
         },
         {
           "label": "Announcements",
-          "description": "Announcements showing now for your account, newest first, each with its tone label, title and message. Nothing is drawn when there are none. Announcements are written on the Announcements page."
+          "description": "Announcements showing now for your account, newest first, each with its tone label, title and message. Every role’s dashboard shows them."
         }
       ]
     },
@@ -153,6 +153,10 @@
         {
           "label": "Referrals without results",
           "description": "Under At risk once at least one referral laboratory has a deadline. A shipment appears the day after its due date, counted in calendar days after shipment in the laboratory’s time zone. Longest overdue starts at midnight after the earliest due date. A returned report ends the wait. Withdrawal reopens it. Cancelled orders and accessions are excluded."
+        },
+        {
+          "label": "Mail and fax not recorded",
+          "description": "Under Needs you now, each released report version with outstanding mail or fax counts once, even if several copies are waiting. Oldest release uses the earliest release time among them. Select the count to open Report deliveries with the same filter, oldest first. Recording or revoking the last pending copy removes the version from this count."
         }
       ]
     },
@@ -315,9 +319,32 @@
       ]
     },
     {
-      "title": "Dashboards not yet built",
-      "paragraphs": [
-        "The Billing dashboard shows the announcements, Recently added organizations and Turnaround by section until its own item is built."
+      "title": "Billing",
+      "items": [
+        {
+          "label": "Ready to invoice / Charge lines",
+          "description": "Opens charges that a final report made ready and that are still available for invoicing. The count includes ready manual credits."
+        },
+        {
+          "label": "Bill-to organizations",
+          "description": "Counts each current payer once across the ready lines, including a payer that became inactive. Select the count to open those organizations."
+        },
+        {
+          "label": "Amount / Oldest day ready",
+          "description": "The signed total of the ready lines in the laboratory currency and the earliest laboratory day any line became ready."
+        },
+        {
+          "label": "Final with no charges",
+          "description": "Opens accessions first finalized on or after the first price list’s effective date with no charge line except credits. Earlier work is not counted. A missing price, a zero amount or a reversed charge is still a recorded charge. The tile shows the oldest final release."
+        },
+        {
+          "label": "Ready charges without a billing contact",
+          "description": "Opens ready charges whose current payer is inactive or lacks an active contact with the Billing responsibility."
+        },
+        {
+          "label": "Issued invoices and credit notes",
+          "description": "Counts and signed totals for each document type. This month runs through today. Previous month covers the entire prior calendar month. Both use local issue dates. Select a count to open the matching documents."
+        }
       ]
     },
     {
@@ -348,7 +375,7 @@
     {
       "title": "Turnaround by section",
       "paragraphs": [
-        "On the dashboards whose section rows do not carry the same counts: Client services, Administrator and Billing."
+        "Shown on the Client services and Administrator dashboards."
       ],
       "items": [
         {
@@ -433,6 +460,12 @@
     "conditions/selectors.py",
     "indicators/views.py",
     "referrals/dashboard.py",
-    "referrals/selectors.py"
+    "referrals/selectors.py",
+    "reports/deliveries.py",
+    "billing/dashboard.py",
+    "billing/dashboard_filters.py",
+    "billing/selectors.py",
+    "billing/templates/billing/_ready_dashboard.html",
+    "billing/templates/billing/_issued_dashboard.html"
   ]
 }

@@ -24,11 +24,14 @@ the affected results onto the report.
 | --- | --- |
 | Client organizations | Keep an account number, sites, responsible contacts and a timeline for each client. Clients include practices, producers, animal owners, agencies, shelters, zoos, research institutions and referring laboratories. |
 | Animals and their identifiers | Find an animal by name, laboratory number (such as `AN-000123`), microchip, ear tag or the client's identifier. Staff confirm duplicates within an organization. The animal's record keeps its species, breed, sex, age or birth date, markings and owner details. Numbers are never reused, even after deactivation. |
+| Herds, flocks, pens and tanks as subjects | [Record a group](workflows.md#record-a-group) at a client’s premises with a permanent number, kind, species and production class. At receipt, choose one group and record the numbers in the group, affected and dead. Blank means unknown. Each accession keeps its own copy of the group and premises details. Specimens and results belong to the group, which the report names alongside its counts. |
 | Accessions with their animals | Client services or a supervisor records who sent the specimens, who owns the animals, who pays and where and when collection and receipt took place. Each accession keeps the client's reference, clinical history, testing purpose, priority and a copy of each animal's details at collection. Staff must give a reason to correct or cancel it. The lab assigns a unique number such as `26-000123` from a yearly sequence with an optional prefix. |
+| Many animals on one accession | [Preview a list of up to 100 animals](workflows.md#receive-many-animals) of one species, pasted or uploaded as CSV. Check each identifier or tube number before receiving one accepted specimen per animal and the same tests for all. Staff enter results by column and read a row per animal on the report. |
+| Pooled specimens | [Record an existing pool](workflows.md#record-an-existing-pool) using its external identifier and an ordered list of individual specimens on the accession. The laboratory supplies a member limit for each eligible test. The report attributes the result to the pool and lists its members. |
 | Premises on client sites | Select a collection site belonging to the submitter or owner. The lab can record a premises identification number and location identifier, both printed on the report. The software checks the premises number's check character and prevents duplicates among the organization's active sites. |
-| Specimens, condition on receipt and rejection | Record the animal, specimen type, containers, collection date, coolant and any damage. Staff can leave a decision pending, accept a specimen, record a deviation and client consultation, or reject it with a reason. Corrections keep earlier values. Each identifier, such as `26-000123-1`, stays with that specimen. These records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3. |
+| Specimens, condition on receipt and rejection | Record the animal or group, specimen type, containers, collection date, coolant and any damage. Staff can leave a decision pending, accept a specimen, record a deviation and client consultation, or reject it with a reason. Corrections keep earlier values. Each identifier, such as `26-000123-1`, stays with that specimen. These records support ISO/IEC 17025:2017 §7.4.2 and §7.4.3. |
 | Legal cases and chain of custody | [Mark a legal case](workflows.md#legal-cases-and-chain-of-custody) and record each specimen's transfers. A staff member signs the parties, time and seal with a fresh password. The private PDF includes corrections, reasons and original entries. |
-| Specimen labels and scanning | [Print labels](workflows.md#specimen-labels-and-scanning) with the specimen ID in text, Code 128 and QR formats, the animal's name and number and the specimen type. The lab sets the size. The system records every print and reprint and excludes rejected specimens and cancelled accessions. Scan or type the ID to open the record. |
+| Specimen labels and scanning | [Print labels](workflows.md#specimen-labels-and-scanning) with the specimen ID in text, Code 128 and QR formats, the animal or group name and number and the specimen type. The lab sets the size. The system records every print and reprint and excludes rejected specimens and cancelled accessions. Scan or type the ID to open the record. |
 | Aliquots, blocks, slides and other derived specimens | [Trace a slide to its block](workflows.md#record-a-derived-specimen) and back to the original specimen. Each aliquot, cassette, block, slide, isolate or extract has its own tests, date and identifier based on its parent, such as `26-000123-1.2`. |
 | Specimen storage, retention and disposal | [Review retention records](workflows.md#specimen-retention) for individual specimens, including derived records. Staff record dated location references and past disposal events. The lab sets each test’s period and can define a longer one for an explicit positive classification. The Technologist dashboard opens the due list. Earlier entries stay in history. |
 | External identifiers on accessions, animals and specimens | Look up a record by a practice's requisition number, a referral lab's accession number or a state identifier. Staff record the source and scheme. Searches ignore spaces and case. Corrections require a reason and keep the earlier value. The LIMS does not retrieve records from those systems. |
@@ -140,7 +143,57 @@ test is pending.
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
 | Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while a test, specimen decision or identification is pending. Final release requires a decision on every specimen, review or cancellation of every order and no pending identification. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
-| Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and clients can still open every earlier version. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
+| Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and authorized clients can still open earlier versions within their access. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
+
+### Report recipients and the delivery record
+
+Client services, supervisors and administrators can [name additional recipients](workflows.md#report-recipients-and-delivery)
+for future versions of an accession’s report. Each release keeps the organization, optional site
+and contact, and delivery method. Portal accounts can open only the versions shared with them.
+Revoking a recipient ends that access immediately. Adding the recipient again starts with the
+next release.
+
+Staff send mail and fax outside the application and record who sent each copy and when.
+**Mail and fax not recorded** on the Client services dashboard counts versions with a copy
+still waiting, shows the oldest release and opens the same list.
+
+### Price lists and charges on accessions
+
+Billing staff and administrators [publish dated lists](workflows.md#price-lists-and-charges)
+of test and panel prices, optional accession and STAT fees and named fees. New orders keep the
+price in effect on the laboratory day of placement and the bill-to organization. Billing can
+resolve missing prices without delaying work. Each panel has one charge. Manual charges and
+credits need a reason. A final report makes priced lines for the work it covers ready to invoice.
+
+### Invoices
+
+Billing staff and administrators [preview an invoice](workflows.md#invoices-and-credit-notes)
+for one bill-to organization over the dates its charges became ready. Issue keeps the number
+(`INV-000123`), parties, amounts and PDF. Staff can credit all or part of an original line
+with a reason. Each credit note has its own number and PDF. The invoice stays unchanged.
+
+### Billing dashboard
+
+Billing staff can [open the records that need attention](workflows.md#the-dashboard) from their
+dashboard. It shows ready, unissued charges with their signed total, number of payers and oldest day
+ready. It also shows accessions first finalized since the first price list took effect that have no
+noncredit charge, and ready charges whose payer is inactive or lacks an active Billing contact.
+Counts and signed amounts for invoices and credit notes cover this month to date and the previous
+calendar month. Each count opens its filtered list.
+
+### Invoices in the client portal
+
+Portal accounts with whole-organization access linked to an active Billing contact can
+[download the invoices and credit notes](workflows.md#download-invoices-and-credit-notes)
+issued to their organization as payer. **New invoices** on Home opens the documents this
+account has yet to download, regardless of age. Each download leaves an access record.
+
+### Accounting export of issued invoices
+
+Billing staff and administrators can [download the accounting CSV](workflows.md#accounting-export)
+for an inclusive period of laboratory issue dates. It has one row per issued invoice or credit
+note line, with the payer and source references as issued, the currency and the signed amount.
+The download leaves an audit record.
 
 ### Client portal and dashboards
 
@@ -151,9 +204,9 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 | Feature | How it works |
 | --- | --- |
 | Submission requests from the portal | Clients list animals and specimens, choose tests and panels offered for each species and specimen type and print a requisition. The QR code carries only the request number. Client services compares the original with what arrived, records differences with a reason and opens one accession. Counts on both home pages open the requests waiting for receipt. |
-| Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the PDF, JSON or results CSV for current and replaced versions. Each download leaves an access record. Other organizations’ records and files appear missing. |
+| Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the PDF, JSON or results CSV for current and replaced versions. Each download leaves an access record. An additional portal recipient sees only its shared versions. Records outside the account’s access appear missing. |
 | Machine-readable copy of each report version | Staff and authorized clients can download a JSON copy and a results CSV for any released version, including replaced versions. Each file uses the same frozen copy as the PDF. The CSV has one row per reviewed result line. [Report data format](report-data-v1.md) |
-| Report-ready email notices | Each preliminary, final or amended report records one notice per address for the submitter's portal accounts with access and its active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number, client reference if supplied and a portal link. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
+| Report-ready email notices | Each preliminary, final or amended report records one notice per address for portal accounts with access, including additional recipients, and the submitter’s active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number and a portal link. The submitter’s email can include the client reference. A notice for an additional recipient omits it, even when the address also serves the submitter. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
 | Client portal home with work and reports | Select either count to see the corresponding submissions. **New reports** counts current versions released in the last 30 days that this account has yet to download in any format, including amendments. **At the laboratory** counts Received, In progress and Preliminary submissions and shows the preliminary count and oldest receipt date. It excludes Cancelled, Final and Amended submissions. An account without access sees a message in place of the counts. The home page omits animal names, owner names and results. |
 | Laboratory supervisor dashboard | Supervisors see the sections they lead, including orders placed outside the catalog's rule. Those who lead none see every section. Check specimens still awaiting a decision since before today and deviations without client consultation. This month's rejection and deviation shares link to Laboratory indicators. |
 | Monthly laboratory indicators | Supervisors and administrators can [compare workload, receipt outcomes, turnaround by section and amended reports](workflows.md#monthly-laboratory-indicators) across twelve full months and this month to date. Each table and chart uses the same figures. Open any count for its records. The scheduled jobs preserve each closed month. A recount requires a reason and keeps the earlier figures. The lab sets its own goals. These records support ASVCP Guidelines 3.0 (2019), Sections 2 and 12, Table 2 in each, AAVLD Requirements (2018-07) §4.12.2 and ISO/IEC 17025:2017 §8.9.2 as reproduced in the FDA and Vet-LIRN white paper (2022). |
@@ -190,7 +243,7 @@ The lab can set a date for access to end.
 | Roles and capabilities | The server checks staff roles for each action. Separate permissions, such as review and release, can go to a person or group. Personal grants can expire. |
 | Audit and access records | The change history records who did what and keeps earlier entries. Access records show what someone opened. Sign-offs preserve the signed content and its checksum. |
 | Assistant access (MCP), connections | Off until an administrator turns it on and names the staff roles, portal accounts and assistants allowed. A person [connects an AI assistant](assistant-access.md) that then acts as them, after confirming it is them. Each call rechecks the person. Each person ends their own connections; administrators end any with a reason and list and export every approval and call, without the content of what was asked or answered. |
-| Assistant access (MCP), look-ups | The administrator switches on [groups of look-ups](assistant-access.md#what-an-assistant-can-look-up): accessions and specimens, animals, orders and worklists, results and reports, the catalog and client organizations. Portal accounts list their own submissions and released report versions. Each look-up applies the rules of the page that shows the same record; one the person may not open answers as not found. Pages hold at most 50 rows in a stated order, with each record's address. Every field is declared with a class: record facts, and owner and submitter details, premises identifiers and text people wrote, each off at the start. The settings page lists the fields each look-up returns, and the activity record keeps the record opened or the row count and the classes, never the search or the answer. Animal records are not human patient records (45 CFR §160.103). |
+| Assistant access (MCP), look-ups | The administrator switches on [groups of look-ups](assistant-access.md#what-an-assistant-can-look-up): accessions and specimens, animals, orders and worklists, results and reports, the catalog and client organizations. Portal accounts list the submissions and released report versions their portal shows. Each look-up applies the rules of the page that shows the same record; one the person may not open answers as not found. Pages hold at most 50 rows in a stated order, with each record's address. Every field is declared with a class: record facts, and owner and submitter details, premises identifiers and text people wrote, each off at the start. The settings page lists the fields each look-up returns, and the activity record keeps the record opened or the row count and the classes, never the search or the answer. Animal records are not human patient records (45 CFR §160.103). |
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
@@ -237,111 +290,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   `core/file_imports.py` and `analytical/rawdata.py`.
 - **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
   presets.
-
-### Herds, flocks, pens and tanks as subjects
-
-- **Delivers:** a group record under a client organization at a premises (kind herd, flock, pen,
-  tank, lot or other, species, production class), chosen on an accession as its subject. The
-  accession records the number in the group, affected and dead. Specimens and results belong to the
-  group, and the report prints group results.
-- **Basis:** NAHLN HL7 Implementation Guide v5.0 ("patient" may be a single animal or a group such
-  as a herd or flock).
-- **Depends on:** Premises on client sites.
-- **Leaves out:** group-level summaries across many animals; mixed species in one group.
-
-### Many animals on one accession
-
-- **Delivers:** For a submission covering many animals of one species, staff could paste or upload
-  a CSV with one identifier or tube number per animal and optional name, sex and age. A preview
-  would identify rows to correct before import. Each animal would have one specimen and the same
-  tests. Staff could enter results down a column and print one row per animal on the report.
-- **Depends on:** Order tests on specimens.
-- **Port from:** OpenBGA Environmental LIMS `dataimport/importing.py` (a preview run inside a
-  rolled-back transaction, then all rows or none).
-- **Leaves out:** animals of several species in one upload.
-
-### Pooled specimens
-
-- **Delivers:** Staff could record which animals contributed to each pool on an accession, up to
-  the test's pool size limit. The result would belong to the pool. The report would list each
-  pool and its members.
-- **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
-  specimens.
-- **Leaves out:** automatic retesting of a positive pool's members, which staff order.
-
-### Price lists and charges on accessions
-
-- **Delivers:** price lists with an effective date, kept by billing. They hold prices for tests and
-  panels, an accession fee, a STAT surcharge and other fees the laboratory names.
-- **Charges:** charge lines are written on the accession as tests are ordered, at the price then in
-  effect, to the bill-to organization. Manual charges and credits need a reason. Charges become ready
-  to invoice when the final report is released.
-- **Depends on:** Panels; Referral to another laboratory.
-- **Port from:** OpenBGA Environmental LIMS `commercial/pricing.py`.
-- **Leaves out:** taxes; payments; programme-funded testing rules.
-
-### Invoices
-
-- **Delivers:** invoices per bill-to organization for a period billing chooses, gathering ready
-  charges. An invoice is issued as a frozen copy with a number (`INV-000123`) and a PDF. Credit notes
-  can be raised against an issued invoice. Nothing issued is changed.
-- **Depends on:** Price lists and charges on accessions.
-- **Port from:** OpenBGA Environmental LIMS `commercial/invoices.py` and `commercial/invoice_pdf.py`.
-- **Leaves out:** payments, balances and statements, late fees and credit holds, which stay in the
-  laboratory's accounting system.
-
-### Billing dashboard
-
-- **Delivers:** the Billing dashboard, replacing the announcements and organizations a billing
-  account sees until then. It answers what is ready to invoice, what was missed and what will stop
-  an invoice.
-- **Needing the person now:** Ready to invoice (charge lines that are ready and on no issued invoice,
-  with the number of bill-to organizations, the total amount and the oldest day ready); and Final with
-  no charges (accessions with a final version and no charge line other than credits, with the oldest
-  release).
-- **At risk:** Ready charges without a billing contact (ready charges whose bill-to organization is
-  inactive or has no active contact with the Billing responsibility).
-- **How billing is doing:** invoices and credit notes issued in the current month to date and in the
-  previous whole month, as counts and amounts. Amounts are exact decimals in the laboratory's
-  currency.
-- **Lists and demonstration:** each count opens the list of charges, the Accessions list or the Client
-  organizations list with a filter it gains for it. The seed has ready charges, one final accession
-  without charges and one bill-to organization without a billing contact.
-- **Depends on:** Invoices; Dashboards by role, starting with client services.
-- **Leaves out:** balances, ageing and payments, which stay in the laboratory's accounting system;
-  revenue by client or test; forecasts.
-
-### Accounting export of issued invoices
-
-- **Delivers:** a CSV of issued invoices and credit notes for a period, one line per charge, for the
-  laboratory's accounting system.
-- **Depends on:** Invoices.
-- **Port from:** OpenBGA Environmental LIMS `commercial/invoice_csv.py`.
-- **Leaves out:** formats of particular accounting packages.
-
-### Invoices in the client portal
-
-- **Delivers:** a portal list of the organization's issued invoices with their PDFs, for portal
-  accounts the laboratory marks as billing contacts.
-- **Dashboard:** adds New invoices (issued invoices and credit notes that this account has not
-  downloaded, by its access records) to the portal home of those accounts, opening the invoice list
-  filtered to them.
-- **Depends on:** Invoices; Client portal home with work and reports.
-- **Leaves out:** paying online.
-
-### Report recipients and the delivery record
-
-- **Delivers:** recipients on an accession besides the submitter (the owner or producer, a third
-  party, another practice). Each is an organization or contact with a delivery method (portal, mail,
-  fax). Recipients with portal delivery see the accession in their portal and get the notice. A
-  delivery record per version and recipient lets staff record mail and fax sent by hand, with who and
-  when.
-- **Dashboard:** adds Mail and fax not recorded (released versions with a mail or fax
-  recipient and no delivery recorded, with the oldest release) to the Client services dashboard,
-  opening the list of deliveries filtered to them.
-- **Depends on:** Amended reports; Dashboards by role, starting with client services.
-- **Leaves out:** sending fax or mail from the application; reports by email
-  ([open decision](#open-decisions) 5).
 
 ### Staff authorization by section and test
 
@@ -485,7 +433,7 @@ software. None of these ideas is scheduled.
 | Practice management, appointments and medical records of a clinic | The LIMS tracks submissions to the lab. The clinic keeps its appointment book and medical records in its practice system. |
 | In-clinic analyzer software | The LIMS does not operate clinic analyzers. |
 | Surveillance and herd databases of animal health authorities | The authorities maintain these databases. Sending selected results is [planned](#nahln-results-message) and depends on a partner laboratory. |
-| Payments, ledgers, statements and collections | These stay in the lab's accounting system. An [invoice export](#accounting-export-of-issued-invoices) is planned. |
+| Payments, ledgers, statements and collections | These stay in the lab's accounting system. Billing staff and administrators can [export issued invoices and credit notes](#accounting-export-of-issued-invoices). |
 | Document control, training records, internal audits and corrective action | OpenBGA Lab Ops keeps quality records for a laboratory |
 | Studies under Good Laboratory Practice and controlled-substance records | Different records with their own rules; not asked for by evidence |
 | AI features inside the application, where it would call a model to draft, interpret, sort or decide | Not asked for by evidence, and they add a data processor the laboratory did not choose. Assistant access is a different thing: the application calls no model, and the laboratory chooses which assistant, if any, may connect |
@@ -502,7 +450,7 @@ receipt decisions and turnaround times.
 Each new dashboard count follows the work it measures. New workflows add counts to the
 dashboards of the people responsible for them.
 
-Later work includes more result types, instrument files, groups of animals and pooled specimens.
+Later work includes more result types and instrument files.
 Referral and billing precede requests from the client portal, which complete the first version.
 The plan then covers staff authorization. Interfaces
 depend on an export queue and, where specified, a partner laboratory.

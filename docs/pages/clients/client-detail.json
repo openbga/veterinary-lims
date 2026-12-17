@@ -4,8 +4,8 @@
     "clients:client-detail"
   ],
   "title": "Client organization",
-  "purpose": "See one client organization: its details, parent and member organizations, animals, sites, contacts, portal accounts and recent history.",
-  "summary": "One client organization: how to reach it, its animals, sites, contacts and portal accounts, and its recent changes. Supervisors and Client services staff change most of them from here.",
+  "purpose": "See one client organization: its details, parent and member organizations, animals, groups, sites, contacts, portal accounts and recent history.",
+  "summary": "One client organization: how to reach it, its animals, groups, sites, contacts and portal accounts, and its recent changes. Supervisors and Client services staff change most of them from here.",
   "tasks": [
     {
       "title": "Find a contact's phone or email",
@@ -44,7 +44,7 @@
     }
   ],
   "good_to_know": [
-    "Every staff role can read this page. Supervisors, Client services staff and Administrators see the edit, add and access links; Technologists also see [[Add animal]].",
+    "Every staff role can read this page. Supervisors, Client services staff and Administrators see the edit, add and access links; Technologists also see [[Add animal]] and [[Add group]].",
     "A contact is a record the laboratory keeps, not a sign-in account. Portal accounts are listed separately.",
     "An inactive organization, site or contact stays listed with its records and history.",
     "Internal notes and site instructions are for staff. The client never sees them.",
@@ -150,6 +150,23 @@
       ]
     },
     {
+      "title": "Groups",
+      "items": [
+        {
+          "label": "Number, name, kind, species and premises",
+          "description": "Up to 10 groups of this organization, active groups first. The count includes inactive groups. Select a number to check the current details and history."
+        },
+        {
+          "label": "Add group",
+          "description": "Opens the form for a new group of this organization. Client services staff, Technologists, Laboratory supervisors and Administrators can add groups for active clients with an active premises."
+        },
+        {
+          "label": "All groups of this organization",
+          "description": "When there are more than 10 groups, opens the Groups list filtered to this organization."
+        }
+      ]
+    },
+    {
       "title": "Sites",
       "paragraphs": [
         "The clinics, farms or premises, offices, facilities and collection sites of the organization, active sites first, then by name. Portal access can be narrowed to sites. A site of kind Farm, ranch or premises can carry its premises numbers."
@@ -208,7 +225,7 @@
     {
       "title": "Portal accounts",
       "paragraphs": [
-        "The client portal accounts of this organization, active accounts first, then by email address. A portal account is a sign-in account tied to the organization. It sees only its own organization's information, as far as its access allows, and always what it sent itself."
+        "The client portal accounts of this organization, active accounts first, then by email address. A portal account is a sign-in account tied to the organization. Current access covers submissions from the whole organization or the listed active sites. Accounts can also read report versions the laboratory shared with this organization. A site-limited account needs a matching recipient site. Without a named site, only whole-organization access applies."
       ],
       "items": [
         {
@@ -217,11 +234,11 @@
         },
         {
           "label": "Sees",
-          "description": "What the account may see: The whole organization, or the listed sites by name, with Last day and the date when an end is set. Only what it sent itself (access not set) means no access has been saved yet or it was granted for another organization the account has since left. Only what it sent itself (access ended after a date) means the last day has passed. Only what it sent itself alone means access that lists no site. An account shown as Only what it sent itself sends no new requests until access is set again. An active account can receive emails for reports it may read. Turning them off in portal Preferences leaves separate contact emails unchanged."
+          "description": "What the account may see: The whole organization, or the listed sites by name, with Last day and the date when an end is set. Only what it sent itself (access not set) means no access has been saved yet or it was granted for another organization the account has since left. Only what it sent itself (access ended after a date) means the last day has passed. Only what it sent itself alone means access that lists no site. Without current portal access, an account sees no accessions or shared reports and sends no new requests until access is set again. An active account can receive emails for reports it may read. Turning them off in portal Preferences leaves separate contact emails unchanged."
         },
         {
           "label": "Linked contact",
-          "description": "The contact record the account is linked to, or a dash."
+          "description": "The contact record the account is linked to, or a dash. If a portal recipient names a contact, the account must be linked to that active contact as well as have access to the recipient organization or site. An active account with current whole-organization access linked to an active contact here with Billing responsibility can download all invoices and credit notes issued to this organization while it is active."
         },
         {
           "label": "Status",
@@ -276,8 +293,12 @@
     "animals/selectors.py",
     "animals/permissions.py",
     "animals/record_urls.py",
+    "animals/group_selectors.py",
+    "animals/group_views.py",
     "submissions/selectors.py",
     "reports/notices.py",
-    "reports/portal.py"
+    "reports/portal.py",
+    "reports/recipients.py",
+    "billing/portal.py"
   ]
 }

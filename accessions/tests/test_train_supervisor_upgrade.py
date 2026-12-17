@@ -16,6 +16,8 @@ from accessions.specimen_models import Specimen
 from accessions.tests.test_check_derived_upgrade_from_main import (
     CUSTODY,
     EMPTY_CUSTODY,
+    EMPTY_DELIVERY_TABLES,
+    EMPTY_RECEIPT_TABLES,
     EMPTY_RETENTION,
     EMPTY_SUBMISSION_TABLES,
     RETENTION,
@@ -65,9 +67,18 @@ PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 # merge; a results merge joins it to the pathology assignments.
 SUSCEPTIBILITY_CATALOG = ("catalog", "0020_susceptibility")
 SUSCEPTIBILITY = ("results", "0013_susceptibility")
-SUSCEPTIBILITY_REPORTS = ("reports", "0020_susceptibility")
+SUSCEPTIBILITY_REPORTS = ("reports", "0022_susceptibility")
+REPORTS_SUSCEPTIBILITY_MERGE = (
+    "reports",
+    "0023_merge_0021_group_count_corrections_0022_susceptibility",
+)
 RESULTS_LEAF = ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility")
 ADD_ONS = ("reports", "0005_add_on_tests")
+BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
+DELIVERIES = ("reports", "0006_report_recipients")
+# An empty merge migration joins the report recipients item to the necropsy cases merge.
+DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 FORMS = ("accessions", "0057_official_forms")
@@ -82,6 +93,18 @@ REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 # Merges join the add-on tests item (accessions 0053, reports 0005) to them.
 ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
 ADD_ONS_MERGE = ("reports", "0015_merge_0005_add_on_tests_0014_merge")
+# The group subjects item (accessions 0052) joins them in 0060.
+GROUPS = ("accessions", "0052_group_subjects")
+ANIMAL_GROUPS = ("animals", "0006_animal_groups")
+GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
+# The many animals item (0053) follows the group subjects item; 0061 merges it with 0060.
+MANY = ("accessions", "0053_many_animals")
+MANY_MERGE = ("accessions", "0061_merge_0053_many_animals_0060_merge")
+# The pooled specimens item (0054) follows the many animals item; 0062 merges it with 0061.
+POOLS = ("accessions", "0054_pool_records")
+POOLS_MERGE = ("accessions", "0062_merge_0054_pool_records_0061_merge")
+# The group subjects item lets the database accept a count correction (reports 0021).
+GROUP_COUNTS = ("reports", "0021_group_count_corrections")
 # The titre, calculation, critical limit and culture list items, reversed with catalog 0008, and
 # their merges.
 LATER_CATALOG = (
@@ -131,6 +154,18 @@ UPGRADE_TABLES = {
     "referrals_referral": 0,
     "referrals_resultsource": 0,
     "referrals_reviewsource": 0,
+    "billing_assignedprice": 0,
+    "billing_charge": 0,
+    "billing_chargeorder": 0,
+    "billing_invoice": 0,
+    "billing_invoiceline": 0,
+    "billing_payerchange": 0,
+    "billing_price": 0,
+    "billing_pricelist": 0,
+    "billing_readiness": 0,
+    "billing_reversal": 0,
+    **EMPTY_DELIVERY_TABLES,
+    **EMPTY_RECEIPT_TABLES,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
     **EMPTY_SUBMISSION_TABLES,
@@ -207,7 +242,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             SUSCEPTIBILITY,
             SUSCEPTIBILITY_REPORTS,
             RESULTS_LEAF,
+            BILLING,
+            INVOICES,
             REFERRALS,
+            DELIVERIES,
         }
         & prior
     )
@@ -244,6 +282,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     before_counts = table_counts()
     assert EMPTY_RETENTION.keys().isdisjoint(before_counts)
     assert EMPTY_CUSTODY.keys().isdisjoint(before_counts)
+    assert EMPTY_RECEIPT_TABLES.keys().isdisjoint(before_counts)
     assert all(before_rows.values())
     old_versions = old.get_model("reports.ReportVersion")
     assert {"preliminary", "final"} <= set(old_versions.objects.values_list("kind", flat=True))
@@ -252,8 +291,30 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     executor = MigrationExecutor(connection)
     graph = executor.loader.graph
     leaves = graph.leaf_nodes()
-    assert graph.leaf_nodes("accessions") == [ORDERS_MERGE]
-    assert graph.leaf_nodes("reports") == [SUSCEPTIBILITY_REPORTS]
+    assert graph.leaf_nodes("accessions") == [POOLS_MERGE]
+    assert {parent.key for parent in graph.node_map[POOLS_MERGE].parents} == {POOLS, MANY_MERGE}
+    assert {parent.key for parent in graph.node_map[POOLS].parents} == {
+        MANY,
+        ("accounts", "0001_initial"),
+    }
+    assert {parent.key for parent in graph.node_map[MANY_MERGE].parents} == {MANY, GROUPS_MERGE}
+    assert {parent.key for parent in graph.node_map[MANY].parents} == {GROUPS}
+    assert graph.leaf_nodes("reports") == [REPORTS_SUSCEPTIBILITY_MERGE]
+    assert {parent.key for parent in graph.node_map[GROUP_COUNTS].parents} == {
+        DELIVERIES_MERGE,
+        GROUPS_MERGE,
+    }
+    assert {parent.key for parent in graph.node_map[DELIVERIES].parents} == {
+        ORDERS,
+        ("clients", "0003_site_premises_numbers"),
+        JOBS,
+        ADD_ONS,
+        ("accounts", "0001_initial"),
+    }
+    assert {parent.key for parent in graph.node_map[DELIVERIES_MERGE].parents} == {
+        DELIVERIES,
+        CASES_MERGE,
+    }
     assert graph.leaf_nodes("results") == [RESULTS_LEAF]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
@@ -290,6 +351,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         CASES,
     }
     assert AFTER in graph.forwards_plan(ACCESSIONS_LEAF)
+    assert {parent.key for parent in graph.node_map[GROUPS].parents} == {
+        AFTER,
+        ANIMAL_GROUPS,
+    }
     assert len(leaves) == len({app for app, _ in leaves})
     assert {parent.key for parent in graph.node_map[AFTER].parents} == {BEFORE}
     assert graph.leaf_nodes("retention") == [RETENTION_LEAF]
@@ -313,19 +378,28 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             ACCESSIONS_LEAF,
             ORDERS,
             ORDERS_MERGE,
+            GROUPS,
+            GROUPS_MERGE,
+            MANY,
+            MANY_MERGE,
+            POOLS,
+            POOLS_MERGE,
+            # Billing's leaf sorts before the catalog's and needs the add-on tests item.
+            JOBS,
+            NOTICES,
+            REPORTS,
+            ADD_ONS,
+            BILLING,
+            INVOICES,
             *LATER_CATALOG,
             CUSTODY,  # Ruled (34): custody follows the index.
-            JOBS,
             *LATER_RESULTS,
             SIGN_OUT,
             ORDER_FILES,
-            NOTICES,
-            REPORTS,
             INPUTS,
             REPORT_FINDINGS,
             SIGNED_REPORTS,
             PRINT_IMAGES,
-            ADD_ONS,
             REFERRALS,  # after the reports wrappers of its correction rule
             CASES,
             SUSCEPTIBILITY,
@@ -339,6 +413,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASE_REPORTS,
             CASES_MERGE,
             SUSCEPTIBILITY_REPORTS,
+            DELIVERIES,
+            DELIVERIES_MERGE,
+            GROUP_COUNTS,
+            REPORTS_SUSCEPTIBILITY_MERGE,
             PATHOLOGY_ASSIGNMENTS,
             RESULTS_LEAF,
             RETENTION,
@@ -369,7 +447,9 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         IntegrityError, match="Accession records or their history exist.*manage.py migrate"
     ):
         _reverse()
-    assert AFTER in MigrationExecutor(connection).loader.applied_migrations
+    assert {AFTER, GROUPS, MANY, POOLS} <= set(
+        MigrationExecutor(connection).loader.applied_migrations
+    )
     assert _index() == index
     assert rows(*models) == before_rows
     # The empty submissions, retention and custody apps came down before the accession guard

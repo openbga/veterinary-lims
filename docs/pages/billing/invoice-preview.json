@@ -1,0 +1,118 @@
+{
+  "id": "billing-invoice-preview",
+  "routes": [
+    "billing:invoice-preview"
+  ],
+  "title": "Preview invoice",
+  "purpose": "Check the eligible charges for one payer before issue.",
+  "summary": "Check the payer and all the lines. Issuing keeps the invoice, its number and its PDF permanently.",
+  "tasks": [
+    {
+      "title": "Check the proposed invoice",
+      "steps": [
+        "Check [[Bill to]] and its [[Account code]] or [[Client ID]]. Verify [[Laboratory]] and [[Ready]].",
+        "Review the [[Line items]] and total. Open an accession to check a source charge.",
+        "Choose [[Issue invoice]] only when the details are correct."
+      ]
+    },
+    {
+      "title": "Change the period or payer",
+      "steps": [
+        "Choose [[Change selection]].",
+        "Update the payer or dates and select [[Preview invoice]]."
+      ]
+    },
+    {
+      "title": "Resolve a changed preview",
+      "steps": [
+        "If the page refused the issue, choose [[Refresh preview]].",
+        "Check the revised set of charges, payer and total before issuing."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every eligible charge for this payer and period goes on the invoice. Previewing takes no number.",
+    "A zero total can be issued. A negative total cannot: include the charges the credits offset, or issue a credit note from the invoice that billed the work.",
+    "If there are no ready charges, check missing prices and the readiness dates. Reversed or already invoiced entries stay out."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Bill to / Account code / Client ID",
+          "description": "The paying organization, address and account code. When there is no code, the page shows the client ID to distinguish organizations with the same name. This local ID stays off the PDF."
+        },
+        {
+          "label": "Ready",
+          "description": "First and last laboratory days of the readiness period, both included."
+        },
+        {
+          "label": "Laboratory",
+          "description": "Issuing laboratory, address, phone and email as available."
+        },
+        {
+          "label": "Line items / Item",
+          "description": "Each numbered item gives its description, type and charge number. A manual credit reduces the total. The charge number identifies the original entry."
+        },
+        {
+          "label": "Accession",
+          "description": "Open the accession’s charge lines at this item to check orders, prices and the covering report."
+        },
+        {
+          "label": "Charged / Ready",
+          "description": "The local days of the charge and the decision that made it ready. The two can differ."
+        },
+        {
+          "label": "Amount / Total",
+          "description": "Each signed line amount and their sum in the laboratory currency, including any zero prices. A negative amount subtracts."
+        },
+        {
+          "label": "Issuing as",
+          "description": "The name that will appear on the invoice when you issue it."
+        },
+        {
+          "label": "Change selection",
+          "description": "Reopen New invoice with this payer and period. This does not change any charges."
+        },
+        {
+          "label": "Issue invoice",
+          "description": "Save the complete selection under the next invoice number. This fixes the issuing person, parties, dates, lines, amounts and PDF. The PDF becomes available to the payer’s eligible portal billing contacts. Issue sends no email. The button is unavailable with no lines, with a total below zero or if the laboratory name or address is missing."
+        },
+        {
+          "label": "Inactive organization",
+          "description": "This warning calls for a check before issue. It allows an inactive payer’s earlier work to be invoiced."
+        },
+        {
+          "label": "Cannot issue",
+          "description": "Explains why this selection cannot become an invoice: no ready lines, a total below zero or a missing laboratory name or address."
+        },
+        {
+          "label": "Refresh preview",
+          "description": "After a refusal, check a new reading before trying again. A changed charge, new line, altered payer, another invoice or a changed laboratory can invalidate the old preview. A failed PDF leaves the number available."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can use this page. Other staff and client portal accounts have no access.",
+        "Each charge can be invoiced once. Further work can be invoiced in a later selection, even if dates overlap. To reduce an issued amount, open the invoice and issue a credit note."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/invoice_views.py",
+    "billing/invoice_forms.py",
+    "billing/selectors.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/invoices.py",
+    "billing/templates/billing/invoice_preview.html",
+    "billing/templates/billing/_invoice_facts.html",
+    "billing/templates/billing/_invoice_lines.html",
+    "billing/invoice_pdf.py",
+    "billing/portal.py"
+  ]
+}

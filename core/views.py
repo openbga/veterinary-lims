@@ -2,18 +2,19 @@ from urllib.parse import urlencode
 
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db import IntegrityError, connection
+from django.db import IntegrityError, connection, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils.cache import add_never_cache_headers
 
 from accessions.days import laboratory_today
-from accounts.roles import has_role, require_staff, roles_and_capabilities
+from accounts.roles import dashboard_roles, has_role, require_staff
 from clients.models import Client
 from turnaround.selectors import section_deadlines
 
 from . import changelog, dashboards, preferences
+from .concurrency import one_reading, reading_account
 from .models import AuditEvent, Lab
 from .templatetags.navigation import ITEMS, ROUTE_ITEMS, visible_staff_items
 
@@ -52,15 +53,39 @@ def _keep_choice(request, current):
             raise
 
 
+@transaction.non_atomic_requests
 @login_required
 def dashboard(request):
     if request.user.client_id:
         return redirect("portal:home")
-    require_staff(request.user)
-    roles, capabilities = roles_and_capabilities(request.user)
-    current, keep, choices = _dashboard_choice(request, roles)
+    current, keep, response = _dashboard_page(request, financial=False)
+    if response is None:
+        with one_reading():
+            # The financial totals and the permission to read them share one snapshot.
+            reading_account(request)
+            if request.user.client_id:
+                return redirect("portal:home")
+            current, keep, response = _dashboard_page(request, financial=True)
+    if keep:
+        _keep_choice(request, current)
+    add_never_cache_headers(response)  # counted on each request
+    return response
+
+
+def _dashboard_page(request, *, financial):
+    """Choose and count a dashboard with the reader's roles read once. The Billing dashboard is
+    left uncounted (None) outside the financial snapshot."""
+    with dashboard_roles(request.user) as (roles, capabilities):
+        require_staff(request.user)
+        current, keep, choices = _dashboard_choice(request, roles)
+        if current.key == "billing" and not financial:
+            return current, keep, None
+        return current, keep, _render_dashboard(request, current, choices, roles, capabilities)
+
+
+def _render_dashboard(request, current, choices, roles, capabilities):
     board = dashboards.counted(current, request.user, roles, capabilities, laboratory_today())
-    response = render(
+    return render(
         request,
         "core/dashboard.html",
         {
@@ -80,10 +105,6 @@ def dashboard(request):
             ),
         },
     )
-    if keep:
-        _keep_choice(request, current)
-    add_never_cache_headers(response)  # counted on each request
-    return response
 
 
 def health(request):

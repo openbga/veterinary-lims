@@ -43,6 +43,7 @@ from reports import pdf
 from reports.content import canonical, person, read_accession
 from reports.models import Kind, ReportedOrder, ReportedState, ReportVersion
 from reports.tests.conftest import pdf_text, release
+from reports.tests.delivery_migrations import before_recipients
 from reports.tests.test_amendments import REASON, amend, line
 from reports.tests.test_database import sha
 from reports.tests.test_upgrade import rows
@@ -78,6 +79,17 @@ ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_
 # The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
 ORDERS = ("accessions", "0053_add_on_tests")
 ORDERS_MERGE = ("accessions", "0059_merge_0053_add_on_tests_0058_merge")
+BASE_ANIMALS = ("animals", "0005_species_and_breed_keep_their_ids")
+ANIMAL_GROUPS = ("animals", "0006_animal_groups")
+# The group subjects item (0052) follows 0051 and animals 0006; 0060 merges it with 0059.
+GROUPS = ("accessions", "0052_group_subjects")
+GROUPS_MERGE = ("accessions", "0060_merge_0052_group_subjects_0059_merge")
+# The many animals item (0053) follows the group subjects item; 0061 merges it with 0060.
+MANY = ("accessions", "0053_many_animals")
+MANY_MERGE = ("accessions", "0061_merge_0053_many_animals_0060_merge")
+# The pooled specimens item (0054) follows the many animals item; 0062 merges it with 0061.
+POOLS = ("accessions", "0054_pool_records")
+POOLS_MERGE = ("accessions", "0062_merge_0054_pool_records_0061_merge")
 ACCOUNTS = ("accounts", "0005_review_results_capability")
 RESULTS = ("results", "0004_review_database_rules")
 TITRE_RESULTS = ("results", "0005_titre_results")
@@ -126,7 +138,21 @@ IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
 # The necropsy cases item adds reports 0009; another empty merge (0019) joins it to 0018.
 REPORT_CASES = ("reports", "0009_necropsy_cases")
 CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
-REPORT_SUSCEPTIBILITY = ("reports", "0020_susceptibility")
+REPORT_SUSCEPTIBILITY = ("reports", "0022_susceptibility")
+# An empty merge joins it to the group count corrections (reports 0021).
+REPORT_SUSCEPTIBILITY_MERGE = (
+    "reports",
+    "0023_merge_0021_group_count_corrections_0022_susceptibility",
+)
+# The report recipients item adds reports 0006 after the add-on tests; another empty merge (0020)
+# joins it to 0019.
+DELIVERIES = ("reports", "0006_report_recipients")
+DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
+# The group subjects item lets the database accept a count correction (reports 0021).
+GROUP_COUNTS = ("reports", "0021_group_count_corrections")
+# The price lists and invoices items build on the add-on tests rule (reports 0005).
+BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
 # The referrals item wraps the correction rule after the reports migrations up to 0008.
 REFERRALS = ("referrals", "0001_referral_laboratories")
 NO_REPORTS = ("reports", None)
@@ -183,7 +209,7 @@ def _seed():
     assert "Left out 1 example report" not in output.getvalue()
 
 
-@pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
+@pytest.mark.usefixtures("seed_before_portal", "seed_before_group_reports")  # Ruled (26): portal
 def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, client):
     targets = (
         BASE_RESULTS,
@@ -192,6 +218,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         BASE_JOBS,
         BASE_CATALOG,
         BASE_TURNAROUND,
+        BASE_ANIMALS,
     )
     for target in (NO_INDICATORS, NO_REPORTS, *targets):
         _migrate(target)
@@ -204,6 +231,13 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ACCESSIONS_LEAF,
         ORDERS,
         ORDERS_MERGE,
+        GROUPS,
+        GROUPS_MERGE,
+        MANY,
+        MANY_MERGE,
+        POOLS,
+        POOLS_MERGE,
+        ANIMAL_GROUPS,
         ACCOUNTS,
         RESULTS,
         TITRE_RESULTS,
@@ -247,6 +281,10 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_CASES,
         CASES_MERGE,
         REPORT_SUSCEPTIBILITY,
+        DELIVERIES,
+        DELIVERIES_MERGE,
+        GROUP_COUNTS,
+        REPORT_SUSCEPTIBILITY_MERGE,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -254,9 +292,18 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
     assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
     assert not {"preliminary", "final", "amended"}.intersection(_status_check().split("'"))
+    receipt_tables = {
+        "accessions_bulkreceipt",
+        "accessions_bulkrow",
+        "accessions_pool",
+        "accessions_poolmember",
+        "accessions_poolrevision",
+    }
+    assert receipt_tables.isdisjoint(connection.introspection.table_names())
     with connection.cursor() as cursor:
         columns = connection.introspection.get_table_description(cursor, "accessions_subject")
-        assert "amended_name" not in {c.name for c in columns}
+        names = {c.name for c in columns}
+        assert "amended_name" not in names and "group_id" not in names
         notices = connection.introspection.get_table_description(cursor, "jobs_notice")
         assert next(c for c in notices if c.name == "recipient_id").null_ok is False
 
@@ -289,6 +336,14 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
 
     call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
     graph = MigrationExecutor(connection).loader.graph
+    assert receipt_tables <= set(connection.introspection.table_names())
+    assert {parent.key for parent in graph.node_map[POOLS_MERGE].parents} == {POOLS, MANY_MERGE}
+    assert {parent.key for parent in graph.node_map[POOLS].parents} == {
+        MANY,
+        ("accounts", "0001_initial"),
+    }
+    assert {parent.key for parent in graph.node_map[MANY_MERGE].parents} == {MANY, GROUPS_MERGE}
+    assert {parent.key for parent in graph.node_map[MANY].parents} == {GROUPS}
     assert {AMEND, ACCESSIONS_FORMS} == {
         node.key for node in graph.node_map[ACCESSIONS_LEAF].parents
     }
@@ -297,7 +352,22 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert DASHBOARD in {node.key for node in graph.node_map[parent].parents}
     # Each app's latest migrations, in the order the upgrade applies them.
     for steps in (
-        [ACCESSIONS, DASHBOARD, ACCESSIONS_FORMS, AMEND, ACCESSIONS_LEAF, ORDERS, ORDERS_MERGE],
+        [
+            ACCESSIONS,
+            DASHBOARD,
+            ACCESSIONS_FORMS,
+            AMEND,
+            ACCESSIONS_LEAF,
+            ORDERS,
+            ORDERS_MERGE,
+            GROUPS,
+            GROUPS_MERGE,
+            MANY,
+            MANY_MERGE,
+            POOLS,
+            POOLS_MERGE,
+        ],
+        [ANIMAL_GROUPS],
         [ACCOUNTS],
         [
             RESULTS,
@@ -345,6 +415,10 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             REPORT_CASES,
             CASES_MERGE,
             REPORT_SUSCEPTIBILITY,
+            DELIVERIES,
+            DELIVERIES_MERGE,
+            GROUP_COUNTS,
+            REPORT_SUSCEPTIBILITY_MERGE,
         ],
         [NOTICE_JOBS],
         [REFERRALS],
@@ -358,6 +432,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         assert plan[-len(steps) :] == steps
         assert set(steps) <= _applied()
     assert EMPTY_RETENTION.items() <= table_counts().items()
+    assert not Subject.objects.filter(group_id__isnull=False).exists()
     assert {"preliminary", "final", "amended"} <= set(_status_check().split("'"))
     assert rows(*before) == saved
     assert not MonthlyRevision.objects.exists() and not Member.objects.exists()
@@ -468,6 +543,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         IMAGES_MERGE,
         CASES_MERGE,
         REPORT_SUSCEPTIBILITY,
+        DELIVERIES_MERGE,
+        GROUP_COUNTS,
+        REPORT_SUSCEPTIBILITY_MERGE,
     }
     reports_first = {
         REPORT_AMEND,
@@ -480,6 +558,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         RESULTS_ASSIGNMENTS,  # the pathology assignments follow the necropsy cases rule
         RESULTS_LEAF,  # and the merge with susceptibility follows them
         REFERRALS,  # the referrals item extends the report rules, with no referral recorded
+        BILLING,  # the price lists item, with no charge recorded
+        INVOICES,  # and the invoices item, with no invoice issued
+        DELIVERIES,  # the report recipients item, with no recipient recorded
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
@@ -589,7 +670,7 @@ def _release_examples(client):
     assert specimen_accession.received_at <= first.released_at <= final.released_at <= now
 
 
-@pytest.mark.usefixtures("seed_before_portal")  # Ruled (26): portal
+@pytest.mark.usefixtures("seed_before_portal", "seed_before_group_reports")  # Ruled (26): portal
 def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_past(client, settings):
     # Pick a zone that is on a different calendar date from UTC for this run.
     settings.TIME_ZONE = "Pacific/Kiritimati" if timezone.now().hour >= 10 else "Pacific/Pago_Pago"
@@ -634,7 +715,7 @@ def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
     assert all(before.values())
 
     _migrate(RESULTS_LEAF)
-    _migrate(REPORT_SUSCEPTIBILITY)
+    _migrate(REPORT_SUSCEPTIBILITY_MERGE)
     assert tables <= set(connection.introspection.table_names())
     assert rows(*models) == before
     _seed()
@@ -656,6 +737,10 @@ def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
 BEFORE_INPUTS = (
     (REPORT_AMEND, CRITICAL_RESULTS, CRITICAL_LIMITS),
     (
+        # The price lists and invoices items follow the add-on tests rule, so they come first.
+        ADD_ONS,
+        BILLING,
+        INVOICES,
         CRITICAL_MERGE,
         CULTURE_LISTS,
         CULTURE_MERGE,
@@ -669,7 +754,6 @@ BEFORE_INPUTS = (
         REPORT_FINDINGS,
         REPORT_NARRATIVE,
         REPORT_IMAGES,
-        ADD_ONS,
         REFERRALS,
         RESULTS_CASES,
         RESULTS_SUSCEPTIBILITY,
@@ -681,6 +765,10 @@ BEFORE_INPUTS = (
         REPORT_CASES,
         CASES_MERGE,
         REPORT_SUSCEPTIBILITY,
+        DELIVERIES,
+        DELIVERIES_MERGE,
+        GROUP_COUNTS,
+        REPORT_SUSCEPTIBILITY_MERGE,
         RESULTS_ASSIGNMENTS,
         RESULTS_LEAF,
     ),
@@ -765,18 +853,25 @@ def predecessor_upgrade(previous, upgrade):
 
 
 def test_released_amendment_survives_adding_amendment_inputs_and_findings(
-    accession, reviewed_order, releaser, sup, tech
+    request, releaser, sup, tech
 ):
+    # The order predates billing: placed without it, it records no missing-price charge,
+    # whose rule would refuse to reach the predecessor.
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        accession = request.getfixturevalue("accession")
+        reviewed_order = request.getfixturevalue("reviewed_order")
     Lab.objects.update_or_create(
         pk=1, defaults={"name": "Example Laboratory", "address_line1": "10 Example Street"}
     )
     with predecessor_upgrade(*BEFORE_INPUTS):
-        # This release predates culture findings and the referral register. Restrict today's
-        # readers and writers to the columns and apps in place, without changing the schema.
+        # This release predates culture findings, the referral register and billing. Restrict
+        # today's readers and writers to the columns and apps in place, without changing the
+        # schema.
         with (
-            modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
             before_titre_settings(),
             before_titre_results(),
+            before_recipients(),
         ):
             original = release(releaser, accession).version
             amend(sup, accession, line(reviewed_order))
@@ -790,9 +885,10 @@ def test_released_amendment_survives_adding_amendment_inputs_and_findings(
 @pytest.mark.usefixtures("seed_before_reports")
 def test_saved_calculations_and_titres_survive_adding_amendment_inputs():
     with predecessor_upgrade(*BEFORE_INPUTS) as old:
-        # Save the report with the historical models, before culture findings and referrals.
+        # Save the report with the historical models, before culture findings, referrals and
+        # billing.
         with (
-            modify_settings(INSTALLED_APPS={"remove": ["referrals"]}),
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
             before_titre_settings(),
             before_titre_results(),
         ):

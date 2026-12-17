@@ -19,6 +19,7 @@ from accessions.specimen_models import Decision, Specimen
 from accessions.tests.test_check_derived_upgrade_from_main import (
     DEMO_PASSWORD,
     EMPTY_CUSTODY,
+    EMPTY_RECEIPT_TABLES,
     EMPTY_RETENTION,
     EMPTY_SUBMISSION_TABLES,
     counts_after_reviews,
@@ -36,7 +37,10 @@ from indicators.tests.receipt_tables import receipt_tables
 BEFORE = ("accessions", "0032_order_panel_rules")
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
 # The add-on tests item (0053) follows 0052; 0059 merges it with 0058 and carries the guard too.
-AFTER = "0059_merge_0053_add_on_tests_0058_merge"
+# The group subjects item (0052) follows 0051; 0060 merges it with 0059 and carries the guard.
+# The many animals item (0053) follows 0052; 0061 merges it with 0060 and carries the guard too.
+# The pooled specimens item (0054) follows 0053; 0062 merges it with 0061 and carries the guard.
+AFTER = "0062_merge_0054_pool_records_0061_merge"
 # Tables of later items that the upgrade creates empty, besides those of reviews and reports.
 LATER_EMPTY = {
     **EMPTY_SUBMISSION_TABLES,
@@ -45,6 +49,7 @@ LATER_EMPTY = {
     "catalog_organismgroup_members": 0,
     **EMPTY_RETENTION,
     **EMPTY_CUSTODY,
+    **EMPTY_RECEIPT_TABLES,
     "accessions_officialdeclaration": 0,
     "accessions_officialorder": 0,
     "results_resultcall": 0,
@@ -117,6 +122,7 @@ def test_seed_from_predecessor_upgrades_unchanged_and_refuses_reverse(
     before_counts, before_specimens, history = table_counts(), specimen_rows(), _accession_history()
     assert before_specimens and history
     assert before_counts.keys().isdisjoint(EMPTY_SUBMISSION_TABLES)
+    assert EMPTY_RECEIPT_TABLES.keys().isdisjoint(before_counts)
     expected = counts_after_reviews(before_counts, historical) | LATER_EMPTY
 
     migrate()

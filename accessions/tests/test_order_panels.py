@@ -13,6 +13,7 @@ import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, IntegrityError, connection, connections, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.days import laboratory_today
 from accessions.derived import add_derived_specimen
@@ -1093,22 +1094,31 @@ KEPT = "Accession records or their history exist"
 @pytest.mark.django_db(transaction=True)
 def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, specimen, screen):
     # The app's own guard, as for 0030: a way down never leaves the app part-applied.
-    order_from(cs, specimen, screen)
+    # Exercise the accession guard with orders kept from before charging began.
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        order_from(cs, specimen, screen)
     before = applied()
-    # Ruled (26): the release reports item's 0050 follows them. The tip (0058, merging 0052 and
-    # 0057) and 0059 (merging it with the add-on tests item's 0053) have the same whole-app
-    # guard; the tip refuses first. The tests below also target the
-    # earlier rules.
-    assert before[-9:] == [
+    # Ruled (26): the release reports item's 0050 follows them. The tip (0062, merging the pooled
+    # specimens item's 0054 with 0061), 0061 (merging the many animals item's 0053 with 0060), 0060
+    # (merging the group subjects item's 0052 with 0059), 0059 (merging 0058 with the add-on tests
+    # item's 0053) and 0058 (merging 0052 and 0057) have the same whole-app guard; the tip refuses
+    # first. The tests below also target the earlier rules.
+    assert before[-15:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
+        "0052_group_subjects",
         "0053_add_on_tests",
+        "0053_many_animals",
+        "0054_pool_records",
         "0057_official_forms",
         "0058_merge_0052_amended_reports_0057_official_forms",
         "0059_merge_0053_add_on_tests_0058_merge",
+        "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
+        "0062_merge_0054_pool_records_0061_merge",
     ]
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_RULES)
@@ -1123,8 +1133,9 @@ def test_reversing_is_refused_while_an_accession_record_exists(restore, cs, spec
 
 @pytest.mark.django_db(transaction=True)
 def test_a_cancelled_order_from_a_panel_still_keeps_the_migrations(restore, cs, specimen, screen):
-    for order in order_from(cs, specimen, screen):
-        cancel(cs, order)
+    with modify_settings(INSTALLED_APPS={"remove": "billing"}):
+        for order in order_from(cs, specimen, screen):
+            cancel(cs, order)
     with pytest.raises(DatabaseError, match=KEPT):
         migrate(BEFORE_COLUMN)
     assert "panel_revision_id" in columns()
@@ -1134,7 +1145,7 @@ def test_a_cancelled_order_from_a_panel_still_keeps_the_migrations(restore, cs, 
 def test_the_guard_of_0031_refuses_too_when_0032_is_already_down(restore, request):
     migrate(BEFORE_RULES)  # an empty accessions app: 0032 goes, the column stays
     assert "panel_revision_id" in columns() and not rule_present()
-    with current_subject_columns():
+    with current_subject_columns(), modify_settings(INSTALLED_APPS={"remove": "billing"}):
         cs, specimen = request.getfixturevalue("cs"), request.getfixturevalue("specimen")
         order_from(cs, specimen, request.getfixturevalue("screen"))  # the service writes the column
     before = applied()
@@ -1152,16 +1163,22 @@ def test_an_empty_database_reverses_both_and_applies_them_again(restore, request
 
     migrate()
     # Ruled (26): the release reports item's 0050 follows them.
-    assert applied()[-9:] == [
+    assert applied()[-15:] == [
         "0031_order_panel",
         "0032_order_panel_rules",
         "0050_report_statuses",
         "0051_specimen_decided_at_index",
         "0052_amended_reports",
+        "0052_group_subjects",
         "0053_add_on_tests",
+        "0053_many_animals",
+        "0054_pool_records",
         "0057_official_forms",
         "0058_merge_0052_amended_reports_0057_official_forms",
         "0059_merge_0053_add_on_tests_0058_merge",
+        "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
+        "0062_merge_0054_pool_records_0061_merge",
     ]
     assert "panel_revision_id" in columns() and rule_present()
     # A panel is ordered again, under the rule; an ordinary order names none.

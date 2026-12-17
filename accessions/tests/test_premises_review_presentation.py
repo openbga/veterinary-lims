@@ -189,8 +189,10 @@ def test_review_current_form_help_says_released_reports_keep_the_premises(staff,
     for response in (receipt, correction):
         field_help = response.context["form"]["collection_premises"].field.help_text
         assert escape(field_help) in markup(response)
+        help_text = operator_help(response)
+        assert "For a group, the report keeps the details recorded at receipt." in help_text
         # Official form fields: each released report keeps the premises as it read at release.
-        assert "PIN and LID as they appeared at release" in operator_help(response)
+        assert "PIN and LID as they appeared at release" in help_text
         assert "The report prints" not in field_help, field_help
 
 

@@ -37,7 +37,10 @@ def test_pre_case_image_report_preserves_all_downloads(
             ("results", "0013_susceptibility", False),
             ("reports", "0009_necropsy_cases", False),
             ("reports", "0019_merge_0009_necropsy_cases_0018_merge", False),
-            ("reports", "0020_susceptibility", False),
+            ("reports", "0022_susceptibility", False),
+            ("reports", "0020_merge_0006_report_recipients_0019_merge", False),
+            ("reports", "0021_group_count_corrections", False),
+            ("reports", "0023_merge_0021_group_count_corrections_0022_susceptibility", False),
             ("results", "0012_pathology_assignments", False),
             ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility", False),
         ]

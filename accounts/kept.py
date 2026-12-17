@@ -1051,12 +1051,9 @@ def prepare(request, form, key, *, taken=_OFFER, give=True):
     if claim_field:
         html_name = form.add_prefix(claim_field)
         names.append(html_name)  # a previous offer may have fit even when today's is too large
-        if len(form.initial[claim_field]) <= MAX_VALUE:
-            collect_names.append(html_name)
     contents = {
         "token": value,
         "field": FIELD,
-        "names": json.dumps(collect_names),
         "several": json.dumps(several),
         "key": key,
         "bound": form.is_bound,
@@ -1102,6 +1099,9 @@ def prepare(request, form, key, *, taken=_OFFER, give=True):
             if kept_revision != drawn_revision(form):
                 changed = "unknown" if kept_revision == 0 else "changed"
             form.initial[form.kept_revision] = kept_revision
+        if claim_field or getattr(form, "kept_revision", None):
+            # A second session limit must keep the claim and revision drawn after recovery,
+            # including an empty claim when the original decision could not be verified.
             contents["token"] = token(request, key, form)
         # What a page gave back, for its tests to read.
         request.vr_kept_given = {**getattr(request, "vr_kept_given", {}), key: given}
@@ -1132,4 +1132,7 @@ def prepare(request, form, key, *, taken=_OFFER, give=True):
                 isinstance(bound.field.widget, forms.FileInput) for bound in form.visible_fields()
             ),
         )
+    if claim_field and len(form.initial[claim_field]) <= MAX_VALUE:
+        collect_names.append(html_name)
+    contents["names"] = json.dumps(collect_names)
     return contents

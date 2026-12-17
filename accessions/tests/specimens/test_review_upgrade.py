@@ -7,6 +7,7 @@ import pytest
 from django.core.management import call_command
 from django.db import DatabaseError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.test import modify_settings
 
 from accessions.models import Accession
 from accessions.services import cancel_accession
@@ -84,7 +85,8 @@ def test_a_populated_accession_database_upgrades_and_keeps_its_rules(
     restore, receive, rex, cs, serum
 ):
     migrate([BEFORE])
-    with current_receipt_columns():
+    # Billing comes later in the graph, so the predecessor's cancellation records no charges.
+    with current_receipt_columns(), modify_settings(INSTALLED_APPS={"remove": "billing"}):
         open_one = receive(animals=[rex])
         cancelled = receive(animals=[rex])
         cancel_accession(

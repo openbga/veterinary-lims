@@ -100,7 +100,9 @@ supported.
 Each look-up has fixed wording and a described input and answer, and acts as the person. It
 applies the rules of the page that shows the same record: staff look-ups need a staff role, as
 the staff pages do; a portal account's look-ups read only the submissions its Reports page lists,
-for its organization and the sites its access covers, and only released report versions. A
+for its organization and the sites its access covers, and only released report versions. For a
+submission shared with the organization as an additional recipient, they list only the versions
+shared with it and give the status of the last one, as the portal does. A
 record the person may not open, another organization's included, answers as not found. Lists
 come in pages of at most 50 rows in a stated order, and each record carries the address of its
 page in the application. A list inside a record stops at 50 entries; an accession gives its
@@ -109,7 +111,7 @@ rest can be read on its page.
 
 | Group | Look-ups | Who |
 | --- | --- | --- |
-| Accessions and specimens | Find accessions by number, organization, status, purpose and day received; open one with its animals, specimens and their receipt decisions, and ordered tests | Staff |
+| Accessions and specimens | Find accessions by number, organization, status, purpose and day received; open one with its animals or group, specimens and their receipt decisions, and ordered tests | Staff |
 | Animals | Find animals by name, number or identifier; open one with its active identifiers | Staff |
 | Accessions and specimens, or Animals | Find the accession, specimen or animal carrying another system's identifier, of the groups that are on | Staff |
 | Orders and worklists | Read a section's open orders, STAT first, optionally overdue or due today | Staff |
@@ -125,7 +127,7 @@ would return one.
 
 | Class | Examples | Returned |
 | --- | --- | --- |
-| Record facts | Numbers, statuses, species, breeds, sex and age, specimen types, tests, results with units and flags, dates, organizations by name and code | Whenever the look-up is on |
+| Record facts | Numbers, statuses, species, breeds, sex and age, a group's number and name as received, specimen types, tests, results with units and flags, dates, organizations by name and code | Whenever the look-up is on |
 | Owner and submitter details | An owner's name, including the name of a client organization of the type Animal owner, the submitting veterinarian and licence, site names, addresses, emails and telephone numbers | When selected under **Also return** |
 | Premises and location identifiers | Premises identification numbers and location identifiers | When selected |
 | Text people wrote | Clinical history, deviation and rejection notes, reasons, comments, markings, results of the text kind, narrative diagnoses | When selected |

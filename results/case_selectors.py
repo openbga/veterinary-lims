@@ -57,7 +57,7 @@ def identity(order):
         "specimen": order.specimen_id,
         "specimen_revision": order.specimen.revision,
         "subject": order.specimen.subject_id,
-        "animal": order.specimen.subject.animal_label,
+        "animal": order.specimen.subject.label,
         "accession": order.accession_id,
         "accession_revision": order.accession.revision,
     }

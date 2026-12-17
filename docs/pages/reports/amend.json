@@ -77,7 +77,7 @@
       "items": [
         {
           "label": "Client’s reference",
-          "description": "Optional, up to 60 characters. Clients may also receive this reference in report emails."
+          "description": "Optional, up to 60 characters. The submitter may also receive this reference in report emails. Messages for additional recipients omit it, even at a shared address."
         },
         {
           "label": "Submitting veterinarian and Licence or accreditation number",
@@ -153,6 +153,7 @@
     }
   ],
   "sources": [
+    "reports/notices.py",
     "reports/views.py",
     "reports/amendment_forms.py",
     "reports/amendments.py",

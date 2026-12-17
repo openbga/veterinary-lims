@@ -10,7 +10,7 @@
     {
       "title": "Accept the results",
       "steps": [
-        "Check the animal, values, flags, comment and any pictures and captions under [[Images for the report]].",
+        "Check the animal or group, values, flags, comment and any pictures and captions under [[Images for the report]].",
         "Under [[Results to review]], check each calculated result against its formula, rounding and saved inputs.",
         "Under Decision, choose [[Accept the results]] and select [[Save review]].",
         "Leave [[Reason for returning]] empty."
@@ -71,8 +71,12 @@
           "description": "The animal details and collection date on this accession, including any corrections, the test, when the order was marked complete and by whom, and who entered or changed its values."
         },
         {
+          "label": "Group and specimen",
+          "description": "For a group, check the group number, name, kind, species, production class and counts on the accession. Unknown means no count was given. A group has no individual sex, breed or age."
+        },
+        {
           "label": "Results to review",
-          "description": "Each line with its value, and the age it was judged at. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species recorded on the accession. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows the input codes in order, the rounding rule, decimal places and both saved inputs with revision numbers. Check any automatic Not done reason before accepting."
+          "description": "Each line with its value and, for an individual animal, the age used to judge it. A number keeps the reference interval it was judged against when it was saved. A demonstration value is marked. A titre shows the reported dilution, any < or > and the interpretation for the species recorded on the accession. If no species cutoffs applied or the qualified value spanned outcomes, the line explains why there is no interpretation. A calculated result shows the input codes in order, the rounding rule, decimal places and both saved inputs with revision numbers. Check any automatic Not done reason before accepting."
         },
         {
           "label": "Comment on the order",
@@ -187,6 +191,21 @@
         "When an accepted value matches an active condition set by the laboratory, acceptance also records that match. A return creates none. The same condition and result revision keep the first matching review and its target time. A new result revision needs its own match. Specimens marked as demonstrations can match only in the sealed demonstration.",
         "Only Laboratory supervisors and Administrators can open the matches and document prior notifications. Acceptance sends no notification to an authority and makes no decision about reporting obligations."
       ]
+    },
+    {
+      "title": "Orders for pools",
+      "items": [
+        {
+          "label": "Pool membership",
+          "description": "Check the membership version and member list shown with the result. Saving a review records which membership you saw. The list shows each member specimen and animal in the recorded order."
+        }
+      ]
+    },
+    {
+      "title": "Pool records",
+      "paragraphs": [
+        "A pool result belongs to the pool alone. Individual reference intervals and flags do not apply."
+      ]
     }
   ],
   "sources": [
@@ -225,6 +244,7 @@
     "results/templates/results/_susceptibility.html",
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
-    "results/services.py"
+    "accessions/templates/accessions/_pool_members.html",
+    "accessions/pool_selectors.py"
   ]
 }

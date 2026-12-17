@@ -84,7 +84,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   <details><summary>Technical notes</summary>
 
   Run `python manage.py migrate` before serving the updated application (catalog 0020, results
-  0013 and reports 0020). The product ships no breakpoints: published tables such as CLSI VET01S are
+  0013 and 0014, reports 0022 and 0023). The product ships no breakpoints: published tables such as CLSI VET01S are
   licensed, so the laboratory enters the rows it uses. A breakpoint never changes once saved; it is
   ended with a reason and another added. Results keep a copy of the breakpoint they were
   interpreted with. Machine-readable report copies that hold a susceptibility use the schema
@@ -109,6 +109,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   an empty accessions app and no accession history.
 
   </details>
+
+- **Added:** Billing dashboard (2026-12-12, Dashboard)
+
+  Billing staff can open ready charges, missing charges and contact gaps from the dashboard and see monthly invoice and credit note totals. Missing charges count work first finalized from the first price list's effective date, and staff announcements show there as on other dashboards.
 
 - **Added:** Calculate results from two inputs (2026-12-12, Tests)
 
@@ -155,6 +159,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Download invoices in the client portal (2026-12-12, Invoices)
+
+  Linked Billing contacts with whole-organization access can download issued invoices and credit notes. Home counts copies still new to each account.
+
+- **Added:** Export issued invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff can download a CSV of invoices and credit notes by issue date, with one row per charge.
+
 - **Added:** Get an email when reports are ready (2026-12-12, Reports)
 
   Portal accounts and Results and reports contacts can receive a portal link for each released version. The email carries no results.
@@ -169,6 +181,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   and site assignments before enabling delivery. Set `PUBLIC_URL` to the portal's external HTTPS
   origin. Portal accounts start with report emails on and can turn them off in Preferences.
   The demonstration keeps report emails off.
+
+  </details>
+
+- **Added:** Issue invoices and credit notes (2026-12-12, Invoices)
+
+  Billing staff and administrators can issue numbered PDFs for ready charges and credit individual lines without changing the original invoice. An invoice period ends on the laboratory’s today at the latest, and a selection that totals below zero is refused in favour of a credit note.
+
+  <details><summary>Technical notes</summary>
+
+  Apply billing migration 0002 and drain older billing writers before first issue. The migration adds no retrospective invoices. Keep the schema on code rollback. Older billing screens can show issued work as ready. Resume billing on the current version. The migration refuses reversal once issued documents or their history exist.
 
   </details>
 
@@ -188,6 +210,62 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   Run `uv run python manage.py migrate` to add the append-only assignment and deadline history.
   Existing cases start unassigned. The preliminary report deadline starts unset.
+
+  </details>
+
+- **Added:** Price lists and accession charges (2026-12-12, Charges)
+
+  Billing can publish prices, find unpriced orders and see which charges a final report made ready to invoice. A credit cannot exceed the accession’s priced total, and the price list form names any later-dated list.
+
+  <details><summary>Technical notes</summary>
+
+  Run migrations before switching order and release traffic to the new application. The billing
+  tables start empty. Earlier orders keep their history without automatic charges. No prices are
+  supplied. The first price list sets the laboratory currency. To roll back the application,
+  keep the new tables. Reversing the migration is refused once billing history exists.
+
+  </details>
+
+- **Added:** Receive and report on animal groups (2026-12-12, Groups)
+
+  Under **Clients**, open **Groups** to record a herd, flock, pen, tank, lot or other group
+  at a client’s premises. Give it one species and, if known, a production class. Changes need
+  a reason. Earlier accessions keep the group and premises details recorded at receipt. If an
+  active group of the organization already has the name at that premises, the form names it and
+  saves only when you confirm this is a different group.
+
+  On **Receive accession**, select the group and its collection premises. Record the numbers in
+  the group, affected and dead. Leave an unknown count blank. A zero means none were reported.
+  **Correct details** can change those counts, with a reason, until a final report is released.
+  Choose the group when recording a specimen. Its number and name identify the group on labels,
+  worklists and reports. Portal access still follows the submitting organization and site, and an organization a report
+  is shared with sees the group once a shared version names it. Assistant look-ups of an accession
+  give the group's number and name as received.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before starting the updated application. Migration
+  `animals.0006_animal_groups` adds client groups. Migration `accessions.0052_group_subjects`
+  adds a group choice and exact counts to accession subjects. Migration
+  `reports.0021_group_count_corrections` lets the database accept a corrected count while the
+  accession has no final report; it rewrites no rows and is reversible. Existing animal records and
+  released report copies need no conversion. Replace all application workers before recording
+  groups. Once group records exist, roll back only to a build that can read group subjects and
+  format 2 reports. The accessions migration refuses reversal while
+  accession records or history exist. The animals migration also protects group records,
+  numbers and history.
+
+  </details>
+
+- **Added:** Receive many animals on one accession (2026-12-12, Accessions)
+
+  Preview a list of animals, receive their shared tests, enter results by column and read each animal’s report row.
+  An existing animal's age matches when it is exact or counts completed units (3 years at 3 years
+  and 2 months), and its name matches whatever the case.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before use. Migration `accessions.0053_many_animals` adds permanent links between receipt rows, animals and specimens, and the empty merge migration `accessions.0061` joins it to the other accession migrations. Released copies stay unchanged. Reversal is refused once accession records or their history exist.
 
   </details>
 
@@ -243,6 +321,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Record existing pools and their members (2026-12-12, Accessions)
+
+  Record an external pool identifier and its members on an accession, then report the pool’s result once.
+  An identifier may be any printable text and is compared without capitals, spaces or punctuation.
+  A new pool can be recorded after a preliminary report, until a final report is released.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` (accessions migration 0054, then the empty merge migration 0062) and
+  update all application workers before using pool records.
+  Reversal is refused while accession records or their history exist. The laboratory sets each
+  test’s pool member limit. A blank excludes new pool orders. Renaming a test or adding a component
+  preserves its limit. Report copies containing pools use format 4. Earlier test revisions, report
+  copies and PDFs remain unchanged.
+
+  </details>
+
 - **Added:** Record official paperwork for each animal (2026-12-12, Tests)
 
   Supervisors and administrators can choose a test's form number, edition, required fields and
@@ -294,6 +389,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Reversing 0002 restores the earlier database rule. Reversing 0001 is refused while retention
   records or their audit history exist. If a reversal stops there, run `manage.py migrate` again
   to restore the cancellation check.
+
+  </details>
+
+- **Added:** Share reports and record deliveries (2026-12-12, Report deliveries)
+
+  Name additional portal recipients for future report versions and track which mail and fax deliveries staff still need to record. A recipient that is no longer available gets no copy and the release says why, and a copy sent before a revocation can still be recorded. A connected assistant's portal look-ups show a recipient the same report versions and status as its portal pages.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving this release. Migration `reports.0006_report_recipients`
+  keeps existing versions and notices under their original access rules. It cannot be reversed
+  once recipient or delivery history exists. Update all release workers before adding recipients.
 
   </details>
 
@@ -1064,6 +1171,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** Download report data and results (2026-12-12)
 
   Staff and clients can download a JSON copy or a results CSV for each released report version.
+
+- **Fixed:** Filter lists with JavaScript disabled (2026-12-12)
+
+  Search and all filters now appear above the list when JavaScript is disabled, including on phones.
 
 - **Added:** Administrator dashboard (2026-12-11, Dashboard)
 

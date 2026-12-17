@@ -23,7 +23,7 @@ from tests.test_icons import symbols
 
 pytestmark = pytest.mark.django_db
 
-# Each figure of the client services dashboard shows a count on the seed (docs/roadmap.md).
+# These queues have examples in the seed. No report has a manual delivery until staff add one.
 CLIENT_SERVICES = {
     "accessions.undecided",
     "accessions.no_specimen",
@@ -149,10 +149,15 @@ def test_the_client_services_dashboard_on_the_seed(client, seeded):
     assert [figure["label"] for figure in groups["now"]["figures"]] == [
         "Specimens not decided yet",
         "Accessions with no specimen",
+        "Mail and fax not recorded",
         "Active organizations without an active contact",
         "Requests waiting for receipt",
         "Referred, not shipped",
     ]
+    deliveries = groups["now"]["figures"][2]
+    assert deliveries["key"] == "reports.pending_deliveries"
+    assert deliveries["count"] == 0 and deliveries["oldest_at"] is None
+    assert deliveries["url"] == f"{reverse('reports:deliveries')}?show=pending"
     undecided = groups["now"]["figures"][0]
     assert (
         undecided["count"]
@@ -290,3 +295,20 @@ def test_pathology_dashboard_and_menu_icons_have_installed_symbols():
     assert len(icons) == 5
     installed = symbols()
     assert all(any(f'id="i-{name}"' in symbol for symbol in installed) for name in icons)
+
+
+def test_billing_seed_shows_work_and_issued_documents_in_both_months(client, seeded):
+    client.force_login(User.objects.get(username="demo_billing"))
+    response = client.get(reverse("dashboard"))
+    assert response.context["dashboard"].key == "billing"
+    figures = {figure["key"]: figure for figure in response.context["figures"]}
+    assert all(not figure["failed"] for figure in figures.values())
+    ready = figures["billing.ready"]["data"]
+    assert ready["count"] == 4 and ready["payers"] == 2 and ready["oldest"] is not None
+    assert figures["billing.final_no_charges"]["count"] == 1
+    assert figures["billing.final_no_charges"]["oldest_at"] is not None
+    assert figures["billing.ready_without_contact"]["count"] == 1
+    for period in figures["billing.issued"]["data"]["periods"]:
+        invoice, credit_note = period["documents"]
+        assert invoice["count"] == credit_note["count"] == 1
+        assert invoice["total"] > 0 > credit_note["total"]
