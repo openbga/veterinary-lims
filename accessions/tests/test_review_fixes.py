@@ -765,17 +765,16 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         if backwards
     ]
     assert plan == [
-        # The antimicrobial susceptibility item (its species and breakpoints).
-        ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility"),
-        ("reports", "0020_susceptibility"),
-        ("results", "0013_susceptibility"),
-        ("catalog", "0020_susceptibility"),
         ("animals", "0005_species_and_breed_keep_their_ids"),
         ("labels", "0002_label_database_rules"),  # the specimen labels item
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
         ("turnaround", "0002_dated_demonstration"),  # the monthly indicators item
         ("turnaround", "0001_initial"),
+        # The antimicrobial susceptibility item, merged with the pathology assignments.
+        ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility"),
+        ("reports", "0020_susceptibility"),
+        ("results", "0013_susceptibility"),
         ("results", "0012_pathology_assignments"),
         ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),  # joins the necropsy cases
         ("reports", "0009_necropsy_cases"),
