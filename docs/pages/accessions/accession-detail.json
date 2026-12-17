@@ -378,7 +378,7 @@
         },
         {
           "label": "Accession charges",
-          "description": "Open this accession’s prices and billing history. Billing staff and administrators can assign missing prices and add charges or credits with reasons. Cancelling the accession closes billing and reverses active lines."
+          "description": "Open this accession’s prices and billing history. Billing staff and administrators can assign missing prices and add charges or credits with reasons. Cancelling the accession closes billing and reverses active lines. Invoiced lines keep the payer at issue. Open the invoice to credit an issued line."
         }
       ]
     },

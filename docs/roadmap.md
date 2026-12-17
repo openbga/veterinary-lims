@@ -131,6 +131,13 @@ price in effect on the laboratory day of placement and the bill-to organization.
 resolve missing prices without delaying work. Each panel has one charge. Manual charges and
 credits need a reason. A final report makes priced lines for the work it covers ready to invoice.
 
+### Invoices
+
+Billing staff and administrators [preview an invoice](workflows.md#invoices-and-credit-notes)
+for one bill-to organization over the dates its charges became ready. Issue keeps the number
+(`INV-000123`), parties, amounts and PDF. Staff can credit all or part of an original line
+with a reason. Each credit note has its own number and PDF. The invoice stays unchanged.
+
 ### Client portal and dashboards
 
 When a practice checks the portal, it can see which submissions are still at the laboratory.
@@ -269,16 +276,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Depends on:** Many animals on one accession; Aliquots, blocks, slides and other derived
   specimens.
 - **Leaves out:** automatic retesting of a positive pool's members, which staff order.
-
-### Invoices
-
-- **Delivers:** invoices per bill-to organization for a period billing chooses, gathering ready
-  charges. An invoice is issued as a frozen copy with a number (`INV-000123`) and a PDF. Credit notes
-  can be raised against an issued invoice. Nothing issued is changed.
-- **Depends on:** Price lists and charges on accessions.
-- **Port from:** OpenBGA Environmental LIMS `commercial/invoices.py` and `commercial/invoice_pdf.py`.
-- **Leaves out:** payments, balances and statements, late fees and credit holds, which stay in the
-  laboratory's accounting system.
 
 ### Billing dashboard
 

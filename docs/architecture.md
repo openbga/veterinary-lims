@@ -35,7 +35,7 @@ what exists.
 | `submissions` | Client declarations and original requisition PDFs, separate one-time receipts through the accession and specimen services, and scoped waiting lists. |
 | `retention` | Local retention class versions and reviews, specimen location references and past disposal entries. The Technologist dashboard uses the specimen retention list’s dates and filters. |
 | `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
-| `billing` | Published prices, accession charges, payer and adjustment history and the final report supporting each charge’s readiness |
+| `billing` | Published prices, accession charges, payer and adjustment history, the final report supporting readiness, issued invoices and credit notes |
 | `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`), what an assistant may ask (`assistants/registry.py`) and the look-ups, each field declared with its class (`assistants/schema.py`, `assistants/lookups.py`), each person's connections and the administrators' activity list |
@@ -1559,6 +1559,25 @@ changeover because only the new application records charges. Existing orders kee
 history and acquire no retrospective prices. A missing billing table is an installation
 error and rolls back the action. The migration refuses reversal once financial records
 or their history exist.
+
+### Issued invoices and credit notes
+
+An invoice covers all unissued charges for one payer whose readiness falls on the selected
+laboratory days. Preview reserves nothing. Issue compares the signed selection after holding
+the actor, laboratory, payer and matching accessions. The database serializes issue with
+readiness, payer changes and reversals for that payer, including work on other accessions.
+Each document series takes its next number in the issuing transaction. A credit holds the
+original invoice while checking cumulative line amounts and the net invoice total.
+
+The database keeps the parties, dates, issuing name, original charge links, signed amounts
+and exact PDF with its SHA-256. The download reads those bytes and records file access.
+A credit note copies the original parties even after a rename. A later payer change leaves
+issued work alone. An older writer trying to move issued work fails the transaction.
+
+Apply billing migration 0002 before enabling issue. It creates no retrospective documents.
+Drain old billing writers before first issue. A code rollback leaves the migration in place.
+Older billing screens can show invoiced work as ready. Restore the current version before
+resuming billing. Reversal is refused while issued documents or their history exist.
 
 ## Turnaround
 

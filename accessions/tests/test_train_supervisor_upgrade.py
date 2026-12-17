@@ -63,6 +63,7 @@ CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
 ADD_ONS = ("reports", "0005_add_on_tests")
 BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
 SUBMISSIONS = ("submissions", "0001_initial")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 FORMS = ("accessions", "0057_official_forms")
@@ -125,6 +126,8 @@ UPGRADE_TABLES = {
     "billing_assignedprice": 0,
     "billing_charge": 0,
     "billing_chargeorder": 0,
+    "billing_invoice": 0,
+    "billing_invoiceline": 0,
     "billing_payerchange": 0,
     "billing_price": 0,
     "billing_pricelist": 0,
@@ -203,6 +206,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASE_REPORTS,
             PATHOLOGY_ASSIGNMENTS,
             BILLING,
+            INVOICES,
             REFERRALS,
         }
         & prior
@@ -315,6 +319,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             REPORTS,
             ADD_ONS,
             BILLING,
+            INVOICES,
             *LATER_CATALOG,
             CUSTODY,  # Ruled (34): custody follows the index.
             *LATER_RESULTS,

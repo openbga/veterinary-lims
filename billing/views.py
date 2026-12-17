@@ -20,7 +20,7 @@ from core.models import AccessKind
 
 from . import charges as services
 from . import forms, pricing, selectors
-from .models import PriceList
+from .models import PriceList, account_reference
 from .permissions import require_billing
 
 
@@ -198,6 +198,9 @@ def accession(request, pk):
             {
                 "page_title": f"Charges for {record.number}",
                 "accession": record,
+                "current_reference": account_reference(
+                    record.bill_to.account_number, record.bill_to_id
+                ),
                 "lines": lines,
                 "missing": sum(line.state == "missing" for line in lines),
                 "total": selectors.priced_total(lines),

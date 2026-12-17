@@ -276,6 +276,8 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
         downstream = {
             "referrals_referral",
             "billing_charge",
+            "billing_invoice",
+            "billing_invoiceline",
         }
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]
         with override_settings(INSTALLED_APPS=previous_apps), monkeypatch.context() as prior:

@@ -271,6 +271,13 @@ STAFF_NAV = (
         ("billing:accession", "billing:add", "billing:resolve"),
     ),
     NavItem(
+        "invoices",
+        "Invoices",
+        "billing:invoices",
+        "file-earmark-text",
+        ("billing:new-invoice", "billing:invoice-preview", "billing:invoice", "billing:credit"),
+    ),
+    NavItem(
         "price-lists",
         "Price lists",
         "billing:prices",
@@ -518,6 +525,7 @@ STAFF_SECTIONS = (
             "turnaround",
             "specimen-retention",
             "charges",
+            "invoices",
         ),
     ),
     (
@@ -572,6 +580,7 @@ STAFF_MENU_ROLES = {
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "charges": ("billing",),
+    "invoices": ("billing",),
     "price-lists": ("billing",),
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.

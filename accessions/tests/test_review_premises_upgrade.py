@@ -44,6 +44,7 @@ ACCESSIONS_DECIDED_INDEX = (
 ACCESSIONS_ADD_ON = ("accessions", "0053_add_on_tests")
 REPORTS_ADD_ON = ("reports", "0005_add_on_tests")
 BILLING = ("billing", "0001_price_lists_and_charges")
+INVOICES = ("billing", "0002_invoices")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
 REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
@@ -318,6 +319,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         ACCESSIONS_ADD_ON_MERGE,
         REPORTS_ADD_ON_MERGE,
         BILLING,
+        INVOICES,
         REFERRALS,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -406,6 +408,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     assert accession_schema() == (True, False)
     assert start - applied_migrations() == {
         BILLING,
+        INVOICES,
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,
@@ -448,6 +451,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     assert accession_schema() == (False, False)
     assert start - applied_migrations() == {
         BILLING,
+        INVOICES,
         REPORTS_CASES_MERGE,
         REPORTS_CASES,
         RESULTS_CASES,

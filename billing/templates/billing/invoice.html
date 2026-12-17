@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section="Invoices" section_url=list_url current=document.code %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% status label="Issued" tone="success" plain=True %}</li><li>{{ document.get_kind_display }}</li>
+  <li>{{ document.payer_name }}</li><li>{{ document.issued_on|date:"Y-m-d" }}</li>
+  <li>Total {{ document.currency }} {{ document.total|floatformat:"2u" }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+{% if not document.is_credit %}
+  {% if remaining %}<a class="btn btn-outline-secondary" href="{% url 'billing:credit' document.pk %}">Issue credit note</a>
+  {% else %}<button type="button" class="btn btn-outline-secondary" disabled aria-describedby="no-credit">Issue credit note</button>{% endif %}
+{% endif %}
+<a class="btn btn-primary" href="{% url 'billing:invoice-pdf' document.pk %}">{% icon name="download" %}Download PDF</a>
+{% endblock %}
+{% block content %}
+{% if not document.is_credit and not remaining %}
+  {% notice label="No credit available" tone="neutral" id="no-credit" %}This invoice has no amount left to credit.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}{% include "billing/_invoice_facts.html" %}{% endfill %}
+  {% include "billing/_invoice_lines.html" %}
+  {% history_panel events=history %}
+    {% for event in history %}
+      {% history_item title=event.code at=event.issued_at detail=event.issued_by_name reason=event.reason %}
+    {% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=document.code %}{% endblock %}

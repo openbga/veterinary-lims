@@ -173,6 +173,8 @@ def counts_after_reviews(before, historical):
         "billing_assignedprice": 0,
         "billing_charge": 0,
         "billing_chargeorder": 0,
+        "billing_invoice": 0,
+        "billing_invoiceline": 0,
         "billing_payerchange": 0,
         "billing_price": 0,
         "billing_pricelist": 0,

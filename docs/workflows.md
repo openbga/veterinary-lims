@@ -26,7 +26,7 @@ more roles. Client portal accounts belong to one organization and hold no role.
 | Client services | `client_services` | Creates and changes client organizations, sites, contacts and portal access; records animals; receives, corrects and cancels accessions; records, decides and corrects specimens; orders tests and cancels orders; reads species |
 | Technologist | `technologist` | Records animals; records specimens and decides them on receipt; orders tests; reads client organizations, accessions, worklists, species and the laboratory profile |
 | Pathologist | `pathologist` | Enters results, keeps personal text snippets and, with the review capability, signs out narratives, gross findings and case summaries entered by others. |
-| Billing | `billing` | Publishes price lists, checks charges and records prices, manual charges and credits. Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
+| Billing | `billing` | Publishes price lists, checks charges, records prices, manual charges and credits, and issues invoices and credit notes. Reads client organizations, animals, accessions, worklists, species and the laboratory profile |
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
@@ -1018,7 +1018,7 @@ still require the usual roles and capabilities.
    lines enter a description and amount. Enter credits as positive amounts to subtract. A
    credit cannot exceed the accession’s priced total.
    To change the organization, ask Client services to correct **Bill to** on the accession.
-   The history keeps earlier assignments and the prices stay fixed.
+   The change applies to active, unissued lines. Prices stay fixed and history keeps earlier assignments.
 
 A panel has one charge until its last member is cancelled. A single cancellation reverses
 that test’s charge. The first active order and first active STAT order determine the optional
@@ -1028,7 +1028,26 @@ accession reverses all active lines. Referrals and add-ons carry no separate sur
 **Ready to invoice** means a final report covers the work, including an amended final.
 A preliminary release leaves new charges waiting. A later add-on leaves earlier ready lines
 alone. A manual entry on a completed accession or a price supplied after its covering final
-becomes ready when recorded. Invoice issue is planned.
+becomes ready when recorded.
+
+## Invoices and credit notes
+
+1. In **Invoices**, choose **New invoice**. Select the bill-to organization and the first and
+   last laboratory days when charges became ready. Both dates count. The last day can be today
+   at the latest.
+2. Choose **Preview invoice**. Check the laboratory, payer, period and every line. The preview
+   includes zero prices and subtracts manual credits. Missing prices stay in **Charges**.
+   You can issue a zero total. A negative total is refused: include the charges the credits
+   offset, or issue a credit note from the invoice that billed the work.
+3. Choose **Issue invoice** to keep the numbered document and PDF. If the set of charges or
+   the parties changed, preview again. Overlapping periods pick up only unissued lines.
+4. Open an invoice number to **Download PDF**. Each download leaves an access record.
+   The laboratory handles delivery, payments and statements separately.
+5. To reduce an issued amount, open the invoice and select **Issue credit note**. Enter a
+   positive amount for each affected line and give a reason suitable for printing. Leave
+   unaffected lines blank. The note can cover part or all of the amount left on each line,
+   up to the invoice total after manual credits and earlier notes. An invoice at zero or
+   below takes no further credit. The note has its own number and PDF. The original never changes.
 
 ## What a portal account sees
 
@@ -1267,7 +1286,7 @@ current, each reopened order is reviewed again as reported, and the withdrawal i
 | Record susceptibility results | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
 | Receive herd serology with many animals | [Many animals on one accession](roadmap.md#many-animals-on-one-accession) |
 | Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
-| Issue the month's invoices and export them | [Invoices](roadmap.md#invoices), [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
+| Export the month's invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 
 ### Clients
 

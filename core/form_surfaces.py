@@ -91,6 +91,8 @@ FORM_SURFACES = {
     "billing:publish": "xl",
     "billing:add": "lg",
     "billing:resolve": "lg",
+    "billing:new-invoice": "lg",
+    "billing:credit": "lg",
     "reports:amend": "xl",
     "indicators:recount": "lg",
     "results:enter": "xl",

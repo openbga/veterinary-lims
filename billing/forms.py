@@ -192,7 +192,9 @@ class AddForm(ClaimedForm):
         )
         self.fields[
             "amount"
-        ].help_text = "Enter a credit as a positive amount. It will be subtracted."
+        ].help_text = (
+            "Enter a credit as a positive amount. To credit an invoiced line, open its invoice."
+        )
         if fees:
             self.fields["fee_id"].choices = [
                 ("", "Select a fee"),
@@ -219,6 +221,7 @@ class ChargeFilter(SearchFilter):
             ("missing", "Missing price"),
             ("waiting", "Waiting for final"),
             ("ready", "Ready to invoice"),
+            ("issued", "Invoiced"),
             ("reversed", "Reversed"),
         ],
     )

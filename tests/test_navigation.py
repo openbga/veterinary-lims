@@ -87,6 +87,7 @@ NON_PAGE_ROUTES = {
     "reports:version-json",
     "reports:version-csv",
     "custody:pdf",
+    "billing:invoice-pdf",
     "portal_reports:pdf",
     "portal_reports:json",
     "portal_reports:csv",
@@ -273,7 +274,7 @@ ROLE_MENUS = {
     "technologist": COMMON_MENU | {"specimen-retention"},
     "pathologist": COMMON_MENU | {"my-snippets", "pathology-cases"},
     "client_services": COMMON_MENU | {"submissions"},
-    "billing": COMMON_MENU | {"price-lists", "charges"},
+    "billing": COMMON_MENU | {"price-lists", "charges", "invoices"},
     # Review results needs the capability as well as a role (CAPABILITY_ITEMS), which no role gives.
     "admin": STAFF_KEYS - {"accounts-roles", "result-review"},
 }

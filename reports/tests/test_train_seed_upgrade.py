@@ -127,6 +127,8 @@ CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 # The price lists item keeps charges with each accession from the same parents.
 BILLING = ("billing", "0001_price_lists_and_charges")
+# The invoices item builds on it.
+INVOICES = ("billing", "0002_invoices")
 NO_REPORTS = ("reports", None)
 SEED_REFERENCE = "CAH-8904"
 
@@ -469,6 +471,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         RESULTS_LEAF,  # the pathology assignments follow the necropsy cases rule
         REFERRALS,  # the referrals item extends the report rules, with no referral recorded
         BILLING,  # the price lists item, with no charge recorded
+        INVOICES,  # and the invoices item, with no invoice issued
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
@@ -642,9 +645,10 @@ def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
 BEFORE_INPUTS = (
     (REPORT_AMEND, CRITICAL_RESULTS, CRITICAL_LIMITS),
     (
-        # The price lists item follows the add-on tests rule, so both come first.
+        # The price lists and invoices items follow the add-on tests rule, so they come first.
         ADD_ONS,
         BILLING,
+        INVOICES,
         CRITICAL_MERGE,
         CULTURE_LISTS,
         CULTURE_MERGE,

@@ -1,0 +1,122 @@
+{
+  "id": "billing-invoice",
+  "routes": [
+    "billing:invoice"
+  ],
+  "title": "Issued invoice or credit note",
+  "purpose": "Read an issued document, download its original PDF or credit invoice lines.",
+  "summary": "The numbered document keeps its original parties and amounts. Open any related credit notes or download the PDF that was saved at issue.",
+  "tasks": [
+    {
+      "title": "Get the issued copy",
+      "steps": [
+        "Check the number, type and [[Bill to]].",
+        "Choose [[Download PDF]]."
+      ]
+    },
+    {
+      "title": "Credit a line",
+      "steps": [
+        "Check [[Available to credit]] and any [[Credit notes]].",
+        "Choose [[Issue credit note]] on the invoice. Enter amounts and a reason suitable for printing."
+      ]
+    },
+    {
+      "title": "Trace a credit",
+      "steps": [
+        "On the note, open [[Original invoice]] or select the corresponding invoice line.",
+        "Open the accession to check its charges."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Later changes to the payer or laboratory leave this copy and its PDF unchanged.",
+    "A manual credit is already part of the invoice. A credit note has its own number and negative total.",
+    "An invoice at zero or below takes no further credit. Credit notes cannot themselves be credited."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Number / Issued",
+          "description": "The document number identifies an invoice or credit note. The header gives the local issue date, payer and signed total."
+        },
+        {
+          "label": "Bill to / Account code / Client ID",
+          "description": "The paying organization, address and account code. When there is no code, the page shows the client ID to distinguish organizations with the same name. This local ID stays off the PDF."
+        },
+        {
+          "label": "Ready",
+          "description": "First and last laboratory days of the readiness period, both included."
+        },
+        {
+          "label": "Laboratory",
+          "description": "Issuing laboratory, address, phone and email as available."
+        },
+        {
+          "label": "Line items / Item",
+          "description": "Each numbered item gives its description, type and charge number. A manual credit reduces the total. The charge number identifies the original entry."
+        },
+        {
+          "label": "Accession",
+          "description": "Open the accession’s charge lines at this item to check orders, prices and the covering report."
+        },
+        {
+          "label": "Charged / Ready",
+          "description": "The local days of the charge and the decision that made it ready. The two can differ."
+        },
+        {
+          "label": "Amount / Total",
+          "description": "Each signed line amount and their sum in the laboratory currency, including any zero prices. A negative amount subtracts."
+        },
+        {
+          "label": "Original invoice / Invoice line / Reason",
+          "description": "On a credit note, open the original invoice or go directly to the affected line. The reason explains the correction and appears on the PDF."
+        },
+        {
+          "label": "Credit notes / Credited",
+          "description": "On an invoice with credits, open a note by number. Credited shows the signed total of later notes for a line. A dash means no credit note affects that line."
+        },
+        {
+          "label": "Available to credit / Issue credit note",
+          "description": "Only invoices can have notes. The amount left is the original total less all issued notes, with zero as the minimum. A zero amount disables further credit. The sum of credits against a line cannot exceed its positive amount."
+        },
+        {
+          "label": "Issued by / History",
+          "description": "The issuing name stays as recorded. History shows the issue and any later notes in issue order with who, when and why."
+        },
+        {
+          "label": "Download PDF / PDF SHA-256",
+          "description": "Download the saved file as an attachment named for the document number. The checksum identifies its exact bytes. The laboratory records each download with your account and time."
+        },
+        {
+          "label": "Invoices",
+          "description": "Return to the list, retaining the list filters when you opened this document from it."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can use this page. Other staff and client portal accounts have no access.",
+        "Issuing never sends a document, changes an earlier PDF or records payment. The laboratory handles delivery and payments separately."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/invoice_views.py",
+    "billing/invoice_forms.py",
+    "billing/selectors.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/invoices.py",
+    "billing/templates/billing/invoice.html",
+    "billing/templates/billing/_invoice_facts.html",
+    "billing/templates/billing/_invoice_lines.html",
+    "billing/invoice_pdf.py",
+    "core/access.py",
+    "attachments/downloads.py"
+  ]
+}

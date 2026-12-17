@@ -19,7 +19,16 @@ from core.forms import SearchFilter
 from core.lists import ListQuery
 
 from .forms import ChargeFilter
-from .models import Charge, ChargeOrder, PayerChange, PriceList
+from .invoice_forms import InvoiceFilter
+from .models import (
+    Charge,
+    ChargeOrder,
+    Invoice,
+    InvoiceLine,
+    PayerChange,
+    PriceList,
+    account_reference,
+)
 from .permissions import BILLING_ROLES, require_billing
 
 
@@ -30,15 +39,23 @@ def price_lists(actor):
 
 def _lines():
     latest = PayerChange.objects.filter(charge=OuterRef("pk")).order_by("-accession_revision")
+    issue = InvoiceLine.issue_of_charge()
     return Charge.objects.select_related("accession", "price_list").annotate(
+        invoice_id=Subquery(issue.values("document_id")),
+        invoice_code=Subquery(issue.values("document__code")),
         bill_to_id=Coalesce(
             Subquery(latest.values("payer_id")[:1]), F("payer_id"), output_field=BigIntegerField()
         ),
-        bill_to_name=Coalesce(Subquery(latest.values("payer__name")[:1]), F("payer__name")),
+        bill_to_name=Coalesce(
+            Subquery(issue.values("document__payer_name")),
+            Subquery(latest.values("payer__name")[:1]),
+            F("payer__name"),
+        ),
         signed_amount=Coalesce("assigned__amount", "amount"),
         currency_code=Coalesce("assigned__currency", "currency"),
         ready_at=F("readiness__recorded_at"),
         state=Case(
+            When(invoice_id__isnull=False, then=Value("issued")),
             When(reversal__isnull=False, then=Value("reversed")),
             When(signed_amount__isnull=True, then=Value("missing")),
             When(readiness__isnull=False, then=Value("ready")),
@@ -58,6 +75,12 @@ def ready_charges(actor):
     return charges(actor).filter(state="ready")
 
 
+def invoices(actor):
+    """Both kinds of issued document. Only the download requests the stored bytes."""
+    require_billing(actor)
+    return Invoice.objects.all()
+
+
 CHARGES = ListQuery(
     rows=charges,
     form_class=ChargeFilter,
@@ -71,12 +94,25 @@ PRICES = ListQuery(
     search_fields=("number", "currency", "reason"),
     roles=BILLING_ROLES,
 )
+INVOICES = ListQuery(
+    rows=invoices,
+    form_class=InvoiceFilter,
+    search_fields=("code", "payer_name", "payer_account"),
+    filter_fields={"kind": "kind", "issued_from": "issued_on__gte", "issued_to": "issued_on__lte"},
+    roles=BILLING_ROLES,
+)
 
 
 def accession_charges(actor, accession):
-    return list(
+    issue = InvoiceLine.issue_of_charge()
+    lines = list(
         charges(actor)
         .filter(accession=accession)
+        .annotate(
+            issued_at=Subquery(issue.values("document__issued_at")),
+            issued_by_name=Subquery(issue.values("document__issued_by_name")),
+            issued_account=Subquery(issue.values("document__payer_account")),
+        )
         .select_related(
             "payer",
             "recorded_by",
@@ -105,6 +141,10 @@ def accession_charges(actor, accession):
         )
         .order_by("pk")
     )
+    for line in lines:
+        if line.invoice_id:
+            line.issued_reference = account_reference(line.issued_account, line.bill_to_id)
+    return lines
 
 
 def priced_total(lines):
@@ -112,7 +152,7 @@ def priced_total(lines):
     with localcontext() as ctx:
         ctx.prec = 32
         return sum(
-            (line.signed_amount for line in lines if line.state in ("ready", "waiting")),
+            (line.signed_amount for line in lines if line.state in ("ready", "waiting", "issued")),
             Decimal("0.00"),
         )
 
@@ -144,6 +184,14 @@ def history(lines, accession):
             )
         if hasattr(row, "readiness"):
             add(row.readiness, f"{name} · Ready after {row.readiness.version.code}")
+        if row.invoice_id:
+            entries.append(
+                {
+                    "title": f"{name} · Issued on {row.invoice_code}",
+                    "at": row.issued_at,
+                    "detail": f"Billed to {row.bill_to_name} · Issued by {row.issued_by_name}",
+                }
+            )
         if hasattr(row, "reversal"):
             source = row.reversal.order or accession
             add(row.reversal, f"{name} · Reversed", source.cancel_reason)

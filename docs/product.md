@@ -81,7 +81,7 @@ their own roadmap items, and show announcements and recently added organizations
 | Technologist | Records animals and their identifiers; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access; records animals and their identifiers; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
-| Billing | Publishes price lists, checks charges, assigns missing prices and records manual charges and credits. Invoices are planned. |
+| Billing | Publishes price lists, checks charges, assigns missing prices, records manual charges and credits, and issues invoices and credit notes. |
 | Client portal account | Submits requests, prints requisitions and reads its organization's work and released reports within its portal access. Invoices are planned. |
 
 ## Capabilities
@@ -178,12 +178,13 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Result | Ordered test, component, value as typed, qualifier, choice or text, titre reciprocal and interpretation, calculation and its input revisions, "not done" reason, interval applied with its limits and unit, flag | Built. One per component of the test revision ordered; every save kept as a numbered revision with who, when and, for a change, why; never deleted |
 | Price list | Effective date, currency, test and panel prices, automatic and named fees | Built. Each publication is a complete revision. No prices are supplied at setup. |
 | Charge | Accession, original payer, item, source price, amount, orders and covering final report | Built. Payer corrections, assigned prices, reversals and readiness keep the original line and their own history. |
+| Invoice or credit note | Number, laboratory, payer, readiness period, charge lines, signed total, currency, issuer, issue time, PDF and checksum | Built. A credit note identifies its original invoice and lines and explains the correction. Issued documents never change. |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built. The database keeps every released version unchanged, numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
 ## Identifiers
 
-Accession, animal and specimen numbers are built; the others are **Planned** with the items that use them.
+The laboratory can use these identifiers today.
 
 | Identifier | Form | Rule |
 | --- | --- | --- |
@@ -192,7 +193,8 @@ Accession, animal and specimen numbers are built; the others are **Planned** wit
 | Report version number | `26-000123-R1`, `26-000123-R2` | One sequence per accession across preliminary, final and amended versions |
 | Animal number | `AN-000123` | Built. The laboratory's own, given when the animal is recorded and never reused; the animal's other identifiers sit beside it |
 | Identifier from another system | As the other system writes it, without surrounding spaces, with that system and scheme | Built. Never parsed or reformatted; one record of each kind per system and value at a time; the laboratory's own numbers stay the records' identifiers |
-| Invoice number | `INV-000123` | Given at issue |
+| Invoice number | `INV-000123` | Given at issue, numbered consecutively |
+| Credit note number | `CN-000123` | Given at issue in a separate sequence |
 
 The format is an [open decision](roadmap.md#open-decisions) with this default.
 
@@ -411,7 +413,10 @@ Only Billing staff and administrators see amounts. One published currency applie
 the laboratory. A zero price is explicit. A missing price waits for a decision and leaves
 clinical work open. Referral and add-on orders use ordinary pricing. A final report, including
 an amended final, makes each priced line ready once. Later work waits for its own final.
-[Invoices](roadmap.md#invoices) and accounting export are planned.
+An [invoice](roadmap.md#invoices) gathers every unissued charge ready for its payer during
+the chosen laboratory days. A payer correction affects only unissued work. A credit note can
+reduce an issued line up to the remaining amount on that line and the invoice. The original
+PDF stays available. Accounting export is planned.
 
 ## Record keeping, audit and history
 
@@ -526,7 +531,7 @@ Each requirement below is built by exactly one roadmap item.
 | 33 | Pooled specimens | [Pooled specimens](roadmap.md#pooled-specimens) |
 | 34 | Referral to another laboratory | Referral to another laboratory ([built](roadmap.md#built)) |
 | 35 | Price lists and charge lines | Price lists and charges on accessions ([built](roadmap.md#built)) |
-| 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) |
+| 36 | Issued invoices and credit notes | [Invoices](roadmap.md#invoices) ([built](roadmap.md#built)) |
 | 37 | Accounting CSV of issued invoices | [Accounting export of issued invoices](roadmap.md#accounting-export-of-issued-invoices) |
 | 38 | Invoices in the portal | [Invoices in the client portal](roadmap.md#invoices-in-the-client-portal) |
 | 39 | Recipients besides the submitter and a delivery record | [Report recipients and the delivery record](roadmap.md#report-recipients-and-the-delivery-record) |

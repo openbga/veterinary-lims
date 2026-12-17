@@ -195,6 +195,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "billing_assignedprice",
             "billing_charge",
             "billing_chargeorder",
+            "billing_invoice",
+            "billing_invoiceline",
             "billing_payerchange",
             "billing_price",
             "billing_pricelist",

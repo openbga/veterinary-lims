@@ -79,7 +79,10 @@ def test_additive_install_keeps_original_order_and_guards_current_charges(
     clerk, tech, specimen, titre, chem
 ):
     graph = MigrationExecutor(connection).loader.graph
-    assert graph.leaf_nodes("billing") == [("billing", "0001_price_lists_and_charges")]
+    assert graph.leaf_nodes("billing") == [("billing", "0002_invoices")]
+    assert ("billing", "0001_price_lists_and_charges") in graph.forwards_plan(
+        ("billing", "0002_invoices")
+    )
     targets = graph.leaf_nodes()
     MigrationExecutor(connection).migrate([("billing", None)])
     assert "billing_charge" not in connection.introspection.table_names()

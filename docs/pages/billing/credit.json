@@ -1,0 +1,83 @@
+{
+  "id": "billing-credit",
+  "routes": [
+    "billing:credit"
+  ],
+  "title": "Issue credit note",
+  "purpose": "Credit one or more lines on an issued invoice.",
+  "summary": "Use this form for a full or partial credit. The note keeps the original invoice number, payer and line references and has its own number and PDF.",
+  "tasks": [
+    {
+      "title": "Credit part of a line",
+      "steps": [
+        "Check the invoice number and [[Available to credit]].",
+        "Enter the positive amount to return against that line. Leave unaffected lines blank.",
+        "Enter a [[Reason]] suitable for printing. Choose [[Issue credit note]]."
+      ]
+    },
+    {
+      "title": "Credit several lines",
+      "steps": [
+        "Check each line’s remaining amount and the invoice limit.",
+        "Enter a positive amount for each affected line. On a large invoice, enter one line number and amount per row under [[Credit amounts]].",
+        "Check the combined amount and [[Reason]] before issuing."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The reason appears on the PDF. Keep personal details out of it.",
+    "An earlier manual credit can make the invoice limit smaller than the sum of the positive lines.",
+    "The original invoice, its payer and its PDF stay fixed. An issued credit note is permanent."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Invoice number / Available to credit",
+          "description": "Check the original invoice number and the payer’s account code or local client ID. The overall limit is the positive amount left after manual credits and earlier credit notes. If nothing remains, no new note can be issued."
+        },
+        {
+          "label": "Line amounts",
+          "description": "Each positive line has its number, description, accession and amount left. Enter a positive amount with up to two decimal places in the displayed currency. Leave untouched lines blank. A line with no amount left cannot be credited. Zero and negative invoice lines are excluded."
+        },
+        {
+          "label": "Credit amounts",
+          "description": "For more than 199 positive lines, use the numbered table. Enter one invoice line number and amount per row, such as 3 = 2.50. Use each number once. The same limits apply."
+        },
+        {
+          "label": "Reason",
+          "description": "Required. Explain the change in up to 2,000 characters. The reason is kept in staff history and printed on the credit note."
+        },
+        {
+          "label": "Issue credit note",
+          "description": "Credit at least one line. The laboratory records negative amounts on a separately numbered PDF. A missing reason, excessive amount, changed credit or failed PDF prevents issue. Check the original invoice again if another person has credited it."
+        },
+        {
+          "label": "Cancel",
+          "description": "Close without issuing a note. Return to the invoice to check its history."
+        }
+      ]
+    },
+    {
+      "title": "Access and history",
+      "paragraphs": [
+        "Only Billing staff and administrators can use this page. Other staff and client portal accounts have no access.",
+        "After a session limit, sign in again in this browser within 24 hours and reopen the same form. Recovered entries still refer to the amounts you originally saw. If those changed, keep a copy of your entries and check a fresh form before issuing."
+      ]
+    }
+  ],
+  "sources": [
+    "billing/urls.py",
+    "billing/invoice_views.py",
+    "billing/invoice_forms.py",
+    "billing/selectors.py",
+    "billing/models.py",
+    "billing/permissions.py",
+    "billing/invoices.py",
+    "billing/templates/billing/credit.html",
+    "billing/forms.py",
+    "accounts/kept.py",
+    "billing/invoice_pdf.py"
+  ]
+}

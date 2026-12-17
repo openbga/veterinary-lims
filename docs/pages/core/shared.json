@@ -93,7 +93,7 @@
         },
         {
           "label": "Billing",
-          "description": "Use Charges and Price lists. Billing staff and Administrators can publish prices and manage accession charges."
+          "description": "Use Charges, Price lists and Invoices. Billing staff and Administrators can publish prices, manage accession charges and issue invoices and credit notes."
         },
         {
           "label": "Specimen retention",
