@@ -1,0 +1,82 @@
+{
+  "id": "retention-disposal",
+  "routes": [
+    "retention:disposal"
+  ],
+  "title": "Record disposal",
+  "purpose": "Enter a past disposal event for a specimen with a current due date.",
+  "summary": "Enter a past disposal event for a specimen with a current due date. The event time and the time of entry are kept separately.",
+  "tasks": [
+    {
+      "title": "Check the record",
+      "steps": [
+        "Confirm the specimen code.",
+        "Compare the event date with [[First due day]]."
+      ]
+    },
+    {
+      "title": "Record the past event",
+      "steps": [
+        "Enter the [[Event date and time]] in the time zone shown.",
+        "Select [[Record disposal]].",
+        "Check the event, account and entry time on the record."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The event must have happened on or after the first due day. Future times are refused.",
+    "The entry removes this specimen from the due count and keeps its history.",
+    "A supervisor can withdraw an incorrect entry with a reason. A later change to the linked records flags the entry for review."
+  ],
+  "sections": [
+    {
+      "title": "Disposal entry",
+      "items": [
+        {
+          "label": "Record disposal",
+          "description": "Technologists, Laboratory supervisors and Administrators can record one past event on a specimen with a current review when its date has arrived. A cancelled accession, an earlier open requirement, a changed review basis or an existing disposal entry prevents saving. This records an event only."
+        },
+        {
+          "label": "First due day",
+          "description": "The local date of final release plus the longest confirmed period in days. The event must be on or after this date, including when entered later."
+        },
+        {
+          "label": "Event date and time",
+          "description": "Required. Enter the date and clock time in the laboratory time zone shown. Use a time that exists once on that local day. The event cannot be in the future or before receipt, the derived specimen’s date or the preceding location event."
+        }
+      ]
+    },
+    {
+      "title": "Save and Cancel",
+      "items": [
+        {
+          "label": "Save",
+          "description": "The action named in the title adds an entry to history and returns to the record. Opening the form is an access record. Earlier entries remain available."
+        },
+        {
+          "label": "Validation and changed records",
+          "description": "Fix highlighted fields. If another change affects the record while you have the form open, the save is refused. Compare your input with the current record before reopening the form."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return without saving. If you have unsaved changes, you can keep editing or discard them."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "retention/urls.py",
+    "retention/views.py",
+    "retention/permissions.py",
+    "retention/models.py",
+    "retention/selectors.py",
+    "retention/services.py",
+    "retention/templates/retention/form.html",
+    "retention/forms.py",
+    "templates/includes/form_page.html",
+    "core/access.py",
+    "retention/tests/test_dates.py",
+    "retention/tests/test_events.py",
+    "retention/tests/test_views.py"
+  ]
+}

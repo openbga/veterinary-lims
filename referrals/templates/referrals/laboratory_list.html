@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Register of referral laboratories. Context: core.lists.list_response with supervisor and
+LaboratoryFilter, sorted by name.
+{% endcomment %}
+{% block page_actions %}{% if supervisor %}<a class="btn btn-primary" href="{% url 'referrals:laboratory-create' %}">{% icon name="plus-lg" %}New referral laboratory</a>{% endif %}{% endblock %}
+{% block content %}
+{% if supervisor %}{% url 'referrals:laboratory-create' as create_url %}{% endif %}
+{% panel title="Referral laboratories" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter referral laboratories" grid="referrals.laboratories" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="laboratories" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No laboratories are shown until it is valid." no_results_title="No laboratories match these filters" empty_title="No referral laboratories yet" empty_body="A supervisor can add the laboratories that perform tests for you. Active laboratories appear when you refer an order." action_url=create_url action_label="New referral laboratory" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="referrals.laboratories" data-vr-grid-version="1" aria-label="Referral laboratories">
+      <thead>
+        <tr>
+          {% sort_header label="Name" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          {% sort_header label="Calendar days after shipment" asc="deadline_days" desc="-deadline_days" col="deadline_days" %}
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for laboratory in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'referrals:laboratory-detail' laboratory.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ laboratory.name }}</a></th>
+          <td class="vr-id">{{ laboratory.code }}</td>
+          <td>{{ laboratory.deadline_days|default_if_none:"No deadline" }}</td>
+          <td>{% if laboratory.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

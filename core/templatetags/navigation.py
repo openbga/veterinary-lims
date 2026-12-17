@@ -18,8 +18,10 @@ Staff menu visibility follows work capabilities below; views still enforce recor
 from dataclasses import dataclass
 
 from django import template
+from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import NoReverseMatch, reverse
+from django.utils.module_loading import import_string
 
 from accounts.roles import ROLES, roles_and_capabilities
 
@@ -48,7 +50,19 @@ class TabSet:
 
 
 STAFF_NAV = (
-    NavItem("dashboard", "Dashboard", "dashboard", "house"),
+    NavItem(
+        "dashboard",
+        "Dashboard",
+        "dashboard",
+        "house",
+        (
+            "indicators:overview",
+            "indicators:records",
+            "indicators:history",
+            "indicators:revision",
+            "indicators:recount",
+        ),
+    ),
     # Clients
     NavItem(
         "clients",
@@ -89,6 +103,13 @@ STAFF_NAV = (
     ),
     # Accessioning: submissions as they arrive
     NavItem(
+        "submissions",
+        "Submission requests",
+        "submissions:list",
+        "journal-text",
+        ("submissions:detail", "submissions:receive"),
+    ),
+    NavItem(
         "accessions",
         "Accessions",
         "accessions:list",
@@ -97,7 +118,11 @@ STAFF_NAV = (
             "accessions:receive",
             "accessions:bulk-receive",
             "accessions:detail",
+            "results:call-log",
+            "results:record-call",
+            "results:correct-call",
             "accessions:correct",
+            "accessions:official-form",
             "accessions:cancel",
             "accessions:numbering",
             "accessions:specimen-add",
@@ -113,8 +138,19 @@ STAFF_NAV = (
             "accessions:order-detail",
             "accessions:order-cancel",
             "labels:accession",
+            "reports:recipients",
+            "reports:recipient-add",
+            "reports:recipient-replace",
+            "reports:recipient-revoke",
             "reports:release",
+            "reports:amend",
+            "reports:amend-withdraw",
             "reports:version",
+            "custody:detail",
+            "custody:mark",
+            "custody:record",
+            "custody:correct",
+            "custody:handover",
         ),
     ),
     NavItem("specimens", "Specimens", "accessions:specimen-list", "droplet"),
@@ -132,16 +168,80 @@ STAFF_NAV = (
             "results:enter",
             "results:bulk-entry",
             "results:comment",
+            "results:file-add",
+            "results:image-edit",
+            "results:file-withdraw",
             "results:complete",
+            "results:case",
+            "results:case-open",
+            "results:case-summary",
+            "results:case-disposition",
             "results:returned",
         ),
+    ),
+    NavItem(
+        "pathology-cases",
+        "Pathology cases",
+        "results:pathology-cases",
+        "collection",
+        ("results:case-assign", "results:case-take", "results:preliminary-deadline"),
+    ),
+    NavItem(
+        "my-snippets",
+        "My snippets",
+        "results:snippets",
+        "journal-text",
+        (
+            "results:snippet",
+            "results:snippet-create",
+            "results:snippet-edit",
+            "results:snippet-retire",
+        ),
+    ),
+    NavItem(
+        "critical-results",
+        "Critical results without a call",
+        "results:critical-results",
+        "telephone",
     ),
     NavItem(
         "result-review",
         "Review results",
         "results:review-queue",
         "check2",
-        ("results:review",),
+        ("results:review", "results:case-sign"),
+    ),
+    NavItem(
+        "notification-records",
+        "Notification records",
+        "conditions:match-list",
+        "clock-history",
+        (
+            "conditions:match-detail",
+            "conditions:notification-record",
+            "conditions:notification-correct",
+            "conditions:notification-withdraw",
+        ),
+    ),
+    NavItem(
+        "report-deliveries",
+        "Report deliveries",
+        "reports:deliveries",
+        "file-earmark-text",
+        ("reports:delivery-record",),
+    ),
+    NavItem(
+        "send-outs",
+        "Send-outs",
+        "referrals:list",
+        "inbox",
+        (
+            "referrals:detail",
+            "referrals:refer",
+            "referrals:ship",
+            "referrals:receive",
+            "referrals:withdraw",
+        ),
     ),
     NavItem(
         "external-identifiers",
@@ -169,6 +269,50 @@ STAFF_NAV = (
             "turnaround:holiday-edit",
             "turnaround:target-edit",
         ),
+    ),
+    NavItem(
+        "specimen-retention",
+        "Specimen retention",
+        "retention:queue",
+        "archive",
+        (
+            "retention:classes",
+            "retention:class-detail",
+            "retention:set-class",
+            "retention:detail",
+            "retention:location",
+            "retention:correct-location",
+            "retention:review",
+            "retention:disposal",
+            "retention:withdraw",
+        ),
+    ),
+    NavItem(
+        "charges",
+        "Charges",
+        "billing:charges",
+        "list-check",
+        ("billing:accession", "billing:add", "billing:resolve"),
+    ),
+    NavItem(
+        "invoices",
+        "Invoices",
+        "billing:invoices",
+        "file-earmark-text",
+        (
+            "billing:new-invoice",
+            "billing:invoice-preview",
+            "billing:invoice",
+            "billing:credit",
+            "billing:invoice-export",
+        ),
+    ),
+    NavItem(
+        "price-lists",
+        "Price lists",
+        "billing:prices",
+        "tag",
+        ("billing:price", "billing:publish"),
     ),
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
@@ -274,6 +418,19 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "reportable-conditions",
+        "Reportable conditions",
+        "conditions:condition-list",
+        "list-check",
+        (
+            "conditions:component-list",
+            "conditions:condition-detail",
+            "conditions:condition-create",
+            "conditions:condition-revise",
+            "conditions:condition-retire",
+        ),
+    ),
+    NavItem(
         "rejection-reasons",
         "Rejection reasons",
         "accessions:rejection-reason-list",
@@ -283,6 +440,13 @@ STAFF_NAV = (
             "accessions:rejection-reason-detail",
             "accessions:rejection-reason-edit",
         ),
+    ),
+    NavItem(
+        "referral-laboratories",
+        "Referral laboratories",
+        "referrals:laboratory-list",
+        "building",
+        ("referrals:laboratory-create", "referrals:laboratory-detail", "referrals:laboratory-edit"),
     ),
     NavItem(
         "external-systems",
@@ -295,6 +459,7 @@ STAFF_NAV = (
             "external_ids:system-edit",
         ),
     ),
+    NavItem("catalog-csv", "Catalog CSV files", "catalog:csv", "download", ("catalog:csv-import",)),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
@@ -307,6 +472,20 @@ STAFF_NAV = (
             "lab-certificate-create",
             "lab-certificate-edit",
             "lab-contact-edit",
+        ),
+    ),
+    NavItem(
+        "assistant-access",
+        "Assistant access",
+        "assistants:settings",
+        "link-45deg",
+        (
+            "assistants:edit",
+            "assistants:client-add",
+            "assistants:client-edit",
+            "assistants:all-connections",
+            "assistants:end",
+            "assistants:activity",
         ),
     ),
     NavItem(
@@ -333,13 +512,28 @@ STAFF_NAV = (
 PORTAL_NAV = (
     NavItem("portal-home", "Home", "portal:home"),
     NavItem(
+        "portal-requests",
+        "Requests",
+        "portal_submissions:list",
+        "journal-text",
+        ("portal_submissions:detail", "portal_submissions:new"),
+    ),
+    NavItem(
         "portal-reports",
         "Reports",
         "portal_reports:accessions",
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
+    NavItem("portal-invoices", "Invoices", "portal_billing:invoices", "file-earmark-text"),
+    NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
 )
+
+# A conditional portal destination uses its app's own check. The page may supply
+# the decision it already made in the same reading, e.g. for its home panel.
+PORTAL_CHECKS = {
+    "portal-invoices": ("portal_billing_access", "billing.portal.has_invoice_access"),
+}
 
 # Work destinations, not a second authorization policy. Staff may still follow related-record
 # links to readable pages outside their menu. Admin's operational roles are expanded by
@@ -352,20 +546,31 @@ STAFF_SECTIONS = (
         "desk",
         "Accessioning",
         (
+            "submissions",
             "accessions",
             "specimens",
             "worklists",
             "result-entry",
+            "pathology-cases",
+            "my-snippets",
+            "critical-results",
             "result-review",
+            "notification-records",
+            "report-deliveries",
+            "send-outs",
             "external-identifiers",
             "scan",
             "turnaround",
+            "specimen-retention",
+            "charges",
+            "invoices",
         ),
     ),
     (
         "reference",
         "Reference data",
         (
+            "price-lists",
             "species",
             "sections",
             "specimen-types",
@@ -375,8 +580,11 @@ STAFF_SECTIONS = (
             "choice-lists",
             "code-maps",
             "reference-intervals",
+            "reportable-conditions",
             "rejection-reasons",
+            "referral-laboratories",
             "external-systems",
+            "catalog-csv",
         ),
     ),
     (
@@ -384,6 +592,7 @@ STAFF_SECTIONS = (
         "Setup",
         (
             "lab-profile",
+            "assistant-access",
             "security-settings",
             "record-retention",
             "label-size",
@@ -399,11 +608,19 @@ STAFF_MENU_ROLES = {
     "groups": ROLES,
     "animals": ROLES,  # every staff role reads animals; animals ANIMAL_ROLES change them
     "specimens": ROLES,  # every staff role reads the Specimens list (accessions.specimen_list)
+    "submissions": ("client_services", "supervisor"),
     "accessions": ROLES,  # every staff role reads accessions; accessions RECEIVE_ROLES receive
     "worklists": ROLES,  # every staff role reads the worklists; accessions ORDER_ROLES order
     "turnaround": ROLES,
+    "specimen-retention": ("technologist", "supervisor"),  # retention.permissions.RECORD_ROLES
+    "critical-results": ROLES,
+    "pathology-cases": ("supervisor", "pathologist"),
+    "my-snippets": ("pathologist",),
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
+    "charges": ("billing",),
+    "invoices": ("billing",),
+    "price-lists": ("billing",),
     "species": ROLES,  # every staff role reads species; animals KEEPER_ROLES change them
     # Every staff role reads these; catalog KEEPER_ROLES change them.
     "sections": ROLES,
@@ -414,14 +631,21 @@ STAFF_MENU_ROLES = {
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
+    "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
+    "report-deliveries": ("supervisor", "client_services"),
+    "send-outs": ROLES,
+    "referral-laboratories": ROLES,
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
     "external-systems": ROLES,  # every staff role reads them; external_ids SYSTEM_ROLES keep them
     "lab-profile": ROLES,  # every staff role reads it; the admin role changes it
+    "assistant-access": ("admin",),  # assistants.policy_views, connection and activity views
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),
     "scan": ROLES,  # every staff role scans a label and opens the specimen
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
+    "notification-records": ("supervisor",),
+    "reportable-conditions": ("supervisor",),
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles
@@ -475,6 +699,8 @@ ACCOUNT_ROUTES = frozenset(
         "account-sessions",
         "account-sign-ins",
         "account-single-sign-on",
+        "assistants:connections",
+        "assistants:authorize",
         "account-second-factor",
         "account-new-password",
         "account_change_password",
@@ -491,7 +717,12 @@ ACCOUNT_ROUTES = frozenset(
 
 # Section tabs: one sidebar item whose content is two to six sibling lists (standard section 3,
 # rule 2). Every list in a set marks the same sidebar item.
-SECTION_TABS = {}
+SECTION_TABS = {
+    "retention": TabSet(
+        "Specimen retention",
+        (Tab("Specimens", "retention:queue"), Tab("Retention classes", "retention:classes")),
+    ),
+}
 
 # Routes whose page belongs to another item depending on the record it shows. The route is
 # declared under its usual item above; its view may name one of the alternatives listed here as
@@ -561,6 +792,15 @@ def nav_item(context, key):
 @register.inclusion_tag("includes/nav_link.html", takes_context=True)
 def portal_nav_item(context, key):
     """One client-portal top-bar item, marked current when the page belongs to it."""
+    if check := PORTAL_CHECKS.get(key):
+        field, path = check
+        if not apps.is_installed(path.partition(".")[0]):
+            return {"portal": True}
+        allowed = context.get(field)
+        if allowed is None:
+            allowed = import_string(path)(context["request"].user)
+        if not allowed:
+            return {"portal": True}
     return _item_context(context, key, portal=True)
 
 

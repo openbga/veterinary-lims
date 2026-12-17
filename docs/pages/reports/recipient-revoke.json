@@ -1,0 +1,74 @@
+{
+  "id": "reports-recipient-revoke",
+  "routes": [
+    "reports:recipient-revoke"
+  ],
+  "title": "Revoke recipient",
+  "purpose": "Stop sharing reports through one recipient entry immediately.",
+  "summary": "Stop sharing reports through one recipient entry immediately. Record why the instruction ended.",
+  "tasks": [
+    {
+      "title": "Check the entry",
+      "steps": [
+        "Read the accession number and submitting organization. Check [[Recipient]], the delivery method and any destination."
+      ]
+    },
+    {
+      "title": "Stop this instruction",
+      "steps": [
+        "Enter the [[Reason for revocation]]. Leave out addresses and contact details.",
+        "Choose [[Revoke recipient]]. To leave the entry unchanged, choose [[Cancel]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Access through this recipient ends immediately for every version it covered. Another entry may still allow access.",
+    "Unsent mail and fax copies under this entry leave the pending list. Staff can still see earlier deliveries.",
+    "Adding the same recipient later covers future releases only. It does not restore earlier versions."
+  ],
+  "sections": [
+    {
+      "title": "Recipient and actions",
+      "items": [
+        {
+          "label": "Recipient",
+          "description": "Check the organization, any named site or contact, the method and any manual destination. Only this entry will stop."
+        },
+        {
+          "label": "Reason for revocation",
+          "description": "Required, up to 500 characters. The reason, your account and the time stay in the recipient history."
+        },
+        {
+          "label": "Revoke recipient",
+          "description": "Stops portal access and outstanding deliveries through this entry. The released report and previous delivery records remain unchanged. Copies already sent or downloaded cannot be recalled."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to Report recipients without revoking anything."
+        },
+        {
+          "label": "Cannot save changes",
+          "description": "If someone changed the accession or its recipients, the form keeps your draft but cannot save it. Reopen the recipient list and compare the current instructions before trying again. You cannot revoke an entry twice or change a cancelled accession."
+        }
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Client services staff, Laboratory supervisors and Administrators. Releasing a report requires separate permission."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/urls.py",
+    "reports/delivery_views.py",
+    "reports/delivery_models.py",
+    "reports/recipients.py",
+    "clients/permissions.py",
+    "reports/tests/test_report_deliveries.py",
+    "reports/templates/reports/recipient_form.html",
+    "reports/delivery_forms.py",
+    "reports/tests/test_delivery_forms.py",
+    "accounts/kept.py"
+  ]
+}

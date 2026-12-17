@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{{ order.accession.number }} · {{ order.test_name }} · {{ order.specimen.display_code }}</p>{% endblock %}
+{% block content %}
+  {% if blocked %}
+    {% notice tone="warning" label="Assignment unavailable" blocking=True %}{{ blocked }}{% endnotice %}
+  {% elif claim %}
+    <p>This case will appear under Your cases on the Pathologist dashboard.</p>
+  {% endif %}
+  {% if current_pathologist %}
+    {% notice tone="neutral" label="Current assignment" %}{{ current_pathologist.get_full_name|default:current_pathologist.username }}{% if not current_eligible %} (no longer eligible){% endif %}{% endnotice %}
+  {% endif %}
+  {% form_page form=form cancel_url=cancel_url submit_label=page_title no_submit=blocked kept=draft %}{% endform_page %}
+{% endblock %}

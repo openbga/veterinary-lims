@@ -38,6 +38,13 @@
     var canEdit = typeof DataTransfer === "function";
     var chosen = [];
 
+    // A check about one selection cannot carry over to a different file.
+    function clearConfirmation() {
+      var name = input.getAttribute("data-vr-clear-confirmation");
+      var box = name && input.form && input.form.elements.namedItem(name);
+      if (box && box.type === "checkbox") box.checked = false;
+    }
+
     function sync() {
       if (!canEdit) return;
       var transfer = new DataTransfer();
@@ -58,7 +65,7 @@
         if (file.size === 0) found.push(file.name + ": the file is empty.");
         if (file.size > maxFile) found.push(file.name + ": larger than " + size(maxFile) + ".");
       });
-      if (chosen.length > maxFiles) found.push("Attach at most " + maxFiles + " files at a time.");
+      if (chosen.length > maxFiles) found.push(maxFiles === 1 ? "Choose one file." : "Attach at most " + maxFiles + " files at a time.");
       if (total > maxTotal) found.push("The files add up to " + size(total) + "; the limit is " + size(maxTotal) + ".");
       if (submitting && retry && !retry.querySelector("input[type=checkbox]").checked &&
           chosen.length < retry.querySelectorAll("input[type=hidden]").length) {
@@ -83,6 +90,7 @@
           var remove = window.vrUi.button("Remove", "quiet", true);
           remove.setAttribute("aria-label", "Remove " + file.name);
           remove.addEventListener("click", function () {
+            clearConfirmation();
             chosen.splice(index, 1);
             sync();
             render();
@@ -100,6 +108,7 @@
     }
 
     function add(files) {
+      clearConfirmation();
       Array.prototype.forEach.call(files, function (file) {
         var known = chosen.some(function (other) {
           return other.name === file.name && other.size === file.size && other.lastModified === file.lastModified;
@@ -114,6 +123,7 @@
       if (canEdit) {
         add(input.files);
       } else {
+        clearConfirmation();
         chosen = Array.prototype.slice.call(input.files);
         render();
       }

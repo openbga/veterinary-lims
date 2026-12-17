@@ -20,7 +20,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
-from . import choice_lists, lab_tests
+from . import calculations, choice_lists, lab_tests, titres
 from .contention import answer_contention
 from .forms import StatusFilter
 from .lab_test_forms import (
@@ -44,6 +44,7 @@ from .models import (
     Test,
     Unit,
 )
+from .official_forms import requirements
 from .permissions import KEEPER_ROLES, can_keep_catalog, require_catalog_keeper
 from .selectors import for_species
 
@@ -83,6 +84,7 @@ TEST_LABELS = {
     "turnaround": "Turnaround target",
     "pool_member_limit": "Pool member limit",
     "submitter_note": "Note for submitters",
+    "official_form": "Official paperwork",
     "species": "Offered for species",
     "specimen_types": "Specimen types accepted",
     "is_active": "Active",
@@ -91,6 +93,8 @@ COMPONENT_LABELS = {
     "name": "Name",
     "unit": "Unit",
     "decimals": "Decimal places",
+    "titre": "Titre settings",
+    "calculation": "Calculation",
     "order": "Print order",
     "is_active": "Active",
 }
@@ -145,7 +149,8 @@ class _Names:
     """What the history shows for a recorded id: a section's, species', specimen type's or
     unit's name, read once for every id the history names."""
 
-    def __init__(self, events):
+    def __init__(self, events, components=()):
+        self.codes = {component.pk: component.code for component in components}
         wanted = {"section": set(), "species": set(), "specimen_types": set(), "unit": set()}
         for event in events:
             for state in (event.before or {}, event.after or {}):
@@ -163,8 +168,14 @@ class _Names:
         }
 
     def shown(self, name, value):
+        if name == "official_form":
+            return requirements(value)
         if isinstance(value, bool):
             return "Yes" if value else "No"
+        if name == "titre":
+            return titres.describe(value)
+        if name == "calculation":
+            return calculations.describe(value, self.codes) or "Manual entry"
         if name in self.records:
             records = self.records[name]
             if isinstance(value, list):
@@ -232,7 +243,7 @@ def _test_history(test, components):
     def labels(event):
         return COMPONENT_LABELS if event.object_type == "catalog.component" else TEST_LABELS
 
-    return _entries(events, labels, title)
+    return _entries(events, labels, title, names_for=lambda rows: _Names(rows, components))
 
 
 def _list_history(choice_list, values):
@@ -324,15 +335,20 @@ def test_detail(request, pk):
         roles = menu_reading(request, reader)
         test = get_object_or_404(Test.objects.select_related("section", "current_revision"), pk=pk)
         components = list(
-            test.components.select_related("unit", "choice_list").order_by(
-                "-is_active", "order", "code", "pk"
-            )
+            test.components.select_related(
+                "unit", "choice_list", "amount_list", "identification_list"
+            ).order_by("-is_active", "order", "code", "pk")
         )
+        codes = {component.pk: component.code for component in components}
+        for component in components:
+            component.titre_label = titres.describe(component.titre)
+            component.calculation_label = calculations.describe(component.calculation, codes)
         revisions = list(test.revisions.select_related("created_by").order_by("-number"))
         context = {
             "page_title": test.name,
             "list_url": reverse("catalog:test-list", query=return_list_params(request, TestFilter)),
             "test": test,
+            "official": requirements(test.official_form),
             "species": list(test.species.order_by("common_name")),
             "specimen_types": list(test.specimen_types.order_by("name")),
             "components": components,
@@ -358,9 +374,15 @@ def test_revision(request, pk, number):
         if revision is None:
             raise Http404("No such revision.")
         frozen = revision.content["test"]
+        codes = {line["id"]: line["code"] for line in revision.content["components"]}
         kinds = dict(ResultKind.choices)
         lines = [
-            {**line, "kind_label": kinds.get(line["kind"], line["kind"])}
+            {
+                **line,
+                "kind_label": kinds.get(line["kind"], line["kind"]),
+                "titre_label": titres.describe(line.get("titre")),
+                "calculation_label": calculations.describe(line.get("calculation"), codes),
+            }
             for line in revision.content["components"]
         ]
         context = {
@@ -368,6 +390,7 @@ def test_revision(request, pk, number):
             "test": test,
             "revision": revision,
             "frozen": frozen,
+            "official": requirements(revision.official_form),
             "lines": lines,
             "in_force": test.current_revision_id == revision.pk,
             "revision_label": f"Revision {revision.number}",
@@ -554,7 +577,13 @@ def choice_list_detail(request, pk):
         choice_list = get_object_or_404(ChoiceList, pk=pk)
         values = list(choice_list.values.order_by("-is_active", "order", "code", "pk"))
         components = list(
-            choice_list.components.select_related("test").order_by("test__name", "order", "pk")
+            Component.objects.filter(
+                Q(choice_list=choice_list)
+                | Q(amount_list=choice_list)
+                | Q(identification_list=choice_list)
+            )
+            .select_related("test")
+            .order_by("test__name", "order", "pk")
         )
         context = {
             "page_title": choice_list.name,

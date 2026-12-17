@@ -34,6 +34,7 @@
   "good_to_know": [
     "Client services staff, Technologists, Laboratory supervisors and Administrators can use this form.",
     "Changes to the group apply to future receipts. Earlier accessions keep the group and premises details recorded when they were received.",
+    "If an active group of this organization already has the name at this premises, the form names it. Use that group, or tick [[This is a different group: save anyway]] and save again.",
     "Record the numbers in the group, affected and dead on each accession. Those counts can differ from one submission to the next.",
     "If someone else saved a change while the form was open, reload the group and compare the current details before making your change."
   ],
@@ -72,6 +73,27 @@
       ]
     },
     {
+      "title": "Same-named groups",
+      "items": [
+        {
+          "label": "Check group",
+          "description": "Shown instead of saving when another active group of the same client organization at the same premises has the same name. It says: “This organization already has an active group with this name at this premises”, followed by each such group’s number and name, linked to its page, and “Use that group on submissions. If this is a different group, tick the box at the end of the form and save again.” Everything you typed stays in the form."
+        },
+        {
+          "label": "How names are compared",
+          "description": "Letter case, spaces before or after the name and repeated spaces between words are ignored, so Ivy herd and IVY HERD match. Punctuation and other characters count, so Ivy-herd and Ivyherd do not. Inactive groups, other premises and other organizations are not compared."
+        },
+        {
+          "label": "When it is checked",
+          "description": "On Create group, and on an edit that gives the group another name (apart from letter case and spacing), moves it to another premises or makes it active again. Other edits and deactivating a group are saved without the check."
+        },
+        {
+          "label": "This is a different group: save anyway",
+          "description": "Appears, cleared, at the end of the form with the notice. Tick it and save again to keep both groups. If a group with the name is added or one listed changes before you save, the notice is shown again with the current groups and the box cleared, and nothing is saved. The saved group’s history names the groups it was confirmed as different from."
+        }
+      ]
+    },
+    {
       "title": "Change record and actions",
       "items": [
         {
@@ -97,6 +119,7 @@
     "animals/record_urls.py",
     "animals/group_views.py",
     "animals/group_forms.py",
+    "animals/forms.py",
     "animals/groups.py",
     "animals/group_selectors.py",
     "animals/group_lookups.py",

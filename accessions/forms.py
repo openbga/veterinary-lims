@@ -13,8 +13,10 @@ from django.utils import timezone
 from animals.forms import AnimalForm, offer_confirmation
 from clients.models import Client, ClientContact, ClientSite
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StaffChoiceField, StyledForm
+from core.lists import ScopedFilters
 from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
+from .add_ons import final_released
 from .group_forms import GROUP_FIELDS, add_counts, add_group_choice, clean_group, extract_group
 from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
 from .registry import Registry
@@ -326,6 +328,9 @@ class AccessionDetailsForm(GroupedForm, StyledForm, forms.ModelForm):
         }
         help_texts = {
             "submitter_site": "The submitting organization's site it came from, when named.",
+            "owner_name": "Enter the owner's name when there is no separate owner organization. "
+            "If the submitter owns the animal and the form needs an owner, enter the submitter's "
+            "name as printed on the form. This name stays out of the change history.",
             "veterinarian": "A contact of the submitting organization.",
             "bill_to": "The submitting organization unless changed.",
             "collection_premises": "The farm, ranch or premises where the specimens were "
@@ -563,7 +568,7 @@ class CorrectForm(AccessionDetailsForm):
         stored = self.instance
         self.group_subject = stored.subjects.filter(kind="group").first()
         if self.group_subject:
-            add_counts(self, self.group_subject, locked=stored.is_reported)
+            add_counts(self, self.group_subject, locked=final_released(stored))
             # Show the same name and numbers as the group receipt even after a site rename.
             saved = self.group_subject.group_snapshot["premises"]
             site = copy(stored.collection_premises)
@@ -746,6 +751,9 @@ def quiet_formset(formset):
     return formset
 
 
+SCOPED_LIST_FILTERS = ScopedFilters()
+
+
 class AccessionFilter(SearchFilter):
     date_ranges = ("received",)
 
@@ -776,10 +784,10 @@ class AccessionFilter(SearchFilter):
     received_from = forms.DateField(required=False, label="Received from", widget=DATE)
     received_to = forms.DateField(required=False, label="Received to", widget=DATE)
 
-    def __init__(self, *args, **kwargs):
-        # The later apps' filters as the installed ones registered them (accessions.registry),
-        # before the form copies and styles its fields.
-        self.base_fields = LIST_FILTERS.form_fields(type(self).base_fields)
+    def __init__(self, *args, actor=None, requested=None, **kwargs):
+        # The later apps' installed filters, before the form copies and styles its fields.
+        installed = LIST_FILTERS.form_fields(type(self).base_fields)
+        self.base_fields = SCOPED_LIST_FILTERS.form_fields(actor, installed, requested)
         super().__init__(*args, **kwargs)
 
 

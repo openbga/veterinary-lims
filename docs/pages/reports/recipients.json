@@ -1,0 +1,135 @@
+{
+  "id": "reports-recipients",
+  "routes": [
+    "reports:recipients"
+  ],
+  "title": "Report recipients",
+  "purpose": "Choose who else receives reports for this accession.",
+  "summary": "Choose who else receives reports for this accession. See the recipients of each released version and record mail or fax after you send it.",
+  "tasks": [
+    {
+      "title": "Name an additional recipient",
+      "steps": [
+        "Check the accession number and submitting organization.",
+        "Select [[Add recipient]]. Choose the organization, any site or contact and a delivery method."
+      ]
+    },
+    {
+      "title": "Correct a destination or stop sharing",
+      "steps": [
+        "Find the exact organization, site, contact and method in [[Additional recipients]].",
+        "Open [[Recipient actions]]. Choose [[Replace recipient]] to change the instructions or [[Revoke recipient]] to stop them.",
+        "Give a reason. Check other entries for the same organization if all sharing should stop."
+      ]
+    },
+    {
+      "title": "Record a mailing or fax",
+      "steps": [
+        "Find the report number and destination under [[Delivery record]]. Check the report and send it outside the application.",
+        "Select [[Record delivery]] on that copy. Confirm only a copy you sent yourself."
+      ]
+    },
+    {
+      "title": "Find outstanding copies on other accessions",
+      "steps": [
+        "Select [[Report deliveries]]. Use [[Show]] to choose [[Mail and fax not recorded]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The submitter keeps its usual access. Additional recipients start with the next release. Changing this list alone does not issue a report.",
+    "Replacing or revoking a recipient immediately ends access through that entry, even for previous versions. Copies already sent or downloaded cannot be recalled.",
+    "An [[Unavailable]] recipient gets no copy of the next release. Check the organization, site and contact. Do not send a copy marked unavailable.",
+    "A cancelled accession keeps its history. You cannot add, replace or revoke recipients on it."
+  ],
+  "sections": [
+    {
+      "title": "Current instructions",
+      "items": [
+        {
+          "label": "Additional recipients",
+          "description": "Each row applies one method to the organization and optional site and contact shown. Open the organization by its name. Codes or record numbers distinguish people and places with similar names. A dash means no selection."
+        },
+        {
+          "label": "Add recipient",
+          "description": "Opens the form for future releases. With no additional recipients the submitter keeps its usual access."
+        },
+        {
+          "label": "Recipient actions",
+          "description": "Replace recipient stops the old entry and starts a new one. Revoke recipient stops the entry without replacing it. Both require a reason."
+        },
+        {
+          "label": "History",
+          "description": "Shows additions, replacements and revocations, who made each change and when, and the reasons for replacements and revocations."
+        }
+      ]
+    },
+    {
+      "title": "Delivery record",
+      "items": [
+        {
+          "label": "Report",
+          "description": "Each row identifies a single copy by report number and kind. Select the number to open the exact version. The newest versions come first. Before the first additional copy is released this table is empty."
+        },
+        {
+          "label": "Recipient, Method, Destination",
+          "description": "The names at release, stable record numbers and the method for this copy. Mail and fax keep the original destination. A portal copy has no mailing address or fax number."
+        },
+        {
+          "label": "Shared in portal",
+          "description": "This version was shared with the named recipient. A reader still needs access. This status does not confirm a download."
+        },
+        {
+          "label": "Not recorded",
+          "description": "No one has recorded sending the copy. Check with colleagues before sending to avoid a duplicate."
+        },
+        {
+          "label": "Record delivery",
+          "description": "Available for an outstanding, eligible mail or fax copy. The sender records the time after sending."
+        },
+        {
+          "label": "Sent",
+          "description": "Shows who sent it and when in laboratory time. This is a record of sending. It does not confirm receipt."
+        },
+        {
+          "label": "Revoked",
+          "description": "This instruction ended. Leave unsent copies unsent. You can still record a copy sent before the revocation. Deliveries already recorded keep their sender and time."
+        },
+        {
+          "label": "Unavailable",
+          "description": "Do not send. Review the organization, site and contact. Replace or revoke the instruction if needed."
+        },
+        {
+          "label": "Report deliveries",
+          "description": "Opens the list of released versions with additional copies across accessions."
+        }
+      ]
+    },
+    {
+      "title": "Who can read a portal copy",
+      "paragraphs": [
+        "Readers need active portal access to the recipient organization. Whole-organization access covers a named site. A site-limited account needs that particular active site. Without a site, readers need whole-organization access.",
+        "A named contact also requires an account linked to that active contact. The contact must serve the selected site. Each request checks the account, recipient and access again.",
+        "Only versions released with this recipient are shared. Adding the same recipient again starts with the next release. Other valid ways to read the report remain in effect."
+      ]
+    },
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Client services staff, Laboratory supervisors and Administrators. Releasing a report requires separate permission."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/urls.py",
+    "reports/delivery_views.py",
+    "reports/delivery_models.py",
+    "reports/recipients.py",
+    "clients/permissions.py",
+    "reports/tests/test_report_deliveries.py",
+    "reports/templates/reports/recipients.html",
+    "reports/deliveries.py",
+    "reports/portal.py",
+    "reports/services.py"
+  ]
+}

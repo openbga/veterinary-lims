@@ -7,14 +7,16 @@ number on the dashboard is the number of rows the list shows for the same filter
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from functools import partial
 from typing import NamedTuple
 
+from django.apps import apps
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import HttpResponseBadRequest, QueryDict
 from django.shortcuts import render
 
-from accounts.roles import ROLES
+from accounts.roles import ROLES, effective_roles
 from core.grids import GridRequest, active_filters, shown
 
 
@@ -61,6 +63,41 @@ def apply_filters(
     return queryset
 
 
+class ScopedFilters:
+    """Filters added by an installed app for staff holding specified roles."""
+
+    def __init__(self):
+        self._registered = {}
+
+    def register(self, form_class, name, field, apply, *, app, roles):
+        self._registered[name] = (field, apply, app, roles)
+        form_class.base_fields[name] = field  # keep the field in links back to the list
+
+    def keys(self):
+        return tuple(self._registered)
+
+    def form_fields(self, user, base_fields, requested=None):
+        fields = {
+            name: field for name, field in base_fields.items() if name not in self._registered
+        }
+        available = self._registered.keys()
+        if requested is not None:
+            available = available & requested
+        if user is None or not available:
+            return fields
+        roles = effective_roles(user)
+        for name, (form_field, _apply, app, readers) in self._registered.items():
+            if name in available and roles.intersection(readers) and apps.is_installed(app):
+                fields[name] = form_field
+        return fields
+
+    def refine(self, queryset, cleaned, actor):
+        for name, (_field, apply, _app, _readers) in self._registered.items():
+            if value := cleaned.get(name):
+                queryset = apply(queryset, value, actor)
+        return queryset
+
+
 @dataclass(frozen=True)
 class ListQuery:
     """One list's rows and filters, declared once for its page and for anything that counts it.
@@ -78,6 +115,7 @@ class ListQuery:
     refine: Callable | None = None
     roles: tuple = ROLES
     capability: str = ""
+    actor_form: bool = False  # the form needs the reader to offer its permitted filters
 
     def readable(self, roles, capabilities):
         """Whether a person holding `roles` (accounts.roles.effective_roles) and `capabilities`
@@ -95,15 +133,25 @@ class ListQuery:
         if not self.readable(effective_roles(user), capabilities):
             raise PermissionDenied("Your role does not permit this list.")
 
+    def form_for(self, user, *, requested=None):
+        return (
+            partial(self.form_class, actor=user, requested=requested)
+            if self.actor_form
+            else self.form_class
+        )
+
+    def refine_for(self, user):
+        return partial(self.refine, actor=user) if self.actor_form else self.refine
+
     def list_kwargs(self, user):
         """list_response's arguments for this list's rows and filters."""
         return {
             "queryset": self.rows(user),
-            "form_class": self.form_class,
+            "form_class": self.form_for(user),
             "search_fields": self.search_fields,
             "filter_fields": self.filter_fields,
             "date_fields": self.date_fields,
-            "refine": self.refine,
+            "refine": self.refine_for(user),
         }
 
     def filtered(self, user, params):
@@ -111,17 +159,29 @@ class ListQuery:
         parameters, as the list's address carries them). Raises ValueError when the filters are
         not valid: the list would show no rows, and a declaration that links to such a list is
         wrong."""
-        form = self.form_class(_as_query(params))
-        if not form.is_valid():
-            raise ValueError(f"Not valid list filters: {form.errors.as_json()}")
-        return apply_filters(
-            self.rows(user),
-            form.cleaned_data,
-            search_fields=self.search_fields,
-            filter_fields=self.filter_fields,
-            date_fields=self.date_fields,
-            refine=self.refine,
-        )
+        return self.filtered_sets(user, [params])[1][0]
+
+    def filtered_sets(self, user, filters):
+        """The accessible base rows and their subsets for several sets of list filters."""
+        forms = [
+            self.form_for(user, requested=params.keys())(_as_query(params)) for params in filters
+        ]
+        for form in forms:
+            if not form.is_valid():
+                raise ValueError(f"Not valid list filters: {form.errors.as_json()}")
+        rows = self.rows(user)
+        refinement = self.refine_for(user)
+        return rows, [
+            apply_filters(
+                rows,
+                form.cleaned_data,
+                search_fields=self.search_fields,
+                filter_fields=self.filter_fields,
+                date_fields=self.date_fields,
+                refine=refinement,
+            )
+            for form in forms
+        ]
 
 
 def _as_query(params):
@@ -141,13 +201,13 @@ class CountChip(NamedTuple):
     tone: str
 
 
-def _count_chips(request, queryset, form, chips, filtering, noun):
+def _count_chips(request, queryset, form, form_class, chips, filtering, noun):
     """Each chip's count is the rows its link shows: the same form, filters and refine applied to
     the whole list with that one filter, so a chip and its list never disagree."""
     applied = form.cleaned_data if form.is_valid() else {}
     built = []
     for chip in chips:
-        alone = form.__class__({chip.param: chip.value})
+        alone = form_class({chip.param: chip.value})
         if not alone.is_valid():  # a chip names a value its form does not offer
             raise ValueError(f"Count chip {chip.param}={chip.value} is not a filter choice.")
         built.append(
@@ -177,6 +237,7 @@ def list_response(
     title,
     inline=(),
     more=(),
+    optional_more=(),
     placeholder="",
     extra=None,
     refine=None,
@@ -202,13 +263,14 @@ def list_response(
         "date_fields": date_fields,
         "refine": refine,
     }
-    counts = _count_chips(request, queryset, form, count_chips, filtering, noun)
+    counts = _count_chips(request, queryset, form, form_class, count_chips, filtering, noun)
     if form.is_valid():
         queryset = apply_filters(queryset, form.cleaned_data, **filtering)
         shown(request, grid)  # applied with valid filters: this page size and sort may be saved
     else:
         queryset = queryset.none()
     chips = active_filters(request, form)
+    more = (*more, *(name for name in optional_more if name in form.fields))
     return render(
         request,
         template,

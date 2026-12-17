@@ -40,6 +40,7 @@ from clients.services import update_site
 from core.audit import record_event
 from core.models import AuditEvent
 
+from .migration_helpers import current_subject_columns
 from .test_views import correct_data, receive_data, receive_url
 
 PIN = demonstration_number("ZZ1234")
@@ -1298,11 +1299,19 @@ def test_an_empty_database_reverses_both_migrations_and_upgrades_again(restore):
     assert applied()[-1] == "0006_ordered_test_database_rules"
     assert not has_trigger() and not has_column()
     migrate()
-    assert applied()[-4:] == [
+    assert applied()[-12:] == [
         "0051_specimen_decided_at_index",
+        "0052_amended_reports",
         "0052_group_subjects",
+        "0053_add_on_tests",
         "0053_many_animals",
         "0054_pool_records",
+        "0057_official_forms",
+        "0058_merge_0052_amended_reports_0057_official_forms",
+        "0059_merge_0053_add_on_tests_0058_merge",
+        "0060_merge_0052_group_subjects_0059_merge",
+        "0061_merge_0053_many_animals_0060_merge",
+        "0062_merge_0054_pool_records_0061_merge",
     ]
     assert has_trigger() and has_column()
 
@@ -1338,7 +1347,8 @@ def test_the_rule_is_refused_to_be_dropped_while_an_accession_exists(restore, pl
 @pytest.mark.django_db(transaction=True)
 def test_the_column_is_refused_to_be_dropped_while_an_accession_exists(restore, receive, rex):
     migrate([AT_0020])  # an empty database: only the rule goes
-    receive(animals=[rex.pk])
+    with current_subject_columns():
+        receive(animals=[rex.pk])
     before = applied()
     with pytest.raises(DatabaseError, match=KEPT):
         migrate([BEFORE])

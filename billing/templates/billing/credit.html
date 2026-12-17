@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section="Invoices" section_url=list_url record=document.code record_url=cancel_url current=page_title %}{% endblock %}
+{% block content %}
+{% if preview.remaining %}
+  {% notice label=document.code tone="info" %}
+    <p>{{ document.payer_name }} · {{ document.payer_reference }} · Available to credit {{ document.currency }} {{ preview.remaining|floatformat:"2u" }}</p>
+    <p>Enter positive amounts for the lines to credit. Leave the others blank. Issue saves a separate numbered PDF and keeps the invoice unchanged.</p>
+  {% endnotice %}
+{% else %}
+  {% notice label="No credit available" tone="warning" blocking=True %}This invoice has no amount left to credit.{% endnotice %}
+{% endif %}
+{% if form.by_number %}
+  {% panel title="Invoice lines" heading_id="credit-lines" table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="credit-lines">
+      <thead><tr><th scope="col">Line</th><th scope="col">Accession</th><th scope="col">Available ({{ document.currency }})</th></tr></thead>
+      <tbody>{% for line in form.items.values %}<tr><th scope="row">{{ line.position }} · {{ line.description }}</th><td>{{ line.accession_number }}</td><td>{{ line.remaining|floatformat:"2u" }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  {% endpanel %}
+{% endif %}
+{% if preview.remaining %}
+  {% form_page form=form cancel_url=cancel_url submit_label="Issue credit note" keep="billing-credit" keep_id=document.pk %}{% endform_page %}
+{% else %}
+  {% form_page form=form cancel_url=cancel_url no_submit=True no_required_note=True keep="billing-credit" keep_id=document.pk %}{% endform_page %}
+{% endif %}
+{% endblock %}

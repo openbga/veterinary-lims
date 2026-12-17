@@ -9,7 +9,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 
 from animals.models import KEY_MAX, Animal, AnimalIdentifier
-from animals.vocabulary import AgeUnit, Sex, age_in_days, check_sex
+from animals.vocabulary import DAYS_PER_UNIT, AgeUnit, Sex, age_in_days, check_sex
 from jobs.locks import share_lock
 
 from .animal_records import identifier_key
@@ -156,18 +156,28 @@ def parse(text):
     return rows
 
 
+def _same_age(age, amount, unit):
+    """Whether an age typed on a row agrees with the animal's age at collection: exactly, or as
+    the whole units it has completed, as people give ages ("3 years" at 3 years and 2 months).
+    The units are the average month and year the register uses (DAYS_PER_UNIT)."""
+    if age is None:
+        return False
+    return age.days == age_in_days(amount, unit) or age.days // DAYS_PER_UNIT[unit] == amount
+
+
 def _match(row, animal, species, collected_on):
     row.animal = animal
     if animal.species_id != species.pk:
         row.errors.append("The animal is registered under another species.")
     if animal.birth_date and animal.birth_date > collected_on:
         row.errors.append("The collection date is before this animal’s date of birth.")
-    if row.name and row.name != animal.name:
+    # A list typed or exported elsewhere may change the case of a name.
+    if row.name and row.name.casefold() != animal.name.casefold():
         row.errors.append("The name differs from the animal record.")
     if row.sex and row.sex != animal.sex:
         row.errors.append("The sex differs from the animal record.")
     age = animal.age_at(collected_on)
-    if row.amount is not None and (age is None or age.days != age_in_days(row.amount, row.unit)):
+    if row.amount is not None and not _same_age(age, row.amount, row.unit):
         row.errors.append("The age differs from the animal’s age at collection.")
     row.name = animal.name
     row.sex = animal.sex

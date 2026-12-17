@@ -152,15 +152,26 @@ def seed_without_dashboards(monkeypatch):
     )
 
 
+# The rules on an order's status: the review item's (results migration 0004) and the amended
+# reports item's (reports migration 0004, which replaces the first and adds the others).
+ORDER_STATUS_TRIGGERS = (
+    "results_order_review_state",
+    "reports_review_at_insert",
+    "reports_reopen_order",
+    "reports_restore_order",
+    "reports_correction_required",
+)
+
+
 @pytest.fixture
 def without_review_rules(db):
-    """Ruled (26): tests of the accessions app's own rules that write an order's status directly
-    (reviewed among the others), written before independent review. They run without the review
-    item's rule on an order's status (results migration 0004), which now makes an order reviewed
-    only through its review and keeps it so; the test's transaction rolls the change back."""
+    """Ruled (26): accessions, turnaround and notification records tests write an order's status
+    directly (reviewed among the others), as written before independent review and amendments.
+    They run without the review and amendment rules on an order's status (ORDER_STATUS_TRIGGERS).
+    Every other table and rule stays, so later items' guards still hold; the test's transaction
+    rolls the change back."""
     from django.db import connection
 
     with connection.cursor() as cursor:
-        cursor.execute(
-            "ALTER TABLE accessions_orderedtest DISABLE TRIGGER results_order_review_state"
-        )
+        for trigger in ORDER_STATUS_TRIGGERS:
+            cursor.execute(f"ALTER TABLE accessions_orderedtest DISABLE TRIGGER {trigger}")

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Add, replace or revoke an additional recipient. Context from reports.delivery_views.recipient_form:
+accession, target when replacing or revoking, blocked, kept, destructive, form, crumbs, cancel_url and page_title.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+<p>Accession <span class="vr-id">{{ accession.number }}</span> from {{ accession.submitter.name }}.</p>
+{% if blocked %}{% notice tone="warning" label="Cannot save changes" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+{% if target %}
+  {% notice tone="warning" label="Recipient" %}
+  <p>{{ target.label }} · {{ target.get_method_display }}{% if target.destination %}<br>{{ target.destination|linebreaksbr }}{% endif %}</p>
+  {% if not blocked %}<p>Saving stops portal access and outstanding deliveries through this recipient immediately. Other recipients keep their access.</p>{% endif %}
+  {% endnotice %}
+{% endif %}
+{% if not destructive %}<p>Applies to future releases only. Mail and fax must be sent outside the application.</p>{% endif %}
+{% form_page form=form kept=kept no_submit=blocked cancel_url=cancel_url submit_label=page_title destructive=destructive %}{% endform_page %}
+{% endblock %}

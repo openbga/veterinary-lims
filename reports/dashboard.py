@@ -19,6 +19,7 @@ from core.dashboards import Figure, register
 from results.permissions import REVIEW_CAPABILITY
 
 from .apps import ReportsConfig
+from .deliveries import DELIVERIES
 from .selectors import FINAL_FILTER, LIST_FILTER, UNRELEASED, WITHOUT_FINAL
 
 narrow_deviations(
@@ -43,5 +44,26 @@ register(
         tone="info",
         status="Ready to release",
         order=125,
+    )
+)
+
+register(
+    Figure(
+        key="reports.pending_deliveries",
+        label="Mail and fax not recorded",
+        definition="Released versions with at least one mail or fax delivery still to record. "
+        "Each version counts once, even when several copies are waiting.",
+        group="now",
+        roles=("client_services",),
+        url="reports:deliveries",
+        query=DELIVERIES,
+        params={"show": "pending"},
+        oldest="released_at",
+        oldest_label="Oldest release",
+        icon="file-earmark-text",
+        unit="version",
+        tone="warning",
+        status="To record",
+        order=275,
     )
 )

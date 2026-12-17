@@ -1,0 +1,28 @@
+{% extends "layouts/portal.html" %}
+{% load ui %}
+{% block page_intro %}<p class="vr-page-intro">Select a number to download the invoice or credit note issued to your organization.</p>{% endblock %}
+{% block content %}
+{% panel title="Invoices" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter invoices" grid="portal.invoices" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="documents" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title="No matching documents" empty_title="No invoices yet" empty_body="The laboratory will list invoices and credit notes here when it issues them to your organization." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="portal.invoices" data-vr-grid-version="1" aria-label="Invoices and credit notes">
+      <thead><tr>
+        {% sort_header label="Number" asc="code" desc="-code" col="code" locked=True %}
+        <th scope="col" data-vr-col="download" data-vr-col-label="This account">This account</th>
+        <th scope="col" data-vr-col="kind" data-vr-col-label="Type">Type</th>
+        {% sort_header label="Issued" asc="issued" desc="-issued" col="issued" %}
+        {% sort_header label="Total" asc="total" desc="-total" col="total" class="text-end" %}
+      </tr></thead>
+      <tbody>
+      {% for row in page_obj %}<tr>
+        <th scope="row"><a class="vr-row-link vr-id" href="{% url 'portal_billing:pdf' row.pk %}">{{ row.code }} {% icon name="download" %}<span class="visually-hidden">Download PDF</span></a></th>
+        <td>{% if row.is_new %}{% status label="New" tone="info" plain=True %}{% else %}{% status label="Downloaded" plain=True %}{% endif %}</td>
+        <td>{{ row.get_kind_display }}{% if row.original_id %} for <span class="vr-id">{{ row.original.code }}</span>{% endif %}</td>
+        <td><time class="vr-nowrap" datetime="{{ row.issued_on|date:'Y-m-d' }}">{{ row.issued_on|date:"Y-m-d" }}</time></td>
+        <td class="text-end vr-nowrap">{{ row.currency }} {{ row.total|floatformat:"2u" }}</td>
+      </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

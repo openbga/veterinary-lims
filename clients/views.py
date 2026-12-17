@@ -20,6 +20,7 @@ from core.lists import ListQuery, list_response, return_list_params, toolbar_con
 from core.models import AuditEvent
 
 from .forms import (
+    SCOPED_LIST_FILTERS,
     ClientEditForm,
     ClientFilter,
     ClientForm,
@@ -80,10 +81,10 @@ def _history(model_label, pk, limit=None):
     return events[:limit] if limit else events
 
 
-def _refine(queryset, cleaned):
+def _refine(queryset, cleaned, *, actor):
     if cleaned.get("contacts") == "none":
         queryset = queryset.exclude(contacts__is_active=True)
-    return queryset
+    return SCOPED_LIST_FILTERS.refine(queryset, cleaned, actor)
 
 
 # The Client organizations list's rows and filters, which its dashboard figures count
@@ -94,6 +95,7 @@ CLIENT_LIST = ListQuery(
     search_fields=("name", "account_number", "email", "phone", "city"),
     filter_fields={"state": "state", "organization_type": "organization_type"},
     refine=_refine,
+    actor_form=True,
 )
 
 
@@ -111,6 +113,7 @@ def client_list(request):
         placeholder="Organization, account code, email, phone or city",
         inline=("active",),
         more=("organization_type", "state", "contacts"),
+        optional_more=SCOPED_LIST_FILTERS.keys(),
     )
 
 

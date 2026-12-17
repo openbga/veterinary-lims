@@ -168,7 +168,7 @@
         },
         {
           "label": "name",
-          "description": "Optional, up to 80 characters. For an existing animal, any name, sex or age supplied must match the register."
+          "description": "Optional, up to 80 characters. For an existing animal, any name, sex or age supplied must match the register. Upper and lower case may differ in a name."
         },
         {
           "label": "sex",
@@ -176,7 +176,7 @@
         },
         {
           "label": "age",
-          "description": "Optional age at collection in days, weeks, months or years. Use a number with up to two decimal places and the unit, such as 1.25 years. A new animal keeps this as an estimate."
+          "description": "Optional age at collection in days, weeks, months or years, such as 1.25 years. An existing animal matches its exact age or its completed units: 3 years from 3 years 2 months. A new animal keeps it as an estimate."
         }
       ]
     },

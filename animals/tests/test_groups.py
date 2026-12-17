@@ -1,13 +1,15 @@
 """Group history, ownership, eligibility and competing changes on PostgreSQL."""
 
 import pytest
+from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 
 from animals.group_selectors import offered_groups
-from animals.groups import create_group, update_group
+from animals.groups import CONFIRMATION_SALT, DuplicateGroup, create_group, update_group
 from animals.models import AnimalGroup, GroupKind, GroupNumberCounter
+from animals.services import CONFIRMATION_SALT as IDENTIFIER_SALT
 from animals.services import update_species
 from animals.tests.test_review_animal_concurrency import after_pending_change
 from clients.models import Client, ClientSite
@@ -236,3 +238,160 @@ def test_group_upgrade_and_refused_reversal(values):
     finally:
         executor = MigrationExecutor(connection)
         executor.migrate(executor.loader.graph.leaf_nodes())
+
+
+# --- Same-named groups at one premises -----------------------------------------------------------
+
+
+def confirmed(call, **values):
+    """Run `call`; when it finds a same-named group, confirm the notice it issued and run it
+    again, as a person ticking "save anyway" does."""
+    try:
+        return call(**values)
+    except DuplicateGroup as notice:
+        return call(**values, confirm_duplicates=True, confirmation=notice.confirmation)
+
+
+@pytest.mark.parametrize(
+    "name", ["West house", "west HOUSE", "  West   house ", "WEST\u00a0HOUSE", "Ｗｅｓｔ house"]
+)
+def test_same_name_at_the_same_premises_asks_and_saves_when_confirmed(values, keeper, name):
+    first = create_group(**values)
+    with pytest.raises(DuplicateGroup) as notice:
+        create_group(**(values | {"name": name}))
+    assert notice.value.holders == [first] and first.number in str(notice.value)
+    assert AnimalGroup.objects.count() == 1 and GroupNumberCounter.objects.get().last == 1
+    assert AuditEvent.objects.count() == 1
+    second = create_group(
+        **(values | {"name": name}),
+        confirm_duplicates=True,
+        confirmation=notice.value.confirmation,
+    )
+    assert second.number == "GR-000002" and second.name == name.strip()
+    event = AuditEvent.objects.get(action="animal_group.created", object_id=str(second.pk))
+    assert event.actor == keeper and event.after["confirmed_duplicate_of"] == [first.number]
+    created = AuditEvent.objects.get(action="animal_group.created", object_id=str(first.pk))
+    assert "confirmed_duplicate_of" not in created.after
+
+
+def test_other_premises_client_name_or_an_inactive_group_does_not_match(values, clinic, keeper):
+    first = create_group(**values)
+    moved = ClientSite.objects.create(client=clinic, kind="premises", name="Green Brook")
+    other = Client.objects.create(name="Other Example Farm")
+    away = ClientSite.objects.create(client=other, kind="premises", name="Blue Meadow")
+    saved = [
+        create_group(**(values | {"premises_id": moved.pk})),
+        create_group(**(values | {"client_id": other.pk, "premises_id": away.pk})),
+        # Punctuation and the spaces between words still count.
+        create_group(**(values | {"name": "West-house"})),
+        create_group(**(values | {"name": "Westhouse"})),
+    ]
+    edit(first, is_active=False)
+    saved.append(create_group(**values))
+    assert len(saved) == 5 and AnimalGroup.objects.count() == 6
+    assert not AuditEvent.objects.filter(after__has_key="confirmed_duplicate_of").exists()
+
+
+@pytest.mark.parametrize("change", ["rename", "move", "reactivate"])
+def test_rename_move_and_reactivation_ask_and_save_when_confirmed(values, clinic, change):
+    moved = ClientSite.objects.create(client=clinic, kind="premises", name="Green Brook")
+    first = create_group(**values)
+    if change == "rename":
+        subject = create_group(**(values | {"name": "East house"}))
+        holder, changes = first, {"name": " west  HOUSE "}
+    elif change == "move":
+        subject = create_group(**(values | {"premises_id": moved.pk}))
+        holder, changes = first, {"premises_id": first.premises_id}
+    else:
+        subject = edit(first, is_active=False)
+        holder, changes = create_group(**values), {"is_active": True}
+    with pytest.raises(DuplicateGroup) as notice:
+        edit(subject, **changes)
+    assert notice.value.holders == [holder]
+    stored = AnimalGroup.objects.get(pk=subject.pk)
+    assert (stored.revision, stored.name, stored.premises_id, stored.is_active) == (
+        subject.revision,
+        subject.name,
+        subject.premises_id,
+        subject.is_active,
+    )
+    saved = edit(
+        subject, **changes, confirm_duplicates=True, confirmation=notice.value.confirmation
+    )
+    assert saved.revision == subject.revision + 1
+    event = AuditEvent.objects.filter(action="animal_group.updated").latest("pk")
+    assert event.after["confirmed_duplicate_of"] == [holder.number]
+    assert "confirmed_duplicate_of" not in event.before
+    # Its name (apart from letter case and spacing) and premises stay: not asked again.
+    kept = edit(saved, kind="pen", name=saved.name.upper(), production_class="Pullets")
+    assert "confirmed_duplicate_of" not in AuditEvent.objects.latest("pk").after
+    assert not edit(kept, is_active=False).is_active
+
+
+def test_a_group_with_the_name_added_after_the_notice_asks_again(values, make_user, keeper):
+    first = create_group(**values)
+    with pytest.raises(DuplicateGroup) as shown:
+        create_group(**values)
+    other = confirmed(create_group, **values)
+    with pytest.raises(DuplicateGroup) as again:
+        create_group(**values, confirm_duplicates=True, confirmation=shown.value.confirmation)
+    assert again.value.holders == [first, other]
+    assert again.value.confirmation != shown.value.confirmation
+    assert AnimalGroup.objects.count() == 2
+    colleague = make_user("colleague", "client_services")
+    facts = signing.loads(again.value.confirmation, salt=CONFIRMATION_SALT)
+    for actor, token in (
+        (colleague, again.value.confirmation),  # another account's notice
+        (keeper, "forged"),
+        (keeper, ""),
+        # The same facts signed as an identifier's confirmation.
+        (keeper, signing.dumps(facts, salt=IDENTIFIER_SALT)),
+    ):
+        with pytest.raises(DuplicateGroup):
+            create_group(**(values | {"actor": actor}), confirm_duplicates=True, confirmation=token)
+    with pytest.raises(ValidationError, match="true or false"):
+        create_group(**values, confirm_duplicates="yes", confirmation=again.value.confirmation)
+    third = create_group(**values, confirm_duplicates=True, confirmation=again.value.confirmation)
+    event = AuditEvent.objects.get(action="animal_group.created", object_id=str(third.pk))
+    assert event.after["confirmed_duplicate_of"] == [first.number, other.number]
+
+
+@pytest.mark.parametrize("role", ["billing", "pathologist", "portal", "none"])
+def test_refused_roles_are_refused_before_the_name_is_compared(values, make_user, clinic, role):
+    create_group(**values)
+    east = create_group(**(values | {"name": "East house"}))
+    with pytest.raises(DuplicateGroup) as notice:
+        create_group(**values)
+    actor = (
+        make_user("portal", client=clinic)
+        if role == "portal"
+        else make_user(role, role)
+        if role != "none"
+        else make_user("none", is_superuser=True)
+    )
+    for confirm in ({}, {"confirm_duplicates": True, "confirmation": notice.value.confirmation}):
+        with pytest.raises(PermissionDenied):
+            create_group(**(values | {"actor": actor}), **confirm)
+        with pytest.raises(PermissionDenied):
+            edit(east, actor=actor, name="West house", **confirm)
+    assert AnimalGroup.objects.count() == 2 and AuditEvent.objects.count() == 2
+    assert AnimalGroup.objects.get(pk=east.pk).name == "East house"
+
+
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("change", ["create", "rename"])
+def test_concurrent_same_name_waits_and_asks(values, change):
+    other = create_group(**(values | {"name": "East house"})) if change == "rename" else None
+
+    def save():
+        if other is None:
+            return create_group(**values)
+        return edit(other, name="West house")
+
+    with pytest.raises(DuplicateGroup) as notice:
+        after_pending_change(lambda: create_group(**(values | {"name": "WEST HOUSE"})), save)
+    (holder,) = notice.value.holders
+    assert holder.name == "WEST HOUSE"
+    assert AnimalGroup.objects.filter(name__iexact="west house").count() == 1
+    if other is not None:
+        assert AnimalGroup.objects.get(pk=other.pk).name == "East house"
