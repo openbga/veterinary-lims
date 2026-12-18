@@ -213,3 +213,41 @@ def test_a_closed_order_cannot_be_placed(tech, sup, order, panel):
         add_to(tech, run, [order])
     with pytest.raises(IntegrityError), transaction.atomic():
         Position.objects.create(run=run, number=1, order=order, added_by=tech)
+
+
+def test_gathering_leaves_out_orders_sent_to_a_referral_laboratory(cs, sup, tech, order, panel):
+    from referrals.services import order_state, refer_order, save_laboratory
+
+    lab = save_laboratory(actor=sup, code="EXAMPLE", name="Example Reference Lab", deadline_days=5)
+    held = OrderedTest.objects.select_related("accession", "specimen").get(pk=order.pk)
+    refer_order(
+        actor=cs,
+        order_id=order.pk,
+        shown=order_state(held),
+        laboratory_id=lab.pk,
+        laboratory_revision=lab.revision,
+    )
+    assert current(new_run(tech, panel)) == []
+
+
+def test_gathering_skips_an_order_taken_meanwhile(tech, order, more_orders, panel, monkeypatch):
+    """Two people gathering at once: the second run takes what is still free, not an error."""
+    from runs import services
+
+    other = more_orders(1)[0]
+    first = new_run(tech, panel, gather=False)
+    real = services.eligible_orders
+    calls = []
+
+    def stale_then_real(test_id):
+        calls.append(test_id)
+        if len(calls) == 1:
+            # The unlocked reading sees both orders; the first run then takes `order`.
+            seen = list(real(test_id).values_list("pk", flat=True))
+            add_to(tech, first, [order])
+            return OrderedTest.objects.filter(pk__in=seen).order_by("pk")
+        return real(test_id)
+
+    monkeypatch.setattr(services, "eligible_orders", stale_then_real)
+    second = new_run(tech, panel)
+    assert current(second) == [(1, other.pk, "")]

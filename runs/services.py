@@ -132,8 +132,9 @@ def _free_numbers(run):
     return [n for n in range(1, capacity(run.layout) + 1) if n not in used]
 
 
-def _locked_orders(test_id, order_ids):
-    """The orders chosen, held, in queue order; each one must still be eligible."""
+def _locked_orders(test_id, order_ids, *, gathering=False):
+    """The orders chosen, held, in queue order; each one must still be eligible. When
+    `gathering`, those taken meanwhile (another run, a cancellation) are left out instead."""
     if not isinstance(order_ids, (list, tuple, set, frozenset)) or not order_ids:
         raise ValidationError({"orders": "Choose at least one order."})
     ids = sorted({_key(pk, "orders") for pk in order_ids})
@@ -143,7 +144,7 @@ def _locked_orders(test_id, order_ids):
     share_lock(Accession, accessions)
     share_lock(OrderedTest, ids)
     found = list(eligible_orders(test_id).filter(pk__in=ids))
-    if len(found) != len(ids):
+    if len(found) != len(ids) and not gathering:
         raise ValidationError(TAKEN)
     return found
 
@@ -198,7 +199,7 @@ def create_run(
         if order_ids:
             raise ValidationError("Gather the open orders or choose them, not both.")
         candidates = list(eligible_orders(test.pk).values_list("pk", flat=True)[: capacity(layout)])
-        orders = _locked_orders(test.pk, candidates) if candidates else []
+        orders = _locked_orders(test.pk, candidates, gathering=True) if candidates else []
     else:
         orders = _locked_orders(test.pk, order_ids) if order_ids else []
     if len(orders) > capacity(layout):

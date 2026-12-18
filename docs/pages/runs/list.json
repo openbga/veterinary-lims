@@ -49,7 +49,7 @@
       "items": [
         {
           "label": "Run",
-          "description": "The run number, RUN, the two-digit year of set-up and a sequence that starts again each year, such as RUN-26-0001. Numbers are never reused."
+          "description": "The run number: RUN, the two-digit year the run was set up in the LIMS and a sequence that starts again each year, such as RUN-26-0001. Numbers are never reused."
         },
         {
           "label": "Test",

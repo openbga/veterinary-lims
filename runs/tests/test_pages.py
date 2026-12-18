@@ -9,6 +9,7 @@ from django.urls import reverse
 from catalog.revisions import revision_components
 from core.models import AccessRecord
 from results.models import Result
+from results.tests.test_calculations import calculated  # noqa: F401  the fixture
 from runs.models import Layout, Position, Run
 
 from .conftest import add_ctrl, new_run
@@ -141,3 +142,46 @@ def test_the_run_sheet_downloads_as_csv_and_pdf(client, make_user, tech, order, 
     pdf = client.get(reverse("runs:sheet-pdf", args=[run.pk]))
     assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
     assert AccessRecord.objects.filter(object_id=str(run.pk), kind="file").count() == 2
+
+
+def test_a_portal_account_reads_no_run(client, make_user, clinic, tech, order, panel):
+    run = new_run(tech, panel)
+    portal = make_user("portal", client=clinic)
+    client.force_login(portal)
+    for name, args in (
+        ("runs:list", []),
+        ("runs:detail", [run.pk]),
+        ("runs:sheet-csv", [run.pk]),
+        ("runs:sheet-pdf", [run.pk]),
+        ("runs:create", []),
+    ):
+        assert client.get(reverse(name, args=args)).status_code in (403, 404), name
+
+
+def test_calculated_lines_are_not_offered_on_the_run(client, tech, calculated):  # noqa: F811
+    run = new_run(tech, calculated.test)
+    client.force_login(tech)
+    page = client.get(reverse("runs:detail", args=[run.pk]))
+    assert {c[1].code for c in page.context["columns"]} == {"A", "B"}
+    ratio = line(calculated, "R")
+    url = reverse("runs:enter", args=[run.pk, calculated.test_revision_id, ratio.component_id])
+    assert client.get(url).status_code == 404
+
+
+def test_a_column_drawn_before_a_cancellation_saves_nothing(
+    client, sup, tech, order, more_orders, panel
+):
+    from accessions.tests.order_fixtures import cancel
+
+    other = more_orders(1)[0]
+    run = new_run(tech, panel)
+    client.force_login(tech)
+    alb = line(order, "ALB")
+    url = reverse("runs:enter", args=[run.pk, order.test_revision_id, alb.component_id])
+    form = client.get(url).context["form"]
+    names = list(form.names)
+    cancel(sup, other)
+    response = client.post(url, {"shown": form.initial["shown"], names[0]: "31.5"})
+    assert response.status_code == 200
+    assert "This column changed" in response.content.decode()
+    assert not Result.objects.filter(component_id=alb.component_id).exists()

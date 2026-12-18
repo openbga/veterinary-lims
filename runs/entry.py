@@ -38,10 +38,20 @@ from .selectors import places
 SALT = "runs.column"
 
 
+def enterable(component):
+    """A line typed by hand: a number, a choice or text, not one a formula works out."""
+    return component.kind in KINDS and not component.calculation
+
+
+def _open(order):
+    return order.status in OPEN_STATUSES and closure(order) is None
+
+
 @dataclass(frozen=True)
 class Cell:
     place: object  # selectors.Place
     result: Result | None
+    open: bool  # the order takes results now (_open), read once when the column is built
 
     @property
     def order(self):
@@ -59,12 +69,7 @@ class Cell:
 
     @property
     def editable(self):
-        return (
-            not self.withdrawn
-            and self.result is None
-            and self.order.status in OPEN_STATUSES
-            and closure(self.order) is None
-        )
+        return not self.withdrawn and self.result is None and self.open
 
 
 @dataclass(frozen=True)
@@ -109,11 +114,7 @@ class Column:
 def available_columns(current):
     """The lines that still have an empty cell on an open order of the run: (revision,
     component, empty cells), in the revision's print order."""
-    orders = [
-        place.order
-        for place in current
-        if place.order and place.order.status in OPEN_STATUSES and not closure(place.order)
-    ]
+    orders = [place.order for place in current if place.order and _open(place.order)]
     saved = set(
         Result.objects.filter(order_id__in=[o.pk for o in orders]).values_list(
             "order_id", "component_id"
@@ -122,7 +123,7 @@ def available_columns(current):
     found = {}
     for order in orders:
         for component in revision_components(order.test_revision):
-            if component.kind in KINDS and (order.pk, component.component_id) not in saved:
+            if enterable(component) and (order.pk, component.component_id) not in saved:
                 key = (order.test_revision_id, component.component_id)
                 revision, line, count = found.get(key, (order.test_revision, component, 0))
                 found[key] = (revision, line, count + 1)
@@ -147,7 +148,7 @@ def column(actor, run, revision_id, component_id, *, redisplay=False):
         (
             c
             for c in revision_components(revision)
-            if c.component_id == component_id and c.kind in KINDS
+            if c.component_id == component_id and enterable(c)
         ),
         None,
     )
@@ -159,7 +160,7 @@ def column(actor, run, revision_id, component_id, *, redisplay=False):
             order_id__in=[p.order.pk for p in cells_of], component_id=component_id
         )
     }
-    cells = [Cell(place, results.get(place.order.pk)) for place in cells_of]
+    cells = [Cell(place, results.get(place.order.pk), _open(place.order)) for place in cells_of]
     offered = []
     units = {}
     if component.kind == ResultKind.CHOICE:
