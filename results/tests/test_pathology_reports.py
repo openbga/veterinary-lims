@@ -17,7 +17,7 @@ from reports.tests.test_notices import local_mail  # noqa: F401
 from reports.tests.test_portal import portal_account
 from reports.tests.test_report_data_downloads import csv_rows, route
 from results.narrative import PrintMode
-from results.tests.conftest import complete, enter, grant_review, review
+from results.tests.conftest import complete, enter, review
 from results.tests.test_narrative import (
     DRAFT,
     PRIVATE,
@@ -126,13 +126,16 @@ def test_private_correction_on_a_mixed_order_requires_new_independent_approval(
     sup,
     reviewer,
     make_user,
+    make_result_user,
+    authorize_review,
     accession,
     clinic,
 ):
     reviewer.first_name, reviewer.last_name = "Rory", "Example"
     reviewer.save(update_fields=["first_name", "last_name"])
     reader = portal_account(make_user, "reader", clinic, whole=True)
-    author = grant_review(make_user("correction", "pathologist"))
+    # Granted entry and review, so that only authorship refuses this person's review.
+    author = authorize_review(make_result_user("correction", "pathologist"))
     first = approve(client, waiting, reviewer)
     original = release(reviewer, accession).version
     frozen = row_of(original)

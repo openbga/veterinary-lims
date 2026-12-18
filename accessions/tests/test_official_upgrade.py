@@ -39,8 +39,13 @@ ACCESSIONS = ("accessions", "0057_official_forms")
 CATALOG = ("catalog", "0014_official_forms")
 REPORTS = ("reports", "0012_official_forms")
 RESULT_AUDIT_ACTIONS = {
+    "casesummary.recorded",
+    "casesummary.signed",
     "ordercomment.written",
     "orderedtest.completed",
+    "orderedtest.file_added",
+    "orderedtest.file_withdrawn",
+    "orderedtest.image_changed",
     "orderedtest.results_started",
     "orderedtest.returned",
     "orderedtest.reviewed",

@@ -12,6 +12,7 @@ from django.urls import reverse
 
 from accessions.tests.order_fixtures import place
 from accessions.tests.test_order_concurrency import race
+from authorizations.tests.helpers import authorize
 from catalog.lab_tests import add_component, update_component
 from catalog.revisions import revision_components
 from catalog.services import update_unit
@@ -27,6 +28,26 @@ from results.tests.test_verify_interval_upgrade import study
 from results.tests.test_views import lines_of, post_data
 
 pytestmark = pytest.mark.django_db
+
+
+# The shared entry team holds Clinical pathology grants. This module's test belongs to serology,
+# so the people who work on it here hold that section's grants as well.
+@pytest.fixture
+def sup(sup, serology):
+    authorize(sup, sup, serology)
+    return sup
+
+
+@pytest.fixture
+def tech(tech, sup, serology):
+    authorize(sup, tech, serology)
+    return tech
+
+
+@pytest.fixture
+def reviewer(reviewer, sup, serology):
+    authorize(sup, reviewer, serology, action="review")
+    return reviewer
 
 
 @pytest.fixture
@@ -257,7 +278,7 @@ def test_output_unit_claim_and_audit_failure_roll_back_all_values(
 
 
 def test_review_history_and_release_keep_the_ordered_working(
-    calculated, tech, sup, reviewer, client
+    calculated, tech, sup, serology, reviewer, client
 ):
     ratio = calculated.test.components.get(code="R")
     changed = update_component(
@@ -278,8 +299,10 @@ def test_review_history_and_release_keep_the_ordered_working(
         assert "A = 4.96 (revision 2)" in page and "B = 8.00 (revision 1)" in page
         assert "A × B" not in page
     complete(tech, calculated)
+    # The entrant holds a review grant too, so only independence refuses the review.
+    authorize(sup, grant_review(tech), serology, action="review")
     with pytest.raises(ValidationError, match="entered or changed"):
-        review(grant_review(tech), calculated)
+        review(tech, calculated)
     client.force_login(reviewer)
     page = client.get(reverse("results:review", args=[calculated.pk])).content.decode()
     for text in ("A ÷ B", "A = 5.00 (revision 1)", "A = 4.96 (revision 2)", "New reading."):

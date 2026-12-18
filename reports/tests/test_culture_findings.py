@@ -20,7 +20,7 @@ from reports.tests.test_portal import portal_account
 from reports.tests.test_report_data_downloads import csv_rows, route
 from results.findings import NO_GROWTH, PENDING, Reference
 from results.selectors import entry_progress
-from results.tests.conftest import complete, grant_review, review
+from results.tests.conftest import complete, review
 from results.tests.test_derived_specimens import derive  # noqa: F401
 from results.tests.test_findings import example, posting, save  # noqa: F401
 
@@ -38,6 +38,7 @@ def test_reviewed_pending_then_two_supervised_amendments(
     make_user,
     other,
     site,
+    authorize_review,
 ):
     x = example
     row = save(tech, x, Reference(x.first.pk, x.amount.pk))
@@ -88,8 +89,9 @@ def test_reviewed_pending_then_two_supervised_amendments(
     complete(tech, x.order)
     with pytest.raises(ValidationError):
         release(releaser, accession)
-    with pytest.raises(ValidationError):
-        review(grant_review(tech), x.order)
+    # The entrant holds a review grant too, so only independence refuses the review.
+    with pytest.raises(ValidationError, match="entered or changed"):
+        review(authorize_review(tech), x.order)
     accepted = review(releaser, x.order).review
     with pytest.raises(ValidationError):
         release(releaser, accession, shown=old_claim)

@@ -25,7 +25,7 @@ from results.findings import GROWTH, NO_GROWTH, Reference
 from results.forms import claim_text
 from results.models import ResultRevision
 from results.services import Line, ShownClaim, save_results
-from results.tests.conftest import complete, grant_review, review
+from results.tests.conftest import complete, review
 from results.tests.test_derived_specimens import derive  # noqa: F401
 from results.tests.test_review_integrity import record_revision
 
@@ -90,7 +90,7 @@ def posting(example):
 
 
 def test_stable_references_and_reasoned_history_use_ordered_lists(
-    example, tech, sup, reviewer, client
+    example, tech, sup, reviewer, client, authorize_review
 ):
     x = example
     first = Reference(x.first.pk, x.amount.pk)
@@ -153,9 +153,10 @@ def test_stable_references_and_reasoned_history_use_ordered_lists(
         if name == "results:order":
             assert findings.PENDING in text and history[2].reason in text
     complete(tech, x.order)
+    # Each author holds a review grant too, so only independence refuses the review.
     for author in (tech, sup):
         with pytest.raises(ValidationError, match="entered or changed"):
-            review(grant_review(author), x.order)
+            review(authorize_review(author), x.order)
     client.force_login(reviewer)
     preview = client.get(reverse("results:review", args=[x.order.pk])).content.decode()
     assert x.replacement.label in preview and history[2].reason in preview
