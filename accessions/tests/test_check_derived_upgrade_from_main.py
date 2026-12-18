@@ -214,6 +214,9 @@ def counts_after_reviews(before, historical):
         "holds_hold": 0,
         "holds_heldorder": 0,
         "holds_lift": 0,
+        "authorizations_authorization": 0,
+        "authorizations_withdrawal": 0,
+        "authorizations_notice": 0,
     }
     assert before.keys().isdisjoint(added)
     return {**before, **added}

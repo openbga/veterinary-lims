@@ -82,6 +82,8 @@ DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 HOLDS = ("holds", "0001_result_holds")
+# The staff authorizations item needs the official forms' catalog (0014).
+AUTHORIZATIONS = ("authorizations", "0001_initial")
 FORMS = ("accessions", "0057_official_forms")
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
@@ -168,6 +170,9 @@ UPGRADE_TABLES = {
     "holds_hold": 0,
     "holds_heldorder": 0,
     "holds_lift": 0,
+    "authorizations_authorization": 0,
+    "authorizations_withdrawal": 0,
+    "authorizations_notice": 0,
     **EMPTY_DELIVERY_TABLES,
     **EMPTY_RECEIPT_TABLES,
     **EMPTY_RETENTION,
@@ -251,6 +256,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             REFERRALS,
             DELIVERIES,
             HOLDS,
+            AUTHORIZATIONS,
         }
         & prior
     )
@@ -389,6 +395,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             MANY_MERGE,
             POOLS,
             POOLS_MERGE,
+            # Staff authorizations sort before billing and need only the official forms' catalog.
+            AUTHORIZATIONS,
             # Billing's leaf sorts before the catalog's and needs the add-on tests item.
             JOBS,
             NOTICES,
