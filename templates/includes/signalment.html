@@ -1,0 +1,12 @@
+{% comment %}
+A subject's signalment as the accession records it, as small tags on one wrapping line under its
+name: the species first (stressed, since it picks the reference intervals), then for an animal its
+breed, sex and age at collection, and for a group its kind (Herd, Flock...). A pool, and a group,
+have no individual breed, sex or age. A breed or age that was not given is left out; an unknown sex
+reads "Sex unknown". The copy is the one made at receipt with any correction on the accession
+(accessions.models.Subject), so a later change to the animal's or group's record does not change it.
+Rendered by the {% signalment %} tag ({% load ui %}).
+Parameters:
+  subject  an accessions.models.Subject, with its species and breed read along
+Usage: {% signalment subject=order.specimen.subject %}
+{% endcomment %}<ul class="vr-signalment" aria-label="Signalment at collection"><li class="vr-signalment-species">{{ subject.species_name }}</li>{% if subject.is_group %}{% if subject.group_kind %}<li>{{ subject.group_kind }}</li>{% endif %}{% elif not subject.is_pool %}{% if subject.breed_shown %}<li>{{ subject.breed_shown }}</li>{% endif %}<li>{% if subject.sex == "unknown" %}Sex unknown{% else %}{{ subject.get_sex_display }}{% endif %}</li>{% if subject.age_text %}<li>{{ subject.age_text }}</li>{% endif %}{% endif %}</ul>
