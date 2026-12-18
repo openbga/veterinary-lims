@@ -1,0 +1,83 @@
+{
+  "id": "catalog-organism-group-detail",
+  "routes": [
+    "catalog:organism-group-detail"
+  ],
+  "title": "Organism group",
+  "purpose": "See one organism group: the identifications it covers, the breakpoints in use kept for it and its recorded changes.",
+  "summary": "One organism group: the identifications it covers, the breakpoints in use for it and what has changed. Supervisors and Administrators can edit it.",
+  "tasks": [
+    {
+      "title": "See which organisms a group covers",
+      "steps": [
+        "Read the [[Identifications]] panel. Each shows its label, code and the list it comes from."
+      ]
+    },
+    {
+      "title": "See which breakpoints use the group",
+      "steps": [
+        "Read [[Breakpoints in use]] and select a drug to open its breakpoint."
+      ]
+    },
+    {
+      "title": "Change the members or retire the group",
+      "steps": [
+        "Select [[Edit organism group]].",
+        "Change the members or clear [[Active]], write the reason and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit organism group]].",
+    "With no identifications, the group's breakpoints apply to no isolate.",
+    "Only breakpoints in use are listed. Ended ones stay on the Breakpoints list under Ended.",
+    "A retired identification stays listed here, marked retired."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Active / Retired",
+          "description": "Shown under the title with the group's code."
+        },
+        {
+          "label": "Edit organism group",
+          "description": "Opens the form to change the name, members and status. Shown to Laboratory supervisors and Administrators only."
+        }
+      ]
+    },
+    {
+      "title": "Panels",
+      "items": [
+        {
+          "label": "Identifications",
+          "description": "The group's members, each as the label, its code and the name of its list, with retired when it has been retired. With none it says No identifications yet. Its breakpoints apply to no isolate until one is added."
+        },
+        {
+          "label": "Breakpoints in use",
+          "description": "The breakpoints in use kept for this group, as drug and species with the measure, each linked to its page. With none it says No breakpoint in use is kept for this group."
+        },
+        {
+          "label": "History",
+          "description": "Group added and Group changed, oldest first, with the person, the time and the reason. A group with no recorded change says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Rules",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Its facts and history are read together. Results already saved keep the group as it was when their interpretation was worked."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/breakpoint_models.py",
+    "catalog/breakpoint_views.py",
+    "catalog/breakpoint_forms.py",
+    "catalog/breakpoints.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/organism_group_detail.html"
+  ]
+}

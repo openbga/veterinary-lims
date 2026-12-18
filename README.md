@@ -94,7 +94,8 @@ agency, an animal owner and an inactive former client, and a few animals with th
 
 ## Local development
 
-The default branch is `develop`. Use it for pull requests. Deploy from `main`.
+The default branch is `develop`. Use it for pull requests. Deploy from `main`. The public
+demo previews `develop` ([Public demonstration](docs/operations.md#public-demonstration)).
 
 Install Python 3.14, uv and PostgreSQL 17, or run PostgreSQL with the included Compose file.
 From a clone of the repository:

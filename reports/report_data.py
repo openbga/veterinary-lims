@@ -12,6 +12,7 @@ SCHEMA = "vl.report-data/1"
 AMENDMENT_SCHEMA = "vl.report-data/2"
 IMAGE_SCHEMA = "vl.report-data/5"
 CASE_SCHEMA = "vl.report-data/7"
+SUSCEPTIBILITY_SCHEMA = "vl.report-data/8"
 CSV_COLUMNS = (
     "report_number",
     "version",
@@ -50,10 +51,19 @@ def _pick(record, *fields):
 
 
 def _line(line):
-    return {
+    data = {
         **_pick(line, "code", "name", "value", "unit", "interval", "flag", "note"),
         "demo": line.get("demo", False),
     }
+    if table := line.get("susceptibility"):
+        data["susceptibility"] = {
+            **_pick(table, "isolate", "organism", "measure", "unit"),
+            "rows": [
+                _pick(row, "drug", "value", "interpretation", "breakpoint", "note")
+                for row in table["rows"]
+            ],
+        }
+    return data
 
 
 def _test(test):
@@ -159,6 +169,13 @@ def project(content, release):
         data["schema"] = IMAGE_SCHEMA
     if any("case" in test for row in data["specimens"] for test in row["tests"]):
         data["schema"] = CASE_SCHEMA
+    if any(
+        "susceptibility" in line
+        for row in data["specimens"]
+        for test in row["tests"]
+        for line in test.get("lines", ())
+    ):
+        data["schema"] = SUSCEPTIBILITY_SCHEMA
     return data
 
 
@@ -212,6 +229,25 @@ def _result_rows(data):
                     test["reviewed_by"],
                     test["reviewed_at"],
                 )
+                for row in line.get("susceptibility", {}).get("rows", ()):
+                    # One row per drug after its line: the interpretation in the flag column and
+                    # the breakpoint used, or why there is none, in the interval column.
+                    yield (
+                        *common,
+                        *specimen_cells,
+                        *test_cells,
+                        line["code"],
+                        row["drug"],
+                        row["value"],
+                        line["susceptibility"]["unit"],
+                        row["breakpoint"] or row["note"],
+                        row["interpretation"],
+                        "",
+                        "true" if line["demo"] else "false",
+                        "",
+                        test["reviewed_by"],
+                        test["reviewed_at"],
+                    )
             if summary := test.get("case", {}).get("summary"):
                 yield (
                     *common,

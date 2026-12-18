@@ -137,6 +137,10 @@
           "description": "To start a case, cancel this form and choose Record necropsy case first. Saving ordinary results first prevents adding a case to that order. On a case order this text is required. Not done is unavailable for a case. Give a reason to change saved findings. An approved result stays locked unless a supervisor reopens it for amendment."
         },
         {
+          "label": "Susceptibility drug boxes",
+          "description": "A susceptibility line shows one box per drug of the panel, labelled with the drug's name and marked retired when it has been retired since the line was saved. Give an MIC (µg/mL) or zone diameter (mm) as a number with up to 12 digits before the point and 6 after, optionally after <=, ≤, <, >=, ≥ or >. An MIC must be above 0. A drug left empty was not tested and is not reported. A line with every box empty and no Not done because is left as it is. A value that does not read is refused on its own box."
+        },
+        {
           "label": "Referral laboratory",
           "description": "Check the outside accession number and use Download returned report to read the source. Each saved line keeps the report revision used. If the report changes, check and save all earlier lines with a reason, even when the values stay the same."
         }
@@ -181,6 +185,10 @@
         {
           "label": "Critical low, Critical high",
           "description": "A number strictly past a critical limit set by the laboratory. These marks are separate from Low and High. With < or >, every possible value must be past the limit. A different unit rules out comparison. Demonstration limits are labelled."
+        },
+        {
+          "label": "Interpreting susceptibility",
+          "description": "The order must be on a culture isolate, or the save is refused: Enter a susceptibility result on an order for a culture isolate. When you save, each drug is interpreted from the isolate's identification (the culture finding on its parent specimen), the animal's species and the body site, the type of the received specimen. The result keeps a copy of the breakpoint used and the organism group. Susceptible, Intermediate, Susceptible-dose dependent and Resistant come from the breakpoint's limits; a value between the limits takes the breakpoint's category there, or none. A value with a qualifier is interpreted only when every value it allows falls in one category. With no identification, more than one identification, no breakpoint or two equal ones, the drug shows No interpretation and the reason. Saving again re-works every drug from what stands then, and needs a reason when a saved value changes. Changing the breakpoints or the identification never changes a saved result by itself. When the breakpoints or the identification have changed since the line was saved, a notice, Interpretation changes on saving, names the drugs that would read differently; saving any line of the order works them again and needs a reason. A panel whose list has no active drugs says so; give Not done because instead."
         }
       ]
     },
@@ -237,6 +245,9 @@
     "static/js/narrative.js",
     "results/case_selectors.py",
     "results/cases.py",
+    "results/susceptibility.py",
+    "catalog/breakpoints.py",
+    "results/templates/results/_susceptibility.html",
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
     "accessions/templates/accessions/_pool_members.html",

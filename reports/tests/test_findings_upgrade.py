@@ -31,6 +31,7 @@ AFTER = [
     ("catalog", "0018_merge_0012_culture_lists_0017_merge"),
     ("catalog", "0013_narrative"),
     ("catalog", "0019_merge_0013_narrative_0018_merge"),
+    ("catalog", "0020_susceptibility"),
     ("results", "0008_culture_findings"),
     ("results", "0009_narrative"),
     ("results", "0010_order_images"),
@@ -38,15 +39,19 @@ AFTER = [
     ("reports", "0007_narrative"),
     ("reports", "0008_order_images"),
     ("referrals", "0001_referral_laboratories"),
+    ("results", "0011_necropsy_cases"),
+    ("results", "0013_susceptibility"),
     ("reports", "0016_merge_0006_culture_findings_0015_merge"),
     ("reports", "0017_merge_0007_narrative_0016_merge"),
     ("reports", "0018_merge_0008_order_images_0017_merge"),
-    ("results", "0011_necropsy_cases"),
     ("reports", "0009_necropsy_cases"),
     ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),
+    ("reports", "0022_susceptibility"),
     ("reports", "0020_merge_0006_report_recipients_0019_merge"),
     ("reports", "0021_group_count_corrections"),
+    ("reports", "0023_merge_0021_group_count_corrections_0022_susceptibility"),
     ("results", "0012_pathology_assignments"),
+    ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility"),
 ]
 
 

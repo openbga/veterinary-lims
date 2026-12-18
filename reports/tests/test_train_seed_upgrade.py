@@ -100,7 +100,9 @@ CULTURE_FINDINGS = ("results", "0008_culture_findings")
 RESULTS_NARRATIVE = ("results", "0009_narrative")
 RESULTS_IMAGES = ("results", "0010_order_images")
 RESULTS_CASES = ("results", "0011_necropsy_cases")
-RESULTS_LEAF = ("results", "0012_pathology_assignments")
+RESULTS_ASSIGNMENTS = ("results", "0012_pathology_assignments")
+RESULTS_SUSCEPTIBILITY = ("results", "0013_susceptibility")
+RESULTS_LEAF = ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility")
 REPORT_TABLES = ("reports", "0001_reports")
 REPORT_RULES = ("reports", "0002_report_rules")
 REPORT_NOTICES = ("reports", "0003_report_notices")
@@ -116,6 +118,7 @@ CRITICAL_MERGE = ("catalog", "0017_merge_0011_critical_limits_0016_merge")
 CULTURE_MERGE = ("catalog", "0018_merge_0012_culture_lists_0017_merge")
 NARRATIVE_SETTINGS = ("catalog", "0013_narrative")
 CATALOG_LEAF = ("catalog", "0019_merge_0013_narrative_0018_merge")
+CATALOG_SUSCEPTIBILITY = ("catalog", "0020_susceptibility")
 REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
@@ -136,6 +139,12 @@ IMAGES_MERGE = ("reports", "0018_merge_0008_order_images_0017_merge")
 # The necropsy cases item adds reports 0009; another empty merge (0019) joins it to 0018.
 REPORT_CASES = ("reports", "0009_necropsy_cases")
 CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
+REPORT_SUSCEPTIBILITY = ("reports", "0022_susceptibility")
+# An empty merge joins it to the group count corrections (reports 0021).
+REPORT_SUSCEPTIBILITY_MERGE = (
+    "reports",
+    "0023_merge_0021_group_count_corrections_0022_susceptibility",
+)
 # The report recipients item adds reports 0006 after the add-on tests; another empty merge (0020)
 # joins it to 0019.
 DELIVERIES = ("reports", "0006_report_recipients")
@@ -240,6 +249,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         RESULTS_NARRATIVE,
         RESULTS_IMAGES,
         RESULTS_CASES,
+        RESULTS_SUSCEPTIBILITY,
+        RESULTS_ASSIGNMENTS,
         RESULTS_LEAF,
         CATALOG_FORMS,
         CATALOG,
@@ -252,6 +263,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         CULTURE_MERGE,
         NARRATIVE_SETTINGS,
         CATALOG_LEAF,
+        CATALOG_SUSCEPTIBILITY,
         REPORT_TABLES,
         REPORT_RULES,
         REPORT_NOTICES,
@@ -270,9 +282,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         IMAGES_MERGE,
         REPORT_CASES,
         CASES_MERGE,
+        REPORT_SUSCEPTIBILITY,
         DELIVERIES,
         DELIVERIES_MERGE,
         GROUP_COUNTS,
+        REPORT_SUSCEPTIBILITY_MERGE,
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
@@ -367,6 +381,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             RESULTS_NARRATIVE,
             RESULTS_IMAGES,
             RESULTS_CASES,
+            RESULTS_SUSCEPTIBILITY,
+            RESULTS_ASSIGNMENTS,
             RESULTS_LEAF,
         ],
         [
@@ -381,6 +397,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             CULTURE_MERGE,
             NARRATIVE_SETTINGS,
             CATALOG_LEAF,
+            CATALOG_SUSCEPTIBILITY,
         ],
         [
             REPORT_RULES,
@@ -400,9 +417,11 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             IMAGES_MERGE,
             REPORT_CASES,
             CASES_MERGE,
+            REPORT_SUSCEPTIBILITY,
             DELIVERIES,
             DELIVERIES_MERGE,
             GROUP_COUNTS,
+            REPORT_SUSCEPTIBILITY_MERGE,
         ],
         [NOTICE_JOBS],
         [REFERRALS],
@@ -529,8 +548,10 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         NARRATIVE_MERGE,
         IMAGES_MERGE,
         CASES_MERGE,
+        REPORT_SUSCEPTIBILITY,
         DELIVERIES_MERGE,
         GROUP_COUNTS,
+        REPORT_SUSCEPTIBILITY_MERGE,
     }
     reports_first = {
         REPORT_AMEND,
@@ -540,7 +561,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         REPORT_NARRATIVE,
         REPORT_IMAGES,
         REPORT_CASES,
-        RESULTS_LEAF,  # the pathology assignments follow the necropsy cases rule
+        RESULTS_ASSIGNMENTS,  # the pathology assignments follow the necropsy cases rule
+        RESULTS_LEAF,  # and the merge with susceptibility follows them
         REFERRALS,  # the referrals item extends the report rules, with no referral recorded
         BILLING,  # the price lists item, with no charge recorded
         INVOICES,  # and the invoices item, with no invoice issued
@@ -689,6 +711,8 @@ def test_reseed_and_reset_keep_all_example_specimens_marked_and_dates_in_the_pas
 
 def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
     _migrate(RESULTS_CASES)
+    # Susceptibility (results 0013) follows necropsy cases on its own branch: keep it applied.
+    _migrate(RESULTS_SUSCEPTIBILITY)
     tables = {model._meta.db_table for model in (CaseAssignment, PreliminaryReportDeadline)}
     assert tables.isdisjoint(connection.introspection.table_names())
     assert RESULTS_CASES in _applied() and CASES_MERGE in _applied()
@@ -702,6 +726,7 @@ def test_demo_before_assignment_keeps_all_work_until_a_fresh_reset():
     assert all(before.values())
 
     _migrate(RESULTS_LEAF)
+    _migrate(REPORT_SUSCEPTIBILITY_MERGE)
     assert tables <= set(connection.introspection.table_names())
     assert rows(*models) == before
     _seed()
@@ -732,6 +757,7 @@ BEFORE_INPUTS = (
         CULTURE_MERGE,
         NARRATIVE_SETTINGS,
         CATALOG_LEAF,
+        CATALOG_SUSCEPTIBILITY,
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
         RESULTS_IMAGES,
@@ -740,17 +766,21 @@ BEFORE_INPUTS = (
         REPORT_NARRATIVE,
         REPORT_IMAGES,
         REFERRALS,
+        RESULTS_CASES,
+        RESULTS_SUSCEPTIBILITY,
         REPORTS_LEAF,
         ADD_ONS_MERGE,
         FINDINGS_MERGE,
         NARRATIVE_MERGE,
         IMAGES_MERGE,
-        RESULTS_CASES,
         REPORT_CASES,
         CASES_MERGE,
+        REPORT_SUSCEPTIBILITY,
         DELIVERIES,
         DELIVERIES_MERGE,
         GROUP_COUNTS,
+        REPORT_SUSCEPTIBILITY_MERGE,
+        RESULTS_ASSIGNMENTS,
         RESULTS_LEAF,
     ),
 )

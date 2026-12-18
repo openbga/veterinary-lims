@@ -62,7 +62,8 @@
       "paragraphs": [
         "Choose the result kind when you add a component. Fill in the section for that kind. A text result needs only the component details. Saving returns to the test's page.",
         "For a supplied finding, choose Culture under Result kind. Use two different active choice lists in Culture results. Both lists stay fixed for this component. The laboratory supplies the codes and labels.",
-        "For a narrative, select Narrative and fill in the component details. It takes no unit or choice list. Each entrant chooses what the report will show. Any order with this component needs independent sign-out by a pathologist."
+        "For a narrative, select Narrative and fill in the component details. It takes no unit or choice list. Each entrant chooses what the report will show. Any order with this component needs independent sign-out by a pathologist.",
+        "For a susceptibility panel, choose Susceptibility: MIC (µg/mL) or Susceptibility: zone diameter (mm) and the choice list whose values are the panel's drugs."
       ],
       "items": [
         {
@@ -75,7 +76,7 @@
         },
         {
           "label": "Result kind",
-          "description": "Choose Numeric, Choice from a list, Text, Titre, Culture or Narrative. Once saved, the result kind stays fixed. To change it, retire this component and add another."
+          "description": "Choose Numeric, Choice from a list, Text, Titre, Culture, Narrative, Susceptibility: MIC (µg/mL) or Susceptibility: zone diameter (mm). Once saved, the result kind stays fixed. To change it, retire this component and add another."
         },
         {
           "label": "Print order",
@@ -83,15 +84,15 @@
         },
         {
           "label": "Unit",
-          "description": "Numeric results only; optional, for a value with no unit such as a ratio (No unit). The choices are active units, plus the component's own unit if it has since been retired. A new choice that is retired is refused. Any other kind refuses a unit with Only a numeric result has a unit. Changing a numeric component's unit is refused while one of its reference intervals has not ended: This component has reference intervals that have not ended. End them, as of today at the latest, before changing its unit, then add intervals in the new unit. An interval that ended today still holds the unit until tomorrow: One of this component's reference intervals ended within the last day. Its unit can change from tomorrow, once the end has been reached in every time zone."
+          "description": "Numeric results only; optional, for a value with no unit such as a ratio (No unit). The choices are active units, plus the component's own unit if it has since been retired. A new choice that is retired is refused. Any other kind, susceptibility included, refuses a unit with Only a numeric result has a unit. Changing a numeric component's unit is refused while one of its reference intervals has not ended: This component has reference intervals that have not ended. End them, as of today at the latest, before changing its unit, then add intervals in the new unit. An interval that ended today still holds the unit until tomorrow: One of this component's reference intervals ended within the last day. Its unit can change from tomorrow, once the end has been reached in every time zone."
         },
         {
           "label": "Decimal places",
-          "description": "Numeric results only; required for them, from 0 to 6. A numeric result without it is refused with Give the decimal places a numeric result is reported with. Any other kind refuses it with Only a numeric result has decimal places."
+          "description": "Numeric results only; required for them, from 0 to 6. A numeric result without it is refused with Give the decimal places a numeric result is reported with. Any other kind, susceptibility included, refuses it with Only a numeric result has decimal places."
         },
         {
           "label": "Choice list",
-          "description": "Choice results only; required for them. The choices are active choice lists. When editing it is shown and cannot be changed (A component's choice list never changes.). Any other kind refuses a list with Only a choice result has a choice list; a choice result without one is refused with Choose the list a choice result is chosen from."
+          "description": "Required for a choice result, and for a susceptibility result, where it is the panel's drug list: the result then has one value box per drug of the list. The choices are active choice lists. When editing it is shown and cannot be changed (A component's choice list never changes.; for a susceptibility result, The panel's drug list never changes.). Any other kind refuses a list with Only a choice or susceptibility result has a list. A choice or susceptibility result without one is refused: Choose the list a choice result is chosen from, or Choose the list of the panel's drugs."
         },
         {
           "label": "Amount list",
@@ -120,6 +121,10 @@
         {
           "label": "Text for a necropsy case",
           "description": "For a test that can record a case, allow the BODY specimen type and use one Text component. Give it a clear name such as Gross findings. The entrant records the case before ordinary results."
+        },
+        {
+          "label": "Susceptibility results",
+          "description": "The section is headed Choice and susceptibility results. A susceptibility component takes only a choice list, the panel's drug list, and no unit or decimal places: the unit is µg/mL for an MIC and mm for a zone diameter. Results are entered on an order for a culture isolate, one value per drug, and interpreted from the laboratory's breakpoints when saved. Only drugs of this list, and lists used this way, are offered when adding a breakpoint."
         }
       ]
     },
@@ -213,6 +218,8 @@
     "catalog/tests/test_culture_lists.py",
     "results/signout.py",
     "results/case_selectors.py",
-    "results/cases.py"
+    "results/cases.py",
+    "results/susceptibility.py",
+    "catalog/breakpoint_forms.py"
   ]
 }

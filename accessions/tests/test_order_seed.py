@@ -202,7 +202,7 @@ def test_an_order_the_laboratory_refuses_is_left_out_alone(db, monkeypatch):
     assert not OrderedTest.objects.filter(status="cancelled").exists()
     pathology_ids = audited_pathology_order_ids()
     original = OrderedTest.objects.exclude(pk__in=pathology_ids).exclude(
-        test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]
+        test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND", "DEMO-CULT", "DEMO-AST"]
     )
     assert original.count() == 4
     finding = OrderedTest.objects.get(test__code="DEMO-FIND")
