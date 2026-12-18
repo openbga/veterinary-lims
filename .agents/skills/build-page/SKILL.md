@@ -48,8 +48,10 @@ species and the state of a report belong here too. Then place them:
   - Tables and lists: one pattern, the stacked row (ui-standards §5, rule 9). Give every row one
     `th scope="row"` with the identifier link, give every column a header text, use
     `{% sort_header %}` for sortable columns (they become "Sort by" chips), and keep at most one
-    link per cell. Don't build cards, a second list layout or phone-only markup. A wide entry
-    grid is `vr-table-scroll` and needs an owner decision on its phone layout.
+    link per cell. Don't build cards, a second list layout or phone-only markup. A work queue
+    whose cells read without their names may use the compact card option (`vr-table-compact`
+    with `data-vr-compact` on cells, ui-standards §5 rule 9). A wide entry grid is
+    `vr-table-scroll` and needs an owner decision on its phone layout.
   - The list toolbar (`{% grid_toolbar %}`) collapses on a phone behind one "Filter and sort"
     button and a bottom sheet that also holds the "Sort by" links, so the rows come first. You add
     nothing: pass `grid=` the table's `data-vr-grid` key, keep the toolbar and the table in the

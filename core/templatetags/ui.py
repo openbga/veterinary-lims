@@ -334,6 +334,7 @@ COMPONENTS = {
     ),
     "status": Component(I + "status.html", ("label", "tone", "plain", "title")),
     "progress": Component(I + "progress.html", ("done", "total"), derive=progress_values),
+    "signalment": Component(I + "signalment.html", ("subject",)),
     "count_chips": Component(I + "count_chips.html", ("chips", "label")),
     "brand": Component(I + "brand.html", ("href", "name", "variant")),
     "breadcrumbs": Component(

@@ -2732,6 +2732,37 @@ a.vr-navlink[aria-current="page"]:hover {
   background-size: var(--vr-urgency-edge) 100%;
 }
 
+/* Signalment ({% signalment %}): species, then an animal's breed, sex and age at collection or a
+   group's kind, as small quiet tags under the subject's name; the species, which picks the
+   reference intervals, on the selection fill. Text, never colour alone, says what each tag is.
+   The list keeps a table column wide enough for the usual tags on one line each; a longer tag (a
+   breed as the submitter wrote it) wraps inside its tag instead of widening the table or card. */
+.vr-signalment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vr-space-1);
+  min-width: 8rem;
+  margin: var(--vr-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vr-signalment > li {
+  min-width: 0;
+  padding: 0 var(--vr-space-1-5);
+  border-radius: var(--vr-radius-sm);
+  background: var(--vr-neutral-bg);
+  color: var(--vr-neutral-text);
+  font-size: var(--vr-font-size-1);
+  overflow-wrap: anywhere;
+}
+
+.vr-signalment > .vr-signalment-species {
+  background: var(--vr-selection);
+  color: var(--vr-text-strong);
+  font-weight: var(--vr-font-weight-semibold);
+}
+
 /* Progress (section 5, rule 12): "3 of 7", then a bar that repeats it. The bar is a <progress>
    drawn here, without the browser's own look, and hidden from assistive technology. */
 .vr-progress {
@@ -6035,6 +6066,53 @@ details.card:not([open]) > summary.card-header {
     display: inline-flex;
     align-items: center;
     min-width: var(--vr-touch-target);
+    min-height: var(--vr-touch-target);
+  }
+}
+
+/* The compact stacked row (section 5, rule 9), for a work queue whose cells read without their
+   column names: a table with vr-table-compact puts a cell marked data-vr-compact="aside" (a due
+   date) beside the card's title, shows the other cells without their labels, keeps the label of a
+   cell marked "label", leaves out a cell marked "hide" and stretches the button of the cell marked
+   "action" across the card. Without the class a table keeps the labelled stacked row. */
+@media (max-width: 575.98px) {
+  table.vr-table.vr-table-compact:not(.vr-table-scroll) > tbody > tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--vr-space-3);
+  }
+
+  table.vr-table.vr-table-compact:not(.vr-table-scroll) > tbody > tr > :is(th, td) {
+    flex: 1 0 100%;
+    order: 1;
+    min-width: 0;
+  }
+
+  table.vr-table.vr-table-compact:not(.vr-table-scroll) > tbody > tr > th[scope="row"] {
+    flex: 1 1 auto;
+    order: 0;
+    width: auto;
+  }
+
+  table.vr-table.vr-table-compact:not(.vr-table-scroll) > tbody > tr > [data-vr-compact="aside"] {
+    flex: 0 1 auto;
+    order: 0;
+    padding-bottom: var(--vr-space-2);
+    text-align: right;
+  }
+
+  table.vr-table.vr-table-compact:not(.vr-table-scroll) > tbody > tr > [data-vr-compact="hide"] {
+    display: none;
+  }
+
+  table.vr-table.vr-table-compact:not(.vr-table-scroll) > tbody > tr > [data-vr-label]:not([data-vr-compact="label"])::before {
+    content: none;
+  }
+
+  table.vr-table.vr-table-compact:not(.vr-table-scroll) > tbody > tr > [data-vr-compact="action"] > .btn {
+    flex: 1 1 auto;
+    justify-content: center;
     min-height: var(--vr-touch-target);
   }
 }

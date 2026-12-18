@@ -1,6 +1,7 @@
 """A section's result entry worklist: the due date and deadline filter it shares with the
 Turnaround page, each row's next step (Enter results or Mark complete) for a role that enters
-results, the lines-entered bar and filter, the urgency edge and the count chips above the list."""
+results, the lines-entered bar and filter, the urgency edge, the count chips above the list, each
+subject's signalment and the compact card on a phone."""
 
 from datetime import date, timedelta
 
@@ -8,6 +9,7 @@ import pytest
 from django.template import Context, Template
 from django.urls import reverse
 
+from accessions.models import Subject
 from core.due import urgency
 from results.tests.conftest import ENTRANTS, NOT_ENTRANTS, enter
 from turnaround import services as turnaround
@@ -216,3 +218,100 @@ def test_the_count_chips_are_counted_for_every_staff_reader(client, make_user, o
     for role in NOT_ENTRANTS[:1]:
         response = worklist(client, make_user(f"u-{role}", role), clinpath)
         assert chips(response)["Ready to complete"]["count"] == 0
+
+
+def signalment(html):
+    """The signalment tags of the first row's Subject cell, as their texts."""
+    tags = html.split('<ul class="vr-signalment"', 1)[1].split("</ul>", 1)[0]
+    return [part.split("</li>", 1)[0].rsplit(">", 1)[-1] for part in tags.split("<li")[1:]]
+
+
+def test_each_row_shows_the_animal_and_its_signalment_at_collection(
+    client, tech, order, subject, clinpath
+):
+    html = rows(worklist(client, tech, clinpath))
+    assert "Rex" in html and '<span class="vr-id vr-muted">AN-000901</span>' in html
+    assert signalment(html) == [
+        subject.species.common_name,
+        subject.breed.name,
+        "Castrated male",
+        subject.age_text,
+    ]
+    assert '<li class="vr-signalment-species">' in html
+
+
+def test_the_signalment_is_the_copy_made_at_receipt(client, tech, order, subject, rex, clinpath):
+    """A later change to the animal's record leaves the worklist showing what was received."""
+    rex.sex = "male"
+    rex.birth_date = None
+    rex.save(update_fields=["sex", "birth_date"])
+    html = rows(worklist(client, tech, clinpath))
+    assert "Castrated male" in signalment(html) and subject.age_text in signalment(html)
+
+
+def test_the_signalment_leaves_out_what_was_not_given(subject):
+    subject.breed, subject.breed_text = None, ""
+    subject.sex, subject.age_text = "unknown", ""
+    html = Template("{% load ui %}{% signalment subject=subject %}").render(
+        Context({"subject": subject})
+    )
+    assert signalment(html) == [subject.species.common_name, "Sex unknown"]
+
+
+def test_a_breed_written_by_the_submitter_shows_as_written(subject):
+    subject.breed, subject.breed_text = None, "Beagle cross"
+    html = Template("{% load ui %}{% signalment subject=subject %}").render(
+        Context({"subject": subject})
+    )
+    assert "Beagle cross" in signalment(html)
+
+
+def render_signalment(subject):
+    return Template("{% load ui %}{% signalment subject=subject %}").render(
+        Context({"subject": subject})
+    )
+
+
+def test_a_group_shows_its_species_and_kind_without_an_animals_tags(subject):
+    """A group's intervals follow its species alone: no breed, sex or age is shown for it."""
+    group = Subject(
+        kind="group",
+        group_id=1,
+        group_snapshot={
+            "number": "GR-000004",
+            "name": "Ivy herd",
+            "species": "Cattle",
+            "kind": "herd",
+        },
+        species=subject.species,
+    )
+    assert signalment(render_signalment(group)) == ["Cattle", "Herd"]
+
+
+def test_a_pool_shows_its_species_alone(subject):
+    pool = Subject(kind="pool", species=subject.species)
+    assert signalment(render_signalment(pool)) == [subject.species.common_name]
+
+
+def test_the_worklist_reads_the_signalment_without_a_query_per_row(
+    client, tech, order, add, panel, clinpath, django_assert_max_num_queries
+):
+    from accessions.tests.order_fixtures import place
+
+    client.force_login(tech)
+    url = reverse("results:worklist", args=[clinpath.pk])
+    client.get(url)  # warm the per-request reads (preferences, menu)
+    with django_assert_max_num_queries(80) as one:
+        client.get(url)
+    place(tech, add(decision="accepted"), panel)
+    with django_assert_max_num_queries(len(one.captured_queries)):
+        assert len(client.get(url).context["page_obj"]) == 2
+
+
+def test_the_phone_card_puts_the_due_date_beside_the_accession(client, tech, order, clinpath):
+    html = worklist(client, tech, clinpath).content.decode()
+    assert 'class="table table-hover vr-table vr-table-compact"' in html
+    body = rows(worklist(client, tech, clinpath))
+    assert 'data-vr-compact="aside"' in body and 'data-vr-compact="action"' in body
+    # A routine order's priority and the received time are left out of the phone card.
+    assert body.count('data-vr-compact="hide"') == 2
