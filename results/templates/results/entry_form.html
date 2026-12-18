@@ -27,6 +27,7 @@ collection day).
   {% if comment and comment.text %}<p class="mb-1" id="entry-comment">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-1" id="entry-comment">No comment on this order.</p>{% endif %}
   {% if not correction %}<p class="vr-muted small mb-0">The comment is saved on its own page, not with these results: <a href="{% url 'results:comment' order.pk %}">{{ comment_label }}</a>.</p>{% endif %}
 </section>
+{% for panel in extra_panels %}{% include panel %}{% endfor %}
 {% form_page form=form cancel_url=cancel_url submit_label=submit_label %}
   {% if snippets %}{% include "results/_snippet_text.html" %}{% endif %}
   {% for entry, shown in rows %}

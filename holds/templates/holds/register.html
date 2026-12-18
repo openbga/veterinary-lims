@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load ui navigation %}
+{% comment %}
+Supervisor hold register. Context: list_response with RegisterFilter, page_obj and
+orders_on_hold (distinct live orders for the In force filter without a search).
+{% endcomment %}
+{% block page_intro %}<p class="vr-page-intro">{% if orders_on_hold != None %}{{ orders_on_hold }} order{{ orders_on_hold|pluralize }} on hold. Each order counts once across overlapping holds.{% else %}A hold pauses review and release for selected orders or for every order of a test.{% endif %}</p>{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'holds:place' %}">{% icon name="plus-lg" %}New test hold</a>
+<a class="btn btn-primary" href="{% url 'holds:place-orders' %}">{% icon name="plus-lg" %}New order hold</a>
+{% endblock %}
+{% block content %}
+{% section_tabs "holds" %}
+{% url 'holds:place-orders' as new_url %}
+{% panel title="Hold register" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter holds" grid="holds.register" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="holds" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Choose a valid status or shorten the search." no_results_title="No holds match these filters" empty_title="No holds yet" empty_body="Place a hold on selected orders of one accession or on a whole test." action_url=new_url action_label="New order hold" %}
+    <div class="vr-table-wrap">
+      <table class="table table-hover vr-table" data-vr-grid="holds.register" data-vr-grid-version="1" aria-label="Hold register">
+        <thead><tr>
+          {% sort_header label="Hold" asc="number" desc="-number" col="number" locked=True %}
+          <th scope="col" data-vr-col="state" data-vr-col-label="Status">Status</th>
+          <th scope="col" data-vr-col="scope" data-vr-col-label="Applies to">Applies to</th>
+          {% sort_header label="First day" asc="first" desc="-first" col="first" %}
+          {% sort_header label="Last day" asc="last" desc="-last" col="last" %}
+          <th scope="col" data-vr-col="reference" data-vr-col-label="External reference">External reference</th>
+          {% sort_header label="Placed" asc="placed" desc="-placed" col="placed" priority="low" %}
+        </tr></thead>
+        <tbody>{% for hold in page_obj %}
+          <tr>
+            <th scope="row"><a class="vr-row-link vr-id" href="{% url 'holds:detail' hold.pk %}">{{ hold }}</a></th>
+            <td>{% include "holds/_state.html" with hold=hold only %}</td>
+            <td>{% if hold.test_id %}Test <span class="vr-id">{{ hold.scope }}</span>{% else %}<span class="vr-id">{{ hold.scope }}</span> · {{ hold.order_count }} order{{ hold.order_count|pluralize }}{% endif %}</td>
+            <td class="vr-nowrap"><time datetime="{{ hold.starts_on|date:'Y-m-d' }}">{{ hold.starts_on|date:"Y-m-d" }}</time></td>
+            <td class="vr-nowrap"><time datetime="{{ hold.ends_on|date:'Y-m-d' }}">{{ hold.ends_on|date:"Y-m-d" }}</time></td>
+            <td>{{ hold.reference|default:"—" }}</td>
+            <td class="vr-nowrap"><time datetime="{{ hold.placed_at|date:'c' }}">{{ hold.placed_at|date:"Y-m-d H:i" }}</time></td>
+          </tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

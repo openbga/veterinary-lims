@@ -174,12 +174,20 @@
           "description": "Shown on a reviewed order: who accepted the results and when. Its results change only through an amendment."
         },
         {
+          "label": "Release paused",
+          "description": "Reviewers see this warning alongside Reviewed while a hold prevents release of reports containing these results. The review stands. Ask a laboratory supervisor about the hold. Earlier reports remain available."
+        },
+        {
           "label": "Returned",
           "description": "Shown on an order a reviewer returned and that is in progress: who returned it, when and the reason. Change what is needed, with a reason, and mark the order complete again."
         },
         {
           "label": "Complete",
           "description": "Shown on a complete order: it waits for review. A change before review needs a reason and keeps the earlier value."
+        },
+        {
+          "label": "On hold",
+          "description": "Reviewers see this warning when a hold pauses review of a complete order. Ask a laboratory supervisor about the hold. It also prevents release of reports containing these results. Earlier copies remain available."
         },
         {
           "label": "Referral laboratory",
@@ -208,7 +216,7 @@
         },
         {
           "label": "Review results",
-          "description": "Opens the review page for a complete order. A staff member with Can review and release results and a current review grant can review only if they never entered or changed a value or image on this order."
+          "description": "Opens the review page for a complete order. A staff member with Can review and release results and a current review grant can review only if they never entered or changed a value or image on this order. A hold also hides this action. Entry and corrections remain available under the usual rules."
         },
         {
           "label": "Call log",
@@ -322,6 +330,7 @@
     "referrals/templates/referrals/_source.html",
     "accessions/templates/accessions/_pool_members.html",
     "accessions/pool_selectors.py",
-    "authorizations/permissions.py"
+    "authorizations/permissions.py",
+    "holds/rules.py"
   ]
 }

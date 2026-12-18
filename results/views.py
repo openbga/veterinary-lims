@@ -40,6 +40,7 @@ from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import CountChip, list_response
+from core.panels import page_panels
 from turnaround.selectors import filter_deadline, scheduled_orders
 
 from . import corrections, display, findings, narrative, order_images, sources, susceptibility
@@ -57,7 +58,7 @@ from .narrative_forms import InsertSnippetForm
 from .narrative_snippets import personal_snippets
 from .permissions import ENTRY_ROLES, can_review, require_entrant
 from .review_selectors import latest_review, returned_figures, returned_orders, returned_url
-from .reviews import refusal_of
+from .reviews import ALREADY_REVIEWED, AUTHOR, ON_HOLD, on_hold, refusal_of
 from .selectors import (
     ResultLine,
     comment_of,
@@ -305,11 +306,14 @@ def order_page(request, pk):
         comment = comment_of(order)
         latest = latest_review(order)
         correction = corrections.correction_of(order)
-        reviewer = (
-            can_review(reader, roles["user_roles"], roles["user_capabilities"])
-            and refusal_of(order, reviewer_id=reader.pk, authors=value_authors(order)) is None
+        reviewer = can_review(reader, roles["user_roles"], roles["user_capabilities"])
+        refusal = (
+            refusal_of(order, reviewer_id=reader.pk, authors=value_authors(order))
+            if reviewer
+            else None
         )
-        reviews = reviewer and evidence(reader, order, "review") is not None
+        eligible = reviewer and refusal is None
+        reviews = eligible and evidence(reader, order, "review") is not None
         assignment = assignment_context(reader, order, [line.component for line in lines])
         history = _history(order)
         if assignment.get("assignment_history"):
@@ -324,8 +328,12 @@ def order_page(request, pk):
             and not latest.is_accepted
             and order.status != OrderStatus.CANCELLED,
             "can_review": reviews,
-            "needs_review_grant": reviewer and not reviews,
+            "needs_review_grant": eligible and not reviews,
             "needs_entry_grant": entry_role and not enters,
+            # Reviewers can also see a hold on their own entries and on accepted
+            # results. Neither has a review action, even without a hold.
+            "on_hold": refusal == ON_HOLD
+            or (refusal in (AUTHOR, ALREADY_REVIEWED) and on_hold([order.pk])),
             "page_title": f"Results: {order.test_name} on {order.specimen.display_code}",
             "order": order,
             "accession": order.accession,
@@ -586,12 +594,14 @@ def enter(request, pk):
                 messages.success(request, f"Results saved for {order.test_code}.")
                 return redirect(order_url)
     with one_reading():
-        require_entrant(reading_account(request))
+        reader = reading_account(request)
+        require_entrant(reader)
         order, lines = _read(pk)
         if order is None:
             return render(request, "404.html", status=404)
         require_evidence(request.user, order, "entry")
-        if request.method != "POST" and not takes_results(order):
+        open_for_entry = takes_results(order)
+        if request.method != "POST" and not open_for_entry:
             messages.error(request, "This order does not take results now.")
             return redirect(order_url)
         data = request.POST if request.method == "POST" else None
@@ -602,8 +612,22 @@ def enter(request, pk):
             if refusal is not None:
                 _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
             _read_now(form, order, reading)
+        context = _entry_context(order, form, reading, request.user)
+        roles = menu_reading(request, reader)
+        if open_for_entry:
+            # Entry compares the units offered now, even for a previously saved
+            # value. Review and release compare the saved units instead.
+            targets = [
+                ResultLine(line.component, None)
+                for line in _with_current_symbols(reading["lines"], reading["symbols"])
+                if not line.result or not line.result.is_not_done
+            ]
+            record = (request, order, targets, context["source"])
+            context.update(page_panels("results.comparison", record, roles))
         return render(
-            request, "results/entry_form.html", _entry_context(order, form, reading, request.user)
+            request,
+            "results/entry_form.html",
+            {**context, **roles},
         )
 
 

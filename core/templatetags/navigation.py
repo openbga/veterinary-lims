@@ -245,6 +245,20 @@ STAFF_NAV = (
         ("reports:delivery-record",),
     ),
     NavItem(
+        "holds",
+        "Holds",
+        "holds:register",
+        "x-octagon",
+        (
+            "holds:place",
+            "holds:place-orders",
+            "holds:detail",
+            "holds:lift",
+            "holds:affected",
+            "holds:recipients",
+        ),
+    ),
+    NavItem(
         "send-outs",
         "Send-outs",
         "referrals:list",
@@ -538,6 +552,20 @@ STAFF_NAV = (
         ),
     ),
     NavItem("label-size", "Label size", "labels:size", "printer"),
+    NavItem(
+        "export-outbox",
+        "Export outbox",
+        "exports:outbox",
+        "file-earmark-arrow-up",
+        (
+            "exports:detail",
+            "exports:resend",
+            "exports:targets",
+            "exports:target",
+            "exports:target-create",
+            "exports:target-edit",
+        ),
+    ),
     NavItem("scheduled-jobs", "Scheduled jobs", "jobs:overview", "arrow-counterclockwise"),
     NavItem(
         "announcements",
@@ -599,6 +627,7 @@ STAFF_SECTIONS = (
             "result-review",
             "notification-records",
             "report-deliveries",
+            "holds",
             "send-outs",
             "external-identifiers",
             "scan",
@@ -640,6 +669,7 @@ STAFF_SECTIONS = (
             "record-retention",
             "authorizations",
             "label-size",
+            "export-outbox",
             "scheduled-jobs",
             "announcements",
             "accounts-roles",
@@ -680,6 +710,7 @@ STAFF_MENU_ROLES = {
     "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "report-deliveries": ("supervisor", "client_services"),
+    "holds": ("supervisor",),
     "send-outs": ROLES,
     "referral-laboratories": ROLES,
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
@@ -693,6 +724,7 @@ STAFF_MENU_ROLES = {
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
     "notification-records": ("supervisor",),
     "reportable-conditions": ("supervisor",),
+    "export-outbox": ("admin",),
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles
@@ -768,6 +800,13 @@ SECTION_TABS = {
     "retention": TabSet(
         "Specimen retention",
         (Tab("Specimens", "retention:queue"), Tab("Retention classes", "retention:classes")),
+    ),
+    "export-outbox": TabSet(
+        "Export outbox", (Tab("Dispatches", "exports:outbox"), Tab("Targets", "exports:targets"))
+    ),
+    "holds": TabSet(
+        "Holds",
+        (Tab("Hold register", "holds:register"), Tab("Affected reports", "holds:affected")),
     ),
 }
 

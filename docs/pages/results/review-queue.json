@@ -44,7 +44,7 @@
         },
         {
           "label": "Waiting for",
-          "description": "Your review, the default, lists only the orders you are authorized to review. It excludes orders on which you entered or changed a value or image, including a staff-only image. Any reviewer lists every complete order."
+          "description": "Your review, the default, lists only the orders you are authorized to review. It excludes orders on which you entered or changed a value or image, including a staff-only image. Any reviewer lists every complete order. Your review leaves out orders on hold. Any reviewer shows them as On hold and opens the results page. Neither acceptance nor return is available until all holds end."
         },
         {
           "label": "Priority",
@@ -112,6 +112,7 @@
     "results/urls.py",
     "results/signout.py",
     "results/narrative.py",
-    "accessions/group_models.py"
+    "accessions/group_models.py",
+    "holds/rules.py"
   ]
 }

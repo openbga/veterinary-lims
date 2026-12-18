@@ -45,6 +45,7 @@ from authorizations.permissions import covered
 
 from .models import OrderFileRevision, Result, ResultRevision
 from .review_models import Decision, OrderCompletion, Review
+from .reviews import RESULT_HOLDS
 
 
 def _id(record):
@@ -120,11 +121,14 @@ def review_queue(reader, *, mine=False):
     `completed_by_id` (when it was last marked complete, and by whom: None for an order completed
     before completions were recorded and found in no history), `waited_since` (the sort key,
     waited_since()), `flagged` (how many of its lines are flagged, or None) and `authored`
-    (whether `reader` entered or changed a value of it) and `authorized` (the personal grant and
-    any required certificate). `mine` keeps authorized orders with no work by the reviewer.
-    Sorted STAT first, then the longest waiting (an unknown time first).
+    (whether `reader` entered or changed a value of it), `authorized` (the personal grant and
+    any required certificate) and `on_hold`. `mine` keeps authorized orders with no work by the
+    reviewer and no hold. Sorted STAT first, then the longest waiting (an unknown time first).
     Rows carry with_order_details and with_frozen_test."""
     authored = _authored_by(reader)
+    blocked = Q()
+    for provider in RESULT_HOLDS.values():
+        blocked |= Q(provider.active_for_order())
     queryset = with_frozen_test(
         with_order_details(_live(OrderedTest.objects.filter(status=OrderStatus.COMPLETE)))
     ).annotate(
@@ -134,9 +138,10 @@ def review_queue(reader, *, mine=False):
         flagged=_flagged(),
         authored=authored,
         authorized=covered(reader, "review"),
+        on_hold=blocked if blocked else Value(False),
     )
     if mine:
-        queryset = queryset.filter(authored=False, authorized=True)
+        queryset = queryset.filter(authored=False, authorized=True, on_hold=False)
     return queryset.order_by(urgency(), "waited_since", "pk")
 
 

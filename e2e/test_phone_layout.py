@@ -145,6 +145,13 @@ STAFF = [
     "/results/returned/",
     "/results/critical/",
     "/reports/versions/{report_version}/",
+    "/holds/",
+    "/holds/new/test/",
+    "/holds/new/orders/",
+    "/holds/{hold}/",
+    "/holds/{hold}/lift/",
+    "/holds/affected/",
+    "/holds/affected/{report_version}/",
     "/reports/deliveries/",
     "/reports/accessions/{accession}/recipients/",
     "/reports/accessions/{accession}/recipients/add/",
@@ -225,6 +232,9 @@ STAFF = [
     "/lab/announcements/",
     "/lab/announcements/new/",
     "/lab/record-retention/",
+    "/lab/export-outbox/",
+    "/lab/export-outbox/targets/",
+    "/lab/export-outbox/targets/new/",
     "/lab/scheduled-jobs/",
     "/whats-new/",
     "/accounts/password/change/",
@@ -335,8 +345,10 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     interval = ReferenceInterval.objects.order_by("pk").first().pk
     holiday = Holiday.objects.order_by("pk").first().pk
     species_dog = Species.objects.get(code="DOG").pk
+    from holds.tests.examples import example_hold
     from reports.models import ReportVersion
 
+    hold = example_hold()
     report_version = ReportVersion.objects.order_by("pk").first().pk
     from conditions.models import Condition, Match
 
@@ -411,6 +423,7 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 condition_component=condition.component_id,
                 waiting=waiting.pk,
                 recorded=recorded.pk,
+                hold=hold.pk,
             )
         )
         check(page, url, problems)
@@ -463,6 +476,8 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
 # Every list page of the frame (one with a filter toolbar). Add a list here when you add one.
 LISTS = [
     "/authorizations/",
+    "/holds/",
+    "/holds/affected/",
     "/reports/deliveries/",
     "/submissions/",
     "/portal/invoices/",
@@ -471,6 +486,9 @@ LISTS = [
     "/billing/prices/",
     "/referrals/",
     "/referrals/laboratories/",
+    # Demonstration releases never enter the outbox. test_export_outbox exercises
+    # populated dispatches on its own synthetic laboratory.
+    "/lab/export-outbox/targets/",
     "/clients/",
     "/conditions/",
     "/conditions/list/",
@@ -570,12 +588,14 @@ def test_list_rows_come_first_behind_one_filter_and_sort_button(page: Page, demo
     from billing_examples import billing_examples
     from portal_invoice_examples import portal_invoice_examples
 
+    from holds.tests.examples import example_hold
     from reports.tests.delivery_examples import pending_delivery
 
     billing_examples()
     portal_invoice_examples(demo.password)
     post_announcement()
     pending_delivery()
+    example_hold()
     page.set_viewport_size(phone)
     signed_in = None
     problems = []

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Recipients of one historical version, with later revocations and any actual recorded dispatch.
+Context: version, deliveries, crumbs and page_title.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% status label=version.kind_label tone="info" plain=True %}</li>
+  <li>Released <time datetime="{{ version.released_at|date:'c' }}">{{ version.released_at|date:"Y-m-d H:i T" }}</time></li>
+{% endpage_meta %}{% endblock %}
+{% block content %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="At release" heading_id="release-heading" class="mb-3" %}
+    <dl class="vr-facts">
+      {% fact label="Report" %}<a class="vr-id" href="{% url 'reports:version' version.pk %}">{{ version.code }}</a>{% endfact %}
+      {% fact label="Submitter" value=version.submitter_name %}
+      {% fact label="Site" value=version.submitter_site %}
+    </dl>
+    <p>These instructions show who was listed to receive the report. They do not confirm receipt or a download.</p>
+  {% endpanel %}
+  {% endfill %}
+  {% panel title="Additional recipients" heading_id="copies-heading" count=version.additional table=True %}
+    {% list_results items=deliveries empty_title="No additional recipients recorded" empty_body="This version has no recorded delivery instructions beyond the submitter." %}
+      <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="copies-heading">
+        <thead><tr><th scope="col">Recipient</th><th scope="col">Method</th><th scope="col">Destination</th><th scope="col">Dispatch</th></tr></thead>
+        <tbody>{% for copy in deliveries %}
+          <tr>
+            <th scope="row">{{ copy.label }}{% if copy.recipient.revocation %}<div>{% status label="Revoked later" tone="neutral" plain=True %}</div>{% endif %}</th>
+            <td>{{ copy.recipient.get_method_display }}</td>
+            <td>{{ copy.recipient.destination|default:"—"|linebreaksbr }}</td>
+            <td>
+              {% if copy.dispatch %}
+                Sent by {{ copy.dispatch.sent_by.get_full_name|default:copy.dispatch.sent_by.username }}
+                <div><time datetime="{{ copy.dispatch.sent_at|date:'c' }}">{{ copy.dispatch.sent_at|date:"Y-m-d H:i T" }}</time></div>
+              {% elif copy.recipient.method == "portal" %}Portal access only
+              {% else %}Not recorded{% endif %}
+            </td>
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% endlist_results %}
+  {% endpanel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=version.code %}{% endblock %}

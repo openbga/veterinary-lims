@@ -46,8 +46,9 @@ register(
     Figure(
         key="results.waiting_for_review",
         label="Waiting for your review",
-        definition="Complete orders you are authorized to review and whose values you neither "
-        "entered nor changed, STAT first and then the longest waiting since completion.",
+        definition="Complete orders with no hold that you are authorized to review and whose "
+        "values you neither entered nor changed. STAT orders come first, then the longest "
+        "waiting since completion.",
         group="now",
         capability=REVIEW_CAPABILITY,
         url="results:review-queue",

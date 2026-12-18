@@ -83,6 +83,8 @@ NON_PAGE_ROUTES = {
     # Attachments: a binary download
     "attachments:download",
     # Reports: downloads of a released version
+    "exports:download",
+    "exports:maps",
     "reports:version-pdf",
     "reports:version-json",
     "reports:version-csv",
@@ -303,6 +305,7 @@ ROLE_MENUS = {
         "pathology-cases",
         "report-deliveries",
         "authorizations",
+        "holds",
     },
     "technologist": COMMON_MENU | {"specimen-retention"},
     "pathologist": COMMON_MENU | {"my-snippets", "pathology-cases"},

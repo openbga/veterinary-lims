@@ -173,6 +173,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Compare earlier results for an animal (2026-12-12, Animals)
+
+  Find earlier results on the animal’s record, compare them at entry and review, and choose which report versions include them for the submitter alone. Versions with demonstration values trigger no email.
+
 - **Added:** Compare monthly laboratory indicators (2026-12-12, Dashboard)
 
   Supervisors and administrators can check workload, receipt decisions, turnaround and amended reports. Open a count for its records.
@@ -211,6 +215,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   and site assignments before enabling delivery. Set `PUBLIC_URL` to the portal's external HTTPS
   origin. Portal accounts start with report emails on and can turn them off in Preferences.
   The demonstration keeps report emails off.
+
+  </details>
+
+- **Added:** Hold results and find affected reports (2026-12-12, Holds)
+
+  Supervisors can pause review and release for selected orders or a test and trace recipients of earlier report versions.
+  Release times and date filters in Affected reports use the same laboratory time zone.
+  A refused review keeps your decision and reason, even if the hold ends before the page refreshes.
+
+  <details><summary>Technical notes</summary>
+
+  Apply holds.0001_result_holds before starting the updated application. It installs review and release checks and preserves earlier reports. The migration cannot be reversed once hold history exists.
 
   </details>
 
@@ -457,6 +473,20 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Run `python manage.py migrate` before serving the new pages. The submissions migration adds
   a request counter, the original requests and PDFs, and their separate receipt records. Reversal
   is refused while these records or their audit history exist.
+
+  </details>
+
+- **Added:** Track and resend local report exports (2026-12-12, Export outbox)
+
+  Administrators can enable local report exports, check each handoff and resend the original files with a reason.
+
+  <details><summary>Technical notes</summary>
+
+  Run `manage.py migrate` before serving the new release. The exports migration adds protected
+  history and file storage in PostgreSQL. Reversal is refused once records or history exist.
+  Keep running `manage.py run_scheduled_jobs` for initial handoffs and retries. The new job is
+  `dispatch_exports`. Targets start disabled. Earlier reports and demonstration releases stay
+  out of the queue. No files are transmitted to another system.
 
   </details>
 
@@ -1197,6 +1227,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   `main` need no change.
 
   </details>
+
+- **Fixed:** Clearer labels for assistive technology (2026-12-12)
+
+  The client table and password summary have accessible labels. Code system describes the selected suggestion. Help wraps long names on phones and explains keyboard navigation.
 
 - **Added:** Download report data and results (2026-12-12)
 

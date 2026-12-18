@@ -101,9 +101,8 @@
   font-weight: var(--vr-font-weight-black);
 }
 .vr-help-ui {
-  /* Inline (not inline-block) so a chip never wraps away from the punctuation after it. */
+  /* Let long labels wrap within the drawer and keep punctuation with the last word. */
   display: inline;
-  white-space: nowrap;
   padding: var(--vr-space-0-5) var(--vr-space-1-5);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;

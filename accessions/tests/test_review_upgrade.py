@@ -81,11 +81,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        # Ruled (26): nor released reports, which came after results.
+        # Ruled (26): nor released reports, which came after results, and their later export
+        # outbox.
         tuple(
             app
             for app in seeding.SEED_APPS
-            if app not in ("turnaround", "results", "reports", "submissions")
+            if app not in ("turnaround", "results", "reports", "submissions", "exports")
         ),
     )
     original_models = (
@@ -209,6 +210,12 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             "billing_readiness",
             "billing_reversal",
         }
+        export_tables = {
+            "exports_target",
+            "exports_export",
+            "exports_dispatch",
+            "exports_handoff",
+        }
         added = set(connection.introspection.table_names()) - tables_before
         turnaround_tables = {
             "turnaround_completion",
@@ -225,6 +232,8 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             | report_tables
             | referral_tables
             | billing_tables
+            | {"holds_hold", "holds_heldorder", "holds_lift"}
+            | export_tables
             | {"runs_run", "runs_position", "runs_runcounter"}  # the runs item
         )
         assert stored_rows(*original_models) == before

@@ -159,9 +159,19 @@ test is pending.
 | --- | --- |
 | Staff authorization by section and test | Supervisors and administrators [record a person's authority](workflows.md#staff-authorizations) to enter results, review them or both. Official tests also require a current personal certification. The Technologist dashboard puts authorized work first. The Laboratory supervisor dashboard links to grants and certifications ending within the notice period, initially 30 days. |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
+| Earlier results for an animal | Find the animal's accessions and filter released values by component. At entry and review, [compare up to three earlier results](workflows.md#compare-earlier-results) from this laboratory for the same submitter and site. Staff can include them in a report that has no additional recipients. |
 | Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while a test, specimen decision or identification is pending. Final release requires a decision on every specimen, review or cancellation of every order and no pending identification. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 | Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and authorized clients can still open earlier versions within their access. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
+
+### Holds on results and affected reports
+
+Supervisors can [hold results](workflows.md#hold-results-and-find-affected-reports) on selected
+orders or every order of a test. A hold blocks review and release during its dates. The
+supervisor dashboard shows how many holds are in force and the number of orders they cover.
+Supervisors can trace earlier reports by test and release date, including the additional
+recipients recorded with each version. The laboratory keeps its nonconformance and corrective
+action records separately.
 
 ### Report recipients and the delivery record
 
@@ -224,6 +234,7 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 | Submission requests from the portal | Clients list animals and specimens, choose tests and panels offered for each species and specimen type and print a requisition. The QR code carries only the request number. Client services compares the original with what arrived, records differences with a reason and opens one accession. Counts on both home pages open the requests waiting for receipt. |
 | Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the PDF, JSON or results CSV for current and replaced versions. Each download leaves an access record. An additional portal recipient sees only its shared versions. Records outside the account’s access appear missing. |
 | Machine-readable copy of each report version | Staff and authorized clients can download a JSON copy and a results CSV for any released version, including replaced versions. Each file uses the same frozen copy as the PDF. The CSV has one row per reviewed result line. [Report data format](report-data-v1.md) |
+| Export outbox and resend | Administrators can [enable local handoffs](workflows.md#manage-local-report-exports) for future releases. Each enabled target keeps the report JSON and the test and component code maps as they stood at release. Scheduled jobs make the files available for local download and retry failed handoffs. Administrators can check each dispatch and resend the original files with a reason. |
 | Report-ready email notices | Each preliminary, final or amended report records one notice per address for portal accounts with access, including additional recipients, and the submitter’s active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number and a portal link. The submitter’s email can include the client reference. A notice for an additional recipient omits it, even when the address also serves the submitter. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
 | Client portal home with work and reports | Select either count to see the corresponding submissions. **New reports** counts current versions released in the last 30 days that this account has yet to download in any format, including amendments. **At the laboratory** counts Received, In progress and Preliminary submissions and shows the preliminary count and oldest receipt date. It excludes Cancelled, Final and Amended submissions. An account without access sees a message in place of the counts. The home page omits animal names, owner names and results. |
 | Laboratory supervisor dashboard | Supervisors see the sections they lead, including orders placed outside the catalog's rule. Those who lead none see every section. Check specimens still awaiting a decision since before today and deviations without client consultation. This month's rejection and deviation shares link to Laboratory indicators. |
@@ -265,6 +276,7 @@ The lab can set a date for access to end.
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
+| Accessibility review | Browser checks cover every page with Help. The [accessibility statement](https://openbga.github.io/veterinary-lims/accessibility.html) lists the keyboard journeys, the labels inspected and the limits of the review. |
 | Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test, and pushes to `develop` the same test with the demonstration reset before the public demo deploys. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
 
 ## Next
@@ -298,19 +310,12 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
   presets.
 
-### Holds on results and affected reports
+### Holds and affected reports by run
 
-- **Delivers:** a hold placed by a supervisor on orders, a run or a test for a period, with a reason
-  and an optional reference to a nonconformance kept elsewhere. Held results cannot be reviewed or
-  released. A list shows released reports and recipients containing results of a chosen test or run
-  between dates.
-- **Dashboard:** adds Holds in force (holds whose period includes today, with the number of
-  orders they hold) as at risk on the Laboratory supervisor dashboard, opening the list of holds
-  filtered to them.
-- **Basis:** ISO/IEC 17025:2017 §7.10 (nonconforming work), as reproduced in the FDA and Vet-LIRN
-  white paper (2022).
-- **Depends on:** Amended reports; Laboratory supervisor dashboard.
-- **Leaves out:** nonconformance and corrective action records ([open decision](#open-decisions) 10).
+- **Delivers:** supervisors can put the results of one run on hold and find the reports
+  and recipients affected by that run between release dates.
+- **Depends on:** Runs and plate layouts; Holds on results and affected reports.
+- **Leaves out:** nonconformance and corrective action records.
 
 ### Method register with approval status
 
@@ -323,24 +328,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Port from:** OpenBGA QM LIMS `catalog/evidence.py`.
 - **Leaves out:** validation studies and their statistics.
 
-### Earlier results for an animal
-
-- **Delivers:** an animal's accessions and earlier results of the same component, shown at entry,
-  review and on the animal's page. The last values can optionally print in the report.
-- **Depends on:** Release preliminary and final reports.
-- **Leaves out:** charts; results from other laboratories.
-
-### Export outbox and resend
-
-- **Delivers:** an export outbox written in the same transaction as a release or amendment, for each
-  export target the administrator sets up. Each entry holds the message kind, target, source version,
-  payload checksum, state, attempts, next attempt and last error class. Entries can be resent with a
-  reason, and an administrators' page shows what was sent and what failed.
-- **Depends on:** Machine-readable copy of each report version; Code maps to external
-  terminologies.
-- **Port from:** the built outbox (`jobs/models.py` `Notice`) for its states; OpenBGA Environmental
-  LIMS `reporting/edd/services.py` for building an export from a frozen copy and mapping tables.
-- **Leaves out:** any particular message format, which comes with its own item.
 
 ### Delimited file channel from the Interface Engine
 
@@ -348,16 +335,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   results as a delimited file that the result file import reads with a saved mapping.
 - **Depends on:** Result file import with saved mappings.
 - **Leaves out:** a listener for instrument protocols inside the LIMS.
-
-### Accessibility conformance review
-
-- **Delivers:** automated accessibility checks in the browser journeys of every page, a manual check
-  of keyboard use and screen reader labels on the main journeys, and a public statement of what was
-  checked and what is known not to work.
-- **Basis:** 28 CFR §35.200 (WCAG 2.1 Level AA for web content of state and local governments, from
-  April 26, 2027 or April 26, 2028 by population).
-- **Depends on:** Submission requests from the portal.
-- **Leaves out:** a conformance claim without an outside audit.
 
 ### NAHLN results message
 
@@ -548,7 +525,6 @@ the rules, accreditation and contracts that apply to it.
 | [UMLS Metathesaurus licence, Appendix 2: SNOMED CT Affiliate License](https://www.nlm.nih.gov/research/umls/knowledge_sources/metathesaurus/release/license_agreement_snomed.html) | 2026-12-08 | 2.1.3 and 8.3: distribution in a licensee's products only under sub-licence, with notices and the release; 2.2.5: messages may carry SNOMED CT identifiers and descriptions. The product ships none; the laboratory enters codes under its own licence |
 | [Veterinary Terminology Services](https://vtsl.vetmed.vt.edu/) (NAHLN value sets, veterinary extension of SNOMED CT) | 2026-12-08 | A copyright notice and no licence or terms of use for the value sets. The product ships none |
 | [LOINC licence](https://loinc.org/kb/license/) | Not read | The page refused automated reading (HTTP 403) on 2026-12-08. The product ships no LOINC content, so nothing rests on it |
-| [28 CFR §35.200](https://www.law.cornell.edu/cfr/text/28/35.200), web and mobile accessibility of state and local governments | 2026-12-08 | WCAG 2.1 Level AA; from April 26, 2027 for public entities of 50,000 people or more and April 26, 2028 for smaller ones and special districts. Cornell LII's copy |
 | [45 CFR §160.103](https://www.law.cornell.edu/cfr/text/45/160.103), definitions (HIPAA) | 2026-12-08 | "Individual means the person who is the subject of protected health information." Cornell LII's copy |
 | [Ethnologue 200](https://www.ethnologue.com/insights/ethnologue200/), 2026 edition | 2026-12-13 | Languages ranked by total speakers. The ten planned are its first ten |
 | Published submission forms, user guides and fee lists of United States veterinary diagnostic laboratories | 2026-12-08 | Read for the fields a submission carries, receipt and rejection practice, report kinds and fees. Not named here, since this page describes no particular laboratory; the maintainers' research notes list them |

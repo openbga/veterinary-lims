@@ -273,6 +273,8 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             "referrals",
             "billing",
             "runs",
+            "exports",
+            "holds",
         )
         downstream = {
             "runs_run",
@@ -280,6 +282,9 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             "billing_charge",
             "billing_invoice",
             "billing_invoiceline",
+            "holds_hold",
+            "holds_heldorder",
+            "holds_lift",
             "reports_reportrecipient",
         }
         previous_apps = [app for app in settings.INSTALLED_APPS if app not in later]

@@ -10,7 +10,7 @@ accession, specimen, test and revision), accession, rows (results.views._rows), 
 name of the link to the comment's page, shown with can_enter), history, crumbs, subject,
 collected_on, age_days, age_text; latest_review (the order's latest review, or None), returned
 (its latest review returned it), can_review (the reader may review it now: the Review results
-button).
+button), on_hold (a pause on review or release visible to a reviewer).
 {% endcomment %}
 {% block title %}Results of {{ order.test_code }} on {{ order.specimen.display_code }} · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -33,8 +33,13 @@ button).
 {% endwith %}
 {% elif order.status == "reviewed" %}
 {% notice tone="success" label="Reviewed" %}Reviewed{% if latest_review %} by {{ latest_review.reviewed_by.get_full_name|default:latest_review.reviewed_by.username }} on <time datetime="{{ latest_review.reviewed_at|date:'c' }}">{{ latest_review.reviewed_at|date:"Y-m-d H:i" }}</time>{% endif %}: its results change only through an amendment.{% endnotice %}
+{% if on_hold %}
+{% notice tone="warning" label="Release paused" %}These reviewed results are on hold. Ask a laboratory supervisor about the hold. Earlier reports remain available.{% endnotice %}
+{% endif %}
 {% elif returned and order.status == "in_progress" %}
 {% notice tone="warning" label="Returned" %}Returned to the entrant by {{ latest_review.reviewed_by.get_full_name|default:latest_review.reviewed_by.username }} on <time datetime="{{ latest_review.reviewed_at|date:'c' }}">{{ latest_review.reviewed_at|date:"Y-m-d H:i" }}</time>: {{ latest_review.reason }} Change what is needed, with a reason, and mark the order complete again.{% endnotice %}
+{% elif on_hold %}
+{% notice tone="warning" label="On hold" %}Review and release are paused for these results. Ask a laboratory supervisor about the hold. You can still make authorized corrections with a reason.{% endnotice %}
 {% elif order.status == "complete" %}
 {% notice tone="success" label="Complete" %}Every line has a value or the reason it was not done, and the order waits for review. A change before review needs a reason and keeps the earlier value.{% endnotice %}
 {% endif %}

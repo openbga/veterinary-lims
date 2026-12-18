@@ -1,0 +1,156 @@
+{
+  "id": "exports-detail",
+  "routes": [
+    "exports:detail"
+  ],
+  "title": "Dispatch",
+  "purpose": "Review one local handoff, its files and its history.",
+  "summary": "Administrators can see what happened to a report export, download a verified copy after handoff or request another local copy.",
+  "tasks": [
+    {
+      "title": "Download the original files",
+      "steps": [
+        "Check the [[Report]] and [[Target]] under [[Local handoff]].",
+        "Look for [[Handed off locally]] and a [[Local receipt]].",
+        "Select [[Download JSON]] for the report.",
+        "Select [[Download code maps]] for the separate mapping file."
+      ]
+    },
+    {
+      "title": "Investigate a delay",
+      "steps": [
+        "Read [[Attempts]], [[Next attempt]] and [[Last error]].",
+        "Check [[History]] for a deferral or failed attempt."
+      ]
+    },
+    {
+      "title": "Request another copy",
+      "steps": [
+        "Check for [[Replaced]] before you continue.",
+        "Select [[Resend export]] and give the reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A receipt means the files became available here. No outside system received them.",
+    "[[Replaced]] means a newer report exists. A resend uses the earlier report shown here.",
+    "Changing the target blocks new resends. Previous receipts and verified files remain available.",
+    "Keep downloaded report data in a location approved by your laboratory."
+  ],
+  "sections": [
+    {
+      "title": "Local handoff",
+      "items": [
+        {
+          "label": "Report, Target",
+          "description": "Open the report version or the specific target revision selected when it was released. The page also identifies the kind of report."
+        },
+        {
+          "label": "Replaced",
+          "description": "The link opens the latest release. A resend always uses the earlier version and the maps attached to this dispatch, even after a new release."
+        },
+        {
+          "label": "Requested, Requested by",
+          "description": "The time and person who released the report or requested this resend."
+        },
+        {
+          "label": "Original, Resend, Resend of",
+          "description": "An original was queued at release. A resend points to the preceding dispatch and keeps the same files."
+        },
+        {
+          "label": "Attempts, Last attempt, Next attempt",
+          "description": "The count, time of the last try and next due time. Empty times mean there has been no attempt or none is due."
+        },
+        {
+          "label": "Last error",
+          "description": "The type of the last failure. A successful handoff clears this field. History keeps the earlier failure."
+        },
+        {
+          "label": "Local receipt",
+          "description": "A numbered receipt records the time the scheduler made the two files available here."
+        },
+        {
+          "label": "History",
+          "description": "Each entry shows the time, person or scheduled job and what happened. Reasons remain with requests. The history stays with the record."
+        }
+      ]
+    },
+    {
+      "title": "Status",
+      "items": [
+        {
+          "label": "Waiting",
+          "description": "The scheduled job has yet to make the files available. A busy record delays the next attempt by one minute without counting a failure."
+        },
+        {
+          "label": "Waiting to retry",
+          "description": "The next attempt follows a failure. Retry delays are 5, 15, 30, 60, 120, 240 and 480 minutes. The scheduler must be running."
+        },
+        {
+          "label": "Handed off locally",
+          "description": "The files are available here to administrators. No outside system was contacted. A receipt does not show that anyone downloaded the files."
+        },
+        {
+          "label": "Failed",
+          "description": "Eight attempts failed. Check Last error and Scheduled jobs before requesting another dispatch."
+        },
+        {
+          "label": "Stopped",
+          "description": "The target was disabled or revised, the records are for demonstration, or file verification failed. This dispatch cannot be retried or resent."
+        }
+      ]
+    },
+    {
+      "title": "Original files",
+      "items": [
+        {
+          "label": "Message kind, Report format, Report size",
+          "description": "Report JSON uses the stated format and size in bytes. It contains the released results and the report details from that version."
+        },
+        {
+          "label": "Code system",
+          "description": "The code maps file uses the target’s system on the laboratory date of release. It lists the test and component codes present in the report. A missing map is marked null. Names and printed units do not supply a local code."
+        },
+        {
+          "label": "Report SHA-256, Code maps SHA-256",
+          "description": "Each long value is a checksum for one file. Compare it with the SHA-256 of the downloaded file to check that the contents match the stored copy."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Download JSON, Download code maps",
+          "description": "Available to administrators only after local handoff and verification of both files. Each download is recorded. Earlier receipts remain available after the target changes."
+        },
+        {
+          "label": "Resend export",
+          "description": "Opens a confirmation for another local handoff after success or after automatic retries end. Give a reason for a new dispatch."
+        },
+        {
+          "label": "Resend unavailable",
+          "description": "An earlier resend, an unfinished or stopped dispatch, a changed or disabled target, demonstration records or a failed file check block a new request. Follow the link to the next dispatch if there is one."
+        },
+        {
+          "label": "Dispatches",
+          "description": "Return to the list with its previous filters."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "exports/urls.py",
+    "exports/views.py",
+    "exports/models.py",
+    "exports/services.py",
+    "exports/forms.py",
+    "exports/selectors.py",
+    "exports/templates/exports/detail.html",
+    "exports/outbox.py",
+    "exports/templates/exports/_replaced.html",
+    "exports/templates/exports/_history.html",
+    "reports/report_data.py",
+    "jobs/outbox.py"
+  ]
+}

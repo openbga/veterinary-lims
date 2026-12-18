@@ -1,0 +1,96 @@
+{
+  "id": "exports-target",
+  "routes": [
+    "exports:target"
+  ],
+  "title": "Export target",
+  "purpose": "Review one target revision and changes to its settings.",
+  "summary": "An administrator can inspect the code system, status and history of a local target. Only the latest revision can be changed.",
+  "tasks": [
+    {
+      "title": "Verify a target",
+      "steps": [
+        "Compare [[Target code]] and [[Code system]] with your intended settings.",
+        "Check [[Status at save]] and the revision number."
+      ]
+    },
+    {
+      "title": "Make a change",
+      "steps": [
+        "For an [[Earlier revision]], open the linked current revision first.",
+        "Select [[Edit]].",
+        "Review the warning about waiting dispatches before you save."
+      ]
+    },
+    {
+      "title": "Check a previous change",
+      "steps": [
+        "Read [[History]] for earlier settings, who changed them and why."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The target code stays fixed even when the code system changes.",
+    "A change stops pending handoffs for an earlier revision when the scheduled job next checks them.",
+    "Re-enabling the target creates another revision. Older dispatches cannot switch to it."
+  ],
+  "sections": [
+    {
+      "title": "Target settings",
+      "items": [
+        {
+          "label": "Target code",
+          "description": "The permanent local name that identifies this target."
+        },
+        {
+          "label": "Code system",
+          "description": "The system selected for looking up test and component codes at release."
+        },
+        {
+          "label": "Status at save",
+          "description": "Enabled or Disabled when this revision was saved. Only the latest revision can receive new dispatches."
+        },
+        {
+          "label": "Saved",
+          "description": "When this revision was recorded. The first revision is 1."
+        },
+        {
+          "label": "History",
+          "description": "Each entry shows the time, person or scheduled job and what happened. Reasons remain with requests. The history stays with the record."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Edit",
+          "description": "Open the current settings to change the code system or enable or disable the target. Give the reason when saving."
+        },
+        {
+          "label": "Earlier revision",
+          "description": "A newer revision exists. Follow the link to it. Files already handed off remain available from the original dispatch."
+        },
+        {
+          "label": "Targets",
+          "description": "Return to the list with the previous filters."
+        },
+        {
+          "label": "Demonstration",
+          "description": "Seeding never queues reports. Records from the demonstration laboratory stay out of the outbox even if someone enables a target."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "exports/urls.py",
+    "exports/views.py",
+    "exports/models.py",
+    "exports/services.py",
+    "exports/forms.py",
+    "exports/selectors.py",
+    "exports/templates/exports/target.html",
+    "exports/templates/exports/_target_status.html",
+    "exports/templates/exports/_history.html"
+  ]
+}

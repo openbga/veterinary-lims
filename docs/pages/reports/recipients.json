@@ -40,7 +40,8 @@
     "The submitter keeps its usual access. Additional recipients start with the next release. Changing this list alone does not issue a report.",
     "Replacing or revoking a recipient immediately ends access through that entry, even for previous versions. Copies already sent or downloaded cannot be recalled.",
     "An [[Unavailable]] recipient gets no copy of the next release. Check the organization, site and contact. Do not send a copy marked unavailable.",
-    "A cancelled accession keeps its history. You cannot add, replace or revoke recipients on it."
+    "A cancelled accession keeps its history. You cannot add, replace or revoke recipients on it.",
+    "With any additional recipient, the report cannot include earlier results from other accessions. This applies to portal copies, mail and fax."
   ],
   "sections": [
     {
@@ -110,7 +111,8 @@
       "paragraphs": [
         "Readers need active portal access to the recipient organization. Whole-organization access covers a named site. A site-limited account needs that particular active site. Without a site, readers need whole-organization access.",
         "A named contact also requires an account linked to that active contact. The contact must serve the selected site. Each request checks the account, recipient and access again.",
-        "Only versions released with this recipient are shared. Adding the same recipient again starts with the next release. Other valid ways to read the report remain in effect."
+        "Only versions released with this recipient are shared. Adding the same recipient again starts with the next release. Other valid ways to read the report remain in effect.",
+        "An additional recipient can receive this version only. While any additional recipient is named, the release cannot include earlier results from other accessions. Adding a recipient later gives no access to versions already released."
       ]
     },
     {
@@ -130,6 +132,7 @@
     "reports/templates/reports/recipients.html",
     "reports/deliveries.py",
     "reports/portal.py",
-    "reports/services.py"
+    "reports/services.py",
+    "reports/earlier.py"
   ]
 }

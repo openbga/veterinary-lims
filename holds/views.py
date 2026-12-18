@@ -1,0 +1,236 @@
+"""The hold register, supervisor actions and earlier report recipients."""
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
+from django.db import OperationalError, transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_GET, require_http_methods
+
+from accessions.days import laboratory_zone
+from accessions.order_models import OrderedTest
+from accessions.specimens import CONFLICT, is_conflict
+from accounts import kept
+from core import access
+from core.concurrency import one_reading, reading_account
+from core.lab_profile_views import menu_reading
+from core.lists import list_response
+from core.models import AccessKind
+from reports.models import ReportDelivery
+from reports.permissions import require_supervisor
+
+from . import selectors, services
+from .forms import LiftForm, OrderHoldForm, TestHoldForm
+
+
+def _reader(request):
+    reader = reading_account(request)
+    require_supervisor(reader)
+    return reader
+
+
+def _crumbs(*extra):
+    return [("Holds", None), ("Hold register", reverse("holds:register")), *extra]
+
+
+@transaction.non_atomic_requests
+@login_required
+@require_GET
+def register(request):
+    with one_reading(), timezone.override(laboratory_zone()):
+        user = _reader(request)
+        active = request.GET.get("state") == "active" and not request.GET.get("q", "").strip()
+        orders = selectors.totals(user)["parts"]["orders"] if active else None
+        return list_response(
+            request,
+            **selectors.REGISTER.list_kwargs(user),
+            columns={
+                "number": "pk",
+                "first": "starts_on",
+                "last": "ends_on",
+                "placed": "placed_at",
+            },
+            default_sort="-placed",
+            template="holds/register.html",
+            title="Holds",
+            placeholder="Test, accession or external reference",
+            inline=("state",),
+            extra={"orders_on_hold": orders, **menu_reading(request, user)},
+        )
+
+
+def _hold(user, pk):
+    rows = selectors.register_rows(user).select_related("placed_by", "lift__lifted_by")
+    return get_object_or_404(rows, pk=pk)
+
+
+@transaction.non_atomic_requests
+@login_required
+@require_GET
+def detail(request, pk):
+    with one_reading(), timezone.override(laboratory_zone()):
+        user = _reader(request)
+        hold = _hold(user, pk)
+        history = [
+            {
+                "title": "Hold placed",
+                "actor": hold.placed_by,
+                "at": hold.placed_at,
+                "reason": hold.reason,
+            }
+        ]
+        if hold.state == "lifted":
+            lift = hold.lift
+            history.append(
+                {
+                    "title": "Hold lifted",
+                    "actor": lift.lifted_by,
+                    "at": lift.lifted_at,
+                    "reason": lift.reason,
+                }
+            )
+        orders = (
+            OrderedTest.objects.filter(pk__in=hold.selection.values("order_id"))
+            .select_related("test_revision", "specimen")
+            .order_by("specimen__code", "pk")
+        )
+        access.note(request, AccessKind.HISTORY, target=hold)
+        return render(
+            request,
+            "holds/detail.html",
+            {
+                "page_title": str(hold),
+                "hold": hold,
+                "orders": orders,
+                "history": history,
+                "crumbs": _crumbs((str(hold), None)),
+                **menu_reading(request, user),
+            },
+        )
+
+
+def _save(form, service, **arguments):
+    try:
+        return service(**arguments)
+    except ValidationError as exc:
+        if hasattr(exc, "message_dict"):
+            for key, errors in exc.message_dict.items():
+                form.add_error(key if key in form.fields else None, errors)
+        else:
+            form.add_error(None, exc)
+    except OperationalError as exc:
+        if not is_conflict(exc):
+            raise
+        form.add_error(None, CONFLICT)
+    return None
+
+
+@transaction.non_atomic_requests
+@login_required
+@require_http_methods(["GET", "POST"])
+def change(request, pk=None, orders=False):
+    if pk is not None:
+        title, form_class, key = "Lift hold", LiftForm, f"lift:{pk}"
+    elif orders:
+        title, form_class, key = "New order hold", OrderHoldForm, "orders"
+    else:
+        title, form_class, key = "New test hold", TestHoldForm, "test"
+    form = None
+    if request.method == "POST":
+        with one_reading(), timezone.override(laboratory_zone()):
+            user = _reader(request)
+            if pk is not None:
+                _hold(user, pk)
+            form = form_class(request.POST)
+            valid = form.is_valid()
+        if valid:
+            if pk is not None:
+                lifted = _save(
+                    form, services.lift_hold, actor=user, hold_id=pk, **form.cleaned_data
+                )
+                if lifted:
+                    messages.success(request, "Hold lifted.")
+                    return redirect("holds:detail", pk=pk)
+            else:
+                created = _save(form, services.place_hold, actor=user, **form.arguments())
+                if created:
+                    messages.success(request, "Hold created.")
+                    return redirect("holds:detail", pk=created.pk)
+    with one_reading(), timezone.override(laboratory_zone()):
+        user = _reader(request)
+        hold = _hold(user, pk) if pk is not None else None
+        cancel = reverse("holds:register")
+        crumbs = _crumbs()
+        if hold:
+            cancel = reverse("holds:detail", args=[pk])
+            crumbs.append((str(hold), cancel))
+            access.note(request, AccessKind.RECORD, target=hold)
+        closed = hold and hold.state in ("expired", "lifted")
+        form = form or form_class()
+        return render(
+            request,
+            "holds/form.html",
+            {
+                "page_title": title,
+                "form": form,
+                "hold": hold,
+                "blocked": services.CLOSED if closed else "",
+                "kept": kept.prepare(request, form, f"holds:{key}"),
+                "submit_label": title if hold else "Create hold",
+                "cancel_url": cancel,
+                "crumbs": [*crumbs, (title, None)],
+                **menu_reading(request, user),
+            },
+        )
+
+
+@transaction.non_atomic_requests
+@login_required
+@require_GET
+def affected(request):
+    with one_reading(), timezone.override(laboratory_zone()):
+        user = _reader(request)
+        return list_response(
+            request,
+            **selectors.AFFECTED.list_kwargs(user),
+            columns={"code": "code", "released": "released_at", "additional": "additional"},
+            default_sort="-released",
+            template="holds/affected.html",
+            title="Affected reports",
+            placeholder="Report number or submitter",
+            inline=("test", "released_from", "released_to"),
+            extra=menu_reading(request, user),
+        )
+
+
+@transaction.non_atomic_requests
+@login_required
+@require_GET
+def recipients(request, pk):
+    with one_reading(), timezone.override(laboratory_zone()):
+        user = _reader(request)
+        version = get_object_or_404(selectors.report_rows(user), pk=pk)
+        deliveries = (
+            ReportDelivery.objects.filter(version=version)
+            .select_related("recipient__revocation", "dispatch__sent_by")
+            .order_by("pk")
+        )
+        access.note(request, AccessKind.HISTORY, target=version)
+        title = f"Recipients of {version.code}"
+        return render(
+            request,
+            "holds/recipients.html",
+            {
+                "page_title": title,
+                "version": version,
+                "deliveries": deliveries,
+                "crumbs": [
+                    ("Holds", None),
+                    ("Affected reports", reverse("holds:affected")),
+                    (title, None),
+                ],
+                **menu_reading(request, user),
+            },
+        )

@@ -28,6 +28,31 @@
       ]
     },
     {
+      "title": "Accessibility",
+      "items": [
+        {
+          "label": "Keyboard navigation",
+          "description": "Press Tab to move forward and Shift+Tab to go back. On a page with a navigation bar, use Skip to main content to go straight to the work area. Press Enter on Help to read the guide. Press Escape inside the guide to return to Help."
+        },
+        {
+          "label": "Choosing a value",
+          "description": "In an open list, use the arrow keys and press Enter to select a value. In a searchable list, type to narrow the choices first. Use the arrow keys to change the selection in a group of radio buttons. Press Space to check or clear a checkbox."
+        },
+        {
+          "label": "Forms and errors",
+          "description": "If a save fails, read the message at the highlighted field or above the form. If a list or calendar is open, Escape closes it first. With those closed, Escape closes a form dialog if nothing has changed. With unsaved edits, choose Keep editing or Discard changes."
+        },
+        {
+          "label": "What we checked",
+          "description": "On December 12, 2026 we checked pages with Help in Chromium on macOS at desktop and phone widths in both themes. We followed sign-in, requests, receipt, results, review, release, portal reports and account administration with a keyboard and inspected the labels Chromium exposes. We did not test speech output or the contents of PDF files."
+        },
+        {
+          "label": "Get help or report a barrier",
+          "description": "If you cannot use a page or read a report, ask your laboratory for help or a copy in a format you can use. The project website’s Accessibility statement lists the checks, limits and how to report a problem. Use invented examples in public reports. Leave out personal details, account details and laboratory records."
+        }
+      ]
+    },
+    {
       "title": "Navigation and appearance",
       "items": [
         {
@@ -64,7 +89,7 @@
         },
         {
           "label": "Forms",
-          "description": "Required fields are marked. Validation errors identify fields or the reason an action is blocked. After a failed submission, focus moves to the first invalid field or to the error summary. Dedicated create and edit forms open in a dialog over the page; close or Cancel leaves the underlying page, and a direct link to a form opens the same dialog. Save applies the form only when the server's checks pass. A stale-edit message means someone else changed the record after you opened the form: your input is kept, and you reload and check the current values before saving again."
+          "description": "Required fields are marked. Validation errors identify fields or the reason an action is blocked. Check the first highlighted field and any message above the form. Some errors concern the whole form. Create and edit forms open in a dialog over the page. A direct link to a form opens the same dialog. Close or Cancel returns you to the page below. Save applies the form only when the server's checks pass. A stale-edit message means someone else changed the record after you opened the form. The form keeps your input. Reload and check the current values before saving again."
         },
         {
           "label": "Footer / Source code",
@@ -139,6 +164,8 @@
   ],
   "sources": [
     "authorizations/permissions.py",
+    "website/accessibility.html",
+    "e2e/test_accessibility.py",
     "templates/includes/brand.html",
     "templates/layouts/document.html",
     "templates/layouts/portal.html",
@@ -150,6 +177,8 @@
     "static/js/grid.js",
     "static/js/app.js",
     "static/js/form-dialog.js",
+    "static/js/controls.js",
+    "e2e/test_controls.py",
     "templates/includes/pagination.html",
     "templates/includes/user_menu.html",
     "templates/includes/theme_menu.html",
