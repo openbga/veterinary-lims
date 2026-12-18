@@ -11,8 +11,7 @@
       "title": "Enter a number or a reported titre",
       "steps": [
         "For a repeat submission, check [[Earlier results]] if shown. Select a source report number to read that version.",
-        "Type a number in the line's field, in the unit shown beside it. For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
-        "Under a number, check [[Reference interval]]: the limits a save judges it against and the species, sex, age or breed they are for, or that none matches. As you type, the flag of the value as typed shows beside it.",
+        "Type a number in the line's field, in the unit shown beside it. For a value beyond what is measured, choose < or > in [[Qualifier]] first. Check [[Reference interval]] under it; the flag of the value as typed shows beside it.",
         "For a titre, type a dilution from the series shown under the field. If the report has < or > before the dilution, include it in the same field.",
         "Select [[Save results]]. If a value lies far outside its interval, the page asks you to check it: tick [[These values are correct as typed]] and save again, or change the value. Check any saved dilution and interpretation, and any calculated lines that use the numbers you entered."
       ]
