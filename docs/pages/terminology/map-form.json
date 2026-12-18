@@ -62,7 +62,7 @@
         },
         {
           "label": "Code system",
-          "description": "New map only; required, up to 120 characters. Typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps; any other system the laboratory names is accepted, for example Example terms. Spaces around it are removed and runs of spaces become one. LOINC, SNOMED CT and UCUM are saved as listed whatever capitals were typed; any other system is saved as written. Capitals are ignored when systems are compared."
+          "description": "Required on new maps, up to 120 characters. Typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps. You can also enter another system your laboratory uses, such as Example terms. To change the selected system with the keyboard, focus the field and press Backspace to bring the name back into the text box. Then edit or clear it. The form trims surrounding spaces and collapses repeated spaces. It saves LOINC, SNOMED CT and UCUM as shown and keeps the capitalization of other systems as entered. Comparisons ignore capitalization."
         },
         {
           "label": "Code",
@@ -165,6 +165,7 @@
     "terminology/urls.py",
     "terminology/views.py",
     "terminology/forms.py",
+    "static/js/controls.js",
     "terminology/models.py",
     "terminology/services.py",
     "terminology/local_codes.py",

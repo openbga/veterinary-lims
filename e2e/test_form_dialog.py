@@ -295,7 +295,12 @@ def test_edit_dialog_from_the_record_page_reopens_on_error_and_saves_with_a_reas
     assert page.console_errors == []
 
 
-def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+# The client portal's form routes; a client account opens them, staff open the others.
+PORTAL_SURFACES = ("portal_reports:preferences", "portal_submissions:new")
+
+
+def form_surface_paths(demo):
+    """Each editing route with a real, editable example in the demonstration laboratory."""
     from django.utils import timezone
     from test_bulk_animals import example_column
     from test_necropsy_cases import GROSS, case_orders
@@ -322,7 +327,6 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     from terminology.models import CodeMap
     from turnaround.models import Holiday
 
-    sign_in_as("admin")
     client = Client.objects.get(name="Example Companion Animal Hospital")
     contact = ClientContact.objects.filter(client=client).first()
     announcement, _changed = save_announcement(
@@ -568,13 +572,15 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
         "session-limits-edit": reverse("session-limits-edit", args=["portal"]),
         "second-factor-edit": reverse("second-factor-edit"),
     }
-    portal_paths = {
-        "portal_reports:preferences": reverse("portal_reports:preferences"),
-        "portal_submissions:new": reverse("portal_submissions:new"),
-    }
-    assert set(paths) | set(portal_paths) == set(FORM_SURFACES), (
-        "A form route was added or removed. Update this test."
-    )
+    paths.update({name: reverse(name) for name in PORTAL_SURFACES})
+    return paths
+
+
+def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, sign_in_as, demo):
+    sign_in_as("admin")
+    paths = form_surface_paths(demo)
+    assert set(paths) == set(FORM_SURFACES), "A form route was added or removed. Update this test."
+    portal_paths = {name: paths.pop(name) for name in PORTAL_SURFACES}
     dialog = page.locator("#vr-form-dialog")
     for routes in (paths, portal_paths):
         if routes is portal_paths:
