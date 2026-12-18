@@ -211,6 +211,9 @@ def counts_after_reviews(before, historical):
         "referrals_referral": 0,
         "referrals_resultsource": 0,
         "referrals_reviewsource": 0,
+        "holds_hold": 0,
+        "holds_heldorder": 0,
+        "holds_lift": 0,
     }
     assert before.keys().isdisjoint(added)
     return {**before, **added}

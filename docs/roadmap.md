@@ -163,6 +163,15 @@ test is pending.
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while a test, specimen decision or identification is pending. Final release requires a decision on every specimen, review or cancellation of every order and no pending identification. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 | Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and authorized clients can still open earlier versions within their access. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
 
+### Holds on results and affected reports
+
+Supervisors can [hold results](workflows.md#hold-results-and-find-affected-reports) on selected
+orders or every order of a test. A hold blocks review and release during its dates. The
+supervisor dashboard shows how many holds are in force and the number of orders they cover.
+Supervisors can trace earlier reports by test and release date, including the additional
+recipients recorded with each version. The laboratory keeps its nonconformance and corrective
+action records separately.
+
 ### Report recipients and the delivery record
 
 Client services, supervisors and administrators can [name additional recipients](workflows.md#report-recipients-and-delivery)
@@ -315,19 +324,12 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Depends on:** Independent review of results; Laboratory supervisor dashboard.
 - **Leaves out:** training records and competency assessments.
 
-### Holds on results and affected reports
+### Holds and affected reports by run
 
-- **Delivers:** a hold placed by a supervisor on orders, a run or a test for a period, with a reason
-  and an optional reference to a nonconformance kept elsewhere. Held results cannot be reviewed or
-  released. A list shows released reports and recipients containing results of a chosen test or run
-  between dates.
-- **Dashboard:** adds Holds in force (holds whose period includes today, with the number of
-  orders they hold) as at risk on the Laboratory supervisor dashboard, opening the list of holds
-  filtered to them.
-- **Basis:** ISO/IEC 17025:2017 §7.10 (nonconforming work), as reproduced in the FDA and Vet-LIRN
-  white paper (2022).
-- **Depends on:** Amended reports; Laboratory supervisor dashboard.
-- **Leaves out:** nonconformance and corrective action records ([open decision](#open-decisions) 10).
+- **Delivers:** supervisors can put the results of one run on hold and find the reports
+  and recipients affected by that run between release dates.
+- **Depends on:** Runs and plate layouts; Holds on results and affected reports.
+- **Leaves out:** nonconformance and corrective action records.
 
 ### Method register with approval status
 

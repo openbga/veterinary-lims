@@ -307,7 +307,11 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
-    # Removing only the export outbox registration restores develop's exact settings.
+    # Removing the holds app restores develop's exact settings.
+    holds = b'    "holds",\n'
+    assert contents.count(holds) == 1
+    contents = contents.replace(holds, b"")
+    # Removing only the export outbox registration then restores the settings before it.
     exports = b'    "exports",\n'
     assert contents.count(exports) == 1
     contents = contents.replace(exports, b"")

@@ -37,6 +37,7 @@
 !billing/**/*.py
 !runs/**/*.py
 !exports/**/*.py
+!holds/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json
 !static/**

@@ -69,7 +69,8 @@ deadline to flag necropsies whose recorded findings no released report includes.
 dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
-receipt and this month's shares rejected and accepted with a deviation. Supervisors and
+receipt, holds in force with the number of orders affected, and this month's shares rejected
+and accepted with a deviation. Supervisors and
 administrators can compare [monthly laboratory indicators](workflows.md#monthly-laboratory-indicators)
 across the laboratory and follow each count to its records. A scheduled count preserves each
 closed month. Counting it again requires a reason and keeps the earlier figures.
@@ -82,7 +83,7 @@ amount of invoices and credit notes for this month to date and the previous cale
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, local report exports, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Holds are planned |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Places and lifts result holds and traces affected reports |
 | Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; sets up runs; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access, manages report recipients and records manual deliveries. Records animals, their identifiers and groups; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
@@ -338,6 +339,18 @@ Staff can find an animal's accessions and released results on its record. At ent
 they can [compare earlier results](workflows.md#compare-earlier-results) for the same line,
 animal, submitting organization and site. Only this laboratory's reviewed values on current
 reports qualify. An open amendment removes the source accession from comparisons until release.
+
+### Holds on results
+
+Supervisors can withhold results on selected orders of one accession or on a test across
+revisions, including later orders. Both dates count in the laboratory’s time zone. A hold
+prevents accepting or returning a result and releasing a version that includes that reviewed
+result. Entry, corrections and access to earlier versions continue. Each placement and lift
+keeps its own reason, time and author. An external reference can point to a record kept elsewhere.
+
+Supervisors can find earlier versions by test and local release date. Each version shows the
+original submitter, the additional recipients recorded at release and any recorded mail or fax.
+Revocation leaves this history intact. A delivery instruction alone does not establish receipt.
 
 ### Reports and their versions
 

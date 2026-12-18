@@ -201,6 +201,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Hold results and find affected reports (2026-12-12, Holds)
+
+  Supervisors can pause review and release for selected orders or a test and trace recipients of earlier report versions.
+  Release times and date filters in Affected reports use the same laboratory time zone.
+  A refused review keeps your decision and reason, even if the hold ends before the page refreshes.
+
+  <details><summary>Technical notes</summary>
+
+  Apply holds.0001_result_holds before starting the updated application. It installs review and release checks and preserves earlier reports. The migration cannot be reversed once hold history exists.
+
+  </details>
+
 - **Added:** Issue invoices and credit notes (2026-12-12, Invoices)
 
   Billing staff and administrators can issue numbered PDFs for ready charges and credit individual lines without changing the original invoice. An invoice period ends on the laboratory’s today at the latest, and a selection that totals below zero is refused in favour of a credit note.

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load ui navigation %}
+{% comment %}
+Versions containing reviewed results. Context: list_response, ReportFilter and page_obj.
+{% endcomment %}
+{% block page_intro %}<p class="vr-page-intro">Find report versions containing reviewed results by test and release date, including versions later replaced.</p>{% endblock %}
+{% block content %}
+{% section_tabs "holds" %}
+{% panel title="Affected reports" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter reports" grid="holds.affected" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="versions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filters to see report versions." no_results_title="No versions match these filters" empty_title="No reports with reviewed results" empty_body="Each released version with reviewed results appears here." %}
+    <div class="vr-table-wrap">
+      <table class="table table-hover vr-table" data-vr-grid="holds.affected" data-vr-grid-version="1" aria-label="Affected reports">
+        <thead><tr>
+          {% sort_header label="Report" asc="code" desc="-code" col="code" locked=True %}
+          <th scope="col" data-vr-col="kind" data-vr-col-label="Kind">Kind</th>
+          {% sort_header label="Released" asc="released" desc="-released" col="released" %}
+          <th scope="col" data-vr-col="submitter" data-vr-col-label="Submitter">Submitter</th>
+          {% sort_header label="Additional recipients" asc="additional" desc="-additional" col="additional" %}
+          <th scope="col" data-vr-col="actions" data-vr-col-label="Actions" data-vr-col-locked><span class="visually-hidden">Actions</span></th>
+        </tr></thead>
+        <tbody>{% for version in page_obj %}
+          <tr>
+            <th scope="row"><a class="vr-row-link vr-id" href="{% url 'reports:version' version.pk %}">{{ version.code }}</a></th>
+            <td>{{ version.kind_label }}</td>
+            <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_at|date:"Y-m-d H:i" }}</time></td>
+            <td>{{ version.submitter_name }}{% if version.submitter_site %}<div class="vr-muted small">{{ version.submitter_site }}</div>{% endif %}</td>
+            <td class="text-end">{{ version.additional }}</td>
+            <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'holds:recipients' version.pk %}">Recipients<span class="visually-hidden"> of {{ version.code }}</span></a></td>
+          </tr>
+        {% endfor %}</tbody>
+      </table>
+    </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
