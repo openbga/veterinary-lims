@@ -1,0 +1,100 @@
+{
+  "id": "holds-register",
+  "routes": [
+    "holds:register"
+  ],
+  "title": "Holds",
+  "purpose": "Find holds, check which are in force and place a new hold.",
+  "summary": "Check the orders or tests that need to wait for review and release. Open a hold to read the reason and see who recorded it.",
+  "tasks": [
+    {
+      "title": "Find holds in force",
+      "steps": [
+        "Set [[Status]] to [[In force]] and select [[Apply]]. On a phone, open [[Filter and sort]] first.",
+        "Leave the search blank to see how many different orders are on hold.",
+        "Select the hold number to check the scope or lift the hold."
+      ]
+    },
+    {
+      "title": "Choose the scope of a new hold",
+      "steps": [
+        "Select [[New order hold]] for particular orders on one accession.",
+        "For every order of one catalog test, select [[New test hold]]."
+      ]
+    },
+    {
+      "title": "Trace earlier releases",
+      "steps": [
+        "Open [[Affected reports]] to find earlier versions by test or release date and check the intended recipients."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The Supervisor dashboard opens this list at [[In force]]. Each live order counts once, even when several holds cover it.",
+    "A hold pauses review and release, including the release of reports that repeat a held result.",
+    "A hold leaves earlier reports and their access permissions unchanged."
+  ],
+  "sections": [
+    {
+      "title": "Find a hold",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Enter up to 200 characters from a test code or name for a test hold, an accession number for an order hold, or an external reference. The search leaves out reasons."
+        },
+        {
+          "label": "Status",
+          "description": "All statuses is the default. Scheduled starts on a later day. In force covers today. Expired has passed its last day. Lifted ended by a supervisor’s decision."
+        },
+        {
+          "label": "Orders on hold",
+          "description": "Shown for In force without search text. Counts distinct orders across the full list. Cancelled orders and orders of cancelled accessions are excluded."
+        }
+      ]
+    },
+    {
+      "title": "Reading the register",
+      "items": [
+        {
+          "label": "Hold and Placed",
+          "description": "Each row is one hold. The placement time uses the laboratory’s current time zone. The newest comes first by default. Select a number to see the details and history."
+        },
+        {
+          "label": "Applies to",
+          "description": "A catalog test covers every revision and future orders. An accession shows how many orders were originally selected, including any later cancelled."
+        },
+        {
+          "label": "First day and Last day",
+          "description": "Both days count in the laboratory time zone saved with the hold. A lift ends the hold immediately."
+        },
+        {
+          "label": "External reference",
+          "description": "An optional identifier for a separate record. A dash means none was given."
+        }
+      ]
+    },
+    {
+      "title": "Using the list",
+      "paragraphs": [
+        "Select Apply to combine the filters. Remove a filter or use Clear all to start over. An invalid filter hides all rows until you correct it. On a phone, open Filter and sort first.",
+        "Use a linked column heading to change the order. Your saved sort takes precedence over the default. Columns controls what you see. The footer shows the total and page controls. Choose 25, 50 or 100 rows per page.",
+        "Only laboratory supervisors and administrators can use this page."
+      ]
+    }
+  ],
+  "sources": [
+    "holds/urls.py",
+    "holds/views.py",
+    "holds/models.py",
+    "reports/permissions.py",
+    "holds/templates/holds/register.html",
+    "holds/forms.py",
+    "holds/selectors.py",
+    "core/lists.py",
+    "core/grids.py",
+    "templates/includes/grid_toolbar.html",
+    "holds/dashboard.py",
+    "holds/rules.py",
+    "holds/templates/holds/_state.html"
+  ]
+}

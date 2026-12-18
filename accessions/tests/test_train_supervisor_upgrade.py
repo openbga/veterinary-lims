@@ -81,6 +81,7 @@ DELIVERIES = ("reports", "0006_report_recipients")
 DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
 REFERRALS = ("referrals", "0001_referral_laboratories")
+HOLDS = ("holds", "0001_result_holds")
 FORMS = ("accessions", "0057_official_forms")
 # The amended reports item (0052) and the official forms item (0057) follow 0051; 0058 merges them.
 ACCESSIONS_LEAF = ("accessions", "0058_merge_0052_amended_reports_0057_official_forms")
@@ -164,6 +165,9 @@ UPGRADE_TABLES = {
     "billing_pricelist": 0,
     "billing_readiness": 0,
     "billing_reversal": 0,
+    "holds_hold": 0,
+    "holds_heldorder": 0,
+    "holds_lift": 0,
     **EMPTY_DELIVERY_TABLES,
     **EMPTY_RECEIPT_TABLES,
     **EMPTY_RETENTION,
@@ -246,6 +250,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             INVOICES,
             REFERRALS,
             DELIVERIES,
+            HOLDS,
         }
         & prior
     )
@@ -393,6 +398,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             INVOICES,
             *LATER_CATALOG,
             CUSTODY,  # Ruled (34): custody follows the index.
+            # The result holds item sorts before the later results and needs the report
+            # recipients item.
+            DELIVERIES,
+            HOLDS,
             *LATER_RESULTS,
             SIGN_OUT,
             ORDER_FILES,
@@ -413,7 +422,6 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASE_REPORTS,
             CASES_MERGE,
             SUSCEPTIBILITY_REPORTS,
-            DELIVERIES,
             DELIVERIES_MERGE,
             GROUP_COUNTS,
             REPORTS_SUSCEPTIBILITY_MERGE,

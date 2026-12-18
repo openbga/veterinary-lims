@@ -57,7 +57,7 @@ def test_a_demonstration_seeded_before_reports_upgrades_and_releases(monkeypatch
         assert ("results", "0012_pathology_assignments") not in applied()
         with (
             monkeypatch.context() as before_reports,
-            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing", "holds"]}),
         ):
             before_reports.setattr(
                 seeding,

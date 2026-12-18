@@ -250,6 +250,20 @@ STAFF_NAV = (
         ("reports:delivery-record",),
     ),
     NavItem(
+        "holds",
+        "Holds",
+        "holds:register",
+        "x-octagon",
+        (
+            "holds:place",
+            "holds:place-orders",
+            "holds:detail",
+            "holds:lift",
+            "holds:affected",
+            "holds:recipients",
+        ),
+    ),
+    NavItem(
         "send-outs",
         "Send-outs",
         "referrals:list",
@@ -606,6 +620,7 @@ STAFF_SECTIONS = (
             "result-review",
             "notification-records",
             "report-deliveries",
+            "holds",
             "send-outs",
             "external-identifiers",
             "scan",
@@ -687,6 +702,7 @@ STAFF_MENU_ROLES = {
     "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "report-deliveries": ("supervisor", "client_services"),
+    "holds": ("supervisor",),
     "send-outs": ROLES,
     "referral-laboratories": ROLES,
     "external-identifiers": ROLES,  # every staff role reads; external_ids CHANGE_ROLES change them
@@ -778,6 +794,10 @@ SECTION_TABS = {
     ),
     "export-outbox": TabSet(
         "Export outbox", (Tab("Dispatches", "exports:outbox"), Tab("Targets", "exports:targets"))
+    ),
+    "holds": TabSet(
+        "Holds",
+        (Tab("Hold register", "holds:register"), Tab("Affected reports", "holds:affected")),
     ),
 }
 

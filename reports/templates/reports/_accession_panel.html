@@ -5,9 +5,10 @@ by which version, a link to read it and one to download its PDF, each named with
 so that no name repeats; and for a holder of Can review and release results, while the accession
 is not cancelled (after a final version, once a test ordered since is reviewed), a link to release
 the next version. A supervisor opens an amendment, or withdraws the open one while nothing is
-corrected under it; each withdrawn amendment is listed with who withdrew it, when and why.
+corrected under it; each withdrawn amendment is listed with who withdrew it, when and why. While
+the next version would include results on hold, a notice says the release is paused.
 Context (reports.panels.accession_panel, in the page's reading): report_versions,
-report_release_url, report_amend_url, report_amendment, report_withdraw_url,
+report_release_url, report_on_hold, report_amend_url, report_amendment, report_withdraw_url,
 report_withdrawals, amendment_orders.
 {% endcomment %}
 {% panel title="Reports" heading_id="reports-heading" count=report_versions|length table=True class="mb-3" %}
@@ -40,7 +41,11 @@ report_withdrawals, amendment_orders.
     {% endfor %}
   </ul>
   {% endif %}
-  <p class="vr-muted small">Staff with Can review and release results can release numbered versions. A pending test, specimen decision, identification or case summary keeps the report preliminary. Each released version stays as it was.</p>
+  {% if report_on_hold %}
+    {% notice tone="warning" label="Release paused" %}The next report would include results on hold. Ask a laboratory supervisor about the hold.{% endnotice %}
+  {% else %}
+    <p class="vr-muted small">Staff with Can review and release results can release numbered versions. A pending test, specimen decision, identification or case summary keeps the report preliminary. Each released version stays as it was.</p>
+  {% endif %}
   {% list_results items=report_versions empty_title="No report released yet" empty_body="The first preliminary report needs a reviewed test. A final report requires a decision on every specimen, review or cancellation of every test and no pending identification or case summary." action_url=report_release_url action_label="Release report" %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="reports-heading">
       <thead><tr><th scope="col">Report</th><th scope="col">Kind</th><th scope="col">Released</th><th scope="col">Released by</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Download</span></th></tr></thead>

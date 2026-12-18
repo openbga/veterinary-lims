@@ -391,6 +391,7 @@ def form_surface_paths(demo):
     from external_ids.models import ExternalIdentifier, ExternalSystem
 
     ext_identifier = ExternalIdentifier.objects.filter(ended_at=None, kind="accession").first()
+    from holds.tests.examples import example_hold
     from reports.tests.delivery_examples import pending_delivery
 
     ext_system = ExternalSystem.objects.first()
@@ -440,6 +441,9 @@ def form_surface_paths(demo):
         "reports:recipient-replace": reverse("reports:recipient-replace", args=recipient_args),
         "reports:recipient-revoke": reverse("reports:recipient-revoke", args=recipient_args),
         "reports:delivery-record": reverse("reports:delivery-record", args=[delivery.pk]),
+        "holds:place": reverse("holds:place"),
+        "holds:place-orders": reverse("holds:place-orders"),
+        "holds:lift": reverse("holds:lift", args=[example_hold().pk]),
         "referrals:laboratory-create": reverse("referrals:laboratory-create"),
         "referrals:laboratory-edit": reverse("referrals:laboratory-edit", args=[laboratory]),
         "referrals:refer": reverse("referrals:refer", args=[order.pk]),

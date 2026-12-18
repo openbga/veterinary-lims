@@ -810,6 +810,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("results", "0005_titre_results"),
         ("reports", "0015_merge_0005_add_on_tests_0014_merge"),  # joins the add-ons
         ("reports", "0014_merge_0004_amended_reports_0013_merge"),  # joins amendments to them
+        ("holds", "0001_result_holds"),
         ("reports", "0006_report_recipients"),
         ("billing", "0002_invoices"),
         ("billing", "0001_price_lists_and_charges"),  # the price lists item

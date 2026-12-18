@@ -8,7 +8,7 @@ waits for it).
 Lock order, fitted after the one results.services and results.reviews document (the acting
 account, the accession FOR UPDATE, then what belongs to it), never going back up:
 
-1. the acting account (accounts.acting.holding);
+1. the acting account (accounts.acting.holding), then the shared result hold lock;
 2. the additional recipient organizations, sites and contacts FOR SHARE, in the order
    used by accession changes (reports.recipients). Compare this set again at step 3.
 3. the accession and any earlier accessions named by the preview FOR UPDATE, together in
@@ -76,6 +76,7 @@ from accounts.acting import holding
 from core.audit import record_event
 from core.blank_text import is_blank
 from core.preferences import WRITABLE_ISOLATION
+from results.reviews import guard_results, on_hold
 
 from . import case_records, earlier, notices, pdf, recipients
 from .add_ons import FINAL_REQUIRED, new_add_ons
@@ -93,6 +94,7 @@ ISOLATION = (
     "Reports are released only at READ COMMITTED isolation: at a stricter level a reading under "
     "the accession's lock could come from before the lock."
 )
+ON_HOLD = "This report includes results on hold. Ask a laboratory supervisor before releasing it."
 NO_ACCESSION = "This accession is not available."
 CANCELLED = "This accession is cancelled: no report is released for it."
 NO_SPECIMEN = "This accession has no specimen yet: there is nothing to report."
@@ -230,7 +232,7 @@ def new_work(reading, latest):
     )  # (c)
 
 
-def refusals(reading, versions):
+def refusals(reading, versions, *, locked=False):
     """Why the accession of `reading` (reports.content.Reading) takes no release now, given its
     `versions` (each with its pk, code and kind, oldest first): a list of messages. The one rule of
     whether a version can be released: the release page, the release (under the accession's lock)
@@ -242,6 +244,8 @@ def refusals(reading, versions):
     - Every version after the first needs new laboratory work (new_work) or an amendment.
       An open amendment takes precedence and requires a new review of each reopened order.
     - A new add-on after a final version waits for the next final.
+    - No reviewed result in the copy is on hold, even if already reported. Under the release
+      locks, check the time now rather than at the start of the transaction.
     - The kind follows the roadmap's definition alone (reports.content.kind_of).
     - The laboratory's name and address are recorded."""
     found = []
@@ -270,6 +274,9 @@ def refusals(reading, versions):
         found.append(FINAL_REQUIRED.format(code=latest.code))
     elif not new_work(reading, latest):
         found.append(NOTHING_NEW.format(code=latest.code))
+    reviewed = [pk for pk, state, _ in reading.orders if state == ReportedState.REVIEWED]
+    if reviewed and on_hold(reviewed, locked=locked):
+        found.append(ON_HOLD)
     laboratory = content["laboratory"]
     if is_blank(laboratory["name"]) or not laboratory["address"]:
         found.append(NO_LABORATORY)
@@ -290,7 +297,7 @@ def release_report(*, actor, accession_id, shown):
     _held(actor)  # who asks, before anything is locked
     accession_id = _key(accession_id)
     shown = _claim(shown)
-    with holding(actor) as current:
+    with holding(actor) as current, guard_results(ON_HOLD):
         current = _held(current)
         _require_read_committed()
         held = recipients.hold_parties(accession_id)
@@ -308,7 +315,7 @@ def release_report(*, actor, accession_id, shown):
         reading = read_accession(accession_id)
         versions = _versions(accession_id)
         errors = {}
-        for message in refusals(reading, versions):
+        for message in refusals(reading, versions, locked=True):
             _add(errors, message)
         if delivery.ids != held or shown.recipients != delivery.digest:
             _add(errors, recipients.CHANGED)

@@ -1,0 +1,3 @@
+{% load ui %}
+{% comment %}The period and any lift determine the hold's current state. Context: hold.{% endcomment %}
+{% if hold.state == "active" %}{% status label="In force" tone="warning" plain=True %}{% elif hold.state == "scheduled" %}{% status label="Scheduled" tone="info" plain=True %}{% elif hold.state == "lifted" %}{% status label="Lifted" tone="success" plain=True %}{% else %}{% status label="Expired" tone="neutral" plain=True %}{% endif %}

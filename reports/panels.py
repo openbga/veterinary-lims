@@ -27,7 +27,7 @@ from .forms import AnimalResultFilter
 from .models import ReportVersion
 from .permissions import can_release
 from .selectors import accession_versions
-from .services import refusals
+from .services import ON_HOLD, refusals
 
 
 def _note(request, animal, version_ids):
@@ -116,15 +116,20 @@ def accession_panel(accession, roles):
         elif not amendment and not added:
             start = reverse("reports:amend", kwargs={"pk": accession.pk})
     url = ""
+    on_hold = False
     if may and not accession.is_cancelled:
         # Offered exactly when a version can be released now (reports.services.refusals, the one
         # rule the release page and the release ask too).
         reading = read_accession(accession.pk)
-        if reading is not None and not refusals(reading, versions):
-            url = reverse("reports:release", kwargs={"pk": accession.pk})
+        if reading is not None:
+            blockers = refusals(reading, versions)
+            on_hold = ON_HOLD in blockers
+            if not blockers:
+                url = reverse("reports:release", kwargs={"pk": accession.pk})
     return {
         "report_versions": list(reversed(versions)),  # the current one first
         "report_release_url": url,
+        "report_on_hold": on_hold,
         "manage_recipients": bool(set(MANAGE_ROLES).intersection(roles["user_roles"])),
         "report_amend_url": start,
         "report_add_ons": versions[-1] if added else None,

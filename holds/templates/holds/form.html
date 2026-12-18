@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Create a test or order hold, or lift one hold. Context: form, optional hold, blocked, kept,
+cancel_url, submit_label, crumbs and page_title.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if hold %}
+  {% notice tone="warning" label=hold %}
+    <p>{{ hold.scope }} · {{ hold.starts_on|date:"Y-m-d" }} to {{ hold.ends_on|date:"Y-m-d" }} · {{ hold.zone }}</p>
+    <p>{{ hold.reason|linebreaksbr }}</p>
+    {% if not blocked %}<p>Lifting this hold ends it immediately. Other holds still apply.</p>{% endif %}
+  {% endnotice %}
+{% else %}
+  <p>Review and release pause during the hold. Earlier reports remain available.</p>
+{% endif %}
+{% if blocked %}{% notice tone="warning" label="Hold ended" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+{% form_page form=form kept=kept no_submit=blocked cancel_url=cancel_url submit_label=submit_label destructive=hold %}{% endform_page %}
+{% endblock %}

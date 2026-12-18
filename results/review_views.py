@@ -62,6 +62,7 @@ _READ = frozenset(
         reviews.ALREADY_REVIEWED,
         reviews.NOT_COMPLETE,
         reviews.AUTHOR,
+        reviews.ON_HOLD,
         reviews.ORDER_CHANGED,
         reviews.ACCESSION_CHANGED,
         reviews.SPECIMEN_CHANGED,
@@ -221,6 +222,10 @@ def review(request, pk):
             if refusal is not None:
                 _put(form, refusal)
             _said_now(form, order, reading)
+            if not form.errors:
+                form.add_error(
+                    None, "The decision was not saved. Check the current results and try again."
+                )
         if reading["refusal"] is None:
             record = (request, order, lines, reading["source"])
             reading.update(page_panels("results.comparison", record, roles))
@@ -230,6 +235,7 @@ def review(request, pk):
             {
                 "page_title": f"Review: {order.test_name} on {order.specimen.display_code}",
                 "submit_label": "Save review",
+                "on_hold": reading["refusal"] == reviews.ON_HOLD,
                 "form": form,
                 "order": order,
                 "accession": order.accession,
@@ -288,7 +294,7 @@ def _search(queryset, cleaned):
 
 def _queue_refine(queryset, cleaned):
     if cleaned.get("reviewer") != "any":  # the default: review_queue(reader, mine=True)
-        queryset = queryset.filter(authored=False)
+        queryset = queryset.filter(authored=False, on_hold=False)
     return _search(queryset, cleaned)
 
 

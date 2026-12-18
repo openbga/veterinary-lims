@@ -21,7 +21,7 @@ together.
 Lock order, the same as results.services' (steps 1 to 5), so a review never waits in a cycle with
 an entry, a comment, a completion, a cancellation or a correction:
 
-1. the acting account (accounts.acting.holding);
+1. the acting account (accounts.acting.holding), then the shared result hold lock;
 2. the order's accession FOR UPDATE;
 3. the order's specimen FOR SHARE;
 4. the order FOR UPDATE;
@@ -44,6 +44,7 @@ and the reason a string PostgreSQL can store. The reason is narrative: the histo
 written, and its help asks staff not to repeat a person's details there.
 """
 
+from contextlib import ExitStack, contextmanager
 from typing import NamedTuple
 
 from django.contrib.auth import get_user_model
@@ -82,6 +83,26 @@ def database_time():
     with connection.cursor() as cursor:
         cursor.execute("SELECT clock_timestamp()")
         return cursor.fetchone()[0]
+
+
+# A later app may withhold results from both review and release. Readers ask
+# the same question as writers, without taking the writers' transaction locks.
+RESULT_HOLDS = Registry()
+ON_HOLD = "These results are on hold. Ask a laboratory supervisor before reviewing them."
+
+
+@contextmanager
+def guard_results(message):
+    """After holding the actor, before locking any accession, order or recipient."""
+    with ExitStack() as stack:
+        for provider in RESULT_HOLDS.values():
+            stack.enter_context(provider.guard(message))
+        yield
+
+
+def on_hold(order_ids, *, locked=False):
+    """Decision writers recheck the time after waiting for their locks."""
+    return any(provider.blocked(order_ids, locked=locked) for provider in RESULT_HOLDS.values())
 
 
 ALREADY_REVIEWED = "This order is reviewed already: its results change only through an amendment."
@@ -181,6 +202,8 @@ def refusal_of(order, *, reviewer_id, authors):
         return held
     if reviewer_id in authors:
         return AUTHOR
+    if on_hold([order.pk]):
+        return ON_HOLD
     return None
 
 
@@ -219,7 +242,7 @@ def review_order(
     checked = None
     if accepted and signing_request is not None:
         checked = signout.confirm(actor, order_id, signing_request)
-    with transaction.atomic(), holding(actor) as current:
+    with transaction.atomic(), holding(actor) as current, guard_results(ON_HOLD):
         current = _held(current)
         _require_read_committed()
         if checked is not None:
@@ -246,6 +269,8 @@ def review_order(
             _add(errors, NON_FIELD_ERRORS, order.result_source.unreviewable)
         if current.pk in value_authors(order):
             _add(errors, NON_FIELD_ERRORS, AUTHOR)
+        if on_hold([order.pk], locked=True):
+            _add(errors, NON_FIELD_ERRORS, ON_HOLD)
         if decision == Decision.RETURNED and not reason:
             _add(errors, "reason", RETURN_REASON_NEEDED)
         if decision == Decision.ACCEPTED and reason:

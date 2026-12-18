@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The hold as placed, any early lift and the original selection. Context: hold, orders,
+history, page_title and crumbs.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% include "holds/_state.html" with hold=hold only %}</li>
+  <li>{% if hold.test_id %}Test{% else %}Accession{% endif %} <span class="vr-id">{{ hold.scope }}</span></li>
+  <li><time datetime="{{ hold.starts_on|date:'Y-m-d' }}">{{ hold.starts_on|date:"Y-m-d" }}</time> to <time datetime="{{ hold.ends_on|date:'Y-m-d' }}">{{ hold.ends_on|date:"Y-m-d" }}</time></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+  {% if hold.state == "active" or hold.state == "scheduled" %}
+    <a class="btn btn-outline-danger" href="{% url 'holds:lift' hold.pk %}">Lift hold</a>
+  {% else %}
+    <button class="btn btn-outline-danger" type="button" aria-describedby="ended" disabled>Lift hold</button>
+  {% endif %}
+{% endblock %}
+{% block content %}
+{% if hold.state == "active" %}{% notice tone="warning" label="In force" %}Review and release are paused for these results. Earlier reports remain available.{% endnotice %}
+{% elif hold.state != "scheduled" %}{% notice tone="neutral" label="Hold ended" %}<span id="ended">This hold has ended. Other holds on the same orders may still apply.</span>{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Hold details" heading_id="hold-heading" class="mb-3" %}
+    <dl class="vr-facts">
+      {% if hold.test_id %}
+        {% fact label="Test" %}<a href="{% url 'catalog:test-detail' hold.test_id %}">{{ hold.test.code }} · {{ hold.test.name }}</a>{% endfact %}
+        {% fact label="Applies to" value="All revisions, including later orders" %}
+      {% else %}
+        {% fact label="Accession" %}<a class="vr-id" href="{% url 'accessions:detail' hold.accession_id %}">{{ hold.accession.number }}</a>{% endfact %}
+        {% fact label="Selected orders" value=hold.order_count %}
+      {% endif %}
+      {% fact label="Time zone" value=hold.zone %}
+      {% fact label="Reason" %}{{ hold.reason|linebreaksbr }}{% endfact %}
+      {% fact label="External reference" value=hold.reference %}
+    </dl>
+    <a class="btn btn-outline-secondary" href="{% url 'holds:affected' %}?{% if hold.test_id %}test={{ hold.test_id }}{% else %}q={{ hold.accession.number|urlencode }}{% endif %}">{% if hold.test_id %}Reports for this test{% else %}Reports for this accession{% endif %}</a>
+  {% endpanel %}
+  {% endfill %}
+  {% if hold.accession_id %}
+    {% panel title="Selected orders" heading_id="selection-heading" count=hold.order_count table=True class="mb-3" %}
+      <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="selection-heading">
+        <thead><tr><th scope="col">Test</th><th scope="col">Specimen</th><th scope="col">Order status</th></tr></thead>
+        <tbody>{% for order in orders %}
+          <tr>
+            <th scope="row"><a class="vr-row-link" href="{% url 'results:order' order.pk %}">{{ order.test_code }} · {{ order.test_name }}</a></th>
+            <td>{{ order.specimen.code }}</td>
+            <td>{{ order.get_status_display }}</td>
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+    {% endpanel %}
+  {% endif %}
+  {% history_panel events=history %}
+    {% for event in history %}{% history_item title=event.title actor=event.actor at=event.at reason=event.reason by=None detail=None changes=None extra=None %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=hold %}{% endblock %}

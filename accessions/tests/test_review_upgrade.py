@@ -232,6 +232,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             | report_tables
             | referral_tables
             | billing_tables
+            | {"holds_hold", "holds_heldorder", "holds_lift"}
             | export_tables
             | {"runs_run", "runs_position", "runs_runcounter"}  # the runs item
             # The run controls and acceptance item.
