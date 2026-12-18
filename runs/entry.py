@@ -1,0 +1,248 @@
+"""Enter one line of the run's test down its positions, through normal result entry.
+
+A column is one component of one frozen test revision, for the run's orders of that revision. A
+cell takes a first value on an open order whose line is empty; saved values stay readable and are
+changed, completed and reviewed on each order, as anywhere else. The page's fingerprint binds the
+run's revision, each order, its specimen, accession and animal, the unit and the choices shown, so
+a save after any of them changed is refused with nothing saved (results.bulk_views.ColumnForm).
+
+The save holds the run FOR SHARE (adding or removing positions waits), then the accessions of its
+orders FOR UPDATE in ascending id, then their animals FOR SHARE, and saves each value through
+results.services.save_results, which locks the same accession, the specimen and the order.
+"""
+
+import hashlib
+import json
+from dataclasses import dataclass, replace
+
+from django.core import signing
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+
+from accessions.models import Accession
+from accessions.order_models import OPEN_STATUSES, OrderStatus
+from accounts.acting import holding
+from animals.models import Animal
+from catalog.models import ResultKind, Unit
+from catalog.revisions import revision_components
+from catalog.selectors import offered_choice_values
+from jobs.locks import share_lock
+from results.bulk import KINDS, STALE
+from results.models import Result
+from results.permissions import require_entrant
+from results.services import Line, ShownClaim, closure, save_results
+
+from .models import Run
+from .selectors import places
+
+SALT = "runs.column"
+
+
+def enterable(component):
+    """A line typed by hand: a number, a choice or text, not one a formula works out."""
+    return component.kind in KINDS and not component.calculation
+
+
+def _open(order):
+    return order.status in OPEN_STATUSES and closure(order) is None
+
+
+@dataclass(frozen=True)
+class Cell:
+    place: object  # selectors.Place
+    result: Result | None
+    open: bool  # the order takes results now (_open), read once when the column is built
+
+    @property
+    def order(self):
+        return self.place.order
+
+    @property
+    def reference(self):
+        return self.place.place
+
+    @property
+    def withdrawn(self):
+        if self.order.accession.is_cancelled or self.order.status == OrderStatus.CANCELLED:
+            return "Cancelled"
+        return ""
+
+    @property
+    def editable(self):
+        return not self.withdrawn and self.result is None and self.open
+
+
+@dataclass(frozen=True)
+class Column:
+    run: Run
+    revision: object
+    component: object
+    cells: list[Cell]
+    offered: list
+    shown: ShownClaim
+
+    def fingerprint(self, actor):
+        state = [
+            actor.pk,
+            self.run.pk,
+            self.run.revision,
+            self.revision.pk,
+            self.component.component_id,
+            self.component.unit_symbol,
+            [[item.pk, item.label] for item in self.offered],
+            self.shown,
+            [
+                [
+                    cell.place.number,
+                    cell.order.pk,
+                    cell.order.revision,
+                    cell.order.accession.revision,
+                    cell.order.specimen_id,
+                    cell.order.specimen.revision,
+                    cell.order.specimen.subject_id,
+                    cell.order.specimen.subject.animal_id,
+                    getattr(cell.order.specimen.subject.animal, "revision", None),
+                    cell.editable,
+                ]
+                for cell in self.cells
+                if not cell.withdrawn
+            ],
+        ]
+        return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
+
+
+def available_columns(current):
+    """The lines that still have an empty cell on an open order of the run: (revision,
+    component, empty cells), in the revision's print order."""
+    orders = [place.order for place in current if place.order and _open(place.order)]
+    saved = set(
+        Result.objects.filter(order_id__in=[o.pk for o in orders]).values_list(
+            "order_id", "component_id"
+        )
+    )
+    found = {}
+    for order in orders:
+        for component in revision_components(order.test_revision):
+            if enterable(component) and (order.pk, component.component_id) not in saved:
+                key = (order.test_revision_id, component.component_id)
+                revision, line, count = found.get(key, (order.test_revision, component, 0))
+                found[key] = (revision, line, count + 1)
+    return list(found.values())
+
+
+def column(actor, run, revision_id, component_id, *, redisplay=False):
+    """The column of `run` for this revision and component, or None. A stale POST may need a
+    read-only row for an order cancelled since."""
+    require_entrant(actor)
+    cells_of = [
+        place
+        for place in places(run)
+        if place.order is not None
+        and place.order.test_revision_id == revision_id
+        and (redisplay or place.order.status != OrderStatus.CANCELLED)
+    ]
+    if not cells_of:
+        return None
+    revision = cells_of[0].order.test_revision
+    component = next(
+        (
+            c
+            for c in revision_components(revision)
+            if c.component_id == component_id and enterable(c)
+        ),
+        None,
+    )
+    if component is None:
+        return None
+    results = {
+        r.order_id: r
+        for r in Result.objects.filter(
+            order_id__in=[p.order.pk for p in cells_of], component_id=component_id
+        )
+    }
+    cells = [Cell(place, results.get(place.order.pk), _open(place.order)) for place in cells_of]
+    offered = []
+    units = {}
+    if component.kind == ResultKind.CHOICE:
+        offered = list(offered_choice_values(component.choice_list_id))
+    if component.unit_id:
+        unit = Unit.objects.get(pk=component.unit_id)
+        units[unit.pk] = unit.revision
+        component = replace(component, unit_symbol=unit.symbol)
+    return Column(
+        run,
+        revision,
+        component,
+        cells,
+        offered,
+        ShownClaim(units, {v.pk: v.revision for v in offered}),
+    )
+
+
+def read_claim(token):
+    if not isinstance(token, str):
+        raise ValidationError(STALE)
+    try:
+        return signing.loads(token, salt=SALT)
+    except signing.BadSignature as exc:
+        raise ValidationError(STALE) from exc
+
+
+def _id(value):
+    return type(value) is int and 0 < value <= 2**63 - 1
+
+
+@transaction.atomic
+def save_column(*, actor, run_id, revision_id, component_id, token, values):
+    """Save the values given for empty cells together, or none. Never changes a saved line,
+    completes or reviews an order."""
+    require_entrant(actor)
+    if not all(_id(pk) for pk in (run_id, revision_id, component_id)):
+        raise ValidationError(STALE)
+    expected = read_claim(token)
+    with holding(actor) as current:
+        if current is None:
+            raise PermissionDenied
+        require_entrant(current)
+        share_lock(Run, [run_id])
+        run = Run.objects.filter(pk=run_id).first()
+        if run is None:
+            raise ValidationError(STALE)
+        page = column(current, run, revision_id, component_id)
+        if page is None:
+            raise ValidationError(STALE)
+        accessions = sorted({cell.order.accession_id for cell in page.cells})
+        list(Accession.objects.select_for_update().filter(pk__in=accessions).order_by("pk"))
+        share_lock(
+            Animal,
+            sorted(
+                {
+                    cell.order.specimen.subject.animal_id
+                    for cell in page.cells
+                    if cell.order.specimen.subject.animal_id
+                }
+            ),
+        )
+        page = column(current, run, revision_id, component_id)
+        if page is None or expected != page.fingerprint(current):
+            raise ValidationError(STALE)
+        editable = {cell.order.pk: cell.order for cell in page.cells if cell.editable}
+        if not isinstance(values, dict) or not values:
+            raise ValidationError("Enter at least one result.")
+        if any(type(pk) is not int or pk not in editable for pk in values):
+            raise ValidationError(STALE)
+        errors = {}
+        for pk in sorted(values, key=lambda pk: (editable[pk].accession_id, pk)):
+            try:
+                save_results(
+                    actor=current,
+                    order_id=pk,
+                    expected_revision=editable[pk].revision,
+                    lines={component_id: Line(value=values[pk])},
+                    shown=page.shown,
+                )
+            except ValidationError as exc:
+                errors[f"result-{pk}-{component_id}"] = exc.messages
+        if errors:
+            raise ValidationError(errors)
+        return len(values)

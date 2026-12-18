@@ -214,6 +214,7 @@ def test_unapply_preserves_guard_order(
     # Run the external identifiers guard on its own release schema and seed.
     migrate("submissions", "zero")
     migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
+    migrate("runs", "zero")  # The runs item also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("labels", "zero")
@@ -311,6 +312,10 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
     authorizations = b'    "authorizations",\n'
     assert contents.count(authorizations) == 1
     contents = contents.replace(authorizations, b"")
+    # Removing only the runs app then restores the exact settings of the billing release.
+    runs = b'    "runs",\n'
+    assert contents.count(runs) == 1
+    contents = contents.replace(runs, b"")
     assert sha256(contents).hexdigest() == (
         "ff56b6aa59b1abdeb9d06488c9b25d381d277fa5cd39bbc3091e81dd73eb0ce8"
     )

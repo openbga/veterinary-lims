@@ -208,11 +208,13 @@ def seed_records(ctx):
     from .narrative_seed import seed_narrative
     from .pathology_seed import seed_pathology
     from .review_seed import seed_reviews
+    from .susceptibility_seed import seed_susceptibility
     from .titre_seed import seed_titre
 
     seed_reviews(ctx)
     seed_titre(ctx, supervisor=supervisor, entrant=entrant)
     seed_calculation(ctx, supervisor=supervisor, entrant=entrant)
     seed_findings(ctx, supervisor=supervisor, entrant=entrant)
+    seed_susceptibility(ctx, supervisor=supervisor, entrant=entrant)
     seed_narrative(ctx, supervisor=supervisor, entrant=entrant)
     seed_pathology(ctx, supervisor=supervisor, entrant=entrant)

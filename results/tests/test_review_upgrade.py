@@ -55,7 +55,7 @@ def demo_env(monkeypatch):
 
 
 def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(restore):
-    assert applied()[-10:] == [
+    assert applied()[-12:] == [
         "0003_review_and_completion",
         "0004_review_database_rules",
         "0005_titre_results",
@@ -66,6 +66,8 @@ def test_an_empty_database_reverses_the_review_migrations_and_upgrades_again(res
         "0010_order_images",
         "0011_necropsy_cases",
         "0012_pathology_assignments",
+        "0013_susceptibility",
+        "0014_merge_0012_pathology_assignments_0013_susceptibility",
     ]
     migrate([BEFORE_REVIEW])
     assert applied()[-1] == BEFORE_REVIEW[1]
@@ -91,6 +93,9 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
         before.setattr("results.narrative_seed.seed_narrative", lambda ctx, **actors: None)
         before.setattr("results.pathology_seed.seed_pathology", lambda ctx, **actors: None)
         before.setattr("results.finding_seed.seed_findings", lambda ctx, **actors: None)
+        before.setattr(
+            "results.susceptibility_seed.seed_susceptibility", lambda ctx, **actors: None
+        )
         before.setattr("core.management.commands.seed_demo.DEMO_CAPABILITIES", {})
         from authorizations.seed import EXAMPLES
 
@@ -157,4 +162,6 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     assert permission.user_set.count() == 2
     assert Result.objects.filter(kind="titre", is_demo=True).count() == 1
     assert Result.objects.filter(calculation__isnull=False, is_demo=True).count() == 1
-    assert Result.objects.filter(kind="culture", is_demo=True).count() == 1
+    # The supplied finding, and the culture that identifies the susceptibility example's isolate.
+    assert Result.objects.filter(kind="culture", is_demo=True).count() == 2
+    assert Result.objects.filter(kind="mic", is_demo=True).count() == 1

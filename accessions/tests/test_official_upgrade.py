@@ -19,6 +19,7 @@ from catalog.models import TestRevision
 from core.models import AuditEvent
 from reports.models import ReportVersion
 from reports.tests.test_upgrade import rows
+from results.tests.titre_migrations import before_titre_results
 
 from .migration_helpers import before_official_forms
 from .test_check_derived_upgrade_from_main import DEMO_PASSWORD, run_main, table_counts
@@ -111,8 +112,14 @@ def seed_prior_state(monkeypatch):
         schema.create_model(Authorization)
         schema.create_model(Withdrawal)
         schema.execute("CREATE TEMP TABLE official_upgrade_staff_audit (LIKE core_auditevent)")
+    # Taking catalog 0014 down also takes down the susceptibility item (catalog 0020, results
+    # 0013): read and write only the result columns in place.
     try:
-        with before_official_forms(), monkeypatch.context() as previous:
+        with (
+            before_official_forms(),
+            before_titre_results(),
+            monkeypatch.context() as previous,
+        ):
             previous.setattr(AuditEvent.objects, "create", write_predecessor_audit)
             call_command("seed_demo", verbosity=0, stdout=StringIO())
         grant_ids = {str(pk) for pk in Authorization.objects.values_list("pk", flat=True)}

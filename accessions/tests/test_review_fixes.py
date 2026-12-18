@@ -694,8 +694,10 @@ def test_reversing_waits_for_an_open_writer_and_is_refused_once_it_commits(cs, r
         first = other_thread(pool, writer)
         second = other_thread(pool, reverse_all)
         first.result(30)
+        # Reversing every accession migration first unapplies each later item that builds on them;
+        # on a busy machine that takes longer than half a minute before the guard refuses.
         with pytest.raises(IntegrityError, match="not reversed while they are kept"):
-            second.result(30)
+            second.result(120)
     assert "accessions_accession" in _tables()
     assert Accession.objects.count() == 1 and AccessionCounter.objects.get().last == 1
 
@@ -765,6 +767,8 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         if backwards
     ]
     assert plan == [
+        # The susceptibility item's merge with the group count corrections.
+        ("reports", "0023_merge_0021_group_count_corrections_0022_susceptibility"),
         ("reports", "0021_group_count_corrections"),  # the group count corrections it allows
         ("accessions", "0062_merge_0054_pool_records_0061_merge"),  # joins the pool records item
         ("accessions", "0061_merge_0053_many_animals_0060_merge"),  # joins the many-animals item
@@ -777,8 +781,13 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("labels", "0002_label_database_rules"),  # the specimen labels item
         ("labels", "0001_label_size_and_prints"),
         ("external_ids", "0001_external_identifiers"),  # external identifiers item
+        ("runs", "0001_runs_and_plate_layouts"),  # the runs item stands on the orders
         ("turnaround", "0002_dated_demonstration"),  # the monthly indicators item
         ("turnaround", "0001_initial"),
+        # The antimicrobial susceptibility item, merged with the pathology assignments.
+        ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility"),
+        ("reports", "0022_susceptibility"),
+        ("results", "0013_susceptibility"),
         ("results", "0012_pathology_assignments"),
         ("reports", "0020_merge_0006_report_recipients_0019_merge"),
         ("reports", "0019_merge_0009_necropsy_cases_0018_merge"),  # joins the necropsy cases

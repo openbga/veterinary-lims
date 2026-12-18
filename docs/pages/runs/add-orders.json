@@ -1,0 +1,52 @@
+{
+  "id": "runs-add-orders",
+  "routes": [
+    "runs:add-orders"
+  ],
+  "title": "Add orders",
+  "purpose": "Place more open orders of the run's test on the run.",
+  "summary": "Choose open orders of the run's test that are not on a run. Each takes the next free position or well.",
+  "tasks": [
+    {
+      "title": "Add orders",
+      "steps": [
+        "Select the orders to add and select [[Add orders]]."
+      ]
+    },
+    {
+      "title": "Leave the run as it is",
+      "steps": [
+        "Select [[Cancel]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Orders are listed STAT first, then the oldest received, with the specimen, animal or group, priority and days waiting.",
+    "If someone changed the run while the form was open, nothing is saved. Reopen the run and try again.",
+    "An order placed on another run meanwhile is refused."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Orders",
+          "description": "Open orders of the run's test on accepted specimens that are not on a run and not referred, up to 500 at once."
+        },
+        {
+          "label": "Add orders",
+          "description": "Places the chosen orders in the free positions, lowest first, and records them in the run's history. Refused when there are not enough free places."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/services.py",
+    "runs/models.py",
+    "runs/selectors.py",
+    "runs/templates/runs/form.html"
+  ]
+}

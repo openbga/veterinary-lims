@@ -209,7 +209,12 @@ def test_reset_demo_rebuilds_result_values_history_and_comment(monkeypatch):
     def result_state():
         return {
             "results": list(
-                Result.objects.order_by("order__test__code", "component__code").values_list(
+                # Several examples report the same line (BVDV-NOTE on three specimens): the specimen
+                # breaks the tie, so the comparison never depends on the order PostgreSQL returns
+                # equal keys in.
+                Result.objects.order_by(
+                    "order__test__code", "component__code", "order__specimen__code"
+                ).values_list(
                     "order__test__code",
                     "component__code",
                     "value_text",
@@ -220,7 +225,10 @@ def test_reset_demo_rebuilds_result_values_history_and_comment(monkeypatch):
             ),
             "history": list(
                 ResultRevision.objects.order_by(
-                    "result__order__test__code", "result__component__code", "number"
+                    "result__order__test__code",
+                    "result__component__code",
+                    "result__order__specimen__code",
+                    "number",
                 ).values_list("number", "value_text", "reason", "changed_by__username")
             ),
             "comments": list(OrderComment.objects.values_list("order__test__code", "text")),
