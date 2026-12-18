@@ -272,8 +272,10 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             "custody",
             "referrals",
             "billing",
+            "runs",
         )
         downstream = {
+            "runs_run",
             "referrals_referral",
             "billing_charge",
             "billing_invoice",
