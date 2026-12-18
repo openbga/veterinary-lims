@@ -8,8 +8,8 @@ the reason for changing saved values. The order's comment is shown, not entered 
 opens the comment's own page (results.views.comment). Context (results.views.enter, drawn from one
 reading): form (results.forms.EntryForm), order, accession, rows (pairs of a form row and its
 results.views._rows entry; a numeric form row carries `interval`, results.views._interval_preview),
-far_lines (the components whose posted number lies far outside its interval and asks to be
-confirmed), comment (the OrderComment or None), comment_label (its link's name),
+far_lines (component and value as typed of each posted number far outside its interval, asked
+to be confirmed), comment (the OrderComment or None), comment_label (its link's name),
 crumbs, cancel_url, submit_label, subject, collected_on, age_days and age_text (the age on the
 collection day).
 {% endcomment %}
@@ -80,7 +80,7 @@ collection day).
   {% if far_lines %}
   <fieldset class="vr-form-section" id="entry-far">
     <legend>Values far outside the reference interval</legend>
-    <p class="mb-2">{{ far_lines|length|pluralize:"This value lies,These values lie" }} far outside the interval: {% for component in far_lines %}{{ component.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Far means beyond the laboratory's critical limit, or, where none is set, below half the low limit or above twice the high limit.</p>
+    <p class="mb-2">{{ far_lines|length|pluralize:"This value lies,These values lie" }} far outside the interval: {% for component, typed in far_lines %}{{ component.name }} {{ typed }}{% if not forloop.last %}, {% endif %}{% endfor %}. Far means beyond the laboratory's critical limit, or, where none is set, below half a low limit or above twice a high limit that is above zero.</p>
     {% field field=form.confirm_far %}
   </fieldset>
   {% endif %}
@@ -88,6 +88,6 @@ collection day).
     <legend>Reason</legend>
     {{ form.reason.as_field_group }}
   </fieldset>
-  {{ form.expected_revision }}{{ form.shown }}
+  {{ form.expected_revision }}{{ form.shown }}{{ form.far_shown }}
 {% endform_page %}
 {% endblock %}

@@ -79,7 +79,7 @@
         },
         {
           "label": "These values are correct as typed",
-          "description": "Shown when a value lies far outside its interval: beyond the laboratory's critical limit, or where none is set, below half the low limit or above twice the high limit. Nothing is saved until you tick it or change the value. A saved value is not asked about again."
+          "description": "Shown when a value lies far outside its interval: beyond the laboratory's critical limit, or where none is set, below half the low limit or above twice the high limit (a limit at or below zero gives none on that side). Nothing is saved until you tick it or change the value. The tick covers only the values listed; a saved value is not asked about again."
         },
         {
           "label": "Value of a titre line",

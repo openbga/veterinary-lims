@@ -13,11 +13,20 @@ from catalog.intervals import UnitShown, create_interval
 from catalog.models import Component, Unit
 from results.intervals import far_limits, is_far_outside
 from results.models import Flag, Result
-from results.tests.test_views import post_data
+from results.tests.test_views import lines_of, post_data
 from results.values import read_number
-from results.views import FAR_CONFIRM
+from results.views import FAR_CHANGED, FAR_CONFIRM
 
 pytestmark = pytest.mark.django_db
+
+
+def confirming(order, **typed):
+    """What the page posts when its tick confirms these far values ({code: value as typed})."""
+    ids = lines_of(order)
+    return {
+        "confirm_far": "on",
+        "far_shown": " ".join(f"{ids[code]}={value}" for code, value in typed.items()),
+    }
 
 
 @pytest.fixture
@@ -115,7 +124,9 @@ def test_a_far_value_is_drawn_again_for_confirmation_then_saved(client, tech, or
     page = asked.content.decode()
     assert "Values far outside the reference interval" in page
     assert 'value="90.0"' in page  # what was typed stays in the form
-    saved = client.post(url, post_data(order, {"ALB": "90.0", "GLU": "5.00"}, confirm_far="on"))
+    saved = client.post(
+        url, post_data(order, {"ALB": "90.0", "GLU": "5.00"}, **confirming(order, ALB="90.0"))
+    )
     assert saved.status_code == 302
     result = Result.objects.get(order=order, component__code="ALB")
     assert result.flag == Flag.HIGH  # the flag is still worked out by the save
@@ -142,7 +153,7 @@ def test_a_saved_far_value_is_not_asked_about_again(client, tech, order, interva
     interval("ALB", low="25.0", high="40.0")
     client.force_login(tech)
     url = reverse("results:enter", args=[order.pk])
-    client.post(url, post_data(order, {"ALB": "90.0"}, confirm_far="on"))
+    client.post(url, post_data(order, {"ALB": "90.0"}, **confirming(order, ALB="90.0")))
     again = client.post(url, post_data(order, {"ALB": "90.0", "GLU": "5.00"}))
     assert again.status_code == 302
     assert Result.objects.filter(order=order, component__code="GLU").exists()
@@ -157,3 +168,61 @@ def test_a_line_not_done_is_not_asked_about(client, tech, order, interval):
     name = next(f for f in page.context["form"].fields if f.endswith("-not-done"))
     data[name] = "Specimen haemolysed"
     assert client.post(url, data).status_code == 302
+
+
+def test_a_tick_confirms_only_the_values_it_was_given_for(client, tech, order, interval):
+    interval("ALB", low="25.0", high="40.0")
+    client.force_login(tech)
+    url = reverse("results:enter", args=[order.pk])
+    for ticked in (
+        {"confirm_far": "on"},  # a tick with no values asked about
+        confirming(order, ALB="85.0"),  # a tick given for another value
+    ):
+        asked = client.post(url, post_data(order, {"ALB": "90.0"}, **ticked))
+        assert asked.status_code == 200 and "confirm_far" in asked.context["form"].errors
+        page = asked.content.decode()
+        assert f'name="far_shown" value="{lines_of(order)["ALB"]}=90.0"' in page
+        assert not asked.context["form"]["confirm_far"].value()  # drawn again unticked
+    assert not Result.objects.filter(order=order).exists()
+
+
+def test_two_qualifiers_are_refused_by_the_save_not_asked_about(client, tech, order, interval):
+    interval("ALB", low="25.0", high="40.0")
+    client.force_login(tech)
+    ids = lines_of(order)
+    data = post_data(order, {"ALB": ">90.0"}, **{f"line-{ids['ALB']}-qualifier": ">"})
+    refused = client.post(reverse("results:enter", args=[order.pk]), data)
+    assert refused.status_code == 200
+    assert "confirm_far" not in refused.context["form"].errors
+    assert not Result.objects.filter(order=order).exists()
+
+
+def test_an_interval_ended_while_saving_is_said_not_silent(
+    client, tech, order, interval, monkeypatch
+):
+    from results import views
+
+    interval("ALB", low="25.0", high="40.0")
+    client.force_login(tech)
+    real, calls = views.entry_intervals, []
+
+    def ended_after_the_check(order, lines):
+        calls.append(1)
+        found = real(order, lines)
+        return found if len(calls) == 1 else dict.fromkeys(found)
+
+    monkeypatch.setattr(views, "entry_intervals", ended_after_the_check)
+    asked = client.post(
+        reverse("results:enter", args=[order.pk]), post_data(order, {"ALB": "90.0"})
+    )
+    assert asked.status_code == 200
+    assert FAR_CHANGED in asked.context["form"].non_field_errors()
+    assert not Result.objects.filter(order=order).exists()
+
+
+def test_the_page_carries_the_saved_value_for_the_preview(client, tech, order, interval):
+    interval("ALB", low="25.0", high="40.0")
+    client.force_login(tech)
+    url = reverse("results:enter", args=[order.pk])
+    client.post(url, post_data(order, {"ALB": "90.0"}, **confirming(order, ALB="90.0")))
+    assert 'data-saved="90.0"' in client.get(url).content.decode()

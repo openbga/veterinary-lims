@@ -1242,7 +1242,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   A value far outside its interval is not saved straight away. The page names the lines and asks
   you to tick "These values are correct as typed" or change the value. Far means beyond the
   laboratory's critical limit for that interval, or, where none is set, below half the low limit or
-  above twice the high limit. A saved value is not asked about again.
+  above twice the high limit (a limit at or below zero gives none on that side). A saved value is not
+  asked about again.
 
 - **Changed:** Use the main branch for installations (2026-12-15)
 

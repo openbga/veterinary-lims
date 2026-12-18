@@ -21,14 +21,11 @@
     return "";
   }
 
-  // A saved value drawn as it was saved: the server does not ask about it again.
-  function unchanged(input, select) {
-    if (!input || !input.defaultValue || input.value !== input.defaultValue) return false;
-    if (!select) return true;
-    var initial = Array.from(select.options).find(function (option) {
-      return option.defaultSelected;
-    }) || select.options[0];
-    return !initial || select.value === initial.value;
+  // The value saved for the line (data-saved, spaces left out): the server does not ask about
+  // it again while it is unchanged.
+  function unchanged(box, typed) {
+    var saved = box.getAttribute("data-saved");
+    return !!saved && saved === typed.replace(/ /g, "");
   }
 
   function update(box) {
@@ -41,17 +38,20 @@
     var text = input ? input.value.trim() : "";
     var qualifier = select ? select.value : "";
     if (text && (text[0] === "<" || text[0] === ">")) {
-      qualifier = text[0];
-      text = text.slice(1).trim();
+      if (qualifier) {
+        text = "";  // two qualifiers: the save refuses it and says why
+      } else {
+        qualifier = text[0];
+        text = text.slice(1).trim();
+      }
     }
+    var typed = qualifier + text;
     if (notDone && notDone.value.trim()) {
       output.textContent = "Not done, no flag.";
-      output.hidden = false;
       return;
     }
     if (!NUMBER.test(text)) {
       output.textContent = "";
-      output.hidden = true;
       return;
     }
     var number = Number(text);
@@ -59,11 +59,10 @@
     var far = judge(number, qualifier, limit(box, "far-low"), limit(box, "far-high"));
     var words = flag === "low" ? "▼ Low" : flag === "high" ? "▲ High" : "● Within the interval";
     var message = "As typed: " + words + ".";
-    if (far && unchanged(input, select)) message += " Far outside the interval.";
+    if (far && unchanged(box, typed)) message += " Far outside the interval.";
     else if (far) message += " Far outside: you will be asked to confirm it before it is saved.";
     message += " The flag is worked out again when you save.";
     output.textContent = message;
-    output.hidden = false;
   }
 
   function updateAll(root) {

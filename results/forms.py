@@ -122,6 +122,12 @@ def places_help(unit_symbol, places):
     return f"{unit_symbol}, {reported}" if unit_symbol else reported
 
 
+def far_text(far):
+    """The far values an entry page asks to confirm, as it posts them back: each line's component
+    id and value as typed (EntryForm.far_lines)."""
+    return " ".join(f"{component.component_id}={text}" for component, text in far)
+
+
 class EntryForm(StyledForm, forms.Form):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     shown = forms.CharField(widget=forms.HiddenInput, required=False)
@@ -132,6 +138,7 @@ class EntryForm(StyledForm, forms.Form):
         widget=forms.Textarea(attrs={"rows": 2}),
         help_text=REASON_HELP,
     )
+    far_shown = forms.CharField(widget=forms.HiddenInput, required=False)
     confirm_far = forms.BooleanField(
         label="These values are correct as typed",
         required=False,
@@ -416,7 +423,7 @@ class EntryForm(StyledForm, forms.Form):
         }
 
     def far_lines(self, intervals):
-        """The components of the numeric lines whose number, as typed, lies far outside the
+        """The (component, value as typed) of the numeric lines whose number lies far outside the
         interval a save would judge it against (`intervals`: results.intervals.entry_intervals;
         results.intervals.is_far_outside). Call after is_valid. A line not done, a value that does
         not read as a number (the save says why) and a value unchanged from the one saved are
@@ -444,8 +451,16 @@ class EntryForm(StyledForm, forms.Form):
             except ValidationError:
                 continue
             if is_far_outside(reading, interval, component.unit_id):
-                far.append(component)
+                far.append((component, text))
         return far
+
+    def far_confirmed(self, far):
+        """Whether the tick confirms exactly the far values `far` (far_lines): the page posts the
+        values it asked about (`far_shown`, far_text), so a tick given for other values, or kept
+        on a page drawn again after another refusal, confirms nothing new."""
+        return bool(self.cleaned_data.get("confirm_far")) and (
+            self.cleaned_data.get("far_shown") or ""
+        ) == far_text(far)
 
     def values(self):
         return {

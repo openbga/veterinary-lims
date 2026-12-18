@@ -51,6 +51,7 @@ from .forms import (
     EntryForm,
     EntryWorklistFilter,
     claim_text,
+    far_text,
     parse_claim,
 )
 from .intervals import age_on, entry_intervals, far_limits
@@ -532,15 +533,23 @@ FAR_CONFIRM = (
 )
 
 
+FAR_CHANGED = (
+    "The reference intervals changed while you saved. Nothing was saved: check the values and "
+    "save again."
+)
+
+
 def _unconfirmed_far(form, order, reading):
     """Whether a valid entry post holds a value far outside its interval that the person has not
-    confirmed (results.intervals.is_far_outside): it is then drawn again, not saved."""
-    if form.cleaned_data.get("confirm_far"):
-        return False
-    return bool(form.far_lines(entry_intervals(order, reading["lines"])))
+    confirmed, for exactly these values (results.intervals.is_far_outside, EntryForm.
+    far_confirmed): it is then drawn again, not saved. An interface check, not a record: an
+    interval added between this reading and the save is not asked about, and the save judges
+    every number again in its own transaction."""
+    far = form.far_lines(entry_intervals(order, reading["lines"]))
+    return bool(far) and not form.far_confirmed(far)
 
 
-def _interval_preview(component, interval, subject):
+def _interval_preview(component, interval, subject, result=None):
     """What a numeric line shows of the interval a save would judge it against, for the page and
     its as-typed preview (static/js/interval-preview.js): the limits and whom they are for, or a
     note that none matches; the limits the preview compares when the units agree. None for a pool
@@ -558,7 +567,9 @@ def _interval_preview(component, interval, subject):
         preview["other_unit"] = True
         return preview
     far_low, far_high = far_limits(interval)
+    saved = result.value_text if result is not None and not result.not_done_reason else ""
     preview["compare"] = {
+        "saved": saved.replace(" ", ""),
         "low": display.number_text(interval.low),
         "high": display.number_text(interval.high),
         "far-low": display.number_text(far_low),
@@ -585,7 +596,7 @@ def _entry_context(order, form, reading, reader, intervals=None, far=()):
         component = row["line"].component
         if intervals is not None and component.component_id in intervals:
             row["interval"] = _interval_preview(
-                component, intervals[component.component_id], subject
+                component, intervals[component.component_id], subject, row["line"].result
             )
     comment = reading["comment"]
     lines = reading["lines"]
@@ -613,6 +624,7 @@ def _entry_context(order, form, reading, reader, intervals=None, far=()):
 def enter(request, pk):
     order_url = reverse("results:order", kwargs={"pk": pk})
     refusal = None
+    unconfirmed = False
     if request.method == "POST":
         with one_reading():
             require_entrant(reading_account(request))
@@ -660,8 +672,16 @@ def enter(request, pk):
                 _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
             if hasattr(form, "cleaned_data"):
                 far = form.far_lines(intervals)
-                if far and not form.cleaned_data.get("confirm_far"):
+                confirmed = far and form.far_confirmed(far)
+                if far and not confirmed:
                     form.add_error("confirm_far", FAR_CONFIRM)
+                elif unconfirmed and not far:
+                    form.add_error(None, FAR_CHANGED)
+                # The page asks about the far values it finds now; a tick stays only for them.
+                form.data = form.data.copy()
+                form.data["far_shown"] = far_text(far)
+                if not confirmed:
+                    form.data.pop("confirm_far", None)
             _read_now(form, order, reading)
         context = _entry_context(order, form, reading, request.user, intervals, far)
         roles = menu_reading(request, reader)
