@@ -1,0 +1,84 @@
+{
+  "id": "catalog-method-retire",
+  "routes": [
+    "catalog:method-retire"
+  ],
+  "title": "Retire method",
+  "purpose": "Retire a method, with a reason, so it is no longer in development or in use; its record, evidence and files are kept.",
+  "summary": "Retire a method that is in development or approved, with a reason. Nothing is deleted. If it is the test's approved method, the test cannot be ordered until another method is approved.",
+  "tasks": [
+    {
+      "title": "Retire a method",
+      "steps": [
+        "Read the explanation above the form.",
+        "Write the [[Reason for retiring]] and select [[Retire method]]."
+      ]
+    },
+    {
+      "title": "Replace an approved method instead",
+      "steps": [
+        "Record a new method from the test's page with [[Record a method]]. When it is approved, it retires the old one for you."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can retire a method. Retiring is for a method in development or an approved one.",
+    "A retired method never changes again. Its record, evidence, files and the test revisions that name it are kept.",
+    "Retiring the test's approved method leaves the test with none: it cannot be ordered until another method is approved. The test page says why.",
+    "Retiring a method in development frees the test for another method to be recorded. Only one method of a test can be in development at a time.",
+    "If someone else changed the method after you opened the form, saving is refused and what you typed is kept."
+  ],
+  "sections": [
+    {
+      "title": "What the page shows",
+      "paragraphs": [
+        "Above the form, one line names the method and its test (with Demonstration value for an invented method) and says the method's record, its evidence and their files are kept with the test revisions that name it, and that a retired method never changes again. For the approved method of a test it adds that once it is retired the test cannot be ordered until another method is approved."
+      ],
+      "items": [
+        {
+          "label": "Reason for retiring",
+          "description": "Required, up to 1000 characters. Kept with the method, which stays in the register with its evidence and files. It is shown on the method's page as Reason for retiring. Do not put a person's details here."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Retire method",
+          "description": "Retires the method on the laboratory's day with your account and returns to the method's page with the message that the method is retired and that its record, evidence and files are kept. The method page then shows Retired on, Retired by and the reason, and the history shows Method retired. No new test revision is written."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the method's page without saving."
+        },
+        {
+          "label": "Cannot be saved",
+          "description": "For a method already retired, the page says This method is retired and is kept as it was, and leaves out the button. The server refuses a post as well."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "The form posts the revision of the method it was drawn from. If the method changed since, saving is refused with This method changed. Reload and review the current record, with what you typed kept."
+        },
+        {
+          "label": "Typing kept",
+          "description": "If your session ends before you save, the typed reason is kept for 24 hours and put back when you sign in and open the page. Saving is refused if the method changed meanwhile."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "catalog/method_forms.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/method_action.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}

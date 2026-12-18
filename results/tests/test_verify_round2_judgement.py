@@ -13,6 +13,7 @@ from accessions.orders import REVIEWED_FACTS_CHANGED
 from accessions.tests.order_fixtures import place
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ResultKind
+from catalog.tests.method_helpers import approve_for_orders
 from core.models import AuditEvent
 from results import intervals
 from results.intervals import Inputs
@@ -169,6 +170,7 @@ def test_another_reviewed_order_can_block_normalizing_an_unchanged_specimen(
         kind=ResultKind.NUMERIC,
         decimals=0,
     )
+    approve_for_orders(sup, followup)
     inherited_order = place(cs, inherited, followup)[0]
     enter(tech, inherited_order, {"AMT": "5"})
     complete(tech, inherited_order)

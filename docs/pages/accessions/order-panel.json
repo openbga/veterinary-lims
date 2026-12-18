@@ -46,7 +46,7 @@
   ],
   "good_to_know": [
     "Client services staff, Technologists, Supervisors and Administrators can order a panel. Other staff roles can read orders but not place them.",
-    "A panel orders all its tests or none. One test that is ordered already, retired or reports nothing refuses the whole panel.",
+    "A panel orders all its tests or none. One test that is ordered already, retired, lacks an approved method or reports nothing refuses the whole panel.",
     "After a final report, an add-on reopens the accession. The next release must be a final report replacing the last one. Finish an open amendment before placing an add-on.",
     "After the panel is ordered, each test is its own order. Cancel one on its page, with a reason, and the others stay ordered.",
     "Order on open accessions. A received specimen must be accepted, including with a deviation. A derived specimen follows its received ancestor."
@@ -70,6 +70,10 @@
         {
           "label": "Notes under a test",
           "description": "A test already ordered on the specimen and not cancelled is marked as Already ordered on this specimen and not cancelled, and the panel is refused while it is. A test the catalog does not offer for this species or specimen type is marked as outside the catalog's rule and is ordered only with the reason below. A test that is retired, reports nothing or sits in a retired section is marked Not orderable with the reason, and the panel is refused until it is removed or reactivated."
+        },
+        {
+          "label": "Method approval",
+          "description": "A note beside the test explains a missing or retired method, a draft awaiting approval or an approval that does not apply today. Ask a supervisor to review the test in the catalog. The laboratory checks every test again on save. A reason for ordering outside the catalog cannot override this check."
         },
         {
           "label": "Reason for ordering outside the catalog's rule",
@@ -181,6 +185,7 @@
   ],
   "sources": [
     "accessions/order_urls.py",
+    "catalog/methods.py",
     "accessions/order_views.py",
     "accessions/order_forms.py",
     "accessions/orders.py",

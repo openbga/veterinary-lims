@@ -9,7 +9,7 @@ from django.db import connection
 from django.db.migrations.recorder import MigrationRecorder
 
 from catalog.interval_models import ReferenceInterval
-from catalog.models import Component
+from catalog.models import Component, TestRevision
 
 
 @contextmanager
@@ -60,6 +60,14 @@ def before_titres(models, added):
             scope.enter_context(
                 patch("reports.case_records._reported", return_value=ReportedOrder.objects.none())
             )
+        if ("catalog", "0021_method_register") not in applied and (
+            "catalog",
+            "0003_test_catalog",
+        ) in applied:
+            scope.enter_context(patch("catalog.revisions.approved_method_id", return_value=None))
+            scope.enter_context(patch("catalog.demo_methods.seed_methods", return_value=None))
+            scope.enter_context(patch("accessions.orders.method_refusals", return_value={}))
+            models = (*models, TestRevision)
         for model in models:
             if (
                 model._meta.label == "reports.ReportedOrder"
@@ -105,6 +113,8 @@ def before_titres(models, added):
                 missing.add(
                     "case_summaries" if options.label == "reports.Amendment" else "case_approval_id"
                 )
+            elif model is TestRevision:
+                missing.add("method_id")
             elif model is ReferenceInterval:
                 assert ("catalog", "0011_critical_limits") not in applied
                 missing.update({"critical_low", "critical_high"})

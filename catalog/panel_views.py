@@ -22,6 +22,7 @@ from core.models import AuditEvent
 from . import panels
 from .contention import answer_contention
 from .lab_test_views import _entries, _errors, _Names, _render_kept, _stale
+from .methods import method_refusals
 from .models import Component, Test
 from .panel_forms import PanelEditForm, PanelFilter, PanelForm
 from .panel_models import Panel
@@ -147,14 +148,16 @@ def panel_detail(request, pk):
         roles = menu_reading(request, reader)
         panel = get_object_or_404(Panel.objects.select_related("current_revision"), pk=pk)
         tests = list(
-            panel.tests.select_related("section")
+            panel.tests.select_related("section", "current_revision")
             .annotate(
                 reporting=Exists(Component.objects.filter(test_id=OuterRef("pk"), is_active=True))
             )
             .order_by("name", "pk")
         )
+        blocked = method_refusals(tests)
         for test in tests:
             test.held_back = _held_back(test)
+            test.method_refusal = blocked.get(test.pk, "")
         context = {
             "page_title": panel.name,
             "list_url": reverse(

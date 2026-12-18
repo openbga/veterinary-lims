@@ -81,7 +81,10 @@ def test_the_demonstration_seed_shows_each_kind_with_one_retired(monkeypatch):
     assert clinpath.lead.username == "demo_supervisor"
     assert Unit.objects.get(code="K-UL").symbol == "×10³/µL"
     assert not Unit.objects.exclude(ucum_code="").exists()  # the laboratory fills UCUM codes
-    events = AuditEvent.objects.filter(object_type__startswith="catalog.")
+    # The method register's demonstration approvals are the demonstration pathologist's.
+    events = AuditEvent.objects.filter(object_type__startswith="catalog.").exclude(
+        object_type__in=("catalog.method", "catalog.methodevidence", "catalog.methodcorrection")
+    )
     assert {event.actor.username for event in events} == {"demo_supervisor"}
     kinds = ("catalog.section", "catalog.specimentype", "catalog.unit")
     assert events.filter(object_type__in=kinds, action__endswith=".updated").count() == len(RETIRED)

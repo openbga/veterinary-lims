@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from accessions.tests.test_order_upgrade import migrate
 from catalog.interval_models import ReferenceInterval
+from catalog.tests.migration_helpers import predecessor_orders
 from catalog.tests.titre_migrations import before_titre_settings
 from core.models import AuditEvent
 from results import calls
@@ -28,12 +29,13 @@ RESULTS = ("results", "0006_calculated_results")
 
 
 def test_preexisting_numbers_keep_their_interval_and_history_without_a_new_mark(
-    order,
+    request,
     tech,
     reviewer,
     value,
     interval,  # noqa: F811
 ):
+    (order,) = predecessor_orders(request, "order")
     migrate([RESULTS, CATALOG])
     old = MigrationExecutor(connection).loader.project_state([RESULTS, CATALOG]).apps
     previous = [
@@ -74,7 +76,8 @@ def test_preexisting_numbers_keep_their_interval_and_history_without_a_new_mark(
     assert returned_orders(entrant=tech).get().flagged == 1
 
 
-def test_a_critical_limit_prevents_a_lossy_catalog_downgrade(order, interval):  # noqa: F811
+def test_a_critical_limit_prevents_a_lossy_catalog_downgrade(request, interval):  # noqa: F811
+    predecessor_orders(request, "order")
     original = interval("RATIO", low="1", critical_low="0.100")
     with pytest.raises(DatabaseError, match="0011_critical_limits cannot be unapplied"):
         migrate([CATALOG])

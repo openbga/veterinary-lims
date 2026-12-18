@@ -139,7 +139,7 @@
         },
         {
           "label": "Tests",
-          "description": "Choose one to ten distinct tests offered for this species and specimen type. Each specimen gets the same orders."
+          "description": "Choose one to ten distinct tests offered for this species and specimen type. Each specimen gets the same orders. If any test says Needs an approved method, ask a supervisor to check it before continuing. The entire receipt is refused until every selected test has an approved method."
         },
         {
           "label": "Decision on receipt",
@@ -215,6 +215,8 @@
     "accessions/forms.py",
     "accessions/bulk_rows.py",
     "accessions/bulk.py",
+    "accessions/orders.py",
+    "catalog/methods.py",
     "accessions/templates/accessions/bulk_receive.html",
     "accessions/permissions.py",
     "accessions/tests/test_bulk_receipt.py",

@@ -290,12 +290,15 @@ def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env, mo
     from catalog import demo_intervals
     from results import seed as results_seed
 
+    monkeypatch.setattr("catalog.demo_methods.seed_methods", lambda ctx: None)
     monkeypatch.setattr(demo_intervals, "seed_reference_intervals", lambda ctx: None)
-    # An order or turnaround seed record would bring its own rollback guard into this test.
+    # Orders, turnaround records and the later export target have their own rollback guards.
     monkeypatch.setattr(
         seeding,
         "SEED_APPS",
-        tuple(app for app in seeding.SEED_APPS if app not in {"accessions", "turnaround"}),
+        tuple(
+            app for app in seeding.SEED_APPS if app not in {"accessions", "turnaround", "exports"}
+        ),
     )
     monkeypatch.setattr(results_seed, "seed_records", lambda ctx: None)
     call_command("seed_demo", verbosity=0)

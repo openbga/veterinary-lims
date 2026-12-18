@@ -1,0 +1,113 @@
+{
+  "id": "catalog-evidence-form",
+  "routes": [
+    "catalog:evidence-create"
+  ],
+  "title": "Add evidence",
+  "purpose": "Add a record of the evidence that a method is fit for its intended use, with its report files.",
+  "summary": "Record a validation, a verification or other documented evidence for a method: what it is, the report, the day it was completed and what it shows. A method is approved only with at least one such record.",
+  "tasks": [
+    {
+      "title": "Add an evidence record",
+      "steps": [
+        "Choose the [[Kind]], enter the [[Title]], the [[Report]] and the day in [[Completed on]].",
+        "Describe the conclusion in [[What it shows]] and select [[Add evidence]]."
+      ]
+    },
+    {
+      "title": "Attach the report files",
+      "steps": [
+        "In [[Files]], choose the files of the report. Files are optional.",
+        "Select [[Add evidence]]. If the form is refused, choose the files again."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can add evidence, for a method in development or approved. A retired method takes none.",
+    "A record is never edited. While the method is in development you can withdraw it with a reason; it stays listed, marked Withdrawn. Evidence of an approved method is kept as approved.",
+    "Whoever adds or withdraws evidence becomes one of the method's authors and cannot approve it. Another supervisor or a pathologist does.",
+    "A browser cannot keep files after an error or a session limit. Choose them again; what else you typed is kept.",
+    "Do not put a person's details in what it shows or the reason. Client portal accounts never reach the files."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Evidence, Files and Change record. A record summarizes a report that is kept in the laboratory's document system; the files are optional copies of it."
+      ],
+      "items": [
+        {
+          "label": "Kind",
+          "description": "Required. Validation, Verification or Other documented evidence: a documented demonstration that the method is fit for its intended use. Left at Choose what the evidence is, the form says Choose what the evidence is."
+        },
+        {
+          "label": "Completed on",
+          "description": "Required. The laboratory's day the report was completed, in the laboratory's time zone. A day in the future is refused with A report cannot be completed in the future."
+        },
+        {
+          "label": "Title",
+          "description": "Required, up to 160 characters. A short name, for example Verification against the manufacturer's claims."
+        },
+        {
+          "label": "Report",
+          "description": "Required, up to 200 characters. The report with its revision, as kept in the laboratory's document system."
+        },
+        {
+          "label": "What it shows",
+          "description": "Required, up to 2000 characters. The report's conclusion about the method's fitness for its intended use, with any conditions. Do not put a person's details here."
+        },
+        {
+          "label": "Files",
+          "description": "Optional. Attach the report or its pages. The accepted types are PDF, PNG, JPEG, GIF, WebP, TIFF, text, CSV, Word (.docx) and Excel (.xlsx); the form shows the limits on count and size. Every file is checked by its content, and a refused file fails the field with a message per file. Staff can download them; client portal accounts never reach them."
+        },
+        {
+          "label": "Reason",
+          "description": "Optional, up to 1000 characters. Kept with the record's history. Do not put a person's details here."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Add evidence",
+          "description": "Saves the record and its files and returns to the method's page with the message Evidence recorded, or Evidence recorded with N files when files were attached. The history shows Evidence recorded with the title. Adding evidence to an approved method keeps it with the method and does not change the approval."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the method's page without saving."
+        },
+        {
+          "label": "Cannot be saved",
+          "description": "For a retired method the page says This method is retired and is kept as it was, and leaves out the save button. The server refuses a post as well."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "The form posts the revision of the method it was drawn from. If the method changed since, saving is refused with This method changed. Reload and review the current record, with what you typed kept except the files. Each record added or withdrawn counts as a change to the method."
+        },
+        {
+          "label": "Typing kept",
+          "description": "If your session ends before you save, the typed text is kept for 24 hours and put back when you sign in and open the page. The files are never kept. Saving is refused if the method changed meanwhile."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "catalog/method_forms.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
+    "catalog/method_files.py",
+    "catalog/permissions.py",
+    "attachments/forms.py",
+    "attachments/inspection.py",
+    "attachments/limits.py",
+    "catalog/templates/catalog/evidence_form.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}

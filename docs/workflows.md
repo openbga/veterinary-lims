@@ -283,6 +283,35 @@ panel's other tests one by one. Every test of the panel is ordered, or none. Eac
 panel it came from, as the panel stood when it was ordered. Cancel one test of a panel on its own
 with a reason; the panel's other orders stay.
 
+## Test methods
+
+All staff can read **Reference data** > **Method register**. Search by test name or code.
+Filter by **In development**, **Approved** or **Retired**. For a test without a method,
+start on its page under **Tests**.
+
+1. A Laboratory supervisor or Administrator opens the test and chooses **Record a method**.
+   Give it a name and a reference to the laboratory's procedure document. Save the method
+   in development.
+2. Choose **Add evidence**. Give the report reference, completion date and what the report
+   shows. Attach supporting files now if needed. To replace a mistaken record, withdraw it
+   with a reason while the method is in development and add the correction.
+3. A different supervisor, Administrator or Pathologist opens the method, checks the evidence
+   and chooses **Approve method**. Anyone who wrote or edited the method or recorded or
+   withdrew evidence is excluded. Approval requires at least one current evidence record.
+   The register records the account and the laboratory's date.
+4. To replace an approved method, record its successor on the test. Orders continue to use
+   the approved method while its successor is in development. Approval retires the old method
+   and creates a new test revision. Earlier orders keep their original revision. If the test
+   needs [official paperwork](#official-paperwork), confirm the form for the new revision
+   before placing an order.
+5. To fix a description, choose **Correct method** and give a reason. The history keeps
+   the original text. To stop using a method, choose **Retire method** and give a reason.
+   Retired methods, their evidence and their files remain on record.
+
+Only supervisors and Administrators can withdraw a file, including after retirement. After
+withdrawal only those roles can download it. Approval records the laboratory's own decision.
+See [Introduce the method register](operations.md#introduce-the-method-register) for upgrades.
+
 ## Record a group
 
 Client services staff, Technologists, Laboratory supervisors and Administrators can keep groups.
@@ -391,7 +420,8 @@ choose **Receive many animals** after selecting the organizations on **Receive a
 For separate decisions, deviations or different tests, use the ordinary receipt.
 
 1. Set the receipt details, species, specimen type and coolant condition. Choose up to ten
-   tests and confirm **Accepted for every specimen**.
+   tests and confirm **Accepted for every specimen**. Each test needs an
+   [approved method](#test-methods) or the entire receipt is refused.
 2. Paste comma- or tab-separated rows into **Animal rows** or choose a UTF-8 **CSV file**.
    Include column names and up to 100 animals, with a maximum of 128 KiB. For example
 
@@ -598,6 +628,11 @@ derived specimen has its own history. The laboratory decides when to use this re
 Client services, Technologists, Laboratory supervisors and Administrators order tests on an
 accepted specimen (with or without a deviation) of an open accession; Client services, Laboratory
 supervisors and Administrators cancel an order; every staff role reads orders and worklists.
+
+Every test needs an [approved method](#test-methods), including each member of a panel.
+A reason for ordering outside the catalog's rule covers only the species or specimen type.
+If a method is missing, still in development or retired without an approved replacement,
+the entire selection is refused. Ask a supervisor to check the method on the test's page.
 
 1. On the accession's page, under **Orders**, choose **Order tests on** the specimen, or open the
    specimen and choose **Order tests**.
@@ -1574,7 +1609,8 @@ item's acceptance criteria decide the details, and this section is updated as it
 
 Built: see [Species and breeds](#species-and-breeds),
 [Sections, specimen types and units](#sections-specimen-types-and-units),
-[The test catalog](#the-test-catalog) and [Reference intervals](#reference-intervals).
+[The test catalog](#the-test-catalog), [Test methods](#test-methods) and
+[Reference intervals](#reference-intervals).
 
 #### 2. Record specimens on an accession
 

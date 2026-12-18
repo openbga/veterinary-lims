@@ -1,0 +1,93 @@
+{
+  "id": "catalog-method-form-new",
+  "routes": [
+    "catalog:method-create"
+  ],
+  "title": "Record a method",
+  "purpose": "Record a new method of a test, in development, so it can be given evidence and approved.",
+  "summary": "Record a method's name, document reference and scope. Add evidence while it is in development. Another supervisor or a pathologist reviews it for approval.",
+  "tasks": [
+    {
+      "title": "Record the first method of a test",
+      "steps": [
+        "Fill in [[Name]] and [[Procedure document]], and [[Principle and scope]] if you want it recorded.",
+        "Select [[Record method]]. On the method's page, select [[Add evidence]]."
+      ]
+    },
+    {
+      "title": "Record a new method to replace the approved one",
+      "steps": [
+        "Open the test's page and select [[Record a method]]. The form is filled in from the test's newest method.",
+        "Change what differs and select [[Record method]]. The approved method stays in use until the new one is approved."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can record a method. Other staff roles and client portal accounts are refused.",
+    "You cannot record a method while another method of the test is in development. Approve or retire that one first; the page says so and offers no Record method button.",
+    "Whoever records a method cannot approve it. Another supervisor or a pathologist does.",
+    "Approving the new method retires the test's approved method, with its records kept, and writes the test's next revision naming the new one.",
+    "Do not put a person's details in the summary or the reason."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form is grouped as Method and Change record. It opens from the test's page, with the test's name in the breadcrumb. It records a method of that test only. Its number is the next one after the test's others (1 for the first), and the method starts in development. A form for a test that has methods is filled in from the newest one, whatever its status, so a corrected or revised description starts from the last wording."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 120 characters. A short name for the method, for example Chemistry record A. Not only spaces."
+        },
+        {
+          "label": "Procedure document",
+          "description": "Required, up to 200 characters. The identifier and revision of the laboratory's document, for example EXAMPLE-04 revision 3. Not only spaces."
+        },
+        {
+          "label": "Principle and scope",
+          "description": "Optional, up to 2000 characters. Summarize the intended use and scope. Keep procedural details in the referenced document. Do not put a person's details here."
+        },
+        {
+          "label": "Reason",
+          "description": "Optional, up to 1000 characters. Kept with the record's history. Do not put a person's details here."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Record method",
+          "description": "Saves the method in development and opens its page with the message Method N and its name recorded in development. Add its evidence; another supervisor or a pathologist approves it. Recording is audited and appears in the method's history as Method recorded."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the test's page without saving."
+        },
+        {
+          "label": "Cannot be saved",
+          "description": "When another method of the test is in development, the page says Method N of this test is in development. Approve or retire it before recording another. The Record method button is left out, and the server refuses a post as well."
+        },
+        {
+          "label": "Typing kept",
+          "description": "A refused save keeps what you typed. If someone records the first method while your form is open, review their record before starting another. If your session ends first, what you typed is kept for 24 hours and put back when you sign in and open the same page."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. A test that does not exist answers as not found."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "catalog/method_forms.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/method_form.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}

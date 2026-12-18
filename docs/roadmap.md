@@ -48,6 +48,7 @@ the collection date. The laboratory supplies its own limits.
 | Sections, specimen types and units | Assign a lead supervisor to a section. Record the container, coolant and whether a specimen type can be divided. Reports use the lab's exact unit symbols. Staff can add UCUM codes. Retiring a code keeps it on earlier records. |
 | Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which result lines appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
 | Official tests and regulatory form fields | [Record paperwork for each animal and test](workflows.md#official-paperwork). Supervisors choose the form number, edition, required details and maximum days from draw to receipt. Missing or outdated paperwork stops ordering, including a whole panel. The report shows the form number, edition and individual serial used on each order. |
+| Method register with approval status | [Record methods and evidence](workflows.md#test-methods). An independent supervisor or pathologist approves a method. Staff see the approver and date, and can still read retired methods. New orders require an approved method for every test, including panel members. |
 | Reference intervals | For each numeric result, record the limits, unit, source and effective dates by species. More specific matches take priority by breed, then age range, then sex. The LIMS refuses a tie. Staff give a reason to correct a source or end an interval. The demo uses invented limits. |
 | Catalog and reference data import from CSV | Supervisors and administrators can [preview, import and export](workflows.md#catalog-csv-files) species, breeds, specimen types, units, tests with components, panels and reference intervals. Each file saves all its changes together. The starter files identify their invented examples. |
 | Code maps | Supervisors and administrators can [map local codes](workflows.md#code-maps-to-external-terminologies) to external systems, including LOINC and SNOMED CT. Record the release and dates, preview a CSV import and see which records still need a map. Only one mapping per record and system can apply on a given day. The lab supplies its own terminology. |
@@ -335,18 +336,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   and recipients affected by that run between release dates.
 - **Depends on:** Runs and plate layouts; Holds on results and affected reports.
 - **Leaves out:** nonconformance and corrective action records.
-
-### Method register with approval status
-
-- **Delivers:** a method behind each test with its approval status (in development, approved,
-  retired), the date approved and by whom, and its evidence attached. Ordering a test whose method is
-  not approved is refused. Retired methods' records are kept.
-- **Basis:** ISO/IEC 17025:2017 §7.2.1.5 and §7.2.2 (methods verified or validated before use), as
-  reproduced in the FDA and Vet-LIRN white paper (2022). Read the cited text again before building.
-- **Depends on:** Test catalog with result components.
-- **Port from:** OpenBGA QM LIMS `catalog/evidence.py`.
-- **Leaves out:** validation studies and their statistics.
-
 
 ### Delimited file channel from the Interface Engine
 

@@ -6,7 +6,9 @@ order. Context (catalog.lab_test_views.test_revision, drawn from one reading): t
 (TestRevision, with created_by), frozen (its content's "test": code, name, section, species,
 specimen_types, turnaround, submitter_note; each record by id, code and its name as it read then),
 lines (its components: code, name, kind, kind_label, unit, decimals, choice_list, order), in_force,
-test_url, revision_label. Nothing here reads the test as it is now, apart from its name in the breadcrumbs.
+test_url, revision_label, method_demo_label. The revision names the method the test was performed
+under when it was written (revision.method; its name as it reads now), or none. Nothing else here
+reads the test as it is now, apart from its name in the breadcrumbs.
 {% endcomment %}
 {% block title %}Revision {{ revision.number }} · {{ test.name }} · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% url 'catalog:test-list' as tests_url %}{% breadcrumbs section="Tests" section_url=tests_url record=test.name record_url=test_url current=revision_label %}{% endblock %}
@@ -29,6 +31,7 @@ test_url, revision_label. Nothing here reads the test as it is now, apart from i
     {% fact label="Specimen types accepted" wide=True %}{% for item in frozen.specimen_types %}{{ item.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endfact %}
     {% fact label="Note for submitters" value=frozen.submitter_note empty="None" wide=True %}
     {% fact label="Official paperwork" value=official wide=True %}
+    {% fact label="Method" wide=True %}{% if revision.method %}<a href="{% url 'catalog:method-detail' revision.method_id %}">{{ revision.method.label }}</a>{% if revision.method.is_demo %} {% status label=method_demo_label tone="warning" plain=True %}{% endif %}{% else %}<span class="vr-muted">No method recorded</span>{% endif %}{% endfact %}
     {% fact label="Reason" value=revision.reason empty="None given" wide=True %}
   </dl>
 {% endpanel %}

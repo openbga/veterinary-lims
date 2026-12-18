@@ -135,6 +135,8 @@ def test_issued_months_use_local_inclusive_dates_and_preserve_frozen_payer(
     client, request, monkeypatch, settings
 ):
     settings.TIME_ZONE = "America/New_York"
+    # Approve the test today, before advancing the invoice clock to a leap year.
+    request.getfixturevalue("titre")
     clock = [datetime(2032, 2, 1, 4, 59, tzinfo=UTC)]  # Jan 31 locally
     monkeypatch.setattr(timezone, "now", lambda: clock[0])
     request.getfixturevalue("ready")

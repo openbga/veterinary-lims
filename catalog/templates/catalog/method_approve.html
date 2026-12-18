@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Approve a method: the method, its current evidence and the test's approved method it will replace,
+if any, then the confirmation. Context (catalog.method_views.method_approve, drawn from one
+reading, so what it shows and the claim it posts agree): form (catalog.method_forms
+.MethodApproveForm: the method and test revisions, replaces_shown, the claim of the approved method
+shown, and an optional note), method (with test, created_by), evidence (current records and their files,
+newest first),
+replaces (the test's approved method, or None) and replaces_approved_by, blocked (why it cannot be
+approved now, including an author's refusal; the submit is then left out), approval_meaning,
+crumbs, cancel_url, demo_label, demo_notice. The note and its original revision are kept after a session limit.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if method.is_demo %}{% notice tone="warning" label=demo_label %}{{ demo_notice }}{% endnotice %}{% endif %}
+{% if blocked %}{% notice tone="warning" label="Cannot be approved" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+<p class="vr-muted">{{ approval_meaning }} It is recorded with your account and the laboratory's day, and the test's next revision names this method.</p>
+{% panel title="Method to approve" heading_id="approve-method-heading" class="mb-3" %}
+  <dl class="vr-facts">
+    {% fact label="Test" %}
+      {{ method.test.name }} <span class="vr-id">{{ method.test.code }}</span>
+      {% if method.test.current_revision_number %}
+        · <a href="{% url 'catalog:test-revision' method.test_id method.test.current_revision_number %}">Revision {{ method.test.current_revision_number }}</a>
+      {% else %}
+        · No revision yet
+      {% endif %}
+    {% endfact %}
+    {% fact label="Method" %}{{ method.label }}{% if method.is_demo %} {% status label=demo_label tone="warning" plain=True %}{% endif %}{% endfact %}
+    {% fact label="Procedure document" value=method.procedure_ref %}
+    {% fact label="Status" %}{% status label=method.get_status_display tone=method.status_tone plain=True %}{% endfact %}
+    {% fact label="Principle and scope" value=method.summary empty="Not recorded" wide=True %}
+  </dl>
+{% endpanel %}
+{% panel title="Current evidence" heading_id="approve-evidence-heading" count=evidence|length flush=True class="mb-3" %}
+  {% for item in evidence %}
+  {% panel_section rule=forloop.counter0 %}
+    <h3 class="h6 vr-break-anywhere">{{ item.title }}</h3>
+    <dl class="vr-facts">
+      {% fact label="Kind" value=item.get_kind_display %}
+      {% fact label="Report" value=item.report_ref %}
+      {% fact label="Completed on" value=item.completed_on|date:"Y-m-d" %}
+      {% fact label="What it shows" value=item.statement wide=True %}
+    </dl>
+    {% include "attachments/_files.html" with owner=item audience="staff" user=request.user withdraw_route=None only %}
+  {% endpanel_section %}
+  {% empty %}
+  {% panel_section %}{% empty_state kind="empty" title="No current evidence" body="A method is approved only with at least one evidence record that is not withdrawn." action_url=None clear_url=None %}{% endpanel_section %}
+  {% endfor %}
+{% endpanel %}
+{% panel title="Approved method it replaces" heading_id="approve-replaces-heading" class="mb-3" %}
+  {% if replaces %}
+  <p>{{ replaces.label }}{% if replaces.is_demo %} {% status label=demo_label tone="warning" plain=True %}{% endif %}, approved on {{ replaces.approved_on|date:"Y-m-d" }} by {{ replaces_approved_by }}. Approving this method retires it, with its record, evidence and files kept.</p>
+  {% else %}
+  <p>{{ method.test.name }} has no approved method now: nothing is retired.</p>
+  {% endif %}
+{% endpanel %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label no_submit=blocked no_required_note=True keep=keep keep_id=keep_id %}
+  <fieldset class="vr-form-section">
+    {{ form.note.as_field_group }}
+    {{ form.expected_revision }}{{ form.test_revision_shown }}{{ form.frozen_revision_shown }}{{ form.replaces_shown }}{{ form.approval_claim }}
+  </fieldset>
+{% endform_page %}
+{% endblock %}

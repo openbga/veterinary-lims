@@ -10,7 +10,8 @@ from accessions.specimen_models import RejectionReason
 from accessions.tests.order_fixtures import place
 from animals.models import Animal, Species
 from catalog.lab_tests import add_component, create_test
-from catalog.models import ChoiceValue, ResultKind, Test, Unit
+from catalog.models import ChoiceValue, ResultKind, Unit
+from catalog.tests.method_helpers import approve_for_orders
 from clients.models import Client, ClientContact
 from core.models import Lab
 from reports import pdf, services
@@ -99,7 +100,7 @@ def test_every_name_and_detail_at_its_limit_releases(
         kind=ResultKind.TEXT,
         order=1,
     )
-    long_test = Test.objects.get(pk=long_test.pk)
+    approve_for_orders(sup, long_test)
     for test in (panel, long_test):
         order = place(tech, specimen, test)[0]
         values = dict(FULL_PANEL, HW=value("NEG").pk) if test == panel else {"C" * 20: "Clear."}

@@ -40,7 +40,14 @@ of the panel's changes, oldest first: title, at, actor, reason, changes), list_u
       <tbody>
         {% for test in tests %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' test.pk %}">{{ test.name }}</a>{% if test.held_back %}<div class="small">{% status label="Takes no new order" tone="warning" plain=True %} {{ test.held_back }}: {{ refused }}.</div>{% endif %}</th>
+          <th scope="row">
+            <a class="vr-row-link" href="{% url 'catalog:test-detail' test.pk %}">{{ test.name }}</a>
+            {% if test.held_back %}
+            <div class="small">{% status label="Takes no new order" tone="warning" plain=True %} {{ test.held_back }}: {{ refused }}.</div>
+            {% elif test.method_refusal %}
+            <div class="small">{% status label="Takes no new order" tone="warning" plain=True %} {{ test.method_refusal }} The whole panel is refused.</div>
+            {% endif %}
+          </th>
           <td class="vr-id">{{ test.code }}</td>
           <td>{{ test.section.name }}</td>
           <td>{% if test.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>

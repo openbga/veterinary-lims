@@ -379,6 +379,7 @@ def test_the_case_list_reads_the_same_number_of_queries_for_more_cases(
     from accessions.tests.order_fixtures import place
     from catalog.lab_tests import add_component, create_test
     from catalog.models import ResultKind
+    from catalog.tests.method_helpers import approve_for_orders
 
     list_url = reverse("results:pathology-cases")
     save(pathologist, pathology, claim=True)()
@@ -399,6 +400,7 @@ def test_the_case_list_reads_the_same_number_of_queries_for_more_cases(
         add_component(
             actor=sup, test_id=test.pk, code="NAR", name="NAR", kind=ResultKind.NARRATIVE, order=1
         )
+        approve_for_orders(sup, test)
         (order,) = place(tech, specimen, test)
         if n % 2:
             save(sup, order, pathologist=readers[n % 3])()

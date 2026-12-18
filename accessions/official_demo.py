@@ -7,6 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 
 from accounts.models import User
+from catalog.demo_methods import approve_example
 from catalog.lab_tests import add_component, create_test
 from catalog.models import Section
 from core.demo import is_sealed
@@ -57,6 +58,7 @@ def seed_official_example(*, window_days):
         name="Example entry",
         kind="text",
     )
+    approve_example(example, supervisor)
     example.refresh_from_db()
     return record_official_form(
         actor=User.objects.get(username="demo_client_services"),

@@ -13,6 +13,7 @@ from accessions.pools import ELIGIBLE, STALE, record_pool
 from accessions.services import cancel_accession, correct_accession
 from accessions.specimens import add_specimen, correct_specimen
 from animals.models import Animal
+from catalog.tests.method_helpers import approve_for_orders
 from core.models import AuditEvent
 
 from .order_fixtures import place
@@ -26,6 +27,23 @@ def check_deferred():
     with connection.cursor() as cursor:
         cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
         cursor.execute("SET CONSTRAINTS ALL DEFERRED")
+
+
+def test_approving_a_method_preserves_the_pool_limit(
+    sources, cs, tech, sup, make_test, serology, serum
+):
+    target = store(tech, sources)
+    waiting = make_test("POOL", "Pooled example", serology, [], [serum], approved=False)
+    test = set_limit(sup, waiting, sources)
+    previous = test.current_revision
+    with pytest.raises(ValidationError, match="has no approved method"):
+        place(cs, target, test)
+    assert not OrderedTest.objects.exists()
+    approve_for_orders(sup, test)
+    (order,) = place(cs, target, test)
+    assert order.test_revision.method.is_approved
+    assert order.test_revision.pool_member_limit == previous.pool_member_limit == len(sources)
+    assert previous.method_id is None
 
 
 def test_record_preserves_identity_order_and_scope(sources, cs, tech, sup, titre, chem):

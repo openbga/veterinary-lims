@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from django.utils import timezone
 
+from catalog.tests.migration_helpers import predecessor_catalog
 from retention.models import Event, Kind
 from retention.tests.conftest import event, policy
 from retention.tests.test_views import route
@@ -17,7 +18,7 @@ from retention.tests.test_views import route
     ],
     ids=["different-abbreviations", "same-abbreviation"],
 )
-def repeated_hour(request, settings, monkeypatch):
+def repeated_hour(request, settings, monkeypatch, transactional_db):
     zone, day, earlier, later = request.param
     settings.TIME_ZONE = zone
     instants = tuple(
@@ -25,7 +26,9 @@ def repeated_hour(request, settings, monkeypatch):
     )
     before = instants[0].astimezone(UTC) - timedelta(days=5)
     monkeypatch.setattr(timezone, "now", lambda: before)
-    return instants
+    # These historical orders predate the method register. Never backdate an approval.
+    with predecessor_catalog():
+        yield instants
 
 
 @pytest.fixture
