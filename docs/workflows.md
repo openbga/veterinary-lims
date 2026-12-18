@@ -1078,7 +1078,8 @@ role reads them and downloads the run sheet.
 To take an order or a control off a run, choose **Remove** on its row and give the reason. The run
 keeps the position with who removed it, when and why; the order keeps its results and can go on
 another run. Once runs are accepted (below), results saved while the order was on the run are
-entered again before it is marked complete or reviewed, as after a rejection. A run's test, day, instrument, operator and layout never change: set up another run
+entered again before it is marked complete or reviewed, as after a rejection, and a complete order
+with such results goes back in progress. A run's test, day, instrument, operator and layout never change: set up another run
 if one is wrong. If someone changes the run while a form is open, nothing is saved.
 
 ## Accept or reject a run

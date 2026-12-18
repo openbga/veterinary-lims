@@ -23,7 +23,7 @@ from django.utils import timezone
 
 from accessions.days import laboratory_today
 from accessions.models import Accession
-from accessions.order_models import OrderedTest
+from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_selectors import open_orders
 from accessions.specimen_models import TESTABLE
 from accounts.acting import hold_actors
@@ -35,8 +35,10 @@ from core.numbering import next_number
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 from results.permissions import ENTRY_ROLES
+from results.services import _move_status
 from results.values import storable
 
+from .evidence import reentry
 from .models import (
     CONTROL_MAX,
     INSTRUMENT_MAX,
@@ -318,7 +320,10 @@ def add_control(*, actor, run_id, expected_revision, label="", place="", materia
 @transaction.atomic
 def remove_position(*, actor, run_id, expected_revision, position_id, reason):
     """Take an order or a control off the run. The order keeps any results entered; it becomes
-    free for another run while it is open."""
+    free for another run while it is open. The run was not accepted for it, so results saved while
+    it was on the run are entered again (runs.evidence): the order is held after its accession, as
+    a rejection holds it, takes its next revision, and goes back in progress if it was complete
+    with such results."""
     current, _ = _held(actor)
     run = _locked_run(run_id, expected_revision)
     row = (
@@ -329,11 +334,44 @@ def remove_position(*, actor, run_id, expected_revision, position_id, reason):
     if row is None:
         raise ValidationError(STALE)
     reason = _text(reason, "reason", REASON_MAX, label="a reason")
+    order = None
+    if row.order_id:
+        accession = (
+            Accession.objects.select_for_update().filter(orders__pk=row.order_id).order_by().first()
+        )
+        order = (
+            OrderedTest.objects.select_for_update(of=("self",))
+            .select_related("specimen")
+            .get(pk=row.order_id)
+        )
+        order.accession = accession
     row.removed_at = timezone.now()
     row.removed_by = current
     row.removed_reason = reason
     row.save(update_fields=["removed_at", "removed_by", "removed_reason"])
     _bump(run)
+    if order is not None and order.status != OrderStatus.CANCELLED:
+        if order.status == OrderStatus.COMPLETE and reentry([order.pk]):
+            _move_status(
+                order,
+                OrderStatus.IN_PROGRESS,
+                actor=current,
+                action="orderedtest.run_removed",
+                cause=f"{order.test_code} on {order.specimen.code}: taken off run {run.number}",
+                reason=reason,
+                more={"run": run.number},
+            )
+        else:
+            order.revision += 1
+            order.save(update_fields=["revision"])
+            record_event(
+                actor=current,
+                action="orderedtest.run_removed",
+                obj=order,
+                before={"revision": order.revision - 1},
+                after={"revision": order.revision, "run": run.number},
+                reason=reason,
+            )
     record_event(
         actor=current,
         action="run.position_removed",

@@ -441,12 +441,30 @@ def test_an_order_removed_before_the_decision_has_its_results_entered_again(
     found = sources.source_of(OrderedTest.objects.get(pk=order.pk))
     assert found.recheck == {line_id(panel, "ALB")} and found.record["left"] == [run.number]
     assert OrderedTest.objects.filter(pk=order.pk).filter(evidence.needs_recheck()).exists()
-    enter(tech, order, {"ALB": "31.5"}, reason="Entered again off the run.")
-    assert evidence.reentry([order.pk]) == {}
-    # A value saved on the order before it went on the run is not the run's.
+    event = AuditEvent.objects.get(action="orderedtest.run_removed", object_id=str(order.pk))
+    assert event.after["run"] == run.number and event.actor == tech
+    # A run left with nothing saved on it is not named; a value saved on the order before it went
+    # on that run is not the run's.
     later = new_run(tech, panel)
     take_off(tech, later, Position.objects.get(run=later, order=order))
+    assert evidence.runs_left(order) == [run.number]
+    assert evidence.reentry([order.pk]) == {order.pk: frozenset({line_id(panel, "ALB")})}
+    enter(tech, order, {"ALB": "31.5"}, reason="Entered again off the run.")
     assert evidence.reentry([order.pk]) == {}
+    assert evidence.runs_left(order) == []
+
+
+def test_a_complete_order_removed_from_an_undecided_run_goes_back_in_progress(
+    tech, order, panel, complete_order_of
+):
+    run = new_run(tech, panel)
+    complete_order_of(order)
+    before = OrderedTest.objects.get(pk=order.pk).revision
+    take_off(tech, run, Position.objects.get(run=run, order=order))
+    found = OrderedTest.objects.get(pk=order.pk)
+    assert found.status == OrderStatus.IN_PROGRESS and found.revision == before + 1
+    event = AuditEvent.objects.get(action="orderedtest.run_removed", object_id=str(order.pk))
+    assert event.before["status"] == OrderStatus.COMPLETE and event.after["run"] == run.number
 
 
 def test_a_new_run_is_accepted_only_once_the_lines_are_entered_again(

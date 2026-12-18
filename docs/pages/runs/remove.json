@@ -22,7 +22,7 @@
   ],
   "good_to_know": [
     "Results already entered stay with the order. An open order can go on another run.",
-    "Results saved while a removed order was on the run are entered again, on another run or on the order, before it is marked complete or reviewed.",
+    "Results saved while a removed order was on the run are entered again before it is marked complete or reviewed. A complete order with such results goes back in progress.",
     "The freed position or well can take another order or control.",
     "If someone changed the run while the form was open, nothing is saved."
   ],

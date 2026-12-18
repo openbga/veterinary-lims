@@ -56,10 +56,20 @@ def reentry(order_ids):
 
 
 def runs_left(order):
-    """The numbers of the runs `order` was taken off without their acceptance, oldest first."""
-    return list(
-        _taken_off(order.pk).order_by("removed_at", "pk").values_list("run__number", flat=True)
+    """The numbers of the runs `order` was taken off without their acceptance while a current value
+    (of a line not calculated) was saved on it, oldest first."""
+    saved = list(
+        Result.objects.filter(order_id=order.pk, calculation__isnull=True).values_list(
+            "changed_at", flat=True
+        )
     )
+    return [
+        number
+        for number, added, removed in _taken_off(order.pk)
+        .order_by("removed_at", "pk")
+        .values_list("run__number", "added_at", "removed_at")
+        if any(added <= changed <= removed for changed in saved)
+    ]
 
 
 def read(order, *, locked):
