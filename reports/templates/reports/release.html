@@ -35,6 +35,22 @@ shown), accession, refusals, kind, kind_title, is_final, code, replaced, replace
     <p>{% if is_final %}Every test is reviewed or cancelled, every specimen has a decision and no identification or case summary is pending. This is the final report.{% else %}{{ report.pending_summary }} This is a preliminary report.{% endif %} {{ replaces_text }}</p>
     <p class="vr-muted mb-0">The version keeps exactly what is shown below and the PDF made from it, with its checksum. It never changes. Released by you, now.</p>
   </fieldset>
+  <fieldset class="vr-form-section">
+    <legend>Earlier results</legend>
+    {% if earlier_blocked %}
+    <p class="mb-0">{{ earlier_blocked }}</p>
+    {% elif earlier_included %}
+    <p class="mb-0"><strong>Included in this version.</strong> Check the earlier results below each test before releasing.</p>
+    {% elif not earlier_available %}
+    <p class="mb-0">No matching earlier results were found. This version will only include results from this accession.</p>
+    {% else %}
+    <p class="mb-0">Off for this version. You can include up to three earlier values per line for the same animal, submitter and site.</p>
+    {% endif %}
+  </fieldset>
+  {% fill actions %}
+    {% if earlier_included %}<button type="submit" name="preview_earlier" value="remove" class="btn btn-outline-secondary">Remove earlier results</button>
+    {% elif earlier_available %}<button type="submit" name="preview_earlier" value="include" class="btn btn-outline-secondary">Preview with earlier results</button>{% endif %}
+  {% endfill %}
   {{ form.shown }}
 {% endform_page %}
 {% endif %}

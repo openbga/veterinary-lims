@@ -1,0 +1,12 @@
+{% load ui %}{% comment %}
+Read-only comparison on staff entry and review. Context from reports.panels.comparison_panel.
+{% endcomment %}
+{% if comparison_animal %}
+<section class="vr-form-section mb-3" aria-labelledby="earlier-results-heading">
+  <h2 class="h6" id="earlier-results-heading">Earlier results</h2>
+  <p class="vr-muted small">Up to three earlier values per line for the same submitter and site. <a href="{% url 'animal:detail' comparison_animal.pk %}#animal-accessions-heading">All accessions for {{ comparison_animal.number }}</a></p>
+  {% list_results items=comparisons empty_title="No matching earlier results" empty_body="Only this laboratory’s reviewed values on current reports from earlier collection days appear here." %}
+    {% include "reports/_earlier_table.html" with values=comparisons link=True only %}
+  {% endlist_results %}
+</section>
+{% endif %}

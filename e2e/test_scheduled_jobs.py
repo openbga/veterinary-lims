@@ -6,7 +6,12 @@ from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
-JOBS = ("Send email notices", "Remove kept typing", "Close monthly indicators")
+JOBS = (
+    "Send email notices",
+    "Remove kept typing",
+    "Close monthly indicators",
+    "Hand off report exports",
+)
 
 
 @pytest.mark.usefixtures("seed_without_dashboards")
@@ -18,7 +23,9 @@ def test_admin_opens_the_page_and_reads_the_jobs_before_and_after_a_run(page: Pa
     expect(page.get_by_role("heading", level=1)).to_have_text("Scheduled jobs")
     main = page.get_by_role("main")
     expect(main).to_contain_text("The scheduled jobs have never run on this deployment.")
+    expect(main).to_contain_text("first local handoff, resends and retries")
     jobs = page.get_by_role("table", name="Jobs")
+    expect(jobs.get_by_role("rowheader")).to_have_text(list(JOBS))
     for job in JOBS:
         row = jobs.get_by_role("row").filter(has_text=job)
         expect(row).to_contain_text("Never")

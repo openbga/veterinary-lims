@@ -1,0 +1,103 @@
+{
+  "id": "exports-targets",
+  "routes": [
+    "exports:targets"
+  ],
+  "title": "Export outbox",
+  "purpose": "Manage the local targets used for new report versions.",
+  "summary": "Administrators can review current target settings and set up local report handoffs. A target pairs a permanent code with a code system.",
+  "tasks": [
+    {
+      "title": "Set up a target",
+      "steps": [
+        "Select [[New target]].",
+        "Enter a [[Target code]] and [[Code system]].",
+        "Select [[Create target]]."
+      ]
+    },
+    {
+      "title": "Find and review a target",
+      "steps": [
+        "Enter part of the target code or code system in [[Search]].",
+        "Select [[Apply]].",
+        "Open the [[Target code]] to see settings and history."
+      ]
+    },
+    {
+      "title": "Check local copies",
+      "steps": [
+        "Open [[Dispatches]].",
+        "Search for the target code."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A new target starts disabled unless you enable it.",
+    "Each row shows the latest revision, including disabled targets. Earlier revisions stay linked to their dispatches.",
+    "Editing a target can stop waiting dispatches. Review them first."
+  ],
+  "sections": [
+    {
+      "title": "Targets",
+      "items": [
+        {
+          "label": "Dispatches, Targets",
+          "description": "Switch between the list of requests and current target settings."
+        },
+        {
+          "label": "New target",
+          "description": "Choose a new code and code system. The handoff keeps report files here for administrators. No remote destination is configured."
+        },
+        {
+          "label": "Search",
+          "description": "Match the target code or code system. Clear the search to see all targets. Correct any field marked invalid."
+        },
+        {
+          "label": "Apply, Columns, Rows per page, Show",
+          "description": "Apply the search and filters. Use Columns to choose visible details. Select a heading to sort. Change Rows per page and choose Show to see more records at once. On a phone use Filter and sort."
+        },
+        {
+          "label": "No targets yet",
+          "description": "Use New target to set up the first target. No reports have been queued for targets on a fresh installation."
+        },
+        {
+          "label": "Demonstration",
+          "description": "Seeding never queues reports. Records from the demonstration laboratory stay out of the outbox even if someone enables a target."
+        }
+      ]
+    },
+    {
+      "title": "Current revisions",
+      "items": [
+        {
+          "label": "Target code",
+          "description": "A permanent identifier. Open it to see the current settings and history. The list starts in target code order."
+        },
+        {
+          "label": "Status",
+          "description": "An enabled target queues new releases for local handoff. A disabled target queues none."
+        },
+        {
+          "label": "Code system",
+          "description": "The system used to look up codes in Code maps on the release day."
+        },
+        {
+          "label": "Revision, Saved",
+          "description": "The current revision number and when it was saved. Each change adds a revision."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "exports/urls.py",
+    "exports/views.py",
+    "exports/models.py",
+    "exports/services.py",
+    "exports/forms.py",
+    "exports/selectors.py",
+    "exports/templates/exports/targets.html",
+    "exports/templates/exports/_target_status.html",
+    "core/lists.py",
+    "exports/seed.py"
+  ]
+}

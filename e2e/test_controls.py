@@ -58,6 +58,42 @@ def test_dialog_select_searches_long_lists(page: Page, sign_in_as):
     assert Client.objects.get(name="E2E Controls Client").state == "NY"
 
 
+@pytest.mark.confirmation
+def test_suggestion_keeps_selection_and_hints_on_the_combobox(page: Page, sign_in_as, monkeypatch):
+    """The selected text is next to the editable box in Tom Select, even while unfocused."""
+    from terminology.forms import MapForm
+
+    system = MapForm.base_fields["system"]
+    placeholder = "Type a system"
+    monkeypatch.setitem(system.widget.attrs, "placeholder", placeholder)
+    sign_in_as("supervisor")
+    page.goto(reverse("terminology:map-create", query={"system": "Example terms"}))
+    dialog = page.get_by_role("dialog", name="New code map")
+    box = dialog.get_by_role("combobox", name="Code system")
+    expect(box).to_be_in_viewport()
+    expect(box).to_have_accessible_description(f"Example terms {system.help_text}")
+    expect(box).to_have_js_property("placeholder", "")
+
+    box.press("Backspace")
+    expect(box).to_have_value("Example terms")
+    expect(box).to_have_accessible_description(system.help_text)
+    box.fill("Other example")
+    box.press("Tab")
+    expect(box).to_have_accessible_description(f"Other example {system.help_text}")
+    expect(box).to_have_js_property("placeholder", "")
+    expect(box).to_be_in_viewport()
+
+    box.press("Backspace")
+    box.fill("")
+    box.press("Tab")
+    expect(box).to_have_accessible_description(system.help_text)
+    expect(box).to_have_js_property("placeholder", placeholder)
+    dialog.get_by_role("button", name="Add map", exact=True).press("Enter")
+    expect(box).to_have_attribute("aria-invalid", "true")
+    expect(box).to_have_accessible_description(re.compile("required", re.I))
+    expect(box).to_have_accessible_description(re.compile(re.escape(system.help_text)))
+
+
 def test_dialog_short_list_types_ahead_and_accepts_other(page: Page, sign_in_as):
     from clients.models import ClientContact
 

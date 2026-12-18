@@ -80,6 +80,11 @@ def tests_in(content, state):
     ]
 
 
+def earlier_values(test):
+    """The selected values in line order, with no reading of live records."""
+    return [value for line in test.get("lines", ()) for value in line.get("earlier", ())]
+
+
 def pending_summary(content):
     """Explain the pending facts in this copy, including older copies without finding flags."""
     reasons = []
@@ -130,6 +135,7 @@ def shown(content):
                 {
                     **test,
                     "lines": lines,
+                    "earlier": earlier_values(test),
                     "reviewed": moment(test.get("reviewed_at")),
                     "summary_signed": moment(
                         (test.get("case", {}).get("summary") or {}).get("signed_at")
