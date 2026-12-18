@@ -1016,6 +1016,32 @@ input updates in the same save. Review the formula and inputs on **Review result
 history keeps each calculation even if the rounded value stayed the same. The demonstration's
 **DEMO-CALC** order has an invented ratio to try.
 
+## Set up a run
+
+Technologists, pathologists and laboratory supervisors (and administrators) set up runs. Every staff
+role reads them and downloads the run sheet.
+
+1. Under **Accessioning**, open **Runs** and choose **New run**. Choose the test, the set-up day,
+   the instrument as staff name it, the operator and the layout: numbered positions, or a 24, 48,
+   96 or 384-well plate.
+2. Keep **Gather the open orders of this test** to place its open orders on accepted specimens,
+   STAT first and then the oldest received, up to the layout's places. Orders already on a run and
+   orders sent to a referral laboratory are left out. Choose **Set up run**.
+3. On the run, choose **Add orders** for orders placed since, and **Add control** to name a control
+   and give its well (such as H12) or leave it for the first free one. Plate wells fill down each
+   column: A1, B1 and on to H1, then A2.
+4. Choose **Run sheet PDF** to print the plate and positions, or **Run sheet CSV** for a spreadsheet
+   or the instrument's software.
+5. Under **Enter results**, choose a line of the test and type each value in its well or position.
+   **Save results** saves every value together through normal result entry, or none if one is
+   refused. Change a saved value, record a line not done and mark the order complete on the order
+   itself.
+
+To take an order or a control off a run, choose **Remove** on its row and give the reason. The run
+keeps the position with who removed it, when and why; the order keeps its results and can go on
+another run. A run's test, day, instrument, operator and layout never change: set up another run
+if one is wrong. If someone changes the run while a form is open, nothing is saved.
+
 ## Record a call
 
 Every staff role can read **Critical results without a call** and the accession's **Call log**.
@@ -1487,7 +1513,7 @@ Billing staff and administrators can [export the month's invoices and credit not
 
 | Journey | Roadmap item |
 | --- | --- |
-| Set up a plate run, import the reader's file and accept the run | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts), [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
+| Import a plate reader's file into a run and accept the run | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings), [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
 
 ### Clients
 

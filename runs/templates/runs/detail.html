@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One run: its test, set-up day, instrument, operator and layout; for a plate, the plate as a grid of
+wells; its positions in order, each with the order's accession, animal or group, specimen,
+priority, status and lines entered, or the control; the lines that still have empty cells, each
+opening the entry grid for the run; what was removed and why; and its history. A role that enters
+results adds orders and controls, removes them with a reason and enters results. Everyone with a
+staff role downloads the run sheet. Context: run (runs.selectors.runs), layout (its label),
+places (runs.selectors.Place, each order with results.selectors.entry_progress), plate (rows of
+letter and cells), removed (Position), columns (runs.entry.available_columns), free, can_enter,
+history, list_url.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs section="Runs" section_url=list_url current=run.number %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{{ run.test_name }} <span class="vr-id">{{ run.test_code }}</span></li>
+  <li>Set-up day <time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time></li>
+  <li>{{ run.instrument }}</li>
+  <li>{{ layout }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'runs:sheet-csv' run.pk %}">{% icon name="download" %}Run sheet CSV</a>
+<a class="btn btn-outline-secondary" href="{% url 'runs:sheet-pdf' run.pk %}">{% icon name="download" %}Run sheet PDF</a>
+{% if can_enter %}
+<a class="btn btn-outline-secondary" href="{% url 'runs:add-control' run.pk %}">{% icon name="plus-lg" %}Add control</a>
+<a class="btn btn-primary" href="{% url 'runs:add-orders' run.pk %}">{% icon name="plus-lg" %}Add orders</a>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if not places %}{% notice tone="neutral" label="Nothing on this run" %}Add the open orders of {{ run.test_name }} and any controls before setting up the instrument.{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Run" heading_id="run-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Test" %}{{ run.test_name }} <span class="vr-id vr-muted">{{ run.test_code }}</span>{% endfact %}
+      {% fact label="Set-up day" %}<time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% fact label="Instrument" value=run.instrument %}
+      {% fact label="Operator" value=run.operator.get_full_name|default:run.operator.username %}
+      {% fact label="Layout" value=layout %}
+      {% fact label="Places in use" %}{{ places|length }} of {{ run.capacity }}{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% if can_enter and columns %}
+  {% panel title="Enter results" heading_id="enter-heading" count=columns|length table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Lines with empty cells">
+      <thead><tr><th scope="col">Line</th><th scope="col">Test revision</th><th scope="col" class="text-end">Empty cells</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody>{% for revision, line, count in columns %}
+        <tr>
+          <th scope="row">{{ line.name }} <span class="vr-id vr-muted">{{ line.code }}</span></th>
+          <td>{{ revision.number }}</td>
+          <td class="text-end">{{ count }}</td>
+          <td class="text-end vr-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'runs:enter' run.pk revision.pk line.component_id %}">{% icon name="pencil-square" %}Enter results<span class="visually-hidden">: {{ line.name }}, revision {{ revision.number }}</span></a></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endpanel %}
+  {% endif %}
+  {% if plate %}
+  {% panel title="Plate" heading_id="plate-heading" table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table table-sm vr-table vr-table-scroll" aria-label="Plate wells, filled down each column">
+      <thead><tr><th scope="col"><span class="visually-hidden">Row</span></th>{% for cell in plate.0.1 %}<th scope="col" class="text-center">{{ forloop.counter }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for letter, cells in plate %}
+        <tr><th scope="row">{{ letter }}</th>{% for cell in cells %}<td>{% if cell.order %}<span class="vr-id">{{ cell.order.specimen.display_code }}</span>{% elif cell %}<span class="vr-muted">{{ cell.control }}</span>{% else %}<span class="visually-hidden">Empty</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endpanel %}
+  {% endif %}
+  {% panel title="Positions" heading_id="positions-heading" count=places|length table=True class="mb-3" %}
+    {% if places %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Positions on the run">
+      <thead><tr>
+        <th scope="col">{% if run.is_plate %}Well{% else %}Position{% endif %}</th>
+        <th scope="col">Accession or control</th>
+        <th scope="col">Subject</th>
+        <th scope="col">Specimen</th>
+        <th scope="col">Priority</th>
+        <th scope="col">Lines entered</th>
+        {% if can_enter %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}
+      </tr></thead>
+      <tbody>{% for place in places %}{% with order=place.order %}
+        <tr>
+          <th scope="row" class="vr-nowrap">{{ place.place }}{% if run.is_plate %} <span class="vr-muted">({{ place.number }})</span>{% endif %}</th>
+          {% if order %}
+          <td><div><a class="vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}</a>{% if order.is_cancelled or order.accession.is_cancelled %} {% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</div></td>
+          <td><div>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></div></td>
+          <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
+          <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
+          <td><div>{% progress done=order.entered_count total=order.line_count %}{% if order.is_ready %} {% status label="Ready to complete" tone="success" plain=True %}{% endif %}</div></td>
+          {% else %}
+          <td><div>{{ place.control }} <span class="vr-muted">Control</span></div></td>
+          <td>—</td><td>—</td><td>—</td><td>—</td>
+          {% endif %}
+          {% if can_enter %}<td class="text-end vr-nowrap">
+            {% if order and order.is_open and not order.accession.is_cancelled %}{% if order.is_ready %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete<span class="visually-hidden">: {{ order.specimen.display_code }}</span></a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:enter' order.pk %}">Enter results<span class="visually-hidden">: {{ order.specimen.display_code }}</span></a>{% endif %}{% endif %}
+            <a class="btn btn-sm btn-outline-danger" href="{% url 'runs:remove' run.pk place.row.pk %}">Remove<span class="visually-hidden"> {{ place.place }}</span></a>
+          </td>{% endif %}
+        </tr>{% endwith %}{% endfor %}
+      </tbody>
+    </table></div>
+    {% else %}
+    {% empty_state title="No positions" body="Orders and controls added to the run appear here in order." %}
+    {% endif %}
+  {% endpanel %}
+  {% if removed %}
+  {% panel title="Removed from the run" heading_id="removed-heading" count=removed|length table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Removed from the run">
+      <thead><tr><th scope="col">Position</th><th scope="col">What</th><th scope="col">Removed</th><th scope="col">Reason</th></tr></thead>
+      <tbody>{% for row in removed %}
+        <tr>
+          <th scope="row">{{ row.number }}</th>
+          <td>{% if row.order %}<span class="vr-id">{{ row.order.specimen.display_code }}</span> <span class="vr-muted">{{ row.order.accession.number }}</span>{% else %}Control: {{ row.control }}{% endif %}</td>
+          <td class="vr-nowrap"><time datetime="{{ row.removed_at|date:'c' }}">{{ row.removed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.removed_by.get_full_name|default:row.removed_by.username }}</span></td>
+          <td>{{ row.removed_reason|linebreaksbr }}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endpanel %}
+  {% endif %}
+  {% history_panel events=history empty_title="No history" empty_body="Setting up the run and each change to it appear here." %}
+    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=entry.detail extra=None %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=run.number %}{% endblock %}

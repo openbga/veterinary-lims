@@ -1,0 +1,52 @@
+{
+  "id": "runs-remove",
+  "routes": [
+    "runs:remove"
+  ],
+  "title": "Remove from run",
+  "purpose": "Take an order or a control off the run, with a reason.",
+  "summary": "Take an order or control off the run. The position is kept in the run's record with who removed it, when and why.",
+  "tasks": [
+    {
+      "title": "Remove an order or control",
+      "steps": [
+        "Enter the [[Reason]] and select [[Remove from run]]."
+      ]
+    },
+    {
+      "title": "Keep it on the run",
+      "steps": [
+        "Select [[Cancel]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Results already entered stay with the order. An open order can go on another run.",
+    "The freed position or well can take another order or control.",
+    "If someone changed the run while the form was open, nothing is saved."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Reason",
+          "description": "Required text up to 2000 characters, kept in the run's history."
+        },
+        {
+          "label": "Remove from run",
+          "description": "Records the removal. It cannot be undone; add the order or control again if needed."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/services.py",
+    "runs/models.py",
+    "runs/selectors.py",
+    "runs/templates/runs/form.html"
+  ]
+}

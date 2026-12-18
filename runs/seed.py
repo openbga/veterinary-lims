@@ -1,0 +1,75 @@
+"""One demonstration run, on the test with the most open orders the seed left without results
+(the lowest test code on a tie), as a 96-well plate with a positive and a negative control.
+Written through the audited services, once."""
+
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
+from django.db.models import Count
+
+from accessions.days import laboratory_today
+from accessions.order_models import OrderStatus
+from accounts.models import User
+
+from .models import Layout, Run
+from .services import add_control, create_run, eligible_orders
+
+INSTRUMENT = "Demonstration plate reader 1"
+
+
+def seed_setup(ctx):
+    """Runs need no configuration."""
+
+
+def seed_records(ctx):
+    if Run.objects.exists():
+        return
+    tech = User.objects.filter(username="demo_technologist").first()
+    if tech is None:
+        return
+    busiest = (
+        eligible_orders_any()
+        .filter(status=OrderStatus.ORDERED)
+        .values("test_id", "test__code")
+        .annotate(count=Count("pk"))
+        .order_by("-count", "test__code")
+        .first()
+    )
+    if not busiest:
+        return
+    try:
+        with transaction.atomic():
+            run = create_run(
+                actor=tech,
+                test_id=busiest["test_id"],
+                set_up_on=laboratory_today(),
+                instrument=INSTRUMENT,
+                operator_id=tech.pk,
+                layout=Layout.PLATE_96,
+            )
+            run = add_control(
+                actor=tech,
+                run_id=run.pk,
+                expected_revision=1,
+                label="Positive control",
+                place="G12",
+            ).run
+            add_control(
+                actor=tech,
+                run_id=run.pk,
+                expected_revision=2,
+                label="Negative control",
+                place="H12",
+            )
+    except PermissionDenied, ValidationError:
+        if ctx.stdout is not None:
+            ctx.stdout.write("The demonstration run could not be recorded.")
+
+
+def eligible_orders_any():
+    from accessions.order_models import OrderedTest
+
+    tests = OrderedTest.objects.values_list("test_id", flat=True).distinct()
+    ids = set()
+    for test_id in tests:
+        ids.update(eligible_orders(test_id).values_list("pk", flat=True))
+    return OrderedTest.objects.filter(pk__in=ids)

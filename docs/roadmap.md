@@ -70,6 +70,23 @@ waited. Each order shows the specimen and the animal it belongs to. Staff can
 | Calculated results | A supervisor [sets a formula](workflows.md#set-up-a-calculated-result) for two numeric inputs on the same order. Each order keeps the operation (sum, difference, product or ratio), decimal places and rounding rule. Saving a changed input updates every result that depends on it. Staff can check the formula and exact inputs at entry, at review and in the order's history, even when the rounded result stays the same. |
 | Critical results and the call log | Staff see results beyond the laboratory’s optional critical limits. The Technologist, Pathologist and Laboratory supervisor dashboards show the count without a call and the oldest mark. The [call log](workflows.md#record-a-call) keeps who gave which result revisions to whom, when, how and whether they were read back. A new critical revision returns to the list. |
 
+### Runs and plate layouts
+
+A technologist [sets up a run](workflows.md#set-up-a-run) that gathers the open orders of one test
+for a set-up day, STAT first and then the oldest received, with the instrument named as text and the
+operator. A run is a list of numbered positions or a 24, 48, 96 or 384-well plate whose wells fill
+down each column. Named controls take a chosen well or the first free one.
+
+| Feature | How it works |
+| --- | --- |
+| Gathering orders | Open orders of the test on accepted specimens are gathered or added by choice. An order is on one run at a time. Orders sent to a referral laboratory are left out. |
+| Run sheet | Staff download the run's positions as CSV or as a PDF with the plate drawn as a grid of wells. Each download is recorded as an access to the run. |
+| Results from the run | Staff enter one line of the test down the run's positions. Each value goes through normal result entry, with its interval, flag and history. Changes, completion and review stay on each order. |
+| Corrections | The test, day, instrument, operator and layout stay as set up. Removing an order or a control keeps the position with who removed it, when and why. The order keeps any results and can go on another run. |
+
+This feature leaves out run controls and acceptance, an equipment register and scheduling of set-up
+days.
+
 ### Cultures and isolates
 
 Staff can [record a supplied finding](workflows.md#record-a-supplied-finding) of **Growth** or
@@ -254,17 +271,6 @@ The lab can set a date for access to end.
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Runs and plate layouts
-
-- **Delivers:** a run that gathers open orders of one test for a set-up day, with the instrument used
-  as text and the operator. For plate tests it holds a layout of wells with orders and controls. A run
-  sheet as CSV and PDF is used to set up the instrument, and results are entered from the run.
-- **Depends on:** Order tests on specimens.
-- **Port from:** OpenBGA Environmental LIMS `analytical/run_lists.py` and `analytical/run_sequences.py`;
-  OpenBGA QM LIMS `analytical/plates.py` for the plate idea.
-- **Leaves out:** controls and acceptance (next item); an equipment register; scheduling of set-up
-  days.
 
 ### Run controls and acceptance
 

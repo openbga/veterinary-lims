@@ -63,6 +63,7 @@ STAFF = [
     "/accessions/orders/{order}/",
     "/accessions/orders/{order}/cancel/",
     "/referrals/",
+    "/runs/",
     "/billing/prices/",
     "/billing/prices/new/",
     "/billing/prices/{price_list}/",

@@ -1,0 +1,158 @@
+{
+  "id": "runs-detail",
+  "routes": [
+    "runs:detail"
+  ],
+  "title": "Run",
+  "purpose": "See what is on one run, print its run sheet, change its orders and controls and enter its results.",
+  "summary": "One run: its test, set-up day, instrument, operator and layout, the plate or numbered positions, and its history. Print the run sheet and enter results down the run.",
+  "tasks": [
+    {
+      "title": "Print the run sheet",
+      "steps": [
+        "Select [[Run sheet PDF]] to print, or [[Run sheet CSV]] to load the positions into a spreadsheet or instrument software."
+      ]
+    },
+    {
+      "title": "Enter results from the run",
+      "steps": [
+        "In [[Enter results]], select [[Enter results]] beside a line.",
+        "Type each value in its well or position and select [[Save results]]."
+      ]
+    },
+    {
+      "title": "Add orders or controls",
+      "steps": [
+        "Select [[Add orders]] to place more open orders of the test, or [[Add control]] to name a control and its place."
+      ]
+    },
+    {
+      "title": "Take something off the run",
+      "steps": [
+        "Select [[Remove]] on its row, give a reason and select [[Remove from run]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Plate wells are filled down each column: A1, B1 and on to H1, then A2.",
+    "Entering results from the run saves first values only. Change a saved value, record a line not done and mark complete on each order.",
+    "Removing an order keeps any results already entered. An open order can then go on another run.",
+    "Technologists, Pathologists, Laboratory supervisors and Administrators set up runs and change them. Every staff role reads runs and downloads the run sheet."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Run sheet CSV",
+          "description": "Downloads the current positions in order as a spreadsheet-safe CSV: run, test code, set-up day, instrument, operator, position, well, kind (order or control), accession, specimen, specimen type, animal or group, species, priority and control. The download is recorded as a file access of the run."
+        },
+        {
+          "label": "Run sheet PDF",
+          "description": "A landscape PDF with the run's details, the plate as a grid of wells for a plate layout (position numbers only on a 384-well plate) and the positions table. Recorded as a file access of the run."
+        },
+        {
+          "label": "Add control",
+          "description": "Opens the control form. Shown only to roles that enter results."
+        },
+        {
+          "label": "Add orders",
+          "description": "Opens the list of open orders of this test that are not on a run. Shown only to roles that enter results."
+        }
+      ]
+    },
+    {
+      "title": "Run panel",
+      "items": [
+        {
+          "label": "Test",
+          "description": "The test every order on the run belongs to."
+        },
+        {
+          "label": "Set-up day",
+          "description": "As recorded when the run was set up."
+        },
+        {
+          "label": "Instrument",
+          "description": "Text, as staff named it."
+        },
+        {
+          "label": "Operator",
+          "description": "The person chosen to set up the run, who holds a role that enters results."
+        },
+        {
+          "label": "Layout",
+          "description": "No plate with numbered positions (up to 384), or a 24, 48, 96 or 384-well plate."
+        },
+        {
+          "label": "Places in use",
+          "description": "Positions holding an order or a control now, of the layout's places."
+        }
+      ]
+    },
+    {
+      "title": "Enter results",
+      "paragraphs": [
+        "Lists each line of the test (number, choice or text) that still has an empty cell on an open order of the run, with its test revision and the number of empty cells. Enter results opens the entry grid for that line. Orders placed on different test revisions get a line each. Lines computed by a formula, cultures and narrative results are entered on each order."
+      ]
+    },
+    {
+      "title": "Plate and positions",
+      "items": [
+        {
+          "label": "Plate",
+          "description": "For a plate layout: rows A to P and columns 1 to 24 as the plate has them. Each well shows the specimen or the control in it."
+        },
+        {
+          "label": "Well or Position",
+          "description": "Where the order or control sits. On a plate, the position number follows the well in brackets."
+        },
+        {
+          "label": "Accession",
+          "description": "Opens the order's results. A cancelled order or accession is marked Cancelled."
+        },
+        {
+          "label": "Subject",
+          "description": "The animal, group or pool and its species."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen and its type."
+        },
+        {
+          "label": "Priority",
+          "description": "STAT or Routine, as ordered."
+        },
+        {
+          "label": "Lines entered",
+          "description": "How many of the order's lines have a result, and Ready to complete once each one does."
+        },
+        {
+          "label": "Enter results",
+          "description": "Opens the order's own entry page. Shows Mark complete instead when the order is ready."
+        },
+        {
+          "label": "Remove",
+          "description": "Opens the removal form for that order or control."
+        }
+      ]
+    },
+    {
+      "title": "Removed from the run and history",
+      "paragraphs": [
+        "Every removed order or control stays listed with its position, when and by whom it was removed and the reason. The history lists the run's set-up and each change in order, with the person, the time and any reason."
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/services.py",
+    "runs/models.py",
+    "runs/selectors.py",
+    "runs/entry.py",
+    "runs/sheet.py",
+    "runs/templates/runs/detail.html"
+  ]
+}

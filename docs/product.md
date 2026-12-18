@@ -79,7 +79,7 @@ amount of invoices and credit notes for this month to date and the previous cale
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
 | Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Holds are planned |
-| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
+| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; sets up runs; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access, manages report recipients and records manual deliveries. Records animals, their identifiers and groups; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Publishes price lists, checks charges, assigns missing prices, records manual charges and credits, and issues invoices and credit notes. |
@@ -276,7 +276,9 @@ no tests. Corrections after receipt need a reason and keep the first values.
 
 Tests are ordered on accepted specimens from the catalog, as routine or STAT, recording who asked.
 Panels order several tests at once. An order is cancelled with a reason before it has results. Each
-section has a worklist of its open orders.
+section has a worklist of its open orders. A run gathers open orders of one test for a set-up day on
+an instrument, in numbered positions or plate wells with named controls; an order is on one run at
+a time, and its results are entered from the run through normal result entry.
 
 For an add-on, staff record who asked, how (telephone, email or portal message) and when. The
 person placing the order confirms that enough specimen remains for all the tests requested.

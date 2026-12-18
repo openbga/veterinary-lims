@@ -180,6 +180,20 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "runs",
+        "Runs",
+        "runs:list",
+        "layout-three-columns",
+        (
+            "runs:create",
+            "runs:detail",
+            "runs:add-orders",
+            "runs:add-control",
+            "runs:remove",
+            "runs:enter",
+        ),
+    ),
+    NavItem(
         "pathology-cases",
         "Pathology cases",
         "results:pathology-cases",
@@ -566,6 +580,7 @@ STAFF_SECTIONS = (
             "specimens",
             "worklists",
             "result-entry",
+            "runs",
             "pathology-cases",
             "my-snippets",
             "critical-results",
@@ -633,6 +648,7 @@ STAFF_MENU_ROLES = {
     "pathology-cases": ("supervisor", "pathologist"),
     "my-snippets": ("pathologist",),
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
+    "runs": ROLES,  # every staff role reads runs; results ENTRY_ROLES set them up
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "charges": ("billing",),
     "invoices": ("billing",),
