@@ -7,7 +7,8 @@ from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
 from catalog.lab_tests import add_component
-from catalog.models import Component, ResultKind, TestRevision
+from catalog.models import Component, ResultKind
+from catalog.tests.migration_helpers import predecessor_orders
 from core.models import AuditEvent
 from results.models import Result, ResultRevision
 from results.tests.conftest import enter
@@ -35,7 +36,8 @@ def migrate_before_titres():
     executor.migrate(None, plan=[(graph.nodes[key], True) for key in titres if key in applied])
 
 
-def test_pre_titre_order_and_every_value_survive_the_upgrade(order, tech):
+def test_pre_titre_order_and_every_value_survive_the_upgrade(request, tech):
+    (order,) = predecessor_orders(request, "order")
     enter(tech, order, {"ALB": "< 3.0", "NOTE": "Earlier report"})
     enter(tech, order, {"NOTE": "Corrected report"}, reason="Checked the earlier record.")
     migrate_before_titres()
@@ -44,7 +46,7 @@ def test_pre_titre_order_and_every_value_survive_the_upgrade(order, tech):
         old.get_model("catalog", "Component"),
         old.get_model("results", "Result"),
         old.get_model("results", "ResultRevision"),
-        TestRevision,
+        old.get_model("catalog", "TestRevision"),
         AuditEvent,
     ]
 
@@ -80,7 +82,8 @@ def test_a_kept_result_stops_reversal_before_the_rules_change(ordered, tech):  #
 
 
 @pytest.mark.parametrize("history_only", [False, True])
-def test_settings_or_their_history_stop_catalog_reversal(sup, order, history_only):
+def test_settings_or_their_history_stop_catalog_reversal(sup, request, history_only):
+    (order,) = predecessor_orders(request, "order")
     if history_only:
         AuditEvent.objects.create(
             actor=sup,

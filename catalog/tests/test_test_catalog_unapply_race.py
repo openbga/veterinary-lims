@@ -64,6 +64,7 @@ LATER_TRIGGERS = (
     "catalog_culture_lists_fixed",
     "catalog_culture_revision",
     "catalog_narrative_revision",
+    "catalog_testrevision_names_own_method",  # the method register (0022)
 )
 
 

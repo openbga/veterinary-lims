@@ -49,6 +49,7 @@ from accessions.specimens import add_specimen
 from accessions.tests.conftest import READERS
 from catalog.lab_tests import add_component, create_test, update_test
 from catalog.models import Coolant, ResultKind, Section, SpecimenType, Test, Unit
+from catalog.tests.method_helpers import approve_for_orders
 from core.models import AuditEvent
 
 ORDERERS = ("admin", *ORDER_ROLES)
@@ -156,7 +157,7 @@ def lab(keeper, dog, cattle, serum, edta):
         add_component(actor=keeper, test_id=test.pk, code="RESULT", name="Result", kind="text")
         setattr(made, attribute, test)
     for attribute in ("chem", "hw", "bvdv", "cbc"):
-        setattr(made, attribute, Test.objects.get(pk=getattr(made, attribute).pk))
+        approve_for_orders(keeper, getattr(made, attribute))
     return made
 
 

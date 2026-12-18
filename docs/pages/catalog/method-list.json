@@ -1,0 +1,137 @@
+{
+  "id": "catalog-method-list",
+  "routes": [
+    "catalog:method-list"
+  ],
+  "title": "Method register",
+  "purpose": "Find the methods the laboratory has recorded for its tests and whether each is in development, approved or retired.",
+  "summary": "Every test's methods and whether each is in development, approved or retired. Open one for its evidence and history. Approval records the laboratory's own decision that a method may be used for its test.",
+  "tasks": [
+    {
+      "title": "Find the methods of a test",
+      "steps": [
+        "Type the test's code or name in [[Search]] and select [[Apply]].",
+        "Select a method's name to open it."
+      ]
+    },
+    {
+      "title": "Find methods waiting for approval",
+      "steps": [
+        "Set [[Status]] to In development and select [[Apply]].",
+        "Open a method. Another supervisor or a pathologist approves it once it has evidence."
+      ]
+    },
+    {
+      "title": "See which method each test is performed under",
+      "steps": [
+        "Set [[Status]] to Approved and select [[Apply]]. A test has at most one approved method."
+      ]
+    },
+    {
+      "title": "Record a method for a test",
+      "steps": [
+        "Select the test's name in the Test column to open its page.",
+        "In its [[Method]] panel, select [[Record a method]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read the register. Client portal accounts never reach it.",
+    "There is no New button here. A Laboratory supervisor or Administrator records a method from the test's own page.",
+    "A test with no approved method cannot be ordered. One such test blocks the whole panel, even with a reason for ordering outside the catalog.",
+    "Approval is the laboratory's own decision that the method may be used for the test. It does not make the laboratory accredited, compliant or validated.",
+    "A method marked [[Demonstration value]] was invented for the demonstration and does not describe how any laboratory performs the test."
+  ],
+  "sections": [
+    {
+      "title": "Search and filters",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the test's code or name. It does not search the method's name, procedure document or summary."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search: Any status, In development, Approved or Retired. Keeps the methods with that status. A value that is not one of these is treated as an invalid filter."
+        },
+        {
+          "label": "Apply",
+          "description": "Combines the search and the status across all methods and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the full register. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Method register link from a test",
+          "description": "The Method register button on a test's page opens this list with that test's code already in Search."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "paragraphs": [
+        "One row per method of every test, including retired ones. The default order is by test name, and within a test the newest method first."
+      ],
+      "items": [
+        {
+          "label": "Method",
+          "description": "The method's number and name, such as Method 2 and its name. It opens the method's page, and returning from there keeps your search, filter and sort. Demonstration value appears beside a method invented for the demonstration. This column is always shown and is not sortable."
+        },
+        {
+          "label": "Test",
+          "description": "The test's name, which opens the test's page, with its code. Sortable; the default sort."
+        },
+        {
+          "label": "Status",
+          "description": "In development, Approved or Retired. Sortable."
+        },
+        {
+          "label": "Approved on",
+          "description": "The laboratory's day the method was approved, as year-month-day, or a dash for a method never approved. A method that was approved and later retired keeps its approval day. Select the heading for the newest approvals first. Undated methods come last in either direction."
+        },
+        {
+          "label": "Approved by",
+          "description": "The account that approved it, or a dash. Hidden by default on narrow screens until you show it in Columns. Not sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching methods, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The Method column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "A new laboratory starts with no methods. The list then says No methods recorded yet and offers Open tests, where a Laboratory supervisor or Administrator records a method from a test's page. When nothing matches the search and status, the list says No methods match these filters. An invalid filter shows no rows and says No methods are listed until the highlighted filter above is corrected or cleared.",
+        "A test has at most one approved method at a time, and a method is never deleted. A retired method is kept with its evidence and files.",
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "catalog/method_forms.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/method_list.html",
+    "templates/includes/grid_toolbar.html",
+    "templates/includes/grid_search.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}

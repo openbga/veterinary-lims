@@ -21,6 +21,7 @@ from accessions.tests.test_order_concurrency import race
 from animals.models import Animal, AnimalIdentifier, AnimalNumberCounter
 from catalog.lab_tests import add_component
 from catalog.models import ResultKind
+from catalog.tests.method_helpers import retire
 from core.models import AuditEvent
 
 pytest_plugins = ["accessions.tests.order_fixtures"]
@@ -69,6 +70,28 @@ def counts():
             AuditEvent,
         )
     )
+
+
+def test_a_missing_method_refuses_every_row_and_leaves_no_receipt(
+    cs, submission, chem, make_test, clinpath, dog, serum
+):
+    waiting = make_test("WAIT", "Waiting", clinpath, [dog], [serum], approved=False)
+    before = counts()
+    preview = bulk.preview(actor=cs, submission=replace(submission, tests=shown(chem, waiting)))
+    assert not preview.token and preview.refused == len(preview.rows) == 3
+    assert all(any("has no approved method" in err for err in row.errors) for row in preview.rows)
+    assert counts() == before
+
+
+def test_a_method_retired_after_preview_refuses_every_order_and_receipt(cs, submission, chem, sup):
+    token = bulk.preview(actor=cs, submission=submission).token
+    assert token
+    retire(sup, chem.current_revision.method)
+    before = counts()
+    with pytest.raises(ValidationError, match="has no approved method") as refused:
+        bulk.commit(actor=cs, submission=submission, token=token)
+    assert len(refused.value.messages) == 3
+    assert counts() == before
 
 
 def test_mixed_rows_commit_once_in_input_order(cs, submission, rex):

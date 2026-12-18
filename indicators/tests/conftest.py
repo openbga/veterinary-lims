@@ -6,6 +6,7 @@ import pytest
 from django.utils import timezone
 
 from accessions.days import day_start, laboratory_today
+from catalog.tests.migration_helpers import predecessor_catalog
 from indicators.months import following, previous
 from reports.tests.conftest import *  # noqa: F403
 from reports.tests.conftest import finish
@@ -23,12 +24,15 @@ def reviews_on_the_test_clock(monkeypatch):
 
 
 @pytest.fixture
-def period(monkeypatch):
+def period(monkeypatch, transactional_db):
     """Start last month. Move the lab clock to the next month only after making the records."""
     first = previous(laboratory_today().replace(day=1))
     instant = day_start(first) + timedelta(days=2, hours=9)
     monkeypatch.setattr(timezone, "now", lambda: instant)
-    return first
+    # Historical orders predate the register. Use its actual predecessor schema, so the
+    # database still refuses backdated approvals and the order writer keeps its other checks.
+    with predecessor_catalog():
+        yield first
 
 
 @pytest.fixture

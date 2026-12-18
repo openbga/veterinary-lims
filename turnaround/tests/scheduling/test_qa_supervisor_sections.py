@@ -49,8 +49,13 @@ def specimen_at(receive, rex, add):
 
 @pytest.fixture
 def wednesday(settings, monkeypatch):
+    """Freeze the dashboard date after the test approves methods and places orders."""
     settings.TIME_ZONE = "America/New_York"
-    monkeypatch.setattr(timezone, "now", lambda: datetime(2024, 12, 25, 16, tzinfo=UTC))
+
+    def freeze():
+        monkeypatch.setattr(timezone, "now", lambda: datetime(2024, 12, 25, 16, tzinfo=UTC))
+
+    return freeze
 
 
 def reassign(actor, section, **changes):
@@ -168,6 +173,7 @@ def test_led_sections_and_all_parts_match_current_worklists_after_catalog_change
         Target.objects.create(test=test, business_days=0)
     Target.objects.create(test=unled_assay, business_days=0, is_demo=True)
 
+    wednesday()
     client.force_login(sup)
     response = dashboard(client)
     shown = sections(response)
@@ -252,6 +258,7 @@ def test_refresh_uses_current_lead_and_retirement_and_then_falls_back_to_all_sec
     empty = create_section(actor=sup, code="EMPTY", name="Empty section")
     reassign(sup, serology, lead=sup)
     reassign(sup, clinpath, lead=other)
+    wednesday()
     client.force_login(sup)
     first = dashboard(client)
     original = sections(first)
@@ -309,6 +316,7 @@ def test_no_leads_fallback_includes_retired_open_work_but_no_empty_retired_secti
     retired_empty = create_section(actor=sup, code="GONE", name="Closed section")
     reassign(sup, retired_empty, is_active=False)
     reassign(sup, serology, lead=other, is_active=False)
+    wednesday()
     client.force_login(sup)
     response = dashboard(client)
     shown = sections(response)
@@ -338,6 +346,7 @@ def test_concurrent_lead_handover_leaves_one_consistent_dashboard_reading(
     place(cs, specimen_at("2024-12-25T14:00:00+00:00", decision="accepted"), titre, priority="stat")
     reassign(sup, serology, lead=sup)
     reassign(sup, clinpath, lead=other)
+    wednesday()
     client.force_login(sup)
 
     def state(response):

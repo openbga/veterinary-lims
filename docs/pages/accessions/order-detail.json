@@ -11,7 +11,7 @@
       "title": "Check what was ordered and where it stands",
       "steps": [
         "Read the [[Order]] panel for the test, its revision, the specimen, the animal or group, the priority and the [[Status]].",
-        "Read [[Result lines]] for the lines the revision ordered lists.",
+        "Open [[Method at ordering]] to see the method and its evidence. Read [[Result lines]] for the ordered revision.",
         "For an official test, check [[Official form]] for the number, edition and serial used on this order.",
         "For an add-on, read [[Add-on request]] to see who asked, how and when, and who confirmed there was enough specimen."
       ]
@@ -95,6 +95,10 @@
         {
           "label": "Test revision ordered",
           "description": "The number of the test revision that was current when the test was ordered, linked to that revision. The order keeps it, whatever the catalog says later."
+        },
+        {
+          "label": "Method at ordering",
+          "description": "Opens the method on the test revision that the order kept, even after a replacement or retirement. A later correction to its name appears here. Demonstration value marks an invented method. Older orders without a method show No method recorded."
         },
         {
           "label": "Panel",
@@ -235,6 +239,7 @@
   ],
   "sources": [
     "accessions/order_urls.py",
+    "catalog/methods.py",
     "accessions/order_views.py",
     "catalog/revisions.py",
     "results/display.py",

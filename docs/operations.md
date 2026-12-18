@@ -26,6 +26,31 @@ objectives. Give each person a separate account so that audit events identify th
 involved. Write the laboratory's record retention statement (Setup > Record retention): the
 application never deletes records by itself, and the statement schedules nothing.
 
+## Introduce the method register
+
+Plan for an interruption to new orders when upgrading. New and existing installations
+require a method approved by the laboratory for every test in a new order, including each
+panel member. The migration creates no approvals and leaves existing orders and revisions
+unchanged. Older orders can still be completed.
+
+1. Before upgrading, list the active tests and panel members. Arrange for a supervisor to
+   record the methods and for a different supervisor or pathologist to review them. Gather
+   the laboratory's document references and evidence.
+2. Back up the database. Stop web and background processes so older code cannot accept
+   orders during deployment. Apply all migrations with `python manage.py migrate` and start
+   the new release. Remove `ORDER_TESTS_WITHOUT_METHOD` if present. It has no effect.
+   **Setup** > **Security settings** confirms that ordering without approval is refused.
+3. Follow [Test methods](workflows.md#test-methods). Check each test under **Reference data**
+   > **Tests** before resuming orders. A draft or retired method alone cannot be used.
+   If a test lacks approval, the application refuses the entire selection.
+
+The reverse migrations for catalog 0021 and 0022 require an empty register and no associated
+evidence, corrections, files or audit history. The check takes exclusive locks at READ
+COMMITTED. Run it with the application stopped only after checking the migration plan.
+Once the register has history, preserve those records and plan a forward correction.
+An existing demonstration gains the new examples on the next deliberate demonstration reset.
+Never reset a working laboratory to populate methods.
+
 ## Take a backup
 
 Use PostgreSQL 17 client tools. Configure connection details using PostgreSQL service

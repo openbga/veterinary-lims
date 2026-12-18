@@ -428,6 +428,9 @@ def form_surface_paths(demo):
     column = example_column(client, species)
     target = example_pool()
     export_target = Target.objects.get(code="DEMO-LOCAL", enabled=False)
+    from method_fixtures import seeded_method_pages
+
+    methods = seeded_method_pages()
     paths = {
         "accessions:pool-add": reverse("accessions:pool-add", args=[target.accession_id]),
         "accessions:pool-correct": reverse("accessions:pool-correct", args=[target.pk]),
@@ -482,6 +485,18 @@ def form_surface_paths(demo):
         ),
         "catalog:test-create": reverse("catalog:test-create"),
         "catalog:test-edit": reverse("catalog:test-edit", args=[cbc.pk]),
+        "catalog:method-create": reverse("catalog:method-create", args=[cbc.pk]),
+        "catalog:method-edit": reverse("catalog:method-edit", args=[methods.development]),
+        "catalog:method-correct": reverse("catalog:method-correct", args=[methods.approved]),
+        "catalog:evidence-create": reverse("catalog:evidence-create", args=[methods.development]),
+        "catalog:evidence-withdraw": reverse(
+            "catalog:evidence-withdraw", args=[methods.development, methods.evidence]
+        ),
+        "catalog:method-approve": reverse("catalog:method-approve", args=[methods.development]),
+        "catalog:method-retire": reverse("catalog:method-retire", args=[methods.approved]),
+        "catalog:method-file-withdraw": reverse(
+            "catalog:method-file-withdraw", args=[methods.file]
+        ),
         "catalog:component-create": reverse("catalog:component-create", args=[cbc.pk]),
         "catalog:component-edit": reverse(
             "catalog:component-edit", args=[cbc.pk, cbc.components.first().pk]

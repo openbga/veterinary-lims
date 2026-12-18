@@ -280,6 +280,7 @@ COMMON_MENU = {
     "specimen-types",
     "units",
     "tests",
+    "methods",
     "panels",  # the panels item
     "choice-lists",
     "code-maps",

@@ -362,7 +362,9 @@ def migrate(targets):
     executor.migrate(targets)
 
 
-APPLIED = [("catalog", "0006_reference_interval_rules")]
+# Restored to the catalog's latest migration: the method register's (0021, 0022), empty here,
+# unapply before these and apply again after.
+APPLIED = [("catalog", "0022_method_register_rules")]
 BEFORE = [("catalog", "0004_test_catalog_rules")]
 RULES = {
     "catalog_component_interval_unit",

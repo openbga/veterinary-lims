@@ -119,6 +119,8 @@ CULTURE_MERGE = ("catalog", "0018_merge_0012_culture_lists_0017_merge")
 NARRATIVE_SETTINGS = ("catalog", "0013_narrative")
 CATALOG_LEAF = ("catalog", "0019_merge_0013_narrative_0018_merge")
 CATALOG_SUSCEPTIBILITY = ("catalog", "0020_susceptibility")
+METHODS = ("catalog", "0021_method_register")
+METHOD_RULES = ("catalog", "0022_method_register_rules")
 REPORTS_MERGE = ("reports", "0013_merge_0003_report_notices_0012_official_forms")
 REPORTS_LEAF = ("reports", "0014_merge_0004_amended_reports_0013_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
@@ -266,6 +268,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         NARRATIVE_SETTINGS,
         CATALOG_LEAF,
         CATALOG_SUSCEPTIBILITY,
+        METHODS,
+        METHOD_RULES,
         REPORT_TABLES,
         REPORT_RULES,
         REPORT_NOTICES,
@@ -401,6 +405,8 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             NARRATIVE_SETTINGS,
             CATALOG_LEAF,
             CATALOG_SUSCEPTIBILITY,
+            METHODS,
+            METHOD_RULES,
         ],
         [
             REPORT_RULES,
@@ -763,6 +769,8 @@ BEFORE_INPUTS = (
         NARRATIVE_SETTINGS,
         CATALOG_LEAF,
         CATALOG_SUSCEPTIBILITY,
+        METHODS,
+        METHOD_RULES,
         # The result holds item sorts before the later results and needs the report
         # recipients item.
         DELIVERIES,
