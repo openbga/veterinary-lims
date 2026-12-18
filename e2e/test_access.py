@@ -148,6 +148,9 @@ def test_role_menu_on_desktop_and_mobile(page: Page, sign_in_as, request, viewpo
     if mobile:
         page.get_by_role("button", name="Menu", exact=True).click()
     expect(nav).to_be_visible()
+    expect(nav.get_by_role("link", name="Staff authorizations", exact=True)).to_have_count(
+        1 if role in ("admin", "supervisor") else 0
+    )
     for label in absent:
         expect(nav.get_by_role("link", name=label, exact=True)).to_have_count(0)
     expect(nav.locator(".vr-nav-heading")).to_have_text(

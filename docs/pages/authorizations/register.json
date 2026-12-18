@@ -1,0 +1,106 @@
+{
+  "id": "authorizations-register",
+  "routes": [
+    "authorizations:register"
+  ],
+  "title": "Staff authorizations",
+  "purpose": "Check a staff member's personal grants and proficiency certifications, with their dates and any withdrawals.",
+  "summary": "Find who has a grant for a section or test and which grants or certifications are ending. Open a record for the evidence reference and history.",
+  "tasks": [
+    {
+      "title": "Find a staff member's work",
+      "steps": [
+        "Search for the person's name or username, then filter by [[Work]] or [[Status]].",
+        "Select the username in [[Staff member]] to open that record."
+      ]
+    },
+    {
+      "title": "Check the next expiries",
+      "steps": [
+        "Choose [[Ending soon]] under [[Status]].",
+        "Sort by [[Last day]] to see which grants or certifications end first."
+      ]
+    },
+    {
+      "title": "Add a grant or certification",
+      "steps": [
+        "Select [[New authorization]].",
+        "Choose the person, work, scope and dates, then give the evidence reference."
+      ]
+    },
+    {
+      "title": "Change the warning period",
+      "steps": [
+        "Select [[Edit notice period]].",
+        "Set the number of calendar days the supervisor dashboard and [[Ending soon]] should cover."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "[[Current]] describes the record's dates. The person's role and review capability can change independently.",
+    "An official order also needs a current proficiency certification for the person and test.",
+    "A section grant follows the section when the order was placed. A test grant follows the test if it moves.",
+    "The list starts empty after an upgrade. Record each person's grants from the laboratory's own records."
+  ],
+  "sections": [
+    {
+      "title": "Filters and columns",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Match words in the username, first or last name, section or test name or code, or evidence reference. With no match, clear the filters to see the full list. An invalid filter shows no rows."
+        },
+        {
+          "label": "Staff member",
+          "description": "The username opens that record. The full name appears when available. A person with several grants has several rows."
+        },
+        {
+          "label": "Work",
+          "description": "Enter results and Review results each include combined grants. Choose Enter and review to show only combined grants, or Proficiency certification for certificates."
+        },
+        {
+          "label": "Scope",
+          "description": "One section or one test, with code and name. The code determines the sort order."
+        },
+        {
+          "label": "First day and Last day",
+          "description": "The first and last valid dates in the laboratory's time zone. No end means an open-ended grant. The list starts with the earliest last day."
+        },
+        {
+          "label": "Status",
+          "description": "Current covers today. Upcoming starts later. Expired ended earlier. Withdrawn takes priority over the dates. All records includes all four states. For current and upcoming records, a note identifies an inactive account or a missing staff role, entry role or review capability."
+        },
+        {
+          "label": "Ending soon",
+          "description": "Records whose last day is today or within the notice period, even if they start later. Withdrawn records are excluded. Authorizations ending on the Laboratory supervisor dashboard opens this filter."
+        },
+        {
+          "label": "Notice period and Edit notice period",
+          "description": "The laboratory's advance notice in calendar days, initially 30. Edit notice period opens the setting."
+        },
+        {
+          "label": "New authorization",
+          "description": "Opens the form for one personal grant or certification. When there are no records, the empty list offers the same action."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Only Laboratory supervisors and Administrators may open this page. Portal accounts and other staff cannot see these records."
+      ]
+    }
+  ],
+  "sources": [
+    "authorizations/views.py",
+    "authorizations/forms.py",
+    "authorizations/models.py",
+    "authorizations/services.py",
+    "authorizations/permissions.py",
+    "authorizations/templates/authorizations/register.html",
+    "authorizations/templates/authorizations/_prerequisites.html",
+    "authorizations/selectors.py",
+    "authorizations/dashboard.py",
+    "core/lists.py"
+  ]
+}

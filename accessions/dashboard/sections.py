@@ -2,8 +2,9 @@
 section with open orders, counted as its worklist counts them (accessions.order_selectors
 .open_orders: ordered or in progress, on accessions that are not cancelled, by the section the
 test belongs to now), with its STAT part and its oldest order as days since receipt. The count
-opens the section's worklist, the STAT part the worklist filtered to STAT. Rows with STAT orders
-come first, then the oldest; sections with no open orders fold into one line that opens Worklists.
+opens the section's worklist, the STAT part the worklist filtered to STAT. On the bench,
+sections with work the reader can enter come first. Then STAT and the oldest receipt decide
+the order. Sections with no open orders fold into one line that opens Worklists.
 
 Apps below this one add parts to every row (turnaround: overdue and due today) through
 SECTION_ROW_PROVIDERS, as the Accessions list's searches are added (ACCESSION_SEARCHES): each
@@ -42,6 +43,7 @@ class SectionRowProvider:
     # (key, aggregate, text): a note shown under the rows when the aggregate is true for any
     # section shown (turnaround: deadlines counted with a demonstration target or calendar).
     notes: tuple = ()
+    preferred: Callable | None = None  # (reader) -> Q on open orders, for bench priority
 
 
 class _Providers(Registry):
@@ -114,6 +116,10 @@ def section_rows(user, today, sections=None, extra_parts=()):
         "oldest": Max("days_waiting"),
         "earliest": Min("accession__received_at"),
     }
+    if not extra_parts:  # Only the bench. The supervisor's rows follow their own priorities.
+        for provider in providers:
+            if provider.preferred is not None:
+                aggregates["preferred"] = Count("pk", filter=provider.preferred(user))
     for part in parts:
         aggregates[part.key] = Count("pk", filter=part.condition(today))
     for key, aggregate, _text in notes:
@@ -142,6 +148,7 @@ def section_rows(user, today, sections=None, extra_parts=()):
                 # Part of every accessible name of the row, as on turnaround's panel: two
                 # sections may share a name (a retired one and its replacement).
                 "code": section.code,
+                "preferred": bool(counted.get("preferred")),
                 "earliest": counted["earliest"],
                 "url": _worklist(section),
                 "count": counted["open"],
@@ -159,8 +166,15 @@ def section_rows(user, today, sections=None, extra_parts=()):
                 ],
             }
         )
-    # STAT first, then the earliest receipt (the oldest, to the instant; the row shows whole days).
-    listed.sort(key=lambda row: (not row["stat"], row["earliest"], row["label"], row["key"]))
+    listed.sort(
+        key=lambda row: (
+            not row["preferred"],
+            not row["stat"],
+            row["earliest"],
+            row["label"],
+            row["key"],
+        )
+    )
     # Each section shown, with or without a row, and the notes true for it: what a subset of
     # these sections (the ones a supervisor leads) shows is read from this same reading.
     by_section = {

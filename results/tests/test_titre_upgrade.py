@@ -6,6 +6,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
+from authorizations.tests.helpers import authorize
 from catalog.lab_tests import add_component
 from catalog.models import Component, ResultKind
 from catalog.tests.migration_helpers import predecessor_orders
@@ -19,6 +20,14 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 BEFORE_CATALOG = ("catalog", "0008_panel_rules")
 BEFORE_RESULTS = ("results", "0004_review_database_rules")
+
+
+@pytest.fixture
+def tech(tech, sup, serology):
+    """The titre belongs to serology, beyond the shared team's Clinical pathology grants: the
+    technologist who enters it here is granted that section too."""
+    authorize(sup, tech, serology)
+    return tech
 
 
 def migrate_before_titres():

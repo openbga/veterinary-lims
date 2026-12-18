@@ -9,6 +9,7 @@ from django.urls import reverse
 
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.order_fixtures import place
+from authorizations.tests.helpers import authorize
 from core.models import AuditEvent
 from results import reviews
 from results.forms import review_claim_text
@@ -53,11 +54,13 @@ def another(add, tech, panel, complete_order_of):
     return make
 
 
-def accounts(make_user, clinic):
+def accounts(authorize_review, make_user, clinic):
     """(label, account or None, may review, may read the returned list)."""
     found = []
     for role in ROLES:
-        found.append((f"{role}+capability", grant_review(make_user(f"h-{role}", role)), True, True))
+        found.append(
+            (f"{role}+capability", authorize_review(make_user(f"h-{role}", role)), True, True)
+        )
         found.append((f"{role}", make_user(f"n-{role}", role), False, True))
     found.append(("no-role+capability", grant_review(make_user("h-norole")), False, False))
     found.append(("no-role", make_user("n-norole"), False, False))
@@ -75,11 +78,13 @@ def accounts(make_user, clinic):
     return found
 
 
-def test_who_reaches_each_review_address(client, make_user, clinic, done, another, tech):
+def test_who_reaches_each_review_address(
+    authorize_review, client, make_user, clinic, done, another, tech
+):
     queue = reverse("results:review-queue")
     returned = reverse("results:returned")
     problems = []
-    for label, account, may_review, may_read in accounts(make_user, clinic):
+    for label, account, may_review, may_read in accounts(authorize_review, make_user, clinic):
         client.logout()
         if account is not None:
             client.force_login(account)
@@ -168,6 +173,7 @@ def test_a_grant_through_a_role_group_is_audited_and_only_a_superuser_grants(
     event = AuditEvent.objects.get(action="group.updated")
     assert event.after["permissions"] == [f"accounts.{REVIEW_CAPABILITY}"] and event.actor == owner
     member = make_user("member", "pathologist")
+    authorize(owner, member, test=done.test, action="review")
     review(member, done)
     assert OrderedTest.objects.get(pk=done.pk).status == OrderStatus.REVIEWED
 
@@ -176,14 +182,14 @@ def test_a_grant_through_a_role_group_is_audited_and_only_a_superuser_grants(
 
 
 def test_a_completion_again_after_the_page_was_drawn_refuses_and_keeps_the_reason(
-    client, done, reviewer, tech, make_user
+    authorize_review, client, done, reviewer, tech, make_user
 ):
     """Another reviewer returns the order and the entrant marks it complete again while the page
     is open: the decision is refused, the reason typed is kept, the page says the order changed."""
     client.force_login(reviewer)
     page = reverse("results:review", args=[done.pk])
     posted = drawn(done)
-    other = grant_review(make_user("qa-other", "supervisor"))
+    other = authorize_review(make_user("qa-other", "supervisor"))
     review(other, done, "returned", "Synthetic: check the ratio.")
     complete(tech, done)
     response = client.post(page, {**posted, "decision": "returned", "reason": WHY})
@@ -195,9 +201,9 @@ def test_a_completion_again_after_the_page_was_drawn_refuses_and_keeps_the_reaso
 
 
 def test_a_reader_who_becomes_an_author_after_drawing_is_refused_on_the_page(
-    client, done, make_user
+    authorize_review, client, done, make_result_user
 ):
-    sup = grant_review(make_user("qa-sup", "supervisor"))
+    sup = authorize_review(make_result_user("qa-sup", "supervisor"))
     client.force_login(sup)
     page = reverse("results:review", args=[done.pk])
     posted = drawn(done)
@@ -241,11 +247,13 @@ def test_a_missing_or_malformed_claim_is_an_ordinary_refusal(client, done, revie
 # --- 7. The dashboard selectors: count, STAT part and oldest equal the list ---------------------
 
 
-def test_figures_equal_the_lists_for_several_people(done, another, tech, make_user, reviewer):
+def test_figures_equal_the_lists_for_several_people(
+    authorize_review, done, another, tech, make_result_user, reviewer
+):
     from accessions.models import Priority
 
-    sup = grant_review(make_user("qa-sup", "supervisor"))
-    second_tech = make_user("qa-tech2", "technologist")
+    sup = authorize_review(make_result_user("qa-sup", "supervisor"))
+    second_tech = make_result_user("qa-tech2", "technologist")
     orders = [done] + [another() for _ in range(4)]
     OrderedTest.objects.filter(pk__in=[orders[1].pk, orders[3].pk]).update(priority=Priority.STAT)
     enter(sup, orders[2], {"ALB": "40.0"}, reason=CHANGE)  # sup an author of one

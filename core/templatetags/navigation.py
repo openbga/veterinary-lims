@@ -561,6 +561,18 @@ STAFF_NAV = (
         ("session-limits-edit", "second-factor-edit"),
     ),
     NavItem("record-retention", "Record retention", "record-retention", "archive"),
+    NavItem(
+        "authorizations",
+        "Staff authorizations",
+        "authorizations:register",
+        "people",
+        (
+            "authorizations:grant",
+            "authorizations:detail",
+            "authorizations:withdraw",
+            "authorizations:notice",
+        ),
+    ),
     NavItem("label-size", "Label size", "labels:size", "printer"),
     NavItem(
         "export-outbox",
@@ -678,6 +690,7 @@ STAFF_SECTIONS = (
             "assistant-access",
             "security-settings",
             "record-retention",
+            "authorizations",
             "label-size",
             "export-outbox",
             "scheduled-jobs",
@@ -731,6 +744,7 @@ STAFF_MENU_ROLES = {
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),
     "scan": ROLES,  # every staff role scans a label and opens the specimen
+    "authorizations": ("supervisor",),
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
     "notification-records": ("supervisor",),
     "reportable-conditions": ("supervisor",),

@@ -9,6 +9,7 @@ from django.urls import reverse
 from accessions.order_models import OrderedTest
 from accessions.orders import PANEL_ALREADY_ORDERED, PANEL_CHANGED, PANEL_NOT_OFFERED
 from accessions.specimen_models import Specimen
+from authorizations.tests.helpers import authorize
 from catalog.lab_tests import update_test
 from catalog.models import Panel, Test
 from catalog.panels import create_panel, update_panel
@@ -303,10 +304,11 @@ def test_the_results_worklist_shows_the_panel_an_order_came_from(
     assert "ZQPANEL" in response.content.decode()
 
 
-def test_result_entry_shows_the_panel_an_order_came_from(client, make_user, specimen, ordered):
+def test_result_entry_shows_the_panel_an_order_came_from(client, make_user, sup, specimen, ordered):
     technologist = make_user("t-entry", "technologist")
     assert client.login(username=technologist.username, password=PASSWORD)
     order = ordered[0]
+    authorize(sup, technologist, test=order.test)  # the entry page opens only with a grant
     for name in ("results:order", "results:enter"):
         response = client.get(reverse(name, kwargs={"pk": order.pk}))
         assert response.status_code == 200, name

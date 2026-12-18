@@ -324,7 +324,7 @@
         },
         {
           "label": "Enter results",
-          "description": "Opens the entry form. Shown to technologists, pathologists and supervisors on an open accession, while the order is not reviewed and its specimen may take tests."
+          "description": "Opens the entry form. Shown to technologists, pathologists, supervisors and administrators on an open accession, before review, while the specimen may take tests. Requires a current entry grant for the test or its section when ordered and, on an official order, the person's current certification for that test."
         },
         {
           "label": "Critical low, Critical high",
@@ -458,6 +458,7 @@
     }
   ],
   "sources": [
+    "authorizations/permissions.py",
     "accessions/urls.py",
     "accessions/views.py",
     "accessions/models.py",

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Shared form for a grant, withdrawal or notice period. The view supplies form, cancel_url,
+page_title, submit_label, note and, only on withdrawal, the record being withdrawn.
+{% endcomment %}
+{% block breadcrumbs %}{% url 'authorizations:register' as register_url %}{% breadcrumbs section="Staff authorizations" section_url=register_url %}{% endblock %}
+{% block content %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label destructive=record note=note %}
+  {% form_sections form=form %}
+{% endform_page %}
+{% endblock %}

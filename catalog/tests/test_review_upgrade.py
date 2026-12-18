@@ -163,7 +163,8 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
     0003 (which refuse the same way while it has records) unapply first."""
     monkeypatch.setattr("catalog.seed.seed_records", lambda ctx: None)
     # These later apps depend on the catalog. Their reverse guards would refuse first
-    # if the seed created records, including the demonstration export target.
+    # if the seed created records, including the demonstration export target and the
+    # staff grants.
     from core import seeding
 
     monkeypatch.setattr(
@@ -172,7 +173,7 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
         tuple(
             app
             for app in seeding.SEED_APPS
-            if app not in ("accessions", "external_ids", "turnaround", "exports")
+            if app not in ("accessions", "external_ids", "turnaround", "exports", "authorizations")
         ),
     )
     try:

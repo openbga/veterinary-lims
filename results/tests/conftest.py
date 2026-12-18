@@ -12,6 +12,7 @@ from accessions.order_models import OrderedTest
 from accessions.tests.conftest import *  # noqa: F403  the accessions fixtures
 from accessions.tests.order_fixtures import *  # noqa: F403  their order fixtures
 from accessions.tests.order_fixtures import place
+from authorizations.tests.helpers import authorize
 from catalog.choice_lists import add_choice_value, create_choice_list
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ChoiceValue, ResultKind, Unit
@@ -160,8 +161,45 @@ def complete(actor, order, **kwargs):
 
 
 @pytest.fixture
-def pathologist(make_user):  # noqa: F811
-    return make_user("path", "pathologist")
+def sup(make_user, clinpath):  # noqa: F811
+    person = make_user("sup", "supervisor")
+    authorize(person, person, clinpath)
+    return person
+
+
+@pytest.fixture
+def make_result_user(make_user, sup, clinpath):
+    """A member of this synthetic entry team. No personal grant for negative role cases."""
+
+    def make(name, *roles, **kwargs):
+        person = make_user(name, *roles, **kwargs)
+        if person.is_active and set(roles).intersection(ENTRANTS):
+            authorize(sup, person, clinpath)
+        return person
+
+    return make
+
+
+@pytest.fixture
+def tech(make_result_user):  # noqa: F811
+    return make_result_user("tech", "technologist")
+
+
+@pytest.fixture
+def pathologist(make_result_user):
+    return make_result_user("path", "pathologist")
+
+
+@pytest.fixture
+def authorize_review(sup, clinpath):
+    """Give an account both the capability and its own Clinical pathology review grant."""
+
+    def apply(user):
+        user = grant_review(user)
+        authorize(sup, user, clinpath, action="review")
+        return user
+
+    return apply
 
 
 @pytest.fixture
@@ -249,9 +287,9 @@ def grant_review(user):
 
 
 @pytest.fixture
-def reviewer(pathologist):
+def reviewer(pathologist, authorize_review):
     """A pathologist who holds the capability to review results and entered no value."""
-    return grant_review(pathologist)
+    return authorize_review(pathologist)
 
 
 def review_claim(order):
@@ -331,7 +369,9 @@ def reviewed_through_review(order, entrant):
         "independent-reviewer", "independent-reviewer@example.invalid", PASSWORD
     )
     account.groups.add(Group.objects.get_or_create(name="pathologist")[0])
-    review(grant_review(account), order)
+    account = grant_review(account)
+    authorize(User.objects.get(username="sup"), account, test=order.test, action="review")
+    review(account, order)
     return OrderedTest.objects.get(pk=order.pk)
 
 

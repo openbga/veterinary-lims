@@ -18,7 +18,7 @@ from results.review_selectors import (
     review_queue_url,
 )
 from results.services import REVIEWED
-from results.tests.conftest import enter, grant_review, review, write_comment
+from results.tests.conftest import enter, review, write_comment
 
 pytestmark = pytest.mark.django_db
 
@@ -118,8 +118,10 @@ def test_a_comment_written_while_the_page_was_open_refuses_the_review(client, do
     assert not Review.objects.exists()
 
 
-def test_a_reviewer_who_changed_a_value_after_opening_the_page_is_refused(client, done, sup):
-    changer = grant_review(sup)
+def test_a_reviewer_who_changed_a_value_after_opening_the_page_is_refused(
+    authorize_review, client, done, sup
+):
+    changer = authorize_review(sup)
     client.force_login(changer)
     assert client.get(reverse("results:review", args=[done.pk])).status_code == 200
     before = drawn(done)
@@ -136,8 +138,8 @@ def test_a_reviewer_who_changed_a_value_after_opening_the_page_is_refused(client
     assert not Review.objects.exists()
 
 
-def test_an_author_is_sent_to_the_results_page(client, done, tech):
-    author = grant_review(tech)
+def test_an_author_is_sent_to_the_results_page(authorize_review, client, done, tech):
+    author = authorize_review(tech)
     client.force_login(author)
     response = client.get(reverse("results:review", args=[done.pk]), follow=True)
     assert response.redirect_chain[-1][0] == reverse("results:order", args=[done.pk])
@@ -154,7 +156,9 @@ def test_the_order_page_offers_review_to_an_eligible_reviewer_only(client, done,
     assert reverse("results:review", args=[done.pk]) not in page
 
 
-def test_the_queue_shows_what_waiting_for_your_review_counts(client, done, reviewer, tech):
+def test_the_queue_shows_what_waiting_for_your_review_counts(
+    authorize_review, client, done, reviewer, tech
+):
     client.force_login(reviewer)
     response = client.get(review_queue_url(mine=True))
     rows = list(response.context["page_obj"])
@@ -162,7 +166,7 @@ def test_the_queue_shows_what_waiting_for_your_review_counts(client, done, revie
     assert review_figures(reviewer).count == response.context["page_obj"].paginator.count
     response = client.get(review_queue_url(mine=True, stat=True))
     assert response.context["page_obj"].paginator.count == review_figures(reviewer).part == 0
-    author = grant_review(tech)
+    author = authorize_review(tech)
     client.force_login(author)
     response = client.get(review_queue_url(mine=True))
     assert response.context["page_obj"].paginator.count == review_figures(author).count == 0

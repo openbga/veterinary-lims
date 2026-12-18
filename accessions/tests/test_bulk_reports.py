@@ -18,6 +18,7 @@ from accessions.tests.order_fixtures import place
 from accessions.tests.test_bulk_receipt import submission  # noqa: F401
 from accessions.tests.test_bulk_results import received  # noqa: F401
 from animals.models import Animal
+from authorizations.tests.helpers import authorize
 from reports.content import read_accession
 from reports.display import shown
 from reports.models import ReportVersion
@@ -37,6 +38,15 @@ from results.tests.test_intervals import interval  # noqa: F401
 
 pytest_plugins = ["accessions.tests.order_fixtures"]
 pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def tech(tech, sup, clinpath, serology):
+    """The accessions fixtures hold no personal grant. The technologist who enters this module's
+    panel and titre results holds one for each of their sections."""
+    for section in (clinpath, serology):
+        authorize(sup, tech, section)
+    return tech
 
 
 def test_one_row_per_animal_with_only_reviewed_results(

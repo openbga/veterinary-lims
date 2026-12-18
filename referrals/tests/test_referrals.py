@@ -15,6 +15,7 @@ from attachments.inspection import inspect_bytes
 from attachments.models import Attachment
 from attachments.selectors import files_of
 from attachments.services import attach, withdraw_attachment
+from authorizations.tests.helpers import authorize
 from core.models import AccessRecord, AuditEvent
 from referrals.models import Laboratory, Referral, ResultSource, ReviewSource
 from referrals.services import save_laboratory, withdraw_report
@@ -143,7 +144,7 @@ def test_shipping_return_and_audit_are_atomic(cs, second, assigned):
 
 
 def test_original_order_review_and_release(
-    cs, sup, tech, reviewer, accession, second, assigned, outside
+    cs, sup, tech, reviewer, accession, second, assigned, outside, serology
 ):
     with pytest.raises(ValidationError, match="report"):
         enter(tech, second, VALUE)
@@ -157,8 +158,10 @@ def test_original_order_review_and_release(
     assert ResultSource.objects.get().source == source
     assert NAME not in str(read_accession(accession.pk).content)
     complete(tech, second)
+    # The entrant holds a review grant too, so only independence refuses the review.
+    authorize(sup, grant_review(tech), serology, action="review")
     with pytest.raises(ValidationError, match="someone else"):
-        review(grant_review(tech), second)
+        review(tech, second)
     accepted = review(reviewer, second).review
     assert ReviewSource.objects.get(review=accepted).source == source
     with pytest.raises(ValidationError, match="locked"):

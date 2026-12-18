@@ -208,12 +208,12 @@ def _is_deadlock(error):
 
 
 def test_ordinary_operations_at_once_never_deadlock(
-    make_user, receive, rex, cs, sup, tech, serum, leaked, panel, chem, grams, posneg, value
+    make_result_user, receive, rex, cs, sup, tech, serum, leaked, panel, chem, grams, posneg, value
 ):
     seconds = float(os.environ.get("STRESS_SECONDS", "8"))
-    entrants = [tech, sup, make_user("p1", "pathologist")]
-    desk = [cs, make_user("c1", "client_services")]
-    keeper = make_user("keeper", "supervisor")
+    entrants = [tech, sup, make_result_user("p1", "pathologist")]
+    desk = [cs, make_result_user("c1", "client_services")]
+    keeper = make_result_user("keeper", "supervisor")
     for _ in range(3):
         accession = receive(animals=[rex])
         for _ in range(2):

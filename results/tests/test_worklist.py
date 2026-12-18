@@ -83,9 +83,9 @@ def test_an_unknown_deadline_shows_no_rows(client, tech, order, clinpath):
 
 @pytest.mark.parametrize("role", ENTRANTS + NOT_ENTRANTS)
 def test_only_a_role_that_enters_results_gets_the_row_action(
-    client, make_user, order, clinpath, role
+    client, make_result_user, order, clinpath, role
 ):
-    html = worklist(client, make_user(f"u-{role}", role), clinpath).content.decode()
+    html = worklist(client, make_result_user(f"u-{role}", role), clinpath).content.decode()
     enters = role in ENTRANTS
     assert (f'href="{reverse("results:enter", args=[order.pk])}"' in html) is enters
     assert ('data-vr-col="actions"' in html) is enters

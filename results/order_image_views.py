@@ -17,6 +17,7 @@ from accessions.specimens import is_conflict
 from attachments.inspection import ACCEPT, ALLOWED_TEXT, inspect_upload
 from attachments.limits import human_size, max_entry_bytes, max_file_bytes
 from attachments.services import may_withdraw
+from authorizations.permissions import NOT_AUTHORIZED, evidence
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 
@@ -117,6 +118,8 @@ def _read(request, pk, action, file_id):
         raise PermissionDenied
     order = get_object_or_404(with_order_details(OrderedTest.objects.all()), pk=pk)
     blocked = services.closure(order)
+    if blocked is None and evidence(reader, order, "entry") is None:
+        blocked = NOT_AUTHORIZED  # as the service will refuse: say so instead of the form
     revision = None
     if file_id is not None:
         files = order_images.current_files(file__order=order, file_id=file_id)

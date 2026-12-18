@@ -29,6 +29,7 @@ from accessions.order_selectors import Row
 from accessions.specimens import is_conflict
 from accounts import confirmation
 from accounts.roles import ROLES, require_staff
+from authorizations.permissions import require_evidence
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
@@ -178,6 +179,7 @@ def review(request, pk):
             order, _lines = _read(pk)
             if order is None:
                 return render(request, "404.html", status=404)
+            require_evidence(request.user, order, "review")
             form = ReviewForm(request.POST)
             valid = form.is_valid()
         if valid:
@@ -213,6 +215,7 @@ def review(request, pk):
         order, lines = _read(pk)
         if order is None:
             return render(request, "404.html", status=404)
+        require_evidence(reader, order, "review")
         reading = _review_reading(reader, order, lines)
         if request.method != "POST" and reading["refusal"] is not None:
             messages.error(request, reading["refusal"])

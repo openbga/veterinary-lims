@@ -174,6 +174,7 @@ test is pending.
 
 | Feature | How it works |
 | --- | --- |
+| Staff authorization by section and test | Supervisors and administrators [record a person's authority](workflows.md#staff-authorizations) to enter results, review them or both. Official tests also require a current personal certification. The Technologist dashboard puts authorized work first. The Laboratory supervisor dashboard links to grants and certifications ending within the notice period, initially 30 days. |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
 | Earlier results for an animal | Find the animal's accessions and filter released values by component. At entry and review, [compare up to three earlier results](workflows.md#compare-earlier-results) from this laboratory for the same submitter and site. Staff can include them in a report that has no additional recipients. |
 | Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
@@ -314,21 +315,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   `core/file_imports.py` and `analytical/rawdata.py`.
 - **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
   presets.
-
-### Staff authorization by section and test
-
-- **Delivers:** authorizations per person for a section or a test, to enter results, to review them,
-  or both, with a start date, an optional end and, for official tests, the proficiency certification
-  and its expiry. Entry and review are refused without a current authorization. A list shows who is
-  authorized for what.
-- **Dashboard:** on the Technologist dashboard, the sections a person is authorized for come
-  first. It adds Authorizations ending (authorizations and proficiency certifications that end within
-  the notice period a supervisor sets, 30 days until changed, with the soonest end) as at risk on the
-  Laboratory supervisor dashboard, opening the list of authorizations filtered to them.
-- **Basis:** ISO/IEC 17025:2017 §6.2.5 and §6.2.6, as reproduced in the FDA and Vet-LIRN white paper
-  (2022); 9 CFR §71.22(e) and (h) (training and proficiency certification for official testing).
-- **Depends on:** Independent review of results; Laboratory supervisor dashboard.
-- **Leaves out:** training records and competency assessments.
 
 ### Holds and affected reports by run
 

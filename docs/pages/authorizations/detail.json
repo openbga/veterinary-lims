@@ -1,0 +1,97 @@
+{
+  "id": "authorizations-detail",
+  "routes": [
+    "authorizations:detail"
+  ],
+  "title": "Authorization",
+  "purpose": "Check one grant or proficiency certification and see who recorded or withdrew it.",
+  "summary": "Confirm the person's work, scope, dates and evidence reference. History keeps the grant and any withdrawal.",
+  "tasks": [
+    {
+      "title": "Check coverage",
+      "steps": [
+        "Check [[Staff member]], [[Work]] and [[Scope]].",
+        "Compare [[First day]] and [[Last day]] with today's date in the laboratory."
+      ]
+    },
+    {
+      "title": "Check who changed access",
+      "steps": [
+        "Read [[History]] for who recorded the grant or certification and when.",
+        "If it was withdrawn, check the reason and time."
+      ]
+    },
+    {
+      "title": "End an incorrect record",
+      "steps": [
+        "Select [[Withdraw authorization]] and give a reason.",
+        "Return to [[Staff authorizations]] to record a replacement if needed."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "[[Current]] describes the dates of this record. Entry and review also check the person's current permissions.",
+    "A proficiency certification alone gives no permission to enter or review results.",
+    "Withdrawal keeps the original record. Earlier entries and reviews keep their evidence."
+  ],
+  "sections": [
+    {
+      "title": "Record and actions",
+      "items": [
+        {
+          "label": "Staff member",
+          "description": "The username and the person's name where available."
+        },
+        {
+          "label": "Work",
+          "description": "Entry covers values, comments and completion. Review covers acceptance and return. A combined grant covers both. Proficiency certification is separate evidence for one official test."
+        },
+        {
+          "label": "Scope",
+          "description": "The section on the original order or one specific test. A retired test or section may still have outstanding orders."
+        },
+        {
+          "label": "First day and Last day",
+          "description": "Both dates count. No end means a grant continues until withdrawn. A certification always has a last day."
+        },
+        {
+          "label": "Current, Upcoming, Expired or Withdrawn",
+          "description": "Current includes today. Upcoming starts later and Expired ended before today. A withdrawal takes precedence. Ending soon marks a last day within the notice period. A note flags missing account permissions for current and upcoming records."
+        },
+        {
+          "label": "Evidence reference",
+          "description": "The laboratory's reference for the record on which the decision rests."
+        },
+        {
+          "label": "History",
+          "description": "The date, time and person who recorded the grant or certification and, when withdrawn, who withdrew it, when and why."
+        },
+        {
+          "label": "Withdraw authorization",
+          "description": "Available until withdrawal. Opens a form that asks for a reason. Check any other grants that also cover this work."
+        },
+        {
+          "label": "Staff authorizations",
+          "description": "Return to the register, keeping the filters when opened from the list."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Only Laboratory supervisors and Administrators may open this page. Portal accounts and other staff cannot see these records."
+      ]
+    }
+  ],
+  "sources": [
+    "authorizations/views.py",
+    "authorizations/forms.py",
+    "authorizations/models.py",
+    "authorizations/services.py",
+    "authorizations/permissions.py",
+    "authorizations/templates/authorizations/detail.html",
+    "authorizations/templates/authorizations/_prerequisites.html",
+    "authorizations/selectors.py",
+    "authorizations/lookups.py"
+  ]
+}

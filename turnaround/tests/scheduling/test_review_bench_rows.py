@@ -17,6 +17,7 @@ from accessions.orders import order_panel
 from accessions.services import cancel_accession
 from accessions.specimen_models import DerivedKind
 from accessions.tests.order_fixtures import cancel, place, shown
+from authorizations.tests.helpers import authorize
 from catalog.models import Section
 from catalog.panels import create_panel
 from catalog.services import update_section
@@ -114,10 +115,12 @@ def queue(chem, titre, sampled, cs, sup, serum, add, make_user):
     # Ruled (rule 26: independent review): an order becomes reviewed only through an accepting
     # review at its revision (results_order_review_state). The titre's one line is entered and
     # the order marked complete by the supervisor, then accepted by a pathologist holding Can
-    # review and release results who entered nothing; the rows' assertions stand unchanged.
+    # review and release results who entered nothing. Both hold the relevant personal grant.
+    authorize(sup, sup, test=titre)
     enter(sup, reviewed, {"RESULT": "1:64"})
     complete_result(sup, reviewed)
     reviewer = grant_review(make_user("bench-review-reviewer", "pathologist"))
+    authorize(sup, reviewer, test=titre, action="review")
     review(reviewer, reviewed)
     assert OrderedTest.objects.get(pk=reviewed.pk).status == OrderStatus.REVIEWED
 
