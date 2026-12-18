@@ -10,6 +10,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
+from queue import Queue
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -435,28 +436,37 @@ def test_an_unapply_waits_for_an_open_writer_and_is_then_refused(setting, revers
     """Each guard locks the tables it checks before counting: an interval added in a transaction
     open when the unapply starts is seen once it commits, and nothing is dropped. Run through
     migrate (0006's guard refuses first) and each guard on its own."""
-    held, release = threading.Event(), threading.Event()
-
-    def writer():
-        with transaction.atomic():
-            interval(setting)
-            held.set()
-            assert release.wait(15)
+    session = Queue()
 
     def unapply():
+        with connection.cursor() as cursor:
+            cursor.execute("SET lock_timeout = '90s'")
+            cursor.execute("SELECT pg_backend_pid()")
+            session.put(cursor.fetchone()[0])
         if reverse == "unapply":
             migrate(BEFORE)
         else:
             run_guard(reverse)
 
     try:
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            writing = other_thread(pool, writer)
-            assert held.wait(15)
-            reversing = other_thread(pool, unapply)
-            assert blocked(reversing)  # waits for the writer's open transaction
-            release.set()
-            writing.result(15)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            with transaction.atomic(), connection.cursor() as cursor:
+                interval(setting)
+                reversing = other_thread(pool, unapply)
+                pid = session.get(timeout=15)
+                # Later migrations can take time to reverse. Require evidence that this
+                # writer is actually blocking that session before committing the interval.
+                deadline = time.monotonic() + 90
+                while time.monotonic() < deadline:
+                    cursor.execute("SELECT pg_backend_pid() = ANY(pg_blocking_pids(%s))", [pid])
+                    if cursor.fetchone()[0]:
+                        break
+                    if reversing.done():
+                        reversing.result()  # Surface the database error if it failed early.
+                        pytest.fail("The reverse finished before the writer committed")
+                    time.sleep(0.05)
+                else:
+                    pytest.fail("The reverse did not reach the writer's lock within 90 seconds")
             with pytest.raises(DatabaseError, match="cannot be unapplied"):
                 reversing.result(30)
         assert ReferenceInterval.objects.count() == 1

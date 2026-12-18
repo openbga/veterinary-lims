@@ -87,6 +87,8 @@ def test_a_demonstration_from_before_review_upgrades_and_keeps_its_records(
     # the item's migrations are taken down). Its audit trail is the one the upgrade reads.
     with monkeypatch.context() as before, modify_settings(INSTALLED_APPS={"remove": "billing"}):
         before.setattr("catalog.demo_intervals.DEMO_CRITICAL", {})
+        # This predecessor had no report exports. A later target blocks the downgrade.
+        before.setattr("exports.seed.seed_records", lambda ctx: None)
         before.setattr("results.review_seed.seed_reviews", lambda ctx: 0)
         before.setattr("results.titre_seed.seed_titre", lambda ctx, **actors: None)
         before.setattr("results.calculation_seed.seed_calculation", lambda ctx, **actors: None)
