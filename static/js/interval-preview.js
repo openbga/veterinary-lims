@@ -21,6 +21,16 @@
     return "";
   }
 
+  // A saved value drawn as it was saved: the server does not ask about it again.
+  function unchanged(input, select) {
+    if (!input || !input.defaultValue || input.value !== input.defaultValue) return false;
+    if (!select) return true;
+    var initial = Array.from(select.options).find(function (option) {
+      return option.defaultSelected;
+    }) || select.options[0];
+    return !initial || select.value === initial.value;
+  }
+
   function update(box) {
     var line = box.closest("fieldset");
     var output = box.querySelector("[data-vr-interval-flag]");
@@ -49,7 +59,8 @@
     var far = judge(number, qualifier, limit(box, "far-low"), limit(box, "far-high"));
     var words = flag === "low" ? "▼ Low" : flag === "high" ? "▲ High" : "● Within the interval";
     var message = "As typed: " + words + ".";
-    if (far) message += " Far outside: you will be asked to confirm it before it is saved.";
+    if (far && unchanged(input, select)) message += " Far outside the interval.";
+    else if (far) message += " Far outside: you will be asked to confirm it before it is saved.";
     message += " The flag is worked out again when you save.";
     output.textContent = message;
     output.hidden = false;
