@@ -10,7 +10,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Import instrument result files onto a run with a saved mapping (2026-12-18, Runs)
 
-  Supervisors save a mapping for each test: the separator, decimal mark, the row naming the columns, the column naming the specimen or well, and a long or wide layout. Staff import a CSV, tab-separated or Excel file onto a run. The preview shows what each row sets or why it is refused. The original file is kept with its checksum, and each imported result names its file and row.
+  Supervisors save a mapping for each test: the separator, decimal mark, the row naming the columns, the column naming the specimen or well, and a long or wide layout. Staff import a CSV, tab-separated or Excel file onto a run. The preview shows what each row sets or why it is refused. The original file is kept with its checksum, and each imported result names its file and row. A file also enters again the values saved on a run that was not accepted, and an accepted or rejected run takes no file.
 
   <details><summary>Technical notes</summary>
 

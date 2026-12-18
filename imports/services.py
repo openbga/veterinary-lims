@@ -3,8 +3,10 @@
 Who: a mapping is kept by the catalog keepers (catalog.permissions.KEEPER_ROLES); a file is
 imported by the roles that enter results (results.permissions.ENTRY_ROLES).
 
-A file sets first values only: a line on an open order of the run, of the test revision ordered,
-that has no result yet. Each order's values are saved through results.services.save_results, as
+A file sets a line on an open order of the run, of the test revision ordered, that has no result
+yet, or whose value was saved on a run the order then left without that run's acceptance: the value
+is entered again with the reason runs.entry.AGAIN, naming both runs (runs.evidence). A decided run
+takes no file. Each order's values are saved through results.services.save_results, as
 entry by hand does, so the same checks apply (the number's form and places, a choice offered, a
 hold, the reference interval). A line refused there is left out and the order's other lines are
 tried again. A preview does exactly what the import does, then rolls it back, so it says what each
@@ -43,9 +45,11 @@ from results.models import Result, ResultRevision
 from results.permissions import require_entrant
 from results.services import Line, ShownClaim, closure, save_results
 from results.values import storable
-from runs.entry import enterable
+from runs.entry import AGAIN, enterable
+from runs.evidence import left_with, reentry
 from runs.models import Run, position_of
 from runs.selectors import places
+from runs.services import DECIDED
 
 from . import reading
 from .models import (
@@ -250,6 +254,7 @@ class Row:
     line_name: str = ""
     text: str = ""  # the value as the file gives it
     value: object = None  # what save_results is given
+    left: tuple = ()  # entered again: the runs the line's saved value was left on, unaccepted
     refusal: list = field(default_factory=list)
 
     @property
@@ -370,11 +375,20 @@ def _plan(run, mapping, table, current):
                 by_specimen[key] = place
     components = {}  # (revision id) -> {component id: RevisionComponent}
     offered = {}
+    order_ids = [place.order.pk for place in current if place.order]
     saved = set(
-        Result.objects.filter(
-            order_id__in=[place.order.pk for place in current if place.order]
-        ).values_list("order_id", "component_id")
+        Result.objects.filter(order_id__in=order_ids).values_list("order_id", "component_id")
     )
+    again = reentry(order_ids)
+    unaccepted = [
+        result
+        for result in Result.objects.filter(order_id__in=list(again)).only(
+            "pk", "order_id", "component_id", "changed_at"
+        )
+        if result.component_id in again[result.order_id]
+    ]
+    runs_of = left_with(unaccepted)
+    left = {(r.order_id, r.component_id): tuple(runs_of[r.pk]) for r in unaccepted}
     rows, seen = [], {}
     for index in range(header_index + 1, len(table.rows)):
         cells, number = table.rows[index], index + 1
@@ -436,7 +450,9 @@ def _plan(run, mapping, table, current):
                 row.refusal.append("The order is cancelled.")
             elif order.status not in OPEN_STATUSES or closure(order) is not None:
                 row.refusal.append("The order no longer takes results.")
-            elif (order.pk, component.component_id) in saved:
+            elif (order.pk, component.component_id) in saved and not left.get(
+                (order.pk, component.component_id)
+            ):
                 row.refusal.append(
                     "This line already has a result. Change it on the order, with a reason."
                 )
@@ -449,6 +465,7 @@ def _plan(run, mapping, table, current):
             if row.refusal:
                 continue
             seen[order.pk, component.component_id] = number
+            row.left = left.get((order.pk, component.component_id), ())
             if (number, column_index + 1) in table.errors:
                 row.refusal.append(f"The workbook cell holds an error ({text}).")
             elif component.kind == ResultKind.NUMERIC:
@@ -509,6 +526,7 @@ def _fingerprint(actor, run, mapping, sha256, name, rows, shown):
                 getattr(row.order.specimen.subject.animal, "revision", None) if row.order else None,
                 row.component.component_id if row.component else None,
                 row.text,
+                list(row.left),
                 row.refusal,
             ]
             for row in rows
@@ -523,42 +541,53 @@ def _messages(error):
     return {NON_FIELD_ERRORS: error.messages}
 
 
-def _save(current, rows, shown):
-    """Save each order's values, leaving out a line save_results refuses and trying the order's
-    other lines again. Every refusal is written on its row. Returns {order id: Saved}."""
-    by_order = {}
+def _save(current, run, rows, shown):
+    """Save each order's values: its first values together, and the values it enters again
+    together for each set of runs they were left on, with the reason naming them. A line
+    save_results refuses is left out and the rest of its group tried again. Every refusal is
+    written on its row. Returns {order id: {component id: the Result saved}}."""
+    groups = {}
     for row in rows:
         if row.sets:
-            by_order.setdefault(row.order.pk, []).append(row)
+            groups.setdefault((row.order.accession_id, row.order.pk), {}).setdefault(
+                row.left, []
+            ).append(row)
     done = {}
-    for pk in sorted(by_order, key=lambda pk: (by_order[pk][0].order.accession_id, pk)):
-        pending = list(by_order[pk])
-        while pending:
-            order = pending[0].order
-            try:
-                done[pk] = save_results(
-                    actor=current,
-                    order_id=pk,
-                    expected_revision=order.revision,
-                    lines={row.component.component_id: Line(value=row.value) for row in pending},
-                    shown=shown,
-                )
-            except ValidationError as exc:
-                problems = _messages(exc)
-                refused = []
-                for row in pending:
-                    messages = problems.get(f"line-{row.component.component_id}")
-                    if messages:
-                        row.refusal.extend(messages)
-                        refused.append(row)
-                if not refused:  # nothing names a line: the whole order is refused
-                    general = [m for messages in problems.values() for m in messages]
+    for accession, pk in sorted(groups):
+        revision = None
+        for left, pending in sorted(groups[accession, pk].items()):
+            reason = AGAIN.format(run=run.number, left=", ".join(left)) if left else ""
+            while pending:
+                order = pending[0].order
+                try:
+                    saved = save_results(
+                        actor=current,
+                        order_id=pk,
+                        expected_revision=order.revision if revision is None else revision,
+                        lines={
+                            row.component.component_id: Line(value=row.value) for row in pending
+                        },
+                        shown=shown,
+                        reason=reason,
+                    )
+                except ValidationError as exc:
+                    problems = _messages(exc)
+                    refused = []
                     for row in pending:
-                        row.refusal.extend(general)
-                    refused = pending
-                pending = [row for row in pending if row not in refused]
-            else:
-                break
+                        messages = problems.get(f"line-{row.component.component_id}")
+                        if messages:
+                            row.refusal.extend(messages)
+                            refused.append(row)
+                    if not refused:  # nothing names a line: the whole group is refused
+                        general = [m for messages in problems.values() for m in messages]
+                        for row in pending:
+                            row.refusal.extend(general)
+                        refused = pending
+                    pending = [row for row in pending if row not in refused]
+                else:
+                    revision = saved.order.revision
+                    done.setdefault(pk, {}).update({r.component_id: r for r in saved.results})
+                    break
     return done
 
 
@@ -587,6 +616,8 @@ def _evaluate(current, run_id, data, name, *, keep):
     run = Run.objects.select_related("test").filter(pk=run_id).first()
     if run is None:
         raise ValidationError(STALE)
+    if run.decision:
+        raise ValidationError(DECIDED)
     mapping = mapping_of(run.test_id)
     if mapping is None:
         raise ValidationError(NO_MAPPING)
@@ -606,11 +637,11 @@ def _evaluate(current, run_id, data, name, *, keep):
     # save_results reads each order again under its own lock: the rows keep the revisions read
     # here, before saving, which the fingerprint binds.
     if keep:
-        outcome.saved = _save(current, rows, shown)
+        outcome.saved = _save(current, run, rows, shown)
     else:
         try:
             with transaction.atomic():
-                _save(current, rows, shown)
+                _save(current, run, rows, shown)
                 raise _RolledBack
         except _RolledBack:
             pass
@@ -677,9 +708,7 @@ def import_file(*, actor, run_id, data, name, token):
         ResultFileBlob.objects.create(file=result_file, data=data)
         values = []
         for row in outcome.setting:
-            saved = outcome.saved[row.order.pk]
-            result = next(r for r in saved.results if r.component_id == row.component.component_id)
-            values.append((row, result))
+            values.append((row, outcome.saved[row.order.pk][row.component.component_id]))
         revisions = {
             (r.result_id, r.number): r.pk
             for r in ResultRevision.objects.filter(

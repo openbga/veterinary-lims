@@ -667,3 +667,64 @@ def test_records_and_their_history_cannot_be_unapplied(sup, panel):
     with pytest.raises((IntegrityError, InternalError)), transaction.atomic():
         with connection.cursor() as cursor:
             cursor.execute(_rules.DROP)
+
+
+# --- Runs decided, and lines entered again ------------------------------------------------------
+
+
+def test_a_decided_run_takes_no_file(sup, tech, second, order, plate_run, panel):
+    from runs.models import Decision
+    from runs.services import DECIDED
+    from runs.tests.conftest import decide
+
+    mapping_for(sup, panel)
+    data = csv_bytes(HEADER, ("A1", "31.5", "", "", ""))
+    before = preview(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv")
+    assert before.token
+    decide(second, plate_run, Decision.REJECTED, reason="Control failed.")
+    with pytest.raises(ValidationError, match="decided"):
+        preview(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv")
+    with pytest.raises(ValidationError) as caught:
+        import_file(
+            actor=tech, run_id=plate_run.pk, data=data, name="plate.csv", token=before.token
+        )
+    assert caught.value.messages == [DECIDED]
+    assert not Result.objects.exists() and not ResultFile.objects.exists()
+
+
+def test_a_file_enters_again_the_lines_left_on_a_run_that_was_not_accepted(
+    sup, tech, second, order, panel
+):
+    from runs import evidence
+    from runs.entry import AGAIN
+    from runs.models import Decision
+    from runs.tests.conftest import decide
+
+    mapping_for(sup, panel)
+    first = new_run(tech, panel, layout=Layout.PLATE_96)
+    enter(tech, order, {"ALB": "30.0"})
+    decide(second, first, Decision.REJECTED, reason="Control failed.")
+    again = new_run(tech, panel, layout=Layout.PLATE_96)
+    data = csv_bytes(HEADER, ("A1", "31.5", "5.25", "", ""))
+    outcome = preview(actor=tech, run_id=again.pk, data=data, name="plate.csv")
+    by_line = {row.line_name: row for row in outcome.rows}
+    assert by_line["Albumin"].sets and by_line["Albumin"].left == (first.number,)
+    assert by_line["Glucose"].sets and by_line["Glucose"].left == ()
+    result_file = import_file(
+        actor=tech, run_id=again.pk, data=data, name="plate.csv", token=outcome.token
+    )
+    assert saved(order) == {"ALB": "31.5", "GLU": "5.25"}
+    albumin = Result.objects.get(order=order, component__code="ALB")
+    assert albumin.revision == 2
+    assert albumin.revisions.get(number=2).reason == AGAIN.format(
+        run=again.number, left=first.number
+    )
+    glucose = Result.objects.get(order=order, component__code="GLU")
+    assert glucose.revisions.get(number=1).reason == ""
+    assert evidence.reentry([order.pk]) == {}
+    values = {v.component.code: v.revision for v in result_file.values.all()}
+    assert (values["ALB"].result_id, values["ALB"].number) == (albumin.pk, 2)
+    assert (values["GLU"].result_id, values["GLU"].number) == (glucose.pk, 1)
+    # Entered again once, the line is like any saved line: a second file is refused it.
+    later = preview(actor=tech, run_id=again.pk, data=data, name="plate.csv")
+    assert {row.line_name: row.sets for row in later.rows} == {"Albumin": False, "Glucose": False}

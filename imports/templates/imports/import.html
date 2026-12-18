@@ -33,7 +33,7 @@ sha256), confirm, can_keep, cancel_url.
           <td><div>{% if row.order %}{{ row.place }} <span class="vr-id">{{ row.order.specimen.display_code }}</span>{% else %}{{ row.identifier|default:"—" }}{% endif %}</div></td>
           <td><div>{% if row.component %}{{ row.component.name }} <span class="vr-id vr-muted">{{ row.component.code }}</span>{% else %}{{ row.line_name|default:"—" }}{% endif %}</div></td>
           <td class="vr-wrap vr-break-anywhere"><div>{{ row.text|default:"—" }}{% if row.component.unit_symbol %} <span class="vr-muted">{{ row.component.unit_symbol }}</span>{% endif %}</div></td>
-          <td class="vr-wrap"><div>{% if row.sets %}{% status label="Will set" tone="success" plain=True %}{% else %}{% status label="Refused" tone="danger" plain=True %}{% for message in row.refusal %}<div>{{ message }}</div>{% endfor %}{% endif %}</div></td>
+          <td class="vr-wrap"><div>{% if row.sets and row.left %}{% status label="Will enter again" tone="success" plain=True %}<div>Saved on run {{ row.left|join:", " }}, which was not accepted.</div>{% elif row.sets %}{% status label="Will set" tone="success" plain=True %}{% else %}{% status label="Refused" tone="danger" plain=True %}{% for message in row.refusal %}<div>{{ message }}</div>{% endfor %}{% endif %}</div></td>
         </tr>{% endfor %}
       </tbody>
     </table></div>
@@ -44,7 +44,7 @@ sha256), confirm, can_keep, cancel_url.
   {% form_page form=form submit_label="Import results" cancel_url=cancel_url no_required_note=True %}
     <fieldset class="vr-form-section">
       {{ form.payload }}{{ form.name }}{{ form.token }}
-      <p>The values marked Will set are saved together as first results, or none are. The original file is kept with its checksum, and each result records the file and row it came from. Review each order as usual.</p>
+      <p>The values marked Will set or Will enter again are saved together, or none are. A value entered again keeps the reason that its run was not accepted. The original file is kept with its checksum, and each result records the file and row it came from. Review each order as usual.</p>
     </fieldset>
   {% endform_page %}
 {% else %}

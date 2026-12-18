@@ -4,14 +4,14 @@
     "imports:import"
   ],
   "title": "Import result file",
-  "purpose": "Read an instrument's result file onto a run, check every row, then save its values as first results.",
+  "purpose": "Read an instrument's result file onto a run, check every row, then save its values.",
   "summary": "Choose a delimited text file or an Excel workbook exported by the instrument. The preview shows what each row sets or why it is refused; importing saves those values, or none.",
   "tasks": [
     {
       "title": "Import a file",
       "steps": [
         "Choose the file and select [[Preview]].",
-        "Check the rows marked [[Will set]] and [[Refused]].",
+        "Check the rows marked [[Will set]], [[Will enter again]] and [[Refused]].",
         "Select [[Import results]]. The file's page opens with each value it set."
       ]
     },
@@ -23,9 +23,10 @@
     }
   ],
   "good_to_know": [
-    "A file only sets lines that have no result yet. Change a saved value on the order, with a reason.",
+    "A file sets lines that have no result yet, and enters again values saved on a run that was not accepted. Change any other saved value on the order, with a reason.",
     "Control rows are not imported. Rows for wells or specimens not on the run are refused.",
-    "If anything changed since the preview, or it is over 30 minutes old, nothing is imported: preview again."
+    "If anything changed since the preview, or it is over 30 minutes old, nothing is imported: preview again.",
+    "An accepted or rejected run takes no file: the page goes back to the run. Set up a new run for orders still to run."
   ],
   "sections": [
     {
@@ -69,6 +70,10 @@
           "description": "The value will be saved as the line's first result, judged against the reference interval as entry by hand is."
         },
         {
+          "label": "Will enter again",
+          "description": "The line's value was saved while the order was on a run that was not accepted (rejected, or the order removed before the decision), named here. The file's value is saved as its next revision, with that reason, as the run's Enter results column does."
+        },
+        {
           "label": "Refused",
           "description": "With the reason: no such well or specimen on the run, a control, an unknown line, an order no longer open or cancelled, a line already entered, an empty value, a second value for the same line (every later row is refused, whatever it holds), the wrong decimal mark, a choice not offered or matching two values, a workbook error cell such as #DIV/0!, or the result entry check that failed."
         }
@@ -79,7 +84,7 @@
       "items": [
         {
           "label": "Import results",
-          "description": "Saves every value marked Will set, the original file with its checksum, and the file and row of each value, in one change. Orders move to In progress as entry by hand does. Completion and review stay on each order."
+          "description": "Saves every value marked Will set or Will enter again, the original file with its checksum, and the file and row of each value, in one change. Orders move to In progress as entry by hand does. Completion and review stay on each order."
         },
         {
           "label": "Who",

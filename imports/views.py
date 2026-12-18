@@ -29,6 +29,7 @@ from core.lists import list_response
 from core.models import AccessKind, AuditEvent
 from results.permissions import require_entrant
 from runs.models import Layout, Run
+from runs.services import DECIDED
 
 from . import selectors, services
 from .forms import ConfirmForm, MappingForm, UploadForm
@@ -250,12 +251,22 @@ def _report(request, exc):
         messages.error(request, message)
 
 
+def _decided(request, run):
+    """The run was decided before the page was asked for or while it was open: it says so."""
+    messages.error(request, DECIDED)
+    return redirect("runs:detail", pk=run.pk)
+
+
 def _preview(request, run, name, data, *, error=None):
     if error is not None:
+        if DECIDED in error.messages:
+            return _decided(request, run)
         _report(request, error)
     try:
         outcome = services.preview(actor=request.user, run_id=run.pk, data=data, name=name)
     except ValidationError as exc:
+        if DECIDED in exc.messages:
+            return _decided(request, run)
         _report(request, exc)
         return _import_page(request, run, UploadForm())
     except OperationalError as exc:
@@ -282,6 +293,8 @@ def _preview(request, run, name, data, *, error=None):
 def import_file(request, pk):
     require_entrant(request.user)
     run = get_object_or_404(Run.objects.select_related("test"), pk=_id(pk))
+    if run.decision:  # the services refuse it again under the run's lock
+        return _decided(request, run)
     if request.method == "GET":
         return _import_page(request, run, UploadForm())
     if "payload" not in request.POST:

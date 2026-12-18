@@ -8,16 +8,11 @@
   "summary": "One run: where it stands, its test, instrument, operator, controls and their values, the plate or positions and its history. Enter results down the run, then someone else accepts or rejects it.",
   "tasks": [
     {
-      "title": "Enter results from the run",
+      "title": "Enter or import results from the run",
       "steps": [
         "In [[Enter results]], select [[Enter results]] beside a line.",
-        "Type each value in its well or position and select [[Save results]]."
-      ]
-    },
-    {
-      "title": "Import an instrument's result file",
-      "steps": [
-        "In [[Result files]], select [[Import result file]], choose the file and select [[Preview]], then [[Import results]]."
+        "Type each value in its well or position and select [[Save results]].",
+        "Or, to read an instrument's file, in [[Result files]] select [[Import result file]], choose the file and select [[Preview]], then [[Import results]]."
       ]
     },
     {
@@ -223,7 +218,7 @@
         },
         {
           "label": "Import result file",
-          "description": "Opens the import page. Shown to roles that enter results when the test has a result file mapping; otherwise the panel says the test has none and, for a Laboratory supervisor or Administrator, links to set one up."
+          "description": "Opens the import page. Shown to roles that enter results while the run is not decided and the test has a result file mapping. Once the run is decided the panel says no more files are imported onto it; without a mapping it says the test has none and, for a Laboratory supervisor or Administrator, links to set one up."
         }
       ]
     },

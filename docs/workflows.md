@@ -1131,9 +1131,12 @@ imported files.
    one specimen or well with a column for each line. Give each line's name in the file and choose
    **Save mapping**. A later change saves the next version and needs a reason.
 2. On the run, under **Result files**, choose **Import result file**. Choose the CSV,
-   tab-separated or Excel (XLSX) file and choose **Preview**. Nothing is saved yet.
+   tab-separated or Excel (XLSX) file and choose **Preview**. Nothing is saved yet. A run that is
+   accepted or rejected takes no file.
 3. Check each row. **Will set** values are saved as the line's first result, judged against the
-   reference interval as entry by hand is. **Refused** rows say why: a well or specimen not on the
+   reference interval as entry by hand is. **Will enter again** values replace a value saved while
+   the order was on a run that was not accepted, with the reason naming both runs, as the run's
+   **Enter results** column does. **Refused** rows say why: a well or specimen not on the
    run, a control, a line not in the mapping, a line already entered, the wrong decimal mark, or a
    value result entry does not accept. Correct the file or the mapping and preview again, or enter
    that value on the order.

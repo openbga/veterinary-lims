@@ -189,3 +189,31 @@ def test_a_test_without_a_revision_is_not_offered_for_a_mapping(client, sup, pan
     offered = [test.pk for test in page.context["form"].fields["test"].queryset]
     assert panel.pk in offered and draft.pk not in offered
     assert client.get(reverse("imports:mapping-edit", args=[draft.pk])).status_code == 404
+
+
+def test_a_decided_run_offers_no_import_and_its_page_goes_back_to_the_run(
+    client, sup, tech, second, order, plate_run, panel
+):
+    from runs.models import Decision
+    from runs.services import DECIDED
+    from runs.tests.conftest import decide
+
+    mapping_for(sup, panel)
+    url = reverse("imports:import", args=[plate_run.pk])
+    client.force_login(tech)
+    assert url in client.get(reverse("runs:detail", args=[plate_run.pk])).content.decode()
+    upload = SimpleUploadedFile("plate.csv", csv_bytes(HEADER, ("A1", "31.5", "", "", "")))
+    preview = client.post(url, {"file": upload})
+    assert preview.context["confirm"]
+    decide(second, plate_run, Decision.REJECTED, reason="Control failed.")
+    # The preview open while the run was decided imports nothing and goes back to the run.
+    response = client.post(url, preview.context["form"].initial)
+    assert response.status_code == 302 and response.url == reverse(
+        "runs:detail", args=[plate_run.pk]
+    )
+    run_page = client.get(response.url)
+    page = run_page.content.decode()
+    assert DECIDED in page and url not in page
+    assert "no more files are imported onto it" in page
+    assert client.get(url).status_code == 302
+    assert not Result.objects.exists() and not ResultFile.objects.exists()
