@@ -1803,6 +1803,8 @@ and portal journeys at desktop and phone widths. Use a separate database for res
 contributor guide lists the test commands. [Contributing](../CONTRIBUTING.md)
 
 Run the full test suites locally or start them manually on GitHub. On pushes to `main`, GitHub
-tests the packaged application, runs static analysis and scans for secrets. Dependency and image
-scans run separately so a new advisory cannot block deployment of an unrelated fix. The
-[security policy](../SECURITY.md#what-is-checked) lists the triggers for each check.
+tests the packaged application, runs static analysis and scans for secrets. On pushes to `develop`
+it scans for secrets and runs the deploy check (the packaged application's container test with
+the demonstration reset), and the public demonstration deploys the commit once both pass.
+Dependency and image scans run separately so a new advisory cannot block deployment of an
+unrelated fix. The [security policy](../SECURITY.md#what-is-checked) lists the triggers for each check.

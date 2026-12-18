@@ -97,10 +97,15 @@ Record the tested commit, commands and results for the reviewer.
 
 GitHub scans pushes for secrets and scans fork PRs whose pushes happened elsewhere.
 A ready PR touching dependency or scanner inputs also gets a dependency audit.
+The [public demo](https://openbga-veterinary-lims.onrender.com/) follows `develop` on both its
+Render services and deploys each push once the commit's GitHub checks pass: the secret scan and
+the `deploy check` job in `checks.yml`, which builds the image, migrates an empty database, runs
+the demonstration reset and starts the server. A merged change can then be checked there. The branch is set on the services; the checked-in Render
+templates stay on `main` ([Public demonstration](docs/operations.md#public-demonstration)).
 
 A ready PR into `main` runs the application checks, including migration and changelog
 checks, packaging tests and the website build. A push to `main` tests the packaged
-container. Reserve full GitHub test suites for releases.
+container, and a push to `develop` runs the same container test as its deploy check. Reserve full GitHub test suites for releases.
 
 ### Security checks
 

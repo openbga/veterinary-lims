@@ -1,7 +1,10 @@
 name: checks
 on:
   push:
-    branches: [main]
+    # A push to develop runs only the deploy check: the public demonstration deploys develop
+    # once the commit's checks pass, so a commit that cannot build, migrate, seed or start
+    # stays off it.
+    branches: [main, develop]
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, edited, labeled, unlabeled]
@@ -92,6 +95,7 @@ jobs:
         run: python3 tools/website/build.py
 
   container-smoke:
+    name: ${{ github.ref == 'refs/heads/develop' && 'deploy check' || 'container-smoke' }}
     if: github.event_name == 'push'
     concurrency:
       group: checks-${{ github.ref }}
@@ -128,12 +132,19 @@ jobs:
       - name: Migrate the empty smoke database and check the deployment
         run: |
           docker run --rm --network host --env-file "$RUNNER_TEMP/veterinary-lims-smoke.env" veterinary-lims:ci python manage.py migrate --noinput
+          docker run --rm --network host --env-file "$RUNNER_TEMP/veterinary-lims-smoke.env" veterinary-lims:ci python manage.py makemigrations --check --dry-run
           docker run --rm --network host --env-file "$RUNNER_TEMP/veterinary-lims-smoke.env" veterinary-lims:ci python manage.py check
       - name: Seed the local trial from the packaged application
         run: |
           DEMO_PASSWORD=$(openssl rand -hex 24)
           export DEMO_PASSWORD
           docker run --rm --network host --env-file "$RUNNER_TEMP/veterinary-lims-smoke.env" -e DEMO_PASSWORD veterinary-lims:ci python manage.py seed_demo
+      - name: Reset the demonstration as the Render reset job does
+        run: |
+          DEMO_PASSWORD=$(openssl rand -hex 24)
+          DEMO_ADMIN_PASSWORD=$(openssl rand -hex 24)
+          export DEMO_PASSWORD DEMO_ADMIN_PASSWORD
+          docker run --rm --network host --env-file "$RUNNER_TEMP/veterinary-lims-smoke.env" -e ALLOW_DEMO_RESET=true -e DEMO_PASSWORD -e DEMO_ADMIN_PASSWORD veterinary-lims:ci python manage.py reset_demo --noinput --announce-accounts
       - name: Verify non-root Render SSH prerequisites
         run: |
           docker run --rm veterinary-lims:ci python -c 'import os, pwd, stat; from pathlib import Path; user=pwd.getpwuid(os.getuid()); home=Path.home(); ssh=home/".ssh"; assert os.getuid()==10001; assert str(home)==user.pw_dir=="/home/app" and os.access(home, os.W_OK); assert user.pw_shell=="/bin/bash" and os.access(user.pw_shell, os.X_OK); assert ssh.is_dir() and ssh.stat().st_uid==os.getuid(); assert stat.S_IMODE(ssh.stat().st_mode)==0o700; assert os.access(ssh, os.W_OK)'
