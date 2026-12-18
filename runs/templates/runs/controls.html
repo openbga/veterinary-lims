@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Record the values measured on the run's controls: one row per control naming a material, one cell
+per numeric line of the test, each with the material's range and the value recorded so far.
+Changing a recorded value needs a reason. Context: form (runs.forms.ControlValuesForm: rows of
+control and cells of field, line, limit, reading), run, cancel_url, keep, keep_id, crumbs.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+<p>Run <span class="vr-id">{{ run.number }}</span> · {{ run.test.name }} (<span class="vr-id">{{ run.test.code }}</span>) · Set-up day {{ run.set_up_on|date:"Y-m-d" }}</p>
+{% form_page form=form cancel_url=cancel_url submit_label="Save control values" no_required_note=True keep=keep keep_id=keep_id %}
+  {{ form.expected_revision }}
+  {% for row in form.rows %}
+  <fieldset class="vr-form-section">
+    <legend>{{ row.control.control }} <span class="vr-muted">{% if row.control.control != row.control.material.name %}· {{ row.control.material.name }} {% endif %}· {% if run.is_plate %}Well{% else %}Position{% endif %} {{ row.control.place }}</span></legend>
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Values of {{ row.control.control }}">
+      <thead><tr><th scope="col">Line</th><th scope="col">Range</th><th scope="col">Recorded</th><th scope="col">Value</th></tr></thead>
+      <tbody>{% for cell in row.cells %}
+        <tr>
+          <th scope="row">{{ cell.line.name }} <span class="vr-id vr-muted">{{ cell.line.code }}</span>{% if cell.line.unit %} <span class="vr-muted">({{ cell.line.unit.symbol }})</span>{% endif %}</th>
+          <td>{{ cell.limit.text|default:"No range" }}</td>
+          <td>{% if cell.reading %}{{ cell.reading.shown_value }} {% status label=cell.reading.get_outcome_display tone=cell.reading.tone plain=True %}{% else %}<span class="vr-muted">None</span>{% endif %}</td>
+          <td>{{ cell.field.as_field_group }}</td>
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </fieldset>
+  {% endfor %}
+  <fieldset class="vr-form-section">
+    <legend>Why</legend>
+    {{ form.reason.as_field_group }}
+  </fieldset>
+{% endform_page %}
+{% endblock %}

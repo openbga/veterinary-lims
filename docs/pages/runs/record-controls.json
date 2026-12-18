@@ -1,0 +1,78 @@
+{
+  "id": "runs-record-controls",
+  "routes": [
+    "runs:record-controls"
+  ],
+  "title": "Record control values",
+  "purpose": "Record the values measured on the run's controls.",
+  "summary": "Type the value each control read for each numeric line. Each is judged against the control material's range for that line.",
+  "tasks": [
+    {
+      "title": "Record the control values",
+      "steps": [
+        "Type each value in its line's [[Value]] box. Leave a box blank to record nothing for it.",
+        "Select [[Save control values]]."
+      ]
+    },
+    {
+      "title": "Correct a recorded value",
+      "steps": [
+        "Change the value, say why in [[Reason]] and select [[Save control values]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A value equal to the lowest or highest is within range.",
+    "A correction keeps the earlier value in the history, with the reason.",
+    "If someone changed or decided the run while the form was open, nothing is saved."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Line",
+          "description": "Each numeric line of the test, with its unit."
+        },
+        {
+          "label": "Range",
+          "description": "The control material's range for the line now, or No range."
+        },
+        {
+          "label": "Recorded",
+          "description": "The latest value recorded, with Within range, Outside range or No range set."
+        },
+        {
+          "label": "Value",
+          "description": "A number with at most 12 digits before the point and 6 after it. The latest value is filled in."
+        },
+        {
+          "label": "Reason",
+          "description": "Required only when a recorded value is changed."
+        }
+      ]
+    },
+    {
+      "title": "Actions and rules",
+      "items": [
+        {
+          "label": "Save control values",
+          "description": "Saves the changed values together, or none, and records them in the run's history. Refused when no value is new."
+        },
+        {
+          "label": "Who",
+          "description": "Technologists, Pathologists, Laboratory supervisors and Administrators, while the run is not decided. The operator may record them."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/acceptance.py",
+    "runs/materials.py",
+    "runs/models.py",
+    "runs/templates/runs/controls.html"
+  ]
+}

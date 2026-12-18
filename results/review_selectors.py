@@ -44,6 +44,7 @@ from accessions.order_selectors import accession_orders, with_frozen_test, with_
 
 from .models import OrderFileRevision, Result, ResultRevision
 from .review_models import Decision, OrderCompletion, Review
+from .sources import held_from_review
 
 
 def _id(record):
@@ -120,8 +121,9 @@ def review_queue(reader, *, mine=False):
     before completions were recorded and found in no history), `waited_since` (the sort key,
     waited_since()), `flagged` (how many of its lines are flagged, or None) and `authored`
     (whether `reader` entered or changed a value of it). `mine`: only those `reader` did not,
-    which it may review. Sorted STAT first, then the longest waiting (an unknown time first).
-    Rows carry with_order_details and with_frozen_test."""
+    which it may review, and that no installed app holds from review (sources.held_from_review).
+    Sorted STAT first, then the longest waiting (an unknown time first). Rows carry
+    with_order_details and with_frozen_test."""
     authored = _authored_by(reader)
     queryset = with_frozen_test(
         with_order_details(_live(OrderedTest.objects.filter(status=OrderStatus.COMPLETE)))
@@ -134,6 +136,9 @@ def review_queue(reader, *, mine=False):
     )
     if mine:
         queryset = queryset.filter(authored=False)
+        held = held_from_review()
+        if held is not None:
+            queryset = queryset.exclude(held)
     return queryset.order_by(urgency(), "waited_since", "pk")
 
 

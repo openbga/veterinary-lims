@@ -1042,6 +1042,29 @@ keeps the position with who removed it, when and why; the order keeps its result
 another run. A run's test, day, instrument, operator and layout never change: set up another run
 if one is wrong. If someone changes the run while a form is open, nothing is saved.
 
+## Accept or reject a run
+
+Laboratory supervisors (and administrators) keep the control materials. Technologists,
+pathologists and laboratory supervisors record control values and decide runs.
+
+1. Under **Runs**, open **Control materials** and choose **New control material**. Choose the test,
+   then name the material and enter the lowest and highest value of each numeric line it has a range
+   for. A value equal to either limit is within range. Changing a material later needs a reason.
+2. On the run, choose **Add control** and pick the **Control material**. Then choose **Record
+   control values** and type what each control read. Each value shows Within range, Outside range
+   or No range set. Correcting a value needs a reason and keeps the earlier one.
+3. Someone other than the run's operator opens the run (the Technologist dashboard's **Runs waiting
+   for acceptance** lists them) and chooses **Accept or reject run**. Accepting is refused while a
+   control value with a range is missing or outside it. Until the run is accepted, the orders on it
+   are not offered for review.
+4. To reject, give the reason. Every order comes off the run with that reason, and a complete order
+   goes back in progress. Set up a new run: it gathers them again, and its **Enter results** column
+   offers each value saved on the rejected run to type again, recording why. The order is marked
+   complete and reviewed once its values are entered again and the new run is accepted.
+
+A decided run no longer changes. The demonstration has an invented chemistry control material and a
+chemistry run operated by the demonstration supervisor, waiting for acceptance.
+
 ## Record a call
 
 Every staff role can read **Critical results without a call** and the accession's **Call log**.
@@ -1513,7 +1536,7 @@ Billing staff and administrators can [export the month's invoices and credit not
 
 | Journey | Roadmap item |
 | --- | --- |
-| Import a plate reader's file into a run and accept the run | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings), [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
+| Import a plate reader's file into a run | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 
 ### Clients
 

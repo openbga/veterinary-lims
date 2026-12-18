@@ -56,7 +56,7 @@ from accessions.registry import Registry
 from accounts.acting import holding
 from jobs.locks import share_lock
 
-from . import order_images, signout
+from . import order_images, signout, sources
 from .models import OrderComment
 from .permissions import require_reviewer
 from .review_models import Decision, Review
@@ -176,6 +176,9 @@ def refusal_of(order, *, reviewer_id, authors):
         return closed
     if order.status != OrderStatus.COMPLETE:
         return NOT_COMPLETE
+    held = sources.source_of(order).unreviewable
+    if held:
+        return held
     if reviewer_id in authors:
         return AUTHOR
     return None
@@ -239,6 +242,8 @@ def review_order(
             _add(errors, NON_FIELD_ERRORS, NOT_COMPLETE)
         if order.result_source.recheck:
             _add(errors, NON_FIELD_ERRORS, order.result_source.recheck_message)
+        if order.result_source.unreviewable:
+            _add(errors, NON_FIELD_ERRORS, order.result_source.unreviewable)
         if current.pk in value_authors(order):
             _add(errors, NON_FIELD_ERRORS, AUTHOR)
         if decision == Decision.RETURNED and not reason:

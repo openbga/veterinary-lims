@@ -10,7 +10,8 @@ cancellation take an order FOR UPDATE, so an order cannot close while it is bein
 database keeps one current run per order (a partial unique index) and refuses an order of another
 test, a closed order or a position outside the layout (migration 0001).
 
-Each change after creation names the run revision the person saw and adds one to it.
+Each change after creation names the run revision the person saw and adds one to it. A decided
+run no longer changes (runs.acceptance).
 """
 
 import datetime
@@ -40,6 +41,7 @@ from .models import (
     CONTROL_MAX,
     INSTRUMENT_MAX,
     REASON_MAX,
+    ControlMaterial,
     Layout,
     Position,
     Run,
@@ -52,6 +54,8 @@ STALE = "This run changed. Nothing was saved. Check the current run before tryin
 FULL = "The run has no free position for these. Choose fewer or start another run."
 TAKEN = "An order you chose is already on a run or is no longer open. Check the list again."
 OPERATOR = "Choose an active person who enters results."
+DECIDED = "This run is decided and no longer changes. Set up a new run."
+MATERIAL = "Choose an active control material of the run's test."
 DAYS_AROUND = 366  # how far from today a set-up day may be
 
 
@@ -122,6 +126,8 @@ def _locked_run(run_id, expected_revision):
     run = Run.objects.select_for_update().filter(pk=_key(run_id)).first()
     if run is None or type(expected_revision) is not int or run.revision != expected_revision:
         raise ValidationError(STALE)
+    if run.decision:
+        raise ValidationError(DECIDED)
     return run
 
 
@@ -253,10 +259,22 @@ def add_orders(*, actor, run_id, expected_revision, order_ids):
 
 
 @transaction.atomic
-def add_control(*, actor, run_id, expected_revision, label, place=""):
-    """A named control at the position or well given, or at the first free one."""
+def add_control(*, actor, run_id, expected_revision, label="", place="", material_id=None):
+    """A control at the position or well given, or at the first free one: a control material of
+    the run's test (`material_id`), named as the material unless `label` names it otherwise, or a
+    control named by `label` alone."""
     current, _ = _held(actor)
     run = _locked_run(run_id, expected_revision)
+    material = None
+    if material_id is not None:
+        share_lock(ControlMaterial, [_key(material_id, "material")])
+        material = ControlMaterial.objects.filter(
+            pk=material_id, test_id=run.test_id, is_active=True
+        ).first()
+        if material is None:
+            raise ValidationError({"material": MATERIAL})
+        if isinstance(label, str) and not label.strip():
+            label = material.name
     label = _text(label, "label", CONTROL_MAX, label="the control's name")
     if not isinstance(place, str):
         raise ValidationError({"place": "Enter a position."})
@@ -276,14 +294,23 @@ def add_control(*, actor, run_id, expected_revision, label, place=""):
     else:
         raise ValidationError(FULL)
     row = Position.objects.create(
-        run=run, number=number, control=label, added_by=current, added_at=timezone.now()
+        run=run,
+        number=number,
+        control=label,
+        material=material,
+        added_by=current,
+        added_at=timezone.now(),
     )
     _bump(run)
     record_event(
         actor=current,
         action="run.control_added",
         obj=run,
-        after={"position": number, "control": label},
+        after={
+            "position": number,
+            "control": label,
+            **({"material": material.pk} if material else {}),
+        },
     )
     return row
 

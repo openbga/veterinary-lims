@@ -4,15 +4,9 @@
     "runs:detail"
   ],
   "title": "Run",
-  "purpose": "See what is on one run, print its run sheet, change its orders and controls and enter its results.",
-  "summary": "One run: its test, set-up day, instrument, operator and layout, the plate or numbered positions, and its history. Print the run sheet and enter results down the run.",
+  "purpose": "See what is on one run, print its run sheet, change its orders and controls, enter its results and control values, and accept or reject it.",
+  "summary": "One run: where it stands, its test, instrument, operator, controls and their values, the plate or positions and its history. Enter results down the run, then someone else accepts or rejects it.",
   "tasks": [
-    {
-      "title": "Print the run sheet",
-      "steps": [
-        "Select [[Run sheet PDF]] to print, or [[Run sheet CSV]] to load the positions into a spreadsheet or instrument software."
-      ]
-    },
     {
       "title": "Enter results from the run",
       "steps": [
@@ -21,28 +15,47 @@
       ]
     },
     {
-      "title": "Add orders or controls",
+      "title": "Record the control values",
       "steps": [
-        "Select [[Add orders]] to place more open orders of the test, or [[Add control]] to name a control and its place."
+        "Select [[Record control values]].",
+        "Type each control's value for each line and select [[Save control values]]."
       ]
     },
     {
-      "title": "Take something off the run",
+      "title": "Accept or reject the run",
       "steps": [
-        "Select [[Remove]] on its row, give a reason and select [[Remove from run]]."
+        "As someone other than the operator, select [[Accept or reject run]].",
+        "Choose to accept or reject, give a reason to reject, and select [[Record decision]]."
+      ]
+    },
+    {
+      "title": "Add orders or controls",
+      "steps": [
+        "Select [[Add orders]] to place more open orders of the test, or [[Add control]] to add a control material or a named control."
+      ]
+    },
+    {
+      "title": "Print the run sheet",
+      "steps": [
+        "Open [[Run sheet]] and select [[Run sheet PDF]] to print, or [[Run sheet CSV]] for a spreadsheet or instrument software."
       ]
     }
   ],
   "good_to_know": [
-    "Plate wells are filled down each column: A1, B1 and on to H1, then A2.",
-    "Entering results from the run saves first values only. Change a saved value, record a line not done and mark complete on each order.",
-    "Removing an order keeps any results already entered. An open order can then go on another run.",
-    "Technologists, Pathologists, Laboratory supervisors and Administrators set up runs and change them. Every staff role reads runs and downloads the run sheet."
+    "The orders' results are reviewed only after the run is accepted. Someone other than the operator accepts or rejects it, once.",
+    "Acceptance is refused while a control value with a range is missing or outside its range.",
+    "Rejecting takes the orders off the run. Their results saved on it are entered again, on a new run or on each order, before review.",
+    "A decided run no longer changes: nothing is added, removed or entered from it.",
+    "Technologists, Pathologists, Laboratory supervisors and Administrators change runs and record control values. Every staff role reads runs."
   ],
   "sections": [
     {
       "title": "Header",
       "items": [
+        {
+          "label": "Run sheet",
+          "description": "Opens Run sheet CSV and Run sheet PDF."
+        },
         {
           "label": "Run sheet CSV",
           "description": "Downloads the current positions in order as a spreadsheet-safe CSV: run, test code, set-up day, instrument, operator, position, well, kind (order or control), accession, specimen, specimen type, animal or group, species, priority and control. The download is recorded as a file access of the run."
@@ -53,11 +66,40 @@
         },
         {
           "label": "Add control",
-          "description": "Opens the control form. Shown only to roles that enter results."
+          "description": "Opens the control form. Shown to roles that enter results while the run is not decided."
+        },
+        {
+          "label": "Record control values",
+          "description": "Opens the control values form. Shown while the run is not decided and holds a control naming a control material."
         },
         {
           "label": "Add orders",
-          "description": "Opens the list of open orders of this test that are not on a run. Shown only to roles that enter results."
+          "description": "Opens the list of open orders of this test that are not on a run. Shown to roles that enter results while the run is not decided."
+        },
+        {
+          "label": "Accept or reject run",
+          "description": "Opens the decision form. Shown to a role that enters results, other than the run's operator, once something is recorded on the run and until it is decided."
+        },
+        {
+          "label": "Status",
+          "description": "Accepted, Rejected, Waiting for acceptance (something is recorded and nobody has decided) or Nothing recorded."
+        }
+      ]
+    },
+    {
+      "title": "Notices",
+      "items": [
+        {
+          "label": "Waiting for acceptance",
+          "description": "Something is recorded on the run and nobody has decided. Says what still stops acceptance, such as a missing control value or one outside its range."
+        },
+        {
+          "label": "Run accepted",
+          "description": "Who accepted the run and when. The orders' results go on to review."
+        },
+        {
+          "label": "Run rejected",
+          "description": "Who rejected the run, when and why. Its orders came off the run with that reason, and their results saved on it are entered again before review."
         }
       ]
     },
@@ -81,6 +123,10 @@
           "description": "The person chosen to set up the run, who holds a role that enters results."
         },
         {
+          "label": "Decision",
+          "description": "Where the run stands, and who accepted or rejected it."
+        },
+        {
           "label": "Layout",
           "description": "No plate with numbered positions (up to 384), or a 24, 48, 96 or 384-well plate."
         },
@@ -91,9 +137,34 @@
       ]
     },
     {
+      "title": "Control values",
+      "items": [
+        {
+          "label": "Line",
+          "description": "Each numeric line of the test the control has a range or a value for. Every line is offered on Record control values."
+        },
+        {
+          "label": "Control",
+          "description": "The control on the run that names a control material, with its well or position."
+        },
+        {
+          "label": "Range",
+          "description": "The material's range for the line now, from the lowest to the highest value, both included, or No range."
+        },
+        {
+          "label": "Value",
+          "description": "The latest value recorded, marked Within range, Outside range or No range set, judged against the range when it was recorded."
+        },
+        {
+          "label": "Recorded",
+          "description": "When and by whom the latest value was recorded, and for a correction, why."
+        }
+      ]
+    },
+    {
       "title": "Enter results",
       "paragraphs": [
-        "Lists each line of the test typed by hand (a number, a choice or text) that still has an empty cell on an open order of the run, with its test revision and the number of empty cells. Enter results opens the entry grid for that line. Orders placed on different test revisions get a line each. Lines a formula works out update when their inputs are saved. Cultures, susceptibilities and narrative results are entered on each order."
+        "Lists each line of the test typed by hand (a number, a choice or text) that still has an empty cell on an open order of the run, or a value to enter again after a rejected run, with its test revision and the number of cells. Enter results opens the entry grid for that line. Orders placed on different test revisions get a line each. Lines a formula works out update when their inputs are saved. Cultures, susceptibilities and narrative results are entered on each order. Not shown once the run is decided."
       ]
     },
     {
@@ -109,7 +180,7 @@
         },
         {
           "label": "Accession",
-          "description": "Opens the order's results. A cancelled order or accession is marked Cancelled."
+          "description": "Opens the order's results. A cancelled order or accession is marked Cancelled. The order's page also says which run it is on and whether that run is waiting for acceptance."
         },
         {
           "label": "Subject",
@@ -133,26 +204,30 @@
         },
         {
           "label": "Remove",
-          "description": "Opens the removal form for that order or control."
+          "description": "Opens the removal form for that order or control. Not shown once the run is decided."
         }
       ]
     },
     {
       "title": "Removed from the run and history",
       "paragraphs": [
-        "Every removed order or control stays listed with its position, when and by whom it was removed and the reason. The history lists the run's set-up and each change in order, with the person, the time and any reason."
+        "Every removed order or control stays listed with its position, when and by whom it was removed and the reason. A rejection removes every order with the reason given. The history lists the run's set-up and each change in order, with the person, the time and any reason: orders and controls added or removed, control values recorded, and the acceptance or rejection."
       ]
     }
   ],
   "sources": [
-    "runs/urls.py",
-    "runs/views.py",
+    "runs/acceptance.py",
+    "runs/entry.py",
+    "runs/evidence.py",
     "runs/forms.py",
-    "runs/services.py",
+    "runs/materials.py",
     "runs/models.py",
     "runs/selectors.py",
-    "runs/entry.py",
+    "runs/services.py",
     "runs/sheet.py",
-    "runs/templates/runs/detail.html"
+    "runs/templates/runs/_decision.html",
+    "runs/templates/runs/detail.html",
+    "runs/urls.py",
+    "runs/views.py"
   ]
 }

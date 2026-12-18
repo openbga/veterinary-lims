@@ -2,21 +2,40 @@
 
 from dataclasses import dataclass
 
-from django.db.models import Count, F, Q
+from django.db.models import Case, Count, Exists, F, OuterRef, Q, Value, When
 
 from accessions.order_models import OrderedTest
 from accessions.order_selectors import with_order_details
 from accounts.roles import require_staff
 from core.lists import ListQuery
+from results.models import Result
 from results.selectors import entry_progress
 
-from .forms import RunFilter
-from .models import SHAPES, Position, Run, well
+from .forms import AWAITING, UNDECIDED, MaterialFilter, RunFilter
+from .models import SHAPES, ControlMaterial, ControlReading, Position, Run, well
+
+
+def recorded():
+    """A run (OuterRef pk) holding a result on one of its current orders or a control value."""
+    return Exists(
+        Result.objects.filter(
+            order__run_positions__run_id=OuterRef("pk"),
+            order__run_positions__removed_at__isnull=True,
+        )
+    ) | Exists(
+        ControlReading.objects.filter(
+            position__run_id=OuterRef("pk"), position__removed_at__isnull=True
+        )
+    )
 
 
 def runs(user):
+    """Every run, each with its test, counts, whether anything is recorded on it and whether
+    `user` is its operator."""
     require_staff(user)
-    return Run.objects.select_related("test", "operator").annotate(
+    return Run.objects.select_related("test", "operator", "decided_by").annotate(
+        has_records=recorded(),
+        read_by_operator=Case(When(operator_id=user.pk, then=Value(True)), default=Value(False)),
         test_code=F("test__code"),
         test_name=F("test__name"),
         order_count=Count(
@@ -30,10 +49,45 @@ def runs(user):
     )
 
 
+def awaiting(queryset):
+    """Runs not decided yet that hold something recorded, whose operator is not the reader: the
+    runs the reader may accept or reject now."""
+    return queryset.filter(decision="", has_records=True, read_by_operator=False)
+
+
+def _refine(queryset, cleaned):
+    decision = cleaned.get("decision")
+    if decision == AWAITING:
+        return awaiting(queryset)
+    if decision == UNDECIDED:
+        return queryset.filter(decision="")
+    if decision:
+        return queryset.filter(decision=decision)
+    return queryset
+
+
 RUNS = ListQuery(
     rows=runs,
     form_class=RunFilter,
     search_fields=("number", "instrument", "test__code", "test__name", "operator__username"),
+    filter_fields={"test": "test"},
+    refine=_refine,
+)
+
+
+def materials(user):
+    require_staff(user)
+    return (
+        ControlMaterial.objects.select_related("test")
+        .prefetch_related("ranges__component__unit")
+        .annotate(test_code=F("test__code"), test_name=F("test__name"))
+    )
+
+
+MATERIALS = ListQuery(
+    rows=materials,
+    form_class=MaterialFilter,
+    search_fields=("name", "test__code", "test__name"),
     filter_fields={"test": "test"},
 )
 
