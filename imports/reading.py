@@ -29,7 +29,7 @@ MAX_ROWS = 5_000
 MAX_COLUMNS = 256
 MAX_CELL = 2_000
 MAX_PARTS = 200
-MAX_EXPANDED = 20 * 1024 * 1024
+MAX_EXPANDED = 4 * 1024 * 1024  # all parts, uncompressed: ElementTree holds a whole part
 
 SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
@@ -52,6 +52,7 @@ class Table:
     kind: str
     rows: list = field(default_factory=list)  # each a list of cell text; row 1 is rows[0]
     numbers: set = field(default_factory=set)  # (row, column) of cells a workbook stores as numbers
+    errors: set = field(default_factory=set)  # (row, column) of a workbook's error cells (#DIV/0!)
 
 
 def read(data, *, name, delimiter):
@@ -103,6 +104,10 @@ def _part(package, name):
     except KeyError:
         raise ValidationError(NOT_XLSX) from None
     raw = package.read(info)
+    # Only UTF-8 parts are read: another encoding (UTF-16 without a byte order mark passes a
+    # UTF-8 decode) could hide a DOCTYPE from the check below.
+    if b"\x00" in raw or not raw.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
+        raise ValidationError(NOT_XLSX)
     if _DTD.search(raw):
         raise ValidationError(NOT_XLSX)
     try:
@@ -157,15 +162,19 @@ def _column(letters):
 
 
 def _plain(text):
-    """A stored number written in full: 1E-3 as 0.001, 12.50 kept as written."""
+    """A stored number written in full: 1E-3 as 0.001, 12.50 kept as written. An exponent that
+    would write more than a cell holds is refused before the number is written out."""
     if not _NUMBER.fullmatch(text):
         return text
     if "e" not in text.lower():
         return text
     try:
-        return format(Decimal(text), "f")
+        number = Decimal(text)
     except InvalidOperation:
         return text
+    if abs(number.adjusted()) > MAX_CELL:
+        raise ValidationError(CELL_TOO_LONG)
+    return format(number, "f")
 
 
 def _workbook(data):
@@ -226,6 +235,8 @@ def _workbook(data):
                     table.numbers.add((index, column))
             else:  # str (a formula's text), e (an error) and d (a date as text)
                 text = raw
+                if kind == "e" and text:
+                    table.errors.add((index, column))
             cells.append(text)
         _check_row(cells, table.rows)
         table.rows.append(cells)

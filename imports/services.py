@@ -248,7 +248,6 @@ class Row:
     text: str = ""  # the value as the file gives it
     value: object = None  # what save_results is given
     refusal: list = field(default_factory=list)
-    shown: str = ""  # what was saved, as the order's page shows it
 
     @property
     def sets(self):
@@ -292,11 +291,22 @@ def _number(text, row_index, column, table, mapping):
 
 
 def _choice(text, offered):
+    """The one value offered whose label or code is the text; None when none or several are."""
     folded = text.casefold()
-    for value in offered:
-        if value.label.casefold() == folded or value.code.casefold() == folded:
-            return value.pk
-    return None
+    found = {
+        value.pk
+        for value in offered
+        if value.label.casefold() == folded or value.code.casefold() == folded
+    }
+    return found.pop() if len(found) == 1 else None
+
+
+def _place_text(text):
+    """A well as plate readers write it, A01 as A1; a position number as typed."""
+    head, digits = text[:1], text[1:]
+    if head.isalpha() and digits.isdecimal() and digits.startswith("0"):
+        return head + (digits.lstrip("0") or "0")
+    return text
 
 
 def _plan(run, mapping, table, current):
@@ -341,7 +351,13 @@ def _plan(run, mapping, table, current):
         return [], errors
 
     by_number = {place.number: place for place in current}
-    by_specimen = {place.order.specimen.code.casefold(): place for place in current if place.order}
+    by_specimen = {}
+    for place in current:  # an order still taking results comes before a cancelled one
+        if place.order:
+            key = place.order.specimen.code.casefold()
+            known = by_specimen.get(key)
+            if known is None or known.order.status == OrderStatus.CANCELLED:
+                by_specimen[key] = place
     components = {}  # (revision id) -> {component id: RevisionComponent}
     offered = {}
     saved = set(
@@ -359,7 +375,7 @@ def _plan(run, mapping, table, current):
             rows.append(Row(number, "", refusal=["The row names no specimen or well."]))
             continue
         if mapping.identifies == Identifies.PLACE:
-            place = by_number.get(position_of(run.layout, given))
+            place = by_number.get(position_of(run.layout, _place_text(given)))
             missing = f"Nothing is at {given} on this run."
         else:
             place = by_specimen.get(given.casefold())
@@ -422,7 +438,10 @@ def _plan(run, mapping, table, current):
                 )
             if row.refusal:
                 continue
-            if component.kind == ResultKind.NUMERIC:
+            seen[order.pk, component.component_id] = number
+            if (number, column_index + 1) in table.errors:
+                row.refusal.append(f"The workbook cell holds an error ({text}).")
+            elif component.kind == ResultKind.NUMERIC:
                 row.value, problem = _number(text, number, column_index, table, mapping)
                 if problem:
                     row.refusal.append(problem)
@@ -436,8 +455,6 @@ def _plan(run, mapping, table, current):
                     row.refusal.append(f"“{text}” is not a choice of {component.name}.")
             else:
                 row.value = text
-            if not row.refusal:
-                seen[order.pk, component.component_id] = number
     return rows, []
 
 
@@ -459,9 +476,10 @@ def _shown(rows):
     return ShownClaim(units, values)
 
 
-def _fingerprint(actor, run, mapping, sha256, rows, shown):
+def _fingerprint(actor, run, mapping, sha256, name, rows, shown):
     state = [
         actor.pk,
+        name,
         run.pk,
         run.revision,
         mapping.pk,
@@ -476,6 +494,9 @@ def _fingerprint(actor, run, mapping, sha256, rows, shown):
                 row.order.revision if row.order else None,
                 row.order.accession.revision if row.order else None,
                 row.order.specimen.revision if row.order else None,
+                row.order.specimen.subject_id if row.order else None,
+                row.order.specimen.subject.animal_id if row.order else None,
+                getattr(row.order.specimen.subject.animal, "revision", None) if row.order else None,
                 row.component.component_id if row.component else None,
                 row.text,
                 row.refusal,
@@ -583,7 +604,7 @@ def _evaluate(current, run_id, data, name, *, keep):
                 raise _RolledBack
         except _RolledBack:
             pass
-    outcome.fingerprint = _fingerprint(current, run, mapping, sha256, rows, shown)
+    outcome.fingerprint = _fingerprint(current, run, mapping, sha256, name, rows, shown)
     return outcome
 
 

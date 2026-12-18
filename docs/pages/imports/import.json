@@ -54,7 +54,7 @@
         },
         {
           "label": "SHA-256",
-          "description": "The checksum of the file as chosen. The import is refused if the file sent differs."
+          "description": "The checksum of the file as chosen. The import is refused if the file or its name sent differs."
         },
         {
           "label": "Row",
@@ -70,7 +70,7 @@
         },
         {
           "label": "Refused",
-          "description": "With the reason: no such well or specimen on the run, a control, an unknown line, an order no longer open or cancelled, a line already entered, an empty value, a second value for the same line, the wrong decimal mark, a choice not offered, or the result entry check that failed."
+          "description": "With the reason: no such well or specimen on the run, a control, an unknown line, an order no longer open or cancelled, a line already entered, an empty value, a second value for the same line (every later row is refused, whatever it holds), the wrong decimal mark, a choice not offered or matching two values, a workbook error cell such as #DIV/0!, or the result entry check that failed."
         }
       ]
     },

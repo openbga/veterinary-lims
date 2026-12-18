@@ -1,6 +1,6 @@
 """What the mapping and result file pages read. Every staff role reads them."""
 
-from django.db.models import F, OuterRef, Subquery
+from django.db.models import Count, F, OuterRef, Subquery
 from django.urls import reverse
 
 from accounts.roles import require_staff
@@ -44,6 +44,7 @@ def files_of_run(run):
     return list(
         ResultFile.objects.filter(run=run)
         .select_related("imported_by", "mapping")
+        .annotate(value_count=Count("values"))
         .order_by("-imported_at", "-pk")
     )
 

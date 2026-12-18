@@ -1,7 +1,6 @@
 """Mappings, reading files and importing them onto runs, and the database's own rules."""
 
 import hashlib
-from decimal import Decimal
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -292,8 +291,8 @@ def test_a_long_file_by_specimen_reads_the_comma_decimal_mark(sup, tech, order, 
         ("Example analyser 1 export", "", ""),
         ("Sample", "Analyte", "Result"),
         (code.lower(), "alb", "31,5"),
-        (code, "GLU", "5.25"),
         (code, "GLU", "5,30"),
+        (code, "GLU", "5.25"),
         (code, "CHOL", "4,0"),
         ("26-999999-1", "ALB", "1,0"),
         separator=";",
@@ -301,13 +300,13 @@ def test_a_long_file_by_specimen_reads_the_comma_decimal_mark(sup, tech, order, 
     outcome, _ = imported(tech, run, data)
     assert [(row.row, row.refusal) for row in outcome.rows] == [
         (3, []),
-        (4, ["This mapping reads a comma as the decimal mark: the value has a point."]),
-        (5, []),
+        (4, []),
+        # A second value for a line is refused, even when it could not be read.
+        (5, ["Row 4 already gives this line."]),
         (6, ["No line of the mapping is named “CHOL”."]),
         (7, ["Specimen 26-999999-1 is not on this run."]),
     ]
     assert saved(order) == {"ALB": "31.5", "GLU": "5.30"}
-    assert Result.objects.get(order=order, component__code="GLU").value_decimal == Decimal("5.30")
 
 
 def test_a_row_giving_a_line_twice_is_refused(sup, tech, order, panel):
@@ -449,3 +448,95 @@ def test_a_value_changed_by_hand_no_longer_shows_the_file(sup, tech, order, plat
     imported(tech, plate_run, csv_bytes(HEADER, ("A1", "31.5", "5.25", "", "")))
     enter(tech, order, {"ALB": "30.5"}, reason="Repeated after dilution.")
     assert [label for label, _ in origins(order).values()] == ["From plate.csv, row 2"]
+
+
+def test_a_value_with_a_point_is_refused_under_a_comma_decimal_mark(sup, tech, order, panel):
+    run = new_run(tech, panel)
+    mapping_for(
+        sup,
+        panel,
+        identifier_column="Position",
+        separator=Separator.SEMICOLON,
+        decimal_mark=DecimalMark.COMMA,
+    )
+    data = csv_bytes(("Position", "Albumin", "Glucose"), ("1", "31,5", "5.25"), separator=";")
+    outcome, _ = imported(tech, run, data)
+    assert outcome.rows[1].refusal == [
+        "This mapping reads a comma as the decimal mark: the value has a point."
+    ]
+    assert saved(order) == {"ALB": "31.5"}
+
+
+def test_zero_padded_wells_are_read(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    imported(tech, plate_run, csv_bytes(HEADER, ("A01", "31.5", "", "", "")))
+    assert saved(order) == {"ALB": "31.5"}
+
+
+def test_a_choice_matching_two_values_is_refused(sup, tech, order, plate_run, panel, posneg):
+    from catalog.choice_lists import add_choice_value
+
+    add_choice_value(actor=sup, choice_list_id=posneg.pk, code="POSITIVE", label="Weak", order=3)
+    mapping_for(sup, panel)
+    outcome = preview(
+        actor=tech,
+        run_id=plate_run.pk,
+        data=csv_bytes(HEADER, ("A1", "", "", "Positive", "")),
+        name="plate.csv",
+    )
+    assert outcome.rows[0].refusal == ["“Positive” is not a choice of Hw line."]
+
+
+def test_a_workbook_error_cell_is_refused(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    sheet = (
+        f'<worksheet xmlns="{ns}"><sheetData>'
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>Well</t></is></c>'
+        '<c r="B1" t="inlineStr"><is><t>Note</t></is></c></row>'
+        '<row r="2"><c r="A2" t="inlineStr"><is><t>A1</t></is></c>'
+        '<c r="B2" t="e"><v>#DIV/0!</v></c></row></sheetData></worksheet>'
+    )
+    data = workbook([], extra_parts={"xl/worksheets/sheet1.xml": sheet})
+    outcome = preview(actor=tech, run_id=plate_run.pk, data=data, name="plate.xlsx")
+    assert outcome.rows[0].refusal == ["The workbook cell holds an error (#DIV/0!)."]
+
+
+def test_a_huge_exponent_is_refused_before_it_is_written_out():
+    data = workbook([("Well", "Albumin"), ("A1", "1E+999999999")], numbers={(2, 2)})
+    with pytest.raises(ValidationError) as refused:
+        reading.read(data, name="plate.xlsx", delimiter=",")
+    assert refused.value.messages == [reading.CELL_TOO_LONG]
+
+
+def test_a_workbook_part_in_another_encoding_is_refused():
+    sheet = '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY a "a">]><w/>'
+    data = workbook(
+        [("Well",)], extra_parts={"xl/worksheets/sheet1.xml": sheet.encode("utf-16-le")}
+    )
+    with pytest.raises(ValidationError) as refused:
+        reading.read(data, name="plate.xlsx", delimiter=",")
+    assert refused.value.messages == [reading.NOT_XLSX]
+
+
+def test_the_import_keeps_the_name_previewed(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    data = csv_bytes(HEADER, ("A1", "31.5", "", "", ""))
+    outcome = preview(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv")
+    with pytest.raises(ValidationError) as refused:
+        import_file(
+            actor=tech, run_id=plate_run.pk, data=data, name="other.csv", token=outcome.token
+        )
+    assert refused.value.messages == [STALE]
+    assert not ResultFile.objects.exists()
+
+
+def test_records_and_their_history_cannot_be_unapplied(sup, panel):
+    from django.db import connection
+
+    from imports.migrations import _rules
+
+    mapping_for(sup, panel)
+    with pytest.raises((IntegrityError, InternalError)), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(_rules.DROP)

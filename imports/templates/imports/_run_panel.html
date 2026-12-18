@@ -14,7 +14,7 @@ can_keep_mapping.
       <tr>
         <th scope="row"><a href="{% url 'imports:file' file.pk %}">{{ file.original_name }}</a></th>
         <td class="vr-nowrap"><time datetime="{{ file.imported_at|date:'c' }}">{{ file.imported_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ file.imported_by.get_full_name|default:file.imported_by.username }}</span></td>
-        <td class="text-end">{{ file.values.count }}</td>
+        <td class="text-end">{{ file.value_count }}</td>
       </tr>{% endfor %}
     </tbody>
   </table></div>

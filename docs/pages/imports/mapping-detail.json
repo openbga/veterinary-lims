@@ -56,7 +56,7 @@
         },
         {
           "label": "Identifier column",
-          "description": "The heading of the column naming each row's specimen identifier, such as 26-000123-1, or its well (B3) on a plate or position number on a run without one."
+          "description": "The heading of the column naming each row's specimen identifier, such as 26-000123-1, or its well (B3) on a plate or position number on a run without one. A zero-padded well such as A01 is read as A1."
         },
         {
           "label": "Layout",
