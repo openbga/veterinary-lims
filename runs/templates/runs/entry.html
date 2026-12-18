@@ -2,7 +2,7 @@
 {% load ui %}
 {% comment %}
 One frozen line of the run's test down its positions. The column posts first values for open
-orders, and values entered again after a rejected run (each shows what was saved). Other saved
+orders, and values entered again after a run left without acceptance (each shows what was saved). Other saved
 entries stay readable. Changes, completion and review stay with each order.
 Context: form (runs.views.RunColumnForm), column (runs.entry.Column), cancel_url, not_editable,
 keep, crumbs.
@@ -14,7 +14,7 @@ keep, crumbs.
     <legend>{{ column.run.number }} · {{ column.run.test.name }} ({{ column.run.test.code }})</legend>
     <p><strong>{{ column.component.name }} ({{ column.component.code }})</strong> · Revision {{ column.revision.number }}{% if form.hint %} · {{ form.hint }}{% endif %}</p>
     {% if form.names %}
-    <p>Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a rejected run is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete.</p>
+    <p>Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete.</p>
     {% else %}
       {% notice tone="neutral" label="No empty cells" %}Use the individual orders for corrections and completion.{% endnotice %}
     {% endif %}
@@ -29,7 +29,7 @@ keep, crumbs.
             <td class="vr-id">{{ order.accession.number }}</td>
             <td>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></td>
             <td class="vr-id">{{ order.specimen.display_code }}</td>
-            <td>{% if row.field %}{{ row.field.as_field_group }}{% if row.cell.again %}<div class="vr-muted">Enter again: saved on a rejected run as {{ row.saved }}</div>{% endif %}{% else %}<div>{{ row.saved|default:"Unavailable" }}{% if row.posted %}<div class="vr-muted">Not saved here · {{ row.posted|linebreaksbr }}</div>{% endif %}</div>{% endif %}</td>
+            <td>{% if row.field %}{{ row.field.as_field_group }}{% if row.cell.again %}<div class="vr-muted">Enter again: saved on a run not accepted as {{ row.saved }}</div>{% endif %}{% else %}<div>{{ row.saved|default:"Unavailable" }}{% if row.posted %}<div class="vr-muted">Not saved here · {{ row.posted|linebreaksbr }}</div>{% endif %}</div>{% endif %}</td>
           </tr>
           {% endwith %}
         {% endfor %}

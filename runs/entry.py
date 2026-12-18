@@ -57,7 +57,7 @@ class Cell:
     place: object  # selectors.Place
     result: Result | None
     open: bool  # the order takes results now (_open), read once when the column is built
-    again: bool = False  # the saved value is entered again after a rejected run
+    again: bool = False  # the saved value is entered again after a run left without acceptance
 
     @property
     def order(self):
