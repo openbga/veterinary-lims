@@ -10,6 +10,7 @@ These read; they check no role and lock nothing. A page checks its reader
 inside a release reads with the release's own authority.
 """
 
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
 
@@ -38,20 +39,42 @@ def code_for(local_kind, local_code, *, system, on):
     database); were that rule ever bypassed, the one that started last, then the newest, is
     returned, so the answer is still one map."""
     kind = LocalKind(local_kind)
-    on = _on(on)
     return (
-        same_system(
-            CodeMap.objects.filter(
-                Q(valid_to__isnull=True) | Q(valid_to__gt=on),
-                local_kind=kind,
-                local_code=local_code,
-                valid_from__lte=on,
-            ),
-            system_name(system),
-        )
+        _active_maps(system, on)
+        .filter(local_kind=kind, local_code=local_code)
         .order_by("-valid_from", "-pk")
         .first()
     )
+
+
+def _active_maps(system, on):
+    on = _on(on)
+    return same_system(
+        CodeMap.objects.filter(Q(valid_to__isnull=True) | Q(valid_to__gt=on), valid_from__lte=on),
+        system_name(system),
+    )
+
+
+def codes_for(keys, *, system, on):
+    """The same answer as code_for for each (kind, local code), in one query per system.
+    A key with no current map is absent. Keep the database's ordering and comparison of
+    system names, including for a release with many component codes.
+    """
+    maps = _active_maps(system, on)
+    codes = defaultdict(set)
+    for kind, code in keys:
+        codes[LocalKind(kind)].add(code)
+    if not codes:
+        return {}
+    matches = Q()
+    for kind, local_codes in codes.items():
+        matches |= Q(local_kind=kind, local_code__in=local_codes)
+    rows = (
+        maps.filter(matches)
+        .order_by("local_kind", "local_code", "-valid_from", "-pk")
+        .distinct("local_kind", "local_code")
+    )
+    return {(row.local_kind, row.local_code): row for row in rows}
 
 
 def code_for_record(record, *, system, on):

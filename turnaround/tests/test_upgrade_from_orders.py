@@ -43,7 +43,11 @@ def test_upgrade_preserves_an_order_release_demo_and_records_only_observed_compl
             previous.setattr(
                 seeding,
                 "SEED_APPS",
-                tuple(app for app in seeding.SEED_APPS if app not in ("turnaround", "results")),
+                tuple(
+                    app
+                    for app in seeding.SEED_APPS
+                    if app not in ("turnaround", "results", "exports")
+                ),
             )
             # Ruled (26): nor the derived specimens item's preparations and their order.
             previous.setattr("accessions.seed.seed_derived_specimens", lambda *_: None)

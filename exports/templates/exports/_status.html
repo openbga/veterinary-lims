@@ -1,0 +1,6 @@
+{% load ui %}
+{% if dispatch.status == "handed_off" %}{% status label=dispatch.get_status_display tone="success" plain=True %}
+{% elif dispatch.status == "failed" %}{% status label=dispatch.get_status_display tone="danger" plain=True %}
+{% elif dispatch.status == "stopped" %}{% status label=dispatch.get_status_display tone="hold" plain=True %}
+{% elif dispatch.attempts %}{% status label="Waiting to retry" tone="warning" plain=True %}
+{% else %}{% status label=dispatch.get_status_display tone="progress" plain=True %}{% endif %}

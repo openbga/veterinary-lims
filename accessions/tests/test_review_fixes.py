@@ -819,6 +819,7 @@ def test_unapplying_animals_takes_accessions_down_in_order_and_restores(make_use
         ("reports", "0013_merge_0003_report_notices_0012_official_forms"),  # merges the two leaves
         ("reports", "0012_official_forms"),
         ("reports", "0003_report_notices"),
+        ("exports", "0001_initial"),  # the export outbox depends on released versions
         ("reports", "0002_report_rules"),  # Ruled (26): the release reports item
         ("reports", "0001_reports"),
         ("conditions", "0002_cancelled_accessions"),

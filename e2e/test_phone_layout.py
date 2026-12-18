@@ -220,6 +220,9 @@ STAFF = [
     "/lab/announcements/",
     "/lab/announcements/new/",
     "/lab/record-retention/",
+    "/lab/export-outbox/",
+    "/lab/export-outbox/targets/",
+    "/lab/export-outbox/targets/new/",
     "/lab/scheduled-jobs/",
     "/whats-new/",
     "/accounts/password/change/",
@@ -462,6 +465,9 @@ LISTS = [
     "/billing/prices/",
     "/referrals/",
     "/referrals/laboratories/",
+    # Demonstration releases never enter the outbox. test_export_outbox exercises
+    # populated dispatches on its own synthetic laboratory.
+    "/lab/export-outbox/targets/",
     "/clients/",
     "/conditions/",
     "/conditions/list/",

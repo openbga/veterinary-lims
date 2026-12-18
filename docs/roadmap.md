@@ -224,6 +224,7 @@ On the lab side, a supervisor can compare monthly rejection rates and follow a
 | Submission requests from the portal | Clients list animals and specimens, choose tests and panels offered for each species and specimen type and print a requisition. The QR code carries only the request number. Client services compares the original with what arrived, records differences with a reason and opens one accession. Counts on both home pages open the requests waiting for receipt. |
 | Reports in the client portal | The Reports page lists submissions from the client’s organization, restricted to the submitting sites its account can access. Rows show the number, client reference, animals, date received and status. They stack on a phone. During a correction, the latest release stays visible until the amendment is released. Pending work keeps the status Preliminary. A complete report gives the accession status Final, or Amended for a correction. Clients can download the PDF, JSON or results CSV for current and replaced versions. Each download leaves an access record. An additional portal recipient sees only its shared versions. Records outside the account’s access appear missing. |
 | Machine-readable copy of each report version | Staff and authorized clients can download a JSON copy and a results CSV for any released version, including replaced versions. Each file uses the same frozen copy as the PDF. The CSV has one row per reviewed result line. [Report data format](report-data-v1.md) |
+| Export outbox and resend | Administrators can [enable local handoffs](workflows.md#manage-local-report-exports) for future releases. Each enabled target keeps the report JSON and the test and component code maps as they stood at release. Scheduled jobs make the files available for local download and retry failed handoffs. Administrators can check each dispatch and resend the original files with a reason. |
 | Report-ready email notices | Each preliminary, final or amended report records one notice per address for portal accounts with access, including additional recipients, and the submitter’s active Results and reports contacts serving the whole organization or the submitting site. The email gives the laboratory, accession number and a portal link. The submitter’s email can include the client reference. A notice for an additional recipient omits it, even when the address also serves the submitter. For a correction it says the report was amended. The email omits the reason, results, animal and owner names and PDF. Portal accounts can turn notices off in Preferences. The Scheduled jobs page shows failures and lists demonstration notices as Not sent |
 | Client portal home with work and reports | Select either count to see the corresponding submissions. **New reports** counts current versions released in the last 30 days that this account has yet to download in any format, including amendments. **At the laboratory** counts Received, In progress and Preliminary submissions and shows the preliminary count and oldest receipt date. It excludes Cancelled, Final and Amended submissions. An account without access sees a message in place of the counts. The home page omits animal names, owner names and results. |
 | Laboratory supervisor dashboard | Supervisors see the sections they lead, including orders placed outside the catalog's rule. Those who lead none see every section. Check specimens still awaiting a decision since before today and deviations without client consultation. This month's rejection and deviation shares link to Laboratory indicators. |
@@ -339,17 +340,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Port from:** OpenBGA QM LIMS `catalog/evidence.py`.
 - **Leaves out:** validation studies and their statistics.
 
-### Export outbox and resend
-
-- **Delivers:** an export outbox written in the same transaction as a release or amendment, for each
-  export target the administrator sets up. Each entry holds the message kind, target, source version,
-  payload checksum, state, attempts, next attempt and last error class. Entries can be resent with a
-  reason, and an administrators' page shows what was sent and what failed.
-- **Depends on:** Machine-readable copy of each report version; Code maps to external
-  terminologies.
-- **Port from:** the built outbox (`jobs/models.py` `Notice`) for its states; OpenBGA Environmental
-  LIMS `reporting/edd/services.py` for building an export from a frozen copy and mapping tables.
-- **Leaves out:** any particular message format, which comes with its own item.
 
 ### Delimited file channel from the Interface Engine
 

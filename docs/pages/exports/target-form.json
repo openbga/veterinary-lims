@@ -1,0 +1,106 @@
+{
+  "id": "exports-target-form",
+  "routes": [
+    "exports:target-create",
+    "exports:target-edit"
+  ],
+  "title": "New target or Edit",
+  "purpose": "Set up or revise a local export target.",
+  "summary": "Administrators choose a permanent target code and a code system, then decide whether to queue new releases for local handoff.",
+  "tasks": [
+    {
+      "title": "Create a local target",
+      "steps": [
+        "Give a new [[Target code]].",
+        "Enter the [[Code system]] used in Code maps.",
+        "Select [[Enable local handoff]] if you want to queue future releases.",
+        "Select [[Create target]]."
+      ]
+    },
+    {
+      "title": "Pause an existing target",
+      "steps": [
+        "Clear [[Enable local handoff]].",
+        "Enter a [[Reason]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Change the mapping system",
+      "steps": [
+        "Check the name under Code maps.",
+        "Update [[Code system]].",
+        "Enter a [[Reason]].",
+        "Select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Keep addresses, passwords and keys out of all fields. No remote destination is needed.",
+    "New targets start disabled. Enabling one applies only to future releases.",
+    "Saving a change stops earlier waiting dispatches when checked and blocks resends. Receipts stay available."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Target code",
+          "description": "Required when creating a target. Use up to 20 letters A to Z, digits, hyphens or underscores. Start with a letter or digit. Lower case is saved in capitals. Each code must be unique and stays fixed."
+        },
+        {
+          "label": "Code system",
+          "description": "Required. Use up to 120 characters. Suggestions come from Code maps. Letter case and extra spaces do not affect matching. If there is no mapping for a test or component, its entry in the separate file is null."
+        },
+        {
+          "label": "Enable local handoff",
+          "description": "Off by default. When enabled, each new release queues one report file and its code maps for this revision. The scheduled job makes verified files available here to administrators."
+        },
+        {
+          "label": "Reason",
+          "description": "Required for changes. Explain the change without personal details. The reason stays in the target’s history."
+        }
+      ]
+    },
+    {
+      "title": "Actions and warnings",
+      "items": [
+        {
+          "label": "Create target",
+          "description": "Save the initial revision. Correct any errors and try again without retyping the other fields."
+        },
+        {
+          "label": "Save changes",
+          "description": "Change the code system or enabled setting to save a new revision. A change never moves earlier files to the new revision."
+        },
+        {
+          "label": "New revision",
+          "description": "Waiting dispatches from the old revision will stop when checked. Its delivered copies remain available to administrators, but they cannot be resent."
+        },
+        {
+          "label": "Earlier revision",
+          "description": "Another change took effect first. Reopen the target from Targets to review the latest revision."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave the form without saving."
+        },
+        {
+          "label": "Demonstration",
+          "description": "Seeding never queues reports. Records from the demonstration laboratory stay out of the outbox even if someone enables a target."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "exports/urls.py",
+    "exports/views.py",
+    "exports/models.py",
+    "exports/services.py",
+    "exports/forms.py",
+    "exports/selectors.py",
+    "exports/templates/exports/target_form.html",
+    "animals/models.py",
+    "terminology/services.py"
+  ]
+}

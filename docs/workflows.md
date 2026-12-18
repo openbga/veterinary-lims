@@ -112,9 +112,10 @@ fields returned, and read and export every approval and call under
 4. Enter the laboratory's own statement of how long electronic records are kept in **Record
    retention** (edited in the admin console). The statement schedules nothing.
 5. In **Accounts & roles** (the admin console) create the staff accounts and give each its roles.
-6. Run `run_scheduled_jobs` every few minutes from the host's scheduler so notices are retried
-   and kept typing is removed on time ([Scheduled jobs](operations.md#scheduled-jobs)). The
-   **Scheduled jobs** page shows each job's last run.
+6. Run `run_scheduled_jobs` every few minutes from the host's scheduler
+   ([Scheduled jobs](operations.md#scheduled-jobs)). Local report exports need the scheduler
+   for the first handoff, resends and retries. It also retries email notices and removes expired
+   copies of kept typing. The **Scheduled jobs** page shows each job's last run.
 
 ## Client organizations and portal access
 
@@ -1290,6 +1291,31 @@ becomes ready when recorded.
    an empty period, it contains the column headers. The download leaves an audit record.
 
 See the [accounting CSV columns](accounting-csv.md) for import and reconciliation.
+
+## Manage local report exports
+
+Only Administrators can use **Setup → Export outbox**. A local handoff makes files available
+there. It sends no message and gives no evidence that someone outside the laboratory received
+a report.
+
+1. Open **Targets** and choose **New target**. Give it a permanent **Target code** and the
+   **Code system** name used in **Code maps**. Select **Enable local handoff** and then
+   **Create target**. Leave the box clear to save the setup without queuing reports.
+2. Each new release queues one **Report JSON** dispatch per enabled target. Earlier reports
+   stay out of the queue. Demonstration releases never enter it. In **Dispatches**, search by
+   report number or target code and open the dispatch.
+3. When **Hand off report exports** runs in **Scheduled jobs**, a successful dispatch reads
+   **Handed off locally**. Use **Download JSON** for the report and **Download code maps** for
+   the test and component codes as mapped on the release day. Missing mappings are marked
+   explicitly. Both downloads are recorded.
+4. For **Waiting**, check **Next attempt** and **Last error**. Automatic retries end at
+   **Failed** after eight failed attempts. After a failure or handoff, use **Resend export** on
+   the latest dispatch and give a reason. A replaced version is marked. Check its number before
+   confirming. The resend uses the same files, including any missing mappings.
+
+To disable a target or change its code system, open the target, choose **Edit** and give a
+reason. A change starts a new revision. Waiting dispatches for the old revision stop at their
+next check, and the old revision no longer accepts resends. Prior receipts remain available.
 
 ## What a portal account sees
 

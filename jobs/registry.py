@@ -42,6 +42,12 @@ JOBS = (
         "Saves each completed month's laboratory figures and the records behind them once.",
         "indicators.services.close_months",
     ),
+    Job(
+        "dispatch_exports",
+        "Hand off report exports",
+        "Makes queued report files available to administrators here and retries failed attempts.",
+        "exports.outbox.deliver_due",
+    ),
 )
 JOBS_BY_NAME = {job.name: job for job in JOBS}
 

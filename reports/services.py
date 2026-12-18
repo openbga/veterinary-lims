@@ -17,6 +17,8 @@ account, the accession FOR UPDATE, then what belongs to it), never going back up
    and its cancellation (accessions.services) takes this row first, so none runs while a version
    is released, and the release reads every one of them as committed. Two releases of one
    accession take turns here, so its versions are numbered one after the other.
+4. registered release effects (RELEASED), after the version and reported orders are saved. The
+   export outbox holds the target list, then the code map keys in terminology's lock order.
 The laboratory's profile, other organizations, sites, people's names and the
 catalog's wording a version copies are read as committed: each is a copy of what that record said
 when the version was released; their writers lock them before any accession, so locking them here
