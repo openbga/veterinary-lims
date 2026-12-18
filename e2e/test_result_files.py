@@ -22,7 +22,7 @@ def fits(page, view):
 
 def test_import_a_plate_file_onto_the_run(page: Page, sign_in_as, view):
     sign_in_as("technologist")
-    run = Run.objects.get()
+    run = Run.objects.get(test__code="BVDV-PCR")  # the run whose test has the seeded mapping
     order = Position.objects.get(run=run, order__isnull=False).order
     data = (
         b"Well,BVDV,BVDV-NOTE\r\n"
