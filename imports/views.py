@@ -82,7 +82,9 @@ def mapping_list(request):
 
 class TestChoiceForm(StyledForm, django_forms.Form):
     test = django_forms.ModelChoiceField(
-        queryset=Test.objects.filter(is_active=True).order_by("name", "pk"),
+        queryset=Test.objects.filter(is_active=True, current_revision__isnull=False).order_by(
+            "name", "pk"
+        ),
         empty_label="Choose a test",
         help_text="The mapping reads this test's result files.",
     )
@@ -168,7 +170,11 @@ def mapping_detail(request, pk):
 @require_http_methods(["GET", "POST"])
 def mapping_edit(request, pk):
     require_catalog_keeper(request.user)
-    test = get_object_or_404(Test.objects.select_related("current_revision"), pk=_id(pk))
+    test = get_object_or_404(
+        Test.objects.select_related("current_revision"),
+        pk=_id(pk),
+        current_revision__isnull=False,
+    )
     mapping = services.mapping_of(test.pk)
     components = services.mappable_components(test)
     form = MappingForm(

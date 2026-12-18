@@ -83,7 +83,10 @@ def mapping_of(test_id):
 
 
 def mappable_components(test):
-    """The lines of the test's current revision typed by hand: a number, a choice or text."""
+    """The lines of the test's current revision typed by hand: a number, a choice or text. A test
+    with no current revision has none."""
+    if test.current_revision_id is None:
+        return []
     return [c for c in revision_components(test.current_revision) if enterable(c)]
 
 
@@ -145,7 +148,7 @@ def save_mapping(
         if type(test_id) is not int or type(expected_version) is not int:
             raise ValidationError(MAPPING_CHANGED)
         test = Test.objects.select_for_update().filter(pk=test_id).first()
-        if test is None:
+        if test is None or test.current_revision_id is None:
             raise ValidationError(MAPPING_CHANGED)
         before = mapping_of(test.pk)
         if (before.version if before else 0) != expected_version:
@@ -316,14 +319,21 @@ def _plan(run, mapping, table, current):
     if header_index >= len(table.rows):
         return [], [f"The file has no row {mapping.header_row} naming its columns."]
     headers = [cell.strip().casefold() for cell in table.rows[header_index]]
+    errors, repeated = [], set()
 
     def column(name):
         folded = name.casefold()
+        if headers.count(folded) > 1:
+            repeated.add(folded)
+            errors.append(
+                f"Row {mapping.header_row} names the column “{name}” more than once, so it is "
+                "not clear which to read."
+            )
+            return None
         return headers.index(folded) if folded in headers else None
 
-    errors = []
     identifier = column(mapping.identifier_column)
-    if identifier is None:
+    if identifier is None and mapping.identifier_column.casefold() not in repeated:
         errors.append(
             f"Row {mapping.header_row} has no column named “{mapping.identifier_column}”."
         )
@@ -335,13 +345,13 @@ def _plan(run, mapping, table, current):
             (mapping.line_column, line_column),
             (mapping.value_column, value_column),
         ):
-            if index is None:
+            if index is None and name.casefold() not in repeated:
                 errors.append(f"Row {mapping.header_row} has no column named “{name}”.")
         wide = []
     else:
         wide = [(line, column(line.name)) for line in lines]
         wide = [(line, index) for line, index in wide if index is not None]
-        if not wide:
+        if not wide and not repeated:
             errors.append(
                 f"Row {mapping.header_row} names none of the mapping's lines: "
                 + ", ".join(f"“{line.name}”" for line in lines)

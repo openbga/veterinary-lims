@@ -162,3 +162,30 @@ def test_portal_accounts_open_nothing(client, sup, tech, order, plate_run, panel
         reverse("imports:import", args=[plate_run.pk]),
     ):
         assert client.get(url).status_code in (302, 403, 404), url
+
+
+def test_a_file_name_with_surrounding_spaces_imports_at_the_first_attempt(
+    client, sup, tech, order, plate_run, panel
+):
+    mapping_for(sup, panel)
+    client.force_login(tech)
+    url = reverse("imports:import", args=[plate_run.pk])
+    data = csv_bytes(HEADER, ("A1", "31.5", "", "", ""))
+    page = client.post(url, {"file": SimpleUploadedFile(" plate.csv ", data)})
+    form = page.context["form"]
+    response = client.post(url, {name: form.initial[name] for name in ("payload", "name", "token")})
+    assert form.initial["name"] == " plate.csv "
+    assert response.status_code == 302  # the name previewed is the name confirmed
+    assert ResultFile.objects.get().original_name == "plate.csv"
+
+
+def test_a_test_without_a_revision_is_not_offered_for_a_mapping(client, sup, panel):
+    from catalog.models import Test
+
+    # Inserted without a revision, as the catalog's rules still allow (never set back to none).
+    draft = Test.objects.create(code="DRAFT", name="Synthetic draft panel", section=panel.section)
+    client.force_login(sup)
+    page = client.get(reverse("imports:mapping-new"))
+    offered = [test.pk for test in page.context["form"].fields["test"].queryset]
+    assert panel.pk in offered and draft.pk not in offered
+    assert client.get(reverse("imports:mapping-edit", args=[draft.pk])).status_code == 404

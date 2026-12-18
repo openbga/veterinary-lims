@@ -1,5 +1,6 @@
 """Database rules installed by imports.0001: nothing is changed or deleted; a mapping's line is
-one of its test's, and a value imported names the result revision of its own order and line."""
+one of its test's, a file is read with a mapping of its run's test, and a value imported is for an
+order on that run and names the result revision of its own order and line."""
 
 CREATE = """
 CREATE FUNCTION imports_append_only() RETURNS trigger AS $$
@@ -16,7 +17,22 @@ BEGIN
             RAISE EXCEPTION 'A mapping reads only the lines of its own test.'
                 USING ERRCODE = 'check_violation';
         END IF;
+    ELSIF TG_TABLE_NAME = 'imports_resultfile' THEN
+        IF NOT EXISTS (
+            SELECT FROM imports_mapping m JOIN runs_run r ON r.test_id = m.test_id
+            WHERE m.id = NEW.mapping_id AND r.id = NEW.run_id
+        ) THEN
+            RAISE EXCEPTION 'A file is read with a mapping of its run''s test.'
+                USING ERRCODE = 'check_violation';
+        END IF;
     ELSIF TG_TABLE_NAME = 'imports_importedvalue' THEN
+        IF NOT EXISTS (
+            SELECT FROM imports_resultfile f JOIN runs_position p ON p.run_id = f.run_id
+            WHERE f.id = NEW.file_id AND p.order_id = NEW.order_id AND p.removed_at IS NULL
+        ) THEN
+            RAISE EXCEPTION 'An imported value is for an order on its file''s run.'
+                USING ERRCODE = 'check_violation';
+        END IF;
         IF NOT EXISTS (
             SELECT FROM results_resultrevision v JOIN results_result r ON r.id = v.result_id
             WHERE v.id = NEW.revision_id AND r.order_id = NEW.order_id

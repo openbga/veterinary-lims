@@ -28,8 +28,10 @@ MAX_BYTES = 1024 * 1024
 MAX_ROWS = 5_000
 MAX_COLUMNS = 256
 MAX_CELL = 2_000
+MAX_TEXT = 2 * 1024 * 1024  # characters in all cells together, however the cells were written
+MAX_EXPONENT = 100  # a stored number's power of ten, either way: 1E-100 is written out in full
 MAX_PARTS = 200
-MAX_EXPANDED = 4 * 1024 * 1024  # all parts, uncompressed: ElementTree holds a whole part
+MAX_EXPANDED = 4 * 1024 * 1024  # all parts, uncompressed; a part is parsed as a stream
 
 SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
@@ -42,6 +44,8 @@ TOO_LARGE = f"Choose a file of at most {MAX_BYTES // 1024} KiB."
 TOO_MANY_ROWS = f"The file has more than {MAX_ROWS:,} rows. Split it and import each part."
 TOO_MANY_COLUMNS = f"The file has more than {MAX_COLUMNS} columns."
 CELL_TOO_LONG = f"A cell holds more than {MAX_CELL:,} characters."
+TOO_MUCH_TEXT = f"The file's cells hold more than {MAX_TEXT // (1024 * 1024)} million characters."
+NUMBER_OUT_OF_RANGE = "The workbook stores a number too large or too small to write out."
 NOT_UTF8 = "Save the file as UTF-8 text, or as an Excel workbook (XLSX)."
 NOT_XLSX = "This is not an Excel workbook (XLSX), or it is damaged or protected."
 EMPTY = "The file is empty."
@@ -51,6 +55,7 @@ EMPTY = "The file is empty."
 class Table:
     kind: str
     rows: list = field(default_factory=list)  # each a list of cell text; row 1 is rows[0]
+    characters: int = 0  # in all cells read so far
     numbers: set = field(default_factory=set)  # (row, column) of cells a workbook stores as numbers
     errors: set = field(default_factory=set)  # (row, column) of a workbook's error cells (#DIV/0!)
 
@@ -68,13 +73,17 @@ def read(data, *, name, delimiter):
     return _text(data, delimiter)
 
 
-def _check_row(cells, rows):
-    if len(rows) >= MAX_ROWS:
+def _add_row(table, cells):
+    if len(table.rows) >= MAX_ROWS:
         raise ValidationError(TOO_MANY_ROWS)
     if len(cells) > MAX_COLUMNS:
         raise ValidationError(TOO_MANY_COLUMNS)
     if any(len(cell) > MAX_CELL for cell in cells):
         raise ValidationError(CELL_TOO_LONG)
+    table.characters += sum(len(cell) for cell in cells)
+    if table.characters > MAX_TEXT:
+        raise ValidationError(TOO_MUCH_TEXT)
+    table.rows.append(cells)
 
 
 def _text(data, delimiter):
@@ -87,8 +96,7 @@ def _text(data, delimiter):
     table = Table(FileKind.TEXT)
     try:
         for cells in csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True):
-            _check_row(cells, table.rows)
-            table.rows.append(cells)
+            _add_row(table, cells)
     except csv.Error:
         raise ValidationError(
             "A quoted cell is not closed, or a quote is misplaced. Check the file's quoting."
@@ -98,7 +106,7 @@ def _text(data, delimiter):
     return table
 
 
-def _part(package, name):
+def _raw(package, name):
     try:
         info = package.getinfo(name)
     except KeyError:
@@ -112,8 +120,40 @@ def _part(package, name):
         raise ValidationError(NOT_XLSX)
     try:
         raw.decode("utf-8")
-        return ElementTree.fromstring(raw)
-    except UnicodeDecodeError, ElementTree.ParseError:
+    except UnicodeDecodeError:
+        raise ValidationError(NOT_XLSX) from None
+    return raw
+
+
+def _part(package, name):
+    """A small part (the workbook and its relationships), parsed whole."""
+    try:
+        return ElementTree.fromstring(_raw(package, name))
+    except ElementTree.ParseError:
+        raise ValidationError(NOT_XLSX) from None
+
+
+def _stream(package, name, keep, handle):
+    """Parse a part as a stream: `handle` gets each element whose tag is `keep` once it ends,
+    and every element is dropped once it has ended outside a kept one, so a part of many small
+    elements never sits whole in memory."""
+    stack = []
+    try:
+        for event, element in ElementTree.iterparse(
+            io.BytesIO(_raw(package, name)), events=("start", "end")
+        ):
+            if event == "start":
+                stack.append(element)
+                continue
+            stack.pop()
+            inside = any(open_.tag == keep for open_ in stack)
+            if element.tag == keep:
+                handle(element)
+            elif inside:
+                continue
+            if stack:
+                stack[-1].remove(element)
+    except ElementTree.ParseError:
         raise ValidationError(NOT_XLSX) from None
 
 
@@ -138,10 +178,15 @@ def _first_sheet(package):
 
 
 def _strings(package):
-    if "xl/sharedStrings.xml" not in package.namelist():
-        return []
-    root = _part(package, "xl/sharedStrings.xml")
-    return [_inline(item) for item in root.findall(f"{{{SHEET_NS}}}si")]
+    strings = []
+    if "xl/sharedStrings.xml" in package.namelist():
+        _stream(
+            package,
+            "xl/sharedStrings.xml",
+            f"{{{SHEET_NS}}}si",
+            lambda item: strings.append(_inline(item)),
+        )
+    return strings
 
 
 def _inline(element):
@@ -172,9 +217,93 @@ def _plain(text):
         number = Decimal(text)
     except InvalidOperation:
         return text
-    if abs(number.adjusted()) > MAX_CELL:
-        raise ValidationError(CELL_TOO_LONG)
+    if abs(number.adjusted()) > MAX_EXPONENT:
+        raise ValidationError(NUMBER_OUT_OF_RANGE)
     return format(number, "f")
+
+
+def _cell_text(cell, strings):
+    """The text of a cell element and the kind the workbook gave it."""
+    kind = cell.get("t", "n")
+    value = cell.find(f"{{{SHEET_NS}}}v")
+    raw = "" if value is None or value.text is None else value.text
+    if kind == "s":
+        try:
+            return strings[int(raw)], kind
+        except ValueError, IndexError:
+            raise ValidationError(NOT_XLSX) from None
+    if kind == "inlineStr":
+        inline = cell.find(f"{{{SHEET_NS}}}is")
+        return ("" if inline is None else _inline(inline)), kind
+    if kind == "b":
+        return {"1": "TRUE", "0": "FALSE"}.get(raw, raw), kind
+    if kind == "n":
+        return _plain(raw), kind
+    return raw, kind  # str (a formula's text), e (an error) and d (a date as text)
+
+
+def _row_index(row, table):
+    number = row.get("r")
+    if number and number.isdecimal():
+        # A spreadsheet has at most seven digits of rows; a longer number is not one.
+        index = int(number) if len(number) <= 7 else MAX_ROWS + 1
+    else:
+        index = len(table.rows) + 1
+    if index > MAX_ROWS or index <= len(table.rows):
+        raise ValidationError(TOO_MANY_ROWS if index > MAX_ROWS else NOT_XLSX)
+    return index
+
+
+def _sheet(package, name, strings):
+    """The first worksheet's rows, read as a stream: each cell is read when it ends and then
+    dropped, so neither the part nor a row of many cells is held as elements."""
+    table = Table(FileKind.XLSX)
+    sheet_data, row_tag, cell_tag = (f"{{{SHEET_NS}}}{tag}" for tag in ("sheetData", "row", "c"))
+    stack, found, index, cells = [], False, 0, None
+    try:
+        for event, element in ElementTree.iterparse(
+            io.BytesIO(_raw(package, name)), events=("start", "end")
+        ):
+            parent = stack[-1] if stack else None
+            if event == "start":
+                if element.tag == sheet_data:
+                    found = True
+                elif element.tag == row_tag and parent is not None and parent.tag == sheet_data:
+                    index = _row_index(element, table)
+                    while len(table.rows) < index - 1:
+                        table.rows.append([])
+                    cells = []
+                stack.append(element)
+                continue
+            stack.pop()
+            parent = stack[-1] if stack else None
+            if element.tag == cell_tag and cells is not None and parent.tag == row_tag:
+                match = _CELL.fullmatch(element.get("r", ""))
+                column = _column(match.group(1)) if match else len(cells) + 1
+                if column > MAX_COLUMNS:
+                    raise ValidationError(TOO_MANY_COLUMNS)
+                if column <= len(cells):
+                    raise ValidationError(NOT_XLSX)
+                while len(cells) < column - 1:
+                    cells.append("")
+                text, kind = _cell_text(element, strings)
+                if kind == "n" and text:
+                    table.numbers.add((index, column))
+                elif kind == "e" and text:
+                    table.errors.add((index, column))
+                cells.append(text)
+            elif element.tag == row_tag and cells is not None and parent.tag == sheet_data:
+                _add_row(table, cells)
+                cells = None
+            elif any(open_.tag == cell_tag for open_ in stack):
+                continue  # a cell's own value, read when the cell ends
+            if parent is not None:
+                parent.remove(element)
+    except ElementTree.ParseError:
+        raise ValidationError(NOT_XLSX) from None
+    if not found:
+        raise ValidationError(EMPTY)
+    return table
 
 
 def _workbook(data):
@@ -190,56 +319,11 @@ def _workbook(data):
             if any(info.filename.lower().endswith("vbaproject.bin") for info in infos):
                 raise ValidationError("Save the workbook without macros, as XLSX.")
             strings = _strings(package)
-            sheet = _part(package, _first_sheet(package))
+            table = _sheet(package, _first_sheet(package), strings)
     except ValidationError:
         raise
     except zipfile.BadZipFile, OSError, ValueError, EOFError, NotImplementedError:
         raise ValidationError(NOT_XLSX) from None
-    table = Table(FileKind.XLSX)
-    data_element = sheet.find(f"{{{SHEET_NS}}}sheetData")
-    if data_element is None:
-        raise ValidationError(EMPTY)
-    for row in data_element.findall(f"{{{SHEET_NS}}}row"):
-        number = row.get("r")
-        index = int(number) if number and number.isdecimal() else len(table.rows) + 1
-        if index > MAX_ROWS or index <= len(table.rows):
-            raise ValidationError(TOO_MANY_ROWS if index > MAX_ROWS else NOT_XLSX)
-        while len(table.rows) < index - 1:
-            table.rows.append([])
-        cells = []
-        for cell in row.findall(f"{{{SHEET_NS}}}c"):
-            match = _CELL.fullmatch(cell.get("r", ""))
-            column = _column(match.group(1)) if match else len(cells) + 1
-            if column > MAX_COLUMNS:
-                raise ValidationError(TOO_MANY_COLUMNS)
-            if column <= len(cells):
-                raise ValidationError(NOT_XLSX)
-            while len(cells) < column - 1:
-                cells.append("")
-            kind = cell.get("t", "n")
-            value = cell.find(f"{{{SHEET_NS}}}v")
-            raw = "" if value is None or value.text is None else value.text
-            if kind == "s":
-                try:
-                    text = strings[int(raw)]
-                except ValueError, IndexError:
-                    raise ValidationError(NOT_XLSX) from None
-            elif kind == "inlineStr":
-                inline = cell.find(f"{{{SHEET_NS}}}is")
-                text = "" if inline is None else _inline(inline)
-            elif kind == "b":
-                text = {"1": "TRUE", "0": "FALSE"}.get(raw, raw)
-            elif kind == "n":
-                text = _plain(raw)
-                if text:
-                    table.numbers.add((index, column))
-            else:  # str (a formula's text), e (an error) and d (a date as text)
-                text = raw
-                if kind == "e" and text:
-                    table.errors.add((index, column))
-            cells.append(text)
-        _check_row(cells, table.rows)
-        table.rows.append(cells)
     if not table.rows:
         raise ValidationError(EMPTY)
     return table

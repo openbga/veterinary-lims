@@ -169,7 +169,8 @@ class UploadForm(StyledForm, forms.Form):
 
 class ConfirmForm(StyledForm, forms.Form):
     payload = forms.CharField(widget=forms.HiddenInput, max_length=4 * ((MAX_BYTES + 2) // 3))
-    name = forms.CharField(widget=forms.HiddenInput, max_length=400)
+    # Not stripped: the preview binds the name exactly as uploaded, spaces included.
+    name = forms.CharField(widget=forms.HiddenInput, max_length=400, strip=False)
     token = forms.CharField(widget=forms.HiddenInput, max_length=1024)
 
     def clean_payload(self):

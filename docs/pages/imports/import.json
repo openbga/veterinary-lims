@@ -33,7 +33,7 @@
       "items": [
         {
           "label": "Result file",
-          "description": "Delimited text in UTF-8 (a byte order mark is ignored) or an Excel workbook (XLSX, first sheet), up to 1024 KiB and 5,000 rows of at most 256 columns. A workbook's formulas are not worked out: their last saved values are read."
+          "description": "Delimited text in UTF-8 (a byte order mark is ignored) or an Excel workbook (XLSX, first sheet), up to 1024 KiB and 5,000 rows of at most 256 columns, holding at most 2 million characters in all. A workbook's formulas are not worked out: their last saved values are read. A workbook number is written out in full; one beyond 100 powers of ten either way is refused."
         },
         {
           "label": "Mapping version",
@@ -50,7 +50,7 @@
       "items": [
         {
           "label": "Ready to import, File refused, Nothing to import",
-          "description": "How many values will be set and rows refused; or why the file as a whole cannot be read, such as a missing column; or that no row sets a value."
+          "description": "How many values will be set and rows refused; or why the file as a whole cannot be read, such as a missing column or a column named twice in the header row; or that no row sets a value."
         },
         {
           "label": "SHA-256",

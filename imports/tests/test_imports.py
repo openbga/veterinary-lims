@@ -27,7 +27,9 @@ from imports.services import (
     STALE,
     UNCHANGED,
     import_file,
+    mappable_components,
     preview,
+    save_mapping,
 )
 from results.models import Result
 from results.tests.conftest import enter
@@ -506,7 +508,74 @@ def test_a_huge_exponent_is_refused_before_it_is_written_out():
     data = workbook([("Well", "Albumin"), ("A1", "1E+999999999")], numbers={(2, 2)})
     with pytest.raises(ValidationError) as refused:
         reading.read(data, name="plate.xlsx", delimiter=",")
-    assert refused.value.messages == [reading.CELL_TOO_LONG]
+    assert refused.value.messages == [reading.NUMBER_OUT_OF_RANGE]
+
+
+def test_an_exponent_is_written_out_up_to_the_limit_and_refused_past_it():
+    limit = reading.MAX_EXPONENT
+    data = workbook([("Well", "Albumin"), ("A1", f"1E-{limit}")], numbers={(2, 2)})
+    assert (
+        reading.read(data, name="plate.xlsx", delimiter=",").rows[1][1] == f"{10**-limit:.{limit}f}"
+    )
+    data = workbook([("Well", "Albumin"), ("A1", f"1E-{limit + 1}")], numbers={(2, 2)})
+    with pytest.raises(ValidationError) as refused:
+        reading.read(data, name="plate.xlsx", delimiter=",")
+    assert refused.value.messages == [reading.NUMBER_OUT_OF_RANGE]
+
+
+def _sheet(rows_xml):
+    ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    return (
+        f'<?xml version="1.0"?><worksheet xmlns="{ns}">'
+        f"<sheetData>{rows_xml}</sheetData></worksheet>"
+    )
+
+
+def test_small_numbers_written_out_cannot_exceed_the_text_limit():
+    # Each cell is short in the file but about a hundred characters written out.
+    cells = "".join(f'<c r="{chr(65 + c)}{{r}}"><v>1E-99</v></c>' for c in range(20))
+    rows = "".join(f'<row r="{r}">{cells.format(r=r)}</row>' for r in range(1, 1500))
+    data = workbook([], extra_parts={"xl/worksheets/sheet1.xml": _sheet(rows)})
+    assert len(data) < reading.MAX_BYTES
+    with pytest.raises(ValidationError) as refused:
+        reading.read(data, name="plate.xlsx", delimiter=",")
+    assert refused.value.messages == [reading.TOO_MUCH_TEXT]
+
+
+def test_a_long_shared_string_repeated_cannot_exceed_the_text_limit():
+    cells = "".join(f'<c r="{chr(65 + c)}{{r}}" t="s"><v>0</v></c>' for c in range(20))
+    rows = "".join(f'<row r="{r}">{cells.format(r=r)}</row>' for r in range(1, 100))
+    data = workbook(
+        [("x" * reading.MAX_CELL,)], extra_parts={"xl/worksheets/sheet1.xml": _sheet(rows)}
+    )
+    with pytest.raises(ValidationError) as refused:
+        reading.read(data, name="plate.xlsx", delimiter=",")
+    assert refused.value.messages == [reading.TOO_MUCH_TEXT]
+
+
+def test_a_worksheet_of_many_small_elements_is_read_as_a_stream():
+    import tracemalloc
+
+    first = '<row r="1"><c r="A1" t="inlineStr"><is><t>Well</t></is></c></row>'
+    sheet = _sheet(first + "<x/>" * 900_000)
+    data = workbook([], extra_parts={"xl/worksheets/sheet1.xml": sheet})
+    assert len(sheet) < reading.MAX_EXPANDED and len(data) < reading.MAX_BYTES
+    tracemalloc.start()
+    try:
+        table = reading.read(data, name="plate.xlsx", delimiter=",")
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
+    assert table.rows == [["Well"]]
+    assert peak < 32 * 1024 * 1024  # parsed whole, the elements take well over 100 MB
+
+
+def test_a_row_number_too_long_to_be_a_row_is_refused():
+    rows = f'<row r="{"1" * 5000}"><c r="A1"><v>1</v></c></row>'
+    data = workbook([], extra_parts={"xl/worksheets/sheet1.xml": _sheet(rows)})
+    with pytest.raises(ValidationError) as refused:
+        reading.read(data, name="plate.xlsx", delimiter=",")
+    assert refused.value.messages == [reading.TOO_MANY_ROWS]
 
 
 def test_a_workbook_part_in_another_encoding_is_refused():
@@ -529,6 +598,62 @@ def test_the_import_keeps_the_name_previewed(sup, tech, order, plate_run, panel)
         )
     assert refused.value.messages == [STALE]
     assert not ResultFile.objects.exists()
+
+
+def test_a_column_named_twice_is_refused_rather_than_guessed(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    data = csv_bytes(("Well", "Albumin", "Albumin", "Glucose"), ("A1", "31.5", "29.0", "5.25"))
+    outcome = preview(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv")
+    assert not outcome.token and not outcome.rows
+    assert outcome.file_errors == [
+        "Row 1 names the column “Albumin” more than once, so it is not clear which to read."
+    ]
+
+
+def test_a_mapping_cannot_be_saved_for_a_test_without_a_revision(sup, panel):
+    from catalog.models import Test
+
+    # Inserted without a revision, as the catalog's rules still allow (never set back to none).
+    draft = Test.objects.create(code="DRAFT", name="Synthetic draft panel", section=panel.section)
+    assert draft.current_revision_id is None
+    assert mappable_components(draft) == []
+    with pytest.raises(ValidationError) as refused:
+        save_mapping(
+            actor=sup,
+            test_id=draft.pk,
+            expected_version=0,
+            separator=Separator.COMMA,
+            decimal_mark=DecimalMark.POINT,
+            header_row=1,
+            identifier_column="Well",
+            identifies=Identifies.PLACE,
+            shape=Shape.WIDE,
+            lines={},
+        )
+    assert refused.value.messages == [MAPPING_CHANGED]
+
+
+def test_a_file_reads_with_its_run_test_and_values_are_for_orders_on_the_run(
+    sup, tech, order, plate_run, panel, chem, more_orders
+):
+    mapping_for(sup, panel)
+    _, result_file = imported(tech, plate_run, csv_bytes(HEADER, ("A1", "31.5", "", "", "")))
+    value = ImportedValue.objects.get()
+    elsewhere = more_orders(1)[0]  # placed after the run was set up, so not on it
+    enter(tech, elsewhere, {"ALB": "30"})
+    revision = Result.objects.get(order=elsewhere, component__code="ALB").revisions.get()
+    with pytest.raises((IntegrityError, InternalError)), transaction.atomic():
+        ImportedValue.objects.create(
+            file=result_file, row=9, order=elsewhere, component=value.component, revision=revision
+        )
+    other_test_run = new_run(tech, chem, gather=False)
+    copied = {
+        field.attname: getattr(result_file, field.attname)
+        for field in ResultFile._meta.concrete_fields
+        if field.name not in ("id", "run")
+    }
+    with pytest.raises((IntegrityError, InternalError)), transaction.atomic():
+        ResultFile.objects.create(**copied, run=other_test_run)
 
 
 def test_records_and_their_history_cannot_be_unapplied(sup, panel):
