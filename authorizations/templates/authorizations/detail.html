@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+An immutable authorization or certification. detail provides record, person and scope labels,
+the register's list_url, and history in date order, including a reason for every withdrawal.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs section="Staff authorizations" section_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% status label=record.state tone="neutral" plain=True %}</li>
+  {% if record.ending %}<li>{% status label="Ending soon" tone="warning" plain=True %}</li>{% endif %}
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if not record.withdrawal %}<a class="btn btn-outline-danger" href="{% url 'authorizations:withdraw' record.pk %}">Withdraw authorization</a>{% endif %}{% endblock %}
+{% block content %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Authorization" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Staff member" value=person %}
+      {% fact label="Work" value=record.get_action_display %}
+      {% fact label="Scope" value=scope %}
+      {% fact label="First day" %}<time datetime="{{ record.starts_on|date:'Y-m-d' }}">{{ record.starts_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% fact label="Last day" empty="No end" %}{% if record.ends_on %}<time datetime="{{ record.ends_on|date:'Y-m-d' }}">{{ record.ends_on|date:"Y-m-d" }}</time>{% endif %}{% endfact %}
+      {% fact label="Evidence reference" value=record.reference %}
+    </dl>
+    {% include "authorizations/_prerequisites.html" with record=record only %}
+    <p class="vr-muted">Status follows the dates and any withdrawal. Access also depends on the person's current role, review capability for review and certification for official tests.</p>
+  {% endpanel %}
+  {% endfill %}
+  {% history_panel events=history empty_title="No history" empty_body="The grant and any withdrawal appear here." %}
+    {% for item in history %}{% history_item title=item.title at=item.event.recorded_at actor=item.event.recorded_by reason=item.event.reason changes=None by=None detail=None extra=None %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

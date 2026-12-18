@@ -1,0 +1,106 @@
+{
+  "id": "authorizations-grant",
+  "routes": [
+    "authorizations:grant"
+  ],
+  "title": "New authorization",
+  "purpose": "Record one staff authorization or one proficiency certification.",
+  "summary": "Record who may enter or review results for one section or test. For official orders, also record the person's certification for the test.",
+  "tasks": [
+    {
+      "title": "Record a personal grant",
+      "steps": [
+        "Choose the [[Staff member]] and [[Work]].",
+        "Choose one [[Section]] or one [[Test]].",
+        "Enter the [[First day]], any [[Last day]] and the [[Evidence reference]].",
+        "Confirm your identity if asked, then select [[Save authorization]]."
+      ]
+    },
+    {
+      "title": "Record an official test certification",
+      "steps": [
+        "Choose the person and [[Proficiency certification]] under [[Work]].",
+        "Select the official [[Test]]. Leave [[Section]] empty.",
+        "Fill in both dates and the [[Evidence reference]].",
+        "Select [[Save authorization]]."
+      ]
+    },
+    {
+      "title": "Record a renewal",
+      "steps": [
+        "Check the earlier record in [[Staff authorizations]].",
+        "Use a [[First day]] after the earlier record's last day for the same person, work and scope."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A review grant needs a staff role and the capability Can review and release results. A reviewer cannot review results they entered or changed.",
+    "Entry grants need the Technologist, Pathologist, Laboratory supervisor or Administrator role.",
+    "A section grant follows the section on the order. A test grant follows the test even if its section changes.",
+    "A certification gives no access on its own. You also need a grant for the work."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Staff member",
+          "description": "Required. Search active staff by name or username. Access also depends on the role and, for review, the explicit capability at the time of the decision."
+        },
+        {
+          "label": "Work",
+          "description": "Required. Enter results covers values, comments and completion. Review results covers acceptance and return. Enter and review requires both sets of permissions. Someone who only marks a fully entered order complete can review it if they never entered or changed a value. Proficiency certification applies to one official test."
+        },
+        {
+          "label": "Section",
+          "description": "Choose a section for a section-wide grant. Leave Test blank. Retired sections remain available for orders placed before retirement."
+        },
+        {
+          "label": "Test",
+          "description": "Search by code or name for a grant on just that test. Leave Section blank. Certification requires a test that has had an official version. Retired tests remain available for outstanding orders."
+        },
+        {
+          "label": "First day",
+          "description": "Required. Defaults to today in the laboratory's time zone. A later date schedules a grant."
+        },
+        {
+          "label": "Last day",
+          "description": "Optional for a grant and required for a certification. Choose the first day or a later day. This date counts in full. Leave blank for no end."
+        },
+        {
+          "label": "Evidence reference",
+          "description": "Required, up to 200 characters. Give a record number or other reference the laboratory can find again. Keep personal details out."
+        },
+        {
+          "label": "Confirm it is you",
+          "description": "If prompted, enter Your password and any Authenticator or recovery code requested. If confirmation has expired, provide it again. Passwords and codes must be retyped after an error."
+        },
+        {
+          "label": "Save authorization",
+          "description": "Records who made the grant and when, then opens the record. If the person lacks the prerequisites or a record overlaps the same work and scope, check the dates and earlier records. Correct an error with a withdrawal and a new record."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to Staff authorizations without saving."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Only Laboratory supervisors and Administrators may open this page. Portal accounts and other staff cannot see these records."
+      ]
+    }
+  ],
+  "sources": [
+    "authorizations/views.py",
+    "authorizations/forms.py",
+    "authorizations/models.py",
+    "authorizations/services.py",
+    "authorizations/permissions.py",
+    "authorizations/templates/authorizations/form.html",
+    "authorizations/lookups.py",
+    "results/selectors.py",
+    "accounts/confirmation.py"
+  ]
+}

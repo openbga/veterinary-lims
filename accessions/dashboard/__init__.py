@@ -171,7 +171,7 @@ register(
         label="Open orders by section",
         definition="Each section's open orders (ordered or in progress, on accessions that are not "
         "cancelled), as its worklist shows them, with the STAT part and the oldest order's days "
-        "since receipt.",
+        "since receipt. Sections with orders you can enter come first.",
         group="now",
         roles=BENCH,
         query=Readers(roles=ROLES),  # every staff role reads the worklists

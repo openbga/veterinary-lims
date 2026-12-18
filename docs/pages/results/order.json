@@ -199,8 +199,12 @@
       "title": "Actions",
       "items": [
         {
+          "label": "Authorization required",
+          "description": "Ask a supervisor to check your personal grant for the test or its section when ordered. For an official test, they must also check your proficiency certification for the test. The dates include the last day."
+        },
+        {
           "label": "Enter results",
-          "description": "Opens the entry form. Shown to technologists, pathologists and supervisors while the order, its accession and its specimen take results."
+          "description": "Opens the entry form. Shown to authorized technologists, pathologists, supervisors and administrators while the order, its accession and its specimen take results."
         },
         {
           "label": "Write a comment, Change the comment",
@@ -208,11 +212,11 @@
         },
         {
           "label": "Mark complete",
-          "description": "Available on an order in progress with a value or reason on every line. An amendment needs a corrected or reassessed result or a change to the printed pictures or captions."
+          "description": "Available to those authorized to enter results on an order in progress with a value or reason on every line. An amendment needs a corrected or reassessed result or a change to the printed pictures or captions."
         },
         {
           "label": "Review results",
-          "description": "Opens the review page for a complete order. A staff member with Can review and release results can review only if they never entered or changed a value or image on this order. A hold also hides this action. Entry and corrections remain available under the usual rules."
+          "description": "Opens the review page for a complete order. A staff member with Can review and release results and a current review grant can review only if they never entered or changed a value or image on this order. A hold also hides this action. Entry and corrections remain available under the usual rules."
         },
         {
           "label": "Call log",
@@ -233,7 +237,7 @@
       "items": [
         {
           "label": "Add file",
-          "description": "Technologists, pathologists, supervisors and administrators can attach one inspected file at a time before review. Up to 20 current files per order. A change on a complete or reopened order needs a reason."
+          "description": "Technologists, pathologists, supervisors and administrators with a current entry grant can attach one inspected file at a time before review. Up to 20 current files per order. A change on a complete or reopened order needs a reason."
         },
         {
           "label": "Print in report",
@@ -245,11 +249,11 @@
         },
         {
           "label": "Edit image",
-          "description": "Change the caption or print choice with a reason. Earlier wording, choices and authors stay in History. Images and other files are locked after review or cancellation. To correct a released image, ask a supervisor to open an amendment on this order."
+          "description": "Change the caption or print choice with a reason. Shown to those authorized to enter results on this order. Earlier wording, choices and authors stay in History. Images and other files are locked after review or cancellation. To correct a released image, ask a supervisor to open an amendment on this order."
         },
         {
           "label": "Withdraw file",
-          "description": "Supervisors and administrators can withdraw a file with a reason. The image leaves the report selection and preview. Only these roles can download a withdrawn original. Earlier reports stay unchanged."
+          "description": "Supervisors and administrators with a current entry grant for this order can withdraw a file with a reason. The image leaves the report selection and preview. Only these roles can download a withdrawn original. Earlier reports stay unchanged."
         }
       ]
     },
@@ -263,7 +267,7 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "Every staff role reads this page. Technologists, pathologists and supervisors (and administrators) enter results. Portal accounts and accounts without a laboratory role are refused."
+        "Every staff role reads this page. Technologists, pathologists, supervisors and administrators need a current entry grant for values, comments, images and files, and completion. Official tests also require current certification for both entry and review. Portal accounts and accounts without a laboratory role are refused."
       ]
     },
     {
@@ -326,6 +330,7 @@
     "referrals/templates/referrals/_source.html",
     "accessions/templates/accessions/_pool_members.html",
     "accessions/pool_selectors.py",
+    "authorizations/permissions.py",
     "holds/rules.py"
   ]
 }

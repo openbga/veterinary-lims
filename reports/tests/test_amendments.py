@@ -25,7 +25,7 @@ from reports.tests.test_database import next_row, refused, row_of
 from results.models import Result, ResultRevision
 from results.review_selectors import returned_orders, review_queue, reviewed_by
 from results.selectors import entry_progress, order_history
-from results.tests.conftest import FULL_PANEL, complete, enter, grant_review, review, write_comment
+from results.tests.conftest import FULL_PANEL, complete, enter, review, write_comment
 from results.tests.test_verify_interval_upgrade import study
 
 REASON = "The submitted worksheet was transcribed incorrectly."
@@ -52,7 +52,7 @@ def amend(supervisor, accession, *lines, **kwargs):
 
 
 def test_reopen_correct_return_review_and_amend_again(
-    original, accession, reviewed_order, releaser, tech, sup, reviewer, cs
+    original, accession, reviewed_order, releaser, tech, sup, reviewer, cs, authorize_review
 ):
     order = reviewed_order
     original_bytes = row_of(original)
@@ -79,11 +79,12 @@ def test_reopen_correct_return_review_and_amend_again(
     with pytest.raises(ValidationError):
         release(releaser, accession, shown=before)
     assert old.revisions.count() == other.revisions.count() == 1
-    enter(grant_review(sup), order, {"ALB": "32.0"}, reason="Transposition")
+    # Both authors hold a review grant too, so only independence refuses their review below.
+    enter(authorize_review(sup), order, {"ALB": "32.0"}, reason="Transposition")
     assert entry_progress(OrderedTest.objects.all()).get().is_ready
     complete(tech, order)
     assert not review_queue(sup, mine=True).exists()
-    assert not review_queue(grant_review(tech), mine=True).exists()
+    assert not review_queue(authorize_review(tech), mine=True).exists()
     for author in (sup, tech):
         with pytest.raises(ValidationError, match="someone else"):
             review(author, order)
@@ -269,7 +270,7 @@ def test_printed_precision_is_not_a_correction_on_its_own(
 
 
 def test_rejudgement_of_selected_numeric_lines(
-    original, accession, reviewed_order, releaser, sup, tech
+    original, accession, reviewed_order, releaser, sup, tech, authorize_review
 ):
     subject = accession.subjects.get()
     codes = ["ALB", "GLU", "RATIO"]
@@ -282,7 +283,7 @@ def test_rejudgement_of_selected_numeric_lines(
             amend(sup, accession, numbers[0], **edit)
         assert not Amendment.objects.exists()
     assert Subject.objects.get(pk=subject.pk).sex == subject.sex
-    grant_review(sup)
+    authorize_review(sup)  # a review grant too: only authorship refuses the review below
     instruction = amend(
         sup,
         accession,

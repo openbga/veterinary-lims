@@ -60,6 +60,7 @@ from accessions.order_models import OrderedTest, OrderStatus
 from accessions.orders import follow_orders
 from accessions.specimen_models import Specimen
 from accounts.acting import holding
+from authorizations.permissions import require_evidence
 from catalog.models import ChoiceValue, Component, ResultKind, Unit
 from catalog.revisions import revision_components
 from core.audit import record_event
@@ -517,6 +518,7 @@ def _write_lines(
     choices,
     *,
     actor,
+    authorization,
     at,
     reason,
     demo,
@@ -564,6 +566,7 @@ def _write_lines(
             original,
             values,
             actor=actor,
+            authorization=authorization,
             at=at,
             reason=reason,
             private_reason=private_reason,
@@ -593,6 +596,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         current = _held(current)
         _require_read_committed()
         order, components, given_lines, saved = _locked_lines(order_id, given, errors)
+        authorization = require_evidence(current, order, "entry")
         if order.revision != expected_revision:
             _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
         references, by_line = findings.held_references(order, given_lines, given, errors)
@@ -667,6 +671,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
             reason=reason,
             demo=demo,
             references=references,
+            authorization=authorization,
         )
         if order.status == OrderStatus.ORDERED:
             _move_status(
@@ -674,6 +679,7 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
                 OrderStatus.IN_PROGRESS,
                 actor=current,
                 action="orderedtest.results_started",
+                more=authorization,
                 cause=f"Results entered for {order.test_code} on {order.specimen.code}",
             )
         else:
@@ -870,6 +876,7 @@ def compare_claims(*, actor, order_id, expected_revision, lines, shown):
         _held(current)
         _require_read_committed()
         order, components, given_lines, saved = _locked_lines(order_id, given, errors)
+        require_evidence(current, order, "entry")
         if type(expected_revision) is int and expected_revision != order.revision:
             _add(errors, NON_FIELD_ERRORS, ORDER_CHANGED)
         affected = calculations.descendants(
@@ -909,6 +916,7 @@ def save_comment(*, actor, order_id, expected_revision, text, reason=""):
         current = _held(current)
         _require_read_committed()
         order = _locked_order(order_id, errors=errors)
+        authorization = require_evidence(current, order, "entry")
         if corrections.correction_of(order):
             _add(errors, NON_FIELD_ERRORS, corrections.LOCKED)
         held = OrderComment.objects.select_for_update().filter(order=order).first()  # step 5
@@ -922,7 +930,15 @@ def save_comment(*, actor, order_id, expected_revision, text, reason=""):
             raise ValidationError({"reason": COMMENT_REASON_NEEDED})
         if held is None and reason:
             raise ValidationError({"reason": COMMENT_REASON_UNUSED})
-        return _write_comment(order, held, text, actor=current, at=timezone.now(), reason=reason)
+        return _write_comment(
+            order,
+            held,
+            text,
+            actor=current,
+            authorization=authorization,
+            at=timezone.now(),
+            reason=reason,
+        )
 
 
 def _values(w, judged, units, choices, subject):
@@ -1082,10 +1098,11 @@ def rejudge_locked(*, actor, lines, reason):
             at=now,
             reason=reason,
             demo=None,
+            authorization={},
         )
 
 
-def _write(order, w, result, values, *, actor, at, reason, private_reason):
+def _write(order, w, result, values, *, actor, authorization, at, reason, private_reason):
     if result is None:
         result = Result(
             order=order,
@@ -1119,13 +1136,13 @@ def _write(order, w, result, values, *, actor, at, reason, private_reason):
         actor=actor,
         action=action,
         obj=result,
-        after=_audited(order, w.line, result),
+        after={**_audited(order, w.line, result), **authorization},
         reason="" if private_reason else reason,
     )
     return result
 
 
-def _write_comment(order, held, text, *, actor, at, reason):
+def _write_comment(order, held, text, *, actor, authorization, at, reason):
     before = {"text": held.text, "revision": held.revision} if held else {}
     if held is None:
         held = OrderComment.objects.create(order=order, text=text, written_at=at, written_by=actor)
@@ -1147,6 +1164,7 @@ def _write_comment(order, held, text, *, actor, at, reason):
             "accession": order.accession.number,
             "test_code": order.test_code,
             "written_at": at.isoformat(),
+            **authorization,
         },
         reason=reason if before else "",
     )
@@ -1166,6 +1184,7 @@ def complete_order(*, actor, order_id, expected_revision):
         current = _held(current)
         _require_read_committed()
         order = _locked_order(order_id, expected_revision)
+        authorization = require_evidence(current, order, "entry")
         if order.status == OrderStatus.COMPLETE:
             raise ValidationError(ALREADY_COMPLETE)
         if order.result_source.recheck:
@@ -1197,7 +1216,7 @@ def complete_order(*, actor, order_id, expected_revision):
             actor=current,
             action="orderedtest.completed",
             cause=f"{order.test_code} on {order.specimen.code} complete",
-            more={"completion": 1 + (last or 0), "completed_at": now.isoformat()},
+            more={"completion": 1 + (last or 0), "completed_at": now.isoformat(), **authorization},
         )
         # Since when it waits for review (results.review_models.OrderCompletion).
         OrderCompletion.objects.create(

@@ -253,10 +253,10 @@ def test_upgrade_from_reference_data_keeps_existing_demo_and_adds_catalog_on_see
             # Both seeds read accession records with the premises column, absent at catalog 0002.
             previous_release.setattr(accession_seed, "seed_records", lambda ctx: None)
             previous_release.setattr(external_ids_seed, "seed_records", lambda ctx: None)
+            # Nor the staff authorization register, whose table follows the test catalog.
+            later = {"turnaround", "authorizations"}
             previous_release.setattr(
-                seeding,
-                "SEED_APPS",
-                tuple(app for app in seeding.SEED_APPS if app != "turnaround"),
+                seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app not in later)
             )
             # Rule 26: nor results, whose seed enters values on the orders.
             previous_release.setattr(results_seed, "seed_records", lambda context: None)

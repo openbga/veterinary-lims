@@ -33,6 +33,7 @@ from accessions.order_models import OrderStatus
 from accessions.order_selectors import order_for_entry, worklist_sections
 from accessions.specimens import is_conflict
 from accounts.roles import require_staff
+from authorizations.permissions import covered, evidence, require_evidence
 from catalog.models import ChoiceValue, ResultKind, Section, Unit
 from catalog.selectors import offered_choice_values
 from core.concurrency import one_reading, reading_account
@@ -304,7 +305,8 @@ def order_page(request, pk):
             return render(request, "404.html", status=404)
         source = sources.source_of(order)
         open_ = closure(order, source=source) is None
-        enters = open_ and bool(roles["user_roles"].intersection(ENTRY_ROLES))
+        entry_role = open_ and bool(roles["user_roles"].intersection(ENTRY_ROLES))
+        enters = entry_role and evidence(reader, order, "entry") is not None
         missing = _missing(lines)
         comment = comment_of(order)
         latest = latest_review(order)
@@ -315,6 +317,8 @@ def order_page(request, pk):
             if reviewer
             else None
         )
+        eligible = reviewer and refusal is None
+        reviews = eligible and evidence(reader, order, "review") is not None
         assignment = assignment_context(reader, order, [line.component for line in lines])
         history = _history(order)
         if assignment.get("assignment_history"):
@@ -328,7 +332,9 @@ def order_page(request, pk):
             "returned": latest is not None
             and not latest.is_accepted
             and order.status != OrderStatus.CANCELLED,
-            "can_review": reviewer and refusal is None,
+            "can_review": reviews,
+            "needs_review_grant": eligible and not reviews,
+            "needs_entry_grant": entry_role and not enters,
             # Reviewers can also see a hold on their own entries and on accepted
             # results. Neither has a review action, even without a hold.
             "on_hold": refusal == ON_HOLD
@@ -574,6 +580,7 @@ def enter(request, pk):
             order, lines = _read(pk)
             if order is None:
                 return render(request, "404.html", status=404)
+            require_evidence(request.user, order, "entry")
             reading = _entry_reading(order, lines, request.POST)
             form = _entry_form(request.POST, order, reading)
             valid = form.is_valid()
@@ -597,6 +604,7 @@ def enter(request, pk):
         order, lines = _read(pk)
         if order is None:
             return render(request, "404.html", status=404)
+        require_evidence(request.user, order, "entry")
         open_for_entry = takes_results(order)
         if request.method != "POST" and not open_for_entry:
             messages.error(request, "This order does not take results now.")
@@ -663,6 +671,7 @@ def comment(request, pk):
             order = _order(pk)
             if order is None:
                 return render(request, "404.html", status=404)
+            require_evidence(request.user, order, "entry")
             form = CommentForm(request.POST, comment=comment_of(order))
             valid = form.is_valid()
         if valid:
@@ -688,6 +697,7 @@ def comment(request, pk):
         order = _order(pk)
         if order is None:
             return render(request, "404.html", status=404)
+        require_evidence(request.user, order, "entry")
         if request.method != "POST" and not takes_results(order):
             messages.error(request, "This order does not take results now.")
             return redirect(order_url)
@@ -759,6 +769,7 @@ def complete(request, pk):
         order, lines = _read(pk)
         if order is None:
             return render(request, "404.html", status=404)
+        require_evidence(request.user, order, "entry")
         if request.method != "POST" and not takes_results(order):
             messages.error(request, "This order does not take results now.")
             return redirect(order_url)
@@ -890,9 +901,9 @@ def _worklist_page(request, reader, roles, section):
         # frozen name and code that the Test column, its sort and the search use; entry_progress
         # adds the lines entered, the lines there are and whether the order is ready to complete.
         # The subject's breed is read along for the Subject column's signalment.
-        queryset=entry_progress(
-            scheduled_orders(reader, section=section, today=today)
-        ).select_related("specimen__subject__breed"),
+        queryset=entry_progress(scheduled_orders(reader, section=section, today=today))
+        .annotate(authorized=covered(reader, "entry"))
+        .select_related("specimen__subject__breed"),
         columns=WORKLIST_COLUMNS,
         default_sort="queue",
         form_class=EntryWorklistFilter,

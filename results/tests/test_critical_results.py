@@ -9,6 +9,7 @@ from django.db import IntegrityError, connection, transaction
 from django.db.models import F
 from django.utils import timezone
 
+from authorizations.tests.helpers import authorize
 from catalog.intervals import NO_UNIT, create_interval, update_interval
 from catalog.lab_tests import update_component
 from core.models import AuditEvent
@@ -245,7 +246,9 @@ def test_a_calculation_with_an_identical_display_value_gets_a_new_mark(
     sup,
     calculated,  # noqa: F811
     dog,  # noqa: F811
+    serology,
 ):
+    authorize(sup, tech, serology)  # the calculated test's section
     create_interval(
         actor=sup,
         component=calculated.test.components.get(code="R"),

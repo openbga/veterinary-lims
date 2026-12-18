@@ -23,7 +23,7 @@ counted. Nothing is added when a review exists already.
 
 from contextlib import ExitStack
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from accessions.order_models import OrderedTest, OrderStatus
@@ -171,7 +171,7 @@ def seed_reviews(ctx):
                 raise _LeftOut
             with transaction.atomic():
                 make(order)
-        except _LeftOut, results_seed._LeftOut, ValidationError:
+        except _LeftOut, results_seed._LeftOut, ValidationError, PermissionDenied:
             left_out += 1
     if left_out and ctx.stdout is not None:
         ctx.stdout.write(

@@ -36,20 +36,20 @@ COMMENT = "Synthetic order comment."
 
 
 @pytest.fixture(params=AUDIENCES)
-def audience(request, make_user, clinic, other):
+def audience(request, make_result_user, clinic, other):
     name = request.param
     if name == "anonymous":
         account = AnonymousUser()
     elif name == "inactive":
-        account = make_user("review-inactive", "technologist", is_active=False)
+        account = make_result_user("review-inactive", "technologist", is_active=False)
     elif name == "superuser-no-role":
-        account = make_user("review-console", is_staff=True, is_superuser=True)
+        account = make_result_user("review-console", is_staff=True, is_superuser=True)
     elif name == "own-portal":
-        account = make_user("review-own-portal", client=clinic)
+        account = make_result_user("review-own-portal", client=clinic)
     elif name == "other-portal":
-        account = make_user("review-other-portal", client=other)
+        account = make_result_user("review-other-portal", client=other)
     else:
-        account = make_user(f"review-{name}", *((name,) if name in STAFF else ()))
+        account = make_result_user(f"review-{name}", *((name,) if name in STAFF else ()))
     return name, account
 
 

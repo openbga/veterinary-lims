@@ -25,7 +25,7 @@ from reports.tests.test_amendments import amend, line
 from reports.tests.test_database import insert, next_row, row_of
 from results.models import Review
 from results.review_selectors import review_figures, review_queue
-from results.tests.conftest import complete, enter, grant_review, review, review_claim
+from results.tests.conftest import complete, enter, review, review_claim
 
 pytestmark = pytest.mark.django_db
 
@@ -35,7 +35,7 @@ def lift(user, hold):
 
 
 def test_overlap_covers_both_decisions_and_does_not_waive_independence(
-    order, second, complete_order_of, tech, sup, reviewer
+    order, second, complete_order_of, tech, sup, reviewer, authorize_review
 ):
     done = complete_order_of(order)
     earlier = review_claim(done)
@@ -61,8 +61,9 @@ def test_overlap_covers_both_decisions_and_does_not_waive_independence(
         review(reviewer, done)
     lift(sup, extra)
     assert review_figures(reviewer).count == 1
+    # The entrant holds a review grant too, so only independence refuses the review.
     with pytest.raises(ValidationError, match="someone else"):
-        review(grant_review(tech), done)
+        review(authorize_review(tech), done)
     review(reviewer, done)
     assert Review.objects.get().reviewed_by == reviewer
 

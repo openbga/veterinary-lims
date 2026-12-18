@@ -48,8 +48,9 @@ more roles. Client portal accounts belong to one organization and hold no role.
 
 Capabilities are explicit permissions for steps that need a named person rather than a role. They
 can be given to a person (with a last day) or to a role group in the admin console. This release
-defines one: **Can review and release results** lets a person with a staff role review results
-others entered ([journey 5](#5-review-results)) and release reports
+defines one. **Can review and release results** lets a person with a staff role and a current
+[staff authorization](#staff-authorizations) review results others entered
+([journey 5](#5-review-results)). The capability also permits releasing reports
 ([journey 6](#6-release-a-report)). [Full access table](product.md#people-and-roles) Staff and Superuser status open only the admin console, which is deployment-owner
 work, and give no role.
 
@@ -867,9 +868,31 @@ Reviewed now as on time or late, so an order reopened by an amendment shows as o
 indicators keep saved counts as they were, count an order by its first completion and count an
 open order past its due day as late.
 
+## Staff authorizations
+
+Supervisors and administrators open **Staff authorizations** to see who may enter or review
+results. Choose **New authorization**, the staff member and the work. Select a section or a
+test, give the first day and an evidence reference, and choose **Save authorization**. The last
+day is optional for a grant. Both dates count in the laboratory's time zone. For an official test,
+also record **Proficiency certification** for that person and test with a last day.
+
+A test grant follows the test if it moves. A section grant follows the section on the order.
+The worklist still groups orders by the test's current section. A grant applies only while the
+person has the required role and, for review, **Can review and release results**. Nobody can
+review an order whose values they entered or changed.
+
+**Ending soon** shows records ending from today through the notice period, including upcoming
+records. **Edit notice period** changes the 30-day default for that filter and **Authorizations
+ending** on the Laboratory supervisor dashboard. To end a grant immediately, open the person's
+record, choose **Withdraw authorization** and give a reason. Check for other applicable grants.
+To correct or renew a record, enter a new one. Withdraw an incorrect or overlapping record first.
+Past decisions keep the evidence under which they were made.
+
 ## Enter results
 
-Technologists, pathologists and laboratory supervisors (and administrators) enter results.
+Technologists, pathologists, laboratory supervisors and administrators need a current entry
+grant for the order, including for comments, corrections, images and files, a necropsy case's
+summary and completion.
 
 1. Under **Accessioning**, open **Result entry** and choose the section, or open the accession and
    use its **Results** panel. A section's list shows its open orders, STAT first and then the oldest
@@ -993,7 +1016,8 @@ requires an amendment, a reason and a new sign-out, even if only an internal des
    Select **Add file**, then check the preview. A new demonstration's **DEMO-NARR** order
    shows one diagram chosen for the report and one kept for staff.
 3. Before review, use **Edit image** to change the caption or choice with a reason.
-   A supervisor or administrator can **Withdraw file** with a reason. Staff can download
+   A supervisor or administrator can **Withdraw file** with a reason. Adding, editing and
+   withdrawing each need the person's current entry grant for the order. Staff can download
    current originals. Withdrawn originals are available only to supervisors and administrators.
 4. An independent reviewer checks **Images for the report** before accepting the order or
    signing out. Anyone who added, changed or withdrew an image on that order cannot review
@@ -1022,8 +1046,10 @@ name changes. This is a local convention. It does not turn other orders into cas
    and release results** checks the findings and chooses **Sign out and approve** with their
    password.
    A releaser can now issue a preliminary report while the summary is pending.
-4. A result entrant chooses **Record summary**. Once the findings and linked results have
-   independent approval, a pathologist with the review capability chooses **Sign case summary**,
+4. A result entrant with a current entry grant for the case's order chooses
+   **Record summary**. Once the findings and linked results have independent approval, a
+   pathologist with the review capability and a current review grant for that order chooses
+   **Sign case summary**,
    checks the summary and results together and enters their password, and a code when their
    account has an authenticator app. Anyone who wrote or changed the summary, a covered result
    or an image on a covered order cannot sign, so a laboratory with one pathologist needs a
@@ -1107,7 +1133,8 @@ role reads them and downloads the run sheet.
    or the instrument's software.
 5. Under **Enter results**, choose a line of the test and type each value in its well or position.
    **Save results** saves every value together through normal result entry, or none if one is
-   refused. Change a saved value, record a line not done and mark the order complete on the order
+   refused. Without a current entry grant for the line's orders, the run opens instead and says
+   why. Change a saved value, record a line not done and mark the order complete on the order
    itself.
 
 To take an order or a control off a run, choose **Remove** on its row and give the reason. The run
@@ -1656,8 +1683,9 @@ Built: see [Enter results](#enter-results).
 
 #### 5. Review results
 
-1. Holders of **Can review and release results** open **Review results**: complete orders whose
-   values they neither entered nor changed, STAT first and then the longest waiting. **Waiting
+1. Holders of **Can review and release results** open **Review results**. It shows complete
+   orders they are authorized to review whose values they neither entered nor changed, STAT
+   first and then the longest waiting. **Waiting
    for: Any reviewer** shows every complete order.
 2. Open an order: the animal, values, flags, intervals, the age each number was judged at, the
    comment, who entered the values and the history are on one page.

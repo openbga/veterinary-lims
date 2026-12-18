@@ -307,6 +307,7 @@ ROLE_MENUS = {
         "specimen-retention",
         "pathology-cases",
         "report-deliveries",
+        "authorizations",
         "holds",
     },
     "technologist": COMMON_MENU | {"specimen-retention"},

@@ -1,8 +1,10 @@
 """Captioned images and other staff-only files on an order.
 
 Every change follows result entry's locks, then holds the order's attachments in key
-order. A new order revision makes any outstanding completion or review stale. The
-download service still decides access to the original, including after withdrawal.
+order. Adding, changing or withdrawing a file needs the acting person's entry
+authorization for the order, read under its lock and kept in the audit event. A new
+order revision makes any outstanding completion or review stale. The download service
+still decides access to the original, including after withdrawal.
 """
 
 import base64
@@ -21,6 +23,7 @@ from accounts.roles import ROLES, has_role
 from attachments import owners
 from attachments.models import Attachment
 from attachments.services import attach, may_withdraw, withdraw_attachment
+from authorizations.permissions import require_evidence
 
 from . import corrections, services
 from .order_image_models import CAPTION_MAX, OrderFile, OrderFileRevision
@@ -97,6 +100,8 @@ def _change(actor, order_id, shown, action, file_id=None):
             raise PermissionDenied
         services._require_read_committed()
         order = services._locked_order(order_id)
+        # Role alone is not enough, for a withdrawal either. _record audits these ids.
+        order.authorization = require_evidence(current, order, "entry")
         lock_files(order)
         previous = None
         if action != "add":
@@ -163,7 +168,12 @@ def _record(actor, order, file, previous, caption, selected, reason, *, withdraw
         if previous
         else "orderedtest.file_added",
         cause=f"File on {order.test_code} updated",
-        more={"file": file.pk, "file_revision": revision.pk, "selected": selected},
+        more={
+            "file": file.pk,
+            "file_revision": revision.pk,
+            "selected": selected,
+            **order.authorization,
+        },
     )
     return revision
 

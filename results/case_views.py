@@ -13,6 +13,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from accessions.order_models import OrderStatus
 from accessions.specimens import is_conflict
 from accounts.roles import require_staff
+from authorizations.permissions import NOT_AUTHORIZED, evidence
 from core import access
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
@@ -35,6 +36,9 @@ ACTIONS = {
     "summary": ("Record summary", cases.save_summary, "Summary recorded for sign-out."),
     "sign": ("Sign case summary", cases.sign_summary, "Case summary signed."),
 }
+# The personal authorization each form's save checks under the order's lock (results.cases; the
+# first findings are saved through result entry). The body's disposition is not a result.
+GRANTS = {"open": "entry", "summary": "entry", "sign": "review"}
 TOC = (
     ("findings-heading", "Gross findings"),
     ("case-assignment-heading", "Case assignment"),
@@ -103,6 +107,8 @@ def case_detail(request, pk):
         order, page = _read(pk)
         active = not order.accession.is_cancelled and not order.is_cancelled
         reviewer = active and can_review(reader)
+        # Review and sign-out both need the reader's review authorization for this order.
+        granted = reviewer and evidence(reader, order, "review") is not None
         access.note(request, AccessKind.HISTORY, target=page.case)
         assignment = assignment_context(reader, order, case=True)
         history = sorted(
@@ -127,12 +133,12 @@ def case_detail(request, pk):
                 "enters": active and can_enter(reader),
                 # The body's disposition is still recorded after a cancellation.
                 "disposes": can_enter(reader),
-                "reviews": reviewer
+                "reviews": granted
                 and order.status == OrderStatus.COMPLETE
                 and reader.pk not in value_authors(order),
                 "signer": reviewer and signout.is_pathologist(reader),
                 "releaser": reviewer and order.status == OrderStatus.REVIEWED,
-                "blocked": page.refusal(reader),
+                "blocked": NOT_AUTHORIZED if reviewer and not granted else page.refusal(reader),
                 "active": active,
                 **menu_reading(request, reader),
             },
@@ -152,6 +158,8 @@ def _form(request, pk, action):
         blocked = "This order or its accession is cancelled."
     elif action == "open" and not can_open(order):
         blocked = UNAVAILABLE
+    elif action in GRANTS and evidence(reader, order, GRANTS[action]) is None:
+        blocked = NOT_AUTHORIZED  # as the service will refuse: say so instead of the form
     elif action == "summary" and page.locked:
         blocked = LOCKED
     elif action == "sign":

@@ -11,6 +11,7 @@ from django.urls import reverse
 from accessions.models import Accession, Subject
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.test_order_concurrency import race
+from authorizations.tests.helpers import authorize
 from catalog.lab_tests import update_component
 from core.models import AuditEvent
 from reports.models import Amendment, AmendmentTarget, ReportVersion
@@ -197,6 +198,7 @@ def test_species_reassesses_calculations_and_titres_together(
     dog,
     grams,
     client,
+    serology,
 ):
     study(sup, calculated.test.components.get(code="P"), dog, grams)
     math = finish(calculated, tech, releaser, {"A": "5.00", "B": "8.00"})
@@ -235,6 +237,8 @@ def test_species_reassesses_calculations_and_titres_together(
     assert titre.titre_interpretation == "negative"
     assert titre.revisions.get(number=1).titre_species == "DOG"
     assert titre.revisions.get(number=2).changed_by == sup
+    # The supervisor holds a review grant for these orders, so only authorship refuses.
+    authorize(sup, sup, serology, action="review")
     for order in (math, ordered):
         complete(tech, order)
         with pytest.raises(ValidationError, match="someone else"):
@@ -274,6 +278,7 @@ def test_collection_date_is_a_reviewed_fact_even_for_a_titre_alone(
     tech,
     releaser,
     sup,
+    serology,
 ):
     order = finish(ordered, tech, releaser, {"END": "1:37"})
     original = release(releaser, accession).version
@@ -310,6 +315,8 @@ def test_collection_date_is_a_reviewed_fact_even_for_a_titre_alone(
     with pytest.raises(ValidationError) as stale:
         review(releaser, order, shown=previous_claim)
     assert ACCESSION_CHANGED in stale.value.messages
+    # The supervisor holds a review grant for this order, so only authorship refuses.
+    authorize(sup, sup, serology, action="review")
     with pytest.raises(ValidationError, match="someone else"):
         review(sup, order)
     fresh = review(releaser, order).review
@@ -402,9 +409,12 @@ def test_failed_reassessment_rolls_back_every_input_and_the_instruction(
 
 
 @pytest.mark.django_db(transaction=True)
-def test_competing_amended_inputs_cannot_cross_revisions(math_order, issued, accession, sup, tech):
+def test_competing_amended_inputs_cannot_cross_revisions(
+    math_order, issued, accession, sup, tech, serology
+):
     rows = by_code(math_order)
     amend(sup, accession, rows["A"], rows["B"])
+    authorize(sup, sup, serology)  # both correct the serology order: only the race refuses one
     saved, refusal = race(
         entering(tech, math_order, {"A": "4.96"}, reason=REASON),
         entering(sup, math_order, {"B": "7"}, reason=REASON),

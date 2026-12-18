@@ -14,6 +14,7 @@ from accessions.models import Accession, Status
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.migration_helpers import current_subject_columns
 from accessions.tests.order_fixtures import place
+from authorizations.models import Authorization, Withdrawal
 from catalog.tests.titre_migrations import before_titre_settings
 from core.models import AuditEvent
 from reports.selectors import reported_status
@@ -40,12 +41,24 @@ def predecessor_schema():
         assert "group_id" not in names and "amended_name" not in names
     # Today's fixtures and service reads use the later subject columns. This check exercises
     # them without report tables. The archived seed checks use the exact predecessor schema.
-    with (
-        current_subject_columns(),
-        before_titre_settings(),
-        modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
-    ):
-        yield
+    # Today's result entry also needs a personal grant. The register's migration follows the
+    # catalog's later rules and was reversed with them: keep its tables for this check only.
+    register = (Authorization, Withdrawal)
+    assert not {m._meta.db_table for m in register} & set(connection.introspection.table_names())
+    with connection.schema_editor() as schema:
+        for model in register:
+            schema.create_model(model)
+    try:
+        with (
+            current_subject_columns(),
+            before_titre_settings(),
+            modify_settings(INSTALLED_APPS={"remove": ["referrals", "billing"]}),
+        ):
+            yield
+    finally:
+        with connection.schema_editor() as schema:
+            for model in reversed(register):
+                schema.delete_model(model)
 
 
 @pytest.mark.django_db(transaction=True)

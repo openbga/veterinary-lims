@@ -164,12 +164,13 @@ def test_entry_form_keeps_invalid_fields_and_refuses_both_values(client, patholo
 
 
 def test_only_an_independent_authorized_pathologist_can_approve(
-    client, waiting, reviewer, sup, tech
+    client, waiting, reviewer, sup, tech, authorize_review
 ):
     with pytest.raises(ValidationError, match="password"):
         review(reviewer, waiting)
-    with pytest.raises(PermissionDenied):
-        review(grant_review(sup), waiting)
+    # Each holds the capability and a review grant, so the role and independence decide.
+    with pytest.raises(PermissionDenied, match="Pathologist"):
+        review(authorize_review(sup), waiting)
     client.force_login(sup)
     page_read = client.get(page(waiting))
     assert signout.FIELD not in Controls(page_read).inputs
@@ -177,7 +178,7 @@ def test_only_an_independent_authorized_pathologist_can_approve(
         "returned": "Return them to the entrant"
     }
     with pytest.raises(ValidationError, match="entered or changed"):
-        review(grant_review(tech), waiting)
+        review(authorize_review(tech), waiting)
     assert not SignOff.objects.exists()
     review(sup, waiting, "returned", "Please check the transcription.")
     assert waiting.reviews.get().sign_off_id is None
@@ -327,13 +328,18 @@ def test_concurrent_text_change_fails_approval_of_the_old_reading(client, waitin
     assert not SignOff.objects.exists()
 
 
-def test_signing_needs_an_active_account_and_a_separate_grant(client, waiting, make_user):
+def test_signing_needs_an_active_account_and_a_separate_grant(
+    client, waiting, make_user, authorize_review
+):
     signer = make_user("candidate", "pathologist")
     client.force_login(signer)
     assert client.get(page(waiting)).status_code == 403
     with pytest.raises(PermissionDenied):
         review(signer, waiting)
+    # The capability alone is not enough: the order also needs the person's own review grant.
     signer = grant_review(signer)
+    assert client.get(page(waiting)).status_code == 403
+    signer = authorize_review(signer)
     posted = approval(client, waiting, signer)
     signer.is_active = False
     signer.save(update_fields=["is_active"])
@@ -344,8 +350,10 @@ def test_signing_needs_an_active_account_and_a_separate_grant(client, waiting, m
     assert approve(client, waiting, signer).sign_off.signed_by == signer
 
 
-def test_admin_role_alone_returns_but_does_not_sign_out(client, waiting, make_user):
-    admin = grant_review(make_user("lab-admin", "admin"))
+def test_admin_role_alone_returns_but_does_not_sign_out(
+    client, waiting, make_user, authorize_review
+):
+    admin = authorize_review(make_user("lab-admin", "admin"))
     client.force_login(admin)
     drawn = client.get(page(waiting))
     assert drawn.status_code == 200
@@ -444,9 +452,9 @@ def test_database_keeps_the_review_reading_until_the_order_is_locked(waiting, re
 
 @pytest.mark.django_db(transaction=True)
 def test_two_independent_signers_cannot_both_approve_the_same_reading(
-    waiting, reviewer, make_user, client
+    waiting, reviewer, make_user, client, authorize_review
 ):
-    second = grant_review(make_user("other-signer", "pathologist"))
+    second = authorize_review(make_user("other-signer", "pathologist"))
     other = Client()
     first_post = approval(client, waiting, reviewer)
     second_post = approval(other, waiting, second)

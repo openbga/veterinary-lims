@@ -7,9 +7,11 @@ A file sets a line on an open order of the run, of the test revision ordered, th
 yet, or whose value was saved on a run the order then left without that run's acceptance: the value
 is entered again with the reason runs.entry.AGAIN, naming both runs (runs.evidence). A decided run
 takes no file. Each order's values are saved through results.services.save_results, as
-entry by hand does, so the same checks apply (the number's form and places, a choice offered, a
-hold, the reference interval). A line refused there is left out and the order's other lines are
-tried again. A preview does exactly what the import does, then rolls it back, so it says what each
+entry by hand does, so the same checks apply (the person's current authorization for the order's
+test or section, the number's form and places, a choice offered, a hold, the reference interval).
+An order the person is not authorized to enter is refused on its rows, and the other orders
+import. A line save_results refuses is left out and the order's other lines are tried again. A
+preview does exactly what the import does, then rolls it back, so it says what each
 row will set and why a row is refused. The import repeats it under the same locks and goes ahead
 only when the outcome and everything it was read from (the run, the orders, units and choices
 shown, the mapping and the file's checksum) still agree with the preview the person saw; then the
@@ -36,6 +38,7 @@ from accessions.order_models import OPEN_STATUSES, OrderStatus
 from accounts.acting import holding
 from animals.models import Animal
 from attachments.inspection import clean_name
+from authorizations.permissions import NOT_AUTHORIZED, evidence
 from catalog.models import Component, ResultKind, Test, Unit
 from catalog.permissions import require_catalog_keeper
 from catalog.revisions import revision_components
@@ -555,6 +558,13 @@ def _save(current, run, rows, shown):
             ).append(row)
     done = {}
     for accession, pk in sorted(groups):
+        order = next(iter(groups[accession, pk].values()))[0].order
+        if evidence(current, order, "entry") is None:
+            # save_results would refuse the order: say so on its rows and import the others.
+            for pending in groups[accession, pk].values():
+                for row in pending:
+                    row.refusal.append(NOT_AUTHORIZED)
+            continue
         revision = None
         for left, pending in sorted(groups[accession, pk].items()):
             reason = AGAIN.format(run=run.number, left=", ".join(left)) if left else ""

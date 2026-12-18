@@ -108,14 +108,14 @@ def test_an_acceptance_takes_no_reason(order, reviewer, complete_order_of):
 
 @pytest.mark.parametrize("changer", ["entrant", "corrector"])
 def test_someone_who_entered_or_changed_a_value_never_reviews_it(
-    order, tech, sup, reviewer, complete_order_of, changer
+    authorize_review, order, tech, sup, reviewer, complete_order_of, changer
 ):
     if changer == "entrant":
-        author = grant_review(tech)
+        author = authorize_review(tech)
         complete_order_of(order, actor=author)
     else:
         complete_order_of(order)
-        author = grant_review(sup)
+        author = authorize_review(sup)
         enter(author, order, {"ALB": "30.0"}, reason="Synthetic reason: transcription.")
     with pytest.raises(ValidationError) as refused:
         review(author, order)
@@ -127,9 +127,11 @@ def test_someone_who_entered_or_changed_a_value_never_reviews_it(
     review(reviewer, order)  # another person may
 
 
-def test_writing_the_comment_is_not_entering_a_value(order, sup, complete_order_of):
+def test_writing_the_comment_is_not_entering_a_value(
+    authorize_review, order, sup, complete_order_of
+):
     complete_order_of(order)
-    writer = grant_review(sup)
+    writer = authorize_review(sup)
     write_comment(writer, order, "Synthetic comment: mild lipemia.")
     review(writer, order)
     assert OrderedTest.objects.get(pk=order.pk).status == OrderStatus.REVIEWED

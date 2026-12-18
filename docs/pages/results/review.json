@@ -197,7 +197,7 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "A person with a staff role who also holds the capability Can review and release results. The capability is granted in the account administration. No role carries it, the administrator role included. Others are refused.",
+        "A person with a staff role who also holds the capability Can review and release results. The capability is granted in account administration. No role carries it. You also need a current review grant for the test or its section when ordered, and your own current proficiency certification for an official test. The page and the decision both check your access.",
         "Signing out an order with a narrative also needs membership of the Pathologist role itself."
       ]
     },
@@ -225,6 +225,7 @@
     }
   ],
   "sources": [
+    "authorizations/permissions.py",
     "results/review_views.py",
     "results/reviews.py",
     "results/forms.py",

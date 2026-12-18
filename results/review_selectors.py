@@ -41,6 +41,7 @@ from django.urls import reverse
 from accessions.models import Priority, Status
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_selectors import accession_orders, with_frozen_test, with_order_details
+from authorizations.permissions import covered
 
 from .models import OrderFileRevision, Result, ResultRevision
 from .review_models import Decision, OrderCompletion, Review
@@ -118,7 +119,7 @@ def urgency():
 
 # The rows of review_queue a reader may review now: the queue page's default filter and the
 # dashboard's Waiting for your review ask the same.
-REVIEWABLE = {"authored": False, "on_hold": False, "held_by_source": False}
+REVIEWABLE = {"authored": False, "authorized": True, "on_hold": False, "held_by_source": False}
 
 
 def review_queue(reader, *, mine=False):
@@ -126,10 +127,11 @@ def review_queue(reader, *, mine=False):
     `completed_by_id` (when it was last marked complete, and by whom: None for an order completed
     before completions were recorded and found in no history), `waited_since` (the sort key,
     waited_since()), `flagged` (how many of its lines are flagged, or None), `authored`
-    (whether `reader` entered or changed a value of it), `on_hold` and `held_by_source` (whether
-    an installed app holds it from review for now: sources.held_from_review, a run not accepted
-    yet). `mine`: only those `reader` may review now (REVIEWABLE): not authored, not on hold and
-    not held by a source. Sorted STAT first, then the longest waiting (an unknown time first).
+    (whether `reader` entered or changed a value of it), `authorized` (the personal grant and
+    any required certificate), `on_hold` and `held_by_source` (whether an installed app holds
+    it from review for now: sources.held_from_review, a run not accepted yet). `mine`: only
+    those `reader` may review now (REVIEWABLE): authorized, not authored, not on hold and not
+    held by a source. Sorted STAT first, then the longest waiting (an unknown time first).
     Rows carry with_order_details and with_frozen_test."""
     authored = _authored_by(reader)
     blocked = Q()
@@ -144,6 +146,7 @@ def review_queue(reader, *, mine=False):
         waited_since=waited_since(),
         flagged=_flagged(),
         authored=authored,
+        authorized=covered(reader, "review"),
         on_hold=blocked if blocked else Value(False),
         held_by_source=held if held is not None else Value(False),
     )

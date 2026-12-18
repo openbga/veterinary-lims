@@ -29,7 +29,7 @@
     }
   ],
   "good_to_know": [
-    "Every staff role can read this list. Technologists, pathologists and supervisors change the values.",
+    "Every staff role can read this list. Changing a value requires current entry authority, even for the original entrant.",
     "Under [[Returned to]], You shows the orders where you entered or changed a value or image.",
     "An order leaves the list when it is marked complete again. It then waits for review again.",
     "Orders on a cancelled accession are not listed.",
@@ -95,11 +95,12 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "Every staff role reads this page. Portal accounts and accounts without a laboratory role are refused."
+        "Every staff role reads this page. Portal accounts and accounts without a laboratory role are refused. An entry grant for the test or its section when ordered and, for an official order, personal certification must be current before changing values."
       ]
     }
   ],
   "sources": [
+    "authorizations/permissions.py",
     "results/review_views.py",
     "results/review_selectors.py",
     "results/forms.py",

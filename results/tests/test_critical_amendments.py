@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import timezone
 
+from authorizations.tests.helpers import authorize
 from catalog.intervals import NO_UNIT, create_interval
 from jobs.models import Notice
 from reports.tests.conftest import finish, laboratory, pdf_text, release, releaser  # noqa: F401
@@ -148,7 +149,9 @@ def test_amending_an_input_reopens_a_critical_calculation_even_at_a_rounded_tie(
     releaser,  # noqa: F811
     calculated,  # noqa: F811
     dog,
+    serology,
 ):
+    authorize(sup, tech, serology)  # the calculated test's section
     create_interval(
         actor=sup,
         component=calculated.test.components.get(code="R"),

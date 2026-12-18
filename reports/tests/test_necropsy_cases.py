@@ -16,6 +16,7 @@ from accessions.services import cancel_accession
 from accessions.tests.conftest import PASSWORD
 from accessions.tests.order_fixtures import place
 from accessions.tests.test_order_concurrency import race
+from authorizations.tests.helpers import authorize
 from catalog.models import Coolant, SpecimenType
 from core import signoffs
 from core.models import AccessRecord, AuditEvent, SignOff
@@ -203,8 +204,11 @@ def test_signed_section_set_is_exact_and_a_new_order_invalidates_it(
     serum,
     make_test,
     releaser,
+    sup,
+    serology,
 ):
     case = approved
+    authorize(sup, reviewer, serology, action="review")  # the serology orders linked below
     draft(tech, case)
     child = derive(derive(case.order.specimen))
     elsewhere = place(tech, derive(specimen), titre)[0]
@@ -297,7 +301,7 @@ def test_an_unused_summary_amendment_withdraws_and_a_corrected_one_stays_open(
 
 
 def test_opening_scope_credentials_and_preserved_input(
-    client, body_order, order, tech, cs, make_user, clinic, accession, reviewer
+    client, body_order, order, tech, cs, make_user, clinic, accession, reviewer, authorize_review
 ):
     opening = reverse("results:case-open", args=[body_order.pk])
     claim = case_selectors.opening_claim(tech, body_order)
@@ -328,8 +332,10 @@ def test_opening_scope_credentials_and_preserved_input(
     complete(tech, case.order)
     with pytest.raises(ValidationError, match="password"):
         review(reviewer, case.order)
-    with pytest.raises(PermissionDenied):
-        review(grant_review(cs), case.order)
+    # With the capability and a review grant, someone outside the Pathologist role still
+    # cannot sign the findings out, and can return them.
+    with pytest.raises(PermissionDenied, match="Pathologist"):
+        review(authorize_review(cs), case.order)
     review(cs, case.order, "returned", PRIVATE)
     assert case.order.reviews.get().reason == PRIVATE
     with pytest.raises(ValidationError, match="gross findings"):
@@ -403,7 +409,7 @@ def test_disposition_and_summary_history_refuse_stale_foreign_and_invalid_change
 
 
 def test_case_signing_confirms_fresh_password_actor_draft_and_approval(
-    client, approved, reviewer, tech, make_user, sup, monkeypatch
+    client, approved, reviewer, tech, make_user, sup, monkeypatch, authorize_review
 ):
     draft(tech, approved)
     posted = signing(client, approved, reviewer)
@@ -412,7 +418,8 @@ def test_case_signing_confirms_fresh_password_actor_draft_and_approval(
         refused = client.post(path, {**posted, signout.FIELD: password})
         assert refused.status_code == 200 and Controls(refused).inputs[signout.FIELD] == ""
         assert "incorrect-example" not in refused.content.decode()
-    client.force_login(grant_review(make_user("second-signer", "pathologist")))
+    # Another authorized signer cannot use the approval the first one was shown.
+    client.force_login(authorize_review(make_user("second-signer", "pathologist")))
     assert case_selectors.STALE in client.post(path, posted).content.decode()
     client.force_login(reviewer)
     draft(sup, approved, "New wording", reason=PRIVATE)
@@ -436,12 +443,26 @@ def test_case_signing_confirms_fresh_password_actor_draft_and_approval(
 
 
 def test_previous_summary_and_other_section_authors_cannot_sign(
-    client, approved, reviewer, tech, derive, titre, releaser, make_user
+    client,
+    approved,
+    reviewer,
+    tech,
+    derive,
+    titre,
+    releaser,
+    make_user,
+    sup,
+    serology,
+    authorize_review,
 ):
     draft(reviewer, approved)
     draft(tech, approved, "Second version", reason=PRIVATE)
     order = place(tech, derive(approved.order.specimen), titre)[0]
-    image_editor = grant_review(make_user("image-editor", "pathologist"))
+    # Each holds the grants the work below needs, so only authorship refuses the signature.
+    image_editor = authorize_review(make_user("image-editor", "pathologist"))
+    authorize(sup, image_editor, serology)
+    authorize(sup, releaser, serology)
+    authorize(sup, reviewer, serology, action="review")
     add_image(image_editor, order)
     finish(order, releaser, reviewer)
     for actor in (reviewer, releaser, image_editor):
@@ -533,8 +554,9 @@ def test_concurrent_opening_and_disposition_each_keep_one_entry(body_order, tech
 
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_signing_or_a_new_section_order_cannot_be_missed(
-    client, approved, tech, reviewer, releaser, derive, titre, accession
+    client, approved, tech, reviewer, releaser, derive, titre, accession, sup, serology
 ):
+    authorize(sup, reviewer, serology, action="review")  # the serology order placed below
     draft(tech, approved)
     child = derive(approved.order.specimen)
     data = signing(client, approved, reviewer)

@@ -7,7 +7,8 @@
   trail.
 - comment_of(order), comment_text_at(comment, revision): the comment, and its text at a revision.
 - value_authors(order): the accounts that entered or changed any value of an order (every
-  ResultRevision's author, the first entries included; writing the comment is not a value).
+  ResultRevision's author, the first entries included, and whoever added, changed or withdrew an
+  image; writing the comment is not a value). authors_by_order(orders): the same for many orders.
 - result_counts(queryset): orders with `entered_count`, the lines that have a result.
 - entry_progress(queryset): result_counts plus `line_count` and `is_ready` (Ready to complete);
   filter_progress(queryset, progress) narrows it to not started, partly entered or ready.
@@ -110,20 +111,28 @@ def comment_text_at(comment, revision):
 
 def value_authors(order):
     """The ids of the accounts that entered or changed any value of `order` (an OrderedTest or its
-    id): the authors of its results' revisions, the first entries included. The comment is not a
-    value. Independent review asks this to refuse a reviewer who is one of them."""
-    authors = set(
-        ResultRevision.objects.filter(result__order_id=_id(order))
-        .values_list("changed_by_id", flat=True)
-        .distinct()
-    )
-    authors.update(
-        OrderFileRevision.objects.filter(file__order_id=_id(order), file__rendition__isnull=False)
-        .order_by()
-        .values_list("changed_by_id", flat=True)
-        .distinct()
-    )
-    return authors
+    id): the authors of its results' revisions, the first entries included, and of its images'.
+    The comment is not a value. Independent review asks this to refuse a reviewer who is one of
+    them."""
+    return authors_by_order([_id(order)]).get(_id(order), set())
+
+
+def authors_by_order(orders):
+    """{order id: value_authors of it} for `orders` (ids, or a queryset of OrderedTest) that have
+    an author, in two queries: the one rule for a single order under its lock and for a check of
+    many (authorizations' coverage check)."""
+    found = {}
+    for rows in (
+        ResultRevision.objects.filter(result__order__in=orders).values_list(
+            "result__order_id", "changed_by_id"
+        ),
+        OrderFileRevision.objects.filter(
+            file__order__in=orders, file__rendition__isnull=False
+        ).values_list("file__order_id", "changed_by_id"),
+    ):
+        for order_id, account_id in rows.order_by().distinct():
+            found.setdefault(order_id, set()).add(account_id)
+    return found
 
 
 def result_counts(queryset):

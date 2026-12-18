@@ -11,6 +11,7 @@ from django.urls import reverse
 
 from accessions.tests.order_fixtures import place
 from animals.models import Animal
+from authorizations.tests.helpers import authorize
 from catalog.lab_tests import add_component, update_component
 from catalog.models import ResultKind
 from core.models import AuditEvent
@@ -23,6 +24,26 @@ from results.tests.test_review_integrity import record_revision
 from results.tests.test_views import post_data
 
 pytestmark = pytest.mark.django_db
+
+
+# The shared entry team holds Clinical pathology grants. This module's test belongs to serology,
+# so the people who work on it here hold that section's grants as well.
+@pytest.fixture
+def sup(sup, serology):
+    authorize(sup, sup, serology)
+    return sup
+
+
+@pytest.fixture
+def tech(tech, sup, serology):
+    authorize(sup, tech, serology)
+    return tech
+
+
+@pytest.fixture
+def reviewer(reviewer, sup, serology):
+    authorize(sup, reviewer, serology, action="review")
+    return reviewer
 
 
 @pytest.fixture
@@ -202,7 +223,7 @@ def _numeric_note(page):
 
 
 def test_access_reviewed_lock_and_release_keep_reported_text(
-    ordered, tech, reviewer, make_user, other, client
+    ordered, tech, sup, serology, reviewer, make_user, other, client
 ):
     entry = reverse("results:enter", args=[ordered.pk])
     data = post_data(ordered, {"END": "< 1:11"})
@@ -221,8 +242,10 @@ def test_access_reviewed_lock_and_release_keep_reported_text(
         if route.startswith("results:"):
             assert "cutoffs saved with the order" in page and not _numeric_note(page)
     complete(tech, ordered)
+    # The entrant holds a review grant too, so only independence refuses the review.
+    authorize(sup, grant_review(tech), serology, action="review")
     with pytest.raises(ValidationError, match="entered or changed"):
-        review(grant_review(tech), ordered)
+        review(tech, ordered)
     client.force_login(reviewer)
     preview = client.get(reverse("results:review", args=[ordered.pk])).content.decode()
     assert "&lt; 1:11" in preview and "Negative (DOG)" in preview

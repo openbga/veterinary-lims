@@ -407,7 +407,7 @@ def accession_detail(request, pk):
             **specimen_panel(accession, roles),  # the specimens item's panel
             **order_panel(accession, roles),  # the order tests item's panel
             **identifier_panel(accession, roles),  # external_ids: identifiers of other systems
-            **page_panels("accessions.accession", accession, roles),  # later apps' panels
+            **page_panels("accessions.accession", accession, {**roles, "reader": reader}),
             **roles,
         }
     return render(request, "accessions/accession_detail.html", context)

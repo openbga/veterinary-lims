@@ -1393,6 +1393,30 @@ orders use the section recorded on each ordered test revision. An optional labor
 uses elapsed hours from the first gross finding revision, with any released report on the
 accession clearing the alert. The deadline's changes also have an attributed history.
 
+#### Personal staff authorization
+
+The acting account holds its access gate through entry, correction, comment, completion or
+review. The service checks the applicable personal grant after locking the order and records
+its identifier in the same audit event. Adding, changing or withdrawing an order's image or
+file and recording a necropsy case's summary need the entry grant the same way, and signing
+that summary needs the review grant. Official orders also require the person's certification
+for that test. Eligibility uses the test and section on the order's saved revision, with the
+transaction's start date in the laboratory's time zone. Either boundary day counts. A withdrawal
+takes the recipient's gate exclusively, so a waiting writer sees the withdrawal and an existing
+writer finishes first. A supervisor changes a grant by recording a withdrawal and a new grant.
+These records and changes to the notice period are append-only.
+
+For the first upgrade, stop older writers and apply the additive migration with
+`python manage.py migrate`. Restrict the new application to managers while they record the
+laboratory's grants and certifications in **Staff authorizations**. No existing account receives
+access from this migration. Run `python manage.py check_authorizations` before reopening entry
+and review. It reads active tests and outstanding orders, checking current entry and independent
+review coverage, including value and image authors and official certifications. For a test with
+a narrative line and an order with a necropsy case it counts only members of the Pathologist
+role as reviewers, because only they sign those out. Complete orders need only
+review coverage. Resolve gaps against the laboratory's records and rerun the check. It grants
+nothing. Keep every writer on this release or later. Once records exist, fix forward.
+
 #### Independent review
 
 `results.reviews.review_order` accepts a complete order, which makes it reviewed, or returns it to

@@ -8,6 +8,9 @@ from django.db import IntegrityError, InternalError, transaction
 
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.order_fixtures import cancel
+from authorizations.permissions import NOT_AUTHORIZED
+from authorizations.services import withdraw
+from authorizations.tests.helpers import authorize
 from core.models import AuditEvent
 from imports import reading
 from imports.models import (
@@ -362,6 +365,27 @@ def test_only_entrants_import(sup, make_user, order, plate_run, panel):
     desk = make_user("desk", "client_services")
     with pytest.raises(PermissionDenied):
         preview(actor=desk, run_id=plate_run.pk, data=csv_bytes(HEADER), name="x.csv")
+
+
+def test_an_order_needs_the_entrant_personal_authorization(
+    sup, make_user, order, plate_run, panel, clinpath
+):
+    mapping_for(sup, panel)
+    newcomer = make_user("newcomer", "technologist")  # the role, but no personal grant yet
+    data = csv_bytes(HEADER, ("A1", "31.5", "5.25", "", ""))
+    outcome = preview(actor=newcomer, run_id=plate_run.pk, data=data, name="plate.csv")
+    assert [row.refusal for row in outcome.rows] == [[NOT_AUTHORIZED], [NOT_AUTHORIZED]]
+    assert not outcome.token and not Result.objects.exists()
+    granted = authorize(sup, newcomer, clinpath)
+    outcome = preview(actor=newcomer, run_id=plate_run.pk, data=data, name="plate.csv")
+    assert all(row.sets for row in outcome.rows)
+    withdraw(actor=sup, authorization=granted, reason="Synthetic: training lapsed.")
+    with pytest.raises(ValidationError) as stale:
+        import_file(
+            actor=newcomer, run_id=plate_run.pk, data=data, name="plate.csv", token=outcome.token
+        )
+    assert stale.value.messages == [STALE]
+    assert not Result.objects.exists() and not ResultFile.objects.exists()
 
 
 def test_the_import_is_refused_when_anything_changed_since_the_preview(

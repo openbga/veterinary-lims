@@ -38,6 +38,7 @@ from accessions.specimen_models import DerivedKind, Specimen
 from accessions.tests.conftest import *  # noqa: F403  the accessions fixtures
 from accessions.tests.order_fixtures import *  # noqa: F403  their order fixtures
 from accessions.tests.order_fixtures import place
+from authorizations.tests.helpers import authorize
 from core.models import AuditEvent
 from external_ids.models import ExternalIdentifier, ExternalSystem
 from external_ids.services import add_identifier
@@ -87,7 +88,7 @@ SHOWS_CODE = tuple(EXPECTED)
 
 
 @pytest.fixture
-def world(cs, tech, add, serum, accession, clinpath, chem, clinic, other, make_user):
+def world(cs, tech, sup, add, serum, accession, clinpath, chem, clinic, other, make_user):
     """A demonstration received specimen, a derived child of it, an order of the test on the
     child with a result, an identifier on the child, and the five accounts."""
     WorkingWeek.objects.create(mask=127)
@@ -104,6 +105,7 @@ def world(cs, tech, add, serum, accession, clinpath, chem, clinic, other, make_u
     assert child.parent_id == received.pk
     assert child.is_demonstration and child.display_code == f"{child.code} (demonstration)"
     (order,) = place(tech, child, chem)
+    authorize(sup, tech, clinpath)
     enter(tech, order, {"NA": "140"})
     system = ExternalSystem.objects.create(
         code="RVC-VISIT", name="Riverside Veterinary Clinic", scheme="Visit number"
@@ -123,6 +125,7 @@ def world(cs, tech, add, serum, accession, clinpath, chem, clinic, other, make_u
         OWN: make_user("p-own", client=clinic),
         OTHER: make_user("p-other", client=other),
     }
+    authorize(sup, accounts[TECH], clinpath)
     return {
         "child": child,
         "accession": accession,

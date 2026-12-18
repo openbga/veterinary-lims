@@ -10,7 +10,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Added:** Import instrument result files onto a run with a saved mapping (2026-12-18, Runs)
 
-  Supervisors save a mapping for each test: the separator, decimal mark, the row naming the columns, the column naming the specimen or well, and a long or wide layout. Staff import a CSV, tab-separated or Excel file onto a run. The preview shows what each row sets or why it is refused. The original file is kept with its checksum, and each imported result names its file and row. A file also enters again the values saved on a run that was not accepted, and an accepted or rejected run takes no file.
+  Supervisors save a mapping for each test: the separator, decimal mark, the row naming the columns, the column naming the specimen or well, and a long or wide layout. Staff import a CSV, tab-separated or Excel file onto a run. The preview shows what each row sets or why it is refused, including orders the person holds no current personal authorization to enter. The original file is kept with its checksum, and each imported result names its file and row. A file also enters again the values saved on a run that was not accepted, and an accepted or rejected run takes no file.
 
   <details><summary>Technical notes</summary>
 
@@ -171,6 +171,26 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Orders keep the method on the ordered test revision after replacement or retirement. The
   database refuses to reverse these migrations once the register has records, files or audit
   history. See [Introduce the method register](docs/operations.md#introduce-the-method-register).
+
+  </details>
+
+- **Added:** Authorize staff to enter and review results (2026-12-12, Staff authorizations)
+
+  Supervisors and administrators can record who may enter or review results for a section
+  or test. Each person needs a current grant for that work, including an order's images and
+  files and a necropsy case's summary and sign-out. Official tests also require the
+  person's current proficiency certification. The Technologist dashboard puts authorized
+  work first. Supervisors can see which records end soon and change the notice period.
+
+  <details><summary>Technical notes</summary>
+
+  Stop older writers. Apply authorizations 0001 with `python manage.py migrate`. The migration
+  grants no access. Limit the new release to managers while they record grants and certifications
+  in Staff authorizations. Run `python manage.py check_authorizations` and resolve gaps for active
+  tests and outstanding orders before reopening entry and review. The check counts whoever
+  added, changed or withdrew an image as an author, and only Pathologist members as reviewers
+  of narrative tests and necropsy cases. Keep all writers on this
+  release or later. Existing results, reviews and released reports keep their history.
 
   </details>
 

@@ -12,6 +12,7 @@ from django.urls import reverse
 from accessions.order_models import OrderedTest
 from accessions.orders import order_panel
 from accessions.specimen_models import Specimen
+from authorizations.tests.helpers import authorize
 from catalog.models import Panel, Test
 from catalog.panels import create_panel, update_panel
 from core.models import AuditEvent
@@ -107,6 +108,7 @@ def test_the_panel_shows_as_ordered_on_entry_and_worklists(client, cs, sup, spec
     order = next(o for o in orders if o.test_id == chem.pk)
     order.refresh_from_db()
     assert order.panel_code == "SCREEN"
+    authorize(sup, sup, test=chem)  # the entry page opens only with a personal grant
     client.force_login(sup)
     section = chem.section_id
     pages = {

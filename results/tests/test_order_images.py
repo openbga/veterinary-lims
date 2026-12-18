@@ -17,11 +17,12 @@ from attachments.inspection import inspect_bytes
 from attachments.models import Attachment, AttachmentBlob
 from attachments.services import attach, withdraw_attachment
 from attachments.templatetags.attachment_files import record_files
+from authorizations.tests.helpers import authorize
 from core.models import AccessRecord, AuditEvent
 from results import order_images as files
 from results.order_image_models import OrderFile, OrderFileRevision
 from results.review_selectors import review_queue
-from results.tests.conftest import complete, grant_review, review
+from results.tests.conftest import complete, review
 from results.tests.test_order_images_rendering import diagram, inspected
 from results.tests.test_review_concurrency import race, reviewing
 
@@ -118,11 +119,14 @@ def test_files_are_inspected_again_and_nonimages_stay_private(order, tech):
         edit(tech, order, row, caption="Pretend image")
 
 
-def test_service_checks_actor_scope_ownership_and_change_reason(order, tech, sup, cs, titre):
+def test_service_checks_actor_scope_ownership_and_change_reason(
+    order, tech, sup, cs, titre, serology
+):
     with pytest.raises(PermissionDenied):
         add_image(cs, order)
     first = add_image(tech, order)
     other = place(tech, order.specimen, titre)[0]
+    authorize(sup, sup, serology)  # entry on the other order too: only the file's owner refuses
     for operation in (edit, withdraw):
         with pytest.raises(ValidationError):
             operation(sup, other, first)
@@ -210,7 +214,7 @@ def test_staff_listing_skips_withdrawn_bytes_and_loads_live_previews_together(
 
 
 def test_completion_review_and_withdrawal_have_fresh_claims(
-    order, tech, sup, reviewer, complete_order_of
+    order, tech, sup, reviewer, complete_order_of, authorize_review
 ):
     image = add_image(sup, order)
     done = complete_order_of(order)
@@ -223,7 +227,8 @@ def test_completion_review_and_withdrawal_have_fresh_claims(
         before()
     with pytest.raises(ValidationError, match="changed"):
         withdraw(sup, done, image, shown=older)
-    author = grant_review(sup)
+    # The image's author holds a review grant too, so only independence refuses the review.
+    author = authorize_review(sup)
     assert not review_queue(author, mine=True).exists()
     with pytest.raises(ValidationError, match="someone else"):
         review(author, done)
@@ -238,10 +243,11 @@ def test_completion_review_and_withdrawal_have_fresh_claims(
 
 
 def test_limits_include_other_orders_but_release_a_slot_on_withdrawal(
-    order, tech, sup, titre, monkeypatch
+    order, tech, sup, titre, serology, monkeypatch
 ):
     monkeypatch.setattr(files, "MAX_SELECTED", 1)
     other = place(tech, order.specimen, titre)[0]
+    authorize(sup, tech, serology)  # entry on both orders: only the accession's limit refuses
     first = add_image(tech, order)
     with pytest.raises(ValidationError, match="images for this accession"):
         add_image(tech, other)
@@ -397,10 +403,11 @@ def test_review_racing_withdrawal(order, tech, sup, reviewer, complete_order_of,
 
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_selections_on_two_orders_share_the_accession_limit(
-    order, tech, sup, titre, monkeypatch
+    order, tech, sup, titre, serology, monkeypatch
 ):
     monkeypatch.setattr(files, "MAX_SELECTED", 1)
     other = place(tech, order.specimen, titre)[0]
+    authorize(sup, sup, serology)  # entry on the other order: only the shared limit refuses
     first_claim, second_claim = shown(tech, order), shown(sup, other)
     first, second = race(
         lambda: add_image(tech, order, shown=first_claim),

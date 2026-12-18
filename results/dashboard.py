@@ -47,8 +47,8 @@ register(
     Figure(
         key="results.waiting_for_review",
         label="Waiting for your review",
-        definition="Complete orders with no hold, not waiting for a run's acceptance, whose "
-        "values you neither entered nor changed. "
+        definition="Complete orders with no hold, not waiting for a run's acceptance, that "
+        "you are authorized to review and whose values you neither entered nor changed. "
         "STAT orders come first, then the longest waiting since completion.",
         group="now",
         capability=REVIEW_CAPABILITY,

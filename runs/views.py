@@ -18,6 +18,7 @@ from accessions.order_models import OrderStatus
 from accessions.specimens import CONFLICT, is_conflict
 from accounts.roles import require_staff
 from attachments.downloads import file_response
+from authorizations.permissions import evidence
 from catalog.permissions import KEEPER_ROLES, require_catalog_keeper
 from core import access
 from core.concurrency import one_reading, reading_account
@@ -334,6 +335,17 @@ class _RunDecided(Exception):
     """The run is decided: it takes no more values and has no column to draw."""
 
 
+class _NotAuthorized(Exception):
+    """The reader holds no entry authorization for the column's orders, so no value of it would
+    be saved (results.services.save_results): the run says so instead of drawing the column."""
+
+
+NOT_AUTHORIZED = (
+    "The orders on this line need your current personal authorization to enter results and, for "
+    "an official test, your current certification for that test. Nothing was saved."
+)
+
+
 def _column_page(request, pk, revision, component):
     actor = reading_account(request)
     require_entrant(actor)
@@ -343,6 +355,9 @@ def _column_page(request, pk, revision, component):
     page = entry.column(actor, run, revision, component, redisplay=request.method == "POST")
     if page is None:
         raise Http404
+    # A column is one frozen test revision, so one of its orders decides for them all.
+    if page.cells and evidence(actor, page.cells[0].order, "entry") is None:
+        raise _NotAuthorized
     return page, RunColumnForm(request.POST if request.method == "POST" else None, actor, page)
 
 
@@ -358,6 +373,11 @@ def enter(request, pk, revision, component):
         # Decided before the page was asked for, while it was open or while it was being saved:
         # the run says so, as it has no column to draw again.
         messages.error(request, services.DECIDED)
+        return redirect("runs:detail", pk=pk)
+    except _NotAuthorized:
+        # Before the page is drawn, and again before a save: nobody types into a column the
+        # service would refuse, and a grant ended while the page was open is said on the run.
+        messages.error(request, NOT_AUTHORIZED)
         return redirect("runs:detail", pk=pk)
 
 

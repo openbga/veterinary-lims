@@ -38,15 +38,17 @@ def board(client):
 
 
 @pytest.fixture
-def make_pair(tech, reviewer, add, panel, complete_order_of):
+def make_pair(authorize_review, tech, reviewer, add, panel, complete_order_of):
     """One order the pathologist may review and one returned to that pathologist."""
+
+    other = authorize_review(tech)
 
     def make():
         wait = complete_order_of(place(tech, add(decision="accepted"), panel, priority="stat")[0])
         returned = complete_order_of(
             place(tech, add(decision="accepted"), panel)[0], actor=reviewer
         )
-        review(grant_review(tech), returned, "returned", "Example result needs checking.")
+        review(other, returned, "returned", "Example result needs checking.")
         return wait, returned
 
     return make
@@ -113,11 +115,11 @@ def test_whole_dashboard_query_count_and_single_waiting_aggregate(client, review
 
 @pytest.mark.django_db(transaction=True)
 def test_review_committed_while_building_the_measure_is_seen_by_all_its_counts(
-    client, reviewer, make_user, tech, add, panel, complete_order_of, monkeypatch
+    authorize_review, client, reviewer, make_user, tech, add, panel, complete_order_of, monkeypatch
 ):
     stat = complete_order_of(place(tech, add(decision="accepted"), panel, priority="stat")[0])
     routine = complete_order_of(place(tech, add(decision="accepted"), panel)[0])
-    other_reviewer = grant_review(make_user("second-queue-reader", "pathologist"))
+    other_reviewer = authorize_review(make_user("second-queue-reader", "pathologist"))
     client.force_login(reviewer)
     _, before = board(client)
     assert before[WAIT]["count"] == 2 and before[WAIT]["parts"][0]["count"] == 1
