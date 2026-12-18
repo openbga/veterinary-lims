@@ -71,6 +71,7 @@ cancel_url, submit_label, keep, keep_id, subject, collected_on, age_days, age_te
     </tbody>
   </table></div>
 </section>
+{% for panel in extra_panels %}{% include panel %}{% endfor %}
 <section class="vr-form-section mb-3" aria-labelledby="review-comment-heading">
   <h2 class="h6" id="review-comment-heading">Comment on the order</h2>
   {% if comment and comment.text %}<p class="mb-0" id="review-comment">{{ comment.text|linebreaksbr }}</p>{% else %}<p class="vr-muted mb-0" id="review-comment">No comment on this order.</p>{% endif %}

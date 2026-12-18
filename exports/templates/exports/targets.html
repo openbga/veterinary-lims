@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load navigation ui %}
+{% block page_actions %}<a class="btn btn-primary" href="{% url 'exports:target-create' %}">{% icon name="plus-lg" %}New target</a>{% endblock %}
+{% block content %}
+{% section_tabs "export-outbox" %}
+{% if demo %}{% notice tone="info" label="Demonstration" %}Report exports are off in this demonstration, even for enabled targets.{% endnotice %}{% endif %}
+{% url 'exports:target-create' as create_url %}
+{% panel title="Targets" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter targets" grid="exports.targets" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="targets" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path empty_title="No targets yet" empty_body="Choose a local target code and a code system to keep report files for administrators." action_url=create_url action_label="New target" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="exports.targets" data-vr-grid-version="1" aria-labelledby="targets-heading">
+      <thead><tr>
+        {% sort_header label="Target code" asc="code" desc="-code" col="code" locked=True %}
+        {% sort_header label="Status" asc="enabled" desc="-enabled" col="enabled" %}
+        {% sort_header label="Code system" asc="system" desc="-system" col="system" %}
+        {% sort_header label="Revision" asc="revision" desc="-revision" col="revision" %}
+        {% sort_header label="Saved" asc="saved" desc="-saved" col="saved" %}
+      </tr></thead>
+      {% chosen_query_string as list_query %}
+      <tbody>
+        {% for row in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'exports:target' row.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row.code }}</a></th>
+          <td>{% include "exports/_target_status.html" with target=row only %}</td>
+          <td>{{ row.system }}</td>
+          <td class="text-end">{{ row.revision }}</td>
+          <td class="vr-nowrap"><time datetime="{{ row.created_at|date:'c' }}">{{ row.created_at|date:"Y-m-d H:i" }}</time></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

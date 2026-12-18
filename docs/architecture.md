@@ -39,6 +39,7 @@ what exists.
 | `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`), what an assistant may ask (`assistants/registry.py`) and the look-ups, each field declared with its class (`assistants/schema.py`, `assistants/lookups.py`), each person's connections and the administrators' activity list |
+| `exports` | Administrator configuration of local report exports, the transactional outbox, retry history and protected handoff files |
 | `jobs` | The notification outbox, the scheduled jobs command and its registry, and the account the jobs act as |
 
 Views and forms handle HTTP input, display and validation. Domain services use the Django ORM,
@@ -444,11 +445,12 @@ their history exist.
 
 `manage.py run_scheduled_jobs` runs every job in [the registry](../jobs/registry.py) once, in
 order, holding a PostgreSQL advisory lock so two runs never overlap. The registry holds
-`send_notices` (`jobs.outbox.deliver_due`), `remove_kept_typing` (`accounts.kept.remove_expired`)
-and `close_indicators` (`indicators.services.close_months`). Jobs that record notices come
-before the one that sends them. The same registry holds the notice topics. Each job works in short
-transactions and locks each record it changes the way the services do. A busy record waits
-for the next run. A job that fails is logged with its error's class and frames, and
+`send_notices` (`jobs.outbox.deliver_due`), `remove_kept_typing` (`accounts.kept.remove_expired`),
+`close_indicators` (`indicators.services.close_months`) and `dispatch_exports`
+(`exports.outbox.deliver_due`). Jobs that record notices come before the one that sends them. The
+same registry holds the notice topics. Each job works in short transactions and locks each record
+it changes the way the services do. A busy record waits for the next run. A job that fails is
+logged with its error's class and frames, and
 the remaining jobs still run. The command exits with an error when any job failed. Each job's last
 run is kept in `JobState` for the Scheduled jobs page, which administrators read and which has no
 settings.
@@ -1514,6 +1516,24 @@ preliminary report leaves its results outstanding. Identical timestamps cannot h
 The reports app registers its order-form reading through `accessions.add_ons.REPORT_READERS`.
 Migration 0005 also prevents overlapping an unreported add-on with an open amendment.
 
+### Earlier results for an animal
+
+The animal record lists accessions linked through an individual subject. Entry and review
+show up to three earlier results per ordered component in the page's snapshot. These reads
+leave history access records. Only a current version that names the effective accepting
+review can supply a value. The selector excludes outside work, undone lines and accessions
+under amendment. It checks animal, submitter and site identity, the ordered component and
+compatible kind, unit and choice list. The received specimen's collection day must precede
+the target's. Report numbers, dates and values come from the frozen source copy.
+
+Printing is opt-in per version. The signed preview names the source accessions. The digest
+covers the selected values, source versions, content checksums and reviews. After holding
+the actor and recipient parties, release locks all named accessions and the target together
+by ascending id, then recomputes the selection. A changed preview or any additional recipient
+prevents release with earlier results. The audit event records the source version ids.
+The new copy keeps only the selected fields from each original line. It never follows
+earlier references in a source report or changes an existing version.
+
 ### Amended reports
 
 A supervisor opens an amendment on the latest released version. The signed form and the
@@ -1548,6 +1568,30 @@ fax once and uses the same filter as Report deliveries.
 Migration `reports.0006_report_recipients` leaves earlier versions without deliveries.
 Earlier notice routes remain submitter routes. Recipient and delivery history prevents
 rolling back the delivery tables.
+
+### Local report exports
+
+After recording the reported orders, the release calls `reports.services.RELEASED` handlers
+inside its transaction. The export handler holds the target list against configuration
+changes, then locks the code map keys in the same order as a map import. It freezes the
+[report JSON](report-data-v1.md) and, separately, the test and component mappings for the
+laboratory's release day. An absent map stays null. Display names and unit symbols cannot
+supply codes. A release that rolls back leaves no file or dispatch. The demonstration seed,
+a deployment with its demonstration marker, and an accession with a demonstration specimen
+are excluded.
+
+The scheduled job locks each due dispatch separately, rechecks the source, target revision
+and checksums and records the local receipt with its audit event. It uses the email job's
+retry intervals and attempt limit. A busy source is deferred one minute without counting a
+failure. A disabled or revised target stops outstanding handoffs for its previous revision.
+Administration requires the active Administrator role. A resend links to the previous dispatch
+and reuses its files. Confirmation binds to the latest report version as well, so release of
+another version while the form is open requires a fresh decision. Only a completed handoff
+offers downloads. A file read records access on its receipt.
+
+PostgreSQL protects the target revisions, files and receipts from changes and deletion and
+permits only a waiting dispatch to advance. Include the database in backups. The migration
+refuses reversal while exports, targets or their history exist.
 
 ### Reports in the client portal
 

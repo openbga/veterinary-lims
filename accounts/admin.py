@@ -502,6 +502,14 @@ class AccountChangeForm(ConfirmIdentity, AccessRules, UserChangeForm):
             # page shows the widget, not the field's help text, so the widget gives the reason.)
             password.widget = ReservedPasswordWidget()
             password.help_text = ReservedPasswordWidget.explanation
+        elif password is not None:
+            # This widget displays a summary, not a labelable input. Django still points
+            # to the field's help but admin omits its ID when id_for_label is absent.
+            summary = self["password"]
+            password.widget.attrs.update({"role": "group", "aria-label": summary.label})
+            summary.help_text = format_html(
+                '<span id="{}_helptext">{}</span>', summary.auto_id, summary.help_text
+            )
 
     def _check_drawn(self, data, owner):
         """AccessRules._check_drawn, then, for a page that sent no shown day, the day it is now

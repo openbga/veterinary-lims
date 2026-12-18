@@ -224,7 +224,7 @@ def test_unapply_preserves_guard_order(
         tuple(
             a
             for a in seeding.SEED_APPS
-            if a not in ("labels", "turnaround", "results", "submissions")
+            if a not in ("labels", "turnaround", "results", "submissions", "exports")
         ),
     )
     with modify_settings(INSTALLED_APPS={"remove": "billing"}):
@@ -307,10 +307,14 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
-    # Removing the holds app restores the exact settings before result holds.
+    # Removing the holds app restores develop's exact settings.
     holds = b'    "holds",\n'
     assert contents.count(holds) == 1
     contents = contents.replace(holds, b"")
+    # Removing only the export outbox registration then restores the settings before it.
+    exports = b'    "exports",\n'
+    assert contents.count(exports) == 1
+    contents = contents.replace(exports, b"")
     # Removing only the runs app then restores the exact settings of the billing release.
     runs = b'    "runs",\n'
     assert contents.count(runs) == 1

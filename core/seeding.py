@@ -35,6 +35,7 @@ SEED_APPS = (
     "referrals",
     "billing",
     "runs",
+    "exports",
 )
 PHASES = ("seed_setup", "seed_records")
 
@@ -55,9 +56,10 @@ _SEEDING = ContextVar("seeding", default=False)
 
 
 def demonstration():
-    """Suppress notices during every seed, even an unsealed one. After a seed, a public
-    demonstration stays quiet even if its laboratory is renamed or the signing key rotates.
-    The marker is enough to suppress mail. Only core.demo.is_sealed can authorize a reset."""
+    """Suppress notices and export delivery during every seed, even an unsealed one. After a
+    seed, a public demonstration stays quiet even if its laboratory is renamed or the signing key
+    rotates. The marker is enough to suppress mail and export delivery. Only core.demo.is_sealed
+    can authorize a reset."""
     from core.demo import SEAL_ACTION
     from core.models import AuditEvent
 

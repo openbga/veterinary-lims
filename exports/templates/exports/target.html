@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs section="Export outbox" tab="Targets" tab_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if current.pk != object.pk %}{% status label="Earlier revision" tone="hold" plain=True %}{% else %}{% include "exports/_target_status.html" with target=object only %}{% endif %}</li>
+  <li>Revision {{ object.revision }}</li>
+  <li>Local handoff</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+  {% if current.pk == object.pk %}<a class="btn btn-outline-secondary" href="{% url 'exports:target-edit' object.pk %}">Edit</a>{% else %}<button class="btn btn-outline-secondary" type="button" disabled>Edit</button>{% endif %}
+{% endblock %}
+{% block content %}
+{% if current.pk != object.pk %}
+  {% notice tone="warning" label="Earlier revision" %}Only <a href="{% url 'exports:target' current.pk %}">{{ current }}</a> can be edited or receive new dispatches.{% endnotice %}
+{% elif demo %}
+  {% notice tone="info" label="Demonstration" %}Report exports are off in this demonstration, even for enabled targets.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Target settings" %}
+    <dl class="vr-facts">
+      {% fact label="Target code" value=object.code %}
+      {% fact label="Code system" value=object.system %}
+      {% fact label="Status at save" %}{% include "exports/_target_status.html" with target=object only %}{% endfact %}
+      {% fact label="Saved" %}<time datetime="{{ object.created_at|date:'c' }}">{{ object.created_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% include "exports/_history.html" with history=history only %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

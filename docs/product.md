@@ -14,6 +14,10 @@ paragraphs marked **Planned** describe work in the [roadmap](roadmap.md), with t
 it. Everything else on this page exists. See the [workflow guide](workflows.md) for how staff and
 clients use it.
 
+The [accessibility statement](https://openbga.github.io/veterinary-lims/accessibility.html)
+describes keyboard checks, browser coverage and limitations. Staff and clients can also open
+**Help** and look under **Accessibility**.
+
 ## Who it is for
 
 Veterinary diagnostic laboratories of small and medium size:
@@ -78,7 +82,7 @@ amount of invoices and credit notes for this month to date and the previous cale
 
 | Role | Work |
 | --- | --- |
-| Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
+| Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, local report exports, announcements, the accession number prefix; also does the work of every other role |
 | Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Places and lifts result holds and traces affected reports |
 | Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; sets up runs; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
@@ -190,6 +194,7 @@ Accession, Animal or Specimen --< External identifier (system and scheme, value)
 | Price list | Effective date, currency, test and panel prices, automatic and named fees | Built. Each publication is a complete revision. No prices are supplied at setup. |
 | Charge | Accession, original payer, item, source price, amount, orders and covering final report | Built. Payer corrections, assigned prices, reversals and readiness keep the original line and their own history. |
 | Invoice or credit note | Number, laboratory, payer, readiness period, charge lines, signed total, currency, issuer, issue time, PDF and checksum | Built. A credit note identifies its original invoice and lines and explains the correction. Issued documents never change. |
+| Export dispatch | Released report version, local target and revision, message kind, files and checksums, status and attempts | Built. Administrators can enable local handoffs and request another copy with a reason. Each resend keeps the original files and adds its own history and receipt. |
 | Report version | Number, kind, what it replaces, reason for an amendment, frozen content, PDF, checksum, released by and when | Built. The database keeps every released version unchanged, numbered without a gap; each order of the accession recorded as reported reviewed, pending or cancelled; each download recorded |
 | External system and external identifier | System: code, name, scheme (which of its numbers), active. Identifier: system, the accession, animal or specimen it is on, value as written without surrounding spaces, when it ended and why | Built. A system's code never changes; retired, not deleted. An identifier is on exactly one record; among those not ended, one system gives a value (compared ignoring capitals and spaces) to one record of each kind; corrected or ended with a reason, never deleted. Distinct from the animal's own identifiers (tags, microchips) |
 
@@ -330,6 +335,11 @@ only a pathologist with that capability can approve the order. Sign-out asks for
 again and serves as the review. An administrator can do a pathologist's work and still needs
 the separate capability.
 
+Staff can find an animal's accessions and released results on its record. At entry and review,
+they can [compare earlier results](workflows.md#compare-earlier-results) for the same line,
+animal, submitting organization and site. Only this laboratory's reviewed values on current
+reports qualify. An open amendment removes the source accession from comparisons until release.
+
 ### Holds on results
 
 Supervisors can withhold results on selected orders of one accession or on a test across
@@ -354,12 +364,21 @@ a final or complete amended report, the next release must be final and name the 
 replaces. Cancelling all the new orders restores the previous status. Staff release any open
 amendment before placing an add-on and report or cancel new add-ons before opening an amendment.
 
+Each preview starts without earlier results. The releaser may include up to three per reviewed
+line if the version has no additional recipients. The PDF and the stored copy keep the selected
+values and source report numbers even if the laboratory later corrects a source report.
+
 Staff and clients with access to the report can download each released version as a PDF, a
 JSON copy or a CSV of its reviewed results. Each download is recorded. Earlier versions
 keep their own data files. When the PDF includes pictures, the JSON carries their
 [captions](report-data-v5.md). The [results CSV](report-data-v1.md) keeps one row per reviewed line
 and an extra row for each [signed case summary](report-data-v7.md) and each
 [drug of a susceptibility](report-data-v8.md).
+
+A laboratory can also keep a local export for each target an administrator enables. Each
+release queues its JSON file with a separate copy of the test and component code maps for that
+day. An administrator can download the files from a completed handoff. The outbox never
+contacts another system. [Export outbox](workflows.md#manage-local-report-exports)
 
 A necropsy case records supplied gross findings on one order. An independent pathologist
 signs out the findings, which can appear on a preliminary report. A final report needs

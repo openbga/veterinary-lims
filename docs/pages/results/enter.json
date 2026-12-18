@@ -10,6 +10,7 @@
     {
       "title": "Enter a number or a reported titre",
       "steps": [
+        "For a repeat submission, check [[Earlier results]] if shown. Select a source report number to read that version.",
         "Type a number in the line's field, in the unit shown beside it. For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
         "For a titre, type a dilution from the series shown under the field. If the report has < or > before the dilution, include it in the same field.",
         "Select [[Save results]]. Check any saved dilution and interpretation, and any calculated lines that use the numbers you entered."
@@ -155,6 +156,16 @@
       ]
     },
     {
+      "title": "Earlier results",
+      "paragraphs": [
+        "The same individual animal, submitting organization and site must match. If there is no site, only submissions with no site match. The line must be the same component of the test, with a compatible result type, unit and choice list for the test revision ordered.",
+        "Values come from other accessions with an earlier collection day. A derived specimen uses the collection day of the received specimen. Up to three values per line appear, latest collection first. Receipt time, release time and then record number break ties.",
+        "Only this laboratory’s results with a current accepted review on the latest preliminary, final or amended report qualify. Outside work, pending or returned results, cancelled work, lines marked as not done and reports under amendment are left out.",
+        "Each row gives the line code, collection date, value and unit if any, specimen number, source report number, kind and release date. Demonstration values and deviations on receipt stay with the value. Select the source report number to read that version. The animal number opens its accessions. Looking at the history is recorded.",
+        "This section is read-only. No matching earlier results means there is no eligible value to show. The section is absent for work from an outside laboratory or without an individual animal."
+      ]
+    },
+    {
       "title": "When the save is refused",
       "items": [
         {
@@ -251,6 +262,11 @@
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
     "accessions/templates/accessions/_pool_members.html",
-    "accessions/pool_selectors.py"
+    "accessions/pool_selectors.py",
+    "reports/earlier.py",
+    "reports/panels.py",
+    "reports/templates/reports/_comparison.html",
+    "reports/templates/reports/_earlier_table.html",
+    "reports/templates/reports/_earlier_value.html"
   ]
 }

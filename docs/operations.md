@@ -329,12 +329,17 @@ server delays a save by about one timeout, and the rest wait for the scheduled j
 ## Scheduled jobs
 
 Run `python manage.py run_scheduled_jobs` every five minutes from the host's scheduler, with the
-same image, settings and database as the web service. One run sends waiting email notices and
-retries those that could not be sent (`send_notices`), and removes typing kept across a sign-out
-once 24 hours have passed since that sign-out (`remove_kept_typing`). It also closes completed
-months for Laboratory indicators (`close_indicators`). Without the scheduler, notices are
-still sent once right after each change, and kept typing is no longer given back after its 24
-hours but stays in the database until a run removes it. Unclosed months show a live preview.
+same image, settings and database as the web service. Each run handles the following jobs.
+
+- `dispatch_exports` makes queued report files available to administrators in **Export outbox**.
+  The first local handoff, resends and automatic retries all need the scheduler. Without it,
+  exports stay in the queue. The files stay in the laboratory's installation.
+- `send_notices` sends waiting email notices and retries failures. Without the scheduler, the
+  application still attempts to send a notice right after each change.
+- `remove_kept_typing` removes typing kept across a sign-out after 24 hours. After those 24
+  hours the application no longer offers it back, even if it remains in the database until a run.
+- `close_indicators` closes completed months for Laboratory indicators. Without the scheduler,
+  unclosed months show a live preview.
 
 The first indicator run closes the last twelve full calendar months in the laboratory time
 zone. Each later run fills missing months, including gaps after a long interruption. It uses
@@ -342,6 +347,8 @@ the records, calendar and targets available when it runs. A close after the firs
 following month is marked **Catch-up**. Check the actual dates in **Count history**. Each
 month commits separately. A busy month waits for the next run. To resume after a failure,
 run `python manage.py run_scheduled_jobs --job close_indicators`. Existing counts stay intact.
+
+The jobs are registered in `jobs/registry.py`.
 
 - Overlap is safe: a run that starts while another holds the lock prints that nothing was done and
   exits normally.

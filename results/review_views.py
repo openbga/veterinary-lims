@@ -33,6 +33,7 @@ from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import ListQuery, list_response
+from core.panels import page_panels
 
 from . import corrections, order_images, reviews, signout, sources
 from . import services as entry
@@ -225,6 +226,9 @@ def review(request, pk):
                 form.add_error(
                     None, "The decision was not saved. Check the current results and try again."
                 )
+        if reading["refusal"] is None:
+            record = (request, order, lines, reading["source"])
+            reading.update(page_panels("results.comparison", record, roles))
         return render(
             request,
             "results/review_form.html",

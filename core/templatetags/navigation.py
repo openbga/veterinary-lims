@@ -540,6 +540,20 @@ STAFF_NAV = (
     ),
     NavItem("record-retention", "Record retention", "record-retention", "archive"),
     NavItem("label-size", "Label size", "labels:size", "printer"),
+    NavItem(
+        "export-outbox",
+        "Export outbox",
+        "exports:outbox",
+        "file-earmark-arrow-up",
+        (
+            "exports:detail",
+            "exports:resend",
+            "exports:targets",
+            "exports:target",
+            "exports:target-create",
+            "exports:target-edit",
+        ),
+    ),
     NavItem("scheduled-jobs", "Scheduled jobs", "jobs:overview", "arrow-counterclockwise"),
     NavItem(
         "announcements",
@@ -642,6 +656,7 @@ STAFF_SECTIONS = (
             "security-settings",
             "record-retention",
             "label-size",
+            "export-outbox",
             "scheduled-jobs",
             "announcements",
             "accounts-roles",
@@ -695,6 +710,7 @@ STAFF_MENU_ROLES = {
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
     "notification-records": ("supervisor",),
     "reportable-conditions": ("supervisor",),
+    "export-outbox": ("admin",),
     "scheduled-jobs": ("admin",),
     "announcements": ("admin",),
     "accounts-roles": (),  # deployment-owner access is separate from lab roles
@@ -770,6 +786,9 @@ SECTION_TABS = {
     "retention": TabSet(
         "Specimen retention",
         (Tab("Specimens", "retention:queue"), Tab("Retention classes", "retention:classes")),
+    ),
+    "export-outbox": TabSet(
+        "Export outbox", (Tab("Dispatches", "exports:outbox"), Tab("Targets", "exports:targets"))
     ),
     "holds": TabSet(
         "Holds",

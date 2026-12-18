@@ -17,6 +17,13 @@
       ]
     },
     {
+      "title": "Check an earlier value",
+      "steps": [
+        "Find the line under [[Earlier results]] and check its collection day and specimen.",
+        "Select the report number under [[Source report]] to read the released copy."
+      ]
+    },
+    {
       "title": "Approve a narrative order",
       "steps": [
         "Check the supplied gross findings on a case or each narrative section and report choice. Review the other results, pictures and captions.",
@@ -26,17 +33,12 @@
       ]
     },
     {
-      "title": "Return the results to the entrant",
+      "title": "Return the results or leave without deciding",
       "steps": [
         "Choose [[Return them to the entrant]].",
         "In [[Reason for returning]], say what the entrant should check or correct.",
-        "Select [[Save review]]. The order goes back in progress."
-      ]
-    },
-    {
-      "title": "Leave without deciding",
-      "steps": [
-        "Select [[Cancel]]. Nothing is saved."
+        "Select [[Save review]]. The order goes back in progress.",
+        "To leave without deciding, select [[Cancel]]. Nothing is saved."
       ]
     },
     {
@@ -110,6 +112,16 @@
           "label": "Referral laboratory",
           "description": "On a referred order, check the performing laboratory and its accession number. Download returned report opens the exact source for the saved lines. If it changes while you review, reopen the order. Acceptance keeps this source and its recorded laboratory name."
         }
+      ]
+    },
+    {
+      "title": "Earlier results",
+      "paragraphs": [
+        "The same individual animal, submitting organization and site must match. If there is no site, only submissions with no site match. The line must be the same component of the test, with a compatible result type, unit and choice list for the test revision ordered.",
+        "Values come from other accessions with an earlier collection day. A derived specimen uses the collection day of the received specimen. Up to three values per line appear, latest collection first. Receipt time, release time and then record number break ties.",
+        "Only this laboratory’s results with a current accepted review on the latest preliminary, final or amended report qualify. Outside work, pending or returned results, cancelled work, lines marked as not done and reports under amendment are left out.",
+        "Each row gives the line code, collection date, value and unit if any, specimen number, source report number, kind and release date. Demonstration values and deviations on receipt stay with the value. Select the source report number to read that version. The animal number opens its accessions. Looking at the history is recorded.",
+        "This section is read-only. No matching earlier results means there is no eligible value to show. The section is absent for work from an outside laboratory or without an individual animal."
       ]
     },
     {
@@ -250,6 +262,11 @@
     "referrals/templates/referrals/_source.html",
     "accessions/templates/accessions/_pool_members.html",
     "accessions/pool_selectors.py",
+    "reports/earlier.py",
+    "reports/panels.py",
+    "reports/templates/reports/_comparison.html",
+    "reports/templates/reports/_earlier_table.html",
+    "reports/templates/reports/_earlier_value.html",
     "holds/rules.py"
   ]
 }

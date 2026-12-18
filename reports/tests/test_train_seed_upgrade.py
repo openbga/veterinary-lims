@@ -37,6 +37,7 @@ from catalog.models import Component, TestRevision
 from catalog.revisions import revision_components
 from catalog.tests.titre_migrations import before_titre_settings
 from core.models import AuditEvent, Lab
+from exports.models import Dispatch, Export, Target
 from indicators.models import Member, MonthlyRevision
 from jobs.actor import system_account_id
 from reports import pdf
@@ -158,6 +159,7 @@ REFERRALS = ("referrals", "0001_referral_laboratories")
 # The result holds item builds on the report recipients item (reports 0006).
 HOLDS = ("holds", "0001_result_holds")
 NO_REPORTS = ("reports", None)
+EXPORTS = ("exports", "0001_initial")
 SEED_REFERENCE = "CAH-8904"
 
 
@@ -291,6 +293,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         NOTICE_JOBS,
         TURNAROUND_LEAF,
         INDICATORS_LEAF,
+        EXPORTS,
     }.isdisjoint(_applied())
     assert {RETENTION, RETENTION_LEAF}.isdisjoint(_applied())
     assert EMPTY_RETENTION.keys().isdisjoint(table_counts())
@@ -429,6 +432,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         [RETENTION, RETENTION_LEAF],
         [TURNAROUND_LEAF],
         [INDICATORS_LEAF],
+        [EXPORTS],
     ):
         app, leaf = steps[0][0], steps[-1]
         assert graph.leaf_nodes(app) == [leaf]
@@ -461,6 +465,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
             titre_reciprocal=None, titre_interpretation="", titre_species="", titre_is_demo=False
         ).exists()
     assert not ReportVersion.objects.exists()
+    assert not Target.objects.exists() and not Export.objects.exists()
     assert not Review.objects.exists()
     assert not Accession.objects.filter(client_reference=SEED_REFERENCE).exists()
     completed = list(OrderCompletion.objects.all())
@@ -528,6 +533,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     installed = _applied()
     assert SUBMISSIONS in installed
     assert CUSTODY in installed
+    assert EXPORTS in installed
     # The empty retention app and an independent later report rule (reports 0012, with the merge
     # migrations after it, the add-on tests and culture findings merges among them) reverse
     # before a guard refuses. Before the accession guard, so do the empty submissions child and
@@ -579,6 +585,9 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         call_command("migrate", interactive=False, verbosity=0, stdout=StringIO())
         assert _applied() == installed
         assert rows(*before, ReportVersion, ReportedOrder) == saved
+        # The export outbox reverses after the report notices rule (reports 0003), whose guard
+        # refuses first, so it stays installed and empty.
+        assert not Target.objects.exists() and not Dispatch.objects.exists()
     assert EMPTY_RETENTION.items() <= table_counts().items()
 
     call_command("reset_demo", interactive=False, verbosity=0, stdout=StringIO())
@@ -618,6 +627,8 @@ def test_empty_reverse_and_history_only_guards(make_user):
 
 
 def _release_examples(client):
+    assert Target.objects.get().enabled is False
+    assert not Dispatch.objects.exists() and not Export.objects.exists()
     specimen_accession = Accession.objects.get(client_reference=SEED_REFERENCE)
     versions = list(ReportVersion.objects.all())
     assert [version.accession_id for version in versions] == [specimen_accession.pk] * 2

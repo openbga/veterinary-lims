@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if stale %}
+  {% notice tone="warning" label="Earlier revision" blocking=True %}Reopen the target from Targets to edit the current revision.{% endnotice %}
+{% elif demo %}
+  {% notice tone="info" label="Demonstration" %}Report exports are off in this demonstration, even for enabled targets.{% endnotice %}
+{% elif object %}
+  {% notice tone="warning" label="New revision" %}Saving stops waiting dispatches and resends for revision {{ object.revision }}. Previous receipts stay available.{% endnotice %}
+{% else %}
+  {% notice tone="info" label="Local only" %}Report files stay in this installation. Only administrators can download them here.{% endnotice %}
+{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label no_submit=stale %}{% endform_page %}
+{% endblock %}

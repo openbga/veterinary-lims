@@ -14,6 +14,24 @@ Every journey works on a phone held in one hand: lists read as stacked rows, the
 each page sits in the thumb bar at the bottom, targets are at least 44 px, and nothing scrolls
 sideways. Both light and dark themes are supported.
 
+## Using the keyboard
+
+Use Tab and Shift+Tab to move between controls. Where **Skip to main content** appears, press
+Enter to move past navigation. Press Enter on **Help** to read the current page or form guide.
+Press Escape inside the guide to return to Help.
+
+In an open list, use the arrow keys and press Enter to select a value. In a searchable list,
+type to narrow the choices first. Use the arrow keys to change the selection in a group of
+radio buttons. Press Space to check or clear a checkbox.
+
+If a save fails, read the message at the highlighted field or above the form. If a list
+or calendar is open, Escape closes it first. With those closed, Escape closes a form dialog
+if nothing has changed. With unsaved edits, choose **Keep editing** or **Discard changes**.
+
+If a page or report is hard to use, contact your laboratory for assistance. The
+[accessibility statement](https://openbga.github.io/veterinary-lims/accessibility.html)
+covers the checks, limits and how to report an issue with an invented example.
+
 ## Roles
 
 A person's role decides what the menu shows and what the server allows. An account holds one or
@@ -94,9 +112,10 @@ fields returned, and read and export every approval and call under
 4. Enter the laboratory's own statement of how long electronic records are kept in **Record
    retention** (edited in the admin console). The statement schedules nothing.
 5. In **Accounts & roles** (the admin console) create the staff accounts and give each its roles.
-6. Run `run_scheduled_jobs` every few minutes from the host's scheduler so notices are retried
-   and kept typing is removed on time ([Scheduled jobs](operations.md#scheduled-jobs)). The
-   **Scheduled jobs** page shows each job's last run.
+6. Run `run_scheduled_jobs` every few minutes from the host's scheduler
+   ([Scheduled jobs](operations.md#scheduled-jobs)). Local report exports need the scheduler
+   for the first handoff, resends and retries. It also retries email notices and removes expired
+   copies of kept typing. The **Scheduled jobs** page shows each job's last run.
 
 ## Client organizations and portal access
 
@@ -196,6 +215,10 @@ producer or owner.
 
 Each change is recorded on the animal's page with the values before and after and the reason. The
 owner's name is not shown in the history.
+
+To find this animal's submissions, open **Accessions and earlier results** on its record.
+Choose a **Component** and select **Apply** to show its released values. The accession number
+opens the submission and the report number opens the source version.
 
 ## The test catalog
 
@@ -1016,6 +1039,21 @@ input updates in the same save. Review the formula and inputs on **Review result
 history keeps each calculation even if the rounded value stayed the same. The demonstration's
 **DEMO-CALC** order has an invented ratio to try.
 
+## Compare earlier results
+
+At entry and review, check **Earlier results** for up to three values per line, most recent
+collection first. Each value names its specimen, collection date and source report. These are
+read-only. You still enter and review the current order separately.
+
+The specimen must come from an earlier collection day on another accession for the same
+animal, submitting organization and submitting site. A submission without a site matches
+only another without a site. The test component, kind of value and unit or choice list must
+match. A derived specimen uses the collection day of the specimen it came from.
+
+Only this laboratory's reviewed values in the latest release of each accession qualify.
+That release can be preliminary, final or amended. An open amendment temporarily removes
+the accession from comparisons. Lines left undone and tests performed elsewhere stay out.
+
 ## Set up a run
 
 Technologists, pathologists and laboratory supervisors (and administrators) set up runs. Every staff
@@ -1130,12 +1168,16 @@ of its tests is reviewed.
    A **final** report requires every test reviewed or cancelled, a decision on each specimen and no
    pending identification or case summary. When it cannot be released (nothing reviewed yet, nothing new since the
    last version, a cancelled accession, the laboratory's address missing) it says why.
-3. Check **Additional report recipients** when shown. If the recipients change, review the new
+3. Earlier results start off for each version. To include them, choose **Preview with earlier
+   results** and check the values under each test. **Remove earlier results** returns to the
+   ordinary preview. This choice is unavailable with any additional recipient. If a source
+   changes before release, check the new preview. The issued copy keeps the values as released.
+4. Check **Additional report recipients** when shown. If the recipients change, review the new
    preview before releasing. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
    made from what the page showed and kept with its checksum. It never changes. If a test is
    reviewed or returned, or a detail changes, while the page is open, nothing is released and the
    page shows the report as it reads now.
-4. Each version's page shows what it reports, what it replaces and what replaced it. Every staff
+5. Each version's page shows what it reports, what it replaces and what replaced it. Every staff
    role can use **Download PDF**, **Download JSON** and **Download CSV** for each version. The
    CSV has one row per reviewed result line and one for each signed case summary. Each download is recorded.
    [Report data format](report-data-v1.md)
@@ -1272,6 +1314,31 @@ becomes ready when recorded.
    an empty period, it contains the column headers. The download leaves an audit record.
 
 See the [accounting CSV columns](accounting-csv.md) for import and reconciliation.
+
+## Manage local report exports
+
+Only Administrators can use **Setup → Export outbox**. A local handoff makes files available
+there. It sends no message and gives no evidence that someone outside the laboratory received
+a report.
+
+1. Open **Targets** and choose **New target**. Give it a permanent **Target code** and the
+   **Code system** name used in **Code maps**. Select **Enable local handoff** and then
+   **Create target**. Leave the box clear to save the setup without queuing reports.
+2. Each new release queues one **Report JSON** dispatch per enabled target. Earlier reports
+   stay out of the queue. Demonstration releases never enter it. In **Dispatches**, search by
+   report number or target code and open the dispatch.
+3. When **Hand off report exports** runs in **Scheduled jobs**, a successful dispatch reads
+   **Handed off locally**. Use **Download JSON** for the report and **Download code maps** for
+   the test and component codes as mapped on the release day. Missing mappings are marked
+   explicitly. Both downloads are recorded.
+4. For **Waiting**, check **Next attempt** and **Last error**. Automatic retries end at
+   **Failed** after eight failed attempts. After a failure or handoff, use **Resend export** on
+   the latest dispatch and give a reason. A replaced version is marked. Check its number before
+   confirming. The resend uses the same files, including any missing mappings.
+
+To disable a target or change its code system, open the target, choose **Edit** and give a
+reason. A change starts a new revision. Waiting dispatches for the old revision stop at their
+next check, and the old revision no longer accepts resends. Prior receipts remain available.
 
 ## What a portal account sees
 

@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "referrals",
     "billing",
     "runs",
+    "exports",
     "holds",
 ]
 MIDDLEWARE = [

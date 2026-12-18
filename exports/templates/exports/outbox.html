@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load navigation ui %}
+{% block page_intro %}<p class="vr-muted">Report files stay here for administrators to download.</p>{% endblock %}
+{% block content %}
+{% section_tabs "export-outbox" %}
+{% if demo %}{% notice tone="info" label="Demonstration" %}Report exports are off in this demonstration, even for enabled targets.{% endnotice %}{% endif %}
+{% panel title="Dispatches" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter dispatches" grid="exports.dispatches" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% url 'exports:targets' as targets_url %}
+  {% list_results items=page_obj noun="dispatches" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path empty_title="No dispatches yet" empty_body="Enable a target to queue future releases for local handoff." action_url=targets_url action_label="Targets" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="exports.dispatches" data-vr-grid-version="1" aria-labelledby="dispatches-heading">
+      <thead><tr>
+        {% sort_header label="Dispatch" asc="dispatch" desc="-dispatch" col="dispatch" locked=True %}
+        {% sort_header label="Status" asc="status" desc="-status" col="status" %}
+        {% sort_header label="Report" asc="report" desc="-report" col="report" %}
+        {% sort_header label="Replaced by" asc="replacement" desc="-replacement" col="replacement" %}
+        {% sort_header label="Target" asc="target" desc="-target" col="target" %}
+        {% sort_header label="Requested" asc="requested" desc="-requested" col="requested" priority="low" %}
+        {% sort_header label="Attempts" asc="attempts" desc="-attempts" col="attempts" %}
+        {% sort_header label="Next attempt" asc="next" desc="-next" col="next" %}
+        <th scope="col" data-vr-col="error" data-vr-col-priority="low">Last error</th>
+      </tr></thead>
+      {% chosen_query_string as list_query %}
+      <tbody>
+        {% for row in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'exports:detail' row.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row }}</a>
+            {% if row.previous_id %}<span class="vr-muted">Resend</span>{% endif %}
+            {% if row.replaced_by_id %}{% status label="Replaced" tone="warning" plain=True %}{% endif %}
+          </th>
+          <td>{% include "exports/_status.html" with dispatch=row only %}</td>
+          <td><a class="vr-id" href="{% url 'reports:version' row.export.version_id %}">{{ row.export.version.code }}</a></td>
+          <td>{% if row.replaced_by_id %}<a class="vr-id" href="{% url 'reports:version' row.replaced_by_id %}" aria-label="Replaced by {{ row.replaced_by_code }}">{{ row.replaced_by_code }}</a>{% else %}—{% endif %}</td>
+          <td><a href="{% url 'exports:target' row.export.target_id %}">{{ row.export.target }}</a></td>
+          <td class="vr-nowrap"><time datetime="{{ row.requested_at|date:'c' }}">{{ row.requested_at|date:"Y-m-d H:i" }}</time></td>
+          <td class="text-end">{{ row.attempts }}</td>
+          <td class="vr-nowrap">{% if row.next_attempt_at %}<time datetime="{{ row.next_attempt_at|date:'c' }}">{{ row.next_attempt_at|date:"Y-m-d H:i" }}</time>{% else %}—{% endif %}</td>
+          <td>{{ row.last_error|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}
