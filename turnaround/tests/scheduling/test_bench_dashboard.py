@@ -117,6 +117,7 @@ def test_bench_and_pathologist_dashboards_have_their_own_queues(client, make_use
             "accessions.sections",
             "accessions.undecided",
             "results.returned_to_you",
+            "runs.awaiting_acceptance",
             "retention.due",
             "results.critical_without_call",
         ],
