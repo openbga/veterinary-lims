@@ -8,6 +8,7 @@ from django.test import modify_settings
 from accessions.order_models import OrderedTest
 from accessions.tests.test_order_upgrade import migrate
 from catalog.models import Component, TestRevision
+from catalog.tests.migration_helpers import predecessor_orders
 from catalog.tests.titre_migrations import before_titre_settings
 from core.models import AuditEvent
 from reports.models import ReportedOrder, ReportVersion
@@ -32,6 +33,8 @@ AFTER = [
     ("catalog", "0013_narrative"),
     ("catalog", "0019_merge_0013_narrative_0018_merge"),
     ("catalog", "0020_susceptibility"),
+    ("catalog", "0021_method_register"),
+    ("catalog", "0022_method_register_rules"),
     ("results", "0008_culture_findings"),
     ("results", "0009_narrative"),
     ("results", "0010_order_images"),
@@ -55,7 +58,8 @@ AFTER = [
 ]
 
 
-def test_exact_prior_columns_and_released_bytes_survive(order, tech, releaser, value, accession):
+def test_exact_prior_columns_and_released_bytes_survive(request, tech, releaser, value, accession):
+    (order,) = predecessor_orders(request, "order")
     try:
         migrate([BEFORE])
         executor = MigrationExecutor(connection)
@@ -102,11 +106,11 @@ def test_exact_prior_columns_and_released_bytes_survive(order, tech, releaser, v
 
 @pytest.mark.parametrize("has_entry", [False, True])
 def test_downgrading_cannot_remove_references_or_catalog_history(
-    example,  # noqa: F811
+    request,
     tech,
     has_entry,
 ):
-    x = example
+    (x,) = predecessor_orders(request, "example")
     if has_entry:
         save(tech, x, Reference(x.first.pk, x.amount.pk))
     original = rows(Component, TestRevision, Result, ResultRevision, AuditEvent)

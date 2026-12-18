@@ -53,7 +53,7 @@ SETTINGS_MODULE = "config.settings"
 # says so and names the file. Whoever changes either file in this repository checks each fact
 # against it and updates the value (tests/test_security_settings.py prints it).
 RELEASE_FILES = ("config/settings.py", "config/logging.py")
-RELEASE_SETTINGS_SHA256 = "3125ba85df5e0460105a33960661637bd45a8aa1f2b04e368a3986eff52aa727"
+RELEASE_SETTINGS_SHA256 = "a147c28607d1c08515e2809a866fb4879670514a59f264903f6b61dc21d42434"
 RELEASE_LOGGING_SHA256 = "ca4aaff0aa4cc877d50260cad2bbd5918b5cfbf88d26cbaa5b50e4e888e99fe0"
 MODULE = "settings module"
 FILES = (MODULE, *RELEASE_FILES)
@@ -1028,6 +1028,18 @@ def _records(facts):
             "The request log and the sign-in log "
             "hold no record content, typed sign-in name or password. A file's audit details "
             "hold its size, type and checksum, never its name.",
+        ),
+        Fact(
+            "order-without-method",
+            "Ordering a test without an approved method",
+            "Refused",
+            "release",
+            "A new order requires an approved method for each test, including every panel member. "
+            + (
+                "Remove ORDER_TESTS_WITHOUT_METHOD from the deployment. It has no effect."
+                if settings.ORDER_TESTS_WITHOUT_METHOD
+                else "The former ORDER_TESTS_WITHOUT_METHOD setting has no effect."
+            ),
         ),
     ]
 

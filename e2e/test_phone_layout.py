@@ -214,6 +214,17 @@ STAFF = [
     "/intervals/{interval}/edit/",
     "/intervals/preview/",
     "/intervals/preview/?test={test}&species={species_dog}",
+    "/methods/",
+    "/methods/{method}/",
+    "/methods/{method_development}/",
+    "/tests/{test}/methods/new/",
+    "/methods/{method_development}/edit/",
+    "/methods/{method}/correct/",
+    "/methods/{method_development}/evidence/new/",
+    "/methods/{method_development}/evidence/{evidence}/withdraw/",
+    "/methods/{method_development}/approve/",
+    "/methods/{method}/retire/",
+    "/methods/files/{file}/withdraw/",
     "/lab/profile/",
     "/lab/profile/edit/",
     "/lab/profile/logo/",
@@ -339,7 +350,11 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
     interval = ReferenceInterval.objects.order_by("pk").first().pk
     holiday = Holiday.objects.order_by("pk").first().pk
     species_dog = Species.objects.get(code="DOG").pk
+    from method_fixtures import seeded_method_pages
+
     from holds.tests.examples import example_hold
+
+    methods = seeded_method_pages()
     from reports.models import ReportVersion
 
     hold = example_hold()
@@ -399,6 +414,10 @@ def test_frame_pages_fit_a_phone_with_44px_targets(page: Page, demo: Lab, phone)
                 invoice=example.invoice.pk,
                 note=example.note.pk,
                 invoice_preview=example.preview_url,
+                method=methods.approved,
+                method_development=methods.development,
+                evidence=methods.evidence,
+                file=methods.file,
                 orderable=orderable,
                 derived_accession=derived.accession_id,
                 derived=derived.pk,
@@ -482,6 +501,7 @@ LISTS = [
     # Demonstration releases never enter the outbox. test_export_outbox exercises
     # populated dispatches on its own synthetic laboratory.
     "/lab/export-outbox/targets/",
+    "/methods/",
     "/clients/",
     "/conditions/",
     "/conditions/list/",

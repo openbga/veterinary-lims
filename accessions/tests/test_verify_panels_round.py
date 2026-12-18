@@ -191,3 +191,6 @@ def test_reversing_the_catalog_with_no_panel_is_refused_while_accessions_has_rec
             "0062_merge_0054_pool_records_0061_merge",
         )
     )
+    _migrate()
+    assert _leaf("catalog") == "0022_method_register_rules"
+    assert _leaf("accessions") == leaves[1]

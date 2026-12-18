@@ -1,0 +1,95 @@
+{
+  "id": "catalog-method-form-edit",
+  "routes": [
+    "catalog:method-edit"
+  ],
+  "title": "Edit method",
+  "purpose": "Change the name, procedure document or summary of a method that is still in development, with a reason.",
+  "summary": "Change how a method in development is described, with a reason. Once a method is approved it can only be corrected, and a change to how the test is performed is a new method.",
+  "tasks": [
+    {
+      "title": "Change a method in development",
+      "steps": [
+        "Change [[Name]], [[Procedure document]] or [[Principle and scope]].",
+        "Write the [[Reason for change]] and select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Fix an approved method's wording",
+      "steps": [
+        "This form is only for methods in development. Open the approved method and select [[Correct method]] instead."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can open this form, and only for a method in development. An approved method is corrected; a retired one never changes.",
+    "A saved change needs a reason and at least one changed detail. A save with no change is refused.",
+    "Whoever changes a method in development becomes one of its authors and cannot approve it. Another supervisor or a pathologist does.",
+    "If someone else changed the method after you opened the form, saving is refused and what you typed is kept. Reload to see the current wording, then repeat your change.",
+    "Do not put a person's details in the summary or the reason."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form shows the method's number and name and the test, and is filled in with the method's current values. The test and the method's number never change. The fields are the same as when recording a method, except that the reason is required."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 120 characters. A short name for the method."
+        },
+        {
+          "label": "Procedure document",
+          "description": "Required, up to 200 characters. The identifier and revision of the laboratory's document."
+        },
+        {
+          "label": "Principle and scope",
+          "description": "Optional, up to 2000 characters. The intended use and scope of this method. Do not put a person's details here."
+        },
+        {
+          "label": "Reason for change",
+          "description": "Required, up to 1000 characters. Kept with the change in the method's history. Do not put a person's details here."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Save changes",
+          "description": "Saves and returns to the method's page with the message Changes recorded with their reason. The history shows Method changed with the values before and after and the reason. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the method's page without saving."
+        },
+        {
+          "label": "Cannot be saved",
+          "description": "For an approved method the page says Only a method in development can be changed. Correct an approved method with a reason. For a retired one it says This method is retired and is kept as it was. The save button is left out, and the server refuses a post as well."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "The form posts the revision of the method it was drawn from. If the method changed since, saving is refused with This method changed. Reload and review the current record, with what you typed kept. A deadlock reported by the database is answered the same way, with Reload and save again."
+        },
+        {
+          "label": "Typing kept",
+          "description": "If your session ends before you save, what you typed is kept for 24 hours and put back when you sign in and open the page. The form then says the record changed after you typed it when it has, and saving is refused if the method changed meanwhile."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "catalog/method_forms.py",
+    "catalog/methods.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/method_form.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}

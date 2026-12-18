@@ -280,6 +280,8 @@ elif OIDC_ISSUER or OIDC_CLIENT_ID or OIDC_CLIENT_SECRET:
     raise RuntimeError("Single sign-on needs OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET.")
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = os.environ.get("TIME_ZONE", "America/New_York")
+# Obsolete. Read only to tell administrators to remove it. Every new order requires approval.
+ORDER_TESTS_WITHOUT_METHOD = os.environ.get("ORDER_TESTS_WITHOUT_METHOD", "false").lower() == "true"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "/static/"

@@ -67,6 +67,7 @@ def test_an_active_led_section_stays_in_scope_alongside_an_empty_retired_section
     cs,
     open_elsewhere,
     specimen_at,
+    wednesday,
     serology,
     titre,
     has_orders,
@@ -77,6 +78,7 @@ def test_an_active_led_section_stays_in_scope_alongside_an_empty_retired_section
     if has_orders:
         (one,) = place(cs, specimen_at(TODAY, decision="accepted"), titre, priority="stat")
     create_section(actor=sup, code="OTHER", name="Other empty section")
+    wednesday()
     client.force_login(sup)
 
     response = dashboard(client)
@@ -99,7 +101,7 @@ def test_an_active_led_section_stays_in_scope_alongside_an_empty_retired_section
 
 
 @pytest.fixture
-def last_led_order(sup, cs, make_user, specimen_at, titre, serology, open_elsewhere):
+def last_led_order(sup, cs, make_user, specimen_at, titre, serology, open_elsewhere, wednesday):
     other, _elsewhere = open_elsewhere
     reassign(sup, serology, lead=sup)
     tech = make_user("supervisor-train-entrant", "technologist")
@@ -108,6 +110,7 @@ def last_led_order(sup, cs, make_user, specimen_at, titre, serology, open_elsewh
     one.refresh_from_db()
     assert one.status == OrderStatus.IN_PROGRESS
     create_section(actor=sup, code="EMPTY", name="Other empty bench", lead=other)
+    wednesday()
     return one, tech, other
 
 
@@ -237,6 +240,7 @@ def test_switching_turnaround_off_keeps_other_registered_parts_on_a_led_section(
     place(cs, specimen_at(TODAY, decision="accepted"), titre, priority="stat")
     Target.objects.create(test=titre, business_days=0, is_demo=True)
     provider = register_routine_part("catalog", monkeypatch)
+    wednesday()
     client.force_login(sup)
 
     def check(turnaround):
@@ -276,6 +280,7 @@ def test_a_provider_from_an_installed_app_can_count_when_its_name_and_label_diff
     owner = apps.get_app_config("admin")
     assert owner.name != owner.label and apps.is_installed(owner.name)
     provider = register_routine_part(getattr(owner, key), monkeypatch)
+    wednesday()
     client.force_login(sup)
 
     def listed_part(row):

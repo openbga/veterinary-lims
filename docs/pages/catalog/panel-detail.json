@@ -29,7 +29,8 @@
     {
       "title": "Find out why a panel is refused on an order",
       "steps": [
-        "Look in [[Tests it orders]] for a test marked Takes no new order. The mark gives the reason: the test is retired, reports nothing or its section is retired."
+        "In [[Tests it orders]], find the Takes no new order warning. The test may lack approval, be retired, report nothing or belong to a retired section.",
+        "Open the test to review its method and evidence."
       ]
     }
   ],
@@ -91,7 +92,7 @@
       "items": [
         {
           "label": "Test",
-          "description": "The test's name, linked to the test's page. A test that takes no new order carries Takes no new order with the reason: Retired, Reports nothing or Its section is retired, and says that orders of this panel are refused until the test is removed or reactivated."
+          "description": "The test's name, linked to the test's page. Takes no new order marks a retired test, a test that reports nothing, one in a retired section or a test without a valid method approval. A note explains which condition blocks the whole panel. Each test needs an approved method on its current revision, even with a reason for ordering outside the catalog."
         },
         {
           "label": "Code",
@@ -154,6 +155,7 @@
   "sources": [
     "catalog/urls.py",
     "catalog/panel_views.py",
+    "catalog/methods.py",
     "catalog/panels.py",
     "catalog/panel_models.py",
     "catalog/permissions.py",

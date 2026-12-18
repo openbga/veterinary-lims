@@ -8,6 +8,7 @@ from django.core.validators import FileExtensionValidator
 from django.db.models import Exists, OuterRef
 
 from animals.selectors import offered_species
+from catalog.methods import method_refusals
 from catalog.models import Component
 from catalog.selectors import offered_specimen_types, offered_tests
 
@@ -46,7 +47,8 @@ class BulkForm(AccessionDetailsForm):
     tests = forms.MultipleChoiceField(
         label="Tests",
         help_text=f"Choose up to {MAX_TESTS} tests offered for this species "
-        "and specimen type. All orders use the priority above.",
+        "and specimen type. Each test needs an approved method or the entire receipt is refused. "
+        "All orders use the priority above.",
     )
     requested_by = forms.ChoiceField(
         label="Asked for by", choices=RequestedBy.choices, initial=RequestedBy.SUBMITTER
@@ -107,8 +109,14 @@ class BulkForm(AccessionDetailsForm):
             ("", "Choose a specimen type"),
             *((t.pk, t.name) for t in types),
         ]
+        blocked = method_refusals(tests)
         self.fields["tests"].choices = [
-            (t.pk, f"{t.name} ({t.code}) · {t.section.name}") for t in tests
+            (
+                t.pk,
+                f"{t.name} ({t.code}) · {t.section.name}"
+                + (" · Needs an approved method" if t.pk in blocked else ""),
+            )
+            for t in tests
         ]
         self.catalog = {
             "species": {str(s.pk): s.revision for s in species},

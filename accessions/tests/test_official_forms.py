@@ -23,6 +23,8 @@ from animals.models import Animal
 from catalog.lab_tests import add_component, create_test, update_test
 from catalog.models import Test, TestRevision
 from catalog.panels import create_panel
+from catalog.tests.method_helpers import add_evidence, approve, approve_for_orders
+from catalog.tests.method_helpers import record as record_method
 from core.models import AccessRecord, AuditEvent
 
 from .order_fixtures import cancel, place
@@ -53,7 +55,7 @@ def official(sup, clinpath, serum):
         official_form=POLICY,
     )
     add_component(actor=sup, test_id=test.pk, code="RESULT", name="Example entry", kind="text")
-    test.refresh_from_db()
+    approve_for_orders(sup, test)
     return test
 
 
@@ -182,7 +184,7 @@ def test_imported_revision_keeps_its_policy_until_removed(official, sup, revisio
 def test_incomplete_policy_is_never_saved(official, sup, invalid):
     with pytest.raises(ValidationError):
         change(official, sup, {**POLICY, **invalid})
-    assert official.revisions.count() == 2
+    assert official.revisions.count() == 3  # test, component, method approval
 
 
 def test_catalog_form_and_history_show_only_the_revision_selected(client, sup, official, serum):
@@ -318,6 +320,36 @@ def test_each_animal_and_current_test_revision_need_their_own_form(
     with pytest.raises(ValidationError, match="needs an official form"):
         place(cs, two, revised, official_shown={revised.pk: form.pk})
     assert not OrderedTest.objects.exists()
+
+
+def test_replacing_a_method_keeps_the_policy_and_requires_current_paperwork(
+    specimen, accession, cs, sup, official, make_user
+):
+    original = official.current_revision
+    form = later(cs, accession, official)
+    successor = record_method(sup, official)
+    add_evidence(sup, successor)
+    approved = approve(make_user("reviewer", "pathologist"), successor, replaces=original.method)
+    official.refresh_from_db()
+    current = official.current_revision
+    assert current.method == approved and current.official_form == original.official_form == POLICY
+    assert current.number == original.number + 1
+    with pytest.raises(ValidationError, match="needs an official form"):
+        place(cs, specimen, official, official_shown={official.pk: form.pk})
+    assert not OrderedTest.objects.exists()
+    accession.refresh_from_db()
+    corrected = record_official_form(
+        actor=cs,
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        subject_id=form.subject_id,
+        previous_id=form.pk,
+        reason="Confirmed paperwork for the new revision",
+        **intent(official, accession.collected_on, serial="DEMO-0011"),
+    )
+    (order,) = place(cs, specimen, official, official_shown={official.pk: corrected.pk})
+    assert order.test_revision == current and order.official_order.declaration == corrected
+    assert form.test_revision == original
 
 
 def test_panels_are_atomic_when_paperwork_is_absent_changed_or_stale(

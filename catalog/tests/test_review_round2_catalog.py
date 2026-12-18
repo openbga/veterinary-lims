@@ -576,7 +576,8 @@ def test_question_0004_applied_over_tests_written_at_0003_does_not_check_them(
                 actor=keeper, code="AT0003", name="Written at 0003", section=serology,
                 specimen_types=[serum],
             )  # fmt: skip
-        TestRevision.objects.create(test=test, number=2, content={}, created_by=keeper)
+            # Both revisions use the predecessor's columns. Only the first is current.
+            TestRevision.objects.create(test=test, number=2, content={}, created_by=keeper)
         migrate()
         assert "0004_test_catalog_rules" in applied()
         assert points_at_newest() == ["AT0003"]

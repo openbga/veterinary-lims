@@ -38,6 +38,14 @@ def page(client, cs, dog, clinic, chem, serum):
     return path, data | hidden(form)
 
 
+def test_test_choices_flag_only_missing_approvals(page, client, make_test, clinpath, serum, chem):
+    waiting = make_test("WAIT", "Pending", clinpath, [], [serum], approved=False)
+    path, _ = page
+    choices = dict(client.get(path).context["form"].fields["tests"].choices)
+    assert "Needs an approved method" in choices[waiting.pk]
+    assert "Needs an approved method" not in choices[chem.pk]
+
+
 def test_upload_preview_confirm_and_history(page, client, clinic, rex):
     path, data = page
     assert path in client.get(receive_url(clinic)).content.decode()

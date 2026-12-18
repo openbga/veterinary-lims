@@ -229,6 +229,7 @@ def test_later_release_flags_recorded_outcome_and_requires_fresh_review(
     from reports.tests.conftest import finish, release
     from retention.selectors import filter_state, specimens
 
+    second = example_test("SECOND")  # Approve before moving the clock to the disposal day.
     due = day_start(scheduled.due_on)
     now = due + timedelta(hours=3)
     monkeypatch.setattr(timezone, "now", lambda: now)
@@ -244,7 +245,7 @@ def test_later_release_flags_recorded_outcome_and_requires_fresh_review(
         return row.same_facts is False and row.refusal == "recorded"
 
     assert listed("recorded") and not listed("review") and not flagged()
-    new = place(tech, specimen, example_test("SECOND"))[0]
+    new = place(tech, specimen, second)[0]
     assert listed("recorded") and not listed("review") and not listed("due") and flagged()
     finish(new, tech, releaser, {"RESULT": "Example"})
     latest = release(releaser, accession).version

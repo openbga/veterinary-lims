@@ -359,6 +359,7 @@ def order_detail(request, pk):
             "page_title": f"{order.test_name} on {order.specimen.display_code}",
             "order": order,
             "official": report_forms([order]).get(order.pk),
+            "ordered_method": order.test_revision.method,
             "components": entry.components,
             "accession": accession,
             "accession_url": _accession_url(accession),

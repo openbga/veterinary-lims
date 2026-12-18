@@ -22,7 +22,7 @@ what exists.
 | `core` | Laboratory profile (logo, certificates, privacy, security and laboratory director contacts), the dashboards by role and the registry of figures each app declares in its `dashboard.py` (`core.dashboards`, counted through the list's own `core.lists.ListQuery`), the security settings facts, session limits and the second-factor rule, audit events, access records, sign-offs, record retention statement, navigation, preferences, page help, lists and grids, announcements, What's new and the changelog, shared controls, request logging and limits, security headers, error pages and the demonstration commands |
 | `clients` | Client organizations with parent organizations, sites, contacts, portal accounts and portal access, the staff timeline of an organization's changes, and the portal home page |
 | `animals` | The laboratory's species and breeds, the animal's sex and age values (`animals/vocabulary.py`), the starter species `setup_lab` loads, what forms offer (`animals/selectors.py`), and animals with their identifiers and single-species groups at client premises |
-| `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), panels and their revisions (`catalog.panel_models`, `catalog.panels`), reference intervals (`catalog.intervals`), antimicrobial susceptibility breakpoints and organism groups (`catalog.breakpoint_models`, `catalog.breakpoints`: which row applies and how a value is interpreted), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
+| `catalog` | The laboratory's sections, specimen types and units, the test catalog (tests, components, choice lists and their values, and test revisions), the method register and its evidence, panels and their revisions (`catalog.panel_models`, `catalog.panels`), reference intervals (`catalog.intervals`), antimicrobial susceptibility breakpoints and organism groups (`catalog.breakpoint_models`, `catalog.breakpoints`: which row applies and how a value is interpreted), and what forms and later apps read (`catalog/selectors.py`, `catalog/revisions.py`) |
 | `accessions` | Accessions: the record of one submission, its number (`accessions/numbering.py`, the one place the format lives), its subjects (individual animals, a group at collection and external pools), receiving, correcting and cancelling (`accessions/services.py`), and the reads later apps share (`accessions/selectors.py`); its specimens and the laboratory's rejection reasons (`accessions/specimen_models.py`, `accessions/specimens.py`, `accessions/specimen_selectors.py`); the tests ordered on them and the section worklists (`accessions/order_models.py`, `accessions/orders.py`, `accessions/order_selectors.py`) |
 | `turnaround` | Laboratory working weekdays, holidays, numeric test targets and first completion times. Reads ordered tests for the dashboard, section deadlines and counts by receipt month. |
 | `terminology` | Code maps: the laboratory's records linked by kind and local code to codes in external code systems, the CSV import of maps, the list of what is not yet mapped, and the one question a message asks (`terminology.selectors.code_for`) |
@@ -573,7 +573,8 @@ label, so that a corrected unit applies to every result entered after the correc
 
 Every service of the `catalog` app takes its row locks in one order and never goes back up it
 (`catalog/lab_tests.py`): (1) the acting account; (2) the test, `FOR UPDATE`, when the change
-belongs to a test; (3) that test's components, ascending id; (4) reference intervals, ascending id;
+belongs to a test, followed by (2a) methods and (2b) evidence in ascending id order when needed,
+then (3) that test's components and (4) reference intervals in ascending id order and
 (5) the reference records the change names or freezes, `FOR SHARE`, each taken once, by kind
 (section, species, breed, specimen type, unit, choice list, choice value) and ascending id within a
 kind (`catalog.revisions.References`). A newly chosen section, species, specimen type, unit or list
@@ -718,6 +719,30 @@ goes through the services: a direct SQL update is not a supported correction, an
 advances an interval's revision nor records an audit event. A result copies the limits and unit it was compared with. The product
 ships no intervals ([open decision](roadmap.md#open-decisions) 2); the demonstration's carry
 `is_demo`, and every page that shows one says "Demonstration values".
+
+## Method register
+
+The register is staff-only. A supervisor records a method for one test. Approval needs a
+supervisor or pathologist who took no part in writing the method or managing its evidence.
+The transaction records the approver, the instant and the corresponding local day, retires
+any previous approval and freezes a new test revision. An order keeps its revision's method
+even after retirement. A correction to an approved description needs a reason and preserves
+the earlier values. Evidence files belong to the evidence record and are added only in its
+creation transaction. The attachments service rechecks current account access for reads and
+changes. Withdrawn files are retained and restricted to supervisors and administrators.
+
+All register changes take the test for update before its methods, including the first method.
+Approval takes reference locks only after the method locks. PostgreSQL enforces one approved
+method per test, protects the history, checks correction details and prevents a revision
+from naming a different test's method. A revision written without a method by a predecessor
+process during deployment inherits the then-approved method under the test lock. See
+[Introduce the method register](operations.md#introduce-the-method-register) for the deployment
+sequence, ordering interruption and reverse migration limits.
+
+A newly sealed demonstration dates its synthetic BVDV-PCR method and evidence before the two
+historical monthly indicator orders. Only this initial transaction can use that fixed approval
+time, 120 days before the database transaction. The ordinary approval date rule applies on
+subsequent runs and in every working laboratory.
 
 ## Animals and record numbers
 
@@ -1017,7 +1042,10 @@ UPDATE (so ordering, cancelling, a specimen change and a cancellation or correct
 accession take turns, and the accession's orders are read under it), the specimen FOR SHARE when
 ordering (only on a specimen `accessions.specimen_selectors.orderable_specimens` returns) or the
 order FOR UPDATE when cancelling, then the tests FOR SHARE in ascending id (the catalog's step 2),
-then their sections FOR SHARE (step 5; a test of a retired section takes no new order). The order
+then all their methods FOR SHARE in ascending id (step 2a), then their sections FOR SHARE
+(step 5). After checking the signed revision numbers, both order paths require an approval
+effective on the laboratory's day and named by each test's current revision. Missing approval
+or a retired section blocks the whole selection even with an outside reason. The order
 form is drawn in one reading (`core.concurrency.one_reading`): the specimen, the tests offered and
 a signed claim of the specimen's revision and each offered test's revision number, worked out from
 the tests drawn. The kept-typing store holds one revision number, so the copy keeps a 31-bit
