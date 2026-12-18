@@ -8,6 +8,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Record control values and accept or reject runs (2026-12-18, Runs)
+
+  Supervisors set control materials with the lab's ranges. Someone other than the operator accepts a run before its results are reviewed, or rejects it so its orders run again. Results saved on a run an order leaves without acceptance are entered again.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application (runs 0002). Orders already
+  on a run that is not decided wait for its acceptance before review: accept or reject such runs
+  after upgrading. A run holding an order reviewed before the upgrade is accepted, not rejected, and
+  that order stays on it. Results saved while an order was on a run it was removed from, before or after
+  upgrading, are entered again before the order is marked complete or reviewed; an order complete at
+  removal goes back in progress. Fresh and reset demonstrations add an invented chemistry control material and a
+  chemistry run waiting for acceptance.
+
+  </details>
+
 - **Added:** Set up runs and plate layouts and enter results down a run (2026-12-18, Runs)
 
   Staff gather the open orders of one test into a run for a set-up day, with the instrument and the operator, as numbered positions or a 24, 48, 96 or 384-well plate with named controls. The run sheet downloads as CSV or PDF, and results are entered one line at a time down the run.

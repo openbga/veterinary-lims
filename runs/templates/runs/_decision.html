@@ -1,0 +1,4 @@
+{% load ui %}{% comment %}
+Where a run stands: accepted, rejected or, not decided, waiting for acceptance once something is
+recorded on it. Context: run (with has_records, runs.selectors.runs).
+{% endcomment %}{% if run.decision == "accepted" %}{% status label="Accepted" tone="success" plain=True %}{% elif run.decision == "rejected" %}{% status label="Rejected" tone="danger" plain=True %}{% elif run.has_records %}{% status label="Waiting for acceptance" tone="hold" plain=True %}{% else %}<span class="vr-muted">Nothing recorded</span>{% endif %}

@@ -85,8 +85,24 @@ down each column. Named controls take a chosen well or the first free one.
 | Results from the run | Staff enter one line of the test down the run's positions. Each value goes through normal result entry, with its interval, flag and history. Changes, completion and review stay on each order. |
 | Corrections | The test, day, instrument, operator and layout stay as set up. Removing an order or a control keeps the position with who removed it, when and why. The order keeps any results and can go on another run. |
 
-This feature leaves out run controls and acceptance, an equipment register and scheduling of set-up
-days.
+This feature leaves out an equipment register and scheduling of set-up days.
+
+### Run controls and acceptance
+
+A laboratory supervisor sets up [control materials](workflows.md#accept-or-reject-a-run) for a test,
+with the laboratory's own range for each numeric line. Staff add a material to a run as a control and
+record its values, and someone other than the run's operator accepts or rejects the run.
+
+| Feature | How it works |
+| --- | --- |
+| Control materials | Each material belongs to one test and has a lowest value, a highest value or both for any numeric line. The product ships no ranges; the demonstration's are invented and say so. A change records a reason and keeps the ranges before it. |
+| Control values | Each value is judged within or outside the material's range, or not evaluated without one, and keeps the range it was judged against. A correction is a further value with a reason. |
+| Acceptance | Someone with a role that enters results, other than the operator, accepts the run once something is recorded on it, every order on it has each line entered, and every control value with a range is recorded and within it. The orders' results are reviewed only after acceptance. A decided run no longer changes. |
+| Rejection | A rejection records its reason and takes every order off the run. A complete order goes back in progress, and the results saved on the run are entered again, on a new run or on the order, before the order is marked complete or reviewed. A new run holding such an order is accepted only once they are. An order removed from a run before its decision is treated the same way. |
+| Dashboard | The Technologist dashboard counts Runs waiting for acceptance: undecided runs with something recorded whose operator is someone else, with the oldest set up. |
+
+This feature leaves out multi-rule control statistics and charts, and reagent lots. An order on an
+accepted run stays on it, so a result repeated after review is changed on the order.
 
 ### Cultures and isolates
 
@@ -284,17 +300,6 @@ The lab can set a date for access to end.
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Run controls and acceptance
-
-- **Delivers:** controls on a run, with the ranges the laboratory sets for each control material. The
-  run is accepted or rejected by someone other than its operator, with a reason when rejected. Results
-  from a rejected run cannot be reviewed and are entered again on a new run.
-- **Dashboard:** adds Runs waiting for acceptance (runs with results whose operator is not the
-  person, with the oldest) to the Technologist dashboard, opening the list of runs filtered to them.
-- **Depends on:** Runs and plate layouts; Independent review of results.
-- **Port from:** OpenBGA Environmental LIMS `analytical/qc.py` (the evaluation pattern only).
-- **Leaves out:** multi-rule control statistics and charts; reagent lots.
 
 ### Result file import with saved mappings
 

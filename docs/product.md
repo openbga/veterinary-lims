@@ -83,8 +83,8 @@ amount of invoices and credit notes for this month to date and the previous cale
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, local report exports, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, reference intervals and the method register. Approves independently authored methods. Records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Places and lifts result holds and traces affected reports |
-| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; sets up runs; enters results, says a line was not done, writes the order's comment and marks orders complete |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, reference intervals, the method register and the control materials of runs with their ranges. Approves independently authored methods. Records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Places and lifts result holds and traces affected reports |
+| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; sets up runs, records control values and accepts or rejects runs operated by someone else; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Approves independently authored methods. Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access, manages report recipients and records manual deliveries. Records animals, their identifiers and groups; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Publishes price lists, checks charges, assigns missing prices, records manual charges and credits, and issues invoices and credit notes. |
@@ -289,8 +289,11 @@ type exception. A panel orders all its tests or none. Earlier orders keep their 
 and its original method even after the method is retired.
 An order is cancelled with a reason before it has results. Each
 section has a worklist of its open orders. A run gathers open orders of one test for a set-up day on
-an instrument, in numbered positions or plate wells with named controls; an order is on one run at
-a time, and its results are entered from the run through normal result entry.
+an instrument, in numbered positions or plate wells with controls; an order is on one run at a time,
+and its results are entered from the run through normal result entry. A control naming one of the
+laboratory's control materials takes values judged against the material's ranges. Someone other
+than the operator accepts the run, after which its orders' results are reviewed, or rejects it with
+a reason, which takes its orders off to be run again.
 
 For an add-on, staff record who asked, how (telephone, email or portal message) and when. The
 person placing the order confirms that enough specimen remains for all the tests requested.
@@ -579,7 +582,7 @@ Each requirement below is built by exactly one roadmap item.
 | 25 | Images on results and in reports | [Choose images for a report](workflows.md#choose-images-for-a-report) (built) |
 | 26 | Necropsy cases with gross findings, linked section results and dated disposition | [Record a necropsy case](workflows.md#record-a-necropsy-case) (built) |
 | 27 | Runs with plate layouts and run sheets | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts) |
-| 28 | Run controls and acceptance by someone other than the operator | [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
+| 28 | Run controls and acceptance by someone other than the operator | [Accept or reject a run](workflows.md#accept-or-reject-a-run) ([built](roadmap.md#run-controls-and-acceptance)) |
 | 29 | Instrument and plate file import with saved mappings and the original kept | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 | 30 | Premises identification on sites and accessions | Premises on client sites ([built](roadmap.md#built)) |
 | 31 | Herds, flocks, pens and tanks as subjects with counts | [Record a group](workflows.md#record-a-group) |

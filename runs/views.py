@@ -14,9 +14,11 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
 from accessions.days import laboratory_zone
+from accessions.order_models import OrderStatus
 from accessions.specimens import CONFLICT, is_conflict
 from accounts.roles import require_staff
 from attachments.downloads import file_response
+from catalog.permissions import KEEPER_ROLES, require_catalog_keeper
 from core import access
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
@@ -26,9 +28,9 @@ from results.bulk import STALE as COLUMN_STALE
 from results.bulk_views import ColumnForm
 from results.permissions import ENTRY_ROLES, require_entrant
 
-from . import entry, forms, services, sheet
-from .models import Layout, Position, Run
-from .selectors import RUNS, places, plate, removed, runs
+from . import acceptance, entry, forms, materials, services, sheet
+from .models import ControlMaterial, Layout, Position, Run
+from .selectors import MATERIALS, RUNS, places, plate, removed, runs
 
 COLUMNS = {
     "number": "number",
@@ -37,6 +39,7 @@ COLUMNS = {
     "instrument": "instrument",
     "operator": "operator__username",
     "orders": "order_count",
+    "decision": "decision",
 }
 
 EVENT_TITLES = {
@@ -44,6 +47,9 @@ EVENT_TITLES = {
     "run.orders_added": "Orders added",
     "run.control_added": "Control added",
     "run.position_removed": "Removed from the run",
+    "run.controls_recorded": "Control values recorded",
+    "run.accepted": "Run accepted",
+    "run.rejected": "Run rejected",
 }
 
 
@@ -93,6 +99,11 @@ def _history(run):
         elif event.action == "run.position_removed":
             what = after.get("control") or "Order"
             detail = f"{what} at position {after.get('position')}"
+        elif event.action == "run.controls_recorded":
+            count = len(after.get("readings") or [])
+            detail = f"{count} value{'' if count == 1 else 's'}"
+        elif event.action == "run.rejected":
+            detail = _orders(after, "taken off the run")
         entries.append(
             {
                 "title": EVENT_TITLES.get(event.action, event.action),
@@ -121,10 +132,11 @@ def run_list(request):
             template="runs/list.html",
             title="Runs",
             placeholder="Run, test, instrument or operator",
-            inline=("test",),
+            inline=("test", "decision"),
             noun="runs",
             extra={
                 "can_enter": bool(roles["user_roles"].intersection(ENTRY_ROLES)),
+                "can_keep": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
                 **roles,
             },
         )
@@ -141,6 +153,10 @@ def detail(request, pk):
         run = get_object_or_404(runs(reader), pk=_id(pk))
         current = places(run)
         can_enter = bool(roles["user_roles"].intersection(ENTRY_ROLES))
+        rows = acceptance.controls(run)
+        readings = acceptance.current_readings([row.pk for row in rows])
+        ranges = materials.ranges_of({row.material_id for row in rows})
+        refusal = None if run.decision else acceptance.refusal(run, rows, readings, ranges)
         return render(
             request,
             "runs/detail.html",
@@ -151,7 +167,13 @@ def detail(request, pk):
                 "places": current,
                 "plate": plate(run, current),
                 "removed": removed(run),
-                "columns": entry.available_columns(current) if can_enter else [],
+                "columns": (
+                    entry.available_columns(current) if can_enter and not run.decision else []
+                ),
+                "controls": _control_table(run, rows, readings, ranges),
+                "can_change": can_enter and not run.decision,
+                "can_decide": can_enter and not run.decision and run.operator_id != reader.pk,
+                "refusal": refusal,
                 "free": run.capacity - len(current),
                 "can_enter": can_enter,
                 "history": _history(run),
@@ -161,6 +183,34 @@ def detail(request, pk):
                 **roles,
             },
         )
+
+
+def _control_table(run, rows, readings, ranges):
+    """Each control naming a material with its lines that have a range or a value: (line, the
+    material's range now, current reading, and whether that reading kept another range than the
+    one now: `changed`). The page shows a reading beside the range it was judged against."""
+    if not rows:
+        return []
+    lines = acceptance.value_lines(run, readings)
+    table = []
+    for row in rows:
+        cells = []
+        for line in lines:
+            limit = ranges.get(row.material_id, {}).get(line.pk)
+            reading = readings.get((row.pk, line.pk))
+            # A line shows once it has a value, or a range while it is active; the form offers
+            # every active line.
+            if reading or (limit and line.is_active):
+                cells.append(
+                    {
+                        "line": line,
+                        "limit": limit,
+                        "reading": reading,
+                        "changed": reading is not None and not reading.judged_against(limit),
+                    }
+                )
+        table.append({"control": row, "cells": cells})
+    return table
 
 
 @login_required
@@ -257,6 +307,9 @@ def remove(request, pk, position):
         run_id=_id(pk),
         removed_at__isnull=True,
     )
+    if row.order_id and row.order.status == OrderStatus.REVIEWED:
+        messages.error(request, services.REVIEWED_STAYS)
+        return redirect("runs:detail", pk=row.run_id)
     what = row.control or f"{row.order.test_code} on {row.order.specimen.display_code}"
     return _change(
         request,
@@ -275,10 +328,16 @@ class RunColumnForm(ColumnForm):
     read_claim = staticmethod(entry.read_claim)
 
 
+class _RunDecided(Exception):
+    """The run is decided: it takes no more values and has no column to draw."""
+
+
 def _column_page(request, pk, revision, component):
     actor = reading_account(request)
     require_entrant(actor)
     run = get_object_or_404(Run.objects.select_related("test"), pk=_id(pk))
+    if run.decision:
+        raise _RunDecided
     page = entry.column(actor, run, revision, component, redisplay=request.method == "POST")
     if page is None:
         raise Http404
@@ -289,6 +348,18 @@ def _column_page(request, pk, revision, component):
 @login_required
 @require_http_methods(["GET", "POST"])
 def enter(request, pk, revision, component):
+    # The role first, so a refused account learns nothing of the run.
+    require_entrant(request.user)
+    try:
+        return _enter(request, pk, revision, component)
+    except _RunDecided:
+        # Decided before the page was asked for, while it was open or while it was being saved:
+        # the run says so, as it has no column to draw again.
+        messages.error(request, services.DECIDED)
+        return redirect("runs:detail", pk=pk)
+
+
+def _enter(request, pk, revision, component):
     back = reverse("runs:detail", args=[pk])
     error = None
     if request.method == "POST":
@@ -381,3 +452,160 @@ def sheet_pdf(request, pk):
         return file_response(
             data, content_type="application/pdf", size=len(data), filename=f"{run.number}.pdf"
         )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def record_controls(request, pk):
+    require_entrant(request.user)
+    run = get_object_or_404(Run.objects.select_related("test"), pk=_id(pk))
+    rows = acceptance.controls(run)
+    if run.decision or not rows:
+        messages.error(
+            request,
+            services.DECIDED if run.decision else "No control on this run names a material.",
+        )
+        return redirect("runs:detail", pk=run.pk)
+    readings = acceptance.current_readings([row.pk for row in rows])
+    lines = acceptance.value_lines(run, readings)
+    form = forms.ControlValuesForm(
+        request.POST if request.method == "POST" else None,
+        run=run,
+        controls=rows,
+        lines=lines,
+        ranges=materials.ranges_of({row.material_id for row in rows}),
+        readings=readings,
+    )
+    if form.is_valid():
+        if _save(
+            form, acceptance.record_controls, actor=request.user, run_id=run.pk, **form.values()
+        ):
+            messages.success(request, "Control values recorded.")
+            return redirect("runs:detail", pk=run.pk)
+    back = reverse("runs:detail", args=[run.pk])
+    title = "Record control values"
+    return render(
+        request,
+        "runs/controls.html",
+        {
+            "page_title": title,
+            "form": form,
+            "run": run,
+            "cancel_url": back,
+            "keep": "run-controls",
+            "keep_id": run.pk,
+            "crumbs": [("Runs", reverse("runs:list")), (run.number, back), (title, None)],
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def decide(request, pk):
+    require_entrant(request.user)
+    run = get_object_or_404(Run, pk=_id(pk))
+    if run.decision:
+        messages.error(request, services.DECIDED)
+        return redirect("runs:detail", pk=run.pk)
+    if run.operator_id == request.user.pk:
+        messages.error(request, acceptance.OPERATOR_DECIDES)
+        return redirect("runs:detail", pk=run.pk)
+    return _change(
+        request,
+        pk,
+        form_class=forms.DecisionForm,
+        service=acceptance.decide_run,
+        title="Accept or reject run",
+        submit="Record decision",
+        done="Decision recorded.",
+    )
+
+
+MATERIAL_COLUMNS = {"name": "name", "test": "test__name"}
+
+
+@transaction.non_atomic_requests
+@login_required
+@require_GET
+def material_list(request):
+    with one_reading():
+        reader = reading_account(request)
+        require_staff(reader)
+        roles = menu_reading(request, reader)
+        return list_response(
+            request,
+            **MATERIALS.list_kwargs(reader),
+            columns=MATERIAL_COLUMNS,
+            default_sort="name",
+            template="runs/materials.html",
+            title="Control materials",
+            placeholder="Material or test",
+            inline=("test", "active"),
+            noun="control materials",
+            extra={
+                "can_keep": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
+                "runs_url": reverse("runs:list"),
+                **roles,
+            },
+        )
+
+
+def _material_page(request, form, *, title, submit, material=None):
+    back = reverse("runs:materials")
+    crumbs = [("Runs", reverse("runs:list")), ("Control materials", back), (title, None)]
+    return render(
+        request,
+        "runs/material_form.html",
+        {
+            "page_title": title,
+            "form": form,
+            "material": material,
+            "cancel_url": back,
+            "submit_label": submit,
+            "keep": "run-material",
+            "keep_id": material.pk if material else None,
+            "crumbs": crumbs,
+        },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def material_create(request):
+    require_catalog_keeper(request.user)
+    chooser = forms.MaterialTestForm(request.GET or None)
+    if not chooser.is_valid():
+        return _material_page(request, chooser, title="New control material", submit="Continue")
+    test = chooser.cleaned_data["test"]
+    lines = list(materials.numeric_lines(test.pk).select_related("unit"))
+    form = forms.MaterialForm(
+        request.POST if request.method == "POST" else None, test=test, lines=lines
+    )
+    if request.method == "POST" and form.is_valid():
+        material = _save(form, materials.create_material, actor=request.user, **form.values())
+        if material:
+            messages.success(request, f"Control material {material.name} added.")
+            return redirect("runs:materials")
+    return _material_page(request, form, title="New control material", submit="Add material")
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def material_edit(request, pk):
+    require_catalog_keeper(request.user)
+    material = get_object_or_404(ControlMaterial.objects.select_related("test"), pk=_id(pk))
+    lines = list(materials.numeric_lines(material.test_id).select_related("unit"))
+    form = forms.MaterialForm(
+        request.POST if request.method == "POST" else None,
+        test=material.test,
+        lines=lines,
+        material=material,
+        ranges=materials.ranges_of([material.pk]).get(material.pk, {}),
+    )
+    if request.method == "POST" and form.is_valid():
+        if _save(form, materials.change_material, actor=request.user, **form.values()):
+            messages.success(request, f"Control material {material.name} changed.")
+            return redirect("runs:materials")
+    return _material_page(
+        request, form, title=f"Change {material.name}", submit="Save changes", material=material
+    )

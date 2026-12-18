@@ -1,0 +1,88 @@
+{
+  "id": "runs-materials",
+  "routes": [
+    "runs:materials"
+  ],
+  "title": "Control materials",
+  "purpose": "See the control materials of each test and the ranges the laboratory set for them.",
+  "summary": "Every control material, its test, its range for each numeric line and whether it is active. Supervisors add and change them.",
+  "tasks": [
+    {
+      "title": "Find a control material",
+      "steps": [
+        "Type in [[Search]] or choose a [[Test]] and a [[Status]]."
+      ]
+    },
+    {
+      "title": "Add a control material",
+      "steps": [
+        "Select [[New control material]], choose the test and select [[Continue]].",
+        "Enter the name and the ranges and select [[Add material]]."
+      ]
+    },
+    {
+      "title": "Change a material's ranges",
+      "steps": [
+        "Select the material's name, change the ranges, give a reason and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The ranges are the laboratory's own. The application ships none.",
+    "A value recorded on a run keeps the range it was judged against, so changing a range does not change earlier judgements.",
+    "Only Laboratory supervisors and Administrators add or change materials. Every staff role reads them."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the material's name and the test's code or name."
+        },
+        {
+          "label": "Test",
+          "description": "Only the materials of one test."
+        },
+        {
+          "label": "Status",
+          "description": "All statuses, Active or Inactive."
+        },
+        {
+          "label": "New control material",
+          "description": "Opens the form to add one. Shown to Laboratory supervisors and Administrators."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Material",
+          "description": "Its name. For supervisors it opens the form to change it."
+        },
+        {
+          "label": "Test",
+          "description": "The test whose runs it is added to. It never changes."
+        },
+        {
+          "label": "Ranges",
+          "description": "Each numeric line with a range: from the lowest to the highest value, both included, at least a lowest value, or at most a highest value. No ranges when none is set."
+        },
+        {
+          "label": "Status",
+          "description": "Active, or Inactive: an inactive material is not offered on a run."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/selectors.py",
+    "runs/models.py",
+    "runs/materials.py",
+    "runs/templates/runs/materials.html"
+  ]
+}

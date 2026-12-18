@@ -640,7 +640,9 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
             drugs=_drugs(given_lines, given),
         )
         if not errors:
-            wanted = _interpreted(order, wanted, choices, saved, errors)
+            wanted = _interpreted(
+                order, wanted, choices, saved, errors, order.result_source.recheck
+            )
         if errors:
             raise ValidationError(errors)
 
@@ -686,9 +688,11 @@ def save_results(*, actor, order_id, expected_revision, lines, shown, reason="",
         return Saved(order, results)
 
 
-def _interpreted(order, wanted, choices, saved, errors):
+def _interpreted(order, wanted, choices, saved, errors, recheck=frozenset()):
     """Each susceptibility line given with its copy worked now (results.susceptibility), the
-    breakpoints used held FOR SHARE; a line that reads as saved is left out."""
+    breakpoints used held FOR SHARE; a line that reads as saved is left out, unless it is one a
+    source asks to be saved again (`recheck`: component ids), which takes a new revision of the
+    same readings as every other kind of line does."""
     if not any(w.measured is not None for w in wanted):
         return wanted
     try:
@@ -703,7 +707,8 @@ def _interpreted(order, wanted, choices, saved, errors):
         if w.measured is not None:
             copy = susceptibility.work(w.line, w.measured, choices, isolate)
             w = w._replace(susceptibility=copy, text=susceptibility.summary(copy))
-            if not _differs(w, saved.get(w.line.component_id)):
+            pk = w.line.component_id
+            if pk not in recheck and not _differs(w, saved.get(pk)):
                 continue
         kept.append(w)
     return kept

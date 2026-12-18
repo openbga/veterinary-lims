@@ -90,7 +90,9 @@ def comparison_panel(record, roles):
     if not roles["user_roles"]:
         raise PermissionDenied
     subject = order.specimen.subject
-    if subject.kind != SubjectKind.ANIMAL or not subject.animal_id or source.record is not None:
+    # A referred order's values are another laboratory's: no comparison with this laboratory's.
+    # An order on a run is this laboratory's own work and is compared like any other.
+    if subject.kind != SubjectKind.ANIMAL or not subject.animal_id or source.performed_elsewhere:
         return {}
     selected, versions = earlier.recent(
         order.accession, [(order, lines, order.specimen.collection_date)]

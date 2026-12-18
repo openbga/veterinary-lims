@@ -1,0 +1,89 @@
+{
+  "id": "runs-material-form",
+  "routes": [
+    "runs:material-create",
+    "runs:material-edit"
+  ],
+  "title": "Control material",
+  "purpose": "Add a control material of a test, or change its name, its ranges and whether it is active.",
+  "summary": "Set up a control material of one test with the range of each numeric line, or change one with a reason. Only Laboratory supervisors and Administrators can use this page.",
+  "tasks": [
+    {
+      "title": "Add a control material",
+      "steps": [
+        "Choose the [[Test]] and select [[Continue]].",
+        "Enter the [[Name]] and the lowest and highest value of each line with a range.",
+        "Select [[Add material]]."
+      ]
+    },
+    {
+      "title": "Change a material",
+      "steps": [
+        "Change the name, the ranges or [[Active]], enter a [[Reason]] and select [[Save changes]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A value from the lowest to the highest, both included, is within range. Leave both blank for a line without a range.",
+    "A range can have a lowest value only or a highest value only.",
+    "The test never changes once the material is added. Retire it by clearing Active.",
+    "If someone changed the material while the form was open, nothing is saved."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Test",
+          "description": "Required when adding: an active test. The ranges are for its active numeric lines. Shown first, on its own."
+        },
+        {
+          "label": "Name",
+          "description": "Required, up to 80 characters, unique within the test whatever the capitals. Becomes the control's name on a run."
+        },
+        {
+          "label": "Active",
+          "description": "When changing: only active materials are offered on a run. Controls already on runs keep it."
+        },
+        {
+          "label": "Lowest and Highest",
+          "description": "For each numeric line, in the line's unit: a number with at most 12 digits before the point and 6 after it. Either may be blank; the lowest cannot exceed the highest."
+        },
+        {
+          "label": "Reason",
+          "description": "Required when changing. Kept in the history with the ranges before and after."
+        }
+      ]
+    },
+    {
+      "title": "Actions and rules",
+      "items": [
+        {
+          "label": "Continue",
+          "description": "Shows the form for the chosen test's lines."
+        },
+        {
+          "label": "Add material",
+          "description": "Saves the material and its ranges and records it in the history."
+        },
+        {
+          "label": "Save changes",
+          "description": "Saves the change with its reason. Refused when nothing changed."
+        },
+        {
+          "label": "No numeric lines",
+          "description": "Shown when the test has no active numeric line: the material takes no values."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/materials.py",
+    "runs/models.py",
+    "runs/migrations/_acceptance_rules.py",
+    "runs/templates/runs/material_form.html"
+  ]
+}
