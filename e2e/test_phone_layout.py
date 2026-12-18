@@ -64,6 +64,7 @@ STAFF = [
     "/accessions/orders/{order}/cancel/",
     "/referrals/",
     "/runs/",
+    "/imports/mappings/",
     "/billing/prices/",
     "/billing/prices/new/",
     "/billing/prices/{price_list}/",
@@ -477,6 +478,7 @@ LISTS = [
     "/billing/prices/",
     "/referrals/",
     "/referrals/laboratories/",
+    "/imports/mappings/",
     # Demonstration releases never enter the outbox. test_export_outbox exercises
     # populated dispatches on its own synthetic laboratory.
     "/lab/export-outbox/targets/",
