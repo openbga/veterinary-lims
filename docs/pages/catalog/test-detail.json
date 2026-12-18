@@ -16,16 +16,18 @@
       ]
     },
     {
-      "title": "Add a component",
+      "title": "See how the test is performed, or record a method",
       "steps": [
-        "Select [[Add component]] in the [[Components]] panel.",
-        "Fill in the form and select [[Add component]]. The test's next revision is then in force."
+        "Read the [[Method]] panel: it names the approved method, or says why the test cannot be ordered.",
+        "To record one, select [[Record a method]]. Another supervisor or a pathologist approves it from the method's page.",
+        "Select [[Method register]] to see the methods of every test."
       ]
     },
     {
-      "title": "Change or retire a component",
+      "title": "Add, change or retire a component",
       "steps": [
-        "Select the component's name in the [[Components]] panel.",
+        "To add one, select [[Add component]] in the [[Components]] panel, fill in the form and select [[Add component]].",
+        "To change or retire one, select its name in the [[Components]] panel.",
         "Change the details or clear [[Active]], write the reason and select [[Save changes]]."
       ]
     },
@@ -47,8 +49,8 @@
     "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit test]], [[Add component]] and the component links; the server refuses other roles.",
     "Each saved change to the test or a component freezes a new numbered revision that becomes the one in force. Revisions are never changed or deleted. Retiring or reactivating the test makes none.",
     "A change to a calculation affects future orders. To retire an input, change or retire every active calculation that uses it first.",
-    "A test's code never changes, and neither does a component's code, result kind or choice list. To change a kind, retire the component and add another.",
-    "A retired test keeps its components and history. You cannot add or reactivate its components until the test is active again."
+    "A test cannot be ordered until one of its methods is approved. The [[Method]] panel says why when it cannot. Approving a method writes the test's next revision, naming it.",
+    "A test's code never changes, and neither does a component's code, result kind or choice list. To change a kind, retire the component and add another."
   ],
   "sections": [
     {
@@ -110,6 +112,54 @@
         {
           "label": "Official paperwork",
           "description": "Shows the requirements for this revision. Official tests always need a serial and draw date. The laboratory chooses the other required fields and the maximum number of calendar days from draw to receipt. Earlier orders keep their own revision."
+        }
+      ]
+    },
+    {
+      "title": "Method panel",
+      "paragraphs": [
+        "The panel title shows how many methods the test has, retired ones included. A method is the laboratory's own description of how the test is performed. The test is performed under its approved method; a test has at most one. Approval records the laboratory's own decision that the method may be used for the test. It does not make the laboratory accredited, compliant or validated."
+      ],
+      "items": [
+        {
+          "label": "Approved method",
+          "description": "When the test has an approved method, the panel says Performed under that method (its number and name, which opens its page), the day it was approved and the account that approved it. Demonstration value appears beside a method invented for the demonstration."
+        },
+        {
+          "label": "No approved method",
+          "description": "When the test has none, a warning gives the reason the test cannot be ordered: no method has been recorded (a supervisor records one and another supervisor or a pathologist approves it); method N is in development and not approved yet; or method N was retired on a given day. The newest method decides which of the last two applies. With an approved method, a Cannot be ordered today warning appears when ordering would still be refused today: the approval dates from a later day (after the laboratory's time zone changed, say), or the test's current revision does not name the method."
+        },
+        {
+          "label": "Ordering",
+          "description": "Every new order, including a panel, needs an approved method for each test. A species or specimen type exception cannot bypass approval. Earlier orders keep the method on the revision ordered."
+        },
+        {
+          "label": "In development note",
+          "description": "Laboratory supervisors and Administrators see, while a method of the test is in development, that it must be approved or retired before another is recorded."
+        },
+        {
+          "label": "Method",
+          "description": "In the table, newest first: the method's number and name, which opens its page, with Demonstration value for an invented one. With no methods the table says No methods recorded."
+        },
+        {
+          "label": "Procedure document",
+          "description": "The laboratory's procedure that describes the method."
+        },
+        {
+          "label": "Status",
+          "description": "In development, Approved or Retired."
+        },
+        {
+          "label": "Approved on",
+          "description": "The laboratory's day the method was approved, or a dash for a method never approved. A method retired after approval keeps its day."
+        },
+        {
+          "label": "Method register",
+          "description": "Opens the Method register with this test's code already in Search. Shown to every staff role."
+        },
+        {
+          "label": "Record a method",
+          "description": "Opens the form to record a new method of this test. Shown to Laboratory supervisors and Administrators only, and hidden while a method of the test is in development. The server refuses other roles."
         }
       ]
     },
@@ -181,7 +231,7 @@
         },
         {
           "label": "What makes a revision",
-          "description": "Revision 1 is made when the test is added, with no components. A revision holds the test's code, name, section, species, specimen types, turnaround target and note, and its active components. A saved change that alters any of that freezes the next revision, including retiring or reactivating a component. A change that alters none of it, such as retiring or reactivating the test alone, makes none."
+          "description": "Revision 1 is made when the test is added, with no components. A revision holds the test's code, name, section, species, specimen types, turnaround target and note, and its active components. A saved change that alters any of that freezes the next revision, including retiring or reactivating a component. A change that alters none of it, such as retiring or reactivating the test alone, makes none. A revision also names the method the test was performed under when it was made, or none. Approving a method writes a revision with the same content that names it."
         }
       ]
     },
@@ -225,6 +275,11 @@
     "catalog/tests/test_calculations.py",
     "catalog/tests/test_culture_lists.py",
     "catalog/official_forms.py",
-    "results/signout.py"
+    "results/signout.py",
+    "catalog/method_views.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
+    "config/settings.py",
+    "catalog/tests/test_method_views.py"
   ]
 }

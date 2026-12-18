@@ -1,0 +1,100 @@
+{
+  "id": "catalog-method-correct",
+  "routes": [
+    "catalog:method-correct"
+  ],
+  "title": "Correct method",
+  "purpose": "Correct how an approved method is described, with a reason, keeping the values before the correction and leaving the approval as it is.",
+  "summary": "Fix the wording of an approved method's name, procedure document or summary, with a reason. The old values are kept and the approval stays. A change to how the test is performed is a new method.",
+  "tasks": [
+    {
+      "title": "Correct an approved method's description",
+      "steps": [
+        "Change [[Name]], [[Procedure document]] or [[Principle and scope]].",
+        "Write the [[Reason for correction]] and select [[Correct method]]."
+      ]
+    },
+    {
+      "title": "Replace a method that is performed differently now",
+      "steps": [
+        "Do not correct it. Open the test's page and select [[Record a method]]; approving the new method retires this one."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can open this form, and only for an approved method. A method in development is edited; a retired one never changes.",
+    "A correction fixes how the method is described; a change to how the test is performed is a new method. Whoever corrects a method becomes one of its authors.",
+    "The values before the correction stay on the method's page, beside the new ones, the reason and who made it. The approval and the test's revisions are not changed.",
+    "If someone else changed the method after you opened the form, saving is refused and what you typed is kept.",
+    "Do not put a person's details in the summary or the reason."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The form shows the method's number and name and the test, and is filled in with the method's current values. The test and the method's number never change."
+      ],
+      "items": [
+        {
+          "label": "Name",
+          "description": "Required, up to 120 characters. A short name for the method."
+        },
+        {
+          "label": "Procedure document",
+          "description": "Required, up to 200 characters. The identifier and revision of the laboratory's document."
+        },
+        {
+          "label": "Principle and scope",
+          "description": "Optional, up to 2000 characters. The intended use and scope of this method. Do not put a person's details here."
+        },
+        {
+          "label": "Reason for correction",
+          "description": "Required, up to 1000 characters. Kept with the correction, beside the values before and after. Do not put a person's details here."
+        }
+      ]
+    },
+    {
+      "title": "Saving and history",
+      "items": [
+        {
+          "label": "Correct method",
+          "description": "Saves and returns to the method's page with the message Correction recorded with its reason. The values before it are kept. Only fields that changed are recorded. The correction appears in the method's Corrections panel and in its history as Method corrected. A submission with no change is refused with Change at least one detail before saving."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the method's page without saving."
+        },
+        {
+          "label": "What stays",
+          "description": "The approval, its day and the account that approved it stay as they were, and no new test revision is written. The method remains the test's approved method."
+        },
+        {
+          "label": "Cannot be saved",
+          "description": "For a method that is not approved the page says Only an approved method can be corrected. For a retired method it says This method is retired and is kept as it was. The save button is left out, and the server refuses a post as well."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "The form posts the revision of the method it was drawn from. If the method changed since, saving is refused with This method changed. Reload and review the current record, with what you typed kept. A correction made from an old page therefore never overwrites a newer one."
+        },
+        {
+          "label": "Typing kept",
+          "description": "If your session ends before you save, what you typed is kept for 24 hours and put back when you sign in and open the page. Saving is still refused if the method changed meanwhile."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "catalog/method_forms.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/method_form.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}

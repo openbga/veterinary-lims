@@ -9,7 +9,7 @@ from django.urls import include, path, reverse
 from django.views import defaults
 from helpers import field, sign_in
 from playwright.sync_api import Page, expect
-from test_form_dialog import PORTAL_SURFACES, form_surface_paths
+from test_form_dialog import PORTAL_SURFACES, assert_direct_form_dialog, form_surface_paths
 
 from accessions.models import Accession
 from accessions.order_models import OrderedTest
@@ -80,6 +80,7 @@ def workspace(review, demo):
         ("specimen-type", SpecimenType.objects.first()),
         ("unit", Unit.objects.first()),
         ("test", test),
+        ("method", test.current_revision.method),
         ("panel", panel),
         ("choice-list", ChoiceList.objects.get(code="POS-NEG")),
         ("interval", ReferenceInterval.objects.first()),
@@ -303,6 +304,22 @@ def test_all_documented_pages(page: Page, demo, view, settings):
     accounts(review, demo, owner)
     review.finish()
     assert review.visited == page_inventory()
+
+
+def test_method_register_pages(page: Page, demo, view):
+    """Check every register guide, including each evidence and approval dialog."""
+    review = Review(page, view)
+    sign_in(page, "demo_admin", demo.password)
+    routes = ("catalog:method-", "catalog:evidence-")
+    for name, address in form_surface_paths(demo).items():
+        if name.startswith(routes):
+            review.visit(name, path=address)
+            assert_direct_form_dialog(page, name, address)
+    review.visit("catalog:method-list")
+    test = CatalogTest.objects.get(code="CBC")
+    review.visit("catalog:method-detail", test.current_revision.method_id)
+    review.finish()
+    assert review.visited == {pair for pair in page_inventory() if pair[0].startswith(routes)}
 
 
 def invalid(control, message):

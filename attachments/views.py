@@ -10,6 +10,7 @@ download is recorded as an access record (core.access), never with the file's na
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.db import OperationalError
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
@@ -43,6 +44,12 @@ def download(request, pk):
             attachment = readable_attachment(account, pk)
             data = file_bytes(attachment)
     except ObjectDoesNotExist as error:
+        raise Http404 from error
+    except OperationalError as error:
+        # An access change can commit between the snapshot and the account lock.
+        # PostgreSQL then rejects the stale reading. Disclose no file from it.
+        if getattr(error.__cause__, "sqlstate", None) != "40001":
+            raise
         raise Http404 from error
     access.note(request, AccessKind.FILE, target=attachment)
     return file_response(

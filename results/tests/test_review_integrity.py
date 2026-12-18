@@ -15,6 +15,7 @@ from accessions.tests.order_fixtures import place
 from accounts.setup import setup_lab
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ResultKind
+from catalog.tests.method_helpers import approve_for_orders
 from core.management.commands.reset_demo import Command as ResetCommand
 from core.management.commands.seed_demo import DEMO_LAB_NAME
 from results.models import OrderComment, Result, ResultRevision, ValueFields
@@ -185,6 +186,7 @@ def test_seed_leaves_a_preexisting_order_with_the_same_codes_unentered(
         choice_list=posneg.pk,
         order=1,
     )
+    approve_for_orders(sup, test)
     order = place(tech, specimen, test)[0]
     before = (order.status, order.revision, [])
     run_seed(monkeypatch)

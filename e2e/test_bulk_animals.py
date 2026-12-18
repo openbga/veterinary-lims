@@ -22,6 +22,7 @@ def submission_check():
     from animals.models import Species
     from catalog.lab_tests import add_component, create_test
     from catalog.models import ResultKind, Section, SpecimenType
+    from catalog.tests.method_helpers import approve_for_orders
 
     actor = User.objects.get(username="demo_supervisor")
     check = create_test(
@@ -40,7 +41,7 @@ def submission_check():
         kind=ResultKind.NUMERIC,
         decimals=1,
     )
-    return check
+    return approve_for_orders(actor, check)
 
 
 def example_column(client, species):

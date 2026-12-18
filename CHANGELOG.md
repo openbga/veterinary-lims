@@ -123,6 +123,25 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Approve methods before ordering tests (2026-12-12, Method register)
+
+  Staff can see each method's evidence, approval date and approver. Every test in a new order needs an approved method. If the test revision changes while approval is open, the approver reviews it again.
+
+  <details><summary>Technical notes</summary>
+
+  Plan an interruption to ordering. Back up the database and stop older processes before
+  applying catalog migrations 0021 and 0022. They preserve existing orders and revisions
+  and grant no approvals. A supervisor records the method and evidence for each active test.
+  A different supervisor or pathologist approves it. Check each panel member before resuming
+  orders. A reason for an exception to the catalog cannot replace method approval.
+  Remove the obsolete `ORDER_TESTS_WITHOUT_METHOD` setting if present. It has no effect.
+
+  Orders keep the method on the ordered test revision after replacement or retirement. The
+  database refuses to reverse these migrations once the register has records, files or audit
+  history. See [Introduce the method register](docs/operations.md#introduce-the-method-register).
+
+  </details>
+
 - **Added:** Billing dashboard (2026-12-12, Dashboard)
 
   Billing staff can open ready charges, missing charges and contact gaps from the dashboard and see monthly invoice and credit note totals. Missing charges count work first finalized from the first price list's effective date, and staff announcements show there as on other dashboards.

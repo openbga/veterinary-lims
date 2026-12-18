@@ -43,6 +43,7 @@ def test_example_reviews_and_later_manual_acceptance_do_not_pollute_an_existing_
 ):
     if not sealed:
         manager = grant_review(make_user("demo_supervisor", "supervisor"))
+        grant_review(make_user("demo_pathologist", "pathologist"))
         ctx = SeedContext(password=PASSWORD)
         animal_seed.seed_setup(ctx)
         catalog_seed.seed_setup(ctx)

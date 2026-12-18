@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load ui method_time %}
+{% comment %}
+One method of a test: what it is, its approval status, its evidence (each with its files), the
+corrections made to it once approved, the test revisions that name it, and its history. Context
+(catalog.method_views.method_detail, drawn from one reading): method (with test, created_by,
+approved_by, retired_by), evidence (newest first, withdrawn ones included, each with recorded_by
+and withdrawn_by), corrections (each: correction, changes as (label, before, after)),
+test_revisions (newest first), approved_by_name, retired_by_name, the actions the reader may take
+(can_edit, can_correct, can_add_evidence, can_withdraw_evidence, can_retire, can_approve),
+author_note (why Approve is not offered to an approver who is one of the method's authors),
+evidence_note (why it is not offered yet), approval_meaning, demo_notice, demo_label,
+file_withdraw_route (empty unless files may be withdrawn), history, list_url.
+{% endcomment %}
+{% block title %}{{ page_title }} · Method register · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Method register" section_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% status label=method.get_status_display tone=method.status_tone plain=True %}</li>
+  {% if method.is_demo %}<li>{% status label=demo_label tone="warning" plain=True %}</li>{% endif %}
+  <li>Code <span class="vr-id">{{ method.test.code }}</span></li>
+  {% if method.approved_on %}<li>Approved on {{ method.approved_on|date:"Y-m-d" }}</li>{% endif %}
+{% endpage_meta %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{{ approval_meaning }}</p>{% endblock %}
+{% block page_actions %}{% if can_retire %}<a class="btn btn-outline-danger" href="{% url 'catalog:method-retire' method.pk %}">Retire method</a>{% endif %}{% if can_edit %}<a class="btn btn-outline-secondary" href="{% url 'catalog:method-edit' method.pk %}">Edit method</a>{% endif %}{% if can_correct %}<a class="btn btn-outline-secondary" href="{% url 'catalog:method-correct' method.pk %}">Correct method</a>{% endif %}{% if can_add_evidence %}<a class="btn btn-outline-secondary" href="{% url 'catalog:evidence-create' method.pk %}">Add evidence</a>{% endif %}{% if can_approve %}<a class="btn btn-primary" href="{% url 'catalog:method-approve' method.pk %}">Approve method</a>{% endif %}{% endblock %}
+{% block content %}
+{% if method.is_demo %}
+{% notice tone="warning" label=demo_label %}{{ demo_notice }}{% endnotice %}
+{% endif %}
+{% if author_note %}
+{% notice tone="info" label="Approval" %}{{ author_note }}{% endnotice %}
+{% elif evidence_note %}
+{% notice tone="info" label="Approval" %}{{ evidence_note }}{% endnotice %}
+{% endif %}
+{% if method.is_retired %}
+{% notice tone="neutral" label="Retired" %}This method is retired and is kept as it was, with its evidence and files.{% endnotice %}
+{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Method" heading_id="method-heading" class="h-100" %}
+    <dl class="vr-facts">
+      {% fact label="Test" %}<a href="{% url 'catalog:test-detail' method.test_id %}">{{ method.test.name }}</a>{% endfact %}
+      {% fact label="Version" value=method.version %}
+      {% fact label="Name" %}{{ method.name }}{% if method.is_demo %} {% status label=demo_label tone="warning" plain=True %}{% endif %}{% endfact %}
+      {% fact label="Procedure document" value=method.procedure_ref %}
+      {% fact label="Principle and scope" value=method.summary empty="Not recorded" wide=True %}
+      {% fact label="Status" %}{% status label=method.get_status_display tone=method.status_tone plain=True %}{% endfact %}
+      {% fact label="Recorded" %}{{ method.created_at|instant }} by {{ method.created_by.get_full_name|default:method.created_by.username }}{% endfact %}
+      {% if method.approved_on %}
+      {% fact label="Approved on" value=method.approved_on|date:"Y-m-d" %}
+      {% fact label="Approved by" value=approved_by_name %}
+      {% endif %}
+      {% if method.is_retired %}
+      {% fact label="Retired on" value=method.retired_on|date:"Y-m-d" %}
+      {% fact label="Retired by" value=retired_by_name %}
+      {% fact label="Reason for retiring" value=method.retired_reason wide=True %}
+      {% endif %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+
+{% panel title="Evidence" heading_id="evidence-heading" count=evidence|length flush=True class="mb-3" %}
+  {% fill actions %}{% if can_add_evidence %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'catalog:evidence-create' method.pk %}">Add evidence</a>{% endif %}{% endfill %}
+  {% if evidence %}
+  {% for item in evidence %}
+  {% panel_section rule=forloop.counter0 %}
+    <h3 class="h6 vr-break-anywhere">{{ item.title }}{% if item.is_withdrawn %} {% status label="Withdrawn" tone="neutral" plain=True %}{% endif %}</h3>
+    <dl class="vr-facts">
+      {% fact label="Kind" value=item.get_kind_display %}
+      {% fact label="Report" value=item.report_ref %}
+      {% fact label="Completed on" value=item.completed_on|date:"Y-m-d" %}
+      {% fact label="Recorded" %}{{ item.recorded_at|instant }} by {{ item.recorded_by.get_full_name|default:item.recorded_by.username }}{% endfact %}
+      {% fact label="What it shows" value=item.statement wide=True %}
+      {% if item.is_withdrawn %}{% fact label="Withdrawn" wide=True %}{{ item.withdrawn_at|instant }} by {{ item.withdrawn_by.get_full_name|default:item.withdrawn_by.username }}: {{ item.withdrawal_reason }}{% endfact %}{% endif %}
+    </dl>
+    {% include "attachments/_files.html" with owner=item audience="staff" user=request.user withdraw_route=file_withdraw_route only %}
+    {% if can_withdraw_evidence and not item.is_withdrawn %}<div><a class="btn btn-sm btn-outline-danger" href="{% url 'catalog:evidence-withdraw' method.pk item.pk %}">Withdraw evidence<span class="visually-hidden"> {{ item.title }}</span></a></div>{% endif %}
+  {% endpanel_section %}
+  {% endfor %}
+  {% else %}
+  {% panel_section %}{% empty_state kind="empty" title="No evidence recorded" body="Record the evidence that the method is fit for its intended use: a validation, a verification or another documented demonstration. A method is approved only with at least one evidence record." action_url=None clear_url=None %}{% endpanel_section %}
+  {% endif %}
+{% endpanel %}
+
+{% panel title="Corrections" heading_id="corrections-heading" count=corrections|length table=True class="mb-3" %}
+  <p class="vr-muted small">An approved method's description changes only through a correction with a reason. The values before are kept. A change to how the test is performed is a new method.</p>
+  {% list_results items=corrections empty_title="No corrections" empty_body="Corrections made to this method once approved are listed here, with the values before and after." %}
+    <div class="vr-table-wrap"><table class="table vr-table">
+      <thead><tr><th scope="col">Corrected</th><th scope="col">Changes</th><th scope="col">Reason</th><th scope="col">By</th></tr></thead>
+      <tbody>
+        {% for entry in corrections %}
+        <tr>
+          <th scope="row" class="vr-nowrap">{{ entry.correction.corrected_at|instant }}</th>
+          <td>{% for label, before, after in entry.changes %}<div>{{ label }}: <del>{{ before }}</del> → {{ after }}</div>{% endfor %}</td>
+          <td>{{ entry.correction.reason }}</td>
+          <td>{{ entry.correction.corrected_by.get_full_name|default:entry.correction.corrected_by.username }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% panel title="Test revisions that name this method" heading_id="method-revisions-heading" count=test_revisions|length table=True class="mb-3" %}
+  {% list_results items=test_revisions empty_title="No test revisions name this method" empty_body="A test revision names the method the test was performed under when it was written. Approving this method writes the test's next revision naming it." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table">
+      <thead><tr><th scope="col">Revision</th><th scope="col">Made</th><th scope="col">By</th><th scope="col">Reason</th></tr></thead>
+      <tbody>
+        {% for revision in test_revisions %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-revision' method.test_id revision.number %}">Revision {{ revision.number }}</a>{% if revision.pk == method.test.current_revision_id %} {% status label="In force" tone="success" plain=True %}{% endif %}</th>
+          <td class="vr-nowrap">{{ revision.created_at|date:"Y-m-d H:i" }}</td>
+          <td>{{ revision.created_by.get_full_name|default:revision.created_by.username }}</td>
+          <td>{{ revision.reason|default:"—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
+
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this method and its evidence are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at at_text=entry.at_text actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

@@ -6,7 +6,11 @@ just been loaded would carry).
 
 The test files import what they use from here by name; nothing is registered globally."""
 
+from calendar import isleap, weekday
+from itertools import count
+
 import pytest
+from django.utils import timezone
 
 from accessions.order_models import OrderedTest
 from accessions.orders import cancel_order, order_tests
@@ -14,11 +18,23 @@ from accessions.specimen_models import RejectionReason, Specimen
 from animals.models import Animal
 from catalog.lab_tests import add_component, create_test
 from catalog.models import Coolant, ResultKind, Section, SpecimenType, Test
+from catalog.tests.method_helpers import approve_for_orders
 
 ORDERERS = ("admin", "supervisor", "client_services", "technologist")
 NOT_ORDERERS = ("pathologist", "billing")
 CANCELLERS = ("admin", "supervisor", "client_services")
 NOT_CANCELLERS = ("technologist", "pathologist", "billing")
+
+
+def order_calendar_year(example_year):
+    """Keep the example's calendar while placing frozen orders after real method approval."""
+    first_weekday = weekday(example_year, 1, 1)
+    leap_year = isleap(example_year)
+    return next(
+        year
+        for year in count(timezone.now().year + 1)
+        if isleap(year) == leap_year and weekday(year, 1, 1) == first_weekday
+    )
 
 
 def messages(exc):
@@ -112,7 +128,17 @@ def make_test(sup):
     """Make an active test through the catalog's services, with these components (code, order)
     of the text kind, and return it as it stands."""
 
-    def make(code, name, section, species, types, components=(("RESULT", None),), actor=None):
+    def make(
+        code,
+        name,
+        section,
+        species,
+        types,
+        components=(("RESULT", None),),
+        actor=None,
+        *,
+        approved=True,
+    ):
         actor = actor or sup
         test = create_test(
             actor=actor,
@@ -131,6 +157,8 @@ def make_test(sup):
                 kind=ResultKind.TEXT,
                 order=order,
             )
+        if approved:
+            return approve_for_orders(actor, test)
         return Test.objects.get(pk=test.pk)
 
     return make

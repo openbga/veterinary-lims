@@ -6,6 +6,7 @@ from django.db import transaction
 from accessions.orders import order_tests
 from accessions.specimen_models import TESTABLE, Specimen
 from accounts.models import User
+from catalog.demo_methods import example_revision
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ResultKind, Section
 
@@ -55,7 +56,7 @@ def seed_narrative(ctx, *, supervisor, entrant):
                 specimen_id=specimen.pk,
                 expected_revision=specimen.revision,
                 tests=[test.pk],
-                revisions_shown={test.pk: component.revision_made.number},
+                revisions_shown={test.pk: example_revision(ctx, test, supervisor)},
             )
             example = Narrative(
                 gross="Example gross description from the supplied record.",

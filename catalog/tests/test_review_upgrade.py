@@ -123,7 +123,17 @@ def test_a_sealed_demo_of_the_previous_release_migrates_seeds_and_resets(demo_en
         assert seeded_counts() == SEEDED
         assert demo.is_sealed(Lab.objects.get())
         events = AuditEvent.objects.filter(object_type__startswith="catalog.")
-        assert set(events.values_list("actor__username", flat=True)) == {"demo_supervisor"}
+        decisions = events.filter(action__in=["method.approved", "method.retired"])
+        assert set(decisions.values_list("actor__username", flat=True)) == {
+            "demo_pathologist",
+            "demo_supervisor",
+        }
+        assert set(
+            events.filter(action="method.approved").values_list("actor__username", flat=True)
+        ) == {"demo_pathologist"}
+        assert set(events.exclude(pk__in=decisions).values_list("actor__username", flat=True)) == {
+            "demo_supervisor"
+        }
         after_upgrade = catalog_state()
 
         call_command("seed_demo", verbosity=0)  # once more: nothing added
@@ -152,8 +162,8 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
     reset_demo work afterwards. The demonstration's test catalog is left out, so that 0004 and
     0003 (which refuse the same way while it has records) unapply first."""
     monkeypatch.setattr("catalog.seed.seed_records", lambda ctx: None)
-    # Accessions depend on the catalog and external identifiers depend on accessions.
-    # Either app's reverse guard would refuse first if its seed had created records.
+    # These later apps depend on the catalog. Their reverse guards would refuse first
+    # if the seed created records, including the demonstration export target.
     from core import seeding
 
     monkeypatch.setattr(
@@ -162,7 +172,7 @@ def test_unapplying_and_reapplying_the_two_migrations_on_a_sealed_seeded_demo(
         tuple(
             app
             for app in seeding.SEED_APPS
-            if app not in ("accessions", "external_ids", "turnaround")
+            if app not in ("accessions", "external_ids", "turnaround", "exports")
         ),
     )
     try:
@@ -240,6 +250,7 @@ def test_question_q1_events_of_dropped_records_attach_to_reseeded_ones(demo_env,
     import results.seed
 
     patch = pytest.MonkeyPatch()
+    patch.setattr("catalog.demo_methods.seed_methods", lambda ctx: None)
     patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
     # The catalog's guard must receive the reversal; later, populated apps refuse their own.
     patch.setattr(seeding, "SEED_APPS", ("clients", "animals", "catalog", "terminology"))

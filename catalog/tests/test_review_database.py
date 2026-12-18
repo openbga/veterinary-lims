@@ -301,6 +301,7 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
     # (catalog 0006, results 0002) would otherwise refuse first: this test is about 0004's guard.
     import catalog.demo_intervals
 
+    monkeypatch.setattr("catalog.demo_methods.seed_methods", lambda ctx: None)
     with monkeypatch.context() as patch:
         patch.setattr(catalog.demo_intervals, "seed_reference_intervals", lambda ctx: None)
         # Only the catalog release's seed, so an order or turnaround guard cannot refuse first.
@@ -314,8 +315,8 @@ def test_reversing_and_reapplying_guards_preserves_seeded_rows_and_reset_still_w
     latest = executor.loader.graph.leaf_nodes()
     # At the guard the titre migration has already been reversed. Compare every column
     # that existed at that point, then the full current rows again after reapplying.
-    prior = executor.loader.project_state(BEFORE_GUARDS).apps.get_model("catalog", "Component")
-    historical = tuple(prior if model is Component else model for model in TEST_CATALOG_MODELS)
+    prior = executor.loader.project_state(BEFORE_GUARDS).apps
+    historical = tuple(prior.get_model(model._meta.label) for model in TEST_CATALOG_MODELS)
     before = stored_rows(historical)
     assert not Component.objects.filter(titre__isnull=False).exists()
     rewrite = "UPDATE catalog_testrevision SET reason = 'Transient edit' WHERE id = %s"
@@ -412,11 +413,12 @@ def test_sealed_demo_catalog_migration_round_trip_and_reseed(demo_env, monkeypat
 
     from catalog.tests.test_lab_tests import original_demo_tests
 
-    # The later result, referral and charge history guards would refuse first. Keep the
+    # The later result, referral, export and charge history guards would refuse first. Keep the
     # predecessor seed for this reversal and exercise the full catalog on reset.
     with monkeypatch.context() as patch, modify_settings(INSTALLED_APPS={"remove": "billing"}):
         patch.setattr(results_seed, "seed_records", lambda ctx: None)
         patch.setattr("referrals.seed.seed_records", lambda ctx: None)
+        patch.setattr("exports.seed.seed_records", lambda ctx: None)
         call_command("seed_demo", verbosity=0)
     before = stored_rows(REFERENCE_MODELS)
     latest = MigrationExecutor(connection).loader.graph.leaf_nodes()

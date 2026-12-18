@@ -17,6 +17,7 @@ from accounts.models import User
 from animals.models import Species
 
 from .choice_lists import add_choice_value, create_choice_list, update_choice_value
+from .demo_methods import example_clock
 from .lab_tests import add_component, create_test, update_component, update_test
 from .models import ChoiceList, ResultKind, Section, SpecimenType, Test
 from .units import unit_for_symbol
@@ -250,9 +251,10 @@ def seed_test_catalog(ctx):
     species = {animal.code: animal for animal in Species.objects.all()}
     tests = {}
     for spec in DEMO_TESTS:
-        test = _example(
-            lambda spec=spec: _add_test(actor, spec, lists, sections, specimen_types, species)
-        )
+        with example_clock(ctx, spec["code"]):
+            test = _example(
+                lambda spec=spec: _add_test(actor, spec, lists, sections, specimen_types, species)
+            )
         if test is not None:
             tests[test.code] = test
     for test_code, component_code, changes, reason in CHANGES:
