@@ -29,7 +29,7 @@ MAX_ROWS = 5_000
 MAX_COLUMNS = 256
 MAX_CELL = 2_000
 MAX_TEXT = 2 * 1024 * 1024  # characters in all cells together, however the cells were written
-MAX_EXPONENT = 100  # a stored number's power of ten, either way: 1E-100 is written out in full
+MAX_EXPONENT = 330  # a stored number's power of ten either way; Excel's doubles stay within it
 MAX_PARTS = 200
 MAX_EXPANDED = 4 * 1024 * 1024  # all parts, uncompressed; a part is parsed as a stream
 

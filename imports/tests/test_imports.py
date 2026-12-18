@@ -512,11 +512,13 @@ def test_a_huge_exponent_is_refused_before_it_is_written_out():
 
 
 def test_an_exponent_is_written_out_up_to_the_limit_and_refused_past_it():
+    # Excel's smallest double, 4.9E-324, is within the limit.
+    data = workbook([("Well", "P"), ("A1", "4.9E-324")], numbers={(2, 2)})
+    assert reading.read(data, name="plate.xlsx", delimiter=",").rows[1][1].endswith("49")
     limit = reading.MAX_EXPONENT
     data = workbook([("Well", "Albumin"), ("A1", f"1E-{limit}")], numbers={(2, 2)})
-    assert (
-        reading.read(data, name="plate.xlsx", delimiter=",").rows[1][1] == f"{10**-limit:.{limit}f}"
-    )
+    written = reading.read(data, name="plate.xlsx", delimiter=",").rows[1][1]
+    assert written == "0." + "0" * (limit - 1) + "1"
     data = workbook([("Well", "Albumin"), ("A1", f"1E-{limit + 1}")], numbers={(2, 2)})
     with pytest.raises(ValidationError) as refused:
         reading.read(data, name="plate.xlsx", delimiter=",")

@@ -33,7 +33,7 @@
       "items": [
         {
           "label": "Result file",
-          "description": "Delimited text in UTF-8 (a byte order mark is ignored) or an Excel workbook (XLSX, first sheet), up to 1024 KiB and 5,000 rows of at most 256 columns, holding at most 2 million characters in all. A workbook's formulas are not worked out: their last saved values are read. A workbook number is written out in full; one beyond 100 powers of ten either way is refused."
+          "description": "Delimited text in UTF-8 (a byte order mark is ignored) or an Excel workbook (XLSX, first sheet), up to 1024 KiB and 5,000 rows of at most 256 columns, holding at most 2 million characters in all. A workbook's formulas are not worked out: their last saved values are read. A workbook number is written out in full; one beyond 330 powers of ten either way, past what Excel stores, is refused."
         },
         {
           "label": "Mapping version",
