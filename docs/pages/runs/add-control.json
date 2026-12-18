@@ -4,13 +4,13 @@
     "runs:add-control"
   ],
   "title": "Add control",
-  "purpose": "Name a control and place it on the run.",
-  "summary": "Name a control, such as Positive control, and put it in a chosen well or position or the first free one.",
+  "purpose": "Add a control material or a named control to the run.",
+  "summary": "Add a control material of the run's test, whose values are recorded and judged against its ranges, or a named control, in a chosen well or position or the first free one.",
   "tasks": [
     {
       "title": "Add a control",
       "steps": [
-        "Enter the [[Control]] name.",
+        "Choose a [[Control material]], or leave it at None and enter the [[Control]] name.",
         "Enter a well such as H12, or a position on a run without a plate, or leave it blank, and select [[Add control]]."
       ]
     },
@@ -22,17 +22,22 @@
     }
   ],
   "good_to_know": [
-    "A control here is a named place on the run. Control materials, their ranges and run acceptance are not recorded yet.",
+    "Only active control materials of the run's test are offered. A supervisor sets them up under Control materials.",
+    "A control without a material is a named place on the run: it takes no values.",
     "A well or position already in use is refused.",
-    "If someone changed the run while the form was open, nothing is saved."
+    "If someone changed or decided the run while the form was open, nothing is saved."
   ],
   "sections": [
     {
       "title": "Fields",
       "items": [
         {
+          "label": "Control material",
+          "description": "Optional. An active control material of the run's test. Its values are recorded on the run and judged against its ranges."
+        },
+        {
           "label": "Control",
-          "description": "Required text up to 80 characters."
+          "description": "Text up to 80 characters. Required without a control material; with one, leave it blank to use the material's name."
         },
         {
           "label": "Well",
@@ -50,12 +55,13 @@
     }
   ],
   "sources": [
-    "runs/urls.py",
-    "runs/views.py",
     "runs/forms.py",
-    "runs/services.py",
+    "runs/materials.py",
     "runs/models.py",
     "runs/selectors.py",
-    "runs/templates/runs/form.html"
+    "runs/services.py",
+    "runs/templates/runs/form.html",
+    "runs/urls.py",
+    "runs/views.py"
   ]
 }

@@ -46,6 +46,7 @@ from .forms import (
 )
 from .permissions import REVIEW_CAPABILITY, require_reviewer
 from .review_selectors import (
+    REVIEWABLE,
     latest_completion,
     order_reviews,
     returned_orders,
@@ -294,7 +295,7 @@ def _search(queryset, cleaned):
 
 def _queue_refine(queryset, cleaned):
     if cleaned.get("reviewer") != "any":  # the default: review_queue(reader, mine=True)
-        queryset = queryset.filter(authored=False, on_hold=False)
+        queryset = queryset.filter(**REVIEWABLE)
     return _search(queryset, cleaned)
 
 
@@ -306,7 +307,8 @@ def _returned_refine(queryset, cleaned):
 
 # The review queue's rows and filters, declared once for the page and the dashboard's Waiting for
 # your review (results.dashboard): `rows` carries whether the reader entered or changed a value
-# of each order (`authored`), which the default filter leaves out.
+# of each order (`authored`), whether it is on hold and whether an installed app holds it from
+# review for now (a run not accepted yet); the default filter leaves all three out.
 REVIEW_QUEUE = ListQuery(
     rows=lambda user: review_queue(user).alias(queue=Row(urgency(), F("waited_since"))),
     form_class=ReviewQueueFilter,

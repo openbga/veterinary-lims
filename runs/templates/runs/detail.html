@@ -1,32 +1,45 @@
 {% extends "base.html" %}
 {% load ui %}
 {% comment %}
-One run: its test, set-up day, instrument, operator and layout; for a plate, the plate as a grid of
-wells; its positions in order, each with the order's accession, animal or group, specimen,
+One run: where it stands (accepted, rejected or waiting), its test, set-up day, instrument, operator
+and layout; its controls naming a material with the current value of each numeric line beside the
+range it was judged against, and the material's range now when that differs;
+for a plate, the plate as a grid of wells; its positions in order, each with the order's accession, animal or group, specimen,
 priority, status and lines entered, or the control; the lines that still have empty cells, each
 opening the entry grid for the run; what was removed and why; and its history. A role that enters
-results adds orders and controls, removes them with a reason and enters results. Everyone with a
-staff role downloads the run sheet. Context: run (runs.selectors.runs), layout (its label),
+results adds orders and controls, removes them with a reason, enters results and records control
+values until the run is decided; someone with that role other than the operator accepts or rejects
+it. Everyone with a staff role downloads the run sheet. Context: run (runs.selectors.runs:
+has_records), layout (its label), controls (runs.views._control_table), can_change, can_decide,
+refusal (why it cannot be accepted yet, or None),
 places (runs.selectors.Place, each order with results.selectors.entry_progress), plate (rows of
 letter and cells), removed (Position), columns (runs.entry.available_columns), free, can_enter,
 history, list_url; extra_panels (core.panels: later apps' panels, such as its result files).
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs section="Runs" section_url=list_url current=run.number %}{% endblock %}
 {% block page_meta %}{% page_meta %}
+  <li>{% include "runs/_decision.html" with run=run only %}</li>
   <li>{{ run.test_name }} <span class="vr-id">{{ run.test_code }}</span></li>
   <li>Set-up day <time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time></li>
   <li>{{ run.instrument }}</li>
-  <li>{{ layout }}</li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}
-<a class="btn btn-outline-secondary" href="{% url 'runs:sheet-csv' run.pk %}">{% icon name="download" %}Run sheet CSV</a>
-<a class="btn btn-outline-secondary" href="{% url 'runs:sheet-pdf' run.pk %}">{% icon name="download" %}Run sheet PDF</a>
-{% if can_enter %}
+{% more_actions label="Run sheet" %}
+<li><a class="dropdown-item" href="{% url 'runs:sheet-csv' run.pk %}">{% icon name="download" %}Run sheet CSV</a></li>
+<li><a class="dropdown-item" href="{% url 'runs:sheet-pdf' run.pk %}">{% icon name="download" %}Run sheet PDF</a></li>
+{% endmore_actions %}
+{% if can_change %}
 <a class="btn btn-outline-secondary" href="{% url 'runs:add-control' run.pk %}">{% icon name="plus-lg" %}Add control</a>
-<a class="btn btn-primary" href="{% url 'runs:add-orders' run.pk %}">{% icon name="plus-lg" %}Add orders</a>
+{% if controls %}<a class="btn btn-outline-secondary" href="{% url 'runs:record-controls' run.pk %}">{% icon name="pencil-square" %}Record control values</a>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'runs:add-orders' run.pk %}">{% icon name="plus-lg" %}Add orders</a>
+{% if can_decide and run.has_records %}<a class="btn btn-primary" href="{% url 'runs:decide' run.pk %}">{% icon name="check2" %}Accept or reject run</a>{% endif %}
 {% endif %}
 {% endblock %}
 {% block content %}
+{% if run.decision == "rejected" %}{% notice tone="danger" label="Run rejected" %}Rejected by {{ run.decided_by.get_full_name|default:run.decided_by.username }} on <time datetime="{{ run.decided_at|date:'c' }}">{{ run.decided_at|date:"Y-m-d H:i" }}</time>: {{ run.decision_reason }} Its orders came off the run; their results are entered again on a new run before review.{% endnotice %}
+{% elif run.decision == "accepted" %}{% notice tone="success" label="Run accepted" %}Accepted by {{ run.decided_by.get_full_name|default:run.decided_by.username }} on <time datetime="{{ run.decided_at|date:'c' }}">{{ run.decided_at|date:"Y-m-d H:i" }}</time>. Its orders' results go on to review. The run no longer changes.{% endnotice %}
+{% elif run.has_records %}{% notice tone="hold" label="Waiting for acceptance" %}Someone other than the operator accepts or rejects the run. Its orders' results are reviewed after acceptance.{% if refusal %} Before it can be accepted: {{ refusal }}{% endif %}{% endnotice %}
+{% endif %}
 {% if not places %}{% notice tone="neutral" label="Nothing on this run" %}Add the open orders of {{ run.test_name }} and any controls before setting up the instrument.{% endnotice %}{% endif %}
 {% record_layout %}
   {% fill lead %}
@@ -36,11 +49,28 @@ history, list_url; extra_panels (core.panels: later apps' panels, such as its re
       {% fact label="Set-up day" %}<time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time>{% endfact %}
       {% fact label="Instrument" value=run.instrument %}
       {% fact label="Operator" value=run.operator.get_full_name|default:run.operator.username %}
+      {% fact label="Decision" %}{% include "runs/_decision.html" with run=run only %}{% if run.decided_by %} <span class="vr-muted">{{ run.decided_by.get_full_name|default:run.decided_by.username }}</span>{% endif %}{% endfact %}
       {% fact label="Layout" value=layout %}
       {% fact label="Places in use" %}{{ places|length }} of {{ run.capacity }}{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}
+  {% if controls %}
+  {% panel title="Control values" heading_id="controls-heading" count=controls|length table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Control values">
+      <thead><tr><th scope="col">Line</th><th scope="col">Control</th><th scope="col">Range</th><th scope="col">Value</th><th scope="col">Recorded</th></tr></thead>
+      <tbody>{% for row in controls %}{% for cell in row.cells %}
+        <tr>
+          <th scope="row"><div>{{ cell.line.name }} <span class="vr-id vr-muted">{{ cell.line.code }}</span></div></th>
+          <td><div>{{ row.control.control }} <span class="vr-muted">{{ row.control.place }}</span></div></td>
+          <td>{% if cell.reading %}<div>{{ cell.reading.range_text|default:"No range" }}{% if cell.line.unit and cell.reading.range_text %} {{ cell.line.unit.symbol }}{% endif %}</div>{% if cell.changed %}<div class="vr-muted small">Range now: {{ cell.limit.text|default:"none" }}{% if cell.line.unit and cell.limit %} {{ cell.line.unit.symbol }}{% endif %}</div>{% endif %}{% else %}{{ cell.limit.text|default:"No range" }}{% if cell.line.unit and cell.limit %} {{ cell.line.unit.symbol }}{% endif %}{% endif %}</td>
+          <td><div>{% if cell.reading %}{{ cell.reading.shown_value }} {% status label=cell.reading.get_outcome_display tone=cell.reading.tone plain=True %}{% else %}<span class="vr-muted">Not recorded</span>{% endif %}</div></td>
+          <td>{% if cell.reading %}<div><time class="vr-nowrap" datetime="{{ cell.reading.recorded_at|date:'c' }}">{{ cell.reading.recorded_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">· {{ cell.reading.recorded_by.get_full_name|default:cell.reading.recorded_by.username }}{% if cell.reading.number > 1 %} · corrected: {{ cell.reading.reason }}{% endif %}</span></div>{% else %}—{% endif %}</td>
+        </tr>{% endfor %}{% endfor %}
+      </tbody>
+    </table></div>
+  {% endpanel %}
+  {% endif %}
   {% if can_enter and columns %}
   {% panel title="Enter results" heading_id="enter-heading" count=columns|length table=True class="mb-3" %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-label="Lines with empty cells">
@@ -88,12 +118,12 @@ history, list_url; extra_panels (core.panels: later apps' panels, such as its re
           <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
           <td><div>{% progress done=order.entered_count total=order.line_count %}{% if order.is_ready %} {% status label="Ready to complete" tone="success" plain=True %}{% endif %}</div></td>
           {% else %}
-          <td><div>{{ place.control }} <span class="vr-muted">Control</span></div></td>
+          <td><div>{{ place.control }} <span class="vr-muted">{% if place.row.material_id %}Control material{% else %}Control{% endif %}</span></div></td>
           <td>—</td><td>—</td><td>—</td><td>—</td>
           {% endif %}
           {% if can_enter %}<td class="text-end vr-nowrap">
             {% if order and order.is_open and not order.accession.is_cancelled %}{% if order.is_ready %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete<span class="visually-hidden">: {{ order.specimen.display_code }}</span></a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:enter' order.pk %}">Enter results<span class="visually-hidden">: {{ order.specimen.display_code }}</span></a>{% endif %}{% endif %}
-            <a class="btn btn-sm btn-outline-danger" href="{% url 'runs:remove' run.pk place.row.pk %}">Remove<span class="visually-hidden"> {{ place.place }}</span></a>
+            {% if can_change and order.status != "reviewed" %}<a class="btn btn-sm btn-outline-danger" href="{% url 'runs:remove' run.pk place.row.pk %}">Remove<span class="visually-hidden"> {{ place.place }}</span></a>{% endif %}
           </td>{% endif %}
         </tr>{% endwith %}{% endfor %}
       </tbody>

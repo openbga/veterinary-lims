@@ -22,6 +22,7 @@
     }
   ],
   "good_to_know": [
+    "Waiting for your acceptance lists runs not decided yet, with something recorded, set up for another operator: the Technologist dashboard's count.",
     "Technologists, Pathologists, Laboratory supervisors and Administrators set up runs and change them. Every staff role reads runs and downloads the run sheet.",
     "A run never changes its test, set-up day, instrument, operator or layout. Set up another run if one is wrong.",
     "Orders and Controls count what is on the run now. Removed positions are kept on the run's page."
@@ -39,8 +40,16 @@
           "description": "Shows only runs of one test."
         },
         {
+          "label": "Decision",
+          "description": "All decisions; Waiting for your acceptance (not decided, holding a result or a control value, and someone else is the operator); Not decided; Accepted; or Rejected."
+        },
+        {
           "label": "New run",
           "description": "Opens the form to set up a run. Shown only to roles that enter results; the server refuses other roles too."
+        },
+        {
+          "label": "Control materials",
+          "description": "Opens the control materials and their ranges."
         }
       ]
     },
@@ -74,17 +83,23 @@
         {
           "label": "Controls",
           "description": "Controls on the run now."
+        },
+        {
+          "label": "Decision",
+          "description": "Accepted, Rejected, Waiting for acceptance (something is recorded and nobody has decided) or Nothing recorded. Sorts by the decision."
         }
       ]
     }
   ],
   "sources": [
-    "runs/urls.py",
-    "runs/views.py",
+    "runs/dashboard.py",
     "runs/forms.py",
-    "runs/services.py",
     "runs/models.py",
     "runs/selectors.py",
-    "runs/templates/runs/list.html"
+    "runs/services.py",
+    "runs/templates/runs/_decision.html",
+    "runs/templates/runs/list.html",
+    "runs/urls.py",
+    "runs/views.py"
   ]
 }

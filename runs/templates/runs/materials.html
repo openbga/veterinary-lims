@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Every control material: its name, test, whether it is active and the range of each numeric line it
+has one for. A supervisor adds and changes them. Context (core.lists.list_response): page_obj
+(ControlMaterial, runs.selectors.materials: test_code, test_name, ranges), filter_form
+(runs.forms.MaterialFilter), q, sort and the toolbar context; can_keep.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs section="Runs" section_url=runs_url current="Control materials" %}{% endblock %}
+{% block page_actions %}{% if can_keep %}<a class="btn btn-primary" href="{% url 'runs:material-create' %}">{% icon name="plus-lg" %}New control material</a>{% endif %}{% endblock %}
+{% block content %}
+{% panel title="Control materials" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter control materials" grid="runs.materials" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="control materials" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No control materials are shown until it is valid." no_results_title="No control materials match these filters" empty_title="No control materials yet" empty_body="A supervisor adds a control material of a test with the range of each numeric line." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="runs.materials" data-vr-grid-version="1" aria-label="Control materials">
+      <thead>
+        <tr>
+          {% sort_header label="Material" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+          <th scope="col" data-vr-col="ranges" data-vr-col-label="Ranges">Ranges</th>
+          <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for material in page_obj %}
+        <tr>
+          <th scope="row">{% if can_keep %}<a class="vr-row-link" href="{% url 'runs:material-edit' material.pk %}">{{ material.name }}</a>{% else %}{{ material.name }}{% endif %}</th>
+          <td>{{ material.test_name }} <span class="vr-id vr-muted">{{ material.test_code }}</span></td>
+          <td>{% for limit in material.ranges.all %}<div>{{ limit.component.name }}: {{ limit.text }}{% if limit.component.unit %} {{ limit.component.unit.symbol }}{% endif %}</div>{% empty %}<span class="vr-muted">No ranges</span>{% endfor %}</td>
+          <td>{% if material.is_active %}Active{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

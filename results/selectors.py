@@ -202,6 +202,8 @@ ORDER_TITLES = {
     "orderedtest.completed": "Marked complete",
     "orderedtest.reviewed": "Reviewed: results accepted",
     "orderedtest.returned": "Returned to the entrant",
+    "orderedtest.run_rejected": "Taken off a rejected run",
+    "orderedtest.run_removed": "Taken off a run before its acceptance",
 }
 COMMENT_TITLES = {
     "ordercomment.written": "Comment written",
@@ -213,8 +215,9 @@ def order_history(order):
     """The history of `order`'s results, oldest first: each revision of each line (its values,
     and for a change its reason), the comment as written and changed, and the order's moves to in
     progress and complete, and its reviews (accepted, or returned with the reason), its reopening
-    for an amendment and the amendment's withdrawal, each with its reason. The order's own
-    history (ordered, cancelled) is accessions'."""
+    for an amendment and the amendment's withdrawal, and its coming off a run that was rejected
+    or not accepted yet, each with its reason. The order's own history (ordered, cancelled) is
+    accessions'."""
     names = {
         line.component_id: f"{line.name} ({line.code})"
         for line in revision_components(order.test_revision)
@@ -299,6 +302,8 @@ def order_history(order):
                     f"Amendment to report {after.get('report', '')} withdrawn. "
                     "The order returns to its reported review."
                 )
+            elif event.action in ("orderedtest.run_rejected", "orderedtest.run_removed"):
+                detail = f"Run {after.get('run', '')}"
         reason, actor = event.reason, event.actor
         if review := approvals.get(after.get("review")):
             reason = review.reason

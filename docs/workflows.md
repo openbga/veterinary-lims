@@ -1112,7 +1112,10 @@ role reads them and downloads the run sheet.
 
 To take an order or a control off a run, choose **Remove** on its row and give the reason. The run
 keeps the position with who removed it, when and why; the order keeps its results and can go on
-another run. A run's test, day, instrument, operator and layout never change: set up another run
+another run. Once runs are accepted (below), results saved while the order was on the run are
+entered again before it is marked complete or reviewed, as after a rejection, and a complete order
+with such results goes back in progress. A reviewed order stays on the run. A run's test, day,
+instrument, operator and layout never change: set up another run
 if one is wrong. If someone changes the run while a form is open, nothing is saved.
 
 ## Import a result file
@@ -1140,6 +1143,37 @@ imported files.
 
 The order's results show **From** the file and row beside each imported value until it is changed
 by hand with a reason. Completion and review stay on each order.
+
+## Accept or reject a run
+
+Laboratory supervisors (and administrators) keep the control materials. Technologists,
+pathologists and laboratory supervisors record control values and decide runs.
+
+1. Under **Runs**, open **Control materials** and choose **New control material**. Choose the test,
+   then name the material and enter the lowest and highest value of each numeric line it has a range
+   for. A value equal to either limit is within range. Changing a material later needs a reason.
+2. On the run, choose **Add control** and pick the **Control material**. Then choose **Record
+   control values** and type what each control read. Each value shows Within range, Outside range
+   or No range set, and keeps the range it was judged against. Correcting a value needs a reason
+   and keeps the earlier one. If the material's range for a line changes after its value was
+   recorded, type the value again, with a reason, to judge it against the range now.
+3. Someone other than the run's operator opens the run (the Technologist dashboard's **Runs waiting
+   for acceptance** lists them) and chooses **Accept or reject run**. Accepting is refused while a
+   control value with a range is missing or outside it, or an order on the run has a line without
+   a result. Each control's latest value counts as it was judged when recorded: one outside its
+   range stops acceptance even after that range is cleared, one recorded before its line had a
+   range is recorded again first, and one within the range it was judged against stands. Until the
+   run is accepted, its orders are left out of **Waiting for your review** and their review is
+   refused.
+4. To reject, give the reason. Every order comes off the run with that reason, and a complete order
+   goes back in progress. Set up a new run: it gathers them again, and its **Enter results** column
+   offers each value saved on the rejected run to type again, recording why. The new run is accepted
+   only once those values are entered again, and the order is then marked complete and reviewed.
+   An order removed from a run before its decision is treated the same way.
+
+A decided run no longer changes, and an order on an accepted run stays on it: to repeat a result
+after a review returns the order, change it on the order itself. The demonstration has an invented chemistry control material and a
+chemistry run operated by the demonstration supervisor, waiting for acceptance.
 
 ## Record a call
 
@@ -1665,7 +1699,7 @@ Billing staff and administrators can [export the month's invoices and credit not
 
 | Journey | Roadmap item |
 | --- | --- |
-| Import a plate reader's file into a run and accept the run | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings), [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
+| Import a plate reader's file into a run | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 
 ### Clients
 

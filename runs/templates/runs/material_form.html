@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Add or change a control material. Adding first chooses the test (a GET step, runs.forms.
+MaterialTestForm); then the name and a lowest and highest value for each numeric line of the test
+(runs.forms.MaterialForm). A change also sets whether it is active and needs a reason. Context:
+page_title, crumbs, form, material (None when adding), submit_label, cancel_url, keep, keep_id.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if form.lines is not None and form.test %}
+<p>Test {{ form.test.name }} (<span class="vr-id">{{ form.test.code }}</span>){% if material %} · Revision {{ material.revision }}{% endif %}</p>
+{% if not form.lines %}{% notice tone="neutral" label="No numeric lines" %}This test has no active numeric line, so the material takes no values or ranges. It can still be named on a run.{% endnotice %}{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label keep=keep keep_id=keep_id %}
+  <fieldset class="vr-form-section">
+    <legend>Material</legend>
+    {{ form.expected_revision }}
+    {{ form.name.as_field_group }}
+    {% if form.is_active %}{{ form.is_active.as_field_group }}{% endif %}
+  </fieldset>
+  {% if form.lines %}
+  <fieldset class="vr-form-section">
+    <legend>Ranges</legend>
+    <p>A value from the lowest to the highest, both included, is within range. Leave both blank for a line without a range: its values are recorded and not judged.</p>
+    {% for line, low, high in form.lines %}
+    <div class="row g-3">
+      <div class="col-sm-6">{{ low.as_field_group }}</div>
+      <div class="col-sm-6">{{ high.as_field_group }}</div>
+    </div>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  {% if form.reason %}
+  <fieldset class="vr-form-section">
+    <legend>Why</legend>
+    {{ form.reason.as_field_group }}
+  </fieldset>
+  {% endif %}
+{% endform_page %}
+{% else %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label method="get" %}{% endform_page %}
+{% endif %}
+{% endblock %}

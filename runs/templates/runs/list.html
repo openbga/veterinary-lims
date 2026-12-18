@@ -2,12 +2,13 @@
 {% load ui %}
 {% comment %}
 Every run, the latest set-up day first: its number, test, set-up day, instrument, operator and how
-many orders and controls it holds now. A role that enters results starts a new run here.
+many orders and controls it holds now, and whether it is accepted, rejected or waiting. A role that
+enters results starts a new run here; everyone opens the control materials.
 Context (core.lists.list_response): page_obj (Run, runs.selectors.runs: test_code, test_name,
-order_count, control_count), filter_form (runs.forms.RunFilter), q, sort and the toolbar context;
+order_count, control_count, has_records), filter_form (runs.forms.RunFilter), q, sort and the toolbar context;
 can_enter.
 {% endcomment %}
-{% block page_actions %}{% if can_enter %}<a class="btn btn-primary" href="{% url 'runs:create' %}">{% icon name="plus-lg" %}New run</a>{% endif %}{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'runs:materials' %}">Control materials</a>{% if can_enter %}<a class="btn btn-primary" href="{% url 'runs:create' %}">{% icon name="plus-lg" %}New run</a>{% endif %}{% endblock %}
 {% block content %}
 {% panel title="Runs" table=True hidden_title=True %}
   {% grid_toolbar label="Filter runs" grid="runs.runs" invalid=filter_form.errors chips=active_filters sort=sort %}
@@ -23,6 +24,7 @@ can_enter.
           {% sort_header label="Operator" asc="operator" desc="-operator" col="operator" priority="low" %}
           {% sort_header label="Orders" asc="orders" desc="-orders" col="orders" %}
           <th scope="col" data-vr-col="controls" data-vr-col-label="Controls" class="text-end">Controls</th>
+          {% sort_header label="Decision" asc="decision" desc="-decision" col="decision" %}
         </tr>
       </thead>
       {% chosen_query_string as list_query %}<tbody>
@@ -35,6 +37,7 @@ can_enter.
           <td>{{ run.operator.get_full_name|default:run.operator.username }}</td>
           <td class="text-end">{{ run.order_count }}</td>
           <td class="text-end">{{ run.control_count }}</td>
+          <td>{% include "runs/_decision.html" with run=run only %}</td>
         </tr>
         {% endfor %}
       </tbody>

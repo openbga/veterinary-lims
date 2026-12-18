@@ -193,6 +193,11 @@ STAFF_NAV = (
             "runs:enter",
             "imports:import",
             "imports:file",
+            "runs:record-controls",
+            "runs:decide",
+            "runs:materials",
+            "runs:material-create",
+            "runs:material-edit",
         ),
     ),
     NavItem(

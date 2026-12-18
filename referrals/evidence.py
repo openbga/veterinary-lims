@@ -42,7 +42,9 @@ def read(order, *, locked):
             .exclude(pk__in=checked)
             .values_list("component_id", flat=True)
         )
-    return Source("referrals/_source.html", row, file, blocked, recheck, RECHECK)
+    return Source(
+        "referrals/_source.html", row, file, blocked, recheck, RECHECK, performed_elsewhere=True
+    )
 
 
 def names(review_ids):
