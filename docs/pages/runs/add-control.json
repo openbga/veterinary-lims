@@ -1,0 +1,61 @@
+{
+  "id": "runs-add-control",
+  "routes": [
+    "runs:add-control"
+  ],
+  "title": "Add control",
+  "purpose": "Name a control and place it on the run.",
+  "summary": "Name a control, such as Positive control, and put it in a chosen well or position or the first free one.",
+  "tasks": [
+    {
+      "title": "Add a control",
+      "steps": [
+        "Enter the [[Control]] name.",
+        "Enter a well such as H12, or a position on a run without a plate, or leave it blank, and select [[Add control]]."
+      ]
+    },
+    {
+      "title": "Leave the run as it is",
+      "steps": [
+        "Select [[Cancel]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A control here is a named place on the run. Control materials, their ranges and run acceptance are not recorded yet.",
+    "A well or position already in use is refused.",
+    "If someone changed the run while the form was open, nothing is saved."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Control",
+          "description": "Required text up to 80 characters."
+        },
+        {
+          "label": "Well",
+          "description": "On a plate: a row letter and column number within the plate, such as A1 or H12. Optional."
+        },
+        {
+          "label": "Position",
+          "description": "Without a plate: a whole number from 1 to 384. Optional."
+        },
+        {
+          "label": "Add control",
+          "description": "Places the control and records it in the run's history."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/services.py",
+    "runs/models.py",
+    "runs/selectors.py",
+    "runs/templates/runs/form.html"
+  ]
+}

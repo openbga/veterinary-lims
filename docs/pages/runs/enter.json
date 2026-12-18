@@ -1,0 +1,71 @@
+{
+  "id": "runs-enter",
+  "routes": [
+    "runs:enter"
+  ],
+  "title": "Enter results by line",
+  "purpose": "Enter one line of the run's test down its positions.",
+  "summary": "Enter one result line for every order on the run, in run order. Only empty cells on open orders take a value.",
+  "tasks": [
+    {
+      "title": "Enter a line down the run",
+      "steps": [
+        "Type each value in its row. Leave a cell blank to fill it later.",
+        "Select [[Save results]]."
+      ]
+    },
+    {
+      "title": "Change or complete an order",
+      "steps": [
+        "Open the order from the run's page and use its own entry or completion page."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every value is checked as on the order's own page: units, qualifiers, the reference interval and choices.",
+    "If the run, an order, a unit or a choice changed after the page opened, nothing is saved and the page shows the current column.",
+    "Saving here never marks an order complete or reviewed."
+  ],
+  "sections": [
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Well or Position",
+          "description": "Where the order sits on the run."
+        },
+        {
+          "label": "Accession",
+          "description": "The order's accession."
+        },
+        {
+          "label": "Subject",
+          "description": "The animal, group or pool and its species."
+        },
+        {
+          "label": "Specimen",
+          "description": "The specimen."
+        },
+        {
+          "label": "Value",
+          "description": "The line's control: a number typed with any <, > or minus sign, a choice, or text. A saved value or Cancelled shows as text."
+        },
+        {
+          "label": "Save results",
+          "description": "Saves every filled cell together, or none when one is refused, each through normal result entry with its own history."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/services.py",
+    "runs/models.py",
+    "runs/selectors.py",
+    "runs/entry.py",
+    "results/bulk_views.py",
+    "runs/templates/runs/entry.html"
+  ]
+}

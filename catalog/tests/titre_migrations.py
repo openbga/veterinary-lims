@@ -43,6 +43,14 @@ def before_titres(models, added):
             # An order could have no case or signed summary on this predecessor.
             scope.enter_context(patch.object(OrderedTest, "necropsy_case", new_callable=property))
             scope.enter_context(patch.object(NecropsyCase, "objects", NecropsyCase.objects.none()))
+        if ("results", "0013_susceptibility") not in applied or (
+            "catalog",
+            "0020_susceptibility",
+        ) not in applied:
+            # No breakpoints, susceptibility kinds or copies exist on this predecessor.
+            scope.enter_context(
+                patch("results.susceptibility_seed.seed_susceptibility", return_value=None)
+            )
         if ("results", "0012_pathology_assignments") not in applied:
             # The dashboard's additional demo order is assigned in the same transaction.
             scope.enter_context(patch("results.pathology_seed.seed_pathology", return_value=None))
@@ -108,6 +116,8 @@ def before_titres(models, added):
                     scope.enter_context(
                         patch("results.finding_seed.seed_findings", return_value=None)
                     )
+                if app == "results" and (app, "0013_susceptibility") not in applied:
+                    missing.add("susceptibility")
                 if app == "results" and (app, "0009_narrative") not in applied:
                     missing.add("narrative")
                 if app == "results" and (app, "0008_culture_findings") not in applied:

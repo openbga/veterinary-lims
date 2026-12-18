@@ -130,6 +130,10 @@
         {
           "label": "Narrative",
           "description": "Staff see all saved sections and the report choice. Diagnosis only keeps both descriptions and the narrative comment off the report. The order comment prints separately. Sign-out records who approved the whole order and when. History keeps earlier text and sign-outs."
+        },
+        {
+          "label": "Susceptibility",
+          "description": "A table for the isolate: its code and identification, then for each drug the measured value, its interpretation (Susceptible, Intermediate, Susceptible-dose dependent, Resistant or No interpretation with the reason) and the breakpoint used, with its organism group, body site, limits, document and edition. A demonstration breakpoint says demonstration values. The breakpoint shown is the copy kept when the result was saved, not today's."
         }
       ]
     },
@@ -308,6 +312,8 @@
     "results/templates/results/_assignment.html",
     "results/pathology_assignments.py",
     "results/pathology_selectors.py",
+    "results/susceptibility.py",
+    "results/templates/results/_susceptibility.html",
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
     "accessions/templates/accessions/_pool_members.html",

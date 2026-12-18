@@ -37,14 +37,23 @@ collection day).
     <p class="vr-muted small">Calculated when you save the inputs.{% if entry.line.component.unit_symbol %} Unit {{ entry.line.component.unit_symbol }}.{% endif %}</p>
     {% include "results/_value.html" with row=shown %}
     {% else %}
-    {% if entry.narrative %}
+    {% if entry.line.component.kind == "mic" or entry.line.component.kind == "zone" %}
+    {% if entry.drift %}{% notice tone="warning" label="Interpretation changes on saving" %}The breakpoints or the isolate's identification changed since this line was saved. Saving the order works every interpretation again, and these drugs would read differently or name another organism: {{ entry.drift|join:", " }}. Give a reason when you save.{% endnotice %}{% endif %}
+    {% if not entry.drugs %}<p class="vr-muted small">The panel's drug list has no active drugs. Ask a supervisor to add them, or say why the line was not done.</p>{% endif %}
+    {% endif %}
+    {% if entry.drugs %}
+    <p class="vr-muted small">Type each measured value as reported, with &lt;=, &lt;, &gt;= or &gt; before it when given so. The interpretation is worked from the laboratory's breakpoints for the isolate's identification, species and body site when you save.</p>
+    <div class="row g-2">
+      {% for drug in entry.drugs %}<div class="col-sm-6 col-lg-4">{% field field=drug %}</div>{% endfor %}
+    </div>
+    {% elif entry.narrative %}
     {% include "results/_narrative_entry.html" %}
     {% elif entry.qualifier %}
     <div class="row g-2">
       <div class="col-4 col-md-2">{% field field=entry.qualifier %}</div>
       <div class="col-8 col-md-10">{% field field=entry.value suffix=entry.line.component.unit_symbol %}</div>
     </div>
-    {% else %}
+    {% elif entry.value %}
     {% field field=entry.value %}
     {% endif %}
     {% if entry.line.component.culture %}

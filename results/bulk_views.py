@@ -44,13 +44,18 @@ def _retired_choices(page, data):
 
 
 class ColumnForm(forms.Form):
+    """One line down the rows of a page (bulk.Column, or a run's column in runs.entry): its
+    fingerprint signed with `salt` and read back with `read_claim`."""
+
     shown = forms.CharField(widget=forms.HiddenInput, required=False)
     kept_claim = "shown"
+    salt = bulk.SALT
+    read_claim = staticmethod(bulk.read_claim)
 
     def __init__(self, data, actor, page):
         super().__init__(data)
         self.expected = page.fingerprint(actor)
-        self.initial["shown"] = signing.dumps(self.expected, salt=bulk.SALT)
+        self.initial["shown"] = signing.dumps(self.expected, salt=self.salt)
         self.component = page.component
         key = self.component.component_id
         prototype = EntryForm(
@@ -113,7 +118,7 @@ class ColumnForm(forms.Form):
         data = super().clean()
         # Even a malformed cell must not silently refresh an outdated unit or animal.
         # The service compares this claim again while holding the live records.
-        if bulk.read_claim(self.posted_token) != self.expected:
+        if self.read_claim(self.posted_token) != self.expected:
             raise ValidationError(bulk.STALE)
         for key in self.data:
             if key.startswith("result-") and (

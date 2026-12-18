@@ -104,6 +104,10 @@
         {
           "label": "Case summary",
           "description": "Initial gross findings show the time of first entry. While a signature is pending the report stays preliminary. A signed summary shows its signer and time. The private disposition and draft wording stay off all reports and downloads."
+        },
+        {
+          "label": "Susceptibility",
+          "description": "Under the test, a table per isolate lists each drug with its value, interpretation and the breakpoint used, as the PDF prints it. The JSON gives them under the result line, and the CSV has one row per drug after its line, with the interpretation in the flag column and the breakpoint (or why there is none) in the reference_interval column. Report data with susceptibility results is schema vl.report-data/8."
         }
       ]
     },
@@ -201,6 +205,7 @@
     "results/case_selectors.py",
     "results/cases.py",
     "reports/case_records.py",
+    "results/susceptibility.py",
     "referrals/evidence.py",
     "referrals/services.py",
     "reports/bulk.py",

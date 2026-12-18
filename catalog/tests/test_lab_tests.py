@@ -612,7 +612,15 @@ def original_demo_tests():
     assert (component.code, component.kind) == ("GROSS", ResultKind.TEXT)
     assert case.specimen_types.get().code == "BODY"
     original = Test.objects.exclude(
-        code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND", narrative.code, case.code]
+        code__in=[
+            "DEMO-TITRE",
+            "DEMO-CALC",
+            "DEMO-FIND",
+            "DEMO-CULT",
+            "DEMO-AST",
+            narrative.code,
+            case.code,
+        ]
     )
     assert set(original.values_list("code", flat=True)) == {item["code"] for item in DEMO_TESTS}
     return original
@@ -636,7 +644,9 @@ def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
         Test.objects.get(code="DEMO-CALC").components.get(code="SHARE").calculation["operation"]
         == "ratio"
     )
-    assert ChoiceList.objects.count() == len(DEMO_CHOICE_LISTS) + 2
+    # The supplied finding's two lists, and the susceptibility example's amounts, organisms and
+    # drug panel (results.susceptibility_seed).
+    assert ChoiceList.objects.count() == len(DEMO_CHOICE_LISTS) + 2 + 3
     assert set(Test.objects.filter(is_active=False).values_list("code", flat=True)) == {"FEC-SMEAR"}
     kinds = set(Component.objects.values_list("kind", flat=True))
     assert kinds == {
@@ -646,6 +656,7 @@ def test_the_demonstration_seed_adds_a_small_synthetic_catalog(monkeypatch):
         ResultKind.TITRE,
         ResultKind.CULTURE,
         ResultKind.NARRATIVE,
+        ResultKind.MIC,
     }
     heartworm = Test.objects.get(code="HW-AG")
     assert list(heartworm.species.values_list("code", flat=True)) == ["DOG"]

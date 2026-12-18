@@ -42,7 +42,7 @@ from accessions.selectors import accession_subjects, collection_premises, with_p
 from accessions.specimen_models import Decision
 from accessions.specimen_selectors import specimens_with_lineage
 from core.models import Lab
-from results import display, narrative, order_images, sources
+from results import display, narrative, order_images, sources, susceptibility
 from results.models import OrderComment
 from results.review_selectors import reviewed_by
 from results.selectors import accession_results
@@ -220,6 +220,8 @@ def printed_result(result, subject=None):
     # Do not infer pending status from a label the laboratory can edit.
     if result.narrative:
         printed["narrative"] = True
+    if result.susceptibility:
+        printed["susceptibility"] = susceptibility.table(result.susceptibility)
     if result.findings and any(row["identification"] is None for row in result.findings):
         printed["identification_pending"] = True
     return printed

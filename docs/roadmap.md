@@ -70,6 +70,23 @@ waited. Each order shows the specimen and the animal it belongs to. Staff can
 | Calculated results | A supervisor [sets a formula](workflows.md#set-up-a-calculated-result) for two numeric inputs on the same order. Each order keeps the operation (sum, difference, product or ratio), decimal places and rounding rule. Saving a changed input updates every result that depends on it. Staff can check the formula and exact inputs at entry, at review and in the order's history, even when the rounded result stays the same. |
 | Critical results and the call log | Staff see results beyond the laboratory’s optional critical limits. The Technologist, Pathologist and Laboratory supervisor dashboards show the count without a call and the oldest mark. The [call log](workflows.md#record-a-call) keeps who gave which result revisions to whom, when, how and whether they were read back. A new critical revision returns to the list. |
 
+### Runs and plate layouts
+
+A technologist [sets up a run](workflows.md#set-up-a-run) that gathers the open orders of one test
+for a set-up day, STAT first and then the oldest received, with the instrument named as text and the
+operator. A run is a list of numbered positions or a 24, 48, 96 or 384-well plate whose wells fill
+down each column. Named controls take a chosen well or the first free one.
+
+| Feature | How it works |
+| --- | --- |
+| Gathering orders | Open orders of the test on accepted specimens are gathered or added by choice. An order is on one run at a time. Orders sent to a referral laboratory are left out. |
+| Run sheet | Staff download the run's positions as CSV or as a PDF with the plate drawn as a grid of wells. Each download is recorded as an access to the run. |
+| Results from the run | Staff enter one line of the test down the run's positions. Each value goes through normal result entry, with its interval, flag and history. Changes, completion and review stay on each order. |
+| Corrections | The test, day, instrument, operator and layout stay as set up. Removing an order or a control keeps the position with who removed it, when and why. The order keeps any results and can go on another run. |
+
+This feature leaves out run controls and acceptance, an equipment register and scheduling of set-up
+days.
+
 ### Cultures and isolates
 
 Staff can [record a supplied finding](workflows.md#record-a-supplied-finding) of **Growth** or
@@ -81,6 +98,25 @@ A reviewed finding can appear on a preliminary report with **Identification pend
 A later identification on a released result goes through amendment and independent review.
 The earlier version remains available. This feature records findings supplied to the laboratory.
 It provides no identification methods, instrument imports or default organism list.
+
+### Antimicrobial susceptibility
+
+Staff can [record a susceptibility](workflows.md#record-a-susceptibility) on an order for a culture
+isolate: an MIC or zone diameter per drug of the panel, with any qualifier as reported. Each value
+is interpreted when saved as susceptible, intermediate, susceptible-dose dependent, resistant or
+none, from the breakpoint a supervisor entered for the species, the isolate's organism group, the
+drug and the body site, with its document and edition. The result keeps a copy of the breakpoint
+used, and the report prints a table per isolate.
+
+| Feature | How it works |
+| --- | --- |
+| Breakpoint table | Supervisors add rows by measure, species, organism group, drug and optional body site (the received specimen's type), with the susceptible and resistant limits, the category between them, and the document and edition. A row never changes: it is ended with a reason and another added. The product ships none: CLSI VET01S, 7th edition (2024), is licensed. |
+| Organism groups | Each group lists the identifications it covers, from the laboratory's identification lists. The isolate's identification comes from its culture finding. |
+| Interpretation | A row for the isolate's body site is used before one for every site. No row, two equal rows, no single identification or a qualified value that spans categories gives no interpretation, with the reason. |
+| Corrections and reports | Saving again with a reason works every interpretation again from the table then in use. A released result is corrected by amendment. The PDF, JSON (`vl.report-data/8`) and CSV carry each drug's value, interpretation and breakpoint. |
+
+This feature leaves out shipped breakpoints, stewardship tiers or drug suppression rules, and
+instrument files.
 
 ### Narrative pathology reports and pathologist sign-out
 
@@ -229,36 +265,13 @@ The lab can set a date for access to end.
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
-| Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
+| Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test, and pushes to `develop` the same test with the demonstration reset before the public demo deploys. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
 
 ## Next
 
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Antimicrobial susceptibility
-
-- **Delivers:** a susceptibility order on an isolate with the laboratory's panel of drugs. Each drug
-  has a measured value (MIC or zone diameter) and an interpretation (susceptible, intermediate,
-  susceptible-dose dependent, resistant, or none) worked from a breakpoint table the laboratory
-  enters by species, organism group, drug and body site, with its document and edition. The
-  breakpoint used is kept with each result, and the report has a table per isolate.
-- **Basis:** CLSI VET01S, 7th edition (2024), is the laboratory's reference where it uses CLSI
-  veterinary breakpoints. Its tables are licensed and are not shipped.
-- **Depends on:** Cultures and isolates.
-- **Leaves out:** shipped breakpoints; stewardship tiers or drug suppression rules; instrument files.
-
-### Runs and plate layouts
-
-- **Delivers:** a run that gathers open orders of one test for a set-up day, with the instrument used
-  as text and the operator. For plate tests it holds a layout of wells with orders and controls. A run
-  sheet as CSV and PDF is used to set up the instrument, and results are entered from the run.
-- **Depends on:** Order tests on specimens.
-- **Port from:** OpenBGA Environmental LIMS `analytical/run_lists.py` and `analytical/run_sequences.py`;
-  OpenBGA QM LIMS `analytical/plates.py` for the plate idea.
-- **Leaves out:** controls and acceptance (next item); an equipment register; scheduling of set-up
-  days.
 
 ### Run controls and acceptance
 
