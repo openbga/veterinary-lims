@@ -19,6 +19,7 @@ from accessions.services import cancel_accession
 from accessions.tests.order_fixtures import place
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ResultKind
+from catalog.tests.method_helpers import approve_for_orders
 from results import services, views
 from results.models import OrderComment, Result
 from results.tests.conftest import complete, enter, write_comment
@@ -341,7 +342,8 @@ def test_two_orders_of_one_name_on_one_specimen(
     add_component(
         actor=sup, test_id=twin.pk, code="NOTE2", name="Note line", kind=ResultKind.TEXT, order=1
     )
-    place(tech, specimen, Test.objects.get(pk=twin.pk))
+    approve_for_orders(sup, twin)
+    place(tech, specimen, twin)
     names = {o.test_name for o in OrderedTest.objects.filter(accession_id=order.accession_id)}
     assert names == {"Biochemistry panel"}
     assert_unique(accession_names(client, admin, order.accession_id))

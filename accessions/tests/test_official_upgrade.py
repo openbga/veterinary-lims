@@ -16,6 +16,7 @@ from accessions.order_models import OrderedTest
 from authorizations.models import Authorization, Withdrawal
 from catalog.lab_tests import create_test
 from catalog.models import TestRevision
+from catalog.tests.migration_helpers import predecessor_revisions
 from core.models import AuditEvent
 from reports.models import ReportVersion
 from reports.tests.test_upgrade import rows
@@ -81,6 +82,13 @@ def apply_official_forms():
         (m.app_label, m.name, backwards) for m, backwards in executor.migration_plan([REPORTS])
     ] == [(*CATALOG, False), (*ACCESSIONS, False), (*REPORTS, False)]
     executor.migrate([REPORTS])
+
+
+def previous_models(*models):
+    """Read every original column, before the amendment and method links were added."""
+    loader = MigrationExecutor(connection).loader
+    previous = loader.project_state(list(loader.applied_migrations)).apps
+    return tuple(previous.get_model(model._meta.label) for model in models)
 
 
 def seed_prior_state(monkeypatch):
@@ -157,7 +165,7 @@ def test_populated_predecessor_keeps_every_revision_order_and_released_byte(
             source.extractall(path=tmp_path, filter="data")
         run_main(tmp_path, "migrate", "--check")
         run_main(tmp_path, "seed_demo", "--verbosity=0")
-    models = (Accession, OrderedTest, TestRevision, ReportVersion, AuditEvent)
+    models = previous_models(Accession, OrderedTest, TestRevision, ReportVersion, AuditEvent)
     before = rows(*models)
     # The current seed adds the dairy farm's amended R2, the final reports of the two billing
     # examples and the herd's final report; the archived release seeds three.
@@ -186,31 +194,33 @@ def test_empty_reverse_and_catalog_guard_in_isolation(restore_tip, sup, serum, c
     reverse(CATALOG)  # the current catalog code reads the titre settings column
     assert "accessions_officialorder" not in connection.introspection.table_names()
     migrate(CATALOG)
-    test = create_test(
-        actor=sup,
-        code="PAPER",
-        name="Example office record",
-        section=clinpath,
-        specimen_types=[serum],
-        official_form={
-            "number": "EX-2",
-            "edition": "Example",
-            "max_days": 1,
-            "required_fields": [],
-        },
-    )
-    original = test.current_revision.content
+    with predecessor_revisions():
+        test = create_test(
+            actor=sup,
+            code="PAPER",
+            name="Example office record",
+            section=clinpath,
+            specimen_types=[serum],
+            official_form={
+                "number": "EX-2",
+                "edition": "Example",
+                "max_days": 1,
+                "required_fields": [],
+            },
+        )
+        original = test.current_revision.content
     with pytest.raises(IntegrityError, match="Official form requirements exist"):
         reverse(CATALOG)
     assert CATALOG in MigrationExecutor(connection).loader.applied_migrations
     test.refresh_from_db()
-    assert test.current_revision.content == original
+    (revision,) = previous_models(TestRevision)
+    assert revision.objects.get(pk=test.current_revision_id).content == original
 
 
 def test_shallow_checkout_fixture_seeds_real_predecessor_releases(restore_tip, monkeypatch):
     reverse(CATALOG)
     seed_prior_state(monkeypatch)
-    models = ReportVersion, TestRevision, OrderedTest, AuditEvent
+    models = previous_models(ReportVersion, TestRevision, OrderedTest, AuditEvent)
     before = rows(*models)
     # With the dairy farm's amended R2, the final reports of the two billing examples and the
     # herd's final report.

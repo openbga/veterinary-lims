@@ -347,7 +347,7 @@ def test_the_service_commits_under_the_rule_and_a_stray_revision_beside_it_is_re
 
 @pytest.mark.django_db(transaction=True)
 def test_an_empty_database_reverses_both_migrations_and_applies_them_again(restore):
-    assert applied()[-14:] == [
+    assert applied()[-16:] == [
         "0007_panels",
         "0008_panel_rules",
         "0009_titre_settings",
@@ -362,6 +362,8 @@ def test_an_empty_database_reverses_both_migrations_and_applies_them_again(resto
         "0018_merge_0012_culture_lists_0017_merge",  # joins culture lists to them
         "0019_merge_0013_narrative_0018_merge",  # joins the narrative item to them
         "0020_susceptibility",  # the antimicrobial susceptibility item
+        "0021_method_register",
+        "0022_method_register_rules",
     ]
     assert tables() == PANEL_TABLES and PANEL_TRIGGERS <= triggers()
     assert PANEL_FUNCTIONS <= functions()
@@ -379,7 +381,7 @@ def test_an_empty_database_reverses_both_migrations_and_applies_them_again(resto
     assert "catalog_test" in connection.introspection.table_names()  # nothing earlier went
 
     migrate()
-    assert applied()[-14:] == [
+    assert applied()[-16:] == [
         "0007_panels",
         "0008_panel_rules",
         "0009_titre_settings",
@@ -394,6 +396,8 @@ def test_an_empty_database_reverses_both_migrations_and_applies_them_again(resto
         "0018_merge_0012_culture_lists_0017_merge",  # joins culture lists to them
         "0019_merge_0013_narrative_0018_merge",  # joins the narrative item to them
         "0020_susceptibility",  # the antimicrobial susceptibility item
+        "0021_method_register",
+        "0022_method_register_rules",
     ]
     assert tables() == PANEL_TABLES and PANEL_TRIGGERS <= triggers()
     assert PANEL_FUNCTIONS <= functions()

@@ -284,6 +284,35 @@ panel's other tests one by one. Every test of the panel is ordered, or none. Eac
 panel it came from, as the panel stood when it was ordered. Cancel one test of a panel on its own
 with a reason; the panel's other orders stay.
 
+## Test methods
+
+All staff can read **Reference data** > **Method register**. Search by test name or code.
+Filter by **In development**, **Approved** or **Retired**. For a test without a method,
+start on its page under **Tests**.
+
+1. A Laboratory supervisor or Administrator opens the test and chooses **Record a method**.
+   Give it a name and a reference to the laboratory's procedure document. Save the method
+   in development.
+2. Choose **Add evidence**. Give the report reference, completion date and what the report
+   shows. Attach supporting files now if needed. To replace a mistaken record, withdraw it
+   with a reason while the method is in development and add the correction.
+3. A different supervisor, Administrator or Pathologist opens the method, checks the evidence
+   and chooses **Approve method**. Anyone who wrote or edited the method or recorded or
+   withdrew evidence is excluded. Approval requires at least one current evidence record.
+   The register records the account and the laboratory's date.
+4. To replace an approved method, record its successor on the test. Orders continue to use
+   the approved method while its successor is in development. Approval retires the old method
+   and creates a new test revision. Earlier orders keep their original revision. If the test
+   needs [official paperwork](#official-paperwork), confirm the form for the new revision
+   before placing an order.
+5. To fix a description, choose **Correct method** and give a reason. The history keeps
+   the original text. To stop using a method, choose **Retire method** and give a reason.
+   Retired methods, their evidence and their files remain on record.
+
+Only supervisors and Administrators can withdraw a file, including after retirement. After
+withdrawal only those roles can download it. Approval records the laboratory's own decision.
+See [Introduce the method register](operations.md#introduce-the-method-register) for upgrades.
+
 ## Record a group
 
 Client services staff, Technologists, Laboratory supervisors and Administrators can keep groups.
@@ -392,7 +421,8 @@ choose **Receive many animals** after selecting the organizations on **Receive a
 For separate decisions, deviations or different tests, use the ordinary receipt.
 
 1. Set the receipt details, species, specimen type and coolant condition. Choose up to ten
-   tests and confirm **Accepted for every specimen**.
+   tests and confirm **Accepted for every specimen**. Each test needs an
+   [approved method](#test-methods) or the entire receipt is refused.
 2. Paste comma- or tab-separated rows into **Animal rows** or choose a UTF-8 **CSV file**.
    Include column names and up to 100 animals, with a maximum of 128 KiB. For example
 
@@ -599,6 +629,11 @@ derived specimen has its own history. The laboratory decides when to use this re
 Client services, Technologists, Laboratory supervisors and Administrators order tests on an
 accepted specimen (with or without a deviation) of an open accession; Client services, Laboratory
 supervisors and Administrators cancel an order; every staff role reads orders and worklists.
+
+Every test needs an [approved method](#test-methods), including each member of a panel.
+A reason for ordering outside the catalog's rule covers only the species or specimen type.
+If a method is missing, still in development or retired without an approved replacement,
+the entire selection is refused. Ask a supervisor to check the method on the test's page.
 
 1. On the accession's page, under **Orders**, choose **Order tests on** the specimen, or open the
    specimen and choose **Order tests**.
@@ -1099,8 +1134,42 @@ role reads them and downloads the run sheet.
 
 To take an order or a control off a run, choose **Remove** on its row and give the reason. The run
 keeps the position with who removed it, when and why; the order keeps its results and can go on
-another run. A run's test, day, instrument, operator and layout never change: set up another run
+another run. Once runs are accepted (below), results saved while the order was on the run are
+entered again before it is marked complete or reviewed, as after a rejection, and a complete order
+with such results goes back in progress. A reviewed order stays on the run. A run's test, day,
+instrument, operator and layout never change: set up another run
 if one is wrong. If someone changes the run while a form is open, nothing is saved.
+
+## Accept or reject a run
+
+Laboratory supervisors (and administrators) keep the control materials. Technologists,
+pathologists and laboratory supervisors record control values and decide runs.
+
+1. Under **Runs**, open **Control materials** and choose **New control material**. Choose the test,
+   then name the material and enter the lowest and highest value of each numeric line it has a range
+   for. A value equal to either limit is within range. Changing a material later needs a reason.
+2. On the run, choose **Add control** and pick the **Control material**. Then choose **Record
+   control values** and type what each control read. Each value shows Within range, Outside range
+   or No range set, and keeps the range it was judged against. Correcting a value needs a reason
+   and keeps the earlier one. If the material's range for a line changes after its value was
+   recorded, type the value again, with a reason, to judge it against the range now.
+3. Someone other than the run's operator opens the run (the Technologist dashboard's **Runs waiting
+   for acceptance** lists them) and chooses **Accept or reject run**. Accepting is refused while a
+   control value with a range is missing or outside it, or an order on the run has a line without
+   a result. Each control's latest value counts as it was judged when recorded: one outside its
+   range stops acceptance even after that range is cleared, one recorded before its line had a
+   range is recorded again first, and one within the range it was judged against stands. Until the
+   run is accepted, its orders are left out of **Waiting for your review** and their review is
+   refused.
+4. To reject, give the reason. Every order comes off the run with that reason, and a complete order
+   goes back in progress. Set up a new run: it gathers them again, and its **Enter results** column
+   offers each value saved on the rejected run to type again, recording why. The new run is accepted
+   only once those values are entered again, and the order is then marked complete and reviewed.
+   An order removed from a run before its decision is treated the same way.
+
+A decided run no longer changes, and an order on an accepted run stays on it: to repeat a result
+after a review returns the order, change it on the order itself. The demonstration has an invented chemistry control material and a
+chemistry run operated by the demonstration supervisor, waiting for acceptance.
 
 ## Record a call
 
@@ -1562,7 +1631,8 @@ item's acceptance criteria decide the details, and this section is updated as it
 
 Built: see [Species and breeds](#species-and-breeds),
 [Sections, specimen types and units](#sections-specimen-types-and-units),
-[The test catalog](#the-test-catalog) and [Reference intervals](#reference-intervals).
+[The test catalog](#the-test-catalog), [Test methods](#test-methods) and
+[Reference intervals](#reference-intervals).
 
 #### 2. Record specimens on an accession
 
@@ -1626,7 +1696,7 @@ Billing staff and administrators can [export the month's invoices and credit not
 
 | Journey | Roadmap item |
 | --- | --- |
-| Import a plate reader's file into a run and accept the run | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings), [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
+| Import a plate reader's file into a run | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
 
 ### Clients
 

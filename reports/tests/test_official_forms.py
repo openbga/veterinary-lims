@@ -12,6 +12,7 @@ from accessions.tests.test_order_views import drawn, order_data, order_url
 from accounts.grant_ends import database_today
 from authorizations.tests.helpers import authorize
 from catalog.lab_tests import add_component, create_test, update_test
+from catalog.tests.method_helpers import approve_for_orders
 from reports.models import ReportVersion
 
 from .conftest import finish, pdf_text
@@ -42,7 +43,7 @@ def test_outside_order_carries_only_its_issued_identifiers_into_a_later_release(
         official_form=policy,
     )
     add_component(actor=sup, test_id=test.pk, code="RESULT", name="Example entry", kind="text")
-    test.refresh_from_db()
+    approve_for_orders(sup, test)
     details = dict(
         actor=cs,
         accession_id=accession.pk,

@@ -10,7 +10,7 @@
     {
       "title": "Work the list",
       "steps": [
-        "Read from the top: STAT orders come first, then the oldest received.",
+        "Read from the top: STAT orders come first, then the oldest received. Sorting by a column replaces that order.",
         "Select [[Enter results]] on a row to open its entry form, or [[Mark complete]] on a row that is Ready to complete.",
         "Select an accession number to read the order's results and history first."
       ]
@@ -43,11 +43,11 @@
     }
   ],
   "good_to_know": [
+    "The tags under each subject are what its reference intervals depend on: an animal's species, sex, age and breed, or a group's or pool's species. Read them to catch a wrong species.",
     "The due date is the Turnaround page's. A test with no numeric target has no due date. Overdue and due-today rows have a coloured edge; the words by the date say which.",
     "Ready to complete needs all lines entered. A reopened order also needs a corrected or reassessed result or a change to a picture or caption in the report.",
-    "The figures above the list count all of the section's open orders, whatever search or filter is in force. Selecting one shows that filter alone.",
-    "An order leaves this list when it is marked complete or cancelled.",
-    "Sorting by a column replaces the STAT-first, oldest-first order."
+    "The figures above the list count all of the section's open orders, whatever search or filter is in force. Selecting one shows that filter alone. Completed and cancelled orders leave the list.",
+    "On a phone each order is a card: the accession and its due date at the top, then the subject and its tags, the specimen and test, the lines entered and the row's button across the card."
   ],
   "sections": [
     {
@@ -105,7 +105,7 @@
         },
         {
           "label": "Subject",
-          "description": "The animal or group and its species as recorded on the accession. Group details stay as received. An animal's name and species reflect corrections on this accession. A pool shows the external identifier."
+          "description": "The animal, group or pool as recorded on the accession, with tags under it. An animal shows its name and number, then its signalment: species (highlighted), breed, sex and age at collection. A breed or age that was not given is left out, and an unknown sex reads Sex unknown. A group shows its number and name, then its species (highlighted) and kind, such as Herd. A pool shows Pool and the external identifier, then its species (highlighted). The tags are what the accession copied at receipt, with any correction made on this accession; a later change to the animal's or group's record does not change them."
         },
         {
           "label": "Specimen",
@@ -117,7 +117,7 @@
         },
         {
           "label": "Priority",
-          "description": "STAT or Routine."
+          "description": "STAT or Routine. On a phone only STAT shows, under the test."
         },
         {
           "label": "Due date",
@@ -125,7 +125,7 @@
         },
         {
           "label": "Received",
-          "description": "When the accession was received, and the whole days since in the laboratory's day. Hidden by default on narrower screens; show it from Columns."
+          "description": "When the accession was received, and the whole days since in the laboratory's day. Hidden by default on narrower screens; show it from Columns. Left out of the cards on a phone."
         },
         {
           "label": "Lines entered",
@@ -158,6 +158,7 @@
     "results/templates/results/worklist.html",
     "results/forms.py",
     "results/selectors.py",
+    "accessions/models.py",
     "results/permissions.py",
     "accessions/order_selectors.py",
     "turnaround/selectors.py",
@@ -175,6 +176,7 @@
     "referrals/evidence.py",
     "referrals/templates/referrals/_source.html",
     "results/services.py",
-    "accessions/group_models.py"
+    "accessions/group_models.py",
+    "templates/includes/signalment.html"
   ]
 }

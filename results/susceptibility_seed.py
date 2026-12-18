@@ -16,6 +16,7 @@ from accessions.specimen_models import DerivedKind
 from catalog import breakpoints
 from catalog.breakpoint_models import Measure, Middle
 from catalog.choice_lists import add_choice_value, create_choice_list
+from catalog.demo_methods import example_revision
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ChoiceValue, ResultKind
 
@@ -153,7 +154,7 @@ def seed_susceptibility(ctx, *, supervisor, entrant):
                 specimen_id=specimen.pk,
                 expected_revision=specimen.revision,
                 tests=[culture.pk],
-                revisions_shown={culture.pk: growth.revision_made.number},
+                revisions_shown={culture.pk: example_revision(ctx, culture, supervisor)},
             )
             specimen.refresh_from_db()
             isolate = add_derived_specimen(
@@ -185,7 +186,7 @@ def seed_susceptibility(ctx, *, supervisor, entrant):
                 specimen_id=isolate.pk,
                 expected_revision=isolate.revision,
                 tests=[ast.pk],
-                revisions_shown={ast.pk: panel.revision_made.number},
+                revisions_shown={ast.pk: example_revision(ctx, ast, supervisor)},
             )
             save_results(
                 actor=entrant,

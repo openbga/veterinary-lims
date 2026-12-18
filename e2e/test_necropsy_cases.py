@@ -22,6 +22,7 @@ def case_orders(count=1):
     from animals.models import Animal
     from catalog.lab_tests import add_component, create_test
     from catalog.models import Coolant, ResultKind, Section, SpecimenType
+    from catalog.tests.method_helpers import approve_for_orders
 
     actor = User.objects.get(username="demo_admin")
     animal = Animal.objects.filter(
@@ -41,6 +42,7 @@ def case_orders(count=1):
     add_component(
         actor=actor, test_id=test.pk, code="GROSS", name="Gross findings", kind=ResultKind.TEXT
     )
+    approve_for_orders(actor, test)
     orders = []
     for _ in range(count):
         accession = receive_accession(

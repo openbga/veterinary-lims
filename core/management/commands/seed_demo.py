@@ -89,7 +89,7 @@ ANNOUNCED_ACCOUNTS = (
     (
         "demo_pathologist",
         "pathologist: results; reads client organizations, reference data and accessions; "
-        "reviews results",
+        "approves test methods others recorded; reviews results",
     ),
     (
         "demo_billing",
@@ -291,9 +291,11 @@ class Command(BaseCommand):
                 reason="Demonstration laboratory created by seed_demo",
             )
         self._seed_profile()
-        context = SeedContext(password=password, stdout=self.stdout, day=later_today())
-        context.created["staff"] = new_staff
-        run_seed(context)
+        ctx = SeedContext(password=password, stdout=self.stdout, day=later_today())
+        ctx.created["staff"] = new_staff
+        if created and not leftovers:
+            ctx.created["sealed_lab"] = lab
+        run_seed(ctx)
         if options.get("announce_accounts"):
             posted = self._announce_accounts(password)
             self.stdout.write(

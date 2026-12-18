@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+An action on a method that needs a reason: Withdraw evidence or Retire method. Context
+(catalog.method_views.evidence_withdraw and method_retire, drawn from one reading): page_title
+(the words of the button that opened it), submit_label, destructive, form (EvidenceWithdrawForm or
+MethodRetireForm: reason and the method's revision), method (with its test), evidence_item (the
+evidence record to withdraw, when withdrawing), intro (what the action keeps and changes), blocked
+(why it cannot be saved now; the submit is then left out), keep and keep_id (accounts.kept),
+crumbs, cancel_url, demo_label, demo_notice.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if method.is_demo %}{% notice tone="warning" label=demo_label %}{{ demo_notice }}{% endnotice %}{% endif %}
+{% if blocked %}{% notice tone="warning" label="Cannot be saved" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+<p class="vr-muted">{{ method.label }} of {{ method.test.name }}{% if method.is_demo %} ({{ demo_label }}){% endif %}{% if evidence_item %} · {{ evidence_item.get_kind_display }}: {{ evidence_item.title }} ({{ evidence_item.report_ref }}, completed on {{ evidence_item.completed_on|date:"Y-m-d" }}){% endif %}. {{ intro }}</p>
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label destructive=destructive no_submit=blocked keep=keep keep_id=keep_id %}
+  <fieldset class="vr-form-section">
+    {{ form.reason.as_field_group }}
+    {{ form.expected_revision }}
+  </fieldset>
+{% endform_page %}
+{% endblock %}

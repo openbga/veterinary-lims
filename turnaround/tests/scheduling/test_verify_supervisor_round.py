@@ -45,6 +45,7 @@ def bench(make_user, sup, cs, specimen_at, wednesday, chem, titre, clinpath, ser
     reassign(sup, serology, lead=sup)
     reassign(sup, empty, lead=sup)
     reassign(sup, clinpath, lead=other)
+    wednesday()
     return {"other": other, "empty": empty}
 
 

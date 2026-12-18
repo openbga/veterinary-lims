@@ -30,9 +30,14 @@ CALENDAR_NOTE = "the calendar includes demonstration holidays."
 @pytest.fixture
 def bench_page(client, make_user, settings, monkeypatch):
     settings.TIME_ZONE = "America/New_York"
-    monkeypatch.setattr(timezone, "now", lambda: NOW)
     client.force_login(make_user("verify-bench", "technologist"))
-    return lambda: client.get(reverse("dashboard"))
+
+    def read(url=None, params=None):
+        with monkeypatch.context() as clock:
+            clock.setattr(timezone, "now", lambda: NOW)
+            return client.get(url or reverse("dashboard"), params)
+
+    return read
 
 
 def part_counts(row):
@@ -41,7 +46,7 @@ def part_counts(row):
 
 # ruff: noqa: F811 -- order_at is an imported fixture.
 def test_switching_off_one_provider_keeps_other_parts_and_worklist_links(
-    client, bench_page, order_at, chem, monkeypatch
+    bench_page, order_at, chem, monkeypatch
 ):
     (routine,) = order_at("2024-12-25T16:00:00+00:00", chem)
     order_at("2024-12-25T17:00:00+00:00", chem, priority="stat")
@@ -91,7 +96,7 @@ def test_switching_off_one_provider_keeps_other_parts_and_worklist_links(
         prepare_turnaround.assert_not_called()
         catalog.prepare.assert_called_once()
         (part,) = [part for part in row["parts"] if part["key"] == "routine"]
-        listed = client.get(part["url"])
+        listed = bench_page(part["url"])
         assert listed.status_code == 200
         assert [order.pk for order in listed.context["page_obj"]] == [routine.pk]
 
@@ -102,7 +107,7 @@ def test_switching_off_one_provider_keeps_other_parts_and_worklist_links(
 
 @pytest.mark.parametrize("demonstration", ["target", "calendar"])
 def test_a_due_today_order_labels_the_demonstration_setting_that_determined_its_deadline(
-    client, bench_page, order_at, chem, demonstration
+    bench_page, order_at, chem, demonstration
 ):
     use_calendar = demonstration == "calendar"
     receipt = "2024-12-23T16:00:00+00:00" if use_calendar else "2024-12-24T16:00:00+00:00"
@@ -115,7 +120,7 @@ def test_a_due_today_order_labels_the_demonstration_setting_that_determined_its_
     (row,) = by_key(response)["accessions.sections"]["rows"]
     assert part_counts(row) == {"stat": 0, "overdue": 0, "due_today": 1}
     (due_today,) = [part for part in row["parts"] if part["key"] == "due_today"]
-    listed = client.get(due_today["url"])
+    listed = bench_page(due_today["url"])
     assert listed.status_code == 200
     assert [(o.pk, o.due_day) for o in listed.context["page_obj"]] == [(order.pk, NOW.date())]
     words = DashboardText(response).words
@@ -136,7 +141,7 @@ def test_an_unordered_test_with_a_demonstration_target_adds_no_note(
 
 
 def test_a_demonstration_holiday_adds_no_note_when_no_open_order_has_a_deadline(
-    client, bench_page, order_at, chem
+    bench_page, order_at, chem
 ):
     # A holiday on the receipt day would affect a zero-day target, but this test has no target.
     (order,) = order_at("2024-12-25T16:00:00+00:00", chem)
@@ -147,10 +152,10 @@ def test_a_demonstration_holiday_adds_no_note_when_no_open_order_has_a_deadline(
     assert part_counts(row) == {"stat": 0, "overdue": 0, "due_today": 0}
     for part in row["parts"]:
         if part["key"] != "stat":
-            listed = client.get(part["url"])
+            listed = bench_page(part["url"])
             assert listed.status_code == 200
             assert listed.context["page_obj"].paginator.count == 0
-    unscheduled = client.get(
+    unscheduled = bench_page(
         reverse("turnaround:worklist"), {"section": chem.section_id, "deadline": "unscheduled"}
     )
     assert unscheduled.status_code == 200

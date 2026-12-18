@@ -359,7 +359,13 @@ def test_second_factor_with_no_accounts(db):
 
 def test_the_records_facts_state_what_the_release_keeps(db):
     group = next(group for group in in_force() if group.key == "records")
-    assert [item.key for item in group.facts] == ["change-history", "access-records", "kept-out"]
+    assert [item.key for item in group.facts] == [
+        "change-history",
+        "access-records",
+        "kept-out",
+        "order-without-method",
+    ]
+    assert fact("order-without-method").value == "Refused"
     stated = fact("change-history")
     assert stated.value == "Kept, never changed" and stated.source == "release"
     assert "database refuses to change or delete" in stated.note

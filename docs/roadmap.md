@@ -48,6 +48,7 @@ the collection date. The laboratory supplies its own limits.
 | Sections, specimen types and units | Assign a lead supervisor to a section. Record the container, coolant and whether a specimen type can be divided. Reports use the lab's exact unit symbols. Staff can add UCUM codes. Retiring a code keeps it on earlier records. |
 | Test catalog | [Define each test](workflows.md#the-test-catalog) by section, species and specimen type. Set the turnaround target, submitter notes and the order in which result lines appear on the report. Staff can filter the catalog. Each order keeps the test revision used when it was placed, even if the lab later changes or retires the test. |
 | Official tests and regulatory form fields | [Record paperwork for each animal and test](workflows.md#official-paperwork). Supervisors choose the form number, edition, required details and maximum days from draw to receipt. Missing or outdated paperwork stops ordering, including a whole panel. The report shows the form number, edition and individual serial used on each order. |
+| Method register with approval status | [Record methods and evidence](workflows.md#test-methods). An independent supervisor or pathologist approves a method. Staff see the approver and date, and can still read retired methods. New orders require an approved method for every test, including panel members. |
 | Reference intervals | For each numeric result, record the limits, unit, source and effective dates by species. More specific matches take priority by breed, then age range, then sex. The LIMS refuses a tie. Staff give a reason to correct a source or end an interval. The demo uses invented limits. |
 | Catalog and reference data import from CSV | Supervisors and administrators can [preview, import and export](workflows.md#catalog-csv-files) species, breeds, specimen types, units, tests with components, panels and reference intervals. Each file saves all its changes together. The starter files identify their invented examples. |
 | Code maps | Supervisors and administrators can [map local codes](workflows.md#code-maps-to-external-terminologies) to external systems, including LOINC and SNOMED CT. Record the release and dates, preview a CSV import and see which records still need a map. Only one mapping per record and system can apply on a given day. The lab supplies its own terminology. |
@@ -84,8 +85,24 @@ down each column. Named controls take a chosen well or the first free one.
 | Results from the run | Staff enter one line of the test down the run's positions. Each value goes through normal result entry, with its interval, flag and history. Changes, completion and review stay on each order. |
 | Corrections | The test, day, instrument, operator and layout stay as set up. Removing an order or a control keeps the position with who removed it, when and why. The order keeps any results and can go on another run. |
 
-This feature leaves out run controls and acceptance, an equipment register and scheduling of set-up
-days.
+This feature leaves out an equipment register and scheduling of set-up days.
+
+### Run controls and acceptance
+
+A laboratory supervisor sets up [control materials](workflows.md#accept-or-reject-a-run) for a test,
+with the laboratory's own range for each numeric line. Staff add a material to a run as a control and
+record its values, and someone other than the run's operator accepts or rejects the run.
+
+| Feature | How it works |
+| --- | --- |
+| Control materials | Each material belongs to one test and has a lowest value, a highest value or both for any numeric line. The product ships no ranges; the demonstration's are invented and say so. A change records a reason and keeps the ranges before it. |
+| Control values | Each value is judged within or outside the material's range, or not evaluated without one, and keeps the range it was judged against. A correction is a further value with a reason. |
+| Acceptance | Someone with a role that enters results, other than the operator, accepts the run once something is recorded on it, every order on it has each line entered, and every control value with a range is recorded and within it. The orders' results are reviewed only after acceptance. A decided run no longer changes. |
+| Rejection | A rejection records its reason and takes every order off the run. A complete order goes back in progress, and the results saved on the run are entered again, on a new run or on the order, before the order is marked complete or reviewed. A new run holding such an order is accepted only once they are. An order removed from a run before its decision is treated the same way. |
+| Dashboard | The Technologist dashboard counts Runs waiting for acceptance: undecided runs with something recorded whose operator is someone else, with the oldest set up. |
+
+This feature leaves out multi-rule control statistics and charts, and reagent lots. An order on an
+accepted run stays on it, so a result repeated after review is changed on the order.
 
 ### Cultures and isolates
 
@@ -285,17 +302,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 
 ## Later
 
-### Run controls and acceptance
-
-- **Delivers:** controls on a run, with the ranges the laboratory sets for each control material. The
-  run is accepted or rejected by someone other than its operator, with a reason when rejected. Results
-  from a rejected run cannot be reviewed and are entered again on a new run.
-- **Dashboard:** adds Runs waiting for acceptance (runs with results whose operator is not the
-  person, with the oldest) to the Technologist dashboard, opening the list of runs filtered to them.
-- **Depends on:** Runs and plate layouts; Independent review of results.
-- **Port from:** OpenBGA Environmental LIMS `analytical/qc.py` (the evaluation pattern only).
-- **Leaves out:** multi-rule control statistics and charts; reagent lots.
-
 ### Result file import with saved mappings
 
 - **Delivers:** results read from an instrument or plate-reader file (CSV, tab-separated or XLSX).
@@ -316,18 +322,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   and recipients affected by that run between release dates.
 - **Depends on:** Runs and plate layouts; Holds on results and affected reports.
 - **Leaves out:** nonconformance and corrective action records.
-
-### Method register with approval status
-
-- **Delivers:** a method behind each test with its approval status (in development, approved,
-  retired), the date approved and by whom, and its evidence attached. Ordering a test whose method is
-  not approved is refused. Retired methods' records are kept.
-- **Basis:** ISO/IEC 17025:2017 §7.2.1.5 and §7.2.2 (methods verified or validated before use), as
-  reproduced in the FDA and Vet-LIRN white paper (2022). Read the cited text again before building.
-- **Depends on:** Test catalog with result components.
-- **Port from:** OpenBGA QM LIMS `catalog/evidence.py`.
-- **Leaves out:** validation studies and their statistics.
-
 
 ### Delimited file channel from the Interface Engine
 

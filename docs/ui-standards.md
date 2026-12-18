@@ -190,6 +190,14 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
      44 px target). Hide nothing on phones with `d-none`; let the pattern do it.
    - A row's urgency edge (rule 11) runs down the card's start edge; a progress bar (rule 12) stays
      beside its figures; count chips (rule 10) wrap above the `Filter and sort` button, 44 px high.
+   - The compact card, an option of the same pattern for a work queue whose cells read without
+     their column names (the result entry worklist): the table carries `vr-table-compact`, and
+     its cells say their place with `data-vr-compact`. `aside` puts a cell (a due date) beside
+     the card's title, `label` keeps a cell's label (a figure such as the lines entered), `hide`
+     leaves a cell out of the card (a received time, a routine priority), and `action` stretches
+     the row's button across the card. Every other cell shows its value without its label. The
+     desktop table is unchanged, and the markup rules above still hold. Use it only where every
+     unlabelled value names itself (an animal's name and tags, a test's name and code).
    - Exceptions: an entry grid or a genuinely wide data table is marked `vr-table-scroll` and keeps
      sideways scrolling inside its card (never the page). Keep its scrolling within the card and verify keyboard and touch access.
 10. Count chips. A work queue may show up to four linked counts above its table card,
@@ -595,7 +603,8 @@ components provide the following behaviors.
 - Tables and lists use the stacked-row pattern of section 5, rule 9, with filtering and sorting
   behind one `Filter and sort` button that opens a bottom sheet, so the rows come first (on a
   360 px screen the first card starts in the first screen above the thumb bar). This is the one
-  pattern for dense data on a phone.
+  pattern for dense data on a phone; its compact card (`vr-table-compact`, section 5, rule 9) is
+  an option of it for a work queue, not a second pattern.
 - Choices that need a few controls and an action (filter, sort, change a setting) open in a
   bottom sheet, `{% sheet %}` (section 8): Bootstrap's offcanvas, the same component as the
   navigation drawer. The scrim and the focus trap keep the page behind it inert; Escape or Close

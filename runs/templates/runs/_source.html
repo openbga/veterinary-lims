@@ -1,0 +1,17 @@
+{% load ui %}
+{% comment %}
+The run an order is on and, once it was taken off a run that was not accepted, the lines to enter
+again. Context: source (results.sources.Source from runs.evidence: record holds run, the current Run
+or None, and left, the numbers of the runs the order was taken off without their acceptance).
+{% endcomment %}
+{% with run=source.record.run %}
+{% if source.recheck %}
+{% notice tone="warning" label="Run not accepted" %}
+{{ source.recheck_message }} Taken off: {% for number in source.record.left %}<span class="vr-id">{{ number }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}.{% if run %} Now on <a class="vr-id" href="{% url 'runs:detail' run.pk %}">{{ run.number }}</a>.{% endif %}
+{% endnotice %}
+{% elif run %}
+{% notice tone=source.unreviewable|yesno:"hold,neutral" label="Run" %}
+On <a class="vr-id" href="{% url 'runs:detail' run.pk %}">{{ run.number }}</a>, {% if run.decision %}{{ run.get_decision_display|lower }}{% else %}waiting for acceptance{% endif %}.{% if source.unreviewable %} {{ source.unreviewable }}{% endif %}
+{% endnotice %}
+{% endif %}
+{% endwith %}

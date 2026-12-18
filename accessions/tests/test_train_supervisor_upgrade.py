@@ -17,6 +17,7 @@ from accessions.tests.test_check_derived_upgrade_from_main import (
     CUSTODY,
     EMPTY_CUSTODY,
     EMPTY_DELIVERY_TABLES,
+    EMPTY_METHODS,
     EMPTY_RECEIPT_TABLES,
     EMPTY_RETENTION,
     EMPTY_SUBMISSION_TABLES,
@@ -122,6 +123,8 @@ LATER_CATALOG = (
     NARRATIVE,
     ("catalog", "0019_merge_0013_narrative_0018_merge"),
     SUSCEPTIBILITY_CATALOG,
+    ("catalog", "0021_method_register"),
+    ("catalog", "0022_method_register_rules"),
 )
 LATER_RESULTS = (
     ("results", "0005_titre_results"),
@@ -131,6 +134,7 @@ LATER_RESULTS = (
 )
 # Tables the full upgrade adds to the predecessor's, all empty.
 UPGRADE_TABLES = {
+    **EMPTY_METHODS,
     "catalog_breakpoint": 0,
     "catalog_organismgroup": 0,
     "catalog_organismgroup_members": 0,

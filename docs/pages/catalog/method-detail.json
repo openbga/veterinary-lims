@@ -1,0 +1,297 @@
+{
+  "id": "catalog-method-detail",
+  "routes": [
+    "catalog:method-detail"
+  ],
+  "title": "Method",
+  "purpose": "See one method of a test: its description, status, evidence and files, corrections, the test revisions that name it and its recorded changes.",
+  "summary": "One method of a test: how it is described, its status, its evidence, any corrections and its history. Supervisors record evidence and changes; another supervisor or a pathologist approves it.",
+  "tasks": [
+    {
+      "title": "Check what a method is and whether it is approved",
+      "steps": [
+        "Read the [[Method]] panel: the test, the procedure document, the principle and scope and the [[Status]].",
+        "For an approved method, [[Approved on]] and [[Approved by]] say when and who."
+      ]
+    },
+    {
+      "title": "Add evidence and get the method approved",
+      "steps": [
+        "A Laboratory supervisor or Administrator selects [[Add evidence]] and records what shows the method is fit for its use.",
+        "Another supervisor or a pathologist opens the method and selects [[Approve method]]."
+      ]
+    },
+    {
+      "title": "Change a method in development",
+      "steps": [
+        "Select [[Edit method]], change the details and write the [[Reason for change]].",
+        "Select [[Save changes]]."
+      ]
+    },
+    {
+      "title": "Correct an approved method's description",
+      "steps": [
+        "Select [[Correct method]], change the details and write the [[Reason for correction]].",
+        "Select [[Correct method]] again. A change to how the test is performed is a new method instead."
+      ]
+    },
+    {
+      "title": "Retire a method",
+      "steps": [
+        "Select [[Retire method]], write the [[Reason for retiring]] and select [[Retire method]] again."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this page. Only Laboratory supervisors and Administrators see the buttons that change it; only a supervisor or pathologist who is not an author sees [[Approve method]].",
+    "You cannot approve a method you recorded, changed in development or added or withdrew evidence for. Ask another supervisor or a pathologist. The page tells you so.",
+    "Approval needs at least one evidence record that is not withdrawn. It records the laboratory's own decision; it does not make the laboratory accredited, compliant or validated.",
+    "A retired method never changes again and is kept with its evidence and files. If it was the approved method, the test cannot be ordered until another method is approved.",
+    "A method marked [[Demonstration value]] was invented for the demonstration and does not describe how any laboratory performs the test."
+  ],
+  "sections": [
+    {
+      "title": "Header and notices",
+      "items": [
+        {
+          "label": "Page title",
+          "description": "The test's name, then the method's number and name, for example the test name, Method 2 and the method's name. The breadcrumb Method register returns to the list with your search, filter and sort."
+        },
+        {
+          "label": "Status",
+          "description": "In development, Approved or Retired, shown under the title. Recorded, not worked out."
+        },
+        {
+          "label": "Demonstration value",
+          "description": "Shown beside the status and the name for a method invented by the demonstration, with a notice at the top saying it does not describe how any laboratory performs the test."
+        },
+        {
+          "label": "Code",
+          "description": "The test's code. When the method is approved or was approved, Approved on gives the laboratory's day."
+        },
+        {
+          "label": "Approval meaning",
+          "description": "Under the title: Approval records the laboratory's own decision that this method may be used for the test. It does not make the laboratory accredited, compliant or validated."
+        },
+        {
+          "label": "Approval notice",
+          "description": "Shown only to someone who may approve (Laboratory supervisor, Pathologist or Administrator). It says You recorded or changed this method or its evidence; another supervisor or pathologist approves it, to an author; or, to a person who could approve, Approval needs at least one evidence record that is not withdrawn. A supervisor adds it, when there is none."
+        },
+        {
+          "label": "Retired notice",
+          "description": "A retired method shows This method is retired and is kept as it was, with its evidence and files."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "paragraphs": [
+        "A button that is not offered is either never available to your role or not available in the method's current state. The server checks again when a form is saved and refuses a request the page would not have offered."
+      ],
+      "items": [
+        {
+          "label": "Edit method",
+          "description": "Opens the form to change the name, procedure document or summary. Laboratory supervisors and Administrators, only while the method is in development."
+        },
+        {
+          "label": "Correct method",
+          "description": "Opens the correction form. Laboratory supervisors and Administrators, only while the method is approved."
+        },
+        {
+          "label": "Add evidence",
+          "description": "Opens the form that adds an evidence record and its files. Laboratory supervisors and Administrators, while the method is in development or approved. It is also in the Evidence panel."
+        },
+        {
+          "label": "Approve method",
+          "description": "Opens the approval page. Offered to a Laboratory supervisor, Pathologist or Administrator who is not one of the method's authors, while the method is in development and has at least one evidence record that is not withdrawn."
+        },
+        {
+          "label": "Retire method",
+          "description": "Opens the retirement form. Laboratory supervisors and Administrators, for a method in development or approved."
+        },
+        {
+          "label": "Withdraw evidence",
+          "description": "In the Evidence panel, beside each evidence record that is not withdrawn. Laboratory supervisors and Administrators, only while the method is in development."
+        },
+        {
+          "label": "Withdraw file",
+          "description": "In the Evidence panel, beside each current file. Laboratory supervisors and Administrators, whatever the method's status, with a reason. The file stays listed and stored, labelled withdrawn; only supervisors can still download it."
+        },
+        {
+          "label": "Authors",
+          "description": "The authors of a method are whoever recorded it, whoever changed it while it was in development, whoever recorded or withdrew any of its evidence, and whoever corrected it once approved. Retiring it and withdrawing a file do not make anyone an author. An author cannot approve the method; a corrected method is approved already and is not approved again."
+        }
+      ]
+    },
+    {
+      "title": "Method panel",
+      "items": [
+        {
+          "label": "Test",
+          "description": "The test the method is for; its name opens the test's page. It never changes."
+        },
+        {
+          "label": "Version",
+          "description": "The method's number among the test's methods: 1 for the first, then 2, 3 and so on. It never changes."
+        },
+        {
+          "label": "Name",
+          "description": "A short name for the method. Demonstration value appears beside it for an invented method."
+        },
+        {
+          "label": "Procedure document",
+          "description": "The identifier and revision of the laboratory's document, as the laboratory wrote it."
+        },
+        {
+          "label": "Principle and scope",
+          "description": "The intended use and scope of this method, or Not recorded."
+        },
+        {
+          "label": "Status",
+          "description": "In development: recorded and being given evidence. Approved: the laboratory has decided it may be used for the test; a test has at most one. Retired: kept as it was."
+        },
+        {
+          "label": "Recorded",
+          "description": "When the method was recorded, as year-month-day and time, and the account that recorded it."
+        },
+        {
+          "label": "Approved on",
+          "description": "Shown once the method has been approved, including after it is retired: the laboratory's day of the approval."
+        },
+        {
+          "label": "Approved by",
+          "description": "The account that approved it."
+        },
+        {
+          "label": "Retired on",
+          "description": "Shown for a retired method: the laboratory's day it was retired."
+        },
+        {
+          "label": "Retired by",
+          "description": "The account that retired it."
+        },
+        {
+          "label": "Reason for retiring",
+          "description": "The reason given. When approving a new method retired this one, it reads Replaced by method N, approved on that day."
+        }
+      ]
+    },
+    {
+      "title": "Evidence panel",
+      "paragraphs": [
+        "The panel title shows how many records there are, withdrawn ones included. Records are listed with the most recently completed first. A record is never edited. With none the panel says No evidence recorded and explains that a method is approved only with at least one evidence record."
+      ],
+      "items": [
+        {
+          "label": "Title",
+          "description": "The record's name. A withdrawn record is marked Withdrawn and stays listed."
+        },
+        {
+          "label": "Kind",
+          "description": "Validation, Verification or Other documented evidence."
+        },
+        {
+          "label": "Report",
+          "description": "The report with its revision, as kept in the laboratory's document system. The report itself is not stored here unless it is attached as files."
+        },
+        {
+          "label": "Completed on",
+          "description": "The laboratory's day the report was completed."
+        },
+        {
+          "label": "Recorded",
+          "description": "When the evidence was recorded, and by whom."
+        },
+        {
+          "label": "What it shows",
+          "description": "The report's conclusion about the method's fitness for its intended use, with any conditions."
+        },
+        {
+          "label": "Withdrawn",
+          "description": "For a withdrawn record: when, by whom and the reason given."
+        },
+        {
+          "label": "Files",
+          "description": "The files attached to the record: the file's name, which downloads it for staff, its size and Not scanned. A withdrawn file is marked Withdrawn with its reason; Laboratory supervisors and Administrators can still download it, other staff see its name without a link. Client portal accounts never reach these files."
+        }
+      ]
+    },
+    {
+      "title": "Corrections panel",
+      "paragraphs": [
+        "Corrections made to the method once it was approved, with the count in the title, oldest first. With none the panel says No corrections. An approved method's description changes only through a correction with a reason, and the values before it are kept."
+      ],
+      "items": [
+        {
+          "label": "Corrected",
+          "description": "When the correction was made."
+        },
+        {
+          "label": "Changes",
+          "description": "Each changed field (Name, Procedure document or Principle and scope) with its old value struck through and the new one after an arrow. Not recorded stands for an empty summary."
+        },
+        {
+          "label": "Reason",
+          "description": "The reason given with the correction."
+        },
+        {
+          "label": "By",
+          "description": "The account that made the correction."
+        }
+      ]
+    },
+    {
+      "title": "Test revisions that name this method",
+      "paragraphs": [
+        "The test's revisions written while this method was the test's approved method, newest first. Approving the method writes the test's next revision naming it. Each revision's number opens that revision. The newest of the test is marked In force. With none, the panel says No test revisions name this method."
+      ],
+      "items": [
+        {
+          "label": "Revision",
+          "description": "The revision's number, opening it as it was frozen."
+        },
+        {
+          "label": "Made",
+          "description": "When the revision was made, as year-month-day and time."
+        },
+        {
+          "label": "By",
+          "description": "The person whose change made it."
+        },
+        {
+          "label": "Reason",
+          "description": "The reason given with it, or a dash. Approving a method uses the approval note, or Method N approved when none was written."
+        }
+      ]
+    },
+    {
+      "title": "History",
+      "items": [
+        {
+          "label": "History panel",
+          "description": "Every recorded change to the method and its evidence, oldest first, with the person, the time and the reason. Titles read Method recorded, Method changed, Method corrected, Method approved (with the test revision it wrote), Method retired, Evidence recorded and Evidence withdrawn, the last two followed by the evidence's title. A change or correction lists Name, Procedure document or Principle and scope with the value before and after. With no entry the panel says No recorded changes."
+        }
+      ]
+    },
+    {
+      "title": "Rules and consistency",
+      "paragraphs": [
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. A number that is not a method answers as not found.",
+        "The page, its evidence, corrections, revisions and history are read together, so they agree. Every form posts the method's revision. If someone else changed the method after the page was drawn, the save is refused with This method changed. Reload and review the current record, and what you typed is kept.",
+        "A method, its evidence and its files are never deleted. The database refuses a change to an approved or retired method's description except through a recorded correction, and any change to a retired method."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "catalog/methods.py",
+    "catalog/method_models.py",
+    "catalog/method_files.py",
+    "catalog/permissions.py",
+    "attachments/templates/attachments/_files.html",
+    "attachments/services.py",
+    "catalog/templates/catalog/method_detail.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}

@@ -2,7 +2,7 @@
 
 import json
 import logging
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 from io import StringIO
 from zoneinfo import ZoneInfo
 
@@ -16,6 +16,7 @@ from accessions.dashboard.seed import REFERENCES
 from accessions.models import Accession, Priority
 from accessions.order_selectors import open_orders
 from accounts.models import User
+from catalog.tests.method_helpers import db_today
 from core.models import AuditEvent
 from indicators.seed import REFERENCES as INDICATOR_REFERENCES
 from jobs.models import Notice, NoticeStatus, NotSentReason
@@ -101,14 +102,14 @@ def _open_order_keys(orders):
     [
         pytest.param(
             "Pacific/Kiritimati",
-            datetime(2026, 12, 9, 23, 59, 30),
-            datetime(2026, 12, 10, 0, 0, 30),
+            time(23, 59, 30),
+            time(0, 0, 30),
             id="seed-before-reset-after-midnight-utc-plus-14",
         ),
         pytest.param(
             "Pacific/Pago_Pago",
-            datetime(2026, 12, 9, 0, 0, 30),
-            datetime(2026, 12, 9, 23, 59, 30),
+            time(0, 0, 30),
+            time(23, 59, 30),
             id="seed-after-reset-before-midnight-utc-minus-11",
         ),
     ],
@@ -125,8 +126,12 @@ def test_seed_twice_then_reset_at_lab_midnight(
     stdout = StringIO()
 
     zone = ZoneInfo(zone_name)
-    seed_at = local_seed.replace(tzinfo=zone).astimezone(UTC)
-    reset_at = local_reset.replace(tzinfo=zone).astimezone(UTC)
+    # Keep both sides of local midnight within the database's approval window.
+    day = db_today()
+    seed_at = datetime.combine(day, local_seed, zone).astimezone(UTC)
+    reset_at = datetime.combine(day, local_reset, zone).astimezone(UTC)
+    if reset_at < seed_at:
+        reset_at += timedelta(days=1)
     moment = seed_at
     monkeypatch.setattr(timezone, "now", lambda: moment)
     with timezone.override(UTC):

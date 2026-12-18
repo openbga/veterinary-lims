@@ -2,14 +2,20 @@
 {% load ui %}
 {% comment %}
 One section's result entry list: its open orders (ordered or in progress) on accessions that are
-not cancelled, STAT first and then the oldest received, with the accession, animal and species,
-specimen, test, priority, the due date the Turnaround page shows, when the accession was received
-and how many lines have a result, as figures and a bar ("Ready to complete" once every line has
+not cancelled, STAT first and then the oldest received, with the accession, the subject (animal,
+group or pool) and its tags as the accession records them ({% signalment %}: an animal's species,
+breed, sex and age at collection; a group's species and kind; a pool's species), specimen, test,
+priority, the due date the Turnaround page shows, when the accession was received and how many
+lines have a result, as figures and a bar ("Ready to complete" once every line has
 one). Overdue and due-today rows carry the urgency edge beside their due pill, and counts above the
 list (Overdue, Due today, Ready to complete) open it with that one filter. For a role that
-enters results, each row starts the next step: Enter results, or Mark complete when it is ready
-(the rows' specimens are accepted: a specimen with open orders is not rejected). The entry and
-completion pages and the service decide again. Each row's accession opens the order's results. Context
+enters results, each row starts the next step: Enter results, Mark complete when it is ready
+(the rows' specimens are accepted: a specimen with open orders is not rejected), or Awaiting
+report (the referral) while a referred order has no current outside report. The entry and
+completion pages and the service decide again. On a phone the rows are compact cards
+(vr-table-compact, ui-standards section 5 rule 9): the accession with its due date, then the
+subject and its tags, specimen and test, the lines entered and the row's action; the received time,
+and the priority of a routine order, are left out there. Each row's accession opens the order's results. Context
 (core.lists.list_response): page_obj (OrderedTest, turnaround.selectors.scheduled_orders with
 results.selectors.entry_progress: entered_count, line_count, is_ready), filter_form
 (results.forms.EntryWorklistFilter), q, sort, per_page, active_filters, count_chips and the
@@ -22,7 +28,7 @@ toolbar context; section, today (the laboratory's day), can_enter.
   {% grid_toolbar label="Filter the list" grid="results.worklist" invalid=filter_form.errors chips=active_filters sort=sort %}
   {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No orders are hidden by an invalid filter." no_results_title="No open orders match these filters" empty_title="Nothing to enter" empty_body="Orders of this section's tests appear here when they are placed, and leave when they are complete or cancelled." %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="results.worklist" data-vr-grid-version="1" aria-label="{{ section.name }}: result entry">
+    <table class="table table-hover vr-table vr-table-compact" data-vr-grid="results.worklist" data-vr-grid-version="1" aria-label="{{ section.name }}: result entry">
       <thead>
         <tr>
           {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
@@ -41,14 +47,14 @@ toolbar context; section, today (the laboratory's day), can_enter.
         {% with edge=order.due_day|urgency:today %}
         <tr{% if edge %} data-vr-urgency="{{ edge }}"{% endif %}>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}</a></th>
-          <td><div>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></div></td>
+          <td>{% with subject=order.specimen.subject %}<div>{{ subject.label|default:"—" }}{% if subject.animal_id and subject.name %} <span class="vr-id vr-muted">{{ subject.number }}</span>{% endif %}{% signalment subject=subject %}</div>{% endwith %}</td>
           <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
           <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.panel_revision_id %}<div class="small vr-muted">Panel <span class="vr-id">{{ order.panel_code }}</span></div>{% endif %}</div></td>
-          <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
-          <td><div>{% if order.due_day %}<time datetime="{{ order.due_day|date:'Y-m-d' }}">{{ order.due_day|date:"Y-m-d" }}</time> {% due_pill due=order.due_day today=today soon_days=0 plain=True %}{% if order.is_demo_target %}<div class="vr-muted">Demonstration target</div>{% endif %}{% else %}<span class="vr-muted">No due date</span>{% endif %}</div></td>
-          <td class="vr-nowrap"><time datetime="{{ order.accession.received_at|date:'c' }}">{{ order.accession.received_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">({{ order.days_waiting }} d)</span></td>
-          <td><div>{% progress done=order.entered_count total=order.line_count %}{% if order.is_ready %} {% status label="Ready to complete" tone="success" plain=True %}{% endif %}</div></td>
-          {% if can_enter %}<td class="text-end vr-nowrap">{% if order.waiting_for_source %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'referrals:detail' order.pk %}">Awaiting report<span class="visually-hidden">: {{ order.test_code }} on {{ order.specimen.code }}</span></a>{% elif not order.authorized %}<span class="vr-muted">Not authorized</span>{% elif order.is_ready %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:complete' order.pk %}">{% icon name="check2" %}Mark complete<span class="visually-hidden">: {{ order.test_code }} on {{ order.specimen.code }}</span></a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results<span class="visually-hidden">: {{ order.test_code }} on {{ order.specimen.code }}</span></a>{% endif %}</td>{% endif %}
+          <td{% if not order.is_stat %} data-vr-compact="hide"{% endif %}>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
+          <td data-vr-compact="aside"><div>{% if order.due_day %}<time datetime="{{ order.due_day|date:'Y-m-d' }}">{{ order.due_day|date:"Y-m-d" }}</time> {% due_pill due=order.due_day today=today soon_days=0 plain=True %}{% if order.is_demo_target %}<div class="vr-muted">Demonstration target</div>{% endif %}{% else %}<span class="vr-muted">No due date</span>{% endif %}</div></td>
+          <td class="vr-nowrap" data-vr-compact="hide"><time datetime="{{ order.accession.received_at|date:'c' }}">{{ order.accession.received_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">({{ order.days_waiting }} d)</span></td>
+          <td data-vr-compact="label"><div>{% progress done=order.entered_count total=order.line_count %}{% if order.is_ready %} {% status label="Ready to complete" tone="success" plain=True %}{% endif %}</div></td>
+          {% if can_enter %}<td class="text-end vr-nowrap" data-vr-compact="action">{% if order.waiting_for_source %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'referrals:detail' order.pk %}">Awaiting report<span class="visually-hidden">: {{ order.test_code }} on {{ order.specimen.code }}</span></a>{% elif not order.authorized %}<span class="vr-muted">Not authorized</span>{% elif order.is_ready %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:complete' order.pk %}">{% icon name="check2" %}Mark complete<span class="visually-hidden">: {{ order.test_code }} on {{ order.specimen.code }}</span></a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% icon name="pencil-square" %}Enter results<span class="visually-hidden">: {{ order.test_code }} on {{ order.specimen.code }}</span></a>{% endif %}</td>{% endif %}
         </tr>
         {% endwith %}
         {% endfor %}

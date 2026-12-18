@@ -895,9 +895,10 @@ def _worklist_page(request, reader, roles, section):
         # STAT first then the oldest received) with the due day the Turnaround page shows, and the
         # frozen name and code that the Test column, its sort and the search use; entry_progress
         # adds the lines entered, the lines there are and whether the order is ready to complete.
-        queryset=entry_progress(scheduled_orders(reader, section=section, today=today)).annotate(
-            authorized=covered(reader, "entry")
-        ),
+        # The subject's breed is read along for the Subject column's signalment.
+        queryset=entry_progress(scheduled_orders(reader, section=section, today=today))
+        .annotate(authorized=covered(reader, "entry"))
+        .select_related("specimen__subject__breed"),
         columns=WORKLIST_COLUMNS,
         default_sort="queue",
         form_class=EntryWorklistFilter,

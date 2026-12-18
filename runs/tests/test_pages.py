@@ -185,3 +185,130 @@ def test_a_column_drawn_before_a_cancellation_saves_nothing(
     assert response.status_code == 200
     assert "This column changed" in response.content.decode()
     assert not Result.objects.filter(component_id=alb.component_id).exists()
+
+
+def test_supervisors_keep_control_materials_and_everyone_reads_them(
+    client, make_user, sup, tech, panel
+):
+    from runs.models import ControlMaterial, ControlRange
+
+    from .conftest import line_id
+
+    client.force_login(tech)
+    assert client.get(reverse("runs:materials")).status_code == 200
+    assert client.get(reverse("runs:material-create")).status_code == 403
+    client.force_login(sup)
+    chooser = client.get(reverse("runs:material-create"))
+    assert chooser.status_code == 200 and "test" in chooser.context["form"].fields
+    url = reverse("runs:material-create") + f"?test={panel.pk}"
+    drawn = client.get(url)
+    alb = line_id(panel, "ALB")
+    assert {f"low_{alb}", f"high_{alb}"} <= set(drawn.context["form"].fields)
+    assert f"low_{line_id(panel, 'HW')}" not in drawn.context["form"].fields
+    refused = client.post(url, {"name": "Level 1", f"low_{alb}": "34", f"high_{alb}": "30"})
+    assert refused.status_code == 200
+    assert not ControlMaterial.objects.exists()
+    response = client.post(url, {"name": "Level 1", f"low_{alb}": "30", f"high_{alb}": "34"})
+    assert response.status_code == 302
+    material = ControlMaterial.objects.get()
+    edit = reverse("runs:material-edit", args=[material.pk])
+    assert client.get(edit).context["form"].initial[f"high_{alb}"] == "34"
+    response = client.post(
+        edit,
+        {
+            "expected_revision": 1,
+            "name": "Level 1",
+            "is_active": "on",
+            f"low_{alb}": "29",
+            f"high_{alb}": "35",
+            "reason": "Insert of the new lot.",
+        },
+    )
+    assert response.status_code == 302
+    assert ControlRange.objects.get().low == 29
+    listed = client.get(reverse("runs:materials"))
+    assert "29 to 35" in listed.content.decode()
+    client.force_login(make_user("desk", "client_services"))
+    assert client.get(edit).status_code == 403
+
+
+def test_control_values_and_the_decision_through_the_forms(
+    client, tech, second, order, panel, material
+):
+    from runs.models import ControlReading, Decision
+
+    from .conftest import add_material, line_id
+
+    run = new_run(tech, panel, gather=False)
+    control = add_material(tech, run, material)
+    alb = line_id(panel, "ALB")
+    client.force_login(tech)
+    page = client.get(reverse("runs:detail", args=[run.pk]))
+    assert reverse("runs:record-controls", args=[run.pk]) in page.content.decode()
+    assert not page.context["can_decide"]
+    url = reverse("runs:record-controls", args=[run.pk])
+    form = client.get(url).context["form"]
+    name = f"value_{control.pk}_{alb}"
+    assert name in form.fields
+    glu = f"value_{control.pk}_{line_id(panel, 'GLU')}"
+    response = client.post(url, {"expected_revision": run.revision + 1, name: "31.2", glu: "5"})
+    assert response.status_code == 302
+    assert set(ControlReading.objects.values_list("outcome", flat=True)) == {"within"}
+    # The operator is not offered the decision and is turned away from its page.
+    assert client.get(reverse("runs:decide", args=[run.pk])).status_code == 302
+    client.force_login(second)
+    page = client.get(reverse("runs:detail", args=[run.pk]))
+    assert page.context["can_decide"] and page.context["refusal"] is None
+    decide = reverse("runs:decide", args=[run.pk])
+    revision = Run.objects.get(pk=run.pk).revision
+    refused = client.post(decide, {"expected_revision": revision, "decision": "rejected"})
+    assert refused.status_code == 200 and "reason" in refused.context["form"].errors
+    response = client.post(decide, {"expected_revision": revision, "decision": "accepted"})
+    assert response.status_code == 302
+    assert Run.objects.get(pk=run.pk).decision == Decision.ACCEPTED
+    page = client.get(reverse("runs:detail", args=[run.pk]))
+    assert not page.context["can_change"]
+    assert [entry["title"] for entry in page.context["history"]][-2:] == [
+        "Control values recorded",
+        "Run accepted",
+    ]
+    listed = client.get(reverse("runs:list"), {"decision": "accepted"})
+    assert [row.pk for row in listed.context["page_obj"]] == [run.pk]
+
+
+def test_refused_roles_and_the_operator_cannot_record_controls_or_decide(
+    client, make_user, tech, second, order, panel, material
+):
+    from runs.models import ControlReading, Decision
+
+    from .conftest import add_material, decide, line_id
+
+    run = new_run(tech, panel, gather=False)
+    control = add_material(tech, run, material)
+    name = f"value_{control.pk}_{line_id(panel, 'ALB')}"
+    controls = reverse("runs:record-controls", args=[run.pk])
+    decision = reverse("runs:decide", args=[run.pk])
+    revision = Run.objects.get(pk=run.pk).revision
+    for role in ("client_services", "billing"):
+        client.force_login(make_user(f"refused-{role}", role))
+        assert client.get(controls).status_code == 403
+        assert client.post(controls, {"expected_revision": revision, name: "31"}).status_code == 403
+        assert client.get(decision).status_code == 403
+        posted = client.post(decision, {"expected_revision": revision, "decision": "accepted"})
+        assert posted.status_code == 403
+    assert not ControlReading.objects.exists()
+    # The operator's own POST is turned away as well as the page.
+    client.force_login(tech)
+    glu = f"value_{control.pk}_{line_id(panel, 'GLU')}"
+    saved = client.post(controls, {"expected_revision": revision, name: "31.2", glu: "5"})
+    assert saved.status_code == 302 and ControlReading.objects.count() == 2
+    revision = Run.objects.get(pk=run.pk).revision
+    posted = client.post(decision, {"expected_revision": revision, "decision": "accepted"})
+    assert posted.status_code == 302
+    assert Run.objects.get(pk=run.pk).decision == ""
+    # A refused account learns nothing of a decided run's column.
+    decide(second, run, Decision.ACCEPTED)
+    client.force_login(make_user("desk-decided", "client_services"))
+    alb = line(order, "ALB")
+    url = reverse("runs:enter", args=[run.pk, order.test_revision_id, alb.component_id])
+    assert client.get(url).status_code == 403

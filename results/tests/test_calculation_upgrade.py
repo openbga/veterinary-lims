@@ -7,7 +7,8 @@ from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
 from catalog.lab_tests import update_component
-from catalog.models import Component, TestRevision
+from catalog.models import Component
+from catalog.tests.migration_helpers import predecessor_orders
 from catalog.tests.titre_migrations import before_titre_settings
 from core.models import AuditEvent
 from results.models import Result, ResultRevision
@@ -22,14 +23,15 @@ CATALOG = ("catalog", "0009_titre_settings")
 RESULTS = ("results", "0005_titre_results")
 
 
-def test_numeric_and_titre_history_survive_calculation_upgrade(order, ordered, tech):  # noqa: F811
+def test_numeric_and_titre_history_survive_calculation_upgrade(request, tech):
+    order, ordered = predecessor_orders(request, "order", "ordered")  # noqa: F811
     migrate([RESULTS, CATALOG])
     old = MigrationExecutor(connection).loader.project_state([RESULTS, CATALOG]).apps
     previous = [
         old.get_model("catalog", "Component"),
         old.get_model("results", "Result"),
         old.get_model("results", "ResultRevision"),
-        TestRevision,
+        old.get_model("catalog", "TestRevision"),
         AuditEvent,
     ]
 
@@ -70,7 +72,8 @@ def test_kept_calculation_stops_reversal_before_rules_change(calculated, tech): 
 
 
 @pytest.mark.parametrize("history_only", [False, True])
-def test_ordered_settings_stop_catalog_reversal(calculated, sup, history_only):  # noqa: F811
+def test_ordered_settings_stop_catalog_reversal(request, sup, history_only):
+    (calculated,) = predecessor_orders(request, "calculated")  # noqa: F811
     # Clear every current calculation. The ordered copy alone still needs its rules.
     if history_only:
         for component in calculated.test.components.filter(calculation__isnull=False):

@@ -8,6 +8,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Record control values and accept or reject runs (2026-12-18, Runs)
+
+  Supervisors set control materials with the lab's ranges. Someone other than the operator accepts a run before its results are reviewed, or rejects it so its orders run again. Results saved on a run an order leaves without acceptance are entered again.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application (runs 0002). Orders already
+  on a run that is not decided wait for its acceptance before review: accept or reject such runs
+  after upgrading. A run holding an order reviewed before the upgrade is accepted, not rejected, and
+  that order stays on it. Results saved while an order was on a run it was removed from, before or after
+  upgrading, are entered again before the order is marked complete or reviewed; an order complete at
+  removal goes back in progress. Fresh and reset demonstrations add an invented chemistry control material and a
+  chemistry run waiting for acceptance.
+
+  </details>
+
 - **Added:** Set up runs and plate layouts and enter results down a run (2026-12-18, Runs)
 
   Staff gather the open orders of one test into a run for a set-up day, with the instrument and the operator, as numbered positions or a 24, 48, 96 or 384-well plate with named controls. The run sheet downloads as CSV or PDF, and results are entered one line at a time down the run.
@@ -120,6 +136,25 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   changed items. Earlier JSON files, results CSV columns and released PDFs stay unchanged.
   Keep these migrations once there are amendments. A rollback of the accessions migration requires
   an empty accessions app and no accession history.
+
+  </details>
+
+- **Added:** Approve methods before ordering tests (2026-12-12, Method register)
+
+  Staff can see each method's evidence, approval date and approver. Every test in a new order needs an approved method. If the test revision changes while approval is open, the approver reviews it again.
+
+  <details><summary>Technical notes</summary>
+
+  Plan an interruption to ordering. Back up the database and stop older processes before
+  applying catalog migrations 0021 and 0022. They preserve existing orders and revisions
+  and grant no approvals. A supervisor records the method and evidence for each active test.
+  A different supervisor or pathologist approves it. Check each panel member before resuming
+  orders. A reason for an exception to the catalog cannot replace method approval.
+  Remove the obsolete `ORDER_TESTS_WITHOUT_METHOD` setting if present. It has no effect.
+
+  Orders keep the method on the ordered test revision after replacement or retirement. The
+  database refuses to reverse these migrations once the register has records, files or audit
+  history. See [Introduce the method register](docs/operations.md#introduce-the-method-register).
 
   </details>
 
@@ -1215,6 +1250,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** See each subject's species, breed, sex and age on the result entry worklist (2026-12-18, Results)
+
+  Each row of a section's result entry worklist shows its subject with tags under it, as the
+  accession records them. An animal shows its name and number, then its species, breed, sex and age
+  at collection. A group shows its species and kind, such as Herd, and a pool its species. These are
+  the facts the reference intervals depend on, so a technologist can expect a young animal's values,
+  or notice a specimen queued under the wrong species, before opening the entry form. A breed or age
+  that was not given is left out.
+
+  On a phone each order is a compact card: the accession with its due date at the top, then the
+  subject and its tags, the specimen and test, the lines entered and a full-width Enter results,
+  Mark complete or Awaiting report button.
 
 - **Changed:** Use the main branch for installations (2026-12-15)
 

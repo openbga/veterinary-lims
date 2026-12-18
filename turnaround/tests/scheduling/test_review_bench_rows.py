@@ -35,16 +35,15 @@ MONDAY = "2024-12-30T08:00:00+00:00"
 
 
 @pytest.fixture
-def laboratory_clock(settings, monkeypatch):
+def laboratory_zones(settings):
     settings.TIME_ZONE = "Pacific/Kiritimati"
     # Neither UTC nor the request's active zone turns over on Kiritimati's midnight.
     with timezone.override("America/Adak"):
-        monkeypatch.setattr(timezone, "now", lambda: BEFORE_MIDNIGHT)
         yield
 
 
 @pytest.fixture
-def sampled(receive, rex, add, laboratory_clock):
+def sampled(receive, rex, add, laboratory_zones):
     def make(receipt):
         at = datetime.fromisoformat(receipt)
         accession = receive(animals=[rex], received_at=at, collected_on=laboratory_date(at))
@@ -287,7 +286,7 @@ def test_the_bench_figures_are_hidden_from_a_person_who_cannot_read_the_worklist
 
 
 def test_database_query_count_is_constant_when_populated_sections_and_orders_grow(
-    client, make_user, sampled, make_test, cs, chem, serum
+    client, make_user, sampled, make_test, cs, chem, serum, monkeypatch
 ):
     place(cs, sampled(THURSDAY), chem)
     Target.objects.create(test=chem, business_days=1)
@@ -296,7 +295,8 @@ def test_database_query_count_is_constant_when_populated_sections_and_orders_gro
     client.get(url)
 
     def read():
-        with CaptureQueriesContext(connection) as queries:
+        with monkeypatch.context() as clock, CaptureQueriesContext(connection) as queries:
+            clock.setattr(timezone, "now", lambda: BEFORE_MIDNIGHT)
             response = client.get(url)
         assert response.status_code == 200
         return len(queries), figure(response, "accessions.sections")
@@ -315,10 +315,11 @@ def test_database_query_count_is_constant_when_populated_sections_and_orders_gro
 
 
 def test_the_oldest_receipt_breaks_ties_within_the_same_laboratory_day(
-    client, make_user, sampled, cs, chem, titre
+    client, make_user, sampled, cs, chem, titre, monkeypatch
 ):
     place(cs, sampled("2024-12-30T06:00:00+00:00"), chem, priority="stat")
     place(cs, sampled("2024-12-29T12:00:00+00:00"), titre, priority="stat")
+    monkeypatch.setattr(timezone, "now", lambda: BEFORE_MIDNIGHT)
     client.force_login(make_user("bench-review-oldest-tie", "technologist"))
     rows = figure(dashboard(client), "accessions.sections")["rows"]
     assert [row["oldest_days"] for row in rows] == [0, 0]
@@ -326,11 +327,12 @@ def test_the_oldest_receipt_breaks_ties_within_the_same_laboratory_day(
 
 
 def test_the_bench_has_one_row_per_active_section_with_open_orders(
-    client, make_user, sampled, cs, sup, chem, clinpath, titre, serology
+    client, make_user, sampled, cs, sup, chem, clinpath, titre, serology, monkeypatch
 ):
     place(cs, sampled(THURSDAY), chem)
     place(cs, sampled(FRIDAY), titre)
     retire(sup, serology)
+    monkeypatch.setattr(timezone, "now", lambda: BEFORE_MIDNIGHT)
     client.force_login(make_user("bench-review-active-only", "technologist"))
     # The Worklists index deliberately keeps closed sections that still have work.
     index = client.get(reverse("accessions:worklists"))

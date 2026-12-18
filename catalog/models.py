@@ -415,6 +415,11 @@ class Test(models.Model):
             return None
         return self.current_revision.official_form
 
+    @property
+    def current_revision_number(self):
+        """A saved revision starts at one. An imported test may still lack its first revision."""
+        return self.current_revision.number if self.current_revision_id is not None else 0
+
     class Meta:
         ordering = ["name", "pk"]
         constraints = [
@@ -457,6 +462,17 @@ class TestRevision(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+"
+    )
+    # The method the test was performed under when the revision was written: its approved method
+    # then (catalog.method_models), or none. Written with the revision and never changed, so an
+    # order made against the revision says under which method its results were produced.
+    method = models.ForeignKey(
+        "catalog.Method",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="test_revisions",
+        editable=False,
     )
 
     @property
@@ -634,6 +650,9 @@ class Component(models.Model):
 # Antimicrobial susceptibility breakpoints and organism groups (catalog.breakpoint_models).
 from .breakpoint_models import Breakpoint, OrganismGroup  # noqa: E402, F401
 from .interval_models import ReferenceInterval  # noqa: E402, F401
+
+# The method register.
+from .method_models import Method, MethodCorrection, MethodEvidence  # noqa: E402, F401
 
 # Panels of tests ordered together (catalog.panel_models).
 from .panel_models import Panel, PanelRevision  # noqa: E402, F401

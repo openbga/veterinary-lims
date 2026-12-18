@@ -2,9 +2,10 @@
 (results.review_views: REVIEW_QUEUE, RETURNED) for the filters its link carries.
 
 - Waiting for your review: complete orders whose values the person neither entered nor changed,
-  with the STAT part and the oldest time marked complete, opening the review queue (whose default
-  filter is exactly those); needing the person now on every dashboard of a holder of the
-  capability Can review and release results, whatever the role.
+  not on hold and not on a run waiting for acceptance, with the STAT part and the oldest time
+  marked complete, opening the review queue (whose default filter is exactly those); needing the
+  person now on every dashboard of a holder of the capability Can review and release results,
+  whatever the role.
 - Returned to you: orders returned to the person who entered or changed their values and not
   complete again, with the oldest return, opening Returned results filtered to them. Shown on
   the Technologist and Pathologist dashboards.
@@ -46,9 +47,9 @@ register(
     Figure(
         key="results.waiting_for_review",
         label="Waiting for your review",
-        definition="Complete orders with no hold that you are authorized to review and whose "
-        "values you neither entered nor changed. STAT orders come first, then the longest "
-        "waiting since completion.",
+        definition="Complete orders with no hold, not waiting for a run's acceptance, that "
+        "you are authorized to review and whose values you neither entered nor changed. "
+        "STAT orders come first, then the longest waiting since completion.",
         group="now",
         capability=REVIEW_CAPABILITY,
         url="results:review-queue",

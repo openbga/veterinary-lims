@@ -313,6 +313,18 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
     assert contents.count(authorizations) == 1
     contents = contents.replace(authorizations, b"")
     assert sha256(contents).hexdigest() == (
+        "0ee629dd2701cdf13bc8fdc3dccb921ddc023ab4a3a796c716f1b824986cb702"
+    )
+    # Removing the obsolete method setting's detection restores the preceding release.
+    legacy = (
+        b"# Obsolete. Read only to tell administrators to remove it. "
+        b"Every new order requires approval.\n"
+        b'ORDER_TESTS_WITHOUT_METHOD = os.environ.get("ORDER_TESTS_WITHOUT_METHOD", '
+        b'"false").lower() == "true"\n'
+    )
+    assert contents.count(legacy) == 1
+    contents = contents.replace(legacy, b"")
+    assert sha256(contents).hexdigest() == (
         "3d80b063b7e5d3260ecb9d8342f95eadc12cc07b473d240ff93f581da8eafce6"
     )
     # Removing the holds app restores the exact settings before it.

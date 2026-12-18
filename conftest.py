@@ -55,7 +55,10 @@ def before_turnaround_announcement(monkeypatch):
     # Ruled (26): the independent review item's addition to the pathologist's sentence.
     pathologist = accounts["demo_pathologist"]
     assert pathologist.endswith("; reviews results")
-    accounts["demo_pathologist"] = pathologist.removesuffix("; reviews results")
+    pathologist = pathologist.removesuffix("; reviews results")
+    addition = "; approves test methods others recorded"
+    assert pathologist.endswith(addition)
+    accounts["demo_pathologist"] = pathologist.removesuffix(addition)
     # Ruled (26): the Billing dashboard item's addition to the billing account's sentence.
     billing = accounts["demo_billing"]
     added = (

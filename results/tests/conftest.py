@@ -15,8 +15,9 @@ from accessions.tests.order_fixtures import place
 from authorizations.tests.helpers import authorize
 from catalog.choice_lists import add_choice_value, create_choice_list
 from catalog.lab_tests import add_component, create_test
-from catalog.models import ChoiceValue, ResultKind, Test, Unit
+from catalog.models import ChoiceValue, ResultKind, Unit
 from catalog.services import create_unit
+from catalog.tests.method_helpers import approve_for_orders
 from results.services import (
     Line,
     ShownClaim,
@@ -252,7 +253,7 @@ def panel(sup, clinpath, dog, serum, grams, mmol, posneg):  # noqa: F811
             order=order,
             **extra,
         )
-    return Test.objects.get(pk=test.pk)
+    return approve_for_orders(sup, test)
 
 
 @pytest.fixture

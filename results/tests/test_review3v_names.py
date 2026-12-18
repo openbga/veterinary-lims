@@ -8,6 +8,7 @@ from accessions.order_models import OrderedTest, OrderStatus
 from accessions.tests.order_fixtures import cancel, place
 from catalog.lab_tests import add_component, create_test, update_test
 from catalog.models import ResultKind, Test
+from catalog.tests.method_helpers import approve_for_orders
 from results.tests.test_review3v_verify import accession_names, assert_unique
 
 pytestmark = pytest.mark.django_db
@@ -38,7 +39,7 @@ def rename_and_reuse(sup, panel, clinpath, dog, serum):
     add_component(
         actor=sup, test_id=twin.pk, code="NOTE2", name="Note line", kind=ResultKind.TEXT, order=1
     )
-    return Test.objects.get(pk=twin.pk)
+    return approve_for_orders(sup, twin)
 
 
 def test_a_cancelled_order_beside_a_live_one_of_the_same_test(

@@ -161,6 +161,8 @@ def status_followed(before, after, marked=()):
 
 TITLES = {
     "orderedtest.source_changed": "Reopened to check a changed report",
+    "orderedtest.run_rejected": "Taken off a rejected run",
+    "orderedtest.run_removed": "Taken off a run before its acceptance",
     "orderedtest.ordered": "Test ordered",
     "orderedtest.cancelled": "Order cancelled",
 }
@@ -359,6 +361,7 @@ def order_detail(request, pk):
             "page_title": f"{order.test_name} on {order.specimen.display_code}",
             "order": order,
             "official": report_forms([order]).get(order.pk),
+            "ordered_method": order.test_revision.method,
             "components": entry.components,
             "accession": accession,
             "accession_url": _accession_url(accession),

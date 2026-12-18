@@ -334,6 +334,7 @@ COMPONENTS = {
     ),
     "status": Component(I + "status.html", ("label", "tone", "plain", "title")),
     "progress": Component(I + "progress.html", ("done", "total"), derive=progress_values),
+    "signalment": Component(I + "signalment.html", ("subject",)),
     "count_chips": Component(I + "count_chips.html", ("chips", "label")),
     "brand": Component(I + "brand.html", ("href", "name", "variant")),
     "breadcrumbs": Component(
@@ -391,7 +392,7 @@ COMPONENTS = {
     ),
     "history_item": Component(
         I + "history_item.html",
-        ("title", "at", "actor", "by", "reason", "changes", "detail", "extra"),
+        ("title", "at", "actor", "by", "reason", "changes", "detail", "extra", "at_text"),
         caller_templates=("extra",),
     ),
     "page_toc": Component(I + "page_toc.html", ("items", "label")),
