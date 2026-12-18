@@ -44,8 +44,8 @@ from accessions.order_selectors import accession_orders, with_frozen_test, with_
 
 from .models import OrderFileRevision, Result, ResultRevision
 from .review_models import Decision, OrderCompletion, Review
-from .sources import held_from_review
 from .reviews import RESULT_HOLDS
+from .sources import held_from_review
 
 
 def _id(record):
