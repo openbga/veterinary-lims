@@ -165,6 +165,8 @@ def test_control_values_are_judged_against_the_range_and_keep_it(tech, order, pa
     record(tech, run, {(control.pk, alb): "33.00"}, reason="Two places on the print.")
     assert ControlReading.objects.get(component_id=alb, number=3).shown_value == "33.00"
     with pytest.raises(ValidationError, match="Enter at least one control value"):
+        record(tech, run, {(control.pk, alb): "+033.00"})
+    with pytest.raises(ValidationError, match="Enter at least one control value"):
         record(tech, run, {(control.pk, alb): "33.00"})
     with pytest.raises(ValidationError) as caught:
         record(tech, run, {(control.pk, alb): "1e3"})

@@ -137,7 +137,8 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
         if value is None:
             continue
         earlier = readings.get(key)
-        text = text.strip()
+        # Plain digits, its trailing zeros kept: "+04.20" is stored as "4.20".
+        text = format(value, "f")
         if earlier is not None and earlier.value_text == text:
             continue
         given[key] = (value, text, earlier)

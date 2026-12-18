@@ -44,7 +44,7 @@
         },
         {
           "label": "Value",
-          "description": "A number with at most 12 digits before the point and 6 after it, kept as typed, trailing zeros included. The latest value is filled in."
+          "description": "A number with at most 12 digits before the point and 6 after it, kept with the trailing zeros typed (4.20 stays 4.20). The latest value is filled in."
         },
         {
           "label": "Reason",
