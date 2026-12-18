@@ -307,6 +307,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Removing the result file import app restores the settings of the holds release.
+    imports = b'    "imports",\n'
+    assert contents.count(imports) == 1
+    contents = contents.replace(imports, b"")
+    assert sha256(contents).hexdigest() == (
+        "3d80b063b7e5d3260ecb9d8342f95eadc12cc07b473d240ff93f581da8eafce6"
+    )
     # Removing the holds app restores develop's exact settings.
     holds = b'    "holds",\n'
     assert contents.count(holds) == 1

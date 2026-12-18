@@ -273,6 +273,7 @@ def test_demo_installation_upgrades_from_a_schema_created_without_accessions(
             "referrals",
             "billing",
             "runs",
+            "imports",
             "exports",
             "holds",
         )
