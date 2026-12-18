@@ -94,7 +94,7 @@
         },
         {
           "label": "Report ready",
-          "description": "Shows report notices marked Not sent in the last seven days, counted by reason. Email is off on this deployment includes the demonstration and submissions with demonstration specimens. No longer applies includes a recipient whose address or access changed before delivery. These notices need no retry."
+          "description": "Shows report notices marked Not sent in the last seven days, counted by reason. Email is off on this deployment includes the demonstration, submissions with demonstration specimens and reports containing demonstration values, including earlier results. No longer applies includes a recipient whose address or access changed before delivery. These notices need no retry."
         },
         {
           "label": "Notices that need attention",
@@ -112,6 +112,7 @@
     "jobs/models.py",
     "jobs/templates/jobs/overview.html",
     "reports/notices.py",
+    "reports/services.py",
     "jobs/outbox.py",
     "indicators/services.py"
   ]

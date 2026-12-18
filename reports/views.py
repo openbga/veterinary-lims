@@ -27,7 +27,7 @@ from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.models import AccessKind
 
-from . import amendments, display, recipients, services
+from . import amendments, display, earlier, recipients, services
 from .amendment_forms import AmendmentForm, WithdrawForm
 from .content import content_sha256, read_accession
 from .downloads import export_response, frozen_copy
@@ -194,16 +194,21 @@ def amend_withdraw(request, pk):
 def release(request, pk):
     """Release the accession's next version (reports.services.release_report)."""
     refusal = None
+    preview = request.POST.get("preview_earlier")
+    include_earlier = preview == "include"
+    previous = None
     if request.method == "POST":
-        with one_reading():
-            require_releaser(reading_account(request))
         posted = ReleaseForm(request.POST)
         posted.is_valid()
-        claim = parse_claim(posted.cleaned_data.get("shown"), pk)
+        previous = parse_claim(posted.cleaned_data.get("shown"), pk)
+    if request.method == "POST" and preview is None:
+        with one_reading():
+            require_releaser(reading_account(request))
         try:
-            if claim is None:
+            if previous is None:
                 raise ValidationError(services.SHOWN_MISSING)
-            done = services.release_report(actor=request.user, accession_id=pk, shown=claim)
+            include_earlier = bool(previous.earlier_accessions)
+            done = services.release_report(actor=request.user, accession_id=pk, shown=previous)
         except ValidationError as exc:
             refusal = exc
         except OperationalError as exc:
@@ -228,9 +233,21 @@ def release(request, pk):
             raise Http404
         accession = reading.accession
         versions = accession_versions(pk)
+        # An intervening release ends the choice made for the previous version.
+        if previous is not None and previous.versions != len(versions):
+            include_earlier = False
+            if preview == "include":
+                refusal = ValidationError(services.RELEASED_SINCE)
         refusals = services.refusals(reading, versions)
         delivery = recipients.preview(pk)
-        claim = ReleaseClaim(content_sha256(reading.content), len(versions), delivery.digest)
+        selected = {}
+        if include_earlier and not refusals and not delivery.rows:
+            selected = earlier.attach(reading)
+            for version_id in selected.values():
+                access.note(request, AccessKind.HISTORY, target=ReportVersion(pk=version_id))
+        claim = ReleaseClaim(
+            content_sha256(reading.content), len(versions), delivery.digest, tuple(sorted(selected))
+        )
         form = ReleaseForm({"shown": claim_text(pk, claim)})
         form.is_valid()
         if refusal is not None:
@@ -246,6 +263,10 @@ def release(request, pk):
                 "form": form,
                 "refusals": refusals,
                 "recipients": delivery.rows,
+                "earlier_blocked": earlier.RECIPIENTS if delivery.rows else "",
+                "earlier_available": not (include_earlier or delivery.rows or refusals)
+                and earlier.available(reading),
+                "earlier_included": bool(selected),
                 "kind": reading.kind,
                 "kind_title": display.KIND_TITLES.get(reading.kind, ""),
                 "is_final": reading.kind == Kind.FINAL,
@@ -276,6 +297,9 @@ def version(request, pk):
             raise Http404
         found = reading.version
         release = reading.release
+        report = display.shown(reading.content)
+        if any(test["earlier"] for specimen in report["specimens"] for test in specimen["tests"]):
+            access.note(request, AccessKind.HISTORY, target=found)
         return render(
             request,
             "reports/version.html",
@@ -289,7 +313,7 @@ def version(request, pk):
                     found.kind, release["replaces"], release.get("replaced_kinds")
                 ),
                 "replaced_by": reading.replaced_by,
-                "report": display.shown(reading.content),
+                "report": report,
                 "versions": list(reversed(accession_versions(found.accession_id))),
                 "crumbs": _crumbs(found.accession, found.code),
                 **roles,

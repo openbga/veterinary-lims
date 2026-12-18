@@ -156,6 +156,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Added:** Compare earlier results for an animal (2026-12-12, Animals)
+
+  Find earlier results on the animal’s record, compare them at entry and review, and choose which report versions include them for the submitter alone. Versions with demonstration values trigger no email.
+
 - **Added:** Compare monthly laboratory indicators (2026-12-12, Dashboard)
 
   Supervisors and administrators can check workload, receipt decisions, turnaround and amended reports. Open a count for its records.
@@ -1194,6 +1198,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   `main` need no change.
 
   </details>
+
+- **Fixed:** Clearer labels for assistive technology (2026-12-12)
+
+  The client table and password summary have accessible labels. Code system describes the selected suggestion. Help wraps long names on phones and explains keyboard navigation.
 
 - **Added:** Download report data and results (2026-12-12)
 

@@ -419,6 +419,30 @@ isolation of tag arguments. The CSS checks cover token definitions and theme use
 journeys exercise dialogs, keyboard focus, hover states, table controls, panel spacing and
 readability at desktop and phone widths. [Test commands](../CONTRIBUTING.md)
 
+### Reviewing accessibility
+
+For every page with Help, add a working example to
+[`e2e/test_accessibility.py`](../e2e/test_accessibility.py). For a registered form dialog, add
+its editable example to `form_surface_paths()` in [the dialog tests](../e2e/test_form_dialog.py)
+and open it as a user with the right access. Use the normal sign-in and form steps for pages
+that need a particular state. Cover each named route even when pages share a guide, and each
+guide selected by a route’s arguments. Show the actual page and check its Help before counting
+it. A redirect to a different page does not count.
+
+After collecting static assets, run the review in an isolated browser test database.
+
+```sh
+uv run --group e2e pytest -c e2e/pytest.ini e2e/test_accessibility*.py
+```
+
+The checks use Chromium’s accessibility tree, keyboard focus, form errors and reflow in both
+themes. Also follow the main tasks with the keyboard and inspect the names, roles and error
+descriptions exposed to assistive technology. Include client and staff accounts, review and
+release, and administration. Record what worked and where people need an alternative. Keep
+the [public statement](../website/accessibility.html) and shared Help aligned with the build
+actually checked. State which browsers, devices and assistive technologies were used. Checking
+the browser’s labels alone cannot verify speech output.
+
 ## 12. Visual language
 
 The palette is Chestnut: a pale oat shell, a warm off-white ground and chestnut brown for action

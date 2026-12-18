@@ -4,13 +4,21 @@
     "animal:detail"
   ],
   "title": "Animal",
-  "purpose": "See one animal: its number, organization, species, breed, sex, age, markings, identifiers and recorded changes.",
-  "summary": "One animal: its number, its client organization, its details and age, its identifiers and its recorded changes. Client services staff, Technologists and Laboratory supervisors change them from here.",
+  "purpose": "See the animal’s details, identifiers, accessions, released results and recorded changes.",
+  "summary": "Check the animal’s number, client organization, age, identifiers and recorded changes. Find its accessions and earlier results, or edit its details if your role allows it.",
   "tasks": [
     {
       "title": "Find an animal's identifiers",
       "steps": [
         "Read the [[Identifiers]] panel. Each row gives the value exactly as written, its scheme and whether it is active."
+      ]
+    },
+    {
+      "title": "Find earlier results for one line",
+      "steps": [
+        "In [[Accessions and earlier results]], choose the test and line under [[Component]]. Select [[Apply]].",
+        "Check the submitter and collection date. Select a report number to open its released copy.",
+        "Select [[Clear filters]] to see all the animal’s accessions again."
       ]
     },
     {
@@ -150,6 +158,35 @@
       ]
     },
     {
+      "title": "Accessions and earlier results",
+      "items": [
+        {
+          "label": "Accession and Status",
+          "description": "Open an accession by its number. Its receipt date and current status appear here. The list starts with the most recently received submission that names this individual animal. Another animal with the same name or a group does not count. The panel says when there are no accessions yet."
+        },
+        {
+          "label": "Submitter",
+          "description": "The organization and site that sent the work. Staff can see different submitters and submissions with no site here. Entry and review compare only submissions from the same organization and site."
+        },
+        {
+          "label": "Report and Released results",
+          "description": "Open the current report by its number. Each value gives the test and line codes, unit if any, specimen number, collection date and any deviation on receipt. Demonstration values are marked. Access to this history is recorded."
+        },
+        {
+          "label": "No eligible released values",
+          "description": "An accession can appear with no values. Only this laboratory’s accepted results on a current preliminary, final or amended report appear. Pending, cancelled and returned work, lines marked as not done and reports under amendment are left out."
+        },
+        {
+          "label": "Component and Apply",
+          "description": "Choose a test and line to see its released values across all pages. Apply starts again on the first page. All components includes accessions without released values. If a choice is no longer available, clear the filters or choose another line."
+        },
+        {
+          "label": "Clear filters and Rows per page",
+          "description": "Clear filters restores all accessions. Each page lists 25 accessions by default. Choose 25, 50 or 100 and select Show to return to the first page at that size."
+        }
+      ]
+    },
+    {
       "title": "History",
       "paragraphs": [
         "Recorded changes to the animal and to its identifiers, oldest first, each with the person, the time, the reason when one was given and, for a change to the animal, every changed field's value before and after. Entries are titled Animal recorded, Animal changed, Identifier added, Identifier deactivated or Identifier reactivated, with the scheme and value. A change to the owner's name shows Not shown and Changed: the name itself is never kept in the history.",
@@ -180,6 +217,12 @@
     "animals/vocabulary.py",
     "animals/permissions.py",
     "animals/templates/animals/animal_detail.html",
-    "external_ids/templates/external_ids/_identifiers_panel.html"
+    "external_ids/templates/external_ids/_identifiers_panel.html",
+    "reports/earlier.py",
+    "reports/panels.py",
+    "reports/forms.py",
+    "reports/templates/reports/_animal_panel.html",
+    "reports/templates/reports/_earlier_value.html",
+    "templates/includes/pagination.html"
   ]
 }

@@ -66,7 +66,7 @@
         },
         {
           "label": "More filters / Code system",
-          "description": "Opens the filter that is not shown next to the search. The code system is compared ignoring capitals; typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps, but any system can be typed. The panel opens by itself when a filter value is invalid."
+          "description": "Opens the additional filter. Typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps. You can also type any other system. Comparisons ignore capitalization. To change the selected system with the keyboard, focus the field and press Backspace to bring the name back into the text box. Then edit or clear it. The panel opens by itself when a filter value is invalid."
         },
         {
           "label": "Not yet mapped",
@@ -171,6 +171,7 @@
     "terminology/urls.py",
     "terminology/views.py",
     "terminology/forms.py",
+    "static/js/controls.js",
     "terminology/models.py",
     "terminology/services.py",
     "terminology/selectors.py",

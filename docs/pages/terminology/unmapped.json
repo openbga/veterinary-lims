@@ -43,7 +43,7 @@
         },
         {
           "label": "Code system",
-          "description": "Required. The code system to check, for example the one a message needs. Typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps; any system can be typed. Compared ignoring capitals."
+          "description": "Required. Enter the code system to check, such as the system a message needs. Typing suggests LOINC, SNOMED CT, UCUM and the systems already in the maps. You can also type any other system. Comparisons ignore capitalization. To change the selected system with the keyboard, focus the field and press Backspace to bring the name back into the text box. Then edit or clear it."
         },
         {
           "label": "Include retired records",
@@ -94,6 +94,7 @@
     "terminology/urls.py",
     "terminology/views.py",
     "terminology/forms.py",
+    "static/js/controls.js",
     "terminology/selectors.py",
     "terminology/local_codes.py",
     "terminology/permissions.py",

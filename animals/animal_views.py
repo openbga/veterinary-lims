@@ -20,6 +20,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
+from core.panels import page_panels
 from external_ids.views import identifier_panel
 
 from .forms import AnimalEditForm, AnimalFilter, AnimalForm, IdentifierForm, IdentifierStatusForm
@@ -275,6 +276,7 @@ def animal_detail(request, pk):
             "inactive_notice": INACTIVE_ANIMAL,
             "history": _animal_history(animal, identifiers),
             **identifier_panel(animal, roles),  # external_ids: identifiers of other systems
+            **page_panels("animals.animal", (request, animal), roles),
             **roles,
         }
     return render(request, "animals/animal_detail.html", context)

@@ -158,6 +158,7 @@ test is pending.
 | Feature | How it works |
 | --- | --- |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
+| Earlier results for an animal | Find the animal's accessions and filter released values by component. At entry and review, [compare up to three earlier results](workflows.md#compare-earlier-results) from this laboratory for the same submitter and site. Staff can include them in a report that has no additional recipients. |
 | Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while a test, specimen decision or identification is pending. Final release requires a decision on every specimen, review or cancellation of every order and no pending identification. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 | Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and authorized clients can still open earlier versions within their access. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
@@ -265,6 +266,7 @@ The lab can set a date for access to end.
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
+| Accessibility review | Browser checks cover every page with Help. The [accessibility statement](https://openbga.github.io/veterinary-lims/accessibility.html) lists the keyboard journeys, the labels inspected and the limits of the review. |
 | Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test, and pushes to `develop` the same test with the demonstration reset before the public demo deploys. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
 
 ## Next
@@ -338,12 +340,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Port from:** OpenBGA QM LIMS `catalog/evidence.py`.
 - **Leaves out:** validation studies and their statistics.
 
-### Earlier results for an animal
-
-- **Delivers:** an animal's accessions and earlier results of the same component, shown at entry,
-  review and on the animal's page. The last values can optionally print in the report.
-- **Depends on:** Release preliminary and final reports.
-- **Leaves out:** charts; results from other laboratories.
 
 ### Delimited file channel from the Interface Engine
 
@@ -351,16 +347,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   results as a delimited file that the result file import reads with a saved mapping.
 - **Depends on:** Result file import with saved mappings.
 - **Leaves out:** a listener for instrument protocols inside the LIMS.
-
-### Accessibility conformance review
-
-- **Delivers:** automated accessibility checks in the browser journeys of every page, a manual check
-  of keyboard use and screen reader labels on the main journeys, and a public statement of what was
-  checked and what is known not to work.
-- **Basis:** 28 CFR §35.200 (WCAG 2.1 Level AA for web content of state and local governments, from
-  April 26, 2027 or April 26, 2028 by population).
-- **Depends on:** Submission requests from the portal.
-- **Leaves out:** a conformance claim without an outside audit.
 
 ### NAHLN results message
 
@@ -551,7 +537,6 @@ the rules, accreditation and contracts that apply to it.
 | [UMLS Metathesaurus licence, Appendix 2: SNOMED CT Affiliate License](https://www.nlm.nih.gov/research/umls/knowledge_sources/metathesaurus/release/license_agreement_snomed.html) | 2026-12-08 | 2.1.3 and 8.3: distribution in a licensee's products only under sub-licence, with notices and the release; 2.2.5: messages may carry SNOMED CT identifiers and descriptions. The product ships none; the laboratory enters codes under its own licence |
 | [Veterinary Terminology Services](https://vtsl.vetmed.vt.edu/) (NAHLN value sets, veterinary extension of SNOMED CT) | 2026-12-08 | A copyright notice and no licence or terms of use for the value sets. The product ships none |
 | [LOINC licence](https://loinc.org/kb/license/) | Not read | The page refused automated reading (HTTP 403) on 2026-12-08. The product ships no LOINC content, so nothing rests on it |
-| [28 CFR §35.200](https://www.law.cornell.edu/cfr/text/28/35.200), web and mobile accessibility of state and local governments | 2026-12-08 | WCAG 2.1 Level AA; from April 26, 2027 for public entities of 50,000 people or more and April 26, 2028 for smaller ones and special districts. Cornell LII's copy |
 | [45 CFR §160.103](https://www.law.cornell.edu/cfr/text/45/160.103), definitions (HIPAA) | 2026-12-08 | "Individual means the person who is the subject of protected health information." Cornell LII's copy |
 | [Ethnologue 200](https://www.ethnologue.com/insights/ethnologue200/), 2026 edition | 2026-12-13 | Languages ranked by total speakers. The ten planned are its first ten |
 | Published submission forms, user guides and fee lists of United States veterinary diagnostic laboratories | 2026-12-08 | Read for the fields a submission carries, receipt and rejection practice, report kinds and fees. Not named here, since this page describes no particular laboratory; the maintainers' research notes list them |
