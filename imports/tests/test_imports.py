@@ -12,7 +12,7 @@ from authorizations.permissions import NOT_AUTHORIZED
 from authorizations.services import withdraw
 from authorizations.tests.helpers import authorize
 from core.models import AuditEvent
-from imports import reading
+from imports import reading, services
 from imports.models import (
     DecimalMark,
     FileKind,
@@ -37,6 +37,7 @@ from imports.services import (
 from results.models import Result
 from results.tests.conftest import enter
 from runs.models import Layout
+from runs.selectors import places
 
 from .conftest import csv_bytes, imported, lines_of, mapping_for, new_run, workbook
 
@@ -386,6 +387,39 @@ def test_an_order_needs_the_entrant_personal_authorization(
         )
     assert stale.value.messages == [STALE]
     assert not Result.objects.exists() and not ResultFile.objects.exists()
+
+
+def test_an_authorization_withdrawn_before_the_save_refuses_the_order_rows(
+    sup, make_user, order, plate_run, panel, monkeypatch
+):
+    """The order's check passed, then save_results finds no grant (withdrawn in between)."""
+    mapping_for(sup, panel)
+    newcomer = make_user("newcomer", "technologist")
+    monkeypatch.setattr(services, "evidence", lambda *args: {"authorization": 0})
+    data = csv_bytes(HEADER, ("A1", "31.5", "5.25", "", ""))
+    outcome = preview(actor=newcomer, run_id=plate_run.pk, data=data, name="plate.csv")
+    assert [row.refusal for row in outcome.rows] == [[NOT_AUTHORIZED], [NOT_AUTHORIZED]]
+    assert not outcome.token and not Result.objects.exists()
+
+
+def test_each_choice_list_is_read_once_whatever_the_rows(
+    sup, tech, more_orders, panel, monkeypatch
+):
+    more_orders(4)
+    run = new_run(tech, panel, layout=Layout.PLATE_96)
+    wells = [place.place for place in places(run) if place.order]
+    assert len(wells) >= 4
+    mapping_for(sup, panel)
+    calls = []
+    offered = services.offered_choice_values
+    monkeypatch.setattr(
+        services, "offered_choice_values", lambda pk: calls.append(pk) or offered(pk)
+    )
+    data = csv_bytes(HEADER, *((well, "", "", "negative", "") for well in wells))
+    outcome = preview(actor=tech, run_id=run.pk, data=data, name="plate.csv")
+    assert [row.sets for row in outcome.rows] == [True] * len(wells)
+    # Once while reading the rows and once for the claim the preview binds, not once per row.
+    assert len(calls) == 2 and len(set(calls)) == 1
 
 
 def test_the_import_is_refused_when_anything_changed_since_the_preview(

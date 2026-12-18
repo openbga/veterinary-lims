@@ -441,10 +441,11 @@ def _plan(run, mapping, table, current):
                     f"No line of the mapping is named “{name}”." if name else "No line is named."
                 )
                 continue
-            revision = components.setdefault(
-                order.test_revision_id,
-                {c.component_id: c for c in revision_components(order.test_revision)},
-            )
+            if order.test_revision_id not in components:
+                components[order.test_revision_id] = {
+                    c.component_id: c for c in revision_components(order.test_revision)
+                }
+            revision = components[order.test_revision_id]
             component = revision.get(line.component_id)
             if component is None or not enterable(component):
                 row.refusal.append("The test revision ordered has no such line to enter.")
@@ -477,10 +478,11 @@ def _plan(run, mapping, table, current):
                 if problem:
                     row.refusal.append(problem)
             elif component.kind == ResultKind.CHOICE:
-                choices = offered.setdefault(
-                    component.choice_list_id,
-                    list(offered_choice_values(component.choice_list_id)),
-                )
+                if component.choice_list_id not in offered:  # one query per list, not per row
+                    offered[component.choice_list_id] = list(
+                        offered_choice_values(component.choice_list_id)
+                    )
+                choices = offered[component.choice_list_id]
                 row.value = _choice(text, choices)
                 if row.value is None:
                     row.refusal.append(f"“{text}” is not a choice of {component.name}.")
@@ -560,45 +562,65 @@ def _save(current, run, rows, shown):
     for accession, pk in sorted(groups):
         order = next(iter(groups[accession, pk].values()))[0].order
         if evidence(current, order, "entry") is None:
-            # save_results would refuse the order: say so on its rows and import the others.
-            for pending in groups[accession, pk].values():
-                for row in pending:
-                    row.refusal.append(NOT_AUTHORIZED)
+            _not_authorized(groups[accession, pk])
             continue
-        revision = None
-        for left, pending in sorted(groups[accession, pk].items()):
-            reason = AGAIN.format(run=run.number, left=", ".join(left)) if left else ""
-            while pending:
-                order = pending[0].order
-                try:
-                    saved = save_results(
-                        actor=current,
-                        order_id=pk,
-                        expected_revision=order.revision if revision is None else revision,
-                        lines={
-                            row.component.component_id: Line(value=row.value) for row in pending
-                        },
-                        shown=shown,
-                        reason=reason,
-                    )
-                except ValidationError as exc:
-                    problems = _messages(exc)
-                    refused = []
+        try:
+            # One savepoint per order: an authorization withdrawn meanwhile (save_results checks
+            # it again) refuses this order's rows, keeps none of its values and imports the others.
+            with transaction.atomic():
+                saved = _save_order(current, run, groups[accession, pk], shown)
+        except PermissionDenied:
+            _not_authorized(groups[accession, pk])
+        else:
+            if saved:
+                done[pk] = saved
+    return done
+
+
+def _not_authorized(by_left):
+    """save_results refuses the order: say so on each of its rows not refused already."""
+    for pending in by_left.values():
+        for row in pending:
+            if not row.refusal:
+                row.refusal.append(NOT_AUTHORIZED)
+
+
+def _save_order(current, run, by_left, shown):
+    """Save one order's rows, grouped by the runs they were left on. Returns {component id:
+    the Result saved}."""
+    done = {}
+    revision = None
+    for left, pending in sorted(by_left.items()):
+        reason = AGAIN.format(run=run.number, left=", ".join(left)) if left else ""
+        while pending:
+            order = pending[0].order
+            try:
+                saved = save_results(
+                    actor=current,
+                    order_id=order.pk,
+                    expected_revision=order.revision if revision is None else revision,
+                    lines={row.component.component_id: Line(value=row.value) for row in pending},
+                    shown=shown,
+                    reason=reason,
+                )
+            except ValidationError as exc:
+                problems = _messages(exc)
+                refused = []
+                for row in pending:
+                    messages = problems.get(f"line-{row.component.component_id}")
+                    if messages:
+                        row.refusal.extend(messages)
+                        refused.append(row)
+                if not refused:  # nothing names a line: the whole group is refused
+                    general = [m for messages in problems.values() for m in messages]
                     for row in pending:
-                        messages = problems.get(f"line-{row.component.component_id}")
-                        if messages:
-                            row.refusal.extend(messages)
-                            refused.append(row)
-                    if not refused:  # nothing names a line: the whole group is refused
-                        general = [m for messages in problems.values() for m in messages]
-                        for row in pending:
-                            row.refusal.extend(general)
-                        refused = pending
-                    pending = [row for row in pending if row not in refused]
-                else:
-                    revision = saved.order.revision
-                    done.setdefault(pk, {}).update({r.component_id: r for r in saved.results})
-                    break
+                        row.refusal.extend(general)
+                    refused = pending
+                pending = [row for row in pending if row not in refused]
+            else:
+                revision = saved.order.revision
+                done.update({r.component_id: r for r in saved.results})
+                break
     return done
 
 
