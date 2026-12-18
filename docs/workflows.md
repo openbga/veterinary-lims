@@ -891,7 +891,8 @@ Past decisions keep the evidence under which they were made.
 ## Enter results
 
 Technologists, pathologists, laboratory supervisors and administrators need a current entry
-grant for the order, including for comments, corrections and completion.
+grant for the order, including for comments, corrections, images and files, a necropsy case's
+summary and completion.
 
 1. Under **Accessioning**, open **Result entry** and choose the section, or open the accession and
    use its **Results** panel. A section's list shows its open orders, STAT first and then the oldest
@@ -1015,7 +1016,8 @@ requires an amendment, a reason and a new sign-out, even if only an internal des
    Select **Add file**, then check the preview. A new demonstration's **DEMO-NARR** order
    shows one diagram chosen for the report and one kept for staff.
 3. Before review, use **Edit image** to change the caption or choice with a reason.
-   A supervisor or administrator can **Withdraw file** with a reason. Staff can download
+   A supervisor or administrator can **Withdraw file** with a reason. Adding, editing and
+   withdrawing each need the person's current entry grant for the order. Staff can download
    current originals. Withdrawn originals are available only to supervisors and administrators.
 4. An independent reviewer checks **Images for the report** before accepting the order or
    signing out. Anyone who added, changed or withdrew an image on that order cannot review
@@ -1044,8 +1046,10 @@ name changes. This is a local convention. It does not turn other orders into cas
    and release results** checks the findings and chooses **Sign out and approve** with their
    password.
    A releaser can now issue a preliminary report while the summary is pending.
-4. A result entrant chooses **Record summary**. Once the findings and linked results have
-   independent approval, a pathologist with the review capability chooses **Sign case summary**,
+4. A result entrant with a current entry grant for the case's order chooses
+   **Record summary**. Once the findings and linked results have independent approval, a
+   pathologist with the review capability and a current review grant for that order chooses
+   **Sign case summary**,
    checks the summary and results together and enters their password, and a code when their
    account has an authenticator app. Anyone who wrote or changed the summary, a covered result
    or an image on a covered order cannot sign, so a laboratory with one pathologist needs a
@@ -1129,7 +1133,8 @@ role reads them and downloads the run sheet.
    or the instrument's software.
 5. Under **Enter results**, choose a line of the test and type each value in its well or position.
    **Save results** saves every value together through normal result entry, or none if one is
-   refused. Change a saved value, record a line not done and mark the order complete on the order
+   refused. Without a current entry grant for the line's orders, the run opens instead and says
+   why. Change a saved value, record a line not done and mark the order complete on the order
    itself.
 
 To take an order or a control off a run, choose **Remove** on its row and give the reason. The run

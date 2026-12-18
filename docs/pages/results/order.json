@@ -237,7 +237,7 @@
       "items": [
         {
           "label": "Add file",
-          "description": "Technologists, pathologists, supervisors and administrators can attach one inspected file at a time before review. Up to 20 current files per order. A change on a complete or reopened order needs a reason."
+          "description": "Technologists, pathologists, supervisors and administrators with a current entry grant can attach one inspected file at a time before review. Up to 20 current files per order. A change on a complete or reopened order needs a reason."
         },
         {
           "label": "Print in report",
@@ -249,11 +249,11 @@
         },
         {
           "label": "Edit image",
-          "description": "Change the caption or print choice with a reason. Earlier wording, choices and authors stay in History. Images and other files are locked after review or cancellation. To correct a released image, ask a supervisor to open an amendment on this order."
+          "description": "Change the caption or print choice with a reason. Shown to those authorized to enter results on this order. Earlier wording, choices and authors stay in History. Images and other files are locked after review or cancellation. To correct a released image, ask a supervisor to open an amendment on this order."
         },
         {
           "label": "Withdraw file",
-          "description": "Supervisors and administrators can withdraw a file with a reason. The image leaves the report selection and preview. Only these roles can download a withdrawn original. Earlier reports stay unchanged."
+          "description": "Supervisors and administrators with a current entry grant for this order can withdraw a file with a reason. The image leaves the report selection and preview. Only these roles can download a withdrawn original. Earlier reports stay unchanged."
         }
       ]
     },
@@ -267,7 +267,7 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "Every staff role reads this page. Technologists, pathologists, supervisors and administrators need a current entry grant for values, comments and completion. Official tests also require current certification for both entry and review. Portal accounts and accounts without a laboratory role are refused."
+        "Every staff role reads this page. Technologists, pathologists, supervisors and administrators need a current entry grant for values, comments, images and files, and completion. Official tests also require current certification for both entry and review. Portal accounts and accounts without a laboratory role are refused."
       ]
     },
     {

@@ -18,6 +18,11 @@ from .models import Action, Authorization
 MANAGERS = ("supervisor",)
 ENTRY_ROLES = ("technologist", "pathologist", "supervisor")
 REVIEW_CAPABILITY = "review_results"
+# What a service refuses with, and what a page says before it offers a form that would be refused.
+NOT_AUTHORIZED = (
+    "This order needs a current personal authorization for the action and, "
+    "for an official test, your current certification for that test."
+)
 
 
 def require_manager(user):
@@ -104,8 +109,5 @@ def evidence(user, order, action):
 def require_evidence(user, order, action):
     found = evidence(user, order, action)
     if found is None:
-        raise PermissionDenied(
-            "This order needs a current personal authorization for the action and, "
-            "for an official test, your current certification for that test."
-        )
+        raise PermissionDenied(NOT_AUTHORIZED)
     return found

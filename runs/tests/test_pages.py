@@ -6,10 +6,13 @@ import io
 import pytest
 from django.urls import reverse
 
+from authorizations.services import withdraw
+from authorizations.tests.helpers import authorize
 from catalog.revisions import revision_components
 from core.models import AccessRecord
 from results.models import Result
 from results.tests.test_calculations import calculated  # noqa: F401  the fixture
+from runs import views
 from runs.models import Layout, Position, Run
 
 from .conftest import add_ctrl, new_run
@@ -122,6 +125,34 @@ def test_results_are_entered_down_the_run(client, tech, order, more_orders, pane
     again = client.post(url, {"shown": token, names[0]: "1.0"})
     assert again.status_code == 200
     assert Result.objects.filter(component_id=alb.component_id).count() == 2
+
+
+def test_a_column_is_not_drawn_without_an_entry_authorization(
+    client, monkeypatch, make_user, sup, tech, order, panel, clinpath
+):
+    run = new_run(tech, panel)
+    bench = make_user("bench", "technologist")  # the role, and no personal grant
+    client.force_login(bench)
+    alb = line(order, "ALB")
+    url = reverse("runs:enter", args=[run.pk, order.test_revision_id, alb.component_id])
+    detail = reverse("runs:detail", args=[run.pk])
+    # Nobody types into a column whose save would be refused: the run says why.
+    refused = client.get(url, follow=True)
+    assert refused.redirect_chain == [(detail, 302)]
+    assert views.NOT_AUTHORIZED in refused.content.decode()
+    held = authorize(sup, bench, clinpath)
+    form = client.get(url).context["form"]
+    typed = {"shown": form.initial["shown"], list(form.names)[0]: "31.5"}
+    # The grant ends while the page is open: the run says so, not a bare refusal.
+    withdraw(actor=sup, authorization=held, reason="Assignment ended")
+    late = client.post(url, typed, follow=True)
+    assert late.redirect_chain == [(detail, 302)]
+    assert views.NOT_AUTHORIZED in late.content.decode()
+    # Result entry decides again under the order's lock, whatever the page let through.
+    with monkeypatch.context() as patch:
+        patch.setattr(views, "evidence", lambda *args: {})
+        assert client.post(url, typed).status_code == 403
+    assert not Result.objects.exists()
 
 
 def test_the_run_sheet_downloads_as_csv_and_pdf(client, make_user, tech, order, panel):

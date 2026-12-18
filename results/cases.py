@@ -2,6 +2,9 @@
 
 All writers of section orders take the same accession lock. Leave password checks outside
 this transaction, so a refused sign-out still counts toward the account's attempt limit.
+Recording the summary needs the person's entry authorization for the case's order and
+signing it their review authorization, read under the order's lock and kept in the audit
+event. The first findings are saved through result entry, which checks the same.
 """
 
 import datetime
@@ -14,6 +17,7 @@ from accessions.days import laboratory_date, laboratory_today
 from accessions.order_models import OrderedTest
 from accounts.acting import holding
 from accounts.models import User
+from authorizations.permissions import require_evidence
 from catalog.revisions import revision_components
 from core import signoffs
 from core.audit import record_event
@@ -143,6 +147,7 @@ def save_summary(*, actor, order_id, shown, text, reason=""):
     with holding(actor) as current:
         _check(current)
         page = _locked(order_id)
+        authorization = require_evidence(current, page.order, "entry")
         _compare(shown, page.claim(current, "summary"))
         if page.locked:
             raise ValidationError(LOCKED)
@@ -153,7 +158,9 @@ def save_summary(*, actor, order_id, shown, text, reason=""):
         entry = CaseSummary.objects.create(
             case=page.case, recorded_by=current, text=text, **_revision(page.summary, reason)
         )
-        _audit(current, entry, "casesummary.recorded", page.case, number=entry.number)
+        _audit(
+            current, entry, "casesummary.recorded", page.case, number=entry.number, **authorization
+        )
         return entry
 
 
@@ -166,6 +173,7 @@ def sign_summary(*, actor, order_id, signing_request):
         _check(current, signing=True)
         signout.hold_signer(current)
         page = _locked(order_id)
+        authorization = require_evidence(current, page.order, "review")
         if message := page.refusal(current):
             raise ValidationError(message)
         signout.verify(current=current, order=page.order, checked=checked)
@@ -186,5 +194,6 @@ def sign_summary(*, actor, order_id, signing_request):
             page.case,
             summary=page.summary.pk,
             sign_off=signature.pk,
+            **authorization,
         )
         return approval

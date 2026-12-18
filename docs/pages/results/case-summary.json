@@ -26,7 +26,8 @@
   "good_to_know": [
     "Anyone who entered or changed the summary cannot sign it.",
     "A supervisor must select a released summary in an amendment before its wording can change.",
-    "The new wording needs a fresh signature. A correction leaves earlier reports intact."
+    "The new wording needs a fresh signature. A correction leaves earlier reports intact.",
+    "You need a current entry grant for the case's order. Without it, this page returns to the case and says why."
   ],
   "sections": [
     {
@@ -53,8 +54,8 @@
     {
       "title": "Access and changes",
       "paragraphs": [
-        "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
-        "An independent pathologist with Can review and release results can sign. Administrators also need that capability. An author of any covered result, image or summary revision cannot sign.",
+        "Technologists, pathologists, supervisors and administrators need a current entry grant for the case's test or its section when ordered to record the summary. An official order also requires current proficiency certification for this person and test. Without them, this page returns to the case with the reason, and a save says why and keeps your wording. Every staff role can read the case. Portal accounts can see only released report content within their access.",
+        "An independent pathologist with Can review and release results and a current review grant for the case's test or its section when ordered can sign. Administrators also need that capability and grant. An author of any covered result, image or summary revision cannot sign.",
         "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
       ]
     }
@@ -71,6 +72,7 @@
     "results/templates/results/case_form.html",
     "results/templates/results/_case_sections.html",
     "reports/case_records.py",
-    "reports/tests/test_necropsy_cases.py"
+    "reports/tests/test_necropsy_cases.py",
+    "authorizations/permissions.py"
   ]
 }

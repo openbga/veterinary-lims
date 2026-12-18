@@ -64,15 +64,15 @@
         },
         {
           "label": "Review results",
-          "description": "The independent reviewer checks the order. Gross findings need pathologist sign-out before release."
+          "description": "Shown to an independent reviewer with a current review grant for the order. Gross findings need pathologist sign-out before release."
         },
         {
           "label": "Record summary",
-          "description": "Save a draft or give a reason for a change. To change released wording, ask a supervisor to select the summary in an amendment."
+          "description": "Save a draft or give a reason for a change. You need a current entry grant for the case's order: without it, the summary page returns here with the reason. To change released wording, ask a supervisor to select the summary in an amendment."
         },
         {
           "label": "Sign case summary",
-          "description": "Available to an independent signer once the current findings and linked orders have approval. A changed approval needs another signature."
+          "description": "Available to an independent signer with a current review grant for the case's order once the current findings and linked orders have approval. Otherwise the button is disabled with the reason beside it. A changed approval needs another signature."
         },
         {
           "label": "Record disposition",
@@ -111,8 +111,8 @@
     {
       "title": "Access and changes",
       "paragraphs": [
-        "Technologists, pathologists, supervisors and administrators can record entries. Every staff role can read the case. Portal accounts can see only released report content within their access.",
-        "An independent pathologist with Can review and release results can sign. Administrators also need that capability. An author of any covered result, image or summary revision cannot sign.",
+        "Technologists, pathologists, supervisors and administrators with a current entry grant for the case's test or its section when ordered can record findings and the summary. The disposition needs the role only. Every staff role can read the case. Portal accounts can see only released report content within their access.",
+        "An independent pathologist with Can review and release results and a current review grant for the case's test or its section when ordered can sign. Administrators also need that capability and grant. An author of any covered result, image or summary revision cannot sign.",
         "A cancelled case is closed to changes except its disposition, which staff can still record. If the record changed while you were working, compare your entry with the current details before saving again."
       ]
     }
@@ -133,6 +133,7 @@
     "results/pathology_views.py",
     "results/templates/results/_assignment.html",
     "results/pathology_assignments.py",
-    "results/pathology_selectors.py"
+    "results/pathology_selectors.py",
+    "authorizations/permissions.py"
   ]
 }

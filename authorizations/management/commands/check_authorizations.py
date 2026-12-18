@@ -10,8 +10,9 @@ from authorizations.models import Action
 from authorizations.permissions import current, with_prerequisites
 from catalog.models import Test
 from core.concurrency import one_reading
-from results.models import ResultRevision
-from results.selectors import entry_progress
+from results import signout
+from results.pathology_selectors import eligible_pathologists
+from results.selectors import authors_by_order, entry_progress
 
 
 def _staff():
@@ -28,7 +29,8 @@ def _staff():
     return rights
 
 
-def _gaps(rights, revision, *, authors=(), complete=False, ready=False):
+def _gaps(rights, revision, *, authors=(), complete=False, ready=False, signers=None):
+    """`signers`: the Pathologist members, for work only they sign out (results.signout)."""
     if revision is None:
         return "missing catalog revision"
     test = (revision.test_id, None)
@@ -39,6 +41,8 @@ def _gaps(rights, revision, *, authors=(), complete=False, ready=False):
         entrants &= rights[test, Action.CERTIFICATION]
         reviewers &= rights[test, Action.CERTIFICATION]
     reviewers.difference_update(authors)
+    if signers is not None:
+        reviewers &= signers
     if not complete and not entrants:
         return "missing entry coverage"
     # Completion requires entry authority, but completing existing lines does not make
@@ -56,27 +60,26 @@ def coverage():
     orders = entry_progress(
         OrderedTest.objects.exclude(status__in=(OrderStatus.CANCELLED, OrderStatus.REVIEWED))
         .exclude(accession__status=Status.CANCELLED)
-        .select_related("test_revision")
+        .select_related("test_revision", "necropsy_case")
     )
-    authors = defaultdict(set)
-    for order_id, user_id in (
-        ResultRevision.objects.filter(result__order__in=orders)
-        .order_by()
-        .values_list("result__order_id", "changed_by_id")
-        .distinct()
-    ):
-        authors[order_id].add(user_id)
+    # A narrative order or a necropsy case is accepted by sign-out, which takes a Pathologist.
+    signers = set(eligible_pathologists().values_list("pk", flat=True))
+    # Whoever entered or changed a value or an image of an order cannot review it.
+    authors = authors_by_order(orders)
     missing = Counter()
     for test in tests:
-        if gap := _gaps(rights, test.current_revision):
+        revision = test.current_revision
+        pathology = revision is not None and signout.narrative(revision)
+        if gap := _gaps(rights, revision, signers=signers if pathology else None):
             missing[test.code, gap] += 1
     for order in orders:
         gap = _gaps(
             rights,
             order.test_revision,
-            authors=authors[order.pk],
+            authors=authors.get(order.pk, ()),
             complete=order.status == OrderStatus.COMPLETE,
             ready=order.is_ready,
+            signers=signers if signout.required(order) else None,
         )
         if gap:
             missing[order.test_code, f"outstanding order with {gap}"] += 1
