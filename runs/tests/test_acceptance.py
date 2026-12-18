@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from accessions.order_models import OrderedTest, OrderStatus
 from core.models import AuditEvent
+from results import sources
 from results.models import Result
 from results.review_selectors import review_queue
 from results.tests.conftest import FULL_PANEL, complete, enter, review
@@ -256,7 +257,7 @@ def test_rejecting_takes_the_orders_off_to_be_entered_again(
     lines = {pk: set(found) for pk, found in evidence.reentry([order.pk, waiting.pk]).items()}
     numeric = {line_id(panel, code) for code in FULL_PANEL}
     assert lines == {order.pk: numeric, waiting.pk: {line_id(panel, "ALB")}}
-    with pytest.raises(ValidationError, match="rejected"):
+    with pytest.raises(ValidationError, match="taken off a run that was not accepted"):
         complete(tech, order)
     # Both orders are free for a new run; once it is accepted and the lines entered again, the
     # order is complete and reviewed as before.
@@ -385,7 +386,6 @@ def test_a_referred_order_on_a_run_still_waits_for_its_acceptance(tech, order, p
     from dataclasses import dataclass
 
     from accessions.registry import Registry
-    from results import sources
 
     @dataclass
     class Outside:
@@ -417,3 +417,54 @@ def test_rejecting_records_an_event_on_each_order_taken_off(tech, second, order,
         "Control failed.",
         run.number,
     )
+
+
+def test_earlier_results_query_runs_with_the_runs_provider(tech, order, panel):
+    """reports.earlier puts every provider's names() in Exists, so a run's must be a query."""
+    from reports import earlier
+
+    new_run(tech, panel)
+    enter(tech, order, {"ALB": "31.5"})
+    assert list(evidence.names([1])) == []
+    assert "runs" in dict(sources.PROVIDERS.items())
+    assert list(earlier.eligible()) == []
+
+
+def test_an_order_removed_before_the_decision_has_its_results_entered_again(
+    tech, second, reviewer, order, panel
+):
+    """Taking an order off an undecided run does not let its results skip the acceptance."""
+    run = new_run(tech, panel)
+    enter(tech, order, {"ALB": "31.5"})
+    take_off(tech, run, Position.objects.get(run=run, order=order))
+    assert evidence.reentry([order.pk]) == {order.pk: frozenset({line_id(panel, "ALB")})}
+    found = sources.source_of(OrderedTest.objects.get(pk=order.pk))
+    assert found.recheck == {line_id(panel, "ALB")} and found.record["left"] == [run.number]
+    assert OrderedTest.objects.filter(pk=order.pk).filter(evidence.needs_recheck()).exists()
+    enter(tech, order, {"ALB": "31.5"}, reason="Entered again off the run.")
+    assert evidence.reentry([order.pk]) == {}
+    # A value saved on the order before it went on the run is not the run's.
+    later = new_run(tech, panel)
+    take_off(tech, later, Position.objects.get(run=later, order=order))
+    assert evidence.reentry([order.pk]) == {}
+
+
+def test_a_new_run_is_accepted_only_once_the_lines_are_entered_again(
+    tech, second, order, panel, complete_order_of, value
+):
+    first = new_run(tech, panel)
+    complete_order_of(order)
+    decide(second, first, Decision.REJECTED, reason="Control failed.")
+    again = new_run(tech, panel)
+    # Every line still has its value from the rejected run, so none is empty.
+    assert acceptance.refusal(Run.objects.get(pk=again.pk)) == acceptance.REENTRY_OPEN
+    with pytest.raises(ValidationError, match="enter again"):
+        decide(second, again, Decision.ACCEPTED)
+    enter(
+        tech,
+        order,
+        dict(FULL_PANEL, HW=value("NEG").pk),
+        reason=f"Entered again on run {again.number}.",
+    )
+    decide(second, again, Decision.ACCEPTED)
+    assert Run.objects.get(pk=again.pk).decision == Decision.ACCEPTED

@@ -31,6 +31,7 @@ from results.models import Result
 from results.selectors import entry_progress
 from results.services import _move_status
 
+from .evidence import reentry
 from .materials import number, numeric_lines, ranges_of
 from .models import REASON_MAX, ControlReading, Decision, Outcome, Position, judge
 from .services import _bump, _held, _locked_run, _text
@@ -42,6 +43,10 @@ CONTROL_OUTSIDE = "A control value is outside its range. Reject the run, or corr
 ORDERS_OPEN = (
     "An order on this run has a line without a result. Enter it, say why it was not done or take "
     "the order off the run before accepting."
+)
+REENTRY_OPEN = (
+    "An order on this run has results to enter again from a run it was taken off without "
+    "acceptance. Enter them on this run, or take the order off the run, before accepting."
 )
 REVIEWED_ON_RUN = (
     "An order on this run is reviewed already. Its results change only through an amendment."
@@ -76,7 +81,8 @@ def current_readings(position_ids):
 def refusal(run, rows=None, readings=None, ranges=None):
     """Why `run` cannot be accepted as it stands, or None: decided the same way under lock and in
     the page's reading. Only ranges of the test's active numeric lines count; every open order on
-    the run has each of its lines entered, so the acceptance covers all of its results."""
+    the run has each of its lines entered, none still to enter again after a run that was not
+    accepted, so the acceptance covers all of its results."""
     rows = controls(run) if rows is None else rows
     readings = current_readings([row.pk for row in rows]) if readings is None else readings
     ranges = ranges_of({row.material_id for row in rows}) if ranges is None else ranges
@@ -103,6 +109,8 @@ def refusal(run, rows=None, readings=None, ranges=None):
     )
     if any(order.entered_count < order.line_count for order in open_orders):
         return ORDERS_OPEN
+    if reentry([order.pk for order in open_orders]):
+        return REENTRY_OPEN
     return None
 
 

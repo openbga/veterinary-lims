@@ -1077,7 +1077,8 @@ role reads them and downloads the run sheet.
 
 To take an order or a control off a run, choose **Remove** on its row and give the reason. The run
 keeps the position with who removed it, when and why; the order keeps its results and can go on
-another run. A run's test, day, instrument, operator and layout never change: set up another run
+another run. Once runs are accepted (below), results saved while the order was on the run are
+entered again before it is marked complete or reviewed, as after a rejection. A run's test, day, instrument, operator and layout never change: set up another run
 if one is wrong. If someone changes the run while a form is open, nothing is saved.
 
 ## Accept or reject a run
@@ -1098,10 +1099,12 @@ pathologists and laboratory supervisors record control values and decide runs.
    their review is refused.
 4. To reject, give the reason. Every order comes off the run with that reason, and a complete order
    goes back in progress. Set up a new run: it gathers them again, and its **Enter results** column
-   offers each value saved on the rejected run to type again, recording why. The order is marked
-   complete and reviewed once its values are entered again and the new run is accepted.
+   offers each value saved on the rejected run to type again, recording why. The new run is accepted
+   only once those values are entered again, and the order is then marked complete and reviewed.
+   An order removed from a run before its decision is treated the same way.
 
-A decided run no longer changes. The demonstration has an invented chemistry control material and a
+A decided run no longer changes, and an order on an accepted run stays on it: to repeat a result
+after a review returns the order, change it on the order itself. The demonstration has an invented chemistry control material and a
 chemistry run operated by the demonstration supervisor, waiting for acceptance.
 
 ## Record a call

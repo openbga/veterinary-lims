@@ -274,3 +274,41 @@ def test_control_values_and_the_decision_through_the_forms(
     ]
     listed = client.get(reverse("runs:list"), {"decision": "accepted"})
     assert [row.pk for row in listed.context["page_obj"]] == [run.pk]
+
+
+def test_refused_roles_and_the_operator_cannot_record_controls_or_decide(
+    client, make_user, tech, second, order, panel, material
+):
+    from runs.models import ControlReading, Decision
+
+    from .conftest import add_material, decide, line_id
+
+    run = new_run(tech, panel, gather=False)
+    control = add_material(tech, run, material)
+    name = f"value_{control.pk}_{line_id(panel, 'ALB')}"
+    controls = reverse("runs:record-controls", args=[run.pk])
+    decision = reverse("runs:decide", args=[run.pk])
+    revision = Run.objects.get(pk=run.pk).revision
+    for role in ("client_services", "billing"):
+        client.force_login(make_user(f"refused-{role}", role))
+        assert client.get(controls).status_code == 403
+        assert client.post(controls, {"expected_revision": revision, name: "31"}).status_code == 403
+        assert client.get(decision).status_code == 403
+        posted = client.post(decision, {"expected_revision": revision, "decision": "accepted"})
+        assert posted.status_code == 403
+    assert not ControlReading.objects.exists()
+    # The operator's own POST is turned away as well as the page.
+    client.force_login(tech)
+    glu = f"value_{control.pk}_{line_id(panel, 'GLU')}"
+    saved = client.post(controls, {"expected_revision": revision, name: "31.2", glu: "5"})
+    assert saved.status_code == 302 and ControlReading.objects.count() == 2
+    revision = Run.objects.get(pk=run.pk).revision
+    posted = client.post(decision, {"expected_revision": revision, "decision": "accepted"})
+    assert posted.status_code == 302
+    assert Run.objects.get(pk=run.pk).decision == ""
+    # A refused account learns nothing of a decided run's column.
+    decide(second, run, Decision.ACCEPTED)
+    client.force_login(make_user("desk-decided", "client_services"))
+    alb = line(order, "ALB")
+    url = reverse("runs:enter", args=[run.pk, order.test_revision_id, alb.component_id])
+    assert client.get(url).status_code == 403

@@ -334,6 +334,8 @@ def _column_page(request, pk, revision, component):
 @login_required
 @require_http_methods(["GET", "POST"])
 def enter(request, pk, revision, component):
+    # The role first, so a refused account learns nothing of the run.
+    require_entrant(request.user)
     back = reverse("runs:detail", args=[pk])
     if Run.objects.filter(pk=_id(pk)).exclude(decision="").exists():
         messages.error(request, services.DECIDED)

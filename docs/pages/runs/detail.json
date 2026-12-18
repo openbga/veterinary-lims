@@ -164,7 +164,7 @@
     {
       "title": "Enter results",
       "paragraphs": [
-        "Lists each line of the test typed by hand (a number, a choice or text) that still has an empty cell on an open order of the run, or a value to enter again after a rejected run, with its test revision and the number of cells. Enter results opens the entry grid for that line. Orders placed on different test revisions get a line each. Lines a formula works out update when their inputs are saved. Cultures, susceptibilities and narrative results are entered on each order. Not shown once the run is decided."
+        "Lists each line of the test typed by hand (a number, a choice or text) that still has an empty cell on an open order of the run, or a value to enter again after a run that was not accepted, with its test revision and the number of cells. Enter results opens the entry grid for that line. Orders placed on different test revisions get a line each. Lines a formula works out update when their inputs are saved. Cultures, susceptibilities and narrative results are entered on each order. Not shown once the run is decided."
       ]
     },
     {
@@ -204,7 +204,7 @@
         },
         {
           "label": "Remove",
-          "description": "Opens the removal form for that order or control. Not shown once the run is decided."
+          "description": "Opens the removal form for that order or control. Results saved for an order while it was on the run are entered again after its removal. Not shown once the run is decided."
         }
       ]
     },
