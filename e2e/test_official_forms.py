@@ -255,7 +255,7 @@ def test_official_identifiers_keep_repeated_spaces(page: Page, demo, paperwork, 
     assert entry.label == label
     serum = accession.specimens.get(specimen_type__code="SERUM")
     dialog = page.locator("#vr-form-dialog")
-    outside = accession.specimens.get(specimen_type__code="URINE")
+    outside = accession.specimens.get(specimen_type__code="URINE", parent_id__isnull=True)
     page.goto(reverse("accessions:order-add", args=[outside.pk]))
     native = dialog.locator(f"select[name=other_tests] option[value='{test.pk}']")
     assert label in native.evaluate("option => option.text").replace("\xa0", " ")
