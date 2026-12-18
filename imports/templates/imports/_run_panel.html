@@ -1,0 +1,24 @@
+{% load ui %}
+{% comment %}
+The files imported onto a run, newest first, and for a role that enters results the way to import
+one (imports.panels.run_panel). Context: run, result_files, can_import, has_mapping,
+can_keep_mapping.
+{% endcomment %}
+{% panel title="Result files" heading_id="result-files-heading" count=result_files|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_import and has_mapping %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'imports:import' run.pk %}">{% icon name="file-earmark-arrow-up" %}Import result file</a>{% endif %}{% endfill %}
+  {% if can_import and not has_mapping %}<p class="vr-muted small">{{ run.test_name }} has no result file mapping.{% if can_keep_mapping %} <a href="{% url 'imports:mapping-edit' run.test_id %}">Set up the mapping</a> to import its files.{% else %} A supervisor sets one up before files can be imported.{% endif %}</p>{% endif %}
+  {% if result_files %}
+  <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="result-files-heading">
+    <thead><tr><th scope="col">File</th><th scope="col">Imported</th><th scope="col" class="text-end">Values set</th></tr></thead>
+    <tbody>{% for file in result_files %}
+      <tr>
+        <th scope="row"><a href="{% url 'imports:file' file.pk %}">{{ file.original_name }}</a></th>
+        <td class="vr-nowrap"><time datetime="{{ file.imported_at|date:'c' }}">{{ file.imported_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ file.imported_by.get_full_name|default:file.imported_by.username }}</span></td>
+        <td class="text-end">{{ file.values.count }}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  {% empty_state title="No result files" body="Files imported onto this run appear here, each with the values it set." %}
+  {% endif %}
+{% endpanel %}

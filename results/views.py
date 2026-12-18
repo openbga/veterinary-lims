@@ -55,6 +55,7 @@ from .intervals import age_on
 from .models import Flag
 from .narrative_forms import InsertSnippetForm
 from .narrative_snippets import personal_snippets
+from .origins import origins_of
 from .permissions import ENTRY_ROLES, can_review, require_entrant
 from .review_selectors import latest_review, returned_figures, returned_orders, returned_url
 from .reviews import ALREADY_REVIEWED, AUTHOR, ON_HOLD, on_hold, refusal_of
@@ -180,19 +181,23 @@ def _subject_facts(order, lines):
     }
 
 
-def _rows(lines, subject):
+def _rows(lines, subject, origin_of=None):
     """Each line with what pages show of its result: value, flag, interval, note (naming the
     accession's animal or group, `subject`, when no interval matched) and, for an individual
     animal, the age its number was judged at, which a correction of the collection day after it
-    was saved does not change."""
+    was saved does not change; and where its current value came from (`origin_of`,
+    results.origins), when an installed app brought it in."""
     rows = []
+    origin_of = origin_of or {}
     by_id = {line.component.component_id: line for line in lines}
     for line in lines:
         result = line.result
+        origin = origin_of.get(line.component.component_id) if result else None
         rows.append(
             {
                 **display.value_row(line, by_id, subject),
                 "result": result,
+                "origin": origin,
                 "flag_tone": "warning" if result and result.flag in (Flag.LOW, Flag.HIGH) else "",
                 "age": display.judged_age(result, subject),
             }
@@ -331,7 +336,7 @@ def order_page(request, pk):
             "page_title": f"Results: {order.test_name} on {order.specimen.display_code}",
             "order": order,
             "accession": order.accession,
-            "rows": _rows(lines, order.specimen.subject),
+            "rows": _rows(lines, order.specimen.subject, origins_of(order)),
             "comment": comment,
             "comment_label": _comment_label(comment),
             "order_files": order_images.staff_files(order),

@@ -9,7 +9,7 @@ results adds orders and controls, removes them with a reason and enters results.
 staff role downloads the run sheet. Context: run (runs.selectors.runs), layout (its label),
 places (runs.selectors.Place, each order with results.selectors.entry_progress), plate (rows of
 letter and cells), removed (Position), columns (runs.entry.available_columns), free, can_enter,
-history, list_url.
+history, list_url; extra_panels (core.panels: later apps' panels, such as its result files).
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs section="Runs" section_url=list_url current=run.number %}{% endblock %}
 {% block page_meta %}{% page_meta %}
@@ -102,6 +102,7 @@ history, list_url.
     {% empty_state title="No positions" body="Orders and controls added to the run appear here in order." %}
     {% endif %}
   {% endpanel %}
+  {% for panel in extra_panels %}{% include panel %}{% endfor %}
   {% if removed %}
   {% panel title="Removed from the run" heading_id="removed-heading" count=removed|length table=True class="mb-3" %}
     <div class="vr-table-wrap"><table class="table vr-table" aria-label="Removed from the run">

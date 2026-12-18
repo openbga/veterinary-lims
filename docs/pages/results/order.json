@@ -117,7 +117,7 @@
         },
         {
           "label": "Entered",
-          "description": "When the line was last saved and by whom; changed when it has been changed since its first entry."
+          "description": "When the line was last saved and by whom; changed when it has been changed since its first entry. A value imported from a result file names the file and row, linking to the file's page, until it is changed by hand."
         },
         {
           "label": "Critical low, Critical high",

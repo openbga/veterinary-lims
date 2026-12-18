@@ -1,0 +1,451 @@
+"""Mappings, reading files and importing them onto runs, and the database's own rules."""
+
+import hashlib
+from decimal import Decimal
+
+import pytest
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import IntegrityError, InternalError, transaction
+
+from accessions.order_models import OrderedTest, OrderStatus
+from accessions.tests.order_fixtures import cancel
+from core.models import AuditEvent
+from imports import reading
+from imports.models import (
+    DecimalMark,
+    FileKind,
+    Identifies,
+    ImportedValue,
+    Mapping,
+    ResultFile,
+    Separator,
+    Shape,
+)
+from imports.selectors import origins
+from imports.services import (
+    MAPPING_CHANGED,
+    NO_MAPPING,
+    STALE,
+    UNCHANGED,
+    import_file,
+    preview,
+)
+from results.models import Result
+from results.tests.conftest import enter
+from runs.models import Layout
+
+from .conftest import csv_bytes, imported, lines_of, mapping_for, new_run, workbook
+
+pytestmark = pytest.mark.django_db
+
+HEADER = ("Well", "Albumin", "Glucose", "Heartworm", "Note")
+
+
+def saved(order):
+    return {
+        r.component.code: r.value_text
+        for r in Result.objects.filter(order=order).select_related("component")
+    }
+
+
+# --- Mappings ------------------------------------------------------------------------------------
+
+
+def test_a_mapping_is_saved_in_versions_with_a_reason_for_each_change(sup, panel):
+    first = mapping_for(sup, panel)
+    assert first.version == 1 and first.reason == ""
+    assert sorted(line.name for line in first.lines.all()) == [
+        "Albumin",
+        "Glucose",
+        "Heartworm",
+        "Note",
+    ]
+    event = AuditEvent.objects.get(action="imports.mapping_saved", object_id=str(first.pk))
+    assert event.actor == sup and event.after["version"] == 1
+    with pytest.raises(ValidationError) as missing:
+        mapping_for(sup, panel, expected_version=1, separator=Separator.SEMICOLON)
+    assert "reason" in missing.value.message_dict
+    with pytest.raises(ValidationError) as same:
+        mapping_for(sup, panel, expected_version=1, reason="No change really.")
+    assert same.value.messages == [UNCHANGED]
+    second = mapping_for(
+        sup,
+        panel,
+        expected_version=1,
+        separator=Separator.SEMICOLON,
+        reason="The reader now exports with semicolons.",
+    )
+    assert second.version == 2
+    assert Mapping.objects.filter(test=panel).count() == 2
+    event = AuditEvent.objects.get(action="imports.mapping_saved", object_id=str(second.pk))
+    assert event.before["separator"] == Separator.COMMA
+    assert event.reason == "The reader now exports with semicolons."
+    with pytest.raises(ValidationError) as stale:
+        mapping_for(sup, panel, expected_version=1, reason="Drawn before version 2.")
+    assert stale.value.messages == [MAPPING_CHANGED]
+
+
+def test_only_catalog_keepers_save_a_mapping(tech, panel):
+    with pytest.raises(PermissionDenied):
+        mapping_for(tech, panel)
+    assert not Mapping.objects.exists()
+
+
+@pytest.mark.parametrize(
+    ("values", "message"),
+    [
+        ({"lines": {}}, "Name at least one line to read from the file."),
+        ({"shape": Shape.LONG}, "Name the column naming the line."),
+        (
+            {"shape": Shape.LONG, "line_column": "Test", "value_column": "well"},
+            "Use a different column for each of the three.",
+        ),
+        ({"identifier_column": "Albumin"}, "A line's column cannot be the identifier column."),
+        ({"header_row": 51}, "Enter a row from 1 to 50."),
+    ],
+)
+def test_a_mapping_that_cannot_be_read_is_refused(sup, panel, values, message):
+    with pytest.raises(ValidationError) as refused:
+        mapping_for(sup, panel, **values)
+    assert message in refused.value.messages
+    assert not Mapping.objects.exists()
+
+
+def test_a_mapping_reads_only_its_test_lines(sup, panel, chem):
+    other = chem.components.first().pk
+    with pytest.raises(ValidationError) as refused:
+        mapping_for(sup, panel, lines={other: "X"})
+    assert refused.value.messages == [MAPPING_CHANGED]
+
+
+def test_two_lines_cannot_share_a_name(sup, panel):
+    with pytest.raises(ValidationError) as refused:
+        mapping_for(sup, panel, lines=lines_of(panel, ALB="Value", GLU="value"))
+    assert refused.value.messages == ["Give each line a different name."]
+
+
+# --- Reading files -------------------------------------------------------------------------------
+
+
+def test_text_files_are_read_with_the_separator_and_a_byte_order_mark_ignored():
+    table = reading.read('﻿Well;Albumin\r\nA1;"3,1"\r\n'.encode(), name="a.csv", delimiter=";")
+    assert table.kind == FileKind.TEXT
+    assert table.rows == [["Well", "Albumin"], ["A1", "3,1"]]
+    assert reading.read(b"Well\tAlbumin\nA1\t31\n", name="a.tsv", delimiter="\t").rows[1] == [
+        "A1",
+        "31",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("data", "name", "message"),
+    [
+        (b"", "a.csv", reading.EMPTY),
+        (b"Well,Albumin\r\nA1,\xe9\r\n", "a.csv", reading.NOT_UTF8),
+        (b"x" * (reading.MAX_BYTES + 1), "a.csv", reading.TOO_LARGE),
+        (b"not a workbook", "a.xlsx", reading.NOT_XLSX),
+        (b'Well,"A1\r\n', "a.csv", None),
+    ],
+)
+def test_files_that_cannot_be_read_are_refused(data, name, message):
+    with pytest.raises(ValidationError) as refused:
+        reading.read(data, name=name, delimiter=",")
+    if message:
+        assert refused.value.messages == [message]
+
+
+def test_too_many_rows_or_columns_are_refused():
+    rows = b"a\n" * (reading.MAX_ROWS + 1)
+    with pytest.raises(ValidationError, match="more than"):
+        reading.read(rows, name="a.csv", delimiter=",")
+    wide = ",".join(["a"] * (reading.MAX_COLUMNS + 1)).encode()
+    with pytest.raises(ValidationError, match="columns"):
+        reading.read(wide, name="a.csv", delimiter=",")
+
+
+def test_a_workbook_gives_its_first_sheet_with_numbers_as_stored():
+    data = workbook(
+        [("Well", "Albumin", "Glucose"), ("A1", "31.5", "1E-2")],
+        numbers={(2, 2), (2, 3)},
+    )
+    table = reading.read(data, name="plate.xlsx", delimiter=",")
+    assert table.kind == FileKind.XLSX
+    assert table.rows == [["Well", "Albumin", "Glucose"], ["A1", "31.5", "0.01"]]
+    assert table.numbers == {(2, 2), (2, 3)}
+
+
+def test_a_workbook_with_a_document_type_is_refused_before_parsing():
+    data = workbook(
+        [("Well",)],
+        sheet_prefix='<!DOCTYPE x [<!ENTITY a "aaaa">]>',
+    )
+    with pytest.raises(ValidationError) as refused:
+        reading.read(data, name="plate.xlsx", delimiter=",")
+    assert refused.value.messages == [reading.NOT_XLSX]
+
+
+# --- Importing onto a run ------------------------------------------------------------------------
+
+
+def test_a_wide_plate_file_sets_first_values_and_records_its_rows(
+    sup, tech, order, more_orders, panel, value
+):
+    second = more_orders(1)[0]
+    run = new_run(tech, panel, layout=Layout.PLATE_96)
+    from runs.tests.conftest import add_ctrl
+
+    add_ctrl(tech, run, place="H12")
+    mapping_for(sup, panel)
+    data = csv_bytes(
+        HEADER,
+        ("A1", "31.5", "5.25", "negative", "Synthetic note"),
+        ("B1", "28.1", "", "POS", ""),
+        ("H12", "1.0", "", "", ""),
+        ("C5", "1.0", "", "", ""),
+    )
+    outcome, result_file = imported(tech, run, data)
+    assert [(row.row, row.place, row.sets) for row in outcome.rows] == [
+        (2, "A1", True),
+        (2, "A1", True),
+        (2, "A1", True),
+        (2, "A1", True),
+        (3, "B1", True),
+        (3, "B1", True),
+        (4, "H12", False),
+        (5, "", False),
+    ]
+    assert outcome.rows[6].refusal == ["A control is at H12. Control values are not imported."]
+    assert outcome.rows[7].refusal == ["Nothing is at C5 on this run."]
+    assert saved(order) == {
+        "ALB": "31.5",
+        "GLU": "5.25",
+        "HW": "Negative",
+        "NOTE": "Synthetic note",
+    }
+    assert saved(second) == {"ALB": "28.1", "HW": "Positive"}
+    assert OrderedTest.objects.get(pk=order.pk).status == OrderStatus.IN_PROGRESS
+    assert result_file.sha256 == hashlib.sha256(data).hexdigest()
+    assert bytes(result_file.blob.data) == data
+    assert result_file.row_count == 5 and result_file.kind == FileKind.TEXT
+    values = list(result_file.values.order_by("row", "component__code"))
+    assert [(v.row, v.component.code, v.value_text) for v in values] == [
+        (2, "ALB", "31.5"),
+        (2, "GLU", "5.25"),
+        (2, "HW", "negative"),
+        (2, "NOTE", "Synthetic note"),
+        (3, "ALB", "28.1"),
+        (3, "HW", "POS"),
+    ]
+    assert all(v.revision.number == 1 for v in values)
+    event = AuditEvent.objects.get(action="imports.file_imported")
+    assert event.actor == tech
+    assert event.after["values"] == 6 and event.after["refused"] == 2
+    assert event.after["sha256"] == result_file.sha256
+    found = origins(order)
+    assert len(found) == 4
+    assert {label for label, _ in found.values()} == {"From plate.csv, row 2"}
+
+
+def test_a_line_save_results_refuses_is_left_out_and_the_order_other_lines_are_set(
+    sup, tech, order, plate_run, panel
+):
+    mapping_for(sup, panel)
+    data = csv_bytes(HEADER, ("A1", "31.55", "5.25", "Maybe", ""))
+    outcome = preview(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv")
+    by_line = {row.line_name: row for row in outcome.rows}
+    assert by_line["Albumin"].refusal == ["This line reports 1 decimal place: enter at most 1."]
+    assert by_line["Heartworm"].refusal == ["“Maybe” is not a choice of Hw line."]
+    assert by_line["Glucose"].sets
+    assert not Result.objects.exists()  # a preview saves nothing
+    import_file(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv", token=outcome.token)
+    assert saved(order) == {"GLU": "5.25"}
+
+
+def test_a_line_with_a_result_already_is_refused_and_kept(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    enter(tech, order, {"ALB": "30.0"})
+    data = csv_bytes(HEADER, ("A1", "31.5", "5.25", "", ""))
+    outcome, _ = imported(tech, plate_run, data)
+    assert outcome.rows[0].refusal == [
+        "This line already has a result. Change it on the order, with a reason."
+    ]
+    assert saved(order) == {"ALB": "30.0", "GLU": "5.25"}
+
+
+def test_a_long_file_by_specimen_reads_the_comma_decimal_mark(sup, tech, order, panel):
+    run = new_run(tech, panel)
+    mapping_for(
+        sup,
+        panel,
+        separator=Separator.SEMICOLON,
+        decimal_mark=DecimalMark.COMMA,
+        header_row=2,
+        identifier_column="Sample",
+        identifies=Identifies.SPECIMEN,
+        shape=Shape.LONG,
+        line_column="Analyte",
+        value_column="Result",
+        lines=lines_of(panel, ALB="ALB", GLU="GLU"),
+    )
+    code = order.specimen.code
+    data = csv_bytes(
+        ("Example analyser 1 export", "", ""),
+        ("Sample", "Analyte", "Result"),
+        (code.lower(), "alb", "31,5"),
+        (code, "GLU", "5.25"),
+        (code, "GLU", "5,30"),
+        (code, "CHOL", "4,0"),
+        ("26-999999-1", "ALB", "1,0"),
+        separator=";",
+    )
+    outcome, _ = imported(tech, run, data)
+    assert [(row.row, row.refusal) for row in outcome.rows] == [
+        (3, []),
+        (4, ["This mapping reads a comma as the decimal mark: the value has a point."]),
+        (5, []),
+        (6, ["No line of the mapping is named “CHOL”."]),
+        (7, ["Specimen 26-999999-1 is not on this run."]),
+    ]
+    assert saved(order) == {"ALB": "31.5", "GLU": "5.30"}
+    assert Result.objects.get(order=order, component__code="GLU").value_decimal == Decimal("5.30")
+
+
+def test_a_row_giving_a_line_twice_is_refused(sup, tech, order, panel):
+    run = new_run(tech, panel)
+    mapping_for(
+        sup,
+        panel,
+        identifier_column="Position",
+        shape=Shape.LONG,
+        line_column="Analyte",
+        value_column="Result",
+        lines=lines_of(panel, ALB="ALB"),
+    )
+    data = csv_bytes(("Position", "Analyte", "Result"), ("1", "ALB", "31.5"), ("1", "ALB", "32"))
+    outcome, _ = imported(tech, run, data)
+    assert outcome.rows[1].refusal == ["Row 2 already gives this line."]
+    assert saved(order) == {"ALB": "31.5"}
+
+
+def test_a_workbook_number_is_read_as_stored_whatever_the_decimal_mark(
+    sup, tech, order, plate_run, panel
+):
+    mapping_for(sup, panel, decimal_mark=DecimalMark.COMMA)
+    data = workbook([HEADER[:3], ("A1", "31.5", "5,25")], numbers={(2, 2)})
+    imported(tech, plate_run, data, name="plate.xlsx")
+    assert saved(order) == {"ALB": "31.5", "GLU": "5.25"}
+    assert ResultFile.objects.get().kind == FileKind.XLSX
+
+
+def test_a_file_the_mapping_cannot_read_sets_nothing(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    outcome = preview(
+        actor=tech, run_id=plate_run.pk, data=csv_bytes(("Sample", "ALB")), name="x.csv"
+    )
+    assert outcome.file_errors[0] == "Row 1 has no column named “Well”."
+    assert not outcome.token
+    outcome = preview(
+        actor=tech, run_id=plate_run.pk, data=csv_bytes(("Well", "Other")), name="x.csv"
+    )
+    assert outcome.file_errors[0].startswith("Row 1 names none of the mapping's lines")
+
+
+def test_a_test_without_a_mapping_cannot_import(tech, order, plate_run):
+    with pytest.raises(ValidationError) as refused:
+        preview(actor=tech, run_id=plate_run.pk, data=b"Well\r\n", name="x.csv")
+    assert refused.value.messages == [NO_MAPPING]
+
+
+def test_only_entrants_import(sup, make_user, order, plate_run, panel):
+    mapping_for(sup, panel)
+    desk = make_user("desk", "client_services")
+    with pytest.raises(PermissionDenied):
+        preview(actor=desk, run_id=plate_run.pk, data=csv_bytes(HEADER), name="x.csv")
+
+
+def test_the_import_is_refused_when_anything_changed_since_the_preview(
+    sup, tech, order, plate_run, panel
+):
+    mapping_for(sup, panel)
+    data = csv_bytes(HEADER, ("A1", "31.5", "5.25", "", ""))
+    outcome = preview(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv")
+    enter(tech, order, {"RATIO": "2"})  # the order changed meanwhile
+    with pytest.raises(ValidationError) as refused:
+        import_file(
+            actor=tech, run_id=plate_run.pk, data=data, name="plate.csv", token=outcome.token
+        )
+    assert refused.value.messages == [STALE]
+    assert saved(order) == {"RATIO": "2"}
+    assert not ResultFile.objects.exists()
+    fresh = preview(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv")
+    other = csv_bytes(HEADER, ("A1", "39.5", "5.25", "", ""))
+    with pytest.raises(ValidationError):  # another file than the one previewed
+        import_file(
+            actor=tech, run_id=plate_run.pk, data=other, name="plate.csv", token=fresh.token
+        )
+    mapping_for(
+        sup,
+        panel,
+        expected_version=1,
+        header_row=1,
+        lines=lines_of(panel, ALB="Albumin"),
+        reason="Read albumin only.",
+    )
+    with pytest.raises(ValidationError):  # the mapping changed
+        import_file(actor=tech, run_id=plate_run.pk, data=data, name="plate.csv", token=fresh.token)
+    assert not ResultFile.objects.exists()
+
+
+def test_a_cancelled_order_takes_no_value(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    cancel(sup, order)
+    outcome = preview(
+        actor=tech,
+        run_id=plate_run.pk,
+        data=csv_bytes(HEADER, ("A1", "31.5", "", "", "")),
+        name="plate.csv",
+    )
+    assert outcome.rows[0].refusal in (
+        ["The order is cancelled."],
+        ["Nothing is at A1 on this run."],
+    )
+    assert not outcome.token
+
+
+# --- The database's rules ------------------------------------------------------------------------
+
+
+def test_mappings_files_and_values_are_never_changed_or_deleted(sup, tech, order, plate_run, panel):
+    mapping = mapping_for(sup, panel)
+    _, result_file = imported(tech, plate_run, csv_bytes(HEADER, ("A1", "31.5", "", "", "")))
+    value = ImportedValue.objects.get()
+    for statement in (
+        lambda: Mapping.objects.filter(pk=mapping.pk).update(header_row=2),
+        lambda: Mapping.objects.filter(pk=mapping.pk).delete(),
+        lambda: mapping.lines.all().delete(),
+        lambda: ResultFile.objects.filter(pk=result_file.pk).update(original_name="other.csv"),
+        lambda: ImportedValue.objects.filter(pk=value.pk).update(row=9),
+        lambda: ImportedValue.objects.filter(pk=value.pk).delete(),
+    ):
+        with pytest.raises((IntegrityError, InternalError)), transaction.atomic():
+            statement()
+
+
+def test_an_imported_value_names_a_revision_of_its_own_line(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    _, result_file = imported(tech, plate_run, csv_bytes(HEADER, ("A1", "31.5", "5.25", "", "")))
+    alb, glu = (ImportedValue.objects.get(component__code=code) for code in ("ALB", "GLU"))
+    enter(tech, order, {"RATIO": "2"})
+    ratio = Result.objects.get(order=order, component__code="RATIO").revisions.get()
+    with pytest.raises((IntegrityError, InternalError)), transaction.atomic():
+        ImportedValue.objects.create(
+            file=result_file, row=9, order=order, component=alb.component, revision=ratio
+        )
+    assert glu.revision.result.component_id == glu.component_id
+
+
+def test_a_value_changed_by_hand_no_longer_shows_the_file(sup, tech, order, plate_run, panel):
+    mapping_for(sup, panel)
+    imported(tech, plate_run, csv_bytes(HEADER, ("A1", "31.5", "5.25", "", "")))
+    enter(tech, order, {"ALB": "30.5"}, reason="Repeated after dilution.")
+    assert [label for label, _ in origins(order).values()] == ["From plate.csv, row 2"]

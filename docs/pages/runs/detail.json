@@ -21,6 +21,12 @@
       ]
     },
     {
+      "title": "Import an instrument's result file",
+      "steps": [
+        "In [[Result files]], select [[Import result file]], choose the file and select [[Preview]], then [[Import results]]."
+      ]
+    },
+    {
       "title": "Add orders or controls",
       "steps": [
         "Select [[Add orders]] to place more open orders of the test, or [[Add control]] to name a control and its place."
@@ -138,6 +144,19 @@
       ]
     },
     {
+      "title": "Result files",
+      "items": [
+        {
+          "label": "Result files",
+          "description": "Each file imported onto the run, newest first, with who imported it, when and how many values it set. The name opens the file's page."
+        },
+        {
+          "label": "Import result file",
+          "description": "Opens the import page. Shown to roles that enter results when the test has a result file mapping; otherwise the panel says the test has none and, for a Laboratory supervisor or Administrator, links to set one up."
+        }
+      ]
+    },
+    {
       "title": "Removed from the run and history",
       "paragraphs": [
         "Every removed order or control stays listed with its position, when and by whom it was removed and the reason. The history lists the run's set-up and each change in order, with the person, the time and any reason."
@@ -153,6 +172,8 @@
     "runs/selectors.py",
     "runs/entry.py",
     "runs/sheet.py",
-    "runs/templates/runs/detail.html"
+    "runs/templates/runs/detail.html",
+    "imports/panels.py",
+    "imports/templates/imports/_run_panel.html"
   ]
 }

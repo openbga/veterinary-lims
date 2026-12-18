@@ -87,6 +87,21 @@ down each column. Named controls take a chosen well or the first free one.
 This feature leaves out run controls and acceptance, an equipment register and scheduling of set-up
 days.
 
+### Result file import with saved mappings
+
+A supervisor saves a [mapping](workflows.md#import-a-result-file) for each test, and staff import an
+instrument's CSV, tab-separated or Excel file onto a run. Each row names a specimen or a well on the
+run. Values go through normal result entry as first results.
+
+| Feature | How it works |
+| --- | --- |
+| Saved mapping per test | The separator and decimal mark of a text file, the row naming the columns, the column naming the specimen or well, and a long layout (a column names the line) or a wide one (a column per line). Each line read has its name in the file. A change saves the next version with a reason. |
+| Preview, then import | The preview shows what each row will set or why it is refused: no such well or specimen, a control, an unknown line, a line already entered, the wrong decimal mark, or a value result entry refuses. The import saves those values, or nothing if anything changed since. |
+| Where a result came from | The original file is kept with its SHA-256 and the mapping version that read it. Each imported result shows the file and row on the order until it is changed by hand. |
+
+This feature leaves out control values from the file, vendor presets and instrument protocols
+([Delimited file channel from the Interface Engine](#delimited-file-channel-from-the-interface-engine)).
+
 ### Cultures and isolates
 
 Staff can [record a supplied finding](workflows.md#record-a-supplied-finding) of **Growth** or
@@ -294,20 +309,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Depends on:** Runs and plate layouts; Independent review of results.
 - **Port from:** OpenBGA Environmental LIMS `analytical/qc.py` (the evaluation pattern only).
 - **Leaves out:** multi-rule control statistics and charts; reagent lots.
-
-### Result file import with saved mappings
-
-- **Delivers:** results read from an instrument or plate-reader file (CSV, tab-separated or XLSX).
-  A mapping is saved per test: separator, decimal mark, header row, which column holds the specimen or
-  well and which the value, and long or wide layout. A preview shows what each row will set and why a
-  row is refused, then the import is committed. The original file is stored with its checksum, and
-  each result shows the file and row it came from.
-- **Depends on:** Runs and plate layouts; Enter results with species reference intervals.
-- **Port from:** OpenBGA Environmental LIMS `analytical/import_profiles.py`,
-  `analytical/importing.py` and `analytical/workbook_import.py`; OpenBGA QM LIMS
-  `core/file_imports.py` and `analytical/rawdata.py`.
-- **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
-  presets.
 
 ### Staff authorization by section and test
 

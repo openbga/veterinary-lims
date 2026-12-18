@@ -1,0 +1,48 @@
+{
+  "id": "imports-mapping-new",
+  "routes": [
+    "imports:mapping-new"
+  ],
+  "title": "New mapping",
+  "purpose": "Choose the test whose result files a new mapping reads.",
+  "summary": "Choose the active test the mapping is for. The next page sets out how its files are read.",
+  "tasks": [
+    {
+      "title": "Start a mapping",
+      "steps": [
+        "Choose the test and select [[Continue]].",
+        "Fill in the mapping form and select [[Save mapping]]."
+      ]
+    },
+    {
+      "title": "Change a mapping in use",
+      "steps": [
+        "Choosing a test that has a mapping opens that mapping to edit; a change needs a reason."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Nothing is saved on this page.",
+    "Only active tests are offered.",
+    "Only Laboratory supervisors and Administrators open this page."
+  ],
+  "sections": [
+    {
+      "title": "Form",
+      "items": [
+        {
+          "label": "Test",
+          "description": "An active test of the catalog. The mapping reads the result files of this test's runs."
+        },
+        {
+          "label": "Continue",
+          "description": "Opens the mapping form for the test."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "imports/views.py",
+    "imports/templates/imports/form.html"
+  ]
+}

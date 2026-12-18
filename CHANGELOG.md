@@ -8,6 +8,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Import instrument result files onto a run with a saved mapping (2026-12-18, Runs)
+
+  Supervisors save a mapping for each test: the separator, decimal mark, the row naming the columns, the column naming the specimen or well, and a long or wide layout. Staff import a CSV, tab-separated or Excel file onto a run. The preview shows what each row sets or why it is refused. The original file is kept with its checksum, and each imported result names its file and row.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application (imports 0001). The new
+  `imports` app keeps mappings as numbered versions, stores each imported file's bytes and SHA-256,
+  and links each value to the result revision it wrote. The database refuses changes or deletions
+  of these records and refuses to unapply the migration while any exist. Files are read without a
+  new dependency: text as UTF-8 up to 1024 KiB and 5,000 rows, and XLSX workbooks from their first
+  sheet, refusing any DOCTYPE or ENTITY. Fresh and reset demonstrations include one invented
+  mapping for the demonstration run's test.
+
+  </details>
+
 - **Added:** Set up runs and plate layouts and enter results down a run (2026-12-18, Runs)
 
   Staff gather the open orders of one test into a run for a set-up day, with the instrument and the operator, as numbered positions or a 24, 48, 96 or 384-well plate with named controls. The run sheet downloads as CSV or PDF, and results are entered one line at a time down the run.

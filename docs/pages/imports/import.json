@@ -1,0 +1,100 @@
+{
+  "id": "imports-import",
+  "routes": [
+    "imports:import"
+  ],
+  "title": "Import result file",
+  "purpose": "Read an instrument's result file onto a run, check every row, then save its values as first results.",
+  "summary": "Choose a delimited text file or an Excel workbook exported by the instrument. The preview shows what each row sets or why it is refused; importing saves those values, or none.",
+  "tasks": [
+    {
+      "title": "Import a file",
+      "steps": [
+        "Choose the file and select [[Preview]].",
+        "Check the rows marked [[Will set]] and [[Refused]].",
+        "Select [[Import results]]. The file's page opens with each value it set."
+      ]
+    },
+    {
+      "title": "Fix a refused row",
+      "steps": [
+        "Correct the file or the mapping and preview again, or enter that value on the order."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A file only sets lines that have no result yet. Change a saved value on the order, with a reason.",
+    "Control rows are not imported. Rows for wells or specimens not on the run are refused.",
+    "If anything changed since the preview, or it is over 30 minutes old, nothing is imported: preview again."
+  ],
+  "sections": [
+    {
+      "title": "Choosing the file",
+      "items": [
+        {
+          "label": "Result file",
+          "description": "Delimited text in UTF-8 (a byte order mark is ignored) or an Excel workbook (XLSX, first sheet), up to 1024 KiB and 5,000 rows of at most 256 columns. A workbook's formulas are not worked out: their last saved values are read."
+        },
+        {
+          "label": "Mapping version",
+          "description": "The test's mapping in use reads the file. Without a mapping, the page says so and, for a Laboratory supervisor or Administrator, links to set one up."
+        },
+        {
+          "label": "Preview",
+          "description": "Reads the file and checks every value as saving it would, then saves nothing."
+        }
+      ]
+    },
+    {
+      "title": "Preview",
+      "items": [
+        {
+          "label": "Ready to import, File refused, Nothing to import",
+          "description": "How many values will be set and rows refused; or why the file as a whole cannot be read, such as a missing column; or that no row sets a value."
+        },
+        {
+          "label": "SHA-256",
+          "description": "The checksum of the file as chosen. The import is refused if the file sent differs."
+        },
+        {
+          "label": "Row",
+          "description": "The row of the file, as a spreadsheet numbers it. A wide row gives one line of the table for each value."
+        },
+        {
+          "label": "Well or position and specimen",
+          "description": "Where the row's specimen is on the run, or the identifier the file gave when it matches nothing."
+        },
+        {
+          "label": "Will set",
+          "description": "The value will be saved as the line's first result, judged against the reference interval as entry by hand is."
+        },
+        {
+          "label": "Refused",
+          "description": "With the reason: no such well or specimen on the run, a control, an unknown line, an order no longer open or cancelled, a line already entered, an empty value, a second value for the same line, the wrong decimal mark, a choice not offered, or the result entry check that failed."
+        }
+      ]
+    },
+    {
+      "title": "Import",
+      "items": [
+        {
+          "label": "Import results",
+          "description": "Saves every value marked Will set, the original file with its checksum, and the file and row of each value, in one change. Orders move to In progress as entry by hand does. Completion and review stay on each order."
+        },
+        {
+          "label": "Who",
+          "description": "Technologists, Pathologists, Laboratory supervisors and Administrators import files."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "imports/models.py",
+    "imports/services.py",
+    "imports/views.py",
+    "imports/forms.py",
+    "imports/urls.py",
+    "imports/reading.py",
+    "imports/templates/imports/import.html"
+  ]
+}
