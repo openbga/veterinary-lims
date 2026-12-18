@@ -1,9 +1,10 @@
-"""One demonstration run, on the test with the most open orders the seed left without results
-(the lowest test code on a tie), as a 96-well plate with a positive and a negative control.
-Written through the audited services, once."""
+"""One demonstration run, on orders of accessions created in this seed run only: the test with the
+most open orders left without results (the lowest test code on a tie), as a 96-well plate with a
+positive and a negative control. Written through the audited services. A seed run against a
+schema without runs or referrals, or with no new accessions, records nothing."""
 
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Count
 
 from accessions.days import laboratory_today
@@ -21,6 +22,10 @@ def seed_setup(ctx):
 
 
 def seed_records(ctx):
+    accessions = [a for a in (ctx.created.get("accessions") or {}).values() if a is not None]
+    tables = set(connection.introspection.table_names())
+    if not accessions or not {"runs_run", "referrals_referral"} <= tables:
+        return
     if Run.objects.exists():
         return
     tech = User.objects.filter(username="demo_technologist").first()
@@ -28,7 +33,7 @@ def seed_records(ctx):
         return
     busiest = (
         eligible_orders_any()
-        .filter(status=OrderStatus.ORDERED)
+        .filter(status=OrderStatus.ORDERED, accession__in=accessions)
         .values("test_id", "test__code")
         .annotate(count=Count("pk"))
         .order_by("-count", "test__code")
