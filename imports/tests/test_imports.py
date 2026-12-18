@@ -572,6 +572,31 @@ def test_a_worksheet_of_many_small_elements_is_read_as_a_stream():
     assert peak < 32 * 1024 * 1024  # parsed whole, the elements take well over 100 MB
 
 
+@pytest.mark.parametrize("part", ["xl/sharedStrings.xml", "xl/worksheets/sheet1.xml"])
+def test_deeply_nested_elements_are_refused_at_once(part):
+    import time
+
+    ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    depth = 500_000  # a few kilobytes zipped; scanning every open element would take hours
+    root = "sst" if part.endswith("sharedStrings.xml") else "worksheet"
+    nested = f'<{root} xmlns="{ns}">' + "<a>" * depth + "</a>" * depth + f"</{root}>"
+    data = workbook([("Well",)], extra_parts={part: nested})
+    assert len(data) < reading.MAX_BYTES
+    started = time.monotonic()
+    with pytest.raises(ValidationError) as caught:
+        reading.read(data, name="plate.xlsx", delimiter=",")
+    assert caught.value.messages == [reading.NOT_XLSX]
+    assert time.monotonic() - started < 5
+    shallow = "<a>" * (reading.MAX_DEPTH - 3) + "</a>" * (reading.MAX_DEPTH - 3)
+    first = f'<row r="1"><c r="A1" t="inlineStr"><is><t>Well</t></is></c></row>{shallow}'
+    table = reading.read(
+        workbook([], extra_parts={"xl/worksheets/sheet1.xml": _sheet(first)}),
+        name="plate.xlsx",
+        delimiter=",",
+    )
+    assert table.rows == [["Well"]]
+
+
 def test_a_row_number_too_long_to_be_a_row_is_refused():
     rows = f'<row r="{"1" * 5000}"><c r="A1"><v>1</v></c></row>'
     data = workbook([], extra_parts={"xl/worksheets/sheet1.xml": _sheet(rows)})

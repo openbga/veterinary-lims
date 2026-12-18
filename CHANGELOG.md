@@ -19,7 +19,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   and links each value to the result revision it wrote. The database refuses changes or deletions
   of these records and refuses to unapply the migration while any exist. Files are read without a
   new dependency: text as UTF-8 up to 1024 KiB and 5,000 rows, and XLSX workbooks from their first
-  sheet, refusing any DOCTYPE or ENTITY. Fresh and reset demonstrations include one invented
+  sheet, refusing any DOCTYPE or ENTITY and elements nested more than 32 deep. Fresh and reset demonstrations include one invented
   mapping for the demonstration run's test.
 
   </details>

@@ -15,10 +15,11 @@ only when the outcome and everything it was read from (the run, the orders, unit
 shown, the mapping and the file's checksum) still agree with the preview the person saw; then the
 original file, its checksum and each value's row commit with the results and the audit event.
 
-Locks, in this order: the acting account, the run FOR SHARE (adding or removing positions waits),
-the accessions of its orders FOR UPDATE in ascending id, their animals FOR SHARE (as
-runs.entry.save_column), then what save_results takes. A mapping is saved under its test's row
-FOR UPDATE, so two saves of one test are numbered one after the other.
+The file is parsed before the run is locked. Locks, in this order: the acting account, the run
+FOR SHARE (adding or removing positions waits), the accessions of its orders FOR UPDATE in
+ascending id, their animals FOR SHARE (as runs.entry.save_column), then what save_results takes. A
+mapping is saved under its test's row FOR UPDATE, so two saves of one test are numbered one after
+the other.
 """
 
 import hashlib
@@ -611,9 +612,9 @@ class _RolledBack(Exception):
 
 
 def _evaluate(current, run_id, data, name, *, keep):
-    """Read the file onto the run and save what it sets; roll it all back unless `keep`."""
-    share_lock(Run, [run_id])
-    run = Run.objects.select_related("test").filter(pk=run_id).first()
+    """Read the file onto the run and save what it sets; roll it all back unless `keep`. The file
+    is parsed before the run is locked (a run's test and a saved mapping never change)."""
+    run = Run.objects.filter(pk=run_id).only("test_id", "decision").first()
     if run is None:
         raise ValidationError(STALE)
     if run.decision:
@@ -625,7 +626,15 @@ def _evaluate(current, run_id, data, name, *, keep):
     try:
         table = reading.read(data, name=name, delimiter=mapping.delimiter)
     except ValidationError as exc:
-        return Outcome(run, mapping, [], exc.messages, sha256)
+        table, file_errors = None, exc.messages
+    share_lock(Run, [run_id])
+    run = Run.objects.select_related("test").filter(pk=run_id).first()
+    if run is None:
+        raise ValidationError(STALE)
+    if run.decision:
+        raise ValidationError(DECIDED)
+    if table is None:
+        return Outcome(run, mapping, [], file_errors, sha256)
     current_places = places(run)
     _locks(run, current_places)
     current_places = places(run)  # read again under the locks

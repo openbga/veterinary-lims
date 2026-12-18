@@ -32,6 +32,7 @@ MAX_TEXT = 2 * 1024 * 1024  # characters in all cells together, however the cell
 MAX_EXPONENT = 330  # a stored number's power of ten either way; Excel's doubles stay within it
 MAX_PARTS = 200
 MAX_EXPANDED = 4 * 1024 * 1024  # all parts, uncompressed; a part is parsed as a stream
+MAX_DEPTH = 32  # elements open at once in a streamed part; spreadsheet XML nests under ten
 
 SHEET_NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
@@ -143,6 +144,8 @@ def _stream(package, name, keep, handle):
             io.BytesIO(_raw(package, name)), events=("start", "end")
         ):
             if event == "start":
+                if len(stack) >= MAX_DEPTH:
+                    raise ValidationError(NOT_XLSX)
                 stack.append(element)
                 continue
             stack.pop()
@@ -273,6 +276,8 @@ def _sheet(package, name, strings):
                     while len(table.rows) < index - 1:
                         table.rows.append([])
                     cells = []
+                if len(stack) >= MAX_DEPTH:
+                    raise ValidationError(NOT_XLSX)
                 stack.append(element)
                 continue
             stack.pop()
