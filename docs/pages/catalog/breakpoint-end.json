@@ -1,0 +1,76 @@
+{
+  "id": "catalog-breakpoint-end",
+  "routes": [
+    "catalog:breakpoint-end"
+  ],
+  "title": "End breakpoint",
+  "purpose": "End an antimicrobial susceptibility breakpoint with a reason so that it applies to no result saved after.",
+  "summary": "Stop a breakpoint applying to results saved from now on, and record why. Results already saved keep their copy. Only Laboratory supervisors and Administrators can open this page.",
+  "tasks": [
+    {
+      "title": "End a breakpoint",
+      "steps": [
+        "Write why in [[Reason for ending]].",
+        "Select [[End breakpoint]]. The breakpoint's page opens with the reason."
+      ]
+    },
+    {
+      "title": "Back out without ending it",
+      "steps": [
+        "Select [[Cancel]] to return to the breakpoint."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Results already saved keep their copy of this breakpoint and are not changed.",
+    "A result saved again later is interpreted from the breakpoints in use then, so it can change. Saving again needs a reason.",
+    "Ending cannot be undone. To use the limits again, add a new breakpoint.",
+    "After you end one, add its replacement from the Breakpoints list. Until then results for that drug get no interpretation."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Reason for ending",
+          "description": "Required. Kept with the breakpoint and its history."
+        },
+        {
+          "label": "End breakpoint",
+          "description": "Ends the breakpoint, records who, when and why, and opens its page with the message Breakpoint ended. Results already saved keep their copy."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the breakpoint without ending it."
+        }
+      ]
+    },
+    {
+      "title": "Refusals",
+      "items": [
+        {
+          "label": "Changed since the page was shown",
+          "description": "Someone changed the breakpoint after you opened the page. Nothing is saved: This breakpoint changed. Reload and review the current record."
+        },
+        {
+          "label": "Already ended",
+          "description": "An ended breakpoint cannot be ended again: This breakpoint has already ended. Opening this page for an ended breakpoint returns to its page with that message."
+        },
+        {
+          "label": "Access",
+          "description": "Only Laboratory supervisors and Administrators can open or save this page. Other roles are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/breakpoint_models.py",
+    "catalog/breakpoint_views.py",
+    "catalog/breakpoint_forms.py",
+    "catalog/breakpoints.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/breakpoint_end.html",
+    "catalog/migrations/0020_susceptibility.py"
+  ]
+}

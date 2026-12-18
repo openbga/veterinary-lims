@@ -1,0 +1,124 @@
+{
+  "id": "catalog-organism-group-list",
+  "routes": [
+    "catalog:organism-group-list"
+  ],
+  "title": "Organism groups",
+  "purpose": "Find the groups of identifications that the laboratory's breakpoints are kept for, and open one to see its members and breakpoints.",
+  "summary": "The sets of organisms, such as Enterobacterales, that breakpoints are kept for. Open one to see the identifications it covers. Only Laboratory supervisors and Administrators add or change groups.",
+  "tasks": [
+    {
+      "title": "Find a group",
+      "steps": [
+        "Type a name, code or member in [[Search]] and select [[Apply]].",
+        "Select the group's name to open it."
+      ]
+    },
+    {
+      "title": "Add a group",
+      "steps": [
+        "Select [[New organism group]], enter the name and code, choose the identifications it covers, and select [[Create organism group]]."
+      ]
+    },
+    {
+      "title": "Find retired groups",
+      "steps": [
+        "Set [[Status]] to Retired, or to All, and select [[Apply]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New organism group]].",
+    "A group with no identifications applies to no isolate, so its breakpoints are never used.",
+    "A group is retired, not deleted. A retired group's breakpoints apply to no new result.",
+    "Results already saved keep the group as it was when their interpretation was worked."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the group's name, its code or the label of one of its member identifications, ignoring case."
+        },
+        {
+          "label": "Status",
+          "description": "Shown next to the search: All statuses, All, Active or Retired."
+        },
+        {
+          "label": "New organism group",
+          "description": "Laboratory supervisors and Administrators add a group here. Not shown to other staff roles; the server refuses their requests too. The empty state offers the same action."
+        },
+        {
+          "label": "Breakpoints",
+          "description": "Opens the Breakpoints list. Shown to every staff role."
+        },
+        {
+          "label": "Group row link",
+          "description": "The group's name opens its page. The Organism groups link in that page's breadcrumb returns to the same search, filters, sort and page."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Name",
+          "description": "The group's name, printed with each interpretation. The default sort is by name, ascending. Always shown."
+        },
+        {
+          "label": "Code",
+          "description": "The group's short code. Sortable."
+        },
+        {
+          "label": "Identifications",
+          "description": "How many identifications the group covers. Not sortable."
+        },
+        {
+          "label": "Status",
+          "description": "Active or Retired. Sortable."
+        }
+      ]
+    },
+    {
+      "title": "Table controls",
+      "items": [
+        {
+          "label": "Apply",
+          "description": "Combines the search and the selected filters across all rows and returns to page 1."
+        },
+        {
+          "label": "Clear all / filter chips",
+          "description": "Clear all appears when a search or filter is active and restores the default list. Removing one chip clears that criterion and keeps the others."
+        },
+        {
+          "label": "Column headings",
+          "description": "Linked headings sort all matching rows, not just this page."
+        },
+        {
+          "label": "Columns",
+          "description": "Show, hide or reorder columns. The first column stays visible. The layout is saved for your account; it does not change data, search or sort."
+        },
+        {
+          "label": "Pagination and rows per page",
+          "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        }
+      ]
+    },
+    {
+      "title": "Rules and empty states",
+      "paragraphs": [
+        "A new laboratory has no organism groups and the list says No organism groups yet. When nothing matches, it says No organism groups match these filters. An invalid filter shows no rows and the message Correct the highlighted filter above. No groups are hidden by an invalid filter."
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/breakpoint_models.py",
+    "catalog/breakpoint_views.py",
+    "catalog/breakpoint_forms.py",
+    "catalog/breakpoints.py",
+    "catalog/permissions.py",
+    "catalog/templates/catalog/organism_group_list.html"
+  ]
+}

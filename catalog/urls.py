@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import csv_views, interval_views, lab_test_views, panel_views, views
+from . import breakpoint_views, csv_views, interval_views, lab_test_views, panel_views, views
 
 app_name = "catalog"
 urlpatterns = [
@@ -66,4 +66,12 @@ urlpatterns = [
     path("intervals/preview/", interval_views.interval_preview, name="interval-preview"),
     path("intervals/<int:pk>/", interval_views.interval_detail, name="interval-detail"),
     path("intervals/<int:pk>/edit/", interval_views.interval_edit, name="interval-edit"),
+    path("breakpoints/", breakpoint_views.breakpoint_list, name="breakpoint-list"),
+    path("breakpoints/new/", breakpoint_views.breakpoint_create, name="breakpoint-create"),
+    path("breakpoints/<int:pk>/", breakpoint_views.breakpoint_detail, name="breakpoint-detail"),
+    path("breakpoints/<int:pk>/end/", breakpoint_views.breakpoint_end, name="breakpoint-end"),
+    path("organism-groups/", breakpoint_views.group_list, name="organism-group-list"),
+    path("organism-groups/new/", breakpoint_views.group_create, name="organism-group-create"),
+    path("organism-groups/<int:pk>/", breakpoint_views.group_detail, name="organism-group-detail"),
+    path("organism-groups/<int:pk>/edit/", breakpoint_views.group_edit, name="organism-group-edit"),
 ]

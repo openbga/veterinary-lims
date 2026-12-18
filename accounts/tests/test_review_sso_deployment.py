@@ -456,6 +456,10 @@ def test_demo_reset_checks_sso_migration_and_reseeds_without_a_provider(disabled
     monkeypatch.setattr("results.narrative_seed.seed_narrative", lambda *args, **kwargs: None)
     # The Pathologist dashboard's assigned case keeps its history, whose rule refuses too.
     monkeypatch.setattr("results.pathology_seed.seed_pathology", lambda *args, **kwargs: None)
+    # The susceptibility example's growth finding and results keep their rules' guards too.
+    monkeypatch.setattr(
+        "results.susceptibility_seed.seed_susceptibility", lambda *args, **kwargs: None
+    )
     executor = MigrationExecutor(connection)
     latest = executor.loader.graph.leaf_nodes()
     options = {"announce_accounts": True, "stdout": StringIO(), "verbosity": 0}

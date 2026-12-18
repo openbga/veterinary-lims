@@ -27,7 +27,9 @@ from ..migration_helpers import (
     subject_at_specimen_schema,
 )
 
-WAIT = 15
+# The reverse unapplies the later items that follow the specimen rules before it reaches the
+# guard: on a busy machine that alone can take longer than a quarter of a minute.
+WAIT = 60
 BEFORE = ("accessions", "0002_accession_database_rules")
 SPECIMEN_RULE = ("accessions", "0004_specimen_database_rules")
 

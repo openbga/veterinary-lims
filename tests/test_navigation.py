@@ -279,6 +279,7 @@ COMMON_MENU = {
     "choice-lists",
     "code-maps",
     "reference-intervals",
+    "breakpoints",  # the antimicrobial susceptibility item
     "rejection-reasons",
     "send-outs",
     "referral-laboratories",

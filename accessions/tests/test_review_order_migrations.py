@@ -441,7 +441,7 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     # Ruled (derived-specimens): six original orders and the separately seeded derived order.
     pathology_ids = audited_pathology_order_ids()
     original = OrderedTest.objects.exclude(pk__in=pathology_ids).exclude(
-        test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND"]
+        test__code__in=["DEMO-TITRE", "DEMO-CALC", "DEMO-FIND", "DEMO-CULT", "DEMO-AST"]
     )
     assert original.filter(specimen__parent__isnull=True).count() == 6
     assert original.count() == 7
@@ -460,6 +460,16 @@ def test_seed_leaves_out_the_whole_cancelled_example_if_its_cancellation_is_refu
     )
     titre = OrderedTest.objects.get(test__code="DEMO-TITRE")
     events = AuditEvent.objects.filter(action="orderedtest.ordered")
-    later_ids = [str(pk) for pk in (titre.pk, calculation.pk, finding.pk, *pathology_ids)]
+    susceptibility = OrderedTest.objects.filter(test__code__in=["DEMO-CULT", "DEMO-AST"])
+    later_ids = [
+        str(pk)
+        for pk in (
+            titre.pk,
+            calculation.pk,
+            finding.pk,
+            *pathology_ids,
+            *susceptibility.values_list("pk", flat=True),
+        )
+    ]
     assert events.exclude(object_id__in=later_ids).count() == 7
     assert events.filter(object_id=str(titre.pk)).count() == 1
