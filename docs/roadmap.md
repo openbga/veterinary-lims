@@ -247,7 +247,7 @@ The lab can set a date for access to end.
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
-| Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
+| Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test, and pushes to `develop` the same test with the demonstration reset before the public demo deploys. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
 
 ## Next
 

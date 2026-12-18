@@ -424,8 +424,11 @@ applies migrations. Seed changes take effect on the next demonstration reset.
 The project's [public demonstration](https://openbga-veterinary-lims.onrender.com/) follows
 `develop` on both Render services, the web service and the reset job, each deployed
 automatically once the commit's GitHub checks pass (deploy trigger `checksPass`). On a push to
-`develop` the only GitHub check is the secret scan; the application checks run on pull requests
-into `main`. The branch and trigger are set on the Render services, not in `render.yaml` or
+`develop` the checks are the secret scan and the `deploy check` job in `checks.yml`: it builds the
+image, migrates an empty database, runs `reset_demo --noinput --announce-accounts` and checks
+that the server answers on `/health/` and `/ready/`. If it fails, or a newer push cancels it,
+Render does not deploy that commit and the demonstration stays on the last one that passed. The
+application checks run on pull requests into `main`. The branch and trigger are set on the Render services, not in `render.yaml` or
 `render.demo.yaml`: those templates stay on `main` with automatic deployment off for
 laboratories. Keep both demonstration services on the same branch and trigger, because the reset
 job refuses a schema from another release. After a push to `develop`, both services should
