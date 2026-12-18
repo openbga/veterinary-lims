@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 from django.db import DatabaseError, connection, transaction
+from django.db.migrations.executor import MigrationExecutor
 
 from catalog.choice_lists import create_choice_list
 from catalog.models import ChoiceList
@@ -21,9 +22,7 @@ from core.models import AuditEvent
 from .test_unapply_race import in_thread, migrate, waiting_on_a_lock
 
 WAIT = 15
-# Reversing down to 0004's guard first reverses every later migration that stands on the
-# catalog, each after Django renders the project state. With every app's migrations that
-# takes longer than WAIT on a loaded runner, so the migrator gets this long to reach it.
+# Allow for Django rendering the historical project state on a loaded runner.
 REACH = 120
 RULES = "0004_test_catalog_rules"
 TABLES = "0003_test_catalog"
@@ -64,6 +63,7 @@ LATER_TRIGGERS = (
     "catalog_culture_lists_fixed",
     "catalog_culture_revision",
     "catalog_narrative_revision",
+    "catalog_testrevision_names_own_method",  # the method register (0022)
 )
 
 
@@ -82,6 +82,20 @@ def race(write, target, *, commit):
     """`write` run in a transaction kept open; the reverse to `target` started while it is open
     and seen waiting on it; then the writer commits or rolls back. Returns the reverse's outcome:
     None when it went ahead, or the error that refused it."""
+    if target == TABLES:
+        # Later migrations can wait on the keeper's account before 0004 runs. Reverse
+        # them on the actual database first, then race only the choice list guard.
+        migrate(
+            [
+                ("results", None),
+                ("accessions", "0004_specimen_database_rules"),
+                ("catalog", RULES),
+            ]
+        )
+        plan = MigrationExecutor(connection).migration_plan([("catalog", TABLES)])
+        assert [(m.app_label, m.name, backwards) for m, backwards in plan] == [
+            ("catalog", RULES, True)
+        ]
     written, release = threading.Event(), threading.Event()
     pids = {}
 
@@ -89,6 +103,9 @@ def race(write, target, *, commit):
         try:
             with transaction.atomic():
                 write()
+                with connection.cursor() as cursor:
+                    cursor.execute("SELECT pg_backend_pid()")
+                    pids["writer"] = cursor.fetchone()[0]
                 written.set()
                 assert release.wait(REACH + WAIT)
                 if not commit:
@@ -98,6 +115,7 @@ def race(write, target, *, commit):
 
     def unapply():
         with connection.cursor() as cursor:
+            cursor.execute("SET lock_timeout = '120s'")
             cursor.execute("SELECT pg_backend_pid()")
             pids["migrate"] = cursor.fetchone()[0]
         try:
@@ -118,6 +136,14 @@ def race(write, target, *, commit):
                 "the guard did not wait for the writer"
             )
             assert not reverse.done()
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT 1 FROM pg_locks WHERE pid = %s AND NOT granted "
+                    "AND relation = 'catalog_choicelist'::regclass "
+                    "AND %s = ANY(pg_blocking_pids(pid))",
+                    [pids["migrate"], pids["writer"]],
+                )
+                assert cursor.fetchone(), "the writer did not block the choice list guard"
         finally:
             release.set()
         writing.result(WAIT)

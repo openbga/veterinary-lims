@@ -7,6 +7,7 @@ from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
 from catalog.models import Component, TestRevision
+from catalog.tests.migration_helpers import predecessor_orders
 from core.models import AuditEvent, SignOff
 from reports.models import ReportedOrder, ReportVersion
 from reports.tests.conftest import laboratory, release  # noqa: F401
@@ -22,8 +23,9 @@ BEFORE = ("catalog", "0012_culture_lists")
 
 
 def test_ordinary_releases_retain_every_original_column_without_a_backfilled_signature(
-    order, tech, reviewer, value, accession
+    request, tech, reviewer, value, accession
 ):
+    (order,) = predecessor_orders(request, "order")
     try:
         migrate([BEFORE])
         executor = MigrationExecutor(connection)
@@ -36,6 +38,8 @@ def test_ordinary_releases_retain_every_original_column_without_a_backfilled_sig
             ("catalog", "0013_narrative", False),
             ("catalog", "0019_merge_0013_narrative_0018_merge", False),
             ("catalog", "0020_susceptibility", False),
+            ("catalog", "0021_method_register", False),
+            ("catalog", "0022_method_register_rules", False),
             ("results", "0009_narrative", False),
             ("results", "0010_order_images", False),
             ("reports", "0007_narrative", False),
@@ -91,10 +95,11 @@ def test_ordinary_releases_retain_every_original_column_without_a_backfilled_sig
 def test_downgrade_refuses_to_drop_narrative_history(
     stage,
     message,
-    pathology,  # noqa: F811
+    request,
     tech,
     pathologist,
 ):
+    (pathology,) = predecessor_orders(request, "pathology")  # noqa: F811
     if stage == "snippet":
         save_snippet(actor=pathologist, title="Original", text="Reusable wording.")
     if stage == "entry":

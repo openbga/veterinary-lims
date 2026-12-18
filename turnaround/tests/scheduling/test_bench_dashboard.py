@@ -4,6 +4,7 @@ rows first then the oldest; sections with none folded into one line; then Specim
 yet. The rows take the place of the Turnaround by section panel."""
 
 from datetime import UTC, datetime
+from unittest.mock import patch
 
 import pytest
 from django.contrib.auth.models import Group
@@ -32,7 +33,7 @@ def plain_static_storage(settings):
 
 
 @pytest.fixture
-def bench(order_at, chem, titre, clinpath, serology, monkeypatch):  # noqa: F811
+def bench(order_at, chem, titre, clinpath, serology):  # noqa: F811
     """Clinical pathology: one routine chemistry received two days ago, overdue (one working
     day). Serology: one STAT titre received today, due today (no working day). Histology: none."""
     (old,) = order_at("2024-12-23T18:00:00+00:00", chem)
@@ -40,7 +41,6 @@ def bench(order_at, chem, titre, clinpath, serology, monkeypatch):  # noqa: F811
     Target.objects.create(test=chem, business_days=1)
     Target.objects.create(test=titre, business_days=0)
     Section.objects.create(code="HISTO", name="Histology")
-    monkeypatch.setattr(timezone, "now", lambda: NOW)
     return {"old": old, "stat": stat}
 
 
@@ -50,15 +50,20 @@ def rows(response):
     return sections
 
 
+def get_at_wednesday(client, url=None):
+    with patch.object(timezone, "now", lambda: NOW):
+        return client.get(url or reverse("dashboard"))
+
+
 def listed(client, url):
-    response = client.get(url)
+    response = get_at_wednesday(client, url)
     assert response.status_code == 200, url
     return response.context["page_obj"].paginator.count
 
 
 def test_section_rows_count_as_the_lists_they_open(client, make_user, bench):
     client.force_login(make_user("bench-tech", "technologist"))
-    response = client.get(reverse("dashboard"))
+    response = get_at_wednesday(client)
     assert response.context["dashboard"].key == "technologist"
     shown = rows(response)
     assert [row["label"] for row in shown["rows"]] == ["Serology", "Clinical pathology"]
@@ -82,15 +87,14 @@ def test_section_rows_count_as_the_lists_they_open(client, make_user, bench):
     assert 'aria-label="Clinical pathology (CLINPATH), Overdue: 1"' in html
 
 
-def test_stat_rows_first_then_the_oldest(client, make_user, order_at, chem, titre, monkeypatch):  # noqa: F811
+def test_stat_rows_first_then_the_oldest(client, make_user, order_at, chem, titre):  # noqa: F811
     order_at("2024-12-20T15:00:00+00:00", titre)  # serology, oldest, routine
     order_at("2024-12-24T15:00:00+00:00", chem)  # clinical pathology, newer, routine
-    monkeypatch.setattr(timezone, "now", lambda: NOW)
     client.force_login(make_user("bench-order", "technologist"))
-    first = [row["label"] for row in rows(client.get(reverse("dashboard")))["rows"]]
+    first = [row["label"] for row in rows(get_at_wednesday(client))["rows"]]
     assert first == ["Serology", "Clinical pathology"]  # no STAT: the oldest first
     order_at("2024-12-25T15:00:00+00:00", chem, priority="stat")
-    then = [row["label"] for row in rows(client.get(reverse("dashboard")))["rows"]]
+    then = [row["label"] for row in rows(get_at_wednesday(client))["rows"]]
     assert then == ["Clinical pathology", "Serology"]  # a STAT order puts its section first
 
 
@@ -103,7 +107,7 @@ def test_cancelled_accessions_and_retired_sections(client, make_user, cs, bench,
     )
     Section.objects.filter(pk=clinpath.pk).update(is_active=False)
     client.force_login(make_user("bench-retired", "technologist"))
-    shown = rows(client.get(reverse("dashboard")))
+    shown = rows(get_at_wednesday(client))
     # Serology's only order is on a cancelled accession: folded with Histology. Clinical
     # pathology is retired but still has an open order: its row stays, marked.
     assert [row["label"] for row in shown["rows"]] == ["Clinical pathology (retired)"]
@@ -130,7 +134,7 @@ def test_bench_and_pathologist_dashboards_have_their_own_queues(client, make_use
     }
     for role, expected in expected_keys.items():
         client.force_login(make_user(f"bench-{role}-page", role))
-        response = client.get(reverse("dashboard"))
+        response = get_at_wednesday(client)
         assert response.context["dashboard"].key == role
         keys = [f["key"] for f in response.context["figures"]]
         assert keys == expected, role
@@ -141,7 +145,7 @@ def test_bench_and_pathologist_dashboards_have_their_own_queues(client, make_use
         assert 'id="recent-heading"' not in html
     # Roles whose own dashboard does not move it keep the panel.
     client.force_login(make_user("bench-cs", "client_services"))
-    assert b"Overdue orders, all sections" in client.get(reverse("dashboard")).content
+    assert b"Overdue orders, all sections" in get_at_wednesday(client).content
 
 
 def test_no_open_orders_folds_every_section(client, make_user, clinpath, serology):
@@ -158,11 +162,11 @@ def test_no_open_orders_folds_every_section(client, make_user, clinpath, serolog
 def test_the_page_takes_a_fixed_number_of_queries(client, make_user, bench, order_at, chem, titre):  # noqa: F811
     person = make_user("bench-queries", "technologist")
     client.force_login(person)
-    client.get(reverse("dashboard"))
+    get_at_wednesday(client)
 
     def measured():
         with CaptureQueriesContext(connection) as queries:
-            assert client.get(reverse("dashboard")).status_code == 200
+            assert get_at_wednesday(client).status_code == 200
         return len(queries)
 
     before = measured()

@@ -8,6 +8,7 @@ from accessions.orders import order_tests
 from accessions.specimen_models import Decision
 from accessions.specimens import add_specimen
 from accounts.models import User
+from catalog.demo_methods import example_revision
 from catalog.lab_tests import add_component, create_test
 from catalog.models import Coolant, ResultKind, Section
 from catalog.services import create_specimen_type
@@ -59,7 +60,7 @@ def seed_pathology(ctx, *, supervisor, entrant):
                 specimen_types=[kind],
                 reason=REASON,
             )
-            component = add_component(
+            add_component(
                 actor=supervisor,
                 test_id=test.pk,
                 code="GROSS",
@@ -72,7 +73,7 @@ def seed_pathology(ctx, *, supervisor, entrant):
                 specimen_id=specimen.pk,
                 expected_revision=specimen.revision,
                 tests=[test.pk],
-                revisions_shown={test.pk: component.revision_made.number},
+                revisions_shown={test.pk: example_revision(ctx, test, supervisor)},
                 priority=Priority.STAT,
             )
             order.refresh_from_db()

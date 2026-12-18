@@ -61,6 +61,11 @@ LEAF = "0062_merge_0054_pool_records_0061_merge"
 # Ruled (34): custody depends on the index. Upgrading adds two empty tables.
 CUSTODY = ("custody", "0001_legal_cases")
 EMPTY_CUSTODY = {"custody_legalcase": 0, "custody_custodyevent": 0}
+EMPTY_METHODS = {
+    "catalog_method": 0,
+    "catalog_methodevidence": 0,
+    "catalog_methodcorrection": 0,
+}
 EMPTY_BREAKPOINTS = {
     "catalog_breakpoint": 0,
     "catalog_organismgroup": 0,
@@ -184,6 +189,7 @@ def counts_after_reviews(before, historical):
     """Keep every old count. Only the new completion history is backfilled."""
     orders = historical.get_model("accessions.OrderedTest")
     added = {
+        **EMPTY_METHODS,
         "results_ordercompletion": orders.objects.filter(status="complete").count(),
         "results_review": 0,
         "indicators_monthlyrevision": 0,
@@ -195,6 +201,10 @@ def counts_after_reviews(before, historical):
         "reports_amendment": 0,
         "reports_amendmenttarget": 0,
         **EMPTY_DELIVERY_TABLES,
+        "exports_target": 0,
+        "exports_export": 0,
+        "exports_dispatch": 0,
+        "exports_handoff": 0,
         "accessions_addonrequest": 0,
         "billing_assignedprice": 0,
         "billing_charge": 0,

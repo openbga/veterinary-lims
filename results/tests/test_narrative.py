@@ -20,6 +20,7 @@ from accessions.tests.test_order_concurrency import race
 from accounts.tests.test_confirm_identity import code_for, with_authenticator
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ResultKind
+from catalog.tests.method_helpers import approve_for_orders
 from core import signoffs
 from core.models import AuditEvent, SignOff, SignOffMeaning
 from results import reviews, signout
@@ -56,7 +57,7 @@ def pathology(sup, clinpath, dog, serum, tech, specimen):
         (("NAR", ResultKind.NARRATIVE), ("NOTE", ResultKind.TEXT)), start=1
     ):
         add_component(actor=sup, test_id=test.pk, code=code, name=code, kind=kind, order=i)
-    test.refresh_from_db()
+    approve_for_orders(sup, test)
     return place(tech, specimen, test)[0]
 
 

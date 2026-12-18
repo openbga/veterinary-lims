@@ -5,6 +5,7 @@ from django.db import transaction
 
 from accessions.orders import order_tests
 from accessions.specimen_models import Specimen
+from catalog.demo_methods import example_revision
 from catalog.lab_tests import add_component, create_test
 from catalog.models import ResultKind, Section
 
@@ -54,7 +55,7 @@ def seed_calculation(ctx, *, supervisor, entrant):
 
             part = number("PART", "Example part")
             total = number("TOTAL", "Example total")
-            share = number(
+            number(
                 "SHARE",
                 "Example share",
                 operation="ratio",
@@ -67,7 +68,7 @@ def seed_calculation(ctx, *, supervisor, entrant):
                 specimen_id=specimen.pk,
                 expected_revision=specimen.revision,
                 tests=[test.pk],
-                revisions_shown={test.pk: share.revision_made.number},
+                revisions_shown={test.pk: example_revision(ctx, test, supervisor)},
             )
             save_results(
                 actor=entrant,

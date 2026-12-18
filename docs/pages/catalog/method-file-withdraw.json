@@ -1,0 +1,77 @@
+{
+  "id": "catalog-method-file-withdraw",
+  "routes": [
+    "catalog:method-file-withdraw"
+  ],
+  "title": "Withdraw file",
+  "purpose": "Withdraw a file attached to a method's evidence, with a reason; the file stays listed.",
+  "summary": "Withdraw a file of a method's evidence with a reason, at any status of the method. The file stays listed, marked withdrawn; only supervisors and administrators can still download it.",
+  "tasks": [
+    {
+      "title": "Withdraw a file",
+      "steps": [
+        "Check the method, the evidence record and the file named above the reason.",
+        "Write the [[Reason for withdrawal]] and select [[Withdraw file]]."
+      ]
+    },
+    {
+      "title": "Withdraw the whole evidence record instead",
+      "steps": [
+        "Go back to the method's page and select [[Withdraw evidence]] beside the record."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Only Laboratory supervisors and Administrators can withdraw a file; for other staff the address answers as not found. Portal accounts never reach a method's evidence files.",
+    "The method's page offers [[Withdraw file]] at any status, in development, approved or retired. Withdrawing an evidence record is a separate action, for a method in development.",
+    "The file is not deleted. It stays listed on the evidence, marked Withdrawn with the reason, and supervisors can still download it. Other staff see its name without a link.",
+    "Withdrawing a file does not withdraw the evidence record, and it does not make you an author of the method.",
+    "A file already withdrawn cannot be withdrawn again. If someone withdrew it while you were typing, the page says so and keeps your reason."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "paragraphs": [
+        "The breadcrumb returns to the method's page. Above the reason, the page names the method, the evidence record and the file."
+      ],
+      "items": [
+        {
+          "label": "Reason for withdrawal",
+          "description": "Required. Kept with the file's history. The file stays listed and stored; only Laboratory supervisors and Administrators can still download it. Portal accounts never reach a method's evidence files."
+        }
+      ]
+    },
+    {
+      "title": "Saving",
+      "items": [
+        {
+          "label": "Withdraw file",
+          "description": "Withdraws the file, with the time, your account and the reason, and returns to the method's page with the message File withdrawn. It stays listed with its evidence; only Laboratory supervisors and Administrators can still download it."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the method's page without saving."
+        },
+        {
+          "label": "Refusals",
+          "description": "A reason is required. A file that was already withdrawn is refused with This file was already withdrawn, and your reason is kept. If the database is busy with another change at the same moment, the page asks you to save again and keeps your reason. A file that is not a method evidence file answers as not found on this address."
+        },
+        {
+          "label": "Access",
+          "description": "Staff accounts only; client portal accounts are refused. Of staff, only Laboratory supervisors and Administrators may open or save it; other roles, including pathologists, get not found."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "catalog/urls.py",
+    "catalog/method_views.py",
+    "catalog/method_forms.py",
+    "catalog/method_files.py",
+    "attachments/services.py",
+    "catalog/templates/catalog/method_action.html",
+    "attachments/templates/attachments/_files.html",
+    "catalog/templates/catalog/method_detail.html",
+    "catalog/tests/test_method_views.py"
+  ]
+}
