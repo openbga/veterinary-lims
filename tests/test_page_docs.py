@@ -24,6 +24,8 @@ NON_PAGE_ROUTES = {
     "assistants:authorization-server": "OAuth authorization server metadata (JSON)",
     "assistants:disconnect": "POST-only End connection on Assistant connections",
     "submissions:pdf": "Requisition download on the staff submission request page",
+    "runs:sheet-csv": "Run sheet CSV download on the run page",
+    "runs:sheet-pdf": "Run sheet PDF download on the run page",
     "portal_submissions:pdf": "Requisition download on the portal request page",
     "custody:pdf": "Private PDF download explained on the custody record",
     "portal_billing:pdf": "Private PDF download explained on the portal Invoices page",

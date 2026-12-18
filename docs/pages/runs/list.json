@@ -1,0 +1,90 @@
+{
+  "id": "runs-list",
+  "routes": [
+    "runs:list"
+  ],
+  "title": "Runs",
+  "purpose": "Find the runs that gather open orders of one test for a set-up day, and start a new run.",
+  "summary": "Each run gathers open orders of one test for a set-up day, with the instrument and the operator. Open a run to see its positions or plate, print the run sheet and enter results.",
+  "tasks": [
+    {
+      "title": "Find a run",
+      "steps": [
+        "Type a run number, test, instrument or operator in [[Search]], or choose a test, and apply the filter.",
+        "Select the run number to open the run."
+      ]
+    },
+    {
+      "title": "Set up a run",
+      "steps": [
+        "Select [[New run]], choose the test, set-up day, instrument, operator and layout, and select [[Set up run]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Technologists, Pathologists, Laboratory supervisors and Administrators set up runs and change them. Every staff role reads runs and downloads the run sheet.",
+    "A run never changes its test, set-up day, instrument, operator or layout. Set up another run if one is wrong.",
+    "Orders and Controls count what is on the run now. Removed positions are kept on the run's page."
+  ],
+  "sections": [
+    {
+      "title": "Search and actions",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the run number, the test's code or name, the instrument and the operator's user name."
+        },
+        {
+          "label": "Test",
+          "description": "Shows only runs of one test."
+        },
+        {
+          "label": "New run",
+          "description": "Opens the form to set up a run. Shown only to roles that enter results; the server refuses other roles too."
+        }
+      ]
+    },
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Run",
+          "description": "The run number: RUN, the two-digit year the run was set up in the LIMS and a sequence that starts again each year, such as RUN-26-0001. Numbers are never reused."
+        },
+        {
+          "label": "Test",
+          "description": "The test the run holds, with its code."
+        },
+        {
+          "label": "Set-up day",
+          "description": "The day the run is set up on the instrument, as recorded when the run was created. The list sorts by it, latest first."
+        },
+        {
+          "label": "Instrument",
+          "description": "The instrument or bench as staff named it."
+        },
+        {
+          "label": "Operator",
+          "description": "The person who sets up the run."
+        },
+        {
+          "label": "Orders",
+          "description": "Orders on the run now."
+        },
+        {
+          "label": "Controls",
+          "description": "Controls on the run now."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/services.py",
+    "runs/models.py",
+    "runs/selectors.py",
+    "runs/templates/runs/list.html"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "runs-create",
+  "routes": [
+    "runs:create"
+  ],
+  "title": "New run",
+  "purpose": "Set up a run of one test for a set-up day, with its instrument, operator and layout.",
+  "summary": "Set up a run of one test. By default it gathers the open orders of the test that are not on another run, STAT first and then the oldest received.",
+  "tasks": [
+    {
+      "title": "Set up a run",
+      "steps": [
+        "Choose the [[Test]] and the [[Set-up day]].",
+        "Enter the [[Instrument]], choose the [[Operator]] and the [[Layout]].",
+        "Keep [[Gather the open orders of this test]] selected and select [[Set up run]]."
+      ]
+    },
+    {
+      "title": "Set up an empty run",
+      "steps": [
+        "Clear [[Gather the open orders of this test]] and select [[Set up run]]. Add orders and controls from the run's page."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Orders already on a run, orders sent to a referral laboratory and orders on rejected specimens are never gathered.",
+    "If the test has more open orders than the layout has places, the run takes the first ones and the rest wait for the next run.",
+    "The test, set-up day, instrument, operator and layout cannot be changed afterwards."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Test",
+          "description": "Required. Active tests only."
+        },
+        {
+          "label": "Set-up day",
+          "description": "Required. Today by default; within a year either side of today."
+        },
+        {
+          "label": "Instrument",
+          "description": "Required text up to 120 characters."
+        },
+        {
+          "label": "Operator",
+          "description": "Required. Active staff with the Technologist, Pathologist, Laboratory supervisor or Administrator role. You by default when you hold one."
+        },
+        {
+          "label": "Layout",
+          "description": "No plate (numbered positions, up to 384), or a 24, 48, 96 or 384-well plate. Wells fill down each column."
+        },
+        {
+          "label": "Gather the open orders of this test",
+          "description": "Selected by default. Places the open orders of the test on accepted specimens of accessions that are not cancelled, not on another run and not referred, STAT first and then the oldest received, up to the layout's places."
+        },
+        {
+          "label": "Set up run",
+          "description": "Creates the run with its next number, places the orders gathered and records the set-up in the run's history."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/services.py",
+    "runs/models.py",
+    "runs/selectors.py",
+    "runs/templates/runs/form.html"
+  ]
+}
