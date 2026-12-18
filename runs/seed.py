@@ -1,7 +1,7 @@
 """One demonstration run, on orders of accessions created in this seed run only: the test with the
 most open orders left without results (the lowest test code on a tie), as a 96-well plate with a
 positive and a negative control. Written through the audited services. A seed run against a
-schema without runs or referrals, or with no new accessions, records nothing."""
+schema not fully migrated, or with no new accessions, records nothing."""
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
@@ -23,8 +23,7 @@ def seed_setup(ctx):
 
 def seed_records(ctx):
     accessions = [a for a in (ctx.created.get("accessions") or {}).values() if a is not None]
-    tables = set(connection.introspection.table_names())
-    if not accessions or not {"runs_run", "referrals_referral"} <= tables:
+    if not accessions or not _fully_migrated():
         return
     if Run.objects.exists():
         return
@@ -68,6 +67,14 @@ def seed_records(ctx):
     except PermissionDenied, ValidationError:
         if ctx.stdout is not None:
             ctx.stdout.write("The demonstration run could not be recorded.")
+
+
+def _fully_migrated():
+    """Upgrade rehearsals seed older schemas; the run's queries need the current one."""
+    from django.db.migrations.executor import MigrationExecutor
+
+    executor = MigrationExecutor(connection)
+    return not executor.migration_plan(executor.loader.graph.leaf_nodes())
 
 
 def eligible_orders_any():
