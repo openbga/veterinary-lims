@@ -7,7 +7,9 @@ choice from its list, or text) or the reason it was not done, and what is saved 
 the reason for changing saved values. The order's comment is shown, not entered here: its link
 opens the comment's own page (results.views.comment). Context (results.views.enter, drawn from one
 reading): form (results.forms.EntryForm), order, accession, rows (pairs of a form row and its
-results.views._rows entry), comment (the OrderComment or None), comment_label (its link's name),
+results.views._rows entry; a numeric form row carries `interval`, results.views._interval_preview),
+far_lines (the components whose posted number lies far outside its interval and asks to be
+confirmed), comment (the OrderComment or None), comment_label (its link's name),
 crumbs, cancel_url, submit_label, subject, collected_on, age_days and age_text (the age on the
 collection day).
 {% endcomment %}
@@ -53,6 +55,7 @@ collection day).
       <div class="col-4 col-md-2">{% field field=entry.qualifier %}</div>
       <div class="col-8 col-md-10">{% field field=entry.value suffix=entry.line.component.unit_symbol %}</div>
     </div>
+    {% if entry.interval %}{% include "results/_interval_preview.html" with preview=entry.interval only %}{% endif %}
     {% elif entry.value %}
     {% field field=entry.value %}
     {% endif %}
@@ -74,6 +77,13 @@ collection day).
     {% endif %}
   </fieldset>
   {% endfor %}
+  {% if far_lines %}
+  <fieldset class="vr-form-section" id="entry-far">
+    <legend>Values far outside the reference interval</legend>
+    <p class="mb-2">{{ far_lines|length|pluralize:"This value lies,These values lie" }} far outside the interval: {% for component in far_lines %}{{ component.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Far means beyond the laboratory's critical limit, or, where none is set, below half the low limit or above twice the high limit.</p>
+    {% field field=form.confirm_far %}
+  </fieldset>
+  {% endif %}
   <fieldset class="vr-form-section">
     <legend>Reason</legend>
     {{ form.reason.as_field_group }}

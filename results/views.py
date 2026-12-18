@@ -33,6 +33,8 @@ from accessions.order_models import OrderStatus
 from accessions.order_selectors import order_for_entry, worklist_sections
 from accessions.specimens import is_conflict
 from accounts.roles import require_staff
+from catalog.intervals import limits_label as interval_limits
+from catalog.intervals import subject_label as interval_subject
 from catalog.models import ChoiceValue, ResultKind, Section, Unit
 from catalog.selectors import offered_choice_values
 from core.concurrency import one_reading, reading_account
@@ -51,7 +53,7 @@ from .forms import (
     claim_text,
     parse_claim,
 )
-from .intervals import age_on
+from .intervals import age_on, entry_intervals, far_limits
 from .models import Flag
 from .narrative_forms import InsertSnippetForm
 from .narrative_snippets import personal_snippets
@@ -524,7 +526,48 @@ def _stale_claims(request, order, form):
     return ValidationError(errors) if errors else None
 
 
-def _entry_context(order, form, reading, reader):
+FAR_CONFIRM = (
+    "A value lies far outside its reference interval. Check it, then confirm it is correct as "
+    "typed, or change it."
+)
+
+
+def _unconfirmed_far(form, order, reading):
+    """Whether a valid entry post holds a value far outside its interval that the person has not
+    confirmed (results.intervals.is_far_outside): it is then drawn again, not saved."""
+    if form.cleaned_data.get("confirm_far"):
+        return False
+    return bool(form.far_lines(entry_intervals(order, reading["lines"])))
+
+
+def _interval_preview(component, interval, subject):
+    """What a numeric line shows of the interval a save would judge it against, for the page and
+    its as-typed preview (static/js/interval-preview.js): the limits and whom they are for, or a
+    note that none matches; the limits the preview compares when the units agree. None for a pool
+    or a line without a number to judge."""
+    if subject.is_pool or component.kind != ResultKind.NUMERIC or component.calculation:
+        return None
+    if interval is None:
+        who = "this group" if subject.is_group else "this animal"
+        return {"limits": "", "note": f"No reference interval matches {who}."}
+    limits = interval_limits(interval)
+    if interval.is_demo:
+        limits += f" ({display.DEMO_MARK})"
+    preview = {"limits": limits, "match": interval_subject(interval)}
+    if interval.unit_id != component.unit_id:
+        preview["other_unit"] = True
+        return preview
+    far_low, far_high = far_limits(interval)
+    preview["compare"] = {
+        "low": display.number_text(interval.low),
+        "high": display.number_text(interval.high),
+        "far-low": display.number_text(far_low),
+        "far-high": display.number_text(far_high),
+    }
+    return preview
+
+
+def _entry_context(order, form, reading, reader, intervals=None, far=()):
     snippets = []
     if any(row.get("narrative") for row in form.rows):
         from accounts.roles import has_role
@@ -535,9 +578,15 @@ def _entry_context(order, form, reading, reader):
                 for row in form.rows:
                     if row.get("narrative"):
                         row["snippets"] = InsertSnippetForm(row["value"].name, snippets)
+    subject = order.specimen.subject
     for row in form.rows:
         if "drugs" in row:
             row["drift"] = reading["drift"].get(row["line"].component.component_id) or []
+        component = row["line"].component
+        if intervals is not None and component.component_id in intervals:
+            row["interval"] = _interval_preview(
+                component, intervals[component.component_id], subject
+            )
     comment = reading["comment"]
     lines = reading["lines"]
     return {
@@ -552,6 +601,7 @@ def _entry_context(order, form, reading, reader):
         "correction": reading["correction"],
         "rows": list(zip(form.rows, _rows(lines, order.specimen.subject), strict=True)),
         "snippets": snippets,
+        "far_lines": far,
         "crumbs": _crumbs(order, "Enter"),
         "cancel_url": reverse("results:order", kwargs={"pk": order.pk}),
         **_subject_facts(order, lines),
@@ -572,8 +622,11 @@ def enter(request, pk):
             reading = _entry_reading(order, lines, request.POST)
             form = _entry_form(request.POST, order, reading)
             valid = form.is_valid()
+            unconfirmed = valid and _unconfirmed_far(form, order, reading)
         if not valid:
             refusal = _stale_claims(request, order, form)
+        elif unconfirmed:
+            pass  # drawn again below, asking to confirm the values far outside their interval
         else:
             try:
                 save_results(actor=request.user, order_id=order.pk, **form.values())
@@ -599,12 +652,18 @@ def enter(request, pk):
         data = request.POST if request.method == "POST" else None
         reading = _entry_reading(order, lines, data)
         form = _entry_form(data, order, reading)
+        intervals = entry_intervals(order, reading["lines"])
+        far = []
         if form.is_bound:
             form.is_valid()
             if refusal is not None:
                 _errors(form, refusal, read_again=True, moved=_order_moved(form.data, order))
+            if hasattr(form, "cleaned_data"):
+                far = form.far_lines(intervals)
+                if far and not form.cleaned_data.get("confirm_far"):
+                    form.add_error("confirm_far", FAR_CONFIRM)
             _read_now(form, order, reading)
-        context = _entry_context(order, form, reading, request.user)
+        context = _entry_context(order, form, reading, request.user, intervals, far)
         roles = menu_reading(request, reader)
         if open_for_entry:
             # Entry compares the units offered now, even for a previously saved
