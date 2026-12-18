@@ -265,6 +265,7 @@ The lab can set a date for access to end.
 | Laboratory profile | Administrators manage the laboratory's name, address, contacts, logo, certificates and retention statement. |
 | Application shell | Use a phone or desktop in light or dark mode. Staff can filter lists and save layouts and page sizes. |
 | Platform | Page help, announcements and What's new are available in the application. Attachments undergo inspection and get checksums. Scheduled jobs retry queued email. The demo resets with invented records. |
+| Accessibility review | Browser checks cover every page with Help. The [accessibility statement](https://openbga.github.io/veterinary-lims/accessibility.html) lists the keyboard journeys, the labels inspected and the limits of the review. |
 | Release checks | Pull requests into `main` get application and migration checks. Pushes to `main` get a container test, and pushes to `develop` the same test with the demonstration reset before the public demo deploys. Developers run unit and browser tests locally or on GitHub. Security checks run weekly and on relevant changes. |
 
 ## Next
@@ -356,16 +357,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   results as a delimited file that the result file import reads with a saved mapping.
 - **Depends on:** Result file import with saved mappings.
 - **Leaves out:** a listener for instrument protocols inside the LIMS.
-
-### Accessibility conformance review
-
-- **Delivers:** automated accessibility checks in the browser journeys of every page, a manual check
-  of keyboard use and screen reader labels on the main journeys, and a public statement of what was
-  checked and what is known not to work.
-- **Basis:** 28 CFR §35.200 (WCAG 2.1 Level AA for web content of state and local governments, from
-  April 26, 2027 or April 26, 2028 by population).
-- **Depends on:** Submission requests from the portal.
-- **Leaves out:** a conformance claim without an outside audit.
 
 ### NAHLN results message
 
@@ -556,7 +547,6 @@ the rules, accreditation and contracts that apply to it.
 | [UMLS Metathesaurus licence, Appendix 2: SNOMED CT Affiliate License](https://www.nlm.nih.gov/research/umls/knowledge_sources/metathesaurus/release/license_agreement_snomed.html) | 2026-12-08 | 2.1.3 and 8.3: distribution in a licensee's products only under sub-licence, with notices and the release; 2.2.5: messages may carry SNOMED CT identifiers and descriptions. The product ships none; the laboratory enters codes under its own licence |
 | [Veterinary Terminology Services](https://vtsl.vetmed.vt.edu/) (NAHLN value sets, veterinary extension of SNOMED CT) | 2026-12-08 | A copyright notice and no licence or terms of use for the value sets. The product ships none |
 | [LOINC licence](https://loinc.org/kb/license/) | Not read | The page refused automated reading (HTTP 403) on 2026-12-08. The product ships no LOINC content, so nothing rests on it |
-| [28 CFR §35.200](https://www.law.cornell.edu/cfr/text/28/35.200), web and mobile accessibility of state and local governments | 2026-12-08 | WCAG 2.1 Level AA; from April 26, 2027 for public entities of 50,000 people or more and April 26, 2028 for smaller ones and special districts. Cornell LII's copy |
 | [45 CFR §160.103](https://www.law.cornell.edu/cfr/text/45/160.103), definitions (HIPAA) | 2026-12-08 | "Individual means the person who is the subject of protected health information." Cornell LII's copy |
 | [Ethnologue 200](https://www.ethnologue.com/insights/ethnologue200/), 2026 edition | 2026-12-13 | Languages ranked by total speakers. The ten planned are its first ten |
 | Published submission forms, user guides and fee lists of United States veterinary diagnostic laboratories | 2026-12-08 | Read for the fields a submission carries, receipt and rejection practice, report kinds and fees. Not named here, since this page describes no particular laboratory; the maintainers' research notes list them |

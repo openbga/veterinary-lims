@@ -14,6 +14,10 @@ paragraphs marked **Planned** describe work in the [roadmap](roadmap.md), with t
 it. Everything else on this page exists. See the [workflow guide](workflows.md) for how staff and
 clients use it.
 
+The [accessibility statement](https://openbga.github.io/veterinary-lims/accessibility.html)
+describes keyboard checks, browser coverage and limitations. Staff and clients can also open
+**Help** and look under **Accessibility**.
+
 ## Who it is for
 
 Veterinary diagnostic laboratories of small and medium size:
