@@ -31,7 +31,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from animals.models import CODE_MAX
-from catalog.models import DECIMALS_MAX, ResultKind
+from catalog.models import DECIMALS_MAX, SUSCEPTIBILITY_KINDS, ResultKind
 from core.blank_text import NOT_BLANK_PATTERN
 
 # What a number may hold: as many digits before the point as a reference interval's limits, and
@@ -145,6 +145,10 @@ class ValueFields(models.Model):
     findings = models.JSONField(blank=True, null=True, editable=False)
     # Section text, ordered diagnoses and the print choice. Only diagnoses enter value_text.
     narrative = models.JSONField(blank=True, null=True, editable=False)
+    # Antimicrobial susceptibility: the isolate's identification, species and body site, and per
+    # drug its measured value, interpretation and a copy of the breakpoint used, frozen at entry
+    # (results.susceptibility). value_text holds a one-line summary.
+    susceptibility = models.JSONField(blank=True, null=True, editable=False)
     # Separate from numeric results, which require a reference interval decision. Only a
     # reported titre carries these facts. The order retains the series and cutoff labels.
     titre_reciprocal = ExactDecimalField(
@@ -277,7 +281,12 @@ def value_rules(prefix):
                 & (Q(choice__isnull=False) | not_blank)
             )
             | Q(
-                kind__in=(ResultKind.TEXT, ResultKind.CULTURE, ResultKind.NARRATIVE),
+                kind__in=(
+                    ResultKind.TEXT,
+                    ResultKind.CULTURE,
+                    ResultKind.NARRATIVE,
+                    *SUSCEPTIBILITY_KINDS,
+                ),
                 choice__isnull=True,
                 value_decimal__isnull=True,
                 qualifier="",
@@ -302,6 +311,14 @@ def value_rules(prefix):
             ),
             name=f"{prefix}_findings_for_growth",
             violation_error_message="Only a growth finding has numbered references.",
+        ),
+        models.CheckConstraint(
+            condition=Q(
+                kind__in=SUSCEPTIBILITY_KINDS, not_done_reason="", susceptibility__isnull=False
+            )
+            | (Q(susceptibility__isnull=True) & (~Q(kind__in=SUSCEPTIBILITY_KINDS) | not_blank)),
+            name=f"{prefix}_susceptibility_rows",
+            violation_error_message="Only a reported susceptibility keeps its drugs.",
         ),
         models.CheckConstraint(
             condition=(

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Set up a run, or change what is on one. Context: page_title, crumbs, form, submit_label,
+cancel_url, keep, keep_id; run and destructive on a change.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% if run %}<p>Run <span class="vr-id">{{ run.number }}</span> · {{ run.test.name }} (<span class="vr-id">{{ run.test.code }}</span>) · Set-up day {{ run.set_up_on|date:"Y-m-d" }}</p>{% endif %}
+{% if destructive %}{% notice tone="warning" label="Remove from run" %}The position becomes free. Results already entered stay with the order, and an open order can go on another run.{% endnotice %}{% endif %}
+{% if run and form.fields.orders and not form.fields.orders.choices %}{% notice tone="neutral" label="No orders to add" %}Every open order of this test is on a run or sent out.{% endnotice %}{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label destructive=destructive keep=keep keep_id=keep_id %}{% endform_page %}
+{% endblock %}

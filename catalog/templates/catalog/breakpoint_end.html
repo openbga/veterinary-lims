@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+End a breakpoint with a reason. Context (catalog.breakpoint_views.breakpoint_end): form
+(catalog.breakpoint_forms.EndBreakpointForm), row, crumbs, cancel_url, submit_label.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+<p class="vr-muted">{{ row.drug.label }}, {{ row.species.common_name }}, {{ row.get_measure_display }}. Results already saved keep their copy of this breakpoint. Saving a result again after this works its interpretation from the breakpoints then in use.</p>
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label %}
+  {{ form.reason.as_field_group }}
+  {{ form.expected_revision }}
+{% endform_page %}
+{% endblock %}

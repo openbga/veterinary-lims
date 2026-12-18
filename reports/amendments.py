@@ -30,7 +30,7 @@ from accounts.models import User
 from animals.models import Animal, Breed, Species
 from animals.services import _check_choices, normal_age
 from animals.vocabulary import check_sex
-from catalog.models import ResultKind
+from catalog.models import SUSCEPTIBILITY_KINDS, ResultKind
 from catalog.revisions import revision_components
 from core.audit import record_event
 from jobs.locks import share_lock
@@ -224,6 +224,14 @@ def _value(row):
         return row.qualifier, row.titre_reciprocal
     if row.kind == ResultKind.NARRATIVE:
         return row.kind, row.narrative
+    if row.kind in SUSCEPTIBILITY_KINDS:
+        copy = dict(row.susceptibility or {})
+        # A drug's catalog revision can advance without changing what is reported.
+        copy["rows"] = [
+            {**item, "drug": {k: v for k, v in item["drug"].items() if k != "revision"}}
+            for item in copy.get("rows", ())
+        ]
+        return row.kind, copy
     if row.kind == ResultKind.CULTURE:
         return row.value_text, [
             (
@@ -549,6 +557,7 @@ def _affected(page, selected, before, proposed):
     rejudge = set()
     numbers = defaultdict(set)
     titres = defaultdict(set)
+    susceptible = defaultdict(set)
     for pk, order_id, kind in Result.objects.filter(order__accession=page.accession).values_list(
         "pk", "order_id", "kind"
     ):
@@ -556,16 +565,22 @@ def _affected(page, selected, before, proposed):
             numbers[order_id].add(pk)
         elif kind == ResultKind.TITRE:
             titres[order_id].add(pk)
+        elif kind in SUSCEPTIBILITY_KINDS:
+            susceptible[order_id].add(pk)
     for order in page.orders:
         order.accession = proposed
         after = order_judgement_inputs(order)
         if before[order.pk] == after or order.status == OrderStatus.CANCELLED:
             continue
         affected = numbers[order.pk]
+        # A susceptibility was interpreted with the breakpoints for the species: it is named and
+        # worked again for the corrected species (results.services.rejudge_locked).
+        reworked = set()
         if before[order.pk].species != after.species:
             affected |= titres[order.pk]
+            reworked = susceptible[order.pk]
         named = {pk for pk in selected if page.candidates[pk].reported.order_id == order.pk}
-        if (order.status == OrderStatus.REVIEWED and not named) or affected - named:
+        if (order.status == OrderStatus.REVIEWED and not named) or (affected | reworked) - named:
             raise ValidationError(
                 f"This changes the judgement for {order.test_code} on "
                 f"{order.specimen.display_code}. Select its affected results. "

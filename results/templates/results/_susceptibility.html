@@ -1,0 +1,12 @@
+{% comment %}
+An antimicrobial susceptibility result as staff pages and report pages show it: the isolate and its
+identification as interpreted, then each drug with the measured value and its interpretation,
+under which the breakpoint used, or why there is none. A list, not a nested table, so that it reads
+the same inside a stacked table row on a phone. Context: table (results.susceptibility.table),
+demo (the values are demonstration values).
+{% endcomment %}<p class="mb-1">Isolate <span class="vr-id">{{ table.isolate }}</span>{% if table.organism %}, {{ table.organism }}{% else %}, no identification{% endif %}. {{ table.measure }} in {{ table.unit }}.{% if demo %} Demonstration values.{% endif %}</p>
+<ul class="list-unstyled mb-1" aria-label="Susceptibility of isolate {{ table.isolate }}">
+  {% for row in table.rows %}
+  <li class="vr-wrap mb-1"><strong>{{ row.drug }}</strong> <span class="vr-nowrap">{{ row.value }} {{ table.unit }}</span> · {{ row.interpretation }}<div class="vr-muted small">{% if row.breakpoint %}Breakpoint: {{ row.breakpoint }}{% else %}{{ row.note }}{% endif %}</div></li>
+  {% endfor %}
+</ul>

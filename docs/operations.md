@@ -420,3 +420,16 @@ deployment uses `render.yaml`; its deploy button creates no reset job.
 Deploy each release to the web service and reset job together. If using automatic deploys,
 point both services at the same branch and enable deployment after CI passes. A web deploy
 applies migrations. Seed changes take effect on the next demonstration reset.
+
+The project's [public demonstration](https://openbga-veterinary-lims.onrender.com/) follows
+`develop` on both Render services, the web service and the reset job, each deployed
+automatically once the commit's GitHub checks pass (deploy trigger `checksPass`). On a push to
+`develop` the checks are the secret scan and the `deploy check` job in `checks.yml`: it builds the
+image, migrates an empty database, runs `reset_demo --noinput --announce-accounts` and checks
+that the server answers on `/health/` and `/ready/`. If it fails, or a newer push cancels it,
+Render does not deploy that commit and the demonstration stays on the last one that passed. The
+application checks run on pull requests into `main`. The branch and trigger are set on the Render services, not in `render.yaml` or
+`render.demo.yaml`: those templates stay on `main` with automatic deployment off for
+laboratories. Keep both demonstration services on the same branch and trigger, because the reset
+job refuses a schema from another release. After a push to `develop`, both services should
+report that commit as live; seed changes appear after the next reset.

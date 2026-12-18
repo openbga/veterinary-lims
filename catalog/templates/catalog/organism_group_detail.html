@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+One organism group: the identifications it covers, the breakpoints in use kept for it and its
+history. Context (catalog.breakpoint_views.group_detail, drawn from one reading): group, members
+(ChoiceValue with its list), breakpoints (in use, with drug and species), can_keep_catalog,
+history, list_url.
+{% endcomment %}
+{% block title %}{{ page_title }} · Organism groups · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section="Organism groups" section_url=list_url current=page_title %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% if group.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
+  <li class="vr-id">{{ group.code }}</li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep_catalog %}<a class="btn btn-outline-secondary" href="{% url 'catalog:organism-group-edit' group.pk %}">Edit organism group</a>{% endif %}{% endblock %}
+{% block content %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="Identifications" heading_id="members-heading" class="h-100" %}
+    {% if members %}
+    <ul class="mb-0">{% for value in members %}<li>{{ value.label }} <span class="vr-id">{{ value.code }}</span> · {{ value.choice_list.name }}{% if not value.is_active %} · retired{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p class="vr-muted mb-0">No identifications yet. Its breakpoints apply to no isolate until one is added.</p>{% endif %}
+  {% endpanel %}
+  {% endfill %}
+{% panel title="Breakpoints in use" heading_id="group-breakpoints-heading" %}
+  {% if breakpoints %}
+  <ul class="mb-0">{% for row in breakpoints %}<li><a href="{% url 'catalog:breakpoint-detail' row.pk %}">{{ row.drug.label }} · {{ row.species.common_name }}</a> · {{ row.get_measure_display }}</li>{% endfor %}</ul>
+  {% else %}<p class="vr-muted mb-0">No breakpoint in use is kept for this group.</p>{% endif %}
+{% endpanel %}
+{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this group are listed here with their reasons." %}
+  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

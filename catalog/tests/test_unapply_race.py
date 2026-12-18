@@ -17,7 +17,9 @@ from catalog.models import Section
 from catalog.services import create_section
 from core.models import AuditEvent
 
-WAIT = 15
+# The reverse unapplies every later catalog item, and the apps that follow them, before it
+# reaches 0002's guard: on a busy machine that alone takes longer than a quarter of a minute.
+WAIT = 60
 REFUSED = "catalog.0001_initial cannot be unapplied"
 
 

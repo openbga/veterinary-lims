@@ -188,12 +188,14 @@ def test_reverse_refuses_an_independent_record_or_audit_event(
 @pytest.mark.parametrize(
     ("app", "target", "external_kept", "message", "external_removed"),
     [
-        ("animals", "0002", True, r"Refusing to unapply animals\.0005", False),
+        # The accession group subjects stand on the animal groups (animals 0006), which stand on
+        # 0005, so unapplying animals meets the guard of the accessions migrations first.
+        ("animals", "0002", True, "Accession records or their history exist", False),
         ("accessions", "0002", True, "Systems or identifiers of other systems", False),
         ("accessions", "0002", False, "Accession records or their history exist", True),
     ],
     ids=[
-        "animals-guard-first",
+        "accessions-guard-before-animals",
         "external-guard-before-accessions",
         "accessions-guard-after-empty-external",
     ],
@@ -212,6 +214,7 @@ def test_unapply_preserves_guard_order(
     # Run the external identifiers guard on its own release schema and seed.
     migrate("submissions", "zero")
     migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
+    migrate("runs", "zero")  # The runs item also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("labels", "zero")
@@ -303,6 +306,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         security_settings.module_digest("config.settings")
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
+    )
+    # Removing only the runs app restores the exact settings of the billing release.
+    runs = b'    "runs",\n'
+    assert contents.count(runs) == 1
+    contents = contents.replace(runs, b"")
+    assert sha256(contents).hexdigest() == (
+        "ff56b6aa59b1abdeb9d06488c9b25d381d277fa5cd39bbc3091e81dd73eb0ce8"
     )
     # Removing only the billing app restores the exact settings of the referral release.
     billing = b'    "billing",\n'

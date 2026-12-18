@@ -83,7 +83,7 @@ amount of invoices and credit notes for this month to date and the previous cale
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, announcements, the accession number prefix; also does the work of every other role |
 | Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, and reference intervals; records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Holds are planned |
-| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; enters results, says a line was not done, writes the order's comment and marks orders complete |
+| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; sets up runs; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access, manages report recipients and records manual deliveries. Records animals, their identifiers and groups; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Publishes price lists, checks charges, assigns missing prices, records manual charges and credits, and issues invoices and credit notes. |
@@ -240,7 +240,8 @@ Species shapes each step from ordering to the report.
   ordered test revision. A result with no rule for that species or an uncertain qualified value
   explains why there is no interpretation.
 - Reports identify each subject and print breed, sex and age for individual animals.
-- **Planned** susceptibility results will use breakpoints set by species.
+- A susceptibility result is interpreted with the laboratory's breakpoint for the species on the
+  accession, the isolate's organism group, the drug and the body site, and keeps a copy of it.
 
 The product ships common species names. It ships no breed list, reference intervals, titre settings or breakpoints
 ([open decisions](roadmap.md#open-decisions) 2 and 7): the laboratory enters its own, or imports
@@ -279,7 +280,9 @@ no tests. Corrections after receipt need a reason and keep the first values.
 
 Tests are ordered on accepted specimens from the catalog, as routine or STAT, recording who asked.
 Panels order several tests at once. An order is cancelled with a reason before it has results. Each
-section has a worklist of its open orders.
+section has a worklist of its open orders. A run gathers open orders of one test for a set-up day on
+an instrument, in numbered positions or plate wells with named controls; an order is on one run at
+a time, and its results are entered from the run through normal result entry.
 
 For an add-on, staff record who asked, how (telephone, email or portal message) and when. The
 person placing the order confirms that enough specimen remains for all the tests requested.
@@ -304,7 +307,7 @@ Referral fees and electronic exchange are outside this workflow.
 | Titre | Reported dilution with any `<` or `>`, exact reciprocal, species and interpretation from the ordered cutoffs | Titre results ([built](roadmap.md#built)) |
 | Calculated | Sum, difference, product or ratio of two numbers on the same order, with the formula, input revisions and rounding rule | Calculated results ([built](roadmap.md#built)) |
 | Culture | A supplied finding of Growth or No growth. Each listed reference keeps its number, reported amount and identification or pending label. | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
-| Susceptibility | Per drug: measured value and interpretation from the laboratory's breakpoint table, with its edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
+| Susceptibility | Per drug on an isolate: the MIC or zone diameter as typed with any qualifier, and the interpretation worked from the laboratory's breakpoint, kept with a copy of that breakpoint and its document and edition | Antimicrobial susceptibility ([built](roadmap.md#antimicrobial-susceptibility)) |
 | Narrative | Gross and microscopic descriptions, diagnoses and comment. Choose a full report or diagnoses alone. | [Pathologist sign-out](roadmap.md#narrative-pathology-reports-and-pathologist-sign-out) (built) |
 | Image | Attach images to an order, caption them and choose which copies to print. Originals stay with staff. | [Images on results and reports](roadmap.md#images-on-results-and-reports) (built) |
 
@@ -346,7 +349,8 @@ Staff and clients with access to the report can download each released version a
 JSON copy or a CSV of its reviewed results. Each download is recorded. Earlier versions
 keep their own data files. When the PDF includes pictures, the JSON carries their
 [captions](report-data-v5.md). The [results CSV](report-data-v1.md) keeps one row per reviewed line
-and an extra row for each [signed case summary](report-data-v7.md).
+and an extra row for each [signed case summary](report-data-v7.md) and each
+[drug of a susceptibility](report-data-v8.md).
 
 A necropsy case records supplied gross findings on one order. An independent pathologist
 signs out the findings, which can appear on a preliminary report. A final report needs
@@ -536,7 +540,7 @@ Each requirement below is built by exactly one roadmap item.
 | 20 | Calculated results with formula and inputs shown | Calculated results ([built](roadmap.md#built)) |
 | 21 | Critical results and a call log | Critical results and the call log ([built](roadmap.md#built)) |
 | 22 | Supplied culture findings and identification history | Cultures and isolates ([built](roadmap.md#cultures-and-isolates)) |
-| 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Antimicrobial susceptibility](roadmap.md#antimicrobial-susceptibility) |
+| 23 | Susceptibility with laboratory-entered breakpoints and their edition | [Record a susceptibility](workflows.md#record-a-susceptibility) (built) |
 | 24 | Narrative pathology with pathologist sign-out | [Record and sign out a narrative](workflows.md#record-and-sign-out-a-narrative) (built) |
 | 25 | Images on results and in reports | [Choose images for a report](workflows.md#choose-images-for-a-report) (built) |
 | 26 | Necropsy cases with gross findings, linked section results and dated disposition | [Record a necropsy case](workflows.md#record-a-necropsy-case) (built) |

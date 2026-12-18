@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+The laboratory's organism groups, which breakpoints are kept for. Context
+(core.lists.list_response): page_obj (OrganismGroup with its members), filter_form
+(catalog.breakpoint_forms.GroupFilter), q, sort, per_page, active_filters and the toolbar
+context; can_keep_catalog (catalog.permissions).
+{% endcomment %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'catalog:breakpoint-list' %}">Breakpoints</a>{% if can_keep_catalog %}<a class="btn btn-primary" href="{% url 'catalog:organism-group-create' %}">{% icon name="plus-lg" %}New organism group</a>{% endif %}{% endblock %}
+{% block content %}
+{% if can_keep_catalog %}{% url 'catalog:organism-group-create' as create_url %}{% endif %}
+{% panel title="Organism groups" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter organism groups" grid="catalog.organism_groups" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="organism groups" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No groups are hidden by an invalid filter." no_results_title="No organism groups match these filters" empty_title="No organism groups yet" empty_body="Add a group for each set of organisms the laboratory's breakpoints are kept for, and list the identifications it covers." action_url=create_url action_label="New organism group" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="catalog.organism_groups" data-vr-grid-version="1" aria-labelledby="organism-groups-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Name" asc="name" desc="-name" col="name" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          <th scope="col" data-vr-col="members" data-vr-col-label="Identifications">Identifications</th>
+          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for group in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:organism-group-detail' group.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ group.name }}</a></th>
+          <td class="vr-id">{{ group.code }}</td>
+          <td>{{ group.members.all|length }}</td>
+          <td>{% if group.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

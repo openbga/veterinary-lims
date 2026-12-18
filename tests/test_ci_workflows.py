@@ -1,4 +1,4 @@
-"""Keep development security-only and verify release checks."""
+"""Keep development to security scans and the deploy check, and verify release checks."""
 
 import os
 import subprocess
@@ -26,7 +26,7 @@ def test_blueprints_keep_the_release_branch_when_the_default_changes(filename):
 def test_application_checks_are_reserved_for_main():
     checks = workflow("checks.yml")
     assert set(checks["on"]) == {"pull_request", "push"}
-    assert checks["on"]["push"]["branches"] == ["main"]
+    assert checks["on"]["push"]["branches"] == ["main", "develop"]
     assert checks["on"]["pull_request"] == {
         "branches": ["main"],
         "types": [
@@ -164,3 +164,32 @@ def test_full_tests_are_bounded_and_only_run_for_releases():
         assert int(job["strategy"]["max-parallel"]) <= 2
         commands = "\n".join(step.get("run", "") for step in job["steps"])
         assert commands.index("collectstatic") < commands.index("pytest")
+
+
+def test_a_push_to_develop_runs_the_deploy_check_before_the_demonstration_deploys():
+    """Render deploys develop once the commit's checks pass: this job is what gates it."""
+    checks = workflow("checks.yml")
+    assert checks["on"]["pull_request"]["branches"] == ["main"]
+    smoke = checks["jobs"]["container-smoke"]
+    assert smoke["if"] == "github.event_name == 'push'"
+    assert smoke["name"] == (
+        "${{ github.ref == 'refs/heads/develop' && 'deploy check' || 'container-smoke' }}"
+    )
+    assert int(smoke["timeout-minutes"]) <= 20
+    assert smoke["services"]["postgres"]["image"] == "postgres:17"
+    commands = [step.get("run", "") for step in smoke["steps"]]
+    order = [
+        "docker build",
+        "manage.py migrate --noinput",
+        "manage.py makemigrations --check --dry-run",
+        "manage.py reset_demo --noinput --announce-accounts",
+        "/health/",
+        "/ready/",
+    ]
+    positions = [next(i for i, run in enumerate(commands) if part in run) for part in order]
+    assert positions == sorted(positions), positions
+    reset = next(run for run in commands if "reset_demo" in run)
+    assert "-e ALLOW_DEMO_RESET=true" in reset
+    assert "-e DEMO_PASSWORD -e DEMO_ADMIN_PASSWORD" in reset
+    joined = "\n".join(commands)
+    assert "pytest" not in joined and "playwright" not in joined
