@@ -165,6 +165,7 @@ def test_parent_rollback_keeps_records_with_and_without_print_history(demo_env, 
     # Ruled (26): isolate the labels and accessions guards from other apps on this parent.
     migrate("submissions", "zero")
     migrate("custody", "zero")  # Ruled (34): custody also depends on accessions.
+    migrate("runs", "zero")  # The runs item also depends on accessions.
     migrate("results", "zero")
     migrate("turnaround", "zero")
     migrate("external_ids", "zero")

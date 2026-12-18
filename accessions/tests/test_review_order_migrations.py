@@ -355,6 +355,7 @@ def test_each_reverse_refuses_isolated_settings_or_history(
     # Start precisely at the order release, so both sides compare its complete migration set.
     migrate(("turnaround", None))
     migrate(("results", None))
+    migrate(("runs", None))  # the runs item stands on the order table
     migrate(start)
     if record == "settings":
         AccessionSettings.objects.create(pk=1, number_prefix="QA")
