@@ -215,6 +215,10 @@ producer or owner.
 Each change is recorded on the animal's page with the values before and after and the reason. The
 owner's name is not shown in the history.
 
+To find this animal's submissions, open **Accessions and earlier results** on its record.
+Choose a **Component** and select **Apply** to show its released values. The accession number
+opens the submission and the report number opens the source version.
+
 ## The test catalog
 
 Laboratory supervisors and Administrators keep the tests the laboratory offers under **Reference
@@ -1034,6 +1038,21 @@ input updates in the same save. Review the formula and inputs on **Review result
 history keeps each calculation even if the rounded value stayed the same. The demonstration's
 **DEMO-CALC** order has an invented ratio to try.
 
+## Compare earlier results
+
+At entry and review, check **Earlier results** for up to three values per line, most recent
+collection first. Each value names its specimen, collection date and source report. These are
+read-only. You still enter and review the current order separately.
+
+The specimen must come from an earlier collection day on another accession for the same
+animal, submitting organization and submitting site. A submission without a site matches
+only another without a site. The test component, kind of value and unit or choice list must
+match. A derived specimen uses the collection day of the specimen it came from.
+
+Only this laboratory's reviewed values in the latest release of each accession qualify.
+That release can be preliminary, final or amended. An open amendment temporarily removes
+the accession from comparisons. Lines left undone and tests performed elsewhere stay out.
+
 ## Set up a run
 
 Technologists, pathologists and laboratory supervisors (and administrators) set up runs. Every staff
@@ -1125,12 +1144,16 @@ of its tests is reviewed.
    A **final** report requires every test reviewed or cancelled, a decision on each specimen and no
    pending identification or case summary. When it cannot be released (nothing reviewed yet, nothing new since the
    last version, a cancelled accession, the laboratory's address missing) it says why.
-3. Check **Additional report recipients** when shown. If the recipients change, review the new
+3. Earlier results start off for each version. To include them, choose **Preview with earlier
+   results** and check the values under each test. **Remove earlier results** returns to the
+   ordinary preview. This choice is unavailable with any additional recipient. If a source
+   changes before release, check the new preview. The issued copy keeps the values as released.
+4. Check **Additional report recipients** when shown. If the recipients change, review the new
    preview before releasing. Choose **Release report**. The version takes its number, such as `26-000123-R1`, and its PDF is
    made from what the page showed and kept with its checksum. It never changes. If a test is
    reviewed or returned, or a detail changes, while the page is open, nothing is released and the
    page shows the report as it reads now.
-4. Each version's page shows what it reports, what it replaces and what replaced it. Every staff
+5. Each version's page shows what it reports, what it replaces and what replaced it. Every staff
    role can use **Download PDF**, **Download JSON** and **Download CSV** for each version. The
    CSV has one row per reviewed result line and one for each signed case summary. Each download is recorded.
    [Report data format](report-data-v1.md)

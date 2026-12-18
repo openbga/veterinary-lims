@@ -8,8 +8,9 @@
   "summary": "One released version of an accession's report, including what it reports and the versions it replaces. Find its release details and download it in PDF, JSON or CSV.",
   "tasks": [
     {
-      "title": "Download the PDF",
+      "title": "Download the current PDF",
       "steps": [
+        "Read Replaced by, or open the version marked Current under Versions of this report.",
         "Select [[Download PDF]]. The file is the one released, byte for byte."
       ]
     },
@@ -27,16 +28,17 @@
       ]
     },
     {
-      "title": "Find the current version",
-      "steps": [
-        "Read Replaced by, or open the version marked Current under Versions of this report."
-      ]
-    },
-    {
       "title": "Check a correction",
       "steps": [
         "Read [[Amendment to report]] for the earlier report number, the reason and the items changed.",
         "Open the earlier version under [[Versions of this report]] to compare the two copies."
+      ]
+    },
+    {
+      "title": "Identify a comparison on the report",
+      "steps": [
+        "Under [[Earlier results]], check the collection date and specimen on the same row as the value.",
+        "Read the number, kind and date under [[Source report]]. They identify the version used at release."
       ]
     }
   ],
@@ -135,6 +137,10 @@
         {
           "label": "Performed by",
           "description": "Each reviewed referred test keeps the name of the performing laboratory from the accepted source. A later rename, retirement or amendment leaves this version intact. The returned file is available to staff through the referral."
+        },
+        {
+          "label": "Earlier results",
+          "description": "If included at release, up to three earlier results per line appear under the test and in the PDF. They come from other accessions for the same animal, submitting organization and site. Each row gives the line code, collection date, value and unit if any, specimen number, source report number, kind and release date. Demonstration values and deviations on receipt stay with the value. A correction to a source report leaves this version unchanged. Opening a version with earlier results is recorded."
         }
       ]
     },
@@ -203,6 +209,10 @@
     "referrals/evidence.py",
     "referrals/services.py",
     "reports/bulk.py",
-    "reports/pools.py"
+    "reports/pools.py",
+    "reports/earlier.py",
+    "reports/display.py",
+    "reports/templates/reports/_earlier_table.html",
+    "reports/templates/reports/_earlier_value.html"
   ]
 }

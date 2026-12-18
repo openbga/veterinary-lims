@@ -1,9 +1,8 @@
-"""The release form: nothing to type, only the claim of what the page showed.
+"""Signed release preview and the staff animal history filter.
 
-The claim (the copy's SHA-256 and how many versions the accession had, reports.services.
-ReleaseClaim) is signed with the accession's id (django.core.signing), so a claim drawn for one
-accession is never taken for another, and is read back only as the server drew it. The service
-compares it with the copy it reads under the accession's lock."""
+The release claim binds the accession, copy, version count, recipients and any
+selected earlier accessions. The service rechecks it under the release locks.
+"""
 
 from django import forms
 from django.core import signing
@@ -23,6 +22,7 @@ def claim_text(accession_id, claim):
             "content": claim.content_sha256,
             "versions": claim.versions,
             "recipients": claim.recipients,
+            "earlier": claim.earlier_accessions,
         },
         salt=SALT,
     )
@@ -40,10 +40,26 @@ def parse_claim(text, accession_id):
         return None
     content, versions = found.get("content"), found.get("versions")
     recipients = found.get("recipients", "")
+    earlier = found.get("earlier", [])
+    if not isinstance(earlier, list) or any(type(key) is not int for key in earlier):
+        return None
     if type(content) is not str or type(versions) is not int or type(recipients) is not str:
         return None
-    return ReleaseClaim(content, versions, recipients)
+    return ReleaseClaim(content, versions, recipients, tuple(earlier))
 
 
 class ReleaseForm(StyledForm, forms.Form):
     shown = forms.CharField(widget=forms.HiddenInput, required=False)
+
+
+class AnimalResultFilter(StyledForm, forms.Form):
+    """One of the components present in this animal's released history."""
+
+    component = forms.TypedChoiceField(label="Component", coerce=int, required=False)
+
+    def __init__(self, *args, components, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["component"].choices = [
+            ("", "All components"),
+            *((pk, f"{test} / {line}") for pk, test, line in components),
+        ]

@@ -1514,6 +1514,24 @@ preliminary report leaves its results outstanding. Identical timestamps cannot h
 The reports app registers its order-form reading through `accessions.add_ons.REPORT_READERS`.
 Migration 0005 also prevents overlapping an unreported add-on with an open amendment.
 
+### Earlier results for an animal
+
+The animal record lists accessions linked through an individual subject. Entry and review
+show up to three earlier results per ordered component in the page's snapshot. These reads
+leave history access records. Only a current version that names the effective accepting
+review can supply a value. The selector excludes outside work, undone lines and accessions
+under amendment. It checks animal, submitter and site identity, the ordered component and
+compatible kind, unit and choice list. The received specimen's collection day must precede
+the target's. Report numbers, dates and values come from the frozen source copy.
+
+Printing is opt-in per version. The signed preview names the source accessions. The digest
+covers the selected values, source versions, content checksums and reviews. After holding
+the actor and recipient parties, release locks all named accessions and the target together
+by ascending id, then recomputes the selection. A changed preview or any additional recipient
+prevents release with earlier results. The audit event records the source version ids.
+The new copy keeps only the selected fields from each original line. It never follows
+earlier references in a source report or changes an existing version.
+
 ### Amended reports
 
 A supervisor opens an amendment on the latest released version. The signed form and the

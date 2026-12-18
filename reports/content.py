@@ -57,6 +57,7 @@ FORMAT = 1
 GROUP_FORMAT = 2  # Only copies with a group need the additional facts and specimen link.
 BULK_FORMAT = 3  # Many-animal receipts keep the submitted reference and original specimen.
 POOL_FORMAT = 4  # Each pool specimen refers to one ordered membership by subject place.
+FORMAT_WITH_EARLIER = 5  # Lines may carry earlier values copied from other released versions.
 DECIDED = (Decision.ACCEPTED, Decision.DEVIATION, Decision.REJECTED)
 
 
@@ -95,6 +96,8 @@ class Reading(NamedTuple):
     reviewed: int  # how many orders are reported as reviewed
     has_demonstration_specimen: bool  # suppress email even on an unsealed seed
     amendment_ready: bool = False
+    # Already loaded, local reviewed orders. Never serialize the live records.
+    comparison_orders: tuple = ()
 
 
 def _laboratory():
@@ -267,7 +270,7 @@ def read_accession(accession_id):
         comment.order_id: comment.text
         for comment in OrderComment.objects.filter(order__accession_id=accession.pk)
     }
-    by_specimen, reported = {}, []
+    by_specimen, reported, comparison_orders = {}, [], []
     for order, lines in orders:
         state = _state(order)
         review = accepted.get(order.pk) if state == ReportedState.REVIEWED else None
@@ -286,6 +289,8 @@ def read_accession(accession_id):
         if state == ReportedState.REVIEWED:
             if review.pk in performing:
                 test["performing_laboratory"] = performing[review.pk]
+            else:
+                comparison_orders.append((order, lines))
             if order.pk in cases:
                 test["case"] = {**cases[order.pk], "review": review.pk}
             test.update(
@@ -378,6 +383,7 @@ def read_accession(accession_id):
         reviewed,
         has_demonstration_specimen,
         amendment_ready,
+        tuple(comparison_orders),
     )
 
 

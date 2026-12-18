@@ -333,6 +333,11 @@ only a pathologist with that capability can approve the order. Sign-out asks for
 again and serves as the review. An administrator can do a pathologist's work and still needs
 the separate capability.
 
+Staff can find an animal's accessions and released results on its record. At entry and review,
+they can [compare earlier results](workflows.md#compare-earlier-results) for the same line,
+animal, submitting organization and site. Only this laboratory's reviewed values on current
+reports qualify. An open amendment removes the source accession from comparisons until release.
+
 ### Reports and their versions
 
 A report version is released by a holder of Can review and release results. A test, specimen
@@ -344,6 +349,10 @@ end of the report. Tests added after a final version reopen the accession. For a
 a final or complete amended report, the next release must be final and name the version it
 replaces. Cancelling all the new orders restores the previous status. Staff release any open
 amendment before placing an add-on and report or cancel new add-ons before opening an amendment.
+
+Each preview starts without earlier results. The releaser may include up to three per reviewed
+line if the version has no additional recipients. The PDF and the stored copy keep the selected
+values and source report numbers even if the laboratory later corrects a source report.
 
 Staff and clients with access to the report can download each released version as a PDF, a
 JSON copy or a CSV of its reviewed results. Each download is recorded. Earlier versions

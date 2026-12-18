@@ -158,6 +158,7 @@ test is pending.
 | Feature | How it works |
 | --- | --- |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
+| Earlier results for an animal | Find the animal's accessions and filter released values by component. At entry and review, [compare up to three earlier results](workflows.md#compare-earlier-results) from this laboratory for the same submitter and site. Staff can include them in a report that has no additional recipients. |
 | Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
 | Release preliminary and final reports | An authorized reviewer can [release a preliminary report](workflows.md#release-a-report) with reviewed results while a test, specimen decision or identification is pending. Final release requires a decision on every specimen, review or cancellation of every order and no pending identification. Each version has its own number, such as `26-000123-R1`, and names the versions it replaces. The lab keeps the exact PDF and data with their checksums. The report identifies the animals, specimens, deviations, tests, reviewers and person who released it. These records support AAVLD Requirements 2018-07 §5.10.8 and ISO/IEC 17025:2017 §7.8.2.1. |
 | Amended reports | A supervisor records a reason and selects the released results to correct. The supervisor can also correct details of the accession or its animals without changing the animal’s own record. Each affected order needs a fresh review by someone who never entered or corrected a result on it. The lab keeps the original values, dates and staff names. The new PDF names the report it amends and explains what changed and why. Staff and authorized clients can still open earlier versions within their access. These records support ISO/IEC 17025:2017 §§7.5.2 and 7.8.8.2, as quoted in the FDA and Vet-LIRN white paper (2022), and AAVLD Requirements 2018-07 §5.10.9. |
@@ -337,13 +338,6 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Depends on:** Test catalog with result components.
 - **Port from:** OpenBGA QM LIMS `catalog/evidence.py`.
 - **Leaves out:** validation studies and their statistics.
-
-### Earlier results for an animal
-
-- **Delivers:** an animal's accessions and earlier results of the same component, shown at entry,
-  review and on the animal's page. The last values can optionally print in the report.
-- **Depends on:** Release preliminary and final reports.
-- **Leaves out:** charts; results from other laboratories.
 
 ### Export outbox and resend
 

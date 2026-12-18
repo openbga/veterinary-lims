@@ -166,6 +166,10 @@ marked.
         <p class="vr-muted small">Signed by pathologist {{ test.case.summary.signed_by }} on {{ test.summary_signed }}.</p>
       {% else %}<p>Case summary pending pathologist sign-out.</p>{% endif %}
     {% endif %}
+    {% if test.earlier %}
+    <h4 class="h6 mt-3">Earlier results</h4>
+    {% include "reports/_earlier_table.html" with values=test.earlier test=test.code specimen=specimen.code only %}
+    {% endif %}
     {% endif %}
   </div>
   {% endfor %}
