@@ -1,7 +1,8 @@
-"""One demonstration run, on orders of accessions created in this seed run only: the test with the
-most open orders left without results (the lowest test code on a tie), as a 96-well plate with a
-positive and a negative control. Written through the audited services. A seed run against a
-schema not fully migrated, or with no new accessions, records nothing."""
+"""One demonstration run, in a seed run that received the demonstration accessions (a fresh or
+reset demonstration, never a reseed of an existing one): the test with the most open orders left
+without results (the lowest test code on a tie), as a 96-well plate with a positive and a negative
+control. Written through the audited services. A seed run on a schema that is not fully migrated
+records nothing."""
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
@@ -22,8 +23,7 @@ def seed_setup(ctx):
 
 
 def seed_records(ctx):
-    accessions = [a for a in (ctx.created.get("accessions") or {}).values() if a is not None]
-    if not accessions or not _fully_migrated():
+    if not ctx.created.get("accessions") or not _fully_migrated():
         return
     if Run.objects.exists():
         return
@@ -32,7 +32,7 @@ def seed_records(ctx):
         return
     busiest = (
         eligible_orders_any()
-        .filter(status=OrderStatus.ORDERED, accession__in=accessions)
+        .filter(status=OrderStatus.ORDERED)
         .values("test_id", "test__code")
         .annotate(count=Count("pk"))
         .order_by("-count", "test__code")
