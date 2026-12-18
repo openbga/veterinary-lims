@@ -226,6 +226,7 @@ def test_populated_demo_upgrade_preserves_old_records_until_its_next_reset(
             | referral_tables
             | billing_tables
             | {"holds_hold", "holds_heldorder", "holds_lift"}
+            | {"runs_run", "runs_position", "runs_runcounter"}  # the runs item
         )
         assert stored_rows(*original_models) == before
         assert all(not model.objects.exists() for model in ACCESSION_MODELS)

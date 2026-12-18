@@ -4,9 +4,22 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-16)
+## December 2026 (2026-12-08 to 2026-12-18)
 
 ### High impact
+
+- **Added:** Set up runs and plate layouts and enter results down a run (2026-12-18, Runs)
+
+  Staff gather the open orders of one test into a run for a set-up day, with the instrument and the operator, as numbered positions or a 24, 48, 96 or 384-well plate with named controls. The run sheet downloads as CSV or PDF, and results are entered one line at a time down the run.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application (runs 0001). The new `runs`
+  app keeps an order on at most one run at a time, keeps every run and position as recorded, and
+  records removals with a reason. Fresh and reset demonstrations include one invented run on a
+  96-well plate with a positive and a negative control.
+
+  </details>
 
 - **Added:** Connect an AI assistant that acts as you (2026-12-16, Assistant access)
 
@@ -74,6 +87,22 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   record, row count and classes to each activity record, with the outcome Not found. Connections
   approved before this change keep only the identity question; people approve again to use
   look-ups. No new dependencies.
+
+  </details>
+
+- **Added:** Record antimicrobial susceptibility on culture isolates (2026-12-16, Breakpoints)
+
+  Supervisors keep the laboratory's breakpoints by measure, species, organism group, drug and body site, each with its document and edition. Staff enter an MIC or zone diameter per drug on an isolate's order, and each value is interpreted when saved. The report prints a table per isolate with the breakpoint used.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application (catalog 0020, results
+  0013 and 0014, reports 0022 and 0023). The product ships no breakpoints: published tables such as CLSI VET01S are
+  licensed, so the laboratory enters the rows it uses. A breakpoint never changes once saved; it is
+  ended with a reason and another added. Results keep a copy of the breakpoint they were
+  interpreted with. Machine-readable report copies that hold a susceptibility use the schema
+  `vl.report-data/8`. Fresh and reset demonstrations include an invented **DEMO-AST** order on a
+  demonstration isolate, with invented breakpoints marked as demonstration values.
 
   </details>
 

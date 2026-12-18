@@ -180,6 +180,20 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "runs",
+        "Runs",
+        "runs:list",
+        "layout-three-columns",
+        (
+            "runs:create",
+            "runs:detail",
+            "runs:add-orders",
+            "runs:add-control",
+            "runs:remove",
+            "runs:enter",
+        ),
+    ),
+    NavItem(
         "pathology-cases",
         "Pathology cases",
         "results:pathology-cases",
@@ -432,6 +446,21 @@ STAFF_NAV = (
         ),
     ),
     NavItem(
+        "breakpoints",
+        "Breakpoints",
+        "catalog:breakpoint-list",
+        "rulers",
+        (
+            "catalog:breakpoint-create",
+            "catalog:breakpoint-detail",
+            "catalog:breakpoint-end",
+            "catalog:organism-group-list",
+            "catalog:organism-group-create",
+            "catalog:organism-group-detail",
+            "catalog:organism-group-edit",
+        ),
+    ),
+    NavItem(
         "reportable-conditions",
         "Reportable conditions",
         "conditions:condition-list",
@@ -565,6 +594,7 @@ STAFF_SECTIONS = (
             "specimens",
             "worklists",
             "result-entry",
+            "runs",
             "pathology-cases",
             "my-snippets",
             "critical-results",
@@ -595,6 +625,7 @@ STAFF_SECTIONS = (
             "choice-lists",
             "code-maps",
             "reference-intervals",
+            "breakpoints",
             "reportable-conditions",
             "rejection-reasons",
             "referral-laboratories",
@@ -632,6 +663,7 @@ STAFF_MENU_ROLES = {
     "pathology-cases": ("supervisor", "pathologist"),
     "my-snippets": ("pathologist",),
     "result-entry": ROLES,  # every staff role reads results; results ENTRY_ROLES enter them
+    "runs": ROLES,  # every staff role reads runs; results ENTRY_ROLES set them up
     "result-review": ROLES,  # with the capability below (results.permissions.require_reviewer)
     "charges": ("billing",),
     "invoices": ("billing",),
@@ -646,6 +678,7 @@ STAFF_MENU_ROLES = {
     "choice-lists": ROLES,
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
+    "breakpoints": ROLES,  # every staff role reads them; catalog KEEPER_ROLES change them
     "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "report-deliveries": ("supervisor", "client_services"),

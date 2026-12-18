@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Every run, the latest set-up day first: its number, test, set-up day, instrument, operator and how
+many orders and controls it holds now. A role that enters results starts a new run here.
+Context (core.lists.list_response): page_obj (Run, runs.selectors.runs: test_code, test_name,
+order_count, control_count), filter_form (runs.forms.RunFilter), q, sort and the toolbar context;
+can_enter.
+{% endcomment %}
+{% block page_actions %}{% if can_enter %}<a class="btn btn-primary" href="{% url 'runs:create' %}">{% icon name="plus-lg" %}New run</a>{% endif %}{% endblock %}
+{% block content %}
+{% panel title="Runs" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter runs" grid="runs.runs" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="runs" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No runs are shown until it is valid." no_results_title="No runs match these filters" empty_title="No runs yet" empty_body="A run gathers the open orders of one test for a set-up day. Choose New run to set one up." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="runs.runs" data-vr-grid-version="1" aria-label="Runs">
+      <thead>
+        <tr>
+          {% sort_header label="Run" asc="number" desc="-number" col="number" locked=True %}
+          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
+          {% sort_header label="Set-up day" asc="set_up_on" desc="-set_up_on" col="set_up_on" %}
+          {% sort_header label="Instrument" asc="instrument" desc="-instrument" col="instrument" %}
+          {% sort_header label="Operator" asc="operator" desc="-operator" col="operator" priority="low" %}
+          {% sort_header label="Orders" asc="orders" desc="-orders" col="orders" %}
+          <th scope="col" data-vr-col="controls" data-vr-col-label="Controls" class="text-end">Controls</th>
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for run in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'runs:detail' run.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ run.number }}</a></th>
+          <td>{{ run.test_name }} <span class="vr-id vr-muted">{{ run.test_code }}</span></td>
+          <td class="vr-nowrap"><time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time></td>
+          <td>{{ run.instrument }}</td>
+          <td>{{ run.operator.get_full_name|default:run.operator.username }}</td>
+          <td class="text-end">{{ run.order_count }}</td>
+          <td class="text-end">{{ run.control_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

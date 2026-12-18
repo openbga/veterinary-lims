@@ -63,6 +63,16 @@ CASE_REPORTS = ("reports", "0009_necropsy_cases")
 CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # The pathology assignments item builds on the necropsy cases.
 PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
+# The antimicrobial susceptibility item follows the necropsy cases and the catalog's narrative
+# merge; a results merge joins it to the pathology assignments.
+SUSCEPTIBILITY_CATALOG = ("catalog", "0020_susceptibility")
+SUSCEPTIBILITY = ("results", "0013_susceptibility")
+SUSCEPTIBILITY_REPORTS = ("reports", "0022_susceptibility")
+REPORTS_SUSCEPTIBILITY_MERGE = (
+    "reports",
+    "0023_merge_0021_group_count_corrections_0022_susceptibility",
+)
+RESULTS_LEAF = ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility")
 ADD_ONS = ("reports", "0005_add_on_tests")
 BILLING = ("billing", "0001_price_lists_and_charges")
 INVOICES = ("billing", "0002_invoices")
@@ -109,6 +119,7 @@ LATER_CATALOG = (
     ("catalog", "0018_merge_0012_culture_lists_0017_merge"),
     NARRATIVE,
     ("catalog", "0019_merge_0013_narrative_0018_merge"),
+    SUSCEPTIBILITY_CATALOG,
 )
 LATER_RESULTS = (
     ("results", "0005_titre_results"),
@@ -118,6 +129,9 @@ LATER_RESULTS = (
 )
 # Tables the full upgrade adds to the predecessor's, all empty.
 UPGRADE_TABLES = {
+    "catalog_breakpoint": 0,
+    "catalog_organismgroup": 0,
+    "catalog_organismgroup_members": 0,
     "reports_reportnoticeroute": 0,
     "reports_reportnoticepreference": 0,
     "reports_amendment": 0,
@@ -228,6 +242,10 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             CASES,
             CASE_REPORTS,
             PATHOLOGY_ASSIGNMENTS,
+            SUSCEPTIBILITY_CATALOG,
+            SUSCEPTIBILITY,
+            SUSCEPTIBILITY_REPORTS,
+            RESULTS_LEAF,
             BILLING,
             INVOICES,
             REFERRALS,
@@ -286,7 +304,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
     }
     assert {parent.key for parent in graph.node_map[MANY_MERGE].parents} == {MANY, GROUPS_MERGE}
     assert {parent.key for parent in graph.node_map[MANY].parents} == {GROUPS}
-    assert graph.leaf_nodes("reports") == [GROUP_COUNTS]
+    assert graph.leaf_nodes("reports") == [REPORTS_SUSCEPTIBILITY_MERGE]
     assert {parent.key for parent in graph.node_map[GROUP_COUNTS].parents} == {
         DELIVERIES_MERGE,
         GROUPS_MERGE,
@@ -302,7 +320,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
         DELIVERIES,
         CASES_MERGE,
     }
-    assert graph.leaf_nodes("results") == [PATHOLOGY_ASSIGNMENTS]
+    assert graph.leaf_nodes("results") == [RESULTS_LEAF]
     assert {parent.key for parent in graph.node_map[INPUTS].parents} == {REPORTS, CALCULATIONS}
     assert {parent.key for parent in graph.node_map[REPORT_FINDINGS].parents} == {INPUTS, FINDINGS}
     assert {parent.key for parent in graph.node_map[FINDINGS_MERGE].parents} == {
@@ -392,6 +410,8 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             SIGNED_REPORTS,
             PRINT_IMAGES,
             REFERRALS,  # after the reports wrappers of its correction rule
+            CASES,
+            SUSCEPTIBILITY,
             REPORT_FORMS,
             REPORTS_MERGE,
             REPORTS_LEAF,
@@ -399,12 +419,14 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             FINDINGS_MERGE,
             NARRATIVE_MERGE,
             IMAGES_MERGE,
-            CASES,
             CASE_REPORTS,
             CASES_MERGE,
+            SUSCEPTIBILITY_REPORTS,
             DELIVERIES_MERGE,
             GROUP_COUNTS,
+            REPORTS_SUSCEPTIBILITY_MERGE,
             PATHOLOGY_ASSIGNMENTS,
+            RESULTS_LEAF,
             RETENTION,
             RETENTION_LEAF,
             SUBMISSIONS,

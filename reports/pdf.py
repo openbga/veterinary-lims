@@ -534,6 +534,23 @@ class _ReportPicture(Flowable):
         self.canv.drawImage(self, 0, 0, self.width, self.height)
 
 
+def _susceptibility(line, table, styles, width):
+    """A susceptibility line: its isolate and identification, then a row per drug."""
+    organism = table["organism"] or "no identification"
+    demo = f" ({VALUE_DEMO})" if line.get("demo") else ""
+    head = f"{line['name']} ({line['code']}) · Isolate {table['isolate']}, {organism}{demo}"
+    rows = [
+        (row["drug"], row["value"], row["interpretation"], row["breakpoint"] or row["note"])
+        for row in table["rows"]
+    ]
+    header = ("Drug", f"{table['measure']} ({table['unit']})", "Interpretation", "Breakpoint used")
+    widths = [w * width for w in (0.24, 0.14, 0.2, 0.42)]
+    return [
+        Paragraph(markup(head), styles["body"]),
+        _table([header, *rows], widths, styles),
+    ]
+
+
 def _test(test, styles, width):
     title = [Paragraph(markup(f"{test['name']} ({test['code']})"), styles["h3"])]
     if form := test.get("official_form"):
@@ -557,6 +574,12 @@ def _test(test, styles, width):
         value = line["value"]
         if line.get("demo"):
             value = f"{value} ({VALUE_DEMO})"
+        if table := line.get("susceptibility"):
+            if rows:
+                parts.append(_table([header, *rows], widths, styles))
+                rows.clear()
+            parts.extend(_susceptibility(line, table, styles, width))
+            continue
         if line.get("narrative") or test.get("case"):
             if rows:
                 parts.append(_table([header, *rows], widths, styles))

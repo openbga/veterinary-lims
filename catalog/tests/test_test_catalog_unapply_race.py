@@ -59,6 +59,11 @@ LATER_TRIGGERS = (
     "catalog_calculation_graph",
     "catalog_revision_calculation",
     "catalog_official_policy",
+    # The culture and narrative revision rules, which the susceptibility item's migration now
+    # takes down ahead of 0004's guard.
+    "catalog_culture_lists_fixed",
+    "catalog_culture_revision",
+    "catalog_narrative_revision",
 )
 
 

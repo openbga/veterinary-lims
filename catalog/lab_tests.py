@@ -51,6 +51,7 @@ from . import calculations, titres
 from .intervals import check_unit_change
 from .models import (
     DECIMALS_MAX,
+    SUSCEPTIBILITY_KINDS,
     ChoiceList,
     Component,
     ResultKind,
@@ -397,10 +398,13 @@ def _check_kind(component):
             errors["unit"] = "Only a numeric result has a unit."
         if component.decimals is not None:
             errors["decimals"] = "Only a numeric result has decimal places."
+        listed = (ResultKind.CHOICE, *SUSCEPTIBILITY_KINDS)
         if component.kind == ResultKind.CHOICE and component.choice_list_id is None:
             errors["choice_list"] = "Choose the list a choice result is chosen from."
-        if component.kind != ResultKind.CHOICE and component.choice_list_id is not None:
-            errors["choice_list"] = "Only a choice result has a choice list."
+        if component.kind in SUSCEPTIBILITY_KINDS and component.choice_list_id is None:
+            errors["choice_list"] = "Choose the list of the panel's drugs."
+        if component.kind not in listed and component.choice_list_id is not None:
+            errors["choice_list"] = "Only a choice or susceptibility result has a list."
     for name in ("amount_list", "identification_list"):
         selected = getattr(component, f"{name}_id")
         if component.kind == ResultKind.CULTURE and selected is None:

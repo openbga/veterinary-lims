@@ -72,6 +72,13 @@ RESULTS_CASES = ("results", "0011_necropsy_cases")
 REPORTS_CASES_MERGE = ("reports", "0019_merge_0009_necropsy_cases_0018_merge")
 # The pathology assignments item (results 0012) builds on the necropsy cases.
 PATHOLOGY_ASSIGNMENTS = ("results", "0012_pathology_assignments")
+# The susceptibility item's results and reports migrations depend on the accession rules.
+SUSCEPTIBILITY = {
+    ("results", "0013_susceptibility"),
+    ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility"),
+    ("reports", "0022_susceptibility"),
+    ("reports", "0023_merge_0021_group_count_corrections_0022_susceptibility"),
+}
 # Another joins the report recipients item (reports 0006) to the necropsy cases merge.
 DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 # An empty merge migration with the accession guard joins 0052 and 0057.
@@ -321,7 +328,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
     stored_sites = rows(ClientSite, AuditEvent)
     with pytest.raises(DatabaseError, match=r"Premises numbers.*manage\.py migrate"):
         migrate(CLIENTS_BEFORE)
-    assert applied_migrations() == before - {
+    assert applied_migrations() == before - SUSCEPTIBILITY - {
         ACCESSIONS_POOLS,
         ACCESSIONS_POOLS_MERGE,
         ACCESSIONS_MANY,
@@ -437,7 +444,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     start = applied_migrations()
     migrate(ACCESSIONS_FIELD)
     assert accession_schema() == (True, False)
-    assert start - applied_migrations() == {
+    assert start - applied_migrations() == SUSCEPTIBILITY | {
         ACCESSIONS_POOLS,
         ACCESSIONS_POOLS_MERGE,
         ACCESSIONS_MANY,
@@ -490,7 +497,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
     }
     migrate(ACCESSIONS_BEFORE, CLIENTS_BEFORE)
     assert accession_schema() == (False, False)
-    assert start - applied_migrations() == {
+    assert start - applied_migrations() == SUSCEPTIBILITY | {
         ACCESSIONS_POOLS,
         ACCESSIONS_POOLS_MERGE,
         ACCESSIONS_MANY,

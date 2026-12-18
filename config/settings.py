@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "assistants",
     "referrals",
     "billing",
+    "runs",
     "holds",
 ]
 MIDDLEWARE = [

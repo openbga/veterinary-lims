@@ -42,13 +42,17 @@ def test_previous_release_has_no_backfilled_images_and_keeps_every_download(
             ("results", "0010_order_images", False),
             ("reports", "0008_order_images", False),
             ("referrals", "0001_referral_laboratories", False),
-            ("reports", "0018_merge_0008_order_images_0017_merge", False),
             ("results", "0011_necropsy_cases", False),
+            ("results", "0013_susceptibility", False),
+            ("reports", "0018_merge_0008_order_images_0017_merge", False),
             ("reports", "0009_necropsy_cases", False),
             ("reports", "0019_merge_0009_necropsy_cases_0018_merge", False),
+            ("reports", "0022_susceptibility", False),
             ("reports", "0020_merge_0006_report_recipients_0019_merge", False),
             ("reports", "0021_group_count_corrections", False),
+            ("reports", "0023_merge_0021_group_count_corrections_0022_susceptibility", False),
             ("results", "0012_pathology_assignments", False),
+            ("results", "0014_merge_0012_pathology_assignments_0013_susceptibility", False),
         }
         old = executor.loader.project_state(list(executor.loader.applied_migrations)).apps
         historical = [
