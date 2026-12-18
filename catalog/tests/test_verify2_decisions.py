@@ -15,7 +15,7 @@ from core.audit import record_event
 from core.models import AuditEvent
 
 from . import method_helpers as h
-from .test_method_upgrade import migrate
+from .test_method_upgrade import LATEST, migrate
 
 reg = h.reg
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -54,10 +54,9 @@ def test_imported_revision_with_zero_primary_key_names_the_approved_method(reg, 
 
 
 def test_orderable_refuses_an_imported_historical_retirement_after_upgrade(reg):
-    """The register's days and times cannot hold an infinite value (a CHECK in
-    migration 0015), so the import this case made at 0015 is refused, and the state it then asked
-    orderable() about cannot exist."""
-    migrate("0015")
+    """The finite-time constraint applies from the first register migration, before the
+    triggers. An imported infinite retirement date cannot reach the ordering decision."""
+    migrate("0021")
     try:
         with pytest.raises(IntegrityError, match="method_times_finite"):
             h.raw_method(
@@ -69,7 +68,7 @@ def test_orderable_refuses_an_imported_historical_retirement_after_upgrade(reg):
                 retired_reason="Retired before the synthetic catalog was imported.",
             )
     finally:
-        migrate("0016")
+        migrate(LATEST)
     assert not h.raw("SELECT 1 FROM catalog_method WHERE retired_on = '-infinity'::date")
     decision = h.ask(reg.test)
     assert not decision.allowed and decision.reason.strip()
