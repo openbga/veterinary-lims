@@ -43,7 +43,7 @@
   ],
   "good_to_know": [
     "The orders' results are reviewed only after the run is accepted. Someone other than the operator accepts or rejects it, once.",
-    "Acceptance is refused while a control value with a range is missing or outside its range.",
+    "Acceptance is refused while a control value with a range is missing or outside it, or an order on the run has a line without a result.",
     "Rejecting takes the orders off the run. Their results saved on it are entered again, on a new run or on each order, before review.",
     "A decided run no longer changes: nothing is added, removed or entered from it.",
     "Technologists, Pathologists, Laboratory supervisors and Administrators change runs and record control values. Every staff role reads runs."

@@ -96,7 +96,7 @@ record its values, and someone other than the run's operator accepts or rejects 
 | --- | --- |
 | Control materials | Each material belongs to one test and has a lowest value, a highest value or both for any numeric line. The product ships no ranges; the demonstration's are invented and say so. A change records a reason and keeps the ranges before it. |
 | Control values | Each value is judged within or outside the material's range, or not evaluated without one, and keeps the range it was judged against. A correction is a further value with a reason. |
-| Acceptance | Someone with a role that enters results, other than the operator, accepts the run once something is recorded on it and every control value with a range is recorded and within it. The orders' results are reviewed only after acceptance. A decided run no longer changes. |
+| Acceptance | Someone with a role that enters results, other than the operator, accepts the run once something is recorded on it, every order on it has each line entered, and every control value with a range is recorded and within it. The orders' results are reviewed only after acceptance. A decided run no longer changes. |
 | Rejection | A rejection records its reason and takes every order off the run. A complete order goes back in progress, and the results saved on the run are entered again, on a new run or on the order, before the order is marked complete or reviewed. |
 | Dashboard | The Technologist dashboard counts Runs waiting for acceptance: undecided runs with something recorded whose operator is someone else, with the oldest set up. |
 

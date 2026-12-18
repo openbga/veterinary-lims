@@ -28,6 +28,7 @@ from .conftest import (
     new_run,
     record,
     revision,
+    take_off,
 )
 
 pytestmark = pytest.mark.django_db
@@ -138,6 +139,7 @@ def test_a_control_names_an_active_material_of_the_runs_test(
 
 
 def test_control_values_are_judged_against_the_range_and_keep_it(tech, order, panel, material):
+    """A value keeps the text typed, trailing zeros included."""
     run = new_run(tech, panel)
     control = add_material(tech, run, material)
     alb, glu, ratio = (line_id(panel, code) for code in ("ALB", "GLU", "RATIO"))
@@ -159,8 +161,11 @@ def test_control_values_are_judged_against_the_range_and_keep_it(tech, order, pa
         ("ALB", 1, Decimal("35.1"), Outcome.OUTSIDE),
         ("ALB", 2, Decimal("33.0"), Outcome.WITHIN),
     ]
+    assert ControlReading.objects.get(component_id=alb, number=2).value_text == "33.0"
+    record(tech, run, {(control.pk, alb): "33.00"}, reason="Two places on the print.")
+    assert ControlReading.objects.get(component_id=alb, number=3).shown_value == "33.00"
     with pytest.raises(ValidationError, match="Enter at least one control value"):
-        record(tech, run, {(control.pk, alb): "33.0"})
+        record(tech, run, {(control.pk, alb): "33.00"})
     with pytest.raises(ValidationError) as caught:
         record(tech, run, {(control.pk, alb): "1e3"})
     assert f"value_{control.pk}_{alb}" in caught.value.message_dict
@@ -186,6 +191,14 @@ def test_someone_other_than_the_operator_accepts_once_the_controls_are_within_ra
     with pytest.raises(ValidationError, match=acceptance.CONTROL_OUTSIDE):
         decide(second, run, Decision.ACCEPTED)
     record(tech, run, {(control.pk, alb): "33.0"}, reason="Rerun of the control.")
+    # Every line of each order on the run has a result before acceptance.
+    with pytest.raises(ValidationError, match="line without a result"):
+        decide(second, run, Decision.ACCEPTED)
+    enter(
+        tech,
+        order,
+        {"GLU": "5.20", "RATIO": "3", "HW": ("not done", "Kit expired."), "NOTE": "Clear."},
+    )
     with pytest.raises(ValidationError) as caught:
         decide(second, run, Decision.ACCEPTED, reason="Fine.")
     assert caught.value.message_dict == {"reason": [acceptance.REASON_UNUSED]}
@@ -258,6 +271,7 @@ def test_rejecting_takes_the_orders_off_to_be_entered_again(
     )
     assert evidence.reentry([order.pk]) == {}
     complete(tech, order)
+    take_off(tech, again, Position.objects.get(run=again, order=waiting))
     decide(second, again, Decision.ACCEPTED)
     review(reviewer, order)
     assert status(order) == OrderStatus.REVIEWED
@@ -351,3 +365,53 @@ def test_the_database_keeps_decisions_and_control_values_as_recorded(
     ):
         with pytest.raises(IntegrityError), transaction.atomic():
             change()
+
+
+def test_a_retired_line_with_a_range_no_longer_stops_acceptance(sup, tech, second, panel, material):
+    from catalog.models import Component
+
+    run = new_run(tech, panel, gather=False)
+    control = add_material(tech, run, material)
+    record(tech, run, {(control.pk, line_id(panel, "ALB")): "31.0"})
+    with pytest.raises(ValidationError, match=acceptance.CONTROL_MISSING):
+        decide(second, run, Decision.ACCEPTED)
+    Component.objects.filter(pk=line_id(panel, "GLU")).update(is_active=False)
+    decide(second, run, Decision.ACCEPTED)
+
+
+def test_a_referred_order_on_a_run_still_waits_for_its_acceptance(tech, order, panel):
+    from dataclasses import dataclass
+
+    from accessions.registry import Registry
+    from results import sources
+
+    @dataclass
+    class Outside:
+        @staticmethod
+        def read(order, *, locked):
+            return sources.Source(template="outside.html", record="outside")
+
+    new_run(tech, panel)
+    saved = sources.PROVIDERS
+    sources.PROVIDERS = Registry()
+    sources.PROVIDERS.register("first", Outside, app="referrals")
+    for key, value in saved.items():
+        sources.PROVIDERS.register(key, value, app=key)
+    try:
+        found = sources.source_of(OrderedTest.objects.get(pk=order.pk))
+    finally:
+        sources.PROVIDERS = saved
+    assert found.template == "outside.html"
+    assert found.unreviewable == evidence.WAITING
+
+
+def test_rejecting_records_an_event_on_each_order_taken_off(tech, second, order, panel):
+    run = new_run(tech, panel)
+    enter(tech, order, {"ALB": "31.5"})
+    decide(second, run, Decision.REJECTED, reason="Control failed.")
+    event = AuditEvent.objects.get(action="orderedtest.run_rejected", object_id=str(order.pk))
+    assert (event.actor, event.reason, event.after["run"]) == (
+        second,
+        "Control failed.",
+        run.number,
+    )

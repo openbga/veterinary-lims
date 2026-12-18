@@ -78,6 +78,7 @@ class Migration(migrations.Migration):
                 ),
                 ("number", models.PositiveSmallIntegerField(default=1)),
                 ("value", models.DecimalField(decimal_places=6, max_digits=18)),
+                ("value_text", models.CharField(max_length=40)),
                 (
                     "low",
                     models.DecimalField(blank=True, decimal_places=6, max_digits=18, null=True),

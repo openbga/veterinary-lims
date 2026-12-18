@@ -22,7 +22,7 @@
     }
   ],
   "good_to_know": [
-    "Acceptance is refused while nothing is recorded, or a control value with a range is missing or outside its range.",
+    "Acceptance is refused while nothing is recorded, a control value with a range is missing or outside it, or an order has a line without a result.",
     "Rejecting takes every order off the run. A complete order goes back in progress, and results saved on the run are entered again before review.",
     "A run holding a reviewed order cannot be rejected.",
     "If someone changed the run while the form was open, nothing is saved."

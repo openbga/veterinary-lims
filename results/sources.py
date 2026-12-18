@@ -6,7 +6,7 @@ provider may also hold an order from review while its results are still entered
 and completed (Source.unreviewable, with held_from_review in SQL).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.db.models import Q, Value
 
@@ -28,10 +28,23 @@ class Source:
 
 
 def source_of(order, *, locked=False):
-    for provider in PROVIDERS.values():
-        if found := provider.read(order, locked=locked):
-            return found
-    return Source()
+    """The first provider's Source for the order, with what every other provider found merged
+    in: a block, the lines to check again and a hold from review are never lost."""
+    found = [
+        source for provider in PROVIDERS.values() if (source := provider.read(order, locked=locked))
+    ]
+    if not found:
+        return Source()
+    merged = found[0]
+    for other in found[1:]:
+        merged = replace(
+            merged,
+            blocked=merged.blocked or other.blocked,
+            recheck=merged.recheck | other.recheck,
+            recheck_message=merged.recheck_message if merged.recheck else other.recheck_message,
+            unreviewable=merged.unreviewable or other.unreviewable,
+        )
+    return merged
 
 
 def performing_laboratories(accepted):

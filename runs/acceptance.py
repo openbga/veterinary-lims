@@ -28,7 +28,7 @@ from accessions.models import Accession
 from accessions.order_models import OrderedTest, OrderStatus
 from core.audit import record_event
 from results.models import Result
-from results.reviews import database_time
+from results.selectors import entry_progress
 from results.services import _move_status
 
 from .materials import number, numeric_lines, ranges_of
@@ -39,6 +39,10 @@ OPERATOR_DECIDES = "Someone other than the run's operator accepts or rejects it.
 NOTHING_RECORDED = "Nothing on this run has a result or a control value yet."
 CONTROL_MISSING = "Record every control value that has a range before accepting the run."
 CONTROL_OUTSIDE = "A control value is outside its range. Reject the run, or correct the value."
+ORDERS_OPEN = (
+    "An order on this run has a line without a result. Enter it, say why it was not done or take "
+    "the order off the run before accepting."
+)
 REVIEWED_ON_RUN = (
     "An order on this run is reviewed already. Its results change only through an amendment."
 )
@@ -71,24 +75,34 @@ def current_readings(position_ids):
 
 def refusal(run, rows=None, readings=None, ranges=None):
     """Why `run` cannot be accepted as it stands, or None: decided the same way under lock and in
-    the page's reading."""
+    the page's reading. Only ranges of the test's active numeric lines count; every open order on
+    the run has each of its lines entered, so the acceptance covers all of its results."""
     rows = controls(run) if rows is None else rows
     readings = current_readings([row.pk for row in rows]) if readings is None else readings
     ranges = ranges_of({row.material_id for row in rows}) if ranges is None else ranges
-    recorded = bool(readings) or (
-        Result.objects.filter(
-            order__run_positions__run=run, order__run_positions__removed_at__isnull=True
-        ).exists()
+    orders = OrderedTest.objects.filter(
+        run_positions__run=run, run_positions__removed_at__isnull=True
     )
+    recorded = bool(readings) or Result.objects.filter(order__in=orders).exists()
     if not recorded:
         return NOTHING_RECORDED
+    lines = set(numeric_lines(run.test_id).values_list("pk", flat=True))
     for row in rows:
         for pk in ranges.get(row.material_id, {}):
+            if pk not in lines:
+                continue
             reading = readings.get((row.pk, pk))
             if reading is None:
                 return CONTROL_MISSING
             if reading.outcome == Outcome.OUTSIDE:
                 return CONTROL_OUTSIDE
+    open_orders = entry_progress(
+        orders.filter(status__in=(OrderStatus.ORDERED, OrderStatus.IN_PROGRESS)).exclude(
+            accession__status="cancelled"
+        )
+    )
+    if any(order.entered_count < order.line_count for order in open_orders):
+        return ORDERS_OPEN
     return None
 
 
@@ -123,21 +137,22 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
         if value is None:
             continue
         earlier = readings.get(key)
-        if earlier is not None and earlier.value == value:
+        text = text.strip()
+        if earlier is not None and earlier.value_text == text:
             continue
-        given[key] = (value, earlier)
+        given[key] = (value, text, earlier)
     if errors:
         raise ValidationError(errors)
     if not given:
         raise ValidationError(NO_VALUES)
-    correcting = any(earlier is not None for _value, earlier in given.values())
+    correcting = any(earlier is not None for _value, _text, earlier in given.values())
     if correcting:
         reason = _text(reason, "reason", REASON_MAX, label="a reason")
     elif reason:
         raise ValidationError({"reason": "A reason is only for changing a recorded value."})
     now = timezone.now()
     saved = []
-    for (position_id, component_id), (value, earlier) in sorted(given.items()):
+    for (position_id, component_id), (value, text, earlier) in sorted(given.items()):
         limit = ranges.get(rows[position_id].material_id, {}).get(component_id)
         low, high = (limit.low, limit.high) if limit else (None, None)
         saved.append(
@@ -146,6 +161,7 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
                 component_id=component_id,
                 number=1 + (earlier.number if earlier else 0),
                 value=value,
+                value_text=text,
                 low=low,
                 high=high,
                 outcome=judge(value, low, high),
@@ -165,7 +181,7 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
                     "position": rows[row.position_id].number,
                     "component": row.component_id,
                     "number": row.number,
-                    "value": str(row.value),
+                    "value": row.value_text,
                     "outcome": row.outcome,
                 }
                 for row in saved
@@ -201,7 +217,8 @@ def decide_run(*, actor, run_id, expected_revision, decision, reason=""):
     else:
         reason = _text(reason, "reason", REASON_MAX, label="why the run is rejected")
         orders = _take_off(run)
-    now = database_time()
+    # The application's clock, as results and positions are timed (runs.evidence compares them).
+    now = timezone.now()
     removed = []
     for row, order in orders:
         row.removed_at, row.removed_by = now, current
@@ -223,6 +240,14 @@ def decide_run(*, actor, run_id, expected_revision, decision, reason=""):
         else:
             order.revision += 1
             order.save(update_fields=["revision"])
+            record_event(
+                actor=current,
+                action="orderedtest.run_rejected",
+                obj=order,
+                before={"revision": order.revision - 1},
+                after={"revision": order.revision, "run": run.number},
+                reason=reason,
+            )
     run.decision, run.decided_at, run.decided_by = decision, now, current
     run.decision_reason = reason
     run.revision += 1

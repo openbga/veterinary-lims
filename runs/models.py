@@ -400,6 +400,8 @@ class ControlReading(models.Model):
     component = models.ForeignKey("catalog.Component", on_delete=models.PROTECT, related_name="+")
     number = models.PositiveSmallIntegerField(default=1)
     value = models.DecimalField(max_digits=VALUE_DIGITS, decimal_places=VALUE_PLACES)
+    # The value as typed, its trailing zeros kept (4.20); `value` is the same number, judged.
+    value_text = models.CharField(max_length=40)
     low = models.DecimalField(
         max_digits=VALUE_DIGITS, decimal_places=VALUE_PLACES, null=True, blank=True
     )
@@ -452,4 +454,4 @@ class ControlReading(models.Model):
 
     @property
     def shown_value(self):
-        return plain(self.value)
+        return self.value_text

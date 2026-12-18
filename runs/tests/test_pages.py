@@ -239,7 +239,7 @@ def test_control_values_and_the_decision_through_the_forms(
 
     from .conftest import add_material, line_id
 
-    run = new_run(tech, panel)
+    run = new_run(tech, panel, gather=False)
     control = add_material(tech, run, material)
     alb = line_id(panel, "ALB")
     client.force_login(tech)

@@ -1055,8 +1055,9 @@ pathologists and laboratory supervisors record control values and decide runs.
    or No range set. Correcting a value needs a reason and keeps the earlier one.
 3. Someone other than the run's operator opens the run (the Technologist dashboard's **Runs waiting
    for acceptance** lists them) and chooses **Accept or reject run**. Accepting is refused while a
-   control value with a range is missing or outside it. Until the run is accepted, the orders on it
-   are not offered for review.
+   control value with a range is missing or outside it, or an order on the run has a line without
+   a result. Until the run is accepted, its orders are left out of **Waiting for your review** and
+   their review is refused.
 4. To reject, give the reason. Every order comes off the run with that reason, and a complete order
    goes back in progress. Set up a new run: it gathers them again, and its **Enter results** column
    offers each value saved on the rejected run to type again, recording why. The order is marked

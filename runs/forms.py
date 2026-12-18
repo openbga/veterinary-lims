@@ -238,7 +238,7 @@ class ControlValuesForm(RunChangeForm):
                     ),
                 )
                 if reading is not None:
-                    self.initial.setdefault(name, plain(reading.value))
+                    self.initial.setdefault(name, reading.value_text)
                 cells.append(
                     {"field": self[name], "line": line, "limit": limit, "reading": reading}
                 )
