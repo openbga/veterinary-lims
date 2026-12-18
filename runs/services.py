@@ -58,6 +58,10 @@ TAKEN = "An order you chose is already on a run or is no longer open. Check the 
 OPERATOR = "Choose an active person who enters results."
 DECIDED = "This run is decided and no longer changes. Set up a new run."
 MATERIAL = "Choose an active control material of the run's test."
+REVIEWED_STAYS = (
+    "This order is reviewed already, so it stays on the run. Its results change only through an "
+    "amendment."
+)
 DAYS_AROUND = 366  # how far from today a set-up day may be
 
 
@@ -323,7 +327,9 @@ def remove_position(*, actor, run_id, expected_revision, position_id, reason):
     free for another run while it is open. The run was not accepted for it, so results saved while
     it was on the run are entered again (runs.evidence): the order is held after its accession, as
     a rejection holds it, takes its next revision, and goes back in progress if it was complete
-    with such results."""
+    with such results. A reviewed order stays on the run, as a rejection leaves it (its results
+    are locked, so none could be entered again). An order that takes no results (cancelled, or on
+    a cancelled accession) comes off as it is: the database keeps such an order unchanged."""
     current, _ = _held(actor)
     run = _locked_run(run_id, expected_revision)
     row = (
@@ -345,12 +351,14 @@ def remove_position(*, actor, run_id, expected_revision, position_id, reason):
             .get(pk=row.order_id)
         )
         order.accession = accession
+        if order.status == OrderStatus.REVIEWED:
+            raise ValidationError(REVIEWED_STAYS)
     row.removed_at = timezone.now()
     row.removed_by = current
     row.removed_reason = reason
     row.save(update_fields=["removed_at", "removed_by", "removed_reason"])
     _bump(run)
-    if order is not None and order.status != OrderStatus.CANCELLED:
+    if order is not None and order.status != OrderStatus.CANCELLED and not accession.is_cancelled:
         if order.status == OrderStatus.COMPLETE and reentry([order.pk]):
             _move_status(
                 order,

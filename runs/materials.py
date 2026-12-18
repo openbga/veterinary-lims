@@ -145,8 +145,9 @@ def create_material(*, actor, test_id, name, ranges):
 
 @transaction.atomic
 def change_material(*, actor, material_id, expected_revision, name, is_active, ranges, reason):
-    """Rename, retire or bring back a material and set its ranges, with a reason. A line left
-    blank has no range from now on; the history keeps the ranges before and after."""
+    """Rename, retire or bring back a material and set its ranges, with a reason. An active line
+    left blank has no range from now on; a line retired since, which the form does not offer,
+    keeps its range. The history keeps the ranges before and after."""
     current = _keeper(actor)
     test_id = (
         ControlMaterial.objects.filter(pk=_key(material_id))
@@ -167,7 +168,11 @@ def change_material(*, actor, material_id, expected_revision, name, is_active, r
     before = {"name": material.name, "is_active": material.is_active}
     kept = {row.component_id: row for row in material.ranges.select_for_update().order_by("pk")}
     earlier = {pk: (row.low, row.high) for pk, row in kept.items()}
-    if before == {"name": name, "is_active": is_active} and _same(earlier, limits):
+    # Only the test's active numeric lines, the ones `ranges` is for, change. The range of a line
+    # retired since stays as it is.
+    active = set(numeric_lines(material.test_id).values_list("pk", flat=True))
+    after = {**{pk: lim for pk, lim in earlier.items() if pk not in active}, **limits}
+    if before == {"name": name, "is_active": is_active} and _same(earlier, after):
         raise ValidationError(NOTHING_CHANGED)
     material.name, material.is_active = name, is_active
     material.revision += 1
@@ -183,13 +188,13 @@ def change_material(*, actor, material_id, expected_revision, name, is_active, r
         elif not _same({pk: (row.low, row.high)}, {pk: (low, high)}):
             row.low, row.high = low, high
             row.save(update_fields=["low", "high"])
-    ControlRange.objects.filter(material=material).exclude(component_id__in=limits).delete()
+    ControlRange.objects.filter(material=material, component_id__in=active - set(limits)).delete()
     record_event(
         actor=current,
         action="controlmaterial.changed",
         obj=material,
         before={**before, "ranges": _shown(earlier)},
-        after={"name": name, "is_active": is_active, "ranges": _shown(limits)},
+        after={"name": name, "is_active": is_active, "ranges": _shown(after)},
         reason=reason,
     )
     return material

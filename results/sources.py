@@ -25,11 +25,15 @@ class Source:
     recheck_message: str = ""
     # Why the order cannot be reviewed yet although its results can be entered and completed.
     unreviewable: str = ""
+    # Another laboratory performed the work (a referral): readers that compare this laboratory's
+    # own results leave the order out. `record` is the provider's own and says nothing of this.
+    performed_elsewhere: bool = False
 
 
 def source_of(order, *, locked=False):
     """The first provider's Source for the order, with what every other provider found merged
-    in: a block, the lines to check again and a hold from review are never lost."""
+    in: a block, the lines to check again, a hold from review and work performed elsewhere are
+    never lost."""
     found = [
         source for provider in PROVIDERS.values() if (source := provider.read(order, locked=locked))
     ]
@@ -43,6 +47,7 @@ def source_of(order, *, locked=False):
             recheck=merged.recheck | other.recheck,
             recheck_message=merged.recheck_message if merged.recheck else other.recheck_message,
             unreviewable=merged.unreviewable or other.unreviewable,
+            performed_elsewhere=merged.performed_elsewhere or other.performed_elsewhere,
         )
     return merged
 

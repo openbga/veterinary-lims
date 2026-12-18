@@ -72,6 +72,28 @@ def runs_left(order):
     ]
 
 
+def left_with(results):
+    """{result id: the numbers of the runs its order was taken off without their acceptance while
+    this value was saved, oldest first} for the Results given: what a value entered again names."""
+    windows = {}
+    for order_id, number, added, removed in (
+        Position.objects.filter(
+            order_id__in={result.order_id for result in results}, removed_at__isnull=False
+        )
+        .order_by("removed_at", "pk")
+        .values_list("order_id", "run__number", "added_at", "removed_at")
+    ):
+        windows.setdefault(order_id, []).append((number, added, removed))
+    return {
+        result.pk: [
+            number
+            for number, added, removed in windows.get(result.order_id, ())
+            if added <= result.changed_at <= removed
+        ]
+        for result in results
+    }
+
+
 def read(order, *, locked):
     row = (
         Position.objects.filter(order_id=order.pk, removed_at__isnull=True)

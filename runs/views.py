@@ -14,6 +14,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
 from accessions.days import laboratory_zone
+from accessions.order_models import OrderStatus
 from accessions.specimens import CONFLICT, is_conflict
 from accounts.roles import require_staff
 from attachments.downloads import file_response
@@ -185,27 +186,31 @@ def detail(request, pk):
 
 
 def _control_table(run, rows, readings, ranges):
-    """Each control naming a material with its lines that have a range or a value: (line,
-    range, current reading)."""
+    """Each control naming a material with its lines that have a range or a value: (line, the
+    material's range now, current reading, and whether that reading kept another range than the
+    one now: `changed`). The page shows a reading beside the range it was judged against."""
     if not rows:
         return []
-    lines = list(materials.numeric_lines(run.test_id).select_related("unit"))
-    return [
-        {
-            "control": row,
-            "cells": [
-                {
-                    "line": line,
-                    "limit": ranges.get(row.material_id, {}).get(line.pk),
-                    "reading": readings.get((row.pk, line.pk)),
-                }
-                for line in lines
-                # A line shows once it has a range or a value; the form offers every line.
-                if ranges.get(row.material_id, {}).get(line.pk) or readings.get((row.pk, line.pk))
-            ],
-        }
-        for row in rows
-    ]
+    lines = acceptance.value_lines(run, readings)
+    table = []
+    for row in rows:
+        cells = []
+        for line in lines:
+            limit = ranges.get(row.material_id, {}).get(line.pk)
+            reading = readings.get((row.pk, line.pk))
+            # A line shows once it has a value, or a range while it is active; the form offers
+            # every active line.
+            if reading or (limit and line.is_active):
+                cells.append(
+                    {
+                        "line": line,
+                        "limit": limit,
+                        "reading": reading,
+                        "changed": reading is not None and not reading.judged_against(limit),
+                    }
+                )
+        table.append({"control": row, "cells": cells})
+    return table
 
 
 @login_required
@@ -302,6 +307,9 @@ def remove(request, pk, position):
         run_id=_id(pk),
         removed_at__isnull=True,
     )
+    if row.order_id and row.order.status == OrderStatus.REVIEWED:
+        messages.error(request, services.REVIEWED_STAYS)
+        return redirect("runs:detail", pk=row.run_id)
     what = row.control or f"{row.order.test_code} on {row.order.specimen.display_code}"
     return _change(
         request,
@@ -320,10 +328,16 @@ class RunColumnForm(ColumnForm):
     read_claim = staticmethod(entry.read_claim)
 
 
+class _RunDecided(Exception):
+    """The run is decided: it takes no more values and has no column to draw."""
+
+
 def _column_page(request, pk, revision, component):
     actor = reading_account(request)
     require_entrant(actor)
     run = get_object_or_404(Run.objects.select_related("test"), pk=_id(pk))
+    if run.decision:
+        raise _RunDecided
     page = entry.column(actor, run, revision, component, redisplay=request.method == "POST")
     if page is None:
         raise Http404
@@ -336,10 +350,17 @@ def _column_page(request, pk, revision, component):
 def enter(request, pk, revision, component):
     # The role first, so a refused account learns nothing of the run.
     require_entrant(request.user)
-    back = reverse("runs:detail", args=[pk])
-    if Run.objects.filter(pk=_id(pk)).exclude(decision="").exists():
+    try:
+        return _enter(request, pk, revision, component)
+    except _RunDecided:
+        # Decided before the page was asked for, while it was open or while it was being saved:
+        # the run says so, as it has no column to draw again.
         messages.error(request, services.DECIDED)
-        return redirect(back)
+        return redirect("runs:detail", pk=pk)
+
+
+def _enter(request, pk, revision, component):
+    back = reverse("runs:detail", args=[pk])
     error = None
     if request.method == "POST":
         with one_reading():
@@ -446,7 +467,7 @@ def record_controls(request, pk):
         )
         return redirect("runs:detail", pk=run.pk)
     readings = acceptance.current_readings([row.pk for row in rows])
-    lines = list(materials.numeric_lines(run.test_id).select_related("unit"))
+    lines = acceptance.value_lines(run, readings)
     form = forms.ControlValuesForm(
         request.POST if request.method == "POST" else None,
         run=run,

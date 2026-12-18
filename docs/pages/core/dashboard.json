@@ -195,6 +195,10 @@
           "description": "As on the Client services dashboard."
         },
         {
+          "label": "Runs waiting for acceptance",
+          "description": "Needs you now, on the Technologist dashboard only. Status Waiting for acceptance. Runs not accepted or rejected yet that hold a result or a control value and whose operator is someone else, with the time the oldest was set up. Opens Runs with Waiting for your acceptance applied. A listed run may still have something that stops acceptance, which its page says."
+        },
+        {
           "label": "Returned to you",
           "description": "Needs you now. Status Returned. Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again, with the oldest return. Opens Returned results filtered to Returned to: You."
         },
@@ -238,7 +242,7 @@
       "items": [
         {
           "label": "Waiting for your review",
-          "description": "Needs you now, on every dashboard of a person who holds the capability Can review and release results, whatever the role. Status Waiting for review. Complete orders with no hold whose values you neither entered nor changed, with the oldest time one was marked complete. Opens Review results."
+          "description": "Needs you now, on every dashboard of a person who holds the capability Can review and release results, whatever the role. Status Waiting for review. Complete orders with no hold whose values you neither entered nor changed, with the oldest time one was marked complete. An order on a run that is not accepted yet is left out until the run is accepted. Opens Review results."
         },
         {
           "label": "STAT",
@@ -456,6 +460,8 @@
     "reports/selectors.py",
     "holds/dashboard.py",
     "holds/selectors.py",
+    "runs/dashboard.py",
+    "runs/selectors.py",
     "results/call_selectors.py",
     "results/call_views.py",
     "results/pathology_dashboard.py",

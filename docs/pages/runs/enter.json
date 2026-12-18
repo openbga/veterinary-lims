@@ -25,7 +25,7 @@
     "Every value is checked as on the order's own page: units, qualifiers, the reference interval and choices.",
     "If the run, an order, a unit or a choice changed after the page opened, nothing is saved and the page shows the current column.",
     "Saving here never marks an order complete or reviewed.",
-    "A value saved on a run the order left without acceptance shows below its cell: type it again here and the history records that it was entered again on this run."
+    "A value saved on a run the order left without acceptance shows below its cell: type it again here and the history records that it was entered again on this run and names the run it was saved on."
   ],
   "sections": [
     {

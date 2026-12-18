@@ -1079,7 +1079,8 @@ To take an order or a control off a run, choose **Remove** on its row and give t
 keeps the position with who removed it, when and why; the order keeps its results and can go on
 another run. Once runs are accepted (below), results saved while the order was on the run are
 entered again before it is marked complete or reviewed, as after a rejection, and a complete order
-with such results goes back in progress. A run's test, day, instrument, operator and layout never change: set up another run
+with such results goes back in progress. A reviewed order stays on the run. A run's test, day,
+instrument, operator and layout never change: set up another run
 if one is wrong. If someone changes the run while a form is open, nothing is saved.
 
 ## Accept or reject a run
@@ -1092,12 +1093,17 @@ pathologists and laboratory supervisors record control values and decide runs.
    for. A value equal to either limit is within range. Changing a material later needs a reason.
 2. On the run, choose **Add control** and pick the **Control material**. Then choose **Record
    control values** and type what each control read. Each value shows Within range, Outside range
-   or No range set. Correcting a value needs a reason and keeps the earlier one.
+   or No range set, and keeps the range it was judged against. Correcting a value needs a reason
+   and keeps the earlier one. If the material's range for a line changes after its value was
+   recorded, type the value again, with a reason, to judge it against the range now.
 3. Someone other than the run's operator opens the run (the Technologist dashboard's **Runs waiting
    for acceptance** lists them) and chooses **Accept or reject run**. Accepting is refused while a
    control value with a range is missing or outside it, or an order on the run has a line without
-   a result. Until the run is accepted, its orders are left out of **Waiting for your review** and
-   their review is refused.
+   a result. Each control's latest value counts as it was judged when recorded: one outside its
+   range stops acceptance even after that range is cleared, one recorded before its line had a
+   range is recorded again first, and one within the range it was judged against stands. Until the
+   run is accepted, its orders are left out of **Waiting for your review** and their review is
+   refused.
 4. To reject, give the reason. Every order comes off the run with that reason, and a complete order
    goes back in progress. Set up a new run: it gathers them again, and its **Enter results** column
    offers each value saved on the rejected run to type again, recording why. The new run is accepted

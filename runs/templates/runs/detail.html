@@ -2,7 +2,8 @@
 {% load ui %}
 {% comment %}
 One run: where it stands (accepted, rejected or waiting), its test, set-up day, instrument, operator
-and layout; its controls naming a material with the range and current value of each numeric line;
+and layout; its controls naming a material with the current value of each numeric line beside the
+range it was judged against, and the material's range now when that differs;
 for a plate, the plate as a grid of wells; its positions in order, each with the order's accession, animal or group, specimen,
 priority, status and lines entered, or the control; the lines that still have empty cells, each
 opening the entry grid for the run; what was removed and why; and its history. A role that enters
@@ -62,7 +63,7 @@ history, list_url.
         <tr>
           <th scope="row"><div>{{ cell.line.name }} <span class="vr-id vr-muted">{{ cell.line.code }}</span></div></th>
           <td><div>{{ row.control.control }} <span class="vr-muted">{{ row.control.place }}</span></div></td>
-          <td>{{ cell.limit.text|default:"No range" }}{% if cell.line.unit and cell.limit %} {{ cell.line.unit.symbol }}{% endif %}</td>
+          <td>{% if cell.reading %}<div>{{ cell.reading.range_text|default:"No range" }}{% if cell.line.unit and cell.reading.range_text %} {{ cell.line.unit.symbol }}{% endif %}</div>{% if cell.changed %}<div class="vr-muted small">Range now: {{ cell.limit.text|default:"none" }}{% if cell.line.unit and cell.limit %} {{ cell.line.unit.symbol }}{% endif %}</div>{% endif %}{% else %}{{ cell.limit.text|default:"No range" }}{% if cell.line.unit and cell.limit %} {{ cell.line.unit.symbol }}{% endif %}{% endif %}</td>
           <td><div>{% if cell.reading %}{{ cell.reading.shown_value }} {% status label=cell.reading.get_outcome_display tone=cell.reading.tone plain=True %}{% else %}<span class="vr-muted">Not recorded</span>{% endif %}</div></td>
           <td>{% if cell.reading %}<div><time class="vr-nowrap" datetime="{{ cell.reading.recorded_at|date:'c' }}">{{ cell.reading.recorded_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">· {{ cell.reading.recorded_by.get_full_name|default:cell.reading.recorded_by.username }}{% if cell.reading.number > 1 %} · corrected: {{ cell.reading.reason }}{% endif %}</span></div>{% else %}—{% endif %}</td>
         </tr>{% endfor %}{% endfor %}
@@ -122,7 +123,7 @@ history, list_url.
           {% endif %}
           {% if can_enter %}<td class="text-end vr-nowrap">
             {% if order and order.is_open and not order.accession.is_cancelled %}{% if order.is_ready %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete<span class="visually-hidden">: {{ order.specimen.display_code }}</span></a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:enter' order.pk %}">Enter results<span class="visually-hidden">: {{ order.specimen.display_code }}</span></a>{% endif %}{% endif %}
-            {% if can_change %}<a class="btn btn-sm btn-outline-danger" href="{% url 'runs:remove' run.pk place.row.pk %}">Remove<span class="visually-hidden"> {{ place.place }}</span></a>{% endif %}
+            {% if can_change and order.status != "reviewed" %}<a class="btn btn-sm btn-outline-danger" href="{% url 'runs:remove' run.pk place.row.pk %}">Remove<span class="visually-hidden"> {{ place.place }}</span></a>{% endif %}
           </td>{% endif %}
         </tr>{% endwith %}{% endfor %}
       </tbody>

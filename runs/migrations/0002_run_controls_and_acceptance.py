@@ -128,6 +128,7 @@ class Migration(migrations.Migration):
             field=models.CharField(
                 blank=True,
                 choices=[("accepted", "Accepted"), ("rejected", "Rejected")],
+                db_default="",
                 default="",
                 editable=False,
                 max_length=10,
@@ -136,7 +137,9 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name="run",
             name="decision_reason",
-            field=models.TextField(blank=True, editable=False, max_length=2000),
+            field=models.TextField(
+                blank=True, db_default="", default="", editable=False, max_length=2000
+            ),
         ),
         migrations.AddConstraint(
             model_name="run",

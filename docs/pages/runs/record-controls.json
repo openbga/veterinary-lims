@@ -19,11 +19,18 @@
       "steps": [
         "Change the value, say why in [[Reason]] and select [[Save control values]]."
       ]
+    },
+    {
+      "title": "Judge a value against a changed range",
+      "steps": [
+        "Type the value again in the empty [[Value]] box of a line whose range changed since, say why in [[Reason]] and select [[Save control values]]."
+      ]
     }
   ],
   "good_to_know": [
     "A value equal to the lowest or highest is within range.",
     "A correction keeps the earlier value in the history, with the reason.",
+    "A value keeps the range it was judged against. When the material's range for its line changes later, the value is not judged again until it is recorded again.",
     "If someone changed or decided the run while the form was open, nothing is saved."
   ],
   "sections": [
@@ -32,7 +39,7 @@
       "items": [
         {
           "label": "Line",
-          "description": "Each numeric line of the test, with its unit."
+          "description": "Each numeric line of the test, with its unit. A line retired since is listed only for a control that has a value on it, so the value can be corrected."
         },
         {
           "label": "Range",
@@ -40,15 +47,15 @@
         },
         {
           "label": "Recorded",
-          "description": "The latest value recorded, with Within range, Outside range or No range set."
+          "description": "The latest value recorded, with Within range, Outside range or No range set. When the material's range changed since, it says which range the value was judged against."
         },
         {
           "label": "Value",
-          "description": "A number with at most 12 digits before the point and 6 after it, kept with the trailing zeros typed (4.20 stays 4.20). The latest value is filled in."
+          "description": "A number with at most 12 digits before the point and 6 after it, kept with the trailing zeros typed (4.20 stays 4.20). The latest value is filled in, unless the material's range for the line changed since it was recorded: that box is empty, and typing the value again records it as a correction judged against the range now."
         },
         {
           "label": "Reason",
-          "description": "Required only when a recorded value is changed."
+          "description": "Required only when a recorded value is changed, or recorded again after its range changed."
         }
       ]
     },

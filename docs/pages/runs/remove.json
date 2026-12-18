@@ -24,6 +24,7 @@
     "Results already entered stay with the order. An open order can go on another run.",
     "Results saved while a removed order was on the run are entered again before it is marked complete or reviewed. A complete order with such results goes back in progress.",
     "The freed position or well can take another order or control.",
+    "A reviewed order stays on the run: its results change only through an amendment. An order that is cancelled, or on a cancelled accession, comes off as it is.",
     "If someone changed the run while the form was open, nothing is saved."
   ],
   "sections": [

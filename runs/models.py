@@ -152,8 +152,15 @@ class Run(models.Model):
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", editable=False
     )
+    # Defaulted in the database too, so an insert that does not name the decision (the release
+    # before, while it still serves during an upgrade) leaves the run undecided.
     decision = models.CharField(
-        max_length=10, choices=Decision.choices, blank=True, default="", editable=False
+        max_length=10,
+        choices=Decision.choices,
+        blank=True,
+        default="",
+        db_default="",
+        editable=False,
     )
     decided_at = models.DateTimeField(null=True, blank=True, editable=False)
     decided_by = models.ForeignKey(
@@ -164,7 +171,9 @@ class Run(models.Model):
         related_name="+",
         editable=False,
     )
-    decision_reason = models.TextField(max_length=REASON_MAX, blank=True, editable=False)
+    decision_reason = models.TextField(
+        max_length=REASON_MAX, blank=True, default="", db_default="", editable=False
+    )
 
     class Meta:
         ordering = ["-set_up_on", "-pk"]
@@ -447,6 +456,13 @@ class ControlReading(models.Model):
     @property
     def range_text(self):
         return range_text(self.low, self.high)
+
+    def judged_against(self, limit):
+        """Whether the range this reading kept is `limit` (the material's ControlRange for the
+        line as it is now, or None for no range): recorded again now, the value would be judged
+        against the same limits."""
+        low, high = (limit.low, limit.high) if limit else (None, None)
+        return (self.low, self.high) == (low, high)
 
     @property
     def tone(self):

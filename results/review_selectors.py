@@ -116,19 +116,26 @@ def urgency():
     return Case(When(priority=Priority.STAT, then=Value(0)), default=Value(1))
 
 
+# The rows of review_queue a reader may review now: the queue page's default filter and the
+# dashboard's Waiting for your review ask the same.
+REVIEWABLE = {"authored": False, "on_hold": False, "held_by_source": False}
+
+
 def review_queue(reader, *, mine=False):
     """Complete orders on accessions that are not cancelled, each with `completed_at` and
     `completed_by_id` (when it was last marked complete, and by whom: None for an order completed
     before completions were recorded and found in no history), `waited_since` (the sort key,
-    waited_since()), `flagged` (how many of its lines are flagged, or None) and `authored`
-    (whether `reader` entered or changed a value of it). `mine`: only those `reader` did not,
-    which it may review, excluding orders on hold and those an installed app holds from review
-    (sources.held_from_review). Sorted STAT first, then the longest waiting (an unknown time first).
+    waited_since()), `flagged` (how many of its lines are flagged, or None), `authored`
+    (whether `reader` entered or changed a value of it), `on_hold` and `held_by_source` (whether
+    an installed app holds it from review for now: sources.held_from_review, a run not accepted
+    yet). `mine`: only those `reader` may review now (REVIEWABLE): not authored, not on hold and
+    not held by a source. Sorted STAT first, then the longest waiting (an unknown time first).
     Rows carry with_order_details and with_frozen_test."""
     authored = _authored_by(reader)
     blocked = Q()
     for provider in RESULT_HOLDS.values():
         blocked |= Q(provider.active_for_order())
+    held = held_from_review()
     queryset = with_frozen_test(
         with_order_details(_live(OrderedTest.objects.filter(status=OrderStatus.COMPLETE)))
     ).annotate(
@@ -138,12 +145,10 @@ def review_queue(reader, *, mine=False):
         flagged=_flagged(),
         authored=authored,
         on_hold=blocked if blocked else Value(False),
+        held_by_source=held if held is not None else Value(False),
     )
     if mine:
-        queryset = queryset.filter(authored=False, on_hold=False)
-        held = held_from_review()
-        if held is not None:
-            queryset = queryset.exclude(held)
+        queryset = queryset.filter(**REVIEWABLE)
     return queryset.order_by(urgency(), "waited_since", "pk")
 
 

@@ -6,14 +6,21 @@ with one of those roles other than the run's operator accepts or rejects it, onc
 Controls. A control naming a material (runs.models.ControlMaterial) takes one value per numeric
 line of the run's test. Each value is judged against the material's range for that line as it is
 now, and the reading keeps that range: within, outside or, with no range set, not evaluated. A
-second value for the same line is a correction and needs a reason.
+second value for the same line is a correction and needs a reason; so is the same value recorded
+again after the material's range for the line changed, which judges it against the range now.
 
-Accepting needs something recorded on the run (a result on one of its orders or a control value),
-a value on every line a control's material has a range for, and none of the current values outside
-its range. Rejecting needs a reason. It takes every order off the run, with that reason, so each
-can be put on a new run; an order marked complete goes back in progress. Their results stay as
-recorded, and those saved while the order was on the run are entered again before the order is
-marked complete or reviewed (runs.evidence). A run holding a reviewed order is not rejected.
+Accepting needs something recorded on the run (a result on one of its orders or a control value)
+and is decided from the outcome each control's latest reading kept, never from the material's
+range now against an old outcome: a value on every line a control's material has a range for now,
+judged when it was recorded (one recorded before the line had a range is recorded again first),
+and no latest reading outside the range it was judged against, even on a line whose range was
+cleared or that was retired since. A reading within the range it was judged against stands when
+the range changes later.
+
+Rejecting needs a reason. It takes every order off the run, with that reason, so each can be put
+on a new run; an order marked complete goes back in progress. Their results stay as recorded, and
+those saved while the order was on the run are entered again before the order is marked complete
+or reviewed (runs.evidence). A run holding a reviewed order is not rejected.
 
 Locks, in this order: the acting account, the run FOR UPDATE, then (rejecting) the accessions of
 its orders FOR UPDATE and the orders FOR UPDATE, each ascending; the same order as results.services
@@ -22,10 +29,12 @@ and the run's column entry (runs.entry), which holds the run FOR SHARE first.
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from accessions.models import Accession
 from accessions.order_models import OrderedTest, OrderStatus
+from catalog.models import Component, ResultKind
 from core.audit import record_event
 from results.models import Result
 from results.selectors import entry_progress
@@ -40,6 +49,10 @@ OPERATOR_DECIDES = "Someone other than the run's operator accepts or rejects it.
 NOTHING_RECORDED = "Nothing on this run has a result or a control value yet."
 CONTROL_MISSING = "Record every control value that has a range before accepting the run."
 CONTROL_OUTSIDE = "A control value is outside its range. Reject the run, or correct the value."
+CONTROL_UNJUDGED = (
+    "A control value was recorded before its line had a range. Record the value again, so that it "
+    "is judged against the range, before accepting the run."
+)
 ORDERS_OPEN = (
     "An order on this run has a line without a result. Enter it, say why it was not done or take "
     "the order off the run before accepting."
@@ -78,10 +91,26 @@ def current_readings(position_ids):
     return found
 
 
+def value_lines(run, readings):
+    """The lines control values are shown and recorded on: the active numeric lines of the run's
+    test and, so that its value can still be read and corrected, a numeric line retired since that
+    has a current reading on the run (`readings`: current_readings), in print order."""
+    kept = {component_id for _position_id, component_id in readings}
+    return list(
+        Component.objects.filter(test_id=run.test_id, kind=ResultKind.NUMERIC)
+        .filter(Q(is_active=True) | Q(pk__in=kept))
+        .select_related("unit")
+        .order_by("order", "code", "pk")
+    )
+
+
 def refusal(run, rows=None, readings=None, ranges=None):
     """Why `run` cannot be accepted as it stands, or None: decided the same way under lock and in
-    the page's reading. Only ranges of the test's active numeric lines count; every open order on
-    the run has each of its lines entered, none still to enter again after a run that was not
+    the page's reading. The controls are decided from the outcome each latest reading kept: a
+    line of the test's active numeric lines that has a range now needs a reading that was judged
+    (not one recorded before the range was set), and no latest reading is outside the range it
+    was judged against, whatever the material's range or the line became since. Every open order
+    on the run has each of its lines entered, none still to enter again after a run that was not
     accepted, so the acceptance covers all of its results."""
     rows = controls(run) if rows is None else rows
     readings = current_readings([row.pk for row in rows]) if readings is None else readings
@@ -102,6 +131,12 @@ def refusal(run, rows=None, readings=None, ranges=None):
                 return CONTROL_MISSING
             if reading.outcome == Outcome.OUTSIDE:
                 return CONTROL_OUTSIDE
+            if reading.outcome == Outcome.NOT_EVALUATED:
+                return CONTROL_UNJUDGED
+    # A latest reading outside the range it was judged against stops acceptance although that
+    # range was cleared or its line retired since: the value is corrected or the run rejected.
+    if any(reading.outcome == Outcome.OUTSIDE for reading in readings.values()):
+        return CONTROL_OUTSIDE
     open_orders = entry_progress(
         orders.filter(status__in=(OrderStatus.ORDERED, OrderStatus.IN_PROGRESS)).exclude(
             accession__status="cancelled"
@@ -117,7 +152,10 @@ def refusal(run, rows=None, readings=None, ranges=None):
 @transaction.atomic
 def record_controls(*, actor, run_id, expected_revision, values, reason=""):
     """Save the values given (`values`: {(position id, component id): text}) together, or none.
-    Blank values are left as they are."""
+    Blank values are left as they are, and so is a value given as it is recorded while the
+    material's range for the line is the one the reading kept. The same value given after that
+    range changed is recorded again, judged against the range now: a correction, with a reason.
+    A line retired since takes a correction of the value it has, not a first value."""
     current, _ = _held(actor)
     run = _locked_run(run_id, expected_revision)
     if not isinstance(values, dict):
@@ -134,7 +172,7 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
         if not isinstance(key, tuple) or len(key) != 2:
             raise ValidationError(STALE_VALUES)
         position_id, component_id = key
-        if position_id not in rows or component_id not in lines:
+        if position_id not in rows or (component_id not in lines and key not in readings):
             raise ValidationError(STALE_VALUES)
         field = f"value_{position_id}_{component_id}"
         try:
@@ -145,24 +183,24 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
         if value is None:
             continue
         earlier = readings.get(key)
+        limit = ranges.get(rows[position_id].material_id, {}).get(component_id)
         # Plain digits, its trailing zeros kept: "+04.20" is stored as "4.20".
         text = format(value, "f")
-        if earlier is not None and earlier.value_text == text:
+        if earlier is not None and earlier.value_text == text and earlier.judged_against(limit):
             continue
-        given[key] = (value, text, earlier)
+        given[key] = (value, text, earlier, limit)
     if errors:
         raise ValidationError(errors)
     if not given:
         raise ValidationError(NO_VALUES)
-    correcting = any(earlier is not None for _value, _text, earlier in given.values())
+    correcting = any(earlier is not None for _value, _text, earlier, _limit in given.values())
     if correcting:
         reason = _text(reason, "reason", REASON_MAX, label="a reason")
     elif reason:
         raise ValidationError({"reason": "A reason is only for changing a recorded value."})
     now = timezone.now()
     saved = []
-    for (position_id, component_id), (value, text, earlier) in sorted(given.items()):
-        limit = ranges.get(rows[position_id].material_id, {}).get(component_id)
+    for (position_id, component_id), (value, text, earlier, limit) in sorted(given.items()):
         low, high = (limit.low, limit.high) if limit else (None, None)
         saved.append(
             ControlReading.objects.create(

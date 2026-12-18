@@ -2,9 +2,11 @@
 {% load ui %}
 {% comment %}
 Record the values measured on the run's controls: one row per control naming a material, one cell
-per numeric line of the test, each with the material's range and the value recorded so far.
-Changing a recorded value needs a reason. Context: form (runs.forms.ControlValuesForm: rows of
-control and cells of field, line, limit, reading), run, cancel_url, keep, keep_id, crumbs.
+per numeric line of the test, each with the material's range and the value recorded so far. A value
+judged against another range than the material's now says so (stale): its box starts empty, and
+typing the value again judges it against the range now. Changing a recorded value, or recording it
+again, needs a reason. Context: form (runs.forms.ControlValuesForm: rows of control and cells of
+field, line, limit, reading, stale), run, cancel_url, keep, keep_id, crumbs.
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
@@ -20,7 +22,7 @@ control and cells of field, line, limit, reading), run, cancel_url, keep, keep_i
         <tr>
           <th scope="row">{{ cell.line.name }} <span class="vr-id vr-muted">{{ cell.line.code }}</span>{% if cell.line.unit %} <span class="vr-muted">({{ cell.line.unit.symbol }})</span>{% endif %}</th>
           <td>{{ cell.limit.text|default:"No range" }}</td>
-          <td>{% if cell.reading %}{{ cell.reading.shown_value }} {% status label=cell.reading.get_outcome_display tone=cell.reading.tone plain=True %}{% else %}<span class="vr-muted">None</span>{% endif %}</td>
+          <td>{% if cell.reading %}<div>{{ cell.reading.shown_value }} {% status label=cell.reading.get_outcome_display tone=cell.reading.tone plain=True %}</div>{% if cell.stale %}<div class="vr-muted small">Judged against {{ cell.reading.range_text|default:"no range" }}. Type the value again to judge it against the range now.</div>{% endif %}{% else %}<span class="vr-muted">None</span>{% endif %}</td>
           <td>{{ cell.field.as_field_group }}</td>
         </tr>{% endfor %}
       </tbody>

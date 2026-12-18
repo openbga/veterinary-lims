@@ -2,7 +2,8 @@
 
 A column is one component of one frozen test revision, for the run's orders of that revision. A
 cell takes a first value on an open order whose line is empty, or the value entered again of a line
-saved on a run that was rejected (runs.evidence), with a reason naming both runs; other saved
+saved on a run the order left without its acceptance, by a rejection or a removal (runs.evidence),
+with a reason naming both runs; other saved
 values stay readable and are changed, completed and reviewed on each order, as anywhere else. A
 decided run takes no more values here. The page's fingerprint binds the
 run's revision, each order, its specimen, accession and animal, the unit and the choices shown, so
@@ -34,13 +35,18 @@ from results.models import Result
 from results.permissions import require_entrant
 from results.services import Line, ShownClaim, closure, save_results
 
-from .evidence import reentry
+from .evidence import left_with, reentry
 from .models import Run
 from .selectors import places
 from .services import DECIDED
 
 SALT = "runs.column"
-AGAIN = "Entered again on run {run}: the run it was saved on was rejected."
+# The reason kept with a value entered again: true of a rejected run and of one the order was
+# only removed from, so it says the run was not accepted and names it.
+AGAIN = (
+    "Entered again on run {run}: it was saved on run {left}, which was not accepted when the "
+    "order came off it."
+)
 
 
 def enterable(component):
@@ -251,11 +257,13 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
         if page is None or expected != page.fingerprint(current):
             raise ValidationError(STALE)
         editable = {cell.order.pk: cell.order for cell in page.cells if cell.editable}
-        again = {cell.order.pk for cell in page.cells if cell.editable and cell.again}
+        again = {cell.order.pk: cell.result for cell in page.cells if cell.editable and cell.again}
         if not isinstance(values, dict) or not values:
             raise ValidationError("Enter at least one result.")
         if any(type(pk) is not int or pk not in editable for pk in values):
             raise ValidationError(STALE)
+        # The run each value entered again was saved on, for the reason its history keeps.
+        left = left_with([again[pk] for pk in values if pk in again])
         errors = {}
         for pk in sorted(values, key=lambda pk: (editable[pk].accession_id, pk)):
             try:
@@ -265,7 +273,11 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
                     expected_revision=editable[pk].revision,
                     lines={component_id: Line(value=values[pk])},
                     shown=page.shown,
-                    reason=AGAIN.format(run=run.number) if pk in again else "",
+                    reason=(
+                        AGAIN.format(run=run.number, left=", ".join(left[again[pk].pk]))
+                        if pk in again
+                        else ""
+                    ),
                 )
             except ValidationError as exc:
                 errors[f"result-{pk}-{component_id}"] = exc.messages

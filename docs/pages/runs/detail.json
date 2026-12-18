@@ -141,7 +141,7 @@
       "items": [
         {
           "label": "Line",
-          "description": "Each numeric line of the test the control has a range or a value for. Every line is offered on Record control values."
+          "description": "Each numeric line of the test the control has a range or a value for, including a line retired since that still has a value. Every active line is offered on Record control values."
         },
         {
           "label": "Control",
@@ -149,11 +149,11 @@
         },
         {
           "label": "Range",
-          "description": "The material's range for the line now, from the lowest to the highest value, both included, or No range."
+          "description": "The range the value was judged against, from the lowest to the highest value, both included, or No range. Range now follows when the material's range changed since. A line without a value shows the material's range now."
         },
         {
           "label": "Value",
-          "description": "The latest value recorded, marked Within range, Outside range or No range set, judged against the range when it was recorded."
+          "description": "The latest value recorded, marked Within range, Outside range or No range set, judged against the range when it was recorded. Acceptance counts it as marked: one outside its range stops acceptance even after that range is cleared, and one recorded before its line had a range is recorded again first."
         },
         {
           "label": "Recorded",
@@ -204,7 +204,7 @@
         },
         {
           "label": "Remove",
-          "description": "Opens the removal form for that order or control. Results saved for an order while it was on the run are entered again after its removal. Not shown once the run is decided."
+          "description": "Opens the removal form for that order or control. Results saved for an order while it was on the run are entered again after its removal. Not shown once the run is decided, or for a reviewed order, which stays on the run."
         }
       ]
     },

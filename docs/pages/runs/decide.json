@@ -49,6 +49,10 @@
           "description": "Records the decision with the time and the person. The run then no longer changes."
         },
         {
+          "label": "Control values",
+          "description": "Each control's latest value counts as it was judged when recorded. One outside its range stops acceptance even if that range was cleared or the line retired since. One recorded before its line had a range is recorded again first. One within the range it was judged against stands if the range changes later."
+        },
+        {
           "label": "Who",
           "description": "Technologists, Pathologists, Laboratory supervisors and Administrators, except the run's operator, who is turned back to the run."
         }

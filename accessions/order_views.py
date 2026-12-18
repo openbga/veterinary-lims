@@ -161,6 +161,8 @@ def status_followed(before, after, marked=()):
 
 TITLES = {
     "orderedtest.source_changed": "Reopened to check a changed report",
+    "orderedtest.run_rejected": "Taken off a rejected run",
+    "orderedtest.run_removed": "Taken off a run before its acceptance",
     "orderedtest.ordered": "Test ordered",
     "orderedtest.cancelled": "Order cancelled",
 }

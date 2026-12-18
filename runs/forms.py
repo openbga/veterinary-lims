@@ -207,12 +207,15 @@ class RemoveForm(RunChangeForm):
 
 
 class ControlValuesForm(RunChangeForm):
-    """A field per numeric line of each control naming a material: `value_<position>_<line>`."""
+    """A field per numeric line of each control naming a material: `value_<position>_<line>`. A
+    field starts with the value recorded, unless the material's range for the line changed since
+    (`stale`): that one starts empty, and typing the value again judges it against the range now."""
 
     reason = forms.CharField(
         required=False,
         max_length=REASON_MAX,
-        help_text="Needed only when a recorded value is changed. " + REASON_HELP,
+        help_text="Needed only when a recorded value is changed, or recorded again after its "
+        "range changed. " + REASON_HELP,
         widget=forms.Textarea(attrs={"rows": 2}),
     )
 
@@ -224,6 +227,8 @@ class ControlValuesForm(RunChangeForm):
             for line in lines:
                 name = f"value_{control.pk}_{line.pk}"
                 reading = readings.get((control.pk, line.pk))
+                if reading is None and not line.is_active:
+                    continue  # a line retired since takes a correction, not a first value
                 limit = ranges.get(control.material_id, {}).get(line.pk)
                 self.fields[name] = forms.CharField(
                     required=False,
@@ -237,10 +242,17 @@ class ControlValuesForm(RunChangeForm):
                         }
                     ),
                 )
-                if reading is not None:
+                stale = reading is not None and not reading.judged_against(limit)
+                if reading is not None and not stale:
                     self.initial.setdefault(name, reading.value_text)
                 cells.append(
-                    {"field": self[name], "line": line, "limit": limit, "reading": reading}
+                    {
+                        "field": self[name],
+                        "line": line,
+                        "limit": limit,
+                        "reading": reading,
+                        "stale": stale,
+                    }
                 )
             self.rows.append({"control": control, "cells": cells})
         # The reason box after the values.

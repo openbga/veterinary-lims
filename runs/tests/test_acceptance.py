@@ -13,13 +13,16 @@ from accessions.order_models import OrderedTest, OrderStatus
 from core.models import AuditEvent
 from results import sources
 from results.models import Result
-from results.review_selectors import review_queue
+from results.review_selectors import review_figures, review_queue
+from results.review_views import REVIEW_QUEUE
 from results.tests.conftest import FULL_PANEL, complete, enter, review
+from results.tests.test_derived_specimens import derive  # noqa: F401  the fixture `ast` uses
+from results.tests.test_susceptibility import ast, identify, measure  # noqa: F401  fixture, helpers
 from runs import acceptance, evidence
 from runs.materials import NOTHING_CHANGED, change_material, create_material
 from runs.models import ControlRange, ControlReading, Decision, Outcome, Position, Run
 from runs.selectors import RUNS
-from runs.services import DECIDED, MATERIAL
+from runs.services import DECIDED, MATERIAL, REVIEWED_STAYS
 
 from .conftest import (
     add_ctrl,
@@ -226,12 +229,48 @@ def test_review_waits_for_the_runs_acceptance(
     complete_order_of(order)
     assert [o.pk for o in review_queue(reviewer, mine=True)] == []
     assert [o.pk for o in review_queue(reviewer)] == [order.pk]
+    # The queue page's default filter and the dashboard's Waiting for your review leave it out.
+    assert [o.pk for o in REVIEW_QUEUE.filtered(reviewer, {})] == []
+    assert review_figures(reviewer).count == 0
+    (listed,) = REVIEW_QUEUE.filtered(reviewer, {"reviewer": "any"})
+    assert listed.pk == order.pk and listed.held_by_source and not listed.on_hold
     with pytest.raises(ValidationError, match="waiting for acceptance"):
         review(reviewer, order)
     decide(second, run, Decision.ACCEPTED)
     assert [o.pk for o in review_queue(reviewer, mine=True)] == [order.pk]
+    (listed,) = REVIEW_QUEUE.filtered(reviewer, {})
+    assert listed.pk == order.pk and not listed.held_by_source
+    assert review_figures(reviewer).count == 1
     review(reviewer, order)
     assert status(order) == OrderStatus.REVIEWED
+
+
+def test_the_review_queue_page_and_the_dashboard_leave_out_orders_waiting_for_a_run(
+    client, tech, second, reviewer, order, panel, complete_order_of
+):
+    from django.urls import reverse
+
+    run = new_run(tech, panel)
+    complete_order_of(order)
+    client.force_login(reviewer)
+    queue = reverse("results:review-queue")
+    assert list(client.get(queue).context["page_obj"]) == []
+    figures = {f["key"]: f for f in client.get(reverse("dashboard")).context["figures"]}
+    assert figures["results.waiting_for_review"]["count"] == 0
+    # Any reviewer lists it like an order on hold: it opens the results, with a note.
+    page = client.get(queue, {"reviewer": "any"})
+    assert [row.pk for row in page.context["page_obj"]] == [order.pk]
+    html = page.content.decode()
+    assert "Its run is not accepted yet" in html
+    assert reverse("results:order", args=[order.pk]) in html
+    assert reverse("results:review", args=[order.pk]) not in html
+    decide(second, run, Decision.ACCEPTED)
+    page = client.get(queue)
+    assert [row.pk for row in page.context["page_obj"]] == [order.pk]
+    assert reverse("results:review", args=[order.pk]) in page.content.decode()
+    assert "Its run is not accepted yet" not in page.content.decode()
+    figures = {f["key"]: f for f in client.get(reverse("dashboard")).context["figures"]}
+    assert figures["results.waiting_for_review"]["count"] == 1
 
 
 def test_rejecting_takes_the_orders_off_to_be_entered_again(
@@ -301,7 +340,9 @@ def test_the_new_runs_column_takes_the_lines_entered_again(client, tech, second,
     assert response.status_code == 302
     result = Result.objects.get(order=order, component_id=alb)
     assert result.revision == 2
-    assert result.revisions.get(number=2).reason == AGAIN.format(run=again.number)
+    assert result.revisions.get(number=2).reason == AGAIN.format(
+        run=again.number, left=first.number
+    )
     assert evidence.reentry([order.pk]) == {}
     # The rejected run's own column takes nothing more.
     stale = reverse("runs:enter", args=[first.pk, order.test_revision_id, alb])
@@ -321,6 +362,34 @@ def test_the_dashboard_list_shows_runs_others_operate_with_something_recorded(
 
 
 # --- The database's own rules --------------------------------------------------------------------
+
+
+def test_a_run_inserted_without_naming_its_decision_is_undecided(tech, panel):
+    """The release before this one names neither column, and still serves while the migration
+    runs: the database defaults both, so the run it sets up is undecided."""
+    from django.db import connection
+
+    from accessions.days import laboratory_today
+
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "INSERT INTO runs_run (number, test_id, set_up_on, instrument, operator_id, layout, "
+            "revision, created_at, created_by_id) VALUES (%s, %s, %s, %s, %s, %s, 1, now(), %s) "
+            "RETURNING id",
+            [
+                "RUN-00-0001",
+                panel.pk,
+                laboratory_today(),
+                "Example analyser 1",
+                tech.pk,
+                "list",
+                tech.pk,
+            ],
+        )
+        (pk,) = cursor.fetchone()
+    run = Run.objects.get(pk=pk)
+    assert (run.decision, run.decision_reason) == ("", "")
+    assert run.decided_at is None and run.decided_by is None
 
 
 def test_the_database_keeps_decisions_and_control_values_as_recorded(
@@ -486,3 +555,361 @@ def test_a_new_run_is_accepted_only_once_the_lines_are_entered_again(
     )
     decide(second, again, Decision.ACCEPTED)
     assert Run.objects.get(pk=again.pk).decision == Decision.ACCEPTED
+
+
+# --- Removal never ends in a server error ---------------------------------------------------------
+
+
+def test_an_order_of_a_cancelled_accession_comes_off_the_run_as_it_is(
+    client, cs, tech, order, panel
+):
+    from django.urls import reverse
+
+    from accessions.models import Accession
+    from accessions.services import cancel_accession
+
+    run = new_run(tech, panel)
+    enter(tech, order, {"ALB": "31.5"})
+    accession = Accession.objects.get(pk=order.accession_id)
+    cancel_accession(
+        actor=cs, accession_id=accession.pk, expected_revision=accession.revision, reason="Twice."
+    )
+    before = OrderedTest.objects.get(pk=order.pk)
+    row = Position.objects.get(run=run, order=order)
+    client.force_login(tech)
+    url = reverse("runs:remove", args=[run.pk, row.pk])
+    assert url in client.get(reverse("runs:detail", args=[run.pk])).content.decode()
+    response = client.post(
+        url, {"expected_revision": revision(run), "reason": "The accession was cancelled."}
+    )
+    assert response.status_code == 302
+    row.refresh_from_db()
+    assert row.removed_at is not None and row.removed_by == tech
+    # The database keeps an order of a cancelled accession as it was: nothing of it changes.
+    after = OrderedTest.objects.get(pk=order.pk)
+    assert (after.status, after.revision) == (before.status, before.revision)
+    assert not AuditEvent.objects.filter(action="orderedtest.run_removed").exists()
+    event = AuditEvent.objects.get(action="run.position_removed")
+    assert event.after["order"] == order.pk and event.reason == "The accession was cancelled."
+
+
+def test_a_reviewed_order_stays_on_the_run(
+    client, tech, second, reviewer, order, panel, complete_order_of, monkeypatch
+):
+    """A run from before runs were accepted can hold an order reviewed while it had no decision.
+    The database keeps a reviewed order as it was reviewed, so it is not taken off."""
+    from django.urls import reverse
+
+    run = new_run(tech, panel)
+    complete_order_of(order)
+    with monkeypatch.context() as earlier:
+        earlier.setattr(evidence, "read", lambda order, locked: None)
+        review(reviewer, order)
+    before = OrderedTest.objects.get(pk=order.pk)
+    assert before.status == OrderStatus.REVIEWED
+    row = Position.objects.get(run=run, order=order)
+    with pytest.raises(ValidationError, match="stays on the run"):
+        take_off(tech, run, row)
+    with pytest.raises(ValidationError, match="reviewed already"):
+        decide(second, run, Decision.REJECTED, reason="Control failed.")
+    client.force_login(tech)
+    url = reverse("runs:remove", args=[run.pk, row.pk])
+    control = add_ctrl(tech, run)
+    html = client.get(reverse("runs:detail", args=[run.pk])).content.decode()
+    # Only the reviewed order's row loses Remove: a control still has it.
+    assert url not in html and reverse("runs:remove", args=[run.pk, control.pk]) in html
+    for response in (
+        client.get(url, follow=True),
+        client.post(url, {"expected_revision": revision(run), "reason": "Tidy."}, follow=True),
+    ):
+        assert response.redirect_chain[-1][0] == reverse("runs:detail", args=[run.pk])
+        assert REVIEWED_STAYS in [str(message) for message in response.context["messages"]]
+    row.refresh_from_db()
+    after = OrderedTest.objects.get(pk=order.pk)
+    assert row.removed_at is None and after.revision == before.revision
+    assert evidence.reentry([order.pk]) == {}
+    # The run is still accepted with it, and the order's review stands.
+    decide(second, run, Decision.ACCEPTED)
+    assert status(order) == OrderStatus.REVIEWED
+
+
+# --- Acceptance reads the outcome each latest reading kept ----------------------------------------
+
+
+def change_ranges(actor, material, ranges, reason="New lot's insert."):
+    current = type(material).objects.get(pk=material.pk)
+    return change_material(
+        actor=actor,
+        material_id=material.pk,
+        expected_revision=current.revision,
+        name=current.name,
+        is_active=current.is_active,
+        ranges=ranges,
+        reason=reason,
+    )
+
+
+def test_a_value_outside_its_range_stops_acceptance_after_the_range_is_cleared(
+    sup, tech, second, order, panel, material, complete_order_of
+):
+    run = new_run(tech, panel)
+    complete_order_of(order)
+    control = add_material(tech, run, material)
+    alb, glu = line_id(panel, "ALB"), line_id(panel, "GLU")
+    record(tech, run, {(control.pk, alb): "99", (control.pk, glu): "5.0"})
+    assert acceptance.refusal(Run.objects.get(pk=run.pk)) == acceptance.CONTROL_OUTSIDE
+    change_ranges(sup, material, {glu: ("4.5", "")}, reason="Albumin is not controlled here.")
+    assert not ControlRange.objects.filter(material=material, component_id=alb).exists()
+    assert acceptance.refusal(Run.objects.get(pk=run.pk)) == acceptance.CONTROL_OUTSIDE
+    with pytest.raises(ValidationError, match="outside its range"):
+        decide(second, run, Decision.ACCEPTED)
+    # The value is recorded again, as a correction with a reason, and judged as the line is now.
+    with pytest.raises(ValidationError) as caught:
+        record(tech, run, {(control.pk, alb): "99"})
+    assert "reason" in caught.value.message_dict
+    record(tech, run, {(control.pk, alb): "99"}, reason="The material no longer controls albumin.")
+    latest = ControlReading.objects.get(position=control, component_id=alb, number=2)
+    assert (latest.outcome, latest.low, latest.high) == (Outcome.NOT_EVALUATED, None, None)
+    assert latest.reason == "The material no longer controls albumin."
+    decide(second, run, Decision.ACCEPTED)
+
+
+def test_a_value_outside_its_range_stops_acceptance_after_its_line_is_retired(
+    client, sup, tech, second, panel, material
+):
+    from django.urls import reverse
+
+    from catalog.models import Component
+
+    run = new_run(tech, panel, gather=False)
+    control = add_material(tech, run, material)
+    alb, glu = line_id(panel, "ALB"), line_id(panel, "GLU")
+    record(tech, run, {(control.pk, alb): "31.0", (control.pk, glu): "1.0"})
+    Component.objects.filter(pk=glu).update(is_active=False)
+    assert acceptance.refusal(Run.objects.get(pk=run.pk)) == acceptance.CONTROL_OUTSIDE
+    # The run page still shows the value, and the form still takes its correction.
+    client.force_login(tech)
+    page = client.get(reverse("runs:detail", args=[run.pk]))
+    shown = {cell["line"].pk: cell["reading"] for cell in page.context["controls"][0]["cells"]}
+    assert shown[glu].outcome == Outcome.OUTSIDE
+    form = client.get(reverse("runs:record-controls", args=[run.pk])).context["form"]
+    assert f"value_{control.pk}_{glu}" in form.fields
+    # A retired line takes a correction of the value it has, never a first value.
+    other = add_material(tech, run, material, place="9")
+    assert f"value_{other.pk}_{glu}" not in (
+        client.get(reverse("runs:record-controls", args=[run.pk])).context["form"].fields
+    )
+    with pytest.raises(ValidationError, match="controls changed"):
+        record(tech, run, {(other.pk, glu): "5.0"})
+    take_off(tech, run, other, reason="Added by mistake.")
+    record(tech, run, {(control.pk, glu): "5.0"}, reason="Mistyped from the print.")
+    decide(second, run, Decision.ACCEPTED)
+
+
+def test_a_value_recorded_before_its_line_had_a_range_is_recorded_again_to_be_judged(
+    sup, tech, second, panel
+):
+    bare = create_material(actor=sup, test_id=panel.pk, name="Bare material", ranges={})
+    run = new_run(tech, panel, gather=False)
+    control = add_material(tech, run, bare)
+    alb = line_id(panel, "ALB")
+    record(tech, run, {(control.pk, alb): "99"})
+    assert acceptance.refusal(Run.objects.get(pk=run.pk)) is None
+    change_ranges(sup, bare, {alb: ("30.0", "34.0")}, reason="Ranges set.")
+    assert acceptance.refusal(Run.objects.get(pk=run.pk)) == acceptance.CONTROL_UNJUDGED
+    with pytest.raises(ValidationError, match="recorded before its line had a range"):
+        decide(second, run, Decision.ACCEPTED)
+    # The same value is taken again because it is now judged against another range: a correction.
+    with pytest.raises(ValidationError) as caught:
+        record(tech, run, {(control.pk, alb): "99"})
+    assert "reason" in caught.value.message_dict
+    record(tech, run, {(control.pk, alb): "99"}, reason="Judged against the range set since.")
+    assert readings(run) == [
+        ("ALB", 1, Decimal("99"), Outcome.NOT_EVALUATED),
+        ("ALB", 2, Decimal("99"), Outcome.OUTSIDE),
+    ]
+    latest = ControlReading.objects.get(position=control, component_id=alb, number=2)
+    assert (latest.low, latest.high) == (Decimal("30.0"), Decimal("34.0"))
+    assert acceptance.refusal(Run.objects.get(pk=run.pk)) == acceptance.CONTROL_OUTSIDE
+    # Judged against the range now, the same value is not taken a third time.
+    with pytest.raises(ValidationError, match="Enter at least one control value"):
+        record(tech, run, {(control.pk, alb): "99"}, reason="Again.")
+    record(tech, run, {(control.pk, alb): "31.0"}, reason="Mistyped from the print.")
+    decide(second, run, Decision.ACCEPTED)
+
+
+def test_a_value_within_the_range_it_was_judged_against_stands_when_the_range_changes(
+    client, sup, tech, second, panel, material
+):
+    from django.urls import reverse
+
+    run = new_run(tech, panel, gather=False)
+    control = add_material(tech, run, material)
+    alb, glu = line_id(panel, "ALB"), line_id(panel, "GLU")
+    record(tech, run, {(control.pk, alb): "31.0", (control.pk, glu): "5.0"})
+    change_ranges(sup, material, {alb: ("40", "44"), glu: ("4.5", "")})
+    assert acceptance.refusal(Run.objects.get(pk=run.pk)) is None
+    # The run page shows the value beside the range it was judged against, and the range now.
+    client.force_login(tech)
+    page = client.get(reverse("runs:detail", args=[run.pk]))
+    cells = {cell["line"].pk: cell for cell in page.context["controls"][0]["cells"]}
+    assert cells[alb]["changed"] and not cells[glu]["changed"]
+    html = page.content.decode()
+    assert "30 to 34" in html and "Range now: 40 to 44" in html
+    assert html.count("Range now:") == 1
+    # The form leaves that value's box empty and says which range judged it; typing the value
+    # again, with a reason, judges it against the range now.
+    url = reverse("runs:record-controls", args=[run.pk])
+    form = client.get(url).context["form"]
+    stale = {cell["line"].pk: cell["stale"] for cell in form.rows[0]["cells"]}
+    assert stale[alb] and not stale[glu]
+    name, kept = f"value_{control.pk}_{alb}", f"value_{control.pk}_{glu}"
+    assert name not in form.initial and form.initial[kept] == "5.0"
+    assert "Judged against 30 to 34" in client.get(url).content.decode()
+    data = {"expected_revision": revision(run), name: "31.0", kept: "5.0"}
+    refused = client.post(url, data)
+    assert refused.status_code == 200 and "reason" in refused.context["form"].errors
+    saved = client.post(url, {**data, "reason": "Judged against the new lot's range."})
+    assert saved.status_code == 302
+    assert readings(run) == [
+        ("ALB", 1, Decimal("31.0"), Outcome.WITHIN),
+        ("ALB", 2, Decimal("31.0"), Outcome.OUTSIDE),
+        ("GLU", 1, Decimal("5.0"), Outcome.WITHIN),
+    ]
+    with pytest.raises(ValidationError, match="outside its range"):
+        decide(second, run, Decision.ACCEPTED)
+
+
+def test_changing_a_material_keeps_the_range_of_a_line_retired_since(sup, panel, material):
+    from catalog.models import Component
+
+    alb, glu = line_id(panel, "ALB"), line_id(panel, "GLU")
+    Component.objects.filter(pk=glu).update(is_active=False)
+    # The form offers only the active lines, so the retired line is not among those given.
+    with pytest.raises(ValidationError, match=NOTHING_CHANGED):
+        change_ranges(sup, material, {alb: ("30.0", "34.0")})
+    change_ranges(sup, material, {alb: ("29", "35")})
+    assert dict(
+        ControlRange.objects.filter(material=material).values_list("component_id", "low")
+    ) == {alb: Decimal("29"), glu: Decimal("4.5")}
+    event = AuditEvent.objects.get(action="controlmaterial.changed")
+    assert event.before["ranges"][str(glu)] == event.after["ranges"][str(glu)]
+    assert event.after["ranges"][str(alb)] == ["29", "35"]
+
+
+# --- What the order's history says ----------------------------------------------------------------
+
+
+def test_the_orders_histories_name_its_coming_off_a_run(
+    client, tech, second, order, more_orders, panel
+):
+    from django.urls import reverse
+
+    from results.selectors import order_history
+
+    removed = more_orders(1)[0]
+    run = new_run(tech, panel)
+    enter(tech, order, {"ALB": "31.5"})
+    take_off(tech, run, Position.objects.get(run=run, order=removed), reason="Specimen clotted.")
+    decide(second, run, Decision.REJECTED, reason="Control failed.")
+    rejected = [
+        (entry.title, entry.detail, entry.reason)
+        for entry in order_history(OrderedTest.objects.get(pk=order.pk))
+        if not entry.revision
+    ]
+    assert ("Taken off a rejected run", f"Run {run.number}", "Control failed.") in rejected
+    taken = [
+        (entry.title, entry.detail, entry.reason)
+        for entry in order_history(OrderedTest.objects.get(pk=removed.pk))
+    ]
+    assert taken == [
+        ("Taken off a run before its acceptance", f"Run {run.number}", "Specimen clotted.")
+    ]
+    client.force_login(tech)
+    for row, title in (
+        (order, "Taken off a rejected run"),
+        (removed, "Taken off a run before its acceptance"),
+    ):
+        page = client.get(reverse("accessions:order-detail", args=[row.pk]))
+        titles = [entry["title"] for entry in page.context["history"]]
+        assert title in titles and not any(name.startswith("orderedtest.run") for name in titles)
+
+
+def test_a_value_entered_again_after_a_removal_names_the_run_left_not_a_rejection(
+    client, tech, order, panel
+):
+    from django.urls import reverse
+
+    left = new_run(tech, panel)
+    enter(tech, order, {"ALB": "31.5"})
+    take_off(tech, left, Position.objects.get(run=left, order=order))
+    again = new_run(tech, panel)
+    alb = line_id(panel, "ALB")
+    client.force_login(tech)
+    url = reverse("runs:enter", args=[again.pk, order.test_revision_id, alb])
+    form = client.get(url).context["form"]
+    (name,) = form.names
+    assert client.post(url, {"shown": form.initial["shown"], name: "31.5"}).status_code == 302
+    reason = Result.objects.get(order=order, component_id=alb).revisions.get(number=2).reason
+    assert reason == (
+        f"Entered again on run {again.number}: it was saved on run {left.number}, which was not "
+        "accepted when the order came off it."
+    )
+    assert "rejected" not in reason
+
+
+def test_a_column_save_that_loses_to_a_decision_goes_back_to_the_run(
+    client, tech, second, order, panel, monkeypatch
+):
+    from django.urls import reverse
+
+    from runs import entry
+
+    run = new_run(tech, panel)
+    alb = line_id(panel, "ALB")
+    client.force_login(tech)
+    url = reverse("runs:enter", args=[run.pk, order.test_revision_id, alb])
+    form = client.get(url).context["form"]
+    (name,) = form.names
+    save = entry.save_column
+
+    def decided_meanwhile(**values):
+        decide(second, run, Decision.REJECTED, reason="Control failed.")
+        return save(**values)
+
+    monkeypatch.setattr(entry, "save_column", decided_meanwhile)
+    response = client.post(url, {"shown": form.initial["shown"], name: "31.5"}, follow=True)
+    assert response.redirect_chain == [(reverse("runs:detail", args=[run.pk]), 302)]
+    assert DECIDED in [str(message) for message in response.context["messages"]]
+    assert not Result.objects.filter(order=order).exists()
+
+
+# --- A susceptibility line entered again ----------------------------------------------------------
+
+
+def test_a_susceptibility_line_due_again_takes_the_same_values_as_a_new_revision(
+    ast,  # noqa: F811
+    tech,
+    second,
+):
+    x = ast
+    identify(tech, x, x.organism)
+    run = new_run(tech, x.order.test, gather=False, order_ids=[x.order.pk])
+    first = measure(tech, x, (x.drug_a, "<=0.5"), (x.drug_b, "16"))
+    decide(second, run, Decision.REJECTED, reason="Plate contaminated.")
+    assert evidence.reentry([x.order.pk]) == {x.order.pk: frozenset({x.component.pk})}
+    with pytest.raises(ValidationError, match="taken off a run that was not accepted"):
+        complete(tech, x.order)
+    # The same readings again are a new revision, with a reason: the line was due again.
+    with pytest.raises(ValidationError) as caught:
+        measure(tech, x, (x.drug_a, "<=0.5"), (x.drug_b, "16"))
+    assert "reason" in caught.value.message_dict
+    again = measure(
+        tech, x, (x.drug_a, "<=0.5"), (x.drug_b, "16"), reason="Read again on a new plate."
+    )
+    assert again.revision == 2 and again.susceptibility == first.susceptibility
+    assert evidence.reentry([x.order.pk]) == {}
+    complete(tech, x.order)
+    # A line that is not due again still refuses the same readings.
+    with pytest.raises(ValidationError, match="Nothing changed"):
+        measure(tech, x, (x.drug_a, "<=0.5"), (x.drug_b, "16"), reason="Once more.")
