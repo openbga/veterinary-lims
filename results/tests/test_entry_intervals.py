@@ -93,9 +93,7 @@ def test_no_interval_or_another_unit_is_never_far():
     assert not is_far_outside(reading, Limits(Decimal("25.0"), Decimal("40.0"), unit_id=2), 1)
 
 
-def test_each_numeric_line_shows_its_interval_or_that_none_matches(
-    client, tech, order, interval
-):
+def test_each_numeric_line_shows_its_interval_or_that_none_matches(client, tech, order, interval):
     interval("ALB", low="25.0", high="40.0", is_demo=True)
     client.force_login(tech)
     page = client.get(reverse("results:enter", args=[order.pk])).content.decode()
