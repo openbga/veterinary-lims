@@ -30,6 +30,7 @@ once the commit's GitHub checks pass. That is set on the services; `render.yaml`
    concurrency and history tests. Collect static assets before template and browser tests.
    Run the affected tests and journeys locally. Record the commit, commands and results
    for review. For workflow-only edits, check the YAML and relevant workflow tests.
-   GitHub runs only security scans for development. Reserve full GitHub suites for releases.
+   On `develop`, GitHub runs security scans and, on each push, a short deploy check. Reserve
+   full GitHub suites for releases.
 10. Update the affected operator help under docs/pages/ when a field, action, permission or
     workflow changes. Record observable changes in changelog.d/ and regenerate CHANGELOG.md.
