@@ -6,6 +6,7 @@ from django.db.migrations.executor import MigrationExecutor
 from django.test import modify_settings
 
 from accessions.tests.test_order_upgrade import migrate
+from authorizations.tests.helpers import authorize
 from catalog.lab_tests import update_component
 from catalog.models import Component
 from catalog.tests.migration_helpers import predecessor_orders
@@ -21,6 +22,14 @@ pytestmark = pytest.mark.django_db(transaction=True)
 
 CATALOG = ("catalog", "0009_titre_settings")
 RESULTS = ("results", "0005_titre_results")
+
+
+@pytest.fixture
+def tech(tech, sup, serology):
+    """The titre and the calculated test belong to serology, beyond the shared team's Clinical
+    pathology grants: the technologist who enters them here is granted that section too."""
+    authorize(sup, tech, serology)
+    return tech
 
 
 def test_numeric_and_titre_history_survive_calculation_upgrade(request, tech):

@@ -69,8 +69,8 @@ def post_data(order, values=None, **extra):
 
 
 @pytest.mark.parametrize("role", READERS)
-def test_each_staff_role_reaches_what_its_role_allows(client, make_user, pages, role):
-    client.force_login(make_user(f"u-{role}", role))
+def test_each_staff_role_reaches_what_its_role_allows(client, make_result_user, pages, role):
+    client.force_login(make_result_user(f"u-{role}", role))
     for name in READ:
         assert client.get(pages[name]).status_code == 200, name
     for name in ("enter", "complete"):

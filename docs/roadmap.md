@@ -85,8 +85,39 @@ down each column. Named controls take a chosen well or the first free one.
 | Results from the run | Staff enter one line of the test down the run's positions. Each value goes through normal result entry, with its interval, flag and history. Changes, completion and review stay on each order. |
 | Corrections | The test, day, instrument, operator and layout stay as set up. Removing an order or a control keeps the position with who removed it, when and why. The order keeps any results and can go on another run. |
 
-This feature leaves out run controls and acceptance, an equipment register and scheduling of set-up
-days.
+This feature leaves out an equipment register and scheduling of set-up days.
+
+### Run controls and acceptance
+
+A laboratory supervisor sets up [control materials](workflows.md#accept-or-reject-a-run) for a test,
+with the laboratory's own range for each numeric line. Staff add a material to a run as a control and
+record its values, and someone other than the run's operator accepts or rejects the run.
+
+| Feature | How it works |
+| --- | --- |
+| Control materials | Each material belongs to one test and has a lowest value, a highest value or both for any numeric line. The product ships no ranges; the demonstration's are invented and say so. A change records a reason and keeps the ranges before it. |
+| Control values | Each value is judged within or outside the material's range, or not evaluated without one, and keeps the range it was judged against. A correction is a further value with a reason. |
+| Acceptance | Someone with a role that enters results, other than the operator, accepts the run once something is recorded on it, every order on it has each line entered, and every control value with a range is recorded and within it. The orders' results are reviewed only after acceptance. A decided run no longer changes. |
+| Rejection | A rejection records its reason and takes every order off the run. A complete order goes back in progress, and the results saved on the run are entered again, on a new run or on the order, before the order is marked complete or reviewed. A new run holding such an order is accepted only once they are. An order removed from a run before its decision is treated the same way. |
+| Dashboard | The Technologist dashboard counts Runs waiting for acceptance: undecided runs with something recorded whose operator is someone else, with the oldest set up. |
+
+This feature leaves out multi-rule control statistics and charts, and reagent lots. An order on an
+accepted run stays on it, so a result repeated after review is changed on the order.
+
+### Result file import with saved mappings
+
+A supervisor saves a [mapping](workflows.md#import-a-result-file) for each test, and staff import an
+instrument's CSV, tab-separated or Excel file onto a run. Each row names a specimen or a well on the
+run. Values go through normal result entry as first results.
+
+| Feature | How it works |
+| --- | --- |
+| Saved mapping per test | The separator and decimal mark of a text file, the row naming the columns, the column naming the specimen or well, and a long layout (a column names the line) or a wide one (a column per line). Each line read has its name in the file. A change saves the next version with a reason. |
+| Preview, then import | The preview shows what each row will set or why it is refused: no such well or specimen, a control, an unknown line, a line already entered, the wrong decimal mark, or a value result entry refuses. The import saves those values, or nothing if anything changed since. |
+| Where a result came from | The original file is kept with its SHA-256 and the mapping version that read it. Each imported result shows the file and row on the order until it is changed by hand. |
+
+This feature leaves out control values from the file, vendor presets and instrument protocols
+([Delimited file channel from the Interface Engine](#delimited-file-channel-from-the-interface-engine)).
 
 ### Cultures and isolates
 
@@ -158,6 +189,7 @@ test is pending.
 
 | Feature | How it works |
 | --- | --- |
+| Staff authorization by section and test | Supervisors and administrators [record a person's authority](workflows.md#staff-authorizations) to enter results, review them or both. Official tests also require a current personal certification. The Technologist dashboard puts authorized work first. The Laboratory supervisor dashboard links to grants and certifications ending within the notice period, initially 30 days. |
 | Independent review of results | A staff member with **Can review and release results** checks the values, flags, intervals, comments and history. Anyone who entered or changed a value on the order cannot review it. Acceptance locks the results. A return sends them back with a reason. The review queue puts STAT orders first. The lab keeps a record of who reviewed each order and when. |
 | Earlier results for an animal | Find the animal's accessions and filter released values by component. At entry and review, [compare up to three earlier results](workflows.md#compare-earlier-results) from this laboratory for the same submitter and site. Staff can include them in a report that has no additional recipients. |
 | Reportable conditions and notification records | Supervisors and administrators publish the laboratory's own list with its source, authority, category, version, target and exact test values. Each accepted review records matches. Both dashboards link to [pending and overdue matches](workflows.md#record-a-notification), with the oldest review. Staff in these two roles can document, correct or withdraw a record of a notification already made. The application sends nothing. |
@@ -284,46 +316,6 @@ The lab can set a date for access to end.
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Run controls and acceptance
-
-- **Delivers:** controls on a run, with the ranges the laboratory sets for each control material. The
-  run is accepted or rejected by someone other than its operator, with a reason when rejected. Results
-  from a rejected run cannot be reviewed and are entered again on a new run.
-- **Dashboard:** adds Runs waiting for acceptance (runs with results whose operator is not the
-  person, with the oldest) to the Technologist dashboard, opening the list of runs filtered to them.
-- **Depends on:** Runs and plate layouts; Independent review of results.
-- **Port from:** OpenBGA Environmental LIMS `analytical/qc.py` (the evaluation pattern only).
-- **Leaves out:** multi-rule control statistics and charts; reagent lots.
-
-### Result file import with saved mappings
-
-- **Delivers:** results read from an instrument or plate-reader file (CSV, tab-separated or XLSX).
-  A mapping is saved per test: separator, decimal mark, header row, which column holds the specimen or
-  well and which the value, and long or wide layout. A preview shows what each row will set and why a
-  row is refused, then the import is committed. The original file is stored with its checksum, and
-  each result shows the file and row it came from.
-- **Depends on:** Runs and plate layouts; Enter results with species reference intervals.
-- **Port from:** OpenBGA Environmental LIMS `analytical/import_profiles.py`,
-  `analytical/importing.py` and `analytical/workbook_import.py`; OpenBGA QM LIMS
-  `core/file_imports.py` and `analytical/rawdata.py`.
-- **Leaves out:** instrument protocols (Delimited file channel from the Interface Engine); vendor
-  presets.
-
-### Staff authorization by section and test
-
-- **Delivers:** authorizations per person for a section or a test, to enter results, to review them,
-  or both, with a start date, an optional end and, for official tests, the proficiency certification
-  and its expiry. Entry and review are refused without a current authorization. A list shows who is
-  authorized for what.
-- **Dashboard:** on the Technologist dashboard, the sections a person is authorized for come
-  first. It adds Authorizations ending (authorizations and proficiency certifications that end within
-  the notice period a supervisor sets, 30 days until changed, with the soonest end) as at risk on the
-  Laboratory supervisor dashboard, opening the list of authorizations filtered to them.
-- **Basis:** ISO/IEC 17025:2017 §6.2.5 and §6.2.6, as reproduced in the FDA and Vet-LIRN white paper
-  (2022); 9 CFR §71.22(e) and (h) (training and proficiency certification for official testing).
-- **Depends on:** Independent review of results; Laboratory supervisor dashboard.
-- **Leaves out:** training records and competency assessments.
 
 ### Holds and affected reports by run
 

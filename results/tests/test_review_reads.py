@@ -11,6 +11,7 @@ from django.urls import reverse
 
 from accessions.order_selectors import order_for_entry
 from accessions.tests.order_fixtures import cancel, place
+from authorizations.models import Authorization
 from core.models import AuditEvent
 from results.models import OrderComment, Result
 from results.selectors import accession_results, order_history, order_results, value_authors
@@ -21,11 +22,11 @@ pytestmark = pytest.mark.django_db
 
 
 def test_authors_history_round_trip_and_not_done(
-    client, tech, sup, pathologist, make_user, order, add, panel, value
+    client, tech, sup, pathologist, make_result_user, order, add, panel, value
 ):
-    other_entrant = make_user("other-entrant", "technologist")
-    commenter = make_user("commenter-only", "technologist")
-    finisher = make_user("completion-only", "supervisor")
+    other_entrant = make_result_user("other-entrant", "technologist")
+    commenter = make_result_user("commenter-only", "technologist")
+    finisher = make_result_user("completion-only", "supervisor")
     other_order = place(tech, add(decision="accepted"), panel)[0]
     enter(other_entrant, other_order, {"NOTE": "Other order only."})
     enter(commenter, order, {}, comment="First comment.")
@@ -166,6 +167,7 @@ def test_http_audit_records_identify_revisions_without_logging_the_result(
             "revision": rev.number,
             "not_done": False,
             "changed_at": rev.changed_at.isoformat(),
+            "authorization": Authorization.objects.get(user_id=event.actor_id, action="entry").pk,
         }
     comment = OrderComment.objects.get(order=order)
     events = list(

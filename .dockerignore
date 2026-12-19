@@ -10,6 +10,7 @@
 !CHANGELOG.md
 !README.md
 !accessions/**/*.py
+!authorizations/**/*.py
 !results/**/*.py
 !accounts/**/*.py
 !animals/**/*.py
@@ -36,6 +37,7 @@
 !referrals/**/*.py
 !billing/**/*.py
 !runs/**/*.py
+!imports/**/*.py
 !exports/**/*.py
 !holds/**/*.py
 !changelog.d/*.md

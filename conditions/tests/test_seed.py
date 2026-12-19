@@ -5,7 +5,9 @@ import pytest
 from accessions.order_models import OrderedTest
 from accessions.tests.conftest import PASSWORD
 from animals import seed as animal_seed
+from authorizations.tests.helpers import authorize
 from catalog import seed as catalog_seed
+from catalog.models import Section
 from conditions.models import Condition, Match, Notification
 from conditions.selectors import MATCHES
 from conditions.services import catalog_line, publish
@@ -43,11 +45,18 @@ def test_example_reviews_and_later_manual_acceptance_do_not_pollute_an_existing_
 ):
     if not sealed:
         manager = grant_review(make_user("demo_supervisor", "supervisor"))
-        grant_review(make_user("demo_pathologist", "pathologist"))
+        pathologist = grant_review(make_user("demo_pathologist", "pathologist"))
+        entrant = make_user("demo_technologist", "technologist")
         ctx = SeedContext(password=PASSWORD)
         animal_seed.seed_setup(ctx)
         catalog_seed.seed_setup(ctx)
         catalog_seed.seed_records(ctx)
+        # The seed grants nothing to accounts or sections that existed before it ran. This
+        # laboratory has recorded its own grants for the sections of the examples below.
+        for section in Section.objects.filter(code__in=("CLINPATH", "SEROLOGY")):
+            authorize(manager, entrant, section)
+            authorize(manager, manager, section, action="both")
+            authorize(manager, pathologist, section, action="review")
         code, _, entries, *_ = EXAMPLES[0]
         name, (value, _) = next(iter(entries.items()))
         line = ctx.created["catalog_tests"][code].components.get(code=name)

@@ -44,7 +44,7 @@
         },
         {
           "label": "Waiting for",
-          "description": "Your review excludes orders on which you entered or changed a value or image, including a staff-only image. Any reviewer lists every complete order. Your review leaves out orders on hold. Any reviewer shows them as On hold and opens the results page. Neither acceptance nor return is available until all holds end."
+          "description": "Your review, the default, lists only the orders you are authorized to review. It excludes orders on which you entered or changed a value or image, including a staff-only image. Any reviewer lists every complete order. Your review leaves out orders on hold. Any reviewer shows them as On hold and opens the results page. Neither acceptance nor return is available until all holds end. Your review also leaves out an order on a run that is not accepted yet. Any reviewer shows it with a note and opens the results page until someone other than the run's operator accepts the run."
         },
         {
           "label": "Priority",
@@ -57,7 +57,7 @@
       "items": [
         {
           "label": "Accession",
-          "description": "The accession number. It opens the order's review page. For an order you entered or changed, it opens the results page instead, with a note that someone else reviews it."
+          "description": "The accession number. It opens the order's review page. For an order you entered or changed, it opens the results page instead, with a note that someone else reviews it. For an order on hold or on a run that is not accepted yet, it opens the results page with a note. Review authorization required also opens the results page. Ask a supervisor to check your personal review grant and any official test certification."
         },
         {
           "label": "Subject",
@@ -98,11 +98,12 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "A person with a staff role who holds the capability Can review and release results, granted in the account administration. Other accounts are refused."
+        "A person with a staff role who holds the capability Can review and release results, granted in the account administration. A decision requires your own current review grant for that test or its section when ordered. An official order also requires your current proficiency certification for that test."
       ]
     }
   ],
   "sources": [
+    "authorizations/permissions.py",
     "results/review_views.py",
     "results/review_selectors.py",
     "results/forms.py",
@@ -112,6 +113,8 @@
     "results/signout.py",
     "results/narrative.py",
     "accessions/group_models.py",
-    "holds/rules.py"
+    "holds/rules.py",
+    "results/sources.py",
+    "runs/evidence.py"
   ]
 }

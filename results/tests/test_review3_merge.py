@@ -222,12 +222,12 @@ def region_clashes(names, heading_ids):
 
 
 @pytest.fixture
-def busy_accession(make_user, tech, sup, specimen, order, panel, chem, value):
+def busy_accession(make_result_user, tech, sup, specimen, order, panel, chem, value):
     """An accession with two orders (results on one) and an account that sees every control."""
     place(tech, specimen, chem)
     fill(tech, order, value)
     write_comment(tech, order, "Synthetic comment.")
-    return make_user("review3-admin", "admin")
+    return make_result_user("review3-admin", "admin")
 
 
 def results_link(href):

@@ -197,6 +197,48 @@ def test_only_the_offered_or_reviewed_units_are_compared(
     assert {row["line"] for row in page.context["comparisons"]} == {"ALB", "HW", "RATIO", "NOTE"}
 
 
+def test_an_order_on_a_run_is_compared_and_a_referred_one_is_not(
+    client, submit, order, tech, sup, cs, value, releaser, panel
+):
+    """A run is this laboratory's own work: only a referral says the work was done elsewhere."""
+    from accessions.days import laboratory_today
+    from results import sources
+    from runs.services import create_run
+
+    previous, _ = submit()
+    release(releaser, previous)
+    create_run(
+        actor=tech,
+        test_id=panel.pk,
+        set_up_on=laboratory_today(),
+        instrument="Example analyser 1",
+        operator_id=tech.pk,
+        layout="list",
+        gather=False,
+        order_ids=[order.pk],
+    )
+    on_a_run = sources.source_of(order)
+    assert on_a_run.record["run"] is not None and not on_a_run.performed_elsewhere
+    client.force_login(tech)
+    entry = client.get(reverse("results:enter", args=[order.pk]))
+    assert entry.context["comparison_animal"] == order.specimen.subject.animal
+    assert {row["line"] for row in entry.context["comparisons"]} == {
+        "ALB",
+        "GLU",
+        "HW",
+        "RATIO",
+        "NOTE",
+    }
+    _, referred = submit(days=0, done=False)
+    lab = save_laboratory(actor=sup, code="example", name=NAME, deadline_days=None)
+    assign(cs, referred, lab)
+    ship(cs, referred)
+    receive_file(cs, referred)
+    assert sources.source_of(referred).performed_elsewhere
+    outside = client.get(reverse("results:enter", args=[referred.pk]))
+    assert outside.status_code == 200 and "comparison_animal" not in outside.context
+
+
 def test_derived_dates_come_from_received_specimens(
     submit, today, accession, reviewed_order, releaser, tech, cs, panel, value
 ):

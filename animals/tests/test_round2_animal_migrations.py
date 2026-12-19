@@ -292,13 +292,11 @@ def test_sealed_demo_reset_requires_recovery_after_refused_rollback(demo_env, mo
 
     monkeypatch.setattr("catalog.demo_methods.seed_methods", lambda ctx: None)
     monkeypatch.setattr(demo_intervals, "seed_reference_intervals", lambda ctx: None)
-    # Orders, turnaround records and the later export target have their own rollback guards.
+    # Orders, turnaround records, staff authorizations and the later export target have their
+    # own rollback guards.
+    guarded = {"accessions", "turnaround", "authorizations", "exports"}
     monkeypatch.setattr(
-        seeding,
-        "SEED_APPS",
-        tuple(
-            app for app in seeding.SEED_APPS if app not in {"accessions", "turnaround", "exports"}
-        ),
+        seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app not in guarded)
     )
     monkeypatch.setattr(results_seed, "seed_records", lambda ctx: None)
     call_command("seed_demo", verbosity=0)

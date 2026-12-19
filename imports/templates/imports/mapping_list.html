@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Every test with a result file mapping: its name and code, the version in use and when it was saved.
+A catalog keeper starts a new mapping here. Context (core.lists.list_response): page_obj (Test,
+imports.selectors.tests_with_mappings: mapping_version, mapping_shape, mapping_saved_at),
+filter_form, q, sort and the toolbar context; can_keep.
+{% endcomment %}
+{% block page_actions %}{% if can_keep %}<a class="btn btn-primary" href="{% url 'imports:mapping-new' %}">{% icon name="plus-lg" %}New mapping</a>{% endif %}{% endblock %}
+{% block content %}
+{% panel title="Result file mappings" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter mappings" grid="imports.mappings" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="mappings" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No mappings are shown until it is valid." no_results_title="No mappings match these filters" empty_title="No result file mappings yet" empty_body="A mapping says how to read a test's instrument files. A supervisor sets one up with New mapping." %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="imports.mappings" data-vr-grid-version="1" aria-label="Result file mappings">
+      <thead>
+        <tr>
+          {% sort_header label="Test" asc="test" desc="-test" col="test" locked=True %}
+          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
+          <th scope="col" data-vr-col="layout" data-vr-col-label="Layout">Layout</th>
+          {% sort_header label="Version" asc="version" desc="-version" col="version" %}
+          {% sort_header label="Saved" asc="saved" desc="-saved" col="saved" priority="low" %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for test in page_obj %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'imports:mapping' test.pk %}">{{ test.name }}</a>{% if not test.is_active %} {% status label="Inactive test" tone="neutral" plain=True %}{% endif %}</th>
+          <td class="vr-id">{{ test.code }}</td>
+          <td>{% if test.mapping_shape == "long" %}Long{% else %}Wide{% endif %}</td>
+          <td class="text-end">{{ test.mapping_version }}</td>
+          <td class="vr-nowrap"><time datetime="{{ test.mapping_saved_at|date:'c' }}">{{ test.mapping_saved_at|date:"Y-m-d H:i" }}</time></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

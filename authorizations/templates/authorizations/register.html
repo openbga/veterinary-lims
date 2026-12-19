@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Personal grants and proficiency certifications for supervisors. register supplies the list_response
+context, each record's date-based state and ending flag, and notice_days for the Ending soon filter.
+{% endcomment %}
+{% block page_meta %}{% page_meta %}<li>Notice period {{ notice_days }} day{{ notice_days|pluralize }}</li>{% endpage_meta %}{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'authorizations:notice' %}">Edit notice period</a>
+<a class="btn btn-primary" href="{% url 'authorizations:grant' %}">{% icon name="plus-lg" %}New authorization</a>
+{% endblock %}
+{% block content %}
+{% url 'authorizations:grant' as create_url %}
+{% panel title="Staff authorizations" table=True hidden_title=True %}
+  {% grid_toolbar label="Filter staff authorizations" grid="authorizations.register" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="authorizations" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above." no_results_title="No authorizations match these filters" empty_title="No authorizations yet" empty_body="Record the work a staff member may do for a section or test. Official tests also need a separate certification for each person." action_url=create_url action_label="New authorization" %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="authorizations.register" data-vr-grid-version="1" aria-labelledby="staff-authorizations-heading">
+      <thead>
+        <tr>
+          {% sort_header label="Staff member" asc="person" desc="-person" col="person" locked=True %}
+          {% sort_header label="Work" asc="work" desc="-work" col="work" %}
+          {% sort_header label="Scope" asc="scope" desc="-scope" col="scope" %}
+          {% sort_header label="First day" asc="starts" desc="-starts" col="starts" %}
+          {% sort_header label="Last day" asc="ends" desc="-ends" col="ends" %}
+          {% sort_header label="Status" asc="status" desc="-status" col="status" %}
+        </tr>
+      </thead>
+      {% chosen_query_string as list_query %}<tbody>
+        {% for record in page_obj %}
+        <tr>
+          <th scope="row">
+            <a class="vr-row-link" href="{% url 'authorizations:detail' record.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ record.user.username }}<span class="visually-hidden"> · Authorization {{ record.pk }}</span></a>
+            {% if record.user.get_full_name %}<div class="vr-muted">{{ record.user.get_full_name }}</div>{% endif %}
+          </th>
+          <td>{{ record.get_action_display }}</td>
+          <td>{% if record.test %}Test{% else %}Section{% endif %} <span class="vr-id">{{ record.scope_code }}</span><div class="vr-muted">{% if record.test %}{{ record.test.name }}{% else %}{{ record.section.name }}{% endif %}</div></td>
+          <td><time datetime="{{ record.starts_on|date:'Y-m-d' }}">{{ record.starts_on|date:"Y-m-d" }}</time></td>
+          <td>{% if record.ends_on %}<time datetime="{{ record.ends_on|date:'Y-m-d' }}">{{ record.ends_on|date:"Y-m-d" }}</time>{% if record.ending %}<div>{% status label="Ending soon" tone="warning" plain=True %}</div>{% endif %}{% else %}No end{% endif %}</td>
+          <td>{% status label=record.state tone="neutral" plain=True %}{% include "authorizations/_prerequisites.html" with record=record only %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endblock %}

@@ -21,7 +21,6 @@ from results.tests.conftest import (
     FULL_PANEL,
     complete,
     enter,
-    grant_review,
     review,
     write_comment,
 )
@@ -38,11 +37,11 @@ def done(order, complete_order_of):
 
 
 @pytest.fixture
-def holder(make_user):
+def holder(authorize_review, make_result_user):
     """Make an account with these roles that holds the review capability."""
 
     def make(name, *roles):
-        return grant_review(make_user(name, *roles))
+        return authorize_review(make_result_user(name, *roles))
 
     return make
 
@@ -92,11 +91,13 @@ def test_the_first_reviewer_who_then_changed_a_value_never_reviews_it_again(done
     assert [r.reviewed_by_id for r in order_reviews(done)] == [first.pk, third.pk]
 
 
-def test_a_second_review_by_the_first_reviewer_who_changed_nothing(done, holder, tech, make_user):
+def test_a_second_review_by_the_first_reviewer_who_changed_nothing(
+    done, holder, tech, make_result_user
+):
     first = holder("qa-first", "pathologist")
     review(first, done, "returned", WHY)
     enter(tech, done, {"GLU": "4.90"}, reason=CHANGE)
-    other = make_user("qa-other-tech", "technologist")
+    other = make_result_user("qa-other-tech", "technologist")
     complete(other, done)  # a second completion by someone else
     review(first, done)
     assert fresh(done).status == OrderStatus.REVIEWED

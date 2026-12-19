@@ -26,6 +26,7 @@ NON_PAGE_ROUTES = {
     "submissions:pdf": "Requisition download on the staff submission request page",
     "runs:sheet-csv": "Run sheet CSV download on the run page",
     "runs:sheet-pdf": "Run sheet PDF download on the run page",
+    "imports:file-download": "Original file download on the result file page",
     "portal_submissions:pdf": "Requisition download on the portal request page",
     "custody:pdf": "Private PDF download explained on the custody record",
     "portal_billing:pdf": "Private PDF download explained on the portal Invoices page",

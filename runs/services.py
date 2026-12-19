@@ -10,7 +10,8 @@ cancellation take an order FOR UPDATE, so an order cannot close while it is bein
 database keeps one current run per order (a partial unique index) and refuses an order of another
 test, a closed order or a position outside the layout (migration 0001).
 
-Each change after creation names the run revision the person saw and adds one to it.
+Each change after creation names the run revision the person saw and adds one to it. A decided
+run no longer changes (runs.acceptance).
 """
 
 import datetime
@@ -22,7 +23,7 @@ from django.utils import timezone
 
 from accessions.days import laboratory_today
 from accessions.models import Accession
-from accessions.order_models import OrderedTest
+from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_selectors import open_orders
 from accessions.specimen_models import TESTABLE
 from accounts.acting import hold_actors
@@ -34,12 +35,15 @@ from core.numbering import next_number
 from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 from results.permissions import ENTRY_ROLES
+from results.services import _move_status
 from results.values import storable
 
+from .evidence import reentry
 from .models import (
     CONTROL_MAX,
     INSTRUMENT_MAX,
     REASON_MAX,
+    ControlMaterial,
     Layout,
     Position,
     Run,
@@ -52,6 +56,12 @@ STALE = "This run changed. Nothing was saved. Check the current run before tryin
 FULL = "The run has no free position for these. Choose fewer or start another run."
 TAKEN = "An order you chose is already on a run or is no longer open. Check the list again."
 OPERATOR = "Choose an active person who enters results."
+DECIDED = "This run is decided and no longer changes. Set up a new run."
+MATERIAL = "Choose an active control material of the run's test."
+REVIEWED_STAYS = (
+    "This order is reviewed already, so it stays on the run. Its results change only through an "
+    "amendment."
+)
 DAYS_AROUND = 366  # how far from today a set-up day may be
 
 
@@ -122,6 +132,8 @@ def _locked_run(run_id, expected_revision):
     run = Run.objects.select_for_update().filter(pk=_key(run_id)).first()
     if run is None or type(expected_revision) is not int or run.revision != expected_revision:
         raise ValidationError(STALE)
+    if run.decision:
+        raise ValidationError(DECIDED)
     return run
 
 
@@ -253,10 +265,22 @@ def add_orders(*, actor, run_id, expected_revision, order_ids):
 
 
 @transaction.atomic
-def add_control(*, actor, run_id, expected_revision, label, place=""):
-    """A named control at the position or well given, or at the first free one."""
+def add_control(*, actor, run_id, expected_revision, label="", place="", material_id=None):
+    """A control at the position or well given, or at the first free one: a control material of
+    the run's test (`material_id`), named as the material unless `label` names it otherwise, or a
+    control named by `label` alone."""
     current, _ = _held(actor)
     run = _locked_run(run_id, expected_revision)
+    material = None
+    if material_id is not None:
+        share_lock(ControlMaterial, [_key(material_id, "material")])
+        material = ControlMaterial.objects.filter(
+            pk=material_id, test_id=run.test_id, is_active=True
+        ).first()
+        if material is None:
+            raise ValidationError({"material": MATERIAL})
+        if isinstance(label, str) and not label.strip():
+            label = material.name
     label = _text(label, "label", CONTROL_MAX, label="the control's name")
     if not isinstance(place, str):
         raise ValidationError({"place": "Enter a position."})
@@ -276,14 +300,23 @@ def add_control(*, actor, run_id, expected_revision, label, place=""):
     else:
         raise ValidationError(FULL)
     row = Position.objects.create(
-        run=run, number=number, control=label, added_by=current, added_at=timezone.now()
+        run=run,
+        number=number,
+        control=label,
+        material=material,
+        added_by=current,
+        added_at=timezone.now(),
     )
     _bump(run)
     record_event(
         actor=current,
         action="run.control_added",
         obj=run,
-        after={"position": number, "control": label},
+        after={
+            "position": number,
+            "control": label,
+            **({"material": material.pk} if material else {}),
+        },
     )
     return row
 
@@ -291,7 +324,12 @@ def add_control(*, actor, run_id, expected_revision, label, place=""):
 @transaction.atomic
 def remove_position(*, actor, run_id, expected_revision, position_id, reason):
     """Take an order or a control off the run. The order keeps any results entered; it becomes
-    free for another run while it is open."""
+    free for another run while it is open. The run was not accepted for it, so results saved while
+    it was on the run are entered again (runs.evidence): the order is held after its accession, as
+    a rejection holds it, takes its next revision, and goes back in progress if it was complete
+    with such results. A reviewed order stays on the run, as a rejection leaves it (its results
+    are locked, so none could be entered again). An order that takes no results (cancelled, or on
+    a cancelled accession) comes off as it is: the database keeps such an order unchanged."""
     current, _ = _held(actor)
     run = _locked_run(run_id, expected_revision)
     row = (
@@ -302,11 +340,46 @@ def remove_position(*, actor, run_id, expected_revision, position_id, reason):
     if row is None:
         raise ValidationError(STALE)
     reason = _text(reason, "reason", REASON_MAX, label="a reason")
+    order = None
+    if row.order_id:
+        accession = (
+            Accession.objects.select_for_update().filter(orders__pk=row.order_id).order_by().first()
+        )
+        order = (
+            OrderedTest.objects.select_for_update(of=("self",))
+            .select_related("specimen")
+            .get(pk=row.order_id)
+        )
+        order.accession = accession
+        if order.status == OrderStatus.REVIEWED:
+            raise ValidationError(REVIEWED_STAYS)
     row.removed_at = timezone.now()
     row.removed_by = current
     row.removed_reason = reason
     row.save(update_fields=["removed_at", "removed_by", "removed_reason"])
     _bump(run)
+    if order is not None and order.status != OrderStatus.CANCELLED and not accession.is_cancelled:
+        if order.status == OrderStatus.COMPLETE and reentry([order.pk]):
+            _move_status(
+                order,
+                OrderStatus.IN_PROGRESS,
+                actor=current,
+                action="orderedtest.run_removed",
+                cause=f"{order.test_code} on {order.specimen.code}: taken off run {run.number}",
+                reason=reason,
+                more={"run": run.number},
+            )
+        else:
+            order.revision += 1
+            order.save(update_fields=["revision"])
+            record_event(
+                actor=current,
+                action="orderedtest.run_removed",
+                obj=order,
+                before={"revision": order.revision - 1},
+                after={"revision": order.revision, "run": run.number},
+                reason=reason,
+            )
     record_event(
         actor=current,
         action="run.position_removed",

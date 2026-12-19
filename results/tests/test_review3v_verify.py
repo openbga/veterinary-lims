@@ -278,8 +278,8 @@ def test_completion_says_a_closure_from_its_own_reading(client, tech, cs, order,
 
 
 @pytest.fixture
-def admin(make_user):
-    return make_user("review3v-admin", "admin")
+def admin(make_result_user):
+    return make_result_user("review3v-admin", "admin")
 
 
 def accession_names(client, user, accession_id):

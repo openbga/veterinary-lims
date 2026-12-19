@@ -24,7 +24,9 @@
   "good_to_know": [
     "Every value is checked as on the order's own page: units, qualifiers, the reference interval and choices.",
     "If the run, an order, a unit or a choice changed after the page opened, nothing is saved and the page shows the current column.",
-    "Saving here never marks an order complete or reviewed."
+    "Saving here never marks an order complete or reviewed.",
+    "A value saved on a run the order left without acceptance shows below its cell: type it again here and the history records that it was entered again on this run and names the run it was saved on.",
+    "You need a current entry grant for these orders. Without it, the run opens instead of the grid and says why."
   ],
   "sections": [
     {
@@ -48,24 +50,32 @@
         },
         {
           "label": "Value",
-          "description": "The line's control: a number typed with any <, > or minus sign, a choice, or text. A saved value or Cancelled shows as text."
+          "description": "The line's control: a number typed with any <, > or minus sign, a choice, or text. A saved value or Cancelled shows as text. A cell to enter again after a run that was not accepted shows the value saved there below it."
         },
         {
           "label": "Save results",
           "description": "Saves every filled cell together, or none when one is refused, each through normal result entry with its own history."
         }
       ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Technologists, pathologists, supervisors and administrators need a current entry grant for the run's test or the section on these orders when ordered. An official order also requires current proficiency certification for this person and test. Without them the grid is not drawn: the run opens with the reason. The same happens, with nothing saved, when a grant ends while the grid is open."
+      ]
     }
   ],
   "sources": [
-    "runs/urls.py",
-    "runs/views.py",
+    "results/bulk_views.py",
+    "runs/entry.py",
+    "runs/evidence.py",
     "runs/forms.py",
-    "runs/services.py",
     "runs/models.py",
     "runs/selectors.py",
-    "runs/entry.py",
-    "results/bulk_views.py",
-    "runs/templates/runs/entry.html"
+    "runs/services.py",
+    "runs/templates/runs/entry.html",
+    "runs/urls.py",
+    "runs/views.py",
+    "authorizations/permissions.py"
   ]
 }

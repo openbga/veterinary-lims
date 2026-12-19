@@ -16,6 +16,7 @@ from accessions.dashboard import sections as section_registry
 from accessions.days import laboratory_today
 from accessions.order_models import OrderStatus
 from accessions.tests.order_fixtures import place
+from authorizations.tests.helpers import authorize
 from catalog.services import create_section
 from core import dashboards as dashboard_registry
 from results.tests.conftest import complete, enter
@@ -105,6 +106,7 @@ def last_led_order(sup, cs, make_user, specimen_at, titre, serology, open_elsewh
     other, _elsewhere = open_elsewhere
     reassign(sup, serology, lead=sup)
     tech = make_user("supervisor-train-entrant", "technologist")
+    authorize(sup, tech, test=titre)
     (one,) = place(cs, specimen_at(TODAY, decision="accepted"), titre, priority="stat")
     enter(tech, one, {"RESULT": "Synthetic observation."})
     one.refresh_from_db()

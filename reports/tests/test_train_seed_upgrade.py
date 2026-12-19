@@ -32,8 +32,10 @@ from accessions.tests.test_check_derived_upgrade_from_main import (
     table_counts,
 )
 from accounts.models import User
+from authorizations.models import Authorization
+from authorizations.tests.helpers import authorize
 from catalog.interval_models import ReferenceInterval
-from catalog.models import Component, TestRevision
+from catalog.models import Component, Section, TestRevision
 from catalog.revisions import revision_components
 from catalog.tests.migration_helpers import predecessor_orders
 from catalog.tests.titre_migrations import before_titre_settings
@@ -492,7 +494,16 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
     assert system_account_id() is None
 
     accession = Accession.objects.get(client_reference="CAH-8821")
+    assert not Authorization.objects.exists()
     reviewer = grant_review(User.objects.get(username="demo_pathologist"))
+    manager = User.objects.get(username="demo_supervisor")
+    for code in ("CLINPATH", "SEROLOGY"):
+        authorize(manager, reviewer, Section.objects.get(code=code), action="review")
+    authorize(
+        manager,
+        User.objects.get(username="demo_technologist"),
+        Section.objects.get(code="CLINPATH"),
+    )
     desk = User.objects.get(username="demo_client_services")
     review(reviewer, accession.orders.get(test__code="CHEM"))
     preliminary = release(reviewer, accession).version

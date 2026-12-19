@@ -1,0 +1,73 @@
+{
+  "id": "authorizations-withdraw",
+  "routes": [
+    "authorizations:withdraw"
+  ],
+  "title": "Withdraw authorization",
+  "purpose": "End one personal grant or certification immediately while preserving its history.",
+  "summary": "Withdraw this grant or certification with a reason. The original record and all earlier decisions remain available.",
+  "tasks": [
+    {
+      "title": "End a grant or certification",
+      "steps": [
+        "Check the person, work and scope above the form.",
+        "Write the [[Reason]].",
+        "Confirm your identity if asked and select [[Withdraw authorization]]."
+      ]
+    },
+    {
+      "title": "Leave the record unchanged",
+      "steps": [
+        "Select [[Cancel]] to return to the record."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The withdrawal takes effect immediately and cannot be undone. A replacement needs a new record.",
+    "Another current grant might still cover the same work.",
+    "Withdrawing the person's only valid certification for an official test stops both entry and review for that test."
+  ],
+  "sections": [
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Person, work and scope",
+          "description": "Check the staff member, type of work and section or test before saving. The action applies only to this record."
+        },
+        {
+          "label": "Reason",
+          "description": "Required, up to 2,000 characters. The reason stays in the record history. Keep personal details out."
+        },
+        {
+          "label": "Confirm it is you",
+          "description": "If prompted, enter Your password and any Authenticator or recovery code requested. If confirmation has expired, provide it again. Passwords and codes must be retyped after an error."
+        },
+        {
+          "label": "Withdraw authorization",
+          "description": "Records the reason, your name and the time, then opens the original record. If another manager withdrew it while the form was open, check the history. The original withdrawal stands."
+        },
+        {
+          "label": "Cancel",
+          "description": "Return to the record without a change."
+        }
+      ]
+    },
+    {
+      "title": "Who may use it",
+      "paragraphs": [
+        "Only Laboratory supervisors and Administrators may open this page. Portal accounts and other staff cannot see these records."
+      ]
+    }
+  ],
+  "sources": [
+    "authorizations/views.py",
+    "authorizations/forms.py",
+    "authorizations/models.py",
+    "authorizations/services.py",
+    "authorizations/permissions.py",
+    "authorizations/templates/authorizations/form.html",
+    "accounts/confirmation.py",
+    "authorizations/lookups.py"
+  ]
+}

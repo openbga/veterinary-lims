@@ -37,6 +37,7 @@ what exists.
 | `custody` | Permanent legal-case designations, signed specimen transfers, corrections and the private custody PDF. |
 | `billing` | Published prices, accession charges, payer and adjustment history, the final report supporting readiness, issued invoices and credit notes |
 | `referrals` | Referral laboratory register, send-outs and immutable sources for original orders, their reviews and released copies |
+| `imports` | Result file mappings per test kept as numbered versions, the bounded reading of delimited text and XLSX files (`imports/reading.py`), the preview and import onto a run through `results.services.save_results` (`imports/services.py`), the original files with their checksums, and each imported value linked to the result revision it wrote, shown on the order through `results.origins` |
 | `attachments` | Upload inspection, file metadata and bytes, withdrawal, authorized downloads and the download answer every file download uses, for the record kinds that feature work registers |
 | `assistants` | Assistant access through the Model Context Protocol ([assistant access](assistant-access.md)): the laboratory's policy and registered assistants (`assistants/policy.py`), client metadata documents (`assistants/clients.py`, fetched through `core/https.py`), the approval page and the OAuth authorization server (`assistants/consent.py`, `assistants/authorization.py`, `assistants/discovery.py`), the MCP server (`assistants/transport.py`), what an assistant may ask (`assistants/registry.py`) and the look-ups, each field declared with its class (`assistants/schema.py`, `assistants/lookups.py`), each person's connections and the administrators' activity list |
 | `exports` | Administrator configuration of local report exports, the transactional outbox, retry history and protected handoff files |
@@ -1391,6 +1392,30 @@ The dashboard and Pathology cases list use one query for each queue. Outstanding
 orders use the section recorded on each ordered test revision. An optional laboratory deadline
 uses elapsed hours from the first gross finding revision, with any released report on the
 accession clearing the alert. The deadline's changes also have an attributed history.
+
+#### Personal staff authorization
+
+The acting account holds its access gate through entry, correction, comment, completion or
+review. The service checks the applicable personal grant after locking the order and records
+its identifier in the same audit event. Adding, changing or withdrawing an order's image or
+file and recording a necropsy case's summary need the entry grant the same way, and signing
+that summary needs the review grant. Official orders also require the person's certification
+for that test. Eligibility uses the test and section on the order's saved revision, with the
+transaction's start date in the laboratory's time zone. Either boundary day counts. A withdrawal
+takes the recipient's gate exclusively, so a waiting writer sees the withdrawal and an existing
+writer finishes first. A supervisor changes a grant by recording a withdrawal and a new grant.
+These records and changes to the notice period are append-only.
+
+For the first upgrade, stop older writers and apply the additive migration with
+`python manage.py migrate`. Restrict the new application to managers while they record the
+laboratory's grants and certifications in **Staff authorizations**. No existing account receives
+access from this migration. Run `python manage.py check_authorizations` before reopening entry
+and review. It reads active tests and outstanding orders, checking current entry and independent
+review coverage, including value and image authors and official certifications. For a test with
+a narrative line and an order with a necropsy case it counts only members of the Pathologist
+role as reviewers, because only they sign those out. Complete orders need only
+review coverage. Resolve gaps against the laboratory's records and rerun the check. It grants
+nothing. Keep every writer on this release or later. Once records exist, fix forward.
 
 #### Independent review
 

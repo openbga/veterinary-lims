@@ -133,9 +133,22 @@ def antibody_test(keeper, serology, serum, dog, mmol, pos_neg):
 
 @pytest.fixture
 def interval_release_seed(monkeypatch):
-    """Rolling back catalog 0006 also removes the turnaround tables."""
+    """Keep the seed compatible with the tables installed at the interval release."""
+    from django.db import connection
+    from django.db.migrations.recorder import MigrationRecorder
+
+    from authorizations import seed as authorization_seed
     from core import seeding
 
     monkeypatch.setattr(
         seeding, "SEED_APPS", tuple(app for app in seeding.SEED_APPS if app != "turnaround")
     )
+    seed_staff_grants = authorization_seed.seed_records
+
+    def seed_authorizations(ctx):
+        # The predecessor had no register. After restoring the latest schema,
+        # reset_demo still seeds the current staff grants.
+        if ("authorizations", "0001_initial") in MigrationRecorder(connection).applied_migrations():
+            seed_staff_grants(ctx)
+
+    monkeypatch.setattr(authorization_seed, "seed_records", seed_authorizations)

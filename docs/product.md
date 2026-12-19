@@ -62,15 +62,16 @@ specimens not decided yet, accessions with no
 specimen, organizations without a contact, deviations where the client is not recorded as
 consulted, report versions with mail or fax still to record, and accessions received today. Each count opens its list with the same filters. The
 Technologist dashboard has a row for each section with open orders, with its STAT, overdue
-and due-today parts. Technologists also see how many specimens are due for disposal and the
+and due-today parts. Sections with work the person is authorized to enter come first.
+Technologists also see how many specimens are due for disposal and the
 earliest due date. The Pathologist dashboard shows assigned cases that still need sign-out,
 unassigned cases and assigned cases waiting on another section. The laboratory can set a
 deadline to flag necropsies whose recorded findings no released report includes. The Administrator
 dashboard shows failed
 scheduled jobs and email notices, the announcements showing now, and whether the scheduler runs.
 The Laboratory supervisor dashboard shows the sections the person leads, specimens stuck at
-receipt, holds in force with the number of orders affected, and this month's shares rejected
-and accepted with a deviation. Supervisors and
+receipt, holds in force with the number of orders affected, authorizations and certifications
+ending soon, and this month's shares rejected and accepted with a deviation. Supervisors and
 administrators can compare [monthly laboratory indicators](workflows.md#monthly-laboratory-indicators)
 across the laboratory and follow each count to its records. A scheduled count preserves each
 closed month. Counting it again requires a reason and keeps the earlier figures.
@@ -83,8 +84,8 @@ amount of invoices and credit notes for this month to date and the previous cale
 | Role | Work |
 | --- | --- |
 | Administrator | Laboratory settings, accounts and roles, security settings, assistant access, scheduled jobs, local report exports, announcements, the accession number prefix; also does the work of every other role |
-| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, reference intervals and the method register. Approves independently authored methods. Records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Places and lifts result holds and traces affected reports |
-| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; sets up runs; enters results, says a line was not done, writes the order's comment and marks orders complete |
+| Laboratory supervisor | Keeps species and their breeds, sections, specimen types, units, the test catalog and its choice lists, panels, the code maps to external terminologies, reference intervals, the method register and the control materials of runs with their ranges. Approves independently authored methods. Records animals and groups; receives, corrects and cancels accessions; maintains retention classes, reviews specimen retention and corrects entries, records derived specimens, decides and corrects received specimens, corrects derived specimens and keeps the rejection reasons; orders tests and panels and cancels orders; enters results, marks orders complete, and opens and withdraws report amendments; manages report recipients and records manual deliveries; assigns pathology cases and configures their preliminary report deadline. Keeps reportable conditions and notification records. Checks and recounts monthly laboratory indicators. Places and lifts result holds and traces affected reports |
+| Technologist | Records animals, their identifiers and groups; records specimens with their condition on arrival and decides them on receipt; records derived specimens, location references and past disposal events; orders tests and panels; reads section worklists; sets up runs, records control values and accepts or rejects runs operated by someone else; enters results, says a line was not done, writes the order's comment and marks orders complete |
 | Pathologist | Approves independently authored methods. Takes unassigned narrative and necropsy orders, enters results, keeps personal snippets and marks orders complete. With the review capability, signs out independent pathology orders. |
 | Client services | Keeps client organizations, sites, contacts and portal access, manages report recipients and records manual deliveries. Records animals, their identifiers and groups; receives, corrects and cancels accessions; records, decides, rejects and corrects received specimens; records and corrects derived specimens; orders tests and panels and cancels orders |
 | Billing | Publishes price lists, checks charges, assigns missing prices, records manual charges and credits, and issues invoices and credit notes. |
@@ -99,8 +100,11 @@ implies one, and nobody holds one until it is given. A grant to a person can hav
 | --- | --- | --- |
 | Can review and release results | Built | Accept or return complete orders of results others entered, and release report versions |
 
-Authorization by section or test, with dates and, for official tests, proficiency certification, is
-planned in [Staff authorization by section and test](roadmap.md#staff-authorization-by-section-and-test).
+For entry and independent review, each person also needs a current [staff authorization](workflows.md#staff-authorizations)
+for the test or its section when ordered. Official orders require the person's current proficiency
+certification for that test as well. Supervisors and administrators record these grants with dates
+and evidence references. The same checks apply to their own work. Report release keeps its
+separate capability check.
 
 ## Client records
 
@@ -289,8 +293,12 @@ type exception. A panel orders all its tests or none. Earlier orders keep their 
 and its original method even after the method is retired.
 An order is cancelled with a reason before it has results. Each
 section has a worklist of its open orders. A run gathers open orders of one test for a set-up day on
-an instrument, in numbered positions or plate wells with named controls; an order is on one run at
-a time, and its results are entered from the run through normal result entry.
+an instrument, in numbered positions or plate wells with controls; an order is on one run at a time,
+and its results are entered from the run through normal result entry or imported from the
+instrument's file with the test's saved mapping, the original file kept. A control naming one of
+the laboratory's control materials takes values judged against the material's ranges. Someone
+other than the operator accepts the run, after which its orders' results are reviewed, or rejects
+it with a reason, which takes its orders off to be run again.
 
 For an add-on, staff record who asked, how (telephone, email or portal message) and when. The
 person placing the order confirms that enough specimen remains for all the tests requested.
@@ -523,10 +531,10 @@ and the product does not make a laboratory meet them. Read on the date given; th
 | Report title, laboratory name and address, unique identification on each page, clear end | Report PDF content | ISO/IEC 17025:2017 §7.8.2.1 and AAVLD Requirements 2021 §5.10.2, in the white paper, 2026-12-08 |
 | Interim reports uniquely identified and listing pending tests; the final report referencing the interim reports it replaces; supplements and new reports referencing the original | Preliminary, final and amended versions, each naming what it replaces | AAVLD Requirements, version 2018-07, §5.10.8 to §5.10.10, 2026-12-08 |
 | Amendments to an issued report only as a further document identified as an amendment | Amended versions; released versions never change | ISO/IEC 17025:2017 §7.8.8.2, in the white paper, 2026-12-08 |
-| Personnel authorized for reviewing and authorizing results | Can review and release results; reviewer not the entrant | ISO/IEC 17025:2017 §6.2.6, in the white paper, 2026-12-08 |
+| Personnel authorized for reviewing and authorizing results | Current personal review grant, explicit capability and independent reviewer | ISO/IEC 17025:2017 §6.2.6, in the white paper, 2026-12-08 |
 | The laboratory information system protected from unauthorized access, safeguarded against tampering and loss, failures recorded; validated by the laboratory before use | Roles, capabilities, audit, release notes and a visible version that support the laboratory's own validation | ISO/IEC 17025:2017 §7.11.2 and §7.11.3, in the white paper, 2026-12-08 |
 | Results are messaged to the national network when "final and verified"; a patient may be one animal or a group; species coded with SNOMED CT | Review before release; groups as subjects; stable local codes, which the built code maps point at | NAHLN Quick User Guide; NAHLN HL7 Implementation Guide, Results, v5.0 (2020), 2026-12-08 |
-| Official testing under a quality system acceptable to APHIS, by trained and proficiency-tested staff | The laboratory configures administrative paperwork on official tests. Staff authorization is a separate item. | 9 CFR §71.22, 2026-12-08 |
+| Official testing under a quality system acceptable to APHIS, by trained and proficiency-tested staff | The laboratory configures administrative paperwork on official tests. A personal certification is required for entry and review. | 9 CFR §71.22, 2026-12-08 |
 | Reporting timelines set at approval | The laboratory enters its targets for notification records | US federal 9 CFR §71.22(f), 2026-12-12 |
 | Programs and states use different reporting periods. The national list is a proposal. | Each laboratory keeps its own list, sources and targets | US federal 9 CFR §147.52(f)(2), APHIS proposal and Washington State WAC 16-70-015, 2026-12-12 |
 | Animal identification number of 15 digits; premises identification number of seven characters with a check character | Format checks on those identifiers only | APHIS Official Animal Identification Device Standards v3.1 (2024), 2026-12-08 |
@@ -579,8 +587,8 @@ Each requirement below is built by exactly one roadmap item.
 | 25 | Images on results and in reports | [Choose images for a report](workflows.md#choose-images-for-a-report) (built) |
 | 26 | Necropsy cases with gross findings, linked section results and dated disposition | [Record a necropsy case](workflows.md#record-a-necropsy-case) (built) |
 | 27 | Runs with plate layouts and run sheets | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts) |
-| 28 | Run controls and acceptance by someone other than the operator | [Run controls and acceptance](roadmap.md#run-controls-and-acceptance) |
-| 29 | Instrument and plate file import with saved mappings and the original kept | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
+| 28 | Run controls and acceptance by someone other than the operator | [Accept or reject a run](workflows.md#accept-or-reject-a-run) ([built](roadmap.md#run-controls-and-acceptance)) |
+| 29 | Instrument and plate file import with saved mappings and the original kept | [Import a result file](workflows.md#import-a-result-file) ([built](roadmap.md#result-file-import-with-saved-mappings)) |
 | 30 | Premises identification on sites and accessions | Premises on client sites ([built](roadmap.md#built)) |
 | 31 | Herds, flocks, pens and tanks as subjects with counts | [Record a group](workflows.md#record-a-group) |
 | 32 | Many animals on one accession | [Receive many animals](workflows.md#receive-many-animals) ([built](roadmap.md#built)) |

@@ -133,7 +133,7 @@
         },
         {
           "label": "Enter results and Mark complete",
-          "description": "Shown only to roles that enter results. Enter results opens the order's entry form; Mark complete opens the completion page of an order that is ready. Both pages check the order again when they open and when you save."
+          "description": "Shown only to roles that enter results. Enter results opens the order's entry form; Mark complete opens the completion page of an order that is ready. Both pages check the order again when they open and when you save. Not authorized means you lack a current entry grant for that test or its section when ordered, or a current personal certification for an official test."
         },
         {
           "label": "Narrative orders",
@@ -148,11 +148,12 @@
     {
       "title": "Who may use it",
       "paragraphs": [
-        "Every staff role reads this list. Administrators, supervisors, technologists and pathologists also see Enter results and Mark complete on each row. Portal accounts and accounts without a laboratory role are refused."
+        "Every staff role reads this list. Administrators, supervisors, technologists and pathologists see Enter results or Mark complete on rows they are authorized to work on. Portal accounts and accounts without a laboratory role are refused."
       ]
     }
   ],
   "sources": [
+    "authorizations/permissions.py",
     "results/views.py",
     "results/templates/results/worklist.html",
     "results/forms.py",

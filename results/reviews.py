@@ -55,9 +55,10 @@ from django.utils import timezone
 from accessions.order_models import OrderedTest, OrderStatus
 from accessions.registry import Registry
 from accounts.acting import holding
+from authorizations.permissions import require_evidence
 from jobs.locks import share_lock
 
-from . import order_images, signout
+from . import order_images, signout, sources
 from .models import OrderComment
 from .permissions import require_reviewer
 from .review_models import Decision, Review
@@ -197,6 +198,9 @@ def refusal_of(order, *, reviewer_id, authors):
         return closed
     if order.status != OrderStatus.COMPLETE:
         return NOT_COMPLETE
+    held = sources.source_of(order).unreviewable
+    if held:
+        return held
     if reviewer_id in authors:
         return AUTHOR
     if on_hold([order.pk]):
@@ -245,6 +249,7 @@ def review_order(
         if checked is not None:
             signout.hold_signer(current)
         order = _locked_order(order_id, errors=errors)  # steps 2 to 4
+        authorization = require_evidence(current, order, "review")
         found = OrderComment.objects.filter(order_id=order.pk).values_list("pk", flat=True)
         share_lock(OrderComment, list(found))  # step 5
         order_images.lock_files(order)
@@ -262,6 +267,8 @@ def review_order(
             _add(errors, NON_FIELD_ERRORS, NOT_COMPLETE)
         if order.result_source.recheck:
             _add(errors, NON_FIELD_ERRORS, order.result_source.recheck_message)
+        if order.result_source.unreviewable:
+            _add(errors, NON_FIELD_ERRORS, order.result_source.unreviewable)
         if current.pk in value_authors(order):
             _add(errors, NON_FIELD_ERRORS, AUTHOR)
         if on_hold([order.pk], locked=True):
@@ -317,6 +324,7 @@ def review_order(
                     if order.specimen.subject.is_pool
                     else {}
                 ),
+                **authorization,
             },
         )
         if accepted:

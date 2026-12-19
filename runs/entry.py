@@ -1,8 +1,11 @@
 """Enter one line of the run's test down its positions, through normal result entry.
 
 A column is one component of one frozen test revision, for the run's orders of that revision. A
-cell takes a first value on an open order whose line is empty; saved values stay readable and are
-changed, completed and reviewed on each order, as anywhere else. The page's fingerprint binds the
+cell takes a first value on an open order whose line is empty, or the value entered again of a line
+saved on a run the order left without its acceptance, by a rejection or a removal (runs.evidence),
+with a reason naming both runs; other saved
+values stay readable and are changed, completed and reviewed on each order, as anywhere else. A
+decided run takes no more values here. The page's fingerprint binds the
 run's revision, each order, its specimen, accession and animal, the unit and the choices shown, so
 a save after any of them changed is refused with nothing saved (results.bulk_views.ColumnForm).
 
@@ -32,10 +35,18 @@ from results.models import Result
 from results.permissions import require_entrant
 from results.services import Line, ShownClaim, closure, save_results
 
+from .evidence import left_with, reentry
 from .models import Run
 from .selectors import places
+from .services import DECIDED
 
 SALT = "runs.column"
+# The reason kept with a value entered again: true of a rejected run and of one the order was
+# only removed from, so it says the run was not accepted and names it.
+AGAIN = (
+    "Entered again on run {run}: it was saved on run {left}, which was not accepted when the "
+    "order came off it."
+)
 
 
 def enterable(component):
@@ -52,6 +63,7 @@ class Cell:
     place: object  # selectors.Place
     result: Result | None
     open: bool  # the order takes results now (_open), read once when the column is built
+    again: bool = False  # the saved value is entered again after a run left without acceptance
 
     @property
     def order(self):
@@ -69,7 +81,7 @@ class Cell:
 
     @property
     def editable(self):
-        return not self.withdrawn and self.result is None and self.open
+        return not self.withdrawn and (self.result is None or self.again) and self.open
 
 
 @dataclass(frozen=True)
@@ -103,6 +115,7 @@ class Column:
                     cell.order.specimen.subject.animal_id,
                     getattr(cell.order.specimen.subject.animal, "revision", None),
                     cell.editable,
+                    cell.again,
                 ]
                 for cell in self.cells
                 if not cell.withdrawn
@@ -120,10 +133,14 @@ def available_columns(current):
             "order_id", "component_id"
         )
     )
+    again = reentry([o.pk for o in orders])
     found = {}
     for order in orders:
         for component in revision_components(order.test_revision):
-            if enterable(component) and (order.pk, component.component_id) not in saved:
+            key = (order.pk, component.component_id)
+            if enterable(component) and (
+                key not in saved or component.component_id in again.get(order.pk, ())
+            ):
                 key = (order.test_revision_id, component.component_id)
                 revision, line, count = found.get(key, (order.test_revision, component, 0))
                 found[key] = (revision, line, count + 1)
@@ -134,6 +151,8 @@ def column(actor, run, revision_id, component_id, *, redisplay=False):
     """The column of `run` for this revision and component, or None. A stale POST may need a
     read-only row for an order cancelled since."""
     require_entrant(actor)
+    if run.decision:
+        return None
     cells_of = [
         place
         for place in places(run)
@@ -160,7 +179,16 @@ def column(actor, run, revision_id, component_id, *, redisplay=False):
             order_id__in=[p.order.pk for p in cells_of], component_id=component_id
         )
     }
-    cells = [Cell(place, results.get(place.order.pk), _open(place.order)) for place in cells_of]
+    again = reentry([place.order.pk for place in cells_of])
+    cells = [
+        Cell(
+            place,
+            results.get(place.order.pk),
+            _open(place.order),
+            component_id in again.get(place.order.pk, ()),
+        )
+        for place in cells_of
+    ]
     offered = []
     units = {}
     if component.kind == ResultKind.CHOICE:
@@ -208,6 +236,8 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
         run = Run.objects.filter(pk=run_id).first()
         if run is None:
             raise ValidationError(STALE)
+        if run.decision:
+            raise ValidationError(DECIDED)
         page = column(current, run, revision_id, component_id)
         if page is None:
             raise ValidationError(STALE)
@@ -227,10 +257,13 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
         if page is None or expected != page.fingerprint(current):
             raise ValidationError(STALE)
         editable = {cell.order.pk: cell.order for cell in page.cells if cell.editable}
+        again = {cell.order.pk: cell.result for cell in page.cells if cell.editable and cell.again}
         if not isinstance(values, dict) or not values:
             raise ValidationError("Enter at least one result.")
         if any(type(pk) is not int or pk not in editable for pk in values):
             raise ValidationError(STALE)
+        # The run each value entered again was saved on, for the reason its history keeps.
+        left = left_with([again[pk] for pk in values if pk in again])
         errors = {}
         for pk in sorted(values, key=lambda pk: (editable[pk].accession_id, pk)):
             try:
@@ -240,6 +273,11 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
                     expected_revision=editable[pk].revision,
                     lines={component_id: Line(value=values[pk])},
                     shown=page.shown,
+                    reason=(
+                        AGAIN.format(run=run.number, left=", ".join(left[again[pk].pk]))
+                        if pk in again
+                        else ""
+                    ),
                 )
             except ValidationError as exc:
                 errors[f"result-{pk}-{component_id}"] = exc.messages

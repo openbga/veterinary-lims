@@ -43,6 +43,9 @@ button), on_hold (a pause on review or release visible to a reviewer).
 {% elif order.status == "complete" %}
 {% notice tone="success" label="Complete" %}Every line has a value or the reason it was not done, and the order waits for review. A change before review needs a reason and keeps the earlier value.{% endnotice %}
 {% endif %}
+{% if needs_entry_grant or needs_review_grant %}
+{% notice tone="warning" label="Authorization required" %}Ask a supervisor to check your personal authorization for {% if needs_entry_grant and needs_review_grant %}entry and review{% elif needs_entry_grant %}entry{% else %}review{% endif %} of this order{% if order.test_revision.official_form %} and your proficiency certification for this test{% endif %}.{% endnotice %}
+{% endif %}
 {% record_layout %}
   {% fill lead %}
   {% panel title=subject.get_kind_display|add:" and specimen" heading_id="subject-heading" class="h-100" %}
@@ -87,7 +90,7 @@ button), on_hold (a pause on review or release visible to a reviewer).
         <tr>
           <th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th>
           <td class="vr-wrap"><div>{% include "results/_value.html" %}</div></td>
-          <td class="vr-nowrap"><div>{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% else %}—{% endif %}</div></td>
+          <td class="vr-nowrap"><div>{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% if row.origin %}<div class="vr-muted small"><a href="{{ row.origin.1 }}">{{ row.origin.0 }}</a></div>{% endif %}{% else %}—{% endif %}</div></td>
         </tr>
         {% endfor %}
       </tbody>

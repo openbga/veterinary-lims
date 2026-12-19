@@ -5,6 +5,7 @@ import pytest
 from accessions.days import laboratory_today
 from accessions.order_models import OrderedTest
 from attachments.inspection import inspect_bytes
+from authorizations.tests.helpers import authorize
 from referrals.services import (
     order_state,
     receive_report,
@@ -57,6 +58,15 @@ def receive_file(actor, order, data=DATA, **kwargs):
         files=kwargs.pop("files", [inspect_bytes("sample-source.txt", data)]),
         **kwargs,
     )
+
+
+@pytest.fixture
+def reviewer(pathologist, authorize_review, sup, serology):  # noqa: F811
+    """The independent reviewer. The order referred here (`second`) is the serology titre, so
+    this person holds a review grant for serology beside the shared Clinical pathology one."""
+    person = authorize_review(pathologist)
+    authorize(sup, person, serology, action="review")
+    return person
 
 
 @pytest.fixture

@@ -191,6 +191,13 @@ STAFF_NAV = (
             "runs:add-control",
             "runs:remove",
             "runs:enter",
+            "imports:import",
+            "imports:file",
+            "runs:record-controls",
+            "runs:decide",
+            "runs:materials",
+            "runs:material-create",
+            "runs:material-edit",
         ),
     ),
     NavItem(
@@ -382,6 +389,13 @@ STAFF_NAV = (
         ("catalog:unit-create", "catalog:unit-detail", "catalog:unit-edit"),
     ),
     NavItem(
+        "result-file-mappings",
+        "Result file mappings",
+        "imports:mappings",
+        "file-earmark-text",
+        ("imports:mapping-new", "imports:mapping", "imports:mapping-edit"),
+    ),
+    NavItem(
         "tests",
         "Tests",
         "catalog:test-list",
@@ -556,6 +570,18 @@ STAFF_NAV = (
         ("session-limits-edit", "second-factor-edit"),
     ),
     NavItem("record-retention", "Record retention", "record-retention", "archive"),
+    NavItem(
+        "authorizations",
+        "Staff authorizations",
+        "authorizations:register",
+        "people",
+        (
+            "authorizations:grant",
+            "authorizations:detail",
+            "authorizations:withdraw",
+            "authorizations:notice",
+        ),
+    ),
     NavItem("label-size", "Label size", "labels:size", "printer"),
     NavItem(
         "export-outbox",
@@ -658,6 +684,7 @@ STAFF_SECTIONS = (
             "code-maps",
             "reference-intervals",
             "breakpoints",
+            "result-file-mappings",
             "reportable-conditions",
             "rejection-reasons",
             "referral-laboratories",
@@ -673,6 +700,7 @@ STAFF_SECTIONS = (
             "assistant-access",
             "security-settings",
             "record-retention",
+            "authorizations",
             "label-size",
             "export-outbox",
             "scheduled-jobs",
@@ -713,6 +741,7 @@ STAFF_MENU_ROLES = {
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
     "breakpoints": ROLES,  # every staff role reads them; catalog KEEPER_ROLES change them
+    "result-file-mappings": ROLES,  # every staff role reads them; catalog KEEPER_ROLES keep them
     "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "report-deliveries": ("supervisor", "client_services"),
@@ -726,6 +755,7 @@ STAFF_MENU_ROLES = {
     "security-settings": ("admin",),  # core.security_settings.SECURITY_ROLES
     "record-retention": ("admin",),
     "scan": ROLES,  # every staff role scans a label and opens the specimen
+    "authorizations": ("supervisor",),
     "label-size": ("supervisor",),  # labels.permissions.SIZE_ROLES
     "notification-records": ("supervisor",),
     "reportable-conditions": ("supervisor",),

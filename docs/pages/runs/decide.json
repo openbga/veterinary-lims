@@ -1,0 +1,70 @@
+{
+  "id": "runs-decide",
+  "routes": [
+    "runs:decide"
+  ],
+  "title": "Accept or reject run",
+  "purpose": "Accept the run so its results go on to review, or reject it so its orders are run again.",
+  "summary": "Someone other than the run's operator accepts the run, or rejects it with a reason. The decision is taken once.",
+  "tasks": [
+    {
+      "title": "Accept the run",
+      "steps": [
+        "Choose [[Accept the run: its results go on to review]] and select [[Record decision]]."
+      ]
+    },
+    {
+      "title": "Reject the run",
+      "steps": [
+        "Choose [[Reject the run: its orders come off it to be run again]].",
+        "Say why in [[Reason]] and select [[Record decision]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Acceptance is refused while nothing is recorded, a control value with a range is missing or outside it, or an order has a line without a result.",
+    "Rejecting takes every order off the run. A complete order goes back in progress, and results saved on the run are entered again before review.",
+    "A run holding a reviewed order cannot be rejected.",
+    "If someone changed the run while the form was open, nothing is saved."
+  ],
+  "sections": [
+    {
+      "title": "Fields",
+      "items": [
+        {
+          "label": "Decision",
+          "description": "Accept or reject. Required."
+        },
+        {
+          "label": "Reason",
+          "description": "Required to reject and left empty to accept. Kept on the run, in its history and on each order taken off it."
+        }
+      ]
+    },
+    {
+      "title": "Actions and rules",
+      "items": [
+        {
+          "label": "Record decision",
+          "description": "Records the decision with the time and the person. The run then no longer changes."
+        },
+        {
+          "label": "Control values",
+          "description": "Each control's latest value counts as it was judged when recorded. One outside its range stops acceptance even if that range was cleared or the line retired since. One recorded before its line had a range is recorded again first. One within the range it was judged against stands if the range changes later."
+        },
+        {
+          "label": "Who",
+          "description": "Technologists, Pathologists, Laboratory supervisors and Administrators, except the run's operator, who is turned back to the run."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "runs/urls.py",
+    "runs/views.py",
+    "runs/forms.py",
+    "runs/acceptance.py",
+    "runs/evidence.py",
+    "runs/templates/runs/form.html"
+  ]
+}

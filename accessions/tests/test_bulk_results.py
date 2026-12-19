@@ -12,6 +12,7 @@ from accessions.order_models import OrderStatus
 from accessions.tests.order_fixtures import shown
 from accessions.tests.test_bulk_receipt import submission  # noqa: F401
 from accessions.tests.test_views import drawn_value
+from authorizations.tests.helpers import authorize
 from core.models import AuditEvent
 from reports.tests.conftest import releaser  # noqa: F401
 from results.bulk import save_column
@@ -30,6 +31,20 @@ from results.tests.conftest import (
 
 pytest_plugins = ["accessions.tests.order_fixtures"]
 pytestmark = pytest.mark.django_db
+
+
+# The accessions fixtures hold no personal grant. The people who enter this module's panel
+# results hold one for its section, Clinical pathology.
+@pytest.fixture
+def sup(sup, clinpath):
+    authorize(sup, sup, clinpath)
+    return sup
+
+
+@pytest.fixture
+def tech(tech, sup, clinpath):
+    authorize(sup, tech, clinpath)
+    return tech
 
 
 @pytest.fixture

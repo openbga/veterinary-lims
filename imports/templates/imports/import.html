@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Import an instrument's result file onto a run, in two steps: choose the file and preview it, then
+import what the preview shows. The preview lists each row with what it sets or why it is refused;
+the import sets those values or nothing. Context: page_title, crumbs, run, layout, mapping (the
+test's mapping in use, or None), form (imports.forms.UploadForm, or ConfirmForm after a preview
+that sets something), outcome (imports.services.Outcome: rows, setting, refused, file_errors,
+sha256), confirm, can_keep, cancel_url.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+<p>Run <span class="vr-id">{{ run.number }}</span> · {{ run.test.name }} (<span class="vr-id">{{ run.test.code }}</span>) · {{ layout }}</p>
+{% if not mapping %}
+  {% notice tone="warning" label="No mapping" blocking=True %}{{ run.test.name }} has no result file mapping, so its files cannot be read yet.{% if can_keep %} <a href="{% url 'imports:mapping-edit' run.test_id %}">Set up the mapping</a>.{% else %} Ask a supervisor to set one up.{% endif %}{% endnotice %}
+{% else %}
+{% if outcome %}
+  {% if outcome.file_errors %}
+    {% notice tone="danger" label="File refused" blocking=True %}{% for message in outcome.file_errors %}<p>{{ message }}</p>{% endfor %}Nothing was imported. Check the file against the mapping and choose it again.{% endnotice %}
+  {% elif confirm %}
+    {% notice tone="info" label="Ready to import" %}{{ outcome.setting|length }} value{{ outcome.setting|length|pluralize }} to set{% if outcome.refused %}, {{ outcome.refused|length }} row{{ outcome.refused|length|pluralize }} refused and left out{% endif %}. Check the rows before importing. The preview expires in 30 minutes.{% endnotice %}
+  {% else %}
+    {% notice tone="danger" label="Nothing to import" blocking=True %}No row of this file sets a value. Nothing was imported.{% endnotice %}
+  {% endif %}
+  {% if outcome.rows %}
+  {% panel title="Preview" heading_id="preview-heading" count=outcome.rows|length table=True class="mb-3" %}
+    <p class="small vr-break-anywhere">SHA-256 <code class="vr-request-id">{{ outcome.sha256 }}</code> · Mapping version {{ outcome.mapping.version }}</p>
+    <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="preview-heading">
+      <thead><tr><th scope="col">Row</th><th scope="col">{% if run.is_plate %}Well{% else %}Position{% endif %} and specimen</th><th scope="col">Line</th><th scope="col">Value</th><th scope="col">Outcome</th></tr></thead>
+      <tbody>{% for row in outcome.rows %}
+        <tr>
+          <th scope="row">Row {{ row.row }}</th>
+          <td><div>{% if row.order %}{{ row.place }} <span class="vr-id">{{ row.order.specimen.display_code }}</span>{% else %}{{ row.identifier|default:"—" }}{% endif %}</div></td>
+          <td><div>{% if row.component %}{{ row.component.name }} <span class="vr-id vr-muted">{{ row.component.code }}</span>{% else %}{{ row.line_name|default:"—" }}{% endif %}</div></td>
+          <td class="vr-wrap vr-break-anywhere"><div>{{ row.text|default:"—" }}{% if row.component.unit_symbol %} <span class="vr-muted">{{ row.component.unit_symbol }}</span>{% endif %}</div></td>
+          <td class="vr-wrap"><div>{% if row.sets and row.left %}{% status label="Will enter again" tone="success" plain=True %}<div>Saved on run {{ row.left|join:", " }}, which was not accepted.</div>{% elif row.sets %}{% status label="Will set" tone="success" plain=True %}{% else %}{% status label="Refused" tone="danger" plain=True %}{% for message in row.refusal %}<div>{{ message }}</div>{% endfor %}{% endif %}</div></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endpanel %}
+  {% endif %}
+{% endif %}
+{% if confirm %}
+  {% form_page form=form submit_label="Import results" cancel_url=cancel_url no_required_note=True %}
+    <fieldset class="vr-form-section">
+      {{ form.payload }}{{ form.name }}{{ form.token }}
+      <p>The values marked Will set or Will enter again are saved together, or none are. A value entered again keeps the reason that its run was not accepted. The original file is kept with its checksum, and each result records the file and row it came from. Review each order as usual.</p>
+    </fieldset>
+  {% endform_page %}
+{% else %}
+  {% form_page form=form multipart=True submit_label="Preview" cancel_url=cancel_url %}
+    <fieldset class="vr-form-section">
+      {{ form.file.as_field_group }}
+      <p>The file is read with <a href="{% url 'imports:mapping' run.test_id %}">mapping version {{ mapping.version }}</a>: the columns are named in row {{ mapping.header_row }}, and {{ mapping.identifier_column }} holds the {% if mapping.identifies == "place" %}well or position{% else %}specimen identifier{% endif %}. Preview saves nothing.</p>
+    </fieldset>
+  {% endform_page %}
+{% endif %}
+{% endif %}
+{% endblock %}

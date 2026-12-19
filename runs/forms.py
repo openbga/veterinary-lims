@@ -6,7 +6,21 @@ from accessions.days import laboratory_today
 from catalog.models import Test
 from core.forms import REASON_HELP, SearchFilter, StyledForm
 
-from .models import CONTROL_MAX, INSTRUMENT_MAX, REASON_MAX, Layout
+from .models import (
+    CONTROL_MAX,
+    INSTRUMENT_MAX,
+    REASON_MAX,
+    ControlMaterial,
+    Decision,
+    Layout,
+    plain,
+)
+
+# The run list's decision filter. "awaiting": runs not decided yet holding a result or a control
+# value whose operator is not the reader (the Technologist dashboard's Runs waiting for
+# acceptance); "undecided" every run not decided yet.
+AWAITING = "awaiting"
+UNDECIDED = "undecided"
 
 
 class RunFilter(SearchFilter):
@@ -14,6 +28,29 @@ class RunFilter(SearchFilter):
         required=False,
         queryset=Test.objects.order_by("name", "pk"),
         empty_label="All tests",
+    )
+    decision = forms.ChoiceField(
+        required=False,
+        label="Decision",
+        choices=[
+            ("", "All decisions"),
+            (AWAITING, "Waiting for your acceptance"),
+            (UNDECIDED, "Not decided"),
+            *Decision.choices,
+        ],
+    )
+
+
+class MaterialFilter(SearchFilter):
+    test = forms.ModelChoiceField(
+        required=False,
+        queryset=Test.objects.order_by("name", "pk"),
+        empty_label="All tests",
+    )
+    active = forms.ChoiceField(
+        required=False,
+        choices=[("", "All statuses"), ("all", "All"), ("yes", "Active"), ("no", "Inactive")],
+        label="Status",
     )
 
 
@@ -113,11 +150,25 @@ class AddOrdersForm(RunChangeForm):
         }
 
 
+class MaterialChoice(forms.ModelChoiceField):
+    def label_from_instance(self, material):
+        return material.name
+
+
 class ControlForm(RunChangeForm):
+    material = MaterialChoice(
+        label="Control material",
+        required=False,
+        queryset=ControlMaterial.objects.none(),
+        empty_label="None: a named control without values",
+        help_text="Its values are recorded on the run and judged against the material's ranges.",
+    )
     label = forms.CharField(
         label="Control",
+        required=False,
         max_length=CONTROL_MAX,
-        help_text="As staff name it on the bench, such as Positive control or Blank.",
+        help_text="As staff name it on the bench, such as Positive control or Blank. Leave blank "
+        "to use the material's name.",
     )
     place = forms.CharField(
         required=False,
@@ -127,12 +178,23 @@ class ControlForm(RunChangeForm):
 
     def __init__(self, *args, run, **kwargs):
         super().__init__(*args, run=run, **kwargs)
+        self.fields["material"].queryset = ControlMaterial.objects.filter(
+            test_id=run.test_id, is_active=True
+        ).order_by("name", "pk")
         self.fields["place"].label = "Well" if run.is_plate else "Position"
         if run.is_plate:
             self.fields["place"].help_text = "Such as H12. Leave blank for the first free well."
 
+    def clean(self):
+        data = super().clean()
+        if not data.get("material") and not (data.get("label") or "").strip():
+            self.add_error("label", "Name the control or choose a control material.")
+        return data
+
     def values(self):
-        return dict(self.cleaned_data)
+        data = dict(self.cleaned_data)
+        material = data.pop("material")
+        return {**data, "material_id": material.pk if material else None}
 
 
 class RemoveForm(RunChangeForm):
@@ -142,3 +204,165 @@ class RemoveForm(RunChangeForm):
 
     def values(self):
         return dict(self.cleaned_data)
+
+
+class ControlValuesForm(RunChangeForm):
+    """A field per numeric line of each control naming a material: `value_<position>_<line>`. A
+    field starts with the value recorded, unless the material's range for the line changed since
+    (`stale`): that one starts empty, and typing the value again judges it against the range now."""
+
+    reason = forms.CharField(
+        required=False,
+        max_length=REASON_MAX,
+        help_text="Needed only when a recorded value is changed, or recorded again after its "
+        "range changed. " + REASON_HELP,
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+
+    def __init__(self, *args, run, controls, lines, ranges, readings, **kwargs):
+        super().__init__(*args, run=run, **kwargs)
+        self.rows = []
+        for control in controls:
+            cells = []
+            for line in lines:
+                name = f"value_{control.pk}_{line.pk}"
+                reading = readings.get((control.pk, line.pk))
+                if reading is None and not line.is_active:
+                    continue  # a line retired since takes a correction, not a first value
+                limit = ranges.get(control.material_id, {}).get(line.pk)
+                self.fields[name] = forms.CharField(
+                    required=False,
+                    max_length=40,
+                    label="Value",
+                    widget=forms.TextInput(
+                        attrs={
+                            "inputmode": "decimal",
+                            "autocomplete": "off",
+                            "aria-label": f"{line.name} on {control.control}",
+                        }
+                    ),
+                )
+                stale = reading is not None and not reading.judged_against(limit)
+                if reading is not None and not stale:
+                    self.initial.setdefault(name, reading.value_text)
+                cells.append(
+                    {
+                        "field": self[name],
+                        "line": line,
+                        "limit": limit,
+                        "reading": reading,
+                        "stale": stale,
+                    }
+                )
+            self.rows.append({"control": control, "cells": cells})
+        # The reason box after the values.
+        self.order_fields([name for name in self.fields if name != "reason"] + ["reason"])
+
+    def values(self):
+        data = self.cleaned_data
+        given = {}
+        for name, text in data.items():
+            if name.startswith("value_"):
+                _, position, line = name.split("_")
+                given[int(position), int(line)] = text
+        return {
+            "expected_revision": data["expected_revision"],
+            "values": given,
+            "reason": data["reason"],
+        }
+
+
+class DecisionForm(RunChangeForm):
+    decision = forms.ChoiceField(
+        choices=[
+            (Decision.ACCEPTED, "Accept the run: its results go on to review"),
+            (Decision.REJECTED, "Reject the run: its orders come off it to be run again"),
+        ],
+        widget=forms.RadioSelect,
+    )
+    reason = forms.CharField(
+        required=False,
+        max_length=REASON_MAX,
+        help_text="Needed to reject the run. " + REASON_HELP,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
+
+    def values(self):
+        return dict(self.cleaned_data)
+
+
+class MaterialForm(StyledForm, forms.Form):
+    """A control material: its name, whether it is active and a lowest and highest value for each
+    numeric line of its test (`low_<line>`, `high_<line>`). Changing one needs a reason."""
+
+    expected_revision = forms.IntegerField(widget=forms.HiddenInput, required=False)
+    kept_revision = "expected_revision"
+    name = forms.CharField(
+        max_length=CONTROL_MAX,
+        help_text="As staff name it on the bench, such as Chemistry control level 1.",
+    )
+    is_active = forms.BooleanField(
+        label="Active",
+        required=False,
+        initial=True,
+        help_text="Only active materials can be added to a run.",
+    )
+    reason = forms.CharField(
+        max_length=REASON_MAX, help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+    )
+
+    def __init__(self, *args, test, lines, material=None, ranges=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.test, self.material, self.lines = test, material, []
+        ranges = ranges or {}
+        for line in lines:
+            unit = f" ({line.unit.symbol})" if line.unit_id else ""
+            limit = ranges.get(line.pk)
+            for end, label in (("low", "Lowest"), ("high", "Highest")):
+                name = f"{end}_{line.pk}"
+                self.fields[name] = forms.CharField(
+                    required=False,
+                    max_length=40,
+                    label=f"{label} {line.name}{unit}",
+                    widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
+                )
+                value = getattr(limit, end) if limit else None
+                if value is not None:
+                    self.initial.setdefault(name, plain(value))
+            self.lines.append((line, self[f"low_{line.pk}"], self[f"high_{line.pk}"]))
+        if material is None:
+            del self.fields["reason"]
+            del self.fields["is_active"]
+        else:
+            self.initial.setdefault("expected_revision", material.revision)
+            self.initial.setdefault("name", material.name)
+            self.initial.setdefault("is_active", material.is_active)
+        self.order_fields(
+            ["expected_revision", "name", "is_active"]
+            + [name for name in self.fields if name.startswith(("low_", "high_"))]
+            + ["reason"]
+        )
+
+    def values(self):
+        data = self.cleaned_data
+        ranges = {
+            line.pk: (data[f"low_{line.pk}"], data[f"high_{line.pk}"]) for line, *_ in self.lines
+        }
+        if self.material is None:
+            return {"test_id": self.test.pk, "name": data["name"], "ranges": ranges}
+        return {
+            "material_id": self.material.pk,
+            "expected_revision": data["expected_revision"],
+            "name": data["name"],
+            "is_active": data["is_active"],
+            "ranges": ranges,
+            "reason": data["reason"],
+        }
+
+
+class MaterialTestForm(StyledForm, forms.Form):
+    test = forms.ModelChoiceField(
+        queryset=Test.objects.filter(is_active=True).order_by("name", "pk"),
+        empty_label="Choose a test",
+        help_text="The material's ranges are for this test's numeric lines.",
+    )

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Choose the test of a new mapping. Context: page_title, crumbs, form, submit_label, cancel_url, keep.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label keep=keep %}{% endform_page %}
+{% endblock %}

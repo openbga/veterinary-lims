@@ -63,11 +63,14 @@ def require_pathologist(user):
         raise PermissionDenied(NOT_PATHOLOGIST)
 
 
+def narrative(revision):
+    """Whether a test revision has a narrative line: every order of it is a pathology order."""
+    return any(c.kind == ResultKind.NARRATIVE for c in revision_components(revision))
+
+
 def required(order):
     """Even a narrative line marked Not done belongs to a pathology order."""
-    return any(
-        c.kind == ResultKind.NARRATIVE for c in revision_components(order.test_revision)
-    ) or hasattr(order, "necropsy_case")
+    return narrative(order.test_revision) or hasattr(order, "necropsy_case")
 
 
 def _line(line):

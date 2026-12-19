@@ -28,7 +28,8 @@
   "good_to_know": [
     "Original files always stay with staff. The report uses a smaller copy that still shows any details visible in the picture.",
     "Check the preview before completing the order. Ask someone else to review an order you added an image to.",
-    "After a refused save or a session timeout, choose the file again. Check the caption and print choice against that file."
+    "After a refused save or a session timeout, choose the file again. Check the caption and print choice against that file.",
+    "You need a current entry grant for this order and, for an official test, your certification. Without them, this page returns to the order and says why."
   ],
   "sections": [
     {
@@ -72,7 +73,7 @@
         }
       ],
       "paragraphs": [
-        "Technologists, pathologists, laboratory supervisors and administrators can add files while the order takes results. Reviewed and cancelled orders are locked. A supervisor can reopen a released order through an amendment. An image author cannot review that order."
+        "Technologists, pathologists, laboratory supervisors and administrators need a current entry grant for this test or its section when ordered to add files while the order takes results. An official order also requires current proficiency certification for this person and test. Without them, this page returns to the order with the reason, and a save keeps what you typed and says why. Reviewed and cancelled orders are locked. A supervisor can reopen a released order through an amendment. An image author cannot review that order."
       ]
     }
   ],
@@ -84,6 +85,7 @@
     "results/tests/test_order_images.py",
     "results/tests/test_order_images_rendering.py",
     "attachments/inspection.py",
-    "reports/report_data.py"
+    "reports/report_data.py",
+    "authorizations/permissions.py"
   ]
 }

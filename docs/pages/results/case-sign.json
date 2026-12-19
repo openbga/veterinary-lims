@@ -26,7 +26,8 @@
   "good_to_know": [
     "Ask another pathologist to sign if you entered or changed a result, image or summary covered here.",
     "A new order or changed review can require another signature.",
-    "A password is never restored. After a session ends, check the current wording and results again."
+    "A password is never restored. After a session ends, check the current wording and results again.",
+    "You need a current review grant for the case's order. Without it, this page returns to the case and says why."
   ],
   "sections": [
     {
@@ -61,7 +62,7 @@
     {
       "title": "Access and changes",
       "paragraphs": [
-        "An independent member of the Pathologist role with Can review and release results can sign. The administrator role alone does not sign. An author of any covered result, image or summary revision cannot sign, so a laboratory with one pathologist needs a second one to sign that pathologist's cases.",
+        "An independent member of the Pathologist role with Can review and release results and a current review grant for the case's test or its section when ordered can sign. An official order also requires the signer's current proficiency certification for the test. Both the page and the signature check this: without the grant, this page returns to the case with the reason. The administrator role alone does not sign. An author of any covered result, image or summary revision cannot sign, so a laboratory with one pathologist needs a second one to sign that pathologist's cases.",
         "A cancelled case is closed to changes. If the record changed while you were working, compare your entry with the current details before saving again."
       ]
     }
@@ -79,6 +80,7 @@
     "results/templates/results/case_form.html",
     "results/templates/results/_case_sections.html",
     "reports/case_records.py",
-    "reports/tests/test_necropsy_cases.py"
+    "reports/tests/test_necropsy_cases.py",
+    "authorizations/permissions.py"
   ]
 }

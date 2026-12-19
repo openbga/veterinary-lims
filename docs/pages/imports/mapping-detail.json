@@ -1,0 +1,102 @@
+{
+  "id": "imports-mapping-detail",
+  "routes": [
+    "imports:mapping"
+  ],
+  "title": "Result file mapping",
+  "purpose": "See how a test's result files are read, the lines read and every earlier version.",
+  "summary": "How the version in use reads a test's result files: separator, decimal mark, the row naming the columns, the identifier column and layout, each line's name in the file, earlier versions and history.",
+  "tasks": [
+    {
+      "title": "Change how the file is read",
+      "steps": [
+        "Select [[Edit mapping]], change the settings or a line's name, give a reason and select [[Save mapping]]."
+      ]
+    },
+    {
+      "title": "Check an earlier version",
+      "steps": [
+        "See [[Earlier versions]] for how each version read the file and its lines. Each imported file names the version it was read with."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Saving a change adds the next version. Files already imported keep the version they were read with.",
+    "A line left out of the mapping is not read from the file.",
+    "Calculated lines are never read: they are worked out from the lines they use."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "Version",
+          "description": "The version in use, or No mapping when none has been saved."
+        },
+        {
+          "label": "Edit mapping",
+          "description": "Opens the mapping form with the version in use filled in. Shown only to Laboratory supervisors and Administrators."
+        }
+      ]
+    },
+    {
+      "title": "How the file is read",
+      "items": [
+        {
+          "label": "Separator",
+          "description": "Comma, semicolon or tab between the cells of a text file. An Excel workbook (XLSX) is read without it."
+        },
+        {
+          "label": "Decimal mark",
+          "description": "Point or comma in the numbers of a text file. With a comma, a number with a point is refused. A workbook's numbers are read as the workbook stores them."
+        },
+        {
+          "label": "Row naming the columns",
+          "description": "The row, counted from 1, whose cells are the column headings. Rows above it are ignored; rows below it hold results. Headings match without regard to case or surrounding spaces."
+        },
+        {
+          "label": "Identifier column",
+          "description": "The heading of the column naming each row's specimen identifier, such as 26-000123-1, or its well (B3) on a plate or position number on a run without one. A zero-padded well such as A01 is read as A1."
+        },
+        {
+          "label": "Layout",
+          "description": "Long: one value per row, with a line column and a value column. Wide: one row per specimen or well, with a column headed with each line's name."
+        },
+        {
+          "label": "Line column, Value column",
+          "description": "Long layout only: the headings of the column naming the line and the column holding its value."
+        },
+        {
+          "label": "Saved",
+          "description": "When the version in use was saved and by whom."
+        }
+      ]
+    },
+    {
+      "title": "Lines read and earlier versions",
+      "items": [
+        {
+          "label": "Lines read",
+          "description": "Each line of the test's current revision that is read, with its name in the file: the column heading in a wide file, the text in the line column in a long one."
+        },
+        {
+          "label": "Earlier versions",
+          "description": "Every earlier version with its settings, lines and who saved it. Versions are never changed or deleted."
+        },
+        {
+          "label": "History",
+          "description": "Each version saved, by whom and when, with the reason for a change."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "imports/models.py",
+    "imports/services.py",
+    "imports/views.py",
+    "imports/forms.py",
+    "imports/urls.py",
+    "imports/selectors.py",
+    "imports/templates/imports/mapping_detail.html"
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "id": "imports-mapping-list",
+  "routes": [
+    "imports:mappings"
+  ],
+  "title": "Result file mappings",
+  "purpose": "Find the tests whose instrument result files can be imported, and how each is read.",
+  "summary": "Every test with a result file mapping: the layout it reads, the version in use and when it was saved. Open a test to see how its files are read.",
+  "tasks": [
+    {
+      "title": "See how a test's files are read",
+      "steps": [
+        "Select the test's name to open its mapping."
+      ]
+    },
+    {
+      "title": "Set up a mapping for another test",
+      "steps": [
+        "Select [[New mapping]], choose the test and select [[Continue]].",
+        "Fill in how the file is read and each line's name in it, then select [[Save mapping]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A test without a mapping is not listed, and its files cannot be imported.",
+    "Laboratory supervisors and Administrators set up and change mappings. Every staff role reads them.",
+    "Inactive tests keep their mappings and are marked Inactive test."
+  ],
+  "sections": [
+    {
+      "title": "Header",
+      "items": [
+        {
+          "label": "New mapping",
+          "description": "Opens the choice of a test, then its mapping form. Shown only to Laboratory supervisors and Administrators."
+        }
+      ]
+    },
+    {
+      "title": "List",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Matches the test's name or code."
+        },
+        {
+          "label": "Test",
+          "description": "The test's name, a link to its mapping. Inactive test marks a test no longer offered for ordering."
+        },
+        {
+          "label": "Code",
+          "description": "The test's code."
+        },
+        {
+          "label": "Layout",
+          "description": "Long: each row of the file gives one value and a column names the line. Wide: each row gives one specimen or well, with a column for each line."
+        },
+        {
+          "label": "Version",
+          "description": "The version in use. Each change saves the next version; earlier ones are kept."
+        },
+        {
+          "label": "Saved",
+          "description": "When the version in use was saved."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "imports/models.py",
+    "imports/services.py",
+    "imports/views.py",
+    "imports/forms.py",
+    "imports/urls.py",
+    "imports/selectors.py",
+    "imports/templates/imports/mapping_list.html"
+  ]
+}

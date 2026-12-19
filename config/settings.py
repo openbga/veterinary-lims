@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "terminology",
     "external_ids",
     "turnaround",
+    "authorizations",
     "results",
     "attachments",
     "jobs",
@@ -64,6 +65,7 @@ INSTALLED_APPS = [
     "runs",
     "exports",
     "holds",
+    "imports",
 ]
 MIDDLEWARE = [
     # Outermost: marks every answer to a signed-in session not to be stored, whichever layer drew

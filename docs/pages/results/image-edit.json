@@ -63,7 +63,7 @@
         }
       ],
       "paragraphs": [
-        "Technologists, pathologists, laboratory supervisors and administrators can edit current images while the order takes results. Cancelled or reviewed orders are locked. A withdrawn image cannot be edited. To replace a picture, add a new file and remove the old one from the print choice.",
+        "Technologists, pathologists, laboratory supervisors and administrators need a current entry grant for this test or its section when ordered to edit current images while the order takes results. An official order also requires current proficiency certification for this person and test. Without them, this page returns to the order with the reason. If a grant ends while the page is open, the form keeps your wording, says why and saves nothing. Cancelled or reviewed orders are locked. A withdrawn image cannot be edited. To replace a picture, add a new file and remove the old one from the print choice.",
         "To correct a released picture, a supervisor or administrator selects a result on this order in an amendment. A changed picture or printed caption counts as a correction. Editing only a staff caption or undoing the edit does not."
       ]
     }
@@ -74,6 +74,7 @@
     "results/templates/results/order_file_form.html",
     "results/templates/results/_order_picture.html",
     "results/tests/test_order_images.py",
-    "reports/amendments.py"
+    "reports/amendments.py",
+    "authorizations/permissions.py"
   ]
 }

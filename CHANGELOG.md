@@ -8,6 +8,38 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### High impact
 
+- **Added:** Import instrument result files onto a run with a saved mapping (2026-12-18, Runs)
+
+  Supervisors save a mapping for each test: the separator, decimal mark, the row naming the columns, the column naming the specimen or well, and a long or wide layout. Staff import a CSV, tab-separated or Excel file onto a run. The preview shows what each row sets or why it is refused, including orders the person holds no current personal authorization to enter. The original file is kept with its checksum, and each imported result names its file and row. A file also enters again the values saved on a run that was not accepted, and an accepted or rejected run takes no file.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application (imports 0001). The new
+  `imports` app keeps mappings as numbered versions, stores each imported file's bytes and SHA-256,
+  and links each value to the result revision it wrote. The database refuses changes or deletions
+  of these records and refuses to unapply the migration while any exist. Files are read without a
+  new dependency: text as UTF-8 up to 1024 KiB and 5,000 rows, and XLSX workbooks from their first
+  sheet, refusing any DOCTYPE or ENTITY and elements nested more than 32 deep. Fresh and reset demonstrations include one invented
+  mapping for the demonstration run's test.
+
+  </details>
+
+- **Added:** Record control values and accept or reject runs (2026-12-18, Runs)
+
+  Supervisors set control materials with the lab's ranges. Someone other than the operator accepts a run before its results are reviewed, or rejects it so its orders run again. Results saved on a run an order leaves without acceptance are entered again.
+
+  <details><summary>Technical notes</summary>
+
+  Run `python manage.py migrate` before serving the updated application (runs 0002). Orders already
+  on a run that is not decided wait for its acceptance before review: accept or reject such runs
+  after upgrading. A run holding an order reviewed before the upgrade is accepted, not rejected, and
+  that order stays on it. Results saved while an order was on a run it was removed from, before or after
+  upgrading, are entered again before the order is marked complete or reviewed; an order complete at
+  removal goes back in progress. Fresh and reset demonstrations add an invented chemistry control material and a
+  chemistry run waiting for acceptance.
+
+  </details>
+
 - **Added:** Set up runs and plate layouts and enter results down a run (2026-12-18, Runs)
 
   Staff gather the open orders of one test into a run for a set-up day, with the instrument and the operator, as numbered positions or a 24, 48, 96 or 384-well plate with named controls. The run sheet downloads as CSV or PDF, and results are entered one line at a time down the run.
@@ -139,6 +171,26 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Orders keep the method on the ordered test revision after replacement or retirement. The
   database refuses to reverse these migrations once the register has records, files or audit
   history. See [Introduce the method register](docs/operations.md#introduce-the-method-register).
+
+  </details>
+
+- **Added:** Authorize staff to enter and review results (2026-12-12, Staff authorizations)
+
+  Supervisors and administrators can record who may enter or review results for a section
+  or test. Each person needs a current grant for that work, including an order's images and
+  files and a necropsy case's summary and sign-out. Official tests also require the
+  person's current proficiency certification. The Technologist dashboard puts authorized
+  work first. Supervisors can see which records end soon and change the notice period.
+
+  <details><summary>Technical notes</summary>
+
+  Stop older writers. Apply authorizations 0001 with `python manage.py migrate`. The migration
+  grants no access. Limit the new release to managers while they record grants and certifications
+  in Staff authorizations. Run `python manage.py check_authorizations` and resolve gaps for active
+  tests and outstanding orders before reopening entry and review. The check counts whoever
+  added, changed or withdrew an image as an author, and only Pathologist members as reviewers
+  of narrative tests and necropsy cases. Keep all writers on this
+  release or later. Existing results, reviews and released reports keep their history.
 
   </details>
 

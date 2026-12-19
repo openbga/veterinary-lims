@@ -51,6 +51,7 @@ testpaths = [
     "terminology/tests",
     "external_ids/tests",
     "turnaround/tests",
+    "authorizations/tests",
     "results/tests",
     "attachments/tests",
     "jobs/tests",
@@ -64,6 +65,7 @@ testpaths = [
     "assistants/tests",
     "referrals/tests",
     "billing/tests",
+    "runs/tests",
     "exports/tests",
     "holds/tests",
 ]

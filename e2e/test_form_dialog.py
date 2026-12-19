@@ -324,6 +324,7 @@ def form_surface_paths(demo):
     from accessions.models import Accession
     from accounts.models import User
     from animals.models import Animal, AnimalGroup, Species
+    from authorizations.models import Authorization
     from catalog.interval_models import ReferenceInterval
     from catalog.models import ChoiceList, Panel, Section, SpecimenType, Test, Unit
     from clients.models import Client, ClientContact
@@ -550,6 +551,11 @@ def form_surface_paths(demo):
         "accessions:order-add": reverse("accessions:order-add", args=[order.specimen_id]),
         "accessions:order-panel": reverse("accessions:order-panel", args=[order.specimen_id]),
         "accessions:order-cancel": reverse("accessions:order-cancel", args=[order.pk]),
+        "authorizations:grant": reverse("authorizations:grant"),
+        "authorizations:withdraw": reverse(
+            "authorizations:withdraw", args=[Authorization.objects.order_by("pk").first().pk]
+        ),
+        "authorizations:notice": reverse("authorizations:notice"),
         "reports:amend": reverse(
             "reports:amend", args=[Accession.objects.get(client_reference="CAH-8904").pk]
         ),

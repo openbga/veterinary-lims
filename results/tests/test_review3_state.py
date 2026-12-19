@@ -234,10 +234,10 @@ def hidden(response, name):
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.parametrize("existing", [False, True], ids=["first-comment", "changing"])
 def test_a_comment_typed_before_a_session_end_is_given_back_and_refused_as_changed(
-    client, make_user, order, existing
+    client, make_result_user, order, existing
 ):
-    typist = make_user("review3-typist", "technologist")
-    colleague = make_user("review3-colleague", "supervisor")
+    typist = make_result_user("review3-typist", "technologist")
+    colleague = make_result_user("review3-colleague", "supervisor")
     if existing:
         write_comment(colleague, order, "Synthetic comment as first written.")
     url = reverse("results:comment", args=[order.pk])

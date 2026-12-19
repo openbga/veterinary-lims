@@ -1,0 +1,73 @@
+{
+  "id": "imports-file-detail",
+  "routes": [
+    "imports:file"
+  ],
+  "title": "Result file",
+  "purpose": "See an imported result file, its checksum and each value it set, and download the original.",
+  "summary": "A file imported onto a run: its name, kind, size, SHA-256, the mapping version it was read with, who imported it, and each value it set with its row.",
+  "tasks": [
+    {
+      "title": "Check where a result came from",
+      "steps": [
+        "Find the specimen and line in [[Values set]]; the row is the file's row."
+      ]
+    },
+    {
+      "title": "Get the original file",
+      "steps": [
+        "Select [[Download original]]. The download is recorded as a file access."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The original file is kept as it was imported and is never changed.",
+    "A value changed later on the order keeps its history there; this page shows the value as the file gave it.",
+    "Every staff role reads this page."
+  ],
+  "sections": [
+    {
+      "title": "Header and file",
+      "items": [
+        {
+          "label": "Download original",
+          "description": "The file's bytes as imported, as a .txt or .xlsx download named with the file's number."
+        },
+        {
+          "label": "Name, Kind, Size",
+          "description": "The name the file had when chosen, delimited text or Excel workbook, and its size."
+        },
+        {
+          "label": "SHA-256",
+          "description": "The checksum of the original file."
+        },
+        {
+          "label": "Run, Mapping",
+          "description": "The run it was imported onto and the mapping version that read it."
+        },
+        {
+          "label": "Rows in the file, Imported by",
+          "description": "All rows of the file, the heading rows included, and who imported it and when."
+        }
+      ]
+    },
+    {
+      "title": "Values set",
+      "items": [
+        {
+          "label": "Row, Specimen, Line, Value in the file",
+          "description": "Each value saved, with the row it came from and the text the file gave. The specimen links to the order's results."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "imports/models.py",
+    "imports/services.py",
+    "imports/views.py",
+    "imports/forms.py",
+    "imports/urls.py",
+    "imports/selectors.py",
+    "imports/templates/imports/file_detail.html"
+  ]
+}
