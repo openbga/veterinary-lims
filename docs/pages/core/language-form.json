@@ -23,7 +23,7 @@
   ],
   "good_to_know": [
     "Translated so far: the top bar, the navigation menu, the account and theme menus and the shared parts of forms. The rest of each page stays in English for now.",
-    "Records are not translated: names, identifiers, test names, results, report text and anything people typed stay as they were entered.",
+    "Records are not translated: names, identifiers, results and text people typed stay as entered. Numbers keep their decimal point and dates their order; month names follow the language.",
     "Arabic and Urdu are written right to left, and the page mirrors for them: the navigation menu moves to the right-hand side and arrows point the other way.",
     "Changing your language changes nothing that you may open or do.",
     "The sign-in page, and the application for anyone who has not chosen, are in English."

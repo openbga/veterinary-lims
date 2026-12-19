@@ -299,6 +299,8 @@ LANGUAGES = [
     ("ur", "اردو"),
 ]
 LOCALE_PATHS = [BASE_DIR / "locale"]
+# Numbers and dates keep English's formats in every language: the choice changes words only.
+FORMAT_MODULE_PATH = ["config.formats"]
 TIME_ZONE = os.environ.get("TIME_ZONE", "America/New_York")
 # Obsolete. Read only to tell administrators to remove it. Every new order requires approval.
 ORDER_TESTS_WITHOUT_METHOD = os.environ.get("ORDER_TESTS_WITHOUT_METHOD", "false").lower() == "true"

@@ -419,7 +419,10 @@ with `{% translate %}` and `{% blocktranslate %}`. Text a catalogue leaves out f
 and django-allauth's own catalogues, then to English. Arabic and Urdu set `dir="rtl"` on the page,
 which loads Bootstrap's right-to-left build; `static/css/app.css` uses logical properties
 (`inline-start`, `inline-end`) only, so it mirrors with it, and icons that point along the line are
-flipped there. Records, identifiers, reports and the audit trail are never translated.
+flipped there. Numbers and dates keep English's formats in every language (`config/formats`,
+`FORMAT_MODULE_PATH`): a decimal keeps its point, so a value typed, shown or read back by a script
+reads the same; only month and weekday names follow the language. Records, identifiers, reports and
+the audit trail are never translated.
 
 ## Sign-offs
 

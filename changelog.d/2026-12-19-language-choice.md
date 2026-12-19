@@ -14,11 +14,13 @@ choose.
 
 So far the top bar, the navigation menu, the account and theme menus and the shared parts of forms
 are translated; the rest of each page, and every record, stay in English. In Arabic and Urdu the
-page mirrors right to left, with the navigation menu on the right.
+page mirrors right to left, with the navigation menu on the right. Numbers keep their decimal point
+and dates their order in every language.
 
 ## Technical notes
 
 No migration: the choice is a presentation preference (key `language`). A new middleware,
 `core.language.LanguageMiddleware`, follows authentication. Translations are kept in `locale/` with
 their compiled `.mo` files, which the image carries. Bootstrap's right-to-left stylesheet from the
-same 5.3.8 package is vendored beside the existing one.
+same 5.3.8 package is vendored beside the existing one. `FORMAT_MODULE_PATH` points at
+`config/formats`, which keeps English's number and date formats for every language.

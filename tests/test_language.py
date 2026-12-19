@@ -257,3 +257,21 @@ def test_a_shared_demonstration_account_keeps_the_choice_in_the_browser(client, 
     assert html_tag(other_visitor.get(reverse("dashboard"))).startswith('<html lang="en"')
     choose(client, "en")
     assert html_tag(client.get(reverse("dashboard"))).startswith('<html lang="en"')
+
+
+@pytest.mark.parametrize("code", CHOSEN)
+def test_numbers_and_dates_keep_their_format_in_every_language(code):
+    """Words change, values do not: a decimal keeps its point and a date its pattern, so a value
+    reads, is typed and is read back by the page's scripts the same way in every language."""
+    import datetime
+    from decimal import Decimal
+
+    from django.template import Context, Template
+
+    template = Template('{{ value }} {{ ratio|floatformat:2 }} {{ day|date:"SHORT_DATE_FORMAT" }}')
+    with translation.override(code):
+        shown = template.render(
+            Context({"value": Decimal("12.5"), "ratio": 3.25, "day": datetime.date(2026, 12, 19)})
+        )
+    assert shown == "12.5 3.25 12/19/2026"
+    assert (ROOT / "config/formats" / translation.to_locale(code) / "formats.py").exists()
