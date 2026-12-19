@@ -1,11 +1,12 @@
 """An existing release and its deliveries survive installation unchanged."""
 
 import pytest
-from django.db import IntegrityError, connection
+from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.test import modify_settings
 
 from core.models import AuditEvent
+from holds.migrations import _rules
 from holds.models import Hold
 from holds.tests.examples import place
 from reports.models import ReportDelivery, ReportedOrder, ReportVersion
@@ -56,6 +57,19 @@ def _guard_source():
         return cursor.fetchone()[0]
 
 
+def _first_guard_source():
+    """The guard exactly as holds.0001 creates it, read back inside a rolled-back transaction."""
+    start = _rules.CREATE.index("CREATE FUNCTION holds_check_result()")
+    end = _rules.CREATE.index("$$ LANGUAGE plpgsql;", start) + len("$$ LANGUAGE plpgsql;")
+    sql = _rules.CREATE[start:end].replace("CREATE FUNCTION", "CREATE OR REPLACE FUNCTION", 1)
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute(sql)
+        source = _guard_source()
+        transaction.set_rollback(True)
+    return source
+
+
 def test_run_holds_keep_their_migration_and_reversing_restores_the_guard(sup, tech, panel, order):
     from runs.tests.conftest import new_run
 
@@ -63,6 +77,7 @@ def test_run_holds_keep_their_migration_and_reversing_restores_the_guard(sup, te
     assert "runs_position" in _guard_source()
     try:
         MigrationExecutor(connection).migrate([("holds", "0001_result_holds")])
+        assert _guard_source() == _first_guard_source()
         assert "runs_position" not in _guard_source()
     finally:
         MigrationExecutor(connection).migrate(latest)

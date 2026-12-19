@@ -19,7 +19,7 @@ from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 from reports.permissions import require_supervisor
 from results.values import storable
-from runs.models import Run
+from runs.models import Position, Run
 
 from . import rules
 from .models import REASON_MAX, REFERENCE_MAX, HeldOrder, Hold, Lift
@@ -29,6 +29,7 @@ EXPIRED = "The last day has passed. Choose today or a later day."
 CLOSED = "This hold has already ended. No change was made."
 ORDERS = "Select one or more orders of the same accession. Leave out cancelled work."
 ONE_SCOPE = "Select a test, specific orders or a run."
+RUN_EMPTY = "This run is decided and has no orders left to hold. Select another run."
 
 
 def _require(actor):
@@ -76,6 +77,10 @@ def _scope(test_id, order_ids, run_id):
     if run_id is not None:
         if not _id(run_id) or not share_lock(Run, [run_id], mode="key share"):
             raise ValidationError({"run": "Select a run from the list."})
+        # A decided run never changes, so one left with no orders could never cover any.
+        current = Position.objects.filter(run_id=run_id, order__isnull=False, removed_at=None)
+        if Run.objects.filter(pk=run_id).exclude(decision="").exists() and not current.exists():
+            raise ValidationError({"run": RUN_EMPTY})
         return None, []
     if test_id is not None:
         if not _id(test_id) or not share_lock(Test, [test_id]):

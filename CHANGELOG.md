@@ -13,7 +13,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   A supervisor can place a hold on a run, from **Holds → New run hold** or with **Put run on hold**
   in the new **Holds** panel of the run's page. Review and release then pause for each order while it
   stays on the run, as they do for an order or test hold: an order taken off the run leaves the hold,
-  and an accepted run no longer changes. The hold page lists the orders on the run now.
+  and an accepted run no longer changes. A decided run with no orders left, such as a rejected run,
+  cannot be put on hold. The hold page lists the orders on the run now.
 
   **Affected reports** has a **Run** filter that lists the released versions including a reviewed
   result of an order on the run, between the release dates chosen. The hold page and the run's panel

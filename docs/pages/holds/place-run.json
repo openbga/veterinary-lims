@@ -34,7 +34,7 @@
       "items": [
         {
           "label": "Run",
-          "description": "Required. Select one run of any test, decided or not; the newest set-up day comes first. Each choice shows the run number, test code, set-up day and instrument. The hold covers each order while it stays on the run, including results already reviewed if they are amended."
+          "description": "Required. Select one run of any test, decided or not. A decided run with no orders left on it, such as a rejected run, is refused because it can never change; the newest set-up day comes first. Each choice shows the run number, test code, set-up day and instrument. The hold covers each order while it stays on the run, including results already reviewed if they are amended."
         },
         {
           "label": "First day",

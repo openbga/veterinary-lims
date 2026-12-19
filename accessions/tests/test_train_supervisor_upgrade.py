@@ -83,6 +83,8 @@ DELIVERIES_MERGE = ("reports", "0020_merge_0006_report_recipients_0019_merge")
 SUBMISSIONS = ("submissions", "0001_initial")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 HOLDS = ("holds", "0001_result_holds")
+# The run holds item (holds 0002) follows the result holds item and the runs item.
+RUN_HOLDS = ("holds", "0002_run_holds")
 # The staff authorizations item needs the official forms' catalog (0014).
 AUTHORIZATIONS = ("authorizations", "0001_initial")
 FORMS = ("accessions", "0057_official_forms")
@@ -414,6 +416,7 @@ def test_the_exact_seeded_predecessor_gets_only_the_index_and_refuses_reverse(pr
             # recipients item.
             DELIVERIES,
             HOLDS,
+            RUN_HOLDS,
             *LATER_RESULTS,
             SIGN_OUT,
             ORDER_FILES,

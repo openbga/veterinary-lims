@@ -112,7 +112,9 @@ def test_the_database_refuses_review_and_report_for_a_held_run(
         )
 
 
-def test_a_hold_names_exactly_one_scope_and_an_existing_run(sup, tech, order, accepted):
+def test_a_hold_names_exactly_one_scope_and_an_existing_run(
+    sup, tech, bench, panel, order, accepted
+):
     for scope in (
         {"run_id": accepted.pk, "test_id": order.test_id},
         {"run_id": accepted.pk, "order_ids": [order.pk]},
@@ -125,6 +127,12 @@ def test_a_hold_names_exactly_one_scope_and_an_existing_run(sup, tech, order, ac
         assert caught.value.message_dict == {"run": ["Select a run from the list."]}
     with pytest.raises(PermissionDenied):
         place(tech, run_id=accepted.pk)
+    # Rejecting a run takes every order off it, and a decided run never changes again.
+    rejected = new_run(tech, panel, gather=False)
+    decide(bench, rejected, Decision.REJECTED, reason="Calibration failed; repeat tomorrow.")
+    with pytest.raises(ValidationError) as caught:
+        place(sup, run_id=rejected.pk)
+    assert caught.value.message_dict == {"run": [services.RUN_EMPTY]}
     with pytest.raises(IntegrityError, match="hold_one_scope"), transaction.atomic():
         Hold.objects.create(
             run=accepted,
