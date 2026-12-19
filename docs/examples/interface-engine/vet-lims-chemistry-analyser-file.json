@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "name": "vet-lims-chemistry-analyser-file",
+  "description": "A chemistry analyser sends one specimen's results over ASTM; the engine writes them as a comma-separated file, one row per result, that the OpenBGA Veterinary LIMS result file import reads with a long mapping by specimen. Synthetic records.",
+  "requirements": ["PRO-04"],
+  "timeout_ms": 30000,
+  "resources": {
+    "ports": ["analyser"],
+    "folders": ["results"]
+  },
+  "engine": {
+    "runtime": {
+      "schema_version": 1,
+      "endpoints": [
+        {
+          "endpoint_id": "chemistry-analyser",
+          "label": "Chemistry analyser",
+          "kind": "tcp_listener",
+          "settings": {"bind_address": "127.0.0.1", "port": "${port.analyser}"}
+        },
+        {
+          "endpoint_id": "lims-result-files",
+          "label": "Result files for the LIMS",
+          "kind": "folder",
+          "settings": {"path": "${folder.results}"}
+        }
+      ],
+      "channels": [
+        {
+          "channel_id": "chemistry-to-lims-file",
+          "label": "Chemistry analyser to LIMS result file",
+          "kind": "message",
+          "source": {"endpoint": "chemistry-analyser", "protocol": "astm", "settings": {}},
+          "destinations": [
+            {
+              "destination_id": "lims-file",
+              "label": "LIMS result file",
+              "endpoint": "lims-result-files",
+              "protocol": "delimited_file",
+              "settings": {
+                "delimiter": ",",
+                "header_row": true,
+                "charset": "utf8",
+                "line_ending": "crlf",
+                "file_name": "chemistry-{sample_id}-{date}{time}-{seq}.csv",
+                "on_exists": "suffix",
+                "columns": [
+                  {"name": "specimen", "header": "Specimen", "position": 1},
+                  {"name": "test", "header": "Test", "position": 2},
+                  {"name": "result", "header": "Result", "position": 3},
+                  {"name": "units", "header": "Units", "position": 4},
+                  {"name": "flag", "header": "Flag", "position": 5}
+                ]
+              },
+              "mapping": {
+                "require_single_group": true,
+                "rules": [
+                  {
+                    "op": "for_each",
+                    "over": "R",
+                    "into": "col",
+                    "rules": [
+                      {"op": "copy", "from": "O.3", "to": "$.specimen", "required": true},
+                      {"op": "copy", "from": "$.3.4", "to": "$.test", "required": true},
+                      {"op": "copy", "from": "$.4.1", "to": "$.result"},
+                      {"op": "copy", "from": "$.5", "to": "$.units"},
+                      {"op": "copy", "from": "$.7", "to": "$.flag"}
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "actors": {
+    "analyser": {"kind": "tcp_client"},
+    "files": {"kind": "folder", "resource": "results"}
+  },
+  "steps": [
+    {"do": "connect", "actor": "analyser", "host": "127.0.0.1", "port": "${port.analyser}"},
+    {
+      "do": "send_message",
+      "actor": "analyser",
+      "protocol": "astm",
+      "reply_timeout_ms": 5000,
+      "records": [
+        "H|\\^&|||CHEM-1^1.0|||||LIS||P|1|20261219083000",
+        "P|1",
+        "O|1|26-000123-1||^^^GLU\\^^^ALB|R||||||N||||Serum||||||||||F",
+        "R|1|^^^GLU|98|mg/dL||N||F||||20261219082900",
+        "R|2|^^^ALB|3.1|g/dL||N||F||||20261219082900",
+        "L|1|N"
+      ]
+    },
+    {
+      "do": "expect_file",
+      "actor": "files",
+      "pattern": "chemistry-26-000123-1-*.csv",
+      "equals": {"text": "Specimen,Test,Result,Units,Flag\r\n26-000123-1,GLU,98,mg/dL,N\r\n26-000123-1,ALB,3.1,g/dL,N\r\n"}
+    },
+    {
+      "do": "send_message",
+      "actor": "analyser",
+      "protocol": "astm",
+      "reply_timeout_ms": 5000,
+      "records": [
+        "H|\\^&|||CHEM-1^1.0|||||LIS||P|1|20261219084500",
+        "P|1",
+        "O|1|26-000124-1||^^^GLU|R||||||N||||Serum||||||||||F",
+        "R|1|^^^GLU|101|mg/dL||N||F||||20261219084400",
+        "P|2",
+        "O|1|26-000125-1||^^^GLU|R||||||N||||Serum||||||||||F",
+        "R|1|^^^GLU|87|mg/dL||N||F||||20261219084400",
+        "L|1|N"
+      ]
+    },
+    {
+      "do": "assert_store",
+      "actor": "engine",
+      "table": "deliveries",
+      "where": {"channel_id": "chemistry-to-lims-file", "state": "failed"},
+      "count": 1,
+      "each": {
+        "reason_code": "transform_error",
+        "total_attempts": 0,
+        "last_error": {"matches": ": the message holds more than one patient, order or specimen group$"}
+      },
+      "note": "a batch upload writes no file, so no row names the first specimen for the second one's result"
+    }
+  ]
+}

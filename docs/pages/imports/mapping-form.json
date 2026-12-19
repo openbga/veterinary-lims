@@ -26,7 +26,8 @@
   "good_to_know": [
     "Leave a line's name empty not to read it. At least one line must be read.",
     "Each line needs a different name, and in a wide file none may be the identifier column.",
-    "Saving adds the next version. If someone saved meanwhile, nothing is saved: check the mapping again."
+    "Saving adds the next version. If someone saved meanwhile, nothing is saved: check the mapping again.",
+    "For a file OpenBGA Interface Engine writes, choose the long layout and name the columns as the engine's header row does, for example Specimen, Test and Result."
   ],
   "sections": [
     {
