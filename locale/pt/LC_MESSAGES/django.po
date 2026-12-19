@@ -339,6 +339,21 @@ msgstr "Ajuda"
 msgid "Page documentation"
 msgstr "Documentação da página"
 
+msgid "Documentation panel width"
+msgstr "Largura do painel de documentação"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s pixels"
+
+msgid "Close documentation"
+msgstr "Fechar documentação"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "Use as setas esquerda e direita para redimensionar. Shift altera a largura mais depressa. Home define a largura mínima e End, a máxima. Escape fecha a documentação."
+
 msgid "Find a client organization"
 msgstr "Pesquisar uma organização cliente"
 

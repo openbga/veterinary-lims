@@ -338,6 +338,21 @@ msgstr "帮助"
 msgid "Page documentation"
 msgstr "页面文档"
 
+msgid "Documentation panel width"
+msgstr "文档面板宽度"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s 像素"
+
+msgid "Close documentation"
+msgstr "关闭文档"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "使用左右方向键调整宽度。按住 Shift 可更快地调整。Home 设为最小宽度，End 设为最大宽度。Escape 关闭文档。"
+
 msgid "Find a client organization"
 msgstr "查找客户机构"
 

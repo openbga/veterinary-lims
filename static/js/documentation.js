@@ -45,7 +45,9 @@
       separator.setAttribute("aria-valuemin", String(limits.min));
       separator.setAttribute("aria-valuemax", String(limits.max));
       separator.setAttribute("aria-valuenow", String(actual));
-      separator.setAttribute("aria-valuetext", actual + " pixels");
+      // The page's own words for the width (templates/documentation/panel.html).
+      var pixels = separator.getAttribute("data-vr-label-pixels") || "{width} pixels";
+      separator.setAttribute("aria-valuetext", pixels.replace("{width}", String(actual)));
       if (persist) { width = actual; save(); }
     }
 

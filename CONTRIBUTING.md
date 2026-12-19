@@ -31,7 +31,7 @@ planned work.
 
 ### Translations
 
-Text in the application's frame (top bar, navigation, account and theme menus, shared form parts)
+Text in the application's frame (top bar, navigation, account and theme menus, Help panel, shared form parts)
 is marked for translation, and `locale/` keeps a catalogue for each language in
 `settings.LANGUAGES` ([architecture](docs/architecture.md#interface-language)). After adding or
 changing such text, update every catalogue, translate each new entry, and compile them. This needs

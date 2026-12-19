@@ -338,6 +338,21 @@ msgstr "Bantuan"
 msgid "Page documentation"
 msgstr "Dokumentasi halaman"
 
+msgid "Documentation panel width"
+msgstr "Lebar panel dokumentasi"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s piksel"
+
+msgid "Close documentation"
+msgstr "Tutup dokumentasi"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "Gunakan panah Kiri dan Kanan untuk mengubah ukuran. Shift mengubah lebar lebih cepat. Home menetapkan lebar minimum; End menetapkan lebar maksimum. Escape menutup dokumentasi."
+
 msgid "Find a client organization"
 msgstr "Cari organisasi klien"
 

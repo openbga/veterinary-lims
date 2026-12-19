@@ -339,6 +339,21 @@ msgstr "সাহায্য"
 msgid "Page documentation"
 msgstr "পেজ ডকুমেন্টেশন"
 
+msgid "Documentation panel width"
+msgstr "ডকুমেন্টেশন প্যানেলের প্রস্থ"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s পিক্সেল"
+
+msgid "Close documentation"
+msgstr "ডকুমেন্টেশন বন্ধ করুন"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "আকার বদলাতে বাম ও ডান তীর কী ব্যবহার করুন। Shift চেপে রাখলে প্রস্থ দ্রুত বদলায়। Home সবচেয়ে কম প্রস্থ এবং End সবচেয়ে বেশি প্রস্থ ঠিক করে। Escape ডকুমেন্টেশন বন্ধ করে।"
+
 msgid "Find a client organization"
 msgstr "ক্লায়েন্ট প্রতিষ্ঠান খুঁজুন"
 

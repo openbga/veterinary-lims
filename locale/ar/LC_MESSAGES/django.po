@@ -344,6 +344,21 @@ msgstr "مساعدة"
 msgid "Page documentation"
 msgstr "وثائق الصفحة"
 
+msgid "Documentation panel width"
+msgstr "عرض لوحة الوثائق"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s بكسل"
+
+msgid "Close documentation"
+msgstr "إغلاق الوثائق"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "استخدم السهمين الأيسر والأيمن لتغيير العرض. يغيّر Shift العرض بسرعة أكبر. يضبط Home أصغر عرض، ويضبط End أكبر عرض. يغلق Escape الوثائق."
+
 msgid "Find a client organization"
 msgstr "البحث عن مؤسسة عميلة"
 

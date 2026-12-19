@@ -6,6 +6,7 @@ person's language. In English both say nothing, and the page's own lang attribut
 
   {% load interface_language %}
   <main{% content_lang %}>                 lang="en" while another language is active
+  <div{% content_lang ltr=True %}>         also dir="ltr" while it is written right to left
   <p class="vr-form-note"{% frame_lang %}>   lang="<code>" of the active language, if not English
 """
 
@@ -22,9 +23,17 @@ def _active():
 
 
 @register.simple_tag
-def content_lang():
-    """` lang="en"` on content that is not translated yet, while another language is active."""
-    return format_html(' lang="{}"', "en") if _active() else ""
+def content_lang(ltr=False):
+    """` lang="en"` on content that is not translated yet, while another language is active.
+
+    With ltr, English text set apart from the mirrored layout (the Help panel's article) also reads
+    left to right, so its punctuation stays at the end of each sentence in Arabic and Urdu.
+    """
+    if not _active():
+        return ""
+    if ltr and translation.get_language_bidi():
+        return format_html(' lang="{}" dir="{}"', "en", "ltr")
+    return format_html(' lang="{}"', "en")
 
 
 @register.simple_tag

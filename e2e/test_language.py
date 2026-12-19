@@ -47,6 +47,23 @@ def test_choose_arabic_then_english_again(page: Page, demo, view):
     # The page reads without overflowing sideways in either direction.
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
+    # Help opens in a panel named in Arabic; the page's help inside it is marked English.
+    opener = page.get_by_role("button", name="مساعدة", exact=True)
+    opener.press("Enter")
+    panel = page.get_by_role("dialog", name="وثائق الصفحة")
+    expect(panel.get_by_role("heading", level=2)).to_be_focused()
+    article = panel.locator("[data-vr-documentation-content]")
+    expect(article).to_have_attribute("lang", "en")
+    expect(article).to_have_attribute("dir", "ltr")
+    if not view.phone:
+        grip = panel.get_by_role("separator", name="عرض لوحة الوثائق")
+        grip.focus()
+        page.keyboard.press("ArrowLeft")
+        expect(grip).to_have_attribute("aria-valuetext", re.compile(r"^\d+ بكسل$"))
+    page.keyboard.press("Escape")
+    expect(panel).to_be_hidden()
+    expect(opener).to_be_focused()
+
     open_language(page, re.compile(r"^(Demo |الحساب)"), "اللغة")
     page.get_by_role("radio", name="English").check()
     page.get_by_role("button", name="حفظ", exact=True).click()

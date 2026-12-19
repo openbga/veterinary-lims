@@ -339,6 +339,21 @@ msgstr "सहायता"
 msgid "Page documentation"
 msgstr "पेज दस्तावेज़ीकरण"
 
+msgid "Documentation panel width"
+msgstr "दस्तावेज़ीकरण पैनल की चौड़ाई"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s पिक्सेल"
+
+msgid "Close documentation"
+msgstr "दस्तावेज़ीकरण बंद करें"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "आकार बदलने के लिए बाएँ और दाएँ तीर कुंजियों का उपयोग करें। Shift से चौड़ाई तेज़ी से बदलती है। Home न्यूनतम चौड़ाई और End अधिकतम चौड़ाई सेट करता है। Escape दस्तावेज़ीकरण बंद करता है।"
+
 msgid "Find a client organization"
 msgstr "क्लाइंट संगठन खोजें"
 

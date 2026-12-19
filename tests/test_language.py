@@ -80,6 +80,36 @@ def test_a_chosen_language_translates_the_frame_and_mirrors_right_to_left(client
 
 
 @pytest.mark.django_db
+def test_the_help_panel_frame_is_translated_and_its_page_help_says_it_is_english(client, staff):
+    def panel(page):
+        return re.search(r'<dialog[^>]*id="vr-documentation".*?</dialog>', page, re.S).group(0)
+
+    client.force_login(staff("tech-help", "technologist"))
+    english = panel(client.get(reverse("dashboard")).content.decode())
+    assert 'aria-label="Page documentation"' in english
+    assert 'aria-valuetext="440 pixels"' in english
+    assert 'data-vr-label-pixels="{width} pixels"' in english
+    assert '<div class="vr-documentation-content" data-vr-documentation-content></div>' in english
+
+    choose(client, "ar")
+    arabic = panel(client.get(reverse("dashboard")).content.decode())
+    for text in ("Page documentation", "Documentation panel width", "Close documentation", "Help"):
+        assert translated("ar", text) != text, f"{text!r} has no Arabic translation"
+        assert translated("ar", text) in arabic
+        assert f'"{text}"' not in arabic
+    with translation.override("ar"):
+        pixels = translation.gettext("%(width)s pixels")
+    assert f'aria-valuetext="{pixels % {"width": 440}}"' in arabic
+    assert f'data-vr-label-pixels="{pixels % {"width": "{width}"}}"' in arabic
+    # English help reads left to right in a right-to-left interface, and only says it is English
+    # in one that is not.
+    assert 'data-vr-documentation-content lang="en" dir="ltr"></div>' in arabic
+    choose(client, "hi")
+    hindi = panel(client.get(reverse("dashboard")).content.decode())
+    assert 'data-vr-documentation-content lang="en"></div>' in hindi
+
+
+@pytest.mark.django_db
 def test_the_choice_is_the_persons_own(client, staff):
     first, second = staff("tech-fr", "technologist"), staff("tech-other", "technologist")
     client.force_login(first)

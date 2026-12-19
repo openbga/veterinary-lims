@@ -339,6 +339,21 @@ msgstr "مدد"
 msgid "Page documentation"
 msgstr "صفحے کی دستاویزات"
 
+msgid "Documentation panel width"
+msgstr "دستاویزات کے پینل کی چوڑائی"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s پکسل"
+
+msgid "Close documentation"
+msgstr "دستاویزات بند کریں"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "سائز بدلنے کے لیے بائیں اور دائیں تیر کی کلیدیں استعمال کریں۔ Shift سے چوڑائی تیزی سے بدلتی ہے۔ Home کم سے کم چوڑائی اور End زیادہ سے زیادہ چوڑائی مقرر کرتا ہے۔ Escape دستاویزات بند کرتا ہے۔"
+
 msgid "Find a client organization"
 msgstr "کلائنٹ تنظیم تلاش کریں"
 
