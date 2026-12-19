@@ -31,9 +31,11 @@ from turnaround.forms import DEADLINE_CHOICES
 
 from . import findings, narrative_forms, susceptibility
 from .case_models import NecropsyCase
+from .intervals import is_far_outside
 from .models import PERSON_NOTE, TEXT_MAX
 from .permissions import can_enter
 from .services import CALCULATED, UNKNOWN_LINE, Line, ShownClaim, closure, comment_text
+from .values import read_number
 
 NOT_DONE_HELP = f"Fill in only when the line was not done, instead of a value. {PERSON_NOTE}"
 REASON_HELP = (
@@ -121,6 +123,12 @@ def places_help(unit_symbol, places):
     return f"{unit_symbol}, {reported}" if unit_symbol else reported
 
 
+def far_text(far):
+    """The far values an entry page asks to confirm, as it posts them back: each line's component
+    id and value as typed (EntryForm.far_lines)."""
+    return " ".join(f"{component.component_id}={text}" for component, text in far)
+
+
 class EntryForm(StyledForm, forms.Form):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     shown = forms.CharField(widget=forms.HiddenInput, required=False)
@@ -130,6 +138,12 @@ class EntryForm(StyledForm, forms.Form):
         max_length=TEXT_MAX,
         widget=forms.Textarea(attrs={"rows": 2}),
         help_text=REASON_HELP,
+    )
+    far_shown = forms.CharField(widget=forms.HiddenInput, required=False)
+    confirm_far = forms.BooleanField(
+        label="These values are correct as typed",
+        required=False,
+        help_text="Check each value against the instrument or the request before you save.",
     )
     kept_revision = "expected_revision"
 
@@ -408,6 +422,46 @@ class EntryForm(StyledForm, forms.Form):
             "lines": lines,
             "shown": parse_claim(data.get("shown")),
         }
+
+    def far_lines(self, intervals):
+        """The (component, value as typed) of the numeric lines whose number lies far outside the
+        interval a save would judge it against (`intervals`: results.intervals.entry_intervals;
+        results.intervals.is_far_outside). Call after is_valid. A line not done, a value that does
+        not read as a number (the save says why) and a value unchanged from the one saved are
+        left out: a saved value is confirmed once."""
+        far = []
+        for line in self.lines:
+            component = line.component
+            interval = intervals.get(component.component_id)
+            if interval is None:
+                continue
+            name = f"line-{component.component_id}"
+            if self.cleaned_data.get(f"{name}-not-done"):
+                continue
+            qualifier = self.cleaned_data.get(f"{name}-qualifier") or ""
+            text = f"{qualifier}{(self.cleaned_data.get(name) or '').strip()}"
+            saved = line.result
+            if not text or (
+                saved is not None
+                and not saved.not_done_reason
+                and saved.value_text.replace(" ", "") == text.replace(" ", "")
+            ):
+                continue
+            try:
+                reading = read_number(text, decimals=component.decimals or 0)
+            except ValidationError:
+                continue
+            if is_far_outside(reading, interval, component.unit_id):
+                far.append((component, text))
+        return far
+
+    def far_confirmed(self, far):
+        """Whether the tick confirms exactly the far values `far` (far_lines): the page posts the
+        values it asked about (`far_shown`, far_text), so a tick given for other values, or kept
+        on a page drawn again after another refusal, confirms nothing new."""
+        return bool(self.cleaned_data.get("confirm_far")) and (
+            self.cleaned_data.get("far_shown") or ""
+        ) == far_text(far)
 
     def values(self):
         return {

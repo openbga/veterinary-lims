@@ -11,9 +11,9 @@
       "title": "Enter a number or a reported titre",
       "steps": [
         "For a repeat submission, check [[Earlier results]] if shown. Select a source report number to read that version.",
-        "Type a number in the line's field, in the unit shown beside it. For a value beyond what is measured, choose < or > in [[Qualifier]] first.",
+        "Type a number in the unit shown beside it, choosing < or > in [[Qualifier]] first for a value beyond what is measured. Check the [[Reference interval]] and the flag as typed under it.",
         "For a titre, type a dilution from the series shown under the field. If the report has < or > before the dilution, include it in the same field.",
-        "Select [[Save results]]. Check any saved dilution and interpretation, and any calculated lines that use the numbers you entered."
+        "Select [[Save results]]. For a value far outside its interval, tick [[These values are correct as typed]] and save again, or change it. Check saved dilutions, interpretations and calculated lines."
       ]
     },
     {
@@ -72,6 +72,14 @@
         {
           "label": "Value of a numeric line",
           "description": "Digits 0 to 9, an optional minus sign and a point; a zero before the point; at most 12 digits before it and at most the line's decimal places after it; 40 characters in all. Entry never rounds: a value with more places is refused. A minus sign on zero is kept as typed and read as 0."
+        },
+        {
+          "label": "Reference interval",
+          "description": "Numeric lines: the interval the laboratory keeps for this species and the animal's sex, age on the collection day and breed, as a save would find it now, or No interval in words. The flag shown while typing (Low, Within the interval or High, with an arrow or tick beside the words) is a preview of the value as typed: the flag and interval saved are worked out again when you save and are the ones kept. An interval in another unit is not compared. Pools have no individual interval."
+        },
+        {
+          "label": "These values are correct as typed",
+          "description": "Shown when a value lies far outside its interval: beyond the laboratory's critical limit, or where none is set, below half the low limit or above twice the high limit (a limit at or below zero gives none on that side). Nothing is saved until you tick it or change the value. The tick covers only the values listed; a saved value is not asked about again."
         },
         {
           "label": "Value of a titre line",

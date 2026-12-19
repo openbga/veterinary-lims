@@ -22,6 +22,7 @@ and subject never change once saved.
 from typing import NamedTuple
 
 from animals.vocabulary import age_at
+from catalog.models import ResultKind
 from catalog.selectors import interval_for
 
 from .models import Flag, Judgement
@@ -125,3 +126,44 @@ def judge(reading, *, component_id, unit_id, subject, collected_on):
         high=interval.critical_high,
     )
     return Judged(collected_on, age_days, Judgement.JUDGED, interval, flag, critical)
+
+
+# Far outside: the values result entry asks the person to confirm before they are saved. A preview
+# only (results.views.enter): the saved flag and interval are still decided by judge() on save.
+
+
+def far_limits(interval):
+    """The limits beyond which a number lies far outside `interval` (a catalog
+    ReferenceInterval), as (low, high), either None: on each side the interval's critical limit
+    where the laboratory set one; otherwise half its low limit and twice its high limit. A limit at
+    or below zero gives no far limit on that side."""
+    low, high = interval.critical_low, interval.critical_high
+    if low is None and interval.low is not None and interval.low > 0:
+        low = interval.low / 2
+    if high is None and interval.high is not None and interval.high > 0:
+        high = interval.high * 2
+    return low, high
+
+
+def is_far_outside(reading, interval, unit_id):
+    """Whether `reading` (results.values.Reading) of a line whose number is in `unit_id` lies far
+    outside `interval` (None: no interval, never far), by what the value says for certain, as its
+    flag is (results.values.flag). A number in another unit than the interval is not compared."""
+    if interval is None or interval.unit_id != unit_id:
+        return False
+    low, high = far_limits(interval)
+    return flag_of(reading.number, reading.qualifier, low=low, high=high) != Flag.NONE
+
+
+def entry_intervals(order, lines):
+    """Each numeric line's interval as a save of `order` would find it now: component id to the
+    catalog ReferenceInterval, or None when none matches. Calculated lines are left out, and a
+    pool has none (its result carries no individual interval)."""
+    if order.specimen.subject.is_pool:
+        return {}
+    inputs = order_judgement_inputs(order)
+    return {
+        line.component.component_id: interval_for_line(line.component.component_id, inputs)
+        for line in lines
+        if line.component.kind == ResultKind.NUMERIC and not line.component.calculation
+    }

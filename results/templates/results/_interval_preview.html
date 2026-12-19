@@ -1,0 +1,17 @@
+{% comment %}
+A numeric line's reference interval on the entry form (results.views._interval_preview, as
+`preview`): the limits a save would judge the number against now and whom they are for, or that
+none matches, in words. When the units agree, static/js/interval-preview.js fills the flag line
+with the flag of the number as typed (it becomes a polite live region once filled), and the line
+below it says this is a preview: the saved flag is worked out again
+when the results are saved and is the one kept.
+{% endcomment %}
+<div class="vr-interval-preview small mb-2"{% if preview.compare %} data-vr-interval{% for key, value in preview.compare.items %}{% if value %} data-{{ key }}="{{ value }}"{% endif %}{% endfor %}{% endif %}>
+  {% if preview.limits %}
+  <p class="vr-muted mb-0">Reference interval {{ preview.limits }}, for {{ preview.match }}.{% if preview.other_unit %} It is in another unit, so the value is saved without a flag.{% endif %}</p>
+  {% else %}
+  <p class="vr-muted mb-0">No interval: {{ preview.note }} The value is saved without a flag.</p>
+  {% endif %}
+  {% if preview.compare %}<p class="mb-0" data-vr-interval-flag></p>
+  <p class="vr-muted mb-0">The flag shown while you type is a preview; it is worked out again when you save.</p>{% endif %}
+</div>
