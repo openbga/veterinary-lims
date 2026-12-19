@@ -52,3 +52,54 @@ def test_choose_arabic_then_english_again(page: Page, demo, view):
     page.get_by_role("button", name="حفظ", exact=True).click()
     expect(page.get_by_text("Language saved.")).to_be_visible()
     assert root(page, "lang") == "en" and root(page, "dir") == "ltr"
+
+
+WIDE_GRID = """
+() => {
+  const wrap = document.createElement("div");
+  wrap.className = "vr-table-wrap";
+  wrap.style.maxWidth = "320px";
+  wrap.style.overflowX = "auto";
+  const table = document.createElement("table");
+  table.className = "vr-table";
+  const row = table.createTBody().insertRow();
+  const head = document.createElement("th");
+  head.scope = "row";
+  head.textContent = "AN-000123 sample";
+  row.append(head);
+  for (let i = 0; i < 8; i++) {
+    const input = document.createElement("input");
+    input.className = "form-control";
+    input.setAttribute("aria-label", "v" + i);
+    input.style.minWidth = "9rem";
+    row.insertCell().append(input);
+  }
+  wrap.append(table);
+  document.querySelector("#main").prepend(wrap);
+}
+"""
+
+COVERED = """
+() => {
+  const field = document.activeElement.getBoundingClientRect();
+  const frozen = document.querySelector('.vr-table-wrap th[scope="row"]').getBoundingClientRect();
+  return Math.max(0, Math.min(field.right, frozen.right) - Math.max(field.left, frozen.left));
+}
+"""
+
+
+def test_a_focused_field_stays_clear_of_the_frozen_column_right_to_left(page: Page, demo):
+    """Tabbing along a grid wider than its card keeps each field beside the row's identifier,
+    which sits at the right-hand edge in Arabic (static/js/app.js, focusin)."""
+    sign_in(page, STAFF, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.evaluate(WIDE_GRID)
+    page.get_by_role("textbox", name="v0").focus()
+    for index in range(1, 8):
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("textbox", name=f"v{index}")).to_be_focused()
+        assert page.evaluate(COVERED) == 0, f"field v{index} is under the frozen column"
+    assert page.evaluate("document.querySelector('.vr-table-wrap').scrollLeft") < 0
