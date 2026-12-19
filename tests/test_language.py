@@ -65,6 +65,7 @@ def test_a_chosen_language_translates_the_frame_and_mirrors_right_to_left(client
     page = client.get(reverse("dashboard"))
     assert html_tag(page) == '<html lang="ar" dir="rtl" data-bs-theme="light">'
     assert page["Content-Language"] == "ar"
+    assert "Content-Language" not in client.get(reverse("health"))
     body = page.content.decode()
     assert re.search(r"bootstrap\.rtl\.min\.(\w+\.)?css", body)
     for text in ("Client organizations", "Skip to main content", "Sign out", "Language"):
@@ -211,7 +212,8 @@ def test_translations_keep_placeholders_and_markup_and_fit_in_attributes(code):
             continue
         msgid = key[0] if isinstance(key, tuple) else key
         text = re.sub(r"<[^>]+>", "", value)  # the markup is the msgid's own, checked below
-        assert '"' not in text, f"{code}: {msgid!r} has a double quote"
+        # Literal translations are drawn unescaped, some inside attributes.
+        assert not re.search(r'["<>]|&(?!\w+;)', text), f"{code}: {msgid!r} has markup characters"
         assert sorted(re.findall(r"%\(\w+\)s", value)) == sorted(
             set(re.findall(r"%\(\w+\)s", msgid))
         ) or (isinstance(key, tuple) and not re.findall(r"%\(\w+\)s", value)), (
@@ -227,10 +229,25 @@ def test_the_catalogues_are_sent_to_the_image():
     assert "!locale/*/LC_MESSAGES/django.mo" in rules
 
 
+def top_level_words(value):
+    """The space-separated words of a CSS value, keeping a function's arguments in its word."""
+    words, depth, word = [], 0, ""
+    for char in value.strip():
+        depth += {"(": 1, ")": -1}.get(char, 0)
+        if char.isspace() and depth == 0:
+            words, word = words + [word] if word else words, ""
+        else:
+            word += char
+    return words + [word] if word else words
+
+
 def test_the_stylesheet_mirrors_right_to_left():
     """app.css places things by the start and end of the line, never by left or right, so the
-    right-to-left build of the page mirrors it (docs/ui-standards.md section 9)."""
+    right-to-left build of the page mirrors it (docs/ui-standards.md section 9). Background
+    positions have no logical keywords: each edge drawn with one is restated in the right-to-left
+    block at the end of the file."""
     css = re.sub(r"/\*.*?\*/", "", (ROOT / "static/css/app.css").read_text(), flags=re.S)
+    layout, _, rtl = css.partition('[dir="rtl"]')
     physical = re.compile(
         r"^\s*(?:(?:margin|padding|border)-(?:left|right)(?:-\w+)?"
         r"|border-(?:top|bottom)-(?:left|right)-radius|left|right"
@@ -238,7 +255,15 @@ def test_the_stylesheet_mirrors_right_to_left():
         re.M,
     )
     found = [line.strip() for line in physical.findall(css)]
+    found += re.findall(r"to (?:left|right)\b", css)
+    for prop, values in re.findall(r"^\s*(padding|margin|inset)\s*:\s*([^;]+);", css, re.M):
+        parts = top_level_words(values.replace("!important", ""))
+        if len(parts) == 4 and parts[1] != parts[3]:
+            found.append(f"{prop}: {values}")
     assert not found, f"Use logical properties (inline-start, inline-end): {found}"
+    edges = re.findall(r"background-position:\s*(left|right)\b", layout)
+    assert edges and set(edges) == {"left"}
+    assert rtl.count("background-position: right top") >= 1, "restate each edge right to left"
 
 
 @pytest.mark.django_db

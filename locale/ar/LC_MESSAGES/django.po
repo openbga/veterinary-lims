@@ -365,6 +365,9 @@ msgstr[3] "تحقق من الحقول المميزة أدناه."
 msgstr[4] "تحقق من الحقول المميزة أدناه."
 msgstr[5] "تحقق من الحقول المميزة أدناه."
 
+msgid "Check the rows below."
+msgstr "تحقق من الصفوف أدناه."
+
 msgid "Type the passwords again."
 msgstr "أعد كتابة كلمتي المرور."
 

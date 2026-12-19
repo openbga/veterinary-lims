@@ -1,4 +1,4 @@
-{% load static ui preferences whats_new i18n %}<!doctype html>
+{% load static ui preferences whats_new i18n interface_language %}<!doctype html>
 {% comment %}
 Application document and staff shell. Block contract (docs/ui-standards.md section 4):
   title          <title>; defaults to "{{ page_title }} · OpenBGA Veterinary LIMS"
@@ -18,6 +18,8 @@ Application document and staff shell. Block contract (docs/ui-standards.md secti
                  phones the .btn-primary moves into the thumb bar at the bottom of the screen
   thumbbar       the phone-only bottom bar (menu, Find); the portal empties it
   content        page body; section tabs ({% section_tabs %}) come first when the page has them
+  main_lang      the lang attribute of <main>: lang="en" while another language is active, since
+                 page content is not translated yet; a translated page empties it
   record_foot    record pages: {% record_foot identifier=... %}; it
                  also marks the page as a record, which numbers its panel headings
   extra_js       extra <script> tags at the end of <body>
@@ -115,7 +117,7 @@ core/templatetags/navigation.py. Error pages (400/403/404) keep this shell for s
       </div>
     </nav>
     {% endif %}{% endblock sidenav %}
-    <main class="vr-main" id="main" tabindex="-1"{% block form_surface_attributes %}{% if form_surface %} data-vr-form-page data-vr-form-url="{{ request.get_full_path }}" data-vr-form-size="{{ form_surface.size }}"{% endif %}{% endblock %}>
+    <main class="vr-main" id="main" tabindex="-1"{% block main_lang %}{% content_lang %}{% endblock %}{% block form_surface_attributes %}{% if form_surface %} data-vr-form-page data-vr-form-url="{{ request.get_full_path }}" data-vr-form-size="{{ form_surface.size }}"{% endif %}{% endblock %}>
       {% block page_header %}
       <div class="vr-page-header {% block page_header_class %}{% endblock %}">
         {% block breadcrumbs %}{% endblock %}

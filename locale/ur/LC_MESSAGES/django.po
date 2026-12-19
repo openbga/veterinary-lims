@@ -356,6 +356,9 @@ msgid_plural "Check the highlighted fields below."
 msgstr[0] "نیچے نمایاں کیے گئے فیلڈ کو دیکھیں۔"
 msgstr[1] "نیچے نمایاں کیے گئے فیلڈز کو دیکھیں۔"
 
+msgid "Check the rows below."
+msgstr "نیچے دی گئی قطاریں جانچیں۔"
+
 msgid "Type the passwords again."
 msgstr "پاس ورڈ دوبارہ درج کریں۔"
 

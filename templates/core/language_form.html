@@ -7,6 +7,7 @@ settings.LANGUAGES, each named in its own language. Context: page_title, form
 (core.language_views.LanguageForm), cancel_url (the dashboard, or the portal's home for a client
 account). Saving returns there, in the new language.
 {% endcomment %}
+{% block main_lang %}{% endblock %}
 {% block page_intro %}<p class="vr-page-intro">{% translate "Choose the language of your own menus and pages. Other people keep theirs." %}</p>{% endblock %}
 {% block content %}
 {% translate "Save" as save_label %}

@@ -190,6 +190,7 @@
   --vr-shadow-scroll-top: 0 6px 14px -8px rgba(38, 31, 27, 0.22);
   --vr-shadow-scroll-bottom: 0 -6px 14px -8px rgba(38, 31, 27, 0.22);
   --vr-shadow-scroll-side: 6px 0 14px -8px rgba(38, 31, 27, 0.22);
+  --vr-shadow-scroll-side-rtl: -6px 0 14px -8px rgba(38, 31, 27, 0.22); /* right to left */
   --vr-backdrop: rgba(38, 31, 27, 0.5);
 
   /* Help drawer (static/css/documentation.css): its surface, a soft left shadow instead of a border,
@@ -315,6 +316,7 @@
   --vr-shadow-scroll-top: 0 6px 14px -8px rgba(0, 0, 0, 0.55);
   --vr-shadow-scroll-bottom: 0 -6px 14px -8px rgba(0, 0, 0, 0.55);
   --vr-shadow-scroll-side: 6px 0 14px -8px rgba(0, 0, 0, 0.55);
+  --vr-shadow-scroll-side-rtl: -6px 0 14px -8px rgba(0, 0, 0, 0.55);
   --vr-backdrop: rgba(9, 7, 6, 0.6);
 
   --vr-help-bg: #28211d;
@@ -1741,7 +1743,8 @@ html:hover::-webkit-scrollbar-thumb,
   top: 0;
   z-index: var(--vr-z-topbar);
   min-height: var(--vr-topbar-height);
-  padding: 0 var(--vr-space-4) 0 var(--vr-space-5);
+  padding-block: 0;
+  padding-inline: var(--vr-space-5) var(--vr-space-4);
   display: flex;
   align-items: center;
   gap: var(--vr-space-4);
@@ -2031,7 +2034,8 @@ html:hover::-webkit-scrollbar-thumb,
 
 .vr-sidenav .offcanvas-body {
   display: block;
-  padding: var(--vr-space-2) var(--vr-space-1) var(--vr-space-8) var(--vr-space-3);
+  padding-block: var(--vr-space-2) var(--vr-space-8);
+  padding-inline: var(--vr-space-3) var(--vr-space-1);
 }
 
 .vr-nav-list + .vr-nav-section,
@@ -3247,7 +3251,8 @@ a.vr-navlink[aria-current="page"]:hover {
   display: inline-flex;
   align-items: center;
   gap: var(--vr-space-1);
-  padding: var(--vr-space-0-5) var(--vr-space-0-5) var(--vr-space-0-5) var(--vr-space-2-5);
+  padding-block: var(--vr-space-0-5);
+  padding-inline: var(--vr-space-2-5) var(--vr-space-0-5);
   border-radius: var(--vr-radius-pill);
   background: var(--vr-selection);
   color: var(--vr-text);
@@ -3342,7 +3347,8 @@ a.vr-navlink[aria-current="page"]:hover {
   display: flex;
   align-items: center;
   gap: var(--vr-space-2);
-  padding: var(--vr-space-1-5) var(--vr-space-2) var(--vr-space-1-5) var(--vr-space-3);
+  padding-block: var(--vr-space-1-5);
+  padding-inline: var(--vr-space-3) var(--vr-space-2);
   border-radius: var(--vr-radius-lg);
   background: var(--vr-surface-2);
 }
@@ -4446,7 +4452,8 @@ html:has(> body.vr-entrance-page) {
 .ts-wrapper.form-control .ts-control {
   min-height: calc(var(--vr-control-height) - 2 * var(--vr-border-width));
   gap: var(--vr-space-1);
-  padding: var(--vr-space-1) var(--vr-space-8) var(--vr-space-1) var(--vr-space-3);
+  padding-block: var(--vr-space-1);
+  padding-inline: var(--vr-space-3) var(--vr-space-8);
   background: transparent;
   color: var(--vr-text);
   border: 0;
@@ -4607,7 +4614,8 @@ html:has(> body.vr-entrance-page) {
   align-items: center;
   gap: var(--vr-space-1);
   margin: 0;
-  padding: var(--vr-space-0-5) var(--vr-space-1) var(--vr-space-0-5) var(--vr-space-2-5);
+  padding-block: var(--vr-space-0-5);
+  padding-inline: var(--vr-space-2-5) var(--vr-space-1);
   background: var(--vr-selection);
   color: var(--vr-text);
   border: 0;
@@ -4767,7 +4775,8 @@ html:has(> body.vr-entrance-page) {
 .plugin-dropdown_input .dropdown-input {
   height: var(--vr-control-height-sm);
   min-height: 0;
-  padding: 0 var(--vr-space-2) 0 var(--vr-space-8);
+  padding-block: 0;
+  padding-inline: var(--vr-space-8) var(--vr-space-2);
 }
 
 .ts-dropdown .vr-ts-meta {
@@ -5458,7 +5467,8 @@ details.card:not([open]) > summary.card-header {
   flex-wrap: wrap;
   gap: 0 var(--vr-space-2);
   margin: 0;
-  padding: 0 var(--vr-space-3) var(--vr-space-1) calc(var(--vr-space-3) + var(--vr-space-8) + var(--vr-space-2-5));
+  padding-block: 0 var(--vr-space-1);
+  padding-inline: calc(var(--vr-space-3) + var(--vr-space-8) + var(--vr-space-2-5)) var(--vr-space-3);
   list-style: none;
 }
 
@@ -5540,7 +5550,8 @@ details.card:not([open]) > summary.card-header {
     "status status";
   align-content: start;
   row-gap: var(--vr-space-1-5);
-  padding: var(--vr-space-3) var(--vr-space-3) var(--vr-space-2) var(--vr-space-4);
+  padding-block: var(--vr-space-3) var(--vr-space-2);
+  padding-inline: var(--vr-space-4) var(--vr-space-3);
   border-radius: 0;
   background: transparent;
 }
@@ -5582,7 +5593,8 @@ details.card:not([open]) > summary.card-header {
 }
 
 .vr-figure-tiles .vr-figure-parts {
-  padding: 0 var(--vr-space-3) var(--vr-space-1) var(--vr-space-4);
+  padding-block: 0 var(--vr-space-1);
+  padding-inline: var(--vr-space-4) var(--vr-space-3);
 }
 
 /* The section table (section 12): one row per section with work, its name and open orders as
@@ -5640,7 +5652,8 @@ details.card:not([open]) > summary.card-header {
 
   .vr-figure-table .vr-figure-parts {
     justify-content: end;
-    padding: 0 var(--vr-space-3) 0 0;
+    padding-block: 0;
+    padding-inline: 0 var(--vr-space-3);
   }
 }
 
@@ -6952,4 +6965,28 @@ a.vr-entry-file-name {
 /* A closed disclosure's chevron points toward the end of the line. */
 [dir="rtl"] details:not([open]) > summary::before {
   transform: rotate(90deg);
+}
+
+/* Edges drawn as a background or a shadow sit at the start of the line too: the urgency edge, the
+   frozen identifier column's fill and scroll shadow, and a figure tile's tone edge. */
+[dir="rtl"] .vr-table > tbody > tr[data-vr-urgency] > :first-child,
+[dir="rtl"] .vr-table-card table.table.dataTable.vr-table > tbody > tr[data-vr-urgency] > :first-child,
+[dir="rtl"] table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] {
+  background-position: right top;
+}
+
+[dir="rtl"] {
+  --vr-shadow-scroll-side: var(--vr-shadow-scroll-side-rtl);
+}
+
+[dir="rtl"] .vr-table-wrap.is-scrolled-x .vr-table > tbody > tr > th[scope="row"]:first-child:not(.vr-wrap) {
+  box-shadow: var(--vr-space-3) 0 0 var(--vr-row-fill), var(--vr-shadow-scroll-side);
+}
+
+[dir="rtl"] .vr-table-wrap.is-scrolled-x .vr-table:not(:has(> tbody > tr > th.vr-wrap:first-child)) > thead > tr > th:first-child {
+  box-shadow: var(--vr-space-3) 0 0 var(--vr-th-bg), var(--vr-shadow-scroll-side);
+}
+
+[dir="rtl"] .vr-figure-tiles > .vr-figure {
+  box-shadow: inset calc(-1 * var(--vr-space-1)) 0 0 var(--vr-figure-edge);
 }

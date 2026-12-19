@@ -1298,8 +1298,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   to any workstation, and other people keep theirs. The application stays in English until you
   choose.
 
-  So far the top bar, the navigation menu, the account and theme menus and the shared parts of forms
-  are translated; the rest of each page, and every record, stay in English. In Arabic and Urdu the
+  So far the top bar, the navigation menu, the account and theme menus, the shared parts of forms,
+  standard field error messages and the account pages are translated; the rest of each page, and every record, stay in English. In Arabic and Urdu the
   page mirrors right to left, with the navigation menu on the right. Numbers keep their decimal point
   and dates their order in every language.
 

@@ -74,7 +74,7 @@ class LanguageMiddleware:
     After authentication, which tells whose choice it is. The language is active while the
     view and the layers inside this one run, and English is put back once the answer is ready,
     so nothing that runs later in the same thread (an outer layer, the next request) inherits
-    it. The answer names its language in Content-Language.
+    it. A page names its language in Content-Language.
     """
 
     def __init__(self, get_response):
@@ -88,5 +88,7 @@ class LanguageMiddleware:
             response = self.get_response(request)
         finally:
             translation.deactivate()
-        response.headers.setdefault("Content-Language", code)
+        # Pages only: a file, a download or JSON is the same whoever asked for it.
+        if response.get("Content-Type", "").startswith("text/html"):
+            response.headers.setdefault("Content-Language", code)
         return response

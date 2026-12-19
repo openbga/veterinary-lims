@@ -359,6 +359,9 @@ msgstr[0] "Revise el campo resaltado a continuación."
 msgstr[1] "Revise los campos resaltados a continuación."
 msgstr[2] "Revise los campos resaltados a continuación."
 
+msgid "Check the rows below."
+msgstr "Revise las filas de abajo."
+
 msgid "Type the passwords again."
 msgstr "Escriba las contraseñas de nuevo."
 

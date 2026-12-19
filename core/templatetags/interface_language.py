@@ -1,0 +1,34 @@
+"""Which language each part of a page is in, for screen readers (core.language).
+
+While a person's language is not English, the frame is translated but most of a page's content is
+not yet: the content says it is English, and each translated part inside it says it is in the
+person's language. In English both say nothing, and the page's own lang attribute covers them.
+
+  {% load interface_language %}
+  <main{% content_lang %}>                 lang="en" while another language is active
+  <p class="vr-form-note"{% frame_lang %}>   lang="<code>" of the active language, if not English
+"""
+
+from django import template
+from django.utils import translation
+from django.utils.html import format_html
+
+register = template.Library()
+
+
+def _active():
+    code = translation.get_language() or "en"
+    return None if code.split("-")[0] == "en" else code
+
+
+@register.simple_tag
+def content_lang():
+    """` lang="en"` on content that is not translated yet, while another language is active."""
+    return format_html(' lang="{}"', "en") if _active() else ""
+
+
+@register.simple_tag
+def frame_lang():
+    """` lang="<code>"` on a translated part inside English content, while it is not English."""
+    code = _active()
+    return format_html(' lang="{}"', code) if code else ""

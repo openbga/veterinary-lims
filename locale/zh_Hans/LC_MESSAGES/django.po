@@ -354,6 +354,9 @@ msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."
 msgstr[0] "请检查下方突出显示的字段。"
 
+msgid "Check the rows below."
+msgstr "请检查下方的行。"
+
 msgid "Type the passwords again."
 msgstr "请重新输入密码。"
 

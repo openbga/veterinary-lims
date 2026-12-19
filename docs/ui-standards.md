@@ -411,8 +411,11 @@ Text of the frame (top bar, navigation, account and theme menus, shared form par
 translation and kept in every catalogue under `locale/` ([architecture](architecture.md#interface-language)).
 A translated string must keep its placeholders and markup and carry no ASCII double quote: it may
 land in an attribute. Layout never assumes left to right: `app.css` uses logical properties
-(`margin-inline-start`, `inset-inline-end`, `text-align: start`), never `left` or `right`, and an
-icon that points along the line is listed in the right-to-left block at the end of `app.css`.
+(`margin-inline-start`, `inset-inline-end`, `text-align: start`) instead of `left` and `right`. A
+background position, a shadow's offset or an icon that points along the line has no logical form:
+restate it in the right-to-left block at the end of `app.css`. While a language other than English
+is active, `<main>` says its content is English (`{% content_lang %}`) and each translated part in
+it says it is not (`{% frame_lang %}`).
 
 Sentence case everywhere. A title, its breadcrumb, its sidebar item and the button that opens
 it use the same words. Staff and portal pages use the same term for the same thing unless the

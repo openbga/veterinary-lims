@@ -354,6 +354,9 @@ msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."
 msgstr[0] "Periksa kolom yang disorot di bawah ini."
 
+msgid "Check the rows below."
+msgstr "Periksa baris di bawah."
+
 msgid "Type the passwords again."
 msgstr "Ketik ulang kata sandi."
 

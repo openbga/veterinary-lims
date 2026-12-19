@@ -1,4 +1,4 @@
-{% load i18n %}{% comment %}
+{% load i18n interface_language %}{% comment %}
 A form's action row (docs/ui-standards.md section 7, rule 5): destructive action first, then
 Cancel (btn-link), then the one primary button last. {% form_page %} renders it; a form built by
 hand (an action form inside a record page's panel) includes it at the end of the form.
@@ -21,8 +21,8 @@ same parameters and renders this row with its body as extra:
   {% form_actions cancel_url=batch_url submit_label=label %}<a class="btn btn-link" href="...">Start over</a>{% endform_actions %}
 {% endcomment %}
 <div class="vr-form-actions">
-  {% if destructive and not no_submit %}<button class="btn btn-outline-danger vr-form-actions-start" type="submit">{% if submit_label %}{{ submit_label }}{% else %}{% translate "Save changes" %}{% endif %}</button>{% endif %}
-  {% if cancel_url %}<a class="btn btn-link" href="{{ cancel_url }}">{% translate "Cancel" %}</a>{% endif %}
-  {% if not destructive and not no_submit %}<button class="btn {% if secondary %}btn-outline-secondary{% else %}btn-primary{% endif %}{% if extra %} order-last{% endif %}" type="submit">{% if submit_label %}{{ submit_label }}{% else %}{% translate "Save changes" %}{% endif %}</button>{% endif %}
+  {% if destructive and not no_submit %}<button class="btn btn-outline-danger vr-form-actions-start" type="submit"{% if not submit_label %}{% frame_lang %}{% endif %}>{% if submit_label %}{{ submit_label }}{% else %}{% translate "Save changes" %}{% endif %}</button>{% endif %}
+  {% if cancel_url %}<a class="btn btn-link" href="{{ cancel_url }}"{% frame_lang %}>{% translate "Cancel" %}</a>{% endif %}
+  {% if not destructive and not no_submit %}<button class="btn {% if secondary %}btn-outline-secondary{% else %}btn-primary{% endif %}{% if extra %} order-last{% endif %}" type="submit"{% if not submit_label %}{% frame_lang %}{% endif %}>{% if submit_label %}{{ submit_label }}{% else %}{% translate "Save changes" %}{% endif %}</button>{% endif %}
   {% if extra %}{{ extra }}{% endif %}
 </div>
