@@ -143,3 +143,21 @@ def test_a_calendar_opens_at_the_start_of_its_field_right_to_left(page: Page, de
     assert calendar_box["width"] < field_box["width"]
     field_end = field_box["x"] + field_box["width"]
     assert abs(calendar_box["x"] + calendar_box["width"] - field_end) <= 2
+
+
+def test_cancel_closes_the_form_dialog_in_another_language(page: Page, demo):
+    """The dialog knows a form's Cancel by its mark, not by its English text."""
+    sign_in(page, "demo_admin", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/lab/profile/")
+    page.get_by_role("link", name="Add certificate", exact=True).first.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog.locator('#vr-form-content[aria-busy="false"]')).to_be_visible()
+    page.evaluate("window.vrStayed = true")  # gone if Cancel loads a page instead
+    dialog.locator("a[data-vr-form-cancel]").click()
+    expect(dialog).to_be_hidden()
+    expect(page).to_have_url(re.compile(r"/lab/profile/$"))
+    assert page.evaluate("window.vrStayed") is True

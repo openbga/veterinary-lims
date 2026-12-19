@@ -6998,6 +6998,9 @@ details:not([open]) > summary:dir(rtl)::before {
   text-align: start;
 }
 
-[dir="rtl"] table.dataTable :is(thead, tbody, tfoot) > tr > :is(th, td):is(.dt-type-numeric, .dt-type-date) {
-  text-align: end;
+@media (min-width: 576px) {
+  /* On a phone a list row is a card whose values all start at the line's start (above). */
+  [dir="rtl"] table.dataTable :is(thead, tbody, tfoot) > tr > :is(th, td):is(.dt-type-numeric, .dt-type-date) {
+    text-align: end;
+  }
 }

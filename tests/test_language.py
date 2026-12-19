@@ -261,10 +261,20 @@ def test_the_catalogues_hold_every_message_marked_in_the_source(tmp_path, monkey
     monkeypatch.setattr(makemessages.Command, "find_files", into_the_copy)
     monkeypatch.chdir(ROOT)
     before = {path: path.read_bytes() for path in (ROOT / "locale").rglob("*.po")}
-    call_command(
-        "makemessages", all=True, no_location=True, ignore_patterns=NOT_EXTRACTED, verbosity=0
-    )
-    assert before == {path: path.read_bytes() for path in (ROOT / "locale").rglob("*.po")}
+    try:
+        call_command(
+            "makemessages",
+            all=True,
+            no_location=True,
+            no_wrap=True,
+            ignore_patterns=NOT_EXTRACTED,
+            verbosity=0,
+        )
+    finally:
+        after = {path: path.read_bytes() for path in (ROOT / "locale").rglob("*.po")}
+        for path, content in before.items():
+            path.write_bytes(content)
+    assert before == after, "the extraction must write only into the copy"
     for code in CHOSEN:
         extracted = copy / translation.to_locale(code) / "LC_MESSAGES" / "django.po"
         fresh = {key: value for key, value in read_po(extracted).items() if key != ""}
@@ -414,3 +424,24 @@ def test_english_parts_of_a_translated_page_say_they_are_english(client, staff):
     password = client.get(reverse("account_change_password")).content.decode()
     assert re.search(r'<main [^>]*id="main"', password)
     assert not re.search(r'<main [^>]*lang="en"', password)
+
+
+@pytest.mark.django_db
+def test_the_session_warning_and_a_fetched_form_say_they_are_english(client, staff):
+    """Outside <main>, English text is marked English and the translated frame keeps its own
+    language; in English nothing is marked."""
+    user = staff("tech-fetch", "admin")
+    client.force_login(user)
+    english = client.get(reverse("dashboard")).content.decode()
+    assert not re.search(r'id="vr-(form-dialog|columns-dialog|session-warning)" lang=', english)
+    choose(client, "ar")
+    body = client.get(reverse("dashboard")).content.decode()
+    assert re.search(r'id="vr-session-warning" lang="en"', body)
+    dialog = body[body.index('id="vr-form-dialog"') :]
+    assert re.search(r"data-vr-documentation-toggle[^>]*lang=\"ar\"", dialog)
+    fetched = client.get(reverse("announcement-create"), headers={"X-VR-Form": "1"})
+    fragment = fetched.content.decode()
+    assert re.search(r'<section lang="en" data-vr-form-page', fragment)
+    # The dialog finds Cancel by this mark: its text is translated (static/js/form-dialog.js).
+    cancel = r'<a class="btn btn-link" href="[^"]+" data-vr-form-cancel lang="ar">'
+    assert re.search(cancel, fragment) and translated("ar", "Cancel") in fragment
