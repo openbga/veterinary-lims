@@ -52,6 +52,7 @@ INVOICES = ("billing", "0002_invoices")
 DELIVERIES = ("reports", "0006_report_recipients")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 HOLDS = ("holds", "0001_result_holds")
+RUN_HOLDS = ("holds", "0002_run_holds")
 ACCESSIONS_AMEND = ("accessions", "0052_amended_reports")
 REPORTS_INPUTS = ("reports", "0005_amendment_inputs")
 REPORTS_FINDINGS = ("reports", "0006_culture_findings")
@@ -355,6 +356,7 @@ def test_client_guard_refusal_from_tip_can_restore_the_already_unapplied_accessi
         REFERRALS,
         REPORTS_GROUP_COUNTS,
         HOLDS,
+        RUN_HOLDS,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -471,6 +473,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         REFERRALS,
         REPORTS_GROUP_COUNTS,
         HOLDS,
+        RUN_HOLDS,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,
@@ -524,6 +527,7 @@ def test_empty_database_reverses_both_apps_and_reinstates_the_schema(restore_sch
         REFERRALS,
         REPORTS_GROUP_COUNTS,
         HOLDS,
+        RUN_HOLDS,
         DELIVERIES,
         REPORTS_ADD_ON,
         ACCESSIONS_ADD_ON,

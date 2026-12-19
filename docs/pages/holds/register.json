@@ -5,7 +5,7 @@
   ],
   "title": "Holds",
   "purpose": "Find holds, check which are in force and place a new hold.",
-  "summary": "Check the orders or tests that need to wait for review and release. Open a hold to read the reason and see who recorded it.",
+  "summary": "Check the orders, tests or runs that need to wait for review and release. Open a hold to read the reason and see who recorded it.",
   "tasks": [
     {
       "title": "Find holds in force",
@@ -19,13 +19,14 @@
       "title": "Choose the scope of a new hold",
       "steps": [
         "Select [[New order hold]] for particular orders on one accession.",
-        "For every order of one catalog test, select [[New test hold]]."
+        "For every order of one catalog test, select [[New test hold]].",
+        "For the orders on one run, select [[New run hold]]."
       ]
     },
     {
       "title": "Trace earlier releases",
       "steps": [
-        "Open [[Affected reports]] to find earlier versions by test or release date and check the intended recipients."
+        "Open [[Affected reports]] to find earlier versions by test, run or release date and check the intended recipients."
       ]
     }
   ],
@@ -40,7 +41,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Enter up to 200 characters from a test code or name for a test hold, an accession number for an order hold, or an external reference. The search leaves out reasons."
+          "description": "Enter up to 200 characters from a test code or name for a test hold, an accession number for an order hold, a run number for a run hold, or an external reference. The search leaves out reasons."
         },
         {
           "label": "Status",
@@ -61,7 +62,7 @@
         },
         {
           "label": "Applies to",
-          "description": "A catalog test covers every revision and future orders. An accession shows how many orders were originally selected, including any later cancelled."
+          "description": "A catalog test covers every revision and future orders. An accession shows how many orders were originally selected, including any later cancelled. A run covers each order while it stays on the run."
         },
         {
           "label": "First day and Last day",

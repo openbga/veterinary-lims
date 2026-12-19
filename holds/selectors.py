@@ -9,6 +9,7 @@ from core.concurrency import one_reading
 from core.lists import ListQuery
 from reports.models import ReportedOrder, ReportedState, ReportVersion
 from reports.permissions import require_supervisor
+from runs.models import Position
 
 from . import rules
 from .forms import RegisterFilter, ReportFilter
@@ -19,7 +20,11 @@ IN_FORCE = {"state": "active"}
 
 def register_rows(user):
     require_supervisor(user)
-    return rules.with_day(Hold.objects.select_related("test", "accession", "lift")).annotate(
+    return with_state(Hold.objects.select_related("test", "accession", "run", "lift"))
+
+
+def with_state(rows):
+    return rules.with_day(rows).annotate(
         state=Case(
             When(lift__isnull=False, then=Value("lifted")),
             When(starts_on__gt=F("local_day"), then=Value("scheduled")),
@@ -33,7 +38,7 @@ REGISTER = ListQuery(
     rows=register_rows,
     roles=("supervisor",),
     form_class=RegisterFilter,
-    search_fields=("reference", "accession__number", "test__code", "test__name"),
+    search_fields=("reference", "accession__number", "test__code", "test__name", "run__number"),
     filter_fields={"state": "state"},
 )
 
@@ -45,10 +50,23 @@ def totals(user, today=None):
         return {"count": rows.count(), "parts": {"orders": rules.covered_orders(rows).count()}}
 
 
-def _reported(test=None):
+def _reported(test=None, run=None):
     rows = ReportedOrder.objects.filter(version_id=OuterRef("pk"), state=ReportedState.REVIEWED)
     if test:
         rows = rows.filter(order__test_id=test.pk)
+    if run:
+        # Reviewed while the order was on the run as it stands: an order taken off it has its
+        # results entered again, and a review before the order joined the run came from elsewhere.
+        rows = rows.filter(
+            Exists(
+                Position.objects.filter(
+                    run_id=run.pk,
+                    order_id=OuterRef("order_id"),
+                    removed_at__isnull=True,
+                    added_at__lte=OuterRef("review__reviewed_at"),
+                )
+            )
+        )
     return Exists(rows)
 
 
@@ -64,8 +82,10 @@ def report_rows(user):
 
 
 def _refine(versions, cleaned):
-    if test := cleaned.get("test"):
-        versions = versions.filter(_reported(test))
+    test, run = cleaned.get("test"), cleaned.get("run")
+    if test or run:
+        # Both name the same reviewed order.
+        versions = versions.filter(_reported(test, run))
     return within_days(
         versions, "released_at", cleaned.get("released_from"), cleaned.get("released_to")
     )

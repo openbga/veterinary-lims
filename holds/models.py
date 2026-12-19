@@ -1,4 +1,8 @@
-"""A hold has either a catalog test or a fixed selection of one accession's orders."""
+"""A hold has a catalog test, a fixed selection of one accession's orders or a run.
+
+A run hold covers each order while it stays on the run (runs.Position not removed). An accepted
+run no longer changes, so its orders stay covered for the whole hold.
+"""
 
 from django.conf import settings
 from django.db import models
@@ -15,6 +19,7 @@ class Hold(models.Model):
     accession = models.ForeignKey(
         "accessions.Accession", null=True, on_delete=models.PROTECT, related_name="+"
     )
+    run = models.ForeignKey("runs.Run", null=True, on_delete=models.PROTECT, related_name="+")
     order_count = models.PositiveIntegerField()
     starts_on = models.DateField()
     ends_on = models.DateField()
@@ -30,8 +35,11 @@ class Hold(models.Model):
         ordering = ("-pk",)
         constraints = [
             models.CheckConstraint(
-                condition=Q(test__isnull=False, accession__isnull=True, order_count=0)
-                | Q(test__isnull=True, accession__isnull=False, order_count__gt=0),
+                condition=Q(
+                    test__isnull=False, accession__isnull=True, run__isnull=True, order_count=0
+                )
+                | Q(test__isnull=True, accession__isnull=False, run__isnull=True, order_count__gt=0)
+                | Q(test__isnull=True, accession__isnull=True, run__isnull=False, order_count=0),
                 name="hold_one_scope",
             ),
             models.CheckConstraint(condition=Q(ends_on__gte=F("starts_on")), name="hold_days"),
@@ -46,7 +54,9 @@ class Hold(models.Model):
 
     @property
     def scope(self):
-        return self.test.code if self.test_id else self.accession.number
+        if self.test_id:
+            return self.test.code
+        return self.run.number if self.run_id else self.accession.number
 
 
 class HeldOrder(models.Model):

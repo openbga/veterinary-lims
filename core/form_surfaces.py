@@ -133,6 +133,7 @@ FORM_SURFACES = {
     "runs:material-edit": "lg",
     "holds:place": "lg",
     "holds:place-orders": "lg",
+    "holds:place-run": "lg",
     "holds:lift": "lg",
     "results:enter": "xl",
     "results:bulk-entry": "xl",

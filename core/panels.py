@@ -22,7 +22,10 @@ PANELS = {
         ("custody.panels.accession_panel", "custody/_accession_panel.html"),
         ("billing.panels.accession_panel", "billing/_accession_panel.html"),
     ),
-    "runs.run": (("imports.panels.run_panel", "imports/_run_panel.html"),),
+    "runs.run": (
+        ("imports.panels.run_panel", "imports/_run_panel.html"),
+        ("holds.panels.run_panel", "holds/_run_panel.html"),
+    ),
     "accessions.order": (
         ("referrals.panels.order_panel", "referrals/_order_panel.html"),
         ("results.panels.order_panel", "results/_order_panel.html"),

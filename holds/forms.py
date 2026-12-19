@@ -10,6 +10,7 @@ from catalog.models import Test
 from core.forms import SearchFilter, StyledForm
 from core.lookups import Lookup, RemoteSelect, RemoteSelectMultiple, register
 from reports.permissions import require_supervisor
+from runs.models import Run
 
 from . import rules, services
 from .models import REASON_MAX, REFERENCE_MAX
@@ -25,6 +26,11 @@ def _orders(request):
     return with_frozen_test(rules.live_orders()).select_related("specimen", "test_revision")
 
 
+def _runs(request):
+    require_supervisor(request.user)
+    return Run.objects.select_related("test")
+
+
 def _test_label(test):
     retired = "" if test.is_active else " · Retired"
     return f"{test.code} · {test.name}{retired}"
@@ -32,6 +38,10 @@ def _test_label(test):
 
 def _order_label(order):
     return f"{order.specimen.code} · {order.test_code} · {order.test_name}"
+
+
+def _run_label(run):
+    return f"{run.number} · {run.test.code} · {run.set_up_on:%Y-%m-%d} · {run.instrument}"
 
 
 register(Lookup("hold-tests", _tests, ("code", "name"), ("code", "pk"), label=_test_label))
@@ -46,6 +56,17 @@ register(
 )
 
 
+register(
+    Lookup(
+        "hold-runs",
+        _runs,
+        ("number", "test__code", "test__name", "instrument"),
+        ("-set_up_on", "-pk"),
+        label=_run_label,
+    )
+)
+
+
 class TestField(forms.ModelChoiceField):
     def __init__(self, **kwargs):
         super().__init__(
@@ -54,6 +75,19 @@ class TestField(forms.ModelChoiceField):
 
     def label_from_instance(self, obj):
         return _test_label(obj)
+
+
+class RunField(forms.ModelChoiceField):
+    def __init__(self, **kwargs):
+        super().__init__(
+            queryset=Run.objects.select_related("test"),
+            widget=RemoteSelect("hold-runs"),
+            label="Run",
+            **kwargs,
+        )
+
+    def label_from_instance(self, obj):
+        return _run_label(obj)
 
 
 class OrdersField(forms.ModelMultipleChoiceField):
@@ -130,6 +164,20 @@ class OrderHoldForm(PeriodForm):
         return args
 
 
+class RunHoldForm(PeriodForm):
+    field_order = ["run"]
+    kept_fetched = ("run",)
+    run = RunField(
+        help_text="Covers each order while it stays on the run. Search by run number, test or "
+        "instrument."
+    )
+
+    def arguments(self):
+        args = self.cleaned_data.copy()
+        args["run_id"] = args.pop("run").pk
+        return args
+
+
 class LiftForm(StyledForm, forms.Form):
     reason = _reason()
 
@@ -151,5 +199,6 @@ class RegisterFilter(SearchFilter):
 class ReportFilter(SearchFilter):
     date_ranges = ("released",)
     test = TestField(required=False, empty_label="All tests")
+    run = RunField(required=False, empty_label="All runs")
     released_from = forms.DateField(label="Released from", widget=DATE, required=False)
     released_to = forms.DateField(label="Released to", widget=DATE, required=False)

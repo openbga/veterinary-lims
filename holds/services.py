@@ -19,6 +19,7 @@ from core.preferences import WRITABLE_ISOLATION
 from jobs.locks import share_lock
 from reports.permissions import require_supervisor
 from results.values import storable
+from runs.models import Position, Run
 
 from . import rules
 from .models import REASON_MAX, REFERENCE_MAX, HeldOrder, Hold, Lift
@@ -27,6 +28,8 @@ INVALID_PERIOD = "The last day must be on or after the first day."
 EXPIRED = "The last day has passed. Choose today or a later day."
 CLOSED = "This hold has already ended. No change was made."
 ORDERS = "Select one or more orders of the same accession. Leave out cancelled work."
+ONE_SCOPE = "Select a test, specific orders or a run."
+RUN_EMPTY = "This run is decided and has no orders left to hold. Select another run."
 
 
 def _require(actor):
@@ -67,11 +70,19 @@ def _id(value):
     return type(value) is int and 0 < value < 2**63
 
 
-def _scope(test_id, order_ids):
-    """The order and test identities never change. Recheck eligibility after locking."""
+def _scope(test_id, order_ids, run_id):
+    """The order, test and run identities never change. Recheck eligibility after locking."""
+    if [test_id, order_ids, run_id].count(None) != 2:
+        raise ValidationError(ONE_SCOPE)
+    if run_id is not None:
+        if not _id(run_id) or not share_lock(Run, [run_id], mode="key share"):
+            raise ValidationError({"run": "Select a run from the list."})
+        # A decided run never changes, so one left with no orders could never cover any.
+        current = Position.objects.filter(run_id=run_id, order__isnull=False, removed_at=None)
+        if Run.objects.filter(pk=run_id).exclude(decision="").exists() and not current.exists():
+            raise ValidationError({"run": RUN_EMPTY})
+        return None, []
     if test_id is not None:
-        if order_ids is not None:
-            raise ValidationError("Select either a test or specific orders.")
         if not _id(test_id) or not share_lock(Test, [test_id]):
             raise ValidationError({"test": "Select a test from the list."})
         return None, []
@@ -90,19 +101,22 @@ def _scope(test_id, order_ids):
 
 
 @transaction.atomic
-def place_hold(*, actor, starts_on, ends_on, reason, reference="", test_id=None, order_ids=None):
+def place_hold(
+    *, actor, starts_on, ends_on, reason, reference="", test_id=None, order_ids=None, run_id=None
+):
     with _change(actor) as current:
         if type(starts_on) is not date or type(ends_on) is not date:
             raise ValidationError("Give the first and last days of the hold.")
         if ends_on < starts_on:
             raise ValidationError({"ends_on": INVALID_PERIOD})
-        accession_id, ids = _scope(test_id, order_ids)
+        accession_id, ids = _scope(test_id, order_ids, run_id)
         now = rules.clock()
         if ends_on < laboratory_date(now):
             raise ValidationError({"ends_on": EXPIRED})
         hold = Hold.objects.create(
             test_id=test_id,
             accession_id=accession_id,
+            run_id=run_id,
             order_count=len(ids),
             starts_on=starts_on,
             ends_on=ends_on,
@@ -122,6 +136,7 @@ def place_hold(*, actor, starts_on, ends_on, reason, reference="", test_id=None,
                 "test": test_id,
                 "accession": accession_id,
                 "orders": ids,
+                "run": run_id,
                 "starts_on": starts_on.isoformat(),
                 "ends_on": ends_on.isoformat(),
                 "zone": hold.zone,

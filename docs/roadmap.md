@@ -199,11 +199,11 @@ test is pending.
 ### Holds on results and affected reports
 
 Supervisors can [hold results](workflows.md#hold-results-and-find-affected-reports) on selected
-orders or every order of a test. A hold blocks review and release during its dates. The
-supervisor dashboard shows how many holds are in force and the number of orders they cover.
-Supervisors can trace earlier reports by test and release date, including the additional
-recipients recorded with each version. The laboratory keeps its nonconformance and corrective
-action records separately.
+orders, every order of a test or the orders on one run. A hold blocks review and release during its
+dates. The supervisor dashboard shows how many holds are in force and the number of orders they
+cover. Supervisors can trace earlier reports by test, run and release date, including the
+additional recipients recorded with each version. The laboratory keeps its nonconformance and
+corrective action records separately.
 
 ### Report recipients and the delivery record
 
@@ -316,13 +316,6 @@ The lab can set a date for access to end.
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Holds and affected reports by run
-
-- **Delivers:** supervisors can put the results of one run on hold and find the reports
-  and recipients affected by that run between release dates.
-- **Depends on:** Runs and plate layouts; Holds on results and affected reports.
-- **Leaves out:** nonconformance and corrective action records.
 
 ### Delimited file channel from the Interface Engine
 

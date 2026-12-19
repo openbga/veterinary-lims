@@ -228,7 +228,9 @@ def test_next_can_be_empty_or_explain_why_without_an_empty_list_or_unescaped_mar
 
 def test_each_capability_says_built_or_planned_and_planned_ones_link_to_the_roadmap():
     tiles = re.findall(r"<li>\s*<span class=\"mark mark-(\w+)\">(.*?)</li>", OVERVIEW, re.S)
-    assert {kind for kind, _ in tiles} == {"built", "planned"}
+    # Every Planned tile may have shipped; each tile is still one or the other.
+    kinds = {kind for kind, _ in tiles}
+    assert "built" in kinds and kinds <= {"built", "planned"}
     status = {re.search(r"<h3>(.*?)</h3>", tile)[1]: kind for kind, tile in tiles}
     assert status["Versioned reports"] == "built"
     assert status["Monthly laboratory indicators"] == "built"

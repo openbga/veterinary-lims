@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% load ui %}
 {% comment %}
-The hold as placed, any early lift and the original selection. Context: hold, orders,
-history, page_title and crumbs.
+The hold as placed, any early lift and the original selection or, for a run, the orders on
+it now. Context: hold, orders, history, page_title and crumbs.
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% include "holds/_state.html" with hold=hold only %}</li>
-  <li>{% if hold.test_id %}Test{% else %}Accession{% endif %} <span class="vr-id">{{ hold.scope }}</span></li>
+  <li>{% if hold.test_id %}Test{% elif hold.run_id %}Run{% else %}Accession{% endif %} <span class="vr-id">{{ hold.scope }}</span></li>
   <li><time datetime="{{ hold.starts_on|date:'Y-m-d' }}">{{ hold.starts_on|date:"Y-m-d" }}</time> to <time datetime="{{ hold.ends_on|date:'Y-m-d' }}">{{ hold.ends_on|date:"Y-m-d" }}</time></li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}
@@ -27,6 +27,9 @@ history, page_title and crumbs.
       {% if hold.test_id %}
         {% fact label="Test" %}<a href="{% url 'catalog:test-detail' hold.test_id %}">{{ hold.test.code }} · {{ hold.test.name }}</a>{% endfact %}
         {% fact label="Applies to" value="All revisions, including later orders" %}
+      {% elif hold.run_id %}
+        {% fact label="Run" %}<a class="vr-id" href="{% url 'runs:detail' hold.run_id %}">{{ hold.run.number }}</a> · {{ hold.run.test.code }} · {{ hold.run.test.name }}{% endfact %}
+        {% fact label="Applies to" value="Each order while it stays on the run" %}
       {% else %}
         {% fact label="Accession" %}<a class="vr-id" href="{% url 'accessions:detail' hold.accession_id %}">{{ hold.accession.number }}</a>{% endfact %}
         {% fact label="Selected orders" value=hold.order_count %}
@@ -35,7 +38,7 @@ history, page_title and crumbs.
       {% fact label="Reason" %}{{ hold.reason|linebreaksbr }}{% endfact %}
       {% fact label="External reference" value=hold.reference %}
     </dl>
-    <a class="btn btn-outline-secondary" href="{% url 'holds:affected' %}?{% if hold.test_id %}test={{ hold.test_id }}{% else %}q={{ hold.accession.number|urlencode }}{% endif %}">{% if hold.test_id %}Reports for this test{% else %}Reports for this accession{% endif %}</a>
+    <a class="btn btn-outline-secondary" href="{% url 'holds:affected' %}?{% if hold.test_id %}test={{ hold.test_id }}{% elif hold.run_id %}run={{ hold.run_id }}{% else %}q={{ hold.accession.number|urlencode }}{% endif %}">{% if hold.test_id %}Reports for this test{% elif hold.run_id %}Reports for this run{% else %}Reports for this accession{% endif %}</a>
   {% endpanel %}
   {% endfill %}
   {% if hold.accession_id %}
@@ -50,6 +53,21 @@ history, page_title and crumbs.
           </tr>
         {% endfor %}</tbody>
       </table></div>
+    {% endpanel %}
+  {% elif hold.run_id %}
+    {% panel title="Orders on the run now" heading_id="selection-heading" count=orders|length table=True class="mb-3" %}
+      {% if orders %}
+      <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="selection-heading">
+        <thead><tr><th scope="col">Test</th><th scope="col">Specimen</th><th scope="col">Order status</th></tr></thead>
+        <tbody>{% for order in orders %}
+          <tr>
+            <th scope="row"><a class="vr-row-link" href="{% url 'results:order' order.pk %}">{{ order.test_code }} · {{ order.test_name }}</a></th>
+            <td>{{ order.specimen.code }}</td>
+            <td>{{ order.get_status_display }}</td>
+          </tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="vr-muted mb-0">No orders are on this run now.</p>{% endif %}
     {% endpanel %}
   {% endif %}
   {% history_panel events=history %}

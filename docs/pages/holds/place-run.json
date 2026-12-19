@@ -1,0 +1,93 @@
+{
+  "id": "holds-place-run",
+  "routes": [
+    "holds:place-run"
+  ],
+  "title": "New run hold",
+  "purpose": "Pause review and release for the orders on one run.",
+  "summary": "Choose a run and the days to pause review and release for each order on it, such as after a calibrator or reagent problem found once the run was accepted.",
+  "tasks": [
+    {
+      "title": "Put a run on hold",
+      "steps": [
+        "Search [[Run]] by run number, test or instrument, or open this page from the run with [[Put run on hold]].",
+        "Enter [[First day]] and [[Last day]]. Give a [[Reason]] and add an [[External reference]] if you have one.",
+        "Select [[Create hold]]. Check the orders on the run on the hold page."
+      ]
+    },
+    {
+      "title": "Find what the run already released",
+      "steps": [
+        "On the hold page, select [[Reports for this run]] to list released versions with a reviewed result from the run."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "The hold follows the run: an order taken off it leaves the hold and one added while the hold lasts joins it. An accepted run no longer changes.",
+    "Both dates count. A hold taking effect today starts as soon as you save it.",
+    "Results can still be corrected. Review and release still require a separate permission and an independent reviewer.",
+    "Earlier reports remain available to authorized readers. The hold changes nothing already released."
+  ],
+  "sections": [
+    {
+      "title": "Hold details",
+      "items": [
+        {
+          "label": "Run",
+          "description": "Required. Select one run of any test, decided or not. A decided run with no orders left on it, such as a rejected run, is refused because it can never change; the newest set-up day comes first. Each choice shows the run number, test code, set-up day and instrument. The hold covers each order while it stays on the run, including results already reviewed if they are amended."
+        },
+        {
+          "label": "First day",
+          "description": "Required. Today in the laboratory’s time zone by default. A past date does not undo earlier decisions or releases."
+        },
+        {
+          "label": "Last day",
+          "description": "Required. Choose today or later, on or after the first day. For a one-day hold, enter the same date twice. The hold expires at the next midnight after this day in the recorded time zone."
+        },
+        {
+          "label": "Reason",
+          "description": "Required, up to 1,000 characters. Explain why review and release must pause. The reason stays in the supervisor’s hold history. Leave out personal details."
+        },
+        {
+          "label": "External reference",
+          "description": "Optional, up to 160 characters. Enter the identifier of a record kept elsewhere. This saves the identifier only."
+        }
+      ]
+    },
+    {
+      "title": "Actions",
+      "items": [
+        {
+          "label": "Create hold",
+          "description": "Checks the dates and selection again and saves the hold with your name and the time. The hold cannot be edited. To correct it, lift it with a reason and make a new one."
+        },
+        {
+          "label": "Cancel",
+          "description": "Leave without creating a hold."
+        }
+      ]
+    },
+    {
+      "title": "Access and effect",
+      "paragraphs": [
+        "Only laboratory supervisors and administrators can use this page.",
+        "A report that repeats a held result must wait too. Orders waiting for the run's acceptance were already paused; the hold keeps them paused after acceptance until it ends."
+      ]
+    }
+  ],
+  "sources": [
+    "holds/urls.py",
+    "holds/views.py",
+    "holds/models.py",
+    "reports/permissions.py",
+    "holds/templates/holds/form.html",
+    "holds/forms.py",
+    "holds/services.py",
+    "holds/rules.py",
+    "holds/panels.py",
+    "runs/models.py",
+    "accessions/days.py",
+    "results/reviews.py",
+    "reports/services.py"
+  ]
+}
