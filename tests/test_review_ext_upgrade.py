@@ -307,6 +307,13 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Removing the result file import app restores the settings of the authorizations release.
+    imports = b'    "imports",\n'
+    assert contents.count(imports) == 1
+    contents = contents.replace(imports, b"")
+    assert sha256(contents).hexdigest() == (
+        "ebb605a27a3f8f307bf0806b5d35fc33c6bc927b2a467cae302ddc4b46cbc2fa"
+    )
     # Removing authorizations restores the exact settings it was merged onto (b9fca4a5
     # added only the installed app).
     authorizations = b'    "authorizations",\n'

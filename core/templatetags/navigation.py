@@ -191,6 +191,8 @@ STAFF_NAV = (
             "runs:add-control",
             "runs:remove",
             "runs:enter",
+            "imports:import",
+            "imports:file",
             "runs:record-controls",
             "runs:decide",
             "runs:materials",
@@ -385,6 +387,13 @@ STAFF_NAV = (
         "catalog:unit-list",
         "rulers",
         ("catalog:unit-create", "catalog:unit-detail", "catalog:unit-edit"),
+    ),
+    NavItem(
+        "result-file-mappings",
+        "Result file mappings",
+        "imports:mappings",
+        "file-earmark-text",
+        ("imports:mapping-new", "imports:mapping", "imports:mapping-edit"),
     ),
     NavItem(
         "tests",
@@ -675,6 +684,7 @@ STAFF_SECTIONS = (
             "code-maps",
             "reference-intervals",
             "breakpoints",
+            "result-file-mappings",
             "reportable-conditions",
             "rejection-reasons",
             "referral-laboratories",
@@ -731,6 +741,7 @@ STAFF_MENU_ROLES = {
     "code-maps": ROLES,  # every staff role reads code maps; terminology KEEPER_ROLES change them
     "reference-intervals": ROLES,
     "breakpoints": ROLES,  # every staff role reads them; catalog KEEPER_ROLES change them
+    "result-file-mappings": ROLES,  # every staff role reads them; catalog KEEPER_ROLES keep them
     "catalog-csv": ("supervisor",),
     "rejection-reasons": ROLES,  # every staff role reads them; accessions REASON_ROLES keep them
     "report-deliveries": ("supervisor", "client_services"),

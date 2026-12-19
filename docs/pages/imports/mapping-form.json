@@ -1,0 +1,92 @@
+{
+  "id": "imports-mapping-form",
+  "routes": [
+    "imports:mapping-edit"
+  ],
+  "title": "Edit mapping",
+  "purpose": "Set out how a test's result files are read and what each line is called in them.",
+  "summary": "Set the separator, decimal mark, the row naming the columns, the identifier column and layout, and each line's name in the file. A change to a mapping in use needs a reason.",
+  "tasks": [
+    {
+      "title": "Read a wide plate-reader export",
+      "steps": [
+        "Choose [[Wide: one row per specimen or well, a column for each line]] as the layout.",
+        "Enter the well column's heading as the identifier column and choose [[Well or position on the run]].",
+        "Enter each line's column heading, then select [[Save mapping]]."
+      ]
+    },
+    {
+      "title": "Read a long analyser export",
+      "steps": [
+        "Choose the long layout and enter the headings of the line column and the value column.",
+        "Enter the text the line column uses for each line, then select [[Save mapping]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Leave a line's name empty not to read it. At least one line must be read.",
+    "Each line needs a different name, and in a wide file none may be the identifier column.",
+    "Saving adds the next version. If someone saved meanwhile, nothing is saved: check the mapping again."
+  ],
+  "sections": [
+    {
+      "title": "How to read the file",
+      "items": [
+        {
+          "label": "Separator",
+          "description": "Comma, semicolon or tab, for delimited text files."
+        },
+        {
+          "label": "Decimal mark",
+          "description": "Point or comma, for the numbers of a text file."
+        },
+        {
+          "label": "Row naming the columns",
+          "description": "From 1 to 50."
+        },
+        {
+          "label": "Identifier column",
+          "description": "Up to 80 characters. Matched without regard to case."
+        },
+        {
+          "label": "The identifier column holds",
+          "description": "Specimen identifier, matched against the specimens of the run's orders; or Well or position on the run."
+        },
+        {
+          "label": "Layout",
+          "description": "Long or wide."
+        },
+        {
+          "label": "Line column, Value column",
+          "description": "Required for the long layout, ignored for the wide one. The three columns must differ."
+        }
+      ]
+    },
+    {
+      "title": "Lines read and their names",
+      "items": [
+        {
+          "label": "A line's name",
+          "description": "One field for each number, choice or text line of the test's current revision. A choice is read by its label or its code, without regard to case."
+        }
+      ]
+    },
+    {
+      "title": "Reason",
+      "items": [
+        {
+          "label": "Reason for the change",
+          "description": "Required when a mapping is already in use, and kept in the mapping's history. Saving an identical mapping is refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "imports/models.py",
+    "imports/services.py",
+    "imports/views.py",
+    "imports/forms.py",
+    "imports/urls.py",
+    "imports/templates/imports/mapping_form.html"
+  ]
+}

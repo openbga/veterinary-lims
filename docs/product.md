@@ -294,10 +294,11 @@ and its original method even after the method is retired.
 An order is cancelled with a reason before it has results. Each
 section has a worklist of its open orders. A run gathers open orders of one test for a set-up day on
 an instrument, in numbered positions or plate wells with controls; an order is on one run at a time,
-and its results are entered from the run through normal result entry. A control naming one of the
-laboratory's control materials takes values judged against the material's ranges. Someone other
-than the operator accepts the run, after which its orders' results are reviewed, or rejects it with
-a reason, which takes its orders off to be run again.
+and its results are entered from the run through normal result entry or imported from the
+instrument's file with the test's saved mapping, the original file kept. A control naming one of
+the laboratory's control materials takes values judged against the material's ranges. Someone
+other than the operator accepts the run, after which its orders' results are reviewed, or rejects
+it with a reason, which takes its orders off to be run again.
 
 For an add-on, staff record who asked, how (telephone, email or portal message) and when. The
 person placing the order confirms that enough specimen remains for all the tests requested.
@@ -587,7 +588,7 @@ Each requirement below is built by exactly one roadmap item.
 | 26 | Necropsy cases with gross findings, linked section results and dated disposition | [Record a necropsy case](workflows.md#record-a-necropsy-case) (built) |
 | 27 | Runs with plate layouts and run sheets | [Runs and plate layouts](roadmap.md#runs-and-plate-layouts) |
 | 28 | Run controls and acceptance by someone other than the operator | [Accept or reject a run](workflows.md#accept-or-reject-a-run) ([built](roadmap.md#run-controls-and-acceptance)) |
-| 29 | Instrument and plate file import with saved mappings and the original kept | [Result file import with saved mappings](roadmap.md#result-file-import-with-saved-mappings) |
+| 29 | Instrument and plate file import with saved mappings and the original kept | [Import a result file](workflows.md#import-a-result-file) ([built](roadmap.md#result-file-import-with-saved-mappings)) |
 | 30 | Premises identification on sites and accessions | Premises on client sites ([built](roadmap.md#built)) |
 | 31 | Herds, flocks, pens and tanks as subjects with counts | [Record a group](workflows.md#record-a-group) |
 | 32 | Many animals on one accession | [Receive many animals](workflows.md#receive-many-animals) ([built](roadmap.md#built)) |

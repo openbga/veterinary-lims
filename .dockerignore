@@ -37,6 +37,7 @@
 !referrals/**/*.py
 !billing/**/*.py
 !runs/**/*.py
+!imports/**/*.py
 !exports/**/*.py
 !holds/**/*.py
 !changelog.d/*.md

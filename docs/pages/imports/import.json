@@ -1,0 +1,105 @@
+{
+  "id": "imports-import",
+  "routes": [
+    "imports:import"
+  ],
+  "title": "Import result file",
+  "purpose": "Read an instrument's result file onto a run, check every row, then save its values.",
+  "summary": "Choose a delimited text file or an Excel workbook exported by the instrument. The preview shows what each row sets or why it is refused; importing saves those values, or none.",
+  "tasks": [
+    {
+      "title": "Import a file",
+      "steps": [
+        "Choose the file and select [[Preview]].",
+        "Check the rows marked [[Will set]], [[Will enter again]] and [[Refused]].",
+        "Select [[Import results]]. The file's page opens with each value it set."
+      ]
+    },
+    {
+      "title": "Fix a refused row",
+      "steps": [
+        "Correct the file or the mapping and preview again, or enter that value on the order."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "A file sets lines that have no result yet, and enters again values saved on a run that was not accepted. Change any other saved value on the order, with a reason.",
+    "Control rows are not imported. Rows for wells or specimens not on the run are refused.",
+    "If anything changed since the preview, or it is over 30 minutes old, nothing is imported: preview again.",
+    "An accepted or rejected run takes no file: the page goes back to the run. Set up a new run for orders still to run."
+  ],
+  "sections": [
+    {
+      "title": "Choosing the file",
+      "items": [
+        {
+          "label": "Result file",
+          "description": "Delimited text in UTF-8 (a byte order mark is ignored) or an Excel workbook (XLSX, first sheet), up to 1024 KiB and 5,000 rows of at most 256 columns, holding at most 2 million characters in all. A workbook's formulas are not worked out: their last saved values are read. A workbook number is written out in full; one beyond 330 powers of ten either way, past what Excel stores, is refused."
+        },
+        {
+          "label": "Mapping version",
+          "description": "The test's mapping in use reads the file. Without a mapping, the page says so and, for a Laboratory supervisor or Administrator, links to set one up."
+        },
+        {
+          "label": "Preview",
+          "description": "Reads the file and checks every value as saving it would, then saves nothing."
+        }
+      ]
+    },
+    {
+      "title": "Preview",
+      "items": [
+        {
+          "label": "Ready to import, File refused, Nothing to import",
+          "description": "How many values will be set and rows refused; or why the file as a whole cannot be read, such as a missing column or a column named twice in the header row; or that no row sets a value."
+        },
+        {
+          "label": "SHA-256",
+          "description": "The checksum of the file as chosen. The import is refused if the file or its name sent differs."
+        },
+        {
+          "label": "Row",
+          "description": "The row of the file, as a spreadsheet numbers it. A wide row gives one line of the table for each value."
+        },
+        {
+          "label": "Well or position and specimen",
+          "description": "Where the row's specimen is on the run, or the identifier the file gave when it matches nothing."
+        },
+        {
+          "label": "Will set",
+          "description": "The value will be saved as the line's first result, judged against the reference interval as entry by hand is."
+        },
+        {
+          "label": "Will enter again",
+          "description": "The line's value was saved while the order was on a run that was not accepted (rejected, or the order removed before the decision), named here. The file's value is saved as its next revision, with that reason, as the run's Enter results column does."
+        },
+        {
+          "label": "Refused",
+          "description": "With the reason: no such well or specimen on the run, a control, an unknown line, an order whose test you hold no current personal authorization to enter (or, for an official test, no current certification), an order no longer open or cancelled, a line already entered, an empty value, a second value for the same line (every later row is refused, whatever it holds), the wrong decimal mark, a choice not offered or matching two values, a workbook error cell such as #DIV/0!, or the result entry check that failed."
+        }
+      ]
+    },
+    {
+      "title": "Import",
+      "items": [
+        {
+          "label": "Import results",
+          "description": "Saves every value marked Will set or Will enter again, the original file with its checksum, and the file and row of each value, in one change. Orders move to In progress as entry by hand does. Completion and review stay on each order."
+        },
+        {
+          "label": "Who",
+          "description": "Technologists, Pathologists, Laboratory supervisors and Administrators import files. Each order also needs your current personal authorization to enter its test or section, as entry by hand does; the rows of an order without it are refused and the other orders import."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "imports/models.py",
+    "imports/services.py",
+    "imports/views.py",
+    "imports/forms.py",
+    "imports/urls.py",
+    "imports/reading.py",
+    "imports/templates/imports/import.html"
+  ]
+}

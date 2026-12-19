@@ -25,6 +25,7 @@ from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AccessKind, AuditEvent
+from core.panels import page_panels
 from results.bulk import STALE as COLUMN_STALE
 from results.bulk_views import ColumnForm
 from results.permissions import ENTRY_ROLES, require_entrant
@@ -181,6 +182,7 @@ def detail(request, pk):
                 "list_url": reverse(
                     "runs:list", query=return_list_params(request, forms.RunFilter)
                 ),
+                **page_panels("runs.run", run, roles),  # later apps' panels
                 **roles,
             },
         )

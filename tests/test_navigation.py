@@ -93,6 +93,7 @@ NON_PAGE_ROUTES = {
     "billing:invoice-csv",
     "runs:sheet-csv",
     "runs:sheet-pdf",
+    "imports:file-download",
     "portal_reports:pdf",
     "portal_reports:json",
     "portal_reports:csv",
@@ -286,6 +287,7 @@ COMMON_MENU = {
     "code-maps",
     "reference-intervals",
     "breakpoints",  # the antimicrobial susceptibility item
+    "result-file-mappings",  # the result file import item
     "rejection-reasons",
     "send-outs",
     "referral-laboratories",

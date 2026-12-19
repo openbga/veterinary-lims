@@ -8,10 +8,11 @@
   "summary": "One run: where it stands, its test, instrument, operator, controls and their values, the plate or positions and its history. Enter results down the run, then someone else accepts or rejects it.",
   "tasks": [
     {
-      "title": "Enter results from the run",
+      "title": "Enter or import results from the run",
       "steps": [
         "In [[Enter results]], select [[Enter results]] beside a line.",
-        "Type each value in its well or position and select [[Save results]]."
+        "Type each value in its well or position and select [[Save results]].",
+        "Or, to read an instrument's file, in [[Result files]] select [[Import result file]], choose the file and select [[Preview]], then [[Import results]]."
       ]
     },
     {
@@ -209,6 +210,19 @@
       ]
     },
     {
+      "title": "Result files",
+      "items": [
+        {
+          "label": "Result files",
+          "description": "Each file imported onto the run, newest first, with who imported it, when and how many values it set. The name opens the file's page."
+        },
+        {
+          "label": "Import result file",
+          "description": "Opens the import page. Shown to roles that enter results while the run is not decided and the test has a result file mapping. Once the run is decided the panel says no more files are imported onto it; without a mapping it says the test has none and, for a Laboratory supervisor or Administrator, links to set one up."
+        }
+      ]
+    },
+    {
       "title": "Removed from the run and history",
       "paragraphs": [
         "Every removed order or control stays listed with its position, when and by whom it was removed and the reason. A rejection removes every order with the reason given. The history lists the run's set-up and each change in order, with the person, the time and any reason: orders and controls added or removed, control values recorded, and the acceptance or rejection."
@@ -228,6 +242,8 @@
     "runs/templates/runs/_decision.html",
     "runs/templates/runs/detail.html",
     "runs/urls.py",
-    "runs/views.py"
+    "runs/views.py",
+    "imports/panels.py",
+    "imports/templates/imports/_run_panel.html"
   ]
 }

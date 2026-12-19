@@ -90,7 +90,7 @@ button), on_hold (a pause on review or release visible to a reviewer).
         <tr>
           <th scope="row">{{ row.line.name }} <span class="vr-id vr-muted">{{ row.line.code }}</span></th>
           <td class="vr-wrap"><div>{% include "results/_value.html" %}</div></td>
-          <td class="vr-nowrap"><div>{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% else %}—{% endif %}</div></td>
+          <td class="vr-nowrap"><div>{% if row.result %}<time datetime="{{ row.result.changed_at|date:'c' }}">{{ row.result.changed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.result.changed_by.get_full_name|default:row.result.changed_by.username }}{% if row.result.revision > 1 %}, changed{% endif %}</span>{% if row.origin %}<div class="vr-muted small"><a href="{{ row.origin.1 }}">{{ row.origin.0 }}</a></div>{% endif %}{% else %}—{% endif %}</div></td>
         </tr>
         {% endfor %}
       </tbody>

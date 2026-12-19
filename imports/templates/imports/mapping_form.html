@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Save the next version of a test's result file mapping: how to read the file and each line's name
+in it, with a reason when a mapping is already in use. Context: page_title, crumbs, form
+(imports.forms.MappingForm), test, mapping (the version in use, or None), cancel_url, keep, keep_id.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block content %}
+<p>{{ test.name }} <span class="vr-id">{{ test.code }}</span>{% if mapping %} · version {{ mapping.version }} in use{% endif %}</p>
+{% if not form.components %}{% notice tone="warning" label="No lines to read" blocking=True %}The current revision of {{ test.name }} has no number, choice or text line typed by hand. Calculated lines are worked out from the others.{% endnotice %}{% endif %}
+{% form_page form=form cancel_url=cancel_url submit_label="Save mapping" keep=keep keep_id=keep_id %}{% form_sections form=form %}{% endform_page %}
+{% endblock %}

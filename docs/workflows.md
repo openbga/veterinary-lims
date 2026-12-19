@@ -1145,6 +1145,35 @@ with such results goes back in progress. A reviewed order stays on the run. A ru
 instrument, operator and layout never change: set up another run
 if one is wrong. If someone changes the run while a form is open, nothing is saved.
 
+## Import a result file
+
+Laboratory supervisors and administrators keep each test's mapping. Technologists, pathologists,
+laboratory supervisors and administrators import files. Every staff role reads mappings and
+imported files.
+
+1. Under **Reference data**, open **Result file mappings** and choose **New mapping**, then the
+   test. Give the separator and decimal mark of the instrument's text export, the row naming the
+   columns, the heading of the column naming the specimen identifier or the well, and the layout:
+   **Long** when each row gives one value and a column names the line, **Wide** when each row gives
+   one specimen or well with a column for each line. Give each line's name in the file and choose
+   **Save mapping**. A later change saves the next version and needs a reason.
+2. On the run, under **Result files**, choose **Import result file**. Choose the CSV,
+   tab-separated or Excel (XLSX) file and choose **Preview**. Nothing is saved yet. A run that is
+   accepted or rejected takes no file.
+3. Check each row. **Will set** values are saved as the line's first result, judged against the
+   reference interval as entry by hand is. **Will enter again** values replace a value saved while
+   the order was on a run that was not accepted, with the reason naming both runs, as the run's
+   **Enter results** column does. **Refused** rows say why: a well or specimen not on the
+   run, a control, a line not in the mapping, a line already entered, the wrong decimal mark, or a
+   value result entry does not accept. Correct the file or the mapping and preview again, or enter
+   that value on the order.
+4. Choose **Import results**. The values are saved together with the original file, its SHA-256
+   and the row of each value, or nothing is saved if the run, an order, the mapping or the file
+   changed since the preview. The file's page lists each value it set and downloads the original.
+
+The order's results show **From** the file and row beside each imported value until it is changed
+by hand with a reason. Completion and review stay on each order.
+
 ## Accept or reject a run
 
 Laboratory supervisors (and administrators) keep the control materials. Technologists,

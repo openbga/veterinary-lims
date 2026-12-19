@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+A test's result file mapping: how the version in use reads a file, each line's name in the file,
+the earlier versions with their reasons, and the history. A catalog keeper edits it, which saves
+the next version. Context: test, mapping (the newest Mapping, or None), lines (its MappingLine),
+earlier (the older versions, newest first, with their lines), can_keep, history, is_long,
+is_place, crumbs.
+{% endcomment %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  {% if mapping %}<li>Version {{ mapping.version }}</li>{% else %}<li>{% status label="No mapping" tone="warning" plain=True %}</li>{% endif %}
+  <li>{{ test.name }} <span class="vr-id">{{ test.code }}</span></li>
+{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if can_keep %}<a class="btn btn-primary" href="{% url 'imports:mapping-edit' test.pk %}">{% icon name="pencil-square" %}{% if mapping %}Edit mapping{% else %}New mapping{% endif %}</a>{% endif %}{% endblock %}
+{% block content %}
+{% if not mapping %}{% notice tone="neutral" label="No mapping" %}Files of {{ test.name }} cannot be imported until a mapping says how to read them.{% endnotice %}{% endif %}
+{% record_layout %}
+  {% fill lead %}
+  {% panel title="How the file is read" heading_id="reading-heading" class="h-100" %}
+    {% if mapping %}
+    <dl class="vr-facts">
+      {% fact label="Separator" value=mapping.get_separator_display %}
+      {% fact label="Decimal mark" value=mapping.get_decimal_mark_display %}
+      {% fact label="Row naming the columns" value=mapping.header_row %}
+      {% fact label="Identifier column" %}{{ mapping.identifier_column }} <span class="vr-muted">{{ mapping.get_identifies_display }}</span>{% endfact %}
+      {% fact label="Layout" value=mapping.get_shape_display %}
+      {% if is_long %}
+      {% fact label="Line column" value=mapping.line_column %}
+      {% fact label="Value column" value=mapping.value_column %}
+      {% endif %}
+      {% fact label="Saved" %}<time datetime="{{ mapping.created_at|date:'c' }}">{{ mapping.created_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ mapping.created_by.get_full_name|default:mapping.created_by.username }}</span>{% endfact %}
+    </dl>
+    {% else %}
+    {% empty_state title="No mapping yet" body="A supervisor sets out the file's separator, decimal mark, columns and layout." %}
+    {% endif %}
+  {% endpanel %}
+  {% endfill %}
+  {% if mapping %}
+  {% panel title="Lines read" heading_id="lines-heading" count=lines|length table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="lines-heading">
+      <thead><tr><th scope="col">Line</th><th scope="col">{% if is_long %}Text in the line column{% else %}Column heading{% endif %}</th></tr></thead>
+      <tbody>{% for line in lines %}
+        <tr><th scope="row">{{ line.component.name }} <span class="vr-id vr-muted">{{ line.component.code }}</span></th><td>{{ line.name }}</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endpanel %}
+  {% endif %}
+  {% if earlier %}
+  {% panel title="Earlier versions" heading_id="earlier-heading" count=earlier|length table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="earlier-heading">
+      <thead><tr><th scope="col">Version</th><th scope="col">Read as</th><th scope="col">Lines</th><th scope="col">Saved</th></tr></thead>
+      <tbody>{% for version in earlier %}
+        <tr>
+          <th scope="row">{{ version.version }}</th>
+          <td class="vr-wrap"><div>{{ version.get_shape_display }}. {{ version.get_separator_display }}, {{ version.get_decimal_mark_display|lower }}, columns named in row {{ version.header_row }}. Identifier column {{ version.identifier_column }}{% if version.line_column %}; line column {{ version.line_column }}, value column {{ version.value_column }}{% endif %}.</div></td>
+          <td class="vr-wrap"><div>{% for line in version.lines.all %}{{ line.component.code }}: {{ line.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div></td>
+          <td class="vr-nowrap"><time datetime="{{ version.created_at|date:'c' }}">{{ version.created_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ version.created_by.get_full_name|default:version.created_by.username }}</span></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+  {% endpanel %}
+  {% endif %}
+  {% history_panel events=history empty_title="No history" empty_body="Each version saved appears here with its reason." %}
+    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=None extra=None %}{% endfor %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
