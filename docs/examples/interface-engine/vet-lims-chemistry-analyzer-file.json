@@ -1,11 +1,11 @@
 {
   "format": 1,
-  "name": "vet-lims-chemistry-analyser-file",
-  "description": "A chemistry analyser sends one specimen's results over ASTM; the engine writes them as a comma-separated file, one row per result, that the OpenBGA Veterinary LIMS result file import reads with a long mapping by specimen. Synthetic records.",
+  "name": "vet-lims-chemistry-analyzer-file",
+  "description": "A chemistry analyzer sends one specimen's results over ASTM; the engine writes them as a comma-separated file, one row per result, that the OpenBGA Veterinary LIMS result file import reads with a long mapping by specimen. Synthetic records.",
   "requirements": ["PRO-04"],
   "timeout_ms": 30000,
   "resources": {
-    "ports": ["analyser"],
+    "ports": ["analyzer"],
     "folders": ["results"]
   },
   "engine": {
@@ -13,10 +13,10 @@
       "schema_version": 1,
       "endpoints": [
         {
-          "endpoint_id": "chemistry-analyser",
-          "label": "Chemistry analyser",
+          "endpoint_id": "chemistry-analyzer",
+          "label": "Chemistry analyzer",
           "kind": "tcp_listener",
-          "settings": {"bind_address": "127.0.0.1", "port": "${port.analyser}"}
+          "settings": {"bind_address": "127.0.0.1", "port": "${port.analyzer}"}
         },
         {
           "endpoint_id": "lims-result-files",
@@ -28,9 +28,9 @@
       "channels": [
         {
           "channel_id": "chemistry-to-lims-file",
-          "label": "Chemistry analyser to LIMS result file",
+          "label": "Chemistry analyzer to LIMS result file",
           "kind": "message",
-          "source": {"endpoint": "chemistry-analyser", "protocol": "astm", "settings": {}},
+          "source": {"endpoint": "chemistry-analyzer", "protocol": "astm", "settings": {}},
           "destinations": [
             {
               "destination_id": "lims-file",
@@ -44,6 +44,7 @@
                 "line_ending": "crlf",
                 "file_name": "chemistry-{sample_id}-{date}{time}-{seq}.csv",
                 "on_exists": "suffix",
+                "max_file_bytes": 1048576,
                 "columns": [
                   {"name": "specimen", "header": "Specimen", "position": 1},
                   {"name": "test", "header": "Test", "position": 2},
@@ -76,14 +77,14 @@
     }
   },
   "actors": {
-    "analyser": {"kind": "tcp_client"},
+    "analyzer": {"kind": "tcp_client"},
     "files": {"kind": "folder", "resource": "results"}
   },
   "steps": [
-    {"do": "connect", "actor": "analyser", "host": "127.0.0.1", "port": "${port.analyser}"},
+    {"do": "connect", "actor": "analyzer", "host": "127.0.0.1", "port": "${port.analyzer}"},
     {
       "do": "send_message",
-      "actor": "analyser",
+      "actor": "analyzer",
       "protocol": "astm",
       "reply_timeout_ms": 5000,
       "records": [
@@ -103,7 +104,7 @@
     },
     {
       "do": "send_message",
-      "actor": "analyser",
+      "actor": "analyzer",
       "protocol": "astm",
       "reply_timeout_ms": 5000,
       "records": [

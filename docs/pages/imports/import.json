@@ -27,7 +27,7 @@
     "Control rows are not imported. Rows for wells or specimens not on the run are refused.",
     "If anything changed since the preview, or it is over 30 minutes old, nothing is imported: preview again.",
     "An accepted or rejected run takes no file: the page goes back to the run. Set up a new run for orders still to run.",
-    "A file OpenBGA Interface Engine wrote from an analyser imports like any CSV. It usually holds one specimen: import each file onto the run holding that specimen."
+    "A file OpenBGA Interface Engine wrote from an analyzer imports like any CSV. It usually holds one specimen: import each file onto the run holding that specimen."
   ],
   "sections": [
     {

@@ -1,4 +1,4 @@
-"""The file OpenBGA Interface Engine writes from an analyser's results, read by the result file
+"""The file OpenBGA Interface Engine writes from an analyzer's results, read by the result file
 import with the mapping docs/interface-engine.md gives.
 
 docs/examples/interface-engine/ holds the engine's simulator scenario and the file the engine wrote
@@ -49,6 +49,7 @@ def test_the_example_channel_writes_a_file_the_documented_mapping_reads():
     assert settings["header_row"] is True
     assert settings.get("quote", '"') == '"'
     assert settings["on_exists"] != "append"  # appending repeats the header row in one file
+    assert settings["max_file_bytes"] == reading.MAX_BYTES  # larger files fail in the engine
     headers = [column["header"] for column in settings["columns"]]
     for name in ("identifier_column", "line_column", "value_column"):
         assert DOCUMENTED[name] in headers
@@ -64,6 +65,8 @@ def test_the_engine_file_imports_with_the_documented_mapping(sup, tech, order, p
     outcome, result_file = imported(tech, run, data, name=EXAMPLE.name)
 
     assert [(row.row, row.refusal) for row in outcome.rows] == [(2, []), (3, [])]
+    # Only the specimen, test and result columns are read: the Units column says mg/dL, and the
+    # panel's GLU line is in mmol/L (docs/interface-engine.md, "Units").
     assert saved(order) == {"GLU": "98", "ALB": "3.1"}
     assert result_file.original_name == EXAMPLE.name
     assert bytes(result_file.blob.data) == data
@@ -71,7 +74,9 @@ def test_the_engine_file_imports_with_the_documented_mapping(sup, tech, order, p
 
 @pytest.mark.parametrize("ending", [b"\r\n", b"\n", b"\r"], ids=["crlf", "lf", "cr"])
 @pytest.mark.parametrize("bom", [b"", b"\xef\xbb\xbf"], ids=["no-bom", "bom"])
-def test_every_line_ending_and_byte_order_mark_the_engine_writes_reads_the_same(ending, bom):
+def test_the_file_reads_the_same_whatever_its_line_endings_and_byte_order_mark(ending, bom):
+    """The engine's `line_ending` (crlf or lf) and `write_bom` change nothing that is read; a
+    bare CR, which the engine's writer also has, reads the same too."""
     data = bom + EXAMPLE.read_bytes().replace(b"\r\n", ending)
     table = reading.read(data, name=EXAMPLE.name, delimiter=",")
     assert table.rows == [

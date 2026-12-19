@@ -65,7 +65,7 @@ def test_import_a_plate_file_onto_the_run(page: Page, sign_in_as, view):
 
 
 def test_import_the_file_the_interface_engine_wrote(page: Page, sign_in_as, view):
-    """The chemistry analyser's file from docs/examples/interface-engine/, as OpenBGA Interface
+    """The chemistry analyzer's file from docs/examples/interface-engine/, as OpenBGA Interface
     Engine wrote it, imported with the mapping docs/interface-engine.md gives onto a run holding
     the chemistry profile ordered on a new aliquot of the dog's serum."""
     from test_panels import aliquot_of_the_dog
@@ -91,7 +91,7 @@ def test_import_the_file_the_interface_engine_wrote(page: Page, sign_in_as, view
         actor=tech,
         test_id=chemistry.pk,
         set_up_on=laboratory_today(),
-        instrument="Synthetic chemistry analyser CHEM-1",
+        instrument="Synthetic chemistry analyzer CHEM-1",
         operator_id=tech.pk,
         layout="list",
         gather=False,

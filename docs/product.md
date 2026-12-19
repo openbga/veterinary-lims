@@ -295,7 +295,7 @@ An order is cancelled with a reason before it has results. Each
 section has a worklist of its open orders. A run gathers open orders of one test for a set-up day on
 an instrument, in numbered positions or plate wells with controls; an order is on one run at a time,
 and its results are entered from the run through normal result entry or imported from the
-instrument's file with the test's saved mapping, the original file kept. An analyser that only
+instrument's file with the test's saved mapping, the original file kept. An analyzer that only
 sends ASTM, AU or HL7 v2 reaches the import through a file written by OpenBGA Interface Engine
 ([guide](interface-engine.md)). A control naming one of
 the laboratory's control materials takes values judged against the material's ranges. Someone

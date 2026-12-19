@@ -7,9 +7,9 @@ from pathlib import Path
 from imports.models import DecimalMark, Identifies, Separator, Shape
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "docs" / "examples" / "interface-engine"
-SCENARIO = EXAMPLES / "vet-lims-chemistry-analyser-file.json"
+SCENARIO = EXAMPLES / "vet-lims-chemistry-analyzer-file.json"
 (EXAMPLE,) = EXAMPLES.glob("*.csv")
-SPECIMEN = b"26-000123-1"  # the synthetic specimen the scenario's analyser sends
+SPECIMEN = b"26-000123-1"  # the synthetic specimen the scenario's analyzer sends
 
 # The mapping docs/interface-engine.md gives for the channel's file.
 DOCUMENTED = {

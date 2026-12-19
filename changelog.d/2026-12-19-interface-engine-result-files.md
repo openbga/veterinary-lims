@@ -2,11 +2,11 @@
 date: 2026-12-19
 type: added
 impact: medium
-title: Import analyser results that OpenBGA Interface Engine writes as files
+title: Import analyzer results that OpenBGA Interface Engine writes as files
 area: Runs
 link: imports:mappings
 ---
-A new guide, `docs/interface-engine.md`, shows how to set up an Interface Engine channel so that an analyser's ASTM, AU or HL7 v2 results arrive as a file that the result file import reads. It lists the channel settings and the matching mapping. Staff import each file onto the run as usual.
+A new guide shows how to set up an Interface Engine channel so the result file import reads an analyzer's results.
 
 ## Technical notes
 
