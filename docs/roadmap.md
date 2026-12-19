@@ -119,6 +119,21 @@ run. Values go through normal result entry as first results.
 This feature leaves out control values from the file, vendor presets and instrument protocols
 ([Delimited file channel from the Interface Engine](#delimited-file-channel-from-the-interface-engine)).
 
+### Delimited file channel from the Interface Engine
+
+OpenBGA Interface Engine receives an analyzer's results over ASTM, AU or HL7 v2 and writes them as
+a delimited file. Staff [import the file](interface-engine.md) onto the run with the test's saved
+mapping.
+
+| Feature | How it works |
+| --- | --- |
+| Channel settings | The guide lists the engine's file settings that the import can read: the separator, UTF-8, a header row, quoting and file names that do not append to an earlier file. It explains each one. |
+| Tested example | A chemistry analyzer's ASTM results, written by the engine as a comma-separated file with one row per result. The engine's simulator checks every byte of the file, and the import tests and a browser journey read it with the documented mapping. |
+| One specimen per file | With `require_single_group: true`, as the guide sets it, the engine refuses a batch of several specimens instead of writing every row under the first specimen's number. |
+
+This feature leaves out a listener for instrument protocols inside the LIMS, collecting files from
+the engine's folder, and orders sent to analyzers.
+
 ### Cultures and isolates
 
 Staff can [record a supplied finding](workflows.md#record-a-supplied-finding) of **Growth** or
@@ -316,13 +331,6 @@ The lab can set a date for access to end.
 No features are currently listed under Next. See [Later](#later) for longer-term plans.
 
 ## Later
-
-### Delimited file channel from the Interface Engine
-
-- **Delivers:** documentation and a tested example of OpenBGA Interface Engine writing an analyzer's
-  results as a delimited file that the result file import reads with a saved mapping.
-- **Depends on:** Result file import with saved mappings.
-- **Leaves out:** a listener for instrument protocols inside the LIMS.
 
 ### NAHLN results message
 

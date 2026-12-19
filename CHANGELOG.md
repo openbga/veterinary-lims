@@ -1290,6 +1290,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Added:** Import analyzer results that OpenBGA Interface Engine writes as files (2026-12-19, Runs)
+
+  A new guide shows how to set up an Interface Engine channel so the result file import reads an analyzer's results.
+
+  <details><summary>Technical notes</summary>
+
+  No migration or setting. `docs/examples/interface-engine/` holds the engine's simulator scenario and
+  the file the engine wrote from it. The import tests and a browser journey read that file. Keep the
+  channel's `require_single_group: true`: without it, the engine writes the first specimen's number
+  on every row of a batch upload.
+
+  </details>
+
 - **Changed:** See each subject's species, breed, sex and age on the result entry worklist (2026-12-18, Results)
 
   Each row of a section's result entry worklist shows its subject with tags under it, as the

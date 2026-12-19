@@ -295,7 +295,9 @@ An order is cancelled with a reason before it has results. Each
 section has a worklist of its open orders. A run gathers open orders of one test for a set-up day on
 an instrument, in numbered positions or plate wells with controls; an order is on one run at a time,
 and its results are entered from the run through normal result entry or imported from the
-instrument's file with the test's saved mapping, the original file kept. A control naming one of
+instrument's file with the test's saved mapping, the original file kept. An analyzer that only
+sends ASTM, AU or HL7 v2 reaches the import through a file written by OpenBGA Interface Engine
+([guide](interface-engine.md)). A control naming one of
 the laboratory's control materials takes values judged against the material's ranges. Someone
 other than the operator accepts the run, after which its orders' results are reviewed, or rejects
 it with a reason, which takes its orders off to be run again.
@@ -551,7 +553,7 @@ Where research found no source, the product chooses the option that is cheapest 
 | Who releases routine numeric results | Any holder of Can review and release results who did not enter them | Laboratories asking for release by section heads only |
 | Practices are the main portal users; owners rarely need portal access | Submitting organization only, others when named | Owners or producers asking to see reports directly |
 | Billing ends at an issued invoice and its export | No payments | Laboratories asking to take payment |
-| Small laboratories receive instrument results as files more than through protocols | File import with saved mappings | Laboratories with analyzers that only speak a protocol |
+| Small laboratories receive instrument results as files more than through protocols | File import with saved mappings; an analyzer that only speaks a protocol goes through a file written by OpenBGA Interface Engine | Laboratories asking for results to arrive from analyzers without a person importing each file |
 | One species per group | Mixed groups refused | Wildlife or aquatic work needing mixed groups |
 
 ## First version

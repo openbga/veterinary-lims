@@ -1174,6 +1174,11 @@ imported files.
 The order's results show **From** the file and row beside each imported value until it is changed
 by hand with a reason. Completion and review stay on each order.
 
+An analyzer that sends results over ASTM, AU or HL7 v2 can reach the import through OpenBGA
+Interface Engine, which writes each message as a delimited file. The
+[Interface Engine guide](interface-engine.md) gives the channel settings, a tested example and the
+matching mapping. The engine usually writes one file per specimen, and each is imported as above.
+
 ## Accept or reject a run
 
 Laboratory supervisors (and administrators) keep the control materials. Technologists,
