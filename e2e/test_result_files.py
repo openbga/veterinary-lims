@@ -8,7 +8,7 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import Page, expect
 
-from imports.models import ImportedValue, ResultFile
+from imports.models import ImportedValue, Mapping, ResultFile
 from results.models import Result
 from runs.models import Position, Run
 
@@ -22,7 +22,8 @@ def fits(page, view):
 
 def test_import_a_plate_file_onto_the_run(page: Page, sign_in_as, view):
     sign_in_as("technologist")
-    run = Run.objects.get(test__code="BVDV-PCR")  # the run whose test has the seeded mapping
+    # The run the demonstration's mapping was seeded for (imports/seed.py: the first run).
+    run = Run.objects.filter(test__in=Mapping.objects.values("test")).order_by("pk").first()
     order = Position.objects.get(run=run, order__isnull=False).order
     data = (
         b"Well,BVDV,BVDV-NOTE\r\n"

@@ -402,6 +402,39 @@ def test_an_authorization_withdrawn_before_the_save_refuses_the_order_rows(
     assert not outcome.token and not Result.objects.exists()
 
 
+def test_an_order_refused_after_its_values_saved_keeps_none_and_the_others_import(
+    sup, tech, order, more_orders, panel, monkeypatch
+):
+    """save_results refuses one order after saving part of it: that order keeps nothing,
+    its rows say why, and the other order's values are imported."""
+    (other,) = more_orders(1)
+    run = new_run(tech, panel, layout=Layout.PLATE_96)
+    well = {place.order.pk: place.place for place in places(run) if place.order}
+    mapping_for(sup, panel)
+    real = services.save_results
+
+    def refusing(**kwargs):
+        result = real(**kwargs)  # the values are written, then the grant check fails
+        if kwargs["order_id"] == order.pk:
+            raise PermissionDenied
+        return result
+
+    monkeypatch.setattr(services, "save_results", refusing)
+    data = csv_bytes(
+        HEADER, (well[order.pk], "31.5", "5.25", "", ""), (well[other.pk], "30", "4.5", "", "")
+    )
+    outcome = preview(actor=tech, run_id=run.pk, data=data, name="plate.csv")
+    refusals = {(row.order.pk, row.line_name): row.refusal for row in outcome.rows}
+    assert refusals[order.pk, "Albumin"] == refusals[order.pk, "Glucose"] == [NOT_AUTHORIZED]
+    assert refusals[other.pk, "Albumin"] == refusals[other.pk, "Glucose"] == []
+    imported_file = import_file(
+        actor=tech, run_id=run.pk, data=data, name="plate.csv", token=outcome.token
+    )
+    assert saved(order) == {}
+    assert saved(other) == {"ALB": "30", "GLU": "4.5"}
+    assert {value.order_id for value in imported_file.values.all()} == {other.pk}
+
+
 def test_each_choice_list_is_read_once_whatever_the_rows(
     sup, tech, more_orders, panel, monkeypatch
 ):

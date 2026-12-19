@@ -565,8 +565,9 @@ def _save(current, run, rows, shown):
             _not_authorized(groups[accession, pk])
             continue
         try:
-            # One savepoint per order: an authorization withdrawn meanwhile (save_results checks
-            # it again) refuses this order's rows, keeps none of its values and imports the others.
+            # One savepoint per order. save_results checks the grant again; if it refuses (a
+            # grant that ends as the laboratory's day changes in between), this order's rows are
+            # refused, none of its values are kept and the other orders are imported.
             with transaction.atomic():
                 saved = _save_order(current, run, groups[accession, pk], shown)
         except PermissionDenied:
