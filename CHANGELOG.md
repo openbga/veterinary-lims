@@ -4,9 +4,29 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-18)
+## December 2026 (2026-12-08 to 2026-12-19)
 
 ### High impact
+
+- **Added:** Put the orders on one run on hold and find the reports released from it (2026-12-19, Holds)
+
+  A supervisor can place a hold on a run, from **Holds → New run hold** or with **Put run on hold**
+  in the new **Holds** panel of the run's page. Review and release then pause for each order while it
+  stays on the run, as they do for an order or test hold: an order taken off the run leaves the hold,
+  and an accepted run no longer changes. A decided run with no orders left, such as a rejected run,
+  cannot be put on hold. The hold page lists the orders on the run now.
+
+  **Affected reports** has a **Run** filter that lists the released versions including a reviewed
+  result of an order on the run, between the release dates chosen. The hold page and the run's panel
+  open it with the run chosen. The hold register's search finds a run hold by run number.
+
+  <details><summary>Technical notes</summary>
+
+  Migration `holds.0002_run_holds` adds the hold's run, widens its scope check to a test, an order
+  selection or a run, and extends the database rule that refuses a review or a reported result on
+  hold. It can be reversed while no run hold exists.
+
+  </details>
 
 - **Added:** Import instrument result files onto a run with a saved mapping (2026-12-18, Runs)
 

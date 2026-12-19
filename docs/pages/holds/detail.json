@@ -11,13 +11,13 @@
       "title": "Check what is on hold",
       "steps": [
         "Read the status and dates above [[Hold details]]. Check the time zone and reason.",
-        "For an accession, check each specimen and test under [[Selected orders]]. For a test, all revisions and later orders are covered."
+        "For an accession, check each specimen and test under [[Selected orders]]. For a run, check [[Orders on the run now]]. For a test, all revisions and later orders are covered."
       ]
     },
     {
       "title": "Find earlier reports",
       "steps": [
-        "Select [[Reports for this test]] or [[Reports for this accession]].",
+        "Select [[Reports for this test]], [[Reports for this accession]] or [[Reports for this run]].",
         "Narrow the list by release date. Open a report to check the exact orders and use [[Recipients]] to trace its intended readers."
       ]
     },
@@ -43,12 +43,16 @@
           "description": "Scheduled begins on the first day. In force pauses review and release. Expired has passed its last day. Lifted has been ended early. Both dates count in the displayed time zone."
         },
         {
-          "label": "Test or Accession",
-          "description": "Follow the test link to the catalog or the accession number to the accession. The reports link for an accession searches by accession number. Check the selected orders against each report."
+          "label": "Test, Accession or Run",
+          "description": "Follow the test link to the catalog, the accession number to the accession or the run number to the run. The reports link for an accession searches by accession number; for a run it filters by the run. Check the orders against each report."
         },
         {
           "label": "Selected orders",
           "description": "The original selection, including any later cancelled orders. Each row shows the test as ordered, the specimen and the current order status. Select the test to open its results."
+        },
+        {
+          "label": "Orders on the run now",
+          "description": "For a run hold: the orders on the run as it stands, in position order. An order taken off the run leaves the hold, and one added while the hold lasts joins it. An accepted run no longer changes."
         },
         {
           "label": "Reason and External reference",
@@ -86,6 +90,7 @@
     "holds/rules.py",
     "holds/selectors.py",
     "holds/templates/holds/_state.html",
-    "core/access.py"
+    "core/access.py",
+    "runs/models.py"
   ]
 }

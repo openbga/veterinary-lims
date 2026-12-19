@@ -163,6 +163,8 @@ INVOICES = ("billing", "0002_invoices")
 REFERRALS = ("referrals", "0001_referral_laboratories")
 # The result holds item builds on the report recipients item (reports 0006).
 HOLDS = ("holds", "0001_result_holds")
+# The run holds item builds on the runs item.
+HOLDS_RUNS = ("holds", "0002_run_holds")
 NO_REPORTS = ("reports", None)
 EXPORTS = ("exports", "0001_initial")
 SEED_REFERENCE = "CAH-8904"
@@ -437,7 +439,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         ],
         [NOTICE_JOBS],
         [REFERRALS],
-        [HOLDS],
+        [HOLDS, HOLDS_RUNS],
         [RETENTION, RETENTION_LEAF],
         [TURNAROUND_LEAF],
         [INDICATORS_LEAF],
@@ -590,6 +592,7 @@ def test_exact_predecessor_upgrades_then_releases_both_statuses(base_tree, clien
         INVOICES,  # and the invoices item, with no invoice issued
         DELIVERIES,  # the report recipients item, with no recipient recorded
         HOLDS,  # the result holds item, with no hold recorded
+        HOLDS_RUNS,  # and the run holds item before it
     }
     for target, reversed_first in (
         (BASE_ACCESSIONS, later | {SUBMISSIONS, CUSTODY}),
@@ -787,6 +790,7 @@ BEFORE_INPUTS = (
         # recipients item.
         DELIVERIES,
         HOLDS,
+        HOLDS_RUNS,
         CULTURE_FINDINGS,
         RESULTS_NARRATIVE,
         RESULTS_IMAGES,

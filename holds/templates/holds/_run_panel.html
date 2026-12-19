@@ -1,0 +1,26 @@
+{% load ui %}
+{% comment %}
+The holds placed on a run, newest first, with the ways to place one and to find the reports
+released with its orders; for supervisors only (holds.panels.run_panel). Context: run, run_holds
+(None for any other role).
+{% endcomment %}
+{% if run_holds is not None %}
+{% panel title="Holds" heading_id="run-holds-heading" count=run_holds|length table=True class="mb-3" %}
+  {% fill actions %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'holds:affected' %}?run={{ run.pk }}">Affected reports</a> <a class="btn btn-sm btn-outline-secondary" href="{% url 'holds:place-run' %}?run={{ run.pk }}">{% icon name="plus-lg" %}Put run on hold</a>{% endfill %}
+  {% if run_holds %}
+  <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="run-holds-heading">
+    <thead><tr><th scope="col">Hold</th><th scope="col">Status</th><th scope="col">First day</th><th scope="col">Last day</th></tr></thead>
+    <tbody>{% for hold in run_holds %}
+      <tr>
+        <th scope="row"><a class="vr-id" href="{% url 'holds:detail' hold.pk %}">{{ hold }}</a></th>
+        <td>{% include "holds/_state.html" with hold=hold only %}</td>
+        <td class="vr-nowrap"><time datetime="{{ hold.starts_on|date:'Y-m-d' }}">{{ hold.starts_on|date:"Y-m-d" }}</time></td>
+        <td class="vr-nowrap"><time datetime="{{ hold.ends_on|date:'Y-m-d' }}">{{ hold.ends_on|date:"Y-m-d" }}</time></td>
+      </tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
+  {% empty_state title="No holds on this run" body="A run hold pauses review and release for the orders on the run." %}
+  {% endif %}
+{% endpanel %}
+{% endif %}
