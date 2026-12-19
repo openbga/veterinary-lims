@@ -307,6 +307,23 @@ def test_release_settings_are_pinned_with_only_the_app_added(settings):
         == (sha256(contents).hexdigest())
         == security_settings.RELEASE_SETTINGS_SHA256
     )
+    # Removing the interface language (its middleware, languages, catalogues and formats)
+    # restores the settings of the result file import release.
+    language = (
+        b"    # Activates the signed-in person's chosen language for the request, English "
+        b"otherwise, and\n    # puts English back when the answer is ready (core.language).\n"
+        b'    "core.language.LanguageMiddleware",\n'
+    )
+    assert contents.count(language) == 1
+    contents = contents.replace(language, b"")
+    start = contents.index(b"# The languages a person can choose for the interface")
+    end = contents.index(b'FORMAT_MODULE_PATH = ["config.formats"]\n') + len(
+        b'FORMAT_MODULE_PATH = ["config.formats"]\n'
+    )
+    contents = contents[:start] + contents[end:]
+    assert sha256(contents).hexdigest() == (
+        "17770b289a816bbf107929b2ca402b5a1757b7f4944a190b0209dfa5c8f56cd5"
+    )
     # Removing the result file import app restores the settings of the authorizations release.
     imports = b'    "imports",\n'
     assert contents.count(imports) == 1
