@@ -1265,14 +1265,18 @@ when to use them and keeps any nonconformance record separately.
 
 1. In **Holds**, choose **New order hold** for specific orders of one accession. Search by
    accession number and select the orders. Choose **New test hold** to cover every order of
-   a catalog test across all revisions, including orders placed later.
+   a catalog test across all revisions, including orders placed later. Choose **New run hold**,
+   or **Put run on hold** in the run's **Holds** panel, to cover the orders on one run, for
+   example after a calibrator problem found once the run was accepted. An order taken off the run
+   leaves the hold.
 2. Give the first and last days and a reason. Both days count in the laboratory’s time zone.
    Add an external reference if useful. Choose **Create hold**.
 3. On the Laboratory supervisor dashboard, open **Holds in force** under **At risk**.
    An order covered by several holds counts once. To end a hold, open its number, choose
    **Lift hold** and give a reason. Other holds on the same order still apply.
-4. To check earlier releases, open **Affected reports** under **Holds**. Choose the test
-   and release dates, then **Apply**. Open the recipient list for a version to see the
+4. To check earlier releases, open **Affected reports** under **Holds**. Choose the test or
+   the run and the release dates, then **Apply**. A run hold and the run's **Holds** panel link
+   here with the run chosen. Open the recipient list for a version to see the
    submitter and additional recipients as recorded at release, even after revocation.
    Check the recorded dispatch separately for mail and fax.
 

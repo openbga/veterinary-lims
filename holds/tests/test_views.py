@@ -40,12 +40,14 @@ def urls(hold, version):
     yield reverse("holds:register")
     yield reverse("holds:place")
     yield reverse("holds:place-orders")
+    yield reverse("holds:place-run")
     yield reverse("holds:detail", args=[hold.pk])
     yield reverse("holds:lift", args=[hold.pk])
     yield reverse("holds:affected")
     yield reverse("holds:recipients", args=[version.pk])
     yield reverse("lookup", args=["hold-tests"])
     yield reverse("lookup", args=["hold-orders"])
+    yield reverse("lookup", args=["hold-runs"])
 
 
 def assert_private(response, hold):
@@ -71,7 +73,12 @@ def test_only_supervisors_read_pages_and_choices_or_make_changes(
             denied = client.get(url)
             assert denied.status_code == 403, url
             assert_private(denied, hold)
-        for route, args in [("place", []), ("place-orders", []), ("lift", [hold.pk])]:
+        for route, args in [
+            ("place", []),
+            ("place-orders", []),
+            ("place-run", []),
+            ("lift", [hold.pk]),
+        ]:
             denied = client.post(
                 reverse(f"holds:{route}", args=args),
                 period(orders=[reviewed_order.pk], test=reviewed_order.test_id),

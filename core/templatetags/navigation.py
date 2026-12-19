@@ -259,6 +259,7 @@ STAFF_NAV = (
         (
             "holds:place",
             "holds:place-orders",
+            "holds:place-run",
             "holds:detail",
             "holds:lift",
             "holds:affected",

@@ -223,6 +223,23 @@
       ]
     },
     {
+      "title": "Holds",
+      "items": [
+        {
+          "label": "Holds",
+          "description": "Shown to laboratory supervisors and administrators only. Lists the holds placed on this run, newest first, with their status and days. Select a hold number to read its reason or lift it."
+        },
+        {
+          "label": "Put run on hold",
+          "description": "Opens New run hold with this run chosen. A run hold pauses review and release for each order while it stays on the run."
+        },
+        {
+          "label": "Affected reports",
+          "description": "Opens Affected reports filtered to this run: the released versions that include a reviewed result of an order on the run."
+        }
+      ]
+    },
+    {
       "title": "Removed from the run and history",
       "paragraphs": [
         "Every removed order or control stays listed with its position, when and by whom it was removed and the reason. A rejection removes every order with the reason given. The history lists the run's set-up and each change in order, with the person, the time and any reason: orders and controls added or removed, control values recorded, and the acceptance or rejection."
@@ -244,6 +261,8 @@
     "runs/urls.py",
     "runs/views.py",
     "imports/panels.py",
-    "imports/templates/imports/_run_panel.html"
+    "imports/templates/imports/_run_panel.html",
+    "holds/panels.py",
+    "holds/templates/holds/_run_panel.html"
   ]
 }

@@ -34,6 +34,8 @@ def test_before_and_after_installation(accession, reviewed_order, releaser, othe
     hold = place(sup, reviewed_order)
     with pytest.raises(IntegrityError, match="Keep the result holds"):
         MigrationExecutor(connection).migrate(BEFORE)
+    # Without run holds, 0002 reverses before 0001 refuses: the holds stay, as 0001 left them.
+    MigrationExecutor(connection).migrate(latest)
     assert Hold.objects.get() == hold
     frozen.pop(AuditEvent._meta.label)  # Placing a hold appended its own audit event.
     assert rows(*earlier[:-1]) == frozen
@@ -46,3 +48,26 @@ def test_audit_history_alone_also_prevents_downgrade(sup):
     with pytest.raises(IntegrityError, match="Keep the result holds"):
         MigrationExecutor(connection).migrate(BEFORE)
     assert not Hold.objects.exists()
+
+
+def _guard_source():
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_get_functiondef('holds_check_result'::regproc)")
+        return cursor.fetchone()[0]
+
+
+def test_run_holds_keep_their_migration_and_reversing_restores_the_guard(sup, tech, panel, order):
+    from runs.tests.conftest import new_run
+
+    latest = MigrationExecutor(connection).loader.graph.leaf_nodes()
+    assert "runs_position" in _guard_source()
+    try:
+        MigrationExecutor(connection).migrate([("holds", "0001_result_holds")])
+        assert "runs_position" not in _guard_source()
+    finally:
+        MigrationExecutor(connection).migrate(latest)
+    assert "runs_position" in _guard_source()
+    hold = place(sup, run_id=new_run(tech, panel).pk)
+    with pytest.raises(IntegrityError, match="Keep the run holds"):
+        MigrationExecutor(connection).migrate([("holds", "0001_result_holds")])
+    assert Hold.objects.get() == hold and "runs_position" in _guard_source()

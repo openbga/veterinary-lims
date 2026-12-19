@@ -4,7 +4,7 @@
     "holds:affected"
   ],
   "title": "Affected reports",
-  "purpose": "Trace released report versions by test and release date.",
+  "purpose": "Trace released report versions by test, run and release date.",
   "summary": "Find each released version that included a reviewed result, even if a later report replaced it. Check the original submitter and any additional recipients.",
   "tasks": [
     {
@@ -13,6 +13,13 @@
         "Choose [[Test]] by code or name. On a phone, open [[Filter and sort]] first.",
         "Set [[Released from]] and [[Released to]] and select [[Apply]]. Use the same day in both fields to check one day.",
         "Select the report number to confirm the orders and results on that version."
+      ]
+    },
+    {
+      "title": "Find releases for a run",
+      "steps": [
+        "Choose [[Run]] by run number, test or instrument, or open this page from the run or its hold.",
+        "Narrow by release date if needed and select [[Apply]]. Each version listed includes a reviewed result of an order on the run."
       ]
     },
     {
@@ -39,6 +46,10 @@
         {
           "label": "Test",
           "description": "Choose a test across all revisions, including retired tests. With no test selected, the list includes every version with a reviewed result."
+        },
+        {
+          "label": "Run",
+          "description": "Choose a run to list the versions that include a reviewed result of an order on it now. Orders taken off the run are left out: their results were entered again. With a test as well, both must name the same reviewed order."
         },
         {
           "label": "Released from and Released to",
@@ -88,6 +99,7 @@
     "core/grids.py",
     "templates/includes/grid_toolbar.html",
     "reports/models.py",
-    "accessions/days.py"
+    "accessions/days.py",
+    "runs/models.py"
   ]
 }

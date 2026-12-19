@@ -22,7 +22,13 @@ from reports.models import ReportDelivery
 from reports.permissions import require_supervisor
 
 from . import selectors, services
-from .forms import LiftForm, OrderHoldForm, TestHoldForm
+from .forms import LiftForm, OrderHoldForm, RunHoldForm, TestHoldForm
+
+PLACE = {
+    "test": ("New test hold", TestHoldForm),
+    "orders": ("New order hold", OrderHoldForm),
+    "run": ("New run hold", RunHoldForm),
+}
 
 
 def _reader(request):
@@ -62,7 +68,7 @@ def register(request):
 
 
 def _hold(user, pk):
-    rows = selectors.register_rows(user).select_related("placed_by", "lift__lifted_by")
+    rows = selectors.register_rows(user).select_related("placed_by", "lift__lifted_by", "run__test")
     return get_object_or_404(rows, pk=pk)
 
 
@@ -91,11 +97,21 @@ def detail(request, pk):
                     "reason": lift.reason,
                 }
             )
-        orders = (
-            OrderedTest.objects.filter(pk__in=hold.selection.values("order_id"))
-            .select_related("test_revision", "specimen")
-            .order_by("specimen__code", "pk")
-        )
+        if hold.run_id:
+            # The orders the hold covers now, in the run's position order.
+            orders = (
+                OrderedTest.objects.filter(
+                    run_positions__run_id=hold.run_id, run_positions__removed_at__isnull=True
+                )
+                .select_related("test_revision", "specimen")
+                .order_by("run_positions__number", "pk")
+            )
+        else:
+            orders = (
+                OrderedTest.objects.filter(pk__in=hold.selection.values("order_id"))
+                .select_related("test_revision", "specimen")
+                .order_by("specimen__code", "pk")
+            )
         access.note(request, AccessKind.HISTORY, target=hold)
         return render(
             request,
@@ -130,13 +146,11 @@ def _save(form, service, **arguments):
 @transaction.non_atomic_requests
 @login_required
 @require_http_methods(["GET", "POST"])
-def change(request, pk=None, orders=False):
+def change(request, pk=None, scope="test"):
     if pk is not None:
         title, form_class, key = "Lift hold", LiftForm, f"lift:{pk}"
-    elif orders:
-        title, form_class, key = "New order hold", OrderHoldForm, "orders"
     else:
-        title, form_class, key = "New test hold", TestHoldForm, "test"
+        (title, form_class), key = PLACE[scope], scope
     form = None
     if request.method == "POST":
         with one_reading(), timezone.override(laboratory_zone()):
@@ -168,7 +182,9 @@ def change(request, pk=None, orders=False):
             crumbs.append((str(hold), cancel))
             access.note(request, AccessKind.RECORD, target=hold)
         closed = hold and hold.state in ("expired", "lifted")
-        form = form or form_class()
+        # The run page links here with its run chosen; a run the list cannot offer selects none.
+        initial = {"run": request.GET.get("run")} if scope == "run" else {}
+        form = form or form_class(initial=initial)
         return render(
             request,
             "holds/form.html",
@@ -200,7 +216,7 @@ def affected(request):
             template="holds/affected.html",
             title="Affected reports",
             placeholder="Report number or submitter",
-            inline=("test", "released_from", "released_to"),
+            inline=("test", "run", "released_from", "released_to"),
             extra=menu_reading(request, user),
         )
 

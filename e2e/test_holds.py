@@ -18,6 +18,7 @@ from holds.models import Hold
 from holds.services import lift_hold
 from holds.tests.examples import place
 from reports.tests.delivery_examples import pending_delivery
+from runs.models import Run
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -154,3 +155,30 @@ def test_release_pause_on_a_reviewed_order_and_its_accession(page: Page, sign_in
     page.goto(detail)
     expect(release).to_be_visible()
     assert "Release paused" not in panel.inner_text()
+
+
+def test_run_hold_from_the_run_page(page: Page, sign_in_as, view: View):
+    sign_in_as("supervisor")
+    run = Run.objects.filter(positions__order__isnull=False).order_by("pk").first()
+    page.goto(reverse("runs:detail", args=[run.pk]))
+    panel = page.locator("section[aria-labelledby=run-holds-heading]")
+    expect(panel.get_by_text("No holds on this run", exact=True)).to_be_visible()
+    panel.get_by_role("link", name="Put run on hold", exact=True).click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(field(dialog, "Run")).to_contain_text(run.number)
+    inspect(page, view, "place-run", dialog=dialog)
+    day = laboratory_today().isoformat()
+    field(dialog, "Last day").fill(day)
+    field(dialog, "Reason").fill("Example calibrator lot under review.")
+    dialog.get_by_role("button", name="Create hold", exact=True).click()
+    expect(dialog).to_be_hidden()
+    hold = Hold.objects.get()
+    assert hold.run_id == run.pk
+    expect(page).to_have_url(re.compile(re.escape(reverse("holds:detail", args=[hold.pk])) + "$"))
+    expect(page.get_by_text("Each order while it stays on the run", exact=True)).to_be_visible()
+    page.get_by_role("link", name="Reports for this run", exact=True).click()
+    expect(page).to_have_url(re.compile(rf"\?run={run.pk}$"))
+    expect(page.get_by_text(f"Run: {run.number}").first).to_be_attached()
+    page.goto(reverse("runs:detail", args=[run.pk]))
+    expect(panel.get_by_role("link", name=str(hold), exact=True)).to_be_visible()

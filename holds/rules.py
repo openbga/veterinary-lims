@@ -10,6 +10,7 @@ from django.db.models.functions import Cast, Now
 
 from accessions.models import Status
 from accessions.order_models import OrderedTest, OrderStatus
+from runs.models import Position
 
 from .models import Hold
 
@@ -57,9 +58,16 @@ def active(at=None):
 
 
 def active_for_order(at=None):
-    """For an OrderedTest queryset. Test scope includes future orders and every revision."""
-    return Exists(active(at).filter(test_id=OuterRef("test_id"))) | Exists(
-        active(at).filter(selection__order_id=OuterRef("pk"))
+    """For an OrderedTest queryset. Test scope includes future orders and every revision. Run
+    scope covers an order while it stays on the run."""
+    return (
+        Exists(active(at).filter(test_id=OuterRef("test_id")))
+        | Exists(active(at).filter(selection__order_id=OuterRef("pk")))
+        | Exists(
+            active(at).filter(
+                run__positions__order_id=OuterRef("pk"), run__positions__removed_at__isnull=True
+            )
+        )
     )
 
 
@@ -82,7 +90,11 @@ def blocked(order_ids, *, locked=False):
 
 def covered_orders(holds):
     """All live orders covered by at least one of these holds, counted once even on overlap."""
+    on_runs = Position.objects.filter(
+        run_id__in=holds.filter(run__isnull=False).values("run_id"), removed_at__isnull=True
+    )
     return live_orders().filter(
         Q(test_id__in=holds.filter(test__isnull=False).values("test_id"))
         | Q(pk__in=holds.filter(accession__isnull=False).values("selection__order_id"))
+        | Q(pk__in=on_runs.values("order_id"))
     )

@@ -356,13 +356,14 @@ reports qualify. An open amendment removes the source accession from comparisons
 
 ### Holds on results
 
-Supervisors can withhold results on selected orders of one accession or on a test across
-revisions, including later orders. Both dates count in the laboratory’s time zone. A hold
+Supervisors can withhold results on selected orders of one accession, on a test across
+revisions, including later orders, or on a run. A run hold covers each order while it stays on the
+run; an accepted run no longer changes. Both dates count in the laboratory’s time zone. A hold
 prevents accepting or returning a result and releasing a version that includes that reviewed
 result. Entry, corrections and access to earlier versions continue. Each placement and lift
 keeps its own reason, time and author. An external reference can point to a record kept elsewhere.
 
-Supervisors can find earlier versions by test and local release date. Each version shows the
+Supervisors can find earlier versions by test, run and local release date. Each version shows the
 original submitter, the additional recipients recorded at release and any recorded mail or fax.
 Revocation leaves this history intact. A delivery instruction alone does not establish receipt.
 
