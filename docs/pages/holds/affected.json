@@ -49,7 +49,7 @@
         },
         {
           "label": "Run",
-          "description": "Choose a run to list the versions that include a reviewed result of an order on it now. Orders taken off the run are left out: their results were entered again. With a test as well, both must name the same reviewed order."
+          "description": "Choose a run to list the versions that include a result reviewed while its order was on the run as it stands. Orders taken off the run are left out, because their results were entered again, and so are reviews from before an order joined the run. With a test as well, both must name the same reviewed order."
         },
         {
           "label": "Released from and Released to",

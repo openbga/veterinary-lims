@@ -9,6 +9,7 @@ from core.concurrency import one_reading
 from core.lists import ListQuery
 from reports.models import ReportedOrder, ReportedState, ReportVersion
 from reports.permissions import require_supervisor
+from runs.models import Position
 
 from . import rules
 from .forms import RegisterFilter, ReportFilter
@@ -54,9 +55,17 @@ def _reported(test=None, run=None):
     if test:
         rows = rows.filter(order__test_id=test.pk)
     if run:
-        # The orders on the run now: an order taken off it has its results entered again.
+        # Reviewed while the order was on the run as it stands: an order taken off it has its
+        # results entered again, and a review before the order joined the run came from elsewhere.
         rows = rows.filter(
-            order__run_positions__run_id=run.pk, order__run_positions__removed_at__isnull=True
+            Exists(
+                Position.objects.filter(
+                    run_id=run.pk,
+                    order_id=OuterRef("order_id"),
+                    removed_at__isnull=True,
+                    added_at__lte=OuterRef("review__reviewed_at"),
+                )
+            )
         )
     return Exists(rows)
 

@@ -17,6 +17,7 @@ from holds.selectors import AFFECTED, totals
 from holds.tests.examples import place
 from reports.models import ReportedOrder
 from reports.tests.conftest import finish, release
+from reports.tests.test_amendments import amend, line
 from reports.tests.test_database import insert, next_row
 from results.models import Review
 from results.tests.conftest import review
@@ -184,3 +185,22 @@ def test_supervisor_places_a_run_hold_from_the_run_page(
     assert f'Run <span class="vr-id">{accepted.number}</span>' in register
     page = client.get(reverse("runs:detail", args=[accepted.pk])).content.decode()
     assert reverse("holds:detail", args=[hold.pk]) in page and "In force" in page
+
+
+def test_an_order_taken_off_a_held_run_is_reviewed_and_not_traced_to_it(
+    sup, tech, releaser, order, accession, panel, complete_order_of
+):
+    run = new_run(tech, panel)
+    hold = place(sup, run_id=run.pk)
+    take_off(tech, run, run.positions.get(order=order))
+    # Entered after leaving the run: the database guard lets its review through.
+    review(releaser, complete_order_of(order))
+    version = release(releaser, accession).version
+    assert list(AFFECTED.filtered(sup, {})) == [version]
+    assert not AFFECTED.filtered(sup, {"run": str(run.pk)})
+    # Amended and then put on another run: the earlier review did not come from that run.
+    amend(sup, accession, line(order))
+    later = new_run(tech, panel)
+    assert later.positions.filter(order=order, removed_at__isnull=True).exists()
+    assert not AFFECTED.filtered(sup, {"run": str(later.pk)})
+    lift(sup, hold)
