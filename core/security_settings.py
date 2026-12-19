@@ -53,7 +53,7 @@ SETTINGS_MODULE = "config.settings"
 # says so and names the file. Whoever changes either file in this repository checks each fact
 # against it and updates the value (tests/test_security_settings.py prints it).
 RELEASE_FILES = ("config/settings.py", "config/logging.py")
-RELEASE_SETTINGS_SHA256 = "17770b289a816bbf107929b2ca402b5a1757b7f4944a190b0209dfa5c8f56cd5"
+RELEASE_SETTINGS_SHA256 = "e4d5021ef70c671a4647393981202d5be872c0f847e5f48733b6218feca47724"
 RELEASE_LOGGING_SHA256 = "ca4aaff0aa4cc877d50260cad2bbd5918b5cfbf88d26cbaa5b50e4e888e99fe0"
 MODULE = "settings module"
 FILES = (MODULE, *RELEASE_FILES)
@@ -110,6 +110,7 @@ RELEASE = {
             "django.middleware.csrf.CsrfViewMiddleware",
             "django.contrib.auth.middleware.AuthenticationMiddleware",
             "core.preferences.GridPreferenceMiddleware",
+            "core.language.LanguageMiddleware",
             "allauth.account.middleware.AccountMiddleware",
             "django.contrib.messages.middleware.MessageMiddleware",
             "accounts.middleware.LockedCredentialsMiddleware",

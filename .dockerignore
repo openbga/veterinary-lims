@@ -42,6 +42,7 @@
 !holds/**/*.py
 !changelog.d/*.md
 !docs/pages/**/*.json
+!locale/*/LC_MESSAGES/django.mo
 !static/**
 !templates/**/*.html
 !*/templates/**/*.html

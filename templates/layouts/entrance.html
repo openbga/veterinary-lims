@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load ui i18n %}
 {% comment %}
 Centred single-panel layout without navigation: sign-in, password reset, and error pages for
 visitors who are not signed in (layouts/error.html).
@@ -30,7 +30,7 @@ entrance_foot (note under the panel).
         </div>
         {% block entrance_aside %}{% endblock %}
       </div>
-      <p class="vr-entrance-foot">{% block entrance_foot %}{% if lab.name %}{{ lab.name }}<span class="vr-entrance-sep" aria-hidden="true">·</span>{% endif %}Accounts are issued by the laboratory.{% endblock %}</p>
+      <p class="vr-entrance-foot">{% block entrance_foot %}{% if lab.name %}{{ lab.name }}<span class="vr-entrance-sep" aria-hidden="true">·</span>{% endif %}{% translate "Accounts are issued by the laboratory." %}{% endblock %}</p>
     </div>
     {% source_footer css="vr-app-foot-centered" %}
   </div>

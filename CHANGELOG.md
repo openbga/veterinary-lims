@@ -1290,6 +1290,27 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Added:** Choose the language of your own interface (2026-12-19, Accounts)
+
+  **Language** in the account menu sets the language of your own menus and pages: English,
+  简体中文 (Simplified Chinese), हिन्दी (Hindi), Español, العربية (Arabic), Français, বাংলা (Bengali),
+  Português, Bahasa Indonesia or اردو (Urdu). The choice is kept with your account, so it follows you
+  to any workstation, and other people keep theirs. The application stays in English until you
+  choose.
+
+  So far the top bar, the navigation menu, the account and theme menus and the shared parts of forms
+  are translated; the rest of each page, and every record, stay in English. In Arabic and Urdu the
+  page mirrors right to left, with the navigation menu on the right.
+
+  <details><summary>Technical notes</summary>
+
+  No migration: the choice is a presentation preference (key `language`). A new middleware,
+  `core.language.LanguageMiddleware`, follows authentication. Translations are kept in `locale/` with
+  their compiled `.mo` files, which the image carries. Bootstrap's right-to-left stylesheet from the
+  same 5.3.8 package is vendored beside the existing one.
+
+  </details>
+
 - **Added:** Import analyzer results that OpenBGA Interface Engine writes as files (2026-12-19, Runs)
 
   A new guide shows how to set up an Interface Engine channel so the result file import reads an analyzer's results.

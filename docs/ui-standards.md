@@ -407,6 +407,13 @@ respond with a change to their own surface or outline.
 | Detach a child | `Remove` | |
 | Apply filters / reset them | `Apply` / `Clear all` | |
 
+Text of the frame (top bar, navigation, account and theme menus, shared form parts) is marked for
+translation and kept in every catalogue under `locale/` ([architecture](architecture.md#interface-language)).
+A translated string must keep its placeholders and markup and carry no ASCII double quote: it may
+land in an attribute. Layout never assumes left to right: `app.css` uses logical properties
+(`margin-inline-start`, `inset-inline-end`, `text-align: start`), never `left` or `right`, and an
+icon that points along the line is listed in the right-to-left block at the end of `app.css`.
+
 Sentence case everywhere. A title, its breadcrumb, its sidebar item and the button that opens
 it use the same words. Staff and portal pages use the same term for the same thing unless the
 client's point of view needs another ("Your account code").

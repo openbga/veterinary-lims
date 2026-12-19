@@ -235,6 +235,7 @@ def accounts(review, demo, owner):
         "account_change_password",
         "account-sessions",
         "account-sign-ins",
+        "account-language",
         "account-single-sign-on",
         "mfa_index",
     ):

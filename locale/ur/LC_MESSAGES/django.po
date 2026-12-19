@@ -1,0 +1,466 @@
+# Translations of OpenBGA Veterinary LIMS. Distributed under the project's licence.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenBGA Veterinary LIMS\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: ur\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Authenticator or recovery code"
+msgstr "تصدیقی ایپ کا کوڈ یا بازیابی کا کوڈ"
+
+msgid "Language"
+msgstr "زبان"
+
+msgid ""
+"Menus and the parts of the application translated so far are shown in this "
+"language. Text not yet translated stays in English."
+msgstr "مینیو اور ایپلیکیشن کے اب تک ترجمہ شدہ حصے اس زبان میں دکھائے جاتے ہیں۔ جو متن ابھی ترجمہ نہیں ہوا وہ انگریزی میں ہی رہتا ہے۔"
+
+msgid "Choose one of the listed languages."
+msgstr "فہرست میں سے کوئی ایک زبان منتخب کریں۔"
+
+msgid "The language could not be saved. Try again."
+msgstr "زبان محفوظ نہیں ہو سکی۔ دوبارہ کوشش کریں۔"
+
+msgid "Language saved."
+msgstr "زبان محفوظ ہو گئی۔"
+
+msgid "Dashboard"
+msgstr "ڈیش بورڈ"
+
+msgid "Client organizations"
+msgstr "کلائنٹ تنظیمیں"
+
+msgid "Animals"
+msgstr "جانور"
+
+msgid "Groups"
+msgstr "گروہ"
+
+msgid "Submission requests"
+msgstr "جمع کرانے کی درخواستیں"
+
+msgid "Accessions"
+msgstr "اکسیشنز"
+
+msgid "Specimens"
+msgstr "نمونے"
+
+msgid "Worklists"
+msgstr "ورک لسٹس"
+
+msgid "Result entry"
+msgstr "نتائج کا اندراج"
+
+msgid "Runs"
+msgstr "رنز"
+
+msgid "Pathology cases"
+msgstr "پیتھالوجی کیسز"
+
+msgid "My snippets"
+msgstr "میرے اسنیپٹس"
+
+msgid "Critical results without a call"
+msgstr "وہ نازک نتائج جن پر کال نہیں کی گئی"
+
+msgid "Review results"
+msgstr "نتائج کا جائزہ"
+
+msgid "Notification records"
+msgstr "اطلاعات کے ریکارڈ"
+
+msgid "Report deliveries"
+msgstr "رپورٹوں کی ترسیل"
+
+msgid "Holds"
+msgstr "ہولڈز"
+
+msgid "Send-outs"
+msgstr "بیرونی ریفرل"
+
+msgid "Find by identifier"
+msgstr "شناخت کنندہ سے تلاش کریں"
+
+msgid "Scan a specimen"
+msgstr "نمونہ اسکین کریں"
+
+msgid "Turnaround"
+msgstr "تکمیل کا وقت"
+
+msgid "Specimen retention"
+msgstr "نمونوں کو محفوظ رکھنا"
+
+msgid "Charges"
+msgstr "چارجز"
+
+msgid "Invoices"
+msgstr "انوائسز"
+
+msgid "Price lists"
+msgstr "قیمتوں کی فہرستیں"
+
+msgid "Species"
+msgstr "انواع"
+
+msgid "Sections"
+msgstr "شعبے"
+
+msgid "Specimen types"
+msgstr "نمونوں کی اقسام"
+
+msgid "Units"
+msgstr "اکائیاں"
+
+msgid "Result file mappings"
+msgstr "نتائج فائل میپنگ"
+
+msgid "Tests"
+msgstr "ٹیسٹ"
+
+msgid "Method register"
+msgstr "طریقہ کار رجسٹر"
+
+msgid "Panels"
+msgstr "پینلز"
+
+msgid "Choice lists"
+msgstr "انتخابی فہرستیں"
+
+msgid "Code maps"
+msgstr "کوڈ میپس"
+
+msgid "Reference intervals"
+msgstr "حوالہ جاتی وقفے"
+
+msgid "Breakpoints"
+msgstr "بریک پوائنٹس"
+
+msgid "Reportable conditions"
+msgstr "قابلِ رپورٹ حالات"
+
+msgid "Rejection reasons"
+msgstr "مسترد کرنے کی وجوہات"
+
+msgid "Referral laboratories"
+msgstr "ریفرل لیبارٹریاں"
+
+msgid "External systems"
+msgstr "بیرونی نظام"
+
+msgid "Catalog CSV files"
+msgstr "کیٹلاگ CSV فائلیں"
+
+msgid "Laboratory profile"
+msgstr "لیبارٹری پروفائل"
+
+msgid "Assistant access"
+msgstr "اسسٹنٹ تک رسائی"
+
+msgid "Security settings"
+msgstr "سیکیورٹی کی ترتیبات"
+
+msgid "Record retention"
+msgstr "ریکارڈ محفوظ رکھنے کی مدت"
+
+msgid "Staff authorizations"
+msgstr "عملے کی اجازتیں"
+
+msgid "Label size"
+msgstr "لیبل کا سائز"
+
+msgid "Export outbox"
+msgstr "برآمدی آؤٹ باکس"
+
+msgid "Scheduled jobs"
+msgstr "طے شدہ کام"
+
+msgid "Announcements"
+msgstr "اعلانات"
+
+msgid "Accounts & roles"
+msgstr "اکاؤنٹس اور کردار"
+
+msgid "Home"
+msgstr "ہوم"
+
+msgid "Requests"
+msgstr "درخواستیں"
+
+msgid "Reports"
+msgstr "رپورٹیں"
+
+msgid "Preferences"
+msgstr "ترجیحات"
+
+msgid "Clients"
+msgstr "کلائنٹس"
+
+msgid "Accessioning"
+msgstr "نمونہ وصولی"
+
+msgid "Reference data"
+msgstr "حوالہ جاتی ڈیٹا"
+
+msgid "Setup"
+msgstr "سیٹ اپ"
+
+msgid "Retention classes"
+msgstr "محفوظ رکھنے کے درجے"
+
+msgid "Dispatches"
+msgstr "ترسیلات"
+
+msgid "Targets"
+msgstr "اہداف"
+
+msgid "Hold register"
+msgstr "ہولڈ رجسٹر"
+
+msgid "Affected reports"
+msgstr "متاثرہ رپورٹیں"
+
+msgid "Sign In"
+msgstr "سائن ان"
+
+msgid "Sign in"
+msgstr "سائن ان"
+
+msgid "Use the account your laboratory issued to you."
+msgstr "وہ اکاؤنٹ استعمال کریں جو آپ کی لیبارٹری نے آپ کو جاری کیا ہے۔"
+
+msgid "Remember me"
+msgstr "مجھے یاد رکھیں"
+
+msgid "Forgot your password?"
+msgstr "کیا آپ پاس ورڈ بھول گئے ہیں؟"
+
+msgid "or"
+msgstr "یا"
+
+msgid "Sign in with a passkey"
+msgstr "پاس کی کے ساتھ سائن ان کریں"
+
+msgid "Email me a sign-in code"
+msgstr "مجھے سائن ان کوڈ ای میل کریں"
+
+msgid "Reset password"
+msgstr "پاس ورڈ ری سیٹ کریں"
+
+msgid ""
+"Forgotten your password? Enter your email address below, and we'll send you "
+"an email allowing you to reset it."
+msgstr "کیا آپ پاس ورڈ بھول گئے ہیں؟ نیچے اپنا ای میل ایڈریس درج کریں، ہم آپ کو ایک ای میل بھیجیں گے جس سے آپ اسے ری سیٹ کر سکیں گے۔"
+
+msgid "Reset my password"
+msgstr "میرا پاس ورڈ ری سیٹ کریں"
+
+msgid "Please contact us if you have any trouble resetting your password."
+msgstr "پاس ورڈ ری سیٹ کرنے میں کوئی مسئلہ ہو تو براہِ کرم ہم سے رابطہ کریں۔"
+
+msgid "Sign in with an emailed code"
+msgstr "ای میل کیے گئے کوڈ سے سائن ان کریں"
+
+msgid ""
+"Enter the email address on your laboratory account. We will send a one-time "
+"code to type into this window; it expires in 5 minutes."
+msgstr "اپنی لیبارٹری کے اکاؤنٹ پر موجود ای میل ایڈریس درج کریں۔ ہم ایک بار استعمال ہونے والا کوڈ بھیجیں گے جسے اس ونڈو میں درج کرنا ہے؛ یہ 5 منٹ میں ختم ہو جاتا ہے۔"
+
+msgid "Send code"
+msgstr "کوڈ بھیجیں"
+
+msgid "Sign in with a password instead"
+msgstr "اس کے بجائے پاس ورڈ سے سائن ان کریں"
+
+msgid ""
+"Email recovery is unavailable because this laboratory has turned off "
+"outgoing email. Contact your laboratory administrator to reset your password."
+msgstr "ای میل کے ذریعے بازیابی دستیاب نہیں کیونکہ اس لیبارٹری نے آؤٹ گوئنگ ای میل بند کر رکھی ہے۔ پاس ورڈ ری سیٹ کرنے کے لیے اپنی لیبارٹری کے ایڈمنسٹریٹر سے رابطہ کریں۔"
+
+msgid "Back to sign in"
+msgstr "سائن ان پر واپس جائیں"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "براہِ کرم نیچے دی گئی خرابی درست کریں۔"
+msgstr[1] "براہِ کرم نیچے دی گئی خرابیاں درست کریں۔"
+
+#, python-format
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "صارف <strong>%(username)s</strong> کے لیے نیا پاس ورڈ درج کریں۔"
+
+msgid ""
+"This action will <strong>enable</strong> password-based authentication for "
+"this user."
+msgstr "یہ عمل اس صارف کے لیے پاس ورڈ پر مبنی تصدیق کو <strong>فعال</strong> کر دے گا۔"
+
+msgid "Change password"
+msgstr "پاس ورڈ تبدیل کریں"
+
+msgid "Disable password-based authentication"
+msgstr "پاس ورڈ پر مبنی تصدیق غیر فعال کریں"
+
+msgid "Enable password-based authentication"
+msgstr "پاس ورڈ پر مبنی تصدیق فعال کریں"
+
+msgid "Error:"
+msgstr "خرابی:"
+
+#, python-format
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr "کیا آپ واقعی %(object_name)s “%(escaped_object)s” کو حذف کرنا چاہتے ہیں؟ درج ذیل تمام متعلقہ آئٹمز بھی حذف ہو جائیں گے:"
+
+msgid "Objects"
+msgstr "آبجیکٹس"
+
+msgid "Yes, I’m sure"
+msgstr "جی ہاں، مجھے یقین ہے"
+
+msgid "No, take me back"
+msgstr "نہیں، واپس لے جائیں"
+
+msgid ""
+"Choose the language of your own menus and pages. Other people keep theirs."
+msgstr "اپنے مینیو اور صفحات کی زبان منتخب کریں۔ دوسرے لوگوں کی زبان وہی رہتی ہے جو انہوں نے منتخب کی ہے۔"
+
+msgid "Save"
+msgstr "محفوظ کریں"
+
+msgid "Help"
+msgstr "مدد"
+
+msgid "Page documentation"
+msgstr "صفحے کی دستاویزات"
+
+msgid "Find a client organization"
+msgstr "کلائنٹ تنظیم تلاش کریں"
+
+msgid "Find client"
+msgstr "کلائنٹ تلاش کریں"
+
+msgid "Save changes"
+msgstr "تبدیلیاں محفوظ کریں"
+
+msgid "Cancel"
+msgstr "منسوخ کریں"
+
+msgid "Check the highlighted field below."
+msgid_plural "Check the highlighted fields below."
+msgstr[0] "نیچے نمایاں کیے گئے فیلڈ کو دیکھیں۔"
+msgstr[1] "نیچے نمایاں کیے گئے فیلڈز کو دیکھیں۔"
+
+msgid "Type the passwords again."
+msgstr "پاس ورڈ دوبارہ درج کریں۔"
+
+msgid "Your entries were kept, except the passwords: type them again."
+msgstr "آپ کی درج کردہ معلومات محفوظ رکھی گئیں، سوائے پاس ورڈز کے: انہیں دوبارہ درج کریں۔"
+
+msgid "Your entries were kept."
+msgstr "آپ کی درج کردہ معلومات محفوظ رکھی گئیں۔"
+
+msgid "Planned"
+msgstr "منصوبہ بند"
+
+msgid ""
+"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
+"class=\"visually-hidden\">with an asterisk</span> are required."
+msgstr "<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">ستارے کے نشان</span> سے نشان زد فیلڈز لازمی ہیں۔"
+
+msgid "Times are laboratory local time."
+msgstr "اوقات لیبارٹری کے مقامی وقت کے مطابق ہیں۔"
+
+msgid "Source code"
+msgstr "سورس کوڈ"
+
+msgid "Theme"
+msgstr "تھیم"
+
+msgid "Theme:"
+msgstr "تھیم:"
+
+msgid "System"
+msgstr "سسٹم"
+
+msgid "Light"
+msgstr "لائٹ"
+
+msgid "Dark"
+msgstr "ڈارک"
+
+msgid "Account"
+msgstr "اکاؤنٹ"
+
+msgid "No lab role assigned"
+msgstr "لیب کا کوئی کردار تفویض نہیں کیا گیا"
+
+msgid ""
+"Shared demonstration account: its password and two-factor settings cannot be "
+"changed."
+msgstr "مشترکہ ڈیمو اکاؤنٹ: اس کا پاس ورڈ اور دو عنصری تصدیق کی ترتیبات تبدیل نہیں کی جا سکتیں۔"
+
+msgid "Email addresses"
+msgstr "ای میل ایڈریسز"
+
+msgid "Two-factor authentication"
+msgstr "دو عنصری تصدیق"
+
+msgid "Single sign-on"
+msgstr "سنگل سائن آن"
+
+msgid "Where you are signed in"
+msgstr "جہاں آپ سائن ان ہیں"
+
+msgid "Assistant connections"
+msgstr "اسسٹنٹ کنکشنز"
+
+msgid "Sign-in history"
+msgstr "سائن ان کی تاریخ"
+
+msgid "Sign out"
+msgstr "سائن آؤٹ"
+
+#, python-format
+msgid "What's new: %(count)s new change"
+msgid_plural "What's new: %(count)s new changes"
+msgstr[0] "نیا کیا ہے: %(count)s نئی تبدیلی"
+msgstr[1] "نیا کیا ہے: %(count)s نئی تبدیلیاں"
+
+msgid "What's new"
+msgstr "نیا کیا ہے"
+
+msgid "Skip to main content"
+msgstr "مرکزی مواد پر جائیں"
+
+msgid "Menu"
+msgstr "مینیو"
+
+msgid "Primary"
+msgstr "بنیادی"
+
+msgid "Close navigation"
+msgstr "نیویگیشن بند کریں"
+
+msgid "Expand menu"
+msgstr "مینیو پھیلائیں"
+
+msgid "Collapse menu"
+msgstr "مینیو سمیٹیں"
+
+msgid "Quick actions"
+msgstr "فوری اقدامات"
+
+msgid "Find"
+msgstr "تلاش کریں"
+
+msgid "Accounts are issued by the laboratory."
+msgstr "اکاؤنٹس لیبارٹری کی طرف سے جاری کیے جاتے ہیں۔"
+
+msgid "Portal"
+msgstr "پورٹل"

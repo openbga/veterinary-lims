@@ -29,6 +29,26 @@ planned work.
   `CHANGELOG.md`. Explain internal-only changes in the PR. The `no-changelog` exemption
   applies only to release PRs without observable changes.
 
+### Translations
+
+Text in the application's frame (top bar, navigation, account and theme menus, shared form parts)
+is marked for translation, and `locale/` keeps a catalogue for each language in
+`settings.LANGUAGES` ([architecture](docs/architecture.md#interface-language)). After adding or
+changing such text, update every catalogue, translate each new entry, and compile them. This needs
+GNU gettext (`brew install gettext` or `apt install gettext`):
+
+```sh
+uv run python manage.py makemessages --all --no-location \
+  --ignore '.venv/*' --ignore '.local/*' --ignore 'staticfiles/*' --ignore 'build/*' \
+  --ignore 'node_modules/*' --ignore 'e2e/*' --ignore '*/tests/*' --ignore 'tests/*' \
+  --ignore 'tools/*' --ignore 'website/*'
+uv run python manage.py compilemessages --ignore '.venv/*'
+uv run pytest tests/test_language.py
+```
+
+Commit each `.po` with its `.mo`: the image does not compile them. A translation keeps the
+message's placeholders and markup and never contains an ASCII double quote.
+
 ### Release notes
 
 Add a file named `changelog.d/YYYY-MM-DD-short-description.md`. Its front matter has four

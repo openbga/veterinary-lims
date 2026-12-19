@@ -5,6 +5,8 @@ rule 4). Every page beneath a list marks that list's item, so each item names th
 besides its own list. A route appears under one item at most; routes reached from the user menu
 (account pages) mark none. tests/test_navigation.py checks that every HTML route is declared here
 or in its own exemption lists, and that each item's label equals its list page's title.
+Labels are marked for translation here (_, gettext_noop) and translated as the menu is drawn, in
+the language the request is answered in (core.language).
 
 Templates use:
   {% load navigation %}
@@ -22,6 +24,8 @@ from django.apps import apps
 from django.core.exceptions import ImproperlyConfigured
 from django.urls import NoReverseMatch, reverse
 from django.utils.module_loading import import_string
+from django.utils.translation import gettext
+from django.utils.translation import gettext_noop as _
 
 from accounts.roles import ROLES, roles_and_capabilities
 
@@ -52,7 +56,7 @@ class TabSet:
 STAFF_NAV = (
     NavItem(
         "dashboard",
-        "Dashboard",
+        _("Dashboard"),
         "dashboard",
         "house",
         (
@@ -66,7 +70,7 @@ STAFF_NAV = (
     # Clients
     NavItem(
         "clients",
-        "Client organizations",
+        _("Client organizations"),
         "clients:client-list",
         "building",
         (
@@ -83,7 +87,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "animals",
-        "Animals",
+        _("Animals"),
         "animal:list",
         "journal-text",
         (
@@ -96,7 +100,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "groups",
-        "Groups",
+        _("Groups"),
         "animal:group-list",
         "collection",
         ("animal:group-create", "animal:group-detail", "animal:group-edit"),
@@ -104,14 +108,14 @@ STAFF_NAV = (
     # Accessioning: submissions as they arrive
     NavItem(
         "submissions",
-        "Submission requests",
+        _("Submission requests"),
         "submissions:list",
         "journal-text",
         ("submissions:detail", "submissions:receive"),
     ),
     NavItem(
         "accessions",
-        "Accessions",
+        _("Accessions"),
         "accessions:list",
         "inbox",
         (
@@ -153,13 +157,13 @@ STAFF_NAV = (
             "custody:handover",
         ),
     ),
-    NavItem("specimens", "Specimens", "accessions:specimen-list", "droplet"),
+    NavItem("specimens", _("Specimens"), "accessions:specimen-list", "droplet"),
     NavItem(
-        "worklists", "Worklists", "accessions:worklists", "list-check", ("accessions:worklist",)
+        "worklists", _("Worklists"), "accessions:worklists", "list-check", ("accessions:worklist",)
     ),
     NavItem(
         "result-entry",
-        "Result entry",
+        _("Result entry"),
         "results:worklists",
         "pencil-square",
         (
@@ -181,7 +185,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "runs",
-        "Runs",
+        _("Runs"),
         "runs:list",
         "layout-three-columns",
         (
@@ -202,14 +206,14 @@ STAFF_NAV = (
     ),
     NavItem(
         "pathology-cases",
-        "Pathology cases",
+        _("Pathology cases"),
         "results:pathology-cases",
         "collection",
         ("results:case-assign", "results:case-take", "results:preliminary-deadline"),
     ),
     NavItem(
         "my-snippets",
-        "My snippets",
+        _("My snippets"),
         "results:snippets",
         "journal-text",
         (
@@ -221,20 +225,20 @@ STAFF_NAV = (
     ),
     NavItem(
         "critical-results",
-        "Critical results without a call",
+        _("Critical results without a call"),
         "results:critical-results",
         "telephone",
     ),
     NavItem(
         "result-review",
-        "Review results",
+        _("Review results"),
         "results:review-queue",
         "check2",
         ("results:review", "results:case-sign"),
     ),
     NavItem(
         "notification-records",
-        "Notification records",
+        _("Notification records"),
         "conditions:match-list",
         "clock-history",
         (
@@ -246,14 +250,14 @@ STAFF_NAV = (
     ),
     NavItem(
         "report-deliveries",
-        "Report deliveries",
+        _("Report deliveries"),
         "reports:deliveries",
         "file-earmark-text",
         ("reports:delivery-record",),
     ),
     NavItem(
         "holds",
-        "Holds",
+        _("Holds"),
         "holds:register",
         "x-octagon",
         (
@@ -268,7 +272,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "send-outs",
-        "Send-outs",
+        _("Send-outs"),
         "referrals:list",
         "inbox",
         (
@@ -281,7 +285,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "external-identifiers",
-        "Find by identifier",
+        _("Find by identifier"),
         "external_ids:find",
         "search",
         (
@@ -291,10 +295,10 @@ STAFF_NAV = (
             "external_ids:end",
         ),
     ),
-    NavItem("scan", "Scan a specimen", "labels:scan", "upc-scan"),
+    NavItem("scan", _("Scan a specimen"), "labels:scan", "upc-scan"),
     NavItem(
         "turnaround",
-        "Turnaround",
+        _("Turnaround"),
         "turnaround:worklist",
         "calendar3",
         (
@@ -308,7 +312,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "specimen-retention",
-        "Specimen retention",
+        _("Specimen retention"),
         "retention:queue",
         "archive",
         (
@@ -325,14 +329,14 @@ STAFF_NAV = (
     ),
     NavItem(
         "charges",
-        "Charges",
+        _("Charges"),
         "billing:charges",
         "list-check",
         ("billing:accession", "billing:add", "billing:resolve"),
     ),
     NavItem(
         "invoices",
-        "Invoices",
+        _("Invoices"),
         "billing:invoices",
         "file-earmark-text",
         (
@@ -345,7 +349,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "price-lists",
-        "Price lists",
+        _("Price lists"),
         "billing:prices",
         "tag",
         ("billing:price", "billing:publish"),
@@ -353,7 +357,7 @@ STAFF_NAV = (
     # Reference data: the laboratory's own lists that records and tests point at
     NavItem(
         "species",
-        "Species",
+        _("Species"),
         "animals:species-list",
         "tag",
         (
@@ -366,14 +370,14 @@ STAFF_NAV = (
     ),
     NavItem(
         "sections",
-        "Sections",
+        _("Sections"),
         "catalog:section-list",
         "diagram-3",
         ("catalog:section-create", "catalog:section-detail", "catalog:section-edit"),
     ),
     NavItem(
         "specimen-types",
-        "Specimen types",
+        _("Specimen types"),
         "catalog:specimen-type-list",
         "droplet",
         (
@@ -384,21 +388,21 @@ STAFF_NAV = (
     ),
     NavItem(
         "units",
-        "Units",
+        _("Units"),
         "catalog:unit-list",
         "rulers",
         ("catalog:unit-create", "catalog:unit-detail", "catalog:unit-edit"),
     ),
     NavItem(
         "result-file-mappings",
-        "Result file mappings",
+        _("Result file mappings"),
         "imports:mappings",
         "file-earmark-text",
         ("imports:mapping-new", "imports:mapping", "imports:mapping-edit"),
     ),
     NavItem(
         "tests",
-        "Tests",
+        _("Tests"),
         "catalog:test-list",
         "clipboard2-pulse",
         (
@@ -412,7 +416,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "methods",
-        "Method register",
+        _("Method register"),
         "catalog:method-list",
         "file-earmark-text",
         (
@@ -429,7 +433,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "panels",
-        "Panels",
+        _("Panels"),
         "catalog:panel-list",
         "collection",
         (
@@ -441,7 +445,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "choice-lists",
-        "Choice lists",
+        _("Choice lists"),
         "catalog:choice-list-list",
         "ui-radios",
         (
@@ -454,7 +458,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "code-maps",
-        "Code maps",
+        _("Code maps"),
         "terminology:map-list",
         "link-45deg",
         (
@@ -467,7 +471,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "reference-intervals",
-        "Reference intervals",
+        _("Reference intervals"),
         "catalog:interval-list",
         "arrows-vertical",
         (
@@ -479,7 +483,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "breakpoints",
-        "Breakpoints",
+        _("Breakpoints"),
         "catalog:breakpoint-list",
         "rulers",
         (
@@ -494,7 +498,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "reportable-conditions",
-        "Reportable conditions",
+        _("Reportable conditions"),
         "conditions:condition-list",
         "list-check",
         (
@@ -507,7 +511,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "rejection-reasons",
-        "Rejection reasons",
+        _("Rejection reasons"),
         "accessions:rejection-reason-list",
         "x-octagon",
         (
@@ -518,14 +522,14 @@ STAFF_NAV = (
     ),
     NavItem(
         "referral-laboratories",
-        "Referral laboratories",
+        _("Referral laboratories"),
         "referrals:laboratory-list",
         "building",
         ("referrals:laboratory-create", "referrals:laboratory-detail", "referrals:laboratory-edit"),
     ),
     NavItem(
         "external-systems",
-        "External systems",
+        _("External systems"),
         "external_ids:system-list",
         "list-check",
         (
@@ -534,11 +538,13 @@ STAFF_NAV = (
             "external_ids:system-edit",
         ),
     ),
-    NavItem("catalog-csv", "Catalog CSV files", "catalog:csv", "download", ("catalog:csv-import",)),
+    NavItem(
+        "catalog-csv", _("Catalog CSV files"), "catalog:csv", "download", ("catalog:csv-import",)
+    ),
     # Setup: laboratory profile and the frame's own items
     NavItem(
         "lab-profile",
-        "Laboratory profile",
+        _("Laboratory profile"),
         "lab-profile",
         "sliders",
         (
@@ -551,7 +557,7 @@ STAFF_NAV = (
     ),
     NavItem(
         "assistant-access",
-        "Assistant access",
+        _("Assistant access"),
         "assistants:settings",
         "link-45deg",
         (
@@ -565,15 +571,15 @@ STAFF_NAV = (
     ),
     NavItem(
         "security-settings",
-        "Security settings",
+        _("Security settings"),
         "security-settings",
         "shield-lock",
         ("session-limits-edit", "second-factor-edit"),
     ),
-    NavItem("record-retention", "Record retention", "record-retention", "archive"),
+    NavItem("record-retention", _("Record retention"), "record-retention", "archive"),
     NavItem(
         "authorizations",
-        "Staff authorizations",
+        _("Staff authorizations"),
         "authorizations:register",
         "people",
         (
@@ -583,10 +589,10 @@ STAFF_NAV = (
             "authorizations:notice",
         ),
     ),
-    NavItem("label-size", "Label size", "labels:size", "printer"),
+    NavItem("label-size", _("Label size"), "labels:size", "printer"),
     NavItem(
         "export-outbox",
-        "Export outbox",
+        _("Export outbox"),
         "exports:outbox",
         "file-earmark-arrow-up",
         (
@@ -598,36 +604,36 @@ STAFF_NAV = (
             "exports:target-edit",
         ),
     ),
-    NavItem("scheduled-jobs", "Scheduled jobs", "jobs:overview", "arrow-counterclockwise"),
+    NavItem("scheduled-jobs", _("Scheduled jobs"), "jobs:overview", "arrow-counterclockwise"),
     NavItem(
         "announcements",
-        "Announcements",
+        _("Announcements"),
         "announcement-list",
         "megaphone",
         ("announcement-create", "announcement-edit"),
     ),
     # Django admin renders its own chrome, so no shell page marks this item.
-    NavItem("accounts-roles", "Accounts & roles", "admin:index", "people"),
+    NavItem("accounts-roles", _("Accounts & roles"), "admin:index", "people"),
 )
 
 PORTAL_NAV = (
-    NavItem("portal-home", "Home", "portal:home"),
+    NavItem("portal-home", _("Home"), "portal:home"),
     NavItem(
         "portal-requests",
-        "Requests",
+        _("Requests"),
         "portal_submissions:list",
         "journal-text",
         ("portal_submissions:detail", "portal_submissions:new"),
     ),
     NavItem(
         "portal-reports",
-        "Reports",
+        _("Reports"),
         "portal_reports:accessions",
         "file-earmark-text",
         ("portal_reports:accession",),
     ),
-    NavItem("portal-invoices", "Invoices", "portal_billing:invoices", "file-earmark-text"),
-    NavItem("portal-preferences", "Preferences", "portal_reports:preferences", "sliders"),
+    NavItem("portal-invoices", _("Invoices"), "portal_billing:invoices", "file-earmark-text"),
+    NavItem("portal-preferences", _("Preferences"), "portal_reports:preferences", "sliders"),
 )
 
 # A conditional portal destination uses its app's own check. The page may supply
@@ -642,10 +648,10 @@ PORTAL_CHECKS = {
 # Feature work adds its sections (accessioning, testing, reporting) between home and setup.
 STAFF_SECTIONS = (
     ("home", "", ("dashboard",)),
-    ("clients", "Clients", ("clients", "animals", "groups")),
+    ("clients", _("Clients"), ("clients", "animals", "groups")),
     (
         "desk",
-        "Accessioning",
+        _("Accessioning"),
         (
             "submissions",
             "accessions",
@@ -671,7 +677,7 @@ STAFF_SECTIONS = (
     ),
     (
         "reference",
-        "Reference data",
+        _("Reference data"),
         (
             "price-lists",
             "species",
@@ -695,7 +701,7 @@ STAFF_SECTIONS = (
     ),
     (
         "setup",
-        "Setup",
+        _("Setup"),
         (
             "lab-profile",
             "assistant-access",
@@ -800,7 +806,7 @@ def staff_nav_sections(context):
         request.user, context.get("user_roles"), request, context.get("user_capabilities")
     )
     return [
-        {"key": key, "label": label, "items": items}
+        {"key": key, "label": gettext(label) if label else "", "items": items}
         for key, label, keys in STAFF_SECTIONS
         if (items := [item for item in keys if item in visible])
     ]
@@ -812,6 +818,7 @@ ACCOUNT_ROUTES = frozenset(
     {
         "whats-new",
         "account-sessions",
+        "account-language",
         "account-sign-ins",
         "account-single-sign-on",
         "assistants:connections",
@@ -834,15 +841,16 @@ ACCOUNT_ROUTES = frozenset(
 # rule 2). Every list in a set marks the same sidebar item.
 SECTION_TABS = {
     "retention": TabSet(
-        "Specimen retention",
-        (Tab("Specimens", "retention:queue"), Tab("Retention classes", "retention:classes")),
+        _("Specimen retention"),
+        (Tab(_("Specimens"), "retention:queue"), Tab(_("Retention classes"), "retention:classes")),
     ),
     "export-outbox": TabSet(
-        "Export outbox", (Tab("Dispatches", "exports:outbox"), Tab("Targets", "exports:targets"))
+        _("Export outbox"),
+        (Tab(_("Dispatches"), "exports:outbox"), Tab(_("Targets"), "exports:targets")),
     ),
     "holds": TabSet(
-        "Holds",
-        (Tab("Hold register", "holds:register"), Tab("Affected reports", "holds:affected")),
+        _("Holds"),
+        (Tab(_("Hold register"), "holds:register"), Tab(_("Affected reports"), "holds:affected")),
     ),
 }
 
@@ -897,7 +905,7 @@ def _item_context(context, key, portal):
     request = context.get("request")
     return {
         "url": _url(item.url_name),
-        "label": item.label,
+        "label": gettext(item.label),
         "icon": item.icon,
         "current": request is not None
         and current_item_key(request, context.get("nav_item")) == key,
@@ -933,9 +941,13 @@ def section_tabs(context, name):
     match = getattr(context.get("request"), "resolver_match", None)
     view_name = match.view_name if match else None
     return {
-        "label": tab_set.label,
+        "label": gettext(tab_set.label),
         "tabs": [
-            {"label": tab.label, "url": _url(tab.url_name), "current": tab.url_name == view_name}
+            {
+                "label": gettext(tab.label),
+                "url": _url(tab.url_name),
+                "current": tab.url_name == view_name,
+            }
             for tab in tab_set.tabs
         ],
     }
