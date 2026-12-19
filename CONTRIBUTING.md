@@ -38,7 +38,7 @@ changing such text, update every catalogue, translate each new entry, and compil
 GNU gettext (`brew install gettext` or `apt install gettext`):
 
 ```sh
-uv run python manage.py makemessages --all --no-location \
+uv run python manage.py makemessages --all --no-location --no-wrap \
   --ignore '.venv/*' --ignore '.local/*' --ignore 'staticfiles/*' --ignore 'build/*' \
   --ignore 'node_modules/*' --ignore 'e2e/*' --ignore '*/tests/*' --ignore 'tests/*' \
   --ignore 'tools/*' --ignore 'website/*'

@@ -58,7 +58,9 @@
     var below = window.innerHeight - rect.bottom - GAP - MARGIN;
     var above = rect.top - GAP - MARGIN;
     var top = height > below && above > below ? rect.top - GAP - height : rect.bottom + GAP;
-    var left = Math.min(rect.left, window.innerWidth - width - MARGIN);
+    // Lined up with the control's start edge: its right edge when the page reads right to left.
+    var start = getComputedStyle(anchor).direction === "rtl" ? rect.right - width : rect.left;
+    var left = Math.min(start, window.innerWidth - width - MARGIN);
     panel.style.top = Math.max(MARGIN, top) + "px";
     panel.style.left = Math.max(MARGIN, left) + "px";
   }

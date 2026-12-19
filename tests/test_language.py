@@ -4,10 +4,13 @@ make one, and the catalogues in locale/ that translate the frame."""
 import gettext as gnu_gettext
 import json
 import re
+import shutil
 from pathlib import Path
 
 import pytest
 from django.conf import settings
+from django.core.management import call_command
+from django.core.management.commands import makemessages
 from django.urls import reverse
 from django.utils import translation
 
@@ -234,6 +237,43 @@ def test_each_catalogue_is_complete_and_compiled(code):
     assert compiled_messages == messages, f"{code}: compile again (msgfmt) after changing the .po"
 
 
+# The folders CONTRIBUTING.md leaves out when it updates the catalogues.
+NOT_EXTRACTED = [".venv/*", ".local/*", "staticfiles/*", "build/*", "node_modules/*", "e2e/*"]
+NOT_EXTRACTED += ["*/tests/*", "tests/*", "tools/*", "website/*"]
+
+
+@pytest.mark.skipif(shutil.which("xgettext") is None, reason="needs GNU gettext (CONTRIBUTING.md)")
+def test_the_catalogues_hold_every_message_marked_in_the_source(tmp_path, monkeypatch):
+    """A message marked but missing from locale/ would quietly fall back to Django's or allauth's
+    own translation, which the checks above never see. The extraction updates a copy."""
+    copy = tmp_path / "locale"
+    shutil.copytree(ROOT / "locale", copy)
+    find_files = makemessages.Command.find_files
+
+    def into_the_copy(command, root):
+        command.locale_paths = [str(copy)]
+        command.default_locale_path = str(copy)
+        files = find_files(command, root)
+        for found in files:
+            found.locale_dir = str(copy)
+        return files
+
+    monkeypatch.setattr(makemessages.Command, "find_files", into_the_copy)
+    monkeypatch.chdir(ROOT)
+    before = {path: path.read_bytes() for path in (ROOT / "locale").rglob("*.po")}
+    call_command(
+        "makemessages", all=True, no_location=True, ignore_patterns=NOT_EXTRACTED, verbosity=0
+    )
+    assert before == {path: path.read_bytes() for path in (ROOT / "locale").rglob("*.po")}
+    for code in CHOSEN:
+        extracted = copy / translation.to_locale(code) / "LC_MESSAGES" / "django.po"
+        fresh = {key: value for key, value in read_po(extracted).items() if key != ""}
+        kept = {key: value for key, value in read_po(catalogue_dir(code) / "django.po").items()}
+        kept.pop("", None)
+        assert "#, fuzzy" not in extracted.read_text(), f"{code}: translate the new messages"
+        assert fresh == kept, f"{code}: update the catalogues (CONTRIBUTING.md, Translations)"
+
+
 @pytest.mark.parametrize("code", CHOSEN)
 def test_translations_keep_placeholders_and_markup_and_fit_in_attributes(code):
     source = read_po(catalogue_dir(code) / "django.po")
@@ -294,6 +334,11 @@ def test_the_stylesheet_mirrors_right_to_left():
     edges = re.findall(r"background-position:\s*(left|right)\b", layout)
     assert edges and set(edges) == {"left"}
     assert rtl.count("background-position: right top") >= 1, "restate each edge right to left"
+    # Arrows and disclosures follow the nearest dir: English help set left to right keeps its own.
+    assert ".vr-icon:dir(rtl)" in css and "summary:dir(rtl)::before" in css
+    # DataTables aligns by left and right: its headers, numbers and dates are restated.
+    assert re.search(r"table\.dataTable :is\(thead, tfoot\)[^{]*\{\s*text-align: start", rtl)
+    assert re.search(r"\.dt-type-numeric, \.dt-type-date\)\s*\{\s*text-align: end", rtl)
 
 
 @pytest.mark.django_db
@@ -330,3 +375,42 @@ def test_numbers_and_dates_keep_their_format_in_every_language(code):
         )
     assert shown == "12.5 3.25 12/19/2026"
     assert (ROOT / "config/formats" / translation.to_locale(code) / "formats.py").exists()
+
+
+@pytest.mark.django_db
+def test_a_portal_account_chooses_in_the_portals_own_frame(client, client_org, portal_user):
+    client.force_login(portal_user(client_org, "portal-frame"))
+    body = client.get(reverse("account-language")).content.decode()
+    assert 'href="/account/language/"' in body
+    assert "Find a client organization" not in body and 'id="vr-nav"' not in body
+    assert f'href="{reverse("portal:home")}"' in body
+
+
+@pytest.mark.django_db
+def test_the_sign_out_notice_is_in_english_like_the_sign_in_page(client, staff):
+    client.force_login(staff("tech-out", "technologist"))
+    choose(client, "ar")
+    page = client.post(reverse("account_logout"), follow=True)
+    body = page.content.decode()
+    assert html_tag(page).startswith('<html lang="en" dir="ltr"')
+    assert "You have signed out." in body
+    assert translated("ar", "You have signed out.") not in body
+
+
+@pytest.mark.django_db
+def test_english_parts_of_a_translated_page_say_they_are_english(client, staff):
+    from django.template.loader import render_to_string
+
+    client.force_login(staff("tech-parts", "technologist"))
+    choose(client, "ar")
+    body = client.get(reverse("dashboard")).content.decode()
+    for dialog in ("vr-form-dialog", "vr-columns-dialog", "vr-form-discard"):
+        assert re.search(rf'id="{dialog}" lang="en"', body), dialog
+    with translation.override("ar"):
+        note = render_to_string("includes/required_note.html", {"note": "Changes are audited."})
+    assert re.search(r'<p class="vr-form-note" lang="ar">', note)
+    assert '<span lang="en">Changes are audited.</span>' in note
+    # allauth translates its own account pages: their <main> is in the person's language.
+    password = client.get(reverse("account_change_password")).content.decode()
+    assert re.search(r'<main [^>]*id="main"', password)
+    assert not re.search(r'<main [^>]*lang="en"', password)

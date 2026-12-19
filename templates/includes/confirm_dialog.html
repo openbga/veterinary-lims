@@ -1,4 +1,4 @@
-{% comment %}
+{% load interface_language %}{% comment %}
 Single yes-or-no confirmation of an irreversible change (docs/ui-standards.md section 8: a Bootstrap
 modal only for a single yes or no; anything that needs input is an action form). The button that
 opens it is a destructive button with data-bs-toggle="modal" data-bs-target="#{{ id }}".
@@ -12,7 +12,7 @@ data-<confirm_hook> / data-<cancel_hook>; cancel_label names the safe choice (de
 which is then the primary button and takes the focus when the dialog opens.
 Without JavaScript the opening button does nothing; pages using this dialog already need it.
 {% endcomment %}
-<div class="modal fade vr-confirm-dialog" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
+<div class="modal fade vr-confirm-dialog" id="{{ id }}"{% content_lang %} tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     {% if confirm_hook %}<div class="modal-content">{% else %}<form class="modal-content" method="post" action="{{ action }}">
       {% csrf_token %}{% if hidden_name %}<input type="hidden" name="{{ hidden_name }}" value="{{ hidden_value }}">{% endif %}{% endif %}

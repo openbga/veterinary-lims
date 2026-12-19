@@ -88,9 +88,9 @@ Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Indonesian or Urdu
 own language. Saving returns to the dashboard (the portal's home for a client account) in that
 language, at every workstation where they sign in; other people, and the sign-in page, stay in
 English. The top bar, the navigation menu, the account and theme menus, the Help panel's controls,
-the shared parts of forms, standard field error messages and the account pages are translated; the
-rest of each page, its help and every record stay as they are. In Arabic and Urdu the page mirrors, with the navigation menu on the right.
-Choosing English goes back.
+the shared parts of forms, standard field error messages and the password and email pages are
+translated; the rest of each page, its help and every record stay as they are. In Arabic and Urdu
+the page mirrors, with the navigation menu on the right. Choosing English goes back.
 
 ### Connect an AI assistant
 

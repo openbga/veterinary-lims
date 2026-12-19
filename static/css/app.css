@@ -6940,10 +6940,11 @@ a.vr-entry-file-name {
    Right to left (Arabic and Urdu, core.language). The layout above uses logical properties
    (inline-start and inline-end), and the page loads Bootstrap's right-to-left build, so the frame
    mirrors by itself. Icons that point along the line (back, forward, next page, open a row) point
-   the other way; the menu's collapse chevron points toward the edge the menu folds into.
+   the other way; the menu's collapse chevron points toward the edge the menu folds into. These two
+   rules use :dir(rtl), which follows the nearest dir attribute, so English text set left to right
+   inside the page (the Help panel's article) keeps its own arrows.
    --------------------------------------------------------------------------------------------- */
-[dir="rtl"]
-  .vr-icon:is(
+.vr-icon:dir(rtl):is(
     :has(use[href$="#i-chevron-left"]),
     :has(use[href$="#i-chevron-right"]),
     :has(use[href$="#i-chevron-double-left"]),
@@ -6963,7 +6964,7 @@ a.vr-entry-file-name {
 }
 
 /* A closed disclosure's chevron points toward the end of the line. */
-[dir="rtl"] details:not([open]) > summary::before {
+details:not([open]) > summary:dir(rtl)::before {
   transform: rotate(90deg);
 }
 
@@ -6989,4 +6990,14 @@ a.vr-entry-file-name {
 
 [dir="rtl"] .vr-figure-tiles > .vr-figure {
   box-shadow: inset calc(-1 * var(--vr-space-1)) 0 0 var(--vr-figure-edge);
+}
+
+/* DataTables aligns its headers to the left and numbers and dates to the right: by the start and
+   the end of the line here. */
+[dir="rtl"] table.dataTable :is(thead, tfoot) > tr > :is(th, td) {
+  text-align: start;
+}
+
+[dir="rtl"] table.dataTable :is(thead, tbody, tfoot) > tr > :is(th, td):is(.dt-type-numeric, .dt-type-date) {
+  text-align: end;
 }

@@ -120,3 +120,26 @@ def test_a_focused_field_stays_clear_of_the_frozen_column_right_to_left(page: Pa
         expect(page.get_by_role("textbox", name=f"v{index}")).to_be_focused()
         assert page.evaluate(COVERED) == 0, f"field v{index} is under the frozen column"
     assert page.evaluate("document.querySelector('.vr-table-wrap').scrollLeft") < 0
+
+
+def test_a_calendar_opens_at_the_start_of_its_field_right_to_left(page: Page, demo):
+    """Floating panels line up with their control's start edge, the right edge in Arabic
+    (static/js/controls.js, place)."""
+    sign_in(page, "demo_admin", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/lab/profile/")
+    page.get_by_role("link", name="Add certificate", exact=True).first.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog.locator('#vr-form-content[aria-busy="false"]')).to_be_visible()
+    valid_from = dialog.get_by_role("textbox", name=re.compile("^Valid from"))
+    valid_from.click()
+    valid_from.press("Alt+ArrowDown")
+    calendar = dialog.get_by_role("dialog", name="Choose a date")
+    expect(calendar).to_be_visible()
+    field_box, calendar_box = valid_from.bounding_box(), calendar.bounding_box()
+    assert calendar_box["width"] < field_box["width"]
+    field_end = field_box["x"] + field_box["width"]
+    assert abs(calendar_box["x"] + calendar_box["width"] - field_end) <= 2

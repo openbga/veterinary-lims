@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends user.client_id|yesno:"layouts/portal.html,base.html" %}
 {% load ui i18n %}
 {% comment %}
 Language (core.language_views.language_page), for every signed-in account, staff or client portal,
