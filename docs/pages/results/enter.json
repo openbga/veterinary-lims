@@ -75,7 +75,7 @@
         },
         {
           "label": "Reference interval",
-          "description": "Numeric lines: the interval the laboratory keeps for this species and the animal's sex, age on the collection day and breed, as a save would find it now, or No interval in words. The flag shown while typing (Low, Within the interval or High, with ▼ ● ▲) is a preview of the value as typed: the flag and interval saved are worked out again when you save and are the ones kept. An interval in another unit is not compared. Pools have no individual interval."
+          "description": "Numeric lines: the interval the laboratory keeps for this species and the animal's sex, age on the collection day and breed, as a save would find it now, or No interval in words. The flag shown while typing (Low, Within the interval or High, with an arrow or tick beside the words) is a preview of the value as typed: the flag and interval saved are worked out again when you save and are the ones kept. An interval in another unit is not compared. Pools have no individual interval."
         },
         {
           "label": "These values are correct as typed",

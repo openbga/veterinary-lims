@@ -545,8 +545,8 @@ FAR_CONFIRM = (
 
 
 FAR_CHANGED = (
-    "The reference intervals changed while you saved. Nothing was saved: check the values and "
-    "save again."
+    "The values or reference intervals changed while you saved. Nothing was saved: check the "
+    "values and save again."
 )
 
 
