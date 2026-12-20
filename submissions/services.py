@@ -14,6 +14,7 @@ from uuid import UUID
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from accessions.permissions import require_receiver
 from accessions.services import receive_accession
@@ -51,7 +52,7 @@ def _client(choices, data):
     share_lock(Client, [pk])
     client = Client.objects.filter(pk=pk, is_active=True).first()
     if client is None:
-        raise ValidationError("The submitting organization is inactive.")
+        raise ValidationError(gettext_noop("The submitting organization is inactive."))
     if data.site:
         share_lock(ClientSite, [record_id(data.site, "site")])
     if choices.receiving:
@@ -97,7 +98,9 @@ def submit_request(*, actor, client_id, token, data):
         # refuses the request here.
         require_sender(current)
         if not isinstance(token, UUID):
-            raise ValidationError("Start a new request to get a valid submission token.")
+            raise ValidationError(
+                gettext_noop("Start a new request to get a valid submission token.")
+            )
         check_rows(data, receiving=False)
         fingerprint = hashlib.sha256(json.dumps(asdict(data), default=str).encode()).hexdigest()
         # The first submission has no row to lock. Keep unrelated requests independent.
@@ -114,7 +117,9 @@ def submit_request(*, actor, client_id, token, data):
                 fingerprint,
             ):
                 return previous
-            raise ValidationError("This form was already submitted. Start a new request.")
+            raise ValidationError(
+                gettext_noop("This form was already submitted. Start a new request.")
+            )
         choices = Choices(current)
         # freeze accepts only a site the grant covers now (portal_sites); a site-limited grant
         # must name one.

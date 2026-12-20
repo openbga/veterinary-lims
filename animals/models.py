@@ -22,6 +22,7 @@ from django.db import models
 from django.db.models import F, Q
 from django.db.models.functions import Lower, Trim
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from core.blank_text import NOT_BLANK_PATTERN
 from core.numbering import Counter
@@ -299,8 +300,10 @@ class Animal(models.Model):
 
 
 KEY_MAX = 240
-NO_LETTER_OR_DIGIT = "An identifier needs at least one letter or digit."
-KEY_TOO_LONG = "This identifier is too long to compare. Shorten it."
+# Marked for the client portal's request form, which translates them as it shows them
+# (submissions.views.portal_errors); staff pages keep them in English.
+NO_LETTER_OR_DIGIT = gettext_noop("An identifier needs at least one letter or digit.")
+KEY_TOO_LONG = gettext_noop("This identifier is too long to compare. Shorten it.")
 
 
 def identifier_key(value):
@@ -336,9 +339,10 @@ class IdentifierScheme(models.TextChoices):
 AIN_PATTERN = r"^ *([0-9] *){15}$"
 MICROCHIP_PATTERN = r"^ *([0-9] *){9,15}$"
 FORMAT_ERRORS = {
-    IdentifierScheme.AIN: "An official animal identification number is 15 digits, for example "
-    "840 003 456 789 012.",
-    IdentifierScheme.MICROCHIP: "A microchip number is 9 to 15 digits.",
+    IdentifierScheme.AIN: gettext_noop(
+        "An official animal identification number is 15 digits, for example 840 003 456 789 012."
+    ),
+    IdentifierScheme.MICROCHIP: gettext_noop("A microchip number is 9 to 15 digits."),
 }
 
 

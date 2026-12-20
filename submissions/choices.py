@@ -11,6 +11,7 @@ from functools import cached_property
 
 from django.core.exceptions import ValidationError
 from django.utils.crypto import salted_hmac
+from django.utils.translation import gettext_noop
 
 from accessions.permissions import require_receiver
 from animals.selectors import offered_animals, offered_species, search_animals, with_identifiers
@@ -20,8 +21,12 @@ from clients.portal import current_access, portal_sites
 
 from .selectors import require_portal
 
-STALE = "This choice changed or is no longer available. Check the current list and choose again."
-SITE_REQUIRED = "Choose one of your sites. Your access covers its listed sites only."
+# Messages a portal request can show are marked here and translated where the portal shows them
+# (submissions.views.portal_errors); staff pages keep them in English.
+STALE = gettext_noop(
+    "This choice changed or is no longer available. Check the current list and choose again."
+)
+SITE_REQUIRED = gettext_noop("Choose one of your sites. Your access covers its listed sites only.")
 
 
 def token(row):
@@ -178,6 +183,8 @@ def label(row):
 
 
 def offered_label(row):
+    """English, for the receipt's stored differences (comparison.py); the form draws its own,
+    translated on the portal (forms._offered_label)."""
     name = label(row)
     if row["kind"] == "panel":
         members = ", ".join(label(test) for test in row["members"])

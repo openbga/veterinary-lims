@@ -1,0 +1,72 @@
+{% extends "layouts/portal.html" %}
+{% load i18n interface_language ui %}
+{% comment %}
+A new request from the client portal (submissions.views.edit with portal=True): the organization's
+animals and specimens, each specimen's tests and panels from the laboratory's catalog. Rows are added
+and removed by the server (submissions.forms.RequestForm), so the controls work without scripts.
+Context: form, kept, organization, blocked (nothing can be sent: the organization is inactive or the
+catalog is empty), show_fields, cancel_url, page_title, submit_label, list_title and list_route.
+The page is translated (core.language), so <main> says it is in the person's language: the
+laboratory's catalog, sites and what the person typed stay as entered.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block breadcrumbs %}{% url list_route as list_url %}{% breadcrumbs section=list_title section_url=list_url current=page_title %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{% blocktranslate trimmed with organization=organization.name %}List the animals and specimens for {{ organization }}, then choose from the laboratory’s catalog.{% endblocktranslate %}</p>{% endblock %}
+{% block content %}
+{% if not organization.is_active %}
+  {% translate "Organization inactive" as heading %}{% notice tone="warning" blocking=True heading=heading %}{% translate "Contact the laboratory before sending another request." %}{% endnotice %}
+{% elif not form.choices.species or not form.choices.types %}
+  {% translate "Catalog unavailable" as heading %}{% notice tone="warning" blocking=True heading=heading %}{% translate "The laboratory needs active species and specimen types before you can continue." %}{% endnotice %}
+{% endif %}
+{% if show_fields %}
+  {% if form.changed_choices %}{% notice tone="warning" blocking=True %}{% translate "A choice changed or is no longer offered. Check the current choices and select again." %}{% endnotice %}{% endif %}
+  {% form_page form=form cancel_url=cancel_url submit_label=submit_label kept=kept no_submit=blocked %}
+    {{ form.claim }}
+    {# Enter in a text field must never activate the first Remove button. #}
+    <button type="submit" hidden disabled></button>
+    <fieldset class="vr-form-section">
+      <legend>{% translate "Request details" %}</legend>
+      <div class="row g-3">
+        <div class="col-md-6">{{ form.reference.as_field_group }}</div>
+        <div class="col-md-6">{{ form.collected_on.as_field_group }}</div>
+        <div class="col-md-6">{{ form.site.as_field_group }}</div>
+      </div>
+    </fieldset>
+    {% for animal in form.animals %}{% with number=animal.key|slice:"1:" %}
+    <fieldset class="vr-form-section">
+      <legend>{% blocktranslate trimmed %}Animal {{ number }}{% endblocktranslate %}</legend>
+      <div class="row g-3">
+        <div class="col-md-6">{{ animal.name.as_field_group }}</div>
+        <div class="col-md-6">{{ animal.species.as_field_group }}</div>
+        <div class="col-md-6">{{ animal.scheme.as_field_group }}</div>
+        <div class="col-md-6">{{ animal.identifier.as_field_group }}</div>
+        {% if form.animals|length > 1 %}<div class="col-12"><button class="btn btn-outline-danger" type="submit" name="change" value="remove:{{ animal.key }}">{% blocktranslate trimmed %}Remove animal {{ number }}{% endblocktranslate %}</button></div>{% endif %}
+      </div>
+    </fieldset>
+    {% for item in animal.specimens %}{% with specimen=item.key|slice:"1:" %}
+    <fieldset class="vr-form-section">
+      <legend>{% blocktranslate trimmed %}Specimen {{ specimen }} · Animal {{ number }}{% endblocktranslate %}</legend>
+      <div class="row g-3">
+        <div class="col-md-6">{{ item.type.as_field_group }}</div>
+        <div class="col-md-6">{{ item.containers.as_field_group }}</div>
+        <div class="col-12">
+          <button class="btn btn-outline-secondary" type="submit" name="change" value="offer:{{ item.key }}">{% blocktranslate trimmed %}Show tests and panels<span class="visually-hidden"> for specimen {{ specimen }}</span>{% endblocktranslate %}</button>
+        </div>
+        <div class="col-12">
+          {% if not item.ready %}<p class="vr-muted">{% translate "Choose the species and specimen type, then select Show tests and panels." %}</p>
+          {% elif not item.offered %}{% notice tone="warning" %}{% translate "The laboratory offers no tests or panels for this species and specimen type." %}{% endnotice %}{% endif %}
+          {% if item.offered or item.requested.errors %}{{ item.requested.as_field_group }}{% endif %}
+        </div>
+        {% if animal.specimens|length > 1 %}<div class="col-12"><button class="btn btn-outline-danger" type="submit" name="change" value="remove:{{ item.key }}">{% blocktranslate trimmed %}Remove specimen {{ specimen }}{% endblocktranslate %}</button></div>{% endif %}
+      </div>
+    </fieldset>
+    {% endwith %}{% endfor %}
+    <button class="btn btn-outline-secondary" type="submit" name="change" value="specimen:{{ animal.key }}">{% blocktranslate trimmed %}Add specimen for animal {{ number }}{% endblocktranslate %}</button>
+    {% endwith %}{% endfor %}
+    <button class="btn btn-outline-secondary" type="submit" name="change" value="animal">{% translate "Add animal" %}</button>
+    <p class="vr-muted">{% translate "The laboratory will receive this request separately. You cannot edit the original after submitting." %}</p>
+  {% endform_page %}
+{% else %}
+  {% form_actions cancel_url=cancel_url no_submit=True %}{% endform_actions %}
+{% endif %}
+{% endblock %}

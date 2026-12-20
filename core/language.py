@@ -9,8 +9,8 @@ read.
 
 The choice changes words only: what a person may open, and every record and identifier, stay as
 they are. The catalogues in locale/ translate the application's frame (top bar, menus, navigation,
-shared form and list parts and notices), this page and the client portal's home, Reports,
-submission, Invoices and Preferences pages; text
+shared form and list parts and notices), this page and the client portal's home, Requests (with
+a request's page and New request), Reports, submission, Invoices and Preferences pages; text
 a catalogue leaves out is shown in English. Arabic and Urdu are written right
 to left, and the frame mirrors for them (templates/layouts/document.html).
 """

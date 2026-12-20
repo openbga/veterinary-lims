@@ -3,6 +3,8 @@
 from django import forms
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from accessions.permissions import RECEIVE_ROLES, require_receiver
 from clients.portal import client_scope, current_access, portal_sites
@@ -57,6 +59,22 @@ class RequestFilter(SearchFilter):
     )
 
 
+# A request's status as the client portal names it in the person's language (core.language), in
+# its filter and in submissions/portal/_status.html. Staff pages keep the English words above.
+STATUS_NAMES = {
+    "waiting": pgettext_lazy("request status", "Waiting for receipt"),
+    "received": pgettext_lazy("request status", "Received"),
+}
+
+
+class PortalRequestFilter(RequestFilter):
+    status = forms.ChoiceField(
+        required=False,
+        choices=(("", _("Any status")), *STATUS_NAMES.items()),
+        label=_("Status"),
+    )
+
+
 WAITING = {"status": "waiting"}
 
 
@@ -65,7 +83,7 @@ def _refine(rows, data):
     return rows.filter(receipt__isnull=status == "waiting") if status else rows
 
 
-def _list(scope, roles):
+def _list(scope, roles, form_class=RequestFilter):
     return ListQuery(
         rows=lambda user: (
             scope(user)
@@ -81,7 +99,7 @@ def _list(scope, roles):
                 "receipt__id",
             )
         ),
-        form_class=RequestFilter,
+        form_class=form_class,
         roles=roles,
         search_fields=("number", "reference", "organization", "site_name", "sender"),
         refine=_refine,
@@ -89,4 +107,4 @@ def _list(scope, roles):
 
 
 STAFF_LIST = _list(staff_requests, RECEIVE_ROLES)
-PORTAL_LIST = _list(portal_requests, ())
+PORTAL_LIST = _list(portal_requests, (), PortalRequestFilter)

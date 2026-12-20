@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_noop
 
 from accessions.days import laboratory_today
 from accessions.specimen_models import MAX_CONTAINERS
@@ -49,19 +50,21 @@ class Declaration:
 
 def clean_text(value, length):
     if not isinstance(value, str) or len(value.strip()) > length or "\0" in value:
-        raise ValidationError(f"Use text of up to {length} characters.")
+        raise ValidationError(
+            gettext_noop("Use text of up to %(length)s characters."), params={"length": length}
+        )
     return value.strip()
 
 
 def check_rows(data, *, receiving):
     """Reject malformed inputs before deriving IDs or taking catalog locks."""
     if not isinstance(data, Declaration) or type(data.collected_on) is not datetime.date:
-        raise ValidationError("Give a collection date.")
+        raise ValidationError(gettext_noop("Give a collection date."))
     if data.collected_on > laboratory_today():
-        raise ValidationError({"collected_on": "This day has not come yet."})
+        raise ValidationError({"collected_on": gettext_noop("This day has not come yet.")})
     clean_text(data.reference, 60)
     if not isinstance(data.site, str):
-        raise ValidationError("Choose an available site.")
+        raise ValidationError(gettext_noop("Choose an available site."))
     seen = set()
 
     def claim(key, prefix):
@@ -70,11 +73,15 @@ def check_rows(data, *, receiving):
             or not re.fullmatch(prefix + r"[1-9][0-9]{0,8}", key)
             or key in seen
         ):
-            raise ValidationError("Check the rows. Each needs its own place on the request.")
+            raise ValidationError(
+                gettext_noop("Check the rows. Each needs its own place on the request.")
+            )
         seen.add(key)
 
     if not isinstance(data.animals, tuple) or not 1 <= len(data.animals) <= MAX_ANIMALS:
-        raise ValidationError(f"Give between one and {MAX_ANIMALS} animals.")
+        raise ValidationError(
+            gettext_noop("Give between one and %(count)s animals."), params={"count": MAX_ANIMALS}
+        )
     total = 0
     for animal in data.animals:
         if (
@@ -82,18 +89,24 @@ def check_rows(data, *, receiving):
             or not isinstance(animal.specimens, tuple)
             or not animal.specimens
         ):
-            raise ValidationError("Give each animal at least one specimen.")
+            raise ValidationError(gettext_noop("Give each animal at least one specimen."))
         claim(animal.key, "a")
         if not isinstance(animal.match, str) or (animal.match and not receiving):
-            raise ValidationError("Only staff can match animals at receipt.")
+            raise ValidationError(gettext_noop("Only staff can match animals at receipt."))
         name = clean_text(animal.name, 80)
         identifier = clean_text(animal.identifier, 60)
         if not name and not identifier:
-            raise ValidationError({f"{animal.key}_name": "Give a name or an identifier."})
+            raise ValidationError(
+                {f"{animal.key}_name": gettext_noop("Give a name or an identifier.")}
+            )
         if animal.scheme or identifier:
             if animal.scheme not in IdentifierScheme.values or not identifier:
                 raise ValidationError(
-                    {f"{animal.key}_identifier": "Give both a scheme and an identifier."}
+                    {
+                        f"{animal.key}_identifier": gettext_noop(
+                            "Give both a scheme and an identifier."
+                        )
+                    }
                 )
             try:
                 AnimalIdentifier(scheme=animal.scheme, value=identifier).clean()
@@ -101,23 +114,34 @@ def check_rows(data, *, receiving):
                 raise ValidationError({f"{animal.key}_identifier": exc.messages}) from exc
         total += len(animal.specimens)
         if total > MAX_SPECIMENS:
-            raise ValidationError(f"Give up to {MAX_SPECIMENS} specimens on one request.")
+            raise ValidationError(
+                gettext_noop("Give up to %(count)s specimens on one request."),
+                params={"count": MAX_SPECIMENS},
+            )
         for item in animal.specimens:
             if not isinstance(item, SpecimenLine):
-                raise ValidationError("Give the specimen details.")
+                raise ValidationError(gettext_noop("Give the specimen details."))
             claim(item.key, "s")
             if type(item.containers) is not int or not 1 <= item.containers <= MAX_CONTAINERS:
-                raise ValidationError(f"Give between one and {MAX_CONTAINERS} containers.")
+                raise ValidationError(
+                    gettext_noop("Give between one and %(count)s containers."),
+                    params={"count": MAX_CONTAINERS},
+                )
             if (
                 not isinstance(item.requested, tuple)
                 or not 1 <= len(item.requested) <= MAX_CHOICES
                 or not all(isinstance(value, str) for value in item.requested)
             ):
                 raise ValidationError(
-                    {f"{item.key}_requested": f"Choose one to {MAX_CHOICES} tests or panels."}
+                    {
+                        f"{item.key}_requested": ValidationError(
+                            gettext_noop("Choose one to %(count)s tests or panels."),
+                            params={"count": MAX_CHOICES},
+                        )
+                    }
                 )
             if not receiving and (item.coolant or item.problems):
-                raise ValidationError("Only staff can record condition on arrival.")
+                raise ValidationError(gettext_noop("Only staff can record condition on arrival."))
 
 
 def _specimen(choices, species, item):
@@ -130,7 +154,11 @@ def _specimen(choices, species, item):
         members = {part["id"] for part in row.get("members", [row])}
         if members & seen:
             raise ValidationError(
-                {f"{item.key}_requested": "Choose each test only once, including tests in panels."}
+                {
+                    f"{item.key}_requested": gettext_noop(
+                        "Choose each test only once, including tests in panels."
+                    )
+                }
             )
         seen.update(members)
         requested.append(row)

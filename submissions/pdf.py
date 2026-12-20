@@ -3,6 +3,7 @@
 from io import BytesIO
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_noop
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph, SimpleDocTemplate
@@ -101,5 +102,7 @@ def render(submission):
         line(f"End of request   {code}")
         document.build(story, onFirstPage=frame, onLaterPages=frame)
     if output.tell() > 20 * 1024 * 1024:
-        raise ValidationError("The requisition is too large. Split it into smaller requests.")
+        raise ValidationError(
+            gettext_noop("The requisition is too large. Split it into smaller requests.")
+        )
     return output.getvalue()

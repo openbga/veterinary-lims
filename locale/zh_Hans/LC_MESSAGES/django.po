@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 05:21-0500\n"
+"POT-Creation-Date: 2026-12-20 11:57-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,18 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "验证器或恢复码"
+
+msgid "An identifier needs at least one letter or digit."
+msgstr "标识符至少需要包含一个字母或数字。"
+
+msgid "This identifier is too long to compare. Shorten it."
+msgstr "此标识符过长，无法比对。请缩短。"
+
+msgid "An official animal identification number is 15 digits, for example 840 003 456 789 012."
+msgstr "官方动物识别号为 15 位数字，例如 840 003 456 789 012。"
+
+msgid "A microchip number is 9 to 15 digits."
+msgstr "微芯片编号为 9 至 15 位数字。"
 
 msgctxt "billing document"
 msgid "Invoice"
@@ -469,6 +481,10 @@ msgctxt "list noun"
 msgid "documents"
 msgstr "文档"
 
+msgctxt "list noun"
+msgid "requests"
+msgstr "申请"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s分页"
@@ -746,6 +762,179 @@ msgstr "报告电子邮件"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "这只会更改您的门户账户。安全电子邮件以及发给结果和报告联系人的单独通知不受影响。"
 
+msgid "This choice changed or is no longer available. Check the current list and choose again."
+msgstr "此选项已更改或不再可用。请查看当前列表并重新选择。"
+
+msgid "Choose one of your sites. Your access covers its listed sites only."
+msgstr "请选择您的一个地点。您的访问权限仅限于列出的地点。"
+
+#, python-format
+msgid "Use text of up to %(length)s characters."
+msgstr "请输入不超过 %(length)s 个字符的文本。"
+
+msgid "Give a collection date."
+msgstr "请填写采集日期。"
+
+msgid "This day has not come yet."
+msgstr "该日期尚未到来。"
+
+msgid "Choose an available site."
+msgstr "请选择一个可用的地点。"
+
+msgid "Check the rows. Each needs its own place on the request."
+msgstr "请检查各行。每一行在申请中都需要有自己的位置。"
+
+#, python-format
+msgid "Give between one and %(count)s animals."
+msgstr "请填写 1 至 %(count)s 只动物。"
+
+msgid "Give each animal at least one specimen."
+msgstr "请为每只动物至少填写一份样本。"
+
+msgid "Only staff can match animals at receipt."
+msgstr "只有工作人员可以在接收时匹配动物。"
+
+msgid "Give a name or an identifier."
+msgstr "请填写名称或标识符。"
+
+msgid "Give both a scheme and an identifier."
+msgstr "请同时填写标识符类型和标识符。"
+
+#, python-format
+msgid "Give up to %(count)s specimens on one request."
+msgstr "每份申请最多填写 %(count)s 份样本。"
+
+msgid "Give the specimen details."
+msgstr "请填写样本详情。"
+
+#, python-format
+msgid "Give between one and %(count)s containers."
+msgstr "请填写 1 至 %(count)s 个容器。"
+
+#, python-format
+msgid "Choose one to %(count)s tests or panels."
+msgstr "请选择 1 至 %(count)s 个检测项目或组合项目。"
+
+msgid "Only staff can record condition on arrival."
+msgstr "只有工作人员可以记录到达时的状况。"
+
+msgid "Choose each test only once, including tests in panels."
+msgstr "每个检测项目只能选择一次，包括组合项目中的检测项目。"
+
+#, python-format
+msgid "A request can have up to %(count)s specimens."
+msgstr "一份申请最多可包含 %(count)s 份样本。"
+
+#, python-format
+msgid "A request can have up to %(count)s animals."
+msgstr "一份申请最多可包含 %(count)s 只动物。"
+
+msgid "Choose one"
+msgstr "请选择"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "官方动物识别号 (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "微芯片"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "NUES 耳标"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "耳标"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "纹身"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "烙印"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "注册号"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "客户自编号"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "其他"
+
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "组合项目 · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "客户参考号"
+
+msgid "Collection date"
+msgstr "采集日期"
+
+msgid "No site"
+msgstr "无地点"
+
+msgid "Access to the resulting accession depends on the site recorded at receipt."
+msgstr "对所生成样本登记的访问权限取决于接收时记录的地点。"
+
+msgid "Animal name"
+msgstr "动物名称"
+
+msgid "Give a name, an identifier or both."
+msgstr "请填写名称、标识符或两者。"
+
+msgid "Identifier scheme"
+msgstr "标识符类型"
+
+msgid "No identifier"
+msgstr "无标识符"
+
+msgid "Identifier"
+msgstr "标识符"
+
+msgid "Specimen type"
+msgstr "样本类型"
+
+msgid "Containers"
+msgstr "容器数"
+
+msgid "Tests and panels"
+msgstr "检测项目和组合项目"
+
+msgid "Choose each test once, including panel members."
+msgstr "每个检测项目只选择一次，包括组合项目中的成员。"
+
+msgid "Show the tests and panels, then choose at least one."
+msgstr "请显示检测项目和组合项目，然后至少选择一项。"
+
+msgid "The requisition is too large. Split it into smaller requests."
+msgstr "送检单过大。请拆分为较小的申请。"
+
+msgctxt "request status"
+msgid "Waiting for receipt"
+msgstr "等待接收"
+
+msgctxt "request status"
+msgid "Received"
+msgstr "已接收"
+
+msgid "The submitting organization is inactive."
+msgstr "送检机构已停用。"
+
+msgid "Start a new request to get a valid submission token."
+msgstr "请发起新申请以获取有效的提交令牌。"
+
+msgid "This form was already submitted. Start a new request."
+msgstr "此表单已提交。请发起新申请。"
+
 msgid "New request"
 msgstr "新申请"
 
@@ -763,6 +952,141 @@ msgstr "最早提交 <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "All requests"
 msgstr "所有申请"
+
+msgid "Animal"
+msgstr "动物"
+
+msgid "Specimen"
+msgstr "样本"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "动物 %(number)s"
+
+#, python-format
+msgid "Specimen %(number)s"
+msgstr "样本 %(number)s"
+
+msgctxt "request line"
+msgid "Panel"
+msgstr "组合项目"
+
+msgid "Print requisition"
+msgstr "打印送检单"
+
+msgid "(PDF)"
+msgstr "（PDF）"
+
+msgid "Request details"
+msgstr "申请详情"
+
+msgid "Submitted by"
+msgstr "提交人"
+
+msgid "Accession"
+msgstr "样本登记"
+
+msgid "As submitted"
+msgstr "提交时内容"
+
+msgid "History"
+msgstr "历史记录"
+
+msgid "Request submitted"
+msgstr "申请已提交"
+
+msgid "Received by the laboratory"
+msgstr "实验室已接收"
+
+#, python-format
+msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
+msgstr "列出 %(organization)s 的动物和样本，然后从实验室目录中选择。"
+
+msgid "Organization inactive"
+msgstr "机构已停用"
+
+msgid "Contact the laboratory before sending another request."
+msgstr "请先联系实验室，再发送其他申请。"
+
+msgid "Catalog unavailable"
+msgstr "目录不可用"
+
+msgid "The laboratory needs active species and specimen types before you can continue."
+msgstr "实验室需要先启用物种和样本类型，您才能继续。"
+
+msgid "A choice changed or is no longer offered. Check the current choices and select again."
+msgstr "某个选项已更改或不再提供。请查看当前选项并重新选择。"
+
+#, python-format
+msgid "Remove animal %(number)s"
+msgstr "移除动物 %(number)s"
+
+#, python-format
+msgid "Specimen %(specimen)s · Animal %(number)s"
+msgstr "样本 %(specimen)s · 动物 %(number)s"
+
+#, python-format
+msgid "Show tests and panels<span class=\"visually-hidden\"> for specimen %(specimen)s</span>"
+msgstr "显示<span class=\"visually-hidden\">样本 %(specimen)s 的</span>检测项目和组合项目"
+
+msgid "Choose the species and specimen type, then select Show tests and panels."
+msgstr "请选择物种和样本类型，然后选择“显示检测项目和组合项目”。"
+
+msgid "The laboratory offers no tests or panels for this species and specimen type."
+msgstr "实验室没有为此物种和样本类型提供检测项目或组合项目。"
+
+#, python-format
+msgid "Remove specimen %(specimen)s"
+msgstr "移除样本 %(specimen)s"
+
+#, python-format
+msgid "Add specimen for animal %(number)s"
+msgstr "为动物 %(number)s 添加样本"
+
+msgid "Add animal"
+msgstr "添加动物"
+
+msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
+msgstr "实验室将另行接收此申请。提交后无法编辑原始内容。"
+
+msgid "Find a request, print its requisition or check whether the laboratory has received it."
+msgstr "查找申请、打印其送检单，或查看实验室是否已接收。"
+
+msgid "No access to send requests"
+msgstr "无权发送申请"
+
+msgid "Filter requests"
+msgstr "筛选申请"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "请更正突出显示的筛选条件以查看申请。"
+
+msgid "No requests match these filters"
+msgstr "没有符合这些筛选条件的申请"
+
+msgid "No requests yet"
+msgstr "尚无申请"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "在门户中提交的申请将显示在此处。"
+
+msgid "Request"
+msgstr "申请"
+
+msgid "Submitted"
+msgstr "提交时间"
+
+msgid "Request number, reference, organization, site or sender"
+msgstr "申请编号、参考号、机构、地点或发送人"
+
+msgid "Submit request"
+msgstr "提交申请"
+
+msgid "Request submitted. You can now print the requisition."
+msgstr "申请已提交。您现在可以打印送检单。"
+
+msgid "A record changed while saving. Review the current choices and try again."
+msgstr "保存时有记录发生了更改。请检查当前选项后重试。"
 
 msgid "Sign In"
 msgstr "登录"
@@ -1052,6 +1376,14 @@ msgstr "下一页"
 
 msgid "Last page"
 msgstr "最后一页"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"
+msgstr "由 %(name)s 于 <time datetime=\"%(iso)s\">%(when)s</time> 查看"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "于 <time datetime=\"%(iso)s\">%(when)s</time> 查看"
 
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "标有<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">星号</span>的字段为必填项。"

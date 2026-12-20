@@ -354,6 +354,8 @@ def test_the_stylesheet_mirrors_right_to_left():
     assert rtl.count("background-position: right top") >= 1, "restate each edge right to left"
     # Arrows and disclosures follow the nearest dir: English help set left to right keeps its own.
     assert ".vr-icon:dir(rtl)" in css and "summary:dir(rtl)::before" in css
+    # A date inside a translated sentence keeps its order after an Arabic word.
+    assert re.search(r"(?:^|\n)time\s*\{\s*unicode-bidi: isolate;", css)
     # DataTables aligns by left and right: its headers, numbers and dates are restated.
     assert re.search(r"table\.dataTable :is\(thead, tfoot\)[^{]*\{\s*text-align: start", rtl)
     assert re.search(r"\.dt-type-numeric, \.dt-type-date\)\s*\{\s*text-align: end", rtl)

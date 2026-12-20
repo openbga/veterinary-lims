@@ -1,4 +1,8 @@
-"""Pages read one current scope. Saving reauthorizes under the account gate."""
+"""Pages read one current scope. Saving reauthorizes under the account gate.
+
+The client portal's pages (portal=True) are in the person's language (core.language), with their
+own templates under submissions/portal/; the staff pages are in English. Records stay as entered.
+"""
 
 from uuid import UUID
 
@@ -8,6 +12,8 @@ from django.core.exceptions import ValidationError
 from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods
 
 from accessions.permissions import require_receiver
@@ -22,7 +28,7 @@ from core.lists import list_response, return_list_params
 from core.models import AccessKind
 from reports.portal import portal_accessions
 
-from .forms import RequestForm
+from .forms import SCHEME_NAMES, RequestForm
 from .selectors import (
     PORTAL_LIST,
     STAFF_LIST,
@@ -47,8 +53,7 @@ def _reader(request, portal):
 def _context(portal):
     return {
         "portal": portal,
-        "layout": "layouts/portal.html" if portal else "base.html",
-        "list_title": "Requests" if portal else "Submission requests",
+        "list_title": _("Requests") if portal else "Submission requests",
         "list_route": "portal_submissions:list" if portal else "submissions:list",
         "detail_route": "portal_submissions:detail" if portal else "submissions:detail",
         "pdf_route": "portal_submissions:pdf" if portal else "submissions:pdf",
@@ -74,10 +79,12 @@ def request_list(request, portal=False):
                 "site": "site_name",
             },
             default_sort="-submitted",
-            template="submissions/list.html",
+            template="submissions/portal/list.html" if portal else "submissions/list.html",
             title=context["list_title"],
             inline=("status",),
-            placeholder="Request number, reference, organization, site or sender",
+            placeholder=_("Request number, reference, organization, site or sender")
+            if portal
+            else "Request number, reference, organization, site or sender",
             extra={
                 **context,
                 "grid": "portal.requests" if portal else "submissions.requests",
@@ -114,13 +121,20 @@ def detail(request, pk, portal=False):
                 else receipt.accession
             )
         context = _context(portal)
+        animals = found.declaration["animals"]
+        if portal:  # an identifier scheme in the person's language
+            animals = [
+                {**row, "scheme_label": SCHEME_NAMES.get(row["scheme"], row["scheme_label"])}
+                for row in animals
+            ]
         return render(
             request,
-            "submissions/detail.html",
+            "submissions/portal/detail.html" if portal else "submissions/detail.html",
             {
                 **context,
                 "page_title": found.number,
                 "submission": found,
+                "declared": animals,
                 "receipt": receipt,
                 "accession": accession,
                 "list_url": reverse(
@@ -144,6 +158,21 @@ def requisition(request, pk, portal=False):
         content_type="application/pdf",
         size=len(found.requisition),
         filename=f"{found.number}.pdf",
+    )
+
+
+def portal_errors(error):
+    """`error` in the person's language, for the portal's request form: the services mark their
+    messages (gettext_noop) and raise them in English, which staff pages keep."""
+    if hasattr(error, "error_dict"):
+        return ValidationError(
+            {name: portal_errors(ValidationError(rows)) for name, rows in error.error_dict.items()}
+        )
+    return ValidationError(
+        [
+            ValidationError(gettext(str(row.message)), code=row.code, params=row.params)
+            for row in error.error_list
+        ]
     )
 
 
@@ -184,20 +213,20 @@ def _editor(request, pk, portal, error=None):
             if form.is_valid() and not error:
                 return form
             if error:
-                _errors(form, error)
+                _errors(form, portal_errors(error) if portal else error)
         kept_marker = kept.prepare(request, form, key, taken=taken)
         organization = reader.client if portal else original.client
         blocked = not (organization.is_active and form.choices.species and form.choices.types)
         return render(
             request,
-            "submissions/form.html",
+            "submissions/portal/form.html" if portal else "submissions/form.html",
             {
                 **context,
                 "submission": original,
                 "form": form,
                 "kept": kept_marker,
-                "page_title": "New request" if portal else "Receive request",
-                "submit_label": "Submit request" if portal else "Receive request",
+                "page_title": _("New request") if portal else "Receive request",
+                "submit_label": _("Submit request") if portal else "Receive request",
                 "organization": organization,
                 "blocked": blocked,
                 "show_fields": not blocked or form.is_bound or bool(taken),
@@ -222,7 +251,9 @@ def edit(request, pk=None, portal=False):
                 token=UUID(result.state["token"]),
                 data=data,
             )
-            messages.success(request, "Request submitted. You can now print the requisition.")
+            messages.success(
+                request, gettext("Request submitted. You can now print the requisition.")
+            )
             return redirect("portal_submissions:detail", pk=record.pk)
         values = result.cleaned_data
         receipt = receive_request(
@@ -245,6 +276,8 @@ def edit(request, pk=None, portal=False):
             pk,
             portal,
             ValidationError(
-                "A record changed while saving. Review the current choices and try again."
+                gettext_noop(
+                    "A record changed while saving. Review the current choices and try again."
+                )
             ),
         )

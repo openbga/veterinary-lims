@@ -1,0 +1,47 @@
+{% extends "layouts/portal.html" %}
+{% load i18n interface_language ui %}
+{% comment %}
+One request as the client portal shows it: its status, organization, site and when it was submitted,
+the requisition to print, who sent it with its reference and collection date, the accession it
+opened (when the account may see it), the animals and specimens as submitted and its history
+(submissions.views.detail): submission, receipt, accession, declared (the declaration's animals),
+list_title and list_url.
+The page is translated (core.language), so <main> says it is in the person's language: records and
+the requisition stay as entered.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs section=list_title section_url=list_url current=submission.number %}{% endblock %}
+{% block page_meta %}
+{% page_meta %}
+  <li>{% include "submissions/portal/_status.html" with receipt=receipt only %}</li>
+  <li>{{ submission.organization }}</li>
+  {% if submission.site_name %}<li>{{ submission.site_name }}</li>{% endif %}
+  <li><time datetime="{{ submission.submitted_at|date:'c' }}">{{ submission.submitted_at|date:"Y-m-d H:i T" }}</time></li>
+{% endpage_meta %}
+{% endblock %}
+{% block page_actions %}
+<a class="btn btn-outline-secondary" href="{% url 'portal_submissions:pdf' submission.pk %}">{% icon name="printer" %}{% translate "Print requisition" %}<span class="visually-hidden"> {% translate "(PDF)" %}</span></a>
+{% endblock %}
+{% block content %}
+{% record_layout %}
+  {% fill lead %}
+    {% translate "Request details" as details_title %}
+    {% panel title=details_title heading_id="request-details-heading" %}
+      <dl class="vr-facts">
+        {% translate "Submitted by" as label %}{% fact label=label value=submission.sender %}
+        {% translate "Reference" as label %}{% fact label=label value=submission.reference %}
+        {% translate "Collection date" as label %}{% fact label=label value=submission.declaration.collected_on %}
+        {% if accession %}{% translate "Accession" as label %}{% fact label=label %}<a class="vr-id" href="{% url 'portal_reports:accession' accession.pk %}">{{ accession.number }}</a>{% endfact %}{% endif %}
+      </dl>
+    {% endpanel %}
+  {% endfill %}
+  {% translate "As submitted" as heading %}
+  {% include "submissions/portal/_animals.html" with heading=heading heading_id="declared-animals" animals=declared only %}
+  {% translate "History" as history_title %}
+  {% history_panel events=submission title=history_title heading_id="history-heading" %}
+    {% translate "Request submitted" as title %}{% history_item title=title at=submission.submitted_at detail=submission.sender %}
+    {% if receipt %}{% translate "Received by the laboratory" as title %}{% history_item title=title at=receipt.received_at %}{% endif %}
+  {% endhistory_panel %}
+{% endrecord_layout %}
+{% endblock %}
+{% block record_foot %}{% record_foot identifier=submission.number %}{% endblock %}

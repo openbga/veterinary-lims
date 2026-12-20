@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 05:21-0500\n"
+"POT-Creation-Date: 2026-12-20 11:57-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,18 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "رمز المصادقة أو رمز الاسترداد"
+
+msgid "An identifier needs at least one letter or digit."
+msgstr "يجب أن يحتوي المعرّف على حرف أو رقم واحد على الأقل."
+
+msgid "This identifier is too long to compare. Shorten it."
+msgstr "هذا المعرّف أطول من أن تمكن مقارنته. اختصره."
+
+msgid "An official animal identification number is 15 digits, for example 840 003 456 789 012."
+msgstr "يتكوّن رقم التعريف الرسمي للحيوان من 15 رقمًا، مثل 840 003 456 789 012."
+
+msgid "A microchip number is 9 to 15 digits."
+msgstr "يتكوّن رقم الشريحة الإلكترونية من 9 إلى 15 رقمًا."
 
 msgctxt "billing document"
 msgid "Invoice"
@@ -474,6 +486,10 @@ msgctxt "list noun"
 msgid "documents"
 msgstr "مستندات"
 
+msgctxt "list noun"
+msgid "requests"
+msgstr "طلبات"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "صفحات %(noun)s"
@@ -766,6 +782,179 @@ msgstr "رسائل التقارير"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "هذا يغيّر حساب البوابة الخاص بك فقط. لا تتأثر رسائل الأمان والإشعارات المنفصلة إلى جهات اتصال النتائج والتقارير."
 
+msgid "This choice changed or is no longer available. Check the current list and choose again."
+msgstr "تغيّر هذا الخيار أو لم يعد متاحًا. راجع القائمة الحالية واختر مرة أخرى."
+
+msgid "Choose one of your sites. Your access covers its listed sites only."
+msgstr "اختر أحد مواقعك. يقتصر وصولك على المواقع المدرجة."
+
+#, python-format
+msgid "Use text of up to %(length)s characters."
+msgstr "استخدم نصًا لا يتجاوز %(length)s حرفًا."
+
+msgid "Give a collection date."
+msgstr "أدخل تاريخ الجمع."
+
+msgid "This day has not come yet."
+msgstr "لم يحِن هذا اليوم بعد."
+
+msgid "Choose an available site."
+msgstr "اختر موقعًا متاحًا."
+
+msgid "Check the rows. Each needs its own place on the request."
+msgstr "تحقّق من الصفوف. يحتاج كل صف إلى موضعه الخاص في الطلب."
+
+#, python-format
+msgid "Give between one and %(count)s animals."
+msgstr "أدخل من 1 إلى %(count)s من الحيوانات."
+
+msgid "Give each animal at least one specimen."
+msgstr "أضف عينة واحدة على الأقل لكل حيوان."
+
+msgid "Only staff can match animals at receipt."
+msgstr "لا يمكن إلا للموظفين مطابقة الحيوانات عند الاستلام."
+
+msgid "Give a name or an identifier."
+msgstr "أدخل اسمًا أو معرّفًا."
+
+msgid "Give both a scheme and an identifier."
+msgstr "أدخل نظام التعريف والمعرّف معًا."
+
+#, python-format
+msgid "Give up to %(count)s specimens on one request."
+msgstr "أدخل ما يصل إلى %(count)s من العينات في الطلب الواحد."
+
+msgid "Give the specimen details."
+msgstr "أدخل تفاصيل العينة."
+
+#, python-format
+msgid "Give between one and %(count)s containers."
+msgstr "أدخل من 1 إلى %(count)s من الأوعية."
+
+#, python-format
+msgid "Choose one to %(count)s tests or panels."
+msgstr "اختر من 1 إلى %(count)s من الفحوصات أو اللوحات."
+
+msgid "Only staff can record condition on arrival."
+msgstr "لا يمكن إلا للموظفين تسجيل الحالة عند الوصول."
+
+msgid "Choose each test only once, including tests in panels."
+msgstr "اختر كل فحص مرة واحدة فقط، بما في ذلك الفحوصات ضمن اللوحات."
+
+#, python-format
+msgid "A request can have up to %(count)s specimens."
+msgstr "يمكن أن يتضمن الطلب ما يصل إلى %(count)s من العينات."
+
+#, python-format
+msgid "A request can have up to %(count)s animals."
+msgstr "يمكن أن يتضمن الطلب ما يصل إلى %(count)s من الحيوانات."
+
+msgid "Choose one"
+msgstr "اختر واحدًا"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "رقم التعريف الرسمي للحيوان (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "شريحة إلكترونية"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "علامة أذن NUES"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "علامة أذن"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "وشم"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "وسم"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "رقم التسجيل"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "رقم العميل الخاص"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "أخرى"
+
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "لوحة · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "المرجع"
+
+msgid "Collection date"
+msgstr "تاريخ الجمع"
+
+msgid "No site"
+msgstr "دون موقع"
+
+msgid "Access to the resulting accession depends on the site recorded at receipt."
+msgstr "يعتمد الوصول إلى سجل الاستقبال الناتج على الموقع المسجَّل عند الاستلام."
+
+msgid "Animal name"
+msgstr "اسم الحيوان"
+
+msgid "Give a name, an identifier or both."
+msgstr "أدخل اسمًا أو معرّفًا أو كليهما."
+
+msgid "Identifier scheme"
+msgstr "نظام التعريف"
+
+msgid "No identifier"
+msgstr "دون معرّف"
+
+msgid "Identifier"
+msgstr "المعرّف"
+
+msgid "Specimen type"
+msgstr "نوع العينة"
+
+msgid "Containers"
+msgstr "الأوعية"
+
+msgid "Tests and panels"
+msgstr "الفحوصات واللوحات"
+
+msgid "Choose each test once, including panel members."
+msgstr "اختر كل فحص مرة واحدة، بما في ذلك مكوّنات اللوحات."
+
+msgid "Show the tests and panels, then choose at least one."
+msgstr "اعرض الفحوصات واللوحات، ثم اختر واحدًا على الأقل."
+
+msgid "The requisition is too large. Split it into smaller requests."
+msgstr "استمارة الطلب كبيرة جدًا. قسّمها إلى طلبات أصغر."
+
+msgctxt "request status"
+msgid "Waiting for receipt"
+msgstr "بانتظار الاستلام"
+
+msgctxt "request status"
+msgid "Received"
+msgstr "مستلَم"
+
+msgid "The submitting organization is inactive."
+msgstr "المؤسسة المرسِلة غير نشطة."
+
+msgid "Start a new request to get a valid submission token."
+msgstr "ابدأ طلبًا جديدًا للحصول على رمز إرسال صالح."
+
+msgid "This form was already submitted. Start a new request."
+msgstr "أُرسل هذا النموذج بالفعل. ابدأ طلبًا جديدًا."
+
 msgid "New request"
 msgstr "طلب جديد"
 
@@ -788,6 +977,141 @@ msgstr "أقدم إرسال <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "All requests"
 msgstr "كل الطلبات"
+
+msgid "Animal"
+msgstr "الحيوان"
+
+msgid "Specimen"
+msgstr "العينة"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "الحيوان %(number)s"
+
+#, python-format
+msgid "Specimen %(number)s"
+msgstr "العينة %(number)s"
+
+msgctxt "request line"
+msgid "Panel"
+msgstr "لوحة"
+
+msgid "Print requisition"
+msgstr "طباعة استمارة الطلب"
+
+msgid "(PDF)"
+msgstr "(PDF)"
+
+msgid "Request details"
+msgstr "تفاصيل الطلب"
+
+msgid "Submitted by"
+msgstr "المرسِل"
+
+msgid "Accession"
+msgstr "سجل الاستقبال"
+
+msgid "As submitted"
+msgstr "كما أُرسل"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "Request submitted"
+msgstr "أُرسل الطلب"
+
+msgid "Received by the laboratory"
+msgstr "استلمه المختبر"
+
+#, python-format
+msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
+msgstr "أدرج الحيوانات والعينات لـ%(organization)s، ثم اختر من فهرس المختبر."
+
+msgid "Organization inactive"
+msgstr "المؤسسة غير نشطة"
+
+msgid "Contact the laboratory before sending another request."
+msgstr "تواصل مع المختبر قبل إرسال طلب آخر."
+
+msgid "Catalog unavailable"
+msgstr "الفهرس غير متاح"
+
+msgid "The laboratory needs active species and specimen types before you can continue."
+msgstr "يحتاج المختبر إلى أنواع حيوانات وأنواع عينات نشطة قبل أن تتمكن من المتابعة."
+
+msgid "A choice changed or is no longer offered. Check the current choices and select again."
+msgstr "تغيّر أحد الخيارات أو لم يعد معروضًا. راجع الخيارات الحالية واختر مرة أخرى."
+
+#, python-format
+msgid "Remove animal %(number)s"
+msgstr "إزالة الحيوان %(number)s"
+
+#, python-format
+msgid "Specimen %(specimen)s · Animal %(number)s"
+msgstr "العينة %(specimen)s · الحيوان %(number)s"
+
+#, python-format
+msgid "Show tests and panels<span class=\"visually-hidden\"> for specimen %(specimen)s</span>"
+msgstr "عرض الفحوصات واللوحات<span class=\"visually-hidden\"> للعينة %(specimen)s</span>"
+
+msgid "Choose the species and specimen type, then select Show tests and panels."
+msgstr "اختر النوع ونوع العينة، ثم اختر عرض الفحوصات واللوحات."
+
+msgid "The laboratory offers no tests or panels for this species and specimen type."
+msgstr "لا يقدّم المختبر أي فحوصات أو لوحات لهذا النوع ونوع العينة."
+
+#, python-format
+msgid "Remove specimen %(specimen)s"
+msgstr "إزالة العينة %(specimen)s"
+
+#, python-format
+msgid "Add specimen for animal %(number)s"
+msgstr "إضافة عينة للحيوان %(number)s"
+
+msgid "Add animal"
+msgstr "إضافة حيوان"
+
+msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
+msgstr "سيستلم المختبر هذا الطلب بشكل منفصل. لا يمكنك تعديل الأصل بعد الإرسال."
+
+msgid "Find a request, print its requisition or check whether the laboratory has received it."
+msgstr "ابحث عن طلب، أو اطبع استمارته، أو تحقّق مما إذا كان المختبر قد استلمه."
+
+msgid "No access to send requests"
+msgstr "لا وصول لإرسال الطلبات"
+
+msgid "Filter requests"
+msgstr "تصفية الطلبات"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "صحّح عامل التصفية المميَّز لعرض الطلبات."
+
+msgid "No requests match these filters"
+msgstr "لا توجد طلبات تطابق عوامل التصفية هذه"
+
+msgid "No requests yet"
+msgstr "لا طلبات بعد"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "ستظهر هنا الطلبات المرسلة عبر البوابة."
+
+msgid "Request"
+msgstr "الطلب"
+
+msgid "Submitted"
+msgstr "تاريخ الإرسال"
+
+msgid "Request number, reference, organization, site or sender"
+msgstr "رقم الطلب أو المرجع أو المؤسسة أو الموقع أو المرسِل"
+
+msgid "Submit request"
+msgstr "إرسال الطلب"
+
+msgid "Request submitted. You can now print the requisition."
+msgstr "أُرسل الطلب. يمكنك الآن طباعة استمارة الطلب."
+
+msgid "A record changed while saving. Review the current choices and try again."
+msgstr "تغيّر أحد السجلات أثناء الحفظ. راجع الخيارات الحالية وحاول مرة أخرى."
 
 msgid "Sign In"
 msgstr "تسجيل الدخول"
@@ -1087,6 +1411,14 @@ msgstr "الصفحة التالية"
 
 msgid "Last page"
 msgstr "الصفحة الأخيرة"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"
+msgstr "عُرضت في <time datetime=\"%(iso)s\">%(when)s</time> بواسطة %(name)s"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "عُرضت في <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "الحقول المميّزة <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">بعلامة نجمة</span> مطلوبة."
