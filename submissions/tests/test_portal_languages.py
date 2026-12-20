@@ -6,6 +6,7 @@ import re
 from datetime import timedelta
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.utils import translation
 
@@ -13,6 +14,7 @@ from animals.models import IdentifierScheme
 from submissions.forms import SCHEME_NAMES
 from submissions.models import Submission
 from submissions.tests.test_views import _post
+from submissions.views import portal_errors
 
 pytestmark = pytest.mark.django_db
 
@@ -201,3 +203,54 @@ def test_every_identifier_scheme_has_a_portal_name_saying_what_staff_pages_say()
     assert list(SCHEME_NAMES) == list(IdentifierScheme)
     with translation.override("en"):
         assert [str(name) for name in SCHEME_NAMES.values()] == list(IdentifierScheme.labels)
+
+
+def test_a_service_message_stays_english_on_the_staff_receipt_page(client, submit, draft, cs):
+    record = submit()
+    client.force_login(cs)
+    choose(client, "fr")
+    path = reverse("submissions:receive", args=[record.pk])
+    values = {
+        **_post(client.get(path), draft),
+        "route": "courier",
+        "purpose": "other",
+        "s1_coolant": "none",
+        "a1_match": "new",
+        "collected_on": (draft.collected_on + timedelta(days=2)).isoformat(),
+        "reason": "Checked at the desk.",
+    }
+    body = client.post(path, values).content.decode()
+    assert "This day has not come yet." in body
+    assert translated("fr", "This day has not come yet.") not in body
+
+
+def test_portal_errors_translate_each_shape_and_keep_codes_and_params():
+    nested = ValidationError(
+        {
+            "s1_requested": ValidationError(
+                "Choose one to %(count)s tests or panels.", code="many", params={"count": 25}
+            ),
+            "collected_on": "This day has not come yet.",
+        }
+    )
+    with translation.override("fr"):
+        shown = portal_errors(nested)
+        assert shown.message_dict == {
+            "s1_requested": [
+                translated("fr", "Choose one to %(count)s tests or panels.") % {"count": 25}
+            ],
+            "collected_on": [translated("fr", "This day has not come yet.")],
+        }
+        row = shown.error_dict["s1_requested"][0]
+        assert (row.code, row.params) == ("many", {"count": 25})
+        single = portal_errors(
+            ValidationError(
+                "Give between one and %(count)s animals.", code="rows", params={"count": 12}
+            )
+        )
+        assert single.messages == [
+            translated("fr", "Give between one and %(count)s animals.") % {"count": 12}
+        ]
+        assert single.error_list[0].code == "rows"
+        # A message no catalogue has stays as it was raised.
+        assert portal_errors(ValidationError("Unlisted words.")).messages == ["Unlisted words."]

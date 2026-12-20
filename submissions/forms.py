@@ -143,7 +143,8 @@ SCHEME_NAMES = {
 
 
 def _offered_label(row):
-    """A test or panel as the form offers it: a panel says so, and lists its members."""
+    """A test or panel as the form offers it: a panel says so, and lists its members. The receipt's
+    stored differences use choices.offered_label instead, which stays English as a record."""
     if row["kind"] == "panel":
         members = ", ".join(label(test) for test in row["members"])
         return pgettext("request line", "Panel · %(name)s · %(members)s") % {
@@ -167,8 +168,9 @@ class RequestForm(StyledForm, forms.Form):
     )
 
     def __init__(self, *, user, original=None, data=None, taken=None):
-        # Words are fixed as the form is built: the person's language for a portal request, English
-        # for receipt (a staff page).
+        # The words this form sets are fixed as it is built: the person's language for a portal
+        # request, English for receipt (a staff page). Django's own field errors stay lazy and
+        # follow the frame, as on every form.
         with translation.override("en") if original is not None else nullcontext():
             self._build(user, original, data, taken)
 

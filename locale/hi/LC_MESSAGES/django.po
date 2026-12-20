@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:22-0500\n"
+"POT-Creation-Date: 2026-12-20 11:57-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -918,6 +918,9 @@ msgstr "हर जाँच एक बार चुनें, पैनल म�
 
 msgid "Show the tests and panels, then choose at least one."
 msgstr "जाँच और पैनल दिखाएँ, फिर कम से कम एक चुनें।"
+
+msgid "The requisition is too large. Split it into smaller requests."
+msgstr "अनुरोध पत्र बहुत बड़ा है। इसे छोटे अनुरोधों में बाँटें।"
 
 msgctxt "request status"
 msgid "Waiting for receipt"

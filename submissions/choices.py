@@ -183,6 +183,8 @@ def label(row):
 
 
 def offered_label(row):
+    """English, for the receipt's stored differences (comparison.py); the form draws its own,
+    translated on the portal (forms._offered_label)."""
     name = label(row)
     if row["kind"] == "panel":
         members = ", ".join(label(test) for test in row["members"])

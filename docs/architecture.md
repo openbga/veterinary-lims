@@ -434,7 +434,7 @@ has its own templates (`submissions/portal/`) and the staff page stays English: 
 a receipt's form under English, and a message a service raises for both is marked with
 `gettext_noop` and translated only where the portal shows it (`submissions.views.portal_errors`). The shared list parts (toolbar,
 chips, states, footer, pager and the Columns dialog) are the frame's, so they follow the language on
-every list; a list's noun is translated where `LIST_NOUNS` in `core/templatetags/ui.py` has it and is
+every list, and so is a record page's foot ("Viewed … by …", `includes/record_foot.html`); a list's noun is translated where `LIST_NOUNS` in `core/templatetags/ui.py` has it and is
 otherwise the page's own word, marked English.
 
 ## Sign-offs
