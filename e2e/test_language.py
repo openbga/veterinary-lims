@@ -249,7 +249,7 @@ def test_the_portal_invoices_in_spanish(page: Page, demo, view):
     rows = main.locator("table.vr-table tbody tr")
     expect(rows).to_have_count(1)
     expect(rows.first).to_contain_text(example.note.code)
-    expect(rows.first).to_contain_text(f"Nota de crédito de {example.invoice.code}")
+    expect(rows.first).to_contain_text(f"Nota de crédito sobre {example.invoice.code}")
     expect(rows.first).to_contain_text("Nueva")
     if not view.phone:  # the phone sums the chips up on its Filter and sort button
         expect(main.get_by_role("list", name="Filtros activos")).to_contain_text(
