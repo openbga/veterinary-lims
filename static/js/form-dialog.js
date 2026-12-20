@@ -342,6 +342,7 @@
         status.textContent = "Loading form…";
         content.append(status);
         title.textContent = "Loading form";
+        title.removeAttribute("lang"); // English, like the dialog around it
       }
       // HTMX owns transport, CSRF inheritance, submitter values, and script execution.
       window.htmx.ajax("GET", url, {
@@ -450,6 +451,7 @@
         currentUrl = form.action;
         localForm = { form: form };
         title.textContent = form.getAttribute("data-vr-local-title") || button.textContent;
+        title.removeAttribute("lang"); // a record page's own form: English, like the dialog
         setSize(form.getAttribute("data-vr-local-size"));
         content.replaceChildren(form);
         form.hidden = false;

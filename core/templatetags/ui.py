@@ -33,7 +33,7 @@ from django.template.base import token_kwargs
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from core.grids import PageSizeForm, chosen_query
 from core.templatetags.interface_language import frame_code
@@ -44,13 +44,13 @@ register = template.Library()
 # label a notice opens with when the caller gives none.
 # The default labels are part of the frame and in the person's language (core.language).
 NOTICE_TONES = {
-    "neutral": ("secondary", _("Note")),
-    "info": ("info", _("Note")),
-    "progress": ("progress", _("In progress")),
-    "success": ("success", _("Done")),
-    "warning": ("warning", _("Warning")),
-    "danger": ("danger", _("Error")),
-    "hold": ("hold", _("On hold")),
+    "neutral": ("secondary", pgettext_lazy("notice tone", "Note")),
+    "info": ("info", pgettext_lazy("notice tone", "Note")),
+    "progress": ("progress", pgettext_lazy("notice tone", "In progress")),
+    "success": ("success", pgettext_lazy("notice tone", "Done")),
+    "warning": ("warning", pgettext_lazy("notice tone", "Warning")),
+    "danger": ("danger", pgettext_lazy("notice tone", "Error")),
+    "hold": ("hold", pgettext_lazy("notice tone", "On hold")),
 }
 
 # Page variables every component may read.

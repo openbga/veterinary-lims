@@ -26,21 +26,27 @@ msgstr "Aucune nouvelle facture"
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "Comprend chaque facture et chaque avoir que ce compte n’a pas encore téléchargés."
 
+msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "Clinique ou hôpital"
 
+msgctxt "site kind"
 msgid "Farm, ranch or premises"
 msgstr "Ferme, ranch ou exploitation"
 
+msgctxt "site kind"
 msgid "Office"
 msgstr "Bureau"
 
+msgctxt "site kind"
 msgid "Facility or department"
 msgstr "Établissement ou service"
 
+msgctxt "site kind"
 msgid "Field or collection site"
 msgstr "Terrain ou site de prélèvement"
 
+msgctxt "site kind"
 msgid "Other"
 msgstr "Autre"
 
@@ -344,21 +350,27 @@ msgstr "Registre des blocages"
 msgid "Affected reports"
 msgstr "Rapports concernés"
 
+msgctxt "notice tone"
 msgid "Note"
 msgstr "Remarque"
 
+msgctxt "notice tone"
 msgid "In progress"
 msgstr "En cours"
 
+msgctxt "notice tone"
 msgid "Done"
 msgstr "Terminé"
 
+msgctxt "notice tone"
 msgid "Warning"
 msgstr "Avertissement"
 
+msgctxt "notice tone"
 msgid "Error"
 msgstr "Erreur"
 
+msgctxt "notice tone"
 msgid "On hold"
 msgstr "En attente"
 
@@ -480,6 +492,10 @@ msgstr "Se connecter avec une clé d’accès"
 
 msgid "Email me a sign-in code"
 msgstr "M’envoyer un code de connexion par e-mail"
+
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "Connexion réussie en tant que %(name)s."
 
 msgid "Reset password"
 msgstr "Réinitialiser le mot de passe"

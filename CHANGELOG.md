@@ -1300,7 +1300,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   and Invoices pages are still in English.
 
   Across the application, a notice's own label (such as **Done** or **Warning**) and its **Dismiss**
-  button now follow the language as well.
+  button now follow the language as well, and so does the message on the first page after signing in.
 
 - **Added:** Choose the language of your own interface (2026-12-19, Accounts)
 

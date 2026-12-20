@@ -24,8 +24,10 @@ def html_tag(page):
     return re.search(r"<html\b[^>]*>", page.content.decode()).group(0)
 
 
-def translated(code, text):
+def translated(code, text, context=None):
     with translation.override(code):
+        if context:
+            return translation.pgettext(context, text)
         return translation.gettext(text)
 
 
@@ -194,7 +196,8 @@ def catalogue_dir(code):
 
 
 def read_po(path):
-    """{msgid: msgstr} and {(msgid, n): msgstr} for plurals, as GNU msgfmt compiles them."""
+    """{msgid: msgstr} and {(msgid, n): msgstr} for plurals, as GNU msgfmt compiles them: a message
+    with a context (pgettext) is keyed "<context>\\x04<msgid>"."""
     entries, entry, field = [], {}, None
     for line in path.read_text().splitlines() + [""]:
         if not line.strip():
@@ -210,6 +213,8 @@ def read_po(path):
             entry[field] = json.loads(value)
     catalogue = {}
     for entry in entries:
+        if "msgctxt" in entry:
+            entry["msgid"] = f"{entry['msgctxt']}\x04{entry['msgid']}"
         if "msgid_plural" in entry:
             for key, value in entry.items():
                 if key.startswith("msgstr["):
@@ -495,13 +500,14 @@ def test_the_portal_home_is_in_the_persons_language_with_records_as_entered(
         "Your laboratory",
         "Your work at the laboratory",
         "Whole organization",
-        "Clinic or hospital",
         "No new reports",
         "Nothing at the laboratory",
         "All requests",
     ):
         assert translated("fr", text) in body, text
         assert text not in body, text
+    assert translated("fr", "Clinic or hospital", "site kind") in body
+    assert "Clinic or hospital" not in body
     assert 'Compte <span class="vr-id">EXCLIN</span>' in body
     assert "Example Clinic" in body and "North Barn" in body
     assert re.search(r'<section class="vr-announcements"[^>]*lang="en"', body)
@@ -571,7 +577,7 @@ def test_a_notices_default_label_says_its_language_inside_english_content():
     assert "lang=" not in english and "Done</span>" in english and 'aria-label="Dismiss"' in english
     with translation.override("ar"):
         arabic = notice.render(Context())
-    done = translated("ar", "Done")
+    done = translated("ar", "Done", "notice tone")
     assert re.search(rf'data-tone="success" lang="ar">.*{done}</span>', arabic, re.S)
     # A label the page gives is its own text: it carries no language of its own.
     assert re.search(r'data-tone="warning">.*Declined</span>', arabic, re.S)
@@ -583,3 +589,21 @@ def test_every_site_kind_has_a_portal_name():
 
     assert set(SITE_KINDS) == set(ClientSite.Kind)
     assert all(str(SITE_KINDS[kind]) == kind.label for kind in ClientSite.Kind)
+
+
+@pytest.mark.django_db
+def test_the_signed_in_notice_is_in_the_persons_language(client, client_org, portal_user):
+    """The first page after sign-in is in the person's language, and so is its notice, also in a
+    language django-allauth does not translate (Portuguese)."""
+    from tests.conftest import PASSWORD
+
+    account = portal_user(client_org, "portal-signin")
+    client.force_login(account)
+    choose(client, "pt")
+    client.logout()
+    page = client.post(
+        reverse("account_login"), {"login": account.username, "password": PASSWORD}, follow=True
+    ).content.decode()
+    assert 'lang="pt"' in main_tag(page)
+    assert "Sessão iniciada como portal-signin." in page
+    assert "Successfully signed in" not in page

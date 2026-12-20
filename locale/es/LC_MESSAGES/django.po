@@ -26,21 +26,27 @@ msgstr "No hay facturas nuevas"
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "Incluye todas las facturas y notas de crédito que esta cuenta aún no ha descargado."
 
+msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "Clínica u hospital"
 
+msgctxt "site kind"
 msgid "Farm, ranch or premises"
 msgstr "Granja, rancho o explotación"
 
+msgctxt "site kind"
 msgid "Office"
 msgstr "Oficina"
 
+msgctxt "site kind"
 msgid "Facility or department"
 msgstr "Instalación o departamento"
 
+msgctxt "site kind"
 msgid "Field or collection site"
 msgstr "Campo o lugar de recolección"
 
+msgctxt "site kind"
 msgid "Other"
 msgstr "Otro"
 
@@ -345,21 +351,27 @@ msgstr "Registro de retenciones"
 msgid "Affected reports"
 msgstr "Informes afectados"
 
+msgctxt "notice tone"
 msgid "Note"
 msgstr "Nota"
 
+msgctxt "notice tone"
 msgid "In progress"
 msgstr "En curso"
 
+msgctxt "notice tone"
 msgid "Done"
 msgstr "Hecho"
 
+msgctxt "notice tone"
 msgid "Warning"
 msgstr "Advertencia"
 
+msgctxt "notice tone"
 msgid "Error"
 msgstr "Error"
 
+msgctxt "notice tone"
 msgid "On hold"
 msgstr "En espera"
 
@@ -485,6 +497,10 @@ msgstr "Iniciar sesión con una clave de acceso"
 
 msgid "Email me a sign-in code"
 msgstr "Enviarme un código de inicio de sesión por correo"
+
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "Ha iniciado sesión como %(name)s."
 
 msgid "Reset password"
 msgstr "Restablecer contraseña"

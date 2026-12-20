@@ -26,21 +26,27 @@ msgstr "没有新发票"
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "包括此账户尚未下载的所有发票和贷项通知单。"
 
+msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "诊所或医院"
 
+msgctxt "site kind"
 msgid "Farm, ranch or premises"
 msgstr "农场、牧场或养殖场所"
 
+msgctxt "site kind"
 msgid "Office"
 msgstr "办公室"
 
+msgctxt "site kind"
 msgid "Facility or department"
 msgstr "设施或部门"
 
+msgctxt "site kind"
 msgid "Field or collection site"
 msgstr "野外或采样地点"
 
+msgctxt "site kind"
 msgid "Other"
 msgstr "其他"
 
@@ -343,21 +349,27 @@ msgstr "暂扣登记册"
 msgid "Affected reports"
 msgstr "受影响的报告"
 
+msgctxt "notice tone"
 msgid "Note"
 msgstr "备注"
 
+msgctxt "notice tone"
 msgid "In progress"
 msgstr "进行中"
 
+msgctxt "notice tone"
 msgid "Done"
 msgstr "完成"
 
+msgctxt "notice tone"
 msgid "Warning"
 msgstr "警告"
 
+msgctxt "notice tone"
 msgid "Error"
 msgstr "错误"
 
+msgctxt "notice tone"
 msgid "On hold"
 msgstr "暂停"
 
@@ -475,6 +487,10 @@ msgstr "使用通行密钥登录"
 
 msgid "Email me a sign-in code"
 msgstr "通过电子邮件向我发送登录码"
+
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "已以 %(name)s 的身份成功登录。"
 
 msgid "Reset password"
 msgstr "重置密码"

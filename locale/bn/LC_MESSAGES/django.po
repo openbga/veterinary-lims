@@ -26,21 +26,27 @@ msgstr "কোনো নতুন ইনভয়েস নেই"
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "এই অ্যাকাউন্ট এখনও ডাউনলোড করেনি এমন প্রতিটি ইনভয়েস ও ক্রেডিট নোট অন্তর্ভুক্ত।"
 
+msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "ক্লিনিক বা হাসপাতাল"
 
+msgctxt "site kind"
 msgid "Farm, ranch or premises"
 msgstr "খামার, র‍্যাঞ্চ বা প্রাঙ্গণ"
 
+msgctxt "site kind"
 msgid "Office"
 msgstr "অফিস"
 
+msgctxt "site kind"
 msgid "Facility or department"
 msgstr "স্থাপনা বা বিভাগ"
 
+msgctxt "site kind"
 msgid "Field or collection site"
 msgstr "মাঠ বা নমুনা সংগ্রহের স্থান"
 
+msgctxt "site kind"
 msgid "Other"
 msgstr "অন্যান্য"
 
@@ -344,21 +350,27 @@ msgstr "হোল্ড রেজিস্টার"
 msgid "Affected reports"
 msgstr "প্রভাবিত রিপোর্ট"
 
+msgctxt "notice tone"
 msgid "Note"
 msgstr "নোট"
 
+msgctxt "notice tone"
 msgid "In progress"
 msgstr "চলছে"
 
+msgctxt "notice tone"
 msgid "Done"
 msgstr "সম্পন্ন"
 
+msgctxt "notice tone"
 msgid "Warning"
 msgstr "সতর্কতা"
 
+msgctxt "notice tone"
 msgid "Error"
 msgstr "ত্রুটি"
 
+msgctxt "notice tone"
 msgid "On hold"
 msgstr "স্থগিত"
 
@@ -480,6 +492,10 @@ msgstr "পাসকি দিয়ে সাইন ইন করুন"
 
 msgid "Email me a sign-in code"
 msgstr "ইমেলে আমাকে সাইন-ইন কোড পাঠান"
+
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "%(name)s হিসেবে সাইন ইন হয়েছে।"
 
 msgid "Reset password"
 msgstr "পাসওয়ার্ড রিসেট করুন"

@@ -26,21 +26,27 @@ msgstr "کوئی نئی انوائس نہیں"
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "اس میں ہر وہ انوائس اور کریڈٹ نوٹ شامل ہے جو اس اکاؤنٹ نے ابھی تک ڈاؤن لوڈ نہیں کیا۔"
 
+msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "کلینک یا ہسپتال"
 
+msgctxt "site kind"
 msgid "Farm, ranch or premises"
 msgstr "فارم، رینچ یا احاطہ"
 
+msgctxt "site kind"
 msgid "Office"
 msgstr "دفتر"
 
+msgctxt "site kind"
 msgid "Facility or department"
 msgstr "سہولت یا شعبہ"
 
+msgctxt "site kind"
 msgid "Field or collection site"
 msgstr "میدان یا نمونہ جمع کرنے کی جگہ"
 
+msgctxt "site kind"
 msgid "Other"
 msgstr "دیگر"
 
@@ -344,21 +350,27 @@ msgstr "ہولڈ رجسٹر"
 msgid "Affected reports"
 msgstr "متاثرہ رپورٹیں"
 
+msgctxt "notice tone"
 msgid "Note"
 msgstr "نوٹ"
 
+msgctxt "notice tone"
 msgid "In progress"
 msgstr "جاری"
 
+msgctxt "notice tone"
 msgid "Done"
 msgstr "مکمل"
 
+msgctxt "notice tone"
 msgid "Warning"
 msgstr "انتباہ"
 
+msgctxt "notice tone"
 msgid "Error"
 msgstr "خرابی"
 
+msgctxt "notice tone"
 msgid "On hold"
 msgstr "روکا گیا"
 
@@ -480,6 +492,10 @@ msgstr "پاس کی کے ساتھ سائن ان کریں"
 
 msgid "Email me a sign-in code"
 msgstr "مجھے سائن ان کوڈ ای میل کریں"
+
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "%(name)s کے طور پر سائن ان ہو گیا۔"
 
 msgid "Reset password"
 msgstr "پاس ورڈ ری سیٹ کریں"

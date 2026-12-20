@@ -26,21 +26,27 @@ msgstr "कोई नया इनवॉइस नहीं"
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "इसमें हर वह इनवॉइस और क्रेडिट नोट शामिल है जिसे इस खाते ने अभी तक डाउनलोड नहीं किया है।"
 
+msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "क्लिनिक या अस्पताल"
 
+msgctxt "site kind"
 msgid "Farm, ranch or premises"
 msgstr "फ़ार्म, रैंच या परिसर"
 
+msgctxt "site kind"
 msgid "Office"
 msgstr "कार्यालय"
 
+msgctxt "site kind"
 msgid "Facility or department"
 msgstr "सुविधा या विभाग"
 
+msgctxt "site kind"
 msgid "Field or collection site"
 msgstr "क्षेत्र या नमूना संग्रह स्थल"
 
+msgctxt "site kind"
 msgid "Other"
 msgstr "अन्य"
 
@@ -344,21 +350,27 @@ msgstr "होल्ड रजिस्टर"
 msgid "Affected reports"
 msgstr "प्रभावित रिपोर्ट"
 
+msgctxt "notice tone"
 msgid "Note"
 msgstr "टिप्पणी"
 
+msgctxt "notice tone"
 msgid "In progress"
 msgstr "प्रगति में"
 
+msgctxt "notice tone"
 msgid "Done"
 msgstr "पूरा हुआ"
 
+msgctxt "notice tone"
 msgid "Warning"
 msgstr "चेतावनी"
 
+msgctxt "notice tone"
 msgid "Error"
 msgstr "त्रुटि"
 
+msgctxt "notice tone"
 msgid "On hold"
 msgstr "रोका गया"
 
@@ -480,6 +492,10 @@ msgstr "पासकी से साइन इन करें"
 
 msgid "Email me a sign-in code"
 msgstr "मुझे ईमेल से साइन-इन कोड भेजें"
+
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "%(name)s के रूप में साइन इन हो गया।"
 
 msgid "Reset password"
 msgstr "पासवर्ड रीसेट करें"

@@ -26,21 +26,27 @@ msgstr "لا فواتير جديدة"
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "يشمل كل فاتورة وإشعار دائن لم ينزّله هذا الحساب بعد."
 
+msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "عيادة أو مستشفى"
 
+msgctxt "site kind"
 msgid "Farm, ranch or premises"
 msgstr "مزرعة أو مرعى أو منشأة"
 
+msgctxt "site kind"
 msgid "Office"
 msgstr "مكتب"
 
+msgctxt "site kind"
 msgid "Facility or department"
 msgstr "منشأة أو قسم"
 
+msgctxt "site kind"
 msgid "Field or collection site"
 msgstr "موقع ميداني أو موقع جمع العينات"
 
+msgctxt "site kind"
 msgid "Other"
 msgstr "أخرى"
 
@@ -348,21 +354,27 @@ msgstr "سجل الإيقافات"
 msgid "Affected reports"
 msgstr "التقارير المتأثرة"
 
+msgctxt "notice tone"
 msgid "Note"
 msgstr "ملاحظة"
 
+msgctxt "notice tone"
 msgid "In progress"
 msgstr "قيد التنفيذ"
 
+msgctxt "notice tone"
 msgid "Done"
 msgstr "تم"
 
+msgctxt "notice tone"
 msgid "Warning"
 msgstr "تحذير"
 
+msgctxt "notice tone"
 msgid "Error"
 msgstr "خطأ"
 
+msgctxt "notice tone"
 msgid "On hold"
 msgstr "معلّق"
 
@@ -500,6 +512,10 @@ msgstr "تسجيل الدخول باستخدام مفتاح المرور"
 
 msgid "Email me a sign-in code"
 msgstr "أرسل لي رمز تسجيل الدخول بالبريد الإلكتروني"
+
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "تم تسجيل الدخول بنجاح باسم %(name)s."
 
 msgid "Reset password"
 msgstr "إعادة تعيين كلمة المرور"

@@ -12,7 +12,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import render
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from core.concurrency import one_reading, reading_account
 from core.lab_profile import logo_facts
@@ -93,12 +93,12 @@ def portal_contacts(user):
 # A site's kind as the portal home names it in the person's language (core.language). Staff pages
 # keep the model's English labels, since their content is not translated yet.
 SITE_KINDS = {
-    ClientSite.Kind.CLINIC: _("Clinic or hospital"),
-    ClientSite.Kind.PREMISES: _("Farm, ranch or premises"),
-    ClientSite.Kind.OFFICE: _("Office"),
-    ClientSite.Kind.FACILITY: _("Facility or department"),
-    ClientSite.Kind.COLLECTION_SITE: _("Field or collection site"),
-    ClientSite.Kind.OTHER: _("Other"),
+    ClientSite.Kind.CLINIC: pgettext_lazy("site kind", "Clinic or hospital"),
+    ClientSite.Kind.PREMISES: pgettext_lazy("site kind", "Farm, ranch or premises"),
+    ClientSite.Kind.OFFICE: pgettext_lazy("site kind", "Office"),
+    ClientSite.Kind.FACILITY: pgettext_lazy("site kind", "Facility or department"),
+    ClientSite.Kind.COLLECTION_SITE: pgettext_lazy("site kind", "Field or collection site"),
+    ClientSite.Kind.OTHER: pgettext_lazy("site kind", "Other"),
 }
 
 

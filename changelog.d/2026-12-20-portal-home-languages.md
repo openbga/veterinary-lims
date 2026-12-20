@@ -14,4 +14,4 @@ them, and the laboratory's announcements and the page help stay in English. The 
 and Invoices pages are still in English.
 
 Across the application, a notice's own label (such as **Done** or **Warning**) and its **Dismiss**
-button now follow the language as well.
+button now follow the language as well, and so does the message on the first page after signing in.

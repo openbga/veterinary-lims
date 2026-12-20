@@ -26,21 +26,27 @@ msgstr "Tidak ada faktur baru"
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "Mencakup setiap faktur dan nota kredit yang belum diunduh oleh akun ini."
 
+msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "Klinik atau rumah sakit"
 
+msgctxt "site kind"
 msgid "Farm, ranch or premises"
 msgstr "Peternakan, ranch, atau lokasi usaha"
 
+msgctxt "site kind"
 msgid "Office"
 msgstr "Kantor"
 
+msgctxt "site kind"
 msgid "Facility or department"
 msgstr "Fasilitas atau departemen"
 
+msgctxt "site kind"
 msgid "Field or collection site"
 msgstr "Lapangan atau lokasi pengambilan sampel"
 
+msgctxt "site kind"
 msgid "Other"
 msgstr "Lainnya"
 
@@ -343,21 +349,27 @@ msgstr "Register penahanan"
 msgid "Affected reports"
 msgstr "Laporan terdampak"
 
+msgctxt "notice tone"
 msgid "Note"
 msgstr "Catatan"
 
+msgctxt "notice tone"
 msgid "In progress"
 msgstr "Sedang berjalan"
 
+msgctxt "notice tone"
 msgid "Done"
 msgstr "Selesai"
 
+msgctxt "notice tone"
 msgid "Warning"
 msgstr "Peringatan"
 
+msgctxt "notice tone"
 msgid "Error"
 msgstr "Kesalahan"
 
+msgctxt "notice tone"
 msgid "On hold"
 msgstr "Ditahan"
 
@@ -475,6 +487,10 @@ msgstr "Masuk dengan passkey"
 
 msgid "Email me a sign-in code"
 msgstr "Kirim kode masuk ke email saya"
+
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "Berhasil masuk sebagai %(name)s."
 
 msgid "Reset password"
 msgstr "Atur ulang kata sandi"
