@@ -13,12 +13,130 @@ msgstr ""
 msgid "Authenticator or recovery code"
 msgstr "验证器或恢复码"
 
+msgid "Invoices and credit notes"
+msgstr "发票和贷项通知单"
+
+#, python-format
+msgid "New invoices <strong>%(count)s</strong>"
+msgstr "新发票 <strong>%(count)s</strong>"
+
+msgid "No new invoices"
+msgstr "没有新发票"
+
+msgid "Includes every invoice and credit note this account has yet to download."
+msgstr "包括此账户尚未下载的所有发票和贷项通知单。"
+
+msgid "Clinic or hospital"
+msgstr "诊所或医院"
+
+msgid "Farm, ranch or premises"
+msgstr "农场、牧场或养殖场所"
+
+msgid "Office"
+msgstr "办公室"
+
+msgid "Facility or department"
+msgstr "设施或部门"
+
+msgid "Field or collection site"
+msgstr "野外或采样地点"
+
+msgid "Other"
+msgstr "其他"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "账号 <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Whole organization"
+msgstr "整个机构"
+
+#, python-format
+msgid "%(count)s site"
+msgid_plural "%(count)s sites"
+msgstr[0] "%(count)s 个地点"
+
+msgid "Access not set"
+msgstr "未设置访问权限"
+
+#, python-format
+msgid "What %(lab)s has on file for your organization."
+msgstr "%(lab)s 存档的贵机构信息。"
+
+msgid "What the laboratory has on file for your organization."
+msgstr "实验室存档的贵机构信息。"
+
+msgid "Not recorded"
+msgstr "未记录"
+
+msgid "Your organization"
+msgstr "贵机构"
+
+msgid "Organization"
+msgstr "机构"
+
+msgid "General email"
+msgstr "通用电子邮件"
+
+msgid "Main phone"
+msgstr "总机电话"
+
+msgid "Mailing address"
+msgstr "通信地址"
+
+msgid "Sites"
+msgstr "地点"
+
+msgid "No sites to show"
+msgstr "没有可显示的地点"
+
+msgid "The laboratory has not given this account access to any of your organization's sites."
+msgstr "实验室尚未授予此账户访问贵机构任何地点的权限。"
+
+msgid "Site"
+msgstr "地点"
+
+msgid "Kind"
+msgstr "类型"
+
+msgid "Phone"
+msgstr "电话"
+
+msgid "Contacts on file"
+msgstr "存档联系人"
+
+msgid "No contacts on file"
+msgstr "没有存档联系人"
+
+msgid "Ask the laboratory to add the people it should contact at your organization."
+msgstr "请让实验室添加需要联系的贵机构人员。"
+
+msgid "Name"
+msgstr "姓名"
+
+msgid "Role"
+msgstr "职责"
+
+msgid "Email"
+msgstr "电子邮件"
+
+msgid "Your laboratory"
+msgstr "您的实验室"
+
+#, python-format
+msgid "%(lab)s logo"
+msgstr "%(lab)s 标志"
+
+msgid "Laboratory"
+msgstr "实验室"
+
+msgid "Address"
+msgstr "地址"
+
 msgid "Language"
 msgstr "语言"
 
-msgid ""
-"Menus and the parts of the application translated so far are shown in this "
-"language. Text not yet translated stays in English."
+msgid "Menus and the parts of the application translated so far are shown in this language. Text not yet translated stays in English."
 msgstr "菜单和应用程序中已翻译的部分将以此语言显示。尚未翻译的文本仍为英文。"
 
 msgid "Choose one of the listed languages."
@@ -225,6 +343,115 @@ msgstr "暂扣登记册"
 msgid "Affected reports"
 msgstr "受影响的报告"
 
+msgid "Note"
+msgstr "备注"
+
+msgid "In progress"
+msgstr "进行中"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "On hold"
+msgstr "暂停"
+
+msgid "Reload Preferences and check your choice before saving."
+msgstr "请重新加载偏好设置并检查您的选择后再保存。"
+
+msgid "Your email preference changed after you opened it. Reload Preferences and check your choice before saving."
+msgstr "您打开后，电子邮件偏好已被更改。请重新加载偏好设置并检查您的选择后再保存。"
+
+msgid "Change your email preference before saving."
+msgstr "请先更改电子邮件偏好再保存。"
+
+msgid "Email me when a report is ready"
+msgstr "报告就绪时给我发电子邮件"
+
+msgid "Get a portal link when a report you can read is released or amended. For shared reports, the email leaves out the client reference."
+msgstr "当您可阅读的报告发布或修订时，获取门户链接。对于共享的报告，电子邮件不包含客户参考号。"
+
+msgid "Report emails turned on for this account."
+msgstr "已为此账户开启报告电子邮件。"
+
+msgid "Report emails turned off for this account."
+msgstr "已为此账户关闭报告电子邮件。"
+
+msgid "Your work at the laboratory"
+msgstr "您在实验室的工作"
+
+msgid "The laboratory has not given this account access to any work. Ask the laboratory if you should see your organization's submissions and reports."
+msgstr "实验室尚未授予此账户访问任何工作的权限。如果您应查看贵机构的送检和报告，请询问实验室。"
+
+#, python-format
+msgid "<strong>%(count)s</strong> new report"
+msgid_plural "<strong>%(count)s</strong> new reports"
+msgstr[0] "<strong>%(count)s</strong> 份新报告"
+
+msgid "open the list"
+msgstr "打开列表"
+
+msgid "No new reports"
+msgstr "没有新报告"
+
+#, python-format
+msgid "<strong>%(count)s</strong> at the laboratory"
+msgid_plural "<strong>%(count)s</strong> at the laboratory"
+msgstr[0] "实验室中 <strong>%(count)s</strong> 项"
+
+#, python-format
+msgid "since <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "自 <time datetime=\"%(iso)s\">%(day)s</time> 起"
+
+#, python-format
+msgid "<strong>%(count)s</strong> of them with a preliminary report"
+msgid_plural "<strong>%(count)s</strong> of them with a preliminary report"
+msgstr[0] "其中 <strong>%(count)s</strong> 项已有初步报告"
+
+msgid "Nothing at the laboratory"
+msgstr "实验室中没有工作"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
+msgstr "新报告：现行报告，在过去 30 天内发布且此账户尚未下载。在实验室：既未取消也未最终完成。"
+
+msgid "Email is off"
+msgstr "电子邮件已关闭"
+
+msgid "You can save your choice here. The laboratory is not sending report emails."
+msgstr "您可以在此保存您的选择。实验室目前不发送报告电子邮件。"
+
+msgid "Save preferences"
+msgstr "保存偏好设置"
+
+msgid "Report emails"
+msgstr "报告电子邮件"
+
+msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
+msgstr "这只会更改您的门户账户。安全电子邮件以及发给结果和报告联系人的单独通知不受影响。"
+
+msgid "New request"
+msgstr "新申请"
+
+msgid "The laboratory has not given this account access to send requests. Ask the laboratory if you should send them. You can still read the requests you sent."
+msgstr "实验室尚未授予此账户发送申请的权限。如果您应发送申请，请询问实验室。您仍可阅读已发送的申请。"
+
+#, python-format
+msgid "<strong>%(count)s</strong> request not yet received"
+msgid_plural "<strong>%(count)s</strong> requests not yet received"
+msgstr[0] "<strong>%(count)s</strong> 份申请尚未接收"
+
+#, python-format
+msgid "Oldest submission <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "最早提交 <time datetime=\"%(iso)s\">%(when)s</time>"
+
+msgid "All requests"
+msgstr "所有申请"
+
 msgid "Sign In"
 msgstr "登录"
 
@@ -252,9 +479,7 @@ msgstr "通过电子邮件向我发送登录码"
 msgid "Reset password"
 msgstr "重置密码"
 
-msgid ""
-"Forgotten your password? Enter your email address below, and we'll send you "
-"an email allowing you to reset it."
+msgid "Forgotten your password? Enter your email address below, and we'll send you an email allowing you to reset it."
 msgstr "忘记密码了吗？请在下方输入您的电子邮件地址，我们将向您发送一封可重置密码的电子邮件。"
 
 msgid "Reset my password"
@@ -266,9 +491,7 @@ msgstr "如果重置密码时遇到任何问题，请联系我们。"
 msgid "Sign in with an emailed code"
 msgstr "使用邮件验证码登录"
 
-msgid ""
-"Enter the email address on your laboratory account. We will send a one-time "
-"code to type into this window; it expires in 5 minutes."
+msgid "Enter the email address on your laboratory account. We will send a one-time code to type into this window; it expires in 5 minutes."
 msgstr "请输入您实验室账户的电子邮件地址。我们将发送一次性验证码，请在此窗口中输入；验证码 5 分钟后失效。"
 
 msgid "Send code"
@@ -277,9 +500,7 @@ msgstr "发送验证码"
 msgid "Sign in with a password instead"
 msgstr "改用密码登录"
 
-msgid ""
-"Email recovery is unavailable because this laboratory has turned off "
-"outgoing email. Contact your laboratory administrator to reset your password."
+msgid "Email recovery is unavailable because this laboratory has turned off outgoing email. Contact your laboratory administrator to reset your password."
 msgstr "由于本实验室已关闭外发电子邮件，电子邮件恢复不可用。请联系实验室管理员重置密码。"
 
 msgid "Back to sign in"
@@ -293,9 +514,7 @@ msgstr[0] "请更正下面的错误。"
 msgid "Enter a new password for the user <strong>%(username)s</strong>."
 msgstr "为用户 <strong>%(username)s</strong> 输入新密码。"
 
-msgid ""
-"This action will <strong>enable</strong> password-based authentication for "
-"this user."
+msgid "This action will <strong>enable</strong> password-based authentication for this user."
 msgstr "此操作将<strong>启用</strong>该用户的密码验证。"
 
 msgid "Change password"
@@ -311,9 +530,7 @@ msgid "Error:"
 msgstr "错误："
 
 #, python-format
-msgid ""
-"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
-"All of the following related items will be deleted:"
+msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "确定要删除%(object_name)s“%(escaped_object)s”吗？以下所有相关项目都将被删除："
 
 msgid "Objects"
@@ -325,8 +542,7 @@ msgstr "是，我确定"
 msgid "No, take me back"
 msgstr "否，返回"
 
-msgid ""
-"Choose the language of your own menus and pages. Other people keep theirs."
+msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "选择您自己的菜单和页面所使用的语言。其他人的设置不受影响。"
 
 msgid "Save"
@@ -348,9 +564,7 @@ msgstr "%(width)s 像素"
 msgid "Close documentation"
 msgstr "关闭文档"
 
-msgid ""
-"Use Left and Right arrows to resize. Shift changes the width faster. Home "
-"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "使用左右方向键调整宽度。按住 Shift 可更快地调整。Home 设为最小宽度，End 设为最大宽度。Escape 关闭文档。"
 
 msgid "Find a client organization"
@@ -384,9 +598,10 @@ msgstr "您的输入已保留。"
 msgid "Planned"
 msgstr "计划中"
 
-msgid ""
-"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
-"class=\"visually-hidden\">with an asterisk</span> are required."
+msgid "Dismiss"
+msgstr "关闭"
+
+msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "标有<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">星号</span>的字段为必填项。"
 
 msgid "Times are laboratory local time."
@@ -416,9 +631,7 @@ msgstr "账户"
 msgid "No lab role assigned"
 msgstr "未分配实验室角色"
 
-msgid ""
-"Shared demonstration account: its password and two-factor settings cannot be "
-"changed."
+msgid "Shared demonstration account: its password and two-factor settings cannot be changed."
 msgstr "共享演示账户：无法更改其密码和双重验证设置。"
 
 msgid "Email addresses"

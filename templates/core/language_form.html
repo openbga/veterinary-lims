@@ -1,5 +1,5 @@
 {% extends user.client_id|yesno:"layouts/portal.html,base.html" %}
-{% load ui i18n %}
+{% load ui i18n interface_language %}
 {% comment %}
 Language (core.language_views.language_page), for every signed-in account, staff or client portal,
 reached from the user menu: the person chooses the language of their own interface from
@@ -7,7 +7,7 @@ settings.LANGUAGES, each named in its own language. Context: page_title, form
 (core.language_views.LanguageForm), cancel_url (the dashboard, or the portal's home for a client
 account). Saving returns there, in the new language.
 {% endcomment %}
-{% block main_lang %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block page_intro %}<p class="vr-page-intro">{% translate "Choose the language of your own menus and pages. Other people keep theirs." %}</p>{% endblock %}
 {% block content %}
 {% translate "Save" as save_label %}

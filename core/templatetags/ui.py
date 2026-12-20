@@ -33,21 +33,24 @@ from django.template.base import token_kwargs
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 
 from core.grids import PageSizeForm, chosen_query
+from core.templatetags.interface_language import frame_code
 
 register = template.Library()
 
 # The one mapping from a status tone (includes/status.html) to a Bootstrap alert variant and the
 # label a notice opens with when the caller gives none.
+# The default labels are part of the frame and in the person's language (core.language).
 NOTICE_TONES = {
-    "neutral": ("secondary", "Note"),
-    "info": ("info", "Note"),
-    "progress": ("progress", "In progress"),
-    "success": ("success", "Done"),
-    "warning": ("warning", "Warning"),
-    "danger": ("danger", "Error"),
-    "hold": ("hold", "On hold"),
+    "neutral": ("secondary", _("Note")),
+    "info": ("info", _("Note")),
+    "progress": ("progress", _("In progress")),
+    "success": ("success", _("Done")),
+    "warning": ("warning", _("Warning")),
+    "danger": ("danger", _("Error")),
+    "hold": ("hold", _("On hold")),
 }
 
 # Page variables every component may read.
@@ -188,7 +191,10 @@ def notice_values(values, body, slots, has_body):
             f"{{% notice %}} tone must be one of {', '.join(NOTICE_TONES)}"
         )
     variant, label = NOTICE_TONES[tone]
-    return {"tone": tone, "variant": variant, "label": values["label"] or label}
+    if values["label"]:
+        return {"tone": tone, "variant": variant, "label": values["label"]}
+    # A default label is translated: it says so inside content that is still English.
+    return {"tone": tone, "variant": variant, "label": label, "label_lang": frame_code()}
 
 
 def history_panel_values(values, body, slots, has_body):
@@ -332,7 +338,7 @@ COMPONENTS = {
     "due_pill": Component(
         I + "due_pill.html", ("due", "soon_days", "today", "plain"), derive=due_pill_values
     ),
-    "status": Component(I + "status.html", ("label", "tone", "plain", "title")),
+    "status": Component(I + "status.html", ("label", "tone", "plain", "title", "lang")),
     "progress": Component(I + "progress.html", ("done", "total"), derive=progress_values),
     "signalment": Component(I + "signalment.html", ("subject",)),
     "count_chips": Component(I + "count_chips.html", ("chips", "label")),

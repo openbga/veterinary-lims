@@ -369,6 +369,12 @@
       }
       var heading = page.querySelector(".vr-page-header h1, h1");
       title.textContent = heading ? heading.textContent.trim() : "Form";
+      // The dialog itself says it is English; a translated page's title is in the page's language.
+      if (page.hasAttribute("lang")) {
+        title.setAttribute("lang", page.getAttribute("lang"));
+      } else {
+        title.removeAttribute("lang");
+      }
       setSize(page.getAttribute("data-vr-form-size"));
       // Query-only sort/pager links belong to the form URL, while the document stays
       // on its background record. Resolve them once so modified clicks work too.

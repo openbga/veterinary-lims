@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-19)
+## December 2026 (2026-12-08 to 2026-12-20)
 
 ### High impact
 
@@ -1289,6 +1289,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Added:** The client portal's home and Preferences in your language (2026-12-20, Client portal)
+
+  A portal account that has chosen a language under **Language** now sees the portal's home page in
+  that language: its work at the laboratory, requests and invoices panels, the organization's details,
+  sites and contacts, and how to reach the laboratory. **Preferences** and the message after saving
+  it are translated too. Names, addresses, numbers and other records stay as the laboratory entered
+  them, and the laboratory's announcements and the page help stay in English. The Requests, Reports
+  and Invoices pages are still in English.
+
+  Across the application, a notice's own label (such as **Done** or **Warning**) and its **Dismiss**
+  button now follow the language as well.
 
 - **Added:** Choose the language of your own interface (2026-12-19, Accounts)
 

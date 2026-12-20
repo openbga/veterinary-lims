@@ -1,8 +1,9 @@
 {% extends user.client|yesno:"layouts/portal.html,base.html" %}
 {% comment %}Signed-in account pages (password change) inside the user's own shell; allauth supplies the h1.{% endcomment %}
+{% load interface_language %}
 {% block title %}{% block head_title %}{% endblock %} · OpenBGA Veterinary LIMS{% endblock %}
 {% block extra_css %}{% block extra_head %}{% endblock %}{% endblock %}
 {% block page_header %}{% endblock %}
 {# allauth translates these pages itself: <main> is in the person's language (core.language). #}
-{% block main_lang %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block extra_js %}{% block extra_body %}{% endblock %}{% endblock %}

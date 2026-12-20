@@ -161,3 +161,29 @@ def test_cancel_closes_the_form_dialog_in_another_language(page: Page, demo):
     expect(dialog).to_be_hidden()
     expect(page).to_have_url(re.compile(r"/lab/profile/$"))
     assert page.evaluate("window.vrStayed") is True
+
+
+def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
+    """A portal account's home and Preferences are translated: <main> and the form dialog's title
+    are in Arabic, the page mirrors without overflowing, and the saved message is Arabic."""
+    sign_in(page, "demo_client", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/portal/$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=2, name="مؤسستك")).to_be_visible()
+    expect(main.get_by_role("heading", level=2, name="أعمالك في المختبر")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    page.goto("/portal/preferences/")
+    emails = page.get_by_role("checkbox", name="راسلني بالبريد الإلكتروني عندما يصبح التقرير جاهزًا")
+    expect(emails).to_be_visible()
+    if view.phone:  # the phone shows the form in its dialog, titled in the page's language
+        expect(page.locator("#vr-form-title")).to_have_attribute("lang", "ar")
+    emails.click()
+    page.get_by_role("button", name="حفظ التفضيلات").click()
+    expect(page).to_have_url(re.compile(r"/portal/$"))
+    expect(page.get_by_text("لهذا الحساب.", exact=False)).to_be_visible()
+    expect(page.get_by_role("button", name="إغلاق")).to_be_visible()

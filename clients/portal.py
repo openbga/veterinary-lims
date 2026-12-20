@@ -12,6 +12,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import render
+from django.utils.translation import gettext_lazy as _
 
 from core.concurrency import one_reading, reading_account
 from core.lab_profile import logo_facts
@@ -89,6 +90,25 @@ def portal_contacts(user):
     return contacts.filter(serves).distinct()
 
 
+# A site's kind as the portal home names it in the person's language (core.language). Staff pages
+# keep the model's English labels, since their content is not translated yet.
+SITE_KINDS = {
+    ClientSite.Kind.CLINIC: _("Clinic or hospital"),
+    ClientSite.Kind.PREMISES: _("Farm, ranch or premises"),
+    ClientSite.Kind.OFFICE: _("Office"),
+    ClientSite.Kind.FACILITY: _("Facility or department"),
+    ClientSite.Kind.COLLECTION_SITE: _("Field or collection site"),
+    ClientSite.Kind.OTHER: _("Other"),
+}
+
+
+def _with_kind_shown(sites):
+    sites = list(sites)
+    for site in sites:
+        site.kind_shown = SITE_KINDS.get(site.kind) or site.get_kind_display()
+    return sites
+
+
 @transaction.non_atomic_requests  # one_reading opens its own transaction
 @client_required
 def home(request):
@@ -105,7 +125,7 @@ def home(request):
             {
                 "page_title": client.name,
                 "client": client,
-                "sites": portal_sites(reader).order_by("name", "pk"),
+                "sites": _with_kind_shown(portal_sites(reader).order_by("name", "pk")),
                 "access": current_access(reader),
                 "contacts": portal_contacts(reader).order_by("name", "pk"),
                 "logo": logo_facts(Lab.objects.filter(pk=1).first()),

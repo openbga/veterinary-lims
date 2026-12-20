@@ -448,3 +448,138 @@ def test_the_session_warning_and_a_fetched_form_say_they_are_english(client, sta
     # The dialog finds Cancel by this mark: its text is translated (static/js/form-dialog.js).
     cancel = r'<a class="btn btn-link" href="[^"]+" data-vr-form-cancel lang="ar">'
     assert re.search(cancel, fragment) and translated("ar", "Cancel") in fragment
+
+
+def main_tag(body):
+    return re.search(r'<main [^>]*id="main"[^>]*>', body).group(0)
+
+
+def main_part(body):
+    """<main> alone: the Help panel beside it keeps the page's help in English."""
+    return body[body.index(main_tag(body)) : body.index("</main>")]
+
+
+@pytest.mark.django_db
+def test_the_portal_home_is_in_the_persons_language_with_records_as_entered(
+    client, client_org, portal_user
+):
+    """The portal home is translated, so its <main> says it is in the person's language. Records
+    stay as the laboratory entered them, and the laboratory's announcements say they are English."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from clients.models import ClientSite, PortalAccess
+    from core.models import Announcement
+
+    account = portal_user(client_org, "portal-words")
+    PortalAccess.objects.create(user=account, client=client_org, whole_organization=True)
+    ClientSite.objects.create(client=client_org, name="North Barn", kind=ClientSite.Kind.CLINIC)
+    Announcement.objects.create(
+        title="Synthetic closure",
+        body="Closed on a synthetic holiday.",
+        show_to_clients=True,
+        starts_at=timezone.now() - timedelta(hours=1),
+    )
+    client.force_login(account)
+    english = client.get(reverse("portal:home")).content.decode()
+    assert "lang=" not in main_tag(english)
+    assert "Your organization" in english and "Clinic or hospital" in english
+
+    choose(client, "fr")
+    body = main_part(client.get(reverse("portal:home")).content.decode())
+    assert 'lang="fr"' in main_tag(body)
+    for text in (
+        "Your organization",
+        "Contacts on file",
+        "Your laboratory",
+        "Your work at the laboratory",
+        "Whole organization",
+        "Clinic or hospital",
+        "No new reports",
+        "Nothing at the laboratory",
+        "All requests",
+    ):
+        assert translated("fr", text) in body, text
+        assert text not in body, text
+    assert 'Compte <span class="vr-id">EXCLIN</span>' in body
+    assert "Example Clinic" in body and "North Barn" in body
+    assert re.search(r'<section class="vr-announcements"[^>]*lang="en"', body)
+    assert "Synthetic closure" in body
+
+
+@pytest.mark.django_db
+def test_the_portal_home_counts_take_the_languages_plural_forms(client, client_org, portal_user):
+    from django.template.loader import render_to_string
+
+    def panel(code, count):
+        figures = {"access": True, "new": count, "at_laboratory": 0, "preliminary": 0}
+        with translation.override(code):
+            return render_to_string(
+                "reports/portal/_home_panel.html",
+                {"portal_work": figures, "portal_work_urls": {"new": "/portal/accessions/"}},
+            )
+
+    assert "<strong>1</strong> new report<" in panel("en", 1)
+    assert "<strong>2</strong> new reports<" in panel("en", 2)
+    assert "<strong>2</strong> تقريران جديدان" in panel("ar", 2)
+    assert "<strong>5</strong> تقارير جديدة" in panel("ar", 5)
+    assert "<strong>5</strong> nouveaux rapports" in panel("fr", 5)
+
+
+@pytest.mark.django_db
+def test_portal_preferences_are_in_the_persons_language(client, client_org, portal_user):
+    account = portal_user(client_org, "portal-prefs")
+    client.force_login(account)
+    choose(client, "es")
+    page = client.get(reverse("portal_reports:preferences")).content.decode()
+    assert re.search(r"<title>Preferencias · ", page)
+    body = main_part(page)
+    assert 'lang="es"' in main_tag(body)
+    # The form dialog shows the same page and keeps its language (static/js/form-dialog.js).
+    fragment = client.get(reverse("portal_reports:preferences"), headers={"X-VR-Form": "1"})
+    assert re.search(r'<section lang="es" data-vr-form-page', fragment.content.decode())
+    for text in ("Email me when a report is ready", "Save preferences", "Report emails"):
+        assert translated("es", text) in body and text not in body, text
+    assert f'<a href="{reverse("portal:home")}">{translated("es", "Home")}</a>' in body
+
+    token = re.search(r'name="original_state" value="([^"]+)"', body).group(1)
+    stale = client.post(
+        reverse("portal_reports:preferences"), {"original_state": token + "x", "enabled": ""}
+    ).content.decode()
+    assert "Su preferencia de correo cambió después de abrirla." in stale
+
+    saved = client.post(
+        reverse("portal_reports:preferences"), {"original_state": token, "enabled": ""}, follow=True
+    ).content.decode()
+    assert translated("es", "Report emails turned off for this account.") in saved
+    # The notice's own label and Dismiss are the frame's, in the person's language.
+    assert re.search(
+        r'<span class="vr-status vr-status-plain" data-tone="success" lang="es">', saved
+    )
+    assert f'aria-label="{translated("es", "Dismiss")}" lang="es"' in saved
+
+
+def test_a_notices_default_label_says_its_language_inside_english_content():
+    from django.template import Context, Template
+
+    notice = Template(
+        '{% load ui %}{% notice tone="success" dismissible=True %}Saved.{% endnotice %}'
+        '{% notice tone="warning" label="Declined" %}Version 2 declined.{% endnotice %}'
+    )
+    english = notice.render(Context())
+    assert "lang=" not in english and "Done</span>" in english and 'aria-label="Dismiss"' in english
+    with translation.override("ar"):
+        arabic = notice.render(Context())
+    done = translated("ar", "Done")
+    assert re.search(rf'data-tone="success" lang="ar">.*{done}</span>', arabic, re.S)
+    # A label the page gives is its own text: it carries no language of its own.
+    assert re.search(r'data-tone="warning">.*Declined</span>', arabic, re.S)
+
+
+def test_every_site_kind_has_a_portal_name():
+    from clients.models import ClientSite
+    from clients.portal import SITE_KINDS
+
+    assert set(SITE_KINDS) == set(ClientSite.Kind)
+    assert all(str(SITE_KINDS[kind]) == kind.label for kind in ClientSite.Kind)
