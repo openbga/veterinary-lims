@@ -275,6 +275,8 @@ def test_the_catalogues_hold_every_message_marked_in_the_source(tmp_path, monkey
         for path, content in before.items():
             if after.get(path) != content:
                 path.write_bytes(content)
+        for path in after.keys() - before.keys():
+            path.unlink()
     assert before == after, "the extraction must write only into the copy"
     for code in CHOSEN:
         extracted = copy / translation.to_locale(code) / "LC_MESSAGES" / "django.po"
