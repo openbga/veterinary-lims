@@ -423,11 +423,16 @@ flipped there. Numbers and dates keep English's formats in every language (`conf
 `FORMAT_MODULE_PATH`): a decimal keeps its point, so a value typed, shown or read back by a script
 reads the same; only month and weekday names follow the language. Records, identifiers, reports and
 the audit trail are never translated. A page whose own text is translated (the client portal's home,
-Reports, a submission's page, Invoices and Preferences) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
+Requests with a request's page and New request, Reports, a submission's page, Invoices and
+Preferences) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English
 (`core/templatetags/interface_language.py`). A choice label the model keeps in English for staff
 pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`,
-`reports.portal.STATUS_NAMES`, `billing.portal_views.KIND_NAMES`). The shared list parts (toolbar,
+`reports.portal.STATUS_NAMES`, `billing.portal_views.KIND_NAMES`, `submissions.selectors.STATUS_NAMES`,
+`submissions.forms.SCHEME_NAMES`). Where a view serves a staff page and a portal page, the portal page
+has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
+a receipt's form under English, and a message a service raises for both is marked with
+`gettext_noop` and translated only where the portal shows it (`submissions.views.portal_errors`). The shared list parts (toolbar,
 chips, states, footer, pager and the Columns dialog) are the frame's, so they follow the language on
 every list; a list's noun is translated where `LIST_NOUNS` in `core/templatetags/ui.py` has it and is
 otherwise the page's own word, marked English.

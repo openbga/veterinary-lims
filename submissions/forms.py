@@ -2,13 +2,20 @@
 
 The signed page names its author, organization, optional request and stable child rows.
 Only the server adds or removes rows. Each choice also carries its own revision digest.
+
+A portal request is drawn in the person's language (core.language); receipt is a staff page, so
+its form is built in English. Catalog names, sites and animals stay as the laboratory entered them.
 """
 
+from contextlib import nullcontext
 from uuid import uuid4
 
 from django import forms
 from django.core import signing
 from django.core.exceptions import PermissionDenied, SuspiciousOperation, ValidationError
+from django.utils import translation
+from django.utils.translation import gettext as _
+from django.utils.translation import pgettext, pgettext_lazy
 
 from accessions.forms import quiet
 from accessions.models import Purpose, Route
@@ -16,7 +23,7 @@ from accessions.specimen_models import MAX_CONTAINERS, ContainerProblem, Coolant
 from animals.models import IdentifierScheme
 from core.forms import StyledForm
 
-from .choices import SITE_REQUIRED, STALE, Choices, label, offered_label, token
+from .choices import SITE_REQUIRED, STALE, Choices, label, token
 from .declarations import MAX_ANIMALS, MAX_SPECIMENS, AnimalLine, Declaration, SpecimenLine
 
 SALT = "submissions.rows"
@@ -50,10 +57,14 @@ def _change(state, action, data):
     rows = state["rows"]
     if action == "animal" or action.startswith("specimen:"):
         if sum(map(len, rows.values())) >= MAX_SPECIMENS:
-            raise ValidationError(f"A request can have up to {MAX_SPECIMENS} specimens.")
+            raise ValidationError(
+                _("A request can have up to %(count)s specimens.") % {"count": MAX_SPECIMENS}
+            )
         if action == "animal":
             if len(rows) >= MAX_ANIMALS:
-                raise ValidationError(f"A request can have up to {MAX_ANIMALS} animals.")
+                raise ValidationError(
+                    _("A request can have up to %(count)s animals.") % {"count": MAX_ANIMALS}
+                )
             state["last_animal"] += 1
             key = f"a{state['last_animal']}"
             rows[key] = []
@@ -66,7 +77,7 @@ def _change(state, action, data):
         rows[key].append(new)
         data[f"{new}_containers"] = 1
         return f"{key}_name" if action == "animal" else f"{new}_type"
-    verb, _, key = action.partition(":")
+    verb, _sep, key = action.partition(":")
     if verb == "remove":
         if key in rows and len(rows) > 1:
             del rows[key]
@@ -105,13 +116,41 @@ def _defaults(original):
     return values
 
 
-def _choice(title, rows, empty="Choose one", **kwargs):
+def _choice(title, rows, empty=None, **kwargs):
     return forms.ChoiceField(
         label=title,
-        choices=[("", empty), *((key, label(row)) for key, row in rows.items())],
-        error_messages={"invalid_choice": STALE},
+        choices=[("", empty or _("Choose one")), *((key, label(row)) for key, row in rows.items())],
+        error_messages={"invalid_choice": _(STALE)},
         **kwargs,
     )
+
+
+# An identifier scheme as the portal's form names it in the person's language; staff pages keep the
+# model's English labels (animals.models.IdentifierScheme).
+SCHEME_NAMES = {
+    IdentifierScheme.AIN: pgettext_lazy(
+        "identifier scheme", "Official animal identification number (AIN)"
+    ),
+    IdentifierScheme.MICROCHIP: pgettext_lazy("identifier scheme", "Microchip"),
+    IdentifierScheme.NUES_TAG: pgettext_lazy("identifier scheme", "NUES ear tag"),
+    IdentifierScheme.EAR_TAG: pgettext_lazy("identifier scheme", "Ear tag"),
+    IdentifierScheme.TATTOO: pgettext_lazy("identifier scheme", "Tattoo"),
+    IdentifierScheme.BRAND: pgettext_lazy("identifier scheme", "Brand"),
+    IdentifierScheme.REGISTRATION: pgettext_lazy("identifier scheme", "Registration number"),
+    IdentifierScheme.CLIENT_OWN: pgettext_lazy("identifier scheme", "Client's own number"),
+    IdentifierScheme.OTHER: pgettext_lazy("identifier scheme", "Other"),
+}
+
+
+def _offered_label(row):
+    """A test or panel as the form offers it: a panel says so, and lists its members."""
+    if row["kind"] == "panel":
+        members = ", ".join(label(test) for test in row["members"])
+        return pgettext("request line", "Panel · %(name)s · %(members)s") % {
+            "name": label(row),
+            "members": members,
+        }
+    return label(row)
 
 
 def _animal_label(row):
@@ -128,6 +167,12 @@ class RequestForm(StyledForm, forms.Form):
     )
 
     def __init__(self, *, user, original=None, data=None, taken=None):
+        # Words are fixed as the form is built: the person's language for a portal request, English
+        # for receipt (a staff page).
+        with translation.override("en") if original is not None else nullcontext():
+            self._build(user, original, data, taken)
+
+    def _build(self, user, original, data, taken):
         self.choices = Choices(user, original)
         self.receiving = original is not None
         self.refresh = data.get("change", "") if data is not None else ""
@@ -149,17 +194,21 @@ class RequestForm(StyledForm, forms.Form):
         if data is not None:
             data["claim"] = initial["claim"]
         super().__init__(data=data, initial=initial)
+        self.fields["reference"].label = _("Reference")
+        self.fields["collected_on"].label = _("Collection date")
         # A site-limited portal account is never offered No site (submit_request refuses it).
         open_site = self.choices.allows_no_site
         self.fields["site"] = _choice(
-            "Submitting site",
+            _("Submitting site"),
             self.choices.sites,
-            empty="No site" if open_site else "Choose one",
+            empty=_("No site") if open_site else None,
             required=not open_site,
-            help_text="Access to the resulting accession depends on the site recorded at receipt.",
+            help_text=_(
+                "Access to the resulting accession depends on the site recorded at receipt."
+            ),
         )
         if not open_site:
-            self.fields["site"].error_messages["required"] = SITE_REQUIRED
+            self.fields["site"].error_messages["required"] = _(SITE_REQUIRED)
         if self.receiving:
             self.fields["route"] = forms.ChoiceField(
                 label="How it came", choices=[("", "Choose one"), *Route.choices]
@@ -211,26 +260,29 @@ class RequestForm(StyledForm, forms.Form):
                 key,
                 "name",
                 forms.CharField(
-                    label="Animal name",
+                    label=_("Animal name"),
                     required=False,
                     max_length=80,
-                    help_text="Give a name, an identifier or both.",
+                    help_text=_("Give a name, an identifier or both."),
                 ),
             ),
-            "species": self._add(key, "species", _choice("Species", self.choices.species)),
+            "species": self._add(key, "species", _choice(_("Species"), self.choices.species)),
             "scheme": self._add(
                 key,
                 "scheme",
                 forms.ChoiceField(
-                    label="Identifier scheme",
+                    label=_("Identifier scheme"),
                     required=False,
-                    choices=[("", "No identifier"), *IdentifierScheme.choices],
+                    choices=[
+                        ("", _("No identifier")),
+                        *((value, str(name)) for value, name in SCHEME_NAMES.items()),
+                    ],
                 ),
             ),
             "identifier": self._add(
                 key,
                 "identifier",
-                forms.CharField(label="Identifier", required=False, max_length=60),
+                forms.CharField(label=_("Identifier"), required=False, max_length=60),
             ),
             "specimens": [self._specimen(item, species, values) for item in items],
         }
@@ -268,12 +320,12 @@ class RequestForm(StyledForm, forms.Form):
         offered = self.choices.offer(species, kind)
         row = {
             "key": key,
-            "type": self._add(key, "type", _choice("Specimen type", self.choices.types)),
+            "type": self._add(key, "type", _choice(_("Specimen type"), self.choices.types)),
             "containers": self._add(
                 key,
                 "containers",
                 forms.IntegerField(
-                    label="Containers",
+                    label=_("Containers"),
                     min_value=1,
                     max_value=MAX_CONTAINERS,
                     initial=1,
@@ -284,12 +336,12 @@ class RequestForm(StyledForm, forms.Form):
                 key,
                 "requested",
                 forms.MultipleChoiceField(
-                    label="Tests and panels",
-                    choices=[(k, offered_label(v)) for k, v in offered.items()],
-                    help_text="Choose each test once, including panel members.",
+                    label=_("Tests and panels"),
+                    choices=[(k, _offered_label(v)) for k, v in offered.items()],
+                    help_text=_("Choose each test once, including panel members."),
                     error_messages={
-                        "invalid_choice": STALE,
-                        "required": "Show the tests and panels, then choose at least one.",
+                        "invalid_choice": _(STALE),
+                        "required": _("Show the tests and panels, then choose at least one."),
                     },
                 ),
             ),

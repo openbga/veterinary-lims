@@ -115,7 +115,7 @@
     "submissions/selectors.py",
     "submissions/models.py",
     "submissions/tests/test_views.py",
-    "submissions/templates/submissions/form.html",
+    "submissions/templates/submissions/portal/form.html",
     "submissions/forms.py",
     "submissions/choices.py",
     "submissions/declarations.py",

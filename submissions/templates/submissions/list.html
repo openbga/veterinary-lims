@@ -1,12 +1,7 @@
-{% extends layout %}
+{% extends "base.html" %}
 {% load ui %}
-{% block page_intro %}<p class="vr-page-intro">{% if portal %}Find a request, print its requisition or check whether the laboratory has received it.{% else %}Find a portal request by its number and compare it with what arrived.{% endif %}</p>{% endblock %}
-{% block page_actions %}
-{% if portal and active and sends %}<a class="btn btn-primary" href="{% url 'portal_submissions:new' %}">{% icon name="plus-lg" %}New request</a>{% endif %}
-{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">Find a portal request by its number and compare it with what arrived.</p>{% endblock %}
 {% block content %}
-{% if not active %}{% notice tone="warning" heading="Organization inactive" %}Contact the laboratory before sending another request.{% endnotice %}
-{% elif portal and not sends %}{% notice heading="No access to send requests" %}The laboratory has not given this account access to send requests. Ask the laboratory if you should send them. You can still read the requests you sent.{% endnotice %}{% endif %}
 {% panel title=list_title table=True hidden_title=True %}
   {% grid_toolbar label="Filter requests" grid=grid invalid=filter_form.errors chips=active_filters sort=sort %}
   {% list_results items=page_obj noun="requests" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter to see requests." no_results_title="No requests match these filters" empty_title="No requests yet" empty_body="Requests submitted in the portal will appear here." %}
@@ -16,7 +11,7 @@
         {% sort_header label="Request" asc="number" desc="-number" col="number" locked=True %}
         {% sort_header label="Submitted" asc="submitted" desc="-submitted" col="submitted" %}
         <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
-        {% if not portal %}{% sort_header label="Organization" asc="organization" desc="-organization" col="organization" %}{% endif %}
+        {% sort_header label="Organization" asc="organization" desc="-organization" col="organization" %}
         {% sort_header label="Site" asc="site" desc="-site" col="site" %}
         {% sort_header label="Reference" asc="reference" desc="-reference" col="reference" %}
         {% sort_header label="Submitted by" asc="sender" desc="-sender" col="sender" priority="low" %}
@@ -27,7 +22,7 @@
           <th scope="row"><a class="vr-row-link vr-id" href="{% url detail_route row.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row.number }}</a></th>
           <td class="vr-nowrap"><time datetime="{{ row.submitted_at|date:'c' }}">{{ row.submitted_at|date:"Y-m-d H:i" }}</time></td>
           <td>{% include "submissions/_status.html" with receipt=row.receipt plain=True only %}</td>
-          {% if not portal %}<td>{{ row.organization }}</td>{% endif %}
+          <td>{{ row.organization }}</td>
           <td>{{ row.site_name|default:"—" }}</td>
           <td>{{ row.reference|default:"—" }}</td>
           <td>{{ row.sender }}</td>

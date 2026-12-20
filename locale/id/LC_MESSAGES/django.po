@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 05:21-0500\n"
+"POT-Creation-Date: 2026-12-20 11:22-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,18 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "Kode autentikator atau kode pemulihan"
+
+msgid "An identifier needs at least one letter or digit."
+msgstr "Pengenal memerlukan setidaknya satu huruf atau angka."
+
+msgid "This identifier is too long to compare. Shorten it."
+msgstr "Pengenal ini terlalu panjang untuk dibandingkan. Persingkat."
+
+msgid "An official animal identification number is 15 digits, for example 840 003 456 789 012."
+msgstr "Nomor identifikasi hewan resmi terdiri dari 15 digit, misalnya 840 003 456 789 012."
+
+msgid "A microchip number is 9 to 15 digits."
+msgstr "Nomor mikrocip terdiri dari 9 hingga 15 digit."
 
 msgctxt "billing document"
 msgid "Invoice"
@@ -469,6 +481,10 @@ msgctxt "list noun"
 msgid "documents"
 msgstr "dokumen"
 
+msgctxt "list noun"
+msgid "requests"
+msgstr "permintaan"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "Halaman %(noun)s"
@@ -746,6 +762,176 @@ msgstr "Email laporan"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "Ini hanya mengubah akun portal Anda. Email keamanan dan pemberitahuan terpisah kepada kontak Hasil dan laporan tidak berubah."
 
+msgid "This choice changed or is no longer available. Check the current list and choose again."
+msgstr "Pilihan ini berubah atau tidak lagi tersedia. Periksa daftar saat ini dan pilih lagi."
+
+msgid "Choose one of your sites. Your access covers its listed sites only."
+msgstr "Pilih salah satu lokasi Anda. Akses Anda hanya mencakup lokasi yang tercantum."
+
+#, python-format
+msgid "Use text of up to %(length)s characters."
+msgstr "Gunakan teks hingga %(length)s karakter."
+
+msgid "Give a collection date."
+msgstr "Isi tanggal pengambilan."
+
+msgid "This day has not come yet."
+msgstr "Tanggal ini belum tiba."
+
+msgid "Choose an available site."
+msgstr "Pilih lokasi yang tersedia."
+
+msgid "Check the rows. Each needs its own place on the request."
+msgstr "Periksa baris-barisnya. Setiap baris memerlukan posisinya sendiri dalam permintaan."
+
+#, python-format
+msgid "Give between one and %(count)s animals."
+msgstr "Isi satu hingga %(count)s hewan."
+
+msgid "Give each animal at least one specimen."
+msgstr "Beri setiap hewan setidaknya satu spesimen."
+
+msgid "Only staff can match animals at receipt."
+msgstr "Hanya staf yang dapat mencocokkan hewan saat penerimaan."
+
+msgid "Give a name or an identifier."
+msgstr "Isi nama atau pengenal."
+
+msgid "Give both a scheme and an identifier."
+msgstr "Isi skema dan pengenal sekaligus."
+
+#, python-format
+msgid "Give up to %(count)s specimens on one request."
+msgstr "Isi paling banyak %(count)s spesimen dalam satu permintaan."
+
+msgid "Give the specimen details."
+msgstr "Isi detail spesimen."
+
+#, python-format
+msgid "Give between one and %(count)s containers."
+msgstr "Isi satu hingga %(count)s wadah."
+
+#, python-format
+msgid "Choose one to %(count)s tests or panels."
+msgstr "Pilih satu hingga %(count)s tes atau panel."
+
+msgid "Only staff can record condition on arrival."
+msgstr "Hanya staf yang dapat mencatat kondisi saat tiba."
+
+msgid "Choose each test only once, including tests in panels."
+msgstr "Pilih setiap tes hanya sekali, termasuk tes dalam panel."
+
+#, python-format
+msgid "A request can have up to %(count)s specimens."
+msgstr "Satu permintaan dapat memuat paling banyak %(count)s spesimen."
+
+#, python-format
+msgid "A request can have up to %(count)s animals."
+msgstr "Satu permintaan dapat memuat paling banyak %(count)s hewan."
+
+msgid "Choose one"
+msgstr "Pilih salah satu"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "Nomor identifikasi hewan resmi (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "Mikrocip"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "Tanda telinga NUES"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "Tanda telinga"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "Tato"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "Cap bakar"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "Nomor registrasi"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "Nomor milik klien"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "Lainnya"
+
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "Panel · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "Referensi klien"
+
+msgid "Collection date"
+msgstr "Tanggal pengambilan"
+
+msgid "No site"
+msgstr "Tanpa lokasi"
+
+msgid "Access to the resulting accession depends on the site recorded at receipt."
+msgstr "Akses ke aksesi yang dihasilkan bergantung pada lokasi yang dicatat saat penerimaan."
+
+msgid "Animal name"
+msgstr "Nama hewan"
+
+msgid "Give a name, an identifier or both."
+msgstr "Isi nama, pengenal, atau keduanya."
+
+msgid "Identifier scheme"
+msgstr "Skema pengenal"
+
+msgid "No identifier"
+msgstr "Tanpa pengenal"
+
+msgid "Identifier"
+msgstr "Pengenal"
+
+msgid "Specimen type"
+msgstr "Jenis spesimen"
+
+msgid "Containers"
+msgstr "Wadah"
+
+msgid "Tests and panels"
+msgstr "Tes dan panel"
+
+msgid "Choose each test once, including panel members."
+msgstr "Pilih setiap tes sekali, termasuk anggota panel."
+
+msgid "Show the tests and panels, then choose at least one."
+msgstr "Tampilkan tes dan panel, lalu pilih setidaknya satu."
+
+msgctxt "request status"
+msgid "Waiting for receipt"
+msgstr "Menunggu penerimaan"
+
+msgctxt "request status"
+msgid "Received"
+msgstr "Diterima"
+
+msgid "The submitting organization is inactive."
+msgstr "Organisasi pengirim tidak aktif."
+
+msgid "Start a new request to get a valid submission token."
+msgstr "Mulai permintaan baru untuk mendapatkan token pengiriman yang valid."
+
+msgid "This form was already submitted. Start a new request."
+msgstr "Formulir ini sudah dikirim. Mulai permintaan baru."
+
 msgid "New request"
 msgstr "Permintaan baru"
 
@@ -763,6 +949,141 @@ msgstr "Kiriman terlama <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "All requests"
 msgstr "Semua permintaan"
+
+msgid "Animal"
+msgstr "Hewan"
+
+msgid "Specimen"
+msgstr "Spesimen"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "Hewan %(number)s"
+
+#, python-format
+msgid "Specimen %(number)s"
+msgstr "Spesimen %(number)s"
+
+msgctxt "request line"
+msgid "Panel"
+msgstr "Panel"
+
+msgid "Print requisition"
+msgstr "Cetak formulir permintaan"
+
+msgid "(PDF)"
+msgstr "(PDF)"
+
+msgid "Request details"
+msgstr "Detail permintaan"
+
+msgid "Submitted by"
+msgstr "Dikirim oleh"
+
+msgid "Accession"
+msgstr "Aksesi"
+
+msgid "As submitted"
+msgstr "Seperti yang dikirim"
+
+msgid "History"
+msgstr "Riwayat"
+
+msgid "Request submitted"
+msgstr "Permintaan dikirim"
+
+msgid "Received by the laboratory"
+msgstr "Diterima oleh laboratorium"
+
+#, python-format
+msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
+msgstr "Daftarkan hewan dan spesimen untuk %(organization)s, lalu pilih dari katalog laboratorium."
+
+msgid "Organization inactive"
+msgstr "Organisasi tidak aktif"
+
+msgid "Contact the laboratory before sending another request."
+msgstr "Hubungi laboratorium sebelum mengirim permintaan lain."
+
+msgid "Catalog unavailable"
+msgstr "Katalog tidak tersedia"
+
+msgid "The laboratory needs active species and specimen types before you can continue."
+msgstr "Laboratorium memerlukan spesies dan jenis spesimen yang aktif sebelum Anda dapat melanjutkan."
+
+msgid "A choice changed or is no longer offered. Check the current choices and select again."
+msgstr "Ada pilihan yang berubah atau tidak lagi ditawarkan. Periksa pilihan saat ini dan pilih lagi."
+
+#, python-format
+msgid "Remove animal %(number)s"
+msgstr "Hapus hewan %(number)s"
+
+#, python-format
+msgid "Specimen %(specimen)s · Animal %(number)s"
+msgstr "Spesimen %(specimen)s · Hewan %(number)s"
+
+#, python-format
+msgid "Show tests and panels<span class=\"visually-hidden\"> for specimen %(specimen)s</span>"
+msgstr "Tampilkan tes dan panel<span class=\"visually-hidden\"> untuk spesimen %(specimen)s</span>"
+
+msgid "Choose the species and specimen type, then select Show tests and panels."
+msgstr "Pilih spesies dan jenis spesimen, lalu pilih “Tampilkan tes dan panel”."
+
+msgid "The laboratory offers no tests or panels for this species and specimen type."
+msgstr "Laboratorium tidak menawarkan tes atau panel untuk spesies dan jenis spesimen ini."
+
+#, python-format
+msgid "Remove specimen %(specimen)s"
+msgstr "Hapus spesimen %(specimen)s"
+
+#, python-format
+msgid "Add specimen for animal %(number)s"
+msgstr "Tambahkan spesimen untuk hewan %(number)s"
+
+msgid "Add animal"
+msgstr "Tambahkan hewan"
+
+msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
+msgstr "Laboratorium akan menerima permintaan ini secara terpisah. Anda tidak dapat mengedit aslinya setelah mengirim."
+
+msgid "Find a request, print its requisition or check whether the laboratory has received it."
+msgstr "Cari permintaan, cetak formulir permintaannya, atau periksa apakah laboratorium sudah menerimanya."
+
+msgid "No access to send requests"
+msgstr "Tidak ada akses untuk mengirim permintaan"
+
+msgid "Filter requests"
+msgstr "Filter permintaan"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "Perbaiki filter yang disorot untuk melihat permintaan."
+
+msgid "No requests match these filters"
+msgstr "Tidak ada permintaan yang cocok dengan filter ini"
+
+msgid "No requests yet"
+msgstr "Belum ada permintaan"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "Permintaan yang dikirim melalui portal akan muncul di sini."
+
+msgid "Request"
+msgstr "Permintaan"
+
+msgid "Submitted"
+msgstr "Dikirim"
+
+msgid "Request number, reference, organization, site or sender"
+msgstr "Nomor permintaan, referensi, organisasi, lokasi, atau pengirim"
+
+msgid "Submit request"
+msgstr "Kirim permintaan"
+
+msgid "Request submitted. You can now print the requisition."
+msgstr "Permintaan dikirim. Sekarang Anda dapat mencetak formulir permintaan."
+
+msgid "A record changed while saving. Review the current choices and try again."
+msgstr "Ada catatan yang berubah saat menyimpan. Tinjau pilihan saat ini dan coba lagi."
 
 msgid "Sign In"
 msgstr "Masuk"
@@ -1052,6 +1373,14 @@ msgstr "Halaman berikutnya"
 
 msgid "Last page"
 msgstr "Halaman terakhir"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"
+msgstr "Dilihat <time datetime=\"%(iso)s\">%(when)s</time> oleh %(name)s"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Dilihat <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "Kolom yang ditandai <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">dengan tanda bintang</span> wajib diisi."

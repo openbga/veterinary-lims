@@ -1,15 +1,14 @@
-{% extends layout %}
+{% extends "base.html" %}
 {% load ui %}
 {% block breadcrumbs %}{% url list_route as list_url %}{% breadcrumbs section=list_title section_url=list_url record=submission.number record_url=cancel_url current=page_title %}{% endblock %}
-{% block page_intro %}<p class="vr-page-intro">{% if portal %}List the animals and specimens for {{ organization.name }}, then choose from the laboratory’s catalog.{% else %}Compare {{ submission.number }} with what arrived from {{ organization.name }} and enter the actual details below.{% endif %}</p>{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">Compare {{ submission.number }} with what arrived from {{ organization.name }} and enter the actual details below.</p>{% endblock %}
 {% block content %}
 {% if not organization.is_active %}
-  {% notice tone="warning" blocking=True heading="Organization inactive" %}{% if portal %}Contact the laboratory before sending another request.{% else %}Reactivate the submitting organization before receiving this request.{% endif %}{% endnotice %}
+  {% notice tone="warning" blocking=True heading="Organization inactive" %}Reactivate the submitting organization before receiving this request.{% endnotice %}
 {% elif not form.choices.species or not form.choices.types %}
   {% notice tone="warning" blocking=True heading="Catalog unavailable" %}The laboratory needs active species and specimen types before you can continue.{% endnotice %}
 {% endif %}
 {% if show_fields %}
-  {% if submission %}
   {% panel title="As submitted" class="mb-3" %}
     <dl class="vr-facts">
       {% fact label="Organization" value=submission.organization %}
@@ -19,22 +18,19 @@
     </dl>
   {% endpanel %}
   {% include "submissions/_animals.html" with animals=submission.declaration.animals heading="Requested work" heading_id="original-request" only %}
-  {% endif %}
   {% if form.changed_choices %}{% notice tone="warning" blocking=True %}A choice changed or is no longer offered. Check the current choices and select again.{% endnotice %}{% endif %}
   {% form_page form=form cancel_url=cancel_url submit_label=submit_label kept=kept no_submit=blocked %}
     {{ form.claim }}
     {# Enter in a text field must never activate the first Remove button. #}
     <button type="submit" hidden disabled></button>
     <fieldset class="vr-form-section">
-      <legend>{% if portal %}Request details{% else %}At receipt{% endif %}</legend>
+      <legend>At receipt</legend>
       <div class="row g-3">
         <div class="col-md-6">{{ form.reference.as_field_group }}</div>
         <div class="col-md-6">{{ form.collected_on.as_field_group }}</div>
         <div class="col-md-6">{{ form.site.as_field_group }}</div>
-        {% if submission %}
-          <div class="col-md-6">{{ form.route.as_field_group }}</div>
-          <div class="col-md-6">{{ form.purpose.as_field_group }}</div>
-        {% endif %}
+        <div class="col-md-6">{{ form.route.as_field_group }}</div>
+        <div class="col-md-6">{{ form.purpose.as_field_group }}</div>
       </div>
     </fieldset>
     {% for animal in form.animals %}
@@ -45,11 +41,9 @@
         <div class="col-md-6">{{ animal.species.as_field_group }}</div>
         <div class="col-md-6">{{ animal.scheme.as_field_group }}</div>
         <div class="col-md-6">{{ animal.identifier.as_field_group }}</div>
-        {% if submission %}
-          <div class="col-12">{{ animal.search.as_field_group }}</div>
-          <div class="col-12"><button class="btn btn-outline-secondary" type="submit" name="change" value="find:{{ animal.key }}">Find animals</button></div>
-          <div class="col-12">{{ animal.match.as_field_group }}</div>
-        {% endif %}
+        <div class="col-12">{{ animal.search.as_field_group }}</div>
+        <div class="col-12"><button class="btn btn-outline-secondary" type="submit" name="change" value="find:{{ animal.key }}">Find animals</button></div>
+        <div class="col-12">{{ animal.match.as_field_group }}</div>
         {% if form.animals|length > 1 %}<div class="col-12"><button class="btn btn-outline-danger" type="submit" name="change" value="remove:{{ animal.key }}">Remove animal {{ animal.key|slice:"1:" }}</button></div>{% endif %}
       </div>
     </fieldset>
@@ -59,10 +53,8 @@
       <div class="row g-3">
         <div class="col-md-6">{{ item.type.as_field_group }}</div>
         <div class="col-md-6">{{ item.containers.as_field_group }}</div>
-        {% if submission %}
-          <div class="col-md-6">{{ item.coolant.as_field_group }}</div>
-          <div class="col-md-6">{{ item.problems.as_field_group }}</div>
-        {% endif %}
+        <div class="col-md-6">{{ item.coolant.as_field_group }}</div>
+        <div class="col-md-6">{{ item.problems.as_field_group }}</div>
         <div class="col-12">
           <button class="btn btn-outline-secondary" type="submit" name="change" value="offer:{{ item.key }}">Show tests and panels<span class="visually-hidden"> for specimen {{ item.key|slice:"1:" }}</span></button>
         </div>
@@ -78,13 +70,11 @@
     <button class="btn btn-outline-secondary" type="submit" name="change" value="specimen:{{ animal.key }}">Add specimen for animal {{ animal.key|slice:"1:" }}</button>
     {% endfor %}
     <button class="btn btn-outline-secondary" type="submit" name="change" value="animal">Add animal</button>
-    {% if submission %}
     <fieldset class="vr-form-section">
       <legend>Differences from the request</legend>
       {{ form.reason.as_field_group }}
       <p class="vr-muted">This opens one accession. Receipt decisions and test orders are separate actions.</p>
     </fieldset>
-    {% else %}<p class="vr-muted">The laboratory will receive this request separately. You cannot edit the original after submitting.</p>{% endif %}
   {% endform_page %}
 {% else %}
   {% form_actions cancel_url=cancel_url no_submit=True %}{% endform_actions %}

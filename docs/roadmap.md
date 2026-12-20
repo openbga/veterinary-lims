@@ -335,11 +335,11 @@ menu. The application stays in English until they do.
 | Feature | How it works |
 | --- | --- |
 | Ten languages | English, Simplified Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian and Urdu, each named in its own language. The choice is kept with the person's account, so it follows them to any workstation and never to the next person on a shared one. |
-| What is translated | The top bar, the navigation menu, the account and theme menus, the Help panel's controls, the shared parts of forms and notices, and the Language page, with the standard messages of the frameworks underneath (a required field, the password and email pages, the admin console). The shared parts of lists: search and filters, their chips, empty states, the row count, pages and the Columns dialog. In the client portal, the home page with its work, request and invoice panels, Reports with each submission's page, Invoices and Preferences. The rest of each page, page help, laboratory announcements and records stay as they are. |
+| What is translated | The top bar, the navigation menu, the account and theme menus, the Help panel's controls, the shared parts of forms and notices, and the Language page, with the standard messages of the frameworks underneath (a required field, the password and email pages, the admin console). The shared parts of lists: search and filters, their chips, empty states, the row count, pages and the Columns dialog. In the client portal, the home page with its work, request and invoice panels, Requests with each request's page and New request, Reports with each submission's page, Invoices and Preferences. The rest of each page, page help, laboratory announcements and records stay as they are. |
 | Right to left | In Arabic and Urdu the page mirrors: the navigation menu moves to the right and arrows point the other way. |
 
 This feature leaves out the browser's language, a laboratory-wide default, page help, other
-pages' content, reports and notices, and the client portal's Requests pages.
+pages' content, reports and notices, and the requisition a portal request prints.
 
 ## Next
 
@@ -383,7 +383,7 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   spoken languages by total speakers: English, Mandarin Chinese, Hindi, Spanish, Standard Arabic,
   French, Bengali, Portuguese, Indonesian and Urdu, with right-to-left layout for Arabic and Urdu.
   The choice of language, the right-to-left layout, the translated frame and the client portal's
-  home, Reports, Invoices and Preferences pages are [built](#language-choice-and-right-to-left-layout);
+  home, Requests, Reports, Invoices and Preferences pages are [built](#language-choice-and-right-to-left-layout);
   other page content, page help, reports and notices are in English today.
 - **Basis:** Ethnologue 200, 2026 edition.
 - **Depends on:** Language choice and right-to-left layout.

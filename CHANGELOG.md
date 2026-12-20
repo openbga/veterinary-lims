@@ -1314,6 +1314,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   and their chips, **Filter and sort** on a phone, the row count, rows per page, the page buttons and
   the **Columns** dialog. A list's own headings and the words of its staff pages stay in English.
 
+- **Added:** The client portal's Requests in your language (2026-12-20, Client portal)
+
+  A portal account that has chosen a language under **Language** now sees **Requests**, each
+  request's page and **New request** in that language: headings, columns, statuses, filters, the form's
+  fields and choices, and the messages shown when something needs correcting. Request numbers, your
+  reference, animals, the laboratory's species, specimen types, tests and panels stay as entered, and
+  the requisition to print and the page help stay in English. Every page in the portal's menu is now
+  translated.
+
+  The line at the foot of a record page that says when and by whom it was viewed now follows the
+  language on every page, and in Arabic and Urdu a date inside a sentence keeps its order. The staff
+  pages for requests stay in English.
+
 - **Added:** Choose the language of your own interface (2026-12-19, Accounts)
 
   **Language** in the account menu sets the language of your own menus and pages: English,

@@ -6963,6 +6963,12 @@ a.vr-entry-file-name {
   }
 }
 
+/* A date and time inside a translated sentence ("Viewed 2026-12-20 11:46 EST by …") is set apart, so
+   its digits are not read as Arabic numbers after an Arabic word and keep their order. */
+time {
+  unicode-bidi: isolate;
+}
+
 /* A closed disclosure's chevron points toward the end of the line. */
 details:not([open]) > summary:dir(rtl)::before {
   transform: rotate(90deg);

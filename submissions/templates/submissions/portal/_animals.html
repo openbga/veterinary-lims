@@ -1,0 +1,35 @@
+{% load i18n ui %}{% comment %}
+A request's animals and specimens as the client portal shows them, in the person's language
+(core.language): one row per specimen, with its tests and panels. Species, specimen types, tests
+and names stay as the laboratory's catalog and the sender gave them. Parameters: heading,
+heading_id, animals (the declaration's animals, scheme_label in the person's language).
+{% endcomment %}
+{% panel title=heading heading_id=heading_id table=True class="mb-3" %}
+  <div class="vr-table-wrap">
+    <table class="table vr-table">
+      <thead><tr>
+        <th scope="col">{% translate "Animal" %}</th><th scope="col">{% translate "Species" %}</th><th scope="col">{% translate "Identifier" %}</th>
+        <th scope="col">{% translate "Specimen" %}</th><th scope="col" class="text-end">{% translate "Containers" %}</th>
+        <th scope="col">{% translate "Tests and panels" %}</th>
+      </tr></thead>
+      <tbody>
+      {% for animal in animals %}
+        {% for item in animal.specimens %}
+        <tr>
+          <th scope="row">{% blocktranslate trimmed with number=animal.key|slice:"1:" %}Animal {{ number }}{% endblocktranslate %}{% if animal.name %} · {{ animal.name }}{% endif %}</th>
+          <td>{{ animal.species.name }} <span class="vr-id">{{ animal.species.code }}</span></td>
+          <td>{% if animal.identifier %}{{ animal.scheme_label }} · {{ animal.identifier }}{% else %}—{% endif %}</td>
+          <td>{% blocktranslate trimmed with number=item.key|slice:"1:" %}Specimen {{ number }}{% endblocktranslate %} · {{ item.type.name }} <span class="vr-id">{{ item.type.code }}</span></td>
+          <td class="text-end">{{ item.containers }}</td>
+          <td><ul class="list-unstyled mb-0">{% for choice in item.requested %}
+            <li>{% if choice.members %}{% translate "Panel" context "request line" %} · {% endif %}{{ choice.name }} <span class="vr-id">{{ choice.code }}</span> <span class="vr-muted">v{{ choice.version }}</span>
+              {% if choice.members %}<ul>{% for test in choice.members %}<li>{{ test.name }} <span class="vr-id">{{ test.code }}</span> <span class="vr-muted">v{{ test.version }}</span></li>{% endfor %}</ul>{% endif %}
+            </li>
+          {% endfor %}</ul></td>
+        </tr>
+        {% endfor %}
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endpanel %}

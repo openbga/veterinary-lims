@@ -103,8 +103,8 @@
     "submissions/selectors.py",
     "submissions/models.py",
     "submissions/tests/test_views.py",
-    "submissions/templates/submissions/list.html",
-    "submissions/templates/submissions/_status.html",
+    "submissions/templates/submissions/portal/list.html",
+    "submissions/templates/submissions/portal/_status.html",
     "core/lists.py",
     "core/grids.py",
     "core/preferences.py"

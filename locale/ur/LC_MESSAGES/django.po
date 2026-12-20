@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 05:21-0500\n"
+"POT-Creation-Date: 2026-12-20 11:22-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,18 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "تصدیقی ایپ کا کوڈ یا بازیابی کا کوڈ"
+
+msgid "An identifier needs at least one letter or digit."
+msgstr "شناخت کنندہ میں کم از کم ایک حرف یا ہندسہ ہونا ضروری ہے۔"
+
+msgid "This identifier is too long to compare. Shorten it."
+msgstr "یہ شناخت کنندہ موازنے کے لیے بہت لمبا ہے۔ اسے مختصر کریں۔"
+
+msgid "An official animal identification number is 15 digits, for example 840 003 456 789 012."
+msgstr "سرکاری جانور شناختی نمبر 15 ہندسوں کا ہوتا ہے، مثلاً 840 003 456 789 012۔"
+
+msgid "A microchip number is 9 to 15 digits."
+msgstr "مائیکروچپ نمبر 9 سے 15 ہندسوں کا ہوتا ہے۔"
 
 msgctxt "billing document"
 msgid "Invoice"
@@ -470,6 +482,10 @@ msgctxt "list noun"
 msgid "documents"
 msgstr "دستاویزات"
 
+msgctxt "list noun"
+msgid "requests"
+msgstr "درخواستیں"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s کے صفحات"
@@ -750,6 +766,176 @@ msgstr "رپورٹ ای میلز"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "اس سے صرف آپ کا پورٹل اکاؤنٹ بدلتا ہے۔ سیکیورٹی ای میلز اور نتائج اور رپورٹس کے رابطوں کو الگ اطلاعات متاثر نہیں ہوتیں۔"
 
+msgid "This choice changed or is no longer available. Check the current list and choose again."
+msgstr "یہ انتخاب بدل گیا ہے یا اب دستیاب نہیں۔ موجودہ فہرست دیکھیں اور دوبارہ منتخب کریں۔"
+
+msgid "Choose one of your sites. Your access covers its listed sites only."
+msgstr "اپنی سائٹوں میں سے ایک منتخب کریں۔ آپ کی رسائی صرف درج شدہ سائٹوں تک ہے۔"
+
+#, python-format
+msgid "Use text of up to %(length)s characters."
+msgstr "زیادہ سے زیادہ %(length)s حروف کا متن استعمال کریں۔"
+
+msgid "Give a collection date."
+msgstr "جمع کرنے کی تاریخ درج کریں۔"
+
+msgid "This day has not come yet."
+msgstr "یہ دن ابھی نہیں آیا۔"
+
+msgid "Choose an available site."
+msgstr "کوئی دستیاب سائٹ منتخب کریں۔"
+
+msgid "Check the rows. Each needs its own place on the request."
+msgstr "قطاریں چیک کریں۔ درخواست میں ہر قطار کی اپنی جگہ ہونی چاہیے۔"
+
+#, python-format
+msgid "Give between one and %(count)s animals."
+msgstr "ایک سے %(count)s تک جانور درج کریں۔"
+
+msgid "Give each animal at least one specimen."
+msgstr "ہر جانور کے لیے کم از کم ایک نمونہ درج کریں۔"
+
+msgid "Only staff can match animals at receipt."
+msgstr "وصولی پر جانوروں کا ملان صرف عملہ کر سکتا ہے۔"
+
+msgid "Give a name or an identifier."
+msgstr "نام یا شناخت کنندہ درج کریں۔"
+
+msgid "Give both a scheme and an identifier."
+msgstr "اسکیم اور شناخت کنندہ دونوں درج کریں۔"
+
+#, python-format
+msgid "Give up to %(count)s specimens on one request."
+msgstr "ایک درخواست میں زیادہ سے زیادہ %(count)s نمونے درج کریں۔"
+
+msgid "Give the specimen details."
+msgstr "نمونے کی تفصیلات درج کریں۔"
+
+#, python-format
+msgid "Give between one and %(count)s containers."
+msgstr "ایک سے %(count)s تک کنٹینر درج کریں۔"
+
+#, python-format
+msgid "Choose one to %(count)s tests or panels."
+msgstr "ایک سے %(count)s تک ٹیسٹ یا پینل منتخب کریں۔"
+
+msgid "Only staff can record condition on arrival."
+msgstr "آمد پر حالت صرف عملہ درج کر سکتا ہے۔"
+
+msgid "Choose each test only once, including tests in panels."
+msgstr "ہر ٹیسٹ صرف ایک بار منتخب کریں، پینلز میں شامل ٹیسٹوں سمیت۔"
+
+#, python-format
+msgid "A request can have up to %(count)s specimens."
+msgstr "ایک درخواست میں زیادہ سے زیادہ %(count)s نمونے ہو سکتے ہیں۔"
+
+#, python-format
+msgid "A request can have up to %(count)s animals."
+msgstr "ایک درخواست میں زیادہ سے زیادہ %(count)s جانور ہو سکتے ہیں۔"
+
+msgid "Choose one"
+msgstr "ایک منتخب کریں"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "سرکاری جانور شناختی نمبر (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "مائیکروچپ"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "NUES کان کا ٹیگ"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "کان کا ٹیگ"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "ٹیٹو"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "داغ کا نشان"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "رجسٹریشن نمبر"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "کلائنٹ کا اپنا نمبر"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "دیگر"
+
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "پینل · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "حوالہ"
+
+msgid "Collection date"
+msgstr "جمع کرنے کی تاریخ"
+
+msgid "No site"
+msgstr "کوئی سائٹ نہیں"
+
+msgid "Access to the resulting accession depends on the site recorded at receipt."
+msgstr "نتیجے میں بننے والے اکسیشن تک رسائی وصولی پر درج سائٹ پر منحصر ہے۔"
+
+msgid "Animal name"
+msgstr "جانور کا نام"
+
+msgid "Give a name, an identifier or both."
+msgstr "نام، شناخت کنندہ یا دونوں درج کریں۔"
+
+msgid "Identifier scheme"
+msgstr "شناختی اسکیم"
+
+msgid "No identifier"
+msgstr "کوئی شناخت کنندہ نہیں"
+
+msgid "Identifier"
+msgstr "شناخت کنندہ"
+
+msgid "Specimen type"
+msgstr "نمونے کی قسم"
+
+msgid "Containers"
+msgstr "کنٹینرز"
+
+msgid "Tests and panels"
+msgstr "ٹیسٹ اور پینلز"
+
+msgid "Choose each test once, including panel members."
+msgstr "ہر ٹیسٹ ایک بار منتخب کریں، پینل میں شامل ٹیسٹوں سمیت۔"
+
+msgid "Show the tests and panels, then choose at least one."
+msgstr "ٹیسٹ اور پینلز دکھائیں، پھر کم از کم ایک منتخب کریں۔"
+
+msgctxt "request status"
+msgid "Waiting for receipt"
+msgstr "وصولی کا انتظار"
+
+msgctxt "request status"
+msgid "Received"
+msgstr "موصول"
+
+msgid "The submitting organization is inactive."
+msgstr "بھیجنے والی تنظیم غیر فعال ہے۔"
+
+msgid "Start a new request to get a valid submission token."
+msgstr "درست جمع کرانے کا ٹوکن حاصل کرنے کے لیے نئی درخواست شروع کریں۔"
+
+msgid "This form was already submitted. Start a new request."
+msgstr "یہ فارم پہلے ہی جمع کرایا جا چکا ہے۔ نئی درخواست شروع کریں۔"
+
 msgid "New request"
 msgstr "نئی درخواست"
 
@@ -768,6 +954,141 @@ msgstr "سب سے پرانی جمع <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "All requests"
 msgstr "تمام درخواستیں"
+
+msgid "Animal"
+msgstr "جانور"
+
+msgid "Specimen"
+msgstr "نمونہ"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "جانور %(number)s"
+
+#, python-format
+msgid "Specimen %(number)s"
+msgstr "نمونہ %(number)s"
+
+msgctxt "request line"
+msgid "Panel"
+msgstr "پینل"
+
+msgid "Print requisition"
+msgstr "درخواست فارم پرنٹ کریں"
+
+msgid "(PDF)"
+msgstr "(PDF)"
+
+msgid "Request details"
+msgstr "درخواست کی تفصیلات"
+
+msgid "Submitted by"
+msgstr "بھیجنے والا"
+
+msgid "Accession"
+msgstr "اکسیشن"
+
+msgid "As submitted"
+msgstr "جیسا جمع کرایا گیا"
+
+msgid "History"
+msgstr "تاریخچہ"
+
+msgid "Request submitted"
+msgstr "درخواست جمع کرائی گئی"
+
+msgid "Received by the laboratory"
+msgstr "لیبارٹری کو موصول ہوئی"
+
+#, python-format
+msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
+msgstr "%(organization)s کے جانور اور نمونے درج کریں، پھر لیبارٹری کے کیٹلاگ سے منتخب کریں۔"
+
+msgid "Organization inactive"
+msgstr "تنظیم غیر فعال"
+
+msgid "Contact the laboratory before sending another request."
+msgstr "دوسری درخواست بھیجنے سے پہلے لیبارٹری سے رابطہ کریں۔"
+
+msgid "Catalog unavailable"
+msgstr "کیٹلاگ دستیاب نہیں"
+
+msgid "The laboratory needs active species and specimen types before you can continue."
+msgstr "آگے بڑھنے سے پہلے لیبارٹری کو فعال انواع اور نمونوں کی اقسام درکار ہیں۔"
+
+msgid "A choice changed or is no longer offered. Check the current choices and select again."
+msgstr "کوئی انتخاب بدل گیا ہے یا اب پیش نہیں کیا جاتا۔ موجودہ انتخاب دیکھیں اور دوبارہ منتخب کریں۔"
+
+#, python-format
+msgid "Remove animal %(number)s"
+msgstr "جانور %(number)s ہٹائیں"
+
+#, python-format
+msgid "Specimen %(specimen)s · Animal %(number)s"
+msgstr "نمونہ %(specimen)s · جانور %(number)s"
+
+#, python-format
+msgid "Show tests and panels<span class=\"visually-hidden\"> for specimen %(specimen)s</span>"
+msgstr "ٹیسٹ اور پینلز دکھائیں<span class=\"visually-hidden\"> نمونہ %(specimen)s کے لیے</span>"
+
+msgid "Choose the species and specimen type, then select Show tests and panels."
+msgstr "نوع اور نمونے کی قسم منتخب کریں، پھر ٹیسٹ اور پینلز دکھائیں منتخب کریں۔"
+
+msgid "The laboratory offers no tests or panels for this species and specimen type."
+msgstr "لیبارٹری اس نوع اور نمونے کی قسم کے لیے کوئی ٹیسٹ یا پینل پیش نہیں کرتی۔"
+
+#, python-format
+msgid "Remove specimen %(specimen)s"
+msgstr "نمونہ %(specimen)s ہٹائیں"
+
+#, python-format
+msgid "Add specimen for animal %(number)s"
+msgstr "جانور %(number)s کے لیے نمونہ شامل کریں"
+
+msgid "Add animal"
+msgstr "جانور شامل کریں"
+
+msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
+msgstr "لیبارٹری یہ درخواست الگ سے وصول کرے گی۔ جمع کرانے کے بعد آپ اصل میں ترمیم نہیں کر سکتے۔"
+
+msgid "Find a request, print its requisition or check whether the laboratory has received it."
+msgstr "کوئی درخواست تلاش کریں، اس کا درخواست فارم پرنٹ کریں یا دیکھیں کہ لیبارٹری کو موصول ہوئی یا نہیں۔"
+
+msgid "No access to send requests"
+msgstr "درخواستیں بھیجنے کی رسائی نہیں"
+
+msgid "Filter requests"
+msgstr "درخواستیں فلٹر کریں"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "درخواستیں دیکھنے کے لیے نمایاں کیا گیا فلٹر درست کریں۔"
+
+msgid "No requests match these filters"
+msgstr "ان فلٹرز سے کوئی درخواست نہیں ملتی"
+
+msgid "No requests yet"
+msgstr "ابھی کوئی درخواست نہیں"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "پورٹل میں جمع کرائی گئی درخواستیں یہاں دکھائی دیں گی۔"
+
+msgid "Request"
+msgstr "درخواست"
+
+msgid "Submitted"
+msgstr "جمع کرائی گئی"
+
+msgid "Request number, reference, organization, site or sender"
+msgstr "درخواست نمبر، حوالہ، تنظیم، سائٹ یا بھیجنے والا"
+
+msgid "Submit request"
+msgstr "درخواست جمع کرائیں"
+
+msgid "Request submitted. You can now print the requisition."
+msgstr "درخواست جمع کرا دی گئی۔ اب آپ درخواست فارم پرنٹ کر سکتے ہیں۔"
+
+msgid "A record changed while saving. Review the current choices and try again."
+msgstr "محفوظ کرتے وقت ایک ریکارڈ بدل گیا۔ موجودہ انتخاب دیکھیں اور دوبارہ کوشش کریں۔"
 
 msgid "Sign In"
 msgstr "سائن ان"
@@ -1059,6 +1380,14 @@ msgstr "اگلا صفحہ"
 
 msgid "Last page"
 msgstr "آخری صفحہ"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"
+msgstr "%(name)s نے <time datetime=\"%(iso)s\">%(when)s</time> کو دیکھا"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "<time datetime=\"%(iso)s\">%(when)s</time> کو دیکھا گیا"
 
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">ستارے کے نشان</span> سے نشان زد فیلڈز لازمی ہیں۔"

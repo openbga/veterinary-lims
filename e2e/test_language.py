@@ -257,3 +257,62 @@ def test_the_portal_invoices_in_spanish(page: Page, demo, view):
         )
     expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("documentos")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_a_portal_request_in_french(page: Page, demo, view):
+    """Requests, New request in its dialog and the request's page are in French: the form's fields,
+    the rows the server adds and removes, a correction and the saved message. The laboratory's
+    catalog and what the person typed stay as entered, and the page fits without overflowing."""
+    from django.utils import translation
+    from helpers import field, pick
+
+    from accessions.days import laboratory_today
+    from submissions.models import Submission
+
+    def fr(text, context=None):
+        with translation.override("fr"):
+            return translation.pgettext(context, text) if context else translation.gettext(text)
+
+    sign_in(page, "demo_client", demo.password)
+    choose_language(page, "Français")
+    nav = page.get_by_role("navigation", name=fr("Portal"))
+    nav.get_by_role("link", name=fr("Requests")).click()
+    expect(page).to_have_url(re.compile(r"/portal/requests/$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "fr")
+    expect(page.get_by_role("heading", level=1, name=fr("Requests"), exact=True)).to_be_visible()
+    waiting = fr("Waiting for receipt", "request status")
+    expect(main.locator("tbody .vr-status", has_text=waiting).first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    page.get_by_role("link", name=fr("New request"), exact=True).first.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    field(dialog, fr("Reference")).fill("DEMANDE-41")
+    field(dialog, fr("Collection date")).fill(laboratory_today().isoformat())
+    field(dialog, fr("Animal name")).fill("Noisette")
+    pick(field(dialog, fr("Species")), label="Dog (DOG)")
+    pick(field(dialog, fr("Specimen type")), label="Serum (SERUM)")
+    dialog.get_by_role("button", name=fr("Add animal")).press("Enter")
+    second = fr("Animal %(number)s") % {"number": 2}
+    expect(dialog.get_by_role("group", name=second, exact=True)).to_be_visible()
+    dialog.get_by_role("button", name=fr("Remove animal %(number)s") % {"number": 2}).click()
+    expect(dialog.get_by_role("group", name=second, exact=True)).to_have_count(0)
+    expect(field(dialog, fr("Animal name"))).to_have_value("Noisette")
+    pick(field(dialog, fr("Tests and panels")), label="Chemistry profile (CHEM)")
+    field(dialog, fr("Containers")).fill("0")
+    dialog.get_by_role("button", name=fr("Submit request")).click()
+    expect(field(dialog, fr("Containers"))).to_be_focused()
+    field(dialog, fr("Containers")).fill("1")
+    dialog.get_by_role("button", name=fr("Submit request")).click()
+    expect(dialog).to_be_hidden()
+
+    request = Submission.objects.get(reference="DEMANDE-41")
+    expect(page.locator("h1")).to_have_text(request.number)
+    expect(page.locator("#main")).to_have_attribute("lang", "fr")
+    expect(
+        page.get_by_text(fr("Request submitted. You can now print the requisition."))
+    ).to_be_visible()
+    expect(page.get_by_role("link", name=re.compile(fr("Print requisition")))).to_be_visible()
+    expect(page.get_by_role("region", name=fr("As submitted"))).to_contain_text("Noisette")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")

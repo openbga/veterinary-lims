@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 05:21-0500\n"
+"POT-Creation-Date: 2026-12-20 11:22-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,18 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "Código del autenticador o de recuperación"
+
+msgid "An identifier needs at least one letter or digit."
+msgstr "Un identificador debe contener al menos una letra o un dígito."
+
+msgid "This identifier is too long to compare. Shorten it."
+msgstr "Este identificador es demasiado largo para compararlo. Acórtelo."
+
+msgid "An official animal identification number is 15 digits, for example 840 003 456 789 012."
+msgstr "Un número oficial de identificación animal tiene 15 dígitos, por ejemplo 840 003 456 789 012."
+
+msgid "A microchip number is 9 to 15 digits."
+msgstr "Un número de microchip tiene de 9 a 15 dígitos."
 
 msgctxt "billing document"
 msgid "Invoice"
@@ -471,6 +483,10 @@ msgctxt "list noun"
 msgid "documents"
 msgstr "documentos"
 
+msgctxt "list noun"
+msgid "requests"
+msgstr "solicitudes"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "Páginas de %(noun)s"
@@ -754,6 +770,176 @@ msgstr "Correos de informes"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "Esto solo cambia su cuenta del portal. Los correos de seguridad y los avisos aparte a los contactos de Resultados e informes no cambian."
 
+msgid "This choice changed or is no longer available. Check the current list and choose again."
+msgstr "Esta opción cambió o ya no está disponible. Revise la lista actual y vuelva a elegir."
+
+msgid "Choose one of your sites. Your access covers its listed sites only."
+msgstr "Elija una de sus sedes. Su acceso solo abarca las sedes indicadas."
+
+#, python-format
+msgid "Use text of up to %(length)s characters."
+msgstr "Use un texto de hasta %(length)s caracteres."
+
+msgid "Give a collection date."
+msgstr "Indique una fecha de recolección."
+
+msgid "This day has not come yet."
+msgstr "Este día aún no ha llegado."
+
+msgid "Choose an available site."
+msgstr "Elija una sede disponible."
+
+msgid "Check the rows. Each needs its own place on the request."
+msgstr "Revise las filas. Cada una necesita su propio lugar en la solicitud."
+
+#, python-format
+msgid "Give between one and %(count)s animals."
+msgstr "Indique entre uno y %(count)s animales."
+
+msgid "Give each animal at least one specimen."
+msgstr "Indique al menos una muestra para cada animal."
+
+msgid "Only staff can match animals at receipt."
+msgstr "Solo el personal puede asociar los animales en la recepción."
+
+msgid "Give a name or an identifier."
+msgstr "Indique un nombre o un identificador."
+
+msgid "Give both a scheme and an identifier."
+msgstr "Indique tanto el tipo como el identificador."
+
+#, python-format
+msgid "Give up to %(count)s specimens on one request."
+msgstr "Indique como máximo %(count)s muestras por solicitud."
+
+msgid "Give the specimen details."
+msgstr "Indique los datos de la muestra."
+
+#, python-format
+msgid "Give between one and %(count)s containers."
+msgstr "Indique entre uno y %(count)s recipientes."
+
+#, python-format
+msgid "Choose one to %(count)s tests or panels."
+msgstr "Elija entre una y %(count)s pruebas o paneles."
+
+msgid "Only staff can record condition on arrival."
+msgstr "Solo el personal puede registrar el estado a la llegada."
+
+msgid "Choose each test only once, including tests in panels."
+msgstr "Elija cada prueba una sola vez, incluidas las pruebas de los paneles."
+
+#, python-format
+msgid "A request can have up to %(count)s specimens."
+msgstr "Una solicitud puede tener hasta %(count)s muestras."
+
+#, python-format
+msgid "A request can have up to %(count)s animals."
+msgstr "Una solicitud puede tener hasta %(count)s animales."
+
+msgid "Choose one"
+msgstr "Elija una opción"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "Número oficial de identificación animal (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "Microchip"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "Arete NUES"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "Arete"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "Tatuaje"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "Marca a fuego"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "Número de registro"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "Número propio del cliente"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "Otro"
+
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "Panel · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "Referencia"
+
+msgid "Collection date"
+msgstr "Fecha de recolección"
+
+msgid "No site"
+msgstr "Sin sede"
+
+msgid "Access to the resulting accession depends on the site recorded at receipt."
+msgstr "El acceso al ingreso resultante depende de la sede registrada en la recepción."
+
+msgid "Animal name"
+msgstr "Nombre del animal"
+
+msgid "Give a name, an identifier or both."
+msgstr "Indique un nombre, un identificador o ambos."
+
+msgid "Identifier scheme"
+msgstr "Tipo de identificador"
+
+msgid "No identifier"
+msgstr "Sin identificador"
+
+msgid "Identifier"
+msgstr "Identificador"
+
+msgid "Specimen type"
+msgstr "Tipo de muestra"
+
+msgid "Containers"
+msgstr "Recipientes"
+
+msgid "Tests and panels"
+msgstr "Pruebas y paneles"
+
+msgid "Choose each test once, including panel members."
+msgstr "Elija cada prueba una sola vez, incluidas las de los paneles."
+
+msgid "Show the tests and panels, then choose at least one."
+msgstr "Muestre las pruebas y paneles y luego elija al menos uno."
+
+msgctxt "request status"
+msgid "Waiting for receipt"
+msgstr "Pendiente de recepción"
+
+msgctxt "request status"
+msgid "Received"
+msgstr "Recibida"
+
+msgid "The submitting organization is inactive."
+msgstr "La organización remitente está inactiva."
+
+msgid "Start a new request to get a valid submission token."
+msgstr "Inicie una nueva solicitud para obtener un token de envío válido."
+
+msgid "This form was already submitted. Start a new request."
+msgstr "Este formulario ya se envió. Inicie una nueva solicitud."
+
 msgid "New request"
 msgstr "Nueva solicitud"
 
@@ -773,6 +959,141 @@ msgstr "Envío más antiguo <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "All requests"
 msgstr "Todas las solicitudes"
+
+msgid "Animal"
+msgstr "Animal"
+
+msgid "Specimen"
+msgstr "Muestra"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "Animal %(number)s"
+
+#, python-format
+msgid "Specimen %(number)s"
+msgstr "Muestra %(number)s"
+
+msgctxt "request line"
+msgid "Panel"
+msgstr "Panel"
+
+msgid "Print requisition"
+msgstr "Imprimir el formulario de solicitud"
+
+msgid "(PDF)"
+msgstr "(PDF)"
+
+msgid "Request details"
+msgstr "Detalles de la solicitud"
+
+msgid "Submitted by"
+msgstr "Enviada por"
+
+msgid "Accession"
+msgstr "Ingreso"
+
+msgid "As submitted"
+msgstr "Tal como se envió"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Request submitted"
+msgstr "Solicitud enviada"
+
+msgid "Received by the laboratory"
+msgstr "Recibida por el laboratorio"
+
+#, python-format
+msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
+msgstr "Indique los animales y las muestras de %(organization)s y luego elija del catálogo del laboratorio."
+
+msgid "Organization inactive"
+msgstr "Organización inactiva"
+
+msgid "Contact the laboratory before sending another request."
+msgstr "Comuníquese con el laboratorio antes de enviar otra solicitud."
+
+msgid "Catalog unavailable"
+msgstr "Catálogo no disponible"
+
+msgid "The laboratory needs active species and specimen types before you can continue."
+msgstr "El laboratorio necesita especies y tipos de muestra activos para que usted pueda continuar."
+
+msgid "A choice changed or is no longer offered. Check the current choices and select again."
+msgstr "Una opción cambió o ya no se ofrece. Revise las opciones actuales y vuelva a seleccionar."
+
+#, python-format
+msgid "Remove animal %(number)s"
+msgstr "Quitar el animal %(number)s"
+
+#, python-format
+msgid "Specimen %(specimen)s · Animal %(number)s"
+msgstr "Muestra %(specimen)s · Animal %(number)s"
+
+#, python-format
+msgid "Show tests and panels<span class=\"visually-hidden\"> for specimen %(specimen)s</span>"
+msgstr "Mostrar pruebas y paneles<span class=\"visually-hidden\"> de la muestra %(specimen)s</span>"
+
+msgid "Choose the species and specimen type, then select Show tests and panels."
+msgstr "Elija la especie y el tipo de muestra y luego seleccione «Mostrar pruebas y paneles»."
+
+msgid "The laboratory offers no tests or panels for this species and specimen type."
+msgstr "El laboratorio no ofrece pruebas ni paneles para esta especie y tipo de muestra."
+
+#, python-format
+msgid "Remove specimen %(specimen)s"
+msgstr "Quitar la muestra %(specimen)s"
+
+#, python-format
+msgid "Add specimen for animal %(number)s"
+msgstr "Añadir una muestra para el animal %(number)s"
+
+msgid "Add animal"
+msgstr "Añadir animal"
+
+msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
+msgstr "El laboratorio recibirá esta solicitud por separado. No podrá editar el original después de enviarla."
+
+msgid "Find a request, print its requisition or check whether the laboratory has received it."
+msgstr "Busque una solicitud, imprima su formulario o compruebe si el laboratorio la ha recibido."
+
+msgid "No access to send requests"
+msgstr "Sin acceso para enviar solicitudes"
+
+msgid "Filter requests"
+msgstr "Filtrar solicitudes"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "Corrija el filtro resaltado para ver las solicitudes."
+
+msgid "No requests match these filters"
+msgstr "Ninguna solicitud coincide con estos filtros"
+
+msgid "No requests yet"
+msgstr "Aún no hay solicitudes"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "Aquí aparecerán las solicitudes enviadas desde el portal."
+
+msgid "Request"
+msgstr "Solicitud"
+
+msgid "Submitted"
+msgstr "Enviada"
+
+msgid "Request number, reference, organization, site or sender"
+msgstr "Número de solicitud, referencia, organización, sede o remitente"
+
+msgid "Submit request"
+msgstr "Enviar solicitud"
+
+msgid "Request submitted. You can now print the requisition."
+msgstr "Solicitud enviada. Ya puede imprimir el formulario de solicitud."
+
+msgid "A record changed while saving. Review the current choices and try again."
+msgstr "Un registro cambió mientras se guardaba. Revise las opciones actuales e inténtelo de nuevo."
 
 msgid "Sign In"
 msgstr "Iniciar sesión"
@@ -1066,6 +1387,14 @@ msgstr "Página siguiente"
 
 msgid "Last page"
 msgstr "Última página"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"
+msgstr "Consultado el <time datetime=\"%(iso)s\">%(when)s</time> por %(name)s"
+
+#, python-format
+msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Consultado el <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "Los campos marcados con <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">un asterisco</span> son obligatorios."
