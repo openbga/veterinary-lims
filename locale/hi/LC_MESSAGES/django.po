@@ -1,0 +1,484 @@
+# Translations of OpenBGA Veterinary LIMS. Distributed under the project's licence.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenBGA Veterinary LIMS\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: hi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Authenticator or recovery code"
+msgstr "ऑथेंटिकेटर या रिकवरी कोड"
+
+msgid "Language"
+msgstr "भाषा"
+
+msgid ""
+"Menus and the parts of the application translated so far are shown in this "
+"language. Text not yet translated stays in English."
+msgstr "मेनू और एप्लिकेशन के अब तक अनुवादित हिस्से इस भाषा में दिखाए जाते हैं। जिस टेक्स्ट का अनुवाद अभी नहीं हुआ है, वह अंग्रेज़ी में ही रहेगा।"
+
+msgid "Choose one of the listed languages."
+msgstr "सूची में से कोई एक भाषा चुनें।"
+
+msgid "The language could not be saved. Try again."
+msgstr "भाषा सहेजी नहीं जा सकी। कृपया फिर से प्रयास करें।"
+
+msgid "Language saved."
+msgstr "भाषा सहेज ली गई।"
+
+msgid "Dashboard"
+msgstr "डैशबोर्ड"
+
+msgid "Client organizations"
+msgstr "क्लाइंट संगठन"
+
+msgid "Animals"
+msgstr "पशु"
+
+msgid "Groups"
+msgstr "समूह"
+
+msgid "Submission requests"
+msgstr "सबमिशन अनुरोध"
+
+msgid "Accessions"
+msgstr "एक्सेशन"
+
+msgid "Specimens"
+msgstr "नमूने"
+
+msgid "Worklists"
+msgstr "वर्कलिस्ट"
+
+msgid "Result entry"
+msgstr "परिणाम दर्ज करना"
+
+msgid "Runs"
+msgstr "रन"
+
+msgid "Pathology cases"
+msgstr "पैथोलॉजी केस"
+
+msgid "My snippets"
+msgstr "मेरे स्निपेट"
+
+msgid "Critical results without a call"
+msgstr "बिना कॉल के क्रिटिकल परिणाम"
+
+msgid "Review results"
+msgstr "परिणामों की समीक्षा"
+
+msgid "Notification records"
+msgstr "सूचना रिकॉर्ड"
+
+msgid "Report deliveries"
+msgstr "रिपोर्ट डिलीवरी"
+
+msgid "Holds"
+msgstr "होल्ड"
+
+msgid "Send-outs"
+msgstr "सेंड-आउट"
+
+msgid "Find by identifier"
+msgstr "पहचानकर्ता से खोजें"
+
+msgid "Scan a specimen"
+msgstr "नमूना स्कैन करें"
+
+msgid "Turnaround"
+msgstr "टर्नअराउंड समय"
+
+msgid "Specimen retention"
+msgstr "नमूना प्रतिधारण"
+
+msgid "Charges"
+msgstr "शुल्क"
+
+msgid "Invoices"
+msgstr "इनवॉइस"
+
+msgid "Price lists"
+msgstr "मूल्य सूची"
+
+msgid "Species"
+msgstr "प्रजातियाँ"
+
+msgid "Sections"
+msgstr "अनुभाग"
+
+msgid "Specimen types"
+msgstr "नमूना प्रकार"
+
+msgid "Units"
+msgstr "इकाइयाँ"
+
+msgid "Result file mappings"
+msgstr "परिणाम फ़ाइल मैपिंग"
+
+msgid "Tests"
+msgstr "जाँच"
+
+msgid "Method register"
+msgstr "विधि रजिस्टर"
+
+msgid "Panels"
+msgstr "पैनल"
+
+msgid "Choice lists"
+msgstr "विकल्प सूचियाँ"
+
+msgid "Code maps"
+msgstr "कोड मैप"
+
+msgid "Reference intervals"
+msgstr "संदर्भ अंतराल"
+
+msgid "Breakpoints"
+msgstr "ब्रेकपॉइंट"
+
+msgid "Reportable conditions"
+msgstr "रिपोर्ट योग्य स्थितियाँ"
+
+msgid "Rejection reasons"
+msgstr "अस्वीकृति के कारण"
+
+msgid "Referral laboratories"
+msgstr "रेफ़रल प्रयोगशालाएँ"
+
+msgid "External systems"
+msgstr "बाहरी सिस्टम"
+
+msgid "Catalog CSV files"
+msgstr "कैटलॉग CSV फ़ाइलें"
+
+msgid "Laboratory profile"
+msgstr "प्रयोगशाला प्रोफ़ाइल"
+
+msgid "Assistant access"
+msgstr "असिस्टेंट एक्सेस"
+
+msgid "Security settings"
+msgstr "सुरक्षा सेटिंग"
+
+msgid "Record retention"
+msgstr "रिकॉर्ड प्रतिधारण"
+
+msgid "Staff authorizations"
+msgstr "स्टाफ़ प्राधिकरण"
+
+msgid "Label size"
+msgstr "लेबल का आकार"
+
+msgid "Export outbox"
+msgstr "एक्सपोर्ट आउटबॉक्स"
+
+msgid "Scheduled jobs"
+msgstr "निर्धारित जॉब"
+
+msgid "Announcements"
+msgstr "घोषणाएँ"
+
+msgid "Accounts & roles"
+msgstr "खाते और भूमिकाएँ"
+
+msgid "Home"
+msgstr "होम"
+
+msgid "Requests"
+msgstr "अनुरोध"
+
+msgid "Reports"
+msgstr "रिपोर्ट"
+
+msgid "Preferences"
+msgstr "प्राथमिकताएँ"
+
+msgid "Clients"
+msgstr "क्लाइंट"
+
+msgid "Accessioning"
+msgstr "एक्सेशनिंग"
+
+msgid "Reference data"
+msgstr "संदर्भ डेटा"
+
+msgid "Setup"
+msgstr "सेटअप"
+
+msgid "Retention classes"
+msgstr "प्रतिधारण श्रेणियाँ"
+
+msgid "Dispatches"
+msgstr "डिस्पैच"
+
+msgid "Targets"
+msgstr "लक्ष्य"
+
+msgid "Hold register"
+msgstr "होल्ड रजिस्टर"
+
+msgid "Affected reports"
+msgstr "प्रभावित रिपोर्ट"
+
+msgid "Sign In"
+msgstr "साइन इन"
+
+msgid "Sign in"
+msgstr "साइन इन"
+
+msgid "Use the account your laboratory issued to you."
+msgstr "अपनी प्रयोगशाला द्वारा दिए गए खाते का उपयोग करें।"
+
+msgid "Remember me"
+msgstr "मुझे याद रखें"
+
+msgid "Forgot your password?"
+msgstr "क्या आप अपना पासवर्ड भूल गए?"
+
+msgid "or"
+msgstr "या"
+
+msgid "Sign in with a passkey"
+msgstr "पासकी से साइन इन करें"
+
+msgid "Email me a sign-in code"
+msgstr "मुझे ईमेल से साइन-इन कोड भेजें"
+
+msgid "Reset password"
+msgstr "पासवर्ड रीसेट करें"
+
+msgid ""
+"Forgotten your password? Enter your email address below, and we'll send you "
+"an email allowing you to reset it."
+msgstr "क्या आप अपना पासवर्ड भूल गए? नीचे अपना ईमेल पता दर्ज करें, हम आपको पासवर्ड रीसेट करने के लिए एक ईमेल भेजेंगे।"
+
+msgid "Reset my password"
+msgstr "मेरा पासवर्ड रीसेट करें"
+
+msgid "Please contact us if you have any trouble resetting your password."
+msgstr "पासवर्ड रीसेट करने में कोई समस्या हो तो कृपया हमसे संपर्क करें।"
+
+msgid "Sign in with an emailed code"
+msgstr "ईमेल किए गए कोड से साइन इन करें"
+
+msgid ""
+"Enter the email address on your laboratory account. We will send a one-time "
+"code to type into this window; it expires in 5 minutes."
+msgstr "अपने प्रयोगशाला खाते का ईमेल पता दर्ज करें। हम एक बार उपयोग होने वाला कोड भेजेंगे, जिसे आपको इसी विंडो में दर्ज करना है; यह 5 मिनट में समाप्त हो जाता है।"
+
+msgid "Send code"
+msgstr "कोड भेजें"
+
+msgid "Sign in with a password instead"
+msgstr "इसके बजाय पासवर्ड से साइन इन करें"
+
+msgid ""
+"Email recovery is unavailable because this laboratory has turned off "
+"outgoing email. Contact your laboratory administrator to reset your password."
+msgstr "ईमेल से रिकवरी उपलब्ध नहीं है, क्योंकि इस प्रयोगशाला ने आउटगोइंग ईमेल बंद कर रखा है। अपना पासवर्ड रीसेट करने के लिए प्रयोगशाला के व्यवस्थापक से संपर्क करें।"
+
+msgid "Back to sign in"
+msgstr "साइन इन पर वापस जाएँ"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "कृपया नीचे दी गई त्रुटि सुधारें।"
+msgstr[1] "कृपया नीचे दी गई त्रुटियाँ सुधारें।"
+
+#, python-format
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "उपयोगकर्ता <strong>%(username)s</strong> के लिए नया पासवर्ड दर्ज करें।"
+
+msgid ""
+"This action will <strong>enable</strong> password-based authentication for "
+"this user."
+msgstr "यह कार्रवाई इस उपयोगकर्ता के लिए पासवर्ड-आधारित प्रमाणीकरण <strong>सक्षम</strong> करेगी।"
+
+msgid "Change password"
+msgstr "पासवर्ड बदलें"
+
+msgid "Disable password-based authentication"
+msgstr "पासवर्ड-आधारित प्रमाणीकरण अक्षम करें"
+
+msgid "Enable password-based authentication"
+msgstr "पासवर्ड-आधारित प्रमाणीकरण सक्षम करें"
+
+msgid "Error:"
+msgstr "त्रुटि:"
+
+#, python-format
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr "क्या आप वाकई %(object_name)s “%(escaped_object)s” को हटाना चाहते हैं? निम्नलिखित सभी संबंधित आइटम हटा दिए जाएँगे:"
+
+msgid "Objects"
+msgstr "ऑब्जेक्ट"
+
+msgid "Yes, I’m sure"
+msgstr "हाँ, मैं सुनिश्चित हूँ"
+
+msgid "No, take me back"
+msgstr "नहीं, मुझे वापस ले जाएँ"
+
+msgid ""
+"Choose the language of your own menus and pages. Other people keep theirs."
+msgstr "अपने मेनू और पेजों के लिए भाषा चुनें। अन्य लोगों की भाषा नहीं बदलेगी।"
+
+msgid "Save"
+msgstr "सहेजें"
+
+msgid "Help"
+msgstr "सहायता"
+
+msgid "Page documentation"
+msgstr "पेज दस्तावेज़ीकरण"
+
+msgid "Documentation panel width"
+msgstr "दस्तावेज़ीकरण पैनल की चौड़ाई"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s पिक्सेल"
+
+msgid "Close documentation"
+msgstr "दस्तावेज़ीकरण बंद करें"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "आकार बदलने के लिए बाएँ और दाएँ तीर कुंजियों का उपयोग करें। Shift से चौड़ाई तेज़ी से बदलती है। Home न्यूनतम चौड़ाई और End अधिकतम चौड़ाई सेट करता है। Escape दस्तावेज़ीकरण बंद करता है।"
+
+msgid "Find a client organization"
+msgstr "क्लाइंट संगठन खोजें"
+
+msgid "Find client"
+msgstr "क्लाइंट खोजें"
+
+msgid "Save changes"
+msgstr "बदलाव सहेजें"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
+msgid "Check the highlighted field below."
+msgid_plural "Check the highlighted fields below."
+msgstr[0] "नीचे हाइलाइट किए गए फ़ील्ड की जाँच करें।"
+msgstr[1] "नीचे हाइलाइट किए गए फ़ील्ड की जाँच करें।"
+
+msgid "Check the rows below."
+msgstr "नीचे दी गई पंक्तियाँ जाँचें।"
+
+msgid "Type the passwords again."
+msgstr "पासवर्ड फिर से दर्ज करें।"
+
+msgid "Your entries were kept, except the passwords: type them again."
+msgstr "आपकी प्रविष्टियाँ सुरक्षित रखी गई हैं, केवल पासवर्ड को छोड़कर: उन्हें फिर से दर्ज करें।"
+
+msgid "Your entries were kept."
+msgstr "आपकी प्रविष्टियाँ सुरक्षित रखी गई हैं।"
+
+msgid "Planned"
+msgstr "नियोजित"
+
+msgid ""
+"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
+"class=\"visually-hidden\">with an asterisk</span> are required."
+msgstr "<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">तारांकन चिह्न</span> से चिह्नित फ़ील्ड आवश्यक हैं।"
+
+msgid "Times are laboratory local time."
+msgstr "समय प्रयोगशाला के स्थानीय समय में हैं।"
+
+msgid "Source code"
+msgstr "सोर्स कोड"
+
+msgid "Theme"
+msgstr "थीम"
+
+msgid "Theme:"
+msgstr "थीम:"
+
+msgid "System"
+msgstr "सिस्टम"
+
+msgid "Light"
+msgstr "लाइट"
+
+msgid "Dark"
+msgstr "डार्क"
+
+msgid "Account"
+msgstr "खाता"
+
+msgid "No lab role assigned"
+msgstr "कोई प्रयोगशाला भूमिका असाइन नहीं है"
+
+msgid ""
+"Shared demonstration account: its password and two-factor settings cannot be "
+"changed."
+msgstr "साझा डेमो खाता: इसका पासवर्ड और टू-फ़ैक्टर सेटिंग नहीं बदली जा सकतीं।"
+
+msgid "Email addresses"
+msgstr "ईमेल पते"
+
+msgid "Two-factor authentication"
+msgstr "टू-फ़ैक्टर प्रमाणीकरण"
+
+msgid "Single sign-on"
+msgstr "सिंगल साइन-ऑन"
+
+msgid "Where you are signed in"
+msgstr "जहाँ आप साइन इन हैं"
+
+msgid "Assistant connections"
+msgstr "असिस्टेंट कनेक्शन"
+
+msgid "Sign-in history"
+msgstr "साइन-इन इतिहास"
+
+msgid "Sign out"
+msgstr "साइन आउट"
+
+#, python-format
+msgid "What's new: %(count)s new change"
+msgid_plural "What's new: %(count)s new changes"
+msgstr[0] "नया क्या है: %(count)s नया बदलाव"
+msgstr[1] "नया क्या है: %(count)s नए बदलाव"
+
+msgid "What's new"
+msgstr "नया क्या है"
+
+msgid "Skip to main content"
+msgstr "मुख्य सामग्री पर जाएँ"
+
+msgid "Menu"
+msgstr "मेनू"
+
+msgid "Primary"
+msgstr "मुख्य"
+
+msgid "Close navigation"
+msgstr "नेविगेशन बंद करें"
+
+msgid "Expand menu"
+msgstr "मेनू विस्तृत करें"
+
+msgid "Collapse menu"
+msgstr "मेनू संक्षिप्त करें"
+
+msgid "Quick actions"
+msgstr "त्वरित कार्रवाइयाँ"
+
+msgid "Find"
+msgstr "खोजें"
+
+msgid "Accounts are issued by the laboratory."
+msgstr "खाते प्रयोगशाला द्वारा जारी किए जाते हैं।"
+
+msgid "Portal"
+msgstr "पोर्टल"

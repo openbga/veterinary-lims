@@ -1,0 +1,450 @@
+"""The language of the interface (core.language): each person's own choice, English until they
+make one, and the catalogues in locale/ that translate the frame."""
+
+import gettext as gnu_gettext
+import json
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+from django.conf import settings
+from django.core.management import call_command
+from django.core.management.commands import makemessages
+from django.urls import reverse
+from django.utils import translation
+
+from core.models import UserPreference
+
+ROOT = Path(settings.BASE_DIR)
+CHOSEN = [code for code, _name in settings.LANGUAGES if code != "en"]
+
+
+def html_tag(page):
+    return re.search(r"<html\b[^>]*>", page.content.decode()).group(0)
+
+
+def translated(code, text):
+    with translation.override(code):
+        return translation.gettext(text)
+
+
+def choose(client, code):
+    return client.post(reverse("account-language"), {"language": code})
+
+
+@pytest.mark.django_db
+def test_english_until_a_person_chooses(client, staff):
+    client.force_login(staff("tech-en", "technologist"))
+    page = client.get(reverse("dashboard"))
+    assert html_tag(page) == '<html lang="en" dir="ltr" data-bs-theme="light">'
+    assert page["Content-Language"] == "en"
+    body = page.content.decode()
+    assert re.search(r"bootstrap\.min\.(\w+\.)?css", body) and "bootstrap.rtl" not in body
+    assert ">Client organizations<" in body
+
+
+@pytest.mark.django_db
+def test_the_page_lists_every_language_in_its_own_name(client, staff):
+    client.force_login(staff("tech-list", "technologist"))
+    page = client.get(reverse("account-language"))
+    assert page.status_code == 200
+    body = page.content.decode()
+    for code, name in settings.LANGUAGES:
+        assert f'value="{code}"' in body and name in body
+    assert re.search(r'value="en"[^>]*checked', body)
+    # Reached from the user menu, which marks no navigation item.
+    assert 'href="/account/language/"' in body and 'aria-current="page"' not in body
+
+
+@pytest.mark.django_db
+def test_a_chosen_language_translates_the_frame_and_mirrors_right_to_left(client, staff):
+    user = staff("tech-ar", "technologist")
+    client.force_login(user)
+    saved = choose(client, "ar")
+    assert saved.status_code == 302 and saved["Location"] == reverse("dashboard")
+    assert UserPreference.objects.get(user=user, key="language").value == "ar"
+
+    page = client.get(reverse("dashboard"))
+    assert html_tag(page) == '<html lang="ar" dir="rtl" data-bs-theme="light">'
+    assert page["Content-Language"] == "ar"
+    assert "Content-Language" not in client.get(reverse("health"))
+    body = page.content.decode()
+    assert re.search(r"bootstrap\.rtl\.min\.(\w+\.)?css", body)
+    for text in ("Client organizations", "Skip to main content", "Sign out", "Language"):
+        assert translated("ar", text) != text, f"{text!r} has no Arabic translation"
+        assert translated("ar", text) in body
+    assert ">Client organizations<" not in body
+    # The confirmation is written in the language just chosen.
+    assert translated("ar", "Language saved.") in body
+    # A language written left to right is not mirrored.
+    choose(client, "hi")
+    assert html_tag(client.get(reverse("dashboard"))).startswith('<html lang="hi" dir="ltr"')
+
+
+@pytest.mark.django_db
+def test_the_help_panel_frame_is_translated_and_its_page_help_says_it_is_english(client, staff):
+    def panel(page):
+        return re.search(r'<dialog[^>]*id="vr-documentation".*?</dialog>', page, re.S).group(0)
+
+    client.force_login(staff("tech-help", "technologist"))
+    english = panel(client.get(reverse("dashboard")).content.decode())
+    assert 'aria-label="Page documentation"' in english
+    assert 'aria-valuetext="440 pixels"' in english
+    assert 'data-vr-label-pixels="{width} pixels"' in english
+    assert '<div class="vr-documentation-content" data-vr-documentation-content></div>' in english
+
+    choose(client, "ar")
+    arabic = panel(client.get(reverse("dashboard")).content.decode())
+    for text in ("Page documentation", "Documentation panel width", "Close documentation", "Help"):
+        assert translated("ar", text) != text, f"{text!r} has no Arabic translation"
+        assert translated("ar", text) in arabic
+        assert f'"{text}"' not in arabic
+    with translation.override("ar"):
+        pixels = translation.gettext("%(width)s pixels")
+    assert f'aria-valuetext="{pixels % {"width": 440}}"' in arabic
+    assert f'data-vr-label-pixels="{pixels % {"width": "{width}"}}"' in arabic
+    # English help reads left to right in a right-to-left interface, and only says it is English
+    # in one that is not.
+    assert 'data-vr-documentation-content lang="en" dir="ltr"></div>' in arabic
+    choose(client, "hi")
+    hindi = panel(client.get(reverse("dashboard")).content.decode())
+    assert 'data-vr-documentation-content lang="en"></div>' in hindi
+
+
+@pytest.mark.django_db
+def test_the_choice_is_the_persons_own(client, staff):
+    first, second = staff("tech-fr", "technologist"), staff("tech-other", "technologist")
+    client.force_login(first)
+    choose(client, "fr")
+    client.force_login(second)
+    assert html_tag(client.get(reverse("dashboard"))).startswith('<html lang="en"')
+    client.logout()
+    sign_in = client.get(reverse("account_login"))
+    assert html_tag(sign_in).startswith('<html lang="en"')
+
+
+@pytest.mark.django_db
+def test_english_removes_the_choice_and_an_unknown_code_is_refused(client, staff):
+    user = staff("tech-back", "technologist")
+    client.force_login(user)
+    choose(client, "es")
+    assert choose(client, "en").status_code == 302
+    assert not UserPreference.objects.filter(user=user, key="language").exists()
+    refused = choose(client, "xx")
+    assert refused.status_code == 200
+    assert "Choose one of the listed languages." in refused.content.decode()
+    assert not UserPreference.objects.filter(user=user, key="language").exists()
+
+
+@pytest.mark.django_db
+def test_a_stored_value_that_cannot_be_chosen_falls_back_to_english(client, staff):
+    user = staff("tech-junk", "technologist")
+    UserPreference.objects.create(user=user, key="language", value="tlh")
+    client.force_login(user)
+    assert html_tag(client.get(reverse("dashboard"))).startswith('<html lang="en"')
+
+
+@pytest.mark.django_db
+def test_scripts_cannot_set_the_language(client, staff):
+    client.force_login(staff("tech-js", "technologist"))
+    refused = client.post(
+        reverse("preference"),
+        json.dumps({"key": "language", "value": "ar"}),
+        content_type="application/json",
+    )
+    assert refused.status_code == 400
+
+
+@pytest.mark.django_db
+def test_a_portal_account_chooses_its_own_and_returns_to_the_portal(
+    client, client_org, portal_user
+):
+    account = portal_user(client_org)
+    client.force_login(account)
+    menu = client.get(reverse("portal:home")).content.decode()
+    assert 'href="/account/language/"' in menu
+    saved = choose(client, "pt")
+    assert saved.status_code == 302 and saved["Location"] == reverse("portal:home")
+    page = client.get(reverse("portal:home"))
+    assert html_tag(page).startswith('<html lang="pt" dir="ltr"')
+    assert translated("pt", "Reports") in page.content.decode()
+
+
+@pytest.mark.django_db
+def test_english_is_put_back_after_each_answer(client, staff):
+    client.force_login(staff("tech-thread", "technologist"))
+    choose(client, "ur")
+    client.get(reverse("dashboard"))
+    # The test client answers in this thread: nothing of the last request's language is left.
+    assert translation.get_language() == settings.LANGUAGE_CODE
+
+
+@pytest.mark.django_db
+def test_signing_in_needs_an_account(client):
+    page = client.get(reverse("account-language"))
+    assert page.status_code == 302 and reverse("account_login") in page["Location"]
+
+
+# The catalogues -------------------------------------------------------------------------------
+
+
+def catalogue_dir(code):
+    return ROOT / "locale" / translation.to_locale(code) / "LC_MESSAGES"
+
+
+def read_po(path):
+    """{msgid: msgstr} and {(msgid, n): msgstr} for plurals, as GNU msgfmt compiles them."""
+    entries, entry, field = [], {}, None
+    for line in path.read_text().splitlines() + [""]:
+        if not line.strip():
+            if entry:
+                entries.append(entry)
+            entry, field = {}, None
+        elif line.startswith("#"):
+            continue
+        elif line.startswith('"'):
+            entry[field] += json.loads(line)
+        else:
+            field, _, value = line.partition(" ")
+            entry[field] = json.loads(value)
+    catalogue = {}
+    for entry in entries:
+        if "msgid_plural" in entry:
+            for key, value in entry.items():
+                if key.startswith("msgstr["):
+                    catalogue[(entry["msgid"], int(key[7:-1]))] = value
+        else:
+            catalogue[entry["msgid"]] = entry["msgstr"]
+    return catalogue
+
+
+def test_every_language_has_a_catalogue_and_nothing_else_does():
+    expected = {translation.to_locale(code) for code in CHOSEN}
+    assert {path.name for path in (ROOT / "locale").iterdir() if path.is_dir()} == expected
+
+
+@pytest.mark.parametrize("code", CHOSEN)
+def test_each_catalogue_is_complete_and_compiled(code):
+    folder = catalogue_dir(code)
+    source = read_po(folder / "django.po")
+    messages = {key: value for key, value in source.items() if key != ""}
+    untranslated = [key for key, value in messages.items() if not value]
+    assert not untranslated, f"{code}: translate {untranslated}"
+    with (folder / "django.mo").open("rb") as compiled:
+        catalog = gnu_gettext.GNUTranslations(compiled)._catalog
+    compiled_messages = {key: value for key, value in catalog.items() if key != ""}
+    assert compiled_messages == messages, f"{code}: compile again (msgfmt) after changing the .po"
+
+
+# The folders CONTRIBUTING.md leaves out when it updates the catalogues.
+NOT_EXTRACTED = [".venv/*", ".local/*", "staticfiles/*", "build/*", "node_modules/*", "e2e/*"]
+NOT_EXTRACTED += ["*/tests/*", "tests/*", "tools/*", "website/*"]
+
+
+@pytest.mark.skipif(shutil.which("xgettext") is None, reason="needs GNU gettext (CONTRIBUTING.md)")
+def test_the_catalogues_hold_every_message_marked_in_the_source(tmp_path, monkeypatch):
+    """A message marked but missing from locale/ would quietly fall back to Django's or allauth's
+    own translation, which the checks above never see. The extraction updates a copy."""
+    copy = tmp_path / "locale"
+    shutil.copytree(ROOT / "locale", copy)
+    find_files = makemessages.Command.find_files
+
+    def into_the_copy(command, root):
+        command.locale_paths = [str(copy)]
+        command.default_locale_path = str(copy)
+        files = find_files(command, root)
+        for found in files:
+            found.locale_dir = str(copy)
+        return files
+
+    monkeypatch.setattr(makemessages.Command, "find_files", into_the_copy)
+    monkeypatch.chdir(ROOT)
+    before = {path: path.read_bytes() for path in (ROOT / "locale").rglob("*.po")}
+    try:
+        call_command(
+            "makemessages",
+            all=True,
+            no_location=True,
+            no_wrap=True,
+            ignore_patterns=NOT_EXTRACTED,
+            verbosity=0,
+        )
+    finally:
+        after = {path: path.read_bytes() for path in (ROOT / "locale").rglob("*.po")}
+        for path, content in before.items():
+            if after.get(path) != content:
+                path.write_bytes(content)
+        for path in after.keys() - before.keys():
+            path.unlink()
+    assert before == after, "the extraction must write only into the copy"
+    for code in CHOSEN:
+        extracted = copy / translation.to_locale(code) / "LC_MESSAGES" / "django.po"
+        fresh = {key: value for key, value in read_po(extracted).items() if key != ""}
+        kept = {key: value for key, value in read_po(catalogue_dir(code) / "django.po").items()}
+        kept.pop("", None)
+        assert "#, fuzzy" not in extracted.read_text(), f"{code}: translate the new messages"
+        assert fresh == kept, f"{code}: update the catalogues (CONTRIBUTING.md, Translations)"
+
+
+@pytest.mark.parametrize("code", CHOSEN)
+def test_translations_keep_placeholders_and_markup_and_fit_in_attributes(code):
+    source = read_po(catalogue_dir(code) / "django.po")
+    for key, value in source.items():
+        if key == "":
+            continue
+        msgid = key[0] if isinstance(key, tuple) else key
+        text = re.sub(r"<[^>]+>", "", value)  # the markup is the msgid's own, checked below
+        # Literal translations are drawn unescaped, some inside attributes.
+        assert not re.search(r'["<>]|&(?!\w+;)', text), f"{code}: {msgid!r} has markup characters"
+        assert sorted(re.findall(r"%\(\w+\)s", value)) == sorted(
+            set(re.findall(r"%\(\w+\)s", msgid))
+        ) or (isinstance(key, tuple) and not re.findall(r"%\(\w+\)s", value)), (
+            f"{code}: {msgid!r} changes its placeholders"
+        )
+        assert sorted(re.findall(r"<[^>]+>", value)) == sorted(re.findall(r"<[^>]+>", msgid)), (
+            f"{code}: {msgid!r} changes its markup"
+        )
+
+
+def test_the_catalogues_are_sent_to_the_image():
+    rules = (ROOT / ".dockerignore").read_text().split()
+    assert "!locale/*/LC_MESSAGES/django.mo" in rules
+
+
+def top_level_words(value):
+    """The space-separated words of a CSS value, keeping a function's arguments in its word."""
+    words, depth, word = [], 0, ""
+    for char in value.strip():
+        depth += {"(": 1, ")": -1}.get(char, 0)
+        if char.isspace() and depth == 0:
+            words, word = words + [word] if word else words, ""
+        else:
+            word += char
+    return words + [word] if word else words
+
+
+def test_the_stylesheet_mirrors_right_to_left():
+    """app.css places things by the start and end of the line, never by left or right, so the
+    right-to-left build of the page mirrors it (docs/ui-standards.md section 9). Background
+    positions have no logical keywords: each edge drawn with one is restated in the right-to-left
+    block at the end of the file."""
+    css = re.sub(r"/\*.*?\*/", "", (ROOT / "static/css/app.css").read_text(), flags=re.S)
+    layout, _, rtl = css.partition('[dir="rtl"]')
+    physical = re.compile(
+        r"^\s*(?:(?:margin|padding|border)-(?:left|right)(?:-\w+)?"
+        r"|border-(?:top|bottom)-(?:left|right)-radius|left|right"
+        r"|(?:text-align|float|clear)\s*:\s*(?:left|right))\s*:?",
+        re.M,
+    )
+    found = [line.strip() for line in physical.findall(css)]
+    found += re.findall(r"to (?:left|right)\b", css)
+    for prop, values in re.findall(r"^\s*(padding|margin|inset)\s*:\s*([^;]+);", css, re.M):
+        parts = top_level_words(values.replace("!important", ""))
+        if len(parts) == 4 and parts[1] != parts[3]:
+            found.append(f"{prop}: {values}")
+    assert not found, f"Use logical properties (inline-start, inline-end): {found}"
+    edges = re.findall(r"background-position:\s*(left|right)\b", layout)
+    assert edges and set(edges) == {"left"}
+    assert rtl.count("background-position: right top") >= 1, "restate each edge right to left"
+    # Arrows and disclosures follow the nearest dir: English help set left to right keeps its own.
+    assert ".vr-icon:dir(rtl)" in css and "summary:dir(rtl)::before" in css
+    # DataTables aligns by left and right: its headers, numbers and dates are restated.
+    assert re.search(r"table\.dataTable :is\(thead, tfoot\)[^{]*\{\s*text-align: start", rtl)
+    assert re.search(r"\.dt-type-numeric, \.dt-type-date\)\s*\{\s*text-align: end", rtl)
+
+
+@pytest.mark.django_db
+def test_a_shared_demonstration_account_keeps_the_choice_in_the_browser(client, staff):
+    from django.test import Client
+
+    shared = staff("demo-shared", "technologist")
+    shared.credentials_locked = True
+    shared.save(update_fields=["credentials_locked"])
+    client.force_login(shared)
+    assert choose(client, "ar").status_code == 302
+    assert html_tag(client.get(reverse("dashboard"))).startswith('<html lang="ar" dir="rtl"')
+    assert not UserPreference.objects.filter(user=shared, key="language").exists()
+    other_visitor = Client()
+    other_visitor.force_login(shared)
+    assert html_tag(other_visitor.get(reverse("dashboard"))).startswith('<html lang="en"')
+    choose(client, "en")
+    assert html_tag(client.get(reverse("dashboard"))).startswith('<html lang="en"')
+
+
+@pytest.mark.parametrize("code", CHOSEN)
+def test_numbers_and_dates_keep_their_format_in_every_language(code):
+    """Words change, values do not: a decimal keeps its point and a date its pattern, so a value
+    reads, is typed and is read back by the page's scripts the same way in every language."""
+    import datetime
+    from decimal import Decimal
+
+    from django.template import Context, Template
+
+    template = Template('{{ value }} {{ ratio|floatformat:2 }} {{ day|date:"SHORT_DATE_FORMAT" }}')
+    with translation.override(code):
+        shown = template.render(
+            Context({"value": Decimal("12.5"), "ratio": 3.25, "day": datetime.date(2026, 12, 19)})
+        )
+    assert shown == "12.5 3.25 12/19/2026"
+    assert (ROOT / "config/formats" / translation.to_locale(code) / "formats.py").exists()
+
+
+@pytest.mark.django_db
+def test_a_portal_account_chooses_in_the_portals_own_frame(client, client_org, portal_user):
+    client.force_login(portal_user(client_org, "portal-frame"))
+    body = client.get(reverse("account-language")).content.decode()
+    assert 'href="/account/language/"' in body
+    assert "Find a client organization" not in body and 'id="vr-nav"' not in body
+    assert f'href="{reverse("portal:home")}"' in body
+
+
+@pytest.mark.django_db
+def test_the_sign_out_notice_is_in_english_like_the_sign_in_page(client, staff):
+    client.force_login(staff("tech-out", "technologist"))
+    choose(client, "ar")
+    page = client.post(reverse("account_logout"), follow=True)
+    body = page.content.decode()
+    assert html_tag(page).startswith('<html lang="en" dir="ltr"')
+    assert "You have signed out." in body
+    assert translated("ar", "You have signed out.") not in body
+
+
+@pytest.mark.django_db
+def test_english_parts_of_a_translated_page_say_they_are_english(client, staff):
+    from django.template.loader import render_to_string
+
+    client.force_login(staff("tech-parts", "technologist"))
+    choose(client, "ar")
+    body = client.get(reverse("dashboard")).content.decode()
+    for dialog in ("vr-form-dialog", "vr-columns-dialog", "vr-form-discard"):
+        assert re.search(rf'id="{dialog}" lang="en"', body), dialog
+    with translation.override("ar"):
+        note = render_to_string("includes/required_note.html", {"note": "Changes are audited."})
+    assert re.search(r'<p class="vr-form-note" lang="ar">', note)
+    assert '<span lang="en">Changes are audited.</span>' in note
+    # allauth translates its own account pages: their <main> is in the person's language.
+    password = client.get(reverse("account_change_password")).content.decode()
+    assert re.search(r'<main [^>]*id="main"', password)
+    assert not re.search(r'<main [^>]*lang="en"', password)
+
+
+@pytest.mark.django_db
+def test_the_session_warning_and_a_fetched_form_say_they_are_english(client, staff):
+    """Outside <main>, English text is marked English and the translated frame keeps its own
+    language; in English nothing is marked."""
+    user = staff("tech-fetch", "admin")
+    client.force_login(user)
+    english = client.get(reverse("dashboard")).content.decode()
+    assert not re.search(r'id="vr-(form-dialog|columns-dialog|session-warning)" lang=', english)
+    choose(client, "ar")
+    body = client.get(reverse("dashboard")).content.decode()
+    assert re.search(r'id="vr-session-warning" lang="en"', body)
+    dialog = body[body.index('id="vr-form-dialog"') :]
+    assert re.search(r"data-vr-documentation-toggle[^>]*lang=\"ar\"", dialog)
+    fetched = client.get(reverse("announcement-create"), headers={"X-VR-Form": "1"})
+    fragment = fetched.content.decode()
+    assert re.search(r'<section lang="en" data-vr-form-page', fragment)
+    # The dialog finds Cancel by this mark: its text is translated (static/js/form-dialog.js).
+    cancel = r'<a class="btn btn-link" href="[^"]+" data-vr-form-cancel lang="ar">'
+    assert re.search(cancel, fragment) and translated("ar", "Cancel") in fragment

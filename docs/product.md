@@ -555,6 +555,7 @@ Where research found no source, the product chooses the option that is cheapest 
 | Billing ends at an issued invoice and its export | No payments | Laboratories asking to take payment |
 | Small laboratories receive instrument results as files more than through protocols | File import with saved mappings; an analyzer that only speaks a protocol goes through a file written by OpenBGA Interface Engine | Laboratories asking for results to arrive from analyzers without a person importing each file |
 | One species per group | Mixed groups refused | Wildlife or aquatic work needing mixed groups |
+| Each person chooses their own interface language | English until a person chooses; the browser's language is not read and the laboratory sets no default | Laboratories asking that the browser's language apply, or for one language for everyone |
 
 ## First version
 

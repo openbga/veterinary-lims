@@ -1,0 +1,94 @@
+"""The language of the interface: each person's own choice, English until they make one.
+
+A person chooses on the Language page (core.language_views), reached from the user menu, and the
+choice is kept with their other presentation preferences (core.preferences, key LANGUAGE_KEY), so
+it follows them to any workstation and never to the next person on a shared one. A shared
+demonstration account, which anyone can sign in to, keeps it in the browser's session. Visitors
+who are not signed in, and people who have not chosen, get English; the browser's language is not
+read.
+
+The choice changes words only: what a person may open, and every record and identifier, stay as
+they are. The catalogues in locale/ translate the application's frame (top bar, menus, navigation)
+and this page; text a catalogue leaves out is shown in English. Arabic and Urdu are written right
+to left, and the frame mirrors for them (templates/layouts/document.html).
+"""
+
+from django.conf import settings
+from django.utils import translation
+
+from core import preferences
+
+LANGUAGE_KEY = preferences.LANGUAGE_KEY
+DEFAULT = "en"
+
+
+def codes():
+    """The codes a person can choose, in the order the page lists them (settings.LANGUAGES)."""
+    return [code for code, _name in settings.LANGUAGES]
+
+
+def valid(value):
+    """Whether `value` is a code a person can choose."""
+    return isinstance(value, str) and value in codes()
+
+
+# Where a shared demonstration account keeps the choice instead (accounts.middleware): anyone can
+# sign in to it, so a choice kept with the account would change the language of every visitor.
+SESSION_KEY = "vr_language"
+
+
+def _shared(user):
+    return bool(getattr(user, "credentials_locked", False))
+
+
+def chosen(request):
+    """The signed-in person's chosen language code, or None (English): read with the request's
+    other preferences, once; for a shared demonstration account, from this browser's session."""
+    user = getattr(request, "user", None)
+    if user is None or not user.is_authenticated:
+        return None
+    if _shared(user):
+        code = request.session.get(SESSION_KEY)
+        return code if valid(code) and code != DEFAULT else None
+    return preferences.for_request(request).get(LANGUAGE_KEY)
+
+
+def save(request, code):
+    """Store `code` as the signed-in person's language; English stores nothing. A shared
+    demonstration account keeps it in this browser's session only. Raises ValueError for a code
+    that cannot be chosen."""
+    if not valid(code):
+        raise ValueError("Choose one of the listed languages.")
+    if _shared(request.user):
+        if code == DEFAULT:
+            request.session.pop(SESSION_KEY, None)
+        else:
+            request.session[SESSION_KEY] = code
+        return
+    preferences.save(request, LANGUAGE_KEY, None if code == DEFAULT else code)
+
+
+class LanguageMiddleware:
+    """Answer each request in the signed-in person's chosen language, English otherwise.
+
+    After authentication, which tells whose choice it is. The language is active while the
+    view and the layers inside this one run, and English is put back once the answer is ready,
+    so nothing that runs later in the same thread (an outer layer, the next request) inherits
+    it. A page names its language in Content-Language.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        code = chosen(request) or DEFAULT
+        translation.activate(code)
+        request.LANGUAGE_CODE = code
+        try:
+            response = self.get_response(request)
+        finally:
+            translation.deactivate()
+        # Pages only: a file, a download or JSON is the same whoever asked for it.
+        if response.get("Content-Type", "").startswith("text/html"):
+            response.headers.setdefault("Content-Language", code)
+        return response

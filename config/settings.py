@@ -87,6 +87,9 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "core.preferences.GridPreferenceMiddleware",
+    # Activates the signed-in person's chosen language for the request, English otherwise, and
+    # puts English back when the answer is ready (core.language).
+    "core.language.LanguageMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "accounts.middleware.LockedCredentialsMiddleware",
@@ -280,6 +283,24 @@ if SINGLE_SIGN_ON:
 elif OIDC_ISSUER or OIDC_CLIENT_ID or OIDC_CLIENT_SECRET:
     raise RuntimeError("Single sign-on needs OIDC_ISSUER, OIDC_CLIENT_ID and OIDC_CLIENT_SECRET.")
 LANGUAGE_CODE = "en-us"
+# The languages a person can choose for the interface (core.language), by total speakers
+# (Ethnologue 200, 2026 edition). Each name is the language's own. Translations are kept in
+# locale/; what a catalogue leaves out is shown in English.
+LANGUAGES = [
+    ("en", "English"),
+    ("zh-hans", "简体中文"),
+    ("hi", "हिन्दी"),
+    ("es", "Español"),
+    ("ar", "العربية"),
+    ("fr", "Français"),
+    ("bn", "বাংলা"),
+    ("pt", "Português"),
+    ("id", "Bahasa Indonesia"),
+    ("ur", "اردو"),
+]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+# Numbers and dates keep English's formats in every language: the choice changes words only.
+FORMAT_MODULE_PATH = ["config.formats"]
 TIME_ZONE = os.environ.get("TIME_ZONE", "America/New_York")
 # Obsolete. Read only to tell administrators to remove it. Every new order requires approval.
 ORDER_TESTS_WITHOUT_METHOD = os.environ.get("ORDER_TESTS_WITHOUT_METHOD", "false").lower() == "true"

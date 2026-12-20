@@ -95,6 +95,12 @@
       });
     }
 
+    // A form's Cancel link: marked by includes/form_actions.html, whose text is translated
+    // (core.language), or a page's own link that reads Cancel.
+    function isCancel(link) {
+      return link.hasAttribute("data-vr-form-cancel") || link.textContent.trim() === "Cancel";
+    }
+
     function isBusy() {
       return requests.size > 0 || settling || active && !shown;
     }
@@ -468,7 +474,7 @@
       }
       event.preventDefault();
       event.stopPropagation();
-      var cancel = inside && (link.hasAttribute("data-vr-form-close") || link.textContent.trim() === "Cancel");
+      var cancel = inside && (link.hasAttribute("data-vr-form-close") || isCancel(link));
       confirmLeave(function () {
         dirty = false;
         if (cancel) {
@@ -762,7 +768,7 @@
 
     var dedicated = document.querySelector("main[data-vr-form-page]");
     if (dedicated) {
-      var cancel = Array.from(dedicated.querySelectorAll("a[href]")).find(function (link) { return link.textContent.trim() === "Cancel"; });
+      var cancel = Array.from(dedicated.querySelectorAll("a[href]")).find(isCancel);
       var crumbs = Array.from(dedicated.querySelectorAll(".breadcrumb a[href]"));
       directDestination = cancel ? cancel.href : (crumbs.length ? crumbs[crumbs.length - 1].href : "/");
       begin();

@@ -1,0 +1,66 @@
+{
+  "id": "core-language-form",
+  "routes": [
+    "account-language"
+  ],
+  "title": "Language",
+  "purpose": "Choose the language of your own menus and pages. Other people keep theirs.",
+  "summary": "Pick the language your own menus, buttons and the parts of the application translated so far are shown in. It is your choice alone: other people, and the next person at a shared workstation, keep theirs.",
+  "tasks": [
+    {
+      "title": "Change your language",
+      "steps": [
+        "Open the account menu (your name) in the top bar and select [[Language]].",
+        "Choose a language and select [[Save]]. The next page, and every page after it on any workstation you sign in at, is in that language."
+      ]
+    },
+    {
+      "title": "Go back to English",
+      "steps": [
+        "Choose English and select [[Save]]."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Translated so far: the top bar, menus, shared form parts, field error messages, the Help panel's controls and the password and email pages. The rest of each page and its help stay in English.",
+    "Records are not translated: names, identifiers, results and text people typed stay as entered. Numbers keep their decimal point and dates their order; month names follow the language.",
+    "Arabic and Urdu are written right to left, and the page mirrors for them: the navigation menu moves to the right-hand side and arrows point the other way.",
+    "Changing your language changes nothing that you may open or do.",
+    "The sign-in page, and the application for anyone who has not chosen, are in English."
+  ],
+  "sections": [
+    {
+      "title": "Who can use this page",
+      "paragraphs": [
+        "Every signed-in account, staff or client portal, opens it from the account menu. It changes only your own account's language.",
+        "A shared demonstration account, one whose password the deployment publishes on the sign-in page, keeps the choice in this browser only, until it signs out: other visitors of the same account keep English."
+      ]
+    },
+    {
+      "title": "Fields and actions",
+      "items": [
+        {
+          "label": "Language",
+          "description": "English, 简体中文 (Simplified Chinese), हिन्दी (Hindi), Español (Spanish), العربية (Arabic), Français (French), বাংলা (Bengali), Português (Portuguese), Bahasa Indonesia (Indonesian) or اردو (Urdu), each named in its own language. English until you choose another. An unknown choice is refused with Choose one of the listed languages."
+        },
+        {
+          "label": "Save",
+          "description": "Saves your choice and returns to the dashboard (the portal's home for a client account) with the message Language saved, in the new language. Choosing English removes your choice."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns without saving."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "core/language_views.py",
+    "core/language.py",
+    "core/preferences.py",
+    "config/settings.py",
+    "templates/core/language_form.html",
+    "templates/includes/user_menu.html",
+    "templates/layouts/document.html"
+  ]
+}

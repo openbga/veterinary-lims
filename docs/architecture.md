@@ -402,6 +402,28 @@ that has no cookie yet, answers of two different sign-ins arriving in either ord
 sign-in's value; and if the cookie is deleted while two pages of an ended session send their
 typing, only one copy comes back.
 
+## Interface language
+
+Each person's language is a presentation preference (`core.preferences`, key `language`), written
+only by the Language page ([core/language_views.py](../core/language_views.py)); English stores
+nothing. A shared demonstration account (`credentials_locked`) keeps it in the browser's session
+instead, since every visitor signs in to the same account. `LanguageMiddleware` ([core/language.py](../core/language.py)) runs after authentication,
+activates that language for the view and the layers inside it, names it in `Content-Language`, and
+puts English back once the answer is ready, so an outer layer or the thread's next request never
+inherits it. Visitors who are not signed in get English; the browser's `Accept-Language` is not
+read. `settings.LANGUAGES` lists the ten languages and `locale/` holds one catalogue each, with
+the compiled `.mo` committed beside its `.po` (the image has no gettext; `tests/test_language.py`
+checks that they match and that every message is translated). Python marks text with
+`gettext_lazy`, or `gettext_noop` where it is translated when drawn (the navigation), and templates
+with `{% translate %}` and `{% blocktranslate %}`. Text a catalogue leaves out falls back to Django's
+and django-allauth's own catalogues, then to English. Arabic and Urdu set `dir="rtl"` on the page,
+which loads Bootstrap's right-to-left build; `static/css/app.css` uses logical properties
+(`inline-start`, `inline-end`) only, so it mirrors with it, and icons that point along the line are
+flipped there. Numbers and dates keep English's formats in every language (`config/formats`,
+`FORMAT_MODULE_PATH`): a decimal keeps its point, so a value typed, shown or read back by a script
+reads the same; only month and weekday names follow the language. Records, identifiers, reports and
+the audit trail are never translated.
+
 ## Sign-offs
 
 A sign-off (`core.models.SignOff`, written only by `core.signoffs.sign`) is one person's signature

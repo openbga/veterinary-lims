@@ -8,6 +8,8 @@ Keys and the values they accept:
                           page (core.views.whats_new) for its unread indicator (core.changelog)
   dashboard.view          a dashboard key (core.dashboards.DASHBOARD_KEYS): the role dashboard
                           last chosen, set by the dashboard (core.views.dashboard)
+  language                a language code from settings.LANGUAGES other than English, set by the
+                          Language page (core.language_views); none means English (core.language)
 
 Every value is checked when written and again when read: a value that no longer fits (an old
 format, a column that was removed) is ignored and the page falls back to its defaults.
@@ -45,6 +47,7 @@ COLUMN_ID = re.compile(r"^[a-z0-9_-]{1,40}$")
 SORT = re.compile(r"^-?[a-z0-9_]{1,40}$")
 WHATS_NEW_KEY = "whats_new.seen"  # written only by the What's new page, never by /preferences/
 DASHBOARD_KEY = "dashboard.view"  # written only by the dashboard, never by /preferences/
+LANGUAGE_KEY = "language"  # written only by the Language page, never by /preferences/
 CLIENT_KEYS = re.compile(r"^(grid:|nav\.)")  # what the page hands to its scripts
 
 
@@ -77,6 +80,10 @@ def clean(key, value):
         return value if isinstance(value, bool) else None
     if key == WHATS_NEW_KEY:
         return value if valid_marker(value) else None
+    if key == LANGUAGE_KEY:
+        from core import language
+
+        return value if language.valid(value) and value != language.DEFAULT else None
     if key == DASHBOARD_KEY:
         from core.dashboards import DASHBOARD_KEYS
 

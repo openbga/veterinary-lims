@@ -1,0 +1,488 @@
+# Translations of OpenBGA Veterinary LIMS. Distributed under the project's licence.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenBGA Veterinary LIMS\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+
+msgid "Authenticator or recovery code"
+msgstr "Código del autenticador o de recuperación"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid ""
+"Menus and the parts of the application translated so far are shown in this "
+"language. Text not yet translated stays in English."
+msgstr "Los menús y las partes de la aplicación traducidas hasta ahora se muestran en este idioma. El texto que aún no está traducido permanece en inglés."
+
+msgid "Choose one of the listed languages."
+msgstr "Elija uno de los idiomas de la lista."
+
+msgid "The language could not be saved. Try again."
+msgstr "No se pudo guardar el idioma. Inténtelo de nuevo."
+
+msgid "Language saved."
+msgstr "Idioma guardado."
+
+msgid "Dashboard"
+msgstr "Panel"
+
+msgid "Client organizations"
+msgstr "Organizaciones cliente"
+
+msgid "Animals"
+msgstr "Animales"
+
+msgid "Groups"
+msgstr "Grupos"
+
+msgid "Submission requests"
+msgstr "Solicitudes de envío"
+
+msgid "Accessions"
+msgstr "Ingresos"
+
+msgid "Specimens"
+msgstr "Muestras"
+
+msgid "Worklists"
+msgstr "Listas de trabajo"
+
+msgid "Result entry"
+msgstr "Entrada de resultados"
+
+msgid "Runs"
+msgstr "Series analíticas"
+
+msgid "Pathology cases"
+msgstr "Casos de patología"
+
+msgid "My snippets"
+msgstr "Mis textos predefinidos"
+
+msgid "Critical results without a call"
+msgstr "Resultados críticos sin llamada"
+
+msgid "Review results"
+msgstr "Revisión de resultados"
+
+msgid "Notification records"
+msgstr "Historial de notificaciones"
+
+msgid "Report deliveries"
+msgstr "Entregas de informes"
+
+msgid "Holds"
+msgstr "Retenciones"
+
+msgid "Send-outs"
+msgstr "Derivaciones"
+
+msgid "Find by identifier"
+msgstr "Buscar por identificador"
+
+msgid "Scan a specimen"
+msgstr "Escanear una muestra"
+
+msgid "Turnaround"
+msgstr "Tiempo de respuesta"
+
+msgid "Specimen retention"
+msgstr "Conservación de muestras"
+
+msgid "Charges"
+msgstr "Cargos"
+
+msgid "Invoices"
+msgstr "Facturas"
+
+msgid "Price lists"
+msgstr "Listas de precios"
+
+msgid "Species"
+msgstr "Especies"
+
+msgid "Sections"
+msgstr "Secciones"
+
+msgid "Specimen types"
+msgstr "Tipos de muestra"
+
+msgid "Units"
+msgstr "Unidades"
+
+msgid "Result file mappings"
+msgstr "Mapeos de archivos de resultados"
+
+msgid "Tests"
+msgstr "Pruebas"
+
+msgid "Method register"
+msgstr "Registro de métodos"
+
+msgid "Panels"
+msgstr "Paneles"
+
+msgid "Choice lists"
+msgstr "Listas de opciones"
+
+msgid "Code maps"
+msgstr "Mapas de códigos"
+
+msgid "Reference intervals"
+msgstr "Intervalos de referencia"
+
+msgid "Breakpoints"
+msgstr "Puntos de corte"
+
+msgid "Reportable conditions"
+msgstr "Condiciones notificables"
+
+msgid "Rejection reasons"
+msgstr "Motivos de rechazo"
+
+msgid "Referral laboratories"
+msgstr "Laboratorios de referencia"
+
+msgid "External systems"
+msgstr "Sistemas externos"
+
+msgid "Catalog CSV files"
+msgstr "Archivos CSV del catálogo"
+
+msgid "Laboratory profile"
+msgstr "Perfil del laboratorio"
+
+msgid "Assistant access"
+msgstr "Acceso del asistente"
+
+msgid "Security settings"
+msgstr "Configuración de seguridad"
+
+msgid "Record retention"
+msgstr "Conservación de registros"
+
+msgid "Staff authorizations"
+msgstr "Autorizaciones del personal"
+
+msgid "Label size"
+msgstr "Tamaño de etiqueta"
+
+msgid "Export outbox"
+msgstr "Bandeja de salida de exportación"
+
+msgid "Scheduled jobs"
+msgstr "Tareas programadas"
+
+msgid "Announcements"
+msgstr "Anuncios"
+
+msgid "Accounts & roles"
+msgstr "Cuentas y roles"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Requests"
+msgstr "Solicitudes"
+
+msgid "Reports"
+msgstr "Informes"
+
+msgid "Preferences"
+msgstr "Preferencias"
+
+msgid "Clients"
+msgstr "Clientes"
+
+msgid "Accessioning"
+msgstr "Recepción"
+
+msgid "Reference data"
+msgstr "Datos de referencia"
+
+msgid "Setup"
+msgstr "Configuración"
+
+msgid "Retention classes"
+msgstr "Clases de conservación"
+
+msgid "Dispatches"
+msgstr "Envíos"
+
+msgid "Targets"
+msgstr "Destinos"
+
+msgid "Hold register"
+msgstr "Registro de retenciones"
+
+msgid "Affected reports"
+msgstr "Informes afectados"
+
+msgid "Sign In"
+msgstr "Iniciar sesión"
+
+msgid "Sign in"
+msgstr "Iniciar sesión"
+
+msgid "Use the account your laboratory issued to you."
+msgstr "Use la cuenta que le proporcionó su laboratorio."
+
+msgid "Remember me"
+msgstr "Recordarme"
+
+msgid "Forgot your password?"
+msgstr "¿Olvidó su contraseña?"
+
+msgid "or"
+msgstr "o"
+
+msgid "Sign in with a passkey"
+msgstr "Iniciar sesión con una clave de acceso"
+
+msgid "Email me a sign-in code"
+msgstr "Enviarme un código de inicio de sesión por correo"
+
+msgid "Reset password"
+msgstr "Restablecer contraseña"
+
+msgid ""
+"Forgotten your password? Enter your email address below, and we'll send you "
+"an email allowing you to reset it."
+msgstr "¿Olvidó su contraseña? Introduzca su dirección de correo electrónico a continuación y le enviaremos un mensaje que le permitirá restablecerla."
+
+msgid "Reset my password"
+msgstr "Restablecer mi contraseña"
+
+msgid "Please contact us if you have any trouble resetting your password."
+msgstr "Contáctenos si tiene algún problema para restablecer su contraseña."
+
+msgid "Sign in with an emailed code"
+msgstr "Iniciar sesión con un código enviado por correo"
+
+msgid ""
+"Enter the email address on your laboratory account. We will send a one-time "
+"code to type into this window; it expires in 5 minutes."
+msgstr "Introduzca la dirección de correo electrónico de su cuenta del laboratorio. Le enviaremos un código de un solo uso para escribir en esta ventana; caduca en 5 minutos."
+
+msgid "Send code"
+msgstr "Enviar código"
+
+msgid "Sign in with a password instead"
+msgstr "Iniciar sesión con contraseña"
+
+msgid ""
+"Email recovery is unavailable because this laboratory has turned off "
+"outgoing email. Contact your laboratory administrator to reset your password."
+msgstr "La recuperación por correo no está disponible porque este laboratorio ha desactivado el correo saliente. Póngase en contacto con el administrador del laboratorio para restablecer su contraseña."
+
+msgid "Back to sign in"
+msgstr "Volver al inicio de sesión"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "Corrija el error siguiente."
+msgstr[1] "Corrija los errores siguientes."
+msgstr[2] "Corrija los errores siguientes."
+
+#, python-format
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "Introduzca una contraseña nueva para el usuario <strong>%(username)s</strong>."
+
+msgid ""
+"This action will <strong>enable</strong> password-based authentication for "
+"this user."
+msgstr "Esta acción <strong>activará</strong> la autenticación con contraseña para este usuario."
+
+msgid "Change password"
+msgstr "Cambiar contraseña"
+
+msgid "Disable password-based authentication"
+msgstr "Desactivar la autenticación con contraseña"
+
+msgid "Enable password-based authentication"
+msgstr "Activar la autenticación con contraseña"
+
+msgid "Error:"
+msgstr "Error:"
+
+#, python-format
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr "¿Seguro que desea eliminar %(object_name)s «%(escaped_object)s»? Se eliminarán todos los elementos relacionados siguientes:"
+
+msgid "Objects"
+msgstr "Objetos"
+
+msgid "Yes, I’m sure"
+msgstr "Sí, estoy seguro"
+
+msgid "No, take me back"
+msgstr "No, volver"
+
+msgid ""
+"Choose the language of your own menus and pages. Other people keep theirs."
+msgstr "Elija el idioma de sus propios menús y páginas. Las demás personas conservan el suyo."
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Page documentation"
+msgstr "Documentación de la página"
+
+msgid "Documentation panel width"
+msgstr "Ancho del panel de documentación"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s píxeles"
+
+msgid "Close documentation"
+msgstr "Cerrar documentación"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "Use las flechas izquierda y derecha para cambiar el tamaño. Mayús cambia el ancho más rápido. Inicio fija el ancho mínimo y Fin, el máximo. Escape cierra la documentación."
+
+msgid "Find a client organization"
+msgstr "Buscar una organización cliente"
+
+msgid "Find client"
+msgstr "Buscar cliente"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Check the highlighted field below."
+msgid_plural "Check the highlighted fields below."
+msgstr[0] "Revise el campo resaltado a continuación."
+msgstr[1] "Revise los campos resaltados a continuación."
+msgstr[2] "Revise los campos resaltados a continuación."
+
+msgid "Check the rows below."
+msgstr "Revise las filas de abajo."
+
+msgid "Type the passwords again."
+msgstr "Escriba las contraseñas de nuevo."
+
+msgid "Your entries were kept, except the passwords: type them again."
+msgstr "Se conservaron sus datos, excepto las contraseñas: escríbalas de nuevo."
+
+msgid "Your entries were kept."
+msgstr "Se conservaron sus datos."
+
+msgid "Planned"
+msgstr "Próximamente"
+
+msgid ""
+"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
+"class=\"visually-hidden\">with an asterisk</span> are required."
+msgstr "Los campos marcados con <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">un asterisco</span> son obligatorios."
+
+msgid "Times are laboratory local time."
+msgstr "Las horas son la hora local del laboratorio."
+
+msgid "Source code"
+msgstr "Código fuente"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "Theme:"
+msgstr "Tema:"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Account"
+msgstr "Cuenta"
+
+msgid "No lab role assigned"
+msgstr "Sin rol de laboratorio asignado"
+
+msgid ""
+"Shared demonstration account: its password and two-factor settings cannot be "
+"changed."
+msgstr "Cuenta de demostración compartida: no se pueden cambiar su contraseña ni la configuración de dos factores."
+
+msgid "Email addresses"
+msgstr "Direcciones de correo electrónico"
+
+msgid "Two-factor authentication"
+msgstr "Autenticación de dos factores"
+
+msgid "Single sign-on"
+msgstr "Inicio de sesión único"
+
+msgid "Where you are signed in"
+msgstr "Dónde ha iniciado sesión"
+
+msgid "Assistant connections"
+msgstr "Conexiones del asistente"
+
+msgid "Sign-in history"
+msgstr "Historial de inicios de sesión"
+
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+#, python-format
+msgid "What's new: %(count)s new change"
+msgid_plural "What's new: %(count)s new changes"
+msgstr[0] "Novedades: %(count)s cambio nuevo"
+msgstr[1] "Novedades: %(count)s cambios nuevos"
+msgstr[2] "Novedades: %(count)s cambios nuevos"
+
+msgid "What's new"
+msgstr "Novedades"
+
+msgid "Skip to main content"
+msgstr "Saltar al contenido principal"
+
+msgid "Menu"
+msgstr "Menú"
+
+msgid "Primary"
+msgstr "Principal"
+
+msgid "Close navigation"
+msgstr "Cerrar navegación"
+
+msgid "Expand menu"
+msgstr "Expandir menú"
+
+msgid "Collapse menu"
+msgstr "Contraer menú"
+
+msgid "Quick actions"
+msgstr "Acciones rápidas"
+
+msgid "Find"
+msgstr "Buscar"
+
+msgid "Accounts are issued by the laboratory."
+msgstr "Las cuentas las emite el laboratorio."
+
+msgid "Portal"
+msgstr "Portal"

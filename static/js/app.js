@@ -43,12 +43,19 @@
     var dark = choice === "dark" || (choice === "system" && systemDark && systemDark.matches);
     document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light");
     document.documentElement.setAttribute("data-vr-theme-choice", choice);
+    // The chosen option's own text, in the page's language (includes/theme_menu.html).
     var label = choice.charAt(0).toUpperCase() + choice.slice(1);
+    document.querySelectorAll("[data-vr-theme-value]").forEach(function (option) {
+      var text = option.querySelector("[data-vr-theme-text]");
+      if (text && option.getAttribute("data-vr-theme-value") === choice) {
+        label = text.textContent;
+      }
+    });
     document.querySelectorAll("[data-vr-theme-value]").forEach(function (option) {
       option.setAttribute("aria-pressed", option.getAttribute("data-vr-theme-value") === choice ? "true" : "false");
     });
     document.querySelectorAll("[data-vr-theme-button]").forEach(function (button) {
-      button.setAttribute("title", "Theme: " + label);
+      button.setAttribute("title", (button.getAttribute("aria-label") || "Theme") + ": " + label);
     });
     // The visible label names the current choice (the server cannot know the stored one).
     document.querySelectorAll("[data-vr-theme-label]").forEach(function (text) {
@@ -432,7 +439,8 @@
   document.addEventListener("scroll", function (event) {
     var wrap = event.target;
     if (wrap.classList && wrap.classList.contains("vr-table-wrap")) {
-      wrap.classList.toggle("is-scrolled-x", wrap.scrollLeft > 0);
+      // Right to left, scrollLeft runs from 0 down to negative values.
+      wrap.classList.toggle("is-scrolled-x", Math.abs(wrap.scrollLeft) > 0);
     }
   }, true);
 
@@ -446,7 +454,18 @@
     if (!identifier || identifier.contains(control) || getComputedStyle(identifier).position !== "sticky") {
       return;
     }
-    var overlap = identifier.getBoundingClientRect().right - control.getBoundingClientRect().left;
+    var frozen = identifier.getBoundingClientRect();
+    var field = control.getBoundingClientRect();
+    // The identifier sits at the start of the line: the left edge, or the right one right to left
+    // (Arabic, Urdu), where scrolling toward the start raises scrollLeft toward 0.
+    if (getComputedStyle(wrap).direction === "rtl") {
+      var hidden = field.right - frozen.left;
+      if (hidden > 0) {
+        wrap.scrollLeft += hidden + 4;
+      }
+      return;
+    }
+    var overlap = frozen.right - field.left;
     if (overlap > 0) {
       wrap.scrollLeft -= overlap + 4;
     }

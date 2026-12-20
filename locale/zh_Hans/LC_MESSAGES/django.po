@@ -1,0 +1,481 @@
+# Translations of OpenBGA Veterinary LIMS. Distributed under the project's licence.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenBGA Veterinary LIMS\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Authenticator or recovery code"
+msgstr "验证器或恢复码"
+
+msgid "Language"
+msgstr "语言"
+
+msgid ""
+"Menus and the parts of the application translated so far are shown in this "
+"language. Text not yet translated stays in English."
+msgstr "菜单和应用程序中已翻译的部分将以此语言显示。尚未翻译的文本仍为英文。"
+
+msgid "Choose one of the listed languages."
+msgstr "请选择列表中的一种语言。"
+
+msgid "The language could not be saved. Try again."
+msgstr "无法保存语言。请重试。"
+
+msgid "Language saved."
+msgstr "语言已保存。"
+
+msgid "Dashboard"
+msgstr "仪表板"
+
+msgid "Client organizations"
+msgstr "客户机构"
+
+msgid "Animals"
+msgstr "动物"
+
+msgid "Groups"
+msgstr "畜群"
+
+msgid "Submission requests"
+msgstr "送检申请"
+
+msgid "Accessions"
+msgstr "样本登记"
+
+msgid "Specimens"
+msgstr "样本"
+
+msgid "Worklists"
+msgstr "工作清单"
+
+msgid "Result entry"
+msgstr "结果录入"
+
+msgid "Runs"
+msgstr "检测批次"
+
+msgid "Pathology cases"
+msgstr "病理病例"
+
+msgid "My snippets"
+msgstr "我的常用片段"
+
+msgid "Critical results without a call"
+msgstr "未通知的危急值"
+
+msgid "Review results"
+msgstr "审核结果"
+
+msgid "Notification records"
+msgstr "通知记录"
+
+msgid "Report deliveries"
+msgstr "报告发送"
+
+msgid "Holds"
+msgstr "暂扣"
+
+msgid "Send-outs"
+msgstr "外送检测"
+
+msgid "Find by identifier"
+msgstr "按标识符查找"
+
+msgid "Scan a specimen"
+msgstr "扫描样本"
+
+msgid "Turnaround"
+msgstr "周转时间"
+
+msgid "Specimen retention"
+msgstr "样本留存"
+
+msgid "Charges"
+msgstr "费用"
+
+msgid "Invoices"
+msgstr "发票"
+
+msgid "Price lists"
+msgstr "价目表"
+
+msgid "Species"
+msgstr "物种"
+
+msgid "Sections"
+msgstr "专业组"
+
+msgid "Specimen types"
+msgstr "样本类型"
+
+msgid "Units"
+msgstr "单位"
+
+msgid "Result file mappings"
+msgstr "结果文件映射"
+
+msgid "Tests"
+msgstr "检测项目"
+
+msgid "Method register"
+msgstr "方法登记册"
+
+msgid "Panels"
+msgstr "组合项目"
+
+msgid "Choice lists"
+msgstr "选项列表"
+
+msgid "Code maps"
+msgstr "代码映射"
+
+msgid "Reference intervals"
+msgstr "参考区间"
+
+msgid "Breakpoints"
+msgstr "折点"
+
+msgid "Reportable conditions"
+msgstr "应报告疾病"
+
+msgid "Rejection reasons"
+msgstr "拒收原因"
+
+msgid "Referral laboratories"
+msgstr "送检实验室"
+
+msgid "External systems"
+msgstr "外部系统"
+
+msgid "Catalog CSV files"
+msgstr "目录 CSV 文件"
+
+msgid "Laboratory profile"
+msgstr "实验室资料"
+
+msgid "Assistant access"
+msgstr "助手访问"
+
+msgid "Security settings"
+msgstr "安全设置"
+
+msgid "Record retention"
+msgstr "记录保留"
+
+msgid "Staff authorizations"
+msgstr "员工授权"
+
+msgid "Label size"
+msgstr "标签尺寸"
+
+msgid "Export outbox"
+msgstr "导出发件箱"
+
+msgid "Scheduled jobs"
+msgstr "计划任务"
+
+msgid "Announcements"
+msgstr "公告"
+
+msgid "Accounts & roles"
+msgstr "账户和角色"
+
+msgid "Home"
+msgstr "首页"
+
+msgid "Requests"
+msgstr "申请"
+
+msgid "Reports"
+msgstr "报告"
+
+msgid "Preferences"
+msgstr "偏好设置"
+
+msgid "Clients"
+msgstr "客户"
+
+msgid "Accessioning"
+msgstr "样本接收"
+
+msgid "Reference data"
+msgstr "参考数据"
+
+msgid "Setup"
+msgstr "设置"
+
+msgid "Retention classes"
+msgstr "保留类别"
+
+msgid "Dispatches"
+msgstr "发送记录"
+
+msgid "Targets"
+msgstr "目标"
+
+msgid "Hold register"
+msgstr "暂扣登记册"
+
+msgid "Affected reports"
+msgstr "受影响的报告"
+
+msgid "Sign In"
+msgstr "登录"
+
+msgid "Sign in"
+msgstr "登录"
+
+msgid "Use the account your laboratory issued to you."
+msgstr "请使用实验室为您分配的账户。"
+
+msgid "Remember me"
+msgstr "记住我"
+
+msgid "Forgot your password?"
+msgstr "忘记密码？"
+
+msgid "or"
+msgstr "或"
+
+msgid "Sign in with a passkey"
+msgstr "使用通行密钥登录"
+
+msgid "Email me a sign-in code"
+msgstr "通过电子邮件向我发送登录码"
+
+msgid "Reset password"
+msgstr "重置密码"
+
+msgid ""
+"Forgotten your password? Enter your email address below, and we'll send you "
+"an email allowing you to reset it."
+msgstr "忘记密码了吗？请在下方输入您的电子邮件地址，我们将向您发送一封可重置密码的电子邮件。"
+
+msgid "Reset my password"
+msgstr "重置我的密码"
+
+msgid "Please contact us if you have any trouble resetting your password."
+msgstr "如果重置密码时遇到任何问题，请联系我们。"
+
+msgid "Sign in with an emailed code"
+msgstr "使用邮件验证码登录"
+
+msgid ""
+"Enter the email address on your laboratory account. We will send a one-time "
+"code to type into this window; it expires in 5 minutes."
+msgstr "请输入您实验室账户的电子邮件地址。我们将发送一次性验证码，请在此窗口中输入；验证码 5 分钟后失效。"
+
+msgid "Send code"
+msgstr "发送验证码"
+
+msgid "Sign in with a password instead"
+msgstr "改用密码登录"
+
+msgid ""
+"Email recovery is unavailable because this laboratory has turned off "
+"outgoing email. Contact your laboratory administrator to reset your password."
+msgstr "由于本实验室已关闭外发电子邮件，电子邮件恢复不可用。请联系实验室管理员重置密码。"
+
+msgid "Back to sign in"
+msgstr "返回登录"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "请更正下面的错误。"
+
+#, python-format
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "为用户 <strong>%(username)s</strong> 输入新密码。"
+
+msgid ""
+"This action will <strong>enable</strong> password-based authentication for "
+"this user."
+msgstr "此操作将<strong>启用</strong>该用户的密码验证。"
+
+msgid "Change password"
+msgstr "修改密码"
+
+msgid "Disable password-based authentication"
+msgstr "禁用密码验证"
+
+msgid "Enable password-based authentication"
+msgstr "启用密码验证"
+
+msgid "Error:"
+msgstr "错误："
+
+#, python-format
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr "确定要删除%(object_name)s“%(escaped_object)s”吗？以下所有相关项目都将被删除："
+
+msgid "Objects"
+msgstr "对象"
+
+msgid "Yes, I’m sure"
+msgstr "是，我确定"
+
+msgid "No, take me back"
+msgstr "否，返回"
+
+msgid ""
+"Choose the language of your own menus and pages. Other people keep theirs."
+msgstr "选择您自己的菜单和页面所使用的语言。其他人的设置不受影响。"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Help"
+msgstr "帮助"
+
+msgid "Page documentation"
+msgstr "页面文档"
+
+msgid "Documentation panel width"
+msgstr "文档面板宽度"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s 像素"
+
+msgid "Close documentation"
+msgstr "关闭文档"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "使用左右方向键调整宽度。按住 Shift 可更快地调整。Home 设为最小宽度，End 设为最大宽度。Escape 关闭文档。"
+
+msgid "Find a client organization"
+msgstr "查找客户机构"
+
+msgid "Find client"
+msgstr "查找客户"
+
+msgid "Save changes"
+msgstr "保存更改"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Check the highlighted field below."
+msgid_plural "Check the highlighted fields below."
+msgstr[0] "请检查下方突出显示的字段。"
+
+msgid "Check the rows below."
+msgstr "请检查下方的行。"
+
+msgid "Type the passwords again."
+msgstr "请重新输入密码。"
+
+msgid "Your entries were kept, except the passwords: type them again."
+msgstr "您的输入已保留，密码除外，请重新输入。"
+
+msgid "Your entries were kept."
+msgstr "您的输入已保留。"
+
+msgid "Planned"
+msgstr "计划中"
+
+msgid ""
+"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
+"class=\"visually-hidden\">with an asterisk</span> are required."
+msgstr "标有<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">星号</span>的字段为必填项。"
+
+msgid "Times are laboratory local time."
+msgstr "时间为实验室当地时间。"
+
+msgid "Source code"
+msgstr "源代码"
+
+msgid "Theme"
+msgstr "主题"
+
+msgid "Theme:"
+msgstr "主题："
+
+msgid "System"
+msgstr "跟随系统"
+
+msgid "Light"
+msgstr "浅色"
+
+msgid "Dark"
+msgstr "深色"
+
+msgid "Account"
+msgstr "账户"
+
+msgid "No lab role assigned"
+msgstr "未分配实验室角色"
+
+msgid ""
+"Shared demonstration account: its password and two-factor settings cannot be "
+"changed."
+msgstr "共享演示账户：无法更改其密码和双重验证设置。"
+
+msgid "Email addresses"
+msgstr "电子邮件地址"
+
+msgid "Two-factor authentication"
+msgstr "双重验证"
+
+msgid "Single sign-on"
+msgstr "单点登录"
+
+msgid "Where you are signed in"
+msgstr "登录位置"
+
+msgid "Assistant connections"
+msgstr "助手连接"
+
+msgid "Sign-in history"
+msgstr "登录历史"
+
+msgid "Sign out"
+msgstr "退出登录"
+
+#, python-format
+msgid "What's new: %(count)s new change"
+msgid_plural "What's new: %(count)s new changes"
+msgstr[0] "新增内容：%(count)s 项新更改"
+
+msgid "What's new"
+msgstr "新增功能"
+
+msgid "Skip to main content"
+msgstr "跳到主要内容"
+
+msgid "Menu"
+msgstr "菜单"
+
+msgid "Primary"
+msgstr "主导航"
+
+msgid "Close navigation"
+msgstr "关闭导航"
+
+msgid "Expand menu"
+msgstr "展开菜单"
+
+msgid "Collapse menu"
+msgstr "折叠菜单"
+
+msgid "Quick actions"
+msgstr "快捷操作"
+
+msgid "Find"
+msgstr "查找"
+
+msgid "Accounts are issued by the laboratory."
+msgstr "账户由实验室分配。"
+
+msgid "Portal"
+msgstr "门户"

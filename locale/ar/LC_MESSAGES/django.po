@@ -1,0 +1,497 @@
+# Translations of OpenBGA Veterinary LIMS. Distributed under the project's licence.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: OpenBGA Veterinary LIMS\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
+"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Authenticator or recovery code"
+msgstr "رمز المصادقة أو رمز الاسترداد"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid ""
+"Menus and the parts of the application translated so far are shown in this "
+"language. Text not yet translated stays in English."
+msgstr "تُعرض القوائم وأجزاء التطبيق المترجمة حتى الآن بهذه اللغة. يبقى النص غير المترجم بالإنجليزية."
+
+msgid "Choose one of the listed languages."
+msgstr "اختر إحدى اللغات المعروضة."
+
+msgid "The language could not be saved. Try again."
+msgstr "تعذّر حفظ اللغة. حاول مرة أخرى."
+
+msgid "Language saved."
+msgstr "تم حفظ اللغة."
+
+msgid "Dashboard"
+msgstr "لوحة المعلومات"
+
+msgid "Client organizations"
+msgstr "المؤسسات العميلة"
+
+msgid "Animals"
+msgstr "الحيوانات"
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid "Submission requests"
+msgstr "طلبات تقديم العينات"
+
+msgid "Accessions"
+msgstr "سجلات الاستقبال"
+
+msgid "Specimens"
+msgstr "العينات"
+
+msgid "Worklists"
+msgstr "قوائم العمل"
+
+msgid "Result entry"
+msgstr "إدخال النتائج"
+
+msgid "Runs"
+msgstr "دفعات التشغيل"
+
+msgid "Pathology cases"
+msgstr "حالات علم الأمراض"
+
+msgid "My snippets"
+msgstr "مقتطفاتي"
+
+msgid "Critical results without a call"
+msgstr "نتائج حرجة دون اتصال"
+
+msgid "Review results"
+msgstr "مراجعة النتائج"
+
+msgid "Notification records"
+msgstr "سجلات الإشعارات"
+
+msgid "Report deliveries"
+msgstr "تسليم التقارير"
+
+msgid "Holds"
+msgstr "الإيقافات"
+
+msgid "Send-outs"
+msgstr "الإحالات الخارجية"
+
+msgid "Find by identifier"
+msgstr "بحث بالمعرّف"
+
+msgid "Scan a specimen"
+msgstr "مسح عينة ضوئيًا"
+
+msgid "Turnaround"
+msgstr "زمن الإنجاز"
+
+msgid "Specimen retention"
+msgstr "الاحتفاظ بالعينات"
+
+msgid "Charges"
+msgstr "الرسوم"
+
+msgid "Invoices"
+msgstr "الفواتير"
+
+msgid "Price lists"
+msgstr "قوائم الأسعار"
+
+msgid "Species"
+msgstr "الأنواع"
+
+msgid "Sections"
+msgstr "الأقسام"
+
+msgid "Specimen types"
+msgstr "أنواع العينات"
+
+msgid "Units"
+msgstr "الوحدات"
+
+msgid "Result file mappings"
+msgstr "ربط ملفات النتائج"
+
+msgid "Tests"
+msgstr "الفحوصات"
+
+msgid "Method register"
+msgstr "سجل الطرائق"
+
+msgid "Panels"
+msgstr "اللوحات"
+
+msgid "Choice lists"
+msgstr "قوائم الخيارات"
+
+msgid "Code maps"
+msgstr "خرائط الرموز"
+
+msgid "Reference intervals"
+msgstr "المجالات المرجعية"
+
+msgid "Breakpoints"
+msgstr "نقاط القطع"
+
+msgid "Reportable conditions"
+msgstr "الحالات الواجب الإبلاغ عنها"
+
+msgid "Rejection reasons"
+msgstr "أسباب الرفض"
+
+msgid "Referral laboratories"
+msgstr "مختبرات الإحالة"
+
+msgid "External systems"
+msgstr "الأنظمة الخارجية"
+
+msgid "Catalog CSV files"
+msgstr "ملفات CSV للفهرس"
+
+msgid "Laboratory profile"
+msgstr "ملف المختبر"
+
+msgid "Assistant access"
+msgstr "وصول المساعد"
+
+msgid "Security settings"
+msgstr "إعدادات الأمان"
+
+msgid "Record retention"
+msgstr "الاحتفاظ بالسجلات"
+
+msgid "Staff authorizations"
+msgstr "صلاحيات الموظفين"
+
+msgid "Label size"
+msgstr "حجم الملصق"
+
+msgid "Export outbox"
+msgstr "صندوق الصادر للتصدير"
+
+msgid "Scheduled jobs"
+msgstr "المهام المجدولة"
+
+msgid "Announcements"
+msgstr "الإعلانات"
+
+msgid "Accounts & roles"
+msgstr "الحسابات والأدوار"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Requests"
+msgstr "الطلبات"
+
+msgid "Reports"
+msgstr "التقارير"
+
+msgid "Preferences"
+msgstr "التفضيلات"
+
+msgid "Clients"
+msgstr "العملاء"
+
+msgid "Accessioning"
+msgstr "الاستقبال المخبري"
+
+msgid "Reference data"
+msgstr "البيانات المرجعية"
+
+msgid "Setup"
+msgstr "الإعداد"
+
+msgid "Retention classes"
+msgstr "فئات الاحتفاظ"
+
+msgid "Dispatches"
+msgstr "الإرساليات"
+
+msgid "Targets"
+msgstr "الأهداف"
+
+msgid "Hold register"
+msgstr "سجل الإيقافات"
+
+msgid "Affected reports"
+msgstr "التقارير المتأثرة"
+
+msgid "Sign In"
+msgstr "تسجيل الدخول"
+
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+msgid "Use the account your laboratory issued to you."
+msgstr "استخدم الحساب الذي أصدره لك المختبر."
+
+msgid "Remember me"
+msgstr "تذكّرني"
+
+msgid "Forgot your password?"
+msgstr "هل نسيت كلمة المرور؟"
+
+msgid "or"
+msgstr "أو"
+
+msgid "Sign in with a passkey"
+msgstr "تسجيل الدخول باستخدام مفتاح المرور"
+
+msgid "Email me a sign-in code"
+msgstr "أرسل لي رمز تسجيل الدخول بالبريد الإلكتروني"
+
+msgid "Reset password"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid ""
+"Forgotten your password? Enter your email address below, and we'll send you "
+"an email allowing you to reset it."
+msgstr "هل نسيت كلمة المرور؟ أدخل عنوان بريدك الإلكتروني أدناه وسنرسل إليك رسالة تتيح لك إعادة تعيينها."
+
+msgid "Reset my password"
+msgstr "إعادة تعيين كلمة مروري"
+
+msgid "Please contact us if you have any trouble resetting your password."
+msgstr "يُرجى التواصل معنا إذا واجهت أي مشكلة في إعادة تعيين كلمة المرور."
+
+msgid "Sign in with an emailed code"
+msgstr "تسجيل الدخول برمز مرسل بالبريد الإلكتروني"
+
+msgid ""
+"Enter the email address on your laboratory account. We will send a one-time "
+"code to type into this window; it expires in 5 minutes."
+msgstr "أدخل عنوان البريد الإلكتروني المرتبط بحساب مختبرك. سنرسل رمزًا لمرة واحدة لإدخاله في هذه النافذة، وتنتهي صلاحيته خلال 5 دقائق."
+
+msgid "Send code"
+msgstr "إرسال الرمز"
+
+msgid "Sign in with a password instead"
+msgstr "تسجيل الدخول بكلمة المرور بدلًا من ذلك"
+
+msgid ""
+"Email recovery is unavailable because this laboratory has turned off "
+"outgoing email. Contact your laboratory administrator to reset your password."
+msgstr "الاسترداد عبر البريد الإلكتروني غير متاح لأن هذا المختبر أوقف البريد الإلكتروني الصادر. تواصل مع مسؤول المختبر لإعادة تعيين كلمة المرور."
+
+msgid "Back to sign in"
+msgstr "العودة إلى تسجيل الدخول"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "يُرجى تصحيح الأخطاء أدناه."
+msgstr[1] "يُرجى تصحيح الخطأ أدناه."
+msgstr[2] "يُرجى تصحيح الخطأين أدناه."
+msgstr[3] "يُرجى تصحيح الأخطاء أدناه."
+msgstr[4] "يُرجى تصحيح الأخطاء أدناه."
+msgstr[5] "يُرجى تصحيح الأخطاء أدناه."
+
+#, python-format
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "أدخل كلمة مرور جديدة للمستخدم <strong>%(username)s</strong>."
+
+msgid ""
+"This action will <strong>enable</strong> password-based authentication for "
+"this user."
+msgstr "سيؤدي هذا الإجراء إلى <strong>تفعيل</strong> المصادقة بكلمة المرور لهذا المستخدم."
+
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Disable password-based authentication"
+msgstr "تعطيل المصادقة بكلمة المرور"
+
+msgid "Enable password-based authentication"
+msgstr "تفعيل المصادقة بكلمة المرور"
+
+msgid "Error:"
+msgstr "خطأ:"
+
+#, python-format
+msgid ""
+"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
+"All of the following related items will be deleted:"
+msgstr "هل تريد بالتأكيد حذف %(object_name)s «%(escaped_object)s»؟ سيتم حذف جميع العناصر المرتبطة التالية:"
+
+msgid "Objects"
+msgstr "الكائنات"
+
+msgid "Yes, I’m sure"
+msgstr "نعم، أنا متأكد"
+
+msgid "No, take me back"
+msgstr "لا، أعدني"
+
+msgid ""
+"Choose the language of your own menus and pages. Other people keep theirs."
+msgstr "اختر لغة قوائمك وصفحاتك. يحتفظ الآخرون بلغاتهم."
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Help"
+msgstr "مساعدة"
+
+msgid "Page documentation"
+msgstr "وثائق الصفحة"
+
+msgid "Documentation panel width"
+msgstr "عرض لوحة الوثائق"
+
+#, python-format
+msgid "%(width)s pixels"
+msgstr "%(width)s بكسل"
+
+msgid "Close documentation"
+msgstr "إغلاق الوثائق"
+
+msgid ""
+"Use Left and Right arrows to resize. Shift changes the width faster. Home "
+"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgstr "استخدم السهمين الأيسر والأيمن لتغيير العرض. يغيّر Shift العرض بسرعة أكبر. يضبط Home أصغر عرض، ويضبط End أكبر عرض. يغلق Escape الوثائق."
+
+msgid "Find a client organization"
+msgstr "البحث عن مؤسسة عميلة"
+
+msgid "Find client"
+msgstr "بحث عن عميل"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Check the highlighted field below."
+msgid_plural "Check the highlighted fields below."
+msgstr[0] "تحقق من الحقول المميزة أدناه."
+msgstr[1] "تحقق من الحقل المميز أدناه."
+msgstr[2] "تحقق من الحقلين المميزين أدناه."
+msgstr[3] "تحقق من الحقول المميزة أدناه."
+msgstr[4] "تحقق من الحقول المميزة أدناه."
+msgstr[5] "تحقق من الحقول المميزة أدناه."
+
+msgid "Check the rows below."
+msgstr "تحقق من الصفوف أدناه."
+
+msgid "Type the passwords again."
+msgstr "أعد كتابة كلمتي المرور."
+
+msgid "Your entries were kept, except the passwords: type them again."
+msgstr "تم الاحتفاظ بإدخالاتك باستثناء كلمات المرور: أعد كتابتها."
+
+msgid "Your entries were kept."
+msgstr "تم الاحتفاظ بإدخالاتك."
+
+msgid "Planned"
+msgstr "مخطط له"
+
+msgid ""
+"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
+"class=\"visually-hidden\">with an asterisk</span> are required."
+msgstr "الحقول المميّزة <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">بعلامة نجمة</span> مطلوبة."
+
+msgid "Times are laboratory local time."
+msgstr "الأوقات بالتوقيت المحلي للمختبر."
+
+msgid "Source code"
+msgstr "الشيفرة المصدرية"
+
+msgid "Theme"
+msgstr "المظهر"
+
+msgid "Theme:"
+msgstr "المظهر:"
+
+msgid "System"
+msgstr "النظام"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgid "No lab role assigned"
+msgstr "لم يُعيَّن دور في المختبر"
+
+msgid ""
+"Shared demonstration account: its password and two-factor settings cannot be "
+"changed."
+msgstr "حساب تجريبي مشترك: لا يمكن تغيير كلمة المرور وإعدادات التحقق بخطوتين الخاصة به."
+
+msgid "Email addresses"
+msgstr "عناوين البريد الإلكتروني"
+
+msgid "Two-factor authentication"
+msgstr "المصادقة الثنائية"
+
+msgid "Single sign-on"
+msgstr "تسجيل الدخول الأحادي"
+
+msgid "Where you are signed in"
+msgstr "أماكن تسجيل دخولك"
+
+msgid "Assistant connections"
+msgstr "اتصالات المساعد"
+
+msgid "Sign-in history"
+msgstr "سجل تسجيل الدخول"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#, python-format
+msgid "What's new: %(count)s new change"
+msgid_plural "What's new: %(count)s new changes"
+msgstr[0] "الجديد: لا تغييرات جديدة (%(count)s)"
+msgstr[1] "الجديد: تغيير جديد (%(count)s)"
+msgstr[2] "الجديد: تغييران جديدان (%(count)s)"
+msgstr[3] "الجديد: %(count)s تغييرات جديدة"
+msgstr[4] "الجديد: %(count)s تغييرًا جديدًا"
+msgstr[5] "الجديد: %(count)s تغيير جديد"
+
+msgid "What's new"
+msgstr "الجديد"
+
+msgid "Skip to main content"
+msgstr "انتقل إلى المحتوى الرئيسي"
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "Primary"
+msgstr "الأساسية"
+
+msgid "Close navigation"
+msgstr "إغلاق التنقل"
+
+msgid "Expand menu"
+msgstr "توسيع القائمة"
+
+msgid "Collapse menu"
+msgstr "طي القائمة"
+
+msgid "Quick actions"
+msgstr "إجراءات سريعة"
+
+msgid "Find"
+msgstr "بحث"
+
+msgid "Accounts are issued by the laboratory."
+msgstr "يُصدر المختبر الحسابات."
+
+msgid "Portal"
+msgstr "البوابة"

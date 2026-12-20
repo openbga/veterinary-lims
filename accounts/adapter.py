@@ -1,5 +1,6 @@
 from allauth.account.adapter import DefaultAccountAdapter
 from django.core.exceptions import ValidationError
+from django.utils import translation
 from django.views.decorators.debug import sensitive_variables
 
 
@@ -163,6 +164,12 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
         if message_template == "account/messages/logged_in.txt" and getattr(
             request, "vr_sign_in_refused", False
         ):
+            return
+        # The sign-out notice shows on the sign-in page, which is in English for everyone
+        # (core.language): it is written in English too, not in the language being left.
+        if message_template == "account/messages/logged_out.txt":
+            with translation.override("en"):
+                super().add_message(request, level, message_template, *args, **kwargs)
             return
         super().add_message(request, level, message_template, *args, **kwargs)
 

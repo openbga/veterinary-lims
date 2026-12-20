@@ -10,6 +10,7 @@ from accounts import compromised, enrolment, session_views, single_sign_on_views
 from core import (
     announcement_views,
     lab_profile_views,
+    language_views,
     lookups,
     preferences,
     security_settings_views,
@@ -50,6 +51,7 @@ urlpatterns = [
     path("account/new-password/", compromised.new_password_page, name="account-new-password"),
     path("account/sessions/", session_views.sessions_page, name="account-sessions"),
     path("account/sign-ins/", session_views.sign_in_history_page, name="account-sign-ins"),
+    path("account/language/", language_views.language_page, name="account-language"),
     # Single sign-on (accounts.single_sign_on): routes matched only while it is configured.
     single_sign_on_views.configured_path(
         "account/single-sign-on/",
