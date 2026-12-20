@@ -31,6 +31,12 @@ def main_part(body):
     return start.group(0), body[start.start() : body.index("</main>")]
 
 
+def pill(body, word):
+    """Whether a status label reads `word` (includes/status.html), not merely the word anywhere."""
+    label = r'<span class="vr-status vr-status-plain" data-tone="\w+"[^>]*>\s*<svg.*?</svg>\s*'
+    return re.search(label + re.escape(word) + "</span>", body, re.S) is not None
+
+
 def test_the_reports_list_is_in_the_persons_language_with_records_as_entered(
     client, make_user, clinic, accession, reviewed_order, releaser
 ):
@@ -59,7 +65,9 @@ def test_the_reports_list_is_in_the_persons_language_with_records_as_entered(
     ):
         assert translated("fr", text) in body, text
         assert f">{text}<" not in body and f'"{text}"' not in body, text
-    assert translated("fr", "Preliminary", "accession status") in body
+    # The row's status is the portal's name for it, in French.
+    accession.refresh_from_db()
+    assert pill(body, translated("fr", accession.get_status_display(), "accession status"))
     # The list's noun is the frame's: the footer reads in French throughout.
     assert "sur <strong>1</strong> enregistrements" in body
     # The column names the script shows in Columns and the phone's sort summary are French.
@@ -112,12 +120,11 @@ def test_one_accession_is_in_the_persons_language(
     assert 'lang="ar"' in tag
     for text in ("Submission", "Accession number", "Report versions", "Animals and groups"):
         assert translated("ar", text) in body, text
-    for text, context in (
-        ("Preliminary", "report kind"),
-        ("Current", "report version"),
-        ("Preliminary", "accession status"),
-    ):
-        assert translated("ar", text, context) in body, text
+    accession.refresh_from_db()
+    kind = version.get_kind_display()
+    assert f"<td>{translated('ar', kind, 'report kind')}</td>" in body
+    assert pill(body, translated("ar", "Current", "report version"))
+    assert pill(body, translated("ar", accession.get_status_display(), "accession status"))
     opened = translated("ar", 'Open report <span class="vr-id">%(code)s</span>')
     assert opened % {"code": version.code} in body
     crumbs = re.search(

@@ -639,7 +639,7 @@ msgid "Report"
 msgstr "التقرير"
 
 msgid "Released"
-msgstr "تاريخ الإصدار"
+msgstr "صدر في"
 
 msgid "Downloads"
 msgstr "التنزيلات"

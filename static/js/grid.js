@@ -249,7 +249,7 @@
           var button = window.vrUi.button("", "secondary", true);
           button.setAttribute("data-vr-col-move", spec[0]);
           button.setAttribute("data-vr-col-id", id);
-          button.setAttribute("aria-label", words(spec[0], "Move {column} " + spec[0]).replace("{column}", col.label));
+          button.setAttribute("aria-label", words(spec[0], "Move {column} " + spec[0]).replace("{column}", function () { return col.label; }));
           button.disabled = spec[2];
           button.innerHTML = window.vrUi.icon(spec[1]);
           item.append(button);
@@ -287,9 +287,9 @@
     save(grid);
     renderDialog(grid, { id: id, direction: direction });
     announce(words("moved", "{column} moved to position {position} of {count}.")
-      .replace("{column}", byId(grid, id).label)
-      .replace("{position}", to + 1)
-      .replace("{count}", movable.length));
+      .replace("{column}", function () { return byId(grid, id).label; })
+      .replace("{position}", function () { return String(to + 1); })
+      .replace("{count}", function () { return String(movable.length); }));
   }
 
   document.addEventListener("click", function (event) {
@@ -343,7 +343,7 @@
       dialogGrid.dt.column(id + ":name").visible(toggle.checked);
       save(dialogGrid);
       announce(words(toggle.checked ? "shown" : "hidden", toggle.checked ? "{column} shown." : "{column} hidden.")
-        .replace("{column}", byId(dialogGrid, id).label));
+        .replace("{column}", function () { return byId(dialogGrid, id).label; }));
     }
   });
 

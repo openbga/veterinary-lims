@@ -101,7 +101,7 @@ msgstr "Descargada"
 
 #, python-format
 msgid "Credit note for <span class=\"vr-id\">%(code)s</span>"
-msgstr "Nota de crédito de <span class=\"vr-id\">%(code)s</span>"
+msgstr "Nota de crédito sobre <span class=\"vr-id\">%(code)s</span>"
 
 #, python-format
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"

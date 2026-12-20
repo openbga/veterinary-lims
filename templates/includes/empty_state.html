@@ -4,7 +4,8 @@ Replaces a table or panel body when there is nothing to show. Parameters:
   title, body   one short heading, one or two sentences of guidance
   action_url, action_label   next step (e.g. create the first record)
   clear_url     for no-results: URL without filters; renders "Clear filters"
-  lang          optional language code of a state in the frame's words inside English content
+  title_lang, body_lang  optional language code of the title or body when it is in the frame's
+                words inside English content (includes/list_results.html's defaults)
   invalid       for no-results: truthy when a filter is invalid (filter_form.errors); the state is
                 then shown as the error state, because the lists force an empty result for an
                 invalid filter and "nothing matches" would be misleading. When not given, the
@@ -19,9 +20,9 @@ Its own words (the error state, Clear filters) are in the person's language (cor
   {% if clear_url %}<div class="vr-empty-actions"><a class="btn btn-outline-secondary btn-sm" href="{{ clear_url }}"{% frame_lang %}>{% translate "Clear filters" %}</a></div>{% endif %}
 </div>
 {% else %}
-<div class="vr-empty" data-kind="{{ kind|default:'empty' }}"{% if kind == 'error' %} role="alert"{% endif %}{% if lang %} lang="{{ lang }}"{% endif %}>
-  <p class="vr-empty-title">{{ title }}</p>
-  {% if body %}<p class="vr-empty-body">{{ body }}</p>{% endif %}
+<div class="vr-empty" data-kind="{{ kind|default:'empty' }}"{% if kind == 'error' %} role="alert"{% endif %}>
+  <p class="vr-empty-title"{% if title_lang %} lang="{{ title_lang }}"{% endif %}>{{ title }}</p>
+  {% if body %}<p class="vr-empty-body"{% if body_lang %} lang="{{ body_lang }}"{% endif %}>{{ body }}</p>{% endif %}
   {% if action_url or clear_url %}
   <div class="vr-empty-actions">
     {% if clear_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ clear_url }}"{% frame_lang %}>{% translate "Clear filters" %}</a>{% endif %}

@@ -653,10 +653,15 @@ def test_a_lists_shared_parts_are_translated_inside_an_english_page(client, staf
     assert f'<p class="vr-count" lang="ar">\n    {showing}' in body
     assert f'aria-label="{translated("ar", "Active filters")}"' in body
     assert f'<span class="vr-muted">{translated("ar", "Search")}:</span> Example' in body
-    # The page's own empty states stay English; it gives them all.
+    # The page's own empty-state title stays English.
     nothing = main_part(client.get(url, {"q": "no-such-organization"}).content.decode())
     assert "No organizations match these filters" in nothing
-    assert '<div class="vr-empty" data-kind="no-results">' in nothing
+    assert '<p class="vr-empty-title">No organizations match these filters</p>' in nothing
+    # Its body is the frame's default, so it says it is in the person's language.
+    spelling = translated("ar", "Check the spelling or clear the filters.")
+    assert f'<p class="vr-empty-body" lang="ar">{spelling}</p>' in nothing
+    # So do the filter sheet's title and its Close button, and the pager's own words.
+    assert re.search(r'class="offcanvas-title vr-sheet-title" id="[^"]+" lang="ar">', body)
 
 
 def test_a_list_noun_the_frame_has_is_translated_and_its_pager_named():
@@ -670,8 +675,10 @@ def test_a_list_noun_the_frame_has_is_translated_and_its_pager_named():
     noun = translated("fr", "accessions", "list noun")
     assert f"<strong>30</strong> {noun}" in french and 'lang="en"' not in french
     pages = translated("fr", "%(noun)s pages") % {"noun": noun}
-    assert f'aria-label="{pages[:1].upper()}{pages[1:]}"' in french
+    assert f'aria-label="{pages[:1].upper()}{pages[1:]}" lang="fr"' in french
+    assert f'aria-label="{translated("fr", "Next page")}" lang="fr"' in french
     page_of = translated("fr", "Page %(number)s of %(count)s") % {"number": 2, "count": 3}
     assert page_of in french
     english = pager.render(Context({"page": page}))
-    assert 'aria-label="Accessions pages"' in english and "Page 2 of 3" in english
+    assert 'aria-label="Accessions pages">' in english and "Page 2 of 3" in english
+    assert 'aria-label="Next page">' in english

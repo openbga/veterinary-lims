@@ -202,11 +202,11 @@ def list_results_values(values, body, slots, has_body):
         "has_rows": has_rows,
         "paginated": paginator is not None and values["paginate"] is not False,
         "noun_shown": list_noun(values["noun"]),
-        # A state in the frame's own words says it is in the person's language.
-        "error_lang": None if values["error_body"] else frame_code(),
-        "no_results_lang": None
-        if values["no_results_title"] or values["no_results_body"]
-        else frame_code(),
+        # Each line of a state in the frame's own words says it is in the person's language.
+        "error_title_lang": frame_code(),
+        "error_body_lang": None if values["error_body"] else frame_code(),
+        "no_results_title_lang": None if values["no_results_title"] else frame_code(),
+        "no_results_body_lang": None if values["no_results_body"] else frame_code(),
     }
 
 
@@ -217,7 +217,11 @@ def pagination_values(values, body, slots, has_body):
         pages = gettext("%(noun)s pages") % {"noun": shown}
     else:  # the page's own noun, as English names its pages
         pages = f"{noun[:1].upper()}{noun[1:]} pages"
-    return {"noun_shown": shown, "pages_label": pages[:1].upper() + pages[1:]}
+    return {
+        "noun_shown": shown,
+        "pages_label": pages[:1].upper() + pages[1:],
+        "pages_lang": frame_code() if noun in LIST_NOUNS else None,
+    }
 
 
 def notice_values(values, body, slots, has_body):
@@ -366,7 +370,8 @@ COMPONENTS = {
         I + "record_layout.html", ("aside_label", "stacked_lead"), body="block"
     ),
     "sheet": Component(
-        I + "sheet.html", ("id", "title", "below", "class"), body="block", derive=sheet_values
+        I + "sheet.html", ("id", "title", "below", "class", "lang"), body="block",
+        derive=sheet_values,
     ),
     "fact": Component(
         I + "fact.html", ("label", "value", "empty", "class", "wide"), body="unless:value",
@@ -395,7 +400,8 @@ COMPONENTS = {
     ),
     "empty_state": Component(
         I + "empty_state.html",
-        ("kind", "title", "body", "action_url", "action_label", "clear_url", "invalid", "lang"),
+        ("kind", "title", "body", "action_url", "action_label", "clear_url", "invalid",
+         "title_lang", "body_lang"),
         reads=("filter_form",),
     ),
     "filter_chips": Component(I + "filter_chips.html", ("chips",)),

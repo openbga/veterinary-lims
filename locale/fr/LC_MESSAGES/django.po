@@ -953,15 +953,15 @@ msgstr "Descendre %(column)s"
 
 #, python-format
 msgid "%(column)s moved to position %(position)s of %(count)s."
-msgstr "%(column)s déplacée en position %(position)s sur %(count)s."
+msgstr "Colonne %(column)s déplacée en position %(position)s sur %(count)s."
 
 #, python-format
 msgid "%(column)s shown."
-msgstr "%(column)s affichée."
+msgstr "Colonne %(column)s affichée."
 
 #, python-format
 msgid "%(column)s hidden."
-msgstr "%(column)s masquée."
+msgstr "Colonne %(column)s masquée."
 
 msgid "Columns reset to the default layout."
 msgstr "Colonnes rétablies selon la disposition par défaut."

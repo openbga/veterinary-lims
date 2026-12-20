@@ -353,11 +353,11 @@
         note.className = "visually-hidden";
         // The words are the page's language (includes/grid_toolbar.html's data-vr-label-*).
         var directionWords = words(filter, direction, direction);
-        note.textContent = ", " + words(filter, "sorted", "sorted {direction}").replace("{direction}", directionWords);
+        note.textContent = ", " + words(filter, "sorted", "sorted {direction}").replace("{direction}", function () { return directionWords; });
         link.append(note);
         if (state) {
           var label = (th.getAttribute("data-vr-col-label") || link.textContent).replace(/\s+/g, " ").trim();
-          state.append(document.createTextNode(" \u00b7 " + words(filter, "sorted-by", "Sorted by {column}").replace("{column}", label) + " "));
+          state.append(document.createTextNode(" \u00b7 " + words(filter, "sorted-by", "Sorted by {column}").replace("{column}", function () { return label; }) + " "));
           state.insertAdjacentHTML("beforeend", window.vrUi.icon(direction === "ascending" ? "arrow-up" : "arrow-down"));
           var spoken = document.createElement("span");
           spoken.className = "visually-hidden";

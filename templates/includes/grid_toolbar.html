@@ -47,7 +47,7 @@ Usage:
     <button class="btn btn-outline-secondary vr-filter-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#{{ sheet_id }}" aria-controls="{{ sheet_id }}" aria-expanded="false" aria-describedby="{{ sheet_id }}-summary"{% frame_lang %}>{% icon name="funnel" %}{% translate "Filter and sort" %}{% if filter_count %}<span class="vr-filter-count">{{ filter_count }}<span class="visually-hidden"> {% translate "active" context "filters" %}</span></span>{% endif %}</button>
     <p class="vr-filter-summary" id="{{ sheet_id }}-summary"><span data-vr-filter-state{% if not filter_count %}{% frame_lang %}{% endif %}>{{ filter_summary }}</span><span data-vr-sort-state></span></p>
   </div>
-  {% translate "Filter and sort" as sheet_title %}{% sheet id=sheet_id title=sheet_title below="sm" class="vr-grid-sheet" %}
+  {% translate "Filter and sort" as sheet_title %}{% frame_language as sheet_lang %}{% sheet id=sheet_id title=sheet_title below="sm" class="vr-grid-sheet" lang=sheet_lang|default:"" %}
 <form class="vr-grid-toolbar" method="get" action="{{ request.path }}" role="search" aria-label="{{ label }}" novalidate>
   {% if not no_search %}{% grid_search value=q id=search_id name="q" placeholder=placeholder errors=errors.q %}{% endif %}
   {% for field in inline %}{{ field.as_field_group }}{% endfor %}

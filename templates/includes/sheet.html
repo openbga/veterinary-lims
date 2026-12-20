@@ -7,6 +7,8 @@ Escape to close, and focus returning to the opening button come from Bootstrap. 
 Parameters:
   id      the sheet's id (required, unique on the page); the opening control names it
   title   the sheet's title and accessible name (required), e.g. "Filter and sort"
+  lang    optional language code of a title in the frame's words (the list toolbar's): the title
+          and its Close button say so, and Close is then translated too
   below   "sm" for a responsive sheet: below 576px (phones) it is the bottom sheet, from 576px up
           it is not a sheet at all but plain inline content in place (no header, no scrim), so the
           page keeps its desktop layout. The list toolbar uses it (includes/grid_toolbar.html).
@@ -33,8 +35,8 @@ Usage:
 {% endcomment %}
 <div class="vr-sheet {% if below %}offcanvas-{{ below }}{% else %}offcanvas{% endif %} offcanvas-bottom{% if class %} {{ class }}{% endif %}" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title">
   <div class="offcanvas-header vr-sheet-header">
-    <h2 class="offcanvas-title vr-sheet-title" id="{{ id }}-title">{{ title }}</h2>
-    <button type="button" class="btn btn-outline-secondary vr-btn-icon" data-bs-dismiss="offcanvas" data-bs-target="#{{ id }}" aria-label="{% blocktranslate trimmed with title=title %}Close {{ title }}{% endblocktranslate %}">{% icon name="x-lg" %}</button>
+    <h2 class="offcanvas-title vr-sheet-title" id="{{ id }}-title"{% if lang %} lang="{{ lang }}"{% endif %}>{{ title }}</h2>
+    <button type="button" class="btn btn-outline-secondary vr-btn-icon" data-bs-dismiss="offcanvas" data-bs-target="#{{ id }}" aria-label="{% if lang %}{% blocktranslate trimmed with title=title %}Close {{ title }}{% endblocktranslate %}{% else %}Close {{ title }}{% endif %}"{% if lang %} lang="{{ lang }}"{% endif %}>{% icon name="x-lg" %}</button>
   </div>
   <div class="offcanvas-body vr-sheet-body">{{ body }}</div>
   {% if slots.footer %}<div class="vr-sheet-footer">{{ slots.footer }}</div>{% endif %}
