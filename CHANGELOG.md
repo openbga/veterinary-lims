@@ -1302,6 +1302,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Across the application, a notice's own label (such as **Done** or **Warning**) and its **Dismiss**
   button now follow the language as well, and so does the message on the first page after signing in.
 
+- **Added:** The client portal's Reports and Invoices in your language (2026-12-20, Client portal)
+
+  A portal account that has chosen a language under **Language** now sees **Reports**, each
+  submission's page with its report versions, and **Invoices** in that language: headings, columns,
+  statuses, filters and their choices, and the messages shown when nothing matches. Accession and
+  document numbers, client references, animals, sites and amounts stay as the laboratory entered them,
+  and the page help stays in English. The Requests pages are still in English.
+
+  Across the application, the shared parts of every list now follow the language too: search, filters
+  and their chips, **Filter and sort** on a phone, the row count, rows per page, the page buttons and
+  the **Columns** dialog. A list's own headings and the words of its staff pages stay in English.
+
 - **Added:** Choose the language of your own interface (2026-12-19, Accounts)
 
   **Language** in the account menu sets the language of your own menus and pages: English,

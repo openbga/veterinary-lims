@@ -1,19 +1,21 @@
-{% load ui interface_language %}{% comment %}Shared Columns dialog; static/js/grid.js fills the list for the list whose Columns button opened it.{% endcomment %}
-<div class="modal fade" id="vr-columns-dialog"{% content_lang %} tabindex="-1" aria-labelledby="vr-columns-title" aria-describedby="vr-columns-help" aria-hidden="true">
+{% load i18n ui %}{% comment %}Shared Columns dialog; static/js/grid.js fills the list for the list whose Columns button opened it.
+Its own words are in the person's language (core.language), the script's among them (data-vr-label-*);
+each column's name is the table's, in the table's language.{% endcomment %}
+<div class="modal fade" id="vr-columns-dialog" tabindex="-1" aria-labelledby="vr-columns-title" aria-describedby="vr-columns-help" aria-hidden="true" data-vr-label-title="{% translate 'Columns' %}" data-vr-label-always-shown="{% translate 'Always shown' %}" data-vr-label-up="{% blocktranslate with column='{column}' %}Move {{ column }} up{% endblocktranslate %}" data-vr-label-down="{% blocktranslate with column='{column}' %}Move {{ column }} down{% endblocktranslate %}" data-vr-label-moved="{% blocktranslate with column='{column}' position='{position}' count='{count}' %}{{ column }} moved to position {{ position }} of {{ count }}.{% endblocktranslate %}" data-vr-label-shown="{% blocktranslate with column='{column}' %}{{ column }} shown.{% endblocktranslate %}" data-vr-label-hidden="{% blocktranslate with column='{column}' %}{{ column }} hidden.{% endblocktranslate %}" data-vr-label-reset="{% translate 'Columns reset to the default layout.' %}">
   <div class="modal-dialog modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title" id="vr-columns-title">Columns</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h2 class="modal-title" id="vr-columns-title">{% translate "Columns" %}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
       </div>
       <div class="modal-body">
-        <p class="vr-form-note" id="vr-columns-help">Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers.</p>
-        <ul class="vr-columns-list" data-vr-columns-list aria-label="Columns"></ul>
+        <p class="vr-form-note" id="vr-columns-help">{% translate "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers." %}</p>
+        <ul class="vr-columns-list" data-vr-columns-list aria-label="{% translate 'Columns' %}"></ul>
         <p class="visually-hidden" role="status" data-vr-columns-status></p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary me-auto" data-vr-columns-reset>{% icon name="arrow-counterclockwise" %}Reset columns</button>
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Done</button>
+        <button type="button" class="btn btn-outline-secondary me-auto" data-vr-columns-reset>{% icon name="arrow-counterclockwise" %}{% translate "Reset columns" %}</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">{% translate "Done" context "close a dialog" %}</button>
       </div>
     </div>
   </div>

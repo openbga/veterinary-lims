@@ -4,6 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 05:21-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -12,6 +13,41 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "Kode autentikator atau kode pemulihan"
+
+msgctxt "billing document"
+msgid "Invoice"
+msgstr "Faktur"
+
+msgctxt "billing document"
+msgid "Credit note"
+msgstr "Nota kredit"
+
+msgid "Type"
+msgstr "Jenis"
+
+msgid "All types"
+msgstr "Semua jenis"
+
+msgid "Issued from"
+msgstr "Diterbitkan sejak"
+
+msgid "Issued through"
+msgstr "Diterbitkan sampai"
+
+msgid "Show"
+msgstr "Tampilkan"
+
+msgid "All documents"
+msgstr "Semua dokumen"
+
+msgid "New invoices"
+msgstr "Faktur baru"
+
+msgid "Invoices"
+msgstr "Faktur"
+
+msgid "Invoice or credit note number"
+msgstr "Nomor faktur atau nota kredit"
 
 msgid "Invoices and credit notes"
 msgstr "Faktur dan nota kredit"
@@ -25,6 +61,51 @@ msgstr "Tidak ada faktur baru"
 
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "Mencakup setiap faktur dan nota kredit yang belum diunduh oleh akun ini."
+
+msgid "Select a number to download the invoice or credit note issued to your organization."
+msgstr "Pilih nomor untuk mengunduh faktur atau nota kredit yang diterbitkan untuk organisasi Anda."
+
+msgid "Filter invoices"
+msgstr "Filter faktur"
+
+msgid "No matching documents"
+msgstr "Tidak ada dokumen yang cocok"
+
+msgid "No invoices yet"
+msgstr "Belum ada faktur"
+
+msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
+msgstr "Laboratorium akan mencantumkan faktur dan nota kredit di sini saat menerbitkannya untuk organisasi Anda."
+
+msgid "Number"
+msgstr "Nomor"
+
+msgid "This account"
+msgstr "Akun ini"
+
+msgid "Issued"
+msgstr "Diterbitkan"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Download PDF"
+msgstr "Unduh PDF"
+
+msgctxt "billing document"
+msgid "New"
+msgstr "Baru"
+
+msgid "Downloaded"
+msgstr "Sudah diunduh"
+
+#, python-format
+msgid "Credit note for <span class=\"vr-id\">%(code)s</span>"
+msgstr "Nota kredit untuk <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
+msgstr "Faktur untuk <span class=\"vr-id\">%(code)s</span>"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -139,6 +220,12 @@ msgstr "Laboratorium"
 msgid "Address"
 msgstr "Alamat"
 
+msgid "Search"
+msgstr "Cari"
+
+msgid "End date must be on or after the start date."
+msgstr "Tanggal akhir harus sama dengan atau setelah tanggal mulai."
+
 msgid "Language"
 msgstr "Bahasa"
 
@@ -222,9 +309,6 @@ msgstr "Penyimpanan spesimen"
 
 msgid "Charges"
 msgstr "Biaya"
-
-msgid "Invoices"
-msgstr "Faktur"
 
 msgid "Price lists"
 msgstr "Daftar harga"
@@ -373,6 +457,29 @@ msgctxt "notice tone"
 msgid "On hold"
 msgstr "Ditahan"
 
+msgctxt "list noun"
+msgid "records"
+msgstr "catatan"
+
+msgctxt "list noun"
+msgid "accessions"
+msgstr "aksesi"
+
+msgctxt "list noun"
+msgid "documents"
+msgstr "dokumen"
+
+#, python-format
+msgid "%(noun)s pages"
+msgstr "Halaman %(noun)s"
+
+msgid "No filters"
+msgstr "Tanpa filter"
+
+#, python-format
+msgid "Search: %(text)s"
+msgstr "Pencarian: %(text)s"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Muat ulang Preferensi dan periksa pilihan Anda sebelum menyimpan."
 
@@ -393,6 +500,54 @@ msgstr "Email laporan diaktifkan untuk akun ini."
 
 msgid "Report emails turned off for this account."
 msgstr "Email laporan dinonaktifkan untuk akun ini."
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "Diterima"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "Sedang diproses"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "Pendahuluan"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "Final"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "Diubah"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+msgid "All submissions"
+msgstr "Semua kiriman"
+
+msgid "New reports"
+msgstr "Laporan baru"
+
+msgid "At the laboratory"
+msgstr "Di laboratorium"
+
+msgid "At the laboratory, with a preliminary report"
+msgstr "Di laboratorium, dengan laporan pendahuluan"
+
+msgid "Any status"
+msgstr "Semua status"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
+msgstr "Laporan baru: laporan terkini, dirilis dalam 30 hari terakhir dan belum diunduh oleh akun ini. Di laboratorium tidak mencakup kiriman yang dibatalkan dan selesai."
+
+msgid "Number, client reference, animal or group"
+msgstr "Nomor, referensi klien, hewan, atau kelompok"
 
 msgid "Your work at the laboratory"
 msgstr "Pekerjaan Anda di laboratorium"
@@ -430,6 +585,151 @@ msgstr "Tidak ada di laboratorium"
 
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
 msgstr "Laporan baru: laporan terkini, dirilis dalam 30 hari terakhir dan belum diunduh oleh akun ini. Di laboratorium: tidak dibatalkan dan belum final."
+
+msgid "Shared with you"
+msgstr "Dibagikan kepada Anda"
+
+#, python-format
+msgid "Client reference %(reference)s"
+msgstr "Referensi klien %(reference)s"
+
+#, python-format
+msgid "Open report <span class=\"vr-id\">%(code)s</span>"
+msgstr "Buka laporan <span class=\"vr-id\">%(code)s</span>"
+
+msgid "A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions shared with you stay here as they were released."
+msgstr "Laporan pendahuluan berarti saat dirilis masih ada uji, keputusan spesimen, atau identifikasi yang tertunda, atau ringkasan kasus yang masih perlu ditandatangani. Laporan yang diubah menjelaskan apa yang berubah dan alasannya. Versi sebelumnya yang dibagikan kepada Anda tetap ada di sini seperti saat dirilis."
+
+msgid "No report released"
+msgstr "Tidak ada laporan yang dirilis"
+
+msgid "The laboratory cancelled this accession. No report is released for it."
+msgstr "Laboratorium membatalkan aksesi ini. Tidak ada laporan yang dirilis untuknya."
+
+msgid "No report released yet"
+msgstr "Belum ada laporan yang dirilis"
+
+msgid "The laboratory releases the report once tests are reviewed. It is listed here then."
+msgstr "Laboratorium merilis laporan setelah uji ditinjau. Laporan akan tercantum di sini saat itu."
+
+msgid "Report versions"
+msgstr "Versi laporan"
+
+msgid "Report"
+msgstr "Laporan"
+
+msgid "Released"
+msgstr "Dirilis"
+
+msgid "Downloads"
+msgstr "Unduhan"
+
+msgid "Amended (final)"
+msgstr "Diubah (final)"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "Final"
+
+msgid "Amended (preliminary)"
+msgstr "Diubah (pendahuluan)"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "Pendahuluan"
+
+msgctxt "report version"
+msgid "Current"
+msgstr "Terkini"
+
+msgctxt "report version"
+msgid "Replaced"
+msgstr "Diganti"
+
+#, python-format
+msgid "by <span class=\"vr-id vr-nowrap\">%(code)s</span>"
+msgstr "oleh <span class=\"vr-id vr-nowrap\">%(code)s</span>"
+
+#, python-format
+msgid "of %(code)s"
+msgstr "dari %(code)s"
+
+msgid "Actions"
+msgstr "Tindakan"
+
+msgid "Submission"
+msgstr "Kiriman"
+
+msgid "Accession number"
+msgstr "Nomor aksesi"
+
+msgid "Client reference"
+msgstr "Referensi klien"
+
+msgid "Submitting site"
+msgstr "Lokasi pengirim"
+
+msgid "Collected"
+msgstr "Dikumpulkan"
+
+msgctxt "column"
+msgid "Received"
+msgstr "Diterima"
+
+msgid "Animals and groups"
+msgstr "Hewan dan kelompok"
+
+msgid "Your organization’s submissions and any reports the laboratory shared with you."
+msgstr "Kiriman organisasi Anda dan laporan yang dibagikan laboratorium kepada Anda."
+
+msgid "No access"
+msgstr "Tidak ada akses"
+
+msgid "The laboratory has not given this account access to any work"
+msgstr "Laboratorium belum memberi akun ini akses ke pekerjaan apa pun"
+
+msgid "Ask the laboratory to give this account access to your organization's submissions."
+msgstr "Minta laboratorium memberi akun ini akses ke kiriman organisasi Anda."
+
+msgid "Filter reports"
+msgstr "Filter laporan"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan aksesi apa pun."
+
+msgid "No accessions match these filters"
+msgstr "Tidak ada aksesi yang cocok dengan filter ini"
+
+msgid "No submissions yet"
+msgstr "Belum ada kiriman"
+
+msgid "Your submissions and reports shared with you will appear here."
+msgstr "Kiriman Anda dan laporan yang dibagikan kepada Anda akan muncul di sini."
+
+msgid "Accessions and their reports"
+msgstr "Aksesi dan laporannya"
+
+msgid "amended final report, PDF"
+msgstr "laporan final yang diubah, PDF"
+
+msgid "amended preliminary report, PDF"
+msgstr "laporan pendahuluan yang diubah, PDF"
+
+msgid "final report, PDF"
+msgstr "laporan final, PDF"
+
+msgid "preliminary report, PDF"
+msgstr "laporan pendahuluan, PDF"
+
+msgctxt "report"
+msgid "Amended"
+msgstr "Diubah"
+
+msgid "No report released: cancelled"
+msgstr "Tidak ada laporan yang dirilis: dibatalkan"
+
+msgid "Not released yet"
+msgstr "Belum dirilis"
 
 msgid "Email is off"
 msgstr "Email nonaktif"
@@ -583,11 +883,30 @@ msgstr "Tutup dokumentasi"
 msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "Gunakan panah Kiri dan Kanan untuk mengubah ukuran. Shift mengubah lebar lebih cepat. Home menetapkan lebar minimum; End menetapkan lebar maksimum. Escape menutup dokumentasi."
 
+msgid "Breadcrumb"
+msgstr "Jejak navigasi"
+
 msgid "Find a client organization"
 msgstr "Cari organisasi klien"
 
 msgid "Find client"
 msgstr "Cari klien"
+
+msgid "These filters cannot be applied"
+msgstr "Filter ini tidak dapat diterapkan"
+
+msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
+msgstr "Perbaiki filter yang disorot di atas. Tidak ada hasil yang ditampilkan sampai semua filter valid."
+
+msgid "Clear filters"
+msgstr "Hapus filter"
+
+msgid "Active filters"
+msgstr "Filter aktif"
+
+#, python-format
+msgid "Remove filter %(label)s: %(value)s"
+msgstr "Hapus filter %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "Simpan perubahan"
@@ -611,17 +930,138 @@ msgstr "Isian Anda dipertahankan, kecuali kata sandi: ketik ulang kata sandi."
 msgid "Your entries were kept."
 msgstr "Isian Anda dipertahankan."
 
+msgid "Columns"
+msgstr "Kolom"
+
+msgid "Always shown"
+msgstr "Selalu ditampilkan"
+
+#, python-format
+msgid "Move %(column)s up"
+msgstr "Pindahkan %(column)s ke atas"
+
+#, python-format
+msgid "Move %(column)s down"
+msgstr "Pindahkan %(column)s ke bawah"
+
+#, python-format
+msgid "%(column)s moved to position %(position)s of %(count)s."
+msgstr "%(column)s dipindahkan ke posisi %(position)s dari %(count)s."
+
+#, python-format
+msgid "%(column)s shown."
+msgstr "%(column)s ditampilkan."
+
+#, python-format
+msgid "%(column)s hidden."
+msgstr "%(column)s disembunyikan."
+
+msgid "Columns reset to the default layout."
+msgstr "Kolom dikembalikan ke tata letak bawaan."
+
+msgid "Close"
+msgstr "Tutup"
+
+msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
+msgstr "Pilih kolom yang ditampilkan dan urutannya. Perubahan langsung berlaku dan disimpan untuk akun Anda, di workstation mana pun. Anda juga dapat menyeret judul kolom."
+
+msgid "Reset columns"
+msgstr "Atur ulang kolom"
+
+msgctxt "close a dialog"
+msgid "Done"
+msgstr "Selesai"
+
+#, python-format
+msgid "Sorted by %(column)s"
+msgstr "Diurutkan menurut %(column)s"
+
+msgid "ascending"
+msgstr "naik"
+
+msgid "descending"
+msgstr "turun"
+
+#, python-format
+msgid "sorted %(direction)s"
+msgstr "diurutkan %(direction)s"
+
+msgid "Filter and sort"
+msgstr "Filter dan urutkan"
+
+msgctxt "filters"
+msgid "active"
+msgstr "aktif"
+
+msgid "More filters"
+msgstr "Filter lainnya"
+
+msgid "Apply"
+msgstr "Terapkan"
+
+msgid "Clear all"
+msgstr "Hapus semua"
+
+msgid "Sort by"
+msgstr "Urutkan menurut"
+
+#, python-format
+msgid "No %(noun)s match these filters"
+msgstr "Tidak ada %(noun)s yang cocok dengan filter ini"
+
+msgid "Check the spelling or clear the filters."
+msgstr "Periksa ejaan atau hapus filter."
+
+msgctxt "actions menu"
+msgid "More"
+msgstr "Lainnya"
+
 msgid "Planned"
 msgstr "Direncanakan"
 
 msgid "Dismiss"
 msgstr "Tutup"
 
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s matching filters"
+msgstr "Menampilkan <strong>%(start)s–%(end)s</strong> dari <strong>%(total)s</strong> %(noun)s yang cocok dengan filter"
+
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s"
+msgstr "Menampilkan <strong>%(start)s–%(end)s</strong> dari <strong>%(total)s</strong> %(noun)s"
+
+msgid "Rows per page"
+msgstr "Baris per halaman"
+
+msgctxt "rows per page"
+msgid "Show"
+msgstr "Tampilkan"
+
+msgid "First page"
+msgstr "Halaman pertama"
+
+msgid "Previous page"
+msgstr "Halaman sebelumnya"
+
+#, python-format
+msgid "Page %(number)s of %(count)s"
+msgstr "Halaman %(number)s dari %(count)s"
+
+msgid "Next page"
+msgstr "Halaman berikutnya"
+
+msgid "Last page"
+msgstr "Halaman terakhir"
+
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "Kolom yang ditandai <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">dengan tanda bintang</span> wajib diisi."
 
 msgid "Times are laboratory local time."
 msgstr "Waktu ditampilkan dalam waktu setempat laboratorium."
+
+#, python-format
+msgid "Close %(title)s"
+msgstr "Tutup %(title)s"
 
 msgid "Source code"
 msgstr "Kode sumber"

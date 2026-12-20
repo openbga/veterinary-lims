@@ -4,6 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 05:21-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -12,6 +13,41 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "رمز المصادقة أو رمز الاسترداد"
+
+msgctxt "billing document"
+msgid "Invoice"
+msgstr "فاتورة"
+
+msgctxt "billing document"
+msgid "Credit note"
+msgstr "إشعار دائن"
+
+msgid "Type"
+msgstr "النوع"
+
+msgid "All types"
+msgstr "كل الأنواع"
+
+msgid "Issued from"
+msgstr "صادر من"
+
+msgid "Issued through"
+msgstr "صادر حتى"
+
+msgid "Show"
+msgstr "عرض"
+
+msgid "All documents"
+msgstr "كل المستندات"
+
+msgid "New invoices"
+msgstr "فواتير جديدة"
+
+msgid "Invoices"
+msgstr "الفواتير"
+
+msgid "Invoice or credit note number"
+msgstr "رقم الفاتورة أو الإشعار الدائن"
 
 msgid "Invoices and credit notes"
 msgstr "الفواتير والإشعارات الدائنة"
@@ -25,6 +61,51 @@ msgstr "لا فواتير جديدة"
 
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "يشمل كل فاتورة وإشعار دائن لم ينزّله هذا الحساب بعد."
+
+msgid "Select a number to download the invoice or credit note issued to your organization."
+msgstr "اختر رقمًا لتنزيل الفاتورة أو الإشعار الدائن الصادر لمؤسستك."
+
+msgid "Filter invoices"
+msgstr "تصفية الفواتير"
+
+msgid "No matching documents"
+msgstr "لا توجد مستندات مطابقة"
+
+msgid "No invoices yet"
+msgstr "لا فواتير بعد"
+
+msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
+msgstr "سيعرض المختبر الفواتير والإشعارات الدائنة هنا عندما يصدرها لمؤسستك."
+
+msgid "Number"
+msgstr "الرقم"
+
+msgid "This account"
+msgstr "هذا الحساب"
+
+msgid "Issued"
+msgstr "تاريخ الإصدار"
+
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Download PDF"
+msgstr "تنزيل PDF"
+
+msgctxt "billing document"
+msgid "New"
+msgstr "جديد"
+
+msgid "Downloaded"
+msgstr "تم تنزيله"
+
+#, python-format
+msgid "Credit note for <span class=\"vr-id\">%(code)s</span>"
+msgstr "إشعار دائن عن <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
+msgstr "فاتورة عن <span class=\"vr-id\">%(code)s</span>"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -144,6 +225,12 @@ msgstr "المختبر"
 msgid "Address"
 msgstr "العنوان"
 
+msgid "Search"
+msgstr "بحث"
+
+msgid "End date must be on or after the start date."
+msgstr "يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده."
+
 msgid "Language"
 msgstr "اللغة"
 
@@ -227,9 +314,6 @@ msgstr "الاحتفاظ بالعينات"
 
 msgid "Charges"
 msgstr "الرسوم"
-
-msgid "Invoices"
-msgstr "الفواتير"
 
 msgid "Price lists"
 msgstr "قوائم الأسعار"
@@ -378,6 +462,29 @@ msgctxt "notice tone"
 msgid "On hold"
 msgstr "معلّق"
 
+msgctxt "list noun"
+msgid "records"
+msgstr "سجلات"
+
+msgctxt "list noun"
+msgid "accessions"
+msgstr "سجلات استقبال"
+
+msgctxt "list noun"
+msgid "documents"
+msgstr "مستندات"
+
+#, python-format
+msgid "%(noun)s pages"
+msgstr "صفحات %(noun)s"
+
+msgid "No filters"
+msgstr "لا عوامل تصفية"
+
+#, python-format
+msgid "Search: %(text)s"
+msgstr "بحث: %(text)s"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "أعد تحميل التفضيلات وتحقق من اختيارك قبل الحفظ."
 
@@ -398,6 +505,54 @@ msgstr "تم تشغيل رسائل التقارير لهذا الحساب."
 
 msgid "Report emails turned off for this account."
 msgstr "تم إيقاف رسائل التقارير لهذا الحساب."
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "مستلَم"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "قيد التنفيذ"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "أولي"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "نهائي"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "معدَّل"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgid "All submissions"
+msgstr "كل الإرساليات"
+
+msgid "New reports"
+msgstr "تقارير جديدة"
+
+msgid "At the laboratory"
+msgstr "في المختبر"
+
+msgid "At the laboratory, with a preliminary report"
+msgstr "في المختبر، مع تقرير أولي"
+
+msgid "Any status"
+msgstr "أي حالة"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
+msgstr "تقارير جديدة: التقرير الحالي، الصادر خلال آخر 30 يومًا ولم ينزّله هذا الحساب. في المختبر يستبعد الإرساليات الملغاة والمنتهية."
+
+msgid "Number, client reference, animal or group"
+msgstr "الرقم أو مرجع العميل أو الحيوان أو المجموعة"
 
 msgid "Your work at the laboratory"
 msgstr "أعمالك في المختبر"
@@ -450,6 +605,151 @@ msgstr "لا شيء في المختبر"
 
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
 msgstr "التقارير الجديدة: التقرير الحالي، الصادر في آخر 30 يومًا ولم ينزّله هذا الحساب. في المختبر: غير ملغى وغير نهائي."
+
+msgid "Shared with you"
+msgstr "تمت مشاركته معك"
+
+#, python-format
+msgid "Client reference %(reference)s"
+msgstr "مرجع العميل %(reference)s"
+
+#, python-format
+msgid "Open report <span class=\"vr-id\">%(code)s</span>"
+msgstr "افتح التقرير <span class=\"vr-id\">%(code)s</span>"
+
+msgid "A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions shared with you stay here as they were released."
+msgstr "يعني التقرير الأولي أن فحصًا أو قرارًا بشأن عينة أو تعريفًا كان معلقًا عند الإصدار، أو أن ملخص حالة كان لا يزال بحاجة إلى توقيع. يوضح التقرير المعدَّل ما الذي تغيّر ولماذا. تبقى الإصدارات السابقة التي شوركت معك هنا كما صدرت."
+
+msgid "No report released"
+msgstr "لم يصدر أي تقرير"
+
+msgid "The laboratory cancelled this accession. No report is released for it."
+msgstr "ألغى المختبر سجل الاستقبال هذا. لا يصدر له أي تقرير."
+
+msgid "No report released yet"
+msgstr "لم يصدر أي تقرير بعد"
+
+msgid "The laboratory releases the report once tests are reviewed. It is listed here then."
+msgstr "يصدر المختبر التقرير بعد مراجعة الفحوص. سيظهر هنا حينها."
+
+msgid "Report versions"
+msgstr "إصدارات التقرير"
+
+msgid "Report"
+msgstr "التقرير"
+
+msgid "Released"
+msgstr "تاريخ الإصدار"
+
+msgid "Downloads"
+msgstr "التنزيلات"
+
+msgid "Amended (final)"
+msgstr "معدَّل (نهائي)"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "نهائي"
+
+msgid "Amended (preliminary)"
+msgstr "معدَّل (أولي)"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "أولي"
+
+msgctxt "report version"
+msgid "Current"
+msgstr "الحالي"
+
+msgctxt "report version"
+msgid "Replaced"
+msgstr "مستبدَل"
+
+#, python-format
+msgid "by <span class=\"vr-id vr-nowrap\">%(code)s</span>"
+msgstr "بالإصدار <span class=\"vr-id vr-nowrap\">%(code)s</span>"
+
+#, python-format
+msgid "of %(code)s"
+msgstr "لـ %(code)s"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgid "Submission"
+msgstr "الإرسالية"
+
+msgid "Accession number"
+msgstr "رقم سجل الاستقبال"
+
+msgid "Client reference"
+msgstr "مرجع العميل"
+
+msgid "Submitting site"
+msgstr "الموقع المرسِل"
+
+msgid "Collected"
+msgstr "تاريخ الجمع"
+
+msgctxt "column"
+msgid "Received"
+msgstr "تاريخ الاستلام"
+
+msgid "Animals and groups"
+msgstr "الحيوانات والمجموعات"
+
+msgid "Your organization’s submissions and any reports the laboratory shared with you."
+msgstr "إرساليات مؤسستك وأي تقارير شاركها المختبر معك."
+
+msgid "No access"
+msgstr "لا وصول"
+
+msgid "The laboratory has not given this account access to any work"
+msgstr "لم يمنح المختبر هذا الحساب حق الوصول إلى أي عمل"
+
+msgid "Ask the laboratory to give this account access to your organization's submissions."
+msgstr "اطلب من المختبر منح هذا الحساب حق الوصول إلى إرساليات مؤسستك."
+
+msgid "Filter reports"
+msgstr "تصفية التقارير"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا يُخفي عامل تصفية غير صالح أي سجل استقبال."
+
+msgid "No accessions match these filters"
+msgstr "لا توجد سجلات استقبال تطابق عوامل التصفية هذه"
+
+msgid "No submissions yet"
+msgstr "لا إرساليات بعد"
+
+msgid "Your submissions and reports shared with you will appear here."
+msgstr "ستظهر هنا إرسالياتك والتقارير التي شوركت معك."
+
+msgid "Accessions and their reports"
+msgstr "سجلات الاستقبال وتقاريرها"
+
+msgid "amended final report, PDF"
+msgstr "تقرير نهائي معدَّل، PDF"
+
+msgid "amended preliminary report, PDF"
+msgstr "تقرير أولي معدَّل، PDF"
+
+msgid "final report, PDF"
+msgstr "تقرير نهائي، PDF"
+
+msgid "preliminary report, PDF"
+msgstr "تقرير أولي، PDF"
+
+msgctxt "report"
+msgid "Amended"
+msgstr "معدَّل"
+
+msgid "No report released: cancelled"
+msgstr "لم يصدر تقرير: ملغى"
+
+msgid "Not released yet"
+msgstr "لم يصدر بعد"
 
 msgid "Email is off"
 msgstr "البريد الإلكتروني متوقف"
@@ -613,11 +913,30 @@ msgstr "إغلاق الوثائق"
 msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "استخدم السهمين الأيسر والأيمن لتغيير العرض. يغيّر Shift العرض بسرعة أكبر. يضبط Home أصغر عرض، ويضبط End أكبر عرض. يغلق Escape الوثائق."
 
+msgid "Breadcrumb"
+msgstr "مسار التنقل"
+
 msgid "Find a client organization"
 msgstr "البحث عن مؤسسة عميلة"
 
 msgid "Find client"
 msgstr "بحث عن عميل"
+
+msgid "These filters cannot be applied"
+msgstr "لا يمكن تطبيق عوامل التصفية هذه"
+
+msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا تظهر أي نتائج حتى تصبح كل عوامل التصفية صالحة."
+
+msgid "Clear filters"
+msgstr "مسح عوامل التصفية"
+
+msgid "Active filters"
+msgstr "عوامل التصفية النشطة"
+
+#, python-format
+msgid "Remove filter %(label)s: %(value)s"
+msgstr "إزالة عامل التصفية %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "حفظ التغييرات"
@@ -646,17 +965,138 @@ msgstr "تم الاحتفاظ بإدخالاتك باستثناء كلمات ا�
 msgid "Your entries were kept."
 msgstr "تم الاحتفاظ بإدخالاتك."
 
+msgid "Columns"
+msgstr "الأعمدة"
+
+msgid "Always shown"
+msgstr "معروض دائمًا"
+
+#, python-format
+msgid "Move %(column)s up"
+msgstr "نقل %(column)s إلى الأعلى"
+
+#, python-format
+msgid "Move %(column)s down"
+msgstr "نقل %(column)s إلى الأسفل"
+
+#, python-format
+msgid "%(column)s moved to position %(position)s of %(count)s."
+msgstr "نُقل %(column)s إلى الموضع %(position)s من %(count)s."
+
+#, python-format
+msgid "%(column)s shown."
+msgstr "تم عرض %(column)s."
+
+#, python-format
+msgid "%(column)s hidden."
+msgstr "تم إخفاء %(column)s."
+
+msgid "Columns reset to the default layout."
+msgstr "أُعيدت الأعمدة إلى التخطيط الافتراضي."
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
+msgstr "اختر الأعمدة المعروضة وترتيبها. تُطبَّق التغييرات فورًا وتُحفظ لحسابك على أي محطة عمل. يمكنك أيضًا سحب عناوين الأعمدة."
+
+msgid "Reset columns"
+msgstr "إعادة تعيين الأعمدة"
+
+msgctxt "close a dialog"
+msgid "Done"
+msgstr "تم"
+
+#, python-format
+msgid "Sorted by %(column)s"
+msgstr "مرتَّب حسب %(column)s"
+
+msgid "ascending"
+msgstr "تصاعديًا"
+
+msgid "descending"
+msgstr "تنازليًا"
+
+#, python-format
+msgid "sorted %(direction)s"
+msgstr "مرتَّب %(direction)s"
+
+msgid "Filter and sort"
+msgstr "التصفية والترتيب"
+
+msgctxt "filters"
+msgid "active"
+msgstr "نشطة"
+
+msgid "More filters"
+msgstr "مزيد من عوامل التصفية"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Clear all"
+msgstr "مسح الكل"
+
+msgid "Sort by"
+msgstr "الترتيب حسب"
+
+#, python-format
+msgid "No %(noun)s match these filters"
+msgstr "لا توجد %(noun)s تطابق عوامل التصفية هذه"
+
+msgid "Check the spelling or clear the filters."
+msgstr "تحقق من الإملاء أو امسح عوامل التصفية."
+
+msgctxt "actions menu"
+msgid "More"
+msgstr "المزيد"
+
 msgid "Planned"
 msgstr "مخطط له"
 
 msgid "Dismiss"
 msgstr "إغلاق"
 
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s matching filters"
+msgstr "عرض <strong>%(start)s–%(end)s</strong> من <strong>%(total)s</strong> %(noun)s مطابقة لعوامل التصفية"
+
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s"
+msgstr "عرض <strong>%(start)s–%(end)s</strong> من <strong>%(total)s</strong> %(noun)s"
+
+msgid "Rows per page"
+msgstr "صفوف في كل صفحة"
+
+msgctxt "rows per page"
+msgid "Show"
+msgstr "عرض"
+
+msgid "First page"
+msgstr "الصفحة الأولى"
+
+msgid "Previous page"
+msgstr "الصفحة السابقة"
+
+#, python-format
+msgid "Page %(number)s of %(count)s"
+msgstr "الصفحة %(number)s من %(count)s"
+
+msgid "Next page"
+msgstr "الصفحة التالية"
+
+msgid "Last page"
+msgstr "الصفحة الأخيرة"
+
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "الحقول المميّزة <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">بعلامة نجمة</span> مطلوبة."
 
 msgid "Times are laboratory local time."
 msgstr "الأوقات بالتوقيت المحلي للمختبر."
+
+#, python-format
+msgid "Close %(title)s"
+msgstr "إغلاق %(title)s"
 
 msgid "Source code"
 msgstr "الشيفرة المصدرية"

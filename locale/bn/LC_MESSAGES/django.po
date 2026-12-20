@@ -4,6 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 05:21-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -12,6 +13,41 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "অথেনটিকেটর বা রিকভারি কোড"
+
+msgctxt "billing document"
+msgid "Invoice"
+msgstr "ইনভয়েস"
+
+msgctxt "billing document"
+msgid "Credit note"
+msgstr "ক্রেডিট নোট"
+
+msgid "Type"
+msgstr "ধরন"
+
+msgid "All types"
+msgstr "সব ধরন"
+
+msgid "Issued from"
+msgstr "ইস্যুর তারিখ থেকে"
+
+msgid "Issued through"
+msgstr "ইস্যুর তারিখ পর্যন্ত"
+
+msgid "Show"
+msgstr "দেখান"
+
+msgid "All documents"
+msgstr "সব নথি"
+
+msgid "New invoices"
+msgstr "নতুন ইনভয়েস"
+
+msgid "Invoices"
+msgstr "ইনভয়েস"
+
+msgid "Invoice or credit note number"
+msgstr "ইনভয়েস বা ক্রেডিট নোট নম্বর"
 
 msgid "Invoices and credit notes"
 msgstr "ইনভয়েস ও ক্রেডিট নোট"
@@ -25,6 +61,51 @@ msgstr "কোনো নতুন ইনভয়েস নেই"
 
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "এই অ্যাকাউন্ট এখনও ডাউনলোড করেনি এমন প্রতিটি ইনভয়েস ও ক্রেডিট নোট অন্তর্ভুক্ত।"
+
+msgid "Select a number to download the invoice or credit note issued to your organization."
+msgstr "আপনার প্রতিষ্ঠানকে ইস্যু করা ইনভয়েস বা ক্রেডিট নোট ডাউনলোড করতে একটি নম্বর বেছে নিন।"
+
+msgid "Filter invoices"
+msgstr "ইনভয়েস ফিল্টার করুন"
+
+msgid "No matching documents"
+msgstr "মেলে এমন কোনো নথি নেই"
+
+msgid "No invoices yet"
+msgstr "এখনও কোনো ইনভয়েস নেই"
+
+msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
+msgstr "ল্যাবরেটরি আপনার প্রতিষ্ঠানকে ইনভয়েস ও ক্রেডিট নোট ইস্যু করলে সেগুলো এখানে দেখাবে।"
+
+msgid "Number"
+msgstr "নম্বর"
+
+msgid "This account"
+msgstr "এই অ্যাকাউন্ট"
+
+msgid "Issued"
+msgstr "ইস্যু"
+
+msgid "Total"
+msgstr "মোট"
+
+msgid "Download PDF"
+msgstr "PDF ডাউনলোড করুন"
+
+msgctxt "billing document"
+msgid "New"
+msgstr "নতুন"
+
+msgid "Downloaded"
+msgstr "ডাউনলোড হয়েছে"
+
+#, python-format
+msgid "Credit note for <span class=\"vr-id\">%(code)s</span>"
+msgstr "<span class=\"vr-id\">%(code)s</span>-এর ক্রেডিট নোট"
+
+#, python-format
+msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
+msgstr "<span class=\"vr-id\">%(code)s</span>-এর ইনভয়েস"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -140,6 +221,12 @@ msgstr "ল্যাবরেটরি"
 msgid "Address"
 msgstr "ঠিকানা"
 
+msgid "Search"
+msgstr "খুঁজুন"
+
+msgid "End date must be on or after the start date."
+msgstr "শেষের তারিখ শুরুর তারিখের দিন বা তার পরে হতে হবে।"
+
 msgid "Language"
 msgstr "ভাষা"
 
@@ -223,9 +310,6 @@ msgstr "নমুনা সংরক্ষণকাল"
 
 msgid "Charges"
 msgstr "চার্জ"
-
-msgid "Invoices"
-msgstr "ইনভয়েস"
 
 msgid "Price lists"
 msgstr "মূল্যতালিকা"
@@ -374,6 +458,29 @@ msgctxt "notice tone"
 msgid "On hold"
 msgstr "স্থগিত"
 
+msgctxt "list noun"
+msgid "records"
+msgstr "রেকর্ড"
+
+msgctxt "list noun"
+msgid "accessions"
+msgstr "অ্যাক্সেশন"
+
+msgctxt "list noun"
+msgid "documents"
+msgstr "নথি"
+
+#, python-format
+msgid "%(noun)s pages"
+msgstr "%(noun)s-এর পৃষ্ঠা"
+
+msgid "No filters"
+msgstr "কোনো ফিল্টার নেই"
+
+#, python-format
+msgid "Search: %(text)s"
+msgstr "খোঁজ: %(text)s"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "সংরক্ষণের আগে পছন্দসমূহ আবার লোড করুন এবং আপনার বাছাই যাচাই করুন।"
 
@@ -394,6 +501,54 @@ msgstr "এই অ্যাকাউন্টের জন্য রিপোর
 
 msgid "Report emails turned off for this account."
 msgstr "এই অ্যাকাউন্টের জন্য রিপোর্ট ইমেল বন্ধ করা হয়েছে।"
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "গৃহীত"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "চলছে"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "প্রাথমিক"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "চূড়ান্ত"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "সংশোধিত"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "বাতিল"
+
+msgid "All submissions"
+msgstr "সব জমা"
+
+msgid "New reports"
+msgstr "নতুন রিপোর্ট"
+
+msgid "At the laboratory"
+msgstr "ল্যাবরেটরিতে"
+
+msgid "At the laboratory, with a preliminary report"
+msgstr "ল্যাবরেটরিতে, প্রাথমিক রিপোর্টসহ"
+
+msgid "Any status"
+msgstr "যেকোনো অবস্থা"
+
+msgid "Status"
+msgstr "অবস্থা"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
+msgstr "নতুন রিপোর্ট: গত 30 দিনে প্রকাশিত বর্তমান রিপোর্ট, যা এই অ্যাকাউন্ট ডাউনলোড করেনি। ল্যাবরেটরিতে বাতিল ও সম্পন্ন জমা বাদ দেয়।"
+
+msgid "Number, client reference, animal or group"
+msgstr "নম্বর, ক্লায়েন্ট রেফারেন্স, প্রাণী বা দল"
 
 msgid "Your work at the laboratory"
 msgstr "ল্যাবরেটরিতে আপনার কাজ"
@@ -434,6 +589,151 @@ msgstr "ল্যাবরেটরিতে কিছু নেই"
 
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
 msgstr "নতুন রিপোর্ট: বর্তমান রিপোর্ট, যা গত 30 দিনে প্রকাশিত এবং এই অ্যাকাউন্ট ডাউনলোড করেনি। ল্যাবরেটরিতে: বাতিলও নয়, চূড়ান্তও নয়।"
+
+msgid "Shared with you"
+msgstr "আপনার সাথে শেয়ার করা"
+
+#, python-format
+msgid "Client reference %(reference)s"
+msgstr "ক্লায়েন্ট রেফারেন্স %(reference)s"
+
+#, python-format
+msgid "Open report <span class=\"vr-id\">%(code)s</span>"
+msgstr "রিপোর্ট <span class=\"vr-id\">%(code)s</span> খুলুন"
+
+msgid "A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions shared with you stay here as they were released."
+msgstr "প্রাথমিক রিপোর্ট মানে প্রকাশের সময় কোনো পরীক্ষা, নমুনার সিদ্ধান্ত বা শনাক্তকরণ বাকি ছিল, অথবা কোনো কেস সারাংশে স্বাক্ষর বাকি ছিল। সংশোধিত রিপোর্ট জানায় কী বদলেছে এবং কেন। আপনার সাথে শেয়ার করা আগের সংস্করণগুলো প্রকাশের সময়ের মতোই এখানে থাকে।"
+
+msgid "No report released"
+msgstr "কোনো রিপোর্ট প্রকাশিত হয়নি"
+
+msgid "The laboratory cancelled this accession. No report is released for it."
+msgstr "ল্যাবরেটরি এই অ্যাক্সেশন বাতিল করেছে। এর জন্য কোনো রিপোর্ট প্রকাশিত হবে না।"
+
+msgid "No report released yet"
+msgstr "এখনও কোনো রিপোর্ট প্রকাশিত হয়নি"
+
+msgid "The laboratory releases the report once tests are reviewed. It is listed here then."
+msgstr "পরীক্ষাগুলো পর্যালোচনার পর ল্যাবরেটরি রিপোর্ট প্রকাশ করে। তখন এটি এখানে দেখা যাবে।"
+
+msgid "Report versions"
+msgstr "রিপোর্টের সংস্করণ"
+
+msgid "Report"
+msgstr "রিপোর্ট"
+
+msgid "Released"
+msgstr "প্রকাশিত"
+
+msgid "Downloads"
+msgstr "ডাউনলোড"
+
+msgid "Amended (final)"
+msgstr "সংশোধিত (চূড়ান্ত)"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "চূড়ান্ত"
+
+msgid "Amended (preliminary)"
+msgstr "সংশোধিত (প্রাথমিক)"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "প্রাথমিক"
+
+msgctxt "report version"
+msgid "Current"
+msgstr "বর্তমান"
+
+msgctxt "report version"
+msgid "Replaced"
+msgstr "প্রতিস্থাপিত"
+
+#, python-format
+msgid "by <span class=\"vr-id vr-nowrap\">%(code)s</span>"
+msgstr "<span class=\"vr-id vr-nowrap\">%(code)s</span> দ্বারা"
+
+#, python-format
+msgid "of %(code)s"
+msgstr "%(code)s-এর"
+
+msgid "Actions"
+msgstr "পদক্ষেপ"
+
+msgid "Submission"
+msgstr "জমা"
+
+msgid "Accession number"
+msgstr "অ্যাক্সেশন নম্বর"
+
+msgid "Client reference"
+msgstr "ক্লায়েন্ট রেফারেন্স"
+
+msgid "Submitting site"
+msgstr "প্রেরণকারী সাইট"
+
+msgid "Collected"
+msgstr "সংগ্রহ"
+
+msgctxt "column"
+msgid "Received"
+msgstr "গ্রহণ"
+
+msgid "Animals and groups"
+msgstr "প্রাণী ও দল"
+
+msgid "Your organization’s submissions and any reports the laboratory shared with you."
+msgstr "আপনার প্রতিষ্ঠানের জমা এবং ল্যাবরেটরি আপনার সাথে যেসব রিপোর্ট শেয়ার করেছে।"
+
+msgid "No access"
+msgstr "কোনো অ্যাক্সেস নেই"
+
+msgid "The laboratory has not given this account access to any work"
+msgstr "ল্যাবরেটরি এই অ্যাকাউন্টকে কোনো কাজের অ্যাক্সেস দেয়নি"
+
+msgid "Ask the laboratory to give this account access to your organization's submissions."
+msgstr "ল্যাবরেটরিকে এই অ্যাকাউন্টকে আপনার প্রতিষ্ঠানের জমার অ্যাক্সেস দিতে বলুন।"
+
+msgid "Filter reports"
+msgstr "রিপোর্ট ফিল্টার করুন"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। অবৈধ ফিল্টার কোনো অ্যাক্সেশন লুকায় না।"
+
+msgid "No accessions match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো অ্যাক্সেশন মেলে না"
+
+msgid "No submissions yet"
+msgstr "এখনও কোনো জমা নেই"
+
+msgid "Your submissions and reports shared with you will appear here."
+msgstr "আপনার জমা এবং আপনার সাথে শেয়ার করা রিপোর্ট এখানে দেখা যাবে।"
+
+msgid "Accessions and their reports"
+msgstr "অ্যাক্সেশন ও সেগুলোর রিপোর্ট"
+
+msgid "amended final report, PDF"
+msgstr "সংশোধিত চূড়ান্ত রিপোর্ট, PDF"
+
+msgid "amended preliminary report, PDF"
+msgstr "সংশোধিত প্রাথমিক রিপোর্ট, PDF"
+
+msgid "final report, PDF"
+msgstr "চূড়ান্ত রিপোর্ট, PDF"
+
+msgid "preliminary report, PDF"
+msgstr "প্রাথমিক রিপোর্ট, PDF"
+
+msgctxt "report"
+msgid "Amended"
+msgstr "সংশোধিত"
+
+msgid "No report released: cancelled"
+msgstr "কোনো রিপোর্ট প্রকাশিত হয়নি: বাতিল"
+
+msgid "Not released yet"
+msgstr "এখনও প্রকাশিত হয়নি"
 
 msgid "Email is off"
 msgstr "ইমেল বন্ধ"
@@ -589,11 +889,30 @@ msgstr "ডকুমেন্টেশন বন্ধ করুন"
 msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "আকার বদলাতে বাম ও ডান তীর কী ব্যবহার করুন। Shift চেপে রাখলে প্রস্থ দ্রুত বদলায়। Home সবচেয়ে কম প্রস্থ এবং End সবচেয়ে বেশি প্রস্থ ঠিক করে। Escape ডকুমেন্টেশন বন্ধ করে।"
 
+msgid "Breadcrumb"
+msgstr "ব্রেডক্রাম্ব"
+
 msgid "Find a client organization"
 msgstr "ক্লায়েন্ট প্রতিষ্ঠান খুঁজুন"
 
 msgid "Find client"
 msgstr "ক্লায়েন্ট খুঁজুন"
+
+msgid "These filters cannot be applied"
+msgstr "এই ফিল্টারগুলো প্রয়োগ করা যাচ্ছে না"
+
+msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। সব ফিল্টার বৈধ না হওয়া পর্যন্ত কোনো ফলাফল দেখানো হয় না।"
+
+msgid "Clear filters"
+msgstr "ফিল্টার মুছুন"
+
+msgid "Active filters"
+msgstr "সক্রিয় ফিল্টার"
+
+#, python-format
+msgid "Remove filter %(label)s: %(value)s"
+msgstr "ফিল্টার সরান %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "পরিবর্তন সংরক্ষণ করুন"
@@ -618,17 +937,138 @@ msgstr "আপনার দেওয়া তথ্য রাখা হয়�
 msgid "Your entries were kept."
 msgstr "আপনার দেওয়া তথ্য রাখা হয়েছে।"
 
+msgid "Columns"
+msgstr "কলাম"
+
+msgid "Always shown"
+msgstr "সবসময় দেখানো হয়"
+
+#, python-format
+msgid "Move %(column)s up"
+msgstr "%(column)s ওপরে সরান"
+
+#, python-format
+msgid "Move %(column)s down"
+msgstr "%(column)s নিচে সরান"
+
+#, python-format
+msgid "%(column)s moved to position %(position)s of %(count)s."
+msgstr "%(column)s %(count)sটির মধ্যে %(position)s নম্বর অবস্থানে সরানো হয়েছে।"
+
+#, python-format
+msgid "%(column)s shown."
+msgstr "%(column)s দেখানো হয়েছে।"
+
+#, python-format
+msgid "%(column)s hidden."
+msgstr "%(column)s লুকানো হয়েছে।"
+
+msgid "Columns reset to the default layout."
+msgstr "কলামগুলো ডিফল্ট বিন্যাসে ফিরিয়ে আনা হয়েছে।"
+
+msgid "Close"
+msgstr "বন্ধ করুন"
+
+msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
+msgstr "কোন কলাম দেখাবে এবং কোন ক্রমে, তা বেছে নিন। পরিবর্তন সঙ্গে সঙ্গে কার্যকর হয় এবং যেকোনো ওয়ার্কস্টেশনে আপনার অ্যাকাউন্টের জন্য সংরক্ষিত থাকে। আপনি কলামের শিরোনাম টেনেও সরাতে পারেন।"
+
+msgid "Reset columns"
+msgstr "কলাম রিসেট করুন"
+
+msgctxt "close a dialog"
+msgid "Done"
+msgstr "সম্পন্ন"
+
+#, python-format
+msgid "Sorted by %(column)s"
+msgstr "%(column)s অনুযায়ী সাজানো"
+
+msgid "ascending"
+msgstr "ঊর্ধ্বক্রম"
+
+msgid "descending"
+msgstr "অধঃক্রম"
+
+#, python-format
+msgid "sorted %(direction)s"
+msgstr "%(direction)s সাজানো"
+
+msgid "Filter and sort"
+msgstr "ফিল্টার ও সাজানো"
+
+msgctxt "filters"
+msgid "active"
+msgstr "সক্রিয়"
+
+msgid "More filters"
+msgstr "আরও ফিল্টার"
+
+msgid "Apply"
+msgstr "প্রয়োগ করুন"
+
+msgid "Clear all"
+msgstr "সব মুছুন"
+
+msgid "Sort by"
+msgstr "সাজানোর ভিত্তি"
+
+#, python-format
+msgid "No %(noun)s match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে মেলে এমন কোনো %(noun)s নেই"
+
+msgid "Check the spelling or clear the filters."
+msgstr "বানান যাচাই করুন বা ফিল্টার মুছুন।"
+
+msgctxt "actions menu"
+msgid "More"
+msgstr "আরও"
+
 msgid "Planned"
 msgstr "পরিকল্পিত"
 
 msgid "Dismiss"
 msgstr "বন্ধ করুন"
 
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s matching filters"
+msgstr "ফিল্টারের সাথে মেলে এমন <strong>%(total)s</strong> %(noun)s-এর মধ্যে <strong>%(start)s–%(end)s</strong> দেখানো হচ্ছে"
+
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s"
+msgstr "<strong>%(total)s</strong> %(noun)s-এর মধ্যে <strong>%(start)s–%(end)s</strong> দেখানো হচ্ছে"
+
+msgid "Rows per page"
+msgstr "প্রতি পৃষ্ঠায় সারি"
+
+msgctxt "rows per page"
+msgid "Show"
+msgstr "দেখান"
+
+msgid "First page"
+msgstr "প্রথম পৃষ্ঠা"
+
+msgid "Previous page"
+msgstr "আগের পৃষ্ঠা"
+
+#, python-format
+msgid "Page %(number)s of %(count)s"
+msgstr "পৃষ্ঠা %(number)s / %(count)s"
+
+msgid "Next page"
+msgstr "পরের পৃষ্ঠা"
+
+msgid "Last page"
+msgstr "শেষ পৃষ্ঠা"
+
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">তারকা চিহ্ন</span> চিহ্নিত ক্ষেত্রগুলি আবশ্যক।"
 
 msgid "Times are laboratory local time."
 msgstr "সময় ল্যাবরেটরির স্থানীয় সময়ে দেখানো হয়েছে।"
+
+#, python-format
+msgid "Close %(title)s"
+msgstr "%(title)s বন্ধ করুন"
 
 msgid "Source code"
 msgstr "সোর্স কোড"

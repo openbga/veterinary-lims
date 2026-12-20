@@ -187,3 +187,73 @@ def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
     expect(page).to_have_url(re.compile(r"/portal/$"))
     expect(page.get_by_text("لهذا الحساب.", exact=False)).to_be_visible()
     expect(page.get_by_role("button", name="إغلاق")).to_be_visible()
+
+
+def choose_language(page: Page, name: str) -> None:
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name=name).check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/portal/$"))
+
+
+def test_the_portal_reports_in_arabic(page: Page, demo, view):
+    """Reports and a submission's page are in Arabic, their list parts with them: the filters on a
+    phone's sheet, the Columns dialog on a desktop, the row count. The page mirrors without
+    overflowing and the records stay as entered."""
+    sign_in(page, "demo_client", demo.password)
+    choose_language(page, "العربية")
+    page.get_by_role("navigation", name="البوابة").get_by_role("link", name="التقارير").click()
+    expect(page).to_have_url(re.compile(r"/portal/accessions/$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(page.get_by_role("heading", level=1, name="التقارير", exact=True)).to_be_visible()
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("سجلات استقبال")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    if view.phone:
+        page.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        sheet = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(sheet).to_be_visible()
+        expect(sheet.get_by_role("combobox", name="الحالة")).to_be_visible()
+        expect(sheet.get_by_role("heading", name="الترتيب حسب")).to_be_visible()
+        sheet.get_by_role("button", name="إغلاق التصفية والترتيب").click()
+        expect(sheet).to_be_hidden()
+    else:
+        expect(main.get_by_role("columnheader", name="الحيوانات والمجموعات")).to_be_visible()
+        main.get_by_role("button", name="الأعمدة", exact=True).click()
+        dialog = page.get_by_role("dialog", name="الأعمدة")
+        expect(dialog).to_be_visible()
+        expect(dialog.get_by_text("معروض دائمًا")).to_be_visible()  # the number column
+        dialog.get_by_role("button", name="تم", exact=True).click()
+        expect(dialog).to_be_hidden()
+
+    number = main.locator("tbody tr th a.vr-row-link").first
+    accession = number.inner_text().strip()
+    number.click()
+    expect(page.get_by_role("heading", level=1, name=accession)).to_be_visible()
+    expect(page.locator("#main")).to_have_attribute("lang", "ar")
+    expect(page.get_by_role("region", name="الإرسالية")).to_be_visible()
+    expect(page.get_by_role("navigation", name="مسار التنقل")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_the_portal_invoices_in_spanish(page: Page, demo, view):
+    from portal_invoice_examples import READER, portal_invoice_examples
+
+    example = portal_invoice_examples(demo.password)
+    sign_in(page, READER, demo.password)
+    choose_language(page, "Español")
+    page.goto("/portal/invoices/?kind=credit")
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "es")
+    expect(page.get_by_role("heading", level=1, name="Facturas", exact=True)).to_be_visible()
+    rows = main.locator("table.vr-table tbody tr")
+    expect(rows).to_have_count(1)
+    expect(rows.first).to_contain_text(example.note.code)
+    expect(rows.first).to_contain_text(f"Nota de crédito de {example.invoice.code}")
+    expect(rows.first).to_contain_text("Nueva")
+    if not view.phone:  # the phone sums the chips up on its Filter and sort button
+        expect(main.get_by_role("list", name="Filtros activos")).to_contain_text(
+            "Tipo: Nota de crédito"
+        )
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("documentos")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")

@@ -15,6 +15,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Q, Subquery
 from django.http import Http404
 from django.shortcuts import render
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
@@ -30,6 +31,7 @@ from core.models import AccessKind
 from .downloads import export_response, frozen_copy
 from .models import ReportVersion
 from .portal import (
+    STATUS_NAMES,
     has_access,
     only_at_laboratory,
     only_new,
@@ -49,25 +51,30 @@ COLUMNS = {
 }
 
 
+# The list's words are in the person's language (core.language); records stay as entered.
 SHOW = (
-    ("", "All submissions"),
-    ("new", "New reports"),
-    ("laboratory", "At the laboratory"),
-    ("preliminary", "At the laboratory, with a preliminary report"),
+    ("", _("All submissions")),
+    ("new", _("New reports")),
+    ("laboratory", _("At the laboratory")),
+    ("preliminary", _("At the laboratory, with a preliminary report")),
 )
 
 
 class PortalAccessionFilter(SearchFilter):
     status = forms.ChoiceField(
-        required=False, choices=[("", "Any status"), *Status.choices], label="Status"
+        required=False,
+        choices=[("", _("Any status")), *((value, STATUS_NAMES[value]) for value in Status)],
+        label=_("Status"),
     )
     show = forms.ChoiceField(
         required=False,
         choices=SHOW,
-        label="Show",
-        help_text="New reports: the current report, released in the last 30 days and not "
-        "downloaded by this account. At the laboratory excludes cancelled and finished "
-        "submissions.",
+        label=_("Show"),
+        help_text=_(
+            "New reports: the current report, released in the last 30 days and not "
+            "downloaded by this account. At the laboratory excludes cancelled and finished "
+            "submissions."
+        ),
     )
 
 
@@ -144,8 +151,8 @@ def accession_list(request):
             search_fields=(),  # _search: number, reference and animal
             filter_fields={"status": "public_status"},
             template="reports/portal/accession_list.html",
-            title="Reports",
-            placeholder="Number, client reference, animal or group",
+            title=_("Reports"),
+            placeholder=_("Number, client reference, animal or group"),
             inline=("show", "status"),
             extra={"has_access": has_access(reader)},
             refine=_refine(reader, scope),

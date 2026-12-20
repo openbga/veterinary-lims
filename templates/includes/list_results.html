@@ -17,13 +17,15 @@ Parameters:
   action_url, action_label         its create action; give action_url only to users who may create
   no_results_title, no_results_body  default "No <noun> match these filters" / "Check the spelling or clear the filters."
   error_body     default "Correct the highlighted filter above. No results are shown until every filter is valid."
+                 The defaults are in the person's language (core.language), the noun as in
+                 includes/pagination.html.
 Usage:
   {% list_results items=page_obj noun="clients" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path empty_title="No clients yet" action_url=create_url action_label="New client" %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">...</table></div>
   {% endlist_results %}
 {% endcomment %}
-{% load ui %}{% if has_rows %}{{ body }}
+{% load i18n ui %}{% if has_rows %}{{ body }}
 {% if paginated %}{% pagination page_obj=items noun=noun filtered=filtered post_name=post_name page_parameter=page_parameter %}{% endif %}
-{% elif invalid %}{% empty_state kind="error" title="These filters cannot be applied" body=error_body|default:"Correct the highlighted filter above. No results are shown until every filter is valid." clear_url=clear_url %}
-{% elif filtered %}{% firstof noun "records" as plural %}{% firstof no_results_title "No "|add:plural|add:" match these filters" as nr_title %}{% empty_state kind="no-results" title=nr_title body=no_results_body|default:"Check the spelling or clear the filters." clear_url=clear_url invalid=False %}
+{% elif invalid %}{% translate "These filters cannot be applied" as error_title %}{% translate "Correct the highlighted filter above. No results are shown until every filter is valid." as default_error %}{% empty_state kind="error" title=error_title body=error_body|default:default_error clear_url=clear_url lang=error_lang %}
+{% elif filtered %}{% blocktranslate asvar default_title with noun=noun_shown %}No {{ noun }} match these filters{% endblocktranslate %}{% translate "Check the spelling or clear the filters." as default_body %}{% firstof no_results_title default_title as nr_title %}{% empty_state kind="no-results" title=nr_title body=no_results_body|default:default_body clear_url=clear_url invalid=False lang=no_results_lang %}
 {% else %}{% empty_state kind="empty" title=empty_title body=empty_body action_url=action_url action_label=action_label clear_url=None %}{% endif %}

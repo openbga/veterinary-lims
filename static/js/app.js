@@ -314,6 +314,10 @@
     return table || card.querySelector("table.vr-table");
   }
 
+  function words(element, name, fallback) {
+    return element.getAttribute("data-vr-label-" + name) || fallback;
+  }
+
   function refreshFilterSort(filter) {
     var card = filter.closest(".vr-table-card");
     var slot = filter.querySelector("[data-vr-sort-slot]");
@@ -347,15 +351,17 @@
         link.setAttribute("data-vr-sort-direction", direction);
         var note = document.createElement("span");
         note.className = "visually-hidden";
-        note.textContent = ", sorted " + direction;
+        // The words are the page's language (includes/grid_toolbar.html's data-vr-label-*).
+        var directionWords = words(filter, direction, direction);
+        note.textContent = ", " + words(filter, "sorted", "sorted {direction}").replace("{direction}", directionWords);
         link.append(note);
         if (state) {
           var label = (th.getAttribute("data-vr-col-label") || link.textContent).replace(/\s+/g, " ").trim();
-          state.append(document.createTextNode(" \u00b7 Sorted by " + label + " "));
+          state.append(document.createTextNode(" \u00b7 " + words(filter, "sorted-by", "Sorted by {column}").replace("{column}", label) + " "));
           state.insertAdjacentHTML("beforeend", window.vrUi.icon(direction === "ascending" ? "arrow-up" : "arrow-down"));
           var spoken = document.createElement("span");
           spoken.className = "visually-hidden";
-          spoken.textContent = direction;
+          spoken.textContent = directionWords;
           state.append(spoken);
         }
       }

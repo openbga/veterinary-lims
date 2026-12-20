@@ -431,3 +431,51 @@ def test_staff_see_invoice_access_beside_each_contact_control(client, grant, cs)
         text = body.split(f'id="{hint_id}">', 1)[1].split("</div>", 1)[0]
         assert "Billing" in text and "whole-organization access" in text
         assert "all invoices and credit notes" in text
+
+
+def test_the_invoices_page_is_in_the_persons_language_with_documents_as_issued(
+    client, issued, grant
+):
+    import re
+
+    from django.utils import translation
+
+    from billing.models import InvoiceKind
+    from billing.portal_views import KIND_NAMES
+
+    def translated(text, context=None):
+        with translation.override("ar"):
+            return translation.pgettext(context, text) if context else translation.gettext(text)
+
+    invoice, note = issued
+    client.force_login(grant.user)
+    english = client.get(listing()).content.decode()
+    assert f'Credit note for <span class="vr-id">{invoice.code}</span>' in english
+    assert "of <strong>2</strong> documents" in english
+
+    client.post(reverse("account-language"), {"language": "ar"})
+    body = client.get(listing(), {"kind": "credit"}).content.decode()
+    main = body[re.search(r'<main [^>]*id="main"', body).start() : body.index("</main>")]
+    assert re.search(r'<main [^>]*lang="ar"', main)
+    for text in (
+        "Select a number to download the invoice or credit note issued to your organization.",
+        "This account",
+        "Download PDF",
+        "Issued from",
+        "All types",
+    ):
+        assert translated(text) in main, text
+    kind, credit_note = translated("Type"), translated("Credit note", "billing document")
+    assert f"{kind}:</span> {credit_note}" in main  # the filter's chip
+    shown = translated('Credit note for <span class="vr-id">%(code)s</span>')
+    assert shown % {"code": invoice.code} in main
+    assert translated("New", "billing document") in main
+    assert f"<strong>1</strong> {translated('documents', 'list noun')}" in main
+    assert note.code in main and invoice.code not in main.replace(
+        shown % {"code": invoice.code}, ""
+    )
+
+    refused = client.get(listing(), {"issued_from": "2026-02-01", "issued_to": "2026-01-01"})
+    assert translated("End date must be on or after the start date.") in refused.content.decode()
+    assert set(KIND_NAMES) == set(InvoiceKind)
+    assert all(str(KIND_NAMES[kind]) == kind.label for kind in InvoiceKind)

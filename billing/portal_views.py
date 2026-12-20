@@ -1,9 +1,13 @@
-"""Read the portal account, its grant and its payer's documents in one snapshot."""
+"""Read the portal account, its grant and its payer's documents in one snapshot.
+
+The page's words are in the person's language (core.language); documents stay as issued."""
 
 from django import forms
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from django.views.decorators.http import require_GET
 
 from attachments.downloads import file_response
@@ -13,14 +17,30 @@ from core.concurrency import one_reading, reading_account
 from core.lists import list_response
 from core.models import AccessKind
 
-from .invoice_forms import InvoiceFilter
+from .invoice_forms import InvoiceFilter, _day
+from .models import InvoiceKind
 from .portal import portal_invoices
 from .views import _id
 
+# A document's type as the portal names it; staff pages keep the model's English labels.
+KIND_NAMES = {
+    InvoiceKind.INVOICE: pgettext_lazy("billing document", "Invoice"),
+    InvoiceKind.CREDIT: pgettext_lazy("billing document", "Credit note"),
+}
+
 
 class PortalInvoiceFilter(InvoiceFilter):
+    kind = forms.ChoiceField(
+        label=_("Type"),
+        required=False,
+        choices=[("", _("All types")), *((value, KIND_NAMES[value]) for value in InvoiceKind)],
+    )
+    issued_from = _day(_("Issued from"), required=False)
+    issued_to = _day(_("Issued through"), required=False)
     show = forms.ChoiceField(
-        label="Show", required=False, choices=[("", "All documents"), ("new", "New invoices")]
+        label=_("Show"),
+        required=False,
+        choices=[("", _("All documents")), ("new", _("New invoices"))],
     )
 
 
@@ -53,7 +73,7 @@ def invoices(request):
             columns={"code": "code", "issued": "issued_at", "total": "total"},
             default_sort="-issued",
             template="billing/portal/invoices.html",
-            title="Invoices",
+            title=_("Invoices"),
             form_class=PortalInvoiceFilter,
             search_fields=("code", "original__code"),
             filter_fields={
@@ -64,7 +84,7 @@ def invoices(request):
             refine=_refine,
             inline=("show", "kind"),
             more=("issued_from", "issued_to"),
-            placeholder="Invoice or credit note number",
+            placeholder=_("Invoice or credit note number"),
             extra={"portal_billing_access": True},
         )
 
