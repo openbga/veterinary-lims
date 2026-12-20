@@ -171,6 +171,14 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
             with translation.override("en"):
                 super().add_message(request, level, message_template, *args, **kwargs)
             return
+        # The signed-in notice shows on the first page after sign-in, which is in the person's
+        # language: it is written in that language, not in the sign-in page's English.
+        if message_template == "account/messages/logged_in.txt":
+            from core import language
+
+            with translation.override(language.chosen(request) or language.DEFAULT):
+                super().add_message(request, level, message_template, *args, **kwargs)
+            return
         super().add_message(request, level, message_template, *args, **kwargs)
 
     def send_password_reset_mail(self, user, email, context):

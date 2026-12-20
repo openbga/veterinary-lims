@@ -13,12 +13,137 @@ msgstr ""
 msgid "Authenticator or recovery code"
 msgstr "ऑथेंटिकेटर या रिकवरी कोड"
 
+msgid "Invoices and credit notes"
+msgstr "इनवॉइस और क्रेडिट नोट"
+
+#, python-format
+msgid "New invoices <strong>%(count)s</strong>"
+msgstr "नए इनवॉइस <strong>%(count)s</strong>"
+
+msgid "No new invoices"
+msgstr "कोई नया इनवॉइस नहीं"
+
+msgid "Includes every invoice and credit note this account has yet to download."
+msgstr "इसमें हर वह इनवॉइस और क्रेडिट नोट शामिल है जिसे इस खाते ने अभी तक डाउनलोड नहीं किया है।"
+
+msgctxt "site kind"
+msgid "Clinic or hospital"
+msgstr "क्लिनिक या अस्पताल"
+
+msgctxt "site kind"
+msgid "Farm, ranch or premises"
+msgstr "फ़ार्म, रैंच या परिसर"
+
+msgctxt "site kind"
+msgid "Office"
+msgstr "कार्यालय"
+
+msgctxt "site kind"
+msgid "Facility or department"
+msgstr "सुविधा या विभाग"
+
+msgctxt "site kind"
+msgid "Field or collection site"
+msgstr "क्षेत्र या नमूना संग्रह स्थल"
+
+msgctxt "site kind"
+msgid "Other"
+msgstr "अन्य"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "खाता <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Whole organization"
+msgstr "पूरा संगठन"
+
+#, python-format
+msgid "%(count)s site"
+msgid_plural "%(count)s sites"
+msgstr[0] "%(count)s साइट"
+msgstr[1] "%(count)s साइटें"
+
+msgid "Access not set"
+msgstr "पहुँच तय नहीं"
+
+#, python-format
+msgid "What %(lab)s has on file for your organization."
+msgstr "आपके संगठन के बारे में %(lab)s के रिकॉर्ड में क्या है।"
+
+msgid "What the laboratory has on file for your organization."
+msgstr "आपके संगठन के बारे में प्रयोगशाला के रिकॉर्ड में क्या है।"
+
+msgid "Not recorded"
+msgstr "दर्ज नहीं"
+
+msgid "Your organization"
+msgstr "आपका संगठन"
+
+msgid "Organization"
+msgstr "संगठन"
+
+msgid "General email"
+msgstr "सामान्य ईमेल"
+
+msgid "Main phone"
+msgstr "मुख्य फ़ोन"
+
+msgid "Mailing address"
+msgstr "डाक पता"
+
+msgid "Sites"
+msgstr "साइटें"
+
+msgid "No sites to show"
+msgstr "दिखाने के लिए कोई साइट नहीं"
+
+msgid "The laboratory has not given this account access to any of your organization's sites."
+msgstr "प्रयोगशाला ने इस खाते को आपके संगठन की किसी भी साइट तक पहुँच नहीं दी है।"
+
+msgid "Site"
+msgstr "साइट"
+
+msgid "Kind"
+msgstr "प्रकार"
+
+msgid "Phone"
+msgstr "फ़ोन"
+
+msgid "Contacts on file"
+msgstr "रिकॉर्ड में संपर्क"
+
+msgid "No contacts on file"
+msgstr "रिकॉर्ड में कोई संपर्क नहीं"
+
+msgid "Ask the laboratory to add the people it should contact at your organization."
+msgstr "प्रयोगशाला से कहें कि वह आपके संगठन के उन लोगों को जोड़े जिनसे उसे संपर्क करना चाहिए।"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Role"
+msgstr "भूमिका"
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgid "Your laboratory"
+msgstr "आपकी प्रयोगशाला"
+
+#, python-format
+msgid "%(lab)s logo"
+msgstr "%(lab)s का लोगो"
+
+msgid "Laboratory"
+msgstr "प्रयोगशाला"
+
+msgid "Address"
+msgstr "पता"
+
 msgid "Language"
 msgstr "भाषा"
 
-msgid ""
-"Menus and the parts of the application translated so far are shown in this "
-"language. Text not yet translated stays in English."
+msgid "Menus and the parts of the application translated so far are shown in this language. Text not yet translated stays in English."
 msgstr "मेनू और एप्लिकेशन के अब तक अनुवादित हिस्से इस भाषा में दिखाए जाते हैं। जिस टेक्स्ट का अनुवाद अभी नहीं हुआ है, वह अंग्रेज़ी में ही रहेगा।"
 
 msgid "Choose one of the listed languages."
@@ -225,6 +350,125 @@ msgstr "होल्ड रजिस्टर"
 msgid "Affected reports"
 msgstr "प्रभावित रिपोर्ट"
 
+msgctxt "notice tone"
+msgid "Note"
+msgstr "टिप्पणी"
+
+msgctxt "notice tone"
+msgid "In progress"
+msgstr "प्रगति में"
+
+msgctxt "notice tone"
+msgid "Done"
+msgstr "पूरा हुआ"
+
+msgctxt "notice tone"
+msgid "Warning"
+msgstr "चेतावनी"
+
+msgctxt "notice tone"
+msgid "Error"
+msgstr "त्रुटि"
+
+msgctxt "notice tone"
+msgid "On hold"
+msgstr "रोका गया"
+
+msgid "Reload Preferences and check your choice before saving."
+msgstr "सहेजने से पहले प्राथमिकताएँ फिर से लोड करें और अपना चुनाव जाँचें।"
+
+msgid "Your email preference changed after you opened it. Reload Preferences and check your choice before saving."
+msgstr "आपके खोलने के बाद आपकी ईमेल प्राथमिकता बदल गई। सहेजने से पहले प्राथमिकताएँ फिर से लोड करें और अपना चुनाव जाँचें।"
+
+msgid "Change your email preference before saving."
+msgstr "सहेजने से पहले अपनी ईमेल प्राथमिकता बदलें।"
+
+msgid "Email me when a report is ready"
+msgstr "रिपोर्ट तैयार होने पर मुझे ईमेल करें"
+
+msgid "Get a portal link when a report you can read is released or amended. For shared reports, the email leaves out the client reference."
+msgstr "जब आपके पढ़ने योग्य कोई रिपोर्ट जारी या संशोधित हो, तो पोर्टल लिंक पाएँ। साझा रिपोर्टों के लिए ईमेल में क्लाइंट संदर्भ नहीं होता।"
+
+msgid "Report emails turned on for this account."
+msgstr "इस खाते के लिए रिपोर्ट ईमेल चालू किए गए।"
+
+msgid "Report emails turned off for this account."
+msgstr "इस खाते के लिए रिपोर्ट ईमेल बंद किए गए।"
+
+msgid "Your work at the laboratory"
+msgstr "प्रयोगशाला में आपका काम"
+
+msgid "The laboratory has not given this account access to any work. Ask the laboratory if you should see your organization's submissions and reports."
+msgstr "प्रयोगशाला ने इस खाते को किसी भी काम तक पहुँच नहीं दी है। प्रयोगशाला से पूछें कि क्या आपको अपने संगठन की प्रविष्टियाँ और रिपोर्टें देखनी चाहिए।"
+
+#, python-format
+msgid "<strong>%(count)s</strong> new report"
+msgid_plural "<strong>%(count)s</strong> new reports"
+msgstr[0] "<strong>%(count)s</strong> नई रिपोर्ट"
+msgstr[1] "<strong>%(count)s</strong> नई रिपोर्टें"
+
+msgid "open the list"
+msgstr "सूची खोलें"
+
+msgid "No new reports"
+msgstr "कोई नई रिपोर्ट नहीं"
+
+#, python-format
+msgid "<strong>%(count)s</strong> at the laboratory"
+msgid_plural "<strong>%(count)s</strong> at the laboratory"
+msgstr[0] "<strong>%(count)s</strong> प्रयोगशाला में"
+msgstr[1] "<strong>%(count)s</strong> प्रयोगशाला में"
+
+#, python-format
+msgid "since <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(iso)s\">%(day)s</time> से"
+
+#, python-format
+msgid "<strong>%(count)s</strong> of them with a preliminary report"
+msgid_plural "<strong>%(count)s</strong> of them with a preliminary report"
+msgstr[0] "इनमें से <strong>%(count)s</strong> की प्रारंभिक रिपोर्ट है"
+msgstr[1] "इनमें से <strong>%(count)s</strong> की प्रारंभिक रिपोर्ट है"
+
+msgid "Nothing at the laboratory"
+msgstr "प्रयोगशाला में कुछ नहीं"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
+msgstr "नई रिपोर्टें: वर्तमान रिपोर्ट, जो पिछले 30 दिनों में जारी हुई और इस खाते ने डाउनलोड नहीं की। प्रयोगशाला में: न रद्द, न अंतिम।"
+
+msgid "Email is off"
+msgstr "ईमेल बंद है"
+
+msgid "You can save your choice here. The laboratory is not sending report emails."
+msgstr "आप यहाँ अपना चुनाव सहेज सकते हैं। प्रयोगशाला रिपोर्ट ईमेल नहीं भेज रही है।"
+
+msgid "Save preferences"
+msgstr "प्राथमिकताएँ सहेजें"
+
+msgid "Report emails"
+msgstr "रिपोर्ट ईमेल"
+
+msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
+msgstr "इससे केवल आपका पोर्टल खाता बदलता है। सुरक्षा ईमेल और परिणाम और रिपोर्ट संपर्कों को जाने वाली अलग सूचनाएँ नहीं बदलतीं।"
+
+msgid "New request"
+msgstr "नया अनुरोध"
+
+msgid "The laboratory has not given this account access to send requests. Ask the laboratory if you should send them. You can still read the requests you sent."
+msgstr "प्रयोगशाला ने इस खाते को अनुरोध भेजने की पहुँच नहीं दी है। प्रयोगशाला से पूछें कि क्या आपको उन्हें भेजना चाहिए। आप अपने भेजे गए अनुरोध अब भी पढ़ सकते हैं।"
+
+#, python-format
+msgid "<strong>%(count)s</strong> request not yet received"
+msgid_plural "<strong>%(count)s</strong> requests not yet received"
+msgstr[0] "<strong>%(count)s</strong> अनुरोध अभी प्राप्त नहीं हुआ"
+msgstr[1] "<strong>%(count)s</strong> अनुरोध अभी प्राप्त नहीं हुए"
+
+#, python-format
+msgid "Oldest submission <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "सबसे पुरानी प्रविष्टि <time datetime=\"%(iso)s\">%(when)s</time>"
+
+msgid "All requests"
+msgstr "सभी अनुरोध"
+
 msgid "Sign In"
 msgstr "साइन इन"
 
@@ -249,12 +493,14 @@ msgstr "पासकी से साइन इन करें"
 msgid "Email me a sign-in code"
 msgstr "मुझे ईमेल से साइन-इन कोड भेजें"
 
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "%(name)s के रूप में साइन इन हो गया।"
+
 msgid "Reset password"
 msgstr "पासवर्ड रीसेट करें"
 
-msgid ""
-"Forgotten your password? Enter your email address below, and we'll send you "
-"an email allowing you to reset it."
+msgid "Forgotten your password? Enter your email address below, and we'll send you an email allowing you to reset it."
 msgstr "क्या आप अपना पासवर्ड भूल गए? नीचे अपना ईमेल पता दर्ज करें, हम आपको पासवर्ड रीसेट करने के लिए एक ईमेल भेजेंगे।"
 
 msgid "Reset my password"
@@ -266,9 +512,7 @@ msgstr "पासवर्ड रीसेट करने में कोई �
 msgid "Sign in with an emailed code"
 msgstr "ईमेल किए गए कोड से साइन इन करें"
 
-msgid ""
-"Enter the email address on your laboratory account. We will send a one-time "
-"code to type into this window; it expires in 5 minutes."
+msgid "Enter the email address on your laboratory account. We will send a one-time code to type into this window; it expires in 5 minutes."
 msgstr "अपने प्रयोगशाला खाते का ईमेल पता दर्ज करें। हम एक बार उपयोग होने वाला कोड भेजेंगे, जिसे आपको इसी विंडो में दर्ज करना है; यह 5 मिनट में समाप्त हो जाता है।"
 
 msgid "Send code"
@@ -277,9 +521,7 @@ msgstr "कोड भेजें"
 msgid "Sign in with a password instead"
 msgstr "इसके बजाय पासवर्ड से साइन इन करें"
 
-msgid ""
-"Email recovery is unavailable because this laboratory has turned off "
-"outgoing email. Contact your laboratory administrator to reset your password."
+msgid "Email recovery is unavailable because this laboratory has turned off outgoing email. Contact your laboratory administrator to reset your password."
 msgstr "ईमेल से रिकवरी उपलब्ध नहीं है, क्योंकि इस प्रयोगशाला ने आउटगोइंग ईमेल बंद कर रखा है। अपना पासवर्ड रीसेट करने के लिए प्रयोगशाला के व्यवस्थापक से संपर्क करें।"
 
 msgid "Back to sign in"
@@ -294,9 +536,7 @@ msgstr[1] "कृपया नीचे दी गई त्रुटिया�
 msgid "Enter a new password for the user <strong>%(username)s</strong>."
 msgstr "उपयोगकर्ता <strong>%(username)s</strong> के लिए नया पासवर्ड दर्ज करें।"
 
-msgid ""
-"This action will <strong>enable</strong> password-based authentication for "
-"this user."
+msgid "This action will <strong>enable</strong> password-based authentication for this user."
 msgstr "यह कार्रवाई इस उपयोगकर्ता के लिए पासवर्ड-आधारित प्रमाणीकरण <strong>सक्षम</strong> करेगी।"
 
 msgid "Change password"
@@ -312,9 +552,7 @@ msgid "Error:"
 msgstr "त्रुटि:"
 
 #, python-format
-msgid ""
-"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
-"All of the following related items will be deleted:"
+msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "क्या आप वाकई %(object_name)s “%(escaped_object)s” को हटाना चाहते हैं? निम्नलिखित सभी संबंधित आइटम हटा दिए जाएँगे:"
 
 msgid "Objects"
@@ -326,8 +564,7 @@ msgstr "हाँ, मैं सुनिश्चित हूँ"
 msgid "No, take me back"
 msgstr "नहीं, मुझे वापस ले जाएँ"
 
-msgid ""
-"Choose the language of your own menus and pages. Other people keep theirs."
+msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "अपने मेनू और पेजों के लिए भाषा चुनें। अन्य लोगों की भाषा नहीं बदलेगी।"
 
 msgid "Save"
@@ -349,9 +586,7 @@ msgstr "%(width)s पिक्सेल"
 msgid "Close documentation"
 msgstr "दस्तावेज़ीकरण बंद करें"
 
-msgid ""
-"Use Left and Right arrows to resize. Shift changes the width faster. Home "
-"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "आकार बदलने के लिए बाएँ और दाएँ तीर कुंजियों का उपयोग करें। Shift से चौड़ाई तेज़ी से बदलती है। Home न्यूनतम चौड़ाई और End अधिकतम चौड़ाई सेट करता है। Escape दस्तावेज़ीकरण बंद करता है।"
 
 msgid "Find a client organization"
@@ -386,9 +621,10 @@ msgstr "आपकी प्रविष्टियाँ सुरक्षि�
 msgid "Planned"
 msgstr "नियोजित"
 
-msgid ""
-"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
-"class=\"visually-hidden\">with an asterisk</span> are required."
+msgid "Dismiss"
+msgstr "बंद करें"
+
+msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">तारांकन चिह्न</span> से चिह्नित फ़ील्ड आवश्यक हैं।"
 
 msgid "Times are laboratory local time."
@@ -418,9 +654,7 @@ msgstr "खाता"
 msgid "No lab role assigned"
 msgstr "कोई प्रयोगशाला भूमिका असाइन नहीं है"
 
-msgid ""
-"Shared demonstration account: its password and two-factor settings cannot be "
-"changed."
+msgid "Shared demonstration account: its password and two-factor settings cannot be changed."
 msgstr "साझा डेमो खाता: इसका पासवर्ड और टू-फ़ैक्टर सेटिंग नहीं बदली जा सकतीं।"
 
 msgid "Email addresses"

@@ -17,9 +17,15 @@ from django.utils.html import format_html
 register = template.Library()
 
 
-def _active():
+def frame_code():
+    """The active language's code while it is not English, else None: for a translated part to
+    name its language inside content that is still English (the components in core/templatetags/
+    ui.py use it too)."""
     code = translation.get_language() or "en"
     return None if code.split("-")[0] == "en" else code
+
+
+_active = frame_code
 
 
 @register.simple_tag

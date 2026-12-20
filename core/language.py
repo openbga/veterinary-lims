@@ -8,8 +8,9 @@ who are not signed in, and people who have not chosen, get English; the browser'
 read.
 
 The choice changes words only: what a person may open, and every record and identifier, stay as
-they are. The catalogues in locale/ translate the application's frame (top bar, menus, navigation)
-and this page; text a catalogue leaves out is shown in English. Arabic and Urdu are written right
+they are. The catalogues in locale/ translate the application's frame (top bar, menus, navigation,
+shared form parts and notices), this page and the client portal's home and Preferences pages; text
+a catalogue leaves out is shown in English. Arabic and Urdu are written right
 to left, and the frame mirrors for them (templates/layouts/document.html).
 """
 

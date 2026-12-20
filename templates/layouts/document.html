@@ -19,7 +19,8 @@ Application document and staff shell. Block contract (docs/ui-standards.md secti
   thumbbar       the phone-only bottom bar (menu, Find); the portal empties it
   content        page body; section tabs ({% section_tabs %}) come first when the page has them
   main_lang      the lang attribute of <main>: lang="en" while another language is active, since
-                 page content is not translated yet; a translated page empties it
+                 page content is not translated yet; a translated page puts {% frame_lang %} there
+                 (the person's language, also kept when the form dialog shows the page)
   record_foot    record pages: {% record_foot identifier=... %}; it
                  also marks the page as a record, which numbers its panel headings
   extra_js       extra <script> tags at the end of <body>

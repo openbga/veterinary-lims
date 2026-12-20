@@ -1,19 +1,22 @@
 {% extends "layouts/portal.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 The signed-in portal account's own report emails. Context: form (NoticePreferenceForm),
-mail_enabled (whether report notices can go out on this deployment).
+mail_enabled (whether report notices can go out on this deployment). Translated (core.language),
+so <main> says it is in the person's language, also inside the form dialog.
 {% endcomment %}
-{% block breadcrumbs %}{% url "portal:home" as home %}{% breadcrumbs section="Home" section_url=home %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block breadcrumbs %}{% url "portal:home" as home %}{% translate "Home" as home_label %}{% breadcrumbs section=home_label section_url=home %}{% endblock %}
 {% block content %}
 {% url "portal:home" as home %}
-{% if not mail_enabled %}{% notice tone="neutral" label="Email is off" class="mb-3" %}You can save your choice here. The laboratory is not sending report emails.{% endnotice %}{% endif %}
-{% form_page form=form cancel_url=home submit_label="Save preferences" no_required_note=True %}
+{% if not mail_enabled %}{% translate "Email is off" as off_label %}{% notice tone="neutral" label=off_label class="mb-3" %}{% translate "You can save your choice here. The laboratory is not sending report emails." %}{% endnotice %}{% endif %}
+{% translate "Save preferences" as save_label %}
+{% form_page form=form cancel_url=home submit_label=save_label no_required_note=True %}
   <fieldset class="vr-form-section">
-    <legend>Report emails</legend>
+    <legend>{% translate "Report emails" %}</legend>
     {{ form.original_state }}
     {{ form.enabled.as_field_group }}
-    <p class="vr-muted">This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected.</p>
+    <p class="vr-muted">{% translate "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected." %}</p>
   </fieldset>
 {% endform_page %}
 {% endblock %}

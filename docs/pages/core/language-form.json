@@ -22,7 +22,7 @@
     }
   ],
   "good_to_know": [
-    "Translated so far: the top bar, menus, shared form parts, field error messages, the Help panel's controls and the password and email pages. The rest of each page and its help stay in English.",
+    "Translated so far: the top bar, menus, shared form parts, notices, field errors, Help panel controls, password and email pages, and the portal's home and Preferences. The rest stays in English.",
     "Records are not translated: names, identifiers, results and text people typed stay as entered. Numbers keep their decimal point and dates their order; month names follow the language.",
     "Arabic and Urdu are written right to left, and the page mirrors for them: the navigation menu moves to the right-hand side and arrows point the other way.",
     "Changing your language changes nothing that you may open or do.",

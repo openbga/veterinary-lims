@@ -1,44 +1,52 @@
 {% extends "layouts/portal.html" %}
-{% load announcements ui %}
+{% load announcements i18n interface_language ui %}
 {% comment %}
 Client portal home: the account's own organization as the laboratory has it on file, the sites it
 may see, the contacts on file, and how to reach the laboratory. Context (clients.portal.home):
-client (the account's own organization, never another), sites (clients.portal.portal_sites),
-access (its portal access in force, or None), contacts (clients.portal.portal_contacts), logo (the
-laboratory's current logo facts, or None); lab from the workspace context; extra_panels (core.panels,
-"portal.home": the reports app's work and reports, above the organization's details).
+client (the account's own organization, never another), sites (clients.portal.portal_sites, each
+with kind_shown, its kind in the person's language), access (its portal access in force, or None),
+contacts (clients.portal.portal_contacts), logo (the laboratory's current logo facts, or None); lab
+from the workspace context; extra_panels (core.panels, "portal.home": the reports app's work and
+reports, above the organization's details).
+The page is translated (core.language), so <main> says it is in the person's language, also when the
+form dialog shows it: records stay as the laboratory entered them.
 {% endcomment %}
-{% block page_meta %}{% page_meta %}{% if client.account_number %}<li>Account <span class="vr-id">{{ client.account_number }}</span></li>{% endif %}<li>{% if access and access.whole_organization %}Whole organization{% elif access %}{{ sites|length }} site{{ sites|length|pluralize }}{% else %}Access not set{% endif %}</li>{% endpage_meta %}{% endblock %}
-{% block page_intro %}<p class="vr-page-intro">What {{ lab.name|default:"the laboratory" }} has on file for your organization.</p>{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_meta %}{% page_meta %}{% if client.account_number %}<li>{% blocktranslate trimmed with number=client.account_number %}Account <span class="vr-id">{{ number }}</span>{% endblocktranslate %}</li>{% endif %}<li>{% if access and access.whole_organization %}{% translate "Whole organization" %}{% elif access %}{% blocktranslate trimmed count count=sites|length %}{{ count }} site{% plural %}{{ count }} sites{% endblocktranslate %}{% else %}{% translate "Access not set" %}{% endif %}</li>{% endpage_meta %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{% if lab.name %}{% blocktranslate trimmed with lab=lab.name %}What {{ lab }} has on file for your organization.{% endblocktranslate %}{% else %}{% translate "What the laboratory has on file for your organization." %}{% endif %}</p>{% endblock %}
 {% block content %}
 {% announcements %}
 {% for panel in extra_panels %}{% include panel %}{% endfor %}
+{% translate "Not recorded" as not_recorded %}
 <div class="row g-3">
   <div class="col-lg-7">
-    {% panel title="Your organization" heading_id="portal-organization-heading" class="mb-3" %}
+    {% translate "Your organization" as organization_title %}
+    {% panel title=organization_title heading_id="portal-organization-heading" class="mb-3" %}
       <dl class="vr-facts">
-        {% fact label="Organization" value=client.name %}
-        {% fact label="General email" %}{% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% endif %}{% endfact %}
-        {% fact label="Main phone" class="vr-nowrap" %}{% if client.phone %}<a href="tel:{{ client.phone|cut:' ' }}">{{ client.phone }}</a>{% endif %}{% endfact %}
-        {% fact label="Mailing address" wide=True empty="Not recorded" %}{% for line in client.address_lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
+        {% translate "Organization" as label %}{% fact label=label value=client.name %}
+        {% translate "General email" as label %}{% fact label=label %}{% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% endif %}{% endfact %}
+        {% translate "Main phone" as label %}{% fact label=label class="vr-nowrap" %}{% if client.phone %}<a href="tel:{{ client.phone|cut:' ' }}">{{ client.phone }}</a>{% endif %}{% endfact %}
+        {% translate "Mailing address" as label %}{% fact label=label wide=True empty=not_recorded %}{% for line in client.address_lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
       </dl>
     {% endpanel %}
-    {% panel title="Sites" heading_id="portal-sites-heading" count=sites|length table=True class="mb-3" %}
-      {% list_results items=sites empty_title="No sites to show" empty_body="The laboratory has not given this account access to any of your organization's sites." %}
+    {% translate "Sites" as sites_title %}{% translate "No sites to show" as empty_title %}{% translate "The laboratory has not given this account access to any of your organization's sites." as empty_body %}
+    {% panel title=sites_title heading_id="portal-sites-heading" count=sites|length table=True class="mb-3" %}
+      {% list_results items=sites empty_title=empty_title empty_body=empty_body %}
         <div class="vr-table-wrap"><table class="table vr-table">
-          <thead><tr><th scope="col">Site</th><th scope="col">Kind</th><th scope="col">Phone</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "Site" %}</th><th scope="col">{% translate "Kind" %}</th><th scope="col">{% translate "Phone" %}</th></tr></thead>
           <tbody>
             {% for site in sites %}
-            <tr><th scope="row">{{ site.name }}{% if site.code %} <span class="vr-id vr-muted">{{ site.code }}</span>{% endif %}</th><td>{{ site.get_kind_display }}</td><td class="vr-nowrap">{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% else %}—{% endif %}</td></tr>
+            <tr><th scope="row">{{ site.name }}{% if site.code %} <span class="vr-id vr-muted">{{ site.code }}</span>{% endif %}</th><td>{{ site.kind_shown }}</td><td class="vr-nowrap">{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% else %}—{% endif %}</td></tr>
             {% endfor %}
           </tbody>
         </table></div>
       {% endlist_results %}
     {% endpanel %}
-    {% panel title="Contacts on file" heading_id="portal-contacts-heading" count=contacts|length table=True %}
-      {% list_results items=contacts empty_title="No contacts on file" empty_body="Ask the laboratory to add the people it should contact at your organization." %}
+    {% translate "Contacts on file" as contacts_title %}{% translate "No contacts on file" as empty_title %}{% translate "Ask the laboratory to add the people it should contact at your organization." as empty_body %}
+    {% panel title=contacts_title heading_id="portal-contacts-heading" count=contacts|length table=True %}
+      {% list_results items=contacts empty_title=empty_title empty_body=empty_body %}
         <div class="vr-table-wrap"><table class="table vr-table">
-          <thead><tr><th scope="col">Name</th><th scope="col">Role</th><th scope="col">Email</th><th scope="col">Phone</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Role" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "Phone" %}</th></tr></thead>
           <tbody>
             {% for contact in contacts %}
             <tr><th scope="row">{{ contact.name }}</th><td>{{ contact.role|default:"—" }}</td><td>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}—{% endif %}</td><td class="vr-nowrap">{% if contact.phone %}<a href="tel:{{ contact.phone|cut:' ' }}">{{ contact.phone }}</a>{% else %}—{% endif %}</td></tr>
@@ -49,13 +57,14 @@ laboratory's current logo facts, or None); lab from the workspace context; extra
     {% endpanel %}
   </div>
   <div class="col-lg-5">
-    {% panel title="Your laboratory" heading_id="portal-lab-heading" %}
-      {% if logo %}<img class="vr-lab-logo" src="{% url 'lab-logo-image' logo.sha256 %}" alt="{{ lab.name }} logo" width="{{ logo.width }}" height="{{ logo.height }}">{% endif %}
+    {% translate "Your laboratory" as lab_title %}
+    {% panel title=lab_title heading_id="portal-lab-heading" %}
+      {% if logo %}<img class="vr-lab-logo" src="{% url 'lab-logo-image' logo.sha256 %}" alt="{% blocktranslate trimmed with lab=lab.name %}{{ lab }} logo{% endblocktranslate %}" width="{{ logo.width }}" height="{{ logo.height }}">{% endif %}
       <dl class="vr-facts">
-        {% fact label="Laboratory" value=lab.name %}
-        {% fact label="Phone" class="vr-nowrap" %}{% if lab.phone %}<a href="tel:{{ lab.phone|cut:' ' }}">{{ lab.phone }}</a>{% endif %}{% endfact %}
-        {% fact label="Email" %}{% if lab.email %}<a href="mailto:{{ lab.email }}">{{ lab.email }}</a>{% endif %}{% endfact %}
-        {% fact label="Address" wide=True empty="Not recorded" %}{% for line in lab.address_lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
+        {% translate "Laboratory" as label %}{% fact label=label value=lab.name %}
+        {% translate "Phone" as label %}{% fact label=label class="vr-nowrap" %}{% if lab.phone %}<a href="tel:{{ lab.phone|cut:' ' }}">{{ lab.phone }}</a>{% endif %}{% endfact %}
+        {% translate "Email" as label %}{% fact label=label %}{% if lab.email %}<a href="mailto:{{ lab.email }}">{{ lab.email }}</a>{% endif %}{% endfact %}
+        {% translate "Address" as label %}{% fact label=label wide=True empty=not_recorded %}{% for line in lab.address_lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
       </dl>
     {% endpanel %}
   </div>

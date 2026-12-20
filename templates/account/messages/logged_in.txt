@@ -1,0 +1,1 @@
+{% load account i18n %}{% comment %}The signed-in notice, in the person's own language (accounts.adapter.add_message): the project's catalogues carry it for every language in settings.LANGUAGES, not only those django-allauth translates.{% endcomment %}{% user_display user as name %}{% blocktranslate %}Successfully signed in as {{ name }}.{% endblocktranslate %}

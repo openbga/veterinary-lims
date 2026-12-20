@@ -8,18 +8,143 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
-"1 : 2;\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
 msgid "Authenticator or recovery code"
 msgstr "Código del autenticador o de recuperación"
 
+msgid "Invoices and credit notes"
+msgstr "Facturas y notas de crédito"
+
+#, python-format
+msgid "New invoices <strong>%(count)s</strong>"
+msgstr "Facturas nuevas <strong>%(count)s</strong>"
+
+msgid "No new invoices"
+msgstr "No hay facturas nuevas"
+
+msgid "Includes every invoice and credit note this account has yet to download."
+msgstr "Incluye todas las facturas y notas de crédito que esta cuenta aún no ha descargado."
+
+msgctxt "site kind"
+msgid "Clinic or hospital"
+msgstr "Clínica u hospital"
+
+msgctxt "site kind"
+msgid "Farm, ranch or premises"
+msgstr "Granja, rancho o explotación"
+
+msgctxt "site kind"
+msgid "Office"
+msgstr "Oficina"
+
+msgctxt "site kind"
+msgid "Facility or department"
+msgstr "Instalación o departamento"
+
+msgctxt "site kind"
+msgid "Field or collection site"
+msgstr "Campo o lugar de recolección"
+
+msgctxt "site kind"
+msgid "Other"
+msgstr "Otro"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "Cuenta <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Whole organization"
+msgstr "Toda la organización"
+
+#, python-format
+msgid "%(count)s site"
+msgid_plural "%(count)s sites"
+msgstr[0] "%(count)s sede"
+msgstr[1] "%(count)s sedes"
+msgstr[2] "%(count)s sedes"
+
+msgid "Access not set"
+msgstr "Acceso sin definir"
+
+#, python-format
+msgid "What %(lab)s has on file for your organization."
+msgstr "Lo que %(lab)s tiene registrado sobre su organización."
+
+msgid "What the laboratory has on file for your organization."
+msgstr "Lo que el laboratorio tiene registrado sobre su organización."
+
+msgid "Not recorded"
+msgstr "Sin registrar"
+
+msgid "Your organization"
+msgstr "Su organización"
+
+msgid "Organization"
+msgstr "Organización"
+
+msgid "General email"
+msgstr "Correo electrónico general"
+
+msgid "Main phone"
+msgstr "Teléfono principal"
+
+msgid "Mailing address"
+msgstr "Dirección postal"
+
+msgid "Sites"
+msgstr "Sedes"
+
+msgid "No sites to show"
+msgstr "No hay sedes que mostrar"
+
+msgid "The laboratory has not given this account access to any of your organization's sites."
+msgstr "El laboratorio no ha dado a esta cuenta acceso a ninguna sede de su organización."
+
+msgid "Site"
+msgstr "Sede"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Contacts on file"
+msgstr "Contactos registrados"
+
+msgid "No contacts on file"
+msgstr "No hay contactos registrados"
+
+msgid "Ask the laboratory to add the people it should contact at your organization."
+msgstr "Pida al laboratorio que añada a las personas con quienes debe comunicarse en su organización."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Role"
+msgstr "Función"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Your laboratory"
+msgstr "Su laboratorio"
+
+#, python-format
+msgid "%(lab)s logo"
+msgstr "Logotipo de %(lab)s"
+
+msgid "Laboratory"
+msgstr "Laboratorio"
+
+msgid "Address"
+msgstr "Dirección"
+
 msgid "Language"
 msgstr "Idioma"
 
-msgid ""
-"Menus and the parts of the application translated so far are shown in this "
-"language. Text not yet translated stays in English."
+msgid "Menus and the parts of the application translated so far are shown in this language. Text not yet translated stays in English."
 msgstr "Los menús y las partes de la aplicación traducidas hasta ahora se muestran en este idioma. El texto que aún no está traducido permanece en inglés."
 
 msgid "Choose one of the listed languages."
@@ -226,6 +351,129 @@ msgstr "Registro de retenciones"
 msgid "Affected reports"
 msgstr "Informes afectados"
 
+msgctxt "notice tone"
+msgid "Note"
+msgstr "Nota"
+
+msgctxt "notice tone"
+msgid "In progress"
+msgstr "En curso"
+
+msgctxt "notice tone"
+msgid "Done"
+msgstr "Hecho"
+
+msgctxt "notice tone"
+msgid "Warning"
+msgstr "Advertencia"
+
+msgctxt "notice tone"
+msgid "Error"
+msgstr "Error"
+
+msgctxt "notice tone"
+msgid "On hold"
+msgstr "En espera"
+
+msgid "Reload Preferences and check your choice before saving."
+msgstr "Vuelva a cargar Preferencias y revise su elección antes de guardar."
+
+msgid "Your email preference changed after you opened it. Reload Preferences and check your choice before saving."
+msgstr "Su preferencia de correo cambió después de abrirla. Vuelva a cargar Preferencias y revise su elección antes de guardar."
+
+msgid "Change your email preference before saving."
+msgstr "Cambie su preferencia de correo antes de guardar."
+
+msgid "Email me when a report is ready"
+msgstr "Enviarme un correo cuando un informe esté listo"
+
+msgid "Get a portal link when a report you can read is released or amended. For shared reports, the email leaves out the client reference."
+msgstr "Reciba un enlace al portal cuando se emita o se corrija un informe que puede leer. En los informes compartidos, el correo omite la referencia del cliente."
+
+msgid "Report emails turned on for this account."
+msgstr "Correos de informes activados para esta cuenta."
+
+msgid "Report emails turned off for this account."
+msgstr "Correos de informes desactivados para esta cuenta."
+
+msgid "Your work at the laboratory"
+msgstr "Su trabajo en el laboratorio"
+
+msgid "The laboratory has not given this account access to any work. Ask the laboratory if you should see your organization's submissions and reports."
+msgstr "El laboratorio no ha dado a esta cuenta acceso a ningún trabajo. Pregunte al laboratorio si debería ver los envíos y los informes de su organización."
+
+#, python-format
+msgid "<strong>%(count)s</strong> new report"
+msgid_plural "<strong>%(count)s</strong> new reports"
+msgstr[0] "<strong>%(count)s</strong> informe nuevo"
+msgstr[1] "<strong>%(count)s</strong> informes nuevos"
+msgstr[2] "<strong>%(count)s</strong> informes nuevos"
+
+msgid "open the list"
+msgstr "abrir la lista"
+
+msgid "No new reports"
+msgstr "No hay informes nuevos"
+
+#, python-format
+msgid "<strong>%(count)s</strong> at the laboratory"
+msgid_plural "<strong>%(count)s</strong> at the laboratory"
+msgstr[0] "<strong>%(count)s</strong> en el laboratorio"
+msgstr[1] "<strong>%(count)s</strong> en el laboratorio"
+msgstr[2] "<strong>%(count)s</strong> en el laboratorio"
+
+#, python-format
+msgid "since <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "desde el <time datetime=\"%(iso)s\">%(day)s</time>"
+
+#, python-format
+msgid "<strong>%(count)s</strong> of them with a preliminary report"
+msgid_plural "<strong>%(count)s</strong> of them with a preliminary report"
+msgstr[0] "<strong>%(count)s</strong> de ellos con informe preliminar"
+msgstr[1] "<strong>%(count)s</strong> de ellos con informe preliminar"
+msgstr[2] "<strong>%(count)s</strong> de ellos con informe preliminar"
+
+msgid "Nothing at the laboratory"
+msgstr "Nada en el laboratorio"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
+msgstr "Informes nuevos: el informe vigente, emitido en los últimos 30 días y no descargado por esta cuenta. En el laboratorio: ni cancelado ni final."
+
+msgid "Email is off"
+msgstr "Correo desactivado"
+
+msgid "You can save your choice here. The laboratory is not sending report emails."
+msgstr "Puede guardar su elección aquí. El laboratorio no está enviando correos de informes."
+
+msgid "Save preferences"
+msgstr "Guardar preferencias"
+
+msgid "Report emails"
+msgstr "Correos de informes"
+
+msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
+msgstr "Esto solo cambia su cuenta del portal. Los correos de seguridad y los avisos aparte a los contactos de Resultados e informes no cambian."
+
+msgid "New request"
+msgstr "Nueva solicitud"
+
+msgid "The laboratory has not given this account access to send requests. Ask the laboratory if you should send them. You can still read the requests you sent."
+msgstr "El laboratorio no ha dado a esta cuenta acceso para enviar solicitudes. Pregunte al laboratorio si debería enviarlas. Aún puede leer las solicitudes que envió."
+
+#, python-format
+msgid "<strong>%(count)s</strong> request not yet received"
+msgid_plural "<strong>%(count)s</strong> requests not yet received"
+msgstr[0] "<strong>%(count)s</strong> solicitud aún no recibida"
+msgstr[1] "<strong>%(count)s</strong> solicitudes aún no recibidas"
+msgstr[2] "<strong>%(count)s</strong> solicitudes aún no recibidas"
+
+#, python-format
+msgid "Oldest submission <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Envío más antiguo <time datetime=\"%(iso)s\">%(when)s</time>"
+
+msgid "All requests"
+msgstr "Todas las solicitudes"
+
 msgid "Sign In"
 msgstr "Iniciar sesión"
 
@@ -250,12 +498,14 @@ msgstr "Iniciar sesión con una clave de acceso"
 msgid "Email me a sign-in code"
 msgstr "Enviarme un código de inicio de sesión por correo"
 
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "Ha iniciado sesión como %(name)s."
+
 msgid "Reset password"
 msgstr "Restablecer contraseña"
 
-msgid ""
-"Forgotten your password? Enter your email address below, and we'll send you "
-"an email allowing you to reset it."
+msgid "Forgotten your password? Enter your email address below, and we'll send you an email allowing you to reset it."
 msgstr "¿Olvidó su contraseña? Introduzca su dirección de correo electrónico a continuación y le enviaremos un mensaje que le permitirá restablecerla."
 
 msgid "Reset my password"
@@ -267,9 +517,7 @@ msgstr "Contáctenos si tiene algún problema para restablecer su contraseña."
 msgid "Sign in with an emailed code"
 msgstr "Iniciar sesión con un código enviado por correo"
 
-msgid ""
-"Enter the email address on your laboratory account. We will send a one-time "
-"code to type into this window; it expires in 5 minutes."
+msgid "Enter the email address on your laboratory account. We will send a one-time code to type into this window; it expires in 5 minutes."
 msgstr "Introduzca la dirección de correo electrónico de su cuenta del laboratorio. Le enviaremos un código de un solo uso para escribir en esta ventana; caduca en 5 minutos."
 
 msgid "Send code"
@@ -278,9 +526,7 @@ msgstr "Enviar código"
 msgid "Sign in with a password instead"
 msgstr "Iniciar sesión con contraseña"
 
-msgid ""
-"Email recovery is unavailable because this laboratory has turned off "
-"outgoing email. Contact your laboratory administrator to reset your password."
+msgid "Email recovery is unavailable because this laboratory has turned off outgoing email. Contact your laboratory administrator to reset your password."
 msgstr "La recuperación por correo no está disponible porque este laboratorio ha desactivado el correo saliente. Póngase en contacto con el administrador del laboratorio para restablecer su contraseña."
 
 msgid "Back to sign in"
@@ -296,9 +542,7 @@ msgstr[2] "Corrija los errores siguientes."
 msgid "Enter a new password for the user <strong>%(username)s</strong>."
 msgstr "Introduzca una contraseña nueva para el usuario <strong>%(username)s</strong>."
 
-msgid ""
-"This action will <strong>enable</strong> password-based authentication for "
-"this user."
+msgid "This action will <strong>enable</strong> password-based authentication for this user."
 msgstr "Esta acción <strong>activará</strong> la autenticación con contraseña para este usuario."
 
 msgid "Change password"
@@ -314,9 +558,7 @@ msgid "Error:"
 msgstr "Error:"
 
 #, python-format
-msgid ""
-"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
-"All of the following related items will be deleted:"
+msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "¿Seguro que desea eliminar %(object_name)s «%(escaped_object)s»? Se eliminarán todos los elementos relacionados siguientes:"
 
 msgid "Objects"
@@ -328,8 +570,7 @@ msgstr "Sí, estoy seguro"
 msgid "No, take me back"
 msgstr "No, volver"
 
-msgid ""
-"Choose the language of your own menus and pages. Other people keep theirs."
+msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "Elija el idioma de sus propios menús y páginas. Las demás personas conservan el suyo."
 
 msgid "Save"
@@ -351,9 +592,7 @@ msgstr "%(width)s píxeles"
 msgid "Close documentation"
 msgstr "Cerrar documentación"
 
-msgid ""
-"Use Left and Right arrows to resize. Shift changes the width faster. Home "
-"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "Use las flechas izquierda y derecha para cambiar el tamaño. Mayús cambia el ancho más rápido. Inicio fija el ancho mínimo y Fin, el máximo. Escape cierra la documentación."
 
 msgid "Find a client organization"
@@ -389,9 +628,10 @@ msgstr "Se conservaron sus datos."
 msgid "Planned"
 msgstr "Próximamente"
 
-msgid ""
-"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
-"class=\"visually-hidden\">with an asterisk</span> are required."
+msgid "Dismiss"
+msgstr "Cerrar"
+
+msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "Los campos marcados con <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">un asterisco</span> son obligatorios."
 
 msgid "Times are laboratory local time."
@@ -421,9 +661,7 @@ msgstr "Cuenta"
 msgid "No lab role assigned"
 msgstr "Sin rol de laboratorio asignado"
 
-msgid ""
-"Shared demonstration account: its password and two-factor settings cannot be "
-"changed."
+msgid "Shared demonstration account: its password and two-factor settings cannot be changed."
 msgstr "Cuenta de demostración compartida: no se pueden cambiar su contraseña ni la configuración de dos factores."
 
 msgid "Email addresses"

@@ -8,18 +8,146 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
-"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
 msgid "Authenticator or recovery code"
 msgstr "رمز المصادقة أو رمز الاسترداد"
 
+msgid "Invoices and credit notes"
+msgstr "الفواتير والإشعارات الدائنة"
+
+#, python-format
+msgid "New invoices <strong>%(count)s</strong>"
+msgstr "فواتير جديدة <strong>%(count)s</strong>"
+
+msgid "No new invoices"
+msgstr "لا فواتير جديدة"
+
+msgid "Includes every invoice and credit note this account has yet to download."
+msgstr "يشمل كل فاتورة وإشعار دائن لم ينزّله هذا الحساب بعد."
+
+msgctxt "site kind"
+msgid "Clinic or hospital"
+msgstr "عيادة أو مستشفى"
+
+msgctxt "site kind"
+msgid "Farm, ranch or premises"
+msgstr "مزرعة أو مرعى أو منشأة"
+
+msgctxt "site kind"
+msgid "Office"
+msgstr "مكتب"
+
+msgctxt "site kind"
+msgid "Facility or department"
+msgstr "منشأة أو قسم"
+
+msgctxt "site kind"
+msgid "Field or collection site"
+msgstr "موقع ميداني أو موقع جمع العينات"
+
+msgctxt "site kind"
+msgid "Other"
+msgstr "أخرى"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "الحساب <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Whole organization"
+msgstr "المؤسسة كلها"
+
+#, python-format
+msgid "%(count)s site"
+msgid_plural "%(count)s sites"
+msgstr[0] "%(count)s موقع"
+msgstr[1] "%(count)s موقع"
+msgstr[2] "%(count)s موقعان"
+msgstr[3] "%(count)s مواقع"
+msgstr[4] "%(count)s موقعًا"
+msgstr[5] "%(count)s موقع"
+
+msgid "Access not set"
+msgstr "الوصول غير محدد"
+
+#, python-format
+msgid "What %(lab)s has on file for your organization."
+msgstr "ما يحفظه %(lab)s في سجلاته عن مؤسستك."
+
+msgid "What the laboratory has on file for your organization."
+msgstr "ما يحفظه المختبر في سجلاته عن مؤسستك."
+
+msgid "Not recorded"
+msgstr "غير مسجل"
+
+msgid "Your organization"
+msgstr "مؤسستك"
+
+msgid "Organization"
+msgstr "المؤسسة"
+
+msgid "General email"
+msgstr "البريد الإلكتروني العام"
+
+msgid "Main phone"
+msgstr "الهاتف الرئيسي"
+
+msgid "Mailing address"
+msgstr "العنوان البريدي"
+
+msgid "Sites"
+msgstr "المواقع"
+
+msgid "No sites to show"
+msgstr "لا مواقع لعرضها"
+
+msgid "The laboratory has not given this account access to any of your organization's sites."
+msgstr "لم يمنح المختبر هذا الحساب الوصول إلى أي موقع من مواقع مؤسستك."
+
+msgid "Site"
+msgstr "الموقع"
+
+msgid "Kind"
+msgstr "النوع"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Contacts on file"
+msgstr "جهات الاتصال المسجلة"
+
+msgid "No contacts on file"
+msgstr "لا جهات اتصال مسجلة"
+
+msgid "Ask the laboratory to add the people it should contact at your organization."
+msgstr "اطلب من المختبر إضافة الأشخاص الذين ينبغي أن يتصل بهم في مؤسستك."
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Your laboratory"
+msgstr "مختبرك"
+
+#, python-format
+msgid "%(lab)s logo"
+msgstr "شعار %(lab)s"
+
+msgid "Laboratory"
+msgstr "المختبر"
+
+msgid "Address"
+msgstr "العنوان"
+
 msgid "Language"
 msgstr "اللغة"
 
-msgid ""
-"Menus and the parts of the application translated so far are shown in this "
-"language. Text not yet translated stays in English."
+msgid "Menus and the parts of the application translated so far are shown in this language. Text not yet translated stays in English."
 msgstr "تُعرض القوائم وأجزاء التطبيق المترجمة حتى الآن بهذه اللغة. يبقى النص غير المترجم بالإنجليزية."
 
 msgid "Choose one of the listed languages."
@@ -226,6 +354,141 @@ msgstr "سجل الإيقافات"
 msgid "Affected reports"
 msgstr "التقارير المتأثرة"
 
+msgctxt "notice tone"
+msgid "Note"
+msgstr "ملاحظة"
+
+msgctxt "notice tone"
+msgid "In progress"
+msgstr "قيد التنفيذ"
+
+msgctxt "notice tone"
+msgid "Done"
+msgstr "تم"
+
+msgctxt "notice tone"
+msgid "Warning"
+msgstr "تحذير"
+
+msgctxt "notice tone"
+msgid "Error"
+msgstr "خطأ"
+
+msgctxt "notice tone"
+msgid "On hold"
+msgstr "معلّق"
+
+msgid "Reload Preferences and check your choice before saving."
+msgstr "أعد تحميل التفضيلات وتحقق من اختيارك قبل الحفظ."
+
+msgid "Your email preference changed after you opened it. Reload Preferences and check your choice before saving."
+msgstr "تغيّر تفضيل البريد الإلكتروني بعد أن فتحته. أعد تحميل التفضيلات وتحقق من اختيارك قبل الحفظ."
+
+msgid "Change your email preference before saving."
+msgstr "غيّر تفضيل البريد الإلكتروني قبل الحفظ."
+
+msgid "Email me when a report is ready"
+msgstr "راسلني بالبريد الإلكتروني عندما يصبح التقرير جاهزًا"
+
+msgid "Get a portal link when a report you can read is released or amended. For shared reports, the email leaves out the client reference."
+msgstr "احصل على رابط إلى البوابة عند إصدار تقرير يمكنك قراءته أو تعديله. في التقارير المشتركة، لا يتضمن البريد مرجع العميل."
+
+msgid "Report emails turned on for this account."
+msgstr "تم تشغيل رسائل التقارير لهذا الحساب."
+
+msgid "Report emails turned off for this account."
+msgstr "تم إيقاف رسائل التقارير لهذا الحساب."
+
+msgid "Your work at the laboratory"
+msgstr "أعمالك في المختبر"
+
+msgid "The laboratory has not given this account access to any work. Ask the laboratory if you should see your organization's submissions and reports."
+msgstr "لم يمنح المختبر هذا الحساب الوصول إلى أي عمل. اسأل المختبر إن كان ينبغي أن ترى إرساليات مؤسستك وتقاريرها."
+
+#, python-format
+msgid "<strong>%(count)s</strong> new report"
+msgid_plural "<strong>%(count)s</strong> new reports"
+msgstr[0] "<strong>%(count)s</strong> تقرير جديد"
+msgstr[1] "<strong>%(count)s</strong> تقرير جديد"
+msgstr[2] "<strong>%(count)s</strong> تقريران جديدان"
+msgstr[3] "<strong>%(count)s</strong> تقارير جديدة"
+msgstr[4] "<strong>%(count)s</strong> تقريرًا جديدًا"
+msgstr[5] "<strong>%(count)s</strong> تقرير جديد"
+
+msgid "open the list"
+msgstr "افتح القائمة"
+
+msgid "No new reports"
+msgstr "لا تقارير جديدة"
+
+#, python-format
+msgid "<strong>%(count)s</strong> at the laboratory"
+msgid_plural "<strong>%(count)s</strong> at the laboratory"
+msgstr[0] "<strong>%(count)s</strong> في المختبر"
+msgstr[1] "<strong>%(count)s</strong> في المختبر"
+msgstr[2] "<strong>%(count)s</strong> في المختبر"
+msgstr[3] "<strong>%(count)s</strong> في المختبر"
+msgstr[4] "<strong>%(count)s</strong> في المختبر"
+msgstr[5] "<strong>%(count)s</strong> في المختبر"
+
+#, python-format
+msgid "since <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "منذ <time datetime=\"%(iso)s\">%(day)s</time>"
+
+#, python-format
+msgid "<strong>%(count)s</strong> of them with a preliminary report"
+msgid_plural "<strong>%(count)s</strong> of them with a preliminary report"
+msgstr[0] "منها <strong>%(count)s</strong> بتقرير أولي"
+msgstr[1] "منها <strong>%(count)s</strong> بتقرير أولي"
+msgstr[2] "منها <strong>%(count)s</strong> بتقرير أولي"
+msgstr[3] "منها <strong>%(count)s</strong> بتقرير أولي"
+msgstr[4] "منها <strong>%(count)s</strong> بتقرير أولي"
+msgstr[5] "منها <strong>%(count)s</strong> بتقرير أولي"
+
+msgid "Nothing at the laboratory"
+msgstr "لا شيء في المختبر"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
+msgstr "التقارير الجديدة: التقرير الحالي، الصادر في آخر 30 يومًا ولم ينزّله هذا الحساب. في المختبر: غير ملغى وغير نهائي."
+
+msgid "Email is off"
+msgstr "البريد الإلكتروني متوقف"
+
+msgid "You can save your choice here. The laboratory is not sending report emails."
+msgstr "يمكنك حفظ اختيارك هنا. المختبر لا يرسل رسائل التقارير."
+
+msgid "Save preferences"
+msgstr "حفظ التفضيلات"
+
+msgid "Report emails"
+msgstr "رسائل التقارير"
+
+msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
+msgstr "هذا يغيّر حساب البوابة الخاص بك فقط. لا تتأثر رسائل الأمان والإشعارات المنفصلة إلى جهات اتصال النتائج والتقارير."
+
+msgid "New request"
+msgstr "طلب جديد"
+
+msgid "The laboratory has not given this account access to send requests. Ask the laboratory if you should send them. You can still read the requests you sent."
+msgstr "لم يمنح المختبر هذا الحساب الوصول لإرسال الطلبات. اسأل المختبر إن كان ينبغي أن ترسلها. لا يزال بإمكانك قراءة الطلبات التي أرسلتها."
+
+#, python-format
+msgid "<strong>%(count)s</strong> request not yet received"
+msgid_plural "<strong>%(count)s</strong> requests not yet received"
+msgstr[0] "<strong>%(count)s</strong> طلب لم يُستلم بعد"
+msgstr[1] "<strong>%(count)s</strong> طلب لم يُستلم بعد"
+msgstr[2] "<strong>%(count)s</strong> طلبان لم يُستلما بعد"
+msgstr[3] "<strong>%(count)s</strong> طلبات لم تُستلم بعد"
+msgstr[4] "<strong>%(count)s</strong> طلبًا لم يُستلم بعد"
+msgstr[5] "<strong>%(count)s</strong> طلب لم يُستلم بعد"
+
+#, python-format
+msgid "Oldest submission <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "أقدم إرسال <time datetime=\"%(iso)s\">%(when)s</time>"
+
+msgid "All requests"
+msgstr "كل الطلبات"
+
 msgid "Sign In"
 msgstr "تسجيل الدخول"
 
@@ -250,12 +513,14 @@ msgstr "تسجيل الدخول باستخدام مفتاح المرور"
 msgid "Email me a sign-in code"
 msgstr "أرسل لي رمز تسجيل الدخول بالبريد الإلكتروني"
 
+#, python-format
+msgid "Successfully signed in as %(name)s."
+msgstr "تم تسجيل الدخول بنجاح باسم %(name)s."
+
 msgid "Reset password"
 msgstr "إعادة تعيين كلمة المرور"
 
-msgid ""
-"Forgotten your password? Enter your email address below, and we'll send you "
-"an email allowing you to reset it."
+msgid "Forgotten your password? Enter your email address below, and we'll send you an email allowing you to reset it."
 msgstr "هل نسيت كلمة المرور؟ أدخل عنوان بريدك الإلكتروني أدناه وسنرسل إليك رسالة تتيح لك إعادة تعيينها."
 
 msgid "Reset my password"
@@ -267,9 +532,7 @@ msgstr "يُرجى التواصل معنا إذا واجهت أي مشكلة ف�
 msgid "Sign in with an emailed code"
 msgstr "تسجيل الدخول برمز مرسل بالبريد الإلكتروني"
 
-msgid ""
-"Enter the email address on your laboratory account. We will send a one-time "
-"code to type into this window; it expires in 5 minutes."
+msgid "Enter the email address on your laboratory account. We will send a one-time code to type into this window; it expires in 5 minutes."
 msgstr "أدخل عنوان البريد الإلكتروني المرتبط بحساب مختبرك. سنرسل رمزًا لمرة واحدة لإدخاله في هذه النافذة، وتنتهي صلاحيته خلال 5 دقائق."
 
 msgid "Send code"
@@ -278,9 +541,7 @@ msgstr "إرسال الرمز"
 msgid "Sign in with a password instead"
 msgstr "تسجيل الدخول بكلمة المرور بدلًا من ذلك"
 
-msgid ""
-"Email recovery is unavailable because this laboratory has turned off "
-"outgoing email. Contact your laboratory administrator to reset your password."
+msgid "Email recovery is unavailable because this laboratory has turned off outgoing email. Contact your laboratory administrator to reset your password."
 msgstr "الاسترداد عبر البريد الإلكتروني غير متاح لأن هذا المختبر أوقف البريد الإلكتروني الصادر. تواصل مع مسؤول المختبر لإعادة تعيين كلمة المرور."
 
 msgid "Back to sign in"
@@ -299,9 +560,7 @@ msgstr[5] "يُرجى تصحيح الأخطاء أدناه."
 msgid "Enter a new password for the user <strong>%(username)s</strong>."
 msgstr "أدخل كلمة مرور جديدة للمستخدم <strong>%(username)s</strong>."
 
-msgid ""
-"This action will <strong>enable</strong> password-based authentication for "
-"this user."
+msgid "This action will <strong>enable</strong> password-based authentication for this user."
 msgstr "سيؤدي هذا الإجراء إلى <strong>تفعيل</strong> المصادقة بكلمة المرور لهذا المستخدم."
 
 msgid "Change password"
@@ -317,9 +576,7 @@ msgid "Error:"
 msgstr "خطأ:"
 
 #, python-format
-msgid ""
-"Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? "
-"All of the following related items will be deleted:"
+msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "هل تريد بالتأكيد حذف %(object_name)s «%(escaped_object)s»؟ سيتم حذف جميع العناصر المرتبطة التالية:"
 
 msgid "Objects"
@@ -331,8 +588,7 @@ msgstr "نعم، أنا متأكد"
 msgid "No, take me back"
 msgstr "لا، أعدني"
 
-msgid ""
-"Choose the language of your own menus and pages. Other people keep theirs."
+msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "اختر لغة قوائمك وصفحاتك. يحتفظ الآخرون بلغاتهم."
 
 msgid "Save"
@@ -354,9 +610,7 @@ msgstr "%(width)s بكسل"
 msgid "Close documentation"
 msgstr "إغلاق الوثائق"
 
-msgid ""
-"Use Left and Right arrows to resize. Shift changes the width faster. Home "
-"sets the minimum width; End sets the maximum. Escape closes documentation."
+msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "استخدم السهمين الأيسر والأيمن لتغيير العرض. يغيّر Shift العرض بسرعة أكبر. يضبط Home أصغر عرض، ويضبط End أكبر عرض. يغلق Escape الوثائق."
 
 msgid "Find a client organization"
@@ -395,9 +649,10 @@ msgstr "تم الاحتفاظ بإدخالاتك."
 msgid "Planned"
 msgstr "مخطط له"
 
-msgid ""
-"Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span "
-"class=\"visually-hidden\">with an asterisk</span> are required."
+msgid "Dismiss"
+msgstr "إغلاق"
+
+msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "الحقول المميّزة <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">بعلامة نجمة</span> مطلوبة."
 
 msgid "Times are laboratory local time."
@@ -427,9 +682,7 @@ msgstr "الحساب"
 msgid "No lab role assigned"
 msgstr "لم يُعيَّن دور في المختبر"
 
-msgid ""
-"Shared demonstration account: its password and two-factor settings cannot be "
-"changed."
+msgid "Shared demonstration account: its password and two-factor settings cannot be changed."
 msgstr "حساب تجريبي مشترك: لا يمكن تغيير كلمة المرور وإعدادات التحقق بخطوتين الخاصة به."
 
 msgid "Email addresses"

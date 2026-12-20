@@ -2,6 +2,7 @@
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
+from django.utils.translation import gettext as _
 
 from accounts.acting import hold_actor
 from accounts.models import User
@@ -35,10 +36,19 @@ def save(*, actor, enabled, expected_state):
     account = User.objects.select_for_update(no_key=True).get(pk=current.pk)
     choice = preference(account)
     if type(enabled) is not bool or not expected_state:
-        raise ValidationError("Reload Preferences and check your choice before saving.")
-    check_original_state(choice, expected_state)
+        raise ValidationError(_("Reload Preferences and check your choice before saving."))
+    try:
+        check_original_state(choice, expected_state)
+    except ValidationError:
+        # Shown on the translated Preferences page (core.language), so in the person's language.
+        raise ValidationError(
+            _(
+                "Your email preference changed after you opened it. Reload Preferences and "
+                "check your choice before saving."
+            )
+        ) from None
     if choice.enabled == enabled:
-        raise ValidationError("Change your email preference before saving.")
+        raise ValidationError(_("Change your email preference before saving."))
     before = {"enabled": choice.enabled, "revision": choice.revision}
     choice.enabled = enabled
     choice.revision += 1

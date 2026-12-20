@@ -5,6 +5,8 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import redirect, render
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 
 from clients.portal import client_required
@@ -16,10 +18,12 @@ from . import notice_preferences, notices
 
 class NoticePreferenceForm(StyledForm, forms.Form):
     enabled = forms.BooleanField(
-        label="Email me when a report is ready",
+        label=_("Email me when a report is ready"),
         required=False,
-        help_text="Get a portal link when a report you can read is released or amended. "
-        "For shared reports, the email leaves out the client reference.",
+        help_text=_(
+            "Get a portal link when a report you can read is released or amended. "
+            "For shared reports, the email leaves out the client reference."
+        ),
     )
 
 
@@ -47,13 +51,17 @@ def preferences(request):
         else:
             messages.success(
                 request,
-                "Report emails turned on for this account."
+                gettext("Report emails turned on for this account.")
                 if choice.enabled
-                else "Report emails turned off for this account.",
+                else gettext("Report emails turned off for this account."),
             )
             return redirect("portal:home")
     return render(
         request,
         "reports/portal/preferences.html",
-        {"page_title": "Preferences", "form": form, "mail_enabled": notices.mail_enabled()},
+        {
+            "page_title": gettext("Preferences"),
+            "form": form,
+            "mail_enabled": notices.mail_enabled(),
+        },
     )
