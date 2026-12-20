@@ -8,7 +8,9 @@ Parameters:
   id      the sheet's id (required, unique on the page); the opening control names it
   title   the sheet's title and accessible name (required), e.g. "Filter and sort"
   lang    optional language code of a title in the frame's words (the list toolbar's): the title
-          and its Close button say so, and Close is then translated too
+          and its Close button say so, and Close is then translated too. Pass the active language
+          ({% frame_language %}, empty in English), never a fixed code: Close is translated into
+          the active language whatever code is given
   below   "sm" for a responsive sheet: below 576px (phones) it is the bottom sheet, from 576px up
           it is not a sheet at all but plain inline content in place (no header, no scrim), so the
           page keeps its desktop layout. The list toolbar uses it (includes/grid_toolbar.html).

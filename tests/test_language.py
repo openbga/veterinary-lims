@@ -660,8 +660,19 @@ def test_a_lists_shared_parts_are_translated_inside_an_english_page(client, staf
     # Its body is the frame's default, so it says it is in the person's language.
     spelling = translated("ar", "Check the spelling or clear the filters.")
     assert f'<p class="vr-empty-body" lang="ar">{spelling}</p>' in nothing
-    # So do the filter sheet's title and its Close button, and the pager's own words.
+    # So do the filter sheet's title and its Close button (the pager: the test below).
     assert re.search(r'class="offcanvas-title vr-sheet-title" id="[^"]+" lang="ar">', body)
+    close = translated("ar", "Close %(title)s") % {"title": translated("ar", "Filter and sort")}
+    assert f'aria-label="{close}" lang="ar">' in body
+    # Another sheet's title is the page's, so its Close label stays English and whole.
+    from django.template import Context, Template
+
+    other = Template(
+        '{% load ui %}{% sheet id="queues" title="Queue definitions" %}x{% endsheet %}'
+    )
+    with translation.override("ar"):
+        plain = other.render(Context({}))
+    assert 'aria-label="Close Queue definitions">' in plain and "lang=" not in plain
 
 
 def test_a_list_noun_the_frame_has_is_translated_and_its_pager_named():

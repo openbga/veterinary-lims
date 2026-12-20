@@ -419,7 +419,7 @@ shadow's offset or an icon that points along the line has no logical form: resta
 right-to-left block at the end of `app.css`. While a language other than English is active,
 `<main>` and the Help panel's article say their content is English (`{% content_lang %}`) and
 each translated part in them says it is not (`{% frame_lang %}`; a notice's default label through
-`{% status lang=... %}`, a list state in the frame's words through `{% empty_state lang=... %}`). A
+`{% status lang=... %}`, a list state's title or body in the frame's words through `{% empty_state title_lang=... body_lang=... %}`, each line marked on its own). A
 list's noun the frame has no word for stays the page's and says it is English. A translated page puts `{% frame_lang %}` in `{% block main_lang %}`, so its
 `<main>`, and the form dialog that shows it, say they are in the person's language, and it marks what
 stays English inside it (the laboratory's announcements). Pass

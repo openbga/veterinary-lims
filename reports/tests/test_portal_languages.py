@@ -33,7 +33,10 @@ def main_part(body):
 
 def pill(body, word):
     """Whether a status label reads `word` (includes/status.html), not merely the word anywhere."""
-    label = r'<span class="vr-status vr-status-plain" data-tone="\w+"[^>]*>\s*<svg.*?</svg>\s*'
+    label = (
+        r'<span class="vr-status vr-status-plain" data-tone="\w+"[^>]*>\s*'
+        r"<svg[^>]*>(?:(?!</svg>).)*</svg>\s*"
+    )
     return re.search(label + re.escape(word) + "</span>", body, re.S) is not None
 
 

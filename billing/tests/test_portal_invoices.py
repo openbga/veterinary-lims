@@ -470,7 +470,8 @@ def test_the_invoices_page_is_in_the_persons_language_with_documents_as_issued(
     shown = translated('Credit note for <span class="vr-id">%(code)s</span>')
     assert shown % {"code": invoice.code} in main
     new = re.escape(translated("New", "billing document"))
-    assert re.search(rf'data-tone="info"[^>]*>\s*<svg.*?</svg>\s*{new}</span>', main, re.S)
+    icon = r"<svg[^>]*>(?:(?!</svg>).)*</svg>"
+    assert re.search(rf'data-tone="info"[^>]*>\s*{icon}\s*{new}</span>', main, re.S)
     assert f"<strong>1</strong> {translated('documents', 'list noun')}" in main
     assert note.code in main and invoice.code not in main.replace(
         shown % {"code": invoice.code}, ""

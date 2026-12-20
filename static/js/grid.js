@@ -286,10 +286,10 @@
     grid.dt.colReorder.order(resolveOrder(grid, movable), true);
     save(grid);
     renderDialog(grid, { id: id, direction: direction });
+    var values = { column: byId(grid, id).label, position: String(to + 1), count: String(movable.length) };
+    // One pass, so a column name that contains "{position}" or "{count}" is kept as it is.
     announce(words("moved", "{column} moved to position {position} of {count}.")
-      .replace("{column}", function () { return byId(grid, id).label; })
-      .replace("{position}", function () { return String(to + 1); })
-      .replace("{count}", function () { return String(movable.length); }));
+      .replace(/\{(column|position|count)\}/g, function (match, name) { return values[name]; }));
   }
 
   document.addEventListener("click", function (event) {
