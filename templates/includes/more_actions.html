@@ -10,7 +10,7 @@ Parameters:
   fixed   position the menu in the viewport so a scrolling table can keep its overflow
 Usage:
   {% more_actions %}<li><a class="dropdown-item" href="{{ url }}">Correct reference</a></li>{% endmore_actions %}
-{% endcomment %}{% load ui %}{% if body %}<div class="dropdown">
-  <button{% if id %} id="{{ id }}"{% endif %} class="btn{% if small %} btn-sm{% endif %} btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"{% if fixed %} data-bs-config='{"popperConfig":{"strategy":"fixed"}}'{% endif %} aria-expanded="false">{% firstof label "More" %}{% icon name="chevron-down" class="vr-caret" %}</button>
+{% endcomment %}{% load i18n interface_language ui %}{% if body %}<div class="dropdown">
+  <button{% if id %} id="{{ id }}"{% endif %} class="btn{% if small %} btn-sm{% endif %} btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown"{% if fixed %} data-bs-config='{"popperConfig":{"strategy":"fixed"}}'{% endif %} aria-expanded="false"{% if not label %}{% frame_lang %}{% endif %}>{% if label %}{{ label }}{% else %}{% translate "More" context "actions menu" %}{% endif %}{% icon name="chevron-down" class="vr-caret" %}</button>
   <ul class="dropdown-menu dropdown-menu-end">{{ body }}</ul>
 </div>{% endif %}

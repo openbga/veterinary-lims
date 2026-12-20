@@ -422,8 +422,14 @@ def test_english_parts_of_a_translated_page_say_they_are_english(client, staff):
     client.force_login(staff("tech-parts", "technologist"))
     choose(client, "ar")
     body = client.get(reverse("dashboard")).content.decode()
-    for dialog in ("vr-form-dialog", "vr-columns-dialog", "vr-form-discard"):
+    for dialog in ("vr-form-dialog", "vr-form-discard"):
         assert re.search(rf'id="{dialog}" lang="en"', body), dialog
+    # The Columns dialog is the frame's: it is in the page's own language.
+    columns = re.search(r'<div class="modal fade" id="vr-columns-dialog"[^>]*>', body).group(0)
+    assert "lang=" not in columns
+    assert f'data-vr-label-reset="{translated("ar", "Columns reset to the default layout.")}"' in (
+        columns
+    )
     with translation.override("ar"):
         note = render_to_string("includes/required_note.html", {"note": "Changes are audited."})
     assert re.search(r'<p class="vr-form-note" lang="ar">', note)
@@ -607,3 +613,83 @@ def test_the_signed_in_notice_is_in_the_persons_language(client, client_org, por
     assert 'lang="pt"' in main_tag(page)
     assert "Sessão iniciada como portal-signin." in page
     assert "Successfully signed in" not in page
+
+
+@pytest.mark.django_db
+def test_a_lists_shared_parts_are_translated_inside_an_english_page(client, staff, client_org):
+    """The toolbar, chips, footer and pager are the frame's: on a staff list, whose content is
+    still English, each says it is in the person's language, and a noun the frame does not have
+    stays the page's and says it is English. In English nothing is marked."""
+    client.force_login(staff("tech-lists", "technologist"))
+    url = reverse("clients:client-list")
+    english = main_part(client.get(url, {"q": "Example"}).content.decode())
+    assert "lang=" not in main_tag(english)
+    assert re.search(
+        r'<button class="btn btn-outline-secondary" type="submit">Apply</button>', english
+    )
+    assert "of <strong>1</strong> organizations matching filters" in english
+    assert 'aria-label="Organizations pages"' not in english  # one page: no pager
+
+    choose(client, "ar")
+    body = main_part(client.get(url, {"q": "Example"}).content.decode())
+    assert 'lang="en"' in main_tag(body)
+    apply = translated("ar", "Apply")
+    assert (
+        f'<button class="btn btn-outline-secondary" type="submit" lang="ar">{apply}</button>'
+        in body
+    )
+    sheet = re.escape(translated("ar", "Filter and sort"))
+    button = rf'aria-describedby="[^"]+" lang="ar"><svg[^>]*>.*?</svg>\s*{sheet}<'
+    assert re.search(button, body, re.S)
+    assert (
+        f'<label class="form-label" for="grid-q" lang="ar">{translated("ar", "Search")}</label>'
+        in body
+    )
+    showing = translated(
+        "ar",
+        "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s "
+        "matching filters",
+    ) % {"start": 1, "end": 1, "total": 1, "noun": '<span lang="en">organizations</span>'}
+    assert f'<p class="vr-count" lang="ar">\n    {showing}' in body
+    assert f'aria-label="{translated("ar", "Active filters")}"' in body
+    assert f'<span class="vr-muted">{translated("ar", "Search")}:</span> Example' in body
+    # The page's own empty-state title stays English.
+    nothing = main_part(client.get(url, {"q": "no-such-organization"}).content.decode())
+    assert "No organizations match these filters" in nothing
+    assert '<p class="vr-empty-title">No organizations match these filters</p>' in nothing
+    # Its body is the frame's default, so it says it is in the person's language.
+    spelling = translated("ar", "Check the spelling or clear the filters.")
+    assert f'<p class="vr-empty-body" lang="ar">{spelling}</p>' in nothing
+    # So do the filter sheet's title and its Close button (the pager: the test below).
+    assert re.search(r'class="offcanvas-title vr-sheet-title" id="[^"]+" lang="ar">', body)
+    close = translated("ar", "Close %(title)s") % {"title": translated("ar", "Filter and sort")}
+    assert f'aria-label="{close}" lang="ar">' in body
+    # Another sheet's title is the page's, so its Close label stays English and whole.
+    from django.template import Context, Template
+
+    other = Template(
+        '{% load ui %}{% sheet id="queues" title="Queue definitions" %}x{% endsheet %}'
+    )
+    with translation.override("ar"):
+        plain = other.render(Context({}))
+    assert 'aria-label="Close Queue definitions">' in plain and "lang=" not in plain
+
+
+def test_a_list_noun_the_frame_has_is_translated_and_its_pager_named():
+    from django.core.paginator import Paginator
+    from django.template import Context, Template
+
+    pager = Template('{% load ui %}{% pagination page_obj=page noun="accessions" %}')
+    page = Paginator(list(range(30)), 10).page(2)
+    with translation.override("fr"):
+        french = pager.render(Context({"page": page}))
+    noun = translated("fr", "accessions", "list noun")
+    assert f"<strong>30</strong> {noun}" in french and 'lang="en"' not in french
+    pages = translated("fr", "%(noun)s pages") % {"noun": noun}
+    assert f'aria-label="{pages[:1].upper()}{pages[1:]}" lang="fr"' in french
+    assert f'aria-label="{translated("fr", "Next page")}" lang="fr"' in french
+    page_of = translated("fr", "Page %(number)s of %(count)s") % {"number": 2, "count": 3}
+    assert page_of in french
+    english = pager.render(Context({"page": page}))
+    assert 'aria-label="Accessions pages">' in english and "Page 2 of 3" in english
+    assert 'aria-label="Next page">' in english

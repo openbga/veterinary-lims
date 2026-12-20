@@ -37,6 +37,14 @@ def test_grid_columns_page_size_and_sort_are_saved_per_user(page: Page, demo):
     page.get_by_role("button", name="Columns", exact=True).click()
     dialog = page.get_by_role("dialog", name="Columns")
     dialog.get_by_role("checkbox", name="City", exact=True).uncheck()
+    # Moving a column says where it went, every placeholder filled in.
+    first = dialog.locator('[data-vr-col-move="down"]:not([disabled])').first
+    moved = first.get_attribute("aria-label").removeprefix("Move ").removesuffix(" down")
+    first.click()
+    expect(dialog.locator("[data-vr-columns-status]")).to_have_text(
+        re.compile(rf"^{re.escape(moved)} moved to position 2 of \d+\.$")
+    )
+    dialog.locator(f'[data-vr-col-move="up"][aria-label="Move {moved} up"]').click()
     page.keyboard.press("Escape")
     settled(page)
     pick(page.get_by_role("combobox", name="Rows per page"), label="50")

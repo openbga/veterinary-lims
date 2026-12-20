@@ -4,6 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 05:21-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -12,6 +13,41 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "验证器或恢复码"
+
+msgctxt "billing document"
+msgid "Invoice"
+msgstr "发票"
+
+msgctxt "billing document"
+msgid "Credit note"
+msgstr "贷项通知单"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "All types"
+msgstr "所有类型"
+
+msgid "Issued from"
+msgstr "开具日期起"
+
+msgid "Issued through"
+msgstr "开具日期止"
+
+msgid "Show"
+msgstr "显示"
+
+msgid "All documents"
+msgstr "所有文档"
+
+msgid "New invoices"
+msgstr "新发票"
+
+msgid "Invoices"
+msgstr "发票"
+
+msgid "Invoice or credit note number"
+msgstr "发票或贷项通知单编号"
 
 msgid "Invoices and credit notes"
 msgstr "发票和贷项通知单"
@@ -25,6 +61,51 @@ msgstr "没有新发票"
 
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "包括此账户尚未下载的所有发票和贷项通知单。"
+
+msgid "Select a number to download the invoice or credit note issued to your organization."
+msgstr "选择编号即可下载开具给贵机构的发票或贷项通知单。"
+
+msgid "Filter invoices"
+msgstr "筛选发票"
+
+msgid "No matching documents"
+msgstr "没有匹配的文档"
+
+msgid "No invoices yet"
+msgstr "尚无发票"
+
+msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
+msgstr "实验室向贵机构开具发票和贷项通知单后，会在此列出。"
+
+msgid "Number"
+msgstr "编号"
+
+msgid "This account"
+msgstr "此账户"
+
+msgid "Issued"
+msgstr "开具日期"
+
+msgid "Total"
+msgstr "总额"
+
+msgid "Download PDF"
+msgstr "下载 PDF"
+
+msgctxt "billing document"
+msgid "New"
+msgstr "新"
+
+msgid "Downloaded"
+msgstr "已下载"
+
+#, python-format
+msgid "Credit note for <span class=\"vr-id\">%(code)s</span>"
+msgstr "<span class=\"vr-id\">%(code)s</span> 的贷项通知单"
+
+#, python-format
+msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
+msgstr "<span class=\"vr-id\">%(code)s</span> 的发票"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -139,6 +220,12 @@ msgstr "实验室"
 msgid "Address"
 msgstr "地址"
 
+msgid "Search"
+msgstr "搜索"
+
+msgid "End date must be on or after the start date."
+msgstr "结束日期不得早于开始日期。"
+
 msgid "Language"
 msgstr "语言"
 
@@ -222,9 +309,6 @@ msgstr "样本留存"
 
 msgid "Charges"
 msgstr "费用"
-
-msgid "Invoices"
-msgstr "发票"
 
 msgid "Price lists"
 msgstr "价目表"
@@ -373,6 +457,29 @@ msgctxt "notice tone"
 msgid "On hold"
 msgstr "暂停"
 
+msgctxt "list noun"
+msgid "records"
+msgstr "记录"
+
+msgctxt "list noun"
+msgid "accessions"
+msgstr "样本登记"
+
+msgctxt "list noun"
+msgid "documents"
+msgstr "文档"
+
+#, python-format
+msgid "%(noun)s pages"
+msgstr "%(noun)s分页"
+
+msgid "No filters"
+msgstr "无筛选条件"
+
+#, python-format
+msgid "Search: %(text)s"
+msgstr "搜索：%(text)s"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "请重新加载偏好设置并检查您的选择后再保存。"
 
@@ -393,6 +500,54 @@ msgstr "已为此账户开启报告电子邮件。"
 
 msgid "Report emails turned off for this account."
 msgstr "已为此账户关闭报告电子邮件。"
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "已接收"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "进行中"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "初步"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "最终"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "已修订"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "已取消"
+
+msgid "All submissions"
+msgstr "所有送检"
+
+msgid "New reports"
+msgstr "新报告"
+
+msgid "At the laboratory"
+msgstr "在实验室"
+
+msgid "At the laboratory, with a preliminary report"
+msgstr "在实验室，已有初步报告"
+
+msgid "Any status"
+msgstr "任意状态"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
+msgstr "新报告：过去 30 天内发布、此账户尚未下载的现行报告。在实验室不包括已取消和已完成的送检。"
+
+msgid "Number, client reference, animal or group"
+msgstr "编号、客户参考号、动物或群组"
 
 msgid "Your work at the laboratory"
 msgstr "您在实验室的工作"
@@ -430,6 +585,151 @@ msgstr "实验室中没有工作"
 
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
 msgstr "新报告：现行报告，在过去 30 天内发布且此账户尚未下载。在实验室：既未取消也未最终完成。"
+
+msgid "Shared with you"
+msgstr "已与您共享"
+
+#, python-format
+msgid "Client reference %(reference)s"
+msgstr "客户参考号 %(reference)s"
+
+#, python-format
+msgid "Open report <span class=\"vr-id\">%(code)s</span>"
+msgstr "打开报告 <span class=\"vr-id\">%(code)s</span>"
+
+msgid "A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions shared with you stay here as they were released."
+msgstr "初步报告表示发布时仍有检测、样本决定或鉴定待完成，或病例摘要仍需签发。修订报告会说明更改的内容和原因。与您共享的早期版本按发布时的原样保留在此处。"
+
+msgid "No report released"
+msgstr "未发布报告"
+
+msgid "The laboratory cancelled this accession. No report is released for it."
+msgstr "实验室已取消此样本登记，不会为其发布报告。"
+
+msgid "No report released yet"
+msgstr "尚未发布报告"
+
+msgid "The laboratory releases the report once tests are reviewed. It is listed here then."
+msgstr "实验室在检测审核后发布报告，届时会在此列出。"
+
+msgid "Report versions"
+msgstr "报告版本"
+
+msgid "Report"
+msgstr "报告"
+
+msgid "Released"
+msgstr "发布时间"
+
+msgid "Downloads"
+msgstr "下载"
+
+msgid "Amended (final)"
+msgstr "已修订（最终）"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "最终"
+
+msgid "Amended (preliminary)"
+msgstr "已修订（初步）"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "初步"
+
+msgctxt "report version"
+msgid "Current"
+msgstr "现行"
+
+msgctxt "report version"
+msgid "Replaced"
+msgstr "已替换"
+
+#, python-format
+msgid "by <span class=\"vr-id vr-nowrap\">%(code)s</span>"
+msgstr "由 <span class=\"vr-id vr-nowrap\">%(code)s</span> 替换"
+
+#, python-format
+msgid "of %(code)s"
+msgstr "（%(code)s）"
+
+msgid "Actions"
+msgstr "操作"
+
+msgid "Submission"
+msgstr "送检"
+
+msgid "Accession number"
+msgstr "样本登记号"
+
+msgid "Client reference"
+msgstr "客户参考号"
+
+msgid "Submitting site"
+msgstr "送检地点"
+
+msgid "Collected"
+msgstr "采集日期"
+
+msgctxt "column"
+msgid "Received"
+msgstr "接收时间"
+
+msgid "Animals and groups"
+msgstr "动物和群组"
+
+msgid "Your organization’s submissions and any reports the laboratory shared with you."
+msgstr "贵机构的送检，以及实验室与您共享的报告。"
+
+msgid "No access"
+msgstr "无访问权限"
+
+msgid "The laboratory has not given this account access to any work"
+msgstr "实验室尚未授予此账户访问任何工作的权限"
+
+msgid "Ask the laboratory to give this account access to your organization's submissions."
+msgstr "请让实验室授予此账户访问贵机构送检的权限。"
+
+msgid "Filter reports"
+msgstr "筛选报告"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "请更正上方突出显示的筛选条件。无效的筛选条件不会隐藏任何样本登记。"
+
+msgid "No accessions match these filters"
+msgstr "没有符合这些筛选条件的样本登记"
+
+msgid "No submissions yet"
+msgstr "尚无送检"
+
+msgid "Your submissions and reports shared with you will appear here."
+msgstr "您的送检和与您共享的报告将显示在此处。"
+
+msgid "Accessions and their reports"
+msgstr "样本登记及其报告"
+
+msgid "amended final report, PDF"
+msgstr "已修订的最终报告，PDF"
+
+msgid "amended preliminary report, PDF"
+msgstr "已修订的初步报告，PDF"
+
+msgid "final report, PDF"
+msgstr "最终报告，PDF"
+
+msgid "preliminary report, PDF"
+msgstr "初步报告，PDF"
+
+msgctxt "report"
+msgid "Amended"
+msgstr "已修订"
+
+msgid "No report released: cancelled"
+msgstr "未发布报告：已取消"
+
+msgid "Not released yet"
+msgstr "尚未发布"
 
 msgid "Email is off"
 msgstr "电子邮件已关闭"
@@ -583,11 +883,30 @@ msgstr "关闭文档"
 msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "使用左右方向键调整宽度。按住 Shift 可更快地调整。Home 设为最小宽度，End 设为最大宽度。Escape 关闭文档。"
 
+msgid "Breadcrumb"
+msgstr "导航路径"
+
 msgid "Find a client organization"
 msgstr "查找客户机构"
 
 msgid "Find client"
 msgstr "查找客户"
+
+msgid "These filters cannot be applied"
+msgstr "无法应用这些筛选条件"
+
+msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
+msgstr "请更正上方突出显示的筛选条件。所有筛选条件有效后才会显示结果。"
+
+msgid "Clear filters"
+msgstr "清除筛选条件"
+
+msgid "Active filters"
+msgstr "已应用的筛选条件"
+
+#, python-format
+msgid "Remove filter %(label)s: %(value)s"
+msgstr "移除筛选条件 %(label)s：%(value)s"
 
 msgid "Save changes"
 msgstr "保存更改"
@@ -611,17 +930,138 @@ msgstr "您的输入已保留，密码除外，请重新输入。"
 msgid "Your entries were kept."
 msgstr "您的输入已保留。"
 
+msgid "Columns"
+msgstr "列"
+
+msgid "Always shown"
+msgstr "始终显示"
+
+#, python-format
+msgid "Move %(column)s up"
+msgstr "上移 %(column)s"
+
+#, python-format
+msgid "Move %(column)s down"
+msgstr "下移 %(column)s"
+
+#, python-format
+msgid "%(column)s moved to position %(position)s of %(count)s."
+msgstr "%(column)s 已移至第 %(position)s 位，共 %(count)s 列。"
+
+#, python-format
+msgid "%(column)s shown."
+msgstr "已显示 %(column)s。"
+
+#, python-format
+msgid "%(column)s hidden."
+msgstr "已隐藏 %(column)s。"
+
+msgid "Columns reset to the default layout."
+msgstr "列已恢复为默认布局。"
+
+msgid "Close"
+msgstr "关闭"
+
+msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
+msgstr "选择要显示的列及其顺序。更改立即生效，并保存在您的账户中，在任何工作站上都适用。您也可以拖动列标题。"
+
+msgid "Reset columns"
+msgstr "重置列"
+
+msgctxt "close a dialog"
+msgid "Done"
+msgstr "完成"
+
+#, python-format
+msgid "Sorted by %(column)s"
+msgstr "按 %(column)s 排序"
+
+msgid "ascending"
+msgstr "升序"
+
+msgid "descending"
+msgstr "降序"
+
+#, python-format
+msgid "sorted %(direction)s"
+msgstr "%(direction)s排序"
+
+msgid "Filter and sort"
+msgstr "筛选和排序"
+
+msgctxt "filters"
+msgid "active"
+msgstr "项已应用"
+
+msgid "More filters"
+msgstr "更多筛选条件"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Clear all"
+msgstr "全部清除"
+
+msgid "Sort by"
+msgstr "排序方式"
+
+#, python-format
+msgid "No %(noun)s match these filters"
+msgstr "没有符合这些筛选条件的%(noun)s"
+
+msgid "Check the spelling or clear the filters."
+msgstr "请检查拼写或清除筛选条件。"
+
+msgctxt "actions menu"
+msgid "More"
+msgstr "更多"
+
 msgid "Planned"
 msgstr "计划中"
 
 msgid "Dismiss"
 msgstr "关闭"
 
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s matching filters"
+msgstr "显示第 <strong>%(start)s–%(end)s</strong> 项，共 <strong>%(total)s</strong> 项符合筛选条件的%(noun)s"
+
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s"
+msgstr "显示第 <strong>%(start)s–%(end)s</strong> 项，共 <strong>%(total)s</strong> 项%(noun)s"
+
+msgid "Rows per page"
+msgstr "每页行数"
+
+msgctxt "rows per page"
+msgid "Show"
+msgstr "显示"
+
+msgid "First page"
+msgstr "第一页"
+
+msgid "Previous page"
+msgstr "上一页"
+
+#, python-format
+msgid "Page %(number)s of %(count)s"
+msgstr "第 %(number)s 页，共 %(count)s 页"
+
+msgid "Next page"
+msgstr "下一页"
+
+msgid "Last page"
+msgstr "最后一页"
+
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "标有<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">星号</span>的字段为必填项。"
 
 msgid "Times are laboratory local time."
 msgstr "时间为实验室当地时间。"
+
+#, python-format
+msgid "Close %(title)s"
+msgstr "关闭%(title)s"
 
 msgid "Source code"
 msgstr "源代码"

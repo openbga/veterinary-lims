@@ -422,11 +422,15 @@ which loads Bootstrap's right-to-left build; `static/css/app.css` uses logical p
 flipped there. Numbers and dates keep English's formats in every language (`config/formats`,
 `FORMAT_MODULE_PATH`): a decimal keeps its point, so a value typed, shown or read back by a script
 reads the same; only month and weekday names follow the language. Records, identifiers, reports and
-the audit trail are never translated. A page whose own text is translated (the client portal's home
-and Preferences) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
+the audit trail are never translated. A page whose own text is translated (the client portal's home,
+Reports, a submission's page, Invoices and Preferences) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English
 (`core/templatetags/interface_language.py`). A choice label the model keeps in English for staff
-pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`).
+pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`,
+`reports.portal.STATUS_NAMES`, `billing.portal_views.KIND_NAMES`). The shared list parts (toolbar,
+chips, states, footer, pager and the Columns dialog) are the frame's, so they follow the language on
+every list; a list's noun is translated where `LIST_NOUNS` in `core/templatetags/ui.py` has it and is
+otherwise the page's own word, marked English.
 
 ## Sign-offs
 

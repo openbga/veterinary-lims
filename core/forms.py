@@ -4,6 +4,7 @@ GroupedForm; core/record_form.html is the create and edit page around one."""
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils.translation import gettext_lazy as _
 
 from core.lookups import RemoteSelect
 
@@ -86,9 +87,10 @@ class StaffChoiceField(forms.ModelChoiceField):
 
 class SearchFilter(StyledForm, forms.Form):
     """Base of a list page's filter form (core.lists.list_response): free-text search plus the
-    page's own fields. A pair of `<prefix>_from` / `<prefix>_to` date fields is checked in order."""
+    page's own fields. A pair of `<prefix>_from` / `<prefix>_to` date fields is checked in order.
+    The search's label and the order check's message are the frame's, in the person's language."""
 
-    q = forms.CharField(required=False, max_length=200, label="Search")
+    q = forms.CharField(required=False, max_length=200, label=_("Search"))
     date_ranges = ()  # prefixes of the from/to date pairs this filter has
 
     def clean(self):
@@ -96,7 +98,7 @@ class SearchFilter(StyledForm, forms.Form):
         for prefix in self.date_ranges:
             start, end = data.get(f"{prefix}_from"), data.get(f"{prefix}_to")
             if start and end and start > end:
-                self.add_error(f"{prefix}_to", "End date must be on or after the start date.")
+                self.add_error(f"{prefix}_to", _("End date must be on or after the start date."))
         return data
 
 

@@ -1,23 +1,30 @@
 {% extends "layouts/portal.html" %}
-{% load ui %}
-{% block page_intro %}<p class="vr-page-intro">Select a number to download the invoice or credit note issued to your organization.</p>{% endblock %}
+{% load i18n interface_language ui %}
+{% comment %}
+The client portal's invoices and credit notes (billing.portal_views.invoices). The page is
+translated (core.language), so <main> says it is in the person's language: documents stay as issued.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{% translate "Select a number to download the invoice or credit note issued to your organization." %}</p>{% endblock %}
 {% block content %}
-{% panel title="Invoices" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter invoices" grid="portal.invoices" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="documents" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title="No matching documents" empty_title="No invoices yet" empty_body="The laboratory will list invoices and credit notes here when it issues them to your organization." %}
-    <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="portal.invoices" data-vr-grid-version="1" aria-label="Invoices and credit notes">
+{% translate "Invoices" as invoices_title %}{% translate "Filter invoices" as filter_label %}
+{% panel title=invoices_title table=True hidden_title=True %}
+  {% grid_toolbar label=filter_label grid="portal.invoices" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "No matching documents" as no_results_title %}{% translate "No invoices yet" as empty_title %}{% translate "The laboratory will list invoices and credit notes here when it issues them to your organization." as empty_body %}
+  {% list_results items=page_obj noun="documents" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="portal.invoices" data-vr-grid-version="1" aria-label="{% translate 'Invoices and credit notes' %}">
       <thead><tr>
-        {% sort_header label="Number" asc="code" desc="-code" col="code" locked=True %}
-        <th scope="col" data-vr-col="download" data-vr-col-label="This account">This account</th>
-        <th scope="col" data-vr-col="kind" data-vr-col-label="Type">Type</th>
-        {% sort_header label="Issued" asc="issued" desc="-issued" col="issued" %}
-        {% sort_header label="Total" asc="total" desc="-total" col="total" class="text-end" %}
+        {% translate "Number" as label %}{% sort_header label=label asc="code" desc="-code" col="code" locked=True %}
+        {% translate "This account" as label %}<th scope="col" data-vr-col="download" data-vr-col-label="{{ label }}">{{ label }}</th>
+        {% translate "Type" as label %}<th scope="col" data-vr-col="kind" data-vr-col-label="{{ label }}">{{ label }}</th>
+        {% translate "Issued" as label %}{% sort_header label=label asc="issued" desc="-issued" col="issued" %}
+        {% translate "Total" as label %}{% sort_header label=label asc="total" desc="-total" col="total" class="text-end" %}
       </tr></thead>
       <tbody>
       {% for row in page_obj %}<tr>
-        <th scope="row"><a class="vr-row-link vr-id" href="{% url 'portal_billing:pdf' row.pk %}">{{ row.code }} {% icon name="download" %}<span class="visually-hidden">Download PDF</span></a></th>
-        <td>{% if row.is_new %}{% status label="New" tone="info" plain=True %}{% else %}{% status label="Downloaded" plain=True %}{% endif %}</td>
-        <td>{{ row.get_kind_display }}{% if row.original_id %} for <span class="vr-id">{{ row.original.code }}</span>{% endif %}</td>
+        <th scope="row"><a class="vr-row-link vr-id" href="{% url 'portal_billing:pdf' row.pk %}">{{ row.code }} {% icon name="download" %}<span class="visually-hidden">{% translate "Download PDF" %}</span></a></th>
+        <td>{% if row.is_new %}{% translate "New" context "billing document" as label %}{% status label=label tone="info" plain=True %}{% else %}{% translate "Downloaded" as label %}{% status label=label plain=True %}{% endif %}</td>
+        <td>{% if row.kind == "credit" %}{% if row.original_id %}{% blocktranslate trimmed with code=row.original.code %}Credit note for <span class="vr-id">{{ code }}</span>{% endblocktranslate %}{% else %}{% translate "Credit note" context "billing document" %}{% endif %}{% elif row.original_id %}{% blocktranslate trimmed with code=row.original.code %}Invoice for <span class="vr-id">{{ code }}</span>{% endblocktranslate %}{% else %}{% translate "Invoice" context "billing document" %}{% endif %}</td>
         <td><time class="vr-nowrap" datetime="{{ row.issued_on|date:'Y-m-d' }}">{{ row.issued_on|date:"Y-m-d" }}</time></td>
         <td class="text-end vr-nowrap">{{ row.currency }} {{ row.total|floatformat:"2u" }}</td>
       </tr>{% endfor %}

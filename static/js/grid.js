@@ -90,7 +90,8 @@
       colReorder: { columns: ":not(.vr-col-locked)" },
     });
 
-    var grid = { table: table, dt: dt, columns: columns, key: storageKey(table) };
+    var within = table.closest("[lang]");
+    var grid = { table: table, dt: dt, columns: columns, key: storageKey(table), lang: within ? within.lang : "" };
     grids[table.getAttribute("data-vr-grid")] = grid;
     applyLayout(grid, readLayout(grid.key));
 
@@ -205,6 +206,12 @@
     };
   }
 
+  // The dialog's words in the person's language (includes/grid_columns_dialog.html).
+  function words(name, fallback) {
+    var dialog = document.getElementById("vr-columns-dialog");
+    return (dialog && dialog.getAttribute("data-vr-label-" + name)) || fallback;
+  }
+
   function renderDialog(grid, focus) {
     var parts = dialogParts();
     var order = currentOrder(grid);
@@ -226,12 +233,15 @@
       label.className = "form-check-label";
       label.htmlFor = input.id;
       label.textContent = col.label;
+      if (grid.lang && grid.lang !== document.documentElement.lang) {
+        label.lang = grid.lang; // the table's own words, in the table's language
+      }
       check.append(input, label);
       item.append(check);
       if (col.locked) {
         var note = document.createElement("span");
         note.className = "vr-col-locked";
-        note.textContent = "Always shown";
+        note.textContent = words("always-shown", "Always shown");
         item.append(note);
       } else {
         var position = movable.indexOf(id);
@@ -239,7 +249,7 @@
           var button = window.vrUi.button("", "secondary", true);
           button.setAttribute("data-vr-col-move", spec[0]);
           button.setAttribute("data-vr-col-id", id);
-          button.setAttribute("aria-label", "Move " + col.label + " " + spec[0]);
+          button.setAttribute("aria-label", words(spec[0], "Move {column} " + spec[0]).replace("{column}", function () { return col.label; }));
           button.disabled = spec[2];
           button.innerHTML = window.vrUi.icon(spec[1]);
           item.append(button);
@@ -276,7 +286,10 @@
     grid.dt.colReorder.order(resolveOrder(grid, movable), true);
     save(grid);
     renderDialog(grid, { id: id, direction: direction });
-    announce(byId(grid, id).label + " moved to position " + (to + 1) + " of " + movable.length + ".");
+    var values = { column: byId(grid, id).label, position: String(to + 1), count: String(movable.length) };
+    // One pass, so a column name that contains "{position}" or "{count}" is kept as it is.
+    announce(words("moved", "{column} moved to position {position} of {count}.")
+      .replace(/\{(column|position|count)\}/g, function (match, name) { return values[name]; }));
   }
 
   document.addEventListener("click", function (event) {
@@ -292,7 +305,7 @@
         return;
       }
       dialogOpener = opener;
-      parts.title.textContent = "Columns";
+      parts.title.textContent = words("title", "Columns");
       renderDialog(dialogGrid);
       // One dialog at a time: from a phone's "Filter and sort" sheet, the sheet closes first and
       // focus comes back to its button when the Columns dialog closes.
@@ -319,7 +332,7 @@
       applyLayout(dialogGrid, null);
       writeLayout(dialogGrid.key, null);
       renderDialog(dialogGrid); // Focus stays on the Reset button the user pressed.
-      announce("Columns reset to the default layout.");
+      announce(words("reset", "Columns reset to the default layout."));
     }
   });
 
@@ -329,7 +342,8 @@
       var id = toggle.getAttribute("data-vr-col-toggle");
       dialogGrid.dt.column(id + ":name").visible(toggle.checked);
       save(dialogGrid);
-      announce(byId(dialogGrid, id).label + (toggle.checked ? " shown." : " hidden."));
+      announce(words(toggle.checked ? "shown" : "hidden", toggle.checked ? "{column} shown." : "{column} hidden.")
+        .replace("{column}", function () { return byId(dialogGrid, id).label; }));
     }
   });
 

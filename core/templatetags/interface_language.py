@@ -43,6 +43,13 @@ def content_lang(ltr=False):
 
 
 @register.simple_tag
+def frame_language():
+    """The active language's code while it is not English, else "": for a component's lang
+    parameter ({% frame_language as code %})."""
+    return _active() or ""
+
+
+@register.simple_tag
 def frame_lang():
     """` lang="<code>"` on a translated part inside English content, while it is not English."""
     code = _active()

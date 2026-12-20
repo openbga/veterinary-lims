@@ -1,36 +1,40 @@
 {% extends "layouts/portal.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 One accession as the client portal shows it: its number, your reference, when it was received and
 collected, its status and animals, and its released report versions, the current one first and
 marked, the others marked as replaced, each with PDF, JSON and CSV downloads. Context (reports.portal_views.
 accession): accession (one the account may see, with listed_subjects), versions (reports.selectors.
 accession_versions, current first), current (the current version, or None).
+The page is translated (core.language), so <main> says it is in the person's language: records stay
+as the laboratory entered them.
 {% endcomment %}
-{% block breadcrumbs %}{% url 'portal_reports:accessions' as list_url %}{% breadcrumbs section="Reports" section_url=list_url current=accession.number %}{% endblock %}
-{% block page_meta %}{% page_meta %}<li>{% include "reports/portal/_status.html" with accession=accession only %}</li>{% if not accession.own_submission %}<li>Shared with you</li>{% endif %}{% if accession.public_reference %}<li>Client reference {{ accession.public_reference }}</li>{% endif %}{% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if current %}<a class="btn btn-primary" href="{% url 'portal_reports:pdf' current.pk %}">{% icon name="download" %}Open report <span class="vr-id">{{ current.code }}</span></a>{% endif %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block breadcrumbs %}{% url 'portal_reports:accessions' as list_url %}{% translate "Reports" as section %}{% breadcrumbs section=section section_url=list_url current=accession.number %}{% endblock %}
+{% block page_meta %}{% page_meta %}<li>{% include "reports/portal/_status.html" with accession=accession only %}</li>{% if not accession.own_submission %}<li>{% translate "Shared with you" %}</li>{% endif %}{% if accession.public_reference %}<li>{% blocktranslate trimmed with reference=accession.public_reference %}Client reference {{ reference }}{% endblocktranslate %}</li>{% endif %}{% endpage_meta %}{% endblock %}
+{% block page_actions %}{% if current %}<a class="btn btn-primary" href="{% url 'portal_reports:pdf' current.pk %}">{% icon name="download" %}{% blocktranslate trimmed with code=current.code %}Open report <span class="vr-id">{{ code }}</span>{% endblocktranslate %}</a>{% endif %}{% endblock %}
 {% block content %}
-{% panel title="Reports" heading_id="portal-versions-heading" count=versions|length table=True class="mb-3" %}
-  <p class="vr-muted small">A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions shared with you stay here as they were released.</p>
-  {% if accession.status == "cancelled" %}{% firstof "No report released" as empty_title %}{% firstof "The laboratory cancelled this accession. No report is released for it." as empty_body %}{% else %}{% firstof "No report released yet" as empty_title %}{% firstof "The laboratory releases the report once tests are reviewed. It is listed here then." as empty_body %}{% endif %}
+{% translate "Reports" as versions_title %}
+{% panel title=versions_title heading_id="portal-versions-heading" count=versions|length table=True class="mb-3" %}
+  <p class="vr-muted small">{% translate "A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions shared with you stay here as they were released." %}</p>
+  {% if accession.status == "cancelled" %}{% translate "No report released" as empty_title %}{% translate "The laboratory cancelled this accession. No report is released for it." as empty_body %}{% else %}{% translate "No report released yet" as empty_title %}{% translate "The laboratory releases the report once tests are reviewed. It is listed here then." as empty_body %}{% endif %}
   {% list_results items=versions empty_title=empty_title empty_body=empty_body %}
-    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Report versions">
-      <thead><tr><th scope="col">Report</th><th scope="col">Kind</th><th scope="col">Released</th><th scope="col">Status</th><th scope="col" aria-label="Downloads"></th></tr></thead>
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="{% translate 'Report versions' %}">
+      <thead><tr><th scope="col">{% translate "Report" %}</th><th scope="col">{% translate "Kind" %}</th><th scope="col">{% translate "Released" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col" aria-label="{% translate 'Downloads' %}"></th></tr></thead>
       <tbody>
         {% for version in versions %}
         <tr>
           <th scope="row"><span class="vr-id">{{ version.code }}</span></th>
-          <td>{{ version.kind_label }}</td>
+          <td>{% if version.kind == "final" %}{% if version.amendment_id %}{% translate "Amended (final)" %}{% else %}{% translate "Final" context "report kind" %}{% endif %}{% elif version.amendment_id %}{% translate "Amended (preliminary)" %}{% else %}{% translate "Preliminary" context "report kind" %}{% endif %}</td>
           <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_shown }}</time></td>
           <td><div>
-            {% if version.is_current %}{% status label="Current" tone="success" plain=True %}{% else %}{% status label="Replaced" tone="neutral" plain=True %}<div class="vr-muted small">by <span class="vr-id vr-nowrap">{{ version.replaced_by }}</span></div>{% endif %}
+            {% if version.is_current %}{% translate "Current" context "report version" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Replaced" context "report version" as label %}{% status label=label tone="neutral" plain=True %}<div class="vr-muted small">{% blocktranslate trimmed with code=version.replaced_by %}by <span class="vr-id vr-nowrap">{{ code }}</span>{% endblocktranslate %}</div>{% endif %}
           </div></td>
           <td><div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' version.pk %}">{% icon name="file-earmark-text" %}PDF<span class="visually-hidden"> of {{ version.code }}</span></a>
-            {% more_actions label="Actions" small=True fixed=True %}
-              <li><a class="dropdown-item" href="{% url 'portal_reports:json' version.pk %}" download>JSON<span class="visually-hidden"> of {{ version.code }}</span></a></li>
-              <li><a class="dropdown-item" href="{% url 'portal_reports:csv' version.pk %}" download>CSV<span class="visually-hidden"> of {{ version.code }}</span></a></li>
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' version.pk %}">{% icon name="file-earmark-text" %}PDF<span class="visually-hidden"> {% blocktranslate trimmed with code=version.code %}of {{ code }}{% endblocktranslate %}</span></a>
+            {% translate "Actions" as actions_label %}{% more_actions label=actions_label small=True fixed=True %}
+              <li><a class="dropdown-item" href="{% url 'portal_reports:json' version.pk %}" download>JSON<span class="visually-hidden"> {% blocktranslate trimmed with code=version.code %}of {{ code }}{% endblocktranslate %}</span></a></li>
+              <li><a class="dropdown-item" href="{% url 'portal_reports:csv' version.pk %}" download>CSV<span class="visually-hidden"> {% blocktranslate trimmed with code=version.code %}of {{ code }}{% endblocktranslate %}</span></a></li>
             {% endmore_actions %}
           </div></td>
         </tr>
@@ -39,14 +43,15 @@ accession_versions, current first), current (the current version, or None).
     </table></div>
   {% endlist_results %}
 {% endpanel %}
-{% panel title="Submission" heading_id="portal-submission-heading" class="mb-3" %}
+{% translate "Submission" as submission_title %}
+{% panel title=submission_title heading_id="portal-submission-heading" class="mb-3" %}
   <dl class="vr-facts mb-0">
-    {% fact label="Accession number" %}<span class="vr-id">{{ accession.number }}</span>{% endfact %}
-    {% fact label="Client reference" value=accession.public_reference %}
-    {% fact label="Submitting site" value=accession.public_site %}
-    {% fact label="Collected" %}<time datetime="{{ accession.public_collected|date:'Y-m-d' }}">{{ accession.public_collected|date:"Y-m-d" }}</time>{% endfact %}
-    {% fact label="Received" %}<time datetime="{{ accession.public_received|date:'c' }}">{{ accession.public_received|date:"Y-m-d H:i" }}</time>{% endfact %}
-    {% fact label="Animals and groups" wide=True %}{% for subject in accession.listed_subjects %}{% if subject.is_group %}{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span>{% else %}{{ subject.public_name|default:subject.public_number }} <span class="vr-muted">{{ subject.public_species }}</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
+    {% translate "Accession number" as label %}{% fact label=label %}<span class="vr-id">{{ accession.number }}</span>{% endfact %}
+    {% translate "Client reference" as label %}{% fact label=label value=accession.public_reference %}
+    {% translate "Submitting site" as label %}{% fact label=label value=accession.public_site %}
+    {% translate "Collected" as label %}{% fact label=label %}<time datetime="{{ accession.public_collected|date:'Y-m-d' }}">{{ accession.public_collected|date:"Y-m-d" }}</time>{% endfact %}
+    {% translate "Received" context "column" as label %}{% fact label=label %}<time datetime="{{ accession.public_received|date:'c' }}">{{ accession.public_received|date:"Y-m-d H:i" }}</time>{% endfact %}
+    {% translate "Animals and groups" as label %}{% fact label=label wide=True %}{% for subject in accession.listed_subjects %}{% if subject.is_group %}{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span>{% else %}{{ subject.public_name|default:subject.public_number }} <span class="vr-muted">{{ subject.public_species }}</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}{% endfact %}
   </dl>
 {% endpanel %}
 {% endblock %}

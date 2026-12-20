@@ -4,6 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-20 05:21-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -12,6 +13,41 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "Code d’authentification ou de récupération"
+
+msgctxt "billing document"
+msgid "Invoice"
+msgstr "Facture"
+
+msgctxt "billing document"
+msgid "Credit note"
+msgstr "Avoir"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "All types"
+msgstr "Tous les types"
+
+msgid "Issued from"
+msgstr "Émis à partir du"
+
+msgid "Issued through"
+msgstr "Émis jusqu’au"
+
+msgid "Show"
+msgstr "Afficher"
+
+msgid "All documents"
+msgstr "Tous les documents"
+
+msgid "New invoices"
+msgstr "Nouvelles factures"
+
+msgid "Invoices"
+msgstr "Factures"
+
+msgid "Invoice or credit note number"
+msgstr "Numéro de facture ou d’avoir"
 
 msgid "Invoices and credit notes"
 msgstr "Factures et avoirs"
@@ -25,6 +61,51 @@ msgstr "Aucune nouvelle facture"
 
 msgid "Includes every invoice and credit note this account has yet to download."
 msgstr "Comprend chaque facture et chaque avoir que ce compte n’a pas encore téléchargés."
+
+msgid "Select a number to download the invoice or credit note issued to your organization."
+msgstr "Sélectionnez un numéro pour télécharger la facture ou l’avoir émis à votre organisation."
+
+msgid "Filter invoices"
+msgstr "Filtrer les factures"
+
+msgid "No matching documents"
+msgstr "Aucun document correspondant"
+
+msgid "No invoices yet"
+msgstr "Aucune facture pour l’instant"
+
+msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
+msgstr "Le laboratoire affichera ici les factures et les avoirs lorsqu’il les émettra à votre organisation."
+
+msgid "Number"
+msgstr "Numéro"
+
+msgid "This account"
+msgstr "Ce compte"
+
+msgid "Issued"
+msgstr "Émis le"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Download PDF"
+msgstr "Télécharger le PDF"
+
+msgctxt "billing document"
+msgid "New"
+msgstr "Nouveau"
+
+msgid "Downloaded"
+msgstr "Téléchargé"
+
+#, python-format
+msgid "Credit note for <span class=\"vr-id\">%(code)s</span>"
+msgstr "Avoir sur <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
+msgstr "Facture pour <span class=\"vr-id\">%(code)s</span>"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -140,6 +221,12 @@ msgstr "Laboratoire"
 msgid "Address"
 msgstr "Adresse"
 
+msgid "Search"
+msgstr "Rechercher"
+
+msgid "End date must be on or after the start date."
+msgstr "La date de fin doit être égale ou postérieure à la date de début."
+
 msgid "Language"
 msgstr "Langue"
 
@@ -223,9 +310,6 @@ msgstr "Conservation des échantillons"
 
 msgid "Charges"
 msgstr "Frais"
-
-msgid "Invoices"
-msgstr "Factures"
 
 msgid "Price lists"
 msgstr "Listes de prix"
@@ -374,6 +458,29 @@ msgctxt "notice tone"
 msgid "On hold"
 msgstr "En attente"
 
+msgctxt "list noun"
+msgid "records"
+msgstr "éléments"
+
+msgctxt "list noun"
+msgid "accessions"
+msgstr "enregistrements"
+
+msgctxt "list noun"
+msgid "documents"
+msgstr "documents"
+
+#, python-format
+msgid "%(noun)s pages"
+msgstr "Pages : %(noun)s"
+
+msgid "No filters"
+msgstr "Aucun filtre"
+
+#, python-format
+msgid "Search: %(text)s"
+msgstr "Recherche : %(text)s"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Rechargez Préférences et vérifiez votre choix avant d’enregistrer."
 
@@ -394,6 +501,54 @@ msgstr "E-mails de rapport activés pour ce compte."
 
 msgid "Report emails turned off for this account."
 msgstr "E-mails de rapport désactivés pour ce compte."
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "Reçu"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "En cours"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "Préliminaire"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "Définitif"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "Modifié"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "Annulé"
+
+msgid "All submissions"
+msgstr "Tous les envois"
+
+msgid "New reports"
+msgstr "Nouveaux rapports"
+
+msgid "At the laboratory"
+msgstr "Au laboratoire"
+
+msgid "At the laboratory, with a preliminary report"
+msgstr "Au laboratoire, avec un rapport préliminaire"
+
+msgid "Any status"
+msgstr "Tous les statuts"
+
+msgid "Status"
+msgstr "Statut"
+
+msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
+msgstr "Nouveaux rapports : le rapport en vigueur, publié au cours des 30 derniers jours et pas encore téléchargé par ce compte. Au laboratoire exclut les envois annulés et terminés."
+
+msgid "Number, client reference, animal or group"
+msgstr "Numéro, référence client, animal ou groupe"
 
 msgid "Your work at the laboratory"
 msgstr "Vos travaux au laboratoire"
@@ -434,6 +589,151 @@ msgstr "Rien au laboratoire"
 
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory: neither cancelled nor final."
 msgstr "Nouveaux rapports : le rapport en vigueur, publié au cours des 30 derniers jours et pas encore téléchargé par ce compte. Au laboratoire : ni annulé ni définitif."
+
+msgid "Shared with you"
+msgstr "Partagé avec vous"
+
+#, python-format
+msgid "Client reference %(reference)s"
+msgstr "Référence client %(reference)s"
+
+#, python-format
+msgid "Open report <span class=\"vr-id\">%(code)s</span>"
+msgstr "Ouvrir le rapport <span class=\"vr-id\">%(code)s</span>"
+
+msgid "A preliminary report means a test, specimen decision or identification was pending at release, or a case summary still needed sign-out. An amended report explains what changed and why. Earlier versions shared with you stay here as they were released."
+msgstr "Un rapport préliminaire signifie qu’une analyse, une décision sur un échantillon ou une identification était en attente à la publication, ou qu’un résumé de cas devait encore être signé. Un rapport modifié explique ce qui a changé et pourquoi. Les versions antérieures partagées avec vous restent ici telles qu’elles ont été publiées."
+
+msgid "No report released"
+msgstr "Aucun rapport publié"
+
+msgid "The laboratory cancelled this accession. No report is released for it."
+msgstr "Le laboratoire a annulé cet enregistrement. Aucun rapport n’est publié pour lui."
+
+msgid "No report released yet"
+msgstr "Aucun rapport publié pour l’instant"
+
+msgid "The laboratory releases the report once tests are reviewed. It is listed here then."
+msgstr "Le laboratoire publie le rapport une fois les analyses vérifiées. Il apparaîtra alors ici."
+
+msgid "Report versions"
+msgstr "Versions du rapport"
+
+msgid "Report"
+msgstr "Rapport"
+
+msgid "Released"
+msgstr "Publié le"
+
+msgid "Downloads"
+msgstr "Téléchargements"
+
+msgid "Amended (final)"
+msgstr "Modifié (définitif)"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "Définitif"
+
+msgid "Amended (preliminary)"
+msgstr "Modifié (préliminaire)"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "Préliminaire"
+
+msgctxt "report version"
+msgid "Current"
+msgstr "En vigueur"
+
+msgctxt "report version"
+msgid "Replaced"
+msgstr "Remplacé"
+
+#, python-format
+msgid "by <span class=\"vr-id vr-nowrap\">%(code)s</span>"
+msgstr "par <span class=\"vr-id vr-nowrap\">%(code)s</span>"
+
+#, python-format
+msgid "of %(code)s"
+msgstr "de %(code)s"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "Submission"
+msgstr "Envoi"
+
+msgid "Accession number"
+msgstr "Numéro d’enregistrement"
+
+msgid "Client reference"
+msgstr "Référence client"
+
+msgid "Submitting site"
+msgstr "Site d’envoi"
+
+msgid "Collected"
+msgstr "Prélevé le"
+
+msgctxt "column"
+msgid "Received"
+msgstr "Reçu le"
+
+msgid "Animals and groups"
+msgstr "Animaux et groupes"
+
+msgid "Your organization’s submissions and any reports the laboratory shared with you."
+msgstr "Les envois de votre organisation et les rapports que le laboratoire a partagés avec vous."
+
+msgid "No access"
+msgstr "Aucun accès"
+
+msgid "The laboratory has not given this account access to any work"
+msgstr "Le laboratoire n’a donné à ce compte l’accès à aucun travail"
+
+msgid "Ask the laboratory to give this account access to your organization's submissions."
+msgstr "Demandez au laboratoire de donner à ce compte l’accès aux envois de votre organisation."
+
+msgid "Filter reports"
+msgstr "Filtrer les rapports"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "Corrigez le filtre mis en évidence ci-dessus. Un filtre non valide ne masque aucun enregistrement."
+
+msgid "No accessions match these filters"
+msgstr "Aucun enregistrement ne correspond à ces filtres"
+
+msgid "No submissions yet"
+msgstr "Aucun envoi pour l’instant"
+
+msgid "Your submissions and reports shared with you will appear here."
+msgstr "Vos envois et les rapports partagés avec vous apparaîtront ici."
+
+msgid "Accessions and their reports"
+msgstr "Enregistrements et leurs rapports"
+
+msgid "amended final report, PDF"
+msgstr "rapport définitif modifié, PDF"
+
+msgid "amended preliminary report, PDF"
+msgstr "rapport préliminaire modifié, PDF"
+
+msgid "final report, PDF"
+msgstr "rapport définitif, PDF"
+
+msgid "preliminary report, PDF"
+msgstr "rapport préliminaire, PDF"
+
+msgctxt "report"
+msgid "Amended"
+msgstr "Modifié"
+
+msgid "No report released: cancelled"
+msgstr "Aucun rapport publié : annulé"
+
+msgid "Not released yet"
+msgstr "Pas encore publié"
 
 msgid "Email is off"
 msgstr "E-mail désactivé"
@@ -589,11 +889,30 @@ msgstr "Fermer la documentation"
 msgid "Use Left and Right arrows to resize. Shift changes the width faster. Home sets the minimum width; End sets the maximum. Escape closes documentation."
 msgstr "Utilisez les flèches gauche et droite pour redimensionner. Maj modifie la largeur plus vite. Début fixe la largeur minimale, Fin la largeur maximale. Échap ferme la documentation."
 
+msgid "Breadcrumb"
+msgstr "Fil d’Ariane"
+
 msgid "Find a client organization"
 msgstr "Rechercher une organisation cliente"
 
 msgid "Find client"
 msgstr "Rechercher un client"
+
+msgid "These filters cannot be applied"
+msgstr "Ces filtres ne peuvent pas être appliqués"
+
+msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
+msgstr "Corrigez le filtre mis en évidence ci-dessus. Aucun résultat n’est affiché tant que tous les filtres ne sont pas valides."
+
+msgid "Clear filters"
+msgstr "Effacer les filtres"
+
+msgid "Active filters"
+msgstr "Filtres actifs"
+
+#, python-format
+msgid "Remove filter %(label)s: %(value)s"
+msgstr "Retirer le filtre %(label)s : %(value)s"
 
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
@@ -618,17 +937,138 @@ msgstr "Vos saisies ont été conservées, sauf les mots de passe : saisissez-l
 msgid "Your entries were kept."
 msgstr "Vos saisies ont été conservées."
 
+msgid "Columns"
+msgstr "Colonnes"
+
+msgid "Always shown"
+msgstr "Toujours affichée"
+
+#, python-format
+msgid "Move %(column)s up"
+msgstr "Monter %(column)s"
+
+#, python-format
+msgid "Move %(column)s down"
+msgstr "Descendre %(column)s"
+
+#, python-format
+msgid "%(column)s moved to position %(position)s of %(count)s."
+msgstr "Colonne %(column)s déplacée en position %(position)s sur %(count)s."
+
+#, python-format
+msgid "%(column)s shown."
+msgstr "Colonne %(column)s affichée."
+
+#, python-format
+msgid "%(column)s hidden."
+msgstr "Colonne %(column)s masquée."
+
+msgid "Columns reset to the default layout."
+msgstr "Colonnes rétablies selon la disposition par défaut."
+
+msgid "Close"
+msgstr "Fermer"
+
+msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
+msgstr "Choisissez les colonnes à afficher et leur ordre. Les modifications s’appliquent immédiatement et sont enregistrées pour votre compte, sur n’importe quel poste. Vous pouvez aussi faire glisser les en-têtes de colonne."
+
+msgid "Reset columns"
+msgstr "Rétablir les colonnes"
+
+msgctxt "close a dialog"
+msgid "Done"
+msgstr "Terminé"
+
+#, python-format
+msgid "Sorted by %(column)s"
+msgstr "Trié par %(column)s"
+
+msgid "ascending"
+msgstr "croissant"
+
+msgid "descending"
+msgstr "décroissant"
+
+#, python-format
+msgid "sorted %(direction)s"
+msgstr "tri %(direction)s"
+
+msgid "Filter and sort"
+msgstr "Filtrer et trier"
+
+msgctxt "filters"
+msgid "active"
+msgstr "actifs"
+
+msgid "More filters"
+msgstr "Plus de filtres"
+
+msgid "Apply"
+msgstr "Appliquer"
+
+msgid "Clear all"
+msgstr "Tout effacer"
+
+msgid "Sort by"
+msgstr "Trier par"
+
+#, python-format
+msgid "No %(noun)s match these filters"
+msgstr "Aucun des %(noun)s ne correspond à ces filtres"
+
+msgid "Check the spelling or clear the filters."
+msgstr "Vérifiez l’orthographe ou effacez les filtres."
+
+msgctxt "actions menu"
+msgid "More"
+msgstr "Plus"
+
 msgid "Planned"
 msgstr "Bientôt disponible"
 
 msgid "Dismiss"
 msgstr "Fermer"
 
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s matching filters"
+msgstr "Affichage de <strong>%(start)s–%(end)s</strong> sur <strong>%(total)s</strong> %(noun)s correspondant aux filtres"
+
+#, python-format
+msgid "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s"
+msgstr "Affichage de <strong>%(start)s–%(end)s</strong> sur <strong>%(total)s</strong> %(noun)s"
+
+msgid "Rows per page"
+msgstr "Lignes par page"
+
+msgctxt "rows per page"
+msgid "Show"
+msgstr "Afficher"
+
+msgid "First page"
+msgstr "Première page"
+
+msgid "Previous page"
+msgstr "Page précédente"
+
+#, python-format
+msgid "Page %(number)s of %(count)s"
+msgstr "Page %(number)s sur %(count)s"
+
+msgid "Next page"
+msgstr "Page suivante"
+
+msgid "Last page"
+msgstr "Dernière page"
+
 msgid "Fields marked <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">with an asterisk</span> are required."
 msgstr "Les champs marqués d’un <span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visually-hidden\">astérisque</span> sont obligatoires."
 
 msgid "Times are laboratory local time."
 msgstr "Les heures sont exprimées en heure locale du laboratoire."
+
+#, python-format
+msgid "Close %(title)s"
+msgstr "Fermer %(title)s"
 
 msgid "Source code"
 msgstr "Code source"

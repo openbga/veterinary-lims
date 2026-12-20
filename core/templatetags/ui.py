@@ -30,10 +30,10 @@ from dataclasses import dataclass
 from django import template
 from django.http import QueryDict
 from django.template.base import token_kwargs
-from django.utils.html import strip_tags
+from django.utils.html import format_html, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
-from django.utils.translation import pgettext_lazy
+from django.utils.translation import gettext, pgettext_lazy
 
 from core.grids import PageSizeForm, chosen_query
 from core.templatetags.interface_language import frame_code
@@ -52,6 +52,26 @@ NOTICE_TONES = {
     "danger": ("danger", pgettext_lazy("notice tone", "Error")),
     "hold": ("hold", pgettext_lazy("notice tone", "On hold")),
 }
+
+# A list's plural noun (includes/pagination.html, list_results.html) in the person's language, where
+# the frame has it. Any other noun is the page's own word: it stays as given and, while another
+# language is active, says it is English.
+LIST_NOUNS = {
+    "records": pgettext_lazy("list noun", "records"),
+    "accessions": pgettext_lazy("list noun", "accessions"),
+    "documents": pgettext_lazy("list noun", "documents"),
+}
+
+
+def list_noun(noun):
+    """The noun as a list's footer and states show it: translated, or the page's, marked English."""
+    noun = noun or "records"
+    if noun in LIST_NOUNS:
+        return str(LIST_NOUNS[noun])
+    if frame_code():
+        return format_html('<span lang="en">{}</span>', noun)
+    return noun
+
 
 # Page variables every component may read.
 PASS_THROUGH = ("request", "user", "csrf_token")
@@ -181,6 +201,26 @@ def list_results_values(values, body, slots, has_body):
     return {
         "has_rows": has_rows,
         "paginated": paginator is not None and values["paginate"] is not False,
+        "noun_shown": list_noun(values["noun"]),
+        # Each line of a state in the frame's own words says it is in the person's language.
+        "error_title_lang": frame_code(),
+        "error_body_lang": None if values["error_body"] else frame_code(),
+        "no_results_title_lang": None if values["no_results_title"] else frame_code(),
+        "no_results_body_lang": None if values["no_results_body"] else frame_code(),
+    }
+
+
+def pagination_values(values, body, slots, has_body):
+    noun = values["noun"] or "records"
+    shown = list_noun(noun)
+    if noun in LIST_NOUNS:
+        pages = gettext("%(noun)s pages") % {"noun": shown}
+    else:  # the page's own noun, as English names its pages
+        pages = f"{noun[:1].upper()}{noun[1:]} pages"
+    return {
+        "noun_shown": shown,
+        "pages_label": pages[:1].upper() + pages[1:],
+        "pages_lang": frame_code() if noun in LIST_NOUNS else None,
     }
 
 
@@ -251,7 +291,7 @@ def grid_toolbar_values(values, body, slots, has_body):
     if not hasattr(errors, "keys"):  # not the form's errors: read them from the form
         errors = getattr(values["filter_form"], "errors", None) or {}
     if errors:  # a list with a refused filter applies none of them, the search included
-        return {"filter_count": 0, "filter_summary": "No filters"}
+        return {"filter_count": 0, "filter_summary": gettext("No filters")}
     chips = values["chips"] or values["active_filters"] or []
     parts = [f"{chip['label']}: {chip['value']}" for chip in chips]
     search = str(values["q"] or "").strip()
@@ -261,8 +301,11 @@ def grid_toolbar_values(values, body, slots, has_body):
         for chip in chips
     )
     if search and not searched:
-        parts.append(f"Search: {search}")
-    return {"filter_count": len(parts), "filter_summary": " · ".join(parts) or "No filters"}
+        parts.append(gettext("Search: %(text)s") % {"text": search})
+    return {
+        "filter_count": len(parts),
+        "filter_summary": " · ".join(parts) or gettext("No filters"),
+    }
 
 
 def fact_values(values, body, slots, has_body):
@@ -327,7 +370,8 @@ COMPONENTS = {
         I + "record_layout.html", ("aside_label", "stacked_lead"), body="block"
     ),
     "sheet": Component(
-        I + "sheet.html", ("id", "title", "below", "class"), body="block", derive=sheet_values
+        I + "sheet.html", ("id", "title", "below", "class", "lang"), body="block",
+        derive=sheet_values,
     ),
     "fact": Component(
         I + "fact.html", ("label", "value", "empty", "class", "wide"), body="unless:value",
@@ -356,7 +400,8 @@ COMPONENTS = {
     ),
     "empty_state": Component(
         I + "empty_state.html",
-        ("kind", "title", "body", "action_url", "action_label", "clear_url", "invalid"),
+        ("kind", "title", "body", "action_url", "action_label", "clear_url", "invalid",
+         "title_lang", "body_lang"),
         reads=("filter_form",),
     ),
     "filter_chips": Component(I + "filter_chips.html", ("chips",)),
@@ -385,6 +430,7 @@ COMPONENTS = {
         I + "pagination.html",
         ("page_obj", "noun", "filtered", "post_name", "page_parameter", "fixed_size"),
         reads=("page_obj",),
+        derive=pagination_values,
     ),
     "select_all": Component(I + "select_all.html", ("name", "label", "ready_label")),
     "row_select": Component(
