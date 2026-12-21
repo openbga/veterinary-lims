@@ -9,6 +9,7 @@ app_name = "animal"
 urlpatterns = [
     path("", views.animal_list, name="list"),
     path("new/", views.animal_create, name="create"),
+    path("identifier-check/", views.identifier_check, name="identifier-check"),
     path("groups/", group_views.group_list, name="group-list"),
     path("groups/new/", group_views.group_form, name="group-create"),
     path("groups/<int:pk>/", group_views.group_detail, name="group-detail"),

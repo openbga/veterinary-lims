@@ -2,12 +2,23 @@
 {% load ui %}
 {% comment %}
 New animal, or edit one: core/record_form.html, with the animals of the same organization that
-hold an identifier being saved (holders, from animals.services.DuplicateIdentifier) and, when
-editing, the animal's number and organization, which never change. Context: as
-core/record_form.html (form is animals.forms.AnimalForm or AnimalEditForm), holders, number and
-client (editing only).
+hold an identifier being saved (holders, from animals.services.DuplicateIdentifier) or, on the
+New animal form, that have the same name, species and owner with no identifier to tell them apart
+(namesakes, animals.selectors.namesakes), each set side by side with this entry (compared, entry,
+use_existing: animals/_comparison.html) and, when editing, the animal's number and organization,
+which never change. static/js/animal-form.js shows only the fields of the age choice and reads the
+age back, lists the species' usual identifier schemes first, and checks the identifier as typed.
+Context: as core/record_form.html (form is animals.forms.AnimalForm or AnimalEditForm), holders,
+compared, namesakes, entry, use_existing, number and client (editing only).
 {% endcomment %}
 {% block content %}
+{% if namesakes %}
+{% notice tone="warning" label="Check animal" %}
+  <p class="mb-1">{% if namesakes|length == 1 %}An active animal{% else %}{{ namesakes|length }} active animals{% endif %} of this organization {% if namesakes|length == 1 %}has{% else %}have{% endif %} the same name, species and owner, and no identifier tells them apart.</p>
+  {% include "animals/_comparison.html" with animals=namesakes entry=entry use_existing=use_existing label="This animal beside those with the same name" %}
+  <p class="mb-0">If this is a different animal, tick the box at the end of the form and save again.</p>
+{% endnotice %}
+{% endif %}
 {% include "animals/_duplicate_notice.html" %}
 {% if object %}<p class="vr-muted"><span class="vr-id">{{ number }}</span> of <a href="{% url 'clients:client-detail' client.pk %}">{{ client.name }}</a>. The number and the organization never change.</p>{% endif %}
 {{ block.super }}

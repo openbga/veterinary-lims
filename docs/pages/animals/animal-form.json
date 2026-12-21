@@ -12,14 +12,21 @@
       "title": "Record an animal",
       "steps": [
         "Choose the [[Client organization]], the [[Species]] and the [[Sex]]. Add a name and breed if you have them.",
-        "Give a [[Date of birth]] or an estimated age, add an identifier if you have one, and select [[Record animal]]."
+        "Under [[How is the age known?]] choose [[Date of birth known]] and give it, or another way. Add an identifier if you have one, and select [[Record animal]]."
       ]
     },
     {
       "title": "Record an animal with only an estimated age",
       "steps": [
-        "Leave [[Date of birth]] empty. Enter [[Estimated age]] and choose its unit.",
-        "Leave [[Age given on]] empty to use today, or give the day the estimate was true."
+        "Under [[How is the age known?]] choose [[Estimated age only]]. Enter the age and choose its unit.",
+        "Leave [[Age given on]] empty to use today, or give the day the estimate was true. The line under the choice reads the age back."
+      ]
+    },
+    {
+      "title": "Check you are not registering an animal again",
+      "steps": [
+        "Type the identifier: animals of the organization already holding it appear under it, side by side.",
+        "If one is this animal, select its [[Use]] button to open it instead of recording it again."
       ]
     },
     {
@@ -39,15 +46,15 @@
   "good_to_know": [
     "The animal gets its number when it is recorded. The number and the client organization never change, so the edit form has no field for either.",
     "[[Owner's name]] is for a practice's patient and is refused for other organizations. It is not shown in the change history.",
-    "Identifiers are stored exactly as written, apart from surrounding spaces. The new form takes the first one; add more, or deactivate one, on the animal's page.",
-    "If another active animal of the same organization holds an identifier, you are asked to confirm it is a different animal and save again.",
+    "Once a species is chosen, the identifier schemes usual for it come first. The digit count and the animals shown as you type are a preview: saving checks again.",
+    "An identifier another active animal of the organization holds, or the same name, species and owner with no identifier to tell them apart, asks you to confirm.",
     "A saved change needs a reason and at least one changed detail. If someone else changed the animal after you opened the form, saving is refused."
   ],
   "sections": [
     {
       "title": "Fields",
       "paragraphs": [
-        "The new form is grouped as Owner, Animal, Age, Identifier and, when needed, Confirm. The edit form leaves out the organization and the identifier, and adds Status and Change record. Surrounding spaces are removed from the text fields before saving. A form refused for a reason keeps what you typed. The new form also keeps it through a sign-out at a session limit; the edit form does not."
+        "The new form is grouped as Owner, Animal, Age, Identifier and, when needed, Confirm. The edit form leaves out the organization and the identifier, and adds Status and Change record. Surrounding spaces are removed from the text fields before saving. A form refused for a reason keeps what you typed. The new form also keeps it through a sign-out at a session limit; the edit form does not. Without JavaScript every age field shows, the schemes keep their own order and nothing is checked as typed; saving checks the same rules."
       ],
       "items": [
         {
@@ -83,6 +90,10 @@
           "description": "Optional, up to 500 characters, as the submitter describes them."
         },
         {
+          "label": "How is the age known?",
+          "description": "Date of birth known, Estimated age only or Not known. Only the fields of your choice show, and the others are not sent. A new animal starts at Date of birth known; the edit form starts at the way the age is recorded. A line under the choice reads the age back: the age today from a date of birth (4 months old today), the estimate and its day (About 7 years, as given on 2026-12-14), or No age is recorded. A value for a way not chosen, possible only without JavaScript, is refused with You chose Date of birth known: clear the estimated age, or choose Estimated age only (and the same for the other choices)."
+        },
+        {
           "label": "Date of birth",
           "description": "Optional. A day that has not come yet is refused with This day has not come yet. Give a date of birth or an estimated age, not both: giving both is refused with Give a date of birth or an estimated age, not both."
         },
@@ -100,11 +111,11 @@
         },
         {
           "label": "Identifier scheme",
-          "description": "New animal only; optional. Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other. The first choice is No identifier yet. Choosing a scheme needs a value, and a value needs a scheme."
+          "description": "New animal only; optional. Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other. The first choice is No identifier yet. Once a species is chosen, the schemes usual for its group come first under Usual for, for example microchip for dogs, cats and horses, and AIN and ear tag for cattle, sheep and goats; every other scheme follows under Other schemes. Choosing a scheme needs a value, and a value needs a scheme."
         },
         {
           "label": "Identifier",
-          "description": "New animal only; up to 60 characters, kept exactly as written apart from spaces before or after it, and compared by its letters and digits only, of any script, ignoring capitals, spaces and punctuation. An AIN is 15 digits, with spaces allowed between them; a microchip number is 9 to 15 digits. Other schemes need at least a letter or a digit. More identifiers are added on the animal's page."
+          "description": "New animal only; up to 60 characters, kept exactly as written apart from spaces before or after it, and compared by its letters and digits only, of any script, ignoring capitals, spaces and punctuation. An AIN is 15 digits, with spaces allowed between them; a microchip number is 9 to 15 digits. Other schemes need at least a letter or a digit. More identifiers are added on the animal's page. As you type an AIN or a microchip number, a line under the box counts its digits (12 of 15 digits) and, once complete, reads it back in groups of three. When active animals of the same organization already hold the identifier under that scheme, they appear under the box side by side: species, breed, sex, age today, owner's name, colour and markings and last accession, with a Use button opening each one. Only animals of the organization chosen are shown. This is a preview; saving checks again."
         },
         {
           "label": "Active",
@@ -116,7 +127,11 @@
         },
         {
           "label": "This is a different animal: save anyway",
-          "description": "Appears only after a save found that another active animal of the same organization holds an identifier of the same scheme and the same letters and digits. Above the form a Check identifier notice names those animals as links to their pages. Tick the box and save again to record it: it confirms exactly what the notice showed, and if the identifier or its holders changed meanwhile the notice is shown again with the box cleared. Editing checks this only when you reactivate an animal. The confirmation is kept in the history."
+          "description": "Appears only after a save found that another active animal of the same organization holds an identifier of the same scheme and the same letters and digits. Above the form a Check identifier notice names those animals as links and sets up to three of them beside this entry: species, breed, sex, age today, owner's name, colour and markings and last accession, with a Use button (Open on the edit form) for each. Tick the box and save again to record it: it confirms exactly what the notice showed, and if the identifier or its holders changed meanwhile the notice is shown again with the box cleared. Editing checks this only when you reactivate an animal. The confirmation is kept in the history."
+        },
+        {
+          "label": "Not the animal with the same name: save anyway",
+          "description": "New animal only. Appears when an active animal of the same organization has the same species, name and owner's name (ignoring capitals), and either this animal has no identifier or that one has none, so nothing tells them apart. A Check animal notice above the form sets up to three of them beside this entry, with a Use button for each. Tick the box and save again to record it; if another such animal was recorded meanwhile, the notice is shown again. Animals without a name are not compared."
         }
       ]
     },
@@ -160,6 +175,10 @@
     "animals/permissions.py",
     "animals/templates/animals/animal_form.html",
     "animals/templates/animals/_duplicate_notice.html",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "animals/selectors.py",
+    "animals/templates/animals/_comparison.html",
+    "animals/templates/animals/_identifier_check.html",
+    "static/js/animal-form.js"
   ]
 }

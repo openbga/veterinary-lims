@@ -1,0 +1,9 @@
+{% comment %}
+The as-typed identifier check (animals.animal_views.identifier_check), put by static/js/animal-
+form.js under the identifier box: the active animals of the same organization that already hold
+it, side by side (animals/_comparison.html). Empty when none does. Context: scheme, value, count,
+compared, use_existing. A preview: saving checks again and asks to confirm.
+{% endcomment %}{% if count %}<div class="vr-identifier-check" data-identifier-held>
+<p class="mb-1"><strong>Already held in this organization.</strong> {{ scheme }} <span class="vr-id">{{ value }}</span> is held by {{ count }} active animal{{ count|pluralize }}{% if count > compared|length %}; the first {{ compared|length }} are shown{% endif %}. Saving asks you to confirm it is a different animal.</p>
+{% include "animals/_comparison.html" with animals=compared use_existing=use_existing label="Animals holding this identifier" %}
+</div>{% endif %}
