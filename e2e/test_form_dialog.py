@@ -313,9 +313,10 @@ def assert_direct_form_dialog(page, name, path):
 
 # The client portal's form routes; a client account opens them, staff open the others.
 PORTAL_SURFACES = ("portal_reports:preferences", "portal_submissions:new")
-# The demonstration account that opens each form route, where the administrator may not: result
-# entry (results.permissions.ENTRY_ROLES) by the technologist, which did not operate the seeded
-# chemistry run and so may decide it, and taking a case by a Pathologist member
+# The demonstration account that opens each form route other than as the administrator. Run and
+# import routes open as the technologist: it holds the personal entry authorization for the seeded
+# plate test's section, which runs:enter checks and the administrator lacks, and it did not
+# operate the seeded chemistry run, so it may decide it. Taking a case needs a Pathologist member
 # (results.signout.is_pathologist). Staff open the other routes as the administrator.
 SURFACE_ACCOUNTS = {
     **dict.fromkeys(
