@@ -1,5 +1,6 @@
 """The Scan page (labels:scan): who may open it, the camera policy it alone relaxes, how a scanned
-text is taken (exact identifier or one and the same answer), and the script it loads."""
+text is taken (an exact identifier shows the specimen's card on the page, anything else one and the
+same answer), and the scripts it loads. The cards themselves: labels/tests/test_scan_cards.py."""
 
 import html as htmllib
 import re
@@ -135,15 +136,30 @@ def test_an_inactive_account_is_sent_to_sign_in(client, make_user, specimen):
     assert response.status_code == 302 and reverse("account_login") in response["Location"]
 
 
-# --- An exact identifier opens the specimen -----------------------------------------------------
+# --- An exact identifier shows the specimen's card ----------------------------------------------
+
+
+def card(response):
+    """The scan's card on the page: (its heading text, the hrefs of its links), or None."""
+    page = response.content.decode()
+    found = re.search(r"<li data-scan-card[^>]*>(.*?)</li>\s*</ol>", page, re.S)
+    if not found:
+        return None
+    heading = re.search(r"<h2[^>]*>(.*?)</h2>", found.group(1), re.S)
+    title = " ".join(re.sub(r"<[^>]+>", " ", htmllib.unescape(heading.group(1))).split())
+    return title, re.findall(r'<a\b[^>]*\bhref="([^"]*)"', found.group(1))
 
 
 @pytest.mark.parametrize("role", READERS)
-def test_every_staff_role_is_taken_to_the_specimen_by_its_id(client, make_user, specimen, role):
+def test_every_staff_role_sees_the_specimens_card_linking_to_it_by_its_id(
+    client, make_user, specimen, role
+):
     client.force_login(make_user(f"u-{role}", role))
     response = scan(client, specimen.code)
-    assert response.status_code == 302
-    assert response["Location"] == specimen_url(specimen)
+    assert response.status_code == 200 and not response.has_header("Location")
+    title, links = card(response)
+    assert title.startswith(specimen.code)
+    assert specimen_url(specimen) in links
 
 
 @pytest.mark.parametrize(
@@ -154,8 +170,8 @@ def test_a_wedge_scanners_whitespace_around_the_identifier_is_trimmed(
     client, staff_client, specimen, wrap
 ):
     response = scan(staff_client, wrap.format(specimen.code))
-    assert response.status_code == 302
-    assert response["Location"] == specimen_url(specimen)
+    assert response.status_code == 200
+    assert card(response)[0].startswith(specimen.code)
 
 
 @pytest.fixture
@@ -164,32 +180,42 @@ def staff_client(client, make_user):
     return client
 
 
-def test_the_redirect_is_the_applications_own_path_built_from_the_id(staff_client, specimen):
+def test_the_cards_links_are_the_applications_own_paths_built_from_ids(staff_client, specimen):
     response = scan(staff_client, specimen.code)
-    assert response["Location"].startswith("/") and not response["Location"].startswith("//")
-    assert "://" not in response["Location"]
-    assert response["Location"].endswith(f"/{specimen.pk}/")
+    _title, links = card(response)
+    assert links
+    for link in links:
+        assert link.startswith("/") and not link.startswith("//") and "://" not in link
+        assert specimen.code not in link
     assert response["Permissions-Policy"] == DEFAULT_PERMISSIONS_POLICY.replace(
         "camera=()", "camera=(self)"
     )
 
 
-def test_a_rejected_specimen_and_a_specimen_of_a_cancelled_accession_still_open(
+def test_a_found_specimen_empties_the_box_for_the_next_code(staff_client, specimen):
+    page = scan(staff_client, specimen.code).content.decode()
+    box = re.search(r'<input[^>]*name="code"[^>]*>', page).group(0)
+    assert "value=" not in box and "autofocus" in box
+
+
+def test_a_rejected_specimen_and_a_specimen_of_a_cancelled_accession_still_show(
     staff_client, cs, accession, add, leaked
 ):
     rejected = add(decision="rejected", rejection_reason=leaked, rejection_note="Empty")
     kept = add()
     response = scan(staff_client, rejected.code)
-    assert response.status_code == 302 and response["Location"] == specimen_url(rejected)
+    assert response.status_code == 200 and "Rejected" in body(response)
+    assert specimen_url(rejected) in card(response)[1]
     cancel_accession(actor=cs, accession_id=accession.pk, expected_revision=1, reason="Twice")
     for item in (rejected, kept):
         response = scan(staff_client, item.code)
-        assert response.status_code == 302 and response["Location"] == specimen_url(item)
-        assert staff_client.get(response["Location"]).status_code == 200
+        assert "Accession cancelled" in body(response)
+        assert card(response)[1] == [specimen_url(item)]  # nothing to decide on it now
+        assert staff_client.get(specimen_url(item)).status_code == 200
 
 
 def test_an_identifier_with_letters_is_found_only_exactly_as_it_is_written(staff_client, lettered):
-    assert scan(staff_client, lettered.code).status_code == 302
+    assert card(scan(staff_client, lettered.code))[0].startswith(lettered.code)
     for wrong in (lettered.code.lower(), lettered.code.title(), lettered.code.swapcase()):
         assert wrong != lettered.code
         response = scan(staff_client, wrong)
@@ -358,15 +384,13 @@ def test_a_blank_scan_shows_the_plain_page_without_a_not_found_notice(staff_clie
     assert response.status_code == 200 and "scan-not-found" not in response.content.decode()
 
 
-def test_other_methods_and_extra_parameters_never_open_a_specimen_or_fail(staff_client, specimen):
+def test_other_methods_and_extra_parameters_never_redirect_or_fail(staff_client, specimen):
     response = staff_client.post(SCAN, {"code": specimen.code})
-    assert response.status_code in (200, 302, 403, 405)
-    assert not response.has_header("Location") or "evil" not in response["Location"]
+    assert response.status_code in (200, 403, 405) and not response.has_header("Location")
     response = staff_client.get(SCAN, {"code": ["nothing", specimen.code]})
-    assert response.status_code in (200, 302)
-    assert not response.has_header("Location") or response["Location"] == specimen_url(specimen)
+    assert response.status_code == 200 and not response.has_header("Location")
     response = staff_client.get(SCAN, {"next": "https://evil.example/", "code": specimen.code})
-    assert response["Location"] == specimen_url(specimen)
+    assert response.status_code == 200 and "evil.example" not in response.content.decode()
     response = staff_client.get(SCAN, {"next": "https://evil.example/", "code": "zzz"})
     assert response.status_code == 200 and not response.has_header("Location")
 

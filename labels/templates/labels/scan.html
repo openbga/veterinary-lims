@@ -2,10 +2,14 @@
 {% load ui static %}
 {% comment %}
 The Scan page: a scanner that types like a keyboard, the phone's camera where the browser can read
-codes, or typing opens a specimen by its identifier. Context (labels.views.scan): form
-(labels.forms.ScanForm), not_found (the one sentence for anything that is not an identifier, or
-None), crumbs. The camera control is drawn hidden and static/js/scan.js shows it only where the
-browser has its own barcode detection; otherwise it says so.
+codes, or typing looks a specimen up by its identifier and shows it as a card under Recent scans
+(labels/_scan_card.html) with its animal, its state and the next steps, the box ready for the next
+code. static/js/scan_cards.js asks for each scan's card alone and adds it on top, keeping the last
+ten while the page is open; without it the page shows the latest scan's card. Context
+(labels.views.scan): form (labels.forms.ScanForm), answer (labels.scan_cards.ScanAnswer or None),
+card_key, not_found (the one sentence for anything that is not an identifier, or None), crumbs. The camera
+control is drawn hidden and static/js/scan.js shows it only where the browser has its own barcode
+detection; otherwise it says so.
 {% endcomment %}
 {% block title %}Scan a specimen · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -15,18 +19,26 @@ browser has its own barcode detection; otherwise it says so.
 {% notice tone="danger" label="Not found" focus=True id="scan-not-found" %}{{ not_found }}{% endnotice %}
 {% endif %}
 {% panel title="Scan or type" heading_id="scan-heading" class="mb-3" %}
-  {# form: filter — a GET search that opens the specimen it names #}
+  {# form: filter — a GET search that shows the specimen it names #}
   <form class="vr-form" method="get" novalidate id="scan-form" role="search" aria-labelledby="scan-heading">
     <div class="vr-field">
       <label class="form-label" for="{{ form.code.id_for_label }}">{{ form.code.label }}</label>
       <div class="input-group">
         {{ form.code }}
-        <button class="btn btn-primary" type="submit">{% icon name="search" %}Open</button>
+        <button class="btn btn-primary" type="submit">{% icon name="search" %}Look up</button>
       </div>
       <div class="form-text" id="{{ form.code.auto_id }}_helptext">{{ form.code.help_text }}</div>
     </div>
   </form>
 {% endpanel %}
+<section class="mb-3" aria-labelledby="scan-recent-heading">
+  <h2 class="h5" id="scan-recent-heading">Recent scans</h2>
+  <p class="visually-hidden" data-scan-said role="status" aria-live="polite"></p>
+  <ol class="list-unstyled mb-0" id="scan-results" data-scan-results data-scan-keep="10">
+    {% if answer.kind != "not_found" %}{% include "labels/_scan_card.html" %}{% endif %}
+  </ol>
+  <p class="vr-muted small" data-scan-empty{% if answer and answer.kind != "not_found" %} hidden{% endif %}>Each scan shows here, newest first, with the next step you may take. The last ten stay while this page is open; nothing is saved.</p>
+</section>
 {% panel title="Camera" heading_id="camera-heading" class="mb-3" id="scan-camera" %}
   <div data-scan-camera data-formats="code_128,qr_code">
     <p class="mb-2" data-scan-status role="status" aria-live="polite">Reading codes with the camera needs this browser's own barcode detection. Checking whether it has it…</p>
@@ -38,7 +50,7 @@ browser has its own barcode detection; otherwise it says so.
     <video class="vr-scan-video" data-scan-video playsinline muted hidden aria-label="Camera view"></video>
   </div>
 {% endpanel %}
-<p class="vr-muted small">A label's codes hold the specimen identifier only. The identifier is looked up exactly; nothing in a code is followed as an address.</p>
+<p class="vr-muted small">A label's codes hold the specimen identifier only. The identifier is looked up exactly; nothing in a code is followed as an address. A code that is an animal's ear tag, microchip or number names the animal.</p>
 </div>
 {% endblock %}
-{% block extra_js %}<script src="{% static 'js/scan.js' %}" defer></script>{% endblock %}
+{% block extra_js %}<script src="{% static 'js/scan_cards.js' %}" defer></script><script src="{% static 'js/scan.js' %}" defer></script>{% endblock %}
