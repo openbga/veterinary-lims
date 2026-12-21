@@ -472,10 +472,12 @@ address also serves the submitter. For an amendment the message says the report 
 and omits the reason. It adds no results, animal names, owner names or report attachment
 ([open decision](roadmap.md#open-decisions) 5).
 
-Report and security notices are worded in the language the receiving account has
+Report and security notices, sign-in codes, password reset links and the confirmation of an added
+email address are worded in the language the receiving account has
 [chosen](workflows.md#choose-your-language), read when the email is sent. Contacts, who have no
 account, and accounts that have not chosen receive English. The language of the person who
-released the report or changed the account does not affect the notice.
+released the report or changed the account, or asked for the code or the link, does not affect
+the email. The reply to an address that has no account is in English.
 
 ## Prices and charges
 

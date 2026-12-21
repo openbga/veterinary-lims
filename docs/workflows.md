@@ -92,7 +92,8 @@ the shared parts of forms, lists and notices, standard field error messages, the
 email pages, and Where you are signed in and Sign-in history are translated, and so are the client portal's home page, Requests with each
 request's page and New request, Reports with each submission's page, Invoices and Preferences.
 Email notices that a report is ready or amended, and about changes to how the account signs in,
-arrive in that language too. The requisition to print stays in English. The rest of each
+arrive in that language too, and so do a sign-in code, a password reset link and the confirmation
+of an added email address, although the sign-in pages that ask for them are in English. The requisition to print stays in English. The rest of each
 page, its help, the laboratory's announcements and every record stay as they are. In Arabic and Urdu
 the page mirrors, with the navigation menu on the right. Choosing English goes back.
 

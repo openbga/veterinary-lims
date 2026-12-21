@@ -181,6 +181,22 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
             return
         super().add_message(request, level, message_template, *args, **kwargs)
 
+    def send_mail(self, template_prefix, email, context):
+        # Each email allauth sends is worded in the language of the account it goes to
+        # (core.language.of_account), read as it is sent, whoever asked for it and whatever
+        # language their page was in: a sign-in code or a password reset is asked for from the
+        # sign-in pages, which are English. An email that reaches no account (the reply to an
+        # unknown address) is English. The language is named in the email's Content-Language.
+        from core import language
+
+        code = language.of_account(_recipient(template_prefix, email, context))
+        with translation.override(code):
+            super().send_mail(template_prefix, email, context)
+
+    def render_mail(self, template_prefix, email, context, headers=None):
+        headers = {**(headers or {}), "Content-Language": translation.get_language()}
+        return super().render_mail(template_prefix, email, context, headers=headers)
+
     def send_password_reset_mail(self, user, email, context):
         # A shared demonstration account keeps its published password (accounts.middleware).
         # The page answers as for any address, so it does not reveal which accounts are shared.
@@ -194,6 +210,21 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
         # checked and hashed.
         user.set_password(password)
         user.save(update_fields=["password"])
+
+
+def _recipient(template_prefix, email, context):
+    """The account an allauth email goes to, or None: the account it is about (a password reset,
+    an address to confirm), or for a sign-in code the active account allauth sends the code for,
+    found by the address the way allauth's request form finds it."""
+    user = context.get("user")
+    if user is not None:
+        return user
+    if template_prefix == "account/email/login_code":
+        from allauth.account.internal.userkit import filter_users_by_email
+
+        users = filter_users_by_email(email, is_active=True, prefer_verified=True, for_login=True)
+        return users[0] if users else None
+    return None
 
 
 def _record_attempt(request, credentials, *, locked_out=False, account=None):

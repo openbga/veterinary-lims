@@ -26,7 +26,7 @@
     "Records are not translated: names, identifiers, results and text people typed stay as entered. Numbers keep their decimal point and dates their order; month names follow the language.",
     "Arabic and Urdu are written right to left, and the page mirrors for them: the navigation menu moves to the right-hand side and arrows point the other way.",
     "Changing your language changes nothing that you may open or do.",
-    "The sign-in page, and the application for anyone who has not chosen, are in English. Emails sent to you about reports and about how you sign in follow your choice."
+    "The sign-in page, and the application for anyone who has not chosen, are in English. Emails sent to you follow your choice: about reports, about how you sign in, sign-in codes and password resets."
   ],
   "sections": [
     {
@@ -63,6 +63,8 @@
     "templates/includes/user_menu.html",
     "templates/layouts/document.html",
     "reports/notices.py",
-    "accounts/security_notices.py"
+    "accounts/security_notices.py",
+    "accounts/adapter.py",
+    "templates/account/email/base_message.txt"
   ]
 }

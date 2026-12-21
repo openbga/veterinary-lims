@@ -25,7 +25,8 @@
   "good_to_know": [
     "The next page looks the same for unknown or inactive accounts, so it does not prove an account exists.",
     "Requests are rate limited. Wait before trying again if you hit the limit.",
-    "A code does not change your roles or client access. A second factor is still asked for when you have one."
+    "A code does not change your roles or client access. A second factor is still asked for when you have one.",
+    "The email with the code is in the language the account chose under Language, English if none was chosen, although this page is in English."
   ],
   "sections": [
     {

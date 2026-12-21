@@ -32,7 +32,8 @@
     "Re-sending a link does not verify the address. Only following the link does.",
     "You cannot remove the primary address while other addresses remain. Make another one primary first.",
     "Verifying an address is optional. An unverified address does not stop you adding an authenticator app.",
-    "Changes here affect only your sign-in account, never any client contact's address."
+    "Changes here affect only your sign-in account, never any client contact's address.",
+    "The confirmation email for an added address is in the language your account chose under Language."
   ],
   "sections": [
     {
@@ -78,6 +79,7 @@
     "templates/allauth/layouts/base.html",
     "templates/allauth/layouts/manage.html",
     "uv.lock",
-    "accounts/models.py"
+    "accounts/models.py",
+    "accounts/adapter.py"
   ]
 }

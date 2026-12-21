@@ -1,0 +1,5 @@
+{# Worded in the receiving account's language: account/email/base_message.txt. #}
+{% load i18n %}
+{% autoescape off %}
+{% blocktrans %}Please Confirm Your Email Address{% endblocktrans %}
+{% endautoescape %}
