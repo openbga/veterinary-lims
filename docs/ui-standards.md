@@ -285,6 +285,12 @@ Read-only records, search, filter controls and sign-in use their own pages.
    while typing but counts UTF-16 units, so a character outside the Basic Multilingual Plane
    (most emoji, some rare CJK characters) counts twice there and a field holding them stops
    accepting input before the server's limit.
+10. Choice buttons. A short choice made at the bench or on a phone (a receipt decision, the
+   coolant on arrival, the animal among a few) may be drawn as large buttons with
+   `core.widgets.ChoiceButtons` or `ChoiceButtonsMultiple`. Each option stays a radio button or
+   checkbox with its label, so the keyboard, the post and the page without JavaScript behave as
+   for any radio or checkbox list; the chosen one shows a tick and bold words as well as its
+   colour. Use a select for long or growing lists.
 
 ## 8. Components
 

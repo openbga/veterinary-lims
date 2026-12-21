@@ -20,6 +20,8 @@ from animals.forms import CodeField
 from catalog.models import SpecimenType
 from catalog.selectors import offered_specimen_types
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StyledForm
+from core.ids import whole_number
+from core.widgets import ChoiceButtons, ChoiceButtonsMultiple
 
 from .models import Subject
 from .specimen_models import (
@@ -408,6 +410,62 @@ class CorrectSpecimenForm(SpecimenForm):
         }
         for name, value in initial.items():
             self.initial.setdefault(name, value)
+
+
+# --- At the bench: every specimen of one accession on one page ----------------------------------
+
+# The most animals offered as buttons on the bench's Add a specimen card; more are a searchable
+# select, as on the Receive form.
+BENCH_BUTTON_ANIMALS = 6
+
+
+def _as_buttons(field, multiple=False):
+    """Draw a short choice as large buttons (core.widgets.ChoiceButtons), without the empty
+    choice a select needs."""
+    field.widget = (ChoiceButtonsMultiple if multiple else ChoiceButtons)()
+    if isinstance(field, forms.ModelChoiceField):
+        field.empty_label = None
+        field.queryset = field.queryset  # sets the widget's choices again, without the blank
+    else:
+        field.choices = [choice for choice in field.choices if choice[0] != ""]
+
+
+class BenchDecideForm(DecideForm):
+    """DecideForm on the bench's receipt page: the decision as buttons. Each card carries its
+    specimen's ids (`auto_id`), so several cards share one page; the field names, the claim and
+    the decide service are DecideForm's."""
+
+    def __init__(self, *args, specimen, **kwargs):
+        kwargs.setdefault("auto_id", f"s{specimen.pk}_%s")
+        super().__init__(*args, specimen=specimen, **kwargs)
+        _as_buttons(self.fields["decision"])
+
+
+class BenchAddForm(AddSpecimenForm):
+    """AddSpecimenForm on the bench's receipt page: the animal (up to BENCH_BUTTON_ANIMALS), the
+    coolant, the container problems and the decision as buttons; the specimen type stays the
+    laboratory's own list. `keep` gives the animal and coolant of the specimen saved before it
+    (Save and add another): kept only while still one of the choices."""
+
+    def __init__(self, *args, accession, keep=None, **kwargs):
+        kwargs.setdefault("auto_id", "add_%s")
+        super().__init__(*args, accession=accession, **kwargs)
+        subject = self.fields["subject"]
+        if 1 < len(subject.queryset) <= BENCH_BUTTON_ANIMALS:
+            _as_buttons(subject)
+        _as_buttons(self.fields["coolant_state"])
+        _as_buttons(self.fields["container_problems"], multiple=True)
+        _as_buttons(self.fields["decision"])
+        # − and + beside the count (static/js/app.js); typing stays possible.
+        self.fields["containers"].widget.attrs.update(
+            {"data-vr-stepper": True, "data-vr-min": 1, "data-vr-max": MAX_CONTAINERS}
+        )
+        if keep and not self.is_bound:
+            kept = whole_number(keep.get("subject"))
+            if kept is not None and subject.queryset.filter(pk=kept).exists():
+                self.initial["subject"] = kept
+            if keep.get("coolant_state") in CoolantState.values:
+                self.initial["coolant_state"] = keep["coolant_state"]
 
 
 # --- Rejection reasons --------------------------------------------------------------------------

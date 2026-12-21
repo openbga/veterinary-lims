@@ -433,3 +433,70 @@ def test_adding_from_the_panel_link_closes_the_dialog_and_shows_the_specimen(pag
     dialog.get_by_role("button", name="Record specimen", exact=True).click()
     expect(dialog).to_be_hidden()
     expect(rows).to_have_count(taken + 1)
+
+
+def test_a_technologist_decides_and_adds_specimens_at_the_bench(page: Page, demo, view: View):
+    """The Receipt decisions page: a card each, the decision as buttons that open only their own
+    section, Save and next specimen, and Add a specimen keeping the animal and coolant."""
+    from accessions.specimen_models import Decision, Specimen
+
+    accession = accession_named("EXP-MAPLE-1")
+    waiting = specimen_on(accession, "PLASMA-CIT", Decision.PENDING)
+    received = Specimen.objects.filter(accession=accession, parent__isnull=True)
+    total = received.count()
+    decided = received.exclude(decision=Decision.PENDING).count()
+    sign_in(page, "demo_technologist", demo.password)
+    open_accession(page, accession)
+    panel, _rows = panel_rows(page)
+    panel.get_by_role("link", name="Receipt decisions", exact=True).click()
+    expect(page.get_by_role("heading", level=1)).to_have_text(
+        f"Receipt decisions for {accession.number}"
+    )
+    expect(page.get_by_text(f"{decided} of {total}", exact=True)).to_be_visible()
+    fits(page, view)
+
+    card = page.locator(f"#specimen-{waiting.pk}")
+    deviation = card.locator('[data-vr-decision-section="deviation"]')
+    rejection = card.locator('[data-vr-decision-section="rejected"]')
+    expect(card.get_by_label("Not decided yet", exact=True)).to_have_count(0)
+    expect(deviation).to_be_hidden()
+    expect(rejection).to_be_hidden()
+    # The buttons are radios: the keyboard moves the choice and opens its section.
+    card.get_by_label("Accepted", exact=True).focus()
+    page.keyboard.press("ArrowRight")
+    expect(card.get_by_label("Accepted with a deviation", exact=True)).to_be_checked()
+    expect(deviation).to_be_visible()
+    decide(card, "Rejected")
+    expect(deviation).to_be_hidden()
+    expect(rejection).to_be_visible()
+    box = card.locator("label", has_text="Rejected").first.bounding_box()
+    assert box and box["height"] >= 44
+    pick(field(card, "Reason for rejecting"), label="Too haemolysed to test")
+    field(card, "Note on the rejection").fill(NOTE)
+    card.get_by_role("button", name="Save and next specimen", exact=True).click()
+
+    expect(page.get_by_text(f"{waiting.display_code}: Rejected.")).to_be_visible()
+    expect(page.get_by_text(f"{decided + 1} of {total}", exact=True)).to_be_visible()
+    waiting.refresh_from_db()
+    assert waiting.decision == Decision.REJECTED and waiting.rejection_note == NOTE
+    expect(page.locator(f"#specimen-{waiting.pk}").locator("form")).to_have_count(0)
+
+    adding = page.locator("#add-specimen")
+    subjects = list(accession.subjects.exclude(kind="pool").order_by("sequence"))
+    if len(subjects) > 1:
+        adding.get_by_label(animal_choice(subjects[0]), exact=True).check()
+    pick(field(adding, "Specimen type"), label="Whole blood, EDTA")
+    adding.get_by_role("button", name=re.compile("^One more")).click()
+    expect(field(adding, "Containers")).to_have_value("2")
+    decide(adding, "Cold packs, warm")
+    decide(adding, "Not decided yet")
+    fits(page, view)
+    adding.get_by_role("button", name="Save and add another", exact=True).click()
+
+    code = f"{accession.number}-{accession.specimens.filter(parent__isnull=True).count()}"
+    expect(page.get_by_text(f"Specimen {code} recorded: Not decided yet.")).to_be_visible()
+    added = Specimen.objects.get(code=code)
+    assert added.containers == 2 and added.coolant_state == "warm" and added.is_pending
+    adding = page.locator("#add-specimen")
+    expect(adding.get_by_label("Cold packs, warm", exact=True)).to_be_checked()
+    expect(page.locator(f"#specimen-{added.pk}").locator("form")).to_have_count(1)

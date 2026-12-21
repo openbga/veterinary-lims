@@ -31,6 +31,8 @@ from .pool_rules import RELEASED, pools_open
 from .pool_selectors import membership_open, revision_history
 from .specimen_forms import (
     AddSpecimenForm,
+    BenchAddForm,
+    BenchDecideForm,
     CorrectSpecimenForm,
     DecideForm,
     ReasonFilter,
@@ -50,6 +52,7 @@ from .specimen_permissions import (
     CORRECT_ROLES,
     REASON_ROLES,
     RECORD_ROLES,
+    can_correct_specimens,
     can_keep_reasons,
     require_reason_keeper,
     require_specimen_corrector,
@@ -482,6 +485,138 @@ def specimen_correct(request, pk):
             "cancel_url": record_url,
         },
     )
+
+
+# --- Receipt decisions at the bench -------------------------------------------------------------
+
+
+def _receipt_url(accession, anchor=None, **query):
+    url = reverse("accessions:specimen-receipt", kwargs={"pk": accession.pk}, query=query or None)
+    return f"{url}#{anchor}" if anchor else url
+
+
+@login_required
+def specimen_receipt(request, pk):
+    """Every received specimen of one accession on one page, for deciding them at the bench: a
+    card each, the ones not decided yet with the decision as buttons, and an Add a specimen card.
+    Deciding and adding use the decide and add services as their own pages do; only RECORD_ROLES
+    open the page (accessions.specimens checks again under lock)."""
+    require_specimen_recorder(request.user)
+    accession = get_object_or_404(Accession, pk=pk)
+    if accession.is_cancelled:
+        messages.error(request, CANCELLED)
+        return redirect(_accession_url(accession))
+    rows = [row for row in specimens_with_lineage(accession) if row.specimen.parent_id is None]
+    posted = request.POST if request.method == "POST" else None
+    action = posted.get("action") if posted else None
+    chosen = whole_number(posted.get("specimen")) if action == "decide" else None
+    if posted is not None and action not in ("decide", "add"):
+        return redirect(_receipt_url(accession))
+    if action == "decide" and chosen not in {row.specimen.pk for row in rows}:
+        messages.error(request, SPECIMEN_CHANGED)
+        return redirect(_receipt_url(accession))
+
+    may_correct = can_correct_specimens(request.user)
+    cards = []
+    for row in rows:
+        specimen = row.specimen
+        mine = specimen.pk == chosen
+        form = None
+        # A card decided by someone else since the page was drawn still takes its post: the
+        # decide service refuses it as changed, and the card is drawn again with the typing kept.
+        if specimen.is_pending or mine:
+            form = BenchDecideForm(posted if mine else None, accession=accession, specimen=specimen)
+        cards.append(
+            {
+                "specimen": specimen,
+                "form": form,
+                "anchor": f"specimen-{specimen.pk}",
+                # As the specimen's own page: a pool on a reported accession is not corrected.
+                "can_correct": may_correct
+                and not (specimen.subject.is_pool and accession.is_reported),
+            }
+        )
+
+    if action == "decide":
+        form = next(card["form"] for card in cards if card["specimen"].pk == chosen)
+        specimen = form.specimen
+        if form.is_valid():
+            done = _call(
+                form,
+                decide_specimen,
+                actor=request.user,
+                specimen_id=specimen.pk,
+                expected_revision=form.cleaned_data["expected_revision"],
+                **form.values(),
+            )
+            if done is not None:
+                messages.success(
+                    request, f"{specimen.display_code}: {done.get_decision_display()}."
+                )
+                # The next card not decided yet, in the page's order, from this one round.
+                order = [card["specimen"] for card in cards]
+                at = next(i for i, row in enumerate(order) if row.pk == chosen)
+                waiting = [row for row in order[at + 1 :] + order[:at] if row.is_pending]
+                anchor = f"specimen-{waiting[0].pk}" if waiting else "add-specimen"
+                return redirect(_receipt_url(accession, anchor))
+        else:
+            _stale(form, Specimen, specimen.pk, SPECIMEN_CHANGED)
+
+    keep = {
+        "subject": request.GET.get("animal"),
+        "coolant_state": request.GET.get("coolant"),
+    }
+    add_form = BenchAddForm(posted if action == "add" else None, accession=accession, keep=keep)
+    if action == "add" and add_form.is_valid():
+        values = add_form.values()
+        added = _call(
+            add_form, add_specimen, actor=request.user, accession_id=accession.pk, **values
+        )
+        if added is not None:
+            messages.success(
+                request,
+                f"Specimen {added.display_code} recorded: {added.get_decision_display()}.",
+            )
+            if posted.get("then") == "another":
+                return redirect(
+                    _receipt_url(
+                        accession,
+                        "add-specimen",
+                        animal=values["subject"],
+                        coolant=values["coolant_state"],
+                    )
+                )
+            return redirect(_receipt_url(accession, f"specimen-{added.pk}"))
+
+    with transaction.atomic():
+        for card in cards:
+            if card["form"] is not None and card["form"].is_bound:
+                card["form"].draw_offer()
+        if add_form.is_bound:
+            add_form.draw_offer()
+        decided = sum(1 for card in cards if not card["specimen"].is_pending)
+        # One primary button on the page: the first card still waiting, else Record specimen.
+        waiting = [card for card in cards if card["form"] is not None]
+        for card in waiting:
+            card["secondary"] = card is not waiting[0]
+        return render(
+            request,
+            "accessions/specimen_receipt.html",
+            {
+                "page_title": f"Receipt decisions for {accession.number}",
+                "accession": accession,
+                "cards": cards,
+                "decided": decided,
+                "add_form": add_form,
+                "add_secondary": bool(waiting),
+                "crumbs": [
+                    ("Accessions", reverse("accessions:list")),
+                    (accession.number, _accession_url(accession)),
+                    ("Receipt decisions", None),
+                ],
+                "accession_url": _accession_url(accession),
+            },
+        )
 
 
 # --- Rejection reasons --------------------------------------------------------------------------
