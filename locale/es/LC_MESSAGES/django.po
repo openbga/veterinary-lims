@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42-0500\n"
+"POT-Creation-Date: 2026-12-21 05:19-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -113,6 +113,166 @@ msgstr "Si usted no hizo ni esperaba este cambio, comuníquese de inmediato con 
 
 msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
 msgstr "Este aviso trata de cómo inicia sesión su cuenta, por lo que se envía sea cual sea su elección para los demás avisos por correo."
+
+msgid "This is a shared demonstration account. Its other sessions belong to other visitors, so they are not listed and cannot be signed out here."
+msgstr "Esta es una cuenta de demostración compartida. Sus otras sesiones pertenecen a otros visitantes, por lo que no se muestran y no se pueden cerrar aquí."
+
+msgid "That session had already ended, so it was not signed out."
+msgstr "Esa sesión ya había terminado, por lo que no se cerró."
+
+msgid "You can no longer do this."
+msgstr "Ya no puede hacer esto."
+
+msgid "This is the session you are using now. Use Sign out in your account menu to end it."
+msgstr "Esta es la sesión que está usando ahora. Use «Cerrar sesión» en el menú de su cuenta para terminarla."
+
+#. Translators: a browser and the system it runs on, such as "Firefox on Windows".
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(browser)s en %(system)s"
+
+#. Translators: a browser not recognised, on a system that was, such as "Browser on Linux".
+#, python-format
+msgid "Browser on %(system)s"
+msgstr "Navegador en %(system)s"
+
+msgid "Unknown browser"
+msgstr "Navegador desconocido"
+
+msgid "Where you are signed in"
+msgstr "Dónde ha iniciado sesión"
+
+msgid "Sign-in history"
+msgstr "Historial de inicios de sesión"
+
+#, python-format
+msgid "Nothing was recorded for your account in the last %(days)s days."
+msgstr "No se registró nada para su cuenta en los últimos %(days)s días."
+
+msgid "That session was signed out. Its browser goes to the sign-in page at its next request."
+msgstr "Se cerró esa sesión. Su navegador irá a la página de inicio de sesión en su próxima solicitud."
+
+msgid "No other session was open, so none was signed out."
+msgstr "No había ninguna otra sesión abierta, por lo que no se cerró ninguna."
+
+#, python-format
+msgid "Signed out of %(count)s other session."
+msgid_plural "Signed out of %(count)s other sessions."
+msgstr[0] "Se cerró %(count)s sesión más."
+msgstr[1] "Se cerraron %(count)s sesiones más."
+msgstr[2] "Se cerraron %(count)s sesiones más."
+
+#, python-format
+msgid "%(count)s of them was signed in after you opened this page."
+msgid_plural "%(count)s of them were signed in after you opened this page."
+msgstr[0] "%(count)s de ellas se inició después de que usted abriera esta página."
+msgstr[1] "%(count)s de ellas se iniciaron después de que usted abriera esta página."
+msgstr[2] "%(count)s de ellas se iniciaron después de que usted abriera esta página."
+
+msgctxt "sign-in history"
+msgid "Signed in"
+msgstr "Inicio de sesión"
+
+msgctxt "sign-in history"
+msgid "Sign-in refused"
+msgstr "Inicio de sesión rechazado"
+
+msgctxt "sign-in history"
+msgid "Sign-in failed"
+msgstr "Inicio de sesión fallido"
+
+msgctxt "sign-in history"
+msgid "Too many failed attempts"
+msgstr "Demasiados intentos fallidos"
+
+msgctxt "sign-in history"
+msgid "Re-authentication failed"
+msgstr "Reautenticación fallida"
+
+msgctxt "sign-in history"
+msgid "Signed out"
+msgstr "Cierre de sesión"
+
+msgid "Password"
+msgstr "Contraseña"
+
+msgid "Password and authenticator app"
+msgstr "Contraseña y aplicación de autenticación"
+
+msgid "Password and recovery code"
+msgstr "Contraseña y código de recuperación"
+
+msgid "Emailed code"
+msgstr "Código enviado por correo"
+
+msgid "Emailed code and authenticator app"
+msgstr "Código enviado por correo y aplicación de autenticación"
+
+msgid "Emailed code and recovery code"
+msgstr "Código enviado por correo y código de recuperación"
+
+msgid "Single sign-on"
+msgstr "Inicio de sesión único"
+
+msgid "Single sign-on and authenticator app"
+msgstr "Inicio de sesión único y aplicación de autenticación"
+
+msgid "Single sign-on and recovery code"
+msgstr "Inicio de sesión único y código de recuperación"
+
+msgid "Single sign-on with the provider's second factor"
+msgstr "Inicio de sesión único con el segundo factor del proveedor"
+
+msgid "With Sign out"
+msgstr "Con «Cerrar sesión»"
+
+msgid "No activity"
+msgstr "Sin actividad"
+
+msgid "Longest session reached"
+msgstr "Duración máxima de sesión alcanzada"
+
+msgid "Account deactivated"
+msgstr "Cuenta desactivada"
+
+msgid "New password"
+msgstr "Nueva contraseña"
+
+msgid "Signed in again in the same browser"
+msgstr "Nuevo inicio de sesión en el mismo navegador"
+
+msgid "A change found it past a limit"
+msgstr "Tras un cambio, superaba un límite"
+
+msgid "Signed out from another session"
+msgstr "Cerrada desde otra sesión"
+
+msgid "Ended by an administrator"
+msgstr "Terminada por un administrador"
+
+msgid "Password marked as compromised"
+msgstr "Contraseña marcada como comprometida"
+
+msgid "Single sign-on not accepted for the account"
+msgstr "Inicio de sesión único no aceptado para la cuenta"
+
+msgid "Password not accepted"
+msgstr "Contraseña no aceptada"
+
+msgid "Authenticator or recovery code not accepted"
+msgstr "Código del autenticador o de recuperación no aceptado"
+
+msgid "Emailed code not accepted"
+msgstr "Código enviado por correo no aceptado"
+
+msgid "Refused before the password was checked"
+msgstr "Rechazado antes de comprobar la contraseña"
+
+msgid "Refused before the code was checked"
+msgstr "Rechazado antes de comprobar el código"
+
+msgid "Not recorded"
+msgstr "Sin registrar"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "Un identificador debe contener al menos una letra o un dígito."
@@ -266,9 +426,6 @@ msgstr "Lo que %(lab)s tiene registrado sobre su organización."
 
 msgid "What the laboratory has on file for your organization."
 msgstr "Lo que el laboratorio tiene registrado sobre su organización."
-
-msgid "Not recorded"
-msgstr "Sin registrar"
 
 msgid "Your organization"
 msgstr "Su organización"
@@ -1279,6 +1436,121 @@ msgstr "La recuperación por correo no está disponible porque este laboratorio 
 msgid "Back to sign in"
 msgstr "Volver al inicio de sesión"
 
+msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
+msgstr "Los navegadores en los que su cuenta tiene ahora una sesión iniciada. Cierre la sesión en cualquiera que no reconozca o que ya no use."
+
+msgid "Sign out of all other sessions"
+msgstr "Cerrar todas las demás sesiones"
+
+msgid "This browser"
+msgstr "Este navegador"
+
+msgid "Shared demonstration account"
+msgstr "Cuenta de demostración compartida"
+
+msgid "Other visitors use this account too."
+msgstr "Otros visitantes también usan esta cuenta."
+
+#, python-format
+msgid "%(counter)s other session is open now."
+msgid_plural "%(counter)s other sessions are open now."
+msgstr[0] "Ahora hay %(counter)s sesión más abierta."
+msgstr[1] "Ahora hay %(counter)s sesiones más abiertas."
+msgstr[2] "Ahora hay %(counter)s sesiones más abiertas."
+
+msgid "No other session is open now."
+msgstr "Ahora no hay ninguna otra sesión abierta."
+
+msgid "Other visitors' sessions are not listed here and cannot be signed out from this page."
+msgstr "Las sesiones de otros visitantes no se muestran aquí y no se pueden cerrar desde esta página."
+
+msgid "Open sessions"
+msgstr "Sesiones abiertas"
+
+msgid "Browser"
+msgstr "Navegador"
+
+msgid "Address at sign-in"
+msgstr "Dirección al iniciar sesión"
+
+msgctxt "session start"
+msgid "Signed in"
+msgstr "Inicio de sesión"
+
+msgid "Last activity"
+msgstr "Última actividad"
+
+msgid "Use Sign out in the account menu"
+msgstr "Use «Cerrar sesión» en el menú de la cuenta"
+
+msgid "Sign out"
+msgstr "Cerrar sesión"
+
+#, python-format
+msgid "%(browser)s, signed in %(started)s"
+msgstr "%(browser)s, sesión iniciada el %(started)s"
+
+#, python-format
+msgid "The browser and the address are as they were reported when each session signed in, and can be wrong. A session leaves this list when it is signed out or passes a session limit. <a href=\"%(sign_ins_url)s\">Sign-in history</a> lists past sign-ins, sign-outs and failed attempts."
+msgstr "El navegador y la dirección son los que se comunicaron al iniciarse cada sesión, y pueden ser incorrectos. Una sesión sale de esta lista cuando se cierra o supera un límite de sesión. <a href=\"%(sign_ins_url)s\">Historial de inicios de sesión</a> muestra los inicios de sesión, cierres de sesión e intentos fallidos anteriores."
+
+msgid "Sign out of all other sessions?"
+msgstr "¿Cerrar todas las demás sesiones?"
+
+msgid "Every other browser where your account is signed in goes to the sign-in page at its next request, including any signed in after you opened this page. Anything typed there and not saved is lost. This browser stays signed in."
+msgstr "Todos los demás navegadores en los que su cuenta tiene una sesión iniciada irán a la página de inicio de sesión en su próxima solicitud, incluidos los que hayan iniciado sesión después de que usted abriera esta página. Se perderá todo lo que se haya escrito allí sin guardar. Este navegador mantiene la sesión iniciada."
+
+msgid "Sign out this session?"
+msgstr "¿Cerrar esta sesión?"
+
+msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
+msgstr "Ese navegador irá a la página de inicio de sesión en su próxima solicitud. Se perderá todo lo que se haya escrito allí sin guardar."
+
+msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
+msgstr "Cuándo inició y cerró sesión su cuenta, y los intentos fallidos de iniciar sesión en ella. Busque cualquier cosa que no reconozca."
+
+msgid "Other visitors use this account too, so its history includes their sign-ins. The browser and address are shown only for the session you are using."
+msgstr "Otros visitantes también usan esta cuenta, por lo que su historial incluye los inicios de sesión de ellos. El navegador y la dirección solo se muestran para la sesión que está usando."
+
+msgid "Check the attempts that failed"
+msgstr "Revise los intentos fallidos"
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell your laboratory's security contact."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell your laboratory's security contact."
+msgstr[0] "Se bloqueó %(counter)s intento que figura a continuación. Si no lo reconoce, cambie su contraseña desde el menú de la cuenta y avise al contacto de seguridad de su laboratorio."
+msgstr[1] "Se bloquearon %(counter)s intentos que figuran a continuación. Si no los reconoce, cambie su contraseña desde el menú de la cuenta y avise al contacto de seguridad de su laboratorio."
+msgstr[2] "Se bloquearon %(counter)s intentos que figuran a continuación. Si no los reconoce, cambie su contraseña desde el menú de la cuenta y avise al contacto de seguridad de su laboratorio."
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell the laboratory."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell the laboratory."
+msgstr[0] "Se bloqueó %(counter)s intento que figura a continuación. Si no lo reconoce, cambie su contraseña desde el menú de la cuenta y avise al laboratorio."
+msgstr[1] "Se bloquearon %(counter)s intentos que figuran a continuación. Si no los reconoce, cambie su contraseña desde el menú de la cuenta y avise al laboratorio."
+msgstr[2] "Se bloquearon %(counter)s intentos que figuran a continuación. Si no los reconoce, cambie su contraseña desde el menú de la cuenta y avise al laboratorio."
+
+msgid "Recent activity"
+msgstr "Actividad reciente"
+
+msgid "Not shown"
+msgstr "No se muestra"
+
+msgid "When"
+msgstr "Cuándo"
+
+msgid "Event"
+msgstr "Evento"
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "Nothing recorded yet"
+msgstr "Todavía no hay nada registrado"
+
+#, python-format
+msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
+msgstr "Los últimos %(days)s días, las %(limit)s entradas más recientes. El navegador y la dirección son los que comunicaron cada navegador y la red, y pueden ser incorrectos; un cierre de sesión muestra los de la sesión que terminó. Consulte <a href=\"%(sessions_url)s\">Dónde ha iniciado sesión</a> para cerrar una sesión."
+
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."
 msgstr[0] "Corrija el error siguiente."
@@ -1351,6 +1623,12 @@ msgstr "Buscar una organización cliente"
 msgid "Find client"
 msgstr "Buscar cliente"
 
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
 msgid "These filters cannot be applied"
 msgstr "No se pueden aplicar estos filtros"
 
@@ -1369,9 +1647,6 @@ msgstr "Quitar el filtro %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "Guardar cambios"
-
-msgid "Cancel"
-msgstr "Cancelar"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."
@@ -1419,9 +1694,6 @@ msgstr "%(column)s oculta."
 
 msgid "Columns reset to the default layout."
 msgstr "Columnas restablecidas a la disposición predeterminada."
-
-msgid "Close"
-msgstr "Cerrar"
 
 msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
 msgstr "Elija qué columnas mostrar y su orden. Los cambios se aplican al instante y se guardan para su cuenta, en cualquier puesto de trabajo. También puede arrastrar los encabezados de columna."
@@ -1565,20 +1837,8 @@ msgstr "Direcciones de correo electrónico"
 msgid "Two-factor authentication"
 msgstr "Autenticación de dos factores"
 
-msgid "Single sign-on"
-msgstr "Inicio de sesión único"
-
-msgid "Where you are signed in"
-msgstr "Dónde ha iniciado sesión"
-
 msgid "Assistant connections"
 msgstr "Conexiones del asistente"
-
-msgid "Sign-in history"
-msgstr "Historial de inicios de sesión"
-
-msgid "Sign out"
-msgstr "Cerrar sesión"
 
 #, python-format
 msgid "What's new: %(count)s new change"

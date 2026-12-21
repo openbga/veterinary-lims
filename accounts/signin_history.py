@@ -47,6 +47,8 @@ import ipaddress
 from dataclasses import dataclass
 
 from django.db import connection, transaction
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from .models import AccountSession, SignInEvent, SignInFactor
 
@@ -66,19 +68,58 @@ SIGN_IN_LOCKOUTS = 19561
 _FIRST = {"password": "password", "code": "code", "sso": "sso"}
 _SECOND = {"totp": "totp", "recovery_codes": "recovery"}
 
-# The details column, by kind: what an attempt failed at, or why a session ended.
+# The page's words, in the person's language (recent). The models keep English choice labels for
+# the account administration; every kind, factor and ending has a name here
+# (tests/test_account_page_languages.py checks that none is missing).
+F = SignInFactor
+KIND_NAMES = {
+    Kind.SIGNED_IN: pgettext_lazy("sign-in history", "Signed in"),
+    Kind.REFUSED: pgettext_lazy("sign-in history", "Sign-in refused"),
+    Kind.FAILED: pgettext_lazy("sign-in history", "Sign-in failed"),
+    Kind.LOCKED_OUT: pgettext_lazy("sign-in history", "Too many failed attempts"),
+    Kind.REAUTHENTICATION_FAILED: pgettext_lazy("sign-in history", "Re-authentication failed"),
+    Kind.SIGNED_OUT: pgettext_lazy("sign-in history", "Signed out"),
+}
+# What a sign-in proved.
+FACTOR_NAMES = {
+    F.PASSWORD: _("Password"),
+    F.PASSWORD_AUTHENTICATOR: _("Password and authenticator app"),
+    F.PASSWORD_RECOVERY_CODE: _("Password and recovery code"),
+    F.CODE: _("Emailed code"),
+    F.CODE_AUTHENTICATOR: _("Emailed code and authenticator app"),
+    F.CODE_RECOVERY_CODE: _("Emailed code and recovery code"),
+    F.SECOND_FACTOR: _("Authenticator or recovery code"),
+    F.SINGLE_SIGN_ON: _("Single sign-on"),
+    F.SINGLE_SIGN_ON_AUTHENTICATOR: _("Single sign-on and authenticator app"),
+    F.SINGLE_SIGN_ON_RECOVERY_CODE: _("Single sign-on and recovery code"),
+    F.SINGLE_SIGN_ON_PROVIDER: _("Single sign-on with the provider's second factor"),
+}
+# Why a session ended, or a sign-in was refused.
+ENDING_NAMES = {
+    Ending.SIGNED_OUT: _("With Sign out"),
+    Ending.INACTIVITY: _("No activity"),
+    Ending.MAXIMUM: _("Longest session reached"),
+    Ending.DEACTIVATED: _("Account deactivated"),
+    Ending.NEW_PASSWORD: _("New password"),
+    Ending.SIGNED_IN_AGAIN: _("Signed in again in the same browser"),
+    Ending.CHANGE_REFUSED: _("A change found it past a limit"),
+    Ending.SIGNED_OUT_ELSEWHERE: _("Signed out from another session"),
+    Ending.ADMINISTRATOR: _("Ended by an administrator"),
+    Ending.MARKED_COMPROMISED: _("Password marked as compromised"),
+    Ending.SINGLE_SIGN_ON_REFUSED: _("Single sign-on not accepted for the account"),
+}
+# The details column of a failure (what was not accepted) and of a refusal by the limit.
 NOT_ACCEPTED = {
-    SignInFactor.PASSWORD: "Password not accepted",
-    SignInFactor.SECOND_FACTOR: "Authenticator or recovery code not accepted",
-    SignInFactor.CODE: "Emailed code not accepted",
+    F.PASSWORD: _("Password not accepted"),
+    F.SECOND_FACTOR: _("Authenticator or recovery code not accepted"),
+    F.CODE: _("Emailed code not accepted"),
 }
 REFUSED_BEFORE = {
-    SignInFactor.PASSWORD: "Refused before the password was checked",
-    SignInFactor.SECOND_FACTOR: "Refused before the code was checked",
-    SignInFactor.CODE: "Refused before the code was checked",
+    F.PASSWORD: _("Refused before the password was checked"),
+    F.SECOND_FACTOR: _("Refused before the code was checked"),
+    F.CODE: _("Refused before the code was checked"),
 }
-ENDING_DETAILS = {Ending.SIGNED_OUT: "With Sign out"}
-NOT_RECORDED = "Not recorded"
+NOT_RECORDED = _("Not recorded")
 
 
 def sign_in_factor(request, user):
@@ -226,10 +267,8 @@ def _details(event):
     if event.kind == Kind.LOCKED_OUT:
         return REFUSED_BEFORE.get(event.factor, NOT_RECORDED)
     if event.kind in (Kind.SIGNED_OUT, Kind.REFUSED):
-        if not event.ending:
-            return NOT_RECORDED
-        return ENDING_DETAILS.get(event.ending, event.get_ending_display())
-    return event.get_factor_display() if event.factor else NOT_RECORDED
+        return ENDING_NAMES.get(event.ending, event.ending or NOT_RECORDED)
+    return FACTOR_NAMES.get(event.factor, event.factor or NOT_RECORDED)
 
 
 def recent(user, *, current=None):
@@ -269,7 +308,7 @@ def recent(user, *, current=None):
                 id=pk,
                 occurred_at=occurred_at,
                 kind=kind,
-                event=event.get_kind_display(),
+                event=KIND_NAMES.get(kind, kind),
                 details=_details(event),
                 browser=browser_label(agent) if shown else None,
                 address=_address_text(address) if shown else None,

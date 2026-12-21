@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-20)
+## December 2026 (2026-12-08 to 2026-12-21)
 
 ### High impact
 
@@ -1579,6 +1579,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
 
 ### Low impact
+
+- **Added:** Where you are signed in and Sign-in history in each person's language (2026-12-21, Accounts)
+
+  **Where you are signed in** and **Sign-in history** in the account menu now follow the language
+  each person chose under **Language**, for staff and client portal accounts alike. That covers their
+  headings, columns, notices, the sign-out confirmations and messages, each history entry's event and
+  details, and the browser's description. Browser and system names, addresses and times stay as
+  reported.
 
 - **Changed:** Signatures name every role the signer holds (2026-12-16)
 

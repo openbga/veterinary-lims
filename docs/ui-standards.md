@@ -409,7 +409,8 @@ respond with a change to their own surface or outline.
 
 Text of the frame (top bar, navigation, account and theme menus, Help panel, shared form parts,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
-pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences) is marked for translation and kept in every catalogue under `locale/`
+pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+Where you are signed in and Sign-in history) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script
 that changes such text reads the page's words from a `data-vr-label-*` attribute. Layout never
@@ -424,7 +425,8 @@ each translated part in them says it is not (`{% frame_lang %}`; a notice's defa
 list's noun the frame has no word for stays the page's and says it is English. A translated page puts `{% frame_lang %}` in `{% block main_lang %}`, so its
 `<main>`, and the form dialog that shows it, say they are in the person's language, and it marks what
 stays English inside it (the laboratory's announcements). Pass
-a translated label to a component with `{% translate "..." as label %}`. The Help panel's article
+a translated label to a component with `{% translate "..." as label %}`, and give a confirmation
+dialog on a translated page `translated=True`. The Help panel's article
 also reads left to right in Arabic and Urdu (`{% content_lang ltr=True %}`).
 
 Sentence case everywhere. A title, its breadcrumb, its sidebar item and the button that opens

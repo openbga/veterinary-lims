@@ -88,8 +88,8 @@ Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Indonesian or Urdu
 own language. Saving returns to the dashboard (the portal's home for a client account) in that
 language, at every workstation where they sign in; other people, and the sign-in page, stay in
 English. The top bar, the navigation menu, the account and theme menus, the Help panel's controls,
-the shared parts of forms, lists and notices, standard field error messages and the password and
-email pages are translated, and so are the client portal's home page, Requests with each
+the shared parts of forms, lists and notices, standard field error messages, the password and
+email pages, and Where you are signed in and Sign-in history are translated, and so are the client portal's home page, Requests with each
 request's page and New request, Reports with each submission's page, Invoices and Preferences.
 Email notices that a report is ready or amended, and about changes to how the account signs in,
 arrive in that language too. The requisition to print stays in English. The rest of each
