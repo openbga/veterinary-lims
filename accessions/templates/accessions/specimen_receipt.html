@@ -20,9 +20,9 @@ can_correct, crumbs.
 {% endpage_meta %}{% endblock %}
 {% block content %}
 <p class="vr-muted">Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason.</p>
-<div class="vr-receipt-cards">
+<div>
 {% for card in cards %}{% with specimen=card.specimen form=card.form %}
-{% panel id=card.anchor heading_id=card.anchor|add:"-heading" class="mb-3 vr-receipt-card" %}
+{% panel id=card.anchor heading_id=card.anchor|add:"-heading" class="mb-3" %}
   {% fill title %}<span class="vr-id">{{ specimen.display_code }}</span> · {{ specimen.specimen_type.name }}{% endfill %}
   {% fill actions %}{% include "accessions/_decision.html" with plain=False %}{% endfill %}
   <div>{{ specimen.subject.label }}{% if not specimen.subject.is_pool %} {% signalment subject=specimen.subject %}{% else %} <span class="vr-muted">{{ specimen.subject.species_name }}</span>{% endif %}</div>
@@ -62,7 +62,7 @@ can_correct, crumbs.
 {% notice tone="neutral" label="No specimens yet" %}Add each specimen that came with the accession below.{% endnotice %}
 {% endfor %}
 
-{% panel title="Add a specimen" id="add-specimen" heading_id="add-specimen-heading" class="mb-3 vr-receipt-card" %}
+{% panel title="Add a specimen" id="add-specimen" heading_id="add-specimen-heading" class="mb-3" %}
   <form method="post" action="{% url 'accessions:specimen-receipt' accession.pk %}#add-specimen" class="vr-form" data-vr-decision-form novalidate>
     {% csrf_token %}
     <input type="hidden" name="action" value="add">
