@@ -1486,7 +1486,7 @@ msgid "Every other browser where your account is signed in goes to the sign-in p
 msgstr "您的账户已登录的所有其他浏览器都将在下一次请求时转到登录页面，包括在您打开此页面后登录的浏览器。在那里输入但未保存的内容都将丢失。此浏览器将保持登录状态。"
 
 msgid "Sign out this session?"
-msgstr "要退出此会话吗？"
+msgstr "要结束此会话吗？"
 
 msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
 msgstr "该浏览器将在下一次请求时转到登录页面。在那里输入但未保存的内容都将丢失。"
@@ -1494,7 +1494,7 @@ msgstr "该浏览器将在下一次请求时转到登录页面。在那里输入
 #, python-format
 msgctxt "another session"
 msgid "Sign out %(browser)s"
-msgstr "结束 %(browser)s 上的会话"
+msgstr "结束会话：%(browser)s"
 
 msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
 msgstr "您的账户何时登录和退出登录，以及登录该账户失败的尝试。请留意任何您不认识的记录。"
