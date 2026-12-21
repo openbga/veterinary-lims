@@ -1,0 +1,53 @@
+{% load ui %}{% comment %}
+One scan's answer on the Scan page, as a panel: the specimen the code names, with its animal and
+signalment, its state in words and up to two next steps (labels.scan_cards.specimen_card); the
+animals whose identifier the code is, with their specimens on open accessions; a note that only
+another system's record has it; or the not-found sentence. The scanned text is shown escaped and
+never used as an address. Drawn on the page itself, and alone (labels.views.scan with part=card)
+for static/js/scan_cards.js to add on top of the recent scans.
+Context: answer (labels.scan_cards.ScanAnswer or None), card_key (unique on the page), not_found.
+{% endcomment %}{% if answer %}{% with card_id="scan-"|add:card_key %}
+<li data-scan-card data-scan-kind="{{ answer.kind }}">
+{% if answer.kind == "specimen" %}{% with card=answer.card specimen=answer.card.specimen %}
+{% panel id=card_id heading_id=card_id|add:"-heading" class="mb-3" %}
+  {% fill title %}<span class="vr-id">{{ specimen.display_code }}</span> · {{ specimen.specimen_type.name }}{% endfill %}
+  <div class="mb-2">{{ card.subject.label|default:"—" }}{% if card.subject.animal_id and card.subject.name %} <span class="vr-id vr-muted">{{ card.subject.number }}</span>{% endif %} {% signalment subject=card.subject %}</div>
+  <dl class="vr-facts">
+    {% fact label="State" value=card.state %}
+    {% fact label="Accession" %}<span class="vr-id">{{ specimen.accession.number }}</span>{% endfact %}
+  </dl>
+  {% if card.note %}<p class="vr-muted small">{{ card.note }}</p>{% endif %}
+  <div class="d-flex flex-wrap gap-2">{% for step in card.steps %}<a class="btn btn-outline-secondary" href="{{ step.url }}">{% icon name=step.icon %}{{ step.label }}</a>{% endfor %}</div>
+{% endpanel %}
+{% endwith %}{% elif answer.kind == "animal" %}
+{% panel id=card_id heading_id=card_id|add:"-heading" class="mb-3" %}
+  {% fill title %}Animal identifier <span class="vr-id">{{ answer.code }}</span>{% endfill %}
+  <p>Not a specimen identifier. {% if answer.animals|length == 1 %}One animal carries it{% else %}{{ answer.animals|length }} animals carry it{% endif %}:</p>
+  {% for match in answer.animals %}
+  <div class="mb-2">
+    <p class="mb-1">{{ match.scheme }} <span class="vr-id">{{ match.value }}</span>: <a href="{% url 'animal:detail' match.animal.pk %}">{{ match.animal.name|default:match.animal.number }}</a>{% if match.animal.name %} <span class="vr-id vr-muted">{{ match.animal.number }}</span>{% endif %} <span class="vr-muted">· {{ match.animal.species.common_name }} · {{ match.animal.client.name }}</span></p>
+    <ul class="list-unstyled mb-0" aria-label="Specimens on open accessions">
+      {% for item in match.specimens %}
+      <li><a class="vr-id" href="{% url 'accessions:specimen-detail' item.pk %}">{{ item.display_code }}</a> <span class="vr-muted">{{ item.specimen_type.name }} · Accession <span class="vr-id">{{ item.accession.number }}</span></span></li>
+      {% empty %}
+      <li class="vr-muted">No specimens on open accessions.</li>
+      {% endfor %}
+      {% if match.more %}<li class="vr-muted">{{ match.more }} more: open the animal.</li>{% endif %}
+    </ul>
+  </div>
+  {% endfor %}
+{% endpanel %}
+{% elif answer.kind == "other_system" %}
+{% panel id=card_id heading_id=card_id|add:"-heading" class="mb-3" %}
+  {% fill title %}Another system's number <span class="vr-id">{{ answer.code }}</span>{% endfill %}
+  <p>Not a specimen identifier. A record of another system carries it.</p>
+  <div><a class="btn btn-outline-secondary" href="{% url 'external_ids:find' %}?q={{ answer.code|urlencode }}">{% icon name="search" %}Find by identifier</a></div>
+{% endpanel %}
+{% else %}
+{% panel id=card_id heading_id=card_id|add:"-heading" class="mb-3" %}
+  {% fill title %}Not found <span class="vr-id">{{ answer.code|truncatechars:40 }}</span>{% endfill %}
+  <p class="mb-0">{{ not_found }}</p>
+{% endpanel %}
+{% endif %}
+</li>
+{% endwith %}{% endif %}
