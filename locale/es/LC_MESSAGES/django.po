@@ -1888,3 +1888,40 @@ msgstr "Las cuentas las emite el laboratorio."
 
 msgid "Portal"
 msgstr "Portal"
+
+msgid "By animal"
+msgstr "Por animal"
+
+msgid "By submission"
+msgstr "Por envío"
+
+msgid "Owner"
+msgstr "Propietario"
+
+msgid "Latest report"
+msgstr "Último informe"
+
+msgid "Earlier submissions"
+msgstr "Envíos anteriores"
+
+msgid "Animals and their latest reports"
+msgstr "Animales y sus últimos informes"
+
+msgid "No animals yet"
+msgstr "Aún no hay animales"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "Aquí aparecen los animales de sus envíos y de los informes compartidos con usted."
+
+msgid "No animals match this search"
+msgstr "Ningún animal coincide con esta búsqueda"
+
+msgid "Animal, owner or client reference"
+msgstr "Animal, propietario o referencia del cliente"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "animales"
+
+msgid "Report views"
+msgstr "Vistas de informes"

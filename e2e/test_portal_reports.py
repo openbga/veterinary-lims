@@ -76,6 +76,10 @@ def open_reports(page: Page, view: View) -> None:
     navigation = page.get_by_role("navigation", name="Portal")
     expect(navigation.get_by_role("link", name="Reports", exact=True)).to_have_count(1)
     navigation.get_by_role("link", name="Reports", exact=True).click()
+    # Reports opens by animal; the accession table is the By submission tab.
+    expect(page).to_have_url(re.compile(r"/portal/animals/$"))
+    views = page.get_by_role("navigation", name="Report views")
+    views.get_by_role("link", name="By submission").click()
     expect(page).to_have_url(re.compile(r"/portal/accessions/$"))
     expect(page.get_by_role("heading", level=1, name="Reports", exact=True)).to_be_visible()
     expect(rows_of(page).first).to_be_visible()
@@ -333,4 +337,59 @@ def test_the_portal_reports_pages_fit_a_phone_and_stay_legible_in_both_themes(
     inspect("list of an accession without report")
 
     assert not problems, "\n".join(dict.fromkeys(problems))
+    assert page.console_errors == []
+
+
+@pytest.mark.usefixtures("seed_without_supervisor_example")
+def test_a_client_finds_an_animal_and_opens_its_latest_report_by_animal(
+    page: Page, demo, view: View
+):
+    """Reports opens by animal: the recheck's animal is found by its name, in one row with its
+    latest submission's report and the recheck among its earlier submissions, and no result value
+    is shown."""
+    from accessions.models import Accession
+
+    recheck = accession_named(RECHECK)
+    animal = recheck.subjects.get().animal
+    submissions = Accession.objects.filter(
+        submitter=recheck.submitter, subjects__animal=animal
+    ).order_by("-received_at")
+    latest = submissions.first()
+    released = versions_of(latest)
+    sign_in(page, "demo_client", demo.password)
+    page.goto("/portal/")
+    page.get_by_role("navigation", name="Portal").get_by_role(
+        "link", name="Reports", exact=True
+    ).click()
+    expect(page).to_have_url(re.compile(r"/portal/animals/$"))
+    tabs = page.get_by_role("navigation", name="Report views")
+    expect(tabs.get_by_role("link", name="By animal")).to_have_attribute("aria-current", "page")
+    expect(rows_of(page).first).to_be_visible()
+    fits(page, view)
+
+    search(page, view, animal.name)
+    row = rows_of(page).filter(has=page.get_by_role("link", name=animal.name, exact=True))
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text(animal.number)
+    no_result_values(page, "reports by animal")
+    if latest.pk != recheck.pk:
+        earlier = row.locator("details.vr-earlier")
+        summary = earlier.locator("summary")
+        if view.phone:
+            target_is_tall(summary)
+        summary.click()
+        expect(earlier.get_by_role("link", name=recheck.number, exact=True)).to_be_visible()
+        expect(earlier).to_contain_text(versions_of(recheck)[-1].code)
+    if not released:
+        expect(row).to_contain_text("Not released yet")
+        return
+    current = released[-1]
+    link = row.get_by_role("link", name=re.compile(re.escape(current.code)))
+    expect(link).to_have_count(1)
+    if view.phone:
+        target_is_tall(link)
+    filename, data = download_of(page, link)
+    assert filename == f"{current.code}.pdf" and data.startswith(b"%PDF-")
+    assert downloads_of(current) == 1
+    expect(page.get_by_role("heading", level=1, name="Reports", exact=True)).to_be_visible()
     assert page.console_errors == []

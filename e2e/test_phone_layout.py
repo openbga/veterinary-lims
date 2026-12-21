@@ -260,10 +260,11 @@ PORTAL = {
         "/portal/",
         "/portal/requests/",
         "/portal/requests/new/",
+        "/portal/animals/",
         "/portal/accessions/",
         "/portal/accessions/{portal_accession}/",
     ],
-    "demo_client_farm": ["/portal/", "/portal/accessions/"],
+    "demo_client_farm": ["/portal/", "/portal/animals/", "/portal/accessions/"],
     "demo_client_invoices": ["/portal/", "/portal/invoices/"],
 }
 # Pages of an account that holds the capability to review and release results (the admin role

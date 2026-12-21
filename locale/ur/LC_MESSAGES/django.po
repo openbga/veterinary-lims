@@ -1875,3 +1875,40 @@ msgstr "اکاؤنٹس لیبارٹری کی طرف سے جاری کیے جات�
 
 msgid "Portal"
 msgstr "پورٹل"
+
+msgid "By animal"
+msgstr "جانور کے لحاظ سے"
+
+msgid "By submission"
+msgstr "جمع کرانے کے لحاظ سے"
+
+msgid "Owner"
+msgstr "مالک"
+
+msgid "Latest report"
+msgstr "تازہ ترین رپورٹ"
+
+msgid "Earlier submissions"
+msgstr "پچھلے جمع کرائے گئے نمونے"
+
+msgid "Animals and their latest reports"
+msgstr "جانور اور ان کی تازہ ترین رپورٹیں"
+
+msgid "No animals yet"
+msgstr "ابھی کوئی جانور نہیں"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "آپ کے جمع کرائے گئے نمونوں اور آپ کے ساتھ شیئر کی گئی رپورٹوں کے جانور یہاں نظر آتے ہیں۔"
+
+msgid "No animals match this search"
+msgstr "اس تلاش سے کوئی جانور نہیں ملتا"
+
+msgid "Animal, owner or client reference"
+msgstr "جانور، مالک یا کلائنٹ حوالہ"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "جانور"
+
+msgid "Report views"
+msgstr "رپورٹ کے منظر"

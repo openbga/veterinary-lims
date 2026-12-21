@@ -1875,3 +1875,40 @@ msgstr "As contas são criadas pelo laboratório."
 
 msgid "Portal"
 msgstr "Portal"
+
+msgid "By animal"
+msgstr "Por animal"
+
+msgid "By submission"
+msgstr "Por envio"
+
+msgid "Owner"
+msgstr "Proprietário"
+
+msgid "Latest report"
+msgstr "Último relatório"
+
+msgid "Earlier submissions"
+msgstr "Envios anteriores"
+
+msgid "Animals and their latest reports"
+msgstr "Animais e os seus últimos relatórios"
+
+msgid "No animals yet"
+msgstr "Ainda sem animais"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "Os animais dos seus envios e dos relatórios partilhados consigo aparecem aqui."
+
+msgid "No animals match this search"
+msgstr "Nenhum animal corresponde a esta pesquisa"
+
+msgid "Animal, owner or client reference"
+msgstr "Animal, proprietário ou referência do cliente"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "animais"
+
+msgid "Report views"
+msgstr "Vistas de relatórios"

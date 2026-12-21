@@ -130,7 +130,12 @@ def workspace(review, demo):
 
     page.context.clear_cookies()
     sign_in(page, "demo_client", demo.password)
-    for name in ("portal:home", "portal_reports:accessions", "portal_submissions:list"):
+    for name in (
+        "portal:home",
+        "portal_reports:animals",
+        "portal_reports:accessions",
+        "portal_submissions:list",
+    ):
         review.visit(name)
     review.visit("portal_reports:accession", Accession.objects.get(client_reference="CAH-8904").pk)
     review.visit("portal_submissions:new", path=forms["portal_submissions:new"])

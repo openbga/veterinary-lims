@@ -1302,6 +1302,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   The buttons are large enough for gloved hands and phones, work with the keyboard, and show the
   chosen one with a tick as well as colour.
 
+- **Added:** Find a patient's reports by animal in the client portal (2026-12-21, Client portal)
+
+  The portal's **Reports** now opens **By animal**: one row per animal or group, the one received
+  most recently first, with its species, breed, sex and age, the owner, its latest report to open in
+  one tap and the tests that report names for it. **Earlier submissions** under each animal lists its
+  other submissions with their own reports, so repeat testing such as thyroid monitoring stays
+  together. One search finds an animal by name or number, the owner or the practice's client
+  reference. **By submission** keeps the accession table with its status and Show filters. A report
+  shared with your organization names the animal only as its released version does.
+
 - **Added:** Email notices in each person's language (2026-12-20, Accounts)
 
   The email that a report is ready or amended, and the notices about changes to how an account signs

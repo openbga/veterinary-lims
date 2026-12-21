@@ -5,7 +5,7 @@
   ],
   "title": "Reports",
   "purpose": "Find your organization’s submissions and reports shared with you.",
-  "summary": "See the status of your submissions and open the latest report you can read for each. Shared with you marks reports from another organization.",
+  "summary": "See the status of your submissions and open the latest report you can read for each. Shared with you marks reports from another organization. By animal lists the same reports per animal.",
   "tasks": [
     {
       "title": "Open the latest report of a submission",
@@ -18,6 +18,12 @@
       "title": "Find earlier versions",
       "steps": [
         "Select the accession number. Its page offers a PDF, JSON copy and results CSV for each version you may read, starting with the current one."
+      ]
+    },
+    {
+      "title": "List reports by animal",
+      "steps": [
+        "Select [[By animal]] for one row per animal with its latest report and earlier submissions."
       ]
     },
     {
