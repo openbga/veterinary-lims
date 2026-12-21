@@ -32,7 +32,7 @@ planned work.
 ### Translations
 
 Text in the application's frame (top bar, navigation, account and theme menus, Help panel, shared form and list parts,
-notices), on the translated pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences) and in email notices (`reports/notices.py`, `accounts/security_notices.py`) is marked for translation, and `locale/` keeps a catalogue for each language in
+notices), on the translated pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences; Where you are signed in and Sign-in history) and in email notices (`reports/notices.py`, `accounts/security_notices.py`) is marked for translation, and `locale/` keeps a catalogue for each language in
 `settings.LANGUAGES` ([architecture](docs/architecture.md#interface-language)). After adding or
 changing such text, update every catalogue, translate each new entry, and compile them. This needs
 GNU gettext (`brew install gettext` or `apt install gettext`):

@@ -31,7 +31,7 @@
   "good_to_know": [
     "Signing out a session does not stop anyone signing in again. If you think someone else knows your password, change it: that ends your other sessions too.",
     "Anything typed and not saved in a browser you sign out is lost.",
-    "The browser name and the address are what each browser and the network reported at sign-in, so they can be wrong.",
+    "The browser name and the address are what each browser and the network reported at sign-in, so they can be wrong. The rest of the page follows the language you chose under [[Language]].",
     "A session also leaves the list when it passes the laboratory's session limits or is signed out there. [[Sign-in history]] shows when and why it ended.",
     "On a shared demonstration account you see only your own session: the others belong to other visitors."
   ],
@@ -104,6 +104,7 @@
     "templates/accounts/sessions.html",
     "templates/includes/user_menu.html",
     "tests/test_session_list.py",
+    "tests/test_account_page_languages.py",
     "accounts/signin_history.py",
     "templates/accounts/sign_in_history.html"
   ]

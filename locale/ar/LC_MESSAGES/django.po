@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42-0500\n"
+"POT-Creation-Date: 2026-12-21 05:48-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -113,6 +113,172 @@ msgstr "إذا لم تُجرِ هذا التغيير أو لم تكن تتوقع
 
 msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
 msgstr "يتعلق هذا الإشعار بطريقة تسجيل الدخول إلى حسابك، لذا يُرسل أيًّا كان اختيارك لإشعارات البريد الإلكتروني الأخرى."
+
+msgid "This is a shared demonstration account. Its other sessions belong to other visitors, so they are not listed and cannot be signed out here."
+msgstr "هذا حساب تجريبي مشترك. جلساته الأخرى تخص زوارًا آخرين، لذا لا تُدرج هنا ولا يمكن تسجيل الخروج منها من هنا."
+
+msgid "That session had already ended, so it was not signed out."
+msgstr "كانت تلك الجلسة قد انتهت بالفعل، لذا لم يُسجَّل الخروج منها."
+
+msgid "You can no longer do this."
+msgstr "لم يعد بإمكانك القيام بذلك."
+
+msgid "This is the session you are using now. Use Sign out in your account menu to end it."
+msgstr "هذه هي الجلسة التي تستخدمها الآن. استخدم «تسجيل الخروج» في قائمة حسابك لإنهائها."
+
+#. Translators: a browser and the system it runs on, such as "Firefox on Windows".
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(browser)s على %(system)s"
+
+#. Translators: a browser not recognised, on a system that was, such as "Browser on Linux".
+#, python-format
+msgid "Browser on %(system)s"
+msgstr "متصفح على %(system)s"
+
+msgid "Unknown browser"
+msgstr "متصفح غير معروف"
+
+msgid "Where you are signed in"
+msgstr "أماكن تسجيل دخولك"
+
+msgid "Sign-in history"
+msgstr "سجل تسجيل الدخول"
+
+#, python-format
+msgid "Nothing was recorded for your account in the last %(days)s days."
+msgstr "لم يُسجَّل أي شيء لحسابك خلال آخر %(days)s يومًا."
+
+msgid "That session was signed out. Its browser goes to the sign-in page at its next request."
+msgstr "سُجّل الخروج من تلك الجلسة. ينتقل متصفحها إلى صفحة تسجيل الدخول عند طلبه التالي."
+
+msgid "No other session was open, so none was signed out."
+msgstr "لم تكن هناك جلسة أخرى مفتوحة، لذا لم يُسجَّل الخروج من أي جلسة."
+
+#, python-format
+msgid "Signed out of %(count)s other session."
+msgid_plural "Signed out of %(count)s other sessions."
+msgstr[0] "سُجّل الخروج من %(count)s جلسة أخرى."
+msgstr[1] "سُجّل الخروج من %(count)s جلسة أخرى."
+msgstr[2] "سُجّل الخروج من %(count)s جلستين أخريين."
+msgstr[3] "سُجّل الخروج من %(count)s جلسات أخرى."
+msgstr[4] "سُجّل الخروج من %(count)s جلسة أخرى."
+msgstr[5] "سُجّل الخروج من %(count)s جلسة أخرى."
+
+#, python-format
+msgid "%(count)s of them was signed in after you opened this page."
+msgid_plural "%(count)s of them were signed in after you opened this page."
+msgstr[0] "سُجّل دخول %(count)s منها بعد فتحك هذه الصفحة."
+msgstr[1] "سُجّل دخول %(count)s منها بعد فتحك هذه الصفحة."
+msgstr[2] "سُجّل دخول %(count)s منها بعد فتحك هذه الصفحة."
+msgstr[3] "سُجّل دخول %(count)s منها بعد فتحك هذه الصفحة."
+msgstr[4] "سُجّل دخول %(count)s منها بعد فتحك هذه الصفحة."
+msgstr[5] "سُجّل دخول %(count)s منها بعد فتحك هذه الصفحة."
+
+msgctxt "sign-in history"
+msgid "Signed in"
+msgstr "تسجيل الدخول"
+
+msgctxt "sign-in history"
+msgid "Sign-in refused"
+msgstr "رُفض تسجيل الدخول"
+
+msgctxt "sign-in history"
+msgid "Sign-in failed"
+msgstr "فشل تسجيل الدخول"
+
+msgctxt "sign-in history"
+msgid "Too many failed attempts"
+msgstr "محاولات فاشلة كثيرة جدًا"
+
+msgctxt "sign-in history"
+msgid "Re-authentication failed"
+msgstr "فشلت إعادة المصادقة"
+
+msgctxt "sign-in history"
+msgid "Signed out"
+msgstr "تسجيل الخروج"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Password and authenticator app"
+msgstr "كلمة المرور وتطبيق المصادقة"
+
+msgid "Password and recovery code"
+msgstr "كلمة المرور ورمز الاسترداد"
+
+msgid "Emailed code"
+msgstr "رمز مرسل بالبريد الإلكتروني"
+
+msgid "Emailed code and authenticator app"
+msgstr "رمز مرسل بالبريد الإلكتروني وتطبيق المصادقة"
+
+msgid "Emailed code and recovery code"
+msgstr "رمز مرسل بالبريد الإلكتروني ورمز الاسترداد"
+
+msgid "Single sign-on"
+msgstr "تسجيل الدخول الأحادي"
+
+msgid "Single sign-on and authenticator app"
+msgstr "تسجيل الدخول الأحادي وتطبيق المصادقة"
+
+msgid "Single sign-on and recovery code"
+msgstr "تسجيل الدخول الأحادي ورمز الاسترداد"
+
+msgid "Single sign-on with the provider's second factor"
+msgstr "تسجيل الدخول الأحادي مع خطوة التحقق الثانية لدى المزوّد"
+
+msgid "With Sign out"
+msgstr "عبر «تسجيل الخروج»"
+
+msgid "No activity"
+msgstr "عدم النشاط"
+
+msgid "Longest session reached"
+msgstr "بلوغ أطول مدة للجلسة"
+
+msgid "Account deactivated"
+msgstr "عُطّل الحساب"
+
+msgid "New password"
+msgstr "كلمة مرور جديدة"
+
+msgid "Signed in again in the same browser"
+msgstr "تسجيل الدخول مجددًا في المتصفح نفسه"
+
+msgid "A change found it past a limit"
+msgstr "تبيّن بعد تغيير أنها تتجاوز حدًا"
+
+msgid "Signed out from another session"
+msgstr "سُجّل الخروج منها من جلسة أخرى"
+
+msgid "Ended by an administrator"
+msgstr "أنهاها أحد المسؤولين"
+
+msgid "Password marked as compromised"
+msgstr "وُسمت كلمة المرور بأنها مخترقة"
+
+msgid "Single sign-on not accepted for the account"
+msgstr "لم يُقبل تسجيل الدخول الأحادي لهذا الحساب"
+
+msgid "Password not accepted"
+msgstr "لم تُقبل كلمة المرور"
+
+msgid "Authenticator or recovery code not accepted"
+msgstr "لم يُقبل رمز المصادقة أو رمز الاسترداد"
+
+msgid "Emailed code not accepted"
+msgstr "لم يُقبل الرمز المرسل بالبريد الإلكتروني"
+
+msgid "Refused before the password was checked"
+msgstr "رُفض قبل التحقق من كلمة المرور"
+
+msgid "Refused before the code was checked"
+msgstr "رُفض قبل التحقق من الرمز"
+
+msgid "Not recorded"
+msgstr "غير مسجل"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "يجب أن يحتوي المعرّف على حرف أو رقم واحد على الأقل."
@@ -269,9 +435,6 @@ msgstr "ما يحفظه %(lab)s في سجلاته عن مؤسستك."
 
 msgid "What the laboratory has on file for your organization."
 msgstr "ما يحفظه المختبر في سجلاته عن مؤسستك."
-
-msgid "Not recorded"
-msgstr "غير مسجل"
 
 msgid "Your organization"
 msgstr "مؤسستك"
@@ -1294,6 +1457,136 @@ msgstr "الاسترداد عبر البريد الإلكتروني غير مت�
 msgid "Back to sign in"
 msgstr "العودة إلى تسجيل الدخول"
 
+msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
+msgstr "المتصفحات التي سُجّل فيها دخول حسابك الآن. سجّل الخروج من أي منها لا تتعرّف عليه أو لم تعد تستخدمه."
+
+msgid "Sign out of all other sessions"
+msgstr "تسجيل الخروج من كل الجلسات الأخرى"
+
+msgid "This browser"
+msgstr "هذا المتصفح"
+
+msgid "Shared demonstration account"
+msgstr "حساب تجريبي مشترك"
+
+msgid "Other visitors use this account too."
+msgstr "يستخدم زوار آخرون هذا الحساب أيضًا."
+
+#, python-format
+msgid "%(counter)s other session is open now."
+msgid_plural "%(counter)s other sessions are open now."
+msgstr[0] "%(counter)s جلسة أخرى مفتوحة الآن."
+msgstr[1] "%(counter)s جلسة أخرى مفتوحة الآن."
+msgstr[2] "%(counter)s جلستان أخريان مفتوحتان الآن."
+msgstr[3] "%(counter)s جلسات أخرى مفتوحة الآن."
+msgstr[4] "%(counter)s جلسة أخرى مفتوحة الآن."
+msgstr[5] "%(counter)s جلسة أخرى مفتوحة الآن."
+
+msgid "No other session is open now."
+msgstr "لا توجد جلسة أخرى مفتوحة الآن."
+
+msgid "Other visitors' sessions are not listed here and cannot be signed out from this page."
+msgstr "لا تُدرج جلسات الزوار الآخرين هنا، ولا يمكن تسجيل الخروج منها من هذه الصفحة."
+
+msgid "Open sessions"
+msgstr "الجلسات المفتوحة"
+
+msgid "Browser"
+msgstr "المتصفح"
+
+msgid "Address at sign-in"
+msgstr "العنوان عند تسجيل الدخول"
+
+msgctxt "session start"
+msgid "Signed in"
+msgstr "وقت تسجيل الدخول"
+
+msgid "Last activity"
+msgstr "آخر نشاط"
+
+msgid "Use Sign out in the account menu"
+msgstr "استخدم «تسجيل الخروج» في قائمة الحساب"
+
+msgctxt "another session"
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#, python-format
+msgid "%(browser)s, signed in %(started)s"
+msgstr "%(browser)s، سُجّل الدخول في %(started)s"
+
+#, python-format
+msgid "The browser and the address are as they were reported when each session signed in, and can be wrong. A session leaves this list when it is signed out or passes a session limit. <a href=\"%(sign_ins_url)s\">Sign-in history</a> lists past sign-ins, sign-outs and failed attempts."
+msgstr "المتصفح والعنوان كما أُبلغ عنهما عند تسجيل دخول كل جلسة، وقد يكونان غير صحيحين. تخرج الجلسة من هذه القائمة عند تسجيل الخروج منها أو عند تجاوزها أحد حدود الجلسات. يعرض <a href=\"%(sign_ins_url)s\">سجل تسجيل الدخول</a> عمليات تسجيل الدخول والخروج السابقة والمحاولات الفاشلة."
+
+msgid "Sign out of all other sessions?"
+msgstr "تسجيل الخروج من كل الجلسات الأخرى؟"
+
+msgid "Every other browser where your account is signed in goes to the sign-in page at its next request, including any signed in after you opened this page. Anything typed there and not saved is lost. This browser stays signed in."
+msgstr "ينتقل كل متصفح آخر سُجّل فيه دخول حسابك إلى صفحة تسجيل الدخول عند طلبه التالي، بما في ذلك أي متصفح سُجّل دخوله بعد فتحك هذه الصفحة. يُفقد كل ما كُتب هناك ولم يُحفظ. يبقى هذا المتصفح مسجَّل الدخول."
+
+msgid "Sign out this session?"
+msgstr "تسجيل الخروج من هذه الجلسة؟"
+
+msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
+msgstr "ينتقل ذلك المتصفح إلى صفحة تسجيل الدخول عند طلبه التالي. يُفقد كل ما كُتب هناك ولم يُحفظ."
+
+#, python-format
+msgctxt "another session"
+msgid "Sign out %(browser)s"
+msgstr "تسجيل خروج %(browser)s"
+
+msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
+msgstr "متى سُجّل دخول حسابك وخروجه، ومحاولات تسجيل الدخول إليه التي فشلت. ابحث عن أي شيء لا تتعرّف عليه."
+
+msgid "Other visitors use this account too, so its history includes their sign-ins. The browser and address are shown only for the session you are using."
+msgstr "يستخدم زوار آخرون هذا الحساب أيضًا، لذا يتضمن سجله عمليات تسجيل دخولهم. لا يُعرض المتصفح والعنوان إلا للجلسة التي تستخدمها."
+
+msgid "Check the attempts that failed"
+msgstr "تحقّق من المحاولات الفاشلة"
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell your laboratory's security contact."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell your laboratory's security contact."
+msgstr[0] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ جهة الاتصال الأمنية في مختبرك."
+msgstr[1] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ جهة الاتصال الأمنية في مختبرك."
+msgstr[2] "%(counter)s محاولتان مدرجتان أدناه لم يُسمح بهما. إن لم تتعرّف عليهما، فغيّر كلمة مرورك من قائمة الحساب وأبلغ جهة الاتصال الأمنية في مختبرك."
+msgstr[3] "%(counter)s محاولات مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ جهة الاتصال الأمنية في مختبرك."
+msgstr[4] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ جهة الاتصال الأمنية في مختبرك."
+msgstr[5] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ جهة الاتصال الأمنية في مختبرك."
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell the laboratory."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell the laboratory."
+msgstr[0] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ المختبر."
+msgstr[1] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ المختبر."
+msgstr[2] "%(counter)s محاولتان مدرجتان أدناه لم يُسمح بهما. إن لم تتعرّف عليهما، فغيّر كلمة مرورك من قائمة الحساب وأبلغ المختبر."
+msgstr[3] "%(counter)s محاولات مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ المختبر."
+msgstr[4] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ المختبر."
+msgstr[5] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها. إن لم تتعرّف عليها، فغيّر كلمة مرورك من قائمة الحساب وأبلغ المختبر."
+
+msgid "Recent activity"
+msgstr "النشاط الأخير"
+
+msgid "Not shown"
+msgstr "غير معروض"
+
+msgid "When"
+msgstr "الوقت"
+
+msgid "Event"
+msgstr "الحدث"
+
+msgid "Details"
+msgstr "التفاصيل"
+
+msgid "Nothing recorded yet"
+msgstr "لم يُسجَّل شيء بعد"
+
+#, python-format
+msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
+msgstr "آخر %(days)s يومًا، وأحدث %(limit)s إدخال. المتصفح والعنوان كما أبلغ عنهما كل متصفح والشبكة، وقد يكونان غير صحيحين؛ ويعرض تسجيل الخروج متصفح الجلسة التي انتهت وعنوانها. راجع <a href=\"%(sessions_url)s\">أماكن تسجيل دخولك</a> لتسجيل الخروج من جلسة."
+
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."
 msgstr[0] "يُرجى تصحيح الأخطاء أدناه."
@@ -1369,6 +1662,12 @@ msgstr "البحث عن مؤسسة عميلة"
 msgid "Find client"
 msgstr "بحث عن عميل"
 
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
 msgid "These filters cannot be applied"
 msgstr "لا يمكن تطبيق عوامل التصفية هذه"
 
@@ -1387,9 +1686,6 @@ msgstr "إزالة عامل التصفية %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "حفظ التغييرات"
-
-msgid "Cancel"
-msgstr "إلغاء"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."
@@ -1440,9 +1736,6 @@ msgstr "تم إخفاء %(column)s."
 
 msgid "Columns reset to the default layout."
 msgstr "أُعيدت الأعمدة إلى التخطيط الافتراضي."
-
-msgid "Close"
-msgstr "إغلاق"
 
 msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
 msgstr "اختر الأعمدة المعروضة وترتيبها. تُطبَّق التغييرات فورًا وتُحفظ لحسابك على أي محطة عمل. يمكنك أيضًا سحب عناوين الأعمدة."
@@ -1586,17 +1879,8 @@ msgstr "عناوين البريد الإلكتروني"
 msgid "Two-factor authentication"
 msgstr "المصادقة الثنائية"
 
-msgid "Single sign-on"
-msgstr "تسجيل الدخول الأحادي"
-
-msgid "Where you are signed in"
-msgstr "أماكن تسجيل دخولك"
-
 msgid "Assistant connections"
 msgstr "اتصالات المساعد"
-
-msgid "Sign-in history"
-msgstr "سجل تسجيل الدخول"
 
 msgid "Sign out"
 msgstr "تسجيل الخروج"

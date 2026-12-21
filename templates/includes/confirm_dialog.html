@@ -1,4 +1,4 @@
-{% load interface_language %}{% comment %}
+{% load i18n interface_language %}{% comment %}
 Single yes-or-no confirmation of an irreversible change (docs/ui-standards.md section 8: a Bootstrap
 modal only for a single yes or no; anything that needs input is an action form). The button that
 opens it is a destructive button with data-bs-toggle="modal" data-bs-target="#{{ id }}".
@@ -10,23 +10,26 @@ Scripted form, for a choice a script acts on instead of a POST (the form dialog'
 changes?"): give confirm_hook instead of action. Both buttons are type="button" and carry
 data-<confirm_hook> / data-<cancel_hook>; cancel_label names the safe choice (default "Cancel"),
 which is then the primary button and takes the focus when the dialog opens.
+translated: on a page whose own text is in the person's language (core.language), with label, title
+and body passed translated (an object is appended as given, so put it in a translated label instead). The dialog then says it is in that language, and its Cancel and Close
+follow it; otherwise it says it is English.
 Without JavaScript the opening button does nothing; pages using this dialog already need it.
 {% endcomment %}
-<div class="modal fade vr-confirm-dialog" id="{{ id }}"{% content_lang %} tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
+<div class="modal fade vr-confirm-dialog" id="{{ id }}"{% if translated %}{% frame_lang %}{% else %}{% content_lang %}{% endif %} tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     {% if confirm_hook %}<div class="modal-content">{% else %}<form class="modal-content" method="post" action="{{ action }}">
       {% csrf_token %}{% if hidden_name %}<input type="hidden" name="{{ hidden_name }}" value="{{ hidden_value }}">{% endif %}{% endif %}
       <div class="modal-header">
         <h2 class="modal-title h5" id="{{ id }}-title">{% if title %}{{ title }}{% else %}{{ label }}{% if object %} {{ object }}{% endif %}?{% endif %}</h2>
-        <button type="button" class="btn-close"{% if cancel_hook %} data-{{ cancel_hook }}{% else %} data-bs-dismiss="modal"{% endif %} aria-label="Close"></button>
+        <button type="button" class="btn-close"{% if cancel_hook %} data-{{ cancel_hook }}{% else %} data-bs-dismiss="modal"{% endif %} aria-label="{% if translated %}{% translate 'Close' %}{% else %}Close{% endif %}"></button>
       </div>
       <div class="modal-body"><p class="mb-0">{{ body }}</p></div>
       <div class="modal-footer">
         {% if confirm_hook %}
         <button type="button" class="btn btn-outline-danger me-auto" data-{{ confirm_hook }}>{{ label }}{% if object %} {{ object }}{% endif %}</button>
-        <button type="button" class="btn btn-primary"{% if cancel_hook %} data-{{ cancel_hook }}{% else %} data-bs-dismiss="modal"{% endif %} autofocus>{% firstof cancel_label "Cancel" %}</button>
+        <button type="button" class="btn btn-primary"{% if cancel_hook %} data-{{ cancel_hook }}{% else %} data-bs-dismiss="modal"{% endif %} autofocus>{% if cancel_label %}{{ cancel_label }}{% elif translated %}{% translate "Cancel" %}{% else %}Cancel{% endif %}</button>
         {% else %}
-        <button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-link" data-bs-dismiss="modal">{% if translated %}{% translate "Cancel" %}{% else %}Cancel{% endif %}</button>
         <button type="submit" class="btn btn-outline-danger">{{ label }}{% if object %} {{ object }}{% endif %}</button>
         {% endif %}
       </div>

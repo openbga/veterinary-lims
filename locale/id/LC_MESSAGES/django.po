@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42-0500\n"
+"POT-Creation-Date: 2026-12-21 05:48-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -113,6 +113,162 @@ msgstr "Jika Anda tidak melakukan atau tidak mengharapkan perubahan ini, segera 
 
 msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
 msgstr "Pemberitahuan ini menyangkut cara akun Anda masuk, sehingga tetap dikirim apa pun pilihan Anda untuk pemberitahuan email lainnya."
+
+msgid "This is a shared demonstration account. Its other sessions belong to other visitors, so they are not listed and cannot be signed out here."
+msgstr "Ini adalah akun demonstrasi bersama. Sesi lainnya milik pengunjung lain, sehingga tidak dicantumkan dan tidak dapat diakhiri di sini."
+
+msgid "That session had already ended, so it was not signed out."
+msgstr "Sesi tersebut sudah berakhir, sehingga tidak diakhiri lagi."
+
+msgid "You can no longer do this."
+msgstr "Anda tidak dapat melakukan ini lagi."
+
+msgid "This is the session you are using now. Use Sign out in your account menu to end it."
+msgstr "Ini adalah sesi yang sedang Anda gunakan. Gunakan “Keluar” di menu akun Anda untuk mengakhirinya."
+
+#. Translators: a browser and the system it runs on, such as "Firefox on Windows".
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(browser)s di %(system)s"
+
+#. Translators: a browser not recognised, on a system that was, such as "Browser on Linux".
+#, python-format
+msgid "Browser on %(system)s"
+msgstr "Browser di %(system)s"
+
+msgid "Unknown browser"
+msgstr "Browser tidak dikenal"
+
+msgid "Where you are signed in"
+msgstr "Tempat Anda masuk"
+
+msgid "Sign-in history"
+msgstr "Riwayat masuk"
+
+#, python-format
+msgid "Nothing was recorded for your account in the last %(days)s days."
+msgstr "Tidak ada yang dicatat untuk akun Anda dalam %(days)s hari terakhir."
+
+msgid "That session was signed out. Its browser goes to the sign-in page at its next request."
+msgstr "Sesi tersebut telah diakhiri. Browser-nya akan diarahkan ke halaman masuk pada permintaan berikutnya."
+
+msgid "No other session was open, so none was signed out."
+msgstr "Tidak ada sesi lain yang terbuka, sehingga tidak ada yang diakhiri."
+
+#, python-format
+msgid "Signed out of %(count)s other session."
+msgid_plural "Signed out of %(count)s other sessions."
+msgstr[0] "Berhasil keluar dari %(count)s sesi lain."
+
+#, python-format
+msgid "%(count)s of them was signed in after you opened this page."
+msgid_plural "%(count)s of them were signed in after you opened this page."
+msgstr[0] "%(count)s di antaranya masuk setelah Anda membuka halaman ini."
+
+msgctxt "sign-in history"
+msgid "Signed in"
+msgstr "Masuk"
+
+msgctxt "sign-in history"
+msgid "Sign-in refused"
+msgstr "Masuk ditolak"
+
+msgctxt "sign-in history"
+msgid "Sign-in failed"
+msgstr "Gagal masuk"
+
+msgctxt "sign-in history"
+msgid "Too many failed attempts"
+msgstr "Terlalu banyak percobaan gagal"
+
+msgctxt "sign-in history"
+msgid "Re-authentication failed"
+msgstr "Autentikasi ulang gagal"
+
+msgctxt "sign-in history"
+msgid "Signed out"
+msgstr "Keluar"
+
+msgid "Password"
+msgstr "Kata sandi"
+
+msgid "Password and authenticator app"
+msgstr "Kata sandi dan aplikasi autentikator"
+
+msgid "Password and recovery code"
+msgstr "Kata sandi dan kode pemulihan"
+
+msgid "Emailed code"
+msgstr "Kode yang dikirim lewat email"
+
+msgid "Emailed code and authenticator app"
+msgstr "Kode yang dikirim lewat email dan aplikasi autentikator"
+
+msgid "Emailed code and recovery code"
+msgstr "Kode yang dikirim lewat email dan kode pemulihan"
+
+msgid "Single sign-on"
+msgstr "Single sign-on"
+
+msgid "Single sign-on and authenticator app"
+msgstr "Single sign-on dan aplikasi autentikator"
+
+msgid "Single sign-on and recovery code"
+msgstr "Single sign-on dan kode pemulihan"
+
+msgid "Single sign-on with the provider's second factor"
+msgstr "Single sign-on dengan faktor kedua dari penyedia"
+
+msgid "With Sign out"
+msgstr "Dengan “Keluar”"
+
+msgid "No activity"
+msgstr "Tidak ada aktivitas"
+
+msgid "Longest session reached"
+msgstr "Durasi sesi maksimum tercapai"
+
+msgid "Account deactivated"
+msgstr "Akun dinonaktifkan"
+
+msgid "New password"
+msgstr "Kata sandi baru"
+
+msgid "Signed in again in the same browser"
+msgstr "Masuk lagi di browser yang sama"
+
+msgid "A change found it past a limit"
+msgstr "Melewati batas setelah ada perubahan"
+
+msgid "Signed out from another session"
+msgstr "Dikeluarkan dari sesi lain"
+
+msgid "Ended by an administrator"
+msgstr "Diakhiri oleh administrator"
+
+msgid "Password marked as compromised"
+msgstr "Kata sandi ditandai sebagai bocor"
+
+msgid "Single sign-on not accepted for the account"
+msgstr "Single sign-on tidak diterima untuk akun ini"
+
+msgid "Password not accepted"
+msgstr "Kata sandi tidak diterima"
+
+msgid "Authenticator or recovery code not accepted"
+msgstr "Kode autentikator atau kode pemulihan tidak diterima"
+
+msgid "Emailed code not accepted"
+msgstr "Kode yang dikirim lewat email tidak diterima"
+
+msgid "Refused before the password was checked"
+msgstr "Ditolak sebelum kata sandi diperiksa"
+
+msgid "Refused before the code was checked"
+msgstr "Ditolak sebelum kode diperiksa"
+
+msgid "Not recorded"
+msgstr "Tidak dicatat"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "Pengenal memerlukan setidaknya satu huruf atau angka."
@@ -264,9 +420,6 @@ msgstr "Data yang dicatat %(lab)s tentang organisasi Anda."
 
 msgid "What the laboratory has on file for your organization."
 msgstr "Data yang dicatat laboratorium tentang organisasi Anda."
-
-msgid "Not recorded"
-msgstr "Tidak dicatat"
 
 msgid "Your organization"
 msgstr "Organisasi Anda"
@@ -1269,6 +1422,121 @@ msgstr "Pemulihan lewat email tidak tersedia karena laboratorium ini telah menon
 msgid "Back to sign in"
 msgstr "Kembali ke halaman masuk"
 
+msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
+msgstr "Browser tempat akun Anda masuk saat ini. Keluar dari browser mana pun yang tidak Anda kenali atau tidak lagi Anda gunakan."
+
+msgid "Sign out of all other sessions"
+msgstr "Keluar dari semua sesi lain"
+
+msgid "This browser"
+msgstr "Browser ini"
+
+msgid "Shared demonstration account"
+msgstr "Akun demonstrasi bersama"
+
+msgid "Other visitors use this account too."
+msgstr "Pengunjung lain juga menggunakan akun ini."
+
+#, python-format
+msgid "%(counter)s other session is open now."
+msgid_plural "%(counter)s other sessions are open now."
+msgstr[0] "%(counter)s sesi lain sedang terbuka."
+
+msgid "No other session is open now."
+msgstr "Tidak ada sesi lain yang sedang terbuka."
+
+msgid "Other visitors' sessions are not listed here and cannot be signed out from this page."
+msgstr "Sesi pengunjung lain tidak dicantumkan di sini dan tidak dapat diakhiri dari halaman ini."
+
+msgid "Open sessions"
+msgstr "Sesi terbuka"
+
+msgid "Browser"
+msgstr "Browser"
+
+msgid "Address at sign-in"
+msgstr "Alamat saat masuk"
+
+msgctxt "session start"
+msgid "Signed in"
+msgstr "Waktu masuk"
+
+msgid "Last activity"
+msgstr "Aktivitas terakhir"
+
+msgid "Use Sign out in the account menu"
+msgstr "Gunakan “Keluar” di menu akun"
+
+msgctxt "another session"
+msgid "Sign out"
+msgstr "Keluarkan"
+
+#, python-format
+msgid "%(browser)s, signed in %(started)s"
+msgstr "%(browser)s, masuk %(started)s"
+
+#, python-format
+msgid "The browser and the address are as they were reported when each session signed in, and can be wrong. A session leaves this list when it is signed out or passes a session limit. <a href=\"%(sign_ins_url)s\">Sign-in history</a> lists past sign-ins, sign-outs and failed attempts."
+msgstr "Browser dan alamat ditampilkan sesuai yang dilaporkan saat setiap sesi masuk, dan bisa saja keliru. Sesi hilang dari daftar ini saat keluar atau melewati batas sesi. <a href=\"%(sign_ins_url)s\">Riwayat masuk</a> mencantumkan aktivitas masuk, keluar, dan percobaan gagal sebelumnya."
+
+msgid "Sign out of all other sessions?"
+msgstr "Keluar dari semua sesi lain?"
+
+msgid "Every other browser where your account is signed in goes to the sign-in page at its next request, including any signed in after you opened this page. Anything typed there and not saved is lost. This browser stays signed in."
+msgstr "Setiap browser lain tempat akun Anda masuk akan diarahkan ke halaman masuk pada permintaan berikutnya, termasuk yang masuk setelah Anda membuka halaman ini. Apa pun yang diketik di sana dan belum disimpan akan hilang. Browser ini tetap masuk."
+
+msgid "Sign out this session?"
+msgstr "Keluarkan sesi ini?"
+
+msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
+msgstr "Browser tersebut akan diarahkan ke halaman masuk pada permintaan berikutnya. Apa pun yang diketik di sana dan belum disimpan akan hilang."
+
+#, python-format
+msgctxt "another session"
+msgid "Sign out %(browser)s"
+msgstr "Keluarkan %(browser)s"
+
+msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
+msgstr "Kapan akun Anda masuk dan keluar, serta percobaan masuk ke akun ini yang gagal. Periksa apakah ada yang tidak Anda kenali."
+
+msgid "Other visitors use this account too, so its history includes their sign-ins. The browser and address are shown only for the session you are using."
+msgstr "Pengunjung lain juga menggunakan akun ini, sehingga riwayatnya mencakup aktivitas masuk mereka. Browser dan alamat hanya ditampilkan untuk sesi yang sedang Anda gunakan."
+
+msgid "Check the attempts that failed"
+msgstr "Periksa percobaan yang gagal"
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell your laboratory's security contact."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell your laboratory's security contact."
+msgstr[0] "%(counter)s percobaan yang tercantum di bawah ini diblokir. Jika Anda tidak mengenalinya, ubah kata sandi Anda dari menu akun dan beri tahu kontak keamanan laboratorium Anda."
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell the laboratory."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell the laboratory."
+msgstr[0] "%(counter)s percobaan yang tercantum di bawah ini diblokir. Jika Anda tidak mengenalinya, ubah kata sandi Anda dari menu akun dan beri tahu laboratorium."
+
+msgid "Recent activity"
+msgstr "Aktivitas terbaru"
+
+msgid "Not shown"
+msgstr "Tidak ditampilkan"
+
+msgid "When"
+msgstr "Waktu"
+
+msgid "Event"
+msgstr "Peristiwa"
+
+msgid "Details"
+msgstr "Detail"
+
+msgid "Nothing recorded yet"
+msgstr "Belum ada yang dicatat"
+
+#, python-format
+msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
+msgstr "%(days)s hari terakhir, %(limit)s entri terbaru. Browser dan alamat ditampilkan sesuai yang dilaporkan oleh setiap browser dan jaringan, dan bisa saja keliru; entri keluar menampilkan data sesi yang berakhir. Buka <a href=\"%(sessions_url)s\">Tempat Anda masuk</a> untuk keluar dari suatu sesi."
+
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."
 msgstr[0] "Harap perbaiki kesalahan di bawah ini."
@@ -1339,6 +1607,12 @@ msgstr "Cari organisasi klien"
 msgid "Find client"
 msgstr "Cari klien"
 
+msgid "Close"
+msgstr "Tutup"
+
+msgid "Cancel"
+msgstr "Batal"
+
 msgid "These filters cannot be applied"
 msgstr "Filter ini tidak dapat diterapkan"
 
@@ -1357,9 +1631,6 @@ msgstr "Hapus filter %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "Simpan perubahan"
-
-msgid "Cancel"
-msgstr "Batal"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."
@@ -1405,9 +1676,6 @@ msgstr "%(column)s disembunyikan."
 
 msgid "Columns reset to the default layout."
 msgstr "Kolom dikembalikan ke tata letak bawaan."
-
-msgid "Close"
-msgstr "Tutup"
 
 msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
 msgstr "Pilih kolom yang ditampilkan dan urutannya. Perubahan langsung berlaku dan disimpan untuk akun Anda, di workstation mana pun. Anda juga dapat menyeret judul kolom."
@@ -1551,17 +1819,8 @@ msgstr "Alamat email"
 msgid "Two-factor authentication"
 msgstr "Autentikasi dua faktor"
 
-msgid "Single sign-on"
-msgstr "Single sign-on"
-
-msgid "Where you are signed in"
-msgstr "Tempat Anda masuk"
-
 msgid "Assistant connections"
 msgstr "Koneksi asisten"
-
-msgid "Sign-in history"
-msgstr "Riwayat masuk"
 
 msgid "Sign out"
 msgstr "Keluar"
