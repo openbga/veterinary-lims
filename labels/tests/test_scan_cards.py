@@ -154,3 +154,43 @@ def test_the_page_keeps_ten_recent_scans_in_the_browser_only():
     for forbidden in ("localStorage", "sessionStorage", "indexedDB", "document.cookie", "eval("):
         assert forbidden not in source, forbidden
     assert "window.location.href" not in source and "location.assign" not in source
+
+
+def test_another_systems_number_with_markup_is_escaped_in_the_title_and_the_link(
+    staff_client, make_user, accession
+):
+    keeper = make_user("keeper", "admin")
+    system = create_system(actor=keeper, code="HUB", name="Example hub", scheme="Hub numbers")
+    raw = 'Q"<b>&1'
+    add_identifier(
+        actor=keeper,
+        kind="accession",
+        record_id=accession.pk,
+        system=system,
+        value=raw,
+        system_shown=str(system),
+    )
+    page = card(staff_client, raw).content.decode()
+    assert "Another system's number" in page and "<b>" not in page
+    assert 'href="/external-identifiers/?q=Q%22%3Cb%3E%261"' in page.replace("&amp;", "&")
+
+
+def test_many_animals_with_one_code_are_listed_ten_by_number_in_bounded_queries(
+    staff_client, clinic, dog, cs, django_assert_max_num_queries
+):
+    from animals.models import Animal
+
+    for n in range(12):
+        animal = Animal.objects.create(
+            number=f"AN-0090{n:02d}", client=clinic, species=dog, name=f"Pup {n}"
+        )
+        AnimalIdentifier.objects.create(
+            animal=animal, scheme="client_own", value="7", created_by=cs
+        )
+    Animal.objects.filter(number="AN-009000").update(is_active=False)
+    with django_assert_max_num_queries(35):
+        response = card(staff_client, "7")
+    words = text(response)
+    assert "12 animals carry it; the first 10 by number are listed" in words
+    assert "Pup 0" in words and "Pup 9" in words and "Pup 11" not in words
+    assert "Inactive" in words  # Pup 0 is no longer active

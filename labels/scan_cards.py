@@ -7,6 +7,7 @@ that authorizes the reader again when it is opened."""
 
 from dataclasses import dataclass, field
 
+from django.db.models import Q
 from django.urls import reverse
 
 from accessions.models import Status
@@ -25,6 +26,7 @@ CODE_MAX = 40
 # An animal's specimens listed under its card: those on accessions still being worked.
 OPEN_ACCESSIONS = (Status.RECEIVED, Status.IN_PROGRESS, Status.PRELIMINARY)
 ANIMAL_SPECIMENS_SHOWN = 10
+ANIMALS_SHOWN = 10
 STATES = {
     Decision.PENDING: "Waiting for a decision",
     Decision.ACCEPTED: "Accepted",
@@ -80,6 +82,8 @@ class ScanAnswer:
     code: str
     card: SpecimenCard | None = None
     animals: list = field(default_factory=list)
+    # Animals carrying the code beyond the ANIMALS_SHOWN listed.
+    more_animals: int = 0
 
 
 def is_identifier(code):
@@ -155,44 +159,45 @@ def specimen_card(user, specimen):
 
 def _animals(code):
     """The animals whose active identifier, or whose laboratory number, is `code` as identifiers
-    are compared (animals.models.identifier_key), each with how it matched and its specimens on
-    open accessions, newest first."""
+    are compared (animals.models.identifier_key), at most ANIMALS_SHOWN by number, each with how
+    it matched and its specimens on open accessions, newest first; then how many more carry it."""
     key = identifier_key(code)
     if not key:
-        return []
-    matches = {}
-    numbered = Animal.objects.filter(number__iexact=code).select_related("species", "client")
-    for animal in numbered:
-        matches[animal.pk] = AnimalMatch("Animal number", animal.number, animal)
-    carried = (
-        AnimalIdentifier.objects.filter(value_key=key, is_active=True)
-        .select_related("animal__species", "animal__client")
-        .order_by("animal_id", "pk")
-    )
-    for identifier in carried:
-        matches.setdefault(
-            identifier.animal_id,
-            AnimalMatch(identifier.get_scheme_display(), identifier.value, identifier.animal),
+        return [], 0
+    numbered = Q(number__iexact=code)
+    carried = AnimalIdentifier.objects.filter(value_key=key, is_active=True)
+    animals = Animal.objects.filter(numbered | Q(pk__in=carried.values("animal_id")))
+    total = animals.count()
+    shown = list(animals.select_related("species", "client").order_by("number")[:ANIMALS_SHOWN])
+    how = {}
+    for identifier in carried.filter(animal_id__in=[animal.pk for animal in shown]).order_by("pk"):
+        how.setdefault(identifier.animal_id, (identifier.get_scheme_display(), identifier.value))
+    found = []
+    for animal in shown:
+        scheme, value = (
+            ("Animal number", animal.number)
+            if animal.number.casefold() == code.casefold()
+            else how[animal.pk]
         )
-    found = list(matches.values())
-    for match in found:
         specimens = (
             Specimen.objects.filter(
-                subject__animal_id=match.animal.pk, accession__status__in=OPEN_ACCESSIONS
+                subject__animal_id=animal.pk, accession__status__in=OPEN_ACCESSIONS
             )
             .select_related("accession", "specimen_type")
             .order_by("-accession__received_at", "-pk")
         )
-        shown = list(specimens[: ANIMAL_SPECIMENS_SHOWN + 1])
-        match.specimens = shown[:ANIMAL_SPECIMENS_SHOWN]
-        if len(shown) > ANIMAL_SPECIMENS_SHOWN:
+        listed = list(specimens[: ANIMAL_SPECIMENS_SHOWN + 1])
+        match = AnimalMatch(scheme, value, animal, listed[:ANIMAL_SPECIMENS_SHOWN])
+        if len(listed) > ANIMAL_SPECIMENS_SHOWN:
             match.more = specimens.count() - ANIMAL_SPECIMENS_SHOWN
-    return found
+        found.append(match)
+    return found, total - len(found)
 
 
 def _other_system(code):
-    """Whether a record of another system carries `code` as its identifier, compared as Find by
-    identifier compares it (whole key, not a part of one)."""
+    """Whether a record of another system carries `code` as its whole identifier (compared
+    without spaces or case, external_ids.identifiers.search_key). Find by identifier, which the
+    card links to, also lists identifiers that only contain it."""
     key = search_key(code)
     return bool(key) and ExternalIdentifier.objects.filter(key=key).exists()
 
@@ -209,9 +214,9 @@ def answer(user, raw):
         return ScanAnswer("specimen", code, card=specimen_card(user, specimen))
     # Control characters (a NUL PostgreSQL refuses among them) belong to no identifier.
     if len(code) <= CODE_MAX and code.isprintable():
-        animals = _animals(code)
+        animals, more = _animals(code)
         if animals:
-            return ScanAnswer("animal", code, animals=animals)
+            return ScanAnswer("animal", code, animals=animals, more_animals=more)
         if _other_system(code):
             return ScanAnswer("other_system", code)
     return ScanAnswer("not_found", code)

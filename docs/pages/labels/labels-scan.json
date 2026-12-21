@@ -87,11 +87,11 @@
         },
         {
           "label": "Animal identifier",
-          "description": "A code that is an animal's active identifier (ear tag, microchip, official number and the like) or its laboratory number names the animal, its species and client organization, and lists up to ten of its specimens on accessions that are received, in progress or preliminary."
+          "description": "A code that is an animal's active identifier (ear tag, microchip, official number and the like) or its laboratory number names the animal, its species and client organization, and lists up to ten of its specimens on accessions that are received, in progress or preliminary. An inactive animal is marked Inactive. When more than ten animals carry the code, the first ten by number are listed with the total."
         },
         {
           "label": "Another system's number",
-          "description": "A code that another system's record carries, compared as Find by identifier compares it. Find by identifier opens with the code searched."
+          "description": "A code that another system's record carries as its whole number, ignoring spaces and capitals. Find by identifier opens with the code searched; it also lists numbers that only contain it."
         }
       ]
     },

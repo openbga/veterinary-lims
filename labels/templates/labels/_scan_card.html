@@ -22,10 +22,10 @@ Context: answer (labels.scan_cards.ScanAnswer or None), card_key (unique on the 
 {% endwith %}{% elif answer.kind == "animal" %}
 {% panel id=card_id heading_id=card_id|add:"-heading" class="mb-3" %}
   {% fill title %}Animal identifier <span class="vr-id">{{ answer.code }}</span>{% endfill %}
-  <p>Not a specimen identifier. {% if answer.animals|length == 1 %}One animal carries it{% else %}{{ answer.animals|length }} animals carry it{% endif %}:</p>
+  <p>Not a specimen identifier. {% if answer.animals|length == 1 and not answer.more_animals %}One animal carries it{% else %}{{ answer.animals|length|add:answer.more_animals }} animals carry it{% if answer.more_animals %}; the first {{ answer.animals|length }} by number are listed{% endif %}{% endif %}:</p>
   {% for match in answer.animals %}
   <div class="mb-2">
-    <p class="mb-1">{{ match.scheme }} <span class="vr-id">{{ match.value }}</span>: <a href="{% url 'animal:detail' match.animal.pk %}">{{ match.animal.name|default:match.animal.number }}</a>{% if match.animal.name %} <span class="vr-id vr-muted">{{ match.animal.number }}</span>{% endif %} <span class="vr-muted">· {{ match.animal.species.common_name }} · {{ match.animal.client.name }}</span></p>
+    <p class="mb-1">{{ match.scheme }} <span class="vr-id">{{ match.value }}</span>: <a href="{% url 'animal:detail' match.animal.pk %}">{{ match.animal.name|default:match.animal.number }}</a>{% if match.animal.name %} <span class="vr-id vr-muted">{{ match.animal.number }}</span>{% endif %}{% if not match.animal.is_active %} {% status label="Inactive" tone="neutral" %}{% endif %} <span class="vr-muted">· {{ match.animal.species.common_name }} · {{ match.animal.client.name }}</span></p>
     <ul class="list-unstyled mb-0" aria-label="Specimens on open accessions">
       {% for item in match.specimens %}
       <li><a class="vr-id" href="{% url 'accessions:specimen-detail' item.pk %}">{{ item.display_code }}</a> <span class="vr-muted">{{ item.specimen_type.name }} · Accession <span class="vr-id">{{ item.accession.number }}</span></span></li>

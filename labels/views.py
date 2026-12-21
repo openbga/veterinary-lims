@@ -7,11 +7,14 @@ account as it holds it. A client portal account, an account with no role and an 
 get nothing here.
 
 The Scan page takes what a scanner types or a camera reads as untrusted text: it trims the spaces
-around it, looks the specimen identifier up exactly, and opens the specimen's own page, whose
-address it builds from the specimen's id. Anything else (an unknown identifier, a malformed or
-over-long text, an address) gets one answer: no specimen has this identifier. The page lets the
-browser use the camera (Permissions-Policy camera=(self)) and loads only the application's own
-script, which uses the browser's own barcode detection where it exists.
+around it and looks the specimen identifier up exactly. It stays on the page and shows the specimen
+as a card with its next steps (labels.scan_cards), each a link built from record ids whose page
+checks access again. A code that is an animal's identifier or number names the animal; one that
+another system's record carries points to Find by identifier. Anything else (an unknown
+identifier, a malformed or over-long text, an address) gets one answer: no specimen has this
+identifier. The page lets the browser use the camera (Permissions-Policy camera=(self)) and loads
+only the application's own scripts: the camera one uses the browser's own barcode detection where
+it exists, and the recent scans one asks this page for each card.
 """
 
 from django.contrib import messages
