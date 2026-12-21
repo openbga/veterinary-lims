@@ -1,7 +1,8 @@
 {% extends "layouts/portal.html" %}
-{% load i18n interface_language ui %}
+{% load i18n interface_language navigation ui %}
 {% comment %}
-The client portal's reports: the accessions this portal account may see (reports.portal), newest
+The client portal's reports by submission (the Reports tab "By submission"; "By animal" is
+reports/portal/animal_list.html): the accessions this portal account may see (reports.portal), newest
 received first, each with its number, received, your reference, animals, status and its current
 report version, which opens in one tap (an attachment a phone opens in its viewer). Context
 (core.lists.list_response, reports.portal_views.accession_list): page_obj (Accession with
@@ -17,6 +18,7 @@ as the laboratory entered them.
 {% translate "No access" as label %}{% translate "The laboratory has not given this account access to any work" as heading %}
 {% notice tone="info" label=label heading=heading %}{% translate "Ask the laboratory to give this account access to your organization's submissions." %}{% endnotice %}
 {% else %}
+{% section_tabs "portal-reports" %}
 {% translate "Reports" as reports_title %}{% translate "Filter reports" as filter_label %}
 {% panel title=reports_title table=True hidden_title=True %}
   {% grid_toolbar label=filter_label grid="portal.reports" invalid=filter_form.errors chips=active_filters sort=sort %}

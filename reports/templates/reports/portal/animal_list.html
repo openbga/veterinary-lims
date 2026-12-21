@@ -1,0 +1,64 @@
+{% extends "layouts/portal.html" %}
+{% load i18n interface_language navigation ui %}
+{% comment %}
+The client portal's reports by animal (the Reports tab "By animal"; "By submission" is the accession
+table, reports/portal/accession_list.html): one row per animal or group of the accessions this
+portal account may see (reports.portal), the one received most recently first. A row names the
+animal with its signalment and owner as its latest report gives them, opens that report in one tap,
+names the tests it reports for the animal, and lists the animal's earlier submissions under a
+disclosure. One search over animal, owner and client reference. Context
+(reports.portal_views.animal_list): page_obj (a page of animal keys), animals (reports.portal.
+PortalAnimal for that page, in order), filter_form, q, sort, active_filters and the toolbar context;
+has_access (the account has an access in force).
+The page is translated (core.language), so <main> says it is in the person's language: records stay
+as the laboratory entered them.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{% translate "Your organization’s submissions and any reports the laboratory shared with you." %}</p>{% endblock %}
+{% block content %}
+{% if not has_access %}
+{% translate "No access" as label %}{% translate "The laboratory has not given this account access to any work" as heading %}
+{% notice tone="info" label=label heading=heading %}{% translate "Ask the laboratory to give this account access to your organization's submissions." %}{% endnotice %}
+{% else %}
+{% section_tabs "portal-reports" %}
+{% translate "Reports" as reports_title %}{% translate "Filter reports" as filter_label %}
+{% panel title=reports_title table=True hidden_title=True %}
+  {% grid_toolbar label=filter_label grid="portal.animals" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "No animals yet" as empty_title %}{% translate "Animals in your submissions and in reports shared with you appear here." as empty_body %}{% translate "No animals match this search" as no_results_title %}
+  {% list_results items=page_obj noun="animals" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
+  <div class="vr-table-wrap">
+    <table class="table table-hover vr-table" data-vr-grid="portal.animals" data-vr-grid-version="1" aria-label="{% translate 'Animals and their latest reports' %}">
+      <thead>
+        <tr>
+          {% translate "Animal" as label %}{% sort_header label=label asc="animal" desc="-animal" col="animal" locked=True %}
+          {% translate "Owner" as label %}<th scope="col" data-vr-col="owner" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Latest report" as label %}<th scope="col" data-vr-col="report" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Status" as label %}<th scope="col" data-vr-col="status" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Received" context "column" as label %}{% sort_header label=label asc="latest" desc="-latest" col="latest" %}
+          {% translate "Earlier submissions" as label %}<th scope="col" data-vr-col="earlier" data-vr-col-label="{{ label }}">{{ label }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for animal in animals %}{% with subject=animal.subject accession=animal.accession %}
+        <tr>
+          <th scope="row">
+            <a class="vr-row-link" href="{% url 'portal_reports:accession' accession.pk %}">{% if subject.is_group %}{{ subject.label }}{% else %}{{ subject.public_name|default:subject.public_number }}{% endif %}</a>{% if not subject.is_group and subject.public_name and subject.public_number %} <span class="vr-muted vr-id">{{ subject.public_number }}</span>{% endif %}
+            {% signalment subject=animal.signalment %}
+            {% if not accession.own_submission %}<div class="vr-muted small">{% translate "Shared with you" %}</div>{% endif %}
+          </th>
+          <td>{{ subject.public_owner|default:"—" }}</td>
+          <td>{% if accession.report_pk %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' accession.report_pk %}">{% icon name="file-earmark-text" %}<span class="vr-id">{{ accession.report_code }}</span><span class="visually-hidden"> ({% if accession.report_amendment %}{% if accession.report_kind == "final" %}{% translate "amended final report, PDF" %}{% else %}{% translate "amended preliminary report, PDF" %}{% endif %}{% elif accession.report_kind == "final" %}{% translate "final report, PDF" %}{% else %}{% translate "preliminary report, PDF" %}{% endif %})</span></a>{% if accession.report_amendment %} <span class="vr-muted small">{% translate "Amended" context "report" %}</span>{% endif %}{% if animal.tests %}<div class="vr-muted small">{{ animal.tests|join:", " }}</div>{% endif %}{% elif accession.status == "cancelled" %}<span class="vr-muted">{% translate "No report released: cancelled" %}</span>{% else %}<span class="vr-muted">{% translate "Not released yet" %}</span>{% endif %}</td>
+          <td>{% include "reports/portal/_status.html" with accession=accession only %}</td>
+          <td class="vr-nowrap"><time datetime="{{ accession.public_received|date:'c' }}">{{ accession.public_received|date:"Y-m-d" }}</time>{% if subject.public_reference %}<div class="vr-muted small">{{ subject.public_reference }}</div>{% endif %}</td>
+          <td>{% if animal.earlier %}<details class="vr-earlier"><summary>{% translate "Earlier submissions" %} <span class="vr-muted">({{ animal.earlier|length }})</span></summary>
+            <ul class="list-unstyled mb-0">{% for earlier in animal.earlier %}<li><a class="vr-id" href="{% url 'portal_reports:accession' earlier.pk %}">{{ earlier.number }}</a> <time class="vr-muted small" datetime="{{ earlier.public_received|date:'c' }}">{{ earlier.public_received|date:"Y-m-d" }}</time>{% if earlier.report_pk %} <a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' earlier.report_pk %}">{% icon name="file-earmark-text" %}<span class="vr-id">{{ earlier.report_code }}</span><span class="visually-hidden"> ({% if earlier.report_kind == "final" %}{% translate "final report, PDF" %}{% else %}{% translate "preliminary report, PDF" %}{% endif %})</span></a>{% endif %}</li>{% endfor %}</ul>
+          </details>{% else %}—{% endif %}</td>
+        </tr>
+        {% endwith %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endlist_results %}
+{% endpanel %}
+{% endif %}
+{% endblock %}

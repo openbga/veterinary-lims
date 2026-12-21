@@ -1611,3 +1611,37 @@ msgstr "खाते प्रयोगशाला द्वारा जार
 
 msgid "Portal"
 msgstr "पोर्टल"
+
+msgid "By animal"
+msgstr "पशु के अनुसार"
+
+msgid "By submission"
+msgstr "सबमिशन के अनुसार"
+
+msgid "Owner"
+msgstr "मालिक"
+
+msgid "Latest report"
+msgstr "नवीनतम रिपोर्ट"
+
+msgid "Earlier submissions"
+msgstr "पिछले सबमिशन"
+
+msgid "Animals and their latest reports"
+msgstr "पशु और उनकी नवीनतम रिपोर्ट"
+
+msgid "No animals yet"
+msgstr "अभी कोई पशु नहीं"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "आपके सबमिशन और आपके साथ साझा की गई रिपोर्टों के पशु यहाँ दिखते हैं।"
+
+msgid "No animals match this search"
+msgstr "इस खोज से कोई पशु मेल नहीं खाता"
+
+msgid "Animal, owner or client reference"
+msgstr "पशु, मालिक या क्लाइंट संदर्भ"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "पशु"

@@ -6,6 +6,7 @@ app_name = "portal_reports"
 
 urlpatterns = [
     path("preferences/", notice_views.preferences, name="preferences"),
+    path("animals/", portal_views.animal_list, name="animals"),
     path("accessions/", portal_views.accession_list, name="accessions"),
     path("accessions/<int:pk>/", portal_views.accession, name="accession"),
     path("reports/<int:pk>/pdf/", portal_views.version_pdf, name="pdf"),

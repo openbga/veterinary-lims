@@ -1643,3 +1643,37 @@ msgstr "يُصدر المختبر الحسابات."
 
 msgid "Portal"
 msgstr "البوابة"
+
+msgid "By animal"
+msgstr "حسب الحيوان"
+
+msgid "By submission"
+msgstr "حسب الإرسالية"
+
+msgid "Owner"
+msgstr "المالك"
+
+msgid "Latest report"
+msgstr "أحدث تقرير"
+
+msgid "Earlier submissions"
+msgstr "إرساليات سابقة"
+
+msgid "Animals and their latest reports"
+msgstr "الحيوانات وأحدث تقاريرها"
+
+msgid "No animals yet"
+msgstr "لا حيوانات بعد"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "تظهر هنا الحيوانات الواردة في إرسالياتك وفي التقارير التي تمت مشاركتها معك."
+
+msgid "No animals match this search"
+msgstr "لا توجد حيوانات تطابق هذا البحث"
+
+msgid "Animal, owner or client reference"
+msgstr "الحيوان أو المالك أو مرجع العميل"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "حيوانات"

@@ -1611,3 +1611,37 @@ msgstr "অ্যাকাউন্ট ল্যাবরেটরি থেক�
 
 msgid "Portal"
 msgstr "পোর্টাল"
+
+msgid "By animal"
+msgstr "প্রাণী অনুযায়ী"
+
+msgid "By submission"
+msgstr "জমা অনুযায়ী"
+
+msgid "Owner"
+msgstr "মালিক"
+
+msgid "Latest report"
+msgstr "সর্বশেষ রিপোর্ট"
+
+msgid "Earlier submissions"
+msgstr "আগের জমা"
+
+msgid "Animals and their latest reports"
+msgstr "প্রাণী ও তাদের সর্বশেষ রিপোর্ট"
+
+msgid "No animals yet"
+msgstr "এখনও কোনো প্রাণী নেই"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "আপনার জমা এবং আপনার সাথে শেয়ার করা রিপোর্টের প্রাণী এখানে দেখা যায়।"
+
+msgid "No animals match this search"
+msgstr "এই অনুসন্ধানের সাথে কোনো প্রাণী মেলে না"
+
+msgid "Animal, owner or client reference"
+msgstr "প্রাণী, মালিক বা ক্লায়েন্ট রেফারেন্স"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "প্রাণী"

@@ -1,0 +1,98 @@
+{
+  "id": "portal-reports-by-animal",
+  "routes": [
+    "portal_reports:animals"
+  ],
+  "title": "Reports",
+  "purpose": "Find each animal's latest report from your organization and reports shared with you.",
+  "summary": "One row per animal or group, the most recently received first, with its latest report to open in one tap and its earlier submissions under it.",
+  "tasks": [
+    {
+      "title": "Open an animal's latest report",
+      "steps": [
+        "Search for the animal's name or number, the owner or your [[Client reference]].",
+        "Select the report number in [[Latest report]]. The PDF opens or downloads."
+      ]
+    },
+    {
+      "title": "Find an animal's earlier reports",
+      "steps": [
+        "Open [[Earlier submissions]] in the animal's row. Each earlier submission has its own report number.",
+        "Select a submission number to see every version released for it."
+      ]
+    },
+    {
+      "title": "List reports by submission",
+      "steps": [
+        "Select [[By submission]] for the table of accessions, with the Status and Show filters."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "An animal's submissions come together by its animal number. An animal without a number, and each group, has a row of its own.",
+    "The name, signalment, owner and tests are those of the latest report you may read. Before a first release, your own submission shows the animal as received.",
+    "For a report marked [[Shared with you]], you see only the released versions the laboratory shared with your account.",
+    "Only released reports open. Not released yet means the laboratory is still working on the submission.",
+    "With no access set, or after its last day, no animal is shown: ask the laboratory."
+  ],
+  "sections": [
+    {
+      "title": "Columns",
+      "items": [
+        {
+          "label": "Animal",
+          "description": "The animal's name and number, or the group's, with its species and, for an animal, its breed, sex and age at collection. Opens the latest submission's page. Shared with you marks a report from another organization."
+        },
+        {
+          "label": "Owner",
+          "description": "The owner or producer named on the latest submission."
+        },
+        {
+          "label": "Latest report",
+          "description": "The report number of the latest submission's current version, with the tests it reports for this animal. Amended marks an amended report. Not released yet: nothing released for it yet."
+        },
+        {
+          "label": "Status",
+          "description": "The latest submission's status: Received, In progress, Preliminary, Final, Amended or Cancelled."
+        },
+        {
+          "label": "Received",
+          "description": "The day the laboratory received the latest submission, with its client reference when recorded."
+        },
+        {
+          "label": "Earlier submissions",
+          "description": "The animal's other submissions, newest first, each with its accession number, the day it was received and its current report."
+        }
+      ]
+    },
+    {
+      "title": "Search and order",
+      "items": [
+        {
+          "label": "Search",
+          "description": "Enter part of an animal's name or number, its species, the owner, your client reference or a group's name or number. An animal is listed when any of its submissions matches."
+        },
+        {
+          "label": "Sort by",
+          "description": "Received (the most recent first, the default) or Animal (by name)."
+        }
+      ]
+    },
+    {
+      "title": "Who sees what",
+      "paragraphs": [
+        "You see the animals of the submissions you can follow: from your whole organization or the sites the laboratory has given you access to, and of reports another organization's submission shared with you.",
+        "A shared report names the animal, its owner and its tests only as the released version you may read gives them."
+      ]
+    }
+  ],
+  "sources": [
+    "reports/portal.py",
+    "reports/portal_views.py",
+    "reports/templates/reports/portal/animal_list.html",
+    "reports/portal_urls.py",
+    "core/templatetags/navigation.py",
+    "reports/content.py",
+    "reports/tests/test_portal_animals.py"
+  ]
+}

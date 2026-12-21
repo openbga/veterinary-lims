@@ -17,6 +17,7 @@ from django.db.models import (
     F,
     Func,
     JSONField,
+    Max,
     Min,
     OuterRef,
     Prefetch,
@@ -26,7 +27,8 @@ from django.db.models import (
     Value,
     When,
 )
-from django.db.models.functions import Cast, Coalesce
+from django.db.models.fields.json import KT
+from django.db.models.functions import Cast, Coalesce, Concat, JSONObject
 from django.db.models.lookups import Exact
 from django.utils.translation import pgettext_lazy
 
@@ -34,6 +36,7 @@ from accessions.days import laboratory_today, laboratory_zone
 from accessions.models import Accession, Status, Subject, SubjectKind
 from accounts.grant_ends import in_force
 from accounts.models import User
+from animals.vocabulary import Sex
 from clients.models import ClientSite, PortalAccess
 from clients.portal import client_scope, current_access
 from core.models import AccessKind, AccessRecord
@@ -355,3 +358,231 @@ def home_figures(user, today=None):
         oldest=Min(_public_received(versions)),
     )
     return HomeFigures(True, new, waiting["count"], waiting["preliminary"], waiting["oldest"])
+
+
+# --- Reports by animal ----------------------------------------------------------------------------
+
+
+def latest_version(versions, field, outer="pk"):
+    """`field` of the accession's latest version among `versions` (OuterRef `outer`)."""
+    return Subquery(
+        versions.filter(accession_id=OuterRef(outer)).order_by("-number").values(field)[:1]
+    )
+
+
+def _released_tests(versions):
+    """The names of the tests the subject's (OuterRef sequence) specimens carry in the latest
+    public copy, as a JSON list: only the names, never a result. A specimen names its subject by
+    kind and place, and a place is one subject's on its accession."""
+    names = Func(
+        Cast("content", JSONField()),
+        Value("$.specimens[*] ? (@.animal == $place || @.group == $place).tests[*].name"),
+        JSONObject(place=OuterRef("sequence")),
+        function="jsonb_path_query_array",
+        output_field=JSONField(),
+    )
+    return Subquery(
+        versions.filter(accession_id=OuterRef("accession_id"))
+        .order_by("-number")
+        .annotate(names=names)
+        .values("names")[:1],
+        output_field=JSONField(),
+    )
+
+
+def animal_rows(scope):
+    """The animals and groups of the accessions the account may see, one row per subject, with
+    the key that brings one animal's submissions together: its number as the public copy (or,
+    before a release, the own submission) gives it, a group's number for a group, else the subject
+    alone. Each row carries the public owner and client reference of its accession and its
+    received time, for search and order, from the released copy as public_details does."""
+    versions = scope.versions
+
+    def submission(field):
+        return Case(When(accession__submitter_id=scope.client_id, then=F(field)))
+
+    received = scope.accessions.annotate(received_shown=_public_received(versions)).filter(
+        pk=OuterRef("accession_id")
+    )
+    return (
+        public_subjects(scope)
+        .filter(accession__in=scope.accessions)
+        .annotate(
+            animal_key=Case(
+                When(
+                    group__isnull=False,
+                    then=Concat(
+                        Value("g:"),
+                        Coalesce(
+                            "public_group",
+                            KT("group_snapshot__number"),
+                            Cast("pk", TextField()),
+                        ),
+                    ),
+                ),
+                When(
+                    ~Q(public_number=""),
+                    public_number__isnull=False,
+                    then=Concat(Value("a:"), "public_number"),
+                ),
+                default=Concat(Value("s:"), Cast("pk", TextField())),
+                output_field=TextField(),
+            ),
+            public_owner=Coalesce(
+                _released(versions, "owner", outer="accession_id"),
+                submission("accession__owner__name"),
+                submission("accession__owner_name"),
+                output_field=TextField(),
+            ),
+            public_reference=Coalesce(
+                _released(versions, "accession", "client_reference", outer="accession_id"),
+                submission("accession__client_reference"),
+                output_field=TextField(),
+            ),
+            received_shown=Subquery(received.values("received_shown")[:1]),
+        )
+    )
+
+
+def search_animals(rows, text):
+    """`rows` (animal_rows) narrowed to the subjects of animals whose name, number, species,
+    owner or client reference contains `text`, on any of their submissions."""
+    text = (text or "").strip()
+    if not text:
+        return rows
+    matching = rows.filter(
+        Q(public_name__icontains=text)
+        | Q(public_number__icontains=text)
+        | Q(public_species__icontains=text)
+        | Q(public_owner__icontains=text)
+        | Q(public_reference__icontains=text)
+        | Q(group_snapshot__name__icontains=text)
+        | Q(group_snapshot__number__icontains=text)
+    )
+    return rows.filter(animal_key__in=matching.values("animal_key"))
+
+
+def animal_keys(rows):
+    """One row per animal of `rows`: its key, the latest receipt among its submissions and its
+    name, for ordering and pagination."""
+    return rows.values("animal_key").annotate(
+        latest=Max("received_shown"),
+        shown_name=Max(Coalesce("public_name", "public_number", output_field=TextField())),
+    )
+
+
+class PortalAnimal(NamedTuple):
+    key: str
+    subject: object  # the latest submission's subject: names and signalment
+    signalment: object  # what includes/signalment.html reads, from the public copy
+    accession: object  # the latest submission (public_details, with its latest report)
+    tests: tuple  # the test names of the latest report for this animal
+    earlier: tuple  # the animal's other submissions, newest first
+
+
+class PublicSignalment(NamedTuple):
+    """An animal's signalment as its latest public copy names it, in the shape
+    includes/signalment.html reads from a Subject."""
+
+    species_name: str
+    breed_shown: str
+    sex: str
+    sex_label: str
+    age_text: str
+    is_group: bool = False
+    is_pool: bool = False
+
+    def get_sex_display(self):
+        return self.sex_label
+
+
+SEXES = {str(label): value for value, label in Sex.choices}
+
+
+def portal_animals(scope, keys):
+    """The animals with these keys (animal_keys), in that order: each one's latest submission with
+    its latest report version, the test names that report gives the animal, its signalment as the
+    report gives it (before a release, an own submission's subject as received) and its earlier
+    submissions."""
+    versions = scope.versions
+    index = Cast(OuterRef("sequence") - 1, TextField())
+
+    def copied(field):
+        return _released(versions, "animals", index, field, outer="accession_id")
+
+    subjects = list(
+        animal_rows(scope)
+        .filter(animal_key__in=keys)
+        .annotate(
+            public_breed=copied("breed"),
+            public_sex=copied("sex"),
+            public_age=copied("age"),
+            released_tests=_released_tests(versions),
+        )
+        .order_by("-received_shown", "-accession_id", "sequence")
+    )
+    accessions = {
+        accession.pk: accession
+        for accession in public_details(scope)
+        .filter(pk__in={subject.accession_id for subject in subjects})
+        .annotate(
+            report_pk=latest_version(versions, "pk"),
+            report_code=latest_version(versions, "code"),
+            report_kind=latest_version(versions, "kind"),
+            report_amendment=latest_version(versions, "amendment_id"),
+            report_released=latest_version(versions, "released_at"),
+        )
+    }
+    # Before a release only the submitter sees an accession: its subject as received.
+    unreleased = [
+        subject.pk
+        for subject in subjects
+        if subject.public_sex is None and subject.group_id is None
+    ]
+    received = (
+        Subject.objects.select_related("species", "breed", "animal").in_bulk(unreleased)
+        if unreleased
+        else {}
+    )
+    by_key = {}
+    for subject in subjects:
+        by_key.setdefault(subject.animal_key, []).append(subject)
+    animals = []
+    for key in keys:
+        rows = by_key.get(key)
+        if not rows:
+            continue
+        latest = rows[0]
+        if latest.group_id is not None:
+            signalment = latest
+        elif latest.pk in received:
+            signalment = received[latest.pk]
+        else:
+            signalment = PublicSignalment(
+                latest.public_species or "",
+                latest.public_breed or "",
+                SEXES.get(latest.public_sex or "", ""),
+                latest.public_sex or "",
+                latest.public_age or "",
+            )
+        names = []
+        for name in latest.released_tests or ():
+            if name not in names:
+                names.append(name)
+        seen = {latest.accession_id}
+        earlier = []
+        for row in rows[1:]:
+            if row.accession_id not in seen:
+                seen.add(row.accession_id)
+                earlier.append(accessions[row.accession_id])
+        animals.append(
+            PortalAnimal(
+                key,
+                latest,
+                signalment,
+                accessions[latest.accession_id],
+                tuple(names),
+                tuple(earlier),
+            )
+        )
+    return animals

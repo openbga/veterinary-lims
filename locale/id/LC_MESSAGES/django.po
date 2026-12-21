@@ -1603,3 +1603,37 @@ msgstr "Akun diberikan oleh laboratorium."
 
 msgid "Portal"
 msgstr "Portal"
+
+msgid "By animal"
+msgstr "Per hewan"
+
+msgid "By submission"
+msgstr "Per kiriman"
+
+msgid "Owner"
+msgstr "Pemilik"
+
+msgid "Latest report"
+msgstr "Laporan terbaru"
+
+msgid "Earlier submissions"
+msgstr "Kiriman sebelumnya"
+
+msgid "Animals and their latest reports"
+msgstr "Hewan dan laporan terbarunya"
+
+msgid "No animals yet"
+msgstr "Belum ada hewan"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "Hewan dalam kiriman Anda dan dalam laporan yang dibagikan kepada Anda muncul di sini."
+
+msgid "No animals match this search"
+msgstr "Tidak ada hewan yang cocok dengan pencarian ini"
+
+msgid "Animal, owner or client reference"
+msgstr "Hewan, pemilik, atau referensi klien"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "hewan"

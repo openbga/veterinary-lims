@@ -3615,7 +3615,8 @@ fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
   display: none;
 }
 
-.vr-receipt-date summary {
+.vr-receipt-date summary,
+.vr-earlier summary {
   min-height: var(--vr-touch-target);
   display: flex;
   flex-wrap: wrap;

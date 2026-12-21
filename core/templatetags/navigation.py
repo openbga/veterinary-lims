@@ -628,9 +628,9 @@ PORTAL_NAV = (
     NavItem(
         "portal-reports",
         _("Reports"),
-        "portal_reports:accessions",
+        "portal_reports:animals",
         "file-earmark-text",
-        ("portal_reports:accession",),
+        ("portal_reports:accessions", "portal_reports:accession"),
     ),
     NavItem("portal-invoices", _("Invoices"), "portal_billing:invoices", "file-earmark-text"),
     NavItem("portal-preferences", _("Preferences"), "portal_reports:preferences", "sliders"),
@@ -851,6 +851,14 @@ SECTION_TABS = {
     "holds": TabSet(
         _("Holds"),
         (Tab(_("Hold register"), "holds:register"), Tab(_("Affected reports"), "holds:affected")),
+    ),
+    # The client portal's Reports: by animal first, the accession table as a second view.
+    "portal-reports": TabSet(
+        _("Reports"),
+        (
+            Tab(_("By animal"), "portal_reports:animals"),
+            Tab(_("By submission"), "portal_reports:accessions"),
+        ),
     ),
 }
 

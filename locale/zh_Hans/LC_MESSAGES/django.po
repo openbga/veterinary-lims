@@ -1603,3 +1603,37 @@ msgstr "账户由实验室分配。"
 
 msgid "Portal"
 msgstr "门户"
+
+msgid "By animal"
+msgstr "按动物"
+
+msgid "By submission"
+msgstr "按送检"
+
+msgid "Owner"
+msgstr "畜主"
+
+msgid "Latest report"
+msgstr "最新报告"
+
+msgid "Earlier submissions"
+msgstr "以往送检"
+
+msgid "Animals and their latest reports"
+msgstr "动物及其最新报告"
+
+msgid "No animals yet"
+msgstr "尚无动物"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "您的送检及与您共享的报告中的动物会显示在这里。"
+
+msgid "No animals match this search"
+msgstr "没有符合此搜索的动物"
+
+msgid "Animal, owner or client reference"
+msgstr "动物、畜主或客户参考号"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "动物"
