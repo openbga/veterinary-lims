@@ -2,6 +2,7 @@
 
 import io
 import re
+from datetime import timedelta
 
 import pytest
 from conftest import NARROW
@@ -312,6 +313,32 @@ def assert_direct_form_dialog(page, name, path):
 
 # The client portal's form routes; a client account opens them, staff open the others.
 PORTAL_SURFACES = ("portal_reports:preferences", "portal_submissions:new")
+# The demonstration account that opens each form route other than as the administrator. Run and
+# import routes open as the technologist: it holds the personal entry authorization for the seeded
+# plate test's section, which runs:enter checks and the administrator lacks, and it did not
+# operate the seeded chemistry run, so it may decide it. Taking a case needs a Pathologist member
+# (results.signout.is_pathologist). Staff open the other routes as the administrator.
+SURFACE_ACCOUNTS = {
+    **dict.fromkeys(
+        (
+            "runs:create",
+            "runs:add-orders",
+            "runs:add-control",
+            "runs:remove",
+            "runs:enter",
+            "runs:record-controls",
+            "runs:decide",
+            "imports:import",
+        ),
+        "technologist",
+    ),
+    "results:case-take": "pathologist",
+    **dict.fromkeys(PORTAL_SURFACES, "client"),
+}
+
+
+def surface_account(name):
+    return SURFACE_ACCOUNTS.get(name, "admin")
 
 
 def form_surface_paths(demo):
@@ -340,6 +367,9 @@ def form_surface_paths(demo):
     from results.narrative_snippets import save_snippet
     from results.order_images import add_file, claim
     from results.tests.test_order_images_rendering import inspected
+    from runs.entry import enterable
+    from runs.models import ControlMaterial, Position, Run
+    from runs.seed import CHEMISTRY_INSTRUMENT, INSTRUMENT
     from submissions.models import Submission
     from terminology.models import CodeMap
     from turnaround.models import Holiday
@@ -432,7 +462,62 @@ def form_surface_paths(demo):
     from method_fixtures import seeded_method_pages
 
     methods = seeded_method_pages()
+    from assistants.models import Client as AssistantClient
+    from assistants.models import Connection
+    from catalog.breakpoint_models import Breakpoint, OrganismGroup
+    from catalog.revisions import revision_components
+    from imports.models import Mapping
+
+    registration = AssistantClient.objects.create(
+        client_id="https://reader.example/client.json",
+        name="Example reader",
+        redirect_uris=["https://reader.example/return"],
+        changed_by=actor,
+    )
+    connection = Connection.objects.create(
+        user=User.objects.get(username="demo_technologist"),
+        client_id=registration.client_id,
+        client_name=registration.name,
+        registration=registration,
+        redirect_uri="https://reader.example/return",
+        resource="https://lab.example/mcp",
+        tools=["whoami"],
+        expires_at=timezone.now() + timedelta(days=30),
+    )
+    plate = Run.objects.get(instrument=INSTRUMENT)
+    chemistry = Run.objects.get(instrument=CHEMISTRY_INSTRUMENT, decision="")
+    placed = Position.objects.filter(run=plate, order__isnull=False, removed_at=None).first()
+    entered = placed.order.test_revision
+    column_line = next(c for c in revision_components(entered) if enterable(c))
     paths = {
+        "assistants:edit": reverse("assistants:edit"),
+        "assistants:client-add": reverse("assistants:client-add"),
+        "assistants:client-edit": reverse("assistants:client-edit", args=[registration.pk]),
+        "assistants:end": reverse("assistants:end", args=[connection.pk]),
+        "catalog:breakpoint-create": reverse("catalog:breakpoint-create"),
+        "catalog:breakpoint-end": reverse(
+            "catalog:breakpoint-end", args=[Breakpoint.objects.filter(ended_at=None).first().pk]
+        ),
+        "catalog:organism-group-create": reverse("catalog:organism-group-create"),
+        "catalog:organism-group-edit": reverse(
+            "catalog:organism-group-edit", args=[OrganismGroup.objects.first().pk]
+        ),
+        "holds:place-run": reverse("holds:place-run"),
+        "imports:mapping-new": reverse("imports:mapping-new"),
+        "imports:mapping-edit": reverse(
+            "imports:mapping-edit", args=[Mapping.objects.first().test_id]
+        ),
+        "imports:import": reverse("imports:import", args=[plate.pk]),
+        "runs:create": reverse("runs:create"),
+        "runs:add-orders": reverse("runs:add-orders", args=[plate.pk]),
+        "runs:add-control": reverse("runs:add-control", args=[plate.pk]),
+        "runs:remove": reverse("runs:remove", args=[plate.pk, placed.pk]),
+        "runs:enter": reverse("runs:enter", args=[plate.pk, entered.pk, column_line.component_id]),
+        "runs:record-controls": reverse("runs:record-controls", args=[chemistry.pk]),
+        "runs:decide": reverse("runs:decide", args=[chemistry.pk]),
+        "runs:material-edit": reverse(
+            "runs:material-edit", args=[ControlMaterial.objects.first().pk]
+        ),
         "accessions:pool-add": reverse("accessions:pool-add", args=[target.accession_id]),
         "accessions:pool-correct": reverse("accessions:pool-correct", args=[target.pk]),
         "billing:publish": reverse("billing:publish"),
@@ -626,11 +711,11 @@ def test_every_form_surface_opens_as_a_dialog_and_cancel_leaves_it(page: Page, s
     assert set(paths) | {EXPORT_RESEND} == set(FORM_SURFACES), (
         "A form route was added or removed. Update this test."
     )
-    portal_paths = {name: paths.pop(name) for name in PORTAL_SURFACES}
-    for routes in (paths, portal_paths):
-        if routes is portal_paths:
+    for account in ("admin", *dict.fromkeys(SURFACE_ACCOUNTS.values())):
+        if account != "admin":
             sign_out(page)
-            sign_in_as("client")
-        for name, path in routes.items():
-            assert_direct_form_dialog(page, name, path)
+            sign_in_as(account)
+        for name, path in paths.items():
+            if surface_account(name) == account:
+                assert_direct_form_dialog(page, name, path)
     assert page.console_errors == []

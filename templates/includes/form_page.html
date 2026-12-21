@@ -21,6 +21,8 @@ Parameters:
                   submit_label, with title as the dialog's heading (default submit_label); give
                   action (its POST route) and no cancel_url
   id, class       optional id and extra classes on the form (e.g. vr-narrow)
+  hook            optional data attribute name, rendered as data-<hook> (a script's hook, e.g.
+                  "vr-decision-form")
   keep, keep_id   keep what is typed in this full-page form if the session ends by a limit, and
                   put it back when the person signs in again (accounts/kept.py,
                   includes/kept_typing.html): keep names the form, keep_id the record it belongs
@@ -39,7 +41,7 @@ Usage:
   {% endform_page %}
   {% form_page form=form cancel_url=cancel_url submit_label="Create client" %}{% include "includes/grouped_fields.html" %}{% endform_page %}
 {% endcomment %}
-{% load ui %}<form class="vr-form{% if class %} {{ class }}{% endif %}"{% if id %} id="{{ id }}"{% endif %} method="{% if method == "get" %}get{% else %}post{% endif %}"{% if action %} action="{{ action }}"{% endif %}{% if local %} data-vr-local-form="{{ submit_label }}" data-vr-local-title="{% firstof title submit_label %}"{% endif %} novalidate{% if multipart %} enctype="multipart/form-data"{% endif %}>
+{% load ui %}<form class="vr-form{% if class %} {{ class }}{% endif %}"{% if id %} id="{{ id }}"{% endif %}{% if hook %} data-{{ hook }}{% endif %} method="{% if method == "get" %}get{% else %}post{% endif %}"{% if action %} action="{{ action }}"{% endif %}{% if local %} data-vr-local-form="{{ submit_label }}" data-vr-local-title="{% firstof title submit_label %}"{% endif %} novalidate{% if multipart %} enctype="multipart/form-data"{% endif %}>
   {% if method != "get" %}{% csrf_token %}{% endif %}
   {% form_errors form=form formset=formset formset_label=formset_label %}
   {% if kept %}{% include "includes/kept_typing.html" with kept=kept only %}{% endif %}

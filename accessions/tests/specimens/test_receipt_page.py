@@ -79,6 +79,16 @@ def test_the_page_shows_a_card_each_and_how_many_are_decided(client, tech, acces
     assert "vr-choice-buttons" in page
     add_card = page.split('id="add-specimen"', 1)[1]
     assert "Not decided yet" in add_card and "Save and add another" in add_card
+    # Each form is the shared form shell ({% form_page %}) with the hook app.js follows to show
+    # the deviation or rejection fields, posting back to its own card.
+    forms = re.findall(r"<form [^>]*>", page.split('id="main"', 1)[1])
+    shells = [f for f in forms if "data-vr-decision-form" in f]
+    assert len(shells) == 4 and all('class="vr-form"' in f for f in shells)
+    url = receipt(accession)
+    assert {re.search(r'action="([^"]+)"', f).group(1) for f in shells} == {
+        *(f"{url}#specimen-{specimen.pk}" for specimen in pending),
+        f"{url}#add-specimen",
+    }
     # A technologist does not correct: no Correct on the decided card.
     assert reverse("accessions:specimen-correct", args=[decided.pk]) not in page
 
