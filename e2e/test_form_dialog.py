@@ -366,6 +366,7 @@ def form_surface_paths(demo):
     from results.narrative_snippets import save_snippet
     from results.order_images import add_file, claim
     from results.tests.test_order_images_rendering import inspected
+    from runs.entry import enterable
     from runs.models import ControlMaterial, Position, Run
     from runs.seed import CHEMISTRY_INSTRUMENT, INSTRUMENT
     from submissions.models import Submission
@@ -486,7 +487,7 @@ def form_surface_paths(demo):
     chemistry = Run.objects.get(instrument=CHEMISTRY_INSTRUMENT, decision="")
     placed = Position.objects.filter(run=plate, order__isnull=False, removed_at=None).first()
     entered = placed.order.test_revision
-    column_line = next(c for c in revision_components(entered) if not c.calculation)
+    column_line = next(c for c in revision_components(entered) if enterable(c))
     paths = {
         "assistants:edit": reverse("assistants:edit"),
         "assistants:client-add": reverse("assistants:client-add"),
