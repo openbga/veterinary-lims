@@ -134,6 +134,7 @@ STAFF_NAV = (
             "accessions:pool-correct",
             "accessions:specimen-detail",
             "accessions:specimen-decide",
+            "accessions:specimen-receipt",
             "accessions:specimen-correct",
             "accessions:derived-add",
             "accessions:derived-correct",

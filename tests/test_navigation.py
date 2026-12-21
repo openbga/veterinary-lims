@@ -499,7 +499,9 @@ def test_section_tabs_stay_under_one_item_and_mark_the_open_list(client, admin_u
     client.force_login(admin_user)
     for tab_set in SECTION_TABS.values():
         owners = {ROUTE_ITEMS[tab.url_name] for tab in tab_set.tabs}
-        assert len(owners) == 1 and owners <= STAFF_KEYS, tab_set.label
+        assert len(owners) == 1 and (owners <= STAFF_KEYS or owners <= PORTAL_KEYS), tab_set.label
+        if owners <= PORTAL_KEYS:
+            continue  # the portal's Reports tabs: reports/tests/test_portal_animals.py
         for tab in tab_set.tabs:
             nav = region(client.get(reverse(tab.url_name)).content, '<nav class="vr-section-tabs"')
             current = re.findall(r'aria-current="page">(.*?)</a>', nav)
