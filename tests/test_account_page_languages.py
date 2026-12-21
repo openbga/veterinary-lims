@@ -116,6 +116,11 @@ def test_where_you_are_signed_in_is_in_a_staff_persons_language(staff):
     assert 'lang="fr"' in dialog.group(0)
     assert f">{translated('fr', 'Cancel')}</button>" in main and ">Cancel</button>" not in main
     assert f'aria-label="{translated("fr", "Close")}"' in main
+    # Ending another session is not the account menu's Sign out, which ends one's own.
+    ending = translated("fr", "Sign out", "another session")
+    assert ending != translated("fr", "Sign out") and f">{ending}<span" in main
+    label = translated("fr", "Sign out %(browser)s", "another session") % {"browser": firefox}
+    assert f">{label}</button>" in main
     # The footer's link to Sign-in history is kept inside the translated sentence.
     assert f'<a href="{SIGN_INS}">{translated("fr", "Sign-in history")}</a>' in main
 
@@ -127,6 +132,7 @@ def test_the_english_pages_are_unchanged(staff):
     tag, main = main_part(me.get(SESSIONS).content.decode())
     assert "lang=" not in tag
     assert "Firefox on Windows" in main and ">Cancel</button>" in main
+    assert ">Sign out<span" in main and ">Sign out Firefox on Windows</button>" in main
     assert 'aria-label="Close"' in main
     dialog = re.search(
         r'<div class="modal fade vr-confirm-dialog" id="sign-out-others"[^>]*>', main
@@ -148,6 +154,7 @@ def test_sign_in_history_is_in_a_portal_persons_language(client_org, portal_user
     assert 'lang="ar"' in tag and 'dir="rtl"' in page
     for text in ("Recent activity", "When", "Event", "Details", "Address", "Not recorded"):
         assert translated("ar", text) in main, text
+        assert f">{text}<" not in main, text
     for text in ("Password not accepted", "Emailed code not accepted", "Unknown browser"):
         assert translated("ar", text) in main and text not in main, text
     assert translated("ar", "Sign-in failed", "sign-in history") in main
@@ -179,7 +186,7 @@ def test_the_empty_history_is_translated(staff):
         ) % {"days": signin_history.RECENT_DAYS}
     page = me.get(SIGN_INS)
     assert page.context["empty_body"] == body
-    assert body != "Nothing was recorded for your account in the last 90 days."
+    assert not body.startswith("Nothing was recorded")
 
 
 def test_each_kind_factor_and_ending_has_a_translated_name():

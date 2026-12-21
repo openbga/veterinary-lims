@@ -50,7 +50,7 @@ and systems stay as they are.
           <td class="vr-nowrap">{% if row.address %}{{ row.address }}{% else %}<span class="vr-muted">{{ not_recorded }}</span>{% endif %}</td>
           <td class="vr-nowrap"><time dir="ltr" datetime="{{ row.started_at|date:'c' }}">{{ row.started_at|date:"Y-m-d H:i" }}</time></td>
           <td class="vr-nowrap"><time dir="ltr" datetime="{{ row.last_active_at|date:'c' }}">{{ row.last_active_at|date:"Y-m-d H:i" }}</time></td>
-          <td class="text-end vr-nowrap"><button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#sign-out-{{ row.id }}">{% translate "Sign out" %}<span class="visually-hidden"> {% blocktranslate with browser=row.browser started=row.started_at|date:"Y-m-d H:i" %}{{ browser }}, signed in {{ started }}{% endblocktranslate %}</span></button></td>
+          <td class="text-end vr-nowrap"><button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#sign-out-{{ row.id }}">{% translate "Sign out" context "another session" %}<span class="visually-hidden"> {% blocktranslate with browser=row.browser started=row.started_at|date:"Y-m-d H:i" %}{{ browser }}, signed in {{ started }}{% endblocktranslate %}</span></button></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -63,11 +63,12 @@ and systems stay as they are.
 {% translate "Sign out of all other sessions" as others_label %}{% translate "Sign out of all other sessions?" as others_title %}
 {% translate "Every other browser where your account is signed in goes to the sign-in page at its next request, including any signed in after you opened this page. Anything typed there and not saved is lost. This browser stays signed in." as others_body %}
 {% confirm_dialog id="sign-out-others" label=others_label title=others_title action=others_url body=others_body hidden_name="drawn_at" hidden_value=drawn_at translated=True %}
-{% translate "Sign out" as sign_out_label %}{% translate "Sign out this session?" as sign_out_title %}
+{% translate "Sign out this session?" as sign_out_title %}
 {% translate "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost." as sign_out_body %}
 {% for row in other_sessions %}
 {% url 'account-session-sign-out' row.id as sign_out_url %}
-{% with dialog_id="sign-out-"|add:row.id %}{% confirm_dialog id=dialog_id label=sign_out_label object=row.browser title=sign_out_title action=sign_out_url body=sign_out_body translated=True %}{% endwith %}
+{% blocktranslate asvar sign_out_label context "another session" with browser=row.browser %}Sign out {{ browser }}{% endblocktranslate %}
+{% with dialog_id="sign-out-"|add:row.id %}{% confirm_dialog id=dialog_id label=sign_out_label title=sign_out_title action=sign_out_url body=sign_out_body translated=True %}{% endwith %}
 {% endfor %}
 {% endif %}
 {% endblock %}

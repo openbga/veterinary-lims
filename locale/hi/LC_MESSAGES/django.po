@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 05:19-0500\n"
+"POT-Creation-Date: 2026-12-21 05:48-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1475,8 +1475,9 @@ msgstr "अंतिम गतिविधि"
 msgid "Use Sign out in the account menu"
 msgstr "खाता मेनू में “साइन आउट” का उपयोग करें"
 
+msgctxt "another session"
 msgid "Sign out"
-msgstr "साइन आउट"
+msgstr "साइन आउट करें"
 
 #, python-format
 msgid "%(browser)s, signed in %(started)s"
@@ -1497,6 +1498,11 @@ msgstr "इस सत्र से साइन आउट करें?"
 
 msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
 msgstr "वह ब्राउज़र अपने अगले अनुरोध पर साइन-इन पेज पर चला जाएगा। वहाँ टाइप किया गया और सहेजा न गया सब कुछ खो जाएगा।"
+
+#, python-format
+msgctxt "another session"
+msgid "Sign out %(browser)s"
+msgstr "%(browser)s को साइन आउट करें"
 
 msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
 msgstr "आपके खाते में कब साइन इन और साइन आउट किया गया, और उसमें साइन इन करने के वे प्रयास जो विफल रहे। ऐसी किसी भी चीज़ पर ध्यान दें जिसे आप नहीं पहचानते।"
@@ -1827,6 +1833,9 @@ msgstr "टू-फ़ैक्टर प्रमाणीकरण"
 
 msgid "Assistant connections"
 msgstr "असिस्टेंट कनेक्शन"
+
+msgid "Sign out"
+msgstr "साइन आउट"
 
 #, python-format
 msgid "What's new: %(count)s new change"

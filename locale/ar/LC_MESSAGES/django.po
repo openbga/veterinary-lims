@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 05:19-0500\n"
+"POT-Creation-Date: 2026-12-21 05:48-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1507,6 +1507,7 @@ msgstr "آخر نشاط"
 msgid "Use Sign out in the account menu"
 msgstr "استخدم «تسجيل الخروج» في قائمة الحساب"
 
+msgctxt "another session"
 msgid "Sign out"
 msgstr "تسجيل الخروج"
 
@@ -1529,6 +1530,11 @@ msgstr "تسجيل الخروج من هذه الجلسة؟"
 
 msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
 msgstr "ينتقل ذلك المتصفح إلى صفحة تسجيل الدخول عند طلبه التالي. يُفقد كل ما كُتب هناك ولم يُحفظ."
+
+#, python-format
+msgctxt "another session"
+msgid "Sign out %(browser)s"
+msgstr "تسجيل خروج %(browser)s"
 
 msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
 msgstr "متى سُجّل دخول حسابك وخروجه، ومحاولات تسجيل الدخول إليه التي فشلت. ابحث عن أي شيء لا تتعرّف عليه."
@@ -1875,6 +1881,9 @@ msgstr "المصادقة الثنائية"
 
 msgid "Assistant connections"
 msgstr "اتصالات المساعد"
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
 
 #, python-format
 msgid "What's new: %(count)s new change"

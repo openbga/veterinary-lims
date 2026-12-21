@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 05:19-0500\n"
+"POT-Creation-Date: 2026-12-21 05:48-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1467,7 +1467,7 @@ msgstr "Adresse à la connexion"
 
 msgctxt "session start"
 msgid "Signed in"
-msgstr "Connexion"
+msgstr "Heure de connexion"
 
 msgid "Last activity"
 msgstr "Dernière activité"
@@ -1475,8 +1475,9 @@ msgstr "Dernière activité"
 msgid "Use Sign out in the account menu"
 msgstr "Utilisez « Se déconnecter » dans le menu du compte"
 
+msgctxt "another session"
 msgid "Sign out"
-msgstr "Se déconnecter"
+msgstr "Déconnecter"
 
 #, python-format
 msgid "%(browser)s, signed in %(started)s"
@@ -1497,6 +1498,11 @@ msgstr "Déconnecter cette session ?"
 
 msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
 msgstr "Le navigateur concerné sera redirigé vers la page de connexion à sa prochaine requête. Tout ce qui y a été saisi sans être enregistré sera perdu."
+
+#, python-format
+msgctxt "another session"
+msgid "Sign out %(browser)s"
+msgstr "Déconnecter %(browser)s"
 
 msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
 msgstr "Quand votre compte s’est connecté et déconnecté, et les tentatives de connexion à ce compte qui ont échoué. Repérez tout ce que vous ne reconnaissez pas."
@@ -1827,6 +1833,9 @@ msgstr "Authentification à deux facteurs"
 
 msgid "Assistant connections"
 msgstr "Connexions de l’assistant"
+
+msgid "Sign out"
+msgstr "Se déconnecter"
 
 #, python-format
 msgid "What's new: %(count)s new change"

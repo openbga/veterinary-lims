@@ -11,7 +11,7 @@ changes?"): give confirm_hook instead of action. Both buttons are type="button" 
 data-<confirm_hook> / data-<cancel_hook>; cancel_label names the safe choice (default "Cancel"),
 which is then the primary button and takes the focus when the dialog opens.
 translated: on a page whose own text is in the person's language (core.language), with label, title
-and body passed translated. The dialog then says it is in that language, and its Cancel and Close
+and body passed translated (an object is appended as given, so put it in a translated label instead). The dialog then says it is in that language, and its Cancel and Close
 follow it; otherwise it says it is English.
 Without JavaScript the opening button does nothing; pages using this dialog already need it.
 {% endcomment %}
