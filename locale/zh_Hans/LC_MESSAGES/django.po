@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:22-0500\n"
+"POT-Creation-Date: 2026-12-20 20:42-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -85,10 +85,13 @@ msgstr "此后已为该账户设置了新密码。"
 msgid "Sign in with your password and your second sign-in factor: you will be asked to choose a new password before anything else."
 msgstr "请使用您的密码和第二登录因素登录：系统会要求您先设置新密码，然后才能进行其他操作。"
 
+#. Translators: %(forgot)s and %(code)s are the English labels of the sign-in page,
+#. with their quotes.
 #, python-format
 msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page, or choose %(code)s and then a new password."
 msgstr "您的密码已无法用于登录。请在登录页面使用 %(forgot)s 设置新密码，或选择 %(code)s 后再设置新密码。"
 
+#. Translators: %(forgot)s is the English label of the sign-in page, with its quotes.
 #, python-format
 msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page."
 msgstr "您的密码已无法用于登录。请在登录页面使用 %(forgot)s 设置新密码。"

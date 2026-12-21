@@ -340,8 +340,9 @@ menu. The application stays in English until they do.
 | Right to left | In Arabic and Urdu the page mirrors: the navigation menu moves to the right and arrows point the other way. |
 
 This feature leaves out the browser's language, a laboratory-wide default, page help, other
-pages' content, reports, the requisition a portal request prints, and the emails django-allauth
-sends (password reset and sign-in codes), which follow the language of the page that asked for them.
+pages' content, reports, the requisition a portal request prints, and the sign-in codes and
+password resets django-allauth emails, which are asked for from the sign-in pages and so arrive in
+English.
 
 ## Next
 

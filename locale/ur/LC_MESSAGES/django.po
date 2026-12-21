@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:22-0500\n"
+"POT-Creation-Date: 2026-12-20 20:42-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -85,10 +85,13 @@ msgstr "اس کے بعد سے اکاؤنٹ کے لیے نیا پاس ورڈ من
 msgid "Sign in with your password and your second sign-in factor: you will be asked to choose a new password before anything else."
 msgstr "اپنے پاس ورڈ اور سائن ان کے اپنے دوسرے عنصر سے سائن ان کریں: کچھ اور کرنے سے پہلے آپ سے نیا پاس ورڈ منتخب کرنے کو کہا جائے گا۔"
 
+#. Translators: %(forgot)s and %(code)s are the English labels of the sign-in page,
+#. with their quotes.
 #, python-format
 msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page, or choose %(code)s and then a new password."
 msgstr "آپ کا پاس ورڈ اب سائن ان نہیں کرتا۔ سائن ان صفحے پر %(forgot)s سے نیا پاس ورڈ منتخب کریں، یا %(code)s منتخب کریں اور پھر نیا پاس ورڈ۔"
 
+#. Translators: %(forgot)s is the English label of the sign-in page, with its quotes.
 #, python-format
 msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page."
 msgstr "آپ کا پاس ورڈ اب سائن ان نہیں کرتا۔ سائن ان صفحے پر %(forgot)s سے نیا پاس ورڈ منتخب کریں۔"

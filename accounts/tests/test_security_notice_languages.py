@@ -180,8 +180,17 @@ EVENTS = [
 
 
 @pytest.mark.parametrize("code", CHOSEN)
-def test_every_notice_is_worded_in_every_language(person, code):
-    """Each sentence a notice can hold has a translation, keeping the username and the time."""
+@pytest.mark.parametrize("reach", ["", "security@example.invalid", None])
+def test_every_notice_is_worded_in_every_language(person, code, reach):
+    """Each sentence a notice can hold has a translation, keeping the username and the time: with
+    no security contact recorded (None), and with one recorded with or without a way to reach it."""
+    if reach is not None:
+        LabContact.objects.create(
+            kind=LabContact.Kind.SECURITY,
+            name="Information Security Office",
+            email=reach,
+            phone="555-0100" if reach else "",
+        )
     for events, by, types in EVENTS:
         notice = recorded(person, events, by=by, types=types)
         with translation.override("en"):
@@ -195,5 +204,9 @@ def test_every_notice_is_worded_in_every_language(person, code):
         for ours, theirs in zip(paragraphs, english_paragraphs, strict=True):
             assert ours == footer if theirs == footer else ours != theirs, (code, events, ours)
         assert person.username in paragraphs[0] and WHEN in paragraphs[0]
+        if reach is not None:
+            assert "Information Security Office" in body
+            if reach:
+                assert f"{reach}, 555-0100" in body
         notice.delete()
     assert mail.outbox == []

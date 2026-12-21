@@ -2,10 +2,13 @@
 read at each attempt, English for a Results and reports contact and for an account that has not
 chosen, whatever language the person who released the report uses. All data is synthetic."""
 
+from datetime import timedelta
+
 import pytest
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
+from clients.models import PortalAccess
 from core.models import UserPreference
 from jobs import outbox
 from reports.tests.conftest import LAB_NAME, release
@@ -129,3 +132,24 @@ def test_an_amended_report_is_announced_in_the_readers_language(
         "Inicie sesión en el portal de clientes para leer el informe.\n"
         f"{destination}\n"
     )
+
+
+@pytest.mark.parametrize("access_ends", [False, True])
+def test_an_address_shared_with_a_contact_follows_the_account_while_it_qualifies(
+    make_user, clinic, site, accession, reviewed_order, releaser, mailoutbox, access_ends
+):
+    reader = portal_account(make_user, "portal-shared", clinic, sites=[site])
+    choose(reader, "fr")
+    contact(clinic, reader.email, site)
+    release(releaser, accession)
+    if access_ends:  # before the attempt: only the contact's route still qualifies
+        PortalAccess.objects.filter(user=reader).update(ends_at=timezone.now() - timedelta(days=1))
+    assert outbox.deliver_due()["sent"] == 1
+    (message,) = mailoutbox
+    assert message.to == [reader.email]
+    if access_ends:
+        assert message.subject == "Report ready"
+        assert message.extra_headers == {"Content-Language": "en"}
+    else:
+        assert message.subject == "Rapport prêt"
+        assert message.extra_headers == {"Content-Language": "fr"}

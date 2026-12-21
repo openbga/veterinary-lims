@@ -33,7 +33,7 @@
       "title": "Who can use this page",
       "paragraphs": [
         "Every signed-in account, staff or client portal, opens it from the account menu. It changes only your own account's language.",
-        "A shared demonstration account, one whose password the deployment publishes on the sign-in page, keeps the choice in this browser only, until it signs out: other visitors of the same account keep English."
+        "A shared demonstration account, one whose password the deployment publishes on the sign-in page, keeps the choice in this browser only, until it signs out: other visitors of the same account keep English. Emails to that account stay in English."
       ]
     },
     {

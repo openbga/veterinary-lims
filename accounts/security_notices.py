@@ -200,9 +200,9 @@ def _compromised_lines(account, notice, username, when):
         )
     elif account_settings.LOGIN_BY_CODE_ENABLED:
         lines.append(
-            # Translators: %(forgot)s and %(code)s are the English labels of the sign-in page,
-            # with their quotes.
             _(
+                # Translators: %(forgot)s and %(code)s are the English labels of the sign-in page,
+                # with their quotes.
                 "Your password no longer signs you in. Choose a new one with %(forgot)s on the "
                 "sign-in page, or choose %(code)s and then a new password."
             )
@@ -210,8 +210,8 @@ def _compromised_lines(account, notice, username, when):
         )
     else:
         lines.append(
-            # Translators: %(forgot)s is the English label of the sign-in page, with its quotes.
             _(
+                # Translators: %(forgot)s is the English label of the sign-in page, with its quotes.
                 "Your password no longer signs you in. Choose a new one with %(forgot)s on the "
                 "sign-in page."
             )

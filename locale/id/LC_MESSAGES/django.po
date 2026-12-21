@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:22-0500\n"
+"POT-Creation-Date: 2026-12-20 20:42-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -85,10 +85,13 @@ msgstr "Sejak itu, kata sandi baru telah dipilih untuk akun ini."
 msgid "Sign in with your password and your second sign-in factor: you will be asked to choose a new password before anything else."
 msgstr "Masuk dengan kata sandi dan faktor masuk kedua Anda: Anda akan diminta memilih kata sandi baru sebelum melakukan hal lain."
 
+#. Translators: %(forgot)s and %(code)s are the English labels of the sign-in page,
+#. with their quotes.
 #, python-format
 msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page, or choose %(code)s and then a new password."
 msgstr "Kata sandi Anda tidak lagi dapat digunakan untuk masuk. Pilih kata sandi baru dengan %(forgot)s di halaman masuk, atau pilih %(code)s lalu kata sandi baru."
 
+#. Translators: %(forgot)s is the English label of the sign-in page, with its quotes.
 #, python-format
 msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page."
 msgstr "Kata sandi Anda tidak lagi dapat digunakan untuk masuk. Pilih kata sandi baru dengan %(forgot)s di halaman masuk."
