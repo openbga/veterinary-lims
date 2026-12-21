@@ -7,11 +7,14 @@ account as it holds it. A client portal account, an account with no role and an 
 get nothing here.
 
 The Scan page takes what a scanner types or a camera reads as untrusted text: it trims the spaces
-around it, looks the specimen identifier up exactly, and opens the specimen's own page, whose
-address it builds from the specimen's id. Anything else (an unknown identifier, a malformed or
-over-long text, an address) gets one answer: no specimen has this identifier. The page lets the
-browser use the camera (Permissions-Policy camera=(self)) and loads only the application's own
-script, which uses the browser's own barcode detection where it exists.
+around it and looks the specimen identifier up exactly. It stays on the page and shows the specimen
+as a card with its next steps (labels.scan_cards), each a link built from record ids whose page
+checks access again. A code that is an animal's identifier or number names the animal; one that
+another system's record carries points to Find by identifier. Anything else (an unknown
+identifier, a malformed or over-long text, an address) gets one answer: no specimen has this
+identifier. The page lets the browser use the camera (Permissions-Policy camera=(self)) and loads
+only the application's own scripts: the camera one uses the browser's own barcode detection where
+it exists, and the recent scans one asks this page for each card.
 """
 
 from django.contrib import messages
@@ -22,19 +25,19 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
+from django.utils.crypto import get_random_string
 
 from accessions.models import Accession
-from accessions.specimen_models import Specimen
 from accessions.specimen_selectors import accession_specimens
 from accessions.specimens import CONFLICT, is_conflict
 from accounts import kept
 from accounts.roles import require_staff
-from core.blank_text import is_blank
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.security_headers import DEFAULT_PERMISSIONS_POLICY
 
+from . import scan_cards
 from .content import content
 from .forms import LabelSizeForm, PrintForm, ScanForm
 from .models import MAX_COPIES, MAX_LABELS
@@ -55,7 +58,6 @@ from .services import (
 )
 
 NOT_FOUND = "No specimen has this identifier. Check the label and scan or type it again."
-CODE_MAX = 40
 SCAN_PERMISSIONS = DEFAULT_PERMISSIONS_POLICY.replace("camera=()", "camera=(self)")
 PRINTS_SHOWN = 20
 
@@ -286,39 +288,46 @@ def label_size(request):
 # --- Scan -----------------------------------------------------------------------------------------
 
 
-def _scanned(raw):
-    """The specimen whose identifier is exactly `raw` (spaces around it trimmed), or None."""
-    code = (raw or "").strip()
-    # An identifier is printable ASCII (labels.layout.check_identifier); anything else, a NUL
-    # that PostgreSQL would refuse included, is no identifier.
-    if not code or len(code) > CODE_MAX or not all(32 <= ord(c) <= 126 for c in code):
-        return None
-    return Specimen.objects.filter(code=code).only("pk").first()
+def _card_key():
+    """A part of the ids of one scan's card, unique on the page however often a code is scanned."""
+    return get_random_string(10, allowed_chars="abcdefghijklmnopqrstuvwxyz0123456789")
 
 
+@transaction.non_atomic_requests  # one_reading opens its own transaction
 @login_required
 def scan(request):
-    require_staff(request.user)
+    """A scan stays on this page: the specimen the code names is shown as a card with its next
+    steps (labels.scan_cards), and the box is ready for the next code. With `part=card` only the
+    card is sent, for static/js/scan_cards.js to add on top of the page's recent scans. Nothing in
+    the code is followed as an address, and each step's page checks access again."""
     raw = request.GET.get("code")
-    not_found = False
-    if raw is not None:
-        found = _scanned(raw)
-        if found is not None:
-            # The specimen's own page, by its id: never an address taken from the scanned text.
-            response = redirect("accessions:specimen-detail", pk=found.pk)
-            response["Permissions-Policy"] = SCAN_PERMISSIONS
+    with one_reading():
+        reader = reading_account(request)
+        require_staff(reader)
+        found = scan_cards.answer(reader, raw)
+        if request.GET.get("part") == "card":
+            response = render(
+                request,
+                "labels/_scan_card.html",
+                {"answer": found, "card_key": _card_key(), "not_found": NOT_FOUND},
+            )
+            add_never_cache_headers(response)
             return response
-        not_found = not is_blank(raw)
-    form = ScanForm({"code": raw} if raw is not None else None)
-    response = render(
-        request,
-        "labels/scan.html",
-        {
-            "page_title": "Scan a specimen",
-            "form": form,
-            "not_found": NOT_FOUND if not_found else None,
-            "crumbs": [("Scan a specimen", None)],
-        },
-    )
+        # A specimen found empties the box for the next code; any other answer keeps the text,
+        # escaped, for correcting it.
+        kept_text = raw if found is not None and found.kind != "specimen" else None
+        form = ScanForm({"code": kept_text} if kept_text is not None else None)
+        response = render(
+            request,
+            "labels/scan.html",
+            {
+                "page_title": "Scan a specimen",
+                "form": form,
+                "answer": found,
+                "card_key": _card_key(),
+                "not_found": NOT_FOUND if found is not None and found.kind == "not_found" else None,
+                "crumbs": [("Scan a specimen", None)],
+            },
+        )
     response["Permissions-Policy"] = SCAN_PERMISSIONS
     return response
