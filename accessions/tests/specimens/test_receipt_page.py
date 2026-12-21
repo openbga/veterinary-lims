@@ -10,11 +10,19 @@ from django.urls import reverse
 
 from accessions.services import cancel_accession
 from accessions.specimen_models import Decision, Specimen
-from accessions.specimens import CANCELLED, SPECIMEN_CHANGED, correct_specimen
+from accessions.specimens import (
+    CANCELLED,
+    SPECIMEN_CHANGED,
+    correct_specimen,
+    decide_specimen,
+)
 from accessions.tests.conftest import READERS
 from core.models import AuditEvent
 
 from .conftest import CORRECTORS, RECORDERS
+
+# A form's primary submit (includes/form_actions.html); the layout's dialogs have their own.
+PRIMARY = re.compile(r'class="btn btn-primary[^"]*" type="submit"')
 
 
 def receipt(accession):
@@ -194,23 +202,58 @@ def test_a_card_changed_by_someone_else_says_so(client, tech, cs, accession, pen
 
 
 @pytest.mark.django_db
-def test_a_decided_or_unknown_specimen_is_refused(client, tech, accession, add, receive, rex):
-    decided = add(decision=Decision.ACCEPTED)
+def test_a_card_decided_by_someone_else_keeps_the_typing(
+    client, tech, cs, accession, pending, leaked
+):
+    first = pending[0]
     client.force_login(tech)
+    page = client.get(receipt(accession)).content.decode()
+    decide_specimen(actor=cs, specimen_id=first.pk, expected_revision=1, decision=Decision.ACCEPTED)
     response = client.post(
         receipt(accession),
-        {"action": "decide", "specimen": decided.pk, "decision": "rejected"},
-        follow=True,
+        {
+            "action": "decide",
+            "specimen": first.pk,
+            "decision": "rejected",
+            "rejection_reason": leaked.pk,
+            "rejection_note": "Tube cracked in the box",
+            "expected_revision": "1",
+            "shown": card_token(page, first.pk),
+        },
     )
-    assert "already decided" in response.content.decode()
+    assert response.status_code == 200
+    card = response.content.decode().split(f'id="specimen-{first.pk}"', 1)[1]
+    card = card.split(f'id="specimen-{pending[1].pk}"')[0]
+    assert "Tube cracked in the box" in card and SPECIMEN_CHANGED.split(".")[0] in card
+    first.refresh_from_db()
+    assert first.decision == Decision.ACCEPTED
+
+
+@pytest.mark.django_db
+def test_an_unknown_specimen_is_refused(client, tech, accession, add, receive, rex):
+    decided = add(decision=Decision.ACCEPTED)
+    client.force_login(tech)
     other = receive(animals=[rex])
-    for value in ("999999", "abc", ""):
+    for value in ("999999", "abc", "", str(decided.pk)):
         response = client.post(
             receipt(other), {"action": "decide", "specimen": value, "decision": "accepted"}
         )
         assert response.status_code == 302
     decided.refresh_from_db()
     assert decided.decision == Decision.ACCEPTED
+
+
+@pytest.mark.django_db
+def test_the_page_has_one_primary_button(client, tech, accession, pending, receive, rex):
+    client.force_login(tech)
+    page = client.get(receipt(accession)).content.decode()
+    assert len(PRIMARY.findall(page)) == 1
+    first_card = page.split(f'id="specimen-{pending[0].pk}"', 1)[1].split("</form>")[0]
+    assert PRIMARY.search(first_card)
+    # With no card waiting, Record specimen is the primary.
+    page = client.get(receipt(receive(animals=[rex]))).content.decode()
+    add_card = page.split('id="add-specimen"', 1)[1]
+    assert len(PRIMARY.findall(page)) == 1 and PRIMARY.search(add_card)
 
 
 @pytest.mark.django_db

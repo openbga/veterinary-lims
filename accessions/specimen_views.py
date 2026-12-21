@@ -516,18 +516,26 @@ def specimen_receipt(request, pk):
         messages.error(request, SPECIMEN_CHANGED)
         return redirect(_receipt_url(accession))
 
+    may_correct = can_correct_specimens(request.user)
     cards = []
     for row in rows:
         specimen = row.specimen
+        mine = specimen.pk == chosen
         form = None
-        if specimen.is_pending:
-            mine = specimen.pk == chosen
+        # A card decided by someone else since the page was drawn still takes its post: the
+        # decide service refuses it as changed, and the card is drawn again with the typing kept.
+        if specimen.is_pending or mine:
             form = BenchDecideForm(posted if mine else None, accession=accession, specimen=specimen)
-        elif specimen.pk == chosen:
-            messages.error(request, DECIDED)
-            return redirect(_receipt_url(accession, f"specimen-{specimen.pk}"))
-        anchor = f"specimen-{specimen.pk}"
-        cards.append({"specimen": specimen, "form": form, "anchor": anchor})
+        cards.append(
+            {
+                "specimen": specimen,
+                "form": form,
+                "anchor": f"specimen-{specimen.pk}",
+                # As the specimen's own page: a pool on a reported accession is not corrected.
+                "can_correct": may_correct
+                and not (specimen.subject.is_pool and accession.is_reported),
+            }
+        )
 
     if action == "decide":
         form = next(card["form"] for card in cards if card["specimen"].pk == chosen)
@@ -587,6 +595,10 @@ def specimen_receipt(request, pk):
         if add_form.is_bound:
             add_form.draw_offer()
         decided = sum(1 for card in cards if not card["specimen"].is_pending)
+        # One primary button on the page: the first card still waiting, else Record specimen.
+        waiting = [card for card in cards if card["form"] is not None]
+        for card in waiting:
+            card["secondary"] = card is not waiting[0]
         return render(
             request,
             "accessions/specimen_receipt.html",
@@ -596,7 +608,7 @@ def specimen_receipt(request, pk):
                 "cards": cards,
                 "decided": decided,
                 "add_form": add_form,
-                "can_correct": can_correct_specimens(request.user),
+                "add_secondary": bool(waiting),
                 "crumbs": [
                     ("Accessions", reverse("accessions:list")),
                     (accession.number, _accession_url(accession)),

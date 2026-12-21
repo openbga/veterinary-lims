@@ -8,8 +8,9 @@ both sections show and what is typed in the other is left out). A decided card s
 and, for those who may, Correct. The Add a specimen card below records another specimen with the
 animal (as buttons up to six), type, containers, collection date, coolant, problems and decision.
 Context (accessions.specimen_views.specimen_receipt): accession, accession_url, cards (each
-specimen, its BenchDecideForm or None once decided, and its anchor), decided, add_form (BenchAddForm),
-can_correct, crumbs.
+specimen, its BenchDecideForm or None once decided, its anchor, can_correct and secondary: only the first card
+waiting carries the page's one primary button), decided, add_form (BenchAddForm), add_secondary (a card
+is waiting), crumbs.
 {% endcomment %}
 {% block title %}Receipt decisions · {{ accession.number }} · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -52,9 +53,9 @@ can_correct, crumbs.
       {% field field=form.rejection_reason %}
       {% field field=form.rejection_note %}
     </fieldset>
-    {% form_actions submit_label="Save and next specimen" cancel_url="" %}{% endform_actions %}
+    {% form_actions submit_label="Save and next specimen" cancel_url="" secondary=card.secondary %}{% endform_actions %}
   </form>
-  {% elif can_correct %}
+  {% elif card.can_correct %}
   <p><a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct</a></p>
   {% endif %}
 {% endpanel %}
@@ -100,7 +101,7 @@ can_correct, crumbs.
       {% field field=add_form.rejection_reason %}
       {% field field=add_form.rejection_note %}
     </fieldset>
-    {% form_actions submit_label="Record specimen" cancel_url=accession_url %}<button class="btn btn-outline-secondary" type="submit" name="then" value="another">Save and add another</button>{% endform_actions %}
+    {% form_actions submit_label="Record specimen" cancel_url=accession_url secondary=add_secondary %}<button class="btn btn-outline-secondary" type="submit" name="then" value="another">Save and add another</button>{% endform_actions %}
   </form>
 {% endpanel %}
 </div>

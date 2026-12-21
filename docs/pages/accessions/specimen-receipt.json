@@ -33,8 +33,8 @@
   "good_to_know": [
     "Coolant and container problems are recorded when a specimen is added. A recorded specimen keeps them; change them with [[Correct]] and a reason.",
     "No decision is chosen for you, whatever the coolant: the person at the bench always decides.",
-    "A decided card shows its decision. Supervisors, Client services staff and Administrators see [[Correct]] on it; a Technologist does not.",
-    "If another person changed or decided a specimen after you opened the page, saving its card is refused and what you typed is kept.",
+    "A decided card shows its decision. Supervisors, Client services staff and Administrators see [[Correct]] on it, except on a pool specimen of a reported accession.",
+    "If someone changed or decided a specimen after you opened the page, saving its card is refused and your typing stays. Typing is not kept when your session ends at a time limit.",
     "Animals are offered as buttons up to six; with more, choose from the list, which you can search by typing."
   ],
   "sections": [
