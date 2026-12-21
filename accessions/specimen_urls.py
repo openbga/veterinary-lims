@@ -18,6 +18,7 @@ urlpatterns = [
         name="pool-correct",
     ),
     path("<int:pk>/specimens/new/", views.specimen_add, name="specimen-add"),
+    path("<int:pk>/specimens/receipt/", views.specimen_receipt, name="specimen-receipt"),
     path("specimens/<int:pk>/", views.specimen_detail, name="specimen-detail"),
     path("specimens/<int:pk>/decide/", views.specimen_decide, name="specimen-decide"),
     path("specimens/<int:pk>/correct/", views.specimen_correct, name="specimen-correct"),

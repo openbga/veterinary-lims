@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% load ui %}
+{% comment %}
+Receipt decisions at the bench: every received specimen of one accession on one page, a card each
+in the accession's order, with how many are decided. A card not decided yet holds the decision as
+large buttons, and opens only the chosen decision's fields (static/js/app.js; without JavaScript
+both sections show and what is typed in the other is left out). A decided card shows its decision
+and, for those who may, Correct. The Add a specimen card below records another specimen with the
+animal (as buttons up to six), type, containers, collection date, coolant, problems and decision.
+Context (accessions.specimen_views.specimen_receipt): accession, accession_url, cards (each
+specimen, its BenchDecideForm or None once decided, and its anchor), decided, add_form (BenchAddForm),
+can_correct, crumbs.
+{% endcomment %}
+{% block title %}Receipt decisions · {{ accession.number }} · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
+{% block page_meta %}{% page_meta %}
+  <li>{% progress done=decided total=cards|length %} decided</li>
+  <li>Accession <a class="vr-id" href="{{ accession_url }}">{{ accession.number }}</a></li>
+  <li>Collected <time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time></li>
+{% endpage_meta %}{% endblock %}
+{% block content %}
+<p class="vr-muted">Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason.</p>
+<div class="vr-receipt-cards">
+{% for card in cards %}{% with specimen=card.specimen form=card.form %}
+{% panel id=card.anchor heading_id=card.anchor|add:"-heading" class="mb-3 vr-receipt-card" %}
+  {% fill title %}<span class="vr-id">{{ specimen.display_code }}</span> · {{ specimen.specimen_type.name }}{% endfill %}
+  {% fill actions %}{% include "accessions/_decision.html" with plain=False %}{% endfill %}
+  <div>{{ specimen.subject.label }}{% if not specimen.subject.is_pool %} {% signalment subject=specimen.subject %}{% else %} <span class="vr-muted">{{ specimen.subject.species_name }}</span>{% endif %}</div>
+  <dl class="vr-facts">
+    {% fact label="Containers" value=specimen.containers %}
+    {% fact label="Collection date" %}<time datetime="{{ specimen.collection_date|date:'Y-m-d' }}">{{ specimen.collection_date|date:"Y-m-d" }}</time>{% if not specimen.collected_on %} <span class="vr-muted">(the accession's)</span>{% endif %}{% endfact %}
+    {% fact label="Coolant on arrival" value=specimen.get_coolant_state_display %}
+    {% fact label="Container problems" %}{{ specimen.problems_shown|join:", "|default:"None" }}{% endfact %}
+  </dl>
+  {% if form %}
+  <form method="post" action="{% url 'accessions:specimen-receipt' accession.pk %}#{{ card.anchor }}" class="vr-form" data-vr-decision-form novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="decide">
+    <input type="hidden" name="specimen" value="{{ specimen.pk }}">
+    {{ form.shown }}{{ form.expected_revision }}
+    {% form_errors form=form %}
+    {% field field=form.decision %}
+    <fieldset class="vr-form-section" data-vr-decision-section="deviation">
+      <legend>Accepted with a deviation</legend>
+      {% field field=form.deviation %}
+      {% field field=form.client_consulted %}
+      {% field field=form.client_asked %}
+      {% field field=form.report_statement %}
+    </fieldset>
+    <fieldset class="vr-form-section" data-vr-decision-section="rejected">
+      <legend>Rejected</legend>
+      {% field field=form.rejection_reason %}
+      {% field field=form.rejection_note %}
+    </fieldset>
+    {% form_actions submit_label="Save and next specimen" cancel_url="" %}{% endform_actions %}
+  </form>
+  {% elif can_correct %}
+  <p><a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct</a></p>
+  {% endif %}
+{% endpanel %}
+{% endwith %}{% empty %}
+{% notice tone="neutral" label="No specimens yet" %}Add each specimen that came with the accession below.{% endnotice %}
+{% endfor %}
+
+{% panel title="Add a specimen" id="add-specimen" heading_id="add-specimen-heading" class="mb-3 vr-receipt-card" %}
+  <form method="post" action="{% url 'accessions:specimen-receipt' accession.pk %}#add-specimen" class="vr-form" data-vr-decision-form novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="add">
+    {{ add_form.shown }}
+    {% form_errors form=add_form %}
+    {% required_note %}
+    <fieldset class="vr-form-section">
+      <legend>Specimen</legend>
+      {% field field=add_form.subject %}
+      {% field field=add_form.specimen_type %}
+      {% field field=add_form.containers %}
+      <details class="vr-receipt-date"{% if add_form.collected_on.errors or add_form.collected_on.value|stringformat:"s" != accession.collected_on|date:"Y-m-d" %} open{% endif %}>
+        <summary>Collected <time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>, the accession's date. <span class="vr-receipt-change">Change</span></summary>
+        {% field field=add_form.collected_on %}
+      </details>
+    </fieldset>
+    <fieldset class="vr-form-section">
+      <legend>On arrival</legend>
+      {% field field=add_form.coolant_state %}
+      {% field field=add_form.container_problems %}
+    </fieldset>
+    <fieldset class="vr-form-section">
+      <legend>Receipt decision</legend>
+      {% field field=add_form.decision %}
+    </fieldset>
+    <fieldset class="vr-form-section" data-vr-decision-section="deviation">
+      <legend>Accepted with a deviation</legend>
+      {% field field=add_form.deviation %}
+      {% field field=add_form.client_consulted %}
+      {% field field=add_form.client_asked %}
+      {% field field=add_form.report_statement %}
+    </fieldset>
+    <fieldset class="vr-form-section" data-vr-decision-section="rejected">
+      <legend>Rejected</legend>
+      {% field field=add_form.rejection_reason %}
+      {% field field=add_form.rejection_note %}
+    </fieldset>
+    {% form_actions submit_label="Record specimen" cancel_url=accession_url %}<button class="btn btn-outline-secondary" type="submit" name="then" value="another">Save and add another</button>{% endform_actions %}
+  </form>
+{% endpanel %}
+</div>
+{% endblock %}

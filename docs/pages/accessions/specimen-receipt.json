@@ -1,0 +1,141 @@
+{
+  "id": "accessions-specimen-receipt",
+  "routes": [
+    "accessions:specimen-receipt"
+  ],
+  "title": "Receipt decisions",
+  "purpose": "Decide every specimen of one accession at the bench, a card each, and add the ones not recorded yet on the same page.",
+  "summary": "Decide each specimen of one accession as it comes out of the box, and add the ones not recorded yet. Client services staff, Technologists, Supervisors and Administrators can use it.",
+  "tasks": [
+    {
+      "title": "Decide the specimens one after another",
+      "steps": [
+        "On the first card marked Not decided yet, choose Accepted, Accepted with a deviation or Rejected under [[Decision]].",
+        "Fill in the section that opens for a deviation or a rejection.",
+        "Select [[Save and next specimen]]. The page moves to the next card not decided yet."
+      ]
+    },
+    {
+      "title": "Add the specimens from one box",
+      "steps": [
+        "Under [[Add a specimen]], choose the [[Animal]], the [[Specimen type]], the [[Containers]] (with the minus and plus buttons or by typing) and the [[Coolant on arrival]].",
+        "Choose any [[Container problems]] and the [[Decision]], or Not decided yet to decide it later on its card.",
+        "Select [[Save and add another]] to keep the animal and the coolant for the next specimen, or [[Record specimen]] when it is the last."
+      ]
+    },
+    {
+      "title": "Record a specimen collected on another day",
+      "steps": [
+        "Under [[Add a specimen]], select [[Change]] beside the accession's collection date and enter the specimen's own date."
+      ]
+    }
+  ],
+  "good_to_know": [
+    "Coolant and container problems are recorded when a specimen is added. A recorded specimen keeps them; change them with [[Correct]] and a reason.",
+    "No decision is chosen for you, whatever the coolant: the person at the bench always decides.",
+    "A decided card shows its decision. Supervisors, Client services staff and Administrators see [[Correct]] on it; a Technologist does not.",
+    "If another person changed or decided a specimen after you opened the page, saving its card is refused and what you typed is kept.",
+    "Animals are offered as buttons up to six; with more, choose from the list, which you can search by typing."
+  ],
+  "sections": [
+    {
+      "title": "Page and cards",
+      "paragraphs": [
+        "The page opens from Receipt decisions on the accession's Specimens panel. Above the cards it shows how many of the accession's received specimens are decided, for example 1 of 3 decided, with a bar that repeats it, the accession number and its collection date. Derived specimens are not shown; they follow their received specimen.",
+        "Each received specimen has a card in the accession's order: its identifier and type, its decision, the animal with its species, breed, sex and age at collection, the containers, the collection date (marked as the accession's when it has none of its own), the coolant on arrival and the container problems. A card not decided yet holds the decision form. Without JavaScript both the deviation and the rejection sections show, and what you type in the one you did not choose is left out of the record.",
+        "Choices are drawn as large buttons. Each is a radio button or checkbox: move between them with the arrow keys or Tab and choose with Space. The chosen one shows a tick and bold words."
+      ],
+      "items": [
+        {
+          "label": "Decision",
+          "description": "On a card not decided yet: Accepted, Accepted with a deviation or Rejected; required. On the Add a specimen card Not decided yet is also offered, and Accepted is chosen at first."
+        },
+        {
+          "label": "Deviation, Client consulted, Client asked for testing to go ahead, Statement for the report",
+          "description": "For Accepted with a deviation, as on Record decision: the deviation and the statement are required, up to 2000 characters each, and the client cannot have asked unless consulted."
+        },
+        {
+          "label": "Reason for rejecting, Note on the rejection",
+          "description": "For Rejected, as on Record decision: a reason from the laboratory's active list and a note of up to 2000 characters, both required."
+        },
+        {
+          "label": "Animal",
+          "description": "On Add a specimen, required: one of the animals or groups chosen when the accession was received. Already chosen when there is only one; buttons for up to six; a list for more. Pools are recorded with Record pool, not here."
+        },
+        {
+          "label": "Specimen type",
+          "description": "On Add a specimen, required: one of the laboratory's active specimen types."
+        },
+        {
+          "label": "Containers",
+          "description": "On Add a specimen, required: from 1 to 99, typed or set with the minus and plus buttons. Starts at 1."
+        },
+        {
+          "label": "Collection date",
+          "description": "On Add a specimen: the accession's collection date, shown as text. Select Change to enter another day when this specimen was collected on another day. It opens by itself when the date differs or is refused."
+        },
+        {
+          "label": "Coolant on arrival",
+          "description": "On Add a specimen, required: No coolant (ambient), Cold packs, still cold, Cold packs, warm, Dry ice present or Dry ice gone, as found when the package was opened."
+        },
+        {
+          "label": "Container problems",
+          "description": "On Add a specimen: Broken, Leaked, Unlabelled, Wrong tube, as many as apply; none when the containers arrived intact and labelled."
+        }
+      ]
+    },
+    {
+      "title": "Saving and states",
+      "items": [
+        {
+          "label": "Save and next specimen",
+          "description": "Saves the card's decision, with who decided it and when, shows the identifier and the decision, for example 26-000123-2: Accepted, and moves to the next card not decided yet, going round to the first one still waiting. When none is left it moves to Add a specimen."
+        },
+        {
+          "label": "Save and add another",
+          "description": "Records the specimen, shows its identifier and decision, and opens Add a specimen again with the same animal and coolant chosen."
+        },
+        {
+          "label": "Record specimen",
+          "description": "Records the specimen and moves to its new card."
+        },
+        {
+          "label": "Cancel",
+          "description": "Returns to the accession's page without adding."
+        },
+        {
+          "label": "Correct",
+          "description": "On a decided card, for Client services staff, Supervisors and Administrators: opens Correct specimen, which needs a reason."
+        },
+        {
+          "label": "Already decided",
+          "description": "Saving a card whose specimen was decided in the meantime is refused with This specimen is already decided. Correct it with a reason instead."
+        },
+        {
+          "label": "Changed by someone else",
+          "description": "If the specimen changed after you opened the page, saving its card is refused with This specimen changed. Reload and review the current record. What you typed is kept."
+        },
+        {
+          "label": "Cancelled accession",
+          "description": "The page of a cancelled accession returns to the accession's page with the message This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
+        },
+        {
+          "label": "Access",
+          "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open the page or save on it. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    "accessions/specimen_urls.py",
+    "accessions/specimen_views.py",
+    "accessions/specimen_forms.py",
+    "accessions/specimen_models.py",
+    "accessions/specimens.py",
+    "accessions/specimen_permissions.py",
+    "accessions/templates/accessions/specimen_receipt.html",
+    "core/widgets.py",
+    "templates/django/forms/widgets/choice_buttons.html",
+    "accessions/tests/specimens/test_receipt_page.py"
+  ]
+}

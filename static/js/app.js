@@ -219,6 +219,60 @@
     document.querySelectorAll(".vr-choices").forEach(addChoiceFilter);
   });
 
+  // The bench receipt page: each form's deviation and rejection sections show only for their
+  // decision (data-vr-decision-section); without the script both show and the server leaves out
+  // the one not chosen. A containers field marked data-vr-stepper gets − and + buttons beside it.
+  function followDecision(form) {
+    var sections = form.querySelectorAll("[data-vr-decision-section]");
+    if (!sections.length) {
+      return;
+    }
+    function sync() {
+      var chosen = form.querySelector('input[name="decision"]:checked');
+      sections.forEach(function (section) {
+        section.hidden = !chosen || chosen.value !== section.getAttribute("data-vr-decision-section");
+      });
+    }
+    form.addEventListener("change", function (event) {
+      if (event.target.name === "decision") {
+        sync();
+      }
+    });
+    sync();
+  }
+
+  function addStepper(input) {
+    if (input.parentNode.classList.contains("vr-stepper")) {
+      return;
+    }
+    var wrap = document.createElement("div");
+    wrap.className = "vr-stepper";
+    input.parentNode.insertBefore(wrap, input);
+    function button(text, label, delta) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "btn btn-outline-secondary";
+      item.textContent = text;
+      item.setAttribute("aria-label", label);
+      item.addEventListener("click", function () {
+        var value = parseInt(input.value, 10);
+        var low = parseInt(input.getAttribute("data-vr-min") || "1", 10);
+        var high = parseInt(input.getAttribute("data-vr-max") || "99", 10);
+        value = Math.min(high, Math.max(low, (isNaN(value) ? low : value) + delta));
+        input.value = String(value);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      return item;
+    }
+    var name = (input.labels && input.labels[0] ? input.labels[0].textContent : "").replace(/\*/g, "").trim().toLowerCase();
+    wrap.append(button("\u2212", "One fewer " + (name || "item"), -1), input, button("+", "One more " + (name || "item"), 1));
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-vr-decision-form]").forEach(followDecision);
+    document.querySelectorAll("input[data-vr-stepper]").forEach(addStepper);
+  });
+
   // Column priority on tables without a Columns control (record sub-tables): the cells of a column
   // whose header carries data-vr-col-priority="low" are marked, and app.css hides them below 1366px,
   // so the table fits; the full data stays on the record. Lists (data-vr-grid) use grid.js instead.
