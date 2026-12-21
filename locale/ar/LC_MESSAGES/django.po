@@ -1475,7 +1475,7 @@ msgid ""
 "You're receiving this email because you or someone else has requested a password reset for your user account.\n"
 "It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
 msgstr ""
-"تصلك هذه الرسالة لأن إعادة تعيين كلمة المرور لحسابك طُلبت منك أو من شخص آخر.\n"
+"تصلك هذه الرسالة لأنك أنت أو شخصًا آخر طلب إعادة تعيين كلمة مرور حسابك.\n"
 "يمكنك تجاهلها إن لم تطلب ذلك. انقر الرابط أدناه لإعادة تعيين كلمة المرور."
 
 #, python-format

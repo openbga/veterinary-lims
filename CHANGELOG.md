@@ -1326,7 +1326,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   An emailed sign-in code, a password reset link and the confirmation of an email address added on
   the email page now arrive in the language the receiving account chose under **Language**, as it
-  stands when the email is sent, although the sign-in pages that ask for them stay in English. An
+  stands when the email is sent, although a code and a reset link are asked for from the sign-in
+  pages, which stay in English. An
   account that has not chosen gets the same English email as before. The reply to an address that
   has no account stays in English. Codes, links, usernames and the site's address stay as they are.
 

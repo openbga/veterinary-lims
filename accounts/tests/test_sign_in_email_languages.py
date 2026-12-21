@@ -144,3 +144,50 @@ def test_the_requesters_language_never_reaches_the_email(make_user):
     assert english.extra_headers["Content-Language"] == "en"
     assert english.subject.endswith("Password Reset Email")
     assert "Restablecer" not in french.body + english.body
+
+
+def test_a_resent_code_is_worded_in_the_accounts_language(make_user):
+    person = make_user("resend_bn", "technologist")
+    choose(person, "bn")
+    browser = Client()
+    browser.post(reverse("account_request_login_code"), {"email": person.email})
+    first = mail.outbox[-1]
+    browser.post(reverse("account_confirm_login_code"), {"action": "resend"})
+    resent = mail.outbox[-1]
+    assert resent is not first and resent.to == [person.email]
+    assert resent.extra_headers["Content-Language"] == "bn"
+    assert in_language("bn", "Sign-In Code") in resent.subject
+
+
+def test_a_shared_demonstration_account_gets_english(make_user):
+    # Its choice belongs to one browser's session (core.language), so a stored one is not used.
+    shared = make_user("code_shared", "technologist", credentials_locked=True)
+    choose(shared, "fr")
+    sent = request_code(shared.email)
+    assert sent.extra_headers["Content-Language"] == "en"
+    assert sent.subject == "[testserver] Sign-In Code"
+
+
+def test_an_email_to_no_account_is_english_whatever_language_is_active(make_user):
+    request = RequestFactory().get("/")
+    with request_context(request), translation.override("fr"):
+        get_adapter().send_mail(
+            "account/email/unknown_account", UNKNOWN, {"signup_url": "https://lab.example/"}
+        )
+    sent = mail.outbox[-1]
+    assert sent.extra_headers["Content-Language"] == "en"
+    assert sent.body.startswith("Hello from testserver!")
+
+
+def test_allauths_notifications_go_by_their_account(make_user, settings):
+    # Off in this application (ACCOUNT_EMAIL_NOTIFICATIONS is not set); if turned on, allauth
+    # names the account outside the context, and the email still follows that account.
+    settings.ACCOUNT_EMAIL_NOTIFICATIONS = True
+    person = make_user("notified_fr", "technologist")
+    choose(person, "fr")
+    request = RequestFactory().get("/")
+    with request_context(request), translation.override("es"):
+        get_adapter(request).send_notification_mail("account/email/password_changed", person)
+    sent = mail.outbox[-1]
+    assert sent.to == [person.email]
+    assert sent.extra_headers["Content-Language"] == "fr"

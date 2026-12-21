@@ -193,6 +193,12 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
         with translation.override(code):
             super().send_mail(template_prefix, email, context)
 
+    def send_notification_mail(self, template_prefix, user, context=None, email=None):
+        # allauth's account notifications (off: ACCOUNT_EMAIL_NOTIFICATIONS is not set) name their
+        # account outside the context; it is put there so that send_mail words them for it.
+        context = {"user": user, **(context or {})}
+        super().send_notification_mail(template_prefix, user, context, email)
+
     def render_mail(self, template_prefix, email, context, headers=None):
         headers = {**(headers or {}), "Content-Language": translation.get_language()}
         return super().render_mail(template_prefix, email, context, headers=headers)
@@ -215,7 +221,9 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
 def _recipient(template_prefix, email, context):
     """The account an allauth email goes to, or None: the account it is about (a password reset,
     an address to confirm), or for a sign-in code the active account allauth sends the code for,
-    found by the address the way allauth's request form finds it."""
+    found by the address the way allauth's request form finds it. That is the account allauth
+    signs in, since an address belongs to one account (ACCOUNT_UNIQUE_EMAIL, allauth's default)
+    and a code is asked for only from that form (ACCOUNT_LOGIN_BY_CODE_REQUIRED is not set)."""
     user = context.get("user")
     if user is not None:
         return user

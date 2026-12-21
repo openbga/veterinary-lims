@@ -1422,7 +1422,7 @@ msgstr "您的电子邮件验证码如下。请在您打开的浏览器窗口中
 
 #, python-format
 msgid "To confirm this is correct, go to %(activate_url)s"
-msgstr "如确认无误，请访问 %(activate_url)s"
+msgstr "要确认此信息无误，请访问 %(activate_url)s"
 
 msgid "Please Confirm Your Email Address"
 msgstr "请确认您的电子邮件地址"
