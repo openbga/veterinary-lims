@@ -385,6 +385,7 @@ def animal_create(request):
     form = AnimalForm(data, client=client, duplicates=duplicates, namesakes=offered)
     holders = []
     alike = []
+    alike_count = 0
     if client is not None:
         back = reverse("clients:client-detail", kwargs={"pk": client.pk})
         crumbs = [("Client organizations", reverse("clients:client-list")), (client.name, back)]
@@ -392,11 +393,14 @@ def animal_create(request):
         back = reverse("animal:list")
         crumbs = [("Animals", back)]
     if request.method == "POST" and form.is_valid():
+        # A warning, read outside the save's transaction: two people recording the same animal
+        # at the same moment may both pass it. The identifier check under its lock still holds.
         organization = form.cleaned_data["client"].pk
         found = _form_namesakes(form)
         if found and not _namesakes_confirmed(request, form, organization, found):
             # Shown first, with its own box: no identifier tells these animals apart.
             alike = compared(found)
+            alike_count = len(found)
             posted = data.copy()
             posted["confirm_namesakes_offered"] = signing.dumps(
                 _namesakes_facts(request, organization, found), salt=NAMESAKES_SALT
@@ -437,6 +441,7 @@ def animal_create(request):
             "holders": holders,
             "compared": _compared(holders),
             "namesakes": alike,
+            "namesake_count": alike_count,
             "entry": _form_entry(form) if holders or alike else None,
             "use_existing": True,
         },

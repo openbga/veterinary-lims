@@ -443,3 +443,85 @@ def test_the_list_shows_signalment_tags_with_the_age_today(client, cs, ranger):
     items = re.findall(r"<li[^>]*>(.*?)</li>", tags.group(1))
     assert items == ["Dog", "Beagle", "Castrated male", ranger.age_today.capitalize()]
     assert ranger.age_today.endswith("years")
+
+
+# --- From the review ---------------------------------------------------------------------------
+
+
+def test_the_edit_form_refuses_a_value_for_the_way_not_chosen(client, cs, ranger):
+    client.force_login(cs)
+    data = {
+        "name": "Ranger",
+        "species": ranger.species_id,
+        "sex": ranger.sex,
+        "age_known": "estimate",
+        "birth_date": "2019-05-01",
+        "estimated_age_value": "7",
+        "estimated_age_unit": "years",
+        "owner_name": ranger.owner_name,
+        "expected_revision": ranger.revision,
+        "reason": "Age re-estimated",
+        "is_active": "on",
+    }
+    response = client.post(reverse("animal:edit", args=[ranger.pk]), data)
+    assert response.status_code == 200
+    assert "You chose Estimated age only" in response.context["form"].errors["birth_date"][0]
+    assert Animal.objects.get(pk=ranger.pk).birth_date == datetime.date(2019, 5, 1)
+
+
+def test_the_check_with_an_animal_that_is_not_one_shows_nothing(client, cs, ranger):
+    client.force_login(cs)
+    for animal in ("999999", "x", "-1"):
+        assert words(check(client, animal=animal, scheme="microchip", value=CHIP)) == ""
+
+
+def test_an_estimate_given_today_shows_its_age_in_the_comparison(client, cs, ranger, practice, dog):
+    client.force_login(cs)
+    data = new_data(
+        practice,
+        dog,
+        age_known="estimate",
+        estimated_age_value="2",
+        estimated_age_unit="years",
+        identifier_scheme="microchip",
+        identifier_value=CHIP,
+    )
+    response = client.post(CREATE, data)
+    assert response.context["entry"].age_today == "about 2 years"
+
+
+def test_a_confirmed_namesake_then_a_duplicate_keeps_the_namesake_confirmed(
+    client, cs, daisy, ranger, practice, dog
+):
+    client.force_login(cs)
+    data = new_data(
+        practice,
+        dog,
+        name="Daisy",
+        owner_name="Quincy Placeholder",
+        identifier_scheme="microchip",
+        identifier_value=CHIP,
+    )
+    token = client.post(CREATE, data).context["form"]["confirm_namesakes_offered"].value()
+    held = client.post(CREATE, confirmed(data, token))
+    assert held.status_code == 200 and "is held by" in words(held)
+    form = held.context["form"]
+    assert form["confirm_namesakes"].value() and form["confirm_namesakes_offered"].value() == token
+    offered = form["confirm_duplicates_offered"].value()
+    done = client.post(
+        CREATE,
+        {
+            **confirmed(data, token),
+            "confirm_duplicates_offered": offered,
+            "confirm_duplicates": "on",
+        },
+    )
+    assert done.status_code == 302 and Animal.objects.filter(name="Daisy").count() == 2
+
+
+def test_more_namesakes_than_shown_says_so(client, cs, practice, dog):
+    for _n in range(4):
+        create_animal(actor=cs, client_id=practice.pk, species=dog, sex="unknown", name="Daisy")
+    client.force_login(cs)
+    response = client.post(CREATE, new_data(practice, dog, name="Daisy"))
+    assert "4 active animals" in words(response) and "the first 3 are shown" in words(response)

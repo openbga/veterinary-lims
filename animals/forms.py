@@ -353,8 +353,8 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
         radios.attrs["data-days-per-unit"] = json.dumps(
             {unit: str(days) for unit, days in DAYS_PER_UNIT.items()}
         )
-        if "identifier_scheme" not in self.fields:
-            return
+        if stored is not None:
+            return  # the edit form has no identifier (AnimalEditForm)
         offered = self.fields["species"].queryset
         self.fields["species"].widget.attrs["data-usual-schemes"] = json.dumps(
             {

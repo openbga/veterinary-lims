@@ -119,6 +119,9 @@
           // calendar button and hidden value (static/js/controls.js) all sit in its column.
           place.querySelectorAll("input, select, textarea, button").forEach(function (element) {
             element.disabled = hide;
+            if (element.tomselect) {
+              element.tomselect[hide ? "disable" : "enable"](); // the enhanced control too
+            }
           });
         });
       });
@@ -241,13 +244,16 @@
     var hint = document.createElement("p");
     hint.className = "form-text mb-0";
     hint.id = box.id + "-typed";
-    hint.setAttribute("data-identifier-typed", "");
-    hint.setAttribute("aria-live", "polite");
+    hint.setAttribute("data-identifier-typed", ""); // read with the box (aria-describedby)
     var held = document.createElement("div");
     held.setAttribute("data-identifier-holders", "");
-    held.setAttribute("aria-live", "polite");
+    // Only the sentence that animals hold it is announced, not the whole comparison.
+    var said = document.createElement("p");
+    said.className = "visually-hidden";
+    said.setAttribute("aria-live", "polite");
     var place = column(box);
     place.appendChild(hint);
+    place.appendChild(said);
     place.appendChild(held);
     var described = (box.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
     described.push(hint.id);
@@ -269,7 +275,9 @@
       var animal = box.getAttribute("data-animal") || "";
       var typed = box.value.trim();
       if (!schemes.value || !typed || line.wrong || !(animal || client())) {
+        asked++; // an answer still on its way is out of date
         held.textContent = "";
+        said.textContent = "";
         return;
       }
       timer = window.setTimeout(function () {
@@ -300,6 +308,11 @@
             holder.innerHTML = html;
             var found = holder.content.querySelector("[data-identifier-held]");
             held.textContent = "";
+            var summary = found ? found.querySelector("p") : null;
+            var sentence = summary ? summary.textContent.replace(/\s+/g, " ").trim() : "";
+            if (said.textContent !== sentence) {
+              said.textContent = sentence;
+            }
             if (found) {
               held.appendChild(found);
             }
@@ -307,6 +320,7 @@
           .catch(function () {
             if (mine === asked) {
               held.textContent = ""; // a preview only: saving checks again
+              said.textContent = "";
             }
           });
       }, WAIT);

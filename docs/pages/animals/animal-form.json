@@ -111,7 +111,7 @@
         },
         {
           "label": "Identifier scheme",
-          "description": "New animal only; optional. Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other. The first choice is No identifier yet. Once a species is chosen, the schemes usual for its group come first under Usual for, for example microchip for dogs, cats and horses, and AIN and ear tag for cattle, sheep and goats; every other scheme follows under Other schemes. Choosing a scheme needs a value, and a value needs a scheme."
+          "description": "New animal only; optional. Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other. The first choice is No identifier yet. Once a species is chosen, the schemes usual for its group come first under Usual for, for example microchip for dogs, cats and horses, and AIN and ear tag for cattle, sheep and goats; every other scheme follows under Other schemes. The order is only a suggestion; any scheme can be chosen. Choosing a scheme needs a value, and a value needs a scheme."
         },
         {
           "label": "Identifier",

@@ -4,7 +4,8 @@ one (a duplicate identifier, a namesake, the as-typed identifier check), so the 
 whether they are. Parameters: animals (from animals.selectors.compared, with last_received), entry
 (optional: the animal being saved, unsaved on the New animal form), use_existing (the New animal
 form: each animal's link reads "Use", since recording it again is what the person wants to avoid),
-label (the table's accessible name). Links open in the same tab; the form keeps what was typed.
+label (the table's accessible name). Use and Open are plain links: they leave the form for that
+animal's page, and what was typed is not kept.
 {% endcomment %}{% load ui %}<div class="vr-table-wrap">
   <table class="table table-sm vr-table mb-2" aria-label="{{ label }}">
     <thead>
@@ -21,7 +22,7 @@ label (the table's accessible name). Links open in the same tab; the form keeps 
       <tr><th scope="row">Age today</th>{% if entry %}<td>{{ entry.age_today|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.age_today|default:"—" }}</td>{% endfor %}</tr>
       <tr><th scope="row">Owner's name</th>{% if entry %}<td>{{ entry.owner_name|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.owner_name|default:"—" }}</td>{% endfor %}</tr>
       <tr><th scope="row">Colour and markings</th>{% if entry %}<td>{{ entry.markings|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.markings|default:"—" }}</td>{% endfor %}</tr>
-      <tr><th scope="row">Last accession</th>{% if entry %}<td>{{ entry.last_received|date:"Y-m-d"|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.last_received|date:"Y-m-d"|default:"None" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Last accession</th>{% if entry %}<td>{{ entry.last_received|date:"Y-m-d"|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.last_received|date:"Y-m-d"|default:"—" }}</td>{% endfor %}</tr>
     </tbody>
   </table>
 </div>

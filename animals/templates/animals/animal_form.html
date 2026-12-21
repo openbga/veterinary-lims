@@ -9,12 +9,12 @@ use_existing: animals/_comparison.html) and, when editing, the animal's number a
 which never change. static/js/animal-form.js shows only the fields of the age choice and reads the
 age back, lists the species' usual identifier schemes first, and checks the identifier as typed.
 Context: as core/record_form.html (form is animals.forms.AnimalForm or AnimalEditForm), holders,
-compared, namesakes, entry, use_existing, number and client (editing only).
+compared, namesakes (the first selectors.COMPARED), namesake_count, entry, use_existing, number and client (editing only).
 {% endcomment %}
 {% block content %}
 {% if namesakes %}
 {% notice tone="warning" label="Check animal" %}
-  <p class="mb-1">{% if namesakes|length == 1 %}An active animal{% else %}{{ namesakes|length }} active animals{% endif %} of this organization {% if namesakes|length == 1 %}has{% else %}have{% endif %} the same name, species and owner, and no identifier tells them apart.</p>
+  <p class="mb-1">{% if namesake_count == 1 %}An active animal{% else %}{{ namesake_count }} active animals{% endif %} of this organization {% if namesake_count == 1 %}has{% else %}have{% endif %} the same name, species and owner, and no identifier tells them apart{% if namesake_count > namesakes|length %}; the first {{ namesakes|length }} are shown{% endif %}.</p>
   {% include "animals/_comparison.html" with animals=namesakes entry=entry use_existing=use_existing label="This animal beside those with the same name" %}
   <p class="mb-0">If this is a different animal, tick the box at the end of the form and save again.</p>
 {% endnotice %}
