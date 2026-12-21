@@ -165,6 +165,8 @@ def test_sign_in_history_is_in_a_portal_persons_language(client_org, portal_user
         ) % {"counter": 2}
     assert warning in main
     assert f'<a href="{SESSIONS}">{translated("ar", "Where you are signed in")}</a>' in main
+    # A date with its time keeps its order right to left.
+    assert '<time dir="ltr" datetime=' in main and "<time datetime=" not in main
 
 
 def test_the_empty_history_is_translated(staff):

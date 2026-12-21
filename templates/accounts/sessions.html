@@ -39,8 +39,8 @@ and systems stay as they are.
         <tr>
           <th scope="row" class="vr-wrap">{{ this_session.browser }} {% status label=this_browser tone="info" plain=True %}</th>
           <td class="vr-nowrap">{% if this_session.address %}{{ this_session.address }}{% else %}<span class="vr-muted">{{ not_recorded }}</span>{% endif %}</td>
-          <td class="vr-nowrap"><time datetime="{{ this_session.started_at|date:'c' }}">{{ this_session.started_at|date:"Y-m-d H:i" }}</time></td>
-          <td class="vr-nowrap"><time datetime="{{ this_session.last_active_at|date:'c' }}">{{ this_session.last_active_at|date:"Y-m-d H:i" }}</time></td>
+          <td class="vr-nowrap"><time dir="ltr" datetime="{{ this_session.started_at|date:'c' }}">{{ this_session.started_at|date:"Y-m-d H:i" }}</time></td>
+          <td class="vr-nowrap"><time dir="ltr" datetime="{{ this_session.last_active_at|date:'c' }}">{{ this_session.last_active_at|date:"Y-m-d H:i" }}</time></td>
           <td class="text-end vr-muted small">{% translate "Use Sign out in the account menu" %}</td>
         </tr>
         {% endif %}
@@ -48,8 +48,8 @@ and systems stay as they are.
         <tr>
           <th scope="row" class="vr-wrap">{{ row.browser }}</th>
           <td class="vr-nowrap">{% if row.address %}{{ row.address }}{% else %}<span class="vr-muted">{{ not_recorded }}</span>{% endif %}</td>
-          <td class="vr-nowrap"><time datetime="{{ row.started_at|date:'c' }}">{{ row.started_at|date:"Y-m-d H:i" }}</time></td>
-          <td class="vr-nowrap"><time datetime="{{ row.last_active_at|date:'c' }}">{{ row.last_active_at|date:"Y-m-d H:i" }}</time></td>
+          <td class="vr-nowrap"><time dir="ltr" datetime="{{ row.started_at|date:'c' }}">{{ row.started_at|date:"Y-m-d H:i" }}</time></td>
+          <td class="vr-nowrap"><time dir="ltr" datetime="{{ row.last_active_at|date:'c' }}">{{ row.last_active_at|date:"Y-m-d H:i" }}</time></td>
           <td class="text-end vr-nowrap"><button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#sign-out-{{ row.id }}">{% translate "Sign out" %}<span class="visually-hidden"> {% blocktranslate with browser=row.browser started=row.started_at|date:"Y-m-d H:i" %}{{ browser }}, signed in {{ started }}{% endblocktranslate %}</span></button></td>
         </tr>
         {% endfor %}

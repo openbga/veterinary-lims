@@ -39,8 +39,8 @@ and the others); times, addresses and the names of browsers and systems stay as 
       <tbody>
         {% for entry in entries %}
         <tr>
-          <th scope="row" class="vr-nowrap"><time datetime="{{ entry.occurred_at|date:'c' }}">{{ entry.occurred_at|date:"Y-m-d H:i" }}</time></th>
-          <td class="vr-wrap">{% if entry.attention %}{% status label=entry.event tone="warning" plain=True %}{% else %}<span class="vr-nowrap">{{ entry.event }}</span>{% endif %}{% if entry.this_session %} {% status label=this_browser tone="info" plain=True %}{% endif %}</td>
+          <th scope="row" class="vr-nowrap"><time dir="ltr" datetime="{{ entry.occurred_at|date:'c' }}">{{ entry.occurred_at|date:"Y-m-d H:i" }}</time></th>
+          <td class="vr-wrap"><span class="d-inline-flex flex-wrap align-items-center column-gap-2">{% if entry.attention %}{% status label=entry.event tone="warning" plain=True %}{% else %}<span class="vr-nowrap">{{ entry.event }}</span>{% endif %}{% if entry.this_session %} {% status label=this_browser tone="info" plain=True %}{% endif %}</span></td>
           <td class="vr-wrap">{{ entry.details }}</td>
           <td class="vr-wrap">{% if entry.browser %}{{ entry.browser }}{% else %}<span class="vr-muted">{{ not_shown }}</span>{% endif %}</td>
           <td class="vr-nowrap">{% if entry.address %}{{ entry.address }}{% elif entry.browser %}<span class="vr-muted">{% translate "Not recorded" %}</span>{% else %}<span class="vr-muted">{{ not_shown }}</span>{% endif %}</td>

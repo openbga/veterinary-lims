@@ -418,7 +418,9 @@ assumes left to right: `app.css` uses logical properties (`margin-inline-start`,
 `inset-inline-end`, `text-align: start`) instead of `left` and `right`. A background position, a
 shadow's offset or an icon that points along the line has no logical form: restate it in the
 right-to-left block at the end of `app.css`. Put a date or time in a translated sentence in a
-`<time>` element: it is isolated, so its digits keep their order after an Arabic word. While a language other than English is active,
+`<time>` element: it is isolated, so its digits keep their order after an Arabic word. Give a
+numeric date with its time (`2026-12-21 05:33`) `dir="ltr"` as well, or right to left shows the
+time first. While a language other than English is active,
 `<main>` and the Help panel's article say their content is English (`{% content_lang %}`) and
 each translated part in them says it is not (`{% frame_lang %}`; a notice's default label through
 `{% status lang=... %}`, a list state's title or body in the frame's words through `{% empty_state title_lang=... body_lang=... %}`, each line marked on its own). A
