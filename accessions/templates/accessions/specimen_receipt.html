@@ -34,12 +34,11 @@ is waiting), crumbs.
     {% fact label="Container problems" %}{{ specimen.problems_shown|join:", "|default:"None" }}{% endfact %}
   </dl>
   {% if form %}
-  <form method="post" action="{% url 'accessions:specimen-receipt' accession.pk %}#{{ card.anchor }}" class="vr-form" data-vr-decision-form novalidate>
-    {% csrf_token %}
+  {% url 'accessions:specimen-receipt' accession.pk as receipt_url %}
+  {% form_page form=form action=receipt_url|add:"#"|add:card.anchor hook="vr-decision-form" no_required_note=True submit_label="Save and next specimen" secondary=card.secondary %}
     <input type="hidden" name="action" value="decide">
     <input type="hidden" name="specimen" value="{{ specimen.pk }}">
     {{ form.shown }}{{ form.expected_revision }}
-    {% form_errors form=form %}
     {% field field=form.decision %}
     <fieldset class="vr-form-section" data-vr-decision-section="deviation">
       <legend>Accepted with a deviation</legend>
@@ -53,8 +52,7 @@ is waiting), crumbs.
       {% field field=form.rejection_reason %}
       {% field field=form.rejection_note %}
     </fieldset>
-    {% form_actions submit_label="Save and next specimen" cancel_url="" secondary=card.secondary %}{% endform_actions %}
-  </form>
+  {% endform_page %}
   {% elif card.can_correct %}
   <p><a class="btn btn-outline-secondary" href="{% url 'accessions:specimen-correct' specimen.pk %}">Correct</a></p>
   {% endif %}
@@ -64,12 +62,11 @@ is waiting), crumbs.
 {% endfor %}
 
 {% panel title="Add a specimen" id="add-specimen" heading_id="add-specimen-heading" class="mb-3" %}
-  <form method="post" action="{% url 'accessions:specimen-receipt' accession.pk %}#add-specimen" class="vr-form" data-vr-decision-form novalidate>
-    {% csrf_token %}
+  {% url 'accessions:specimen-receipt' accession.pk as receipt_url %}
+  {% form_page form=add_form action=receipt_url|add:"#add-specimen" hook="vr-decision-form" submit_label="Record specimen" cancel_url=accession_url secondary=add_secondary %}
+    {% fill actions %}<button class="btn btn-outline-secondary" type="submit" name="then" value="another">Save and add another</button>{% endfill %}
     <input type="hidden" name="action" value="add">
     {{ add_form.shown }}
-    {% form_errors form=add_form %}
-    {% required_note %}
     <fieldset class="vr-form-section">
       <legend>Specimen</legend>
       {% field field=add_form.subject %}
@@ -101,8 +98,7 @@ is waiting), crumbs.
       {% field field=add_form.rejection_reason %}
       {% field field=add_form.rejection_note %}
     </fieldset>
-    {% form_actions submit_label="Record specimen" cancel_url=accession_url secondary=add_secondary %}<button class="btn btn-outline-secondary" type="submit" name="then" value="another">Save and add another</button>{% endform_actions %}
-  </form>
+  {% endform_page %}
 {% endpanel %}
 </div>
 {% endblock %}

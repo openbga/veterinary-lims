@@ -9,7 +9,7 @@ from django.urls import include, path, reverse
 from django.views import defaults
 from helpers import field, sign_in
 from playwright.sync_api import Page, expect
-from test_form_dialog import PORTAL_SURFACES, assert_direct_form_dialog, form_surface_paths
+from test_form_dialog import assert_direct_form_dialog, form_surface_paths, surface_account
 
 from accessions.models import Accession
 from accessions.order_models import OrderedTest
@@ -34,7 +34,7 @@ def workspace(review, demo):
     sign_in(page, "demo_admin", demo.password)
     forms = form_surface_paths(demo)
     for name, address in forms.items():
-        if name not in PORTAL_SURFACES:
+        if surface_account(name) == "admin":
             review.visit(name, path=address)
 
     for kind in LabContact.Kind:
@@ -122,6 +122,9 @@ def workspace(review, demo):
         page.context.clear_cookies()
         sign_in(page, f"demo_{role}", demo.password)
         review.visit("dashboard")
+        for name, address in forms.items():
+            if surface_account(name) == role:
+                review.visit(name, path=address)
     review.visit("results:review-queue")
     review.visit(
         "results:review", OrderedTest.objects.get(status="complete", test__code="HW-AG").pk

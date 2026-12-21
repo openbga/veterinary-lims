@@ -5,6 +5,7 @@ reports.panels.animal_panel supplies the component filter and the page of access
 {% panel title="Accessions and earlier results" heading_id="animal-accessions-heading" count=animal_accessions.paginator.count table=True flush=True class="mb-3" %}
   {% if animal_accessions or history_filter.errors %}
   {% panel_section %}
+    {# form: filter #}
     <form method="get" action="{{ history_clear_url }}" class="d-flex flex-wrap align-items-end gap-2">
       {% if history_return %}<input type="hidden" name="list" value="{{ history_return }}">{% endif %}
       <div class="flex-grow-1">{% field field=history_filter.component %}</div>
