@@ -39,7 +39,7 @@
         },
         {
           "label": "What the email includes",
-          "description": "The laboratory, accession number and a portal link. Messages to the submitter may include the client reference. A shared report notice omits that reference, even when an address serves both organizations. Each address receives at most one notice per version. The link gives no extra access."
+          "description": "The laboratory, accession number and a portal link. Messages to the submitter may include the client reference. A shared report notice omits that reference, even when an address serves both organizations. Each address receives at most one notice per version. The link gives no extra access. It is written in the language you chose under Language, as it stands when the email is sent; a Results and reports contact receives it in English."
         },
         {
           "label": "Email is off",

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:57-0500\n"
+"POT-Creation-Date: 2026-12-20 20:22-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,103 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "验证器或恢复码"
+
+msgid "your password was marked as compromised"
+msgstr "您的密码已被标记为泄露"
+
+msgid "an authenticator app was removed from your account"
+msgstr "您的账户已移除一个验证器应用"
+
+msgid "your recovery codes were removed from your account"
+msgstr "您的账户已移除恢复码"
+
+msgid "a sign-in factor was removed from your account"
+msgstr "您的账户已移除一个登录因素"
+
+msgid "an authenticator app was added to your account"
+msgstr "您的账户已添加一个验证器应用"
+
+msgid "new recovery codes were issued for your account"
+msgstr "已为您的账户签发新的恢复码"
+
+msgid "your laboratory's administrator"
+msgstr "您所在实验室的管理员"
+
+#, python-format
+msgid "An administrator removed the authenticator app and its recovery codes from your account %(username)s on %(when)s."
+msgstr "管理员已于 %(when)s 从您的账户 %(username)s 移除验证器应用及其恢复码。"
+
+#, python-format
+msgid "The authenticator app and its recovery codes were removed from your account %(username)s on %(when)s."
+msgstr "验证器应用及其恢复码已于 %(when)s 从您的账户 %(username)s 移除。"
+
+#, python-format
+msgid "An administrator removed the authenticator app from your account %(username)s on %(when)s."
+msgstr "管理员已于 %(when)s 从您的账户 %(username)s 移除验证器应用。"
+
+#, python-format
+msgid "The authenticator app was removed from your account %(username)s on %(when)s."
+msgstr "验证器应用已于 %(when)s 从您的账户 %(username)s 移除。"
+
+#, python-format
+msgid "An administrator removed the recovery codes from your account %(username)s on %(when)s."
+msgstr "管理员已于 %(when)s 从您的账户 %(username)s 移除恢复码。"
+
+#, python-format
+msgid "The recovery codes were removed from your account %(username)s on %(when)s."
+msgstr "恢复码已于 %(when)s 从您的账户 %(username)s 移除。"
+
+#, python-format
+msgid "An administrator removed a sign-in factor from your account %(username)s on %(when)s."
+msgstr "管理员已于 %(when)s 从您的账户 %(username)s 移除一个登录因素。"
+
+#, python-format
+msgid "A sign-in factor was removed from your account %(username)s on %(when)s."
+msgstr "一个登录因素已于 %(when)s 从您的账户 %(username)s 移除。"
+
+#, python-format
+msgid "the laboratory's security contact, %(name)s (%(reach)s)"
+msgstr "实验室的安全联系人 %(name)s（%(reach)s）"
+
+#, python-format
+msgid "the laboratory's security contact, %(name)s"
+msgstr "实验室的安全联系人 %(name)s"
+
+#, python-format
+msgid "An administrator marked the password of your account %(username)s as compromised on %(when)s, and signed out every session of the account."
+msgstr "管理员已于 %(when)s 将您的账户 %(username)s 的密码标记为泄露，并退出了该账户的所有会话。"
+
+msgid "A new password has been chosen for the account since."
+msgstr "此后已为该账户设置了新密码。"
+
+msgid "Sign in with your password and your second sign-in factor: you will be asked to choose a new password before anything else."
+msgstr "请使用您的密码和第二登录因素登录：系统会要求您先设置新密码，然后才能进行其他操作。"
+
+#, python-format
+msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page, or choose %(code)s and then a new password."
+msgstr "您的密码已无法用于登录。请在登录页面使用 %(forgot)s 设置新密码，或选择 %(code)s 后再设置新密码。"
+
+#, python-format
+msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page."
+msgstr "您的密码已无法用于登录。请在登录页面使用 %(forgot)s 设置新密码。"
+
+#, python-format
+msgid "An authenticator app was added to your account %(username)s on %(when)s."
+msgstr "已于 %(when)s 为您的账户 %(username)s 添加验证器应用。"
+
+msgid "New recovery codes were issued with it."
+msgstr "同时签发了新的恢复码。"
+
+#, python-format
+msgid "New recovery codes were issued for your account %(username)s on %(when)s. Any earlier recovery codes no longer work."
+msgstr "已于 %(when)s 为您的账户 %(username)s 签发新的恢复码。之前的恢复码均已失效。"
+
+#, python-format
+msgid "If you did not make or expect this change, contact %(contact)s straight away."
+msgstr "如果这项更改不是您做出的，或您并未预期，请立即联系%(contact)s。"
+
+msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
+msgstr "此通知涉及您账户的登录方式，因此无论您对其他电子邮件通知作何选择，都会发送。"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "标识符至少需要包含一个字母或数字。"
@@ -516,6 +613,29 @@ msgstr "已为此账户开启报告电子邮件。"
 
 msgid "Report emails turned off for this account."
 msgstr "已为此账户关闭报告电子邮件。"
+
+msgctxt "email notice"
+msgid "Report amended"
+msgstr "报告已修订"
+
+#, python-format
+msgid "%(laboratory)s has amended a report for accession %(number)s."
+msgstr "%(laboratory)s 已修订样本登记 %(number)s 的一份报告。"
+
+msgctxt "email notice"
+msgid "Report ready"
+msgstr "报告已就绪"
+
+#, python-format
+msgid "%(laboratory)s has released a report for accession %(number)s."
+msgstr "%(laboratory)s 已发布样本登记 %(number)s 的一份报告。"
+
+#, python-format
+msgid "Your reference: %(reference)s"
+msgstr "您的参考号：%(reference)s"
+
+msgid "Sign in to the client portal to read the report."
+msgstr "请登录客户门户阅读报告。"
 
 msgctxt "accession status"
 msgid "Received"

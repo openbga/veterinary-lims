@@ -27,7 +27,9 @@ or has no email address. Otherwise it is worded from the allow-list below: what 
 administrator, when one made it; a change made while signed in to the account is not said to be
 the person's own), the account's username, when (in UTC), and whom to contact if it was not the
 person: the laboratory's security contact as its profile records it at sending
-(core.models.LabContact), or "your laboratory's administrator" when none is recorded. Never a
+(core.models.LabContact), or "your laboratory's administrator" when none is recorded. It is in
+the language the account has chosen (core.language), read at the attempt; the sign-in page's
+labels it quotes stay in English, like that page. Never a
 code, secret, network address, browser or record content, and no link but the site's address.
 These notices are sent wherever the deployment sends email, whatever the person chose for other
 email notices: they are how the person learns of a change they did not make.
@@ -42,7 +44,9 @@ repudiates the event).
 
 from datetime import UTC, datetime
 
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_noop
 
 TOPIC = "accounts.security"  # jobs.registry.NOTICE_TOPICS
 REFERENCE = "Account"  # Notice.reference: shown in place of a record number, never identifying
@@ -58,15 +62,56 @@ BY = frozenset({"administrator", "self"})
 TOTP = "totp"
 RECOVERY_CODES = "recovery_codes"
 
+# Each is translated when the notice is worded, in the account's language (core.language).
 SUBJECTS = {
-    COMPROMISED: "your password was marked as compromised",
-    (REMOVED, TOTP): "an authenticator app was removed from your account",
-    (REMOVED, RECOVERY_CODES): "your recovery codes were removed from your account",
-    (REMOVED, None): "a sign-in factor was removed from your account",
-    ADDED: "an authenticator app was added to your account",
-    CODES_REPLACED: "new recovery codes were issued for your account",
+    COMPROMISED: gettext_noop("your password was marked as compromised"),
+    (REMOVED, TOTP): gettext_noop("an authenticator app was removed from your account"),
+    (REMOVED, RECOVERY_CODES): gettext_noop("your recovery codes were removed from your account"),
+    (REMOVED, None): gettext_noop("a sign-in factor was removed from your account"),
+    ADDED: gettext_noop("an authenticator app was added to your account"),
+    CODES_REPLACED: gettext_noop("new recovery codes were issued for your account"),
 }
-FALLBACK_CONTACT = "your laboratory's administrator"
+FALLBACK_CONTACT = gettext_noop("your laboratory's administrator")
+# The line of a removal, by what was removed: (made by an administrator, said of the account).
+# The second is said of the account, not of the person: they may not be the one who did it.
+REMOVED_LINES = {
+    "both": (
+        gettext_noop(
+            "An administrator removed the authenticator app and its recovery codes from your "
+            "account %(username)s on %(when)s."
+        ),
+        gettext_noop(
+            "The authenticator app and its recovery codes were removed from your account "
+            "%(username)s on %(when)s."
+        ),
+    ),
+    TOTP: (
+        gettext_noop(
+            "An administrator removed the authenticator app from your account %(username)s on "
+            "%(when)s."
+        ),
+        gettext_noop(
+            "The authenticator app was removed from your account %(username)s on %(when)s."
+        ),
+    ),
+    RECOVERY_CODES: (
+        gettext_noop(
+            "An administrator removed the recovery codes from your account %(username)s on "
+            "%(when)s."
+        ),
+        gettext_noop("The recovery codes were removed from your account %(username)s on %(when)s."),
+    ),
+    None: (
+        gettext_noop(
+            "An administrator removed a sign-in factor from your account %(username)s on %(when)s."
+        ),
+        gettext_noop("A sign-in factor was removed from your account %(username)s on %(when)s."),
+    ),
+}
+# Labels of the sign-in page, which is in English for everyone (core.language): quoted as it
+# shows them, whatever language the notice is in.
+FORGOT_LABEL = '"Forgot your password?"'
+CODE_LABEL = '"Email me a sign-in code"'
 
 
 # Recording (in the change's transaction) -----------------------------------------------------
@@ -112,15 +157,21 @@ def _when(notice):
 
 
 def security_contact():
-    """Whom to contact about a change the person did not make: the laboratory's security contact,
-    with its email address and phone number when recorded, or FALLBACK_CONTACT."""
+    """Whom to contact about a change the person did not make, in the active language: the
+    laboratory's security contact, with its email address and phone number when recorded, or
+    FALLBACK_CONTACT."""
     from core.models import LabContact
 
     contact = LabContact.objects.filter(kind=LabContact.Kind.SECURITY).first()
     if contact is None or not contact.is_recorded:
-        return FALLBACK_CONTACT
+        return _(FALLBACK_CONTACT)
     reach = ", ".join(value for value in (contact.email, contact.phone) if value)
-    return f"the laboratory's security contact, {contact.name}" + (f" ({reach})" if reach else "")
+    if reach:
+        return _("the laboratory's security contact, %(name)s (%(reach)s)") % {
+            "name": contact.name,
+            "reach": reach,
+        }
+    return _("the laboratory's security contact, %(name)s") % {"name": contact.name}
 
 
 def _compromised_lines(account, notice, username, when):
@@ -131,43 +182,56 @@ def _compromised_lines(account, notice, username, when):
     from .compromised import open_mark
 
     lines = [
-        f"An administrator marked the password of your account {username} as compromised on "
-        f"{when}, and signed out every session of the account."
+        _(
+            "An administrator marked the password of your account %(username)s as compromised on "
+            "%(when)s, and signed out every session of the account."
+        )
+        % {"username": username, "when": when}
     ]
     mark = open_mark(account.pk)
     if mark is None or mark.pk != notice.data.get("mark"):
-        lines.append("A new password has been chosen for the account since.")
+        lines.append(_("A new password has been chosen for the account since."))
     elif has_second_factor(account):
         lines.append(
-            "Sign in with your password and your second sign-in factor: you will be asked to "
-            "choose a new password before anything else."
+            _(
+                "Sign in with your password and your second sign-in factor: you will be asked to "
+                "choose a new password before anything else."
+            )
+        )
+    elif account_settings.LOGIN_BY_CODE_ENABLED:
+        lines.append(
+            # Translators: %(forgot)s and %(code)s are the English labels of the sign-in page,
+            # with their quotes.
+            _(
+                "Your password no longer signs you in. Choose a new one with %(forgot)s on the "
+                "sign-in page, or choose %(code)s and then a new password."
+            )
+            % {"forgot": FORGOT_LABEL, "code": CODE_LABEL}
         )
     else:
-        by_code = (
-            ', or choose "Email me a sign-in code" and then a new password'
-            if account_settings.LOGIN_BY_CODE_ENABLED
-            else ""
-        )
         lines.append(
-            "Your password no longer signs you in. Choose a new one with "
-            f'"Forgot your password?" on the sign-in page{by_code}.'
+            # Translators: %(forgot)s is the English label of the sign-in page, with its quotes.
+            _(
+                "Your password no longer signs you in. Choose a new one with %(forgot)s on the "
+                "sign-in page."
+            )
+            % {"forgot": FORGOT_LABEL}
         )
     return lines
 
 
 def _removed_line(types, by, username, when):
     if TOTP in types and RECOVERY_CODES in types:
-        what, verb = "the authenticator app and its recovery codes", "were"
+        what = "both"
     elif TOTP in types:
-        what, verb = "the authenticator app", "was"
+        what = TOTP
     elif RECOVERY_CODES in types:
-        what, verb = "the recovery codes", "were"
+        what = RECOVERY_CODES
     else:
-        what, verb = "a sign-in factor", "was"
-    if by == "administrator":
-        return f"An administrator removed {what} from your account {username} on {when}."
-    # Said of the account, not of the person: they may not be the one who did it.
-    return f"{what[0].upper()}{what[1:]} {verb} removed from your account {username} on {when}."
+        what = None
+    by_administrator, of_the_account = REMOVED_LINES[what]
+    line = by_administrator if by == "administrator" else of_the_account
+    return _(line) % {"username": username, "when": when}
 
 
 def _subject_key(event, types):
@@ -178,7 +242,7 @@ def _subject_key(event, types):
 
 def word(account, notice, events):
     """(subject, body) of the notice for `account`, worded for the most significant of `events`
-    (PRECEDENCE) from the allow-list."""
+    (PRECEDENCE) from the allow-list, in the active language."""
     from jobs.outbox import base_url, lab_name
 
     event = next(e for e in PRECEDENCE if e in events)
@@ -192,22 +256,30 @@ def word(account, notice, events):
     elif event == REMOVED:
         lines = [_removed_line(types, by, username, when)]
     elif event == ADDED:
-        lines = [f"An authenticator app was added to your account {username} on {when}."]
+        lines = [
+            _("An authenticator app was added to your account %(username)s on %(when)s.")
+            % {"username": username, "when": when}
+        ]
         if CODES_REPLACED in events:
-            lines.append("New recovery codes were issued with it.")
+            lines.append(_("New recovery codes were issued with it."))
     else:
         lines = [
-            f"New recovery codes were issued for your account {username} on {when}. Any earlier "
-            "recovery codes no longer work."
+            _(
+                "New recovery codes were issued for your account %(username)s on %(when)s. Any "
+                "earlier recovery codes no longer work."
+            )
+            % {"username": username, "when": when}
         ]
     lines.append(
-        f"If you did not make or expect this change, contact {security_contact()} straight away."
+        _("If you did not make or expect this change, contact %(contact)s straight away.")
+        % {"contact": security_contact()}
     )
-    subject = f"{laboratory}: {SUBJECTS[_subject_key(event, types)]}"
-    footer = (
-        f"{laboratory}\n{base_url()}\n\nThis notice is about how your account signs in, so it is "
-        "sent whatever you chose for other email notices."
+    subject = f"{laboratory}: {_(SUBJECTS[_subject_key(event, types)])}"
+    why = _(
+        "This notice is about how your account signs in, so it is sent whatever you chose for "
+        "other email notices."
     )
+    footer = f"{laboratory}\n{base_url()}\n\n{why}"
     return subject, "\n\n".join([*lines, footer]) + "\n"
 
 
@@ -215,6 +287,7 @@ def prepare_security_notice(notice):
     """`notice` (topic accounts.security) worded for sending, or None when it no longer applies:
     the account no longer exists, is inactive or has no email address. The account's row is held
     shared until the notice is sent (jobs.outbox)."""
+    from core import language
     from jobs.locks import share_lock
     from jobs.outbox import Prepared
 
@@ -228,5 +301,7 @@ def prepare_security_notice(notice):
     account = User.objects.filter(pk=notice.recipient_id).first()
     if account is None or not account.is_active or not account.email:
         return None
-    subject, body = word(account, notice, events)
-    return Prepared(to=account.email, subject=subject, body=body, event=events[0])
+    code = language.of_account(account)
+    with translation.override(code):
+        subject, body = word(account, notice, events)
+    return Prepared(to=account.email, subject=subject, body=body, event=events[0], language=code)

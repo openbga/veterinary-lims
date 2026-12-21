@@ -336,10 +336,12 @@ menu. The application stays in English until they do.
 | --- | --- |
 | Ten languages | English, Simplified Chinese, Hindi, Spanish, Standard Arabic, French, Bengali, Portuguese, Indonesian and Urdu, each named in its own language. The choice is kept with the person's account, so it follows them to any workstation and never to the next person on a shared one. |
 | What is translated | The top bar, the navigation menu, the account and theme menus, the Help panel's controls, the shared parts of forms and notices, and the Language page, with the standard messages of the frameworks underneath (a required field, the password and email pages, the admin console). The shared parts of lists: search and filters, their chips, empty states, the row count, pages and the Columns dialog. The line at the foot of a record page that says when and by whom it was viewed. In the client portal, the home page with its work, request and invoice panels, Requests with each request's page and New request, Reports with each submission's page, Invoices and Preferences. The rest of each page, page help, laboratory announcements and records stay as they are. |
+| Email notices | The email that a report is ready or amended, and the notices about changes to how an account signs in, are worded in the language of the account they go to, as it stands when the email is sent. A Results and reports contact, who has no account, and an account that has not chosen get English. The laboratory's name, accession numbers, references, usernames, times and links stay as recorded, and the sign-in page's labels a notice quotes stay in English like that page. |
 | Right to left | In Arabic and Urdu the page mirrors: the navigation menu moves to the right and arrows point the other way. |
 
 This feature leaves out the browser's language, a laboratory-wide default, page help, other
-pages' content, reports and notices, and the requisition a portal request prints.
+pages' content, reports, the requisition a portal request prints, and the emails django-allauth
+sends (password reset and sign-in codes), which follow the language of the page that asked for them.
 
 ## Next
 
@@ -382,9 +384,10 @@ No features are currently listed under Next. See [Later](#later) for longer-term
 - **Delivers:** the staff interface, client portal, reports and notifications in the ten most widely
   spoken languages by total speakers: English, Mandarin Chinese, Hindi, Spanish, Standard Arabic,
   French, Bengali, Portuguese, Indonesian and Urdu, with right-to-left layout for Arabic and Urdu.
-  The choice of language, the right-to-left layout, the translated frame and the client portal's
-  home, Requests, Reports, Invoices and Preferences pages are [built](#language-choice-and-right-to-left-layout);
-  other page content, page help, reports and notices are in English today.
+  The choice of language, the right-to-left layout, the translated frame, the client portal's
+  home, Requests, Reports, Invoices and Preferences pages and the email notices are
+  [built](#language-choice-and-right-to-left-layout); other page content, page help and reports
+  are in English today.
 - **Basis:** Ethnologue 200, 2026 edition.
 - **Depends on:** Language choice and right-to-left layout.
 

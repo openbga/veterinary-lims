@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:57-0500\n"
+"POT-Creation-Date: 2026-12-20 20:22-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,103 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "Kode autentikator atau kode pemulihan"
+
+msgid "your password was marked as compromised"
+msgstr "kata sandi Anda ditandai sebagai bocor"
+
+msgid "an authenticator app was removed from your account"
+msgstr "aplikasi autentikator dihapus dari akun Anda"
+
+msgid "your recovery codes were removed from your account"
+msgstr "kode pemulihan Anda dihapus dari akun Anda"
+
+msgid "a sign-in factor was removed from your account"
+msgstr "faktor masuk dihapus dari akun Anda"
+
+msgid "an authenticator app was added to your account"
+msgstr "aplikasi autentikator ditambahkan ke akun Anda"
+
+msgid "new recovery codes were issued for your account"
+msgstr "kode pemulihan baru diterbitkan untuk akun Anda"
+
+msgid "your laboratory's administrator"
+msgstr "administrator laboratorium Anda"
+
+#, python-format
+msgid "An administrator removed the authenticator app and its recovery codes from your account %(username)s on %(when)s."
+msgstr "Seorang administrator menghapus aplikasi autentikator beserta kode pemulihannya dari akun Anda %(username)s pada %(when)s."
+
+#, python-format
+msgid "The authenticator app and its recovery codes were removed from your account %(username)s on %(when)s."
+msgstr "Aplikasi autentikator beserta kode pemulihannya dihapus dari akun Anda %(username)s pada %(when)s."
+
+#, python-format
+msgid "An administrator removed the authenticator app from your account %(username)s on %(when)s."
+msgstr "Seorang administrator menghapus aplikasi autentikator dari akun Anda %(username)s pada %(when)s."
+
+#, python-format
+msgid "The authenticator app was removed from your account %(username)s on %(when)s."
+msgstr "Aplikasi autentikator dihapus dari akun Anda %(username)s pada %(when)s."
+
+#, python-format
+msgid "An administrator removed the recovery codes from your account %(username)s on %(when)s."
+msgstr "Seorang administrator menghapus kode pemulihan dari akun Anda %(username)s pada %(when)s."
+
+#, python-format
+msgid "The recovery codes were removed from your account %(username)s on %(when)s."
+msgstr "Kode pemulihan dihapus dari akun Anda %(username)s pada %(when)s."
+
+#, python-format
+msgid "An administrator removed a sign-in factor from your account %(username)s on %(when)s."
+msgstr "Seorang administrator menghapus faktor masuk dari akun Anda %(username)s pada %(when)s."
+
+#, python-format
+msgid "A sign-in factor was removed from your account %(username)s on %(when)s."
+msgstr "Faktor masuk dihapus dari akun Anda %(username)s pada %(when)s."
+
+#, python-format
+msgid "the laboratory's security contact, %(name)s (%(reach)s)"
+msgstr "kontak keamanan laboratorium, %(name)s (%(reach)s)"
+
+#, python-format
+msgid "the laboratory's security contact, %(name)s"
+msgstr "kontak keamanan laboratorium, %(name)s"
+
+#, python-format
+msgid "An administrator marked the password of your account %(username)s as compromised on %(when)s, and signed out every session of the account."
+msgstr "Seorang administrator menandai kata sandi akun Anda %(username)s sebagai bocor pada %(when)s, dan mengakhiri semua sesi akun tersebut."
+
+msgid "A new password has been chosen for the account since."
+msgstr "Sejak itu, kata sandi baru telah dipilih untuk akun ini."
+
+msgid "Sign in with your password and your second sign-in factor: you will be asked to choose a new password before anything else."
+msgstr "Masuk dengan kata sandi dan faktor masuk kedua Anda: Anda akan diminta memilih kata sandi baru sebelum melakukan hal lain."
+
+#, python-format
+msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page, or choose %(code)s and then a new password."
+msgstr "Kata sandi Anda tidak lagi dapat digunakan untuk masuk. Pilih kata sandi baru dengan %(forgot)s di halaman masuk, atau pilih %(code)s lalu kata sandi baru."
+
+#, python-format
+msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page."
+msgstr "Kata sandi Anda tidak lagi dapat digunakan untuk masuk. Pilih kata sandi baru dengan %(forgot)s di halaman masuk."
+
+#, python-format
+msgid "An authenticator app was added to your account %(username)s on %(when)s."
+msgstr "Aplikasi autentikator ditambahkan ke akun Anda %(username)s pada %(when)s."
+
+msgid "New recovery codes were issued with it."
+msgstr "Kode pemulihan baru diterbitkan bersamanya."
+
+#, python-format
+msgid "New recovery codes were issued for your account %(username)s on %(when)s. Any earlier recovery codes no longer work."
+msgstr "Kode pemulihan baru diterbitkan untuk akun Anda %(username)s pada %(when)s. Kode pemulihan sebelumnya tidak berlaku lagi."
+
+#, python-format
+msgid "If you did not make or expect this change, contact %(contact)s straight away."
+msgstr "Jika Anda tidak melakukan atau tidak mengharapkan perubahan ini, segera hubungi %(contact)s."
+
+msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
+msgstr "Pemberitahuan ini menyangkut cara akun Anda masuk, sehingga tetap dikirim apa pun pilihan Anda untuk pemberitahuan email lainnya."
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "Pengenal memerlukan setidaknya satu huruf atau angka."
@@ -516,6 +613,29 @@ msgstr "Email laporan diaktifkan untuk akun ini."
 
 msgid "Report emails turned off for this account."
 msgstr "Email laporan dinonaktifkan untuk akun ini."
+
+msgctxt "email notice"
+msgid "Report amended"
+msgstr "Laporan diubah"
+
+#, python-format
+msgid "%(laboratory)s has amended a report for accession %(number)s."
+msgstr "%(laboratory)s telah mengubah laporan untuk aksesi %(number)s."
+
+msgctxt "email notice"
+msgid "Report ready"
+msgstr "Laporan siap"
+
+#, python-format
+msgid "%(laboratory)s has released a report for accession %(number)s."
+msgstr "%(laboratory)s telah merilis laporan untuk aksesi %(number)s."
+
+#, python-format
+msgid "Your reference: %(reference)s"
+msgstr "Referensi Anda: %(reference)s"
+
+msgid "Sign in to the client portal to read the report."
+msgstr "Masuk ke portal klien untuk membaca laporan."
 
 msgctxt "accession status"
 msgid "Received"
