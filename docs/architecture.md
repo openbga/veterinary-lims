@@ -424,12 +424,15 @@ flipped there. Numbers and dates keep English's formats in every language (`conf
 reads the same; only month and weekday names follow the language. Records, identifiers, reports and
 the audit trail are never translated. A page whose own text is translated (the client portal's home,
 Requests with a request's page and New request, Reports, a submission's page, Invoices and
-Preferences) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
+Preferences; for every account, Where you are signed in and Sign-in history) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English
 (`core/templatetags/interface_language.py`). A choice label the model keeps in English for staff
 pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`,
 `reports.portal.STATUS_NAMES`, `billing.portal_views.KIND_NAMES`, `submissions.selectors.STATUS_NAMES`,
-`submissions.forms.SCHEME_NAMES`). Email notices are worded away from any request: the outbox
+`submissions.forms.SCHEME_NAMES`, and a sign-in entry's event and details in
+`accounts.signin_history.KIND_NAMES`, `FACTOR_NAMES` and `ENDING_NAMES`). A confirmation dialog on a
+translated page passes `translated=True` to `{% confirm_dialog %}`, which then says it is in the
+person's language and translates its Cancel and Close; otherwise it says it is English. Email notices are worded away from any request: the outbox
 (`jobs.outbox`) calls each topic's handler under English, and the handler words its notice under
 `core.language.of_account(account)`, the receiving account's language read at that attempt, and
 passes it on as the email's `Content-Language` (`reports.notices.prepare`,
@@ -439,7 +442,8 @@ contact without an account, and a shared demonstration account, get English. Whe
 staff page and a portal page, the portal page
 has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
 a receipt's form under English, and a message a service raises for both is marked with
-`gettext_noop` and translated only where the portal shows it (`submissions.views.portal_errors`). The shared list parts (toolbar,
+`gettext_noop` and translated only where the portal shows it (`submissions.views.portal_errors`);
+`accounts.session_list` raises its refusals the same way, and `accounts.session_views` words them. The shared list parts (toolbar,
 chips, states, footer, pager and the Columns dialog) are the frame's, so they follow the language on
 every list, and so is a record page's foot ("Viewed … by …", `includes/record_foot.html`); a list's noun is translated where `LIST_NOUNS` in `core/templatetags/ui.py` has it and is
 otherwise the page's own word, marked English.

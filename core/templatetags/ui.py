@@ -397,7 +397,7 @@ COMPONENTS = {
     "confirm_dialog": Component(
         I + "confirm_dialog.html",
         ("id", "label", "object", "title", "body", "action", "hidden_name", "hidden_value",
-         "confirm_hook", "cancel_hook", "cancel_label"),
+         "confirm_hook", "cancel_hook", "cancel_label", "translated"),
     ),
     "empty_state": Component(
         I + "empty_state.html",

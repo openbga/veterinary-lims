@@ -1592,6 +1592,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Low impact
 
+- **Added:** Where you are signed in and Sign-in history in each person's language (2026-12-21, Accounts)
+
+  **Where you are signed in** and **Sign-in history** in the account menu now follow the language
+  each person chose under **Language**, for staff and client portal accounts alike. That covers their
+  headings, columns, notices, the sign-out confirmations and messages, each history entry's event and
+  details, and the browser's description. Browser and system names, addresses and times stay as
+  reported.
+
 - **Changed:** Signatures name every role the signer holds (2026-12-16)
 
   A signature by an administrator who also holds another role, such as Pathologist or Client services, now records both roles, for example Administrator, Pathologist. Signatures made earlier keep the roles they recorded.
