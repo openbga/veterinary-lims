@@ -3,7 +3,8 @@
 At release, read the two audiences in bulk. Group their routes by address and remember the
 original ids and a keyed address digest, never the address itself. At each attempt at least one
 of those same routes must still qualify at that address. An account's preference governs only
-its own route, even when it and a contact share an address.
+its own route, even when it and a contact share an address. The email is worded in the language
+that account has chosen (core.language), read at the attempt; a contact's route is in English.
 """
 
 import json
@@ -15,13 +16,17 @@ from django.core.validators import URLValidator, validate_email
 from django.db import IntegrityError
 from django.db.models import BigIntegerField, Q, Value
 from django.urls import reverse
+from django.utils import translation
 from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 
 from accessions.models import Accession
 from accounts.acting import try_hold_access
 from accounts.models import User
 from accounts.single_sign_on_settings import secure_url
 from clients.models import ClientContact, ClientSite, PortalAccess, Responsibility
+from core import language
 from core.seeding import demonstration
 from jobs import outbox
 from jobs.locks import AccessBusy, share_lock
@@ -200,7 +205,8 @@ def _address(notice, version, accession):
             ):
                 # One address can serve a submitter and an outside recipient. Keep the
                 # original, more limited message even if only the submitter still qualifies.
-                return address, any(delivery is not None for _, delivery in accounts)
+                shared = any(delivery is not None for _, delivery in accounts)
+                return address, shared, person if isinstance(person, User) else None
     return None
 
 
@@ -225,7 +231,7 @@ def prepare(notice):
     route = _address(notice, version, accession)
     if not route:
         return None
-    address, shared = route
+    address, shared, account = route
     base = outbox.base_url()
     if "?" in base or not secure_url(base, loopback=settings.DEBUG):
         raise InvalidPortalURL
@@ -234,17 +240,28 @@ def prepare(notice):
     except ValidationError:
         raise InvalidPortalURL from None
     content = json.loads(version.content)
-    laboratory = content["laboratory"]["name"]
-    details = content["accession"]
-    action = "amended" if version.amendment_id else "released"
-    lines = [f"{laboratory} has {action} a report for accession {details['number']}."]
-    if not shared and (reference := details["client_reference"]):
-        lines.append(f"Your reference: {reference}")
+    names = {
+        "laboratory": content["laboratory"]["name"],
+        "number": content["accession"]["number"],
+    }
     link = base + reverse("portal_reports:accession", kwargs={"pk": accession.pk})
-    lines.extend(["", "Sign in to the client portal to read the report.", link])
+    # In the language of the account the address was found through, which the portal page the
+    # link opens is also in; a contact has no account and gets English.
+    code = language.of_account(account)
+    with translation.override(code):
+        if version.amendment_id:
+            subject = pgettext("email notice", "Report amended")
+            lines = [_("%(laboratory)s has amended a report for accession %(number)s.") % names]
+        else:
+            subject = pgettext("email notice", "Report ready")
+            lines = [_("%(laboratory)s has released a report for accession %(number)s.") % names]
+        if not shared and (reference := content["accession"]["client_reference"]):
+            lines.append(_("Your reference: %(reference)s") % {"reference": reference})
+        lines.extend(["", _("Sign in to the client portal to read the report."), link])
     return outbox.Prepared(
         to=address,
-        subject="Report amended" if version.amendment_id else "Report ready",
+        subject=subject,
         body="\n".join(lines) + "\n",
         event=READY,
+        language=code,
     )

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:57-0500\n"
+"POT-Creation-Date: 2026-12-20 20:42-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,106 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "Código del autenticador o de recuperación"
+
+msgid "your password was marked as compromised"
+msgstr "su contraseña se marcó como comprometida"
+
+msgid "an authenticator app was removed from your account"
+msgstr "se quitó una aplicación de autenticación de su cuenta"
+
+msgid "your recovery codes were removed from your account"
+msgstr "se quitaron sus códigos de recuperación de su cuenta"
+
+msgid "a sign-in factor was removed from your account"
+msgstr "se quitó un factor de inicio de sesión de su cuenta"
+
+msgid "an authenticator app was added to your account"
+msgstr "se añadió una aplicación de autenticación a su cuenta"
+
+msgid "new recovery codes were issued for your account"
+msgstr "se emitieron nuevos códigos de recuperación para su cuenta"
+
+msgid "your laboratory's administrator"
+msgstr "el administrador de su laboratorio"
+
+#, python-format
+msgid "An administrator removed the authenticator app and its recovery codes from your account %(username)s on %(when)s."
+msgstr "Un administrador quitó la aplicación de autenticación y sus códigos de recuperación de su cuenta %(username)s el %(when)s."
+
+#, python-format
+msgid "The authenticator app and its recovery codes were removed from your account %(username)s on %(when)s."
+msgstr "La aplicación de autenticación y sus códigos de recuperación se quitaron de su cuenta %(username)s el %(when)s."
+
+#, python-format
+msgid "An administrator removed the authenticator app from your account %(username)s on %(when)s."
+msgstr "Un administrador quitó la aplicación de autenticación de su cuenta %(username)s el %(when)s."
+
+#, python-format
+msgid "The authenticator app was removed from your account %(username)s on %(when)s."
+msgstr "La aplicación de autenticación se quitó de su cuenta %(username)s el %(when)s."
+
+#, python-format
+msgid "An administrator removed the recovery codes from your account %(username)s on %(when)s."
+msgstr "Un administrador quitó los códigos de recuperación de su cuenta %(username)s el %(when)s."
+
+#, python-format
+msgid "The recovery codes were removed from your account %(username)s on %(when)s."
+msgstr "Los códigos de recuperación se quitaron de su cuenta %(username)s el %(when)s."
+
+#, python-format
+msgid "An administrator removed a sign-in factor from your account %(username)s on %(when)s."
+msgstr "Un administrador quitó un factor de inicio de sesión de su cuenta %(username)s el %(when)s."
+
+#, python-format
+msgid "A sign-in factor was removed from your account %(username)s on %(when)s."
+msgstr "Se quitó un factor de inicio de sesión de su cuenta %(username)s el %(when)s."
+
+#, python-format
+msgid "the laboratory's security contact, %(name)s (%(reach)s)"
+msgstr "el contacto de seguridad del laboratorio, %(name)s (%(reach)s)"
+
+#, python-format
+msgid "the laboratory's security contact, %(name)s"
+msgstr "el contacto de seguridad del laboratorio, %(name)s"
+
+#, python-format
+msgid "An administrator marked the password of your account %(username)s as compromised on %(when)s, and signed out every session of the account."
+msgstr "Un administrador marcó la contraseña de su cuenta %(username)s como comprometida el %(when)s y cerró todas las sesiones de la cuenta."
+
+msgid "A new password has been chosen for the account since."
+msgstr "Desde entonces se ha elegido una nueva contraseña para la cuenta."
+
+msgid "Sign in with your password and your second sign-in factor: you will be asked to choose a new password before anything else."
+msgstr "Inicie sesión con su contraseña y su segundo factor de inicio de sesión: se le pedirá que elija una nueva contraseña antes de cualquier otra cosa."
+
+#. Translators: %(forgot)s and %(code)s are the English labels of the sign-in page,
+#. with their quotes.
+#, python-format
+msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page, or choose %(code)s and then a new password."
+msgstr "Su contraseña ya no le permite iniciar sesión. Elija una nueva con %(forgot)s en la página de inicio de sesión, o elija %(code)s y luego una nueva contraseña."
+
+#. Translators: %(forgot)s is the English label of the sign-in page, with its quotes.
+#, python-format
+msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page."
+msgstr "Su contraseña ya no le permite iniciar sesión. Elija una nueva con %(forgot)s en la página de inicio de sesión."
+
+#, python-format
+msgid "An authenticator app was added to your account %(username)s on %(when)s."
+msgstr "Se añadió una aplicación de autenticación a su cuenta %(username)s el %(when)s."
+
+msgid "New recovery codes were issued with it."
+msgstr "Con ella se emitieron nuevos códigos de recuperación."
+
+#, python-format
+msgid "New recovery codes were issued for your account %(username)s on %(when)s. Any earlier recovery codes no longer work."
+msgstr "Se emitieron nuevos códigos de recuperación para su cuenta %(username)s el %(when)s. Los códigos de recuperación anteriores ya no funcionan."
+
+#, python-format
+msgid "If you did not make or expect this change, contact %(contact)s straight away."
+msgstr "Si usted no hizo ni esperaba este cambio, comuníquese de inmediato con %(contact)s."
+
+msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
+msgstr "Este aviso trata de cómo inicia sesión su cuenta, por lo que se envía sea cual sea su elección para los demás avisos por correo."
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "Un identificador debe contener al menos una letra o un dígito."
@@ -518,6 +618,29 @@ msgstr "Correos de informes activados para esta cuenta."
 
 msgid "Report emails turned off for this account."
 msgstr "Correos de informes desactivados para esta cuenta."
+
+msgctxt "email notice"
+msgid "Report amended"
+msgstr "Informe corregido"
+
+#, python-format
+msgid "%(laboratory)s has amended a report for accession %(number)s."
+msgstr "%(laboratory)s ha corregido un informe del ingreso %(number)s."
+
+msgctxt "email notice"
+msgid "Report ready"
+msgstr "Informe listo"
+
+#, python-format
+msgid "%(laboratory)s has released a report for accession %(number)s."
+msgstr "%(laboratory)s ha emitido un informe del ingreso %(number)s."
+
+#, python-format
+msgid "Your reference: %(reference)s"
+msgstr "Su referencia: %(reference)s"
+
+msgid "Sign in to the client portal to read the report."
+msgstr "Inicie sesión en el portal de clientes para leer el informe."
 
 msgctxt "accession status"
 msgid "Received"
