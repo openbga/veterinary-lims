@@ -36,7 +36,7 @@ def fits_and_matches_theme(page: Page, view: View):
 def assert_download_help(page: Page):
     page.get_by_role("button", name="Help", exact=True).click()
     help_panel = page.get_by_role("dialog", name="Page documentation")
-    expect(help_panel.get_by_text("Download report data or results", exact=True)).to_be_visible()
+    expect(help_panel.get_by_text("Download the report or its data", exact=True)).to_be_visible()
     help_panel.get_by_role("button", name="Close documentation").click()
     expect(help_panel).to_be_hidden()
 
