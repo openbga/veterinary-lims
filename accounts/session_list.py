@@ -42,6 +42,7 @@ from dataclasses import dataclass
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
+from django.utils.translation import gettext, gettext_noop
 
 from .acting import INT4, hold_actor
 from .models import AccountSession, User
@@ -53,11 +54,17 @@ ACTION = "account.sessions_ended"
 # accounts.acting and core.session_limits for the others): the second key is the account.
 SESSION_ENDINGS = 19559
 
-LOCKED_REFUSAL = (
+# The person's own page (accounts.session_views) shows these in the person's language; they are
+# raised and compared in English.
+LOCKED_REFUSAL = gettext_noop(
     "This is a shared demonstration account. Its other sessions belong to other visitors, so they "
     "are not listed and cannot be signed out here."
 )
-NOT_OPEN = "That session had already ended, so it was not signed out."
+NOT_OPEN = gettext_noop("That session had already ended, so it was not signed out.")
+NO_LONGER = gettext_noop("You can no longer do this.")
+THIS_SESSION = gettext_noop(
+    "This is the session you are using now. Use Sign out in your account menu to end it."
+)
 
 
 @dataclass(frozen=True)
@@ -141,7 +148,7 @@ def _held_person(actor, current):
     not a shared demonstration account."""
     held = hold_actor(actor)
     if held is None or not held.is_active or current is None:
-        raise PermissionDenied("You can no longer do this.")
+        raise PermissionDenied(NO_LONGER)
     if held.credentials_locked:
         raise PermissionDenied(LOCKED_REFUSAL)
     return held
@@ -166,9 +173,7 @@ def sign_out_other(*, actor, current, session_id):
     target = _valid_id(session_id)
     current = _valid_id(current)
     if target is not None and target == current:
-        raise ValidationError(
-            "This is the session you are using now. Use Sign out in your account menu to end it."
-        )
+        raise ValidationError(THIS_SESSION)
     with transaction.atomic():
         lock_endings(getattr(actor, "pk", None))
         held = _held_person(actor, current)
@@ -265,12 +270,15 @@ _SYSTEMS = (
 
 def browser_label(user_agent):
     """ "Firefox on Windows", "Safari on iPhone" and the like, from what the browser reported;
-    "Unknown browser" when it reported nothing recognisable."""
+    "Unknown browser" when it reported nothing recognisable. Worded in the active language (the
+    person's own pages show it); the names of browsers and systems stay as they are."""
     agent = user_agent or ""
     browser = next((name for pattern, name in _BROWSERS if pattern.search(agent)), None)
     system = next((name for pattern, name in _SYSTEMS if pattern.search(agent)), None)
     if browser and system:
-        return f"{browser} on {system}"
-    if browser or system:
-        return browser or f"Browser on {system}"
-    return "Unknown browser"
+        # Translators: a browser and the system it runs on, such as "Firefox on Windows".
+        return gettext("%(browser)s on %(system)s") % {"browser": browser, "system": system}
+    if system:
+        # Translators: a browser not recognised, on a system that was, such as "Browser on Linux".
+        return gettext("Browser on %(system)s") % {"system": system}
+    return browser or gettext("Unknown browser")

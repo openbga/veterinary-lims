@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42-0500\n"
+"POT-Creation-Date: 2026-12-21 05:48-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -113,6 +113,162 @@ msgstr "如果这项更改不是您做出的，或您并未预期，请立即联
 
 msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
 msgstr "此通知涉及您账户的登录方式，因此无论您对其他电子邮件通知作何选择，都会发送。"
+
+msgid "This is a shared demonstration account. Its other sessions belong to other visitors, so they are not listed and cannot be signed out here."
+msgstr "这是共享演示账户。其其他会话属于其他访客，因此不会在此列出，也无法在此退出登录。"
+
+msgid "That session had already ended, so it was not signed out."
+msgstr "该会话已结束，因此未退出登录。"
+
+msgid "You can no longer do this."
+msgstr "您已无法执行此操作。"
+
+msgid "This is the session you are using now. Use Sign out in your account menu to end it."
+msgstr "这是您当前正在使用的会话。请使用账户菜单中的“退出登录”来结束它。"
+
+#. Translators: a browser and the system it runs on, such as "Firefox on Windows".
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(system)s 上的 %(browser)s"
+
+#. Translators: a browser not recognised, on a system that was, such as "Browser on Linux".
+#, python-format
+msgid "Browser on %(system)s"
+msgstr "%(system)s 上的浏览器"
+
+msgid "Unknown browser"
+msgstr "未知浏览器"
+
+msgid "Where you are signed in"
+msgstr "登录位置"
+
+msgid "Sign-in history"
+msgstr "登录历史"
+
+#, python-format
+msgid "Nothing was recorded for your account in the last %(days)s days."
+msgstr "过去 %(days)s 天内没有您账户的任何记录。"
+
+msgid "That session was signed out. Its browser goes to the sign-in page at its next request."
+msgstr "该会话已退出登录。其浏览器将在下一次请求时转到登录页面。"
+
+msgid "No other session was open, so none was signed out."
+msgstr "没有其他打开的会话，因此未退出任何会话。"
+
+#, python-format
+msgid "Signed out of %(count)s other session."
+msgid_plural "Signed out of %(count)s other sessions."
+msgstr[0] "已退出 %(count)s 个其他会话。"
+
+#, python-format
+msgid "%(count)s of them was signed in after you opened this page."
+msgid_plural "%(count)s of them were signed in after you opened this page."
+msgstr[0] "其中 %(count)s 个是在您打开此页面后登录的。"
+
+msgctxt "sign-in history"
+msgid "Signed in"
+msgstr "已登录"
+
+msgctxt "sign-in history"
+msgid "Sign-in refused"
+msgstr "登录被拒绝"
+
+msgctxt "sign-in history"
+msgid "Sign-in failed"
+msgstr "登录失败"
+
+msgctxt "sign-in history"
+msgid "Too many failed attempts"
+msgstr "失败尝试次数过多"
+
+msgctxt "sign-in history"
+msgid "Re-authentication failed"
+msgstr "重新验证失败"
+
+msgctxt "sign-in history"
+msgid "Signed out"
+msgstr "已退出登录"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Password and authenticator app"
+msgstr "密码和验证器应用"
+
+msgid "Password and recovery code"
+msgstr "密码和恢复码"
+
+msgid "Emailed code"
+msgstr "邮件验证码"
+
+msgid "Emailed code and authenticator app"
+msgstr "邮件验证码和验证器应用"
+
+msgid "Emailed code and recovery code"
+msgstr "邮件验证码和恢复码"
+
+msgid "Single sign-on"
+msgstr "单点登录"
+
+msgid "Single sign-on and authenticator app"
+msgstr "单点登录和验证器应用"
+
+msgid "Single sign-on and recovery code"
+msgstr "单点登录和恢复码"
+
+msgid "Single sign-on with the provider's second factor"
+msgstr "单点登录及提供方的第二登录因素"
+
+msgid "With Sign out"
+msgstr "通过“退出登录”"
+
+msgid "No activity"
+msgstr "无活动"
+
+msgid "Longest session reached"
+msgstr "已达到最长会话时长"
+
+msgid "Account deactivated"
+msgstr "账户已停用"
+
+msgid "New password"
+msgstr "新密码"
+
+msgid "Signed in again in the same browser"
+msgstr "在同一浏览器中再次登录"
+
+msgid "A change found it past a limit"
+msgstr "更改后超出限制"
+
+msgid "Signed out from another session"
+msgstr "从另一个会话退出登录"
+
+msgid "Ended by an administrator"
+msgstr "由管理员结束"
+
+msgid "Password marked as compromised"
+msgstr "密码被标记为泄露"
+
+msgid "Single sign-on not accepted for the account"
+msgstr "该账户不接受单点登录"
+
+msgid "Password not accepted"
+msgstr "密码未被接受"
+
+msgid "Authenticator or recovery code not accepted"
+msgstr "验证器或恢复码未被接受"
+
+msgid "Emailed code not accepted"
+msgstr "邮件验证码未被接受"
+
+msgid "Refused before the password was checked"
+msgstr "在检查密码之前被拒绝"
+
+msgid "Refused before the code was checked"
+msgstr "在检查验证码之前被拒绝"
+
+msgid "Not recorded"
+msgstr "未记录"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "标识符至少需要包含一个字母或数字。"
@@ -264,9 +420,6 @@ msgstr "%(lab)s 存档的贵机构信息。"
 
 msgid "What the laboratory has on file for your organization."
 msgstr "实验室存档的贵机构信息。"
-
-msgid "Not recorded"
-msgstr "未记录"
 
 msgid "Your organization"
 msgstr "贵机构"
@@ -1269,6 +1422,121 @@ msgstr "由于本实验室已关闭外发电子邮件，电子邮件恢复不可
 msgid "Back to sign in"
 msgstr "返回登录"
 
+msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
+msgstr "您的账户当前已登录的浏览器。请退出任何您不认识或不再使用的浏览器。"
+
+msgid "Sign out of all other sessions"
+msgstr "退出所有其他会话"
+
+msgid "This browser"
+msgstr "此浏览器"
+
+msgid "Shared demonstration account"
+msgstr "共享演示账户"
+
+msgid "Other visitors use this account too."
+msgstr "其他访客也在使用此账户。"
+
+#, python-format
+msgid "%(counter)s other session is open now."
+msgid_plural "%(counter)s other sessions are open now."
+msgstr[0] "当前还有 %(counter)s 个其他会话处于打开状态。"
+
+msgid "No other session is open now."
+msgstr "当前没有其他打开的会话。"
+
+msgid "Other visitors' sessions are not listed here and cannot be signed out from this page."
+msgstr "其他访客的会话不会在此列出，也无法从此页面退出登录。"
+
+msgid "Open sessions"
+msgstr "打开的会话"
+
+msgid "Browser"
+msgstr "浏览器"
+
+msgid "Address at sign-in"
+msgstr "登录时的地址"
+
+msgctxt "session start"
+msgid "Signed in"
+msgstr "登录时间"
+
+msgid "Last activity"
+msgstr "最后活动"
+
+msgid "Use Sign out in the account menu"
+msgstr "使用账户菜单中的“退出登录”"
+
+msgctxt "another session"
+msgid "Sign out"
+msgstr "结束会话"
+
+#, python-format
+msgid "%(browser)s, signed in %(started)s"
+msgstr "%(browser)s，于 %(started)s 登录"
+
+#, python-format
+msgid "The browser and the address are as they were reported when each session signed in, and can be wrong. A session leaves this list when it is signed out or passes a session limit. <a href=\"%(sign_ins_url)s\">Sign-in history</a> lists past sign-ins, sign-outs and failed attempts."
+msgstr "浏览器和地址为各会话登录时所报告的信息，可能有误。会话在退出登录或超过会话限制后会从此列表中移除。<a href=\"%(sign_ins_url)s\">登录历史</a>列出了过去的登录、退出登录和失败的尝试。"
+
+msgid "Sign out of all other sessions?"
+msgstr "要退出所有其他会话吗？"
+
+msgid "Every other browser where your account is signed in goes to the sign-in page at its next request, including any signed in after you opened this page. Anything typed there and not saved is lost. This browser stays signed in."
+msgstr "您的账户已登录的所有其他浏览器都将在下一次请求时转到登录页面，包括在您打开此页面后登录的浏览器。在那里输入但未保存的内容都将丢失。此浏览器将保持登录状态。"
+
+msgid "Sign out this session?"
+msgstr "要结束此会话吗？"
+
+msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
+msgstr "该浏览器将在下一次请求时转到登录页面。在那里输入但未保存的内容都将丢失。"
+
+#, python-format
+msgctxt "another session"
+msgid "Sign out %(browser)s"
+msgstr "结束会话：%(browser)s"
+
+msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
+msgstr "您的账户何时登录和退出登录，以及登录该账户失败的尝试。请留意任何您不认识的记录。"
+
+msgid "Other visitors use this account too, so its history includes their sign-ins. The browser and address are shown only for the session you are using."
+msgstr "其他访客也在使用此账户，因此其历史记录包含他们的登录。浏览器和地址仅针对您正在使用的会话显示。"
+
+msgid "Check the attempts that failed"
+msgstr "请检查失败的尝试"
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell your laboratory's security contact."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell your laboratory's security contact."
+msgstr[0] "下方列出的 %(counter)s 次尝试已被拦截。如果您不认识这些尝试，请从账户菜单修改密码，并告知您所在实验室的安全联系人。"
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell the laboratory."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell the laboratory."
+msgstr[0] "下方列出的 %(counter)s 次尝试已被拦截。如果您不认识这些尝试，请从账户菜单修改密码，并告知实验室。"
+
+msgid "Recent activity"
+msgstr "最近活动"
+
+msgid "Not shown"
+msgstr "未显示"
+
+msgid "When"
+msgstr "时间"
+
+msgid "Event"
+msgstr "事件"
+
+msgid "Details"
+msgstr "详情"
+
+msgid "Nothing recorded yet"
+msgstr "尚无记录"
+
+#, python-format
+msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
+msgstr "过去 %(days)s 天内最近的 %(limit)s 条记录。浏览器和地址为各浏览器及网络所报告的信息，可能有误；退出登录记录显示的是已结束会话的信息。如需退出某个会话，请参阅<a href=\"%(sessions_url)s\">登录位置</a>。"
+
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."
 msgstr[0] "请更正下面的错误。"
@@ -1339,6 +1607,12 @@ msgstr "查找客户机构"
 msgid "Find client"
 msgstr "查找客户"
 
+msgid "Close"
+msgstr "关闭"
+
+msgid "Cancel"
+msgstr "取消"
+
 msgid "These filters cannot be applied"
 msgstr "无法应用这些筛选条件"
 
@@ -1357,9 +1631,6 @@ msgstr "移除筛选条件 %(label)s：%(value)s"
 
 msgid "Save changes"
 msgstr "保存更改"
-
-msgid "Cancel"
-msgstr "取消"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."
@@ -1405,9 +1676,6 @@ msgstr "已隐藏 %(column)s。"
 
 msgid "Columns reset to the default layout."
 msgstr "列已恢复为默认布局。"
-
-msgid "Close"
-msgstr "关闭"
 
 msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
 msgstr "选择要显示的列及其顺序。更改立即生效，并保存在您的账户中，在任何工作站上都适用。您也可以拖动列标题。"
@@ -1551,17 +1819,8 @@ msgstr "电子邮件地址"
 msgid "Two-factor authentication"
 msgstr "双重验证"
 
-msgid "Single sign-on"
-msgstr "单点登录"
-
-msgid "Where you are signed in"
-msgstr "登录位置"
-
 msgid "Assistant connections"
 msgstr "助手连接"
-
-msgid "Sign-in history"
-msgstr "登录历史"
 
 msgid "Sign out"
 msgstr "退出登录"
@@ -1603,3 +1862,40 @@ msgstr "账户由实验室分配。"
 
 msgid "Portal"
 msgstr "门户"
+
+msgid "By animal"
+msgstr "按动物"
+
+msgid "By submission"
+msgstr "按送检"
+
+msgid "Owner"
+msgstr "畜主"
+
+msgid "Latest report"
+msgstr "最新报告"
+
+msgid "Earlier submissions"
+msgstr "以往送检"
+
+msgid "Animals and their latest reports"
+msgstr "动物及其最新报告"
+
+msgid "No animals yet"
+msgstr "尚无动物"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "您的送检及与您共享的报告中的动物会显示在这里。"
+
+msgid "No animals match this search"
+msgstr "没有符合此搜索的动物"
+
+msgid "Animal, owner or client reference"
+msgstr "动物、畜主或客户参考号"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "动物"
+
+msgid "Report views"
+msgstr "报告视图"

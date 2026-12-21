@@ -275,7 +275,7 @@ def open_scan_from_menu(page: Page, view: View) -> None:
     expect(page.get_by_role("heading", level=1, name="Scan a specimen")).to_be_visible()
 
 
-def test_typing_an_identifier_opens_the_specimen_and_anything_else_is_not_found(
+def test_typing_an_identifier_shows_the_specimen_and_anything_else_is_not_found(
     page: Page, demo, view: View
 ):
     accession = accession_named("CAH-8821")
@@ -311,13 +311,55 @@ def test_typing_an_identifier_opens_the_specimen_and_anything_else_is_not_found(
         expect(field(page, "Specimen identifier")).to_have_value(text)
         fits(page, view)
 
-    # The identifier typed with spaces around it, as a scanner or a keyboard may leave it.
+    # The identifier typed with spaces around it, as a scanner or a keyboard may leave it: the
+    # specimen shows as a card on top of the recent scans, and the box is ready for the next one.
     field(page, "Specimen identifier").fill(f"   {specimen.code}  ")
     field(page, "Specimen identifier").press("Enter")
+    cards = page.locator("[data-scan-card]")
+    expect(cards.first).to_contain_text(specimen.code)
+    expect(cards.first.get_by_role("link", name="Open specimen")).to_be_visible()
+    expect(field(page, "Specimen identifier")).to_have_value("")
+    expect(field(page, "Specimen identifier")).to_be_focused()
+    assert urlsplit(page.url).path == scan_path
+    fits(page, view)
+
+    # The next tube goes on top; the earlier ones stay below while the page is open.
+    other = specimens_of(accession)[-1]
+    field(page, "Specimen identifier").fill(other.code)
+    field(page, "Specimen identifier").press("Enter")
+    expect(cards).to_have_count(4)  # two not found, two specimens
+    expect(cards.first).to_contain_text(other.code)
+    expect(cards.nth(1)).to_contain_text(specimen.code)
+    expect(page.locator("#scan-not-found")).to_have_count(0)
+    fits(page, view)
+
+    cards.nth(1).get_by_role("link", name="Open specimen").click()
     expect(page).to_have_url(re.compile(rf"/accessions/specimens/{specimen.pk}/$"))
     expect(page.get_by_role("heading", level=1, name=specimen.code)).to_be_visible()
-    fits(page, view)
     assert {urlsplit(url).netloc for url in requested} == {origin.netloc}, requested
+    assert page.console_errors == []
+
+
+def test_a_microchip_scanned_names_the_animal_and_its_open_specimens(page: Page, demo, view: View):
+    from animals.models import AnimalIdentifier
+
+    chip = AnimalIdentifier.objects.select_related("animal").get(
+        animal__name="Biscuit", scheme="microchip", is_active=True
+    )
+    page.add_init_script("delete window.BarcodeDetector;")
+    sign_in(page, "demo_technologist", demo.password)
+    page.goto("/labels/scan/")
+    field(page, "Specimen identifier").fill(chip.value.replace(" ", ""))
+    field(page, "Specimen identifier").press("Enter")
+    card = page.locator("[data-scan-card]").first
+    expect(card).to_contain_text("Not a specimen identifier")
+    expect(card).to_contain_text(f"Microchip {chip.value}")
+    expect(card.get_by_role("link", name="Biscuit")).to_be_visible()
+    # The text stays, selected, so the next scan replaces it.
+    expect(field(page, "Specimen identifier")).to_be_focused()
+    fits(page, view)
+    card.get_by_role("link", name="Biscuit").click()
+    expect(page.get_by_role("heading", level=1, name=re.compile("Biscuit"))).to_be_visible()
     assert page.console_errors == []
 
 
@@ -370,6 +412,10 @@ def test_a_code_read_by_the_camera_is_looked_up_like_typed_text(page: Page, demo
     )
     assert page.evaluate("window.__detectorFormats") == ["code_128", "qr_code"]
     page.get_by_role("button", name="Use the camera").click()
+    card = page.locator("[data-scan-card]").first
+    expect(card).to_contain_text(specimen.code)
+    assert urlsplit(page.url).path == "/labels/scan/"
+    card.get_by_role("link", name="Open specimen").click()
     expect(page).to_have_url(re.compile(rf"/accessions/specimens/{specimen.pk}/$"))
     expect(page.get_by_role("heading", level=1, name=specimen.code)).to_be_visible()
     assert page.console_errors == []

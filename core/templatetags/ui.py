@@ -61,6 +61,7 @@ LIST_NOUNS = {
     "accessions": pgettext_lazy("list noun", "accessions"),
     "documents": pgettext_lazy("list noun", "documents"),
     "requests": pgettext_lazy("list noun", "requests"),
+    "animals": pgettext_lazy("list noun", "animals"),
 }
 
 
@@ -345,7 +346,8 @@ COMPONENTS = {
         I + "form_page.html",
         ("form", "formset", "formset_label", "action", "multipart", "note", "times",
          "no_required_note", "cancel_url", "submit_label", "destructive", "secondary",
-         "no_submit", "local", "title", "method", "id", "class", "keep", "keep_id", "kept"),
+         "no_submit", "local", "title", "method", "id", "class", "hook", "keep", "keep_id",
+         "kept"),
         body="block",
         before=form_page_kept,
     ),
@@ -397,7 +399,7 @@ COMPONENTS = {
     "confirm_dialog": Component(
         I + "confirm_dialog.html",
         ("id", "label", "object", "title", "body", "action", "hidden_name", "hidden_value",
-         "confirm_hook", "cancel_hook", "cancel_label"),
+         "confirm_hook", "cancel_hook", "cancel_label", "translated"),
     ),
     "empty_state": Component(
         I + "empty_state.html",

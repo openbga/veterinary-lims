@@ -229,6 +229,10 @@
           "description": "All received and derived specimens on this accession, with a count. Each received specimen and its entire branch appear together. Siblings are listed in the order their identifiers were issued."
         },
         {
+          "label": "Receipt decisions",
+          "description": "Opens the page for deciding every received specimen of the accession at the bench, a card each, and adding the ones not recorded yet. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other staff roles; the server refuses their requests too."
+        },
+        {
           "label": "Add specimen",
           "description": "Opens the form to record a specimen. Shown to Client services staff, Technologists, Laboratory supervisors and Administrators while the accession is not cancelled. Not shown to other staff roles; the server refuses their requests too. The empty state, No specimens yet, offers the same action to those who may use it."
         },

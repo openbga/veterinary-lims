@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42-0500\n"
+"POT-Creation-Date: 2026-12-21 05:48-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -113,6 +113,164 @@ msgstr "यदि यह बदलाव आपने नहीं किया 
 
 msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
 msgstr "यह सूचना इस बारे में है कि आपका खाता कैसे साइन इन करता है, इसलिए यह अन्य ईमेल सूचनाओं के लिए आपकी पसंद चाहे जो हो, भेजी जाती है।"
+
+msgid "This is a shared demonstration account. Its other sessions belong to other visitors, so they are not listed and cannot be signed out here."
+msgstr "यह एक साझा डेमो खाता है। इसके अन्य सत्र दूसरे आगंतुकों के हैं, इसलिए वे यहाँ सूचीबद्ध नहीं हैं और यहाँ उनसे साइन आउट नहीं किया जा सकता।"
+
+msgid "That session had already ended, so it was not signed out."
+msgstr "वह सत्र पहले ही समाप्त हो चुका था, इसलिए उससे साइन आउट नहीं किया गया।"
+
+msgid "You can no longer do this."
+msgstr "अब आप यह नहीं कर सकते।"
+
+msgid "This is the session you are using now. Use Sign out in your account menu to end it."
+msgstr "यह वह सत्र है जिसका आप अभी उपयोग कर रहे हैं। इसे समाप्त करने के लिए अपने खाता मेनू में “साइन आउट” का उपयोग करें।"
+
+#. Translators: a browser and the system it runs on, such as "Firefox on Windows".
+#, python-format
+msgid "%(browser)s on %(system)s"
+msgstr "%(system)s पर %(browser)s"
+
+#. Translators: a browser not recognised, on a system that was, such as "Browser on Linux".
+#, python-format
+msgid "Browser on %(system)s"
+msgstr "%(system)s पर ब्राउज़र"
+
+msgid "Unknown browser"
+msgstr "अज्ञात ब्राउज़र"
+
+msgid "Where you are signed in"
+msgstr "जहाँ आप साइन इन हैं"
+
+msgid "Sign-in history"
+msgstr "साइन-इन इतिहास"
+
+#, python-format
+msgid "Nothing was recorded for your account in the last %(days)s days."
+msgstr "पिछले %(days)s दिनों में आपके खाते के लिए कुछ भी दर्ज नहीं हुआ।"
+
+msgid "That session was signed out. Its browser goes to the sign-in page at its next request."
+msgstr "उस सत्र से साइन आउट कर दिया गया। उसका ब्राउज़र अपने अगले अनुरोध पर साइन-इन पेज पर चला जाएगा।"
+
+msgid "No other session was open, so none was signed out."
+msgstr "कोई अन्य सत्र खुला नहीं था, इसलिए किसी से साइन आउट नहीं किया गया।"
+
+#, python-format
+msgid "Signed out of %(count)s other session."
+msgid_plural "Signed out of %(count)s other sessions."
+msgstr[0] "%(count)s अन्य सत्र से साइन आउट किया गया।"
+msgstr[1] "%(count)s अन्य सत्रों से साइन आउट किया गया।"
+
+#, python-format
+msgid "%(count)s of them was signed in after you opened this page."
+msgid_plural "%(count)s of them were signed in after you opened this page."
+msgstr[0] "इनमें से %(count)s सत्र में आपके यह पेज खोलने के बाद साइन इन किया गया था।"
+msgstr[1] "इनमें से %(count)s सत्रों में आपके यह पेज खोलने के बाद साइन इन किया गया था।"
+
+msgctxt "sign-in history"
+msgid "Signed in"
+msgstr "साइन इन"
+
+msgctxt "sign-in history"
+msgid "Sign-in refused"
+msgstr "साइन-इन अस्वीकार"
+
+msgctxt "sign-in history"
+msgid "Sign-in failed"
+msgstr "साइन-इन विफल"
+
+msgctxt "sign-in history"
+msgid "Too many failed attempts"
+msgstr "बहुत अधिक विफल प्रयास"
+
+msgctxt "sign-in history"
+msgid "Re-authentication failed"
+msgstr "पुनः प्रमाणीकरण विफल"
+
+msgctxt "sign-in history"
+msgid "Signed out"
+msgstr "साइन आउट"
+
+msgid "Password"
+msgstr "पासवर्ड"
+
+msgid "Password and authenticator app"
+msgstr "पासवर्ड और ऑथेंटिकेटर ऐप"
+
+msgid "Password and recovery code"
+msgstr "पासवर्ड और रिकवरी कोड"
+
+msgid "Emailed code"
+msgstr "ईमेल किया गया कोड"
+
+msgid "Emailed code and authenticator app"
+msgstr "ईमेल किया गया कोड और ऑथेंटिकेटर ऐप"
+
+msgid "Emailed code and recovery code"
+msgstr "ईमेल किया गया कोड और रिकवरी कोड"
+
+msgid "Single sign-on"
+msgstr "सिंगल साइन-ऑन"
+
+msgid "Single sign-on and authenticator app"
+msgstr "सिंगल साइन-ऑन और ऑथेंटिकेटर ऐप"
+
+msgid "Single sign-on and recovery code"
+msgstr "सिंगल साइन-ऑन और रिकवरी कोड"
+
+msgid "Single sign-on with the provider's second factor"
+msgstr "प्रदाता के दूसरे फ़ैक्टर के साथ सिंगल साइन-ऑन"
+
+msgid "With Sign out"
+msgstr "“साइन आउट” से"
+
+msgid "No activity"
+msgstr "कोई गतिविधि नहीं"
+
+msgid "Longest session reached"
+msgstr "सत्र की अधिकतम अवधि पूरी हुई"
+
+msgid "Account deactivated"
+msgstr "खाता निष्क्रिय किया गया"
+
+msgid "New password"
+msgstr "नया पासवर्ड"
+
+msgid "Signed in again in the same browser"
+msgstr "उसी ब्राउज़र में फिर से साइन इन किया गया"
+
+msgid "A change found it past a limit"
+msgstr "एक बदलाव के बाद सीमा से अधिक पाया गया"
+
+msgid "Signed out from another session"
+msgstr "किसी अन्य सत्र से साइन आउट किया गया"
+
+msgid "Ended by an administrator"
+msgstr "एक व्यवस्थापक द्वारा समाप्त किया गया"
+
+msgid "Password marked as compromised"
+msgstr "पासवर्ड असुरक्षित चिह्नित किया गया"
+
+msgid "Single sign-on not accepted for the account"
+msgstr "इस खाते के लिए सिंगल साइन-ऑन स्वीकार नहीं किया गया"
+
+msgid "Password not accepted"
+msgstr "पासवर्ड स्वीकार नहीं किया गया"
+
+msgid "Authenticator or recovery code not accepted"
+msgstr "ऑथेंटिकेटर या रिकवरी कोड स्वीकार नहीं किया गया"
+
+msgid "Emailed code not accepted"
+msgstr "ईमेल किया गया कोड स्वीकार नहीं किया गया"
+
+msgid "Refused before the password was checked"
+msgstr "पासवर्ड जाँचे जाने से पहले अस्वीकार किया गया"
+
+msgid "Refused before the code was checked"
+msgstr "कोड जाँचे जाने से पहले अस्वीकार किया गया"
+
+msgid "Not recorded"
+msgstr "दर्ज नहीं"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "पहचानकर्ता में कम से कम एक अक्षर या अंक होना चाहिए।"
@@ -265,9 +423,6 @@ msgstr "आपके संगठन के बारे में %(lab)s क�
 
 msgid "What the laboratory has on file for your organization."
 msgstr "आपके संगठन के बारे में प्रयोगशाला के रिकॉर्ड में क्या है।"
-
-msgid "Not recorded"
-msgstr "दर्ज नहीं"
 
 msgid "Your organization"
 msgstr "आपका संगठन"
@@ -1274,6 +1429,124 @@ msgstr "ईमेल से रिकवरी उपलब्ध नहीं �
 msgid "Back to sign in"
 msgstr "साइन इन पर वापस जाएँ"
 
+msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
+msgstr "वे ब्राउज़र जिनमें आपका खाता अभी साइन इन है। जिसे आप नहीं पहचानते या अब उपयोग नहीं करते, उससे साइन आउट करें।"
+
+msgid "Sign out of all other sessions"
+msgstr "अन्य सभी सत्रों से साइन आउट करें"
+
+msgid "This browser"
+msgstr "यह ब्राउज़र"
+
+msgid "Shared demonstration account"
+msgstr "साझा डेमो खाता"
+
+msgid "Other visitors use this account too."
+msgstr "अन्य आगंतुक भी इस खाते का उपयोग करते हैं।"
+
+#, python-format
+msgid "%(counter)s other session is open now."
+msgid_plural "%(counter)s other sessions are open now."
+msgstr[0] "अभी %(counter)s अन्य सत्र खुला है।"
+msgstr[1] "अभी %(counter)s अन्य सत्र खुले हैं।"
+
+msgid "No other session is open now."
+msgstr "अभी कोई अन्य सत्र खुला नहीं है।"
+
+msgid "Other visitors' sessions are not listed here and cannot be signed out from this page."
+msgstr "अन्य आगंतुकों के सत्र यहाँ सूचीबद्ध नहीं हैं और इस पेज से उनसे साइन आउट नहीं किया जा सकता।"
+
+msgid "Open sessions"
+msgstr "खुले सत्र"
+
+msgid "Browser"
+msgstr "ब्राउज़र"
+
+msgid "Address at sign-in"
+msgstr "साइन इन के समय पता"
+
+msgctxt "session start"
+msgid "Signed in"
+msgstr "साइन इन का समय"
+
+msgid "Last activity"
+msgstr "अंतिम गतिविधि"
+
+msgid "Use Sign out in the account menu"
+msgstr "खाता मेनू में “साइन आउट” का उपयोग करें"
+
+msgctxt "another session"
+msgid "Sign out"
+msgstr "साइन आउट करें"
+
+#, python-format
+msgid "%(browser)s, signed in %(started)s"
+msgstr "%(browser)s, %(started)s को साइन इन किया गया"
+
+#, python-format
+msgid "The browser and the address are as they were reported when each session signed in, and can be wrong. A session leaves this list when it is signed out or passes a session limit. <a href=\"%(sign_ins_url)s\">Sign-in history</a> lists past sign-ins, sign-outs and failed attempts."
+msgstr "ब्राउज़र और पता वैसे ही हैं जैसे हर सत्र के साइन इन करते समय बताए गए थे, और गलत हो सकते हैं। कोई सत्र साइन आउट होने पर या सत्र की किसी सीमा को पार करने पर इस सूची से हट जाता है। <a href=\"%(sign_ins_url)s\">साइन-इन इतिहास</a> में पिछले साइन इन, साइन आउट और विफल प्रयास सूचीबद्ध हैं।"
+
+msgid "Sign out of all other sessions?"
+msgstr "अन्य सभी सत्रों से साइन आउट करें?"
+
+msgid "Every other browser where your account is signed in goes to the sign-in page at its next request, including any signed in after you opened this page. Anything typed there and not saved is lost. This browser stays signed in."
+msgstr "हर दूसरा ब्राउज़र जिसमें आपका खाता साइन इन है, अपने अगले अनुरोध पर साइन-इन पेज पर चला जाएगा, जिनमें वे ब्राउज़र भी शामिल हैं जिनमें आपके यह पेज खोलने के बाद साइन इन किया गया। वहाँ टाइप किया गया और सहेजा न गया सब कुछ खो जाएगा। यह ब्राउज़र साइन इन रहेगा।"
+
+msgid "Sign out this session?"
+msgstr "इस सत्र से साइन आउट करें?"
+
+msgid "That browser goes to the sign-in page at its next request. Anything typed there and not saved is lost."
+msgstr "वह ब्राउज़र अपने अगले अनुरोध पर साइन-इन पेज पर चला जाएगा। वहाँ टाइप किया गया और सहेजा न गया सब कुछ खो जाएगा।"
+
+#, python-format
+msgctxt "another session"
+msgid "Sign out %(browser)s"
+msgstr "%(browser)s को साइन आउट करें"
+
+msgid "When your account signed in and out, and attempts to sign in to it that failed. Look for anything you do not recognize."
+msgstr "आपके खाते में कब साइन इन और साइन आउट किया गया, और उसमें साइन इन करने के वे प्रयास जो विफल रहे। ऐसी किसी भी चीज़ पर ध्यान दें जिसे आप नहीं पहचानते।"
+
+msgid "Other visitors use this account too, so its history includes their sign-ins. The browser and address are shown only for the session you are using."
+msgstr "अन्य आगंतुक भी इस खाते का उपयोग करते हैं, इसलिए इसके इतिहास में उनके साइन इन भी शामिल हैं। ब्राउज़र और पता केवल उसी सत्र के लिए दिखाए जाते हैं जिसका आप उपयोग कर रहे हैं।"
+
+msgid "Check the attempts that failed"
+msgstr "विफल प्रयासों की जाँच करें"
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell your laboratory's security contact."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell your laboratory's security contact."
+msgstr[0] "नीचे सूचीबद्ध %(counter)s प्रयास को अनुमति नहीं दी गई। यदि आप इसे नहीं पहचानते, तो खाता मेनू से अपना पासवर्ड बदलें और अपनी प्रयोगशाला के सुरक्षा संपर्क को बताएँ।"
+msgstr[1] "नीचे सूचीबद्ध %(counter)s प्रयासों को अनुमति नहीं दी गई। यदि आप इन्हें नहीं पहचानते, तो खाता मेनू से अपना पासवर्ड बदलें और अपनी प्रयोगशाला के सुरक्षा संपर्क को बताएँ।"
+
+#, python-format
+msgid "%(counter)s attempt listed below was not let through. If you do not recognize it, change your password from the account menu and tell the laboratory."
+msgid_plural "%(counter)s attempts listed below were not let through. If you do not recognize them, change your password from the account menu and tell the laboratory."
+msgstr[0] "नीचे सूचीबद्ध %(counter)s प्रयास को अनुमति नहीं दी गई। यदि आप इसे नहीं पहचानते, तो खाता मेनू से अपना पासवर्ड बदलें और प्रयोगशाला को बताएँ।"
+msgstr[1] "नीचे सूचीबद्ध %(counter)s प्रयासों को अनुमति नहीं दी गई। यदि आप इन्हें नहीं पहचानते, तो खाता मेनू से अपना पासवर्ड बदलें और प्रयोगशाला को बताएँ।"
+
+msgid "Recent activity"
+msgstr "हाल की गतिविधि"
+
+msgid "Not shown"
+msgstr "नहीं दिखाया गया"
+
+msgid "When"
+msgstr "कब"
+
+msgid "Event"
+msgstr "घटना"
+
+msgid "Details"
+msgstr "विवरण"
+
+msgid "Nothing recorded yet"
+msgstr "अभी तक कुछ दर्ज नहीं हुआ"
+
+#, python-format
+msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
+msgstr "पिछले %(days)s दिन, सबसे हाल की %(limit)s प्रविष्टियाँ। ब्राउज़र और पता वैसे ही हैं जैसे हर ब्राउज़र और नेटवर्क ने बताए, और गलत हो सकते हैं; साइन आउट में उसी सत्र का ब्राउज़र और पता दिखता है जो समाप्त हुआ। किसी सत्र से साइन आउट करने के लिए <a href=\"%(sessions_url)s\">जहाँ आप साइन इन हैं</a> देखें।"
+
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."
 msgstr[0] "कृपया नीचे दी गई त्रुटि सुधारें।"
@@ -1345,6 +1618,12 @@ msgstr "क्लाइंट संगठन खोजें"
 msgid "Find client"
 msgstr "क्लाइंट खोजें"
 
+msgid "Close"
+msgstr "बंद करें"
+
+msgid "Cancel"
+msgstr "रद्द करें"
+
 msgid "These filters cannot be applied"
 msgstr "ये फ़िल्टर लागू नहीं किए जा सकते"
 
@@ -1363,9 +1642,6 @@ msgstr "फ़िल्टर हटाएँ %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "बदलाव सहेजें"
-
-msgid "Cancel"
-msgstr "रद्द करें"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."
@@ -1412,9 +1688,6 @@ msgstr "%(column)s छिपाया गया।"
 
 msgid "Columns reset to the default layout."
 msgstr "कॉलम डिफ़ॉल्ट लेआउट पर रीसेट किए गए।"
-
-msgid "Close"
-msgstr "बंद करें"
 
 msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
 msgstr "चुनें कि कौन-से कॉलम दिखें और किस क्रम में। बदलाव तुरंत लागू होते हैं और आपके खाते के लिए हर वर्कस्टेशन पर सहेजे जाते हैं। आप कॉलम शीर्षकों को खींच भी सकते हैं।"
@@ -1558,17 +1831,8 @@ msgstr "ईमेल पते"
 msgid "Two-factor authentication"
 msgstr "टू-फ़ैक्टर प्रमाणीकरण"
 
-msgid "Single sign-on"
-msgstr "सिंगल साइन-ऑन"
-
-msgid "Where you are signed in"
-msgstr "जहाँ आप साइन इन हैं"
-
 msgid "Assistant connections"
 msgstr "असिस्टेंट कनेक्शन"
-
-msgid "Sign-in history"
-msgstr "साइन-इन इतिहास"
 
 msgid "Sign out"
 msgstr "साइन आउट"
@@ -1611,3 +1875,40 @@ msgstr "खाते प्रयोगशाला द्वारा जार
 
 msgid "Portal"
 msgstr "पोर्टल"
+
+msgid "By animal"
+msgstr "पशु के अनुसार"
+
+msgid "By submission"
+msgstr "सबमिशन के अनुसार"
+
+msgid "Owner"
+msgstr "मालिक"
+
+msgid "Latest report"
+msgstr "नवीनतम रिपोर्ट"
+
+msgid "Earlier submissions"
+msgstr "पिछले सबमिशन"
+
+msgid "Animals and their latest reports"
+msgstr "पशु और उनकी नवीनतम रिपोर्ट"
+
+msgid "No animals yet"
+msgstr "अभी कोई पशु नहीं"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "आपके सबमिशन और आपके साथ साझा की गई रिपोर्टों के पशु यहाँ दिखते हैं।"
+
+msgid "No animals match this search"
+msgstr "इस खोज से कोई पशु मेल नहीं खाता"
+
+msgid "Animal, owner or client reference"
+msgstr "पशु, मालिक या क्लाइंट संदर्भ"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "पशु"
+
+msgid "Report views"
+msgstr "रिपोर्ट दृश्य"

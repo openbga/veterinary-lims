@@ -63,7 +63,7 @@
       halt();
       // The identifier box takes the text as typed would be; the server decides what it opens.
       input.value = String(text).trim().slice(0, 200);
-      say("Code read. Opening the specimen…");
+      say("Code read. Looking it up…");
       if (form.requestSubmit) {
         form.requestSubmit();
       } else {

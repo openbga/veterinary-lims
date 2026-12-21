@@ -285,6 +285,12 @@ Read-only records, search, filter controls and sign-in use their own pages.
    while typing but counts UTF-16 units, so a character outside the Basic Multilingual Plane
    (most emoji, some rare CJK characters) counts twice there and a field holding them stops
    accepting input before the server's limit.
+10. Choice buttons. A short choice made at the bench or on a phone (a receipt decision, the
+   coolant on arrival, the animal among a few) may be drawn as large buttons with
+   `core.widgets.ChoiceButtons` or `ChoiceButtonsMultiple`. Each option stays a radio button or
+   checkbox with its label, so the keyboard, the post and the page without JavaScript behave as
+   for any radio or checkbox list; the chosen one shows a tick and bold words as well as its
+   colour. Use a select for long or growing lists.
 
 ## 8. Components
 
@@ -409,7 +415,8 @@ respond with a change to their own surface or outline.
 
 Text of the frame (top bar, navigation, account and theme menus, Help panel, shared form parts,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
-pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences) is marked for translation and kept in every catalogue under `locale/`
+pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+Where you are signed in and Sign-in history) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script
 that changes such text reads the page's words from a `data-vr-label-*` attribute. Layout never
@@ -417,14 +424,17 @@ assumes left to right: `app.css` uses logical properties (`margin-inline-start`,
 `inset-inline-end`, `text-align: start`) instead of `left` and `right`. A background position, a
 shadow's offset or an icon that points along the line has no logical form: restate it in the
 right-to-left block at the end of `app.css`. Put a date or time in a translated sentence in a
-`<time>` element: it is isolated, so its digits keep their order after an Arabic word. While a language other than English is active,
+`<time>` element: it is isolated, so its digits keep their order after an Arabic word. Give a
+numeric date with its time (`2026-12-21 05:33`) `dir="ltr"` as well, or right to left shows the
+time first. While a language other than English is active,
 `<main>` and the Help panel's article say their content is English (`{% content_lang %}`) and
 each translated part in them says it is not (`{% frame_lang %}`; a notice's default label through
 `{% status lang=... %}`, a list state's title or body in the frame's words through `{% empty_state title_lang=... body_lang=... %}`, each line marked on its own). A
 list's noun the frame has no word for stays the page's and says it is English. A translated page puts `{% frame_lang %}` in `{% block main_lang %}`, so its
 `<main>`, and the form dialog that shows it, say they are in the person's language, and it marks what
 stays English inside it (the laboratory's announcements). Pass
-a translated label to a component with `{% translate "..." as label %}`. The Help panel's article
+a translated label to a component with `{% translate "..." as label %}`, and give a confirmation
+dialog on a translated page `translated=True`. The Help panel's article
 also reads left to right in Arabic and Urdu (`{% content_lang ltr=True %}`).
 
 Sentence case everywhere. A title, its breadcrumb, its sidebar item and the button that opens

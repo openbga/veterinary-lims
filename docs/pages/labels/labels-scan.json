@@ -4,36 +4,45 @@
     "labels:scan"
   ],
   "title": "Scan a specimen",
-  "purpose": "Open a specimen's page by scanning or typing its identifier.",
-  "summary": "Scan a specimen's label, or type its identifier, to open the specimen's page. Every staff role can use it. A scanner that types like a keyboard works, and so does the camera in some browsers.",
+  "purpose": "Look a specimen up by scanning or typing its identifier, see its next step and scan the next one.",
+  "summary": "Scan a specimen's label, or type its identifier, to see it as a card with its animal, its state and the next step you may take; the box is ready for the next tube. A scanner, typing or, in some browsers, the camera works.",
   "tasks": [
     {
-      "title": "Open a specimen with a scanner",
+      "title": "Work through a box of specimens with a scanner",
       "steps": [
-        "Click in [[Specimen identifier]] if it is not already active, and scan the label's barcode or QR code.",
-        "The scanner types the identifier and Enter, and the specimen's page opens."
+        "Click in [[Specimen identifier]] if it is not already active, and scan the first label's barcode or QR code.",
+        "The specimen shows on top of [[Recent scans]] and the box is empty again: scan the next tube.",
+        "Select a card's next step, such as [[Decide]] or [[Enter results]], when you are ready to act on it."
       ]
     },
     {
-      "title": "Open a specimen by typing",
+      "title": "Look a specimen up by typing",
       "steps": [
         "Type the identifier, for example 26-000123-1, in [[Specimen identifier]].",
-        "Press Enter or select [[Open]]."
+        "Press Enter or select [[Look up]]."
       ]
     },
     {
       "title": "Scan with the camera",
       "steps": [
         "Select [[Use the camera]] and allow the browser to use it.",
-        "Point the camera at the label's barcode or QR code. The page opens the specimen when it reads the code."
+        "Point the camera at the label's barcode or QR code. The card shows when it reads the code; select [[Use the camera]] again for the next one."
+      ]
+    },
+    {
+      "title": "Find whose tube carries an ear tag",
+      "steps": [
+        "Scan or type the ear tag, microchip or animal number in [[Specimen identifier]].",
+        "The card names the animal and lists its specimens on open accessions. Select one to open it."
       ]
     }
   ],
   "good_to_know": [
-    "The identifier must match exactly. Spaces around it are ignored, but letters must match case. Anything else gives one answer: No specimen has this identifier.",
-    "The camera needs a browser with its own barcode detection (Chrome on Android, Chrome or Edge on a computer with a camera) and a secure https connection. The page says plainly when it cannot.",
-    "A label's codes hold the identifier only. Nothing in a code is followed as a web address, and a scan opens only a specimen of this laboratory.",
-    "A rejected specimen, and a specimen of a cancelled accession, open too. Their pages say why they took no tests."
+    "A specimen identifier must match exactly: spaces around it are ignored, letters must match case. An animal's identifier matches however it is spaced or punctuated.",
+    "The last ten scans stay listed until you leave the page. Nothing about a scan is saved.",
+    "A card's buttons open pages that check your access again. A label's codes hold the identifier only; nothing in a code is followed as a web address.",
+    "The camera needs a browser with its own barcode detection (Chrome on Android, Chrome or Edge on a computer) and a secure https connection.",
+    "A rejected specimen, and one of a cancelled accession, show too. Their cards say so and offer only Open specimen."
   ],
   "sections": [
     {
@@ -41,15 +50,48 @@
       "items": [
         {
           "label": "Specimen identifier",
-          "description": "The identifier to look up, for example 26-000123-1. The box is active when the page opens, so a scanner can type straight into it. Spaces before and after the text are removed. The identifier is matched exactly, and letters must match case. Text longer than 40 characters is not an identifier."
+          "description": "The code to look up, for example 26-000123-1. The box is active when the page opens, so a scanner can type straight into it. Spaces before and after the text are removed. After a specimen is found the box is emptied for the next code; after any other answer the text stays selected, so the next scan replaces it."
         },
         {
-          "label": "Open",
-          "description": "Looks the identifier up. When a specimen has it, its page opens. Pressing Enter does the same. An empty box shows the page again with no message."
+          "label": "Look up",
+          "description": "Looks the code up and shows the answer on top of Recent scans. Pressing Enter does the same. An empty box does nothing."
         },
         {
           "label": "No specimen has this identifier",
-          "description": "The one answer to anything that is not a specimen's identifier: an unknown identifier, a mistyped one, a text that is too long, or an address. The message reads No specimen has this identifier. Check the label and scan or type it again. The text you entered stays in the box."
+          "description": "The answer to anything that is not a specimen's identifier, an animal's identifier or another system's number: an unknown or mistyped identifier, a text that is too long, or an address. The message reads No specimen has this identifier. Check the label and scan or type it again."
+        }
+      ]
+    },
+    {
+      "title": "Recent scans",
+      "items": [
+        {
+          "label": "Recent scans",
+          "description": "One card per scan, newest first. The last ten stay while the page is open; leaving or reloading the page clears them. Without JavaScript the page shows the latest scan only."
+        },
+        {
+          "label": "Specimen card",
+          "description": "The specimen identifier and type, the animal or group with its number and signalment (species, breed, sex and age at collection), the accession number and its state: Waiting for a decision, Accepted, Accepted with a deviation, Rejected, or how a derived specimen was made. A cancelled accession is named."
+        },
+        {
+          "label": "Decide",
+          "description": "For a specimen waiting for a decision, on an accession that is not cancelled, when you record receipt decisions. Opens the accession's receipt decisions at this specimen's card."
+        },
+        {
+          "label": "Enter results",
+          "description": "When the specimen has exactly one open order that takes results and you hold a current entry authorization for its test or section. Shows the test code and opens its result entry. With several such orders the card says how many; open the specimen to choose one."
+        },
+        {
+          "label": "Open specimen",
+          "description": "Opens the specimen's page, with its orders, labels and history. Every card offers it."
+        },
+        {
+          "label": "Animal identifier",
+          "description": "A code that is an animal's active identifier (ear tag, microchip, official number and the like) or its laboratory number names the animal, its species and client organization, and lists up to ten of its specimens on accessions that are received, in progress or preliminary. An inactive animal is marked Inactive. When more than ten animals carry the code, the first ten by number are listed with the total."
+        },
+        {
+          "label": "Another system's number",
+          "description": "A code that another system's record carries as its whole number, ignoring spaces and capitals. Find by identifier opens with the code searched; it also lists numbers that only contain it."
         }
       ]
     },
@@ -58,11 +100,11 @@
       "items": [
         {
           "label": "Use the camera",
-          "description": "Starts the camera, preferring the one facing away from you, after the browser asks for permission. It reads Code 128 and QR codes. A code read is put in the identifier box and looked up the same way as typing. Shown only where the browser can read codes."
+          "description": "Starts the camera, preferring the one facing away from you, after the browser asks for permission. It reads Code 128 and QR codes. A code read is put in the identifier box and looked up the same way as typing; the camera then stops. Shown only where the browser can read codes."
         },
         {
           "label": "Stop the camera",
-          "description": "Turns the camera off and returns to the identifier box. The camera also stops when the specimen opens or the page is left."
+          "description": "Turns the camera off and returns to the identifier box. The camera also stops when a code is read or the page is left."
         },
         {
           "label": "When the camera cannot be used",
@@ -74,8 +116,8 @@
       "title": "Rules and access",
       "paragraphs": [
         "Every active staff role can use this page. Client portal accounts and accounts without a laboratory role are refused. It is reached from Scan a specimen in the Accessioning section of the menu.",
-        "The identifier is looked up exactly and opens the specimen's own page. Nothing scanned or typed is followed as a web address: an address, a code for another system or any other text finds no specimen. A scan opens a specimen whatever its decision or its accession's status, so rejected specimens and specimens of cancelled accessions open too, and the specimen's page shows its decision and why it took no tests.",
-        "The page lets the browser use the camera for this page only. The camera's pictures are not sent to the application or kept: the browser reads the codes itself and only the identifier text is sent."
+        "A specimen identifier is looked up exactly. Nothing scanned or typed is followed as a web address, and the card's buttons are built from the records found, never from the code. Each button's page checks your role and authorization again when you open it, so a step that was offered can still be refused if something changed.",
+        "Looking up records nothing. The page lets the browser use the camera for this page only. The camera's pictures are not sent to the application or kept: the browser reads the codes itself and only the identifier text is sent."
       ]
     }
   ],
@@ -85,6 +127,9 @@
     "labels/forms.py",
     "labels/permissions.py",
     "labels/templates/labels/scan.html",
-    "static/js/scan.js"
+    "static/js/scan.js",
+    "labels/scan_cards.py",
+    "static/js/scan_cards.js",
+    "labels/templates/labels/_scan_card.html"
   ]
 }

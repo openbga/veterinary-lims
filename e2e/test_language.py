@@ -203,6 +203,13 @@ def test_the_portal_reports_in_arabic(page: Page, demo, view):
     sign_in(page, "demo_client", demo.password)
     choose_language(page, "العربية")
     page.get_by_role("navigation", name="البوابة").get_by_role("link", name="التقارير").click()
+    # Reports opens by animal, in Arabic with its list noun; then the accession table's tab.
+    expect(page).to_have_url(re.compile(r"/portal/animals/$"))
+    expect(page.locator("#main")).to_have_attribute("lang", "ar")
+    expect(page.locator("#main .vr-pagination p.vr-count")).to_contain_text("حيوانات")
+    tabs = page.get_by_role("navigation", name="طرق عرض التقارير")
+    expect(tabs.get_by_role("link", name="حسب الحيوان")).to_have_attribute("aria-current", "page")
+    tabs.get_by_role("link", name="حسب الإرسالية").click()
     expect(page).to_have_url(re.compile(r"/portal/accessions/$"))
     main = page.locator("#main")
     expect(main).to_have_attribute("lang", "ar")
@@ -318,4 +325,60 @@ def test_a_portal_request_in_french(page: Page, demo, view):
     ).to_be_visible()
     expect(page.get_by_role("link", name=re.compile(fr("Print requisition")))).to_be_visible()
     expect(page.get_by_role("region", name=fr("As submitted"))).to_contain_text("Noisette")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_where_you_are_signed_in_and_sign_in_history_in_french(
+    page: Page, browser, browser_context_args, demo, view
+):
+    """A staff account's own session pages in French: the other browser's row, its sign-out
+    confirmation and message, then Sign-in history with the sign-out it recorded. The page reads
+    without overflowing, and the times and addresses stay as recorded."""
+    from django.utils import translation
+
+    def fr(text, context=None):
+        with translation.override("fr"):
+            return translation.pgettext(context, text) if context else translation.gettext(text)
+
+    with browser.new_context(**browser_context_args) as other:
+        sign_in(other.new_page(), "demo_technologist", demo.password)
+    sign_in(page, "demo_technologist", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="Français").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+
+    page.get_by_role("button", name=re.compile(r"^(Demo |" + fr("Account") + ")")).click()
+    page.get_by_role("link", name=fr("Where you are signed in")).click()
+    expect(page).to_have_url(re.compile(r"/account/sessions/$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "fr")
+    expect(page.get_by_role("heading", level=1, name=fr("Where you are signed in"))).to_be_visible()
+    expect(main.get_by_text(fr("This browser"), exact=True)).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    main.locator("tbody").get_by_role(
+        "button", name=re.compile("^" + re.escape(fr("Sign out", "another session")) + " ")
+    ).click()
+    dialog = page.get_by_role("dialog", name=fr("Sign out this session?"))
+    expect(dialog).to_be_visible()
+    expect(dialog).to_have_attribute("lang", "fr")
+    expect(dialog.get_by_role("button", name=fr("Cancel"), exact=True)).to_be_visible()
+    dialog.locator("button[type=submit]").click()
+    expect(
+        page.get_by_text(
+            fr(
+                "That session was signed out. Its browser goes to the sign-in "
+                "page at its next request."
+            )
+        )
+    ).to_be_visible()
+
+    main.get_by_role("link", name=fr("Sign-in history")).click()
+    expect(page).to_have_url(re.compile(r"/account/sign-ins/$"))
+    expect(page.get_by_role("heading", level=1, name=fr("Sign-in history"))).to_be_visible()
+    expect(page.locator("#main")).to_have_attribute("lang", "fr")
+    expect(
+        page.locator("#main").get_by_text(fr("Signed out from another session"), exact=True)
+    ).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")

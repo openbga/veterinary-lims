@@ -3545,6 +3545,103 @@ fieldset.vr-field > legend {
   margin-bottom: var(--vr-space-1);
 }
 
+/* Choice buttons (core.widgets.ChoiceButtons, docs/ui-standards.md section 7): a short radio or
+   checkbox list at the bench drawn as 44 px buttons. The input stays in the page, visually
+   hidden but focusable, so arrows, Space and the post work as for any radio or checkbox; the
+   chosen one shows a tick and bold words as well as its colour (never colour alone). */
+.vr-choice-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vr-space-2);
+}
+
+.vr-choice-button {
+  position: relative;
+}
+
+.vr-choice-button .form-check-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.vr-choice-button .form-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vr-space-1);
+  min-height: var(--vr-touch-target);
+  min-width: var(--vr-touch-target);
+  padding: var(--vr-space-1) var(--vr-space-3);
+  border: var(--vr-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+}
+
+.vr-choice-button .form-check-label::before {
+  content: "";
+  display: inline-block;
+  width: 1em;
+}
+
+.vr-choice-button .form-check-input:checked + .form-check-label {
+  border-color: var(--bs-primary);
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-text-emphasis);
+  font-weight: var(--vr-font-weight-semibold);
+}
+
+.vr-choice-button .form-check-input:checked + .form-check-label::before {
+  content: "\2713";
+}
+
+.vr-choice-button .form-check-input:focus-visible + .form-check-label {
+  outline: 0;
+  box-shadow: var(--bs-focus-ring-x, 0) var(--bs-focus-ring-y, 0) 0 var(--bs-focus-ring-width) var(--bs-focus-ring-color);
+}
+
+.vr-choice-button .form-check-input[aria-invalid="true"] + .form-check-label,
+fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+/* The bench receipt page (accessions/specimen_receipt.html): a decision's section stays hidden
+   until that decision is chosen, once the script runs; the collection date opens with Change. */
+[data-vr-decision-section][hidden] {
+  display: none;
+}
+
+.vr-receipt-date summary,
+.vr-earlier summary {
+  min-height: var(--vr-touch-target);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vr-space-2);
+  cursor: pointer;
+}
+
+.vr-receipt-change {
+  color: var(--bs-link-color);
+  text-decoration: underline;
+}
+
+.vr-stepper {
+  display: flex;
+  gap: var(--vr-space-2);
+  align-items: center;
+  max-width: 14rem;
+}
+
+.vr-stepper .btn {
+  min-width: var(--vr-touch-target);
+  min-height: var(--vr-touch-target);
+}
+
 .vr-multi {
   display: flex;
   flex-wrap: wrap;

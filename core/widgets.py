@@ -104,3 +104,17 @@ class TelInput(forms.TextInput):
 
     def __init__(self, attrs=None):
         super().__init__({"autocomplete": "tel", **(attrs or {})})
+
+
+class ChoiceButtons(forms.RadioSelect):
+    """A short radio list drawn as large buttons for bench and phone use (choice_buttons.html).
+    Each option stays a radio input with its label: the keyboard, the post and the page without
+    JavaScript behave as for any radio list."""
+
+    template_name = "django/forms/widgets/choice_buttons.html"
+
+
+class ChoiceButtonsMultiple(forms.CheckboxSelectMultiple):
+    """A short checkbox list drawn as large buttons, as ChoiceButtons."""
+
+    template_name = "django/forms/widgets/choice_buttons.html"

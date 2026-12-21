@@ -1297,6 +1297,38 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   flagged, names the lines with no reference interval and says what is still pending. The release
   details and the PDF's checksum move to **Release record** at the end of the page.
 
+- **Added:** Decide every specimen of an accession on one page at the bench (2026-12-21, Accessions)
+
+  **Receipt decisions**, on an accession's Specimens panel, shows each received specimen as a card
+  with how many are decided, for example 1 of 3 decided. A card not decided yet takes Accepted,
+  Accepted with a deviation or Rejected as large buttons, opens only that decision's fields, and
+  **Save and next specimen** moves to the next card still waiting. Below the cards, **Add a
+  specimen** records another one with the animal, coolant, container problems and decision as
+  buttons, the containers with minus and plus, and the accession's collection date with **Change**;
+  **Save and add another** keeps the animal and the coolant for the next specimen from the same box.
+  The buttons are large enough for gloved hands and phones, work with the keyboard, and show the
+  chosen one with a tick as well as colour.
+
+- **Added:** Find a patient's reports by animal in the client portal (2026-12-21, Client portal)
+
+  The portal's **Reports** now opens **By animal**: one row per animal or group, the one received
+  most recently first, with its species, breed, sex and age, the owner, its latest report to open in
+  one tap and the tests that report names for it. **Earlier submissions** under each animal lists its
+  other submissions with their own reports, so repeat testing such as thyroid monitoring stays
+  together. One search finds an animal by name or number, the owner or the practice's client
+  reference. **By submission** keeps the accession table with its status and Show filters. A report
+  shared with your organization names the animal only as its released version does.
+
+- **Changed:** Scan a box of specimens without leaving the Scan page (2026-12-21, Accessions)
+
+  **Scan a specimen** now stays open after each scan. The specimen shows as a card with its
+  identifier and type, accession, the animal with its species, breed, sex and age, and its state in
+  words. The card offers the next step you may take: **Decide** for a specimen waiting for a decision,
+  or **Enter results** when it has one open order you may enter, and **Open specimen**. The box is
+  emptied for the next tube, and the last ten scans stay listed while the page is open; nothing is
+  saved. A code that is an animal's ear tag, microchip or number names the animal and lists its
+  specimens on open accessions. Another system's number links to **Find by identifier**.
+
 - **Added:** Email notices in each person's language (2026-12-20, Accounts)
 
   The email that a report is ready or amended, and the notices about changes to how an account signs
@@ -1586,6 +1618,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
 
 ### Low impact
+
+- **Added:** Where you are signed in and Sign-in history in each person's language (2026-12-21, Accounts)
+
+  **Where you are signed in** and **Sign-in history** in the account menu now follow the language
+  each person chose under **Language**, for staff and client portal accounts alike. That covers their
+  headings, columns, notices, the sign-out confirmations and messages, each history entry's event and
+  details, and the browser's description. Browser and system names, addresses and times stay as
+  reported.
 
 - **Changed:** Signatures name every role the signer holds (2026-12-16)
 
