@@ -322,7 +322,7 @@ def scan(request):
                 "form": form,
                 "answer": found,
                 "card_key": _card_key(),
-                "not_found": NOT_FOUND,
+                "not_found": NOT_FOUND if found is not None and found.kind == "not_found" else None,
                 "crumbs": [("Scan a specimen", None)],
             },
         )

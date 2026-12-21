@@ -7,7 +7,7 @@ codes, or typing looks a specimen up by its identifier and shows it as a card un
 code. static/js/scan_cards.js asks for each scan's card alone and adds it on top, keeping the last
 ten while the page is open; without it the page shows the latest scan's card. Context
 (labels.views.scan): form (labels.forms.ScanForm), answer (labels.scan_cards.ScanAnswer or None),
-card_key, not_found (the one sentence for anything that is not an identifier), crumbs. The camera
+card_key, not_found (the one sentence for anything that is not an identifier, or None), crumbs. The camera
 control is drawn hidden and static/js/scan.js shows it only where the browser has its own barcode
 detection; otherwise it says so.
 {% endcomment %}
@@ -15,7 +15,7 @@ detection; otherwise it says so.
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
 <div class="vr-narrow">
-{% if answer.kind == "not_found" %}
+{% if not_found %}
 {% notice tone="danger" label="Not found" focus=True id="scan-not-found" %}{{ not_found }}{% endnotice %}
 {% endif %}
 {% panel title="Scan or type" heading_id="scan-heading" class="mb-3" %}

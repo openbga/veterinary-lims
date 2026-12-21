@@ -124,6 +124,17 @@ def scan(client, code):
     return client.get(SCAN, {"code": code})
 
 
+def opened(response):
+    """Where the scan's card opens the specimen (its Open specimen button), or None."""
+    assert response.status_code == 200 and not response.has_header("Location")
+    found = re.search(
+        r'<a class="btn[^"]*" href="([^"]*)">(?:(?!</a>).)*Open specimen</a>',
+        response.content.decode(),
+        re.S,
+    )
+    return found.group(1) if found else None
+
+
 def found_text(response):
     found = re.search(r'id="scan-not-found"[^>]*>(.*?)</div>', response.content.decode(), re.S)
     return " ".join(re.sub(r"<[^>]+>", " ", htmllib.unescape(found.group(1))).split())
@@ -365,12 +376,11 @@ def test_the_scan_page_opens_a_derived_specimen_by_its_exact_identifier_with_spa
     for derived in (child, grandchild):
         for raw in (derived.code, f" {derived.code} ", f"\t{derived.code}\r\n"):
             response = scan(client, raw)
-            assert response.status_code == 302, raw
-            assert response["Location"] == specimen_url(derived)
+            assert opened(response) == specimen_url(derived), raw
         assert client.get(specimen_url(derived)).status_code == 200
     # Also once the accession is cancelled, as for a received specimen.
     cancel_accession(actor=cs, accession_id=accession.pk, expected_revision=1, reason="Twice")
-    assert scan(client, f" {grandchild.code} ")["Location"] == specimen_url(grandchild)
+    assert opened(scan(client, f" {grandchild.code} ")) == specimen_url(grandchild)
 
 
 def test_the_scan_page_does_not_open_a_derived_specimen_from_a_prefix_or_a_wrong_suffix(
@@ -397,8 +407,8 @@ def test_the_scan_page_does_not_open_a_derived_specimen_from_a_prefix_or_a_wrong
         assert response.status_code == 200, raw
         assert found_text(response) == f"Not found {NOT_FOUND}", raw
     # The parent's own code still opens the parent, not the derived specimen.
-    assert scan(client, root.code)["Location"] == specimen_url(root)
-    assert scan(client, child.code)["Location"] == specimen_url(child)
+    assert opened(scan(client, root.code)) == specimen_url(root)
+    assert opened(scan(client, child.code)) == specimen_url(child)
 
 
 def test_the_scan_page_opens_a_demonstration_derived_specimen_by_its_plain_code_only(
@@ -407,7 +417,7 @@ def test_the_scan_page_opens_a_demonstration_derived_specimen_by_its_plain_code_
     root = add(is_demonstration=True, decision="accepted")
     child = derive(root)
     staff("technologist")
-    assert scan(client, f" {child.code} ")["Location"] == specimen_url(child)
+    assert opened(scan(client, f" {child.code} ")) == specimen_url(child)
     # The marked text is for people to read; it is not an identifier to look up.
     response = scan(client, child.display_code)
     assert response.status_code == 200
