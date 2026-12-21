@@ -429,7 +429,14 @@ fragment shares; elsewhere `<main>` says it is English
 (`core/templatetags/interface_language.py`). A choice label the model keeps in English for staff
 pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`,
 `reports.portal.STATUS_NAMES`, `billing.portal_views.KIND_NAMES`, `submissions.selectors.STATUS_NAMES`,
-`submissions.forms.SCHEME_NAMES`). Where a view serves a staff page and a portal page, the portal page
+`submissions.forms.SCHEME_NAMES`). Email notices are worded away from any request: the outbox
+(`jobs.outbox`) calls each topic's handler under English, and the handler words its notice under
+`core.language.of_account(account)`, the receiving account's language read at that attempt, and
+passes it on as the email's `Content-Language` (`reports.notices.prepare`,
+`accounts.security_notices.prepare_security_notice`). So the language of the person whose request
+made the change, active when a first attempt runs after its commit, never reaches the notice. A
+contact without an account, and a shared demonstration account, get English. Where a view serves a
+staff page and a portal page, the portal page
 has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
 a receipt's form under English, and a message a service raises for both is marked with
 `gettext_noop` and translated only where the portal shows it (`submissions.views.portal_errors`). The shared list parts (toolbar,

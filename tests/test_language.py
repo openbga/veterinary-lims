@@ -695,3 +695,21 @@ def test_a_list_noun_the_frame_has_is_translated_and_its_pager_named():
     english = pager.render(Context({"page": page}))
     assert 'aria-label="Accessions pages">' in english and "Page 2 of 3" in english
     assert 'aria-label="Next page">' in english
+
+
+@pytest.mark.django_db
+def test_an_accounts_language_for_its_email_notices(staff):
+    """core.language.of_account: what the account keeps, read away from any request; English for
+    no choice, a value that cannot be chosen, no account, and a shared demonstration account."""
+    from core.language import of_account
+
+    person = staff("notice-language", "technologist")
+    assert of_account(person) == "en" and of_account(None) == "en"
+    UserPreference.objects.create(user=person, key="language", value="bn")
+    assert of_account(person) == "bn" and of_account(person.pk) == "bn"
+    UserPreference.objects.filter(user=person).update(value="xx")
+    assert of_account(person) == "en"
+    UserPreference.objects.filter(user=person).update(value="ar")
+    person.credentials_locked = True
+    person.save(update_fields=["credentials_locked"])
+    assert of_account(person) == "en"

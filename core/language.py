@@ -10,8 +10,9 @@ read.
 The choice changes words only: what a person may open, and every record and identifier, stay as
 they are. The catalogues in locale/ translate the application's frame (top bar, menus, navigation,
 shared form and list parts and notices), this page and the client portal's home, Requests (with
-a request's page and New request), Reports, submission, Invoices and Preferences pages; text
-a catalogue leaves out is shown in English. Arabic and Urdu are written right
+a request's page and New request), Reports, submission, Invoices and Preferences pages, and the
+email notices, which are worded in the receiving account's language (of_account); text a catalogue
+leaves out is shown in English. Arabic and Urdu are written right
 to left, and the frame mirrors for them (templates/layouts/document.html).
 """
 
@@ -53,6 +54,23 @@ def chosen(request):
         code = request.session.get(SESSION_KEY)
         return code if valid(code) and code != DEFAULT else None
     return preferences.for_request(request).get(LANGUAGE_KEY)
+
+
+def of_account(user):
+    """The language `user`'s account keeps (an account or its id), DEFAULT when none: for email
+    notices, which are worded away from any request (jobs.outbox). A shared demonstration account
+    keeps its choice in one browser's session, so its notices are in English."""
+    pk = getattr(user, "pk", user)
+    if pk is None:
+        return DEFAULT
+    value = (
+        preferences.UserPreference.objects.filter(
+            user_id=pk, key=LANGUAGE_KEY, user__credentials_locked=False
+        )
+        .values_list("value", flat=True)
+        .first()
+    )
+    return preferences.clean(LANGUAGE_KEY, value) or DEFAULT
 
 
 def save(request, code):

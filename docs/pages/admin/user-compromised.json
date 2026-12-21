@@ -49,7 +49,7 @@
         },
         {
           "label": "Email notice",
-          "description": "Where the deployment sends email and the account is active with an email address when the notice is sent, the person is emailed that their password was marked, what to do next and whom to contact if they did not expect it. The page says whether it will be sent. Tell the person yourself either way."
+          "description": "Where the deployment sends email and the account is active with an email address when the notice is sent, the person is emailed that their password was marked, what to do next and whom to contact if they did not expect it, in the language they chose (English if none). The page says whether it will be sent. Tell the person yourself either way."
         },
         {
           "label": "Reason",

@@ -24,9 +24,10 @@ that is locked. In order:
    rests on (the record, the recipient's account and what gives them access) and holds them until
    the notice is sent, so a change to any of them waits until then and the notice goes out only
    on the reading it was decided from. From that reading it checks the notice still applies and
-   words it from its allow-list. No longer applies: Not sent, reason "no longer applies". A row
-   someone is changing at that moment: the attempt is not counted and is tried again a minute
-   later (BUSY_DELAY).
+   words it from its allow-list, under English unless it words it in the recipient's language
+   (Prepared.language, sent as Content-Language). No longer applies: Not sent, reason "no longer
+   applies". A row someone is changing at that moment: the attempt is not counted and is tried
+   again a minute later (BUSY_DELAY).
 3. Send. Taken by the mail backend: Sent. Refused, unreachable, or a backend that reports it sent
    nothing: the attempt is counted and the next one waits RETRY_DELAYS from the failure; after
    MAX_ATTEMPTS attempts, Failed.
@@ -47,7 +48,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.db import connection, transaction
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from .locks import AccessBusy, is_lock_unavailable
 from .models import Notice, NoticeStatus, NotSentReason
@@ -56,6 +57,7 @@ from .registry import notice_handler
 logger = logging.getLogger("veterinary_lims.notifications")
 
 DUMMY_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+DEFAULT_LANGUAGE = "en"  # core.language.DEFAULT
 # Wait after the first, second ... seventh failed attempt; the eighth failure is final.
 RETRY_DELAYS = tuple(timedelta(minutes=m) for m in (5, 15, 30, 60, 120, 240, 480))
 MAX_ATTEMPTS = len(RETRY_DELAYS) + 1
@@ -76,12 +78,14 @@ class NotAccepted(Exception):
 
 @dataclass(frozen=True)
 class Prepared:
-    """A notice worded for sending: one address, one subject, one plain-text body."""
+    """A notice worded for sending: one address, one subject, one plain-text body, and the
+    language it is worded in (its Content-Language header)."""
 
     to: str
     subject: str
     body: str
     event: str
+    language: str = DEFAULT_LANGUAGE
 
 
 def base_url():
@@ -331,11 +335,19 @@ def attempt(pk, now=None):
             if not mail_enabled():
                 return _not_sent(notice, NotSentReason.MAIL_OFF, now)
             # Takes the shared locks and decides from that reading; they hold until commit.
-            prepared = notice_handler(notice.topic)(notice)
+            # English unless the handler words it in the recipient's language: a first attempt
+            # runs after the request of the person who made the change, in their language.
+            with translation.override(DEFAULT_LANGUAGE):
+                prepared = notice_handler(notice.topic)(notice)
             if prepared is None:
                 return _not_sent(notice, NotSentReason.NO_LONGER_APPLIES, now)
             try:
-                sent = EmailMessage(prepared.subject, prepared.body, to=[prepared.to]).send()
+                sent = EmailMessage(
+                    prepared.subject,
+                    prepared.body,
+                    to=[prepared.to],
+                    headers={"Content-Language": prepared.language},
+                ).send()
                 if not sent:
                     raise NotAccepted
             except Exception as exc:  # a delivery problem: counted and retried

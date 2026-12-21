@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 11:57-0500\n"
+"POT-Creation-Date: 2026-12-20 20:42-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -13,6 +13,106 @@ msgstr ""
 
 msgid "Authenticator or recovery code"
 msgstr "অথেনটিকেটর বা রিকভারি কোড"
+
+msgid "your password was marked as compromised"
+msgstr "আপনার পাসওয়ার্ড আপসকৃত হিসেবে চিহ্নিত করা হয়েছে"
+
+msgid "an authenticator app was removed from your account"
+msgstr "আপনার অ্যাকাউন্ট থেকে একটি অথেনটিকেটর অ্যাপ সরানো হয়েছে"
+
+msgid "your recovery codes were removed from your account"
+msgstr "আপনার অ্যাকাউন্ট থেকে আপনার রিকভারি কোড সরানো হয়েছে"
+
+msgid "a sign-in factor was removed from your account"
+msgstr "আপনার অ্যাকাউন্ট থেকে একটি সাইন-ইন ফ্যাক্টর সরানো হয়েছে"
+
+msgid "an authenticator app was added to your account"
+msgstr "আপনার অ্যাকাউন্টে একটি অথেনটিকেটর অ্যাপ যোগ করা হয়েছে"
+
+msgid "new recovery codes were issued for your account"
+msgstr "আপনার অ্যাকাউন্টের জন্য নতুন রিকভারি কোড ইস্যু করা হয়েছে"
+
+msgid "your laboratory's administrator"
+msgstr "আপনার ল্যাবরেটরির অ্যাডমিনিস্ট্রেটর"
+
+#, python-format
+msgid "An administrator removed the authenticator app and its recovery codes from your account %(username)s on %(when)s."
+msgstr "একজন অ্যাডমিনিস্ট্রেটর %(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s থেকে অথেনটিকেটর অ্যাপ এবং এর রিকভারি কোড সরিয়েছেন।"
+
+#, python-format
+msgid "The authenticator app and its recovery codes were removed from your account %(username)s on %(when)s."
+msgstr "%(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s থেকে অথেনটিকেটর অ্যাপ এবং এর রিকভারি কোড সরানো হয়েছে।"
+
+#, python-format
+msgid "An administrator removed the authenticator app from your account %(username)s on %(when)s."
+msgstr "একজন অ্যাডমিনিস্ট্রেটর %(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s থেকে অথেনটিকেটর অ্যাপ সরিয়েছেন।"
+
+#, python-format
+msgid "The authenticator app was removed from your account %(username)s on %(when)s."
+msgstr "%(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s থেকে অথেনটিকেটর অ্যাপ সরানো হয়েছে।"
+
+#, python-format
+msgid "An administrator removed the recovery codes from your account %(username)s on %(when)s."
+msgstr "একজন অ্যাডমিনিস্ট্রেটর %(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s থেকে রিকভারি কোড সরিয়েছেন।"
+
+#, python-format
+msgid "The recovery codes were removed from your account %(username)s on %(when)s."
+msgstr "%(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s থেকে রিকভারি কোড সরানো হয়েছে।"
+
+#, python-format
+msgid "An administrator removed a sign-in factor from your account %(username)s on %(when)s."
+msgstr "একজন অ্যাডমিনিস্ট্রেটর %(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s থেকে একটি সাইন-ইন ফ্যাক্টর সরিয়েছেন।"
+
+#, python-format
+msgid "A sign-in factor was removed from your account %(username)s on %(when)s."
+msgstr "%(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s থেকে একটি সাইন-ইন ফ্যাক্টর সরানো হয়েছে।"
+
+#, python-format
+msgid "the laboratory's security contact, %(name)s (%(reach)s)"
+msgstr "ল্যাবরেটরির নিরাপত্তা যোগাযোগ, %(name)s (%(reach)s)"
+
+#, python-format
+msgid "the laboratory's security contact, %(name)s"
+msgstr "ল্যাবরেটরির নিরাপত্তা যোগাযোগ, %(name)s"
+
+#, python-format
+msgid "An administrator marked the password of your account %(username)s as compromised on %(when)s, and signed out every session of the account."
+msgstr "একজন অ্যাডমিনিস্ট্রেটর %(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s-এর পাসওয়ার্ড আপসকৃত হিসেবে চিহ্নিত করেছেন এবং অ্যাকাউন্টের সব সেশন থেকে সাইন আউট করেছেন।"
+
+msgid "A new password has been chosen for the account since."
+msgstr "এরপর থেকে অ্যাকাউন্টের জন্য একটি নতুন পাসওয়ার্ড বেছে নেওয়া হয়েছে।"
+
+msgid "Sign in with your password and your second sign-in factor: you will be asked to choose a new password before anything else."
+msgstr "আপনার পাসওয়ার্ড এবং আপনার দ্বিতীয় সাইন-ইন ফ্যাক্টর দিয়ে সাইন ইন করুন: অন্য কিছু করার আগে আপনাকে একটি নতুন পাসওয়ার্ড বেছে নিতে বলা হবে।"
+
+#. Translators: %(forgot)s and %(code)s are the English labels of the sign-in page,
+#. with their quotes.
+#, python-format
+msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page, or choose %(code)s and then a new password."
+msgstr "আপনার পাসওয়ার্ড দিয়ে আর সাইন ইন করা যায় না। সাইন-ইন পেজে %(forgot)s দিয়ে একটি নতুন পাসওয়ার্ড বেছে নিন, অথবা %(code)s বেছে নিয়ে তারপর একটি নতুন পাসওয়ার্ড দিন।"
+
+#. Translators: %(forgot)s is the English label of the sign-in page, with its quotes.
+#, python-format
+msgid "Your password no longer signs you in. Choose a new one with %(forgot)s on the sign-in page."
+msgstr "আপনার পাসওয়ার্ড দিয়ে আর সাইন ইন করা যায় না। সাইন-ইন পেজে %(forgot)s দিয়ে একটি নতুন পাসওয়ার্ড বেছে নিন।"
+
+#, python-format
+msgid "An authenticator app was added to your account %(username)s on %(when)s."
+msgstr "%(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s-এ একটি অথেনটিকেটর অ্যাপ যোগ করা হয়েছে।"
+
+msgid "New recovery codes were issued with it."
+msgstr "এর সঙ্গে নতুন রিকভারি কোড ইস্যু করা হয়েছে।"
+
+#, python-format
+msgid "New recovery codes were issued for your account %(username)s on %(when)s. Any earlier recovery codes no longer work."
+msgstr "%(when)s তারিখে আপনার অ্যাকাউন্ট %(username)s-এর জন্য নতুন রিকভারি কোড ইস্যু করা হয়েছে। আগের রিকভারি কোডগুলো আর কাজ করে না।"
+
+#, python-format
+msgid "If you did not make or expect this change, contact %(contact)s straight away."
+msgstr "আপনি যদি এই পরিবর্তন না করে থাকেন বা এটি প্রত্যাশা না করে থাকেন, তবে এখনই %(contact)s-এর সঙ্গে যোগাযোগ করুন।"
+
+msgid "This notice is about how your account signs in, so it is sent whatever you chose for other email notices."
+msgstr "এই নোটিশটি আপনার অ্যাকাউন্ট কীভাবে সাইন ইন করে সে সম্পর্কে, তাই অন্যান্য ইমেল নোটিশের জন্য আপনি যা-ই বেছে নিন না কেন, এটি পাঠানো হয়।"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "শনাক্তকারীতে অন্তত একটি অক্ষর বা অঙ্ক থাকতে হবে।"
@@ -517,6 +617,29 @@ msgstr "এই অ্যাকাউন্টের জন্য রিপোর
 
 msgid "Report emails turned off for this account."
 msgstr "এই অ্যাকাউন্টের জন্য রিপোর্ট ইমেল বন্ধ করা হয়েছে।"
+
+msgctxt "email notice"
+msgid "Report amended"
+msgstr "রিপোর্ট সংশোধিত"
+
+#, python-format
+msgid "%(laboratory)s has amended a report for accession %(number)s."
+msgstr "%(laboratory)s অ্যাক্সেশন %(number)s-এর একটি রিপোর্ট সংশোধন করেছে।"
+
+msgctxt "email notice"
+msgid "Report ready"
+msgstr "রিপোর্ট প্রস্তুত"
+
+#, python-format
+msgid "%(laboratory)s has released a report for accession %(number)s."
+msgstr "%(laboratory)s অ্যাক্সেশন %(number)s-এর একটি রিপোর্ট প্রকাশ করেছে।"
+
+#, python-format
+msgid "Your reference: %(reference)s"
+msgstr "আপনার রেফারেন্স: %(reference)s"
+
+msgid "Sign in to the client portal to read the report."
+msgstr "রিপোর্ট পড়তে ক্লায়েন্ট পোর্টালে সাইন ইন করুন।"
 
 msgctxt "accession status"
 msgid "Received"
