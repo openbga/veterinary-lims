@@ -1677,3 +1677,6 @@ msgstr "الحيوان أو المالك أو مرجع العميل"
 msgctxt "list noun"
 msgid "animals"
 msgstr "حيوانات"
+
+msgid "Report views"
+msgstr "طرق عرض التقارير"

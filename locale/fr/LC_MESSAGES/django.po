@@ -1645,3 +1645,6 @@ msgstr "Animal, propriétaire ou référence client"
 msgctxt "list noun"
 msgid "animals"
 msgstr "animaux"
+
+msgid "Report views"
+msgstr "Vues des rapports"

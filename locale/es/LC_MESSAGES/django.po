@@ -1653,3 +1653,6 @@ msgstr "Animal, propietario o referencia del cliente"
 msgctxt "list noun"
 msgid "animals"
 msgstr "animales"
+
+msgid "Report views"
+msgstr "Vistas de informes"

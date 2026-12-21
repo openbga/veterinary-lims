@@ -1637,3 +1637,6 @@ msgstr "动物、畜主或客户参考号"
 msgctxt "list noun"
 msgid "animals"
 msgstr "动物"
+
+msgid "Report views"
+msgstr "报告视图"

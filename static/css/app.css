@@ -3576,7 +3576,7 @@ fieldset.vr-field > legend {
   min-height: var(--vr-touch-target);
   min-width: var(--vr-touch-target);
   padding: var(--vr-space-1) var(--vr-space-3);
-  border: 1px solid var(--bs-border-color);
+  border: var(--vr-border-width) solid var(--bs-border-color);
   border-radius: var(--bs-border-radius);
   background: var(--bs-body-bg);
   color: var(--bs-body-color);

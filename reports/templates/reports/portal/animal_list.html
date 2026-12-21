@@ -6,7 +6,8 @@ table, reports/portal/accession_list.html): one row per animal or group of the a
 portal account may see (reports.portal), the one received most recently first. A row names the
 animal with its signalment and owner as its latest report gives them, opens that report in one tap,
 names the tests it reports for the animal, and lists the animal's earlier submissions under a
-disclosure. One search over animal, owner and client reference. Context
+disclosure, each linking to its own page (its reports are there: one link per cell). The
+signalment tags are the laboratory's English records and words, marked lang="en". One search over animal, owner and client reference. Context
 (reports.portal_views.animal_list): page_obj (a page of animal keys), animals (reports.portal.
 PortalAnimal for that page, in order), filter_form, q, sort, active_filters and the toolbar context;
 has_access (the account has an access in force).
@@ -43,7 +44,7 @@ as the laboratory entered them.
         <tr>
           <th scope="row">
             <a class="vr-row-link" href="{% url 'portal_reports:accession' accession.pk %}">{% if subject.is_group %}{{ subject.label }}{% else %}{{ subject.public_name|default:subject.public_number }}{% endif %}</a>{% if not subject.is_group and subject.public_name and subject.public_number %} <span class="vr-muted vr-id">{{ subject.public_number }}</span>{% endif %}
-            {% signalment subject=animal.signalment %}
+            <div lang="en">{% signalment subject=animal.signalment %}</div>
             {% if not accession.own_submission %}<div class="vr-muted small">{% translate "Shared with you" %}</div>{% endif %}
           </th>
           <td>{{ subject.public_owner|default:"—" }}</td>
@@ -51,7 +52,7 @@ as the laboratory entered them.
           <td>{% include "reports/portal/_status.html" with accession=accession only %}</td>
           <td class="vr-nowrap"><time datetime="{{ accession.public_received|date:'c' }}">{{ accession.public_received|date:"Y-m-d" }}</time>{% if subject.public_reference %}<div class="vr-muted small">{{ subject.public_reference }}</div>{% endif %}</td>
           <td>{% if animal.earlier %}<details class="vr-earlier"><summary>{% translate "Earlier submissions" %} <span class="vr-muted">({{ animal.earlier|length }})</span></summary>
-            <ul class="list-unstyled mb-0">{% for earlier in animal.earlier %}<li><a class="vr-id" href="{% url 'portal_reports:accession' earlier.pk %}">{{ earlier.number }}</a> <time class="vr-muted small" datetime="{{ earlier.public_received|date:'c' }}">{{ earlier.public_received|date:"Y-m-d" }}</time>{% if earlier.report_pk %} <a class="btn btn-outline-secondary btn-sm" href="{% url 'portal_reports:pdf' earlier.report_pk %}">{% icon name="file-earmark-text" %}<span class="vr-id">{{ earlier.report_code }}</span><span class="visually-hidden"> ({% if earlier.report_kind == "final" %}{% translate "final report, PDF" %}{% else %}{% translate "preliminary report, PDF" %}{% endif %})</span></a>{% endif %}</li>{% endfor %}</ul>
+            <ul class="list-unstyled mb-0">{% for earlier in animal.earlier %}<li><a class="vr-id" href="{% url 'portal_reports:accession' earlier.pk %}">{{ earlier.number }}</a> <time class="vr-muted small" datetime="{{ earlier.public_received|date:'c' }}">{{ earlier.public_received|date:"Y-m-d" }}</time>{% if earlier.report_code %} <span class="vr-id vr-muted small">{{ earlier.report_code }}</span>{% if earlier.report_amendment %} <span class="vr-muted small">{% translate "Amended" context "report" %}</span>{% endif %}{% endif %}</li>{% endfor %}</ul>
           </details>{% else %}—{% endif %}</td>
         </tr>
         {% endwith %}{% endfor %}

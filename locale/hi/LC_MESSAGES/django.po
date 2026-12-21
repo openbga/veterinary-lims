@@ -1645,3 +1645,6 @@ msgstr "पशु, मालिक या क्लाइंट संदर्�
 msgctxt "list noun"
 msgid "animals"
 msgstr "पशु"
+
+msgid "Report views"
+msgstr "रिपोर्ट दृश्य"

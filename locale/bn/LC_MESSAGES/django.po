@@ -1645,3 +1645,6 @@ msgstr "প্রাণী, মালিক বা ক্লায়েন্�
 msgctxt "list noun"
 msgid "animals"
 msgstr "প্রাণী"
+
+msgid "Report views"
+msgstr "রিপোর্টের দৃশ্য"

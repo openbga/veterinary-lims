@@ -79,7 +79,10 @@ def test_one_row_per_animal_with_its_latest_report_and_earlier_submissions(
     assert animals[1].accession.pk == scout.pk and not animals[1].earlier
     content = response.content.decode()
     assert reverse("portal_reports:pdf", args=[latest_version.pk]) in content
-    assert reverse("portal_reports:pdf", args=[first_version.pk]) in content
+    # An earlier submission links to its own page, where its reports are: one link per cell.
+    assert reverse("portal_reports:accession", args=[first.pk]) in content
+    assert first_version.code in content
+    assert reverse("portal_reports:pdf", args=[first_version.pk]) not in content
     assert "Earlier submissions" in content and "EX-7703" in content
     assert SEEN_VALUE not in content
     # Sorted by name, then the other way round.

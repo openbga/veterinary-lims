@@ -855,7 +855,7 @@ SECTION_TABS = {
     ),
     # The client portal's Reports: by animal first, the accession table as a second view.
     "portal-reports": TabSet(
-        _("Reports"),
+        _("Report views"),
         (
             Tab(_("By animal"), "portal_reports:animals"),
             Tab(_("By submission"), "portal_reports:accessions"),

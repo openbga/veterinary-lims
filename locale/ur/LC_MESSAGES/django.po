@@ -1645,3 +1645,6 @@ msgstr "جانور، مالک یا کلائنٹ حوالہ"
 msgctxt "list noun"
 msgid "animals"
 msgstr "جانور"
+
+msgid "Report views"
+msgstr "رپورٹ کے منظر"

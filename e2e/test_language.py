@@ -207,7 +207,7 @@ def test_the_portal_reports_in_arabic(page: Page, demo, view):
     expect(page).to_have_url(re.compile(r"/portal/animals/$"))
     expect(page.locator("#main")).to_have_attribute("lang", "ar")
     expect(page.locator("#main .vr-pagination p.vr-count")).to_contain_text("حيوانات")
-    tabs = page.get_by_role("navigation", name="التقارير")
+    tabs = page.get_by_role("navigation", name="طرق عرض التقارير")
     expect(tabs.get_by_role("link", name="حسب الحيوان")).to_have_attribute("aria-current", "page")
     tabs.get_by_role("link", name="حسب الإرسالية").click()
     expect(page).to_have_url(re.compile(r"/portal/accessions/$"))

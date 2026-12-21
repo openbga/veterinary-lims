@@ -78,7 +78,8 @@ def open_reports(page: Page, view: View) -> None:
     navigation.get_by_role("link", name="Reports", exact=True).click()
     # Reports opens by animal; the accession table is the By submission tab.
     expect(page).to_have_url(re.compile(r"/portal/animals/$"))
-    page.get_by_role("navigation", name="Reports").get_by_role("link", name="By submission").click()
+    views = page.get_by_role("navigation", name="Report views")
+    views.get_by_role("link", name="By submission").click()
     expect(page).to_have_url(re.compile(r"/portal/accessions/$"))
     expect(page.get_by_role("heading", level=1, name="Reports", exact=True)).to_be_visible()
     expect(rows_of(page).first).to_be_visible()
@@ -354,7 +355,7 @@ def test_a_client_finds_an_animal_and_opens_its_latest_report_by_animal(
         "link", name="Reports", exact=True
     ).click()
     expect(page).to_have_url(re.compile(r"/portal/animals/$"))
-    tabs = page.get_by_role("navigation", name="Reports")
+    tabs = page.get_by_role("navigation", name="Report views")
     expect(tabs.get_by_role("link", name="By animal")).to_have_attribute("aria-current", "page")
     expect(rows_of(page).first).to_be_visible()
     fits(page, view)

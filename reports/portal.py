@@ -28,7 +28,7 @@ from django.db.models import (
     When,
 )
 from django.db.models.fields.json import KT
-from django.db.models.functions import Cast, Coalesce, Concat, JSONObject
+from django.db.models.functions import Cast, Coalesce, Concat, JSONObject, NullIf
 from django.db.models.lookups import Exact
 from django.utils.translation import pgettext_lazy
 
@@ -156,7 +156,7 @@ def public_subjects(scope):
 
     return (
         # A group's copy is fixed at receipt, so pages show it from the subject.
-        Subject.objects.only("pk", "accession", "sequence", "group", "group_snapshot")
+        Subject.objects.only("pk", "accession", "sequence", "kind", "group", "group_snapshot")
         .annotate(
             public_number=Coalesce(
                 _released(versions, "animals", index, "number", outer="accession_id"),
@@ -371,12 +371,15 @@ def latest_version(versions, field, outer="pk"):
 
 
 def _released_tests(versions):
-    """The names of the tests the subject's (OuterRef sequence) specimens carry in the latest
-    public copy, as a JSON list: only the names, never a result. A specimen names its subject by
-    kind and place, and a place is one subject's on its accession."""
+    """The names of the tests the latest public copy reports (reviewed) on the subject's (OuterRef
+    sequence) specimens, as a JSON list: only the names, never a result. A specimen names its
+    subject by kind and place, and a place is one subject's on its accession."""
     names = Func(
         Cast("content", JSONField()),
-        Value("$.specimens[*] ? (@.animal == $place || @.group == $place).tests[*].name"),
+        Value(
+            "$.specimens[*] ? (@.animal == $place || @.group == $place)"
+            '.tests[*] ? (@.state == "reviewed").name'
+        ),
         JSONObject(place=OuterRef("sequence")),
         function="jsonb_path_query_array",
         output_field=JSONField(),
@@ -467,7 +470,14 @@ def animal_keys(rows):
     name, for ordering and pagination."""
     return rows.values("animal_key").annotate(
         latest=Max("received_shown"),
-        shown_name=Max(Coalesce("public_name", "public_number", output_field=TextField())),
+        shown_name=Max(
+            Coalesce(
+                NullIf("public_name", Value("")),
+                NullIf("public_number", Value("")),
+                KT("group_snapshot__name"),
+                output_field=TextField(),
+            )
+        ),
     )
 
 
@@ -533,11 +543,14 @@ def portal_animals(scope, keys):
             report_released=latest_version(versions, "released_at"),
         )
     }
-    # Before a release only the submitter sees an accession: its subject as received.
+    # Before a release only the submitter sees an accession: its subject as received. Never a
+    # shared accession's current record.
     unreleased = [
         subject.pk
         for subject in subjects
-        if subject.public_sex is None and subject.group_id is None
+        if subject.public_sex is None
+        and subject.group_id is None
+        and accessions[subject.accession_id].own_submission
     ]
     received = (
         Subject.objects.select_related("species", "breed", "animal").in_bulk(unreleased)
@@ -555,7 +568,7 @@ def portal_animals(scope, keys):
         latest = rows[0]
         if latest.group_id is not None:
             signalment = latest
-        elif latest.pk in received:
+        elif latest.pk in received:  # an own submission not released yet
             signalment = received[latest.pk]
         else:
             signalment = PublicSignalment(
