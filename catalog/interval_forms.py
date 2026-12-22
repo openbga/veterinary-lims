@@ -359,6 +359,41 @@ class IntervalEditForm(GroupedForm, StyledForm, forms.Form):
             field.help_text = "This interval has ended. Its end no longer changes."
 
 
+STALE_COMPONENT = (
+    "The component this link names is not a numeric component of the catalog. Select Clear "
+    "filters to list every component's intervals."
+)
+
+
+class _ComponentId(int):
+    """A component's id that reads as its name, marked when retired: what the list filters by,
+    and what its chip says."""
+
+    def __new__(cls, component):
+        value = super().__new__(cls, component.pk)
+        value.label = _retired(component.name, component)
+        return value
+
+    def __str__(self):
+        return self.label
+
+
+class _LinkedComponent(forms.Field):
+    """A numeric component chosen by a link (its id), never by a control on the page."""
+
+    widget = forms.HiddenInput
+    default_error_messages = {"invalid": STALE_COMPONENT}
+
+    def to_python(self, value):
+        if value in self.empty_values:
+            return None
+        pk = whole_number(str(value))
+        component = Component.objects.filter(pk=pk, kind=ResultKind.NUMERIC).first() if pk else None
+        if component is None:
+            raise forms.ValidationError(self.error_messages["invalid"], code="invalid")
+        return _ComponentId(component)
+
+
 class IntervalFilter(SearchFilter):
     # Every test, so that a test's page can link to its intervals whatever it reports.
     test = forms.ModelChoiceField(
@@ -374,6 +409,10 @@ class IntervalFilter(SearchFilter):
         label="Species",
     )
     status = forms.ChoiceField(required=False, choices=STATUS_CHOICES, label="Status")
+    # One component exactly, retired ones included, where a search for its name would also find
+    # others ("Calcium" and "Ionized calcium"). Set by links only (a test's page links each of its
+    # lines here): the list shows no control for it, only its chip, and Apply carries it.
+    component = _LinkedComponent(required=False, label="Component")
 
 
 class _MarkedChoiceField(forms.ModelChoiceField):
