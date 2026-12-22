@@ -243,13 +243,16 @@ def list_response(
     refine=None,
     count_chips=(),
     noun="records",
+    page_rows=None,
 ):
     """Render `template` with one page of `queryset`, filtered by `form_class` from the query
     string. `filter_fields` maps a filter field to the ORM path it must equal; `date_fields` holds
     (prefix, path) pairs for `<prefix>_from` / `<prefix>_to`; `refine(queryset, cleaned_data)`
     applies any filter that is not a plain match. An invalid filter shows no rows, never all.
     `count_chips` (CountChip, ...) puts linked counts of `noun` above the list in the page's
-    count_chips (includes/count_chips.html), each counted over the whole of `queryset`."""
+    count_chips (includes/count_chips.html), each counted over the whole of `queryset`.
+    `page_rows(rows)`, when given, returns the shown page's rows with what is read for that page
+    alone (one query for the page, never one per row)."""
     try:
         grid = GridRequest.parse(request.GET, columns, default_sort)
     except ValueError as exc:
@@ -271,12 +274,15 @@ def list_response(
         queryset = queryset.none()
     chips = active_filters(request, form)
     more = (*more, *(name for name in optional_more if name in form.fields))
+    page = grid.page(queryset, columns)
+    if page_rows:
+        page.object_list = page_rows(list(page.object_list))
     return render(
         request,
         template,
         {
             "page_title": title,
-            "page_obj": grid.page(queryset, columns),
+            "page_obj": page,
             "filter_form": form,
             "q": grid.query,
             "sort": grid.sort,

@@ -1,13 +1,17 @@
-"""The Report deliveries list names each version's submitter, owner and subjects: the accession's
-first subject with its signalment and how many more, read along with the rows, and its search
-finds a version by them."""
+"""The Report deliveries list names whom each version is about as it was released, from its
+frozen copy: the submitter, the owner, the first subject with its signalment and how many more,
+read for the page in one query. Its search finds a version by the submitter or any subject as the
+accession reads now."""
 
 import pytest
 from django.urls import reverse
 
 from accessions.models import Accession
+from accessions.tests.order_fixtures import place
+from accessions.tests.pool_fixtures import sources  # noqa: F401
 from reports.tests.conftest import finish
 from reports.tests.delivery_examples import grant, publish
+from reports.tests.subject_examples import GROUP_NAME, POOL, group_specimen, pooled_order
 from reports.tests.test_amendments import amend
 
 pytestmark = pytest.mark.django_db
@@ -40,6 +44,10 @@ def listed(client, **params):
     return response
 
 
+def found(client, search):
+    return [row.pk for row in listed(client, q=search).context["page_obj"]]
+
+
 def first_cell(response):
     """The first row's row header (the Report column) as rendered."""
     body = response.content.decode().split("<tbody>", 1)[1]
@@ -51,19 +59,42 @@ def tags(html):
     return [part.split("</li>", 1)[0].rsplit(">", 1)[-1] for part in found.split("<li")[1:]]
 
 
+def released_with_a_copy(cs, other, releaser, accession):
+    grant(cs, accession, other, "mail", destination=MAIL)
+    return publish(releaser, accession)
+
+
 def test_a_version_names_the_submitter_and_the_first_animal_and_counts_the_others(
-    client, cs, accession, subject, reviewed_order, releaser, copies, farm
+    client, cs, accession, subject, reviewed_order, releaser, copies, farm, clinic
 ):
     version = publish(releaser, accession)
     client.force_login(cs)
     cell = first_cell(listed(client))
     assert version.code in cell
-    assert f'<div class="vr-muted small">{accession.submitter.name}</div>' in cell
-    assert "Rex" in cell and '<span class="vr-id vr-muted">AN-000901</span>' in cell
+    # One line: the submitter, the first animal and how many more; then its signalment tags.
+    assert (
+        f'<div class="small"><span class="vr-muted">{clinic.name} · </span>Rex '
+        '<span class="vr-id vr-muted">AN-000901</span> <span class="vr-muted">and 1 more</span>'
+        "</div>"
+    ) in cell
     assert tags(cell) == ["Dog", "Beagle", subject.get_sex_display(), subject.age_text]
-    assert "Scout" not in cell and '<div class="vr-muted small">and 1 more</div>' in cell
+    assert "Scout" not in cell
+    # The row is the version as released: a later change to the accession does not show.
     Accession.objects.filter(pk=accession.pk).update(owner=farm)
-    assert f" · Owner {farm.name}</div>" in first_cell(listed(client))
+    assert farm.name not in first_cell(listed(client))
+
+
+def test_a_released_name_stays_while_search_finds_the_corrected_one(
+    client, cs, sup, accession, subject, reviewed_order, releaser, copies
+):
+    """An amendment writes the corrected name to the accession when it is opened; the released
+    version's row keeps the name its PDF carries, and search finds it by either name."""
+    version = publish(releaser, accession)
+    amend(sup, accession, animals={subject.pk: {"amended_name": "Rexford"}})
+    client.force_login(cs)
+    cell = first_cell(listed(client))
+    assert "Rex <span" in cell and "Rexford" not in cell
+    assert found(client, "rexford") == found(client, "Rex") == [version.pk]
 
 
 def test_search_finds_a_version_by_the_submitter_or_any_of_its_animals(
@@ -72,25 +103,48 @@ def test_search_finds_a_version_by_the_submitter_or_any_of_its_animals(
     version = publish(releaser, accession)
     client.force_login(cs)
     for search in (clinic.name.lower(), "SCOUT", rex2.number, version.code):
-        page = listed(client, q=search).context["page_obj"]
-        assert [row.pk for row in page] == [version.pk], search
+        assert found(client, search) == [version.pk], search
     # "AN-00090" is in both animals' numbers: the version is listed once, its copies counted once.
     (row,) = listed(client, q="AN-00090", show="pending").context["page_obj"]
-    assert (row.copies, row.pending, row.subjects) == (2, 2, 2)
+    assert (row.copies, row.pending) == (2, 2)
     assert not listed(client, q="Nobody here").context["page_obj"]
 
 
-def test_an_animals_name_reads_and_is_found_as_the_accession_corrected_it(
-    client, cs, sup, accession, subject, reviewed_order, releaser, copies
+def test_a_group_shows_its_number_name_species_and_kind_and_its_owner(
+    client, cs, tech, releaser, other, receive, add, farm, site, dog, titre, clinic
 ):
-    """The row is the accession as it reads now: a name an amendment corrects shows on the
-    earlier version's row too, and search finds it by either name."""
-    version = publish(releaser, accession)
-    amend(sup, accession, animals={subject.pk: {"amended_name": "Rexford"}})
+    specimen = group_specimen(cs, receive, add, farm, site, dog)
+    finish(place(tech, specimen, titre)[0], tech, releaser)
+    version = released_with_a_copy(cs, other, releaser, specimen.accession)
+    number = specimen.subject.number
     client.force_login(cs)
-    assert "Rexford" in first_cell(listed(client))
-    for search in ("rexford", "Rex"):
-        assert [row.pk for row in listed(client, q=search).context["page_obj"]] == [version.pk]
+    cell = first_cell(listed(client))
+    assert (
+        f'<span class="vr-muted">{clinic.name} · Owner {farm.name} · </span>'
+        f'<span class="vr-id">{number}</span> {GROUP_NAME}</div>'
+    ) in cell
+    assert tags(cell) == ["Dog", "Pen"] and "more" not in cell
+    assert found(client, "meadow") == found(client, number) == [version.pk]
+
+
+def test_a_pool_is_the_subject_its_members_are_not_counted(
+    client,
+    cs,
+    sup,
+    tech,
+    releaser,
+    other,
+    sources,  # noqa: F811
+    titre,
+):
+    order = pooled_order(cs, sup, sources, titre)
+    finish(order, tech, releaser)
+    version = released_with_a_copy(cs, other, releaser, order.accession)
+    client.force_login(cs)
+    cell = first_cell(listed(client))
+    assert f'</span>Pool <span class="vr-id">{POOL}</span></div>' in cell
+    assert tags(cell) == ["Dog"] and "more" not in cell
+    assert found(client, POOL.lower()) == [version.pk]
 
 
 def test_the_list_reads_the_names_without_a_query_per_row(
@@ -114,4 +168,6 @@ def test_the_list_reads_the_names_without_a_query_per_row(
     with django_assert_max_num_queries(len(one.captured_queries)):
         page = listed(client).context["page_obj"]
         assert len(page) == 2
+        # The rows leave the copies unread; the page reads them in one query of its own.
         assert all({"pdf", "content", "release"} <= row.get_deferred_fields() for row in page)
+        assert all(row.released["subject"]["name"] == "Rex" for row in page)

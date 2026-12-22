@@ -1,11 +1,13 @@
 """One row per report version for the dashboard and its list. One row per copy on the record."""
 
-from django.db.models import Count, Exists, OuterRef, Prefetch, Q, Subquery
+import json
 
-from accessions.models import Subject
+from django.db.models import Count, Exists, OuterRef, Q
+
 from clients.permissions import MANAGE_ROLES, require_client_manager
 from core.lists import ListQuery
 
+from . import display
 from .delivery_forms import DeliveryFilter
 from .models import DeliveryMethod, ReportDelivery, ReportRecipient, ReportVersion
 from .recipients import available_routes
@@ -21,47 +23,36 @@ def _versions(user):
     # A search by an animal joins the accession's subjects, so each copy is counted once.
     return (
         ReportVersion.objects.filter(deliveries__isnull=False)
-        .only(
-            "accession__number",
-            "accession__submitter__name",
-            "accession__owner__name",
-            "accession__owner_name",
-            "code",
-            "kind",
-            "amendment",
-            "released_at",
-        )
-        .select_related("accession__submitter", "accession__owner")
-        .prefetch_related(_first_subject())
+        .only("accession", "code", "kind", "amendment", "released_at")
         .annotate(
             copies=Count("deliveries", distinct=True),
             pending=Count("deliveries", filter=waiting, distinct=True),
-            subjects=_subject_count(),
         )
     )
 
 
-def _first_subject():
-    """A report covers its whole accession: the row names the accession's first subject (as
-    `accession.first_subjects`, a list of one) with what its name and signalment read, and
-    counts the others (_subject_count)."""
-    return Prefetch(
-        "accession__subjects",
-        queryset=Subject.objects.select_related("animal", "species", "breed", "pool").order_by(
-            "sequence"
-        )[:1],
-        to_attr="first_subjects",
+def as_released(rows):
+    """Each version of one page (`rows`) with whom it is about as it was released, from its
+    frozen copy: `released` = {"submitter", "owner", "subject", "kind", "more"}, the copy's
+    submitting organization and owner (when it names one), its first subject's row and kind
+    ("animal", "group" or "pool") and how many other subjects it reports on
+    (reports.display.subjects: a pool's members are the pool, as the report's own header counts
+    them). The copies are read in one query for the page; the rows themselves leave them unread."""
+    copies = dict(
+        ReportVersion.objects.filter(pk__in=[row.pk for row in rows]).values_list("pk", "content")
     )
-
-
-def _subject_count():
-    return Subquery(
-        Subject.objects.filter(accession_id=OuterRef("accession_id"))
-        .order_by()
-        .values("accession_id")
-        .annotate(total=Count("pk"))
-        .values("total")
-    )
+    for row in rows:
+        content = json.loads(copies[row.pk])
+        found = display.subjects(content)
+        kind, subject = found[0] if found else ("", None)
+        row.released = {
+            "submitter": content["submitter"]["organization"],
+            "owner": content.get("owner", ""),
+            "kind": kind,
+            "subject": subject,
+            "more": max(len(found) - 1, 0),
+        }
+    return rows
 
 
 def _refine(versions, cleaned):
@@ -75,8 +66,10 @@ DELIVERIES = ListQuery(
     form_class=DeliveryFilter,
     search_fields=(
         "code",
-        # The submitting organization, and any subject of the accession: an animal's name (as
-        # its record has it or as the accession corrected it) or number, a group's or pool's.
+        # The submitting organization, and any subject of the accession, as the accession reads
+        # now: an animal's name (as its record has it or as the accession corrected it) or
+        # number, a group's or pool's. The row shows them as the version was released
+        # (as_released), so a name corrected since finds the row under either name.
         "accession__submitter__name",
         "accession__subjects__animal__name",
         "accession__subjects__amended_name",

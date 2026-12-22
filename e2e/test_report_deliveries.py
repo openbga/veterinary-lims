@@ -10,10 +10,10 @@ from django.db.models.functions import Now
 from django.urls import reverse
 from helpers import contrast_failures, field, native_select, pick, sign_in, theme_samples
 from playwright.sync_api import Locator, Page, expect
+from subject_lines import check_names_layout
 from test_kept_typing import INACTIVITY, KEPT, open_session
 from test_phone_layout import check
 from test_portal_reports import download_of, open_reports, row_of, search
-from test_referrals import _check_names_layout
 
 pytestmark = pytest.mark.django_db(transaction=True)
 REFERENCE = "CAH-8821"
@@ -55,27 +55,31 @@ def _check_status_layout(page: Page, view: View, status: Locator, detail: Locato
 
 
 def _names_on_the_list(page: Page, view: View, version, queue: str):
-    """The row names the accession's submitter and first subject under the report number, and
-    search finds it by the submitter's name and the animal's number."""
-    from accessions.models import Subject
+    """The row names whom the version is about as it was released (its frozen copy): the
+    submitter and the first subject with its tags under the report number, and search finds it
+    by the submitter's name and the animal's number."""
+    import json
 
-    accession = version.accession
-    subjects = Subject.objects.filter(accession=accession).select_related(
-        "animal", "species", "pool"
-    )
-    first = subjects.order_by("sequence").first()
-    for text in (first.number, accession.submitter.name):
+    from reports.display import subjects
+
+    content = json.loads(version.content)
+    found = subjects(content)
+    kind, first = found[0]
+    submitter = content["submitter"]["organization"]
+    for text in (first["number"], submitter):
         page.goto(queue + "&" + urlencode({"q": text}))
         expect(page.get_by_role("link", name=version.code, exact=True)).to_be_visible()
     header = page.locator("table[aria-label='Report deliveries'] tbody th").filter(
         has=page.get_by_role("link", name=version.code, exact=True)
     )
-    expect(header).to_contain_text(accession.submitter.name)
-    expect(header).to_contain_text(first.label)
-    expect(header.locator(".vr-signalment-species")).to_have_text(first.species_name)
-    if subjects.count() > 1:
-        expect(header).to_contain_text(f"and {subjects.count() - 1} more")
-    _check_names_layout(page, view, header, "Report deliveries")
+    expect(header).to_contain_text(submitter)
+    expect(header).to_contain_text(first["number"])
+    if kind == "animal" and first.get("name"):
+        expect(header).to_contain_text(first["name"])
+    expect(header.locator(".vr-signalment-species")).to_have_text(first["species"])
+    if len(found) > 1:
+        expect(header).to_contain_text(f"and {len(found) - 1} more")
+    check_names_layout(page, view, header, "Report deliveries")
     page.goto(queue)
 
 

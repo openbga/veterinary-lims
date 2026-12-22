@@ -7,8 +7,8 @@ from urllib.parse import urlencode
 import pytest
 from django.urls import reverse
 from helpers import field, pick
-from playwright.sync_api import Locator, Page, expect
-from test_phone_layout import check
+from playwright.sync_api import Page, expect
+from subject_lines import check_names_layout
 
 from accessions.days import laboratory_today
 from accessions.order_models import OrderedTest
@@ -100,26 +100,4 @@ def _find_on_send_outs(page: Page, view, order):
         expect(header).to_contain_text(f"Owner {accession.owner_shown}")
     expect(header).to_contain_text(subject.label)
     expect(header.locator(".vr-signalment-species")).to_have_text(subject.species_name)
-    _check_names_layout(page, view, header, "Send-outs")
-
-
-def _check_names_layout(page: Page, view, header: Locator, where: str):
-    """The names sit on their own lines under the identifier: within the list's card at 1280px
-    (ui-standards section 5, rule 2) and within the card on a phone."""
-    link = header.locator("a.vr-row-link")
-    names = header.locator(":scope > div")
-    if view.phone:
-        problems = []
-        for width in (360, 430, view.viewport["width"]):
-            page.set_viewport_size({**view.viewport, "width": width})
-            check(page, f"{where} {width}", problems)
-        assert not problems, problems
-    else:
-        page.set_viewport_size({**view.viewport, "width": 1280})
-        assert page.evaluate("document.documentElement.scrollWidth") <= 1280
-        wrap = page.locator(".vr-table-wrap")
-        assert wrap.evaluate("box => box.scrollWidth <= box.clientWidth"), where
-    top = link.bounding_box()
-    below = names.first.bounding_box()
-    assert top and below and top["y"] + top["height"] <= below["y"] + 1, where
-    page.set_viewport_size(view.viewport)
+    check_names_layout(page, view, header, "Send-outs")

@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% load ui %}
 {% comment %}
-One row per order, its current referral and the current laboratory deadline. Under the
-accession number the row names the submitting organization, the owner or producer when the
-accession names one (an owner is never the submitter), and the specimen's own subject as the
-accession records it: an animal's name and number, a group's or a pool's, with its signalment tags
-({% signalment %}: species, and for an animal its breed, sex and age at collection). These lines
-stay in the first column, a demonstration specimen's mark goes under its code and Referral
-recorded is a low-priority column, so the list fits at 1280px; on a phone they head the card.
+One row per order, its current referral and the current laboratory deadline. Under the accession
+number, in at most two lines (vr-table-subjects, ui-standards section 5 rule 2): the submitting
+organization, the owner or producer when the accession names one (an owner is never the
+submitter) and the specimen's own subject (an animal's name and number, a group's number and name,
+or a pool), then its signalment tags ({% signalment %}: the copy the accession made at receipt,
+with any correction on the accession). The names are the organizations' and the animal's as their
+records have them, unless the accession corrected the animal's name. A demonstration specimen's
+mark goes under its code and Referral recorded is a low-priority column, so the list fits at
+1280px; on a phone the lines head the card.
 Context: core.lists.list_response with SendOutFilter, page_obj (referrals.selectors.send_outs, the
 accession's organizations and the subject read along) and today (laboratory date).
 {% endcomment %}
@@ -17,7 +19,7 @@ accession's organizations and the subject read along) and today (laboratory date
   {% grid_toolbar label="Filter send-outs" grid="referrals.orders" invalid=filter_form.errors chips=active_filters sort=sort %}
   {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No orders are shown until it is valid." no_results_title="No send-outs match these filters" empty_title="No send-outs yet" empty_body="To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show." %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="referrals.orders" data-vr-grid-version="1" aria-label="Send-outs">
+    <table class="table table-hover vr-table vr-table-subjects" data-vr-grid="referrals.orders" data-vr-grid-version="1" aria-label="Send-outs">
       <thead>
         <tr>
           {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
@@ -34,7 +36,7 @@ accession's organizations and the subject read along) and today (laboratory date
       {% chosen_query_string as list_query %}<tbody>
         {% for row in page_obj %}
         <tr>
-          <th scope="row">{% with accession=row.order.accession subject=row.order.specimen.subject %}<a class="vr-row-link vr-id" href="{% url 'referrals:detail' row.order_id %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ accession.number }}<span class="visually-hidden"> {{ row.test_code }} on {{ row.order.specimen.display_code }}</span></a><div class="vr-muted small">{{ accession.submitter.name }}{% if accession.owner_shown %} · Owner {{ accession.owner_shown }}{% endif %}</div><div>{{ subject.label }}{% if subject.animal_id and subject.name %} <span class="vr-id vr-muted">{{ subject.number }}</span>{% endif %}{% signalment subject=subject %}</div>{% endwith %}</th>
+          <th scope="row">{% with accession=row.order.accession subject=row.order.specimen.subject %}<a class="vr-row-link vr-id" href="{% url 'referrals:detail' row.order_id %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ accession.number }}<span class="visually-hidden"> {{ row.test_code }} on {{ row.order.specimen.display_code }}</span></a><div class="small"><span class="vr-muted">{{ accession.submitter.name }}{% if accession.owner_shown %} · Owner {{ accession.owner_shown }}{% endif %} · </span>{{ subject.label }}{% if subject.animal_id and subject.name %} <span class="vr-id vr-muted">{{ subject.number }}</span>{% endif %}</div>{% signalment subject=subject %}{% endwith %}</th>
           <td><div><span class="vr-id">{{ row.order.specimen.code }}</span>{% if row.order.specimen.is_demonstration %}<div class="vr-muted small">Demonstration</div>{% endif %}</div></td>
           <td>{{ row.test_name }} <span class="vr-id vr-muted">{{ row.test_code }}</span></td>
           <td>{{ row.laboratory_name }}</td>

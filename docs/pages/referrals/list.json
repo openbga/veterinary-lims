@@ -38,7 +38,7 @@
   "good_to_know": [
     "All staff can read this list. Client services, Laboratory supervisors and Administrators record referrals from each order.",
     "Overdue means the report’s due date has passed. An order with no deadline still appears under Waiting for a report.",
-    "Each row shows the specimen’s own animal, group or pool as the accession records it. A later change to the animal’s record does not change the row.",
+    "Under each accession number are the submitter, any owner and the specimen’s own subject. Its tags are what the accession recorded at receipt, with any correction made on the accession.",
     "Recording the returned report ends the outside wait, even if no results have been entered yet. Withdrawal opens it again.",
     "To start a referral, open an order and select [[Refer order]] before entering a result."
   ],
@@ -94,11 +94,11 @@
         },
         {
           "label": "Submitter and owner",
-          "description": "The organization that submitted the accession. When the accession names a different owner or producer, an organization or a name as written, it follows as Owner. Shown under the accession number."
+          "description": "The submitting organization’s name as its record has it now. When the accession names a different owner or producer, an organization or a name as written, it follows as Owner. Shown under the accession number, on the same line as the subject."
         },
         {
           "label": "Animal, group or pool",
-          "description": "The subject the specimen was taken from, as the accession records it: an animal’s name and number, a group’s number and name, or a pool’s number. Then its species, a group’s kind (Herd, Flock), and for an animal its breed, sex and age at collection. A breed or age not given is left out. A later change to the animal’s record does not change it; a correction on the accession does."
+          "description": "The subject the specimen was taken from, with tags under it. An animal shows its name and number, then its signalment: species (highlighted), breed, sex and age at collection. A breed or age that was not given is left out, and an unknown sex reads Sex unknown. A group shows its number and name, then its species (highlighted) and kind, such as Herd. A pool shows Pool and the external identifier, then its species (highlighted). The name follows the animal’s record unless the accession corrected it. The tags are what the accession copied at receipt, with any correction made on this accession; a later change to the animal’s or group’s record does not change them."
         },
         {
           "label": "Laboratory and Status",

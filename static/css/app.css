@@ -2903,9 +2903,10 @@ a.vr-navlink[aria-current="page"]:hover {
   white-space: normal;
 }
 
-/* In a list the lines under the identifier link (the submitter, the animal and its signalment on
-   Send-outs and Report deliveries) wrap too, so naming them never widens the list past its card. */
-.vr-table > tbody > tr > th[scope="row"] > .vr-row-link ~ div {
+/* Whom a row is about (section 5, rule 2: Send-outs and Report deliveries, .vr-table-subjects): two
+   lines under the identifier link, the submitter, owner and subject, then the subject's signalment
+   tags. They wrap, so naming them never widens the list past its card. */
+.vr-table.vr-table-subjects > tbody > tr > th[scope="row"] > .vr-row-link ~ div {
   white-space: normal;
 }
 
@@ -6177,9 +6178,9 @@ details.card:not([open]) > summary.card-header {
     content: none;
   }
 
-  /* A line under the identifier (the submitter, the animal and its signalment) keeps a line of
-     its own in the card's title, as it does in the desktop cell. */
-  table.vr-table:not(.vr-table-scroll) > :is(tbody, tfoot) > tr > th[scope="row"] > .vr-row-link ~ div {
+  /* Whom a row is about (.vr-table-subjects) keeps its own two lines in the card's title, under
+     the identifier, as in the desktop cell. */
+  table.vr-table.vr-table-subjects:not(.vr-table-scroll) > tbody > tr > th[scope="row"] > .vr-row-link ~ :is(div, ul) {
     flex: 1 0 100%;
     min-width: 0;
   }
