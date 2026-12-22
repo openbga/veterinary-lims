@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 05:48-0500\n"
+"POT-Creation-Date: 2026-12-21 17:19-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -701,6 +701,15 @@ msgstr "হোল্ড রেজিস্টার"
 msgid "Affected reports"
 msgstr "প্রভাবিত রিপোর্ট"
 
+msgid "Report views"
+msgstr "রিপোর্টের দৃশ্য"
+
+msgid "By animal"
+msgstr "প্রাণী অনুযায়ী"
+
+msgid "By submission"
+msgstr "জমা অনুযায়ী"
+
 msgctxt "notice tone"
 msgid "Note"
 msgstr "নোট"
@@ -740,6 +749,10 @@ msgstr "নথি"
 msgctxt "list noun"
 msgid "requests"
 msgstr "অনুরোধ"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "প্রাণী"
 
 #, python-format
 msgid "%(noun)s pages"
@@ -843,6 +856,9 @@ msgstr "নতুন রিপোর্ট: গত 30 দিনে প্রক�
 
 msgid "Number, client reference, animal or group"
 msgstr "নম্বর, ক্লায়েন্ট রেফারেন্স, প্রাণী বা দল"
+
+msgid "Animal, owner or client reference"
+msgstr "প্রাণী, মালিক বা ক্লায়েন্ট রেফারেন্স"
 
 msgid "Your work at the laboratory"
 msgstr "ল্যাবরেটরিতে আপনার কাজ"
@@ -1028,6 +1044,30 @@ msgstr "কোনো রিপোর্ট প্রকাশিত হয়ন
 
 msgid "Not released yet"
 msgstr "এখনও প্রকাশিত হয়নি"
+
+msgid "No animals yet"
+msgstr "এখনও কোনো প্রাণী নেই"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "আপনার জমা এবং আপনার সাথে শেয়ার করা রিপোর্টের প্রাণী এখানে দেখা যায়।"
+
+msgid "No animals match this search"
+msgstr "এই অনুসন্ধানের সাথে কোনো প্রাণী মেলে না"
+
+msgid "Animals and their latest reports"
+msgstr "প্রাণী ও তাদের সর্বশেষ রিপোর্ট"
+
+msgid "Animal"
+msgstr "প্রাণী"
+
+msgid "Owner"
+msgstr "মালিক"
+
+msgid "Latest report"
+msgstr "সর্বশেষ রিপোর্ট"
+
+msgid "Earlier submissions"
+msgstr "আগের জমা"
 
 msgid "Email is off"
 msgstr "ইমেল বন্ধ"
@@ -1236,9 +1276,6 @@ msgstr "সবচেয়ে পুরোনো জমা <time datetime=\"%(is
 msgid "All requests"
 msgstr "সব অনুরোধ"
 
-msgid "Animal"
-msgstr "প্রাণী"
-
 msgid "Specimen"
 msgstr "নমুনা"
 
@@ -1370,6 +1407,55 @@ msgstr "অনুরোধ জমা দেওয়া হয়েছে। �
 
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "সংরক্ষণের সময় একটি রেকর্ড বদলে গেছে। বর্তমান বিকল্পগুলো পর্যালোচনা করে আবার চেষ্টা করুন।"
+
+#, python-format
+msgid "Hello from %(site_name)s!"
+msgstr "%(site_name)s থেকে শুভেচ্ছা!"
+
+#, python-format
+msgid ""
+"Thank you for using %(site_name)s!\n"
+"%(site_domain)s"
+msgstr ""
+"%(site_name)s ব্যবহার করার জন্য ধন্যবাদ!\n"
+"%(site_domain)s"
+
+#, python-format
+msgid "You're receiving this email because user %(user_display)s has given your email address to register an account on %(site_domain)s."
+msgstr "আপনি এই ইমেলটি পাচ্ছেন কারণ ব্যবহারকারী %(user_display)s %(site_domain)s সাইটে একটি অ্যাকাউন্টের জন্য আপনার ইমেল ঠিকানা দিয়েছেন।"
+
+msgid "Your email verification code is listed below. Please enter it in your open browser window."
+msgstr "আপনার ইমেল যাচাইয়ের কোড নিচে দেওয়া আছে। আপনার খোলা ব্রাউজার উইন্ডোতে এটি লিখুন।"
+
+#, python-format
+msgid "To confirm this is correct, go to %(activate_url)s"
+msgstr "এটি সঠিক তা নিশ্চিত করতে এই লিংকে যান: %(activate_url)s"
+
+msgid "Please Confirm Your Email Address"
+msgstr "আপনার ইমেল ঠিকানা নিশ্চিত করুন"
+
+msgid "Your sign-in code is listed below. Please enter it in your open browser window."
+msgstr "আপনার সাইন-ইন কোড নিচে দেওয়া আছে। আপনার খোলা ব্রাউজার উইন্ডোতে এটি লিখুন।"
+
+msgid "This mail can be safely ignored if you did not initiate this action."
+msgstr "আপনি এই কাজটি শুরু না করে থাকলে নিশ্চিন্তে এই ইমেলটি উপেক্ষা করতে পারেন।"
+
+msgid "Sign-In Code"
+msgstr "সাইন-ইন কোড"
+
+msgid ""
+"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+msgstr ""
+"আপনি এই ইমেলটি পাচ্ছেন কারণ আপনি বা অন্য কেউ আপনার অ্যাকাউন্টের পাসওয়ার্ড রিসেট করার অনুরোধ করেছেন।\n"
+"আপনি অনুরোধ না করে থাকলে এটি উপেক্ষা করতে পারেন। আপনার পাসওয়ার্ড রিসেট করতে নিচের লিংকে ক্লিক করুন।"
+
+#, python-format
+msgid "In case you forgot, your username is %(username)s."
+msgstr "যদি ভুলে গিয়ে থাকেন, আপনার ব্যবহারকারীর নাম %(username)s।"
+
+msgid "Password Reset Email"
+msgstr "পাসওয়ার্ড রিসেটের ইমেল"
 
 msgid "Sign In"
 msgstr "সাইন ইন"
@@ -1875,40 +1961,3 @@ msgstr "অ্যাকাউন্ট ল্যাবরেটরি থেক�
 
 msgid "Portal"
 msgstr "পোর্টাল"
-
-msgid "By animal"
-msgstr "প্রাণী অনুযায়ী"
-
-msgid "By submission"
-msgstr "জমা অনুযায়ী"
-
-msgid "Owner"
-msgstr "মালিক"
-
-msgid "Latest report"
-msgstr "সর্বশেষ রিপোর্ট"
-
-msgid "Earlier submissions"
-msgstr "আগের জমা"
-
-msgid "Animals and their latest reports"
-msgstr "প্রাণী ও তাদের সর্বশেষ রিপোর্ট"
-
-msgid "No animals yet"
-msgstr "এখনও কোনো প্রাণী নেই"
-
-msgid "Animals in your submissions and in reports shared with you appear here."
-msgstr "আপনার জমা এবং আপনার সাথে শেয়ার করা রিপোর্টের প্রাণী এখানে দেখা যায়।"
-
-msgid "No animals match this search"
-msgstr "এই অনুসন্ধানের সাথে কোনো প্রাণী মেলে না"
-
-msgid "Animal, owner or client reference"
-msgstr "প্রাণী, মালিক বা ক্লায়েন্ট রেফারেন্স"
-
-msgctxt "list noun"
-msgid "animals"
-msgstr "প্রাণী"
-
-msgid "Report views"
-msgstr "রিপোর্টের দৃশ্য"
