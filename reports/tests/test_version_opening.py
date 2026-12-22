@@ -45,7 +45,7 @@ def line(name, flag="", note=""):
     return {"code": name.upper(), "name": name, "value": "1", "flag": flag, "note": note}
 
 
-def tested(state, index, lines=()):
+def ordered(state, index, lines=()):
     test = {"code": f"T{index}", "name": name_of(index), "state": state}
     if state == "reviewed":
         test["lines"] = list(lines)
@@ -65,13 +65,13 @@ def test_the_counts_cover_reviewed_and_pending_tests_and_flagged_lines():
         (
             "26-000001-1",
             [
-                tested("reviewed", 1, [line("Albumin", flag="High"), line("Glucose")]),
-                tested("reviewed", 2, [line("Urea", flag="Low (demonstration limits)")]),
-                tested("pending", 3),
-                tested("cancelled", 4),
+                ordered("reviewed", 1, [line("Albumin", flag="High"), line("Glucose")]),
+                ordered("reviewed", 2, [line("Urea", flag="Low (demonstration limits)")]),
+                ordered("pending", 3),
+                ordered("cancelled", 4),
             ],
         ),
-        ("26-000001-2", [tested("pending", 5)]),
+        ("26-000001-2", [ordered("pending", 5)]),
     )
     found = display.glance(content)
     assert (found["reviewed"], found["pending"], found["flagged"]) == (2, 2, 2)
@@ -84,7 +84,7 @@ def test_lines_without_an_interval_are_named_for_an_animal_a_group_and_a_pool():
         (
             "26-000002-1",
             [
-                tested(
+                ordered(
                     "reviewed",
                     1,
                     [
@@ -93,11 +93,11 @@ def test_lines_without_an_interval_are_named_for_an_animal_a_group_and_a_pool():
                         line("Urea", note=NO_INTERVAL_ANIMAL),
                     ],
                 ),
-                tested("reviewed", 2, [line("Calcium")]),
+                ordered("reviewed", 2, [line("Calcium")]),
             ],
         ),
-        ("26-000002-2", [tested("reviewed", 3, [line("Copper", note=NO_INTERVAL_GROUP)])]),
-        ("26-000002-3", [tested("reviewed", 4, [line("Zinc", note=NO_INTERVAL_POOL)])]),
+        ("26-000002-2", [ordered("reviewed", 3, [line("Copper", note=NO_INTERVAL_GROUP)])]),
+        ("26-000002-3", [ordered("reviewed", 4, [line("Zinc", note=NO_INTERVAL_POOL)])]),
     )
     assert display.without_interval(content) == [
         {"specimen": "26-000002-1", "test": name_of(1), "lines": ["Albumin", "Urea"]},
@@ -116,7 +116,7 @@ def test_lines_without_an_interval_are_named_for_an_animal_a_group_and_a_pool():
     ],
 )
 def test_the_pending_tests_are_counted_and_at_most_three_named(count, text):
-    content = copy(("26-000003-1", [tested("pending", n) for n in range(1, count + 1)]))
+    content = copy(("26-000003-1", [ordered("pending", n) for n in range(1, count + 1)]))
     assert display.pending_text(display.tests_in(content, "pending")) == text
     assert display.glance(content)["pending_text"] == text
 
@@ -193,13 +193,13 @@ def glance(html):
 
 
 def release_record(html):
-    return html.split('id="version-release-heading"', 1)[1]
+    return html.split('id="version-release-heading"', 1)[1].split("</section>", 1)[0]
 
 
 def facts(html):
-    """{dt: dd text} of the facts in `html`, tags dropped and spaces joined."""
+    """{dt: dd text} of the facts in `html`, tags dropped and white space joined."""
     rows = re.findall(r"<dt>(.*?)</dt><dd[^>]*>(.*?)</dd>", html, re.S)
-    return {label: " ".join(re.sub(r"<[^>]+>", " ", value).split()) for label, value in rows}
+    return {label: " ".join(re.sub(r"<[^>]+>", "", value).split()) for label, value in rows}
 
 
 def test_a_preliminary_version_opens_with_the_animal_and_what_was_found(
