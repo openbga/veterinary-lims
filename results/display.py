@@ -14,6 +14,13 @@ from .models import Judgement
 DEMO_MARK = "demonstration values"
 VALUE_DEMO_MARK = "demonstration value"
 FLAG_DEMO_MARK = "demonstration limits"
+# What judgement_note says of a number no reference interval applies to, for the accession's
+# animal, group or pool. A released copy keeps the note as written (reports.content), so the
+# report's page finds those lines by this text (reports.display.without_interval).
+NO_INTERVAL_ANIMAL = "No reference interval matches this animal."
+NO_INTERVAL_GROUP = "No reference interval matches this group."
+NO_INTERVAL_POOL = "No individual reference interval applies to this pool."
+NO_INTERVAL_NOTES = (NO_INTERVAL_ANIMAL, NO_INTERVAL_GROUP, NO_INTERVAL_POOL)
 
 
 def number_text(value):
@@ -155,10 +162,10 @@ def judgement_note(values, subject=None):
         return f"{label} ({values.titre_species}){mark}"
     if values.judgement == Judgement.NO_INTERVAL:
         if subject is not None and subject.is_pool:
-            return "No individual reference interval applies to this pool."
+            return NO_INTERVAL_POOL
         if subject is not None and subject.is_group:
-            return "No reference interval matches this group."
-        return "No reference interval matches this animal."
+            return NO_INTERVAL_GROUP
+        return NO_INTERVAL_ANIMAL
     if values.judgement == Judgement.OTHER_UNIT:
         return "The reference interval is in another unit: not compared."
     return ""

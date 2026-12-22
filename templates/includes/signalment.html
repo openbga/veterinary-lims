@@ -5,8 +5,14 @@ breed, sex and age at collection, and for a group its kind (Herd, Flock...). A p
 have no individual breed, sex or age. A breed or age that was not given is left out; an unknown sex
 reads "Sex unknown". The copy is the one made at receipt with any correction on the accession
 (accessions.models.Subject), so a later change to the animal's or group's record does not change it.
+A released report version shows the same tags from its frozen copy instead (`row`), so they read
+as the version was released, whatever the accession says later.
 Rendered by the {% signalment %} tag ({% load ui %}).
-Parameters:
+Parameters (one of):
   subject  an accessions.models.Subject, with its species and breed read along
+  row      a subject's row of a report version's frozen copy (reports.content): an animal's
+           (species, breed, sex and age as worded at release), a group's (species, kind) or a
+           pool's (species)
 Usage: {% signalment subject=order.specimen.subject %}
-{% endcomment %}<ul class="vr-signalment" aria-label="Signalment at collection"><li class="vr-signalment-species">{{ subject.species_name }}</li>{% if subject.is_group %}{% if subject.group_kind %}<li>{{ subject.group_kind }}</li>{% endif %}{% elif not subject.is_pool %}{% if subject.breed_shown %}<li>{{ subject.breed_shown }}</li>{% endif %}<li>{% if subject.sex == "unknown" %}Sex unknown{% else %}{{ subject.get_sex_display }}{% endif %}</li>{% if subject.age_text %}<li>{{ subject.age_text }}</li>{% endif %}{% endif %}</ul>
+       {% signalment row=headline.row %}
+{% endcomment %}{% if row %}<ul class="vr-signalment" aria-label="Signalment at collection"><li class="vr-signalment-species">{{ row.species }}</li>{% if row.sex %}{% if row.breed %}<li>{{ row.breed }}</li>{% endif %}<li>{% if row.sex == "Unknown" %}Sex unknown{% else %}{{ row.sex }}{% endif %}</li>{% if row.age %}<li>{{ row.age }}</li>{% endif %}{% elif row.kind %}<li>{{ row.kind }}</li>{% endif %}</ul>{% else %}<ul class="vr-signalment" aria-label="Signalment at collection"><li class="vr-signalment-species">{{ subject.species_name }}</li>{% if subject.is_group %}{% if subject.group_kind %}<li>{{ subject.group_kind }}</li>{% endif %}{% elif not subject.is_pool %}{% if subject.breed_shown %}<li>{{ subject.breed_shown }}</li>{% endif %}<li>{% if subject.sex == "unknown" %}Sex unknown{% else %}{{ subject.get_sex_display }}{% endif %}</li>{% if subject.age_text %}<li>{{ subject.age_text }}</li>{% endif %}{% endif %}</ul>{% endif %}

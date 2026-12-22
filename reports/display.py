@@ -4,12 +4,15 @@ The PDF (reports.pdf) prints the same copy with the same wording of times."""
 
 import datetime
 
+from results.display import NO_INTERVAL_NOTES
+
 from .bulk import by_animal
 from .models import Kind
 
 KIND_TITLES = {Kind.PRELIMINARY: "Preliminary report", Kind.FINAL: "Final report"}
 VALUE_DEMO = "demonstration value"
 NUMBERS_DEMO = "demonstration values"
+PENDING_NAMED = 3  # how many pending tests a preliminary version's release line names
 
 
 def moment(value):
@@ -103,6 +106,100 @@ def pending_summary(content):
     ):
         reasons.append("A case summary is awaiting pathologist sign-out.")
     return " ".join(reasons)
+
+
+def subjects(content):
+    """(kind, row) of each subject the copy reports on, in place order: "animal", "group" or
+    "pool" with its row of the copy. An animal whose specimens were pooled is a pool's member,
+    not a subject of its own here: the pool is what was tested. A member that also has a specimen
+    of its own with tests is a subject as well, since its own results are reported too."""
+    tested_alone = {
+        specimen.get("animal")
+        for specimen in content["specimens"]
+        if "pool" not in specimen and specimen.get("tests")
+    }
+    pooled = {
+        member["animal"] for pool in content.get("pools", ()) for member in pool["members"]
+    } - tested_alone
+    found = [
+        *(("animal", row) for row in content["animals"] if row["place"] not in pooled),
+        *(("group", row) for row in content.get("groups", ())),
+        *(("pool", row) for row in content.get("pools", ())),
+    ]
+    return sorted(found, key=lambda pair: pair[1]["place"])
+
+
+def headline(content):
+    """Whom the version reports on, as its page's header names it: {"kind", "row"} for one
+    subject; {"count", "noun", "anchor"} for several, the anchor the heading id (on the version's
+    page) of the table that lists them; None for none."""
+    found = subjects(content)
+    if not found:
+        return None
+    if len(found) == 1:
+        kind, row = found[0]
+        return {"kind": kind, "row": row}
+    kinds = {kind for kind, _row in found}
+    if kinds == {"animal"}:
+        return {"count": len(found), "noun": "animals", "anchor": "version-animals-heading"}
+    noun = "pools" if kinds == {"pool"} else "subjects"
+    return {"count": len(found), "noun": noun, "anchor": "version-specimens-heading"}
+
+
+def _reviewed_lines(content):
+    """(specimen code, test, line) of every line of a reviewed test, in the report's order."""
+    return [
+        (code, test, line)
+        for code, test in tests_in(content, "reviewed")
+        for line in test.get("lines", ())
+    ]
+
+
+def flagged(content):
+    """How many lines of the copy's reviewed tests carry a flag."""
+    return sum(1 for _code, _test, line in _reviewed_lines(content) if line.get("flag"))
+
+
+def without_interval(content):
+    """The lines no reference interval applied to for their animal, group or pool, by the note
+    the copy kept with them (results.display.judgement_note): one {"specimen", "test", "lines"}
+    for each test with any, its lines' names in order."""
+    found = []
+    for code, test, line in _reviewed_lines(content):
+        if line.get("note") not in NO_INTERVAL_NOTES:
+            continue
+        if not found or found[-1]["test"] is not test:
+            found.append({"specimen": code, "test": test, "lines": []})
+        found[-1]["lines"].append(line["name"])
+    return [{**entry, "test": entry["test"]["name"]} for entry in found]
+
+
+def pending_text(pending):
+    """What a preliminary version's release line says is pending, from the copy's (specimen
+    code, test) pairs (tests_in(content, "pending")): the count, then up to PENDING_NAMED test
+    names and how many more (`5 tests pending: Fecal flotation, Bile acids, Urinalysis and 2
+    more`); "" for none."""
+    if not pending:
+        return ""
+    names = [test["name"] for _code, test in pending[:PENDING_NAMED]]
+    count = len(pending)
+    text = f"{count} {'test' if count == 1 else 'tests'} pending: {', '.join(names)}"
+    if count > PENDING_NAMED:
+        text += f" and {count - PENDING_NAMED} more"
+    return text
+
+
+def glance(content):
+    """What the version's page sums up before the copy: tests reviewed and pending, lines
+    flagged, the lines without a reference interval and what is pending, all from the copy."""
+    pending = tests_in(content, "pending")
+    return {
+        "reviewed": len(tests_in(content, "reviewed")),
+        "pending": len(pending),
+        "flagged": flagged(content),
+        "without_interval": without_interval(content),
+        "pending_text": pending_text(pending),
+    }
 
 
 def replaces_text(kind, replaced, kinds=None):
