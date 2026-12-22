@@ -45,6 +45,7 @@
 !locale/*/LC_MESSAGES/django.mo
 !static/**
 !templates/**/*.html
+!templates/**/*.txt
 !*/templates/**/*.html
 !*/templates/**/*.txt
 **/tests/**
