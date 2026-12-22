@@ -33,7 +33,7 @@
     {
       "title": "Why you are here",
       "paragraphs": [
-        "An administrator of your laboratory chose which accounts must have a second sign-in factor on Security settings: every staff account, staff with chosen roles, accounts that can open the admin console, or client portal accounts. Why it is needed names the parts that cover your account as it stands now.",
+        "An administrator of your laboratory chose which accounts must have a second sign-in factor on Security settings: every staff account, staff with chosen roles, accounts that can open the admin console, or client portal accounts. Why it is needed names the parts that cover your account as it stands now. The page is in the language you chose under Language, English if none. The names of roles stay in English, as in the account menu.",
         "Whether the rule covers your account is decided when you sign in. A session it did not cover then is not held, whatever is saved later, until you sign in again; a session it covered comes here whenever your account has no app while the rule covers it. A sign-in through single sign-on is held here as a password sign-in is, except where the deployment says the laboratory's provider asks for a second factor itself: that session is not held."
       ]
     },
@@ -71,6 +71,7 @@
     "templates/mfa/index.html",
     "templates/layouts/document.html",
     "accounts/tests/test_second_factor_enrolment.py",
+    "accounts/tests/test_held_page_languages.py",
     "accounts/single_sign_on.py",
     "accounts/stages.py"
   ]

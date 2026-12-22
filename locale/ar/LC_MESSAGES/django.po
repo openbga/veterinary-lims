@@ -4,15 +4,120 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:19-0500\n"
+"POT-Creation-Date: 2026-12-22 17:34-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
 
+msgid "Nothing was saved: your password's mark changed after this page was opened. Choose a new password again if you are still asked to."
+msgstr "لم يُحفظ شيء: تغيّر وسم كلمة مرورك بعد فتح هذه الصفحة. اختر كلمة مرور جديدة مرة أخرى إذا كان ذلك لا يزال مطلوبًا منك."
+
+msgid "You signed in through single sign-on, and your marked password cannot confirm it is you. Your account has no authenticator app to confirm it instead, so a new password cannot be chosen from this session. Ask your laboratory's administrator to reset your password."
+msgstr "سجّلت الدخول عبر تسجيل الدخول الأحادي، ولا يمكن لكلمة مرورك الموسومة أن تؤكد أنك صاحب الحساب. ليس في حسابك تطبيق مصادقة ليؤكد ذلك بدلًا منها، ولذلك لا يمكن اختيار كلمة مرور جديدة من هذه الجلسة. اطلب من مسؤول مختبرك إعادة تعيين كلمة مرورك."
+
+msgid "Your new password is saved."
+msgstr "حُفظت كلمة مرورك الجديدة."
+
+msgid "Choose a new password"
+msgstr "اختيار كلمة مرور جديدة"
+
+msgid "Set up a second sign-in factor"
+msgstr "إعداد عامل ثانٍ لتسجيل الدخول"
+
 msgid "Authenticator or recovery code"
 msgstr "رمز المصادقة أو رمز الاسترداد"
+
+msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
+msgstr "بضع كلمات لا رابط بينها، مع مسافات إن شئت، تكوّن كلمة مرور طويلة يسهل تذكّرها. يمكن استخدام حروف أي لغة والأرقام والرموز والمسافات، ويمكن لمدير كلمات المرور أن يملأها."
+
+msgid "New password confirmation"
+msgstr "تأكيد كلمة المرور الجديدة"
+
+msgid "Enter the same password as before, for verification."
+msgstr "أدخل كلمة المرور نفسها مرة أخرى للتحقق."
+
+msgid "The two password fields didn’t match."
+msgstr "كلمتا المرور غير متطابقتين."
+
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "كلمة المرور شديدة الشبه بالحقل «%(verbose_name)s»."
+
+msgid "This password is too common."
+msgstr "كلمة المرور هذه شائعة جدًا."
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "لا يمكن أن تكون كلمة مرورك شديدة الشبه بمعلوماتك الشخصية الأخرى."
+
+msgid "Your password can’t be a commonly used password."
+msgstr "لا يمكن أن تكون كلمة مرورك من كلمات المرور الشائعة الاستخدام."
+
+msgid "username"
+msgstr "اسم المستخدم"
+
+msgid "first name"
+msgstr "الاسم الأول"
+
+msgid "last name"
+msgstr "اسم العائلة"
+
+msgid "email address"
+msgstr "عنوان البريد الإلكتروني"
+
+#, python-format
+msgid "Your password must contain at least %(minimum)s characters, because the laboratory requires a second sign-in factor of your account."
+msgstr "يجب ألا يقل عدد أحرف كلمة مرورك عن %(minimum)s، لأن المختبر يشترط عاملًا ثانيًا لتسجيل الدخول إلى حسابك."
+
+#, python-format
+msgid "Your password must contain at least %(minimum)s characters."
+msgstr "يجب ألا يقل عدد أحرف كلمة مرورك عن %(minimum)s."
+
+#, python-format
+msgid "The password must contain at least %(minimum)s characters, because the laboratory requires a second sign-in factor of this account."
+msgstr "يجب ألا يقل عدد أحرف كلمة المرور عن %(minimum)s، لأن المختبر يشترط عاملًا ثانيًا لتسجيل الدخول إلى هذا الحساب."
+
+#, python-format
+msgid "The password must contain at least %(minimum)s characters."
+msgstr "يجب ألا يقل عدد أحرف كلمة المرور عن %(minimum)s."
+
+#, python-format
+msgid "This password is too short. It must contain at least %(min_length)s characters."
+msgstr "كلمة المرور هذه قصيرة جدًا. يجب ألا يقل عدد أحرفها عن %(min_length)s."
+
+msgid "This password is a common password with only digits, symbols, spaces or letter case changed."
+msgstr "كلمة المرور هذه كلمة مرور شائعة لم يتغير فيها سوى الأرقام أو الرموز أو المسافات أو حالة الأحرف."
+
+msgid "This password is a name of this laboratory, this application or the account with only digits, symbols, spaces or letter case changed."
+msgstr "كلمة المرور هذه اسم لهذا المختبر أو لهذا التطبيق أو للحساب لم يتغير فيه سوى الأرقام أو الرموز أو المسافات أو حالة الأحرف."
+
+msgid "This password repeats one character or a short text."
+msgstr "كلمة المرور هذه تكرّر حرفًا واحدًا أو نصًا قصيرًا."
+
+msgid "This password is a run of letters, digits or keyboard keys."
+msgstr "كلمة المرور هذه سلسلة متتابعة من الحروف أو الأرقام أو مفاتيح لوحة المفاتيح."
+
+msgid "Your password can’t be a common password, or a name of this laboratory, this application or your account, with only digits, symbols, spaces or letter case changed, nor one character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+msgstr "لا يمكن أن تكون كلمة مرورك كلمة مرور شائعة، أو اسمًا لهذا المختبر أو لهذا التطبيق أو لحسابك، لم يتغير فيه سوى الأرقام أو الرموز أو المسافات أو حالة الأحرف، ولا حرفًا واحدًا أو نصًا قصيرًا مكررًا، ولا سلسلة متتابعة مثل 123456789 أو qwertyuiop."
+
+msgid "This password was marked as compromised for this account. Choose a different one."
+msgstr "سبق وسم كلمة المرور هذه بأنها مخترقة لهذا الحساب. اختر كلمة مرور مختلفة."
+
+msgid "Your password can’t be one that was marked as compromised for your account."
+msgstr "لا يمكن أن تكون كلمة مرورك كلمة سبق وسمها بأنها مخترقة لحسابك."
+
+msgid "The password can’t be one that was marked as compromised for the account."
+msgstr "لا يمكن أن تكون كلمة المرور كلمة سبق وسمها بأنها مخترقة لهذا الحساب."
+
+msgid "The password can’t be too similar to the account’s other personal information."
+msgstr "لا يمكن أن تكون كلمة المرور شديدة الشبه بالمعلومات الشخصية الأخرى للحساب."
+
+msgid "The password can’t be a commonly used password."
+msgstr "لا يمكن أن تكون كلمة المرور من كلمات المرور الشائعة الاستخدام."
+
+msgid "The password can’t be a common password, or a name of this laboratory, this application or the account, with only digits, symbols, spaces or letter case changed, nor one character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+msgstr "لا يمكن أن تكون كلمة المرور كلمة مرور شائعة، أو اسمًا لهذا المختبر أو لهذا التطبيق أو للحساب، لم يتغير فيه سوى الأرقام أو الرموز أو المسافات أو حالة الأحرف، ولا حرفًا واحدًا أو نصًا قصيرًا مكررًا، ولا سلسلة متتابعة مثل 123456789 أو qwertyuiop."
 
 msgid "your password was marked as compromised"
 msgstr "وُسمت كلمة مرورك بأنها مخترقة"
@@ -520,6 +625,28 @@ msgstr "تعذّر حفظ اللغة. حاول مرة أخرى."
 
 msgid "Language saved."
 msgstr "تم حفظ اللغة."
+
+msgid "staff with chosen roles"
+msgstr "الموظفون ذوو الأدوار المحددة"
+
+msgid "every staff account"
+msgstr "جميع حسابات الموظفين"
+
+msgid "accounts that can open the admin console"
+msgstr "الحسابات التي يمكنها فتح وحدة تحكم الإدارة"
+
+msgid "client portal accounts"
+msgstr "حسابات بوابة العملاء"
+
+msgid ", "
+msgstr "، "
+
+msgid "or"
+msgstr "أو"
+
+#, python-format
+msgid "the %(roles)s role"
+msgstr "دور %(roles)s"
 
 msgid "Dashboard"
 msgstr "لوحة المعلومات"
@@ -1340,11 +1467,11 @@ msgstr "كما أُرسل"
 msgid "History"
 msgstr "السجل"
 
-msgid "Request submitted"
-msgstr "أُرسل الطلب"
-
 msgid "Received by the laboratory"
 msgstr "استلمه المختبر"
+
+msgid "Request submitted"
+msgstr "أُرسل الطلب"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -1500,9 +1627,6 @@ msgstr "تذكّرني"
 msgid "Forgot your password?"
 msgstr "هل نسيت كلمة المرور؟"
 
-msgid "or"
-msgstr "أو"
-
 msgid "Sign in with a passkey"
 msgstr "تسجيل الدخول باستخدام مفتاح المرور"
 
@@ -1542,6 +1666,84 @@ msgstr "الاسترداد عبر البريد الإلكتروني غير مت�
 
 msgid "Back to sign in"
 msgstr "العودة إلى تسجيل الدخول"
+
+msgid "Your password was marked as compromised. Choose a new one before you continue."
+msgstr "وُسمت كلمة مرورك بأنها مخترقة. اختر كلمة مرور جديدة قبل المتابعة."
+
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+msgid "Ask your administrator"
+msgstr "اتصل بالمسؤول لديك"
+
+msgid "This shared demonstration account cannot change its password. Sign out and sign in with another account."
+msgstr "لا يمكن لهذا الحساب التجريبي المشترك تغيير كلمة مروره. سجّل الخروج ثم سجّل الدخول بحساب آخر."
+
+msgid "Why it is needed"
+msgstr "سبب الحاجة إلى ذلك"
+
+#, python-format
+msgid "An administrator of your laboratory marked your password as compromised on <time datetime=\"%(iso)s\">%(when)s</time>: someone else may know it. It no longer signs you in on its own, and until you choose a new one this session opens only this page. Every session of your account that was open when it was marked has ended."
+msgstr "وسم أحد مسؤولي مختبرك كلمة مرورك بأنها مخترقة في <time datetime=\"%(iso)s\">%(when)s</time>: قد يكون شخص آخر على علم بها. لم تعد تكفي وحدها لتسجيل دخولك، وإلى أن تختار كلمة مرور جديدة لا تفتح هذه الجلسة سوى هذه الصفحة. انتهت كل جلسات حسابك التي كانت مفتوحة عند وسمها."
+
+msgid "Choose a password you have not used before, here or anywhere else. The marked password cannot be chosen again."
+msgstr "اختر كلمة مرور لم تستخدمها من قبل، هنا أو في أي مكان آخر. لا يمكن اختيار كلمة المرور الموسومة مرة أخرى."
+
+msgid "Save the new password"
+msgstr "حفظ كلمة المرور الجديدة"
+
+msgid "Your laboratory requires a second sign-in factor for your account before you continue."
+msgstr "يشترط مختبرك عاملًا ثانيًا لتسجيل الدخول إلى حسابك قبل المتابعة."
+
+msgid "Set up authenticator app"
+msgstr "إعداد تطبيق المصادقة"
+
+msgid "This shared demonstration account cannot add a second factor, so it cannot be used while the laboratory requires one. Sign out and sign in with another account."
+msgstr "لا يمكن لهذا الحساب التجريبي المشترك إضافة عامل ثانٍ، ولذلك لا يمكن استخدامه ما دام المختبر يشترط ذلك. سجّل الخروج ثم سجّل الدخول بحساب آخر."
+
+#, python-format
+msgid "The laboratory requires a second factor of %(reasons)s."
+msgstr "يشترط المختبر عاملًا ثانيًا على: %(reasons)s."
+
+msgid "The laboratory requires a second factor of your account."
+msgstr "يشترط المختبر عاملًا ثانيًا على حسابك."
+
+msgid "Until your account has one, this session opens only the pages that set it up."
+msgstr "إلى أن يصبح لحسابك عامل ثانٍ، لا تفتح هذه الجلسة سوى صفحات إعداده."
+
+msgid "How to set it up"
+msgstr "كيفية إعداده"
+
+msgid "Two-factor authentication"
+msgstr "المصادقة الثنائية"
+
+msgid "Generate"
+msgstr "إنشاء"
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "Install an authenticator app on your phone, if you have none."
+msgstr "ثبّت تطبيق مصادقة على هاتفك إن لم يكن لديك واحد."
+
+#, python-format
+msgid "Select %(setup_label)s and enter your password again when asked. Scan the code shown with the app and enter the 6-digit code the app gives."
+msgstr "اختر «%(setup_label)s» وأدخل كلمة مرورك مرة أخرى عندما يُطلب منك ذلك. امسح الرمز المعروض بالتطبيق، ثم أدخل الرمز المكوّن من 6 أرقام الذي يعطيه التطبيق."
+
+#, python-format
+msgid "Your account keeps its recovery codes. %(two_factor_label)s opens next: check how many are left there, and select %(generate_label)s for new ones if you need them."
+msgstr "يحتفظ حسابك برموز الاسترداد الخاصة به. تُفتح بعد ذلك صفحة «%(two_factor_label)s»: تحقق من عدد الرموز المتبقية، واختر «%(generate_label)s» للحصول على رموز جديدة إن احتجت إليها."
+
+#, python-format
+msgid "Your account's recovery codes are all used. %(two_factor_label)s opens next: select %(generate_label)s there to get new ones, and keep them somewhere safe."
+msgstr "استُخدمت كل رموز الاسترداد الخاصة بحسابك. تُفتح بعد ذلك صفحة «%(two_factor_label)s»: اختر «%(generate_label)s» هناك للحصول على رموز جديدة، واحفظها في مكان آمن."
+
+msgid "Save the recovery codes shown next somewhere safe. Each one signs you in once if you lose your phone."
+msgstr "احفظ رموز الاسترداد التي ستظهر بعد ذلك في مكان آمن. يتيح لك كل رمز تسجيل الدخول مرة واحدة إذا فقدت هاتفك."
+
+#, python-format
+msgid "Select %(continue_label)s to go on to the page you were opening, or to the start page."
+msgstr "اختر «%(continue_label)s» للانتقال إلى الصفحة التي كنت تفتحها، أو إلى صفحة البداية."
 
 msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
 msgstr "المتصفحات التي سُجّل فيها دخول حسابك الآن. سجّل الخروج من أي منها لا تتعرّف عليه أو لم تعد تستخدمه."
@@ -1962,14 +2164,8 @@ msgstr "حساب تجريبي مشترك: لا يمكن تغيير كلمة ال
 msgid "Email addresses"
 msgstr "عناوين البريد الإلكتروني"
 
-msgid "Two-factor authentication"
-msgstr "المصادقة الثنائية"
-
 msgid "Assistant connections"
 msgstr "اتصالات المساعد"
-
-msgid "Sign out"
-msgstr "تسجيل الخروج"
 
 #, python-format
 msgid "What's new: %(count)s new change"

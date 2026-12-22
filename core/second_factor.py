@@ -25,6 +25,9 @@ from allauth.mfa.models import Authenticator
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
+from django.utils.translation import gettext, gettext_noop
 
 from accounts.acting import hold_actor
 from accounts.roles import OPERATIONAL_ROLES, ROLE_LABELS, ROLES, expand_roles, has_role
@@ -179,7 +182,8 @@ def reasons(user, current=None):
     """Which parts of the rule cover this active account now, in page order, as the setup page
     names them ("the Supervisor role", "client portal accounts"): the rule, the account, its roles
     and grants read in one statement. For the roles part, the chosen roles the account holds as
-    effective_roles counts them."""
+    effective_roles counts them. In the active language (core.language); a role keeps the English
+    name the account menu shows, marked as English there."""
     if user is None or user.pk is None:
         return []
     t = _tables()
@@ -209,17 +213,30 @@ def reasons(user, current=None):
             continue
         if name == "roles":
             labels = [ROLE_LABELS[role] for role in ROLES if role in chosen and role in held]
-            found.append(f"the {_either(labels)} role" if labels else "staff with chosen roles")
+            found.append(_roles_reason(labels) if labels else gettext("staff with chosen roles"))
         else:
-            found.append(REASON_LABELS[name])
+            found.append(gettext(REASON_LABELS[name]))
     return found
 
 
 REASON_LABELS = {
-    "staff": "every staff account",
-    "admin_console": "accounts that can open the admin console",
-    "portal": "client portal accounts",
+    "staff": gettext_noop("every staff account"),
+    "admin_console": gettext_noop("accounts that can open the admin console"),
+    "portal": gettext_noop("client portal accounts"),
 }
+
+
+def _roles_reason(labels):
+    """ "the Laboratory supervisor or Technologist role" in the active language."""
+    from core.templatetags.interface_language import frame_code
+
+    if frame_code():
+        labels = [format_html('<span lang="en">{}</span>', label) for label in labels]
+    names = labels[-1]
+    if len(labels) > 1:
+        names = gettext(", ").join(labels[:-1]) + f" {gettext('or')} " + names
+    # Safe: the application's own role names, escaped above, in a catalogue's words.
+    return mark_safe(gettext("the %(roles)s role") % {"roles": names})
 
 
 def _either(names):

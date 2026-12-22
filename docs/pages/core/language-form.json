@@ -22,7 +22,7 @@
     }
   ],
   "good_to_know": [
-    "Translated so far: menus, form and list controls, notices, field errors, Help panel controls, the password, email, session and sign-in history pages, and the portal's menu pages. The rest is English.",
+    "Translated so far: menus, form and list controls, notices, Help panel controls, the password, email, session, sign-in history and held sign-in pages, and the portal's menu pages. The rest is English.",
     "Records are not translated: names, identifiers, results and text people typed stay as entered. Numbers keep their decimal point and dates their order; month names follow the language.",
     "Arabic and Urdu are written right to left, and the page mirrors for them: the navigation menu moves to the right-hand side and arrows point the other way.",
     "Changing your language changes nothing that you may open or do.",
@@ -65,6 +65,9 @@
     "reports/notices.py",
     "accounts/security_notices.py",
     "accounts/adapter.py",
+    "accounts/compromised.py",
+    "accounts/enrolment.py",
+    "accounts/passwords.py",
     "templates/account/email/base_message.txt"
   ]
 }

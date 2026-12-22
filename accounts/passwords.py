@@ -53,7 +53,9 @@ from django.contrib.auth.password_validation import (
     get_default_password_validators,
 )
 from django.core.exceptions import ValidationError
+from django.utils import translation
 from django.utils.html import format_html, format_html_join
+from django.utils.translation import gettext, gettext_noop
 
 SINGLE_FACTOR_MINIMUM = 15
 WITH_SECOND_FACTOR_MINIMUM = 8
@@ -73,10 +75,26 @@ SEPARATORS = ("-", "_", ".", ",", "/", "|", ":", ";", "+", "*", "#", "!")
 RUNS = ("abcdefghijklmnopqrstuvwxyz", "qwertyuiopasdfghjklzxcvbnm", "1234567890" * 8)
 # Django's list of common passwords, which CommonPasswordValidator reads too.
 COMMON_LIST = Path(password_validation.__file__).resolve().parent / "common-passwords.txt.gz"
-GUIDANCE = (
+GUIDANCE = gettext_noop(
     "A few unrelated words, with spaces if you like, make a long password that is easy to "
     "remember. Letters of any language, digits, symbols and spaces can be used, and a password "
     "manager can fill it in."
+)
+# Django's own words on these forms, marked so that the application's catalogues hold them: Django
+# has no Hindi, Bengali or Urdu for most of them.
+DJANGO_WORDS = (
+    gettext_noop("New password confirmation"),
+    gettext_noop("Enter the same password as before, for verification."),
+    gettext_noop("The two password fields didn’t match."),
+    gettext_noop("The password is too similar to the %(verbose_name)s."),
+    gettext_noop("This password is too common."),
+    gettext_noop("Your password can’t be too similar to your other personal information."),
+    gettext_noop("Your password can’t be a commonly used password."),
+    # The fields a password is compared with, as the refusal names them.
+    gettext_noop("username"),
+    gettext_noop("first name"),
+    gettext_noop("last name"),
+    gettext_noop("email address"),
 )
 # Where LengthByFactorValidator leaves the length it checked an account's password against, on
 # the account object it was given, for the form to state that length (accounts.forms).
@@ -139,12 +157,23 @@ def minimum_length(user):
 
 
 def length_text(minimum, *, own):
-    whose = "Your" if own else "The"
-    text = f"{whose} password must contain at least {minimum} characters"
-    if minimum == WITH_SECOND_FACTOR_MINIMUM:
-        account = "your account" if own else "this account"
-        return f"{text}, because the laboratory requires a second sign-in factor of {account}."
-    return f"{text}."
+    """The length a new password needs, in the active language (core.language)."""
+    covered = minimum == WITH_SECOND_FACTOR_MINIMUM
+    if own and covered:
+        text = gettext(
+            "Your password must contain at least %(minimum)s characters, because the laboratory "
+            "requires a second sign-in factor of your account."
+        )
+    elif own:
+        text = gettext("Your password must contain at least %(minimum)s characters.")
+    elif covered:
+        text = gettext(
+            "The password must contain at least %(minimum)s characters, because the laboratory "
+            "requires a second sign-in factor of this account."
+        )
+    else:
+        text = gettext("The password must contain at least %(minimum)s characters.")
+    return text % {"minimum": minimum}
 
 
 class LengthByFactorValidator:
@@ -157,7 +186,10 @@ class LengthByFactorValidator:
             setattr(user, CHECKED_MINIMUM, minimum)
         if len(password) < minimum:
             raise ValidationError(
-                f"This password is too short. It must contain at least {minimum} characters.",
+                gettext(
+                    "This password is too short. It must contain at least %(min_length)s "
+                    "characters."
+                ),
                 code="password_too_short",
                 params={"min_length": minimum},
             )
@@ -288,32 +320,36 @@ class ExpectedPasswordValidator:
             common = _common_letters()
             if found in common or unit in common:
                 raise ValidationError(
-                    "This password is a common password with only digits, symbols, spaces or "
-                    "letter case changed.",
+                    gettext(
+                        "This password is a common password with only digits, symbols, spaces or "
+                        "letter case changed."
+                    ),
                     code="password_too_common",
                 )
             for name in context_names(user):
                 name_letters = letters(name)
                 if name_letters and name_letters in (found, unit):
                     raise ValidationError(
-                        "This password is a name of this laboratory, this application or the "
-                        "account with only digits, symbols, spaces or letter case changed.",
+                        gettext(
+                            "This password is a name of this laboratory, this application or the "
+                            "account with only digits, symbols, spaces or letter case changed."
+                        ),
                         code="password_context_name",
                     )
         joined = "".join(folded.split())
         if _short_repeat([character.casefold() for character in password]):
             raise ValidationError(
-                "This password repeats one character or a short text.",
+                gettext("This password repeats one character or a short text."),
                 code="password_repeated",
             )
         if len(joined) > 1 and any(joined in run or joined in run[::-1] for run in RUNS):
             raise ValidationError(
-                "This password is a run of letters, digits or keyboard keys.",
+                gettext("This password is a run of letters, digits or keyboard keys."),
                 code="password_run",
             )
 
     def get_help_text(self):
-        return (
+        return gettext(
             "Your password can’t be a common password, or a name of this laboratory, this "
             "application or your account, with only digits, symbols, spaces or letter case "
             "changed, nor one character or a short text repeated, nor a run such as 123456789 "
@@ -337,13 +373,17 @@ class MarkedPasswordValidator:
         for encoded in marked.values_list("password", flat=True):
             if check_password(password, encoded):
                 raise ValidationError(
-                    "This password was marked as compromised for this account. Choose a "
-                    "different one.",
+                    gettext(
+                        "This password was marked as compromised for this account. Choose a "
+                        "different one."
+                    ),
                     code="password_marked_compromised",
                 )
 
     def get_help_text(self):
-        return "Your password can’t be one that was marked as compromised for your account."
+        return gettext(
+            "Your password can’t be one that was marked as compromised for your account."
+        )
 
     def help_text_for(self, user, *, own):
         """Stated only for an account with a marked password: for others it says nothing."""
@@ -353,7 +393,9 @@ class MarkedPasswordValidator:
 
         if not CompromisedPassword.objects.filter(user_id=user.pk).exists():
             return ""
-        return self.get_help_text()
+        if own:
+            return self.get_help_text()
+        return gettext("The password can’t be one that was marked as compromised for the account.")
 
 
 # Why the rule refused a password, by the refusal's code, in fixed words: a validator's own message
@@ -398,12 +440,37 @@ def check_published_password(password, user, setting):
 
 
 # Django's own help texts speak to the person choosing their own password; for another account's
-# password (the admin console's account page, a new account) they name the account instead.
+# password (the admin console's account page, a new account) they name the account instead. The
+# lines this makes, for the catalogues (_help_for_another):
+OTHER_ACCOUNT_LINES = (
+    gettext_noop("The password can’t be too similar to the account’s other personal information."),
+    gettext_noop("The password can’t be a commonly used password."),
+    gettext_noop(
+        "The password can’t be a common password, or a name of this laboratory, this application "
+        "or the account, with only digits, symbols, spaces or letter case changed, nor one "
+        "character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+    ),
+)
 OTHER_ACCOUNT = (
     ("Your password", "The password"),
     ("your other personal information", "the account’s other personal information"),
     ("your account", "the account"),
 )
+
+
+def _name_the_account(text):
+    for mine, theirs in OTHER_ACCOUNT:
+        text = text.replace(mine, theirs)
+    return text
+
+
+def _help_for_another(validator):
+    """A validator's own help text naming the account instead of the person reading, in the active
+    language: reworded in English, then translated whole. A line the catalogues lack (a
+    deployment's own validator) stays in English."""
+    with translation.override("en"):
+        text = _name_the_account(str(validator.get_help_text()))
+    return gettext(text) if text else ""
 
 
 def _takes_minimum(hook):
@@ -425,23 +492,21 @@ def guidance(user, *, own, minimum=None):
     """What a new password of `user` must be, one line per validator, with the length for this
     account (help_text_for; `minimum`, when given, is the length a check of this password used),
     then advice on choosing one. `own`: the person is choosing their own password; otherwise the
-    lines name the account. A validator whose help is empty for this account adds no line."""
+    lines name the account. A validator whose help is empty for this account adds no line. In the
+    active language (core.language)."""
     lines = []
     for validator in get_default_password_validators():
         text_for = getattr(validator, "help_text_for", None)
         if not callable(text_for):
-            text = str(validator.get_help_text())
+            text = str(validator.get_help_text()) if own else _help_for_another(validator)
         elif _takes_minimum(text_for):
             text = text_for(user, own=own, minimum=minimum)
         else:
             text = text_for(user, own=own)
         if not text:
             continue
-        if not own:
-            for mine, theirs in OTHER_ACCOUNT:
-                text = text.replace(mine, theirs)
-        lines.append(text)
-    return [*lines, GUIDANCE]
+        lines.append(text if own else _name_the_account(text))
+    return [*lines, gettext(GUIDANCE)]
 
 
 def guidance_html(user, *, own, minimum=None):

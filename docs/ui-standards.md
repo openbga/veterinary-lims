@@ -424,7 +424,7 @@ respond with a change to their own surface or outline.
 Text of the frame (top bar, navigation, account and theme menus, Help panel, shared form parts,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
 pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
-Where you are signed in and Sign-in history) is marked for translation and kept in every catalogue under `locale/`
+Where you are signed in, Sign-in history, Choose a new password and Set up a second sign-in factor) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script
 that changes such text reads the page's words from a `data-vr-label-*` attribute. Layout never

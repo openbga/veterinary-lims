@@ -4,15 +4,120 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:19-0500\n"
+"POT-Creation-Date: 2026-12-22 17:34-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
+msgid "Nothing was saved: your password's mark changed after this page was opened. Choose a new password again if you are still asked to."
+msgstr "Rien n’a été enregistré : le signalement de votre mot de passe a changé après l’ouverture de cette page. Choisissez de nouveau un mot de passe si cela vous est encore demandé."
+
+msgid "You signed in through single sign-on, and your marked password cannot confirm it is you. Your account has no authenticator app to confirm it instead, so a new password cannot be chosen from this session. Ask your laboratory's administrator to reset your password."
+msgstr "Vous avez ouvert cette session par authentification unique, et votre mot de passe signalé ne peut pas confirmer qu’il s’agit bien de vous. Votre compte n’a pas d’application d’authentification pour le confirmer à sa place ; un nouveau mot de passe ne peut donc pas être choisi depuis cette session. Demandez à l’administrateur de votre laboratoire de réinitialiser votre mot de passe."
+
+msgid "Your new password is saved."
+msgstr "Votre nouveau mot de passe est enregistré."
+
+msgid "Choose a new password"
+msgstr "Choisir un nouveau mot de passe"
+
+msgid "Set up a second sign-in factor"
+msgstr "Configurer un second facteur de connexion"
+
 msgid "Authenticator or recovery code"
 msgstr "Code d’authentification ou de récupération"
+
+msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
+msgstr "Quelques mots sans rapport entre eux, avec des espaces si vous le souhaitez, forment un mot de passe long et facile à retenir. Les lettres de toutes les langues, les chiffres, les symboles et les espaces sont acceptés, et un gestionnaire de mots de passe peut le saisir pour vous."
+
+msgid "New password confirmation"
+msgstr "Confirmation du nouveau mot de passe"
+
+msgid "Enter the same password as before, for verification."
+msgstr "Saisissez de nouveau le même mot de passe, pour vérification."
+
+msgid "The two password fields didn’t match."
+msgstr "Les deux mots de passe ne correspondent pas."
+
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "Le mot de passe est trop semblable au champ « %(verbose_name)s »."
+
+msgid "This password is too common."
+msgstr "Ce mot de passe est trop courant."
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "Votre mot de passe ne peut pas trop ressembler à vos autres informations personnelles."
+
+msgid "Your password can’t be a commonly used password."
+msgstr "Votre mot de passe ne peut pas être un mot de passe couramment utilisé."
+
+msgid "username"
+msgstr "nom d’utilisateur"
+
+msgid "first name"
+msgstr "prénom"
+
+msgid "last name"
+msgstr "nom"
+
+msgid "email address"
+msgstr "adresse e-mail"
+
+#, python-format
+msgid "Your password must contain at least %(minimum)s characters, because the laboratory requires a second sign-in factor of your account."
+msgstr "Votre mot de passe doit contenir au moins %(minimum)s caractères, car le laboratoire exige un second facteur de connexion pour votre compte."
+
+#, python-format
+msgid "Your password must contain at least %(minimum)s characters."
+msgstr "Votre mot de passe doit contenir au moins %(minimum)s caractères."
+
+#, python-format
+msgid "The password must contain at least %(minimum)s characters, because the laboratory requires a second sign-in factor of this account."
+msgstr "Le mot de passe doit contenir au moins %(minimum)s caractères, car le laboratoire exige un second facteur de connexion pour ce compte."
+
+#, python-format
+msgid "The password must contain at least %(minimum)s characters."
+msgstr "Le mot de passe doit contenir au moins %(minimum)s caractères."
+
+#, python-format
+msgid "This password is too short. It must contain at least %(min_length)s characters."
+msgstr "Ce mot de passe est trop court. Il doit contenir au moins %(min_length)s caractères."
+
+msgid "This password is a common password with only digits, symbols, spaces or letter case changed."
+msgstr "Ce mot de passe est un mot de passe courant dont seuls les chiffres, les symboles, les espaces ou la casse ont été modifiés."
+
+msgid "This password is a name of this laboratory, this application or the account with only digits, symbols, spaces or letter case changed."
+msgstr "Ce mot de passe est un nom de ce laboratoire, de cette application ou du compte dont seuls les chiffres, les symboles, les espaces ou la casse ont été modifiés."
+
+msgid "This password repeats one character or a short text."
+msgstr "Ce mot de passe répète un même caractère ou un texte court."
+
+msgid "This password is a run of letters, digits or keyboard keys."
+msgstr "Ce mot de passe est une suite de lettres, de chiffres ou de touches du clavier."
+
+msgid "Your password can’t be a common password, or a name of this laboratory, this application or your account, with only digits, symbols, spaces or letter case changed, nor one character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+msgstr "Votre mot de passe ne peut pas être un mot de passe courant, ni un nom de ce laboratoire, de cette application ou de votre compte, dont seuls les chiffres, les symboles, les espaces ou la casse sont modifiés, ni un caractère ou un texte court répété, ni une suite telle que 123456789 ou qwertyuiop."
+
+msgid "This password was marked as compromised for this account. Choose a different one."
+msgstr "Ce mot de passe a été signalé comme compromis pour ce compte. Choisissez-en un autre."
+
+msgid "Your password can’t be one that was marked as compromised for your account."
+msgstr "Votre mot de passe ne peut pas être un mot de passe signalé comme compromis pour votre compte."
+
+msgid "The password can’t be one that was marked as compromised for the account."
+msgstr "Le mot de passe ne peut pas être un mot de passe signalé comme compromis pour le compte."
+
+msgid "The password can’t be too similar to the account’s other personal information."
+msgstr "Le mot de passe ne peut pas trop ressembler aux autres informations personnelles du compte."
+
+msgid "The password can’t be a commonly used password."
+msgstr "Le mot de passe ne peut pas être un mot de passe couramment utilisé."
+
+msgid "The password can’t be a common password, or a name of this laboratory, this application or the account, with only digits, symbols, spaces or letter case changed, nor one character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+msgstr "Le mot de passe ne peut pas être un mot de passe courant, ni un nom de ce laboratoire, de cette application ou du compte, dont seuls les chiffres, les symboles, les espaces ou la casse sont modifiés, ni un caractère ou un texte court répété, ni une suite telle que 123456789 ou qwertyuiop."
 
 msgid "your password was marked as compromised"
 msgstr "votre mot de passe a été signalé comme compromis"
@@ -508,6 +613,28 @@ msgstr "Impossible d’enregistrer la langue. Réessayez."
 
 msgid "Language saved."
 msgstr "Langue enregistrée."
+
+msgid "staff with chosen roles"
+msgstr "le personnel ayant certains rôles"
+
+msgid "every staff account"
+msgstr "tous les comptes du personnel"
+
+msgid "accounts that can open the admin console"
+msgstr "les comptes qui peuvent ouvrir la console d’administration"
+
+msgid "client portal accounts"
+msgstr "les comptes du portail client"
+
+msgid ", "
+msgstr ", "
+
+msgid "or"
+msgstr "ou"
+
+#, python-format
+msgid "the %(roles)s role"
+msgstr "le rôle %(roles)s"
 
 msgid "Dashboard"
 msgstr "Tableau de bord"
@@ -1312,11 +1439,11 @@ msgstr "Telle qu’envoyée"
 msgid "History"
 msgstr "Historique"
 
-msgid "Request submitted"
-msgstr "Demande envoyée"
-
 msgid "Received by the laboratory"
 msgstr "Reçue par le laboratoire"
+
+msgid "Request submitted"
+msgstr "Demande envoyée"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -1472,9 +1599,6 @@ msgstr "Se souvenir de moi"
 msgid "Forgot your password?"
 msgstr "Mot de passe oublié ?"
 
-msgid "or"
-msgstr "ou"
-
 msgid "Sign in with a passkey"
 msgstr "Se connecter avec une clé d’accès"
 
@@ -1514,6 +1638,84 @@ msgstr "La récupération par e-mail n’est pas disponible, car ce laboratoire 
 
 msgid "Back to sign in"
 msgstr "Retour à la connexion"
+
+msgid "Your password was marked as compromised. Choose a new one before you continue."
+msgstr "Votre mot de passe a été signalé comme compromis. Choisissez-en un nouveau avant de continuer."
+
+msgid "Sign out"
+msgstr "Se déconnecter"
+
+msgid "Ask your administrator"
+msgstr "Adressez-vous à votre administrateur"
+
+msgid "This shared demonstration account cannot change its password. Sign out and sign in with another account."
+msgstr "Ce compte de démonstration partagé ne peut pas changer son mot de passe. Déconnectez-vous et connectez-vous avec un autre compte."
+
+msgid "Why it is needed"
+msgstr "Pourquoi c’est nécessaire"
+
+#, python-format
+msgid "An administrator of your laboratory marked your password as compromised on <time datetime=\"%(iso)s\">%(when)s</time>: someone else may know it. It no longer signs you in on its own, and until you choose a new one this session opens only this page. Every session of your account that was open when it was marked has ended."
+msgstr "Un administrateur de votre laboratoire a signalé votre mot de passe comme compromis le <time datetime=\"%(iso)s\">%(when)s</time> : quelqu’un d’autre le connaît peut-être. Il ne suffit plus à vous connecter et, tant que vous n’en avez pas choisi un nouveau, cette session n’ouvre que cette page. Toutes les sessions de votre compte ouvertes au moment du signalement ont pris fin."
+
+msgid "Choose a password you have not used before, here or anywhere else. The marked password cannot be chosen again."
+msgstr "Choisissez un mot de passe que vous n’avez jamais utilisé, ni ici ni ailleurs. Le mot de passe signalé ne peut pas être choisi de nouveau."
+
+msgid "Save the new password"
+msgstr "Enregistrer le nouveau mot de passe"
+
+msgid "Your laboratory requires a second sign-in factor for your account before you continue."
+msgstr "Votre laboratoire exige un second facteur de connexion pour votre compte avant que vous puissiez continuer."
+
+msgid "Set up authenticator app"
+msgstr "Configurer l’application d’authentification"
+
+msgid "This shared demonstration account cannot add a second factor, so it cannot be used while the laboratory requires one. Sign out and sign in with another account."
+msgstr "Ce compte de démonstration partagé ne peut pas ajouter de second facteur ; il est donc inutilisable tant que le laboratoire en exige un. Déconnectez-vous et connectez-vous avec un autre compte."
+
+#, python-format
+msgid "The laboratory requires a second factor of %(reasons)s."
+msgstr "Le laboratoire exige un second facteur pour : %(reasons)s."
+
+msgid "The laboratory requires a second factor of your account."
+msgstr "Le laboratoire exige un second facteur pour votre compte."
+
+msgid "Until your account has one, this session opens only the pages that set it up."
+msgstr "Tant que votre compte n’en a pas, cette session n’ouvre que les pages qui servent à le configurer."
+
+msgid "How to set it up"
+msgstr "Comment le configurer"
+
+msgid "Two-factor authentication"
+msgstr "Authentification à deux facteurs"
+
+msgid "Generate"
+msgstr "Générer"
+
+msgid "Continue"
+msgstr "Continuer"
+
+msgid "Install an authenticator app on your phone, if you have none."
+msgstr "Installez une application d’authentification sur votre téléphone si vous n’en avez pas."
+
+#, python-format
+msgid "Select %(setup_label)s and enter your password again when asked. Scan the code shown with the app and enter the 6-digit code the app gives."
+msgstr "Sélectionnez « %(setup_label)s » et saisissez de nouveau votre mot de passe si cela vous est demandé. Scannez le code affiché avec l’application, puis saisissez le code à 6 chiffres qu’elle donne."
+
+#, python-format
+msgid "Your account keeps its recovery codes. %(two_factor_label)s opens next: check how many are left there, and select %(generate_label)s for new ones if you need them."
+msgstr "Votre compte conserve ses codes de récupération. La page « %(two_factor_label)s » s’ouvre ensuite : vérifiez combien il en reste et sélectionnez « %(generate_label)s » pour en obtenir de nouveaux si nécessaire."
+
+#, python-format
+msgid "Your account's recovery codes are all used. %(two_factor_label)s opens next: select %(generate_label)s there to get new ones, and keep them somewhere safe."
+msgstr "Les codes de récupération de votre compte sont tous utilisés. La page « %(two_factor_label)s » s’ouvre ensuite : sélectionnez-y « %(generate_label)s » pour en obtenir de nouveaux, et conservez-les en lieu sûr."
+
+msgid "Save the recovery codes shown next somewhere safe. Each one signs you in once if you lose your phone."
+msgstr "Conservez en lieu sûr les codes de récupération affichés ensuite. Chacun permet de vous connecter une seule fois si vous perdez votre téléphone."
+
+#, python-format
+msgid "Select %(continue_label)s to go on to the page you were opening, or to the start page."
+msgstr "Sélectionnez « %(continue_label)s » pour passer à la page que vous ouvriez, ou à la page d’accueil."
 
 msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
 msgstr "Les navigateurs où votre compte est actuellement connecté. Déconnectez ceux que vous ne reconnaissez pas ou que vous n’utilisez plus."
@@ -1914,14 +2116,8 @@ msgstr "Compte de démonstration partagé : son mot de passe et ses paramètres
 msgid "Email addresses"
 msgstr "Adresses e-mail"
 
-msgid "Two-factor authentication"
-msgstr "Authentification à deux facteurs"
-
 msgid "Assistant connections"
 msgstr "Connexions de l’assistant"
-
-msgid "Sign out"
-msgstr "Se déconnecter"
 
 #, python-format
 msgid "What's new: %(count)s new change"

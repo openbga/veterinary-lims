@@ -420,3 +420,77 @@ def test_a_sign_in_code_asked_for_in_english_arrives_in_the_chosen_language(
     page.get_by_role("button", name="Confirm", exact=True).click()
     expect(page.locator("html")).to_have_attribute("lang", "hi")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_a_held_sign_in_is_in_the_persons_language(page: Page, demo, view, settings):
+    """A person whose laboratory requires a second factor, then whose password was marked as
+    compromised: both pages that hold the sign-in are in Arabic, right to left, up to the message
+    after the new password is saved."""
+    from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
+    from django.utils import translation
+    from helpers import field, make_user
+
+    from accounts.compromised import drawn_password, mark_compromised
+    from accounts.models import User
+    from accounts.tests.test_confirm_identity import code_for
+    from core.models import SecondFactorRule, UserPreference
+
+    def ar(text):
+        with translation.override("ar"):
+            found = translation.gettext(text)
+        assert found != text, text
+        return found
+
+    def fits():
+        return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    person = make_user("e2e_held_arabic", demo.password, "technologist")
+    UserPreference.objects.create(user=person, key="language", value="ar")
+    SecondFactorRule.objects.create(pk=1, staff=True, roles=["technologist"], revision=1)
+
+    sign_in(page, person.username, demo.password)
+    expect(page).to_have_url(re.compile(r"/account/second-factor/$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    assert root(page, "dir") == "rtl"
+    expect(
+        main.get_by_role("heading", level=1, name=ar("Set up a second sign-in factor"))
+    ).to_be_visible()
+    why = main.get_by_role("region", name=ar("Why it is needed"))
+    expect(why).to_contain_text(ar("every staff account"))
+    expect(why.locator("span[lang=en]")).to_have_text("Technologist")
+    expect(main.get_by_role("link", name=ar("Set up authenticator app"))).to_be_visible()
+    expect(main.get_by_role("button", name=ar("Sign out"))).to_be_visible()
+    assert fits()
+
+    secret = generate_totp_secret()
+    TOTP.activate(person, secret)
+    mark_compromised(
+        actor=User.objects.create_superuser("e2e_held_owner", "o@example.invalid", "x-pass-81!"),
+        account_id=person.pk,
+        reason="Synthetic test: typed into a page posing as the laboratory's",
+        drawn=drawn_password(person),
+    )
+    page.context.clear_cookies()
+    sign_in(page, person.username, demo.password)
+    page.get_by_role("textbox").fill(code_for(secret))
+    page.get_by_role("button", name=re.compile("^Sign in$", re.IGNORECASE)).click()
+    expect(page).to_have_url(re.compile(r"/account/new-password/$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name=ar("Choose a new password"))).to_be_visible()
+    expect(main).to_contain_text(ar("Your password can’t be a commonly used password."))
+    assert fits()
+    first, second = ar("New password"), ar("New password confirmation")
+    save = main.get_by_role("button", name=ar("Save the new password"))
+    field(main, first).fill(demo.password)
+    field(main, second).fill(demo.password)
+    save.click()
+    expect(main).to_contain_text(
+        ar("This password was marked as compromised for this account. Choose a different one.")
+    )
+    assert fits()
+    field(main, first).fill("copper lantern orchard seventeen")
+    field(main, second).fill("copper lantern orchard seventeen")
+    save.click()
+    expect(page.get_by_text(ar("Your new password is saved."))).to_be_visible()
+    assert page.console_errors == []
