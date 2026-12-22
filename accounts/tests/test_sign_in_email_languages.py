@@ -151,22 +151,25 @@ def test_a_deactivated_account_gets_the_english_reply_of_an_unknown_address(make
 
 def test_a_code_follows_the_account_that_verified_the_address(make_user):
     # Another account may add an address it has not verified; the code signs in the account that
-    # verified it, and is worded for that account.
-    owner = make_user("verified_fr", "technologist")
-    other = make_user("unverified_es", "technologist")
-    choose(owner, "fr")
-    choose(other, "es")
-    EmailAddress.objects.create(user=other, email=owner.email, verified=False)
-    EmailAddress.objects.update_or_create(
-        user=owner, email=owner.email, defaults={"verified": True, "primary": True}
-    )
-    browser = Client()
-    browser.post(reverse("account_request_login_code"), {"email": owner.email})
-    sent = mail.outbox[-1]
-    assert sent.extra_headers["Content-Language"] == "fr"
-    code = re.search(r"^[A-Z0-9]{4}-[A-Z0-9]{4}$", sent.body, re.MULTILINE).group()
-    browser.post(reverse("account_confirm_login_code"), {"code": code})
-    assert browser.session["_auth_user_id"] == str(owner.pk)
+    # verified it, and is worded for that account. Each of the same two accounts is the verified one
+    # in turn, so an order in which the accounts happen to be found cannot pass both.
+    accounts = {"fr": make_user("shared_fr", "technologist")}
+    accounts["es"] = make_user("shared_es", "technologist")
+    address = "shared-address@example.invalid"
+    for code, person in accounts.items():
+        choose(person, code)
+    for code, owner in accounts.items():
+        EmailAddress.objects.filter(email=address).delete()
+        for person in accounts.values():
+            EmailAddress.objects.create(user=person, email=address, verified=person == owner)
+        browser = Client()
+        browser.post(reverse("account_request_login_code"), {"email": address})
+        sent = mail.outbox[-1]
+        assert sent.to == [address]
+        assert sent.extra_headers["Content-Language"] == code
+        typed = re.search(r"^[A-Z0-9]{4}-[A-Z0-9]{4}$", sent.body, re.MULTILINE).group()
+        browser.post(reverse("account_confirm_login_code"), {"code": typed})
+        assert browser.session["_auth_user_id"] == str(owner.pk)
 
 
 def test_an_added_address_is_confirmed_in_the_accounts_language(make_user):

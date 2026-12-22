@@ -224,7 +224,8 @@ def _recipient(template_prefix, email, context):
     found by the address with the lookup allauth's request form uses to choose whom it signs in
     (a code is asked for only from that form: ACCOUNT_LOGIN_BY_CODE_REQUIRED is not set). An
     account that has verified the address comes before one that has only added it. If the address
-    was removed between a request and a resend, no account is found and the email is English."""
+    was removed between a request and a resend, the email is English, or in the language of another
+    account that has added the address; the code still signs in the account it was asked for."""
     user = context.get("user")
     if user is not None:
         return user
