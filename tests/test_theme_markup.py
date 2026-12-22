@@ -46,7 +46,13 @@ def test_history_strikes_through_the_prior_value():
     )
     assert '<del class="vr-prior">Active</del>' in html
     assert '<del class="vr-prior">blank</del>' in html
-    assert "changed to</span> Inactive" in html
+    # The Field / Was / Now table names each column for assistive technology (it replaced the
+    # list's hidden "changed to").
+    assert '<th scope="col">Was</th><th scope="col">Now</th>' in html
+    assert (
+        '<th scope="row">Status</th><td><del class="vr-prior">Active</del></td><td>Inactive</td>'
+        in html
+    )
 
 
 @pytest.mark.django_db
