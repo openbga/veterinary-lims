@@ -33,10 +33,11 @@ def fits_and_matches_theme(page: Page, view: View):
     assert not contrast_failures(theme_samples(page))
 
 
-def assert_download_help(page: Page):
+def assert_download_help(page: Page, task: str):
+    """The page's help names its download task (`task`, the task's title)."""
     page.get_by_role("button", name="Help", exact=True).click()
     help_panel = page.get_by_role("dialog", name="Page documentation")
-    expect(help_panel.get_by_text("Download the report or its data", exact=True)).to_be_visible()
+    expect(help_panel.get_by_text(task, exact=True)).to_be_visible()
     help_panel.get_by_role("button", name="Close documentation").click()
     expect(help_panel).to_be_hidden()
 
@@ -59,7 +60,7 @@ def test_staff_and_client_download_the_files_for_each_version(page: Page, demo, 
         expect(page.get_by_role("heading", level=1, name=f"Report {version.code}")).to_be_visible()
         fits_and_matches_theme(page, view)
         if version.pk == current.pk:
-            assert_download_help(page)
+            assert_download_help(page, "Download the report or its data")
         for label, suffix in FORMATS.items():
             link = page.get_by_role("link", name=f"Download {label} of {version.code}", exact=True)
             if view.phone:
@@ -92,7 +93,7 @@ def test_staff_and_client_download_the_files_for_each_version(page: Page, demo, 
         page.set_viewport_size({"width": 1024, "height": view.viewport["height"]})
         fits_and_matches_theme(page, view)
         page.set_viewport_size(view.viewport)
-    assert_download_help(page)
+    assert_download_help(page, "Download report data or results")
 
     for version in (replaced, current):
         row = table.get_by_role("row").filter(

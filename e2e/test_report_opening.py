@@ -54,9 +54,10 @@ def test_the_report_opens_with_the_animal_and_what_was_found(page: Page, demo, v
         # The panel starts within the first screen on a phone.
         assert glance_top < view.viewport["height"]
     fits(page, view)
-    problems = []
-    check(page, "version", problems)
-    assert problems == []
+    if view.phone:  # every control a finger must hit is 44px high (test_phone_layout)
+        problems = []
+        check(page, "version", problems)
+        assert problems == []
     assert not contrast_failures(theme_samples(page))
 
     # The release record is at the end, reached from At a glance.
