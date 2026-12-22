@@ -9,7 +9,7 @@ These read; they check no role. The caller has checked the reader (accounts.role
 on staff pages) before it shows what they return.
 """
 
-from django.db.models import Prefetch, Q
+from django.db.models import Max, Prefetch, Q
 from django.db.models.functions import Length
 
 from .models import Animal, AnimalIdentifier, Breed, Species, identifier_key
@@ -97,6 +97,46 @@ def identifier_holders(client_id, scheme, value, *, exclude_animal=None):
     if exclude_animal is not None:
         holders = holders.exclude(pk=getattr(exclude_animal, "pk", exclude_animal))
     return list(holders.distinct().order_by(Length("number"), "number"))
+
+
+# At most this many animals are set side by side with the one being recorded.
+COMPARED = 3
+
+
+def namesakes(client_id, species_id, name, owner_name="", *, identified=False):
+    """Active animals of organization `client_id` that may be the animal being recorded though no
+    identifier says so: of the same species, with the same name and owner's name (ignoring
+    capitals and surrounding spaces), where the new one has no identifier (`identified` False)
+    or the other holds no active identifier. Animals that both carry identifiers are told apart
+    by them (identifier_holders), so they are not namesakes here. By number; none without a
+    name."""
+    name = (name or "").strip()
+    if not name or not species_id:
+        return []
+    found = Animal.objects.filter(
+        client_id=client_id,
+        species_id=species_id,
+        is_active=True,
+        name__iexact=name,
+        owner_name__iexact=(owner_name or "").strip(),
+    )
+    if identified:
+        found = found.exclude(identifiers__is_active=True)
+    return list(found.distinct().order_by(Length("number"), "number"))
+
+
+def compared(animals):
+    """`animals` (ids or Animal objects; the first COMPARED) read again for setting side by side
+    with the animal being recorded: species and breed read along, and `last_received` (the day
+    the newest accession naming each was received, or None)."""
+    ids = [getattr(animal, "pk", animal) for animal in animals][:COMPARED]
+    found = (
+        Animal.objects.filter(pk__in=ids)
+        .select_related("species", "breed")
+        .annotate(last_received=Max("subjects__accession__received_at"))
+    )
+    by_id = {animal.pk: animal for animal in found}
+    return [by_id[pk] for pk in ids if pk in by_id]
 
 
 def client_animals(client):
