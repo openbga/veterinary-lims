@@ -80,7 +80,7 @@
         },
         {
           "label": "Name",
-          "description": "The name the client uses, or a dash for an animal known by its identifiers. Sortable."
+          "description": "The name the client uses, or a dash for an animal known by its identifiers. Under it, small tags give the animal's signalment as its record holds it today: species, breed, sex (Sex unknown when not known) and age today, worked out from the date of birth or the estimate (about 7 years). A breed or age not recorded is left out. Sortable by name."
         },
         {
           "label": "Species",
@@ -142,13 +142,14 @@
     }
   ],
   "sources": [
-    "animals/record_urls.py",
     "animals/animal_views.py",
     "animals/forms.py",
-    "animals/selectors.py",
     "animals/models.py",
     "animals/permissions.py",
-    "animals/vocabulary.py",
-    "animals/templates/animals/animal_list.html"
+    "animals/record_urls.py",
+    "animals/selectors.py",
+    "animals/templates/animals/_signalment_today.html",
+    "animals/templates/animals/animal_list.html",
+    "animals/vocabulary.py"
   ]
 }

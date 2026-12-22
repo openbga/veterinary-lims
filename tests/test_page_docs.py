@@ -37,6 +37,8 @@ NON_PAGE_ROUTES = {
     "health": "JSON process health probe",
     "ready": "JSON database readiness probe",
     "lookup": "JSON option lookup for remote selects (core/lookups.py)",
+    "animal:identifier-check": "As-typed identifier check under the identifier box, explained on "
+    "the animal and identifier forms",
     "preference": "POST-only per-user presentation setting (core/preferences.py)",
     "account-session": "JSON time left in the session, asked before the sign-out warning",
     "account-session-continue": "POST-only Stay signed in from the sign-out warning (JSON)",

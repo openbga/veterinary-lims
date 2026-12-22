@@ -298,6 +298,12 @@ class Animal(models.Model):
             estimated_on=self.estimated_age_given_on,
         )
 
+    @property
+    def age_today(self):
+        """Its age today as a person reads it ("3 years", "about 7 months"), or ""."""
+        age = self.age_at(timezone.localdate())
+        return age.describe() if age else ""
+
 
 KEY_MAX = 240
 # Marked for the client portal's request form, which translates them as it shows them
@@ -338,6 +344,9 @@ class IdentifierScheme(models.TextChoices):
 # microchip number is checked for digits and length only.
 AIN_PATTERN = r"^ *([0-9] *){15}$"
 MICROCHIP_PATTERN = r"^ *([0-9] *){9,15}$"
+# The same rules as digit counts (fewest, most), for the forms' as-typed preview (animals.forms):
+# the patterns above still decide on save.
+DIGIT_COUNTS = {IdentifierScheme.AIN: (15, 15), IdentifierScheme.MICROCHIP: (9, 15)}
 FORMAT_ERRORS = {
     IdentifierScheme.AIN: gettext_noop(
         "An official animal identification number is 15 digits, for example 840 003 456 789 012."

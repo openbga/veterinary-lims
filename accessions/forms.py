@@ -673,6 +673,8 @@ class NewAnimalForm(AnimalForm):
     owner's name comes from the accession; an estimated age is the age on the collection
     date."""
 
+    guided = False  # the receipt's rows keep the plain age and scheme fields
+
     def __init__(self, *args, organizations=(), **kwargs):
         super().__init__(*args, **kwargs)
         choices = [(str(client.pk), client.name) for client in organizations]

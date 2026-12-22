@@ -52,11 +52,11 @@
       "items": [
         {
           "label": "Identifier scheme",
-          "description": "Required. Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other. The first choice is Choose a scheme."
+          "description": "Required. Official animal identification number (AIN), Microchip, NUES ear tag, Ear tag, Tattoo, Brand, Registration number, Client's own number or Other. The first choice is Choose a scheme. The schemes usual for the animal's species come first under Usual for, then the others under Other schemes."
         },
         {
           "label": "Identifier",
-          "description": "Required, up to 60 characters, exactly as written on the tag, chip or form. Surrounding spaces are removed; the rest is kept as typed. It is compared by its letters and digits only, of any script, ignoring capitals, spaces and punctuation. An AIN must be 15 digits, for example 840 003 456 789 012, and a microchip number 9 to 15 digits; otherwise saving is refused with the rule. Any other scheme needs at least one letter or digit."
+          "description": "Required, up to 60 characters, exactly as written on the tag, chip or form. Surrounding spaces are removed; the rest is kept as typed. It is compared by its letters and digits only, of any script, ignoring capitals, spaces and punctuation. An AIN must be 15 digits, for example 840 003 456 789 012, and a microchip number 9 to 15 digits; otherwise saving is refused with the rule. Any other scheme needs at least one letter or digit. As you type an AIN or a microchip number, a line under the box counts its digits. Other active animals of the same organization already holding it appear under the box side by side, with an Open button for each. This is a preview; saving checks again."
         },
         {
           "label": "Add identifier",
@@ -109,7 +109,7 @@
       "items": [
         {
           "label": "Check identifier",
-          "description": "Shown above the form when another active animal of the same client organization holds an active identifier of the same scheme and the same letters and digits, however spaced, punctuated or capitalised. It names the scheme and value and links to each animal holding it."
+          "description": "Shown above the form when another active animal of the same client organization holds an active identifier of the same scheme and the same letters and digits, however spaced, punctuated or capitalised. It names the scheme and value and links to each animal holding it. The notice sets this animal beside up to three of those holding the identifier: species, breed, sex, age today, owner's name, colour and markings and last accession."
         },
         {
           "label": "This is a different animal: save anyway",
@@ -129,15 +129,18 @@
     }
   ],
   "sources": [
-    "animals/record_urls.py",
     "animals/animal_views.py",
     "animals/forms.py",
     "animals/models.py",
-    "animals/services.py",
-    "animals/selectors.py",
     "animals/permissions.py",
-    "animals/templates/animals/identifier_form.html",
+    "animals/record_urls.py",
+    "animals/selectors.py",
+    "animals/services.py",
+    "animals/templates/animals/_comparison.html",
     "animals/templates/animals/_duplicate_notice.html",
+    "animals/templates/animals/_identifier_check.html",
+    "animals/templates/animals/identifier_form.html",
+    "static/js/animal-form.js",
     "templates/core/record_form.html"
   ]
 }
