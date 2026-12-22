@@ -1,12 +1,17 @@
 {% extends "base.html" %}
 {% load ui %}
 {% comment %}
-One reference interval: what it applies to, its limits as typed with the unit, its source, the
-days it is in use and its history. Context (catalog.interval_views.interval_detail, drawn from one
-reading): interval (with its component and test, species, breed, unit and created_by),
-can_keep_catalog, demo_notice (shown when the interval is a demonstration value), history (entries
-oldest first: title, at, actor, reason, changes), list_url. What the interval applies to and its
-limits never change: Edit corrects the source or gives the end.
+One reference interval, titled by its component and the animals it is for (page_title,
+"Hematocrit · Dog · Under 6 months"): what it applies to, its limits as typed with the unit, the
+days it is in use and its source, then the other intervals of its component and species that are
+in use or not yet in use, then its history. Context (catalog.interval_views.interval_detail, drawn
+from one reading): interval (with its component and test, species, breed, unit and created_by),
+bands (in use and not yet in use, this interval among them unless it has ended, each: interval,
+subject, label, tone, current), bands_title, ended_count (the ones not listed), interval_ended,
+ended_url (the list filtered to the ended ones), can_keep_catalog, demo_notice (shown when the
+interval is a demonstration value), history (entries oldest first: title, at, actor, reason,
+changes), list_url. What the interval applies to and its limits never change: Edit corrects the
+source or gives the end.
 {% endcomment %}
 {% block title %}{{ page_title }} · Reference intervals · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs section="Reference intervals" section_url=list_url current=page_title %}{% endblock %}
@@ -22,27 +27,65 @@ limits never change: Edit corrects the source or gives the end.
 {% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Interval" heading_id="interval-heading" class="h-100" %}
-    <dl class="vr-facts">
-      {% fact label="Component" %}{{ interval.component.name }} <span class="vr-id">{{ interval.component.code }}</span>{% endfact %}
-      {% fact label="Test" %}<a href="{% url 'catalog:test-detail' interval.component.test_id %}">{{ interval.component.test.name }}</a>{% endfact %}
-      {% fact label="Species" value=interval.species.common_name %}
-      {% fact label="Sex" value=interval.sex_display %}
-      {% fact label="Age" value=interval.age_display %}
-      {% fact label="Breed" value=interval.breed_display %}
-      {% fact label="Low limit" %}{% if interval.low is not None %}{{ interval.low }}{% else %}None (open){% endif %}{% endfact %}
-      {% fact label="High limit" %}{% if interval.high is not None %}{{ interval.high }}{% else %}None (open){% endif %}{% endfact %}
-      {% fact label="Critical low limit" value=interval.critical_low empty="None" %}
-      {% fact label="Critical high limit" value=interval.critical_high empty="None" %}
-      {% fact label="Unit" value=interval.unit.symbol empty="No unit" %}
-      {% fact label="Limits as printed" value=interval.limits_display %}
-      {% fact label="Source" value=interval.source wide=True %}
-      {% fact label="In use from" value=interval.valid_from|date:"Y-m-d" %}
-      {% fact label="Ends on" value=interval.valid_to|date:"Y-m-d" empty="No end given" %}
-      {% fact label="Added" %}{{ interval.created_at|date:"Y-m-d H:i" }} by {{ interval.created_by.get_full_name|default:interval.created_by.username }}{% endfact %}
-    </dl>
+  {% panel title="Interval" heading_id="interval-heading" flush=True class="h-100" %}
+    {% panel_section %}
+      <h3 class="h6" id="interval-applies-heading">Applies to</h3>
+      <dl class="vr-facts" aria-labelledby="interval-applies-heading">
+        {% fact label="Component" %}{{ interval.component.name }} <span class="vr-id">{{ interval.component.code }}</span>{% endfact %}
+        {% fact label="Test" %}<a href="{% url 'catalog:test-detail' interval.component.test_id %}">{{ interval.component.test.name }}</a>{% endfact %}
+        {% fact label="Species" value=interval.species.common_name %}
+        {% fact label="Sex" value=interval.sex_display %}
+        {% fact label="Age" value=interval.age_display %}
+        {% fact label="Breed" value=interval.breed_display %}
+      </dl>
+    {% endpanel_section %}
+    {% panel_section rule=True %}
+      <h3 class="h6" id="interval-limits-heading">Limits</h3>
+      <dl class="vr-facts" aria-labelledby="interval-limits-heading">
+        {% fact label="Limits as printed" value=interval.limits_display %}
+        {% fact label="Low limit" %}{% if interval.low is not None %}{{ interval.low }}{% else %}None (open){% endif %}{% endfact %}
+        {% fact label="High limit" %}{% if interval.high is not None %}{{ interval.high }}{% else %}None (open){% endif %}{% endfact %}
+        {% fact label="Unit" value=interval.unit.symbol empty="No unit" %}
+        {% fact label="Critical low limit" value=interval.critical_low empty="None" %}
+        {% fact label="Critical high limit" value=interval.critical_high empty="None" %}
+      </dl>
+    {% endpanel_section %}
+    {% panel_section rule=True %}
+      <h3 class="h6" id="interval-in-use-heading">In use</h3>
+      <dl class="vr-facts" aria-labelledby="interval-in-use-heading">
+        {% fact label="In use from" value=interval.valid_from|date:"Y-m-d" %}
+        {% fact label="Ends on" value=interval.valid_to|date:"Y-m-d" empty="No end given" %}
+      </dl>
+    {% endpanel_section %}
+    {% panel_section rule=True %}
+      <h3 class="h6" id="interval-source-heading">Source</h3>
+      <dl class="vr-facts" aria-labelledby="interval-source-heading">
+        {% fact label="Source" value=interval.source wide=True %}
+        {% fact label="Added" %}{{ interval.created_at|date:"Y-m-d H:i" }} by {{ interval.created_by.get_full_name|default:interval.created_by.username }}{% endfact %}
+      </dl>
+    {% endpanel_section %}
   {% endpanel %}
   {% endfill %}
+
+{% panel title=bands_title heading_id="bands-heading" count=bands|length table=True class="mb-3" %}
+  <p class="vr-muted small">Of the intervals in use on a day that match an animal, the most specific applies: a breed's first, then one with an age range, then by sex.{% if interval_ended %} This interval has ended, so it is not listed.{% endif %} Ended intervals are not listed here: {% if ended_count %}<a href="{{ ended_url }}">Ended intervals</a> ({{ ended_count }}).{% else %}none has ended.{% endif %}</p>
+  {% list_results items=bands empty_title="None in use or planned" empty_body="No interval of this component and species is in use or set to start later." %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="bands-heading">
+      <thead><tr><th scope="col">For</th><th scope="col">Status</th><th scope="col">Limits</th><th scope="col">In use from</th><th scope="col">Ends on</th></tr></thead>
+      <tbody>
+        {% for band in bands %}
+        <tr{% if band.current %} aria-current="page"{% endif %}>
+          <th scope="row">{% if band.current %}{{ band.subject }}<div class="vr-muted small">This interval</div>{% else %}<a class="vr-row-link" href="{% url 'catalog:interval-detail' band.interval.pk %}">{{ band.subject }}</a>{% endif %}</th>
+          <td>{% status label=band.label tone=band.tone plain=True %}</td>
+          <td><div><span class="vr-nowrap">{{ band.interval.limits_display }}</span>{% if band.interval.is_demo %} {% status label="Demonstration values" tone="warning" plain=True %}{% endif %}</div></td>
+          <td class="vr-nowrap">{{ band.interval.valid_from|date:"Y-m-d" }}</td>
+          <td class="vr-nowrap">{{ band.interval.valid_to|date:"Y-m-d"|default:"No end given" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+{% endpanel %}
 
 {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this interval are listed here with their reasons." %}
   {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}

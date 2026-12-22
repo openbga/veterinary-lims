@@ -282,7 +282,14 @@ def test_demonstration_values_are_marked_on_every_page_that_shows_them(
     for name, url in pages.items():
         assert DEMO in main(client.get(url)), name
     plain = main(client.get(urls(interval)["detail"]))
-    assert DEMO not in plain
+    # A staff interval is not marked, nor warned about; its demonstration band beside it is.
+    facts, bands = plain.split('id="bands-heading"', 1)
+    assert DEMO not in facts
+    rows = bands.split("<tbody>", 1)[1].split("</tr>")[:2]
+    (own,) = [row for row in rows if "This interval" in row]
+    (female,) = [row for row in rows if "Female, intact or spayed" in row]
+    assert DEMO not in own and DEMO in female
+    assert "invented for the public demonstration" not in plain
 
 
 def test_the_preview_answers_with_the_most_specific_interval(

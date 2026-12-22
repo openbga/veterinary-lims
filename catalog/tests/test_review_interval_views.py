@@ -610,3 +610,123 @@ def test_filtered_list_paginates_the_matching_set_in_a_bounded_query_budget(
     ):
         page = client.get(_url("list"), params | changes).context["page_obj"]
         assert page.paginator.count == count
+
+
+# An interval's page names the animals it is for and shows its other bands (d4, change 2).
+
+
+@pytest.fixture
+def every_species_component(keeper, serology, serum):
+    test = create_test(
+        actor=keeper,
+        code="EX-BANDS",
+        name="Synthetic bands",
+        section=serology,
+        specimen_types=[serum],
+    )
+    return add_component(
+        actor=keeper,
+        test_id=test.pk,
+        code="BAND",
+        name="Band index",
+        kind=ResultKind.NUMERIC,
+        decimals=2,
+    )
+
+
+def _bands_section(response):
+    return _main(response).split('id="bands-heading"', 1)[1].split('id="history-heading"', 1)[0]
+
+
+def test_an_interval_is_titled_by_the_animals_it_is_for(client, keeper, save_interval):
+    interval = save_interval(age_under=6, age_under_unit="months", sex="female")
+    title = "Antibody index · Dog · Female, intact or spayed · Under 6 months"
+    client.force_login(keeper)
+    response = client.get(_url("detail", interval))
+    assert response.context["page_title"] == title
+    page = response.content.decode()
+    assert f"<title>{title} · Reference intervals" in page
+    assert re.search(rf"<h1[^>]*>\s*{re.escape(title)}\s*</h1>", page)
+    assert re.search(rf'aria-current="page"[^>]*>\s*{re.escape(title)}\s*<', page)
+    # The edit form's breadcrumb leads back to the record under the same name.
+    edit = client.get(_url("edit", interval))
+    assert (title, _url("detail", interval)) in edit.context["crumbs"]
+
+
+def test_the_page_lists_the_bands_in_use_and_not_yet_in_use_in_one_query(
+    client, make_user, save_interval, every_species_component, component, dog, cat
+):
+    start = today() - timedelta(days=7)
+    band = {"component": every_species_component, "valid_from": start}
+    every = save_interval(**band)
+    young = save_interval(**band, age_under=6, age_under_unit="months")
+    male = save_interval(**(band | {"valid_from": today() + timedelta(days=10)}), sex="male")
+    ended = save_interval(**band, sex="female", valid_to=today())
+    others = (
+        save_interval(**band, species=cat),
+        save_interval(component=component, valid_from=start),
+    )
+    client.force_login(make_user("bands-reader", "technologist"))
+
+    with CaptureQueriesContext(connection) as queries:
+        response = client.get(_url("detail", young))
+    assert response.status_code == 200
+    statements = [
+        query["sql"] for query in queries if 'FROM "catalog_referenceinterval"' in query["sql"]
+    ]
+    assert len(statements) == 2, statements  # the interval, then its component's for the species
+    bands = response.context["bands"]
+    assert [entry["interval"] for entry in bands] == [every, male, young]
+    assert [entry["label"] for entry in bands] == ["In use", "Not yet in use", "In use"]
+    assert [entry["current"] for entry in bands] == [False, False, True]
+    assert response.context["ended_count"] == 1
+
+    section = _bands_section(response)
+    assert "Band index intervals for dog" in _main(response)
+    assert section.count("This interval") == 1
+    for shown in (every, male):
+        assert _url("detail", shown) in section
+    for hidden in (young, ended, *others):
+        assert f'href="{_url("detail", hidden)}"' not in section
+    assert "the most specific applies" in section
+
+    # "Ended intervals" opens the list at the ended ones of this component and species.
+    link = re.search(r'<a href="([^"]+)">Ended intervals</a> \(1\)', section)
+    assert link
+    listed = client.get(unescape(link[1]))
+    assert list(listed.context["page_obj"]) == [ended]
+
+
+def test_an_ended_interval_is_left_out_of_its_bands(client, keeper, save_interval):
+    every = save_interval()
+    ended = save_interval(sex="male", valid_to=today())
+    client.force_login(keeper)
+    response = client.get(_url("detail", ended))
+    assert [entry["interval"] for entry in response.context["bands"]] == [every]
+    section = _bands_section(response)
+    assert "This interval has ended, so it is not listed." in section
+    assert "This interval</div>" not in section
+    # The band in use links to the ended one; once it ends too, nothing is listed.
+    response = client.get(_url("detail", every))
+    section = _bands_section(response)
+    assert "Ended intervals</a> (1)" in section
+    update_interval(
+        actor=keeper,
+        interval_id=every.pk,
+        expected_revision=every.revision,
+        reason="Synthetic: replaced",
+        valid_to=today(),
+    )
+    response = client.get(_url("detail", every))
+    assert response.context["bands"] == []
+    assert "None in use or planned" in _bands_section(response)
+
+
+def test_a_breed_band_is_named_by_its_breed(client, keeper, save_interval, dog):
+    every = save_interval()
+    breed = Breed.objects.create(species=dog, name="Synthetic Spaniel")
+    narrow = save_interval(breed=breed)
+    client.force_login(keeper)
+    section = _bands_section(client.get(_url("detail", every)))
+    assert f'href="{_url("detail", narrow)}">Dog · Synthetic Spaniel</a>' in section
+    assert "none has ended." in section

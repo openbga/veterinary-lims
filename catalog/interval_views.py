@@ -155,6 +155,54 @@ def _history(interval):
     return entries
 
 
+def _identifier(interval):
+    """An interval's title: its component and the animals it is for, "Hematocrit · Dog · Under 6
+    months", the label the Which interval applies page prints."""
+    return f"{interval.component.name} · {intervals.subject_label(interval)}"
+
+
+def _band_order(band):
+    """Alike subjects together, the widest first (catalog.intervals.specificity), then the
+    narrower by age, sex and breed; within a subject, by first day."""
+    return (
+        intervals.specificity(band),
+        band.age_from_days is not None,
+        band.age_from_days or 0,
+        band.age_under_days is None,
+        band.age_under_days or 0,
+        band.sex,
+        band.breed.name if band.breed_id else "",
+        band.valid_from,
+        band.pk,
+    )
+
+
+def _bands(interval, day):
+    """The intervals of `interval`'s component and species that are in use on `day` or not yet
+    in use, `interval` among them when it has not ended, and the number that have ended (never
+    in use included), all from one query. Each band: interval, subject (subject_label), label
+    and tone of its status, current (it is `interval`)."""
+    siblings = ReferenceInterval.objects.filter(
+        component_id=interval.component_id, species_id=interval.species_id
+    ).select_related("species", "breed", "unit")
+    bands, ended = [], 0
+    for band in sorted(siblings, key=_band_order):
+        state, label = intervals.status(band, day)
+        if state == "ended":
+            ended += 1
+            continue
+        bands.append(
+            {
+                "interval": band,
+                "subject": intervals.subject_label(band),
+                "label": label,
+                "tone": "success" if state == "in_use" else "info",
+                "current": band.pk == interval.pk,
+            }
+        )
+    return bands, ended
+
+
 @transaction.non_atomic_requests  # one_reading opens its own transaction
 @login_required
 def interval_detail(request, pk):
@@ -168,12 +216,31 @@ def interval_detail(request, pk):
             ),
             pk=pk,
         )
+        day = intervals.today()
+        bands, ended = _bands(interval, day)
         context = {
-            "page_title": f"{interval.component.name} · {interval.species}",
+            "page_title": _identifier(interval),
             "list_url": reverse(
                 "catalog:interval-list", query=return_list_params(request, IntervalFilter)
             ),
             "interval": interval,
+            "bands": bands,
+            "bands_title": (
+                f"{interval.component.name} intervals for {interval.species.common_name.lower()}"
+            ),
+            "ended_count": ended,
+            "interval_ended": intervals.status(interval, day)[0] == "ended",
+            # The list has no component filter: its test, species and Ended status, searched for
+            # the component's name.
+            "ended_url": reverse(
+                "catalog:interval-list",
+                query={
+                    "q": interval.component.name,
+                    "test": interval.component.test_id,
+                    "species": interval.species_id,
+                    "status": "ended",
+                },
+            ),
             "can_keep_catalog": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
             "demo_notice": DEMO_NOTICE,
             "history": _history(interval),
@@ -284,7 +351,7 @@ def interval_edit(request, pk):
             "demo_notice": DEMO_NOTICE,
             "crumbs": [
                 ("Reference intervals", reverse("catalog:interval-list")),
-                (f"{interval.component.name} · {interval.species}", record_url),
+                (_identifier(interval), record_url),
                 ("Edit", None),
             ],
             "cancel_url": record_url,
