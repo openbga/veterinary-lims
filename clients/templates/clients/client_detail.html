@@ -6,7 +6,8 @@ contacts with tap-to-call and tap-to-email, its portal accounts with their acces
 Context: client (with parent and account_owner), children (organizations whose parent it is),
 sites, contacts (with sites), portal_users (each with current_access: its portal access for this
 organization, or None), can_invite (a superuser, who opens accounts in the admin console),
-inactive_notice, history (AuditEvent, newest first; shown oldest first), toc (on-this-page
+inactive_notice, history (AuditEvent, newest first; shown newest first unless the
+person chose Oldest first), toc (on-this-page
 anchors), animals (the first ANIMALS_SHOWN, active first, with species, breed and
 active_identifiers), animal_count, animal_groups, group_count, has_premises, can_keep_animals (and the organization is active). can_manage_clients comes from the workspace context processor. Contacts have no page of
 their own: the name links to the edit form for those who may change it. Feature work adds its

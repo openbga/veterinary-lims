@@ -140,7 +140,7 @@
         },
         {
           "label": "History",
-          "description": "The 20 most recent profile changes, newest first: address and contact details, logo, certificates and contacts, each with its time and the person. Certificate entries name the authority and number; contact entries name the contact and who it names, now or cleared; contact changes show their reason. No changes recorded is the empty state."
+          "description": "The 20 most recent profile changes, newest first unless you chose Oldest first, the latest five until you select Show all: address and contact details, logo, certificates and contacts, each with its time and the person. Certificate entries name the authority and number; contact entries name the contact and who it names, now or cleared; contact changes show their reason. No changes recorded is the empty state."
         }
       ]
     }

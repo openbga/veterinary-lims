@@ -65,6 +65,8 @@ def test_history_explains_a_superseded_result_was_in_another_unit(
     page = client.get(url)
     assert page.status_code == 200
     html = page.content.decode()
-    history = strip_tags(html.split('<ol class="vr-timeline">')[1].split("</ol>")[0]).lower()
+    history = strip_tags(
+        html.split('<ol class="vr-timeline"', 1)[1].split(">", 1)[1].split("</ol>")[0]
+    ).lower()
     assert "0.4 to 0.7 mmol/l" in history and "5.0 g/l" in history
     assert "not compared" in history or "another unit" in history

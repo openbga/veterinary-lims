@@ -55,7 +55,7 @@
         },
         {
           "label": "History",
-          "description": "Shows every version, its periods, author, entry time and reason, oldest first. Entry time uses the laboratory’s local time and UTC offset when the version was recorded. Opening this record and its history is recorded. Retention classes in the trail returns to the test list."
+          "description": "Shows every version, its periods, author, entry time and reason, newest first unless you chose Oldest first. Entry time uses the laboratory’s local time and UTC offset when the version was recorded. Opening this record and its history is recorded. Retention classes in the trail returns to the test list."
         }
       ]
     }

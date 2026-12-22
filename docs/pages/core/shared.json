@@ -156,6 +156,31 @@
       ]
     },
     {
+      "title": "History panels",
+      "items": [
+        {
+          "label": "Order",
+          "description": "A record's History panel lists the newest entry first. Choose Oldest first under Order to read every History panel from the earliest entry instead. The choice is saved for your account and applies on every record page, in every tab and on any workstation, until you choose Newest first again. Without JavaScript, choose the order and select Show."
+        },
+        {
+          "label": "All, Corrections, Decisions, Orders and results",
+          "description": "Each filter shows how many entries it holds and lists only those; the pressed one is in force. Corrections are changes to details already recorded. Decisions are judgements such as accepting, rejecting, reviewing, releasing, placing or lifting a hold, cancelling, withdrawing and retiring. Orders and results are tests ordered, results entered, started, completed or reopened, and the runs, referrals and telephone calls that carry them. A later revision recorded with a reason, such as a corrected body disposition or referral, is a correction. Any other entry, such as a record being added, is listed under All only. A filter with no entries says No entries of this kind; Show every kind returns to All. The filters appear when the panel has entries of these kinds and JavaScript runs; without JavaScript every entry is listed."
+        },
+        {
+          "label": "Show all",
+          "description": "With more than five entries the panel lists the latest five of the filter in force, then Show all with the number of entries. Select it to list every entry; keyboard focus moves to the first entry it revealed. Nothing is ever removed from a history, and printing the page prints every entry."
+        },
+        {
+          "label": "Field, Was and Now",
+          "description": "An entry leads with what happened and who did it, then the time. A change lists each field it changed with the earlier value, struck through, and the new one, and the reason under Reason. A personal detail the history does not keep, such as an owner's name on an accession, reads Not shown and Changed."
+        },
+        {
+          "label": "Changes the interval basis",
+          "description": "Marks a correction to an animal's or group's species, sex, date of birth or estimated age, or to an accession's or specimen's collection date: the details a numeric result's reference interval is chosen by. An accession keeps the copy of the animal's details it made at receipt, so a correction to the animal applies to accessions received after it."
+        }
+      ]
+    },
+    {
       "title": "Submission size",
       "paragraphs": [
         "The deployment limits the total size of a form submission, including files and form fields. The default limit is 12 MiB. A larger declared request is rejected with Request body is too large. Reduce the upload or form data and try again, before the form is processed. Unsaved input may need to be entered again."
@@ -197,6 +222,11 @@
     "core/form_surfaces.py",
     "static/js/sidebar.js",
     "core/preferences.py",
+    "core/history.py",
+    "core/history_views.py",
+    "templates/includes/history_panel.html",
+    "templates/includes/history_item.html",
+    "static/js/history.js",
     "attachments/services.py",
     "submissions/selectors.py",
     "accessions/permissions.py",

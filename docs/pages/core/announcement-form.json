@@ -96,7 +96,7 @@
         },
         {
           "label": "History",
-          "description": "When editing, a History panel under the form lists up to the 20 most recent recorded events (posted, changed, withdrawn) with the person and the time, newest first."
+          "description": "When editing, a History panel under the form lists up to the 20 most recent recorded events (posted, changed, withdrawn) with the person and the time, newest first unless you chose Oldest first, the latest five until you select Show all."
         }
       ]
     }

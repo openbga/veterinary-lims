@@ -96,7 +96,7 @@
         },
         {
           "label": "History",
-          "description": "Recorded amounts, payer assignments, reversals, report and invoice numbers, staff and local times appear oldest first, with reasons for changes."
+          "description": "Recorded amounts, payer assignments, reversals, report and invoice numbers, staff and local times appear newest first unless you chose Oldest first, with reasons for changes."
         }
       ]
     },

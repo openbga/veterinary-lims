@@ -937,7 +937,7 @@ def test_the_order_page_of_a_cancelled_order_says_who_and_why(client, cs, sup, s
     page = client.get(reverse("accessions:order-detail", args=[order.pk])).content.decode()
     assert "Cancelled by sup" in page and "Duplicate request" in page
     assert page.count("Order cancelled") >= 1 and "Test ordered" in page
-    assert page.index("Test ordered") < page.index("Order cancelled")
+    assert page.index("Order cancelled") < page.index("Test ordered")  # newest first
 
 
 def test_the_order_page_counts_the_days_since_the_laboratory_day_of_receipt(

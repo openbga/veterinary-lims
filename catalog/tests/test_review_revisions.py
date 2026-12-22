@@ -541,7 +541,12 @@ def test_history_names_changed_species_and_specimen_sets_and_escapes_printed_tex
     )
     changed = change_test(keeper, panel, species=[cat, dog], specimen_types=[whole_blood])
     response = client.get(reverse("catalog:test-detail", args=[panel.pk]))
-    history = response.content.decode().split('<ol class="vr-timeline">', 1)[1].split("</ol>", 1)[0]
+    history = (
+        response.content.decode()
+        .split('<ol class="vr-timeline"', 1)[1]
+        .split(">", 1)[1]
+        .split("</ol>", 1)[0]
+    )
     for previous in [dog.common_name, "Every species", serum.name]:
         assert f'<del class="vr-prior">{escape(previous)}</del>' in history
     for items in ((cat, dog), (whole_blood, serum)):

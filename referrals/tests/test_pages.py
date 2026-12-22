@@ -288,3 +288,20 @@ def test_entry_worklist_respects_source_and_recheck(cs, tech, second, shipped):
     assert not offered().is_ready
     enter(tech, second, VALUE, reason="Rechecked")
     assert offered().is_ready
+
+
+def test_a_corrected_referral_is_filed_under_corrections_in_its_history(
+    client, cs, second, shipped
+):
+    """A correction records the same audit action as the first shipment (referral.shipped); the
+    History panel still files it under Corrections (core.history.kind_of)."""
+    import re
+
+    ship(cs, second, tracking_number="DEMO-TRACKING-743", reason="Tracking number misread")
+    client.force_login(cs)
+    html = client.get(url("detail", second)).content.decode()
+    entries = re.findall(r"<li class=\"vr-history-item\"[^>]*>.*?</li>", html, re.S)
+    corrected = [entry for entry in entries if "Referral corrected" in entry]
+    assert corrected and all('data-vr-history-kind="corrections"' in e for e in corrected)
+    first = [entry for entry in entries if "Shipment recorded" in entry]
+    assert first and all('data-vr-history-kind="orders"' in e for e in first)

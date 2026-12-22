@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-21)
+## December 2026 (2026-12-08 to 2026-12-22)
 
 ### High impact
 
@@ -1289,6 +1289,24 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** Record histories list the newest entry first and say what each correction changed (2026-12-22)
+
+  Every **History** panel now starts with the newest entry, or the oldest if you choose **Oldest
+  first** under **Order**; the choice is kept for your account. Filter the entries by
+  **Corrections**, **Decisions** or **Orders and results**, each with its count. The panel lists the
+  latest five, then **Show all**. Each entry names what happened and who did it, then the time. A
+  correction lists each changed field under **Field**, **Was** and **Now**, with its **Reason**, and a
+  correction to an animal's or group's species, sex, date of birth or estimated age, or to an
+  accession's or specimen's collection date, says **Changes the interval basis**.
+
+  <details><summary>Technical notes</summary>
+
+  The order is a per-account preference (`history.order` in the existing user preferences); no
+  migration. The panel's filters and the latest-five view need JavaScript; without it every entry is
+  listed and the order is saved with the form's **Show** button.
+
+  </details>
 
 - **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
 

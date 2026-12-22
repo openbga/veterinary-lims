@@ -87,7 +87,7 @@ of changes. Edits open the two forms below; each asks again who is making it and
 {% endpanel %}
 {% history_panel events=history newest_first=True empty_title="No changes recorded" empty_body="Changes to assistant access and registrations appear here with their reasons." %}
   {% for event in history %}
-    {% history_item title=event.title at=event.occurred_at actor=event.actor reason=event.reason detail=event.detail %}
+    {% history_item action=event.action title=event.title at=event.occurred_at actor=event.actor reason=event.reason detail=event.detail %}
   {% endfor %}
 {% endhistory_panel %}
 {% endblock %}

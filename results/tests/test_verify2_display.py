@@ -1,5 +1,6 @@
 """Round-two verification of the saved comparison and its explanation on staff pages."""
 
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -110,11 +111,18 @@ def test_each_other_unit_history_entry_explains_its_own_comparison(
     client.force_login(tech)
     response = client.get(reverse("results:order", args=[order.pk]))
     assert response.status_code == 200
-    timeline = response.content.decode().split('<ol class="vr-timeline">', 1)[1].split("</ol>")[0]
-    entries = [strip_tags(item) for item in timeline.split('<li class="vr-history-item">')[1:]]
+    timeline = (
+        response.content.decode()
+        .split('<ol class="vr-timeline"', 1)[1]
+        .split(">", 1)[1]
+        .split("</ol>")[0]
+    )
+    entries = [
+        strip_tags(item) for item in re.split(r'<li class="vr-history-item"[^>]*>', timeline)[1:]
+    ]
     compared = [entry for entry in entries if "0.7 mmol/L" in entry]
     assert len(compared) == 2
-    for entry, value in zip(compared, ["5.0 g/L", "6.0 g/L"], strict=True):
+    for entry, value in zip(compared, ["6.0 g/L", "5.0 g/L"], strict=True):  # newest first
         assert value in entry
         assert "not compared" in entry.lower()
 

@@ -88,7 +88,7 @@
         },
         {
           "label": "History",
-          "description": "Entries run from oldest to newest. Each gives who saved it and when, any reason, and the prior notification details where applicable. Earlier entries stay available after correction or withdrawal."
+          "description": "Entries run from newest to oldest unless you chose Oldest first. Each gives who saved it and when, any reason, and the prior notification details where applicable. Earlier entries stay available after correction or withdrawal."
         }
       ]
     },

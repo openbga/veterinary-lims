@@ -37,6 +37,7 @@ def laboratory_history(laboratory):
         entries.append(
             {
                 "title": "Laboratory changed" if before else "Laboratory added",
+                "action": event.action,
                 "at": do_timezone(event.occurred_at, laboratory_zone()),
                 "actor": event.actor,
                 "reason": event.reason,
@@ -89,9 +90,19 @@ def referral_history(order, *, supervisor):
         )
         if row.reason:
             title = "Report replaced" if row.received_on else "Referral corrected"
+        # The audit action the same revision records (referrals.services), for its kind.
+        action = (
+            "referral.received"
+            if row.received_on
+            else "referral.shipped"
+            if row.shipped_on
+            else "referral.assigned"
+        )
         entries.append(
             {
                 "title": f"{title} · revision {row.number}",
+                "action": action,
+                "correction": bool(row.reason),  # Referral corrected, Report replaced
                 "at": do_timezone(row.recorded_at, zone),
                 "actor": row.recorded_by,
                 "reason": row.reason,
@@ -104,6 +115,7 @@ def referral_history(order, *, supervisor):
             entries.append(
                 {
                     "title": f"Report withdrawn · revision {row.number}",
+                    "action": "attachment.withdrawn",
                     "at": do_timezone(file.withdrawn_at, zone),
                     "actor": file.withdrawn_by,
                     "reason": file.withdrawal_reason,

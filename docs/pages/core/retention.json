@@ -56,7 +56,7 @@
       "items": [
         {
           "label": "Statement changed",
-          "description": "One entry for each recorded change: Statement changed, the time, Recorded by and the person, and the reason. The panel shows the 20 most recent changes, oldest of those first."
+          "description": "One entry for each recorded change: Statement changed, the time, Recorded by and the person, and the reason. The panel shows the 20 most recent changes, newest first unless you chose Oldest first."
         },
         {
           "label": "No changes recorded",

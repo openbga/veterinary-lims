@@ -137,7 +137,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change to this map, oldest first, with the person, the time, the reason and each changed detail's value before and after. The first entry is Map added and later ones Map changed; a correction lists the Code, Display text, Release, Ends on or Note that changed. A map added by hand has no reason; one added by an import carries the file's SHA-256 checksum as its reason. A map with no recorded change says No recorded changes."
+          "description": "Each recorded change to this map, newest first unless you chose Oldest first, with the person, the time, the reason and each changed detail's value before and after. The first entry is Map added and later ones Map changed; a correction lists the Code, Display text, Release, Ends on or Note that changed. A map added by hand has no reason; one added by an import carries the file's SHA-256 checksum as its reason. A map with no recorded change says No recorded changes."
         }
       ]
     },

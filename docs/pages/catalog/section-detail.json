@@ -74,7 +74,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change to this record, oldest first, with the person, the time, the reason and each changed field's value before and after. The first entry is titled with the record kind followed by added, later ones followed by changed. A record with no recorded change says No recorded changes."
+          "description": "Each recorded change to this record, newest first unless you chose Oldest first, with the person, the time, the reason and each changed field's value before and after. The first entry is titled with the record kind followed by added, later ones followed by changed. A record with no recorded change says No recorded changes."
         }
       ]
     },

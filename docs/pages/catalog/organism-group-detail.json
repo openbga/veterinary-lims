@@ -60,7 +60,7 @@
         },
         {
           "label": "History",
-          "description": "Group added and Group changed, oldest first, with the person, the time and the reason. A group with no recorded change says No recorded changes."
+          "description": "Group added and Group changed, newest first unless you chose Oldest first, with the person, the time and the reason. A group with no recorded change says No recorded changes."
         }
       ]
     },

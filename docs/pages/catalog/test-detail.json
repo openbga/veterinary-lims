@@ -240,7 +240,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change to the test and to its components, oldest first, with the person, the time, the reason and each changed field's value before and after. Titles read Test added, Test changed, Component added or Component changed, followed by the revision the change made, when it made one. A record with no recorded change says No recorded changes."
+          "description": "Each recorded change to the test and to its components, newest first unless you chose Oldest first, with the person, the time, the reason and each changed field's value before and after. Titles read Test added, Test changed, Component added or Component changed, followed by the revision the change made, when it made one. A record with no recorded change says No recorded changes."
         }
       ]
     },

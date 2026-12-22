@@ -207,6 +207,7 @@ def _entries(events, labels_for, title_for, names_for=_Names):
         entries.append(
             {
                 "title": title_for(event),
+                "action": event.action,
                 "at": event.occurred_at,
                 "actor": event.actor,
                 "reason": event.reason,

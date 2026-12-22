@@ -189,7 +189,7 @@
     {
       "title": "History",
       "paragraphs": [
-        "Recorded changes to the animal and to its identifiers, oldest first, each with the person, the time, the reason when one was given and, for a change to the animal, every changed field's value before and after. Entries are titled Animal recorded, Animal changed, Identifier added, Identifier deactivated or Identifier reactivated, with the scheme and value. A change to the owner's name shows Not shown and Changed: the name itself is never kept in the history.",
+        "Recorded changes to the animal and to its identifiers, newest first unless you chose Oldest first, each with the person, the time, the reason when one was given and, for a change to the animal, every changed field's value before and after. Entries are titled Animal recorded, Animal changed, Identifier added, Identifier deactivated or Identifier reactivated, with the scheme and value. A change to the owner's name shows Not shown and Changed: the name itself is never kept in the history.",
         "When an identifier was saved after a person confirmed that another active animal of the same organization is a different animal, the entry says which animal numbers held the same identifier. A record with no recorded change says No recorded changes."
       ]
     },

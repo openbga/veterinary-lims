@@ -145,6 +145,7 @@ def _history(interval):
         entries.append(
             {
                 "title": title,
+                "action": event.action,
                 "at": event.occurred_at,
                 "actor": event.actor,
                 "reason": event.reason,

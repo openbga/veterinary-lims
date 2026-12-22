@@ -6,7 +6,8 @@ Set one portal account's linked contact and scope (requirement C4). Context: cli
 organization, or None before the first save or when the access was granted for another
 organization), granted (access gives the whole organization or at least one site; false after a
 reset), form (clients.forms.PortalAccessForm; carries the reason once access exists),
-cancel_url, history (AuditEvent of the access row, newest first; shown oldest first).
+cancel_url, history (AuditEvent of the access row, newest first; shown newest first unless the
+person chose Oldest first).
 access.ended: its last day has passed, by the database's clock as the page was read
 (clients.views.portal_access_edit; accounts.grant_ends).
 {% endcomment %}

@@ -28,7 +28,7 @@ history, list_url.
   {% else %}<p class="vr-muted mb-0">No breakpoint in use is kept for this group.</p>{% endif %}
 {% endpanel %}
 {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this group are listed here with their reasons." %}
-  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
 {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

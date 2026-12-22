@@ -112,7 +112,7 @@ its changes are in this page's history.
 {% endpanel %}
 
 {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this test and its components are listed here with their reasons." %}
-  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
 {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

@@ -32,7 +32,7 @@ def settings_page(request):
         history = list(
             AuditEvent.objects.filter(action__in=(policy.POLICY_ACTION, policy.CLIENT_ACTION))
             .select_related("actor")
-            .order_by("-occurred_at")[:20]
+            .order_by("-occurred_at", "-pk")[:20]
         )
         for event in history:
             if event.action == policy.POLICY_ACTION:

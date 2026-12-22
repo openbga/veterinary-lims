@@ -469,7 +469,12 @@ def test_catalog_history_displays_before_after_and_reason_as_text(client, keeper
     saved = client.post(edit.url, edit_data(edit, new) | {"reason": reason})
     assert saved.status_code == 302
     response = client.get(saved["Location"])
-    history = response.content.decode().split('<ol class="vr-timeline">', 1)[1].split("</ol>", 1)[0]
+    history = (
+        response.content.decode()
+        .split('<ol class="vr-timeline"', 1)[1]
+        .split(">", 1)[1]
+        .split("</ol>", 1)[0]
+    )
     assert f'<del class="vr-prior">{escape(old)}</del>' in history
     for value in (old, new, reason):
         assert escape(value) in history

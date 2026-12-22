@@ -147,6 +147,7 @@ def _history(code_map):
         entries.append(
             {
                 "title": "Map added" if event.action == "codemap.created" else "Map changed",
+                "action": event.action,
                 "at": event.occurred_at,
                 "actor": event.actor,
                 "reason": event.reason,

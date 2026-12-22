@@ -30,9 +30,9 @@
     {% include "submissions/_animals.html" with heading="At receipt" heading_id="received-animals" animals=receipt.actual.animals only %}
   {% endif %}
   {% history_panel events=submission %}
-    {% history_item title="Request submitted" at=submission.submitted_at detail=submission.sender %}
+    {% history_item action="submission.submitted" title="Request submitted" at=submission.submitted_at detail=submission.sender %}
     {% if receipt %}
-      {% history_item title="Accession opened" at=receipt.received_at detail=receipt.receiver changes=receipt.differences reason=receipt.reason %}
+      {% history_item action="submission.received" title="Accession opened" at=receipt.received_at detail=receipt.receiver changes=receipt.differences reason=receipt.reason %}
     {% endif %}
   {% endhistory_panel %}
 {% endrecord_layout %}

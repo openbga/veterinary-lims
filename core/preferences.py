@@ -10,6 +10,8 @@ Keys and the values they accept:
                           last chosen, set by the dashboard (core.views.dashboard)
   language                a language code from settings.LANGUAGES other than English, set by the
                           Language page (core.language_views); none means English (core.language)
+  history.order           "oldest": every History panel shows its oldest entry first, set by
+                          core.history_views; none means newest first (core.history)
 
 Every value is checked when written and again when read: a value that no longer fits (an old
 format, a column that was removed) is ignored and the page falls back to its defaults.
@@ -32,7 +34,7 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from core import access
+from core import access, history
 from core.changelog import valid_marker
 from core.grids import PAGE_SIZES
 from core.ids import whole_number
@@ -48,6 +50,8 @@ SORT = re.compile(r"^-?[a-z0-9_]{1,40}$")
 WHATS_NEW_KEY = "whats_new.seen"  # written only by the What's new page, never by /preferences/
 DASHBOARD_KEY = "dashboard.view"  # written only by the dashboard, never by /preferences/
 LANGUAGE_KEY = "language"  # written only by the Language page, never by /preferences/
+# Written only by core.history_views, never by /preferences/.
+HISTORY_ORDER_KEY, HISTORY_OLDEST = history.ORDER_KEY, history.OLDEST
 CLIENT_KEYS = re.compile(r"^(grid:|nav\.)")  # what the page hands to its scripts
 
 
@@ -84,6 +88,8 @@ def clean(key, value):
         from core import language
 
         return value if language.valid(value) and value != language.DEFAULT else None
+    if key == HISTORY_ORDER_KEY:
+        return value if value == HISTORY_OLDEST else None
     if key == DASHBOARD_KEY:
         from core.dashboards import DASHBOARD_KEYS
 
