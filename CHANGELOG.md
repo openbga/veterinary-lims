@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-21)
+## December 2026 (2026-12-08 to 2026-12-22)
 
 ### High impact
 
@@ -1289,6 +1289,12 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
+
+  On an amended report version's page, **What changed** is a table that gives each changed detail
+  or result line with what the corrected version printed and what this version prints, and marks
+  a species, sex or age change that alters the reference interval basis.
 
 - **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
 

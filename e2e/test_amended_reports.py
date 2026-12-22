@@ -1,5 +1,6 @@
 """One signed correction, independent re-review, release and portal history on a fresh demo."""
 
+import json
 import re
 
 import pytest
@@ -31,6 +32,35 @@ def intact_word(region):
         }
         return false;
     }""")
+
+
+def was_and_now(page: Page, view: View, base: dict) -> None:
+    """What changed pairs each item with what the corrected version printed and what this one
+    prints; on a phone each item is a card whose values carry their column's name."""
+    changes = page.get_by_role("table", name="What changed")
+    expect(changes.get_by_role("columnheader")).to_have_text(
+        ["Where", "Field", "Was", "Now", "Kind"]
+    )
+    reference = changes.get_by_role("row").filter(has_text="Client's reference")
+    earlier = base["accession"]["client_reference"] or "Not given"
+    expect(reference.get_by_role("cell")).to_have_text(
+        ["Client's reference", earlier, REFERENCE, "Detail"]
+    )
+    reading = changes.get_by_role("row").filter(has_text="(POST)")
+    expect(reading.get_by_role("rowheader")).to_contain_text("BILE-ACIDS")
+    cells = reading.get_by_role("cell")
+    expect(cells.nth(1)).to_contain_text("41.5")
+    expect(cells.nth(2)).to_contain_text("41.2")
+    expect(cells.nth(3)).to_have_text("Result")
+    section = page.locator("section", has=changes).last
+    assert section.inner_text().index(WHY) < section.inner_text().index("What changed")
+    if view.phone:
+        expect(cells.nth(1)).to_have_attribute("data-vr-label", "Was")
+        assert reading.evaluate("row => getComputedStyle(row).display") == "block"
+        for width in (360, 430):
+            page.set_viewport_size({**view.viewport, "width": width})
+            assert page.evaluate("document.documentElement.scrollWidth") <= width
+        page.set_viewport_size(view.viewport)
 
 
 def test_a_supervisor_corrects_one_result_and_a_pathologist_releases_an_amendment(
@@ -105,6 +135,7 @@ def test_a_supervisor_corrects_one_result_and_a_pathologist_releases_an_amendmen
     expect(page.get_by_role("main")).to_contain_text(WHY)
     expect(page.get_by_role("main")).to_contain_text("Amendment opened by")
     expect(page.get_by_role("main")).to_contain_text(REFERENCE)
+    was_and_now(page, view, json.loads(original.content))
     fits(page, view)
     assert not contrast_failures(theme_samples(page))
     sign_out(page, who=r"^(Demo |Account)")
