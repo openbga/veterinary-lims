@@ -4,15 +4,123 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:19-0500\n"
+"POT-Creation-Date: 2026-12-22 17:51-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "Nothing was saved: your password's mark changed after this page was opened. Choose a new password again if you are still asked to."
+msgstr "未保存任何内容：打开此页面后，您密码的标记发生了变化。如果系统仍要求您设置新密码，请重新设置。"
+
+msgid "You signed in through single sign-on, and your marked password cannot confirm it is you. Your account has no authenticator app to confirm it instead, so a new password cannot be chosen from this session. Ask your laboratory's administrator to reset your password."
+msgstr "您是通过单点登录登录的，而您被标记的密码无法确认是您本人。您的账户没有可用于确认的验证器应用，因此无法在此会话中设置新密码。请联系您所在实验室的管理员重置密码。"
+
+msgid "Your new password is saved."
+msgstr "您的新密码已保存。"
+
+msgid "Choose a new password"
+msgstr "设置新密码"
+
+msgid "Two-Factor Authentication"
+msgstr "双重验证"
+
+msgid "Set up a second sign-in factor"
+msgstr "设置第二登录因素"
+
 msgid "Authenticator or recovery code"
 msgstr "验证器或恢复码"
+
+msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
+msgstr "几个互不相关的词（可以加空格）就能组成一个又长又好记的密码。可以使用任何语言的字母、数字、符号和空格，也可以由密码管理器填写。"
+
+msgid "New password confirmation"
+msgstr "确认新密码"
+
+msgid "Enter the same password as before, for verification."
+msgstr "请再次输入相同的密码以便核对。"
+
+msgid "The two password fields didn’t match."
+msgstr "两次输入的密码不一致。"
+
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "密码与%(verbose_name)s过于相似。"
+
+msgid "This password is too common."
+msgstr "此密码过于常见。"
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "您的密码不能与您的其他个人信息过于相似。"
+
+msgid "Your password can’t be a commonly used password."
+msgstr "您的密码不能是常用密码。"
+
+msgid "username"
+msgstr "用户名"
+
+msgid "first name"
+msgstr "名字"
+
+msgid "last name"
+msgstr "姓氏"
+
+msgid "email address"
+msgstr "电子邮件地址"
+
+#, python-format
+msgid "Your password must contain at least %(minimum)s characters, because the laboratory requires a second sign-in factor of your account."
+msgstr "您的密码必须至少包含 %(minimum)s 个字符，因为实验室要求您的账户使用第二登录因素。"
+
+#, python-format
+msgid "Your password must contain at least %(minimum)s characters."
+msgstr "您的密码必须至少包含 %(minimum)s 个字符。"
+
+#, python-format
+msgid "The password must contain at least %(minimum)s characters, because the laboratory requires a second sign-in factor of this account."
+msgstr "密码必须至少包含 %(minimum)s 个字符，因为实验室要求此账户使用第二登录因素。"
+
+#, python-format
+msgid "The password must contain at least %(minimum)s characters."
+msgstr "密码必须至少包含 %(minimum)s 个字符。"
+
+#, python-format
+msgid "This password is too short. It must contain at least %(min_length)s characters."
+msgstr "此密码太短，必须至少包含 %(min_length)s 个字符。"
+
+msgid "This password is a common password with only digits, symbols, spaces or letter case changed."
+msgstr "此密码是常见密码，只是改动了数字、符号、空格或字母大小写。"
+
+msgid "This password is a name of this laboratory, this application or the account with only digits, symbols, spaces or letter case changed."
+msgstr "此密码是本实验室、本应用或该账户的名称，只是改动了数字、符号、空格或字母大小写。"
+
+msgid "This password repeats one character or a short text."
+msgstr "此密码是同一个字符或一小段文字的重复。"
+
+msgid "This password is a run of letters, digits or keyboard keys."
+msgstr "此密码是一串连续的字母、数字或键盘按键。"
+
+msgid "Your password can’t be a common password, or a name of this laboratory, this application or your account, with only digits, symbols, spaces or letter case changed, nor one character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+msgstr "您的密码不能是常见密码，也不能是本实验室、本应用或您账户的名称（仅改动数字、符号、空格或字母大小写也不行），不能是同一个字符或一小段文字的重复，也不能是 123456789 或 qwertyuiop 这样的连续字符。"
+
+msgid "This password was marked as compromised for this account. Choose a different one."
+msgstr "此密码已在该账户中被标记为泄露。请选择其他密码。"
+
+msgid "Your password can’t be one that was marked as compromised for your account."
+msgstr "您的密码不能是曾在您的账户中被标记为泄露的密码。"
+
+msgid "The password can’t be one that was marked as compromised for the account."
+msgstr "密码不能是曾在该账户中被标记为泄露的密码。"
+
+msgid "The password can’t be too similar to the account’s other personal information."
+msgstr "密码不能与该账户的其他个人信息过于相似。"
+
+msgid "The password can’t be a commonly used password."
+msgstr "密码不能是常用密码。"
+
+msgid "The password can’t be a common password, or a name of this laboratory, this application or the account, with only digits, symbols, spaces or letter case changed, nor one character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+msgstr "密码不能是常见密码，也不能是本实验室、本应用或该账户的名称（仅改动数字、符号、空格或字母大小写也不行），不能是同一个字符或一小段文字的重复，也不能是 123456789 或 qwertyuiop 这样的连续字符。"
 
 msgid "your password was marked as compromised"
 msgstr "您的密码已被标记为泄露"
@@ -505,6 +613,28 @@ msgstr "无法保存语言。请重试。"
 
 msgid "Language saved."
 msgstr "语言已保存。"
+
+msgid "staff with chosen roles"
+msgstr "具有指定角色的员工"
+
+msgid "every staff account"
+msgstr "所有员工账户"
+
+msgid "accounts that can open the admin console"
+msgstr "可以打开管理控制台的账户"
+
+msgid "client portal accounts"
+msgstr "客户门户账户"
+
+msgid ", "
+msgstr "、"
+
+msgid "or"
+msgstr "或"
+
+#, python-format
+msgid "the %(roles)s role"
+msgstr "%(roles)s 角色"
 
 msgid "Dashboard"
 msgstr "仪表板"
@@ -1305,11 +1435,11 @@ msgstr "提交时内容"
 msgid "History"
 msgstr "历史记录"
 
-msgid "Request submitted"
-msgstr "申请已提交"
-
 msgid "Received by the laboratory"
 msgstr "实验室已接收"
+
+msgid "Request submitted"
+msgstr "申请已提交"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -1465,9 +1595,6 @@ msgstr "记住我"
 msgid "Forgot your password?"
 msgstr "忘记密码？"
 
-msgid "or"
-msgstr "或"
-
 msgid "Sign in with a passkey"
 msgstr "使用通行密钥登录"
 
@@ -1507,6 +1634,84 @@ msgstr "由于本实验室已关闭外发电子邮件，电子邮件恢复不可
 
 msgid "Back to sign in"
 msgstr "返回登录"
+
+msgid "Your password was marked as compromised. Choose a new one before you continue."
+msgstr "您的密码已被标记为泄露。请先设置新密码，然后再继续。"
+
+msgid "Sign out"
+msgstr "退出登录"
+
+msgid "Ask your administrator"
+msgstr "请联系您的管理员"
+
+msgid "This shared demonstration account cannot change its password. Sign out and sign in with another account."
+msgstr "此共享演示账户无法更改密码。请退出登录，然后使用其他账户登录。"
+
+msgid "Why it is needed"
+msgstr "为什么需要这样做"
+
+#, python-format
+msgid "An administrator of your laboratory marked your password as compromised on <time datetime=\"%(iso)s\">%(when)s</time>: someone else may know it. It no longer signs you in on its own, and until you choose a new one this session opens only this page. Every session of your account that was open when it was marked has ended."
+msgstr "您所在实验室的管理员已于 <time datetime=\"%(iso)s\">%(when)s</time> 将您的密码标记为泄露：可能有其他人知道该密码。仅凭该密码已无法登录；在您设置新密码之前，此会话只能打开本页面。标记时您账户的所有已打开会话均已结束。"
+
+msgid "Choose a password you have not used before, here or anywhere else. The marked password cannot be chosen again."
+msgstr "请选择您从未在此处或其他任何地方使用过的密码。被标记的密码不能再次使用。"
+
+msgid "Save the new password"
+msgstr "保存新密码"
+
+msgid "Your laboratory requires a second sign-in factor for your account before you continue."
+msgstr "您所在的实验室要求您的账户先设置第二登录因素，然后才能继续。"
+
+msgid "Set up authenticator app"
+msgstr "设置验证器应用"
+
+msgid "This shared demonstration account cannot add a second factor, so it cannot be used while the laboratory requires one. Sign out and sign in with another account."
+msgstr "此共享演示账户无法添加第二因素，因此在实验室要求第二因素期间无法使用。请退出登录，然后使用其他账户登录。"
+
+#, python-format
+msgid "The laboratory requires a second factor of %(reasons)s."
+msgstr "实验室要求以下账户使用第二因素：%(reasons)s。"
+
+msgid "The laboratory requires a second factor of your account."
+msgstr "实验室要求您的账户使用第二因素。"
+
+msgid "Until your account has one, this session opens only the pages that set it up."
+msgstr "在您的账户设置第二因素之前，此会话只能打开用于设置它的页面。"
+
+msgid "How to set it up"
+msgstr "如何设置"
+
+msgid "Two-factor authentication"
+msgstr "双重验证"
+
+msgid "Generate"
+msgstr "生成"
+
+msgid "Continue"
+msgstr "继续"
+
+msgid "Install an authenticator app on your phone, if you have none."
+msgstr "如果您的手机上没有验证器应用，请先安装一个。"
+
+#, python-format
+msgid "Select %(setup_label)s and enter your password again when asked. Scan the code shown with the app and enter the 6-digit code the app gives."
+msgstr "选择“%(setup_label)s”，并在系统要求时再次输入密码。用该应用扫描显示的二维码，然后输入应用给出的 6 位代码。"
+
+#, python-format
+msgid "Your account keeps its recovery codes. %(two_factor_label)s opens next: check how many are left there, and select %(generate_label)s for new ones if you need them."
+msgstr "您的账户会保留现有的恢复码。接下来会打开“%(two_factor_label)s”：请查看还剩多少个，如有需要，选择“%(generate_label)s”获取新的恢复码。"
+
+#, python-format
+msgid "Your account's recovery codes are all used. %(two_factor_label)s opens next: select %(generate_label)s there to get new ones, and keep them somewhere safe."
+msgstr "您账户的恢复码已全部用完。接下来会打开“%(two_factor_label)s”：请在那里选择“%(generate_label)s”获取新的恢复码，并妥善保存。"
+
+msgid "Save the recovery codes shown next somewhere safe. Each one signs you in once if you lose your phone."
+msgstr "请妥善保存接下来显示的恢复码。如果手机丢失，每个恢复码可供您登录一次。"
+
+#, python-format
+msgid "Select %(continue_label)s to go on to the page you were opening, or to the start page."
+msgstr "选择“%(continue_label)s”，前往您原本要打开的页面或起始页。"
 
 msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
 msgstr "您的账户当前已登录的浏览器。请退出任何您不认识或不再使用的浏览器。"
@@ -1902,14 +2107,8 @@ msgstr "共享演示账户：无法更改其密码和双重验证设置。"
 msgid "Email addresses"
 msgstr "电子邮件地址"
 
-msgid "Two-factor authentication"
-msgstr "双重验证"
-
 msgid "Assistant connections"
 msgstr "助手连接"
-
-msgid "Sign out"
-msgstr "退出登录"
 
 #, python-format
 msgid "What's new: %(count)s new change"

@@ -1,5 +1,5 @@
 {% extends user.client|yesno:"layouts/portal.html,base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Set up a second sign-in factor (accounts.enrolment): the page a session waiting for a second factor
 is sent to. It says why the laboratory requires one of this account and leads to adding an
@@ -8,24 +8,29 @@ out the navigation while the session waits (second_factor_pending). Context: pag
 (core.second_factor.reasons: the parts of the rule that cover the account, in words), locked (a
 shared demonstration account, which cannot add one), codes ("unused", "used up" or "": the
 account's recovery codes; with any, adding the app opens Two-factor authentication instead of new
-codes). Drawn from one reading (accounts.enrolment.enrolment_page).
+codes). Drawn from one reading (accounts.enrolment.enrolment_page). Translated (core.language):
+<main> says it is in the person's language, and a step names each button in the words the button has.
 {% endcomment %}
-{% block page_intro %}<p class="vr-page-intro">Your laboratory requires a second sign-in factor for your account before you continue.</p>{% endblock %}
-{% block page_actions %}{% url 'account_logout' as logout_url %}{% post_button action=logout_url label="Sign out" %}{% if not locked %}<a class="btn btn-primary" href="{% url 'mfa_activate_totp' %}">Set up authenticator app</a>{% endif %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{% translate "Your laboratory requires a second sign-in factor for your account before you continue." %}</p>{% endblock %}
+{% block page_actions %}{% url 'account_logout' as logout_url %}{% translate "Sign out" as sign_out_label %}{% post_button action=logout_url label=sign_out_label %}{% if not locked %}<a class="btn btn-primary" href="{% url 'mfa_activate_totp' %}">{% translate "Set up authenticator app" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if locked %}
-{% notice tone="warning" blocking=True %}This shared demonstration account cannot add a second factor, so it cannot be used while the laboratory requires one. Sign out and sign in with another account.{% endnotice %}
+{% notice tone="warning" blocking=True %}{% translate "This shared demonstration account cannot add a second factor, so it cannot be used while the laboratory requires one. Sign out and sign in with another account." %}{% endnotice %}
 {% endif %}
-{% panel title="Why it is needed" heading_id="why-heading" class="mb-3" %}
-  <p>{% if reasons %}The laboratory requires a second factor of {{ reasons|join:", " }}.{% else %}The laboratory requires a second factor of your account.{% endif %} Until your account has one, this session opens only the pages that set it up.</p>
+{% translate "Why it is needed" as why_title %}{% translate ", " as comma %}
+{% panel title=why_title heading_id="why-heading" class="mb-3" %}
+  <p>{% if reasons %}{% blocktranslate with reasons=reasons|join:comma %}The laboratory requires a second factor of {{ reasons }}.{% endblocktranslate %}{% else %}{% translate "The laboratory requires a second factor of your account." %}{% endif %} {% translate "Until your account has one, this session opens only the pages that set it up." %}</p>
 {% endpanel %}
 {% if not locked %}
-{% panel title="How to set it up" heading_id="how-heading" class="mb-3" %}
+{% translate "How to set it up" as how_title %}
+{% translate "Set up authenticator app" as setup_label %}{% translate "Two-factor authentication" as two_factor_label %}{% translate "Generate" as generate_label %}{% translate "Continue" as continue_label %}
+{% panel title=how_title heading_id="how-heading" class="mb-3" %}
   <ol class="mb-0">
-    <li>Install an authenticator app on your phone, if you have none.</li>
-    <li>Select Set up authenticator app and enter your password again when asked. Scan the code shown with the app and enter the 6-digit code the app gives.</li>
-    {% if codes == "unused" %}<li>Your account keeps its recovery codes. Two-factor authentication opens next: check how many are left there, and select Generate for new ones if you need them.</li>{% elif codes == "used up" %}<li>Your account's recovery codes are all used. Two-factor authentication opens next: select Generate there to get new ones, and keep them somewhere safe.</li>{% else %}<li>Save the recovery codes shown next somewhere safe. Each one signs you in once if you lose your phone.</li>{% endif %}
-    <li>Select Continue to go on to the page you were opening, or to the start page.</li>
+    <li>{% translate "Install an authenticator app on your phone, if you have none." %}</li>
+    <li>{% blocktranslate %}Select {{ setup_label }} and enter your password again when asked. Scan the code shown with the app and enter the 6-digit code the app gives.{% endblocktranslate %}</li>
+    {% if codes == "unused" %}<li>{% blocktranslate %}Your account keeps its recovery codes. {{ two_factor_label }} opens next: check how many are left there, and select {{ generate_label }} for new ones if you need them.{% endblocktranslate %}</li>{% elif codes == "used up" %}<li>{% blocktranslate %}Your account's recovery codes are all used. {{ two_factor_label }} opens next: select {{ generate_label }} there to get new ones, and keep them somewhere safe.{% endblocktranslate %}</li>{% else %}<li>{% translate "Save the recovery codes shown next somewhere safe. Each one signs you in once if you lose your phone." %}</li>{% endif %}
+    <li>{% blocktranslate %}Select {{ continue_label }} to go on to the page you were opening, or to the start page.{% endblocktranslate %}</li>
   </ol>
 {% endpanel %}
 {% endif %}

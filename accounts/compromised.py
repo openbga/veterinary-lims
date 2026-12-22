@@ -57,6 +57,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.crypto import constant_time_compare, salted_hmac
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext, gettext_noop
 from django.views.decorators.http import require_http_methods
 
 from .forms import PasswordGuidance
@@ -95,7 +96,7 @@ ALREADY_MARKED = (
     "This account's password is already marked as compromised, so nothing changed. The person "
     "must choose a new one before anything else."
 )
-NOT_THE_DRAWN_MARK = (
+NOT_THE_DRAWN_MARK = gettext_noop(
     "Nothing was saved: your password's mark changed after this page was opened. Choose a new "
     "password again if you are still asked to."
 )
@@ -425,7 +426,7 @@ def _next_page(request):
 
 # A session single sign-on started, of an account without an authenticator app: the marked password
 # cannot prove the account, so no new password is chosen from it.
-NO_AUTHENTICATOR = (
+NO_AUTHENTICATOR = gettext_noop(
     "You signed in through single sign-on, and your marked password cannot confirm it is you. Your "
     "account has no authenticator app to confirm it instead, so a new password cannot be chosen "
     "from this session. Ask your laboratory's administrator to reset your password."
@@ -473,7 +474,7 @@ def provider_session_proof(request, user):
 def new_password_page(request):
     """Choose a new password: why it is needed, and the form. Once the account's password is no
     longer marked (a new password saved here or elsewhere), it goes on to the page the sign-in
-    was going to, or the start page."""
+    was going to, or the start page. In the person's language (core.language)."""
     from .enrolment import _is_navigation, _remember
 
     user = request.user
@@ -503,11 +504,11 @@ def new_password_page(request):
                 )
                 if saved is None:
                     # The mark the page was drawn for is no longer the open one.
-                    messages.warning(request, NOT_THE_DRAWN_MARK)
+                    messages.warning(request, gettext(NOT_THE_DRAWN_MARK))
                     return redirect(NEW_PASSWORD_ROUTE)
                 # This session stays signed in (accounts.sessions._settle_kept_session).
                 update_session_auth_hash(request, saved)
-                messages.success(request, "Your new password is saved.")
+                messages.success(request, gettext("Your new password is saved."))
                 return redirect(_next_page(request) or "dashboard")
         else:
             form = NewPasswordForm(user, initial={"mark": mark.pk})
@@ -517,10 +518,10 @@ def new_password_page(request):
         request,
         "accounts/new_password.html",
         {
-            "page_title": "Choose a new password",
+            "page_title": gettext("Choose a new password"),
             "form": form,
             "locked": locked,
-            "guidance": guidance,
+            "guidance": gettext(guidance) if guidance else None,
             "marked_at": mark.marked_at,
         },
     )
