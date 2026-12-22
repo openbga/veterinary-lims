@@ -37,11 +37,15 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.cache import add_never_cache_headers
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext, gettext_noop
 from django.views.decorators.http import require_safe
 
 from .models import AccountSession
 
 ENROLMENT_ROUTE = "account-second-factor"
+# allauth's heading of the page a setup step sends the person to, marked so that the application's
+# catalogues give it the words the account menu and that step use.
+TWO_FACTOR_HEADING = gettext_noop("Two-Factor Authentication")
 # The page the sign-in was going to, kept in the browser's session while it waits for a factor.
 NEXT_KEY = "_second_factor_next"
 # What a session waiting for a second factor may reach: the setup page; the account's two-factor
@@ -230,7 +234,8 @@ def enrolment_page(request):
     to add an authenticator app. Once the session is no longer waiting (an authenticator added, or
     the rule no longer covers the account), Continue: it goes on to the page the sign-in was going
     to, or the start page, and forgets it. Whether the session waits, why, and the account's
-    recovery codes are read in one snapshot, so the page describes one state."""
+    recovery codes are read in one snapshot, so the page describes one state. In the person's
+    language (core.language)."""
     from core.concurrency import one_reading
     from core.second_factor import reasons
 
@@ -248,7 +253,7 @@ def enrolment_page(request):
         request,
         "accounts/second_factor_required.html",
         {
-            "page_title": "Set up a second sign-in factor",
+            "page_title": gettext("Set up a second sign-in factor"),
             "reasons": why,
             "locked": user.credentials_locked,
             "codes": codes,

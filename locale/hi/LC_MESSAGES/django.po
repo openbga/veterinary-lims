@@ -4,15 +4,123 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 17:19-0500\n"
+"POT-Creation-Date: 2026-12-22 17:51-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Nothing was saved: your password's mark changed after this page was opened. Choose a new password again if you are still asked to."
+msgstr "कुछ भी सहेजा नहीं गया: यह पेज खुलने के बाद आपके पासवर्ड का चिह्न बदल गया। यदि आपसे अब भी कहा जाए, तो फिर से नया पासवर्ड चुनें।"
+
+msgid "You signed in through single sign-on, and your marked password cannot confirm it is you. Your account has no authenticator app to confirm it instead, so a new password cannot be chosen from this session. Ask your laboratory's administrator to reset your password."
+msgstr "आपने सिंगल साइन-ऑन से साइन इन किया है, और आपका चिह्नित पासवर्ड यह पुष्टि नहीं कर सकता कि यह आप ही हैं। इसके बदले पुष्टि करने के लिए आपके खाते में कोई ऑथेंटिकेटर ऐप नहीं है, इसलिए इस सत्र से नया पासवर्ड नहीं चुना जा सकता। अपनी प्रयोगशाला के व्यवस्थापक से अपना पासवर्ड रीसेट करने के लिए कहें।"
+
+msgid "Your new password is saved."
+msgstr "आपका नया पासवर्ड सहेजा गया।"
+
+msgid "Choose a new password"
+msgstr "नया पासवर्ड चुनें"
+
+msgid "Two-Factor Authentication"
+msgstr "टू-फ़ैक्टर प्रमाणीकरण"
+
+msgid "Set up a second sign-in factor"
+msgstr "दूसरा साइन-इन कारक सेट करें"
+
 msgid "Authenticator or recovery code"
 msgstr "ऑथेंटिकेटर या रिकवरी कोड"
+
+msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
+msgstr "कुछ असंबंधित शब्द, चाहें तो बीच में खाली जगह के साथ, एक लंबा और याद रखने में आसान पासवर्ड बनाते हैं। किसी भी भाषा के अक्षर, अंक, चिह्न और खाली जगह इस्तेमाल किए जा सकते हैं, और पासवर्ड मैनेजर इसे भर सकता है।"
+
+msgid "New password confirmation"
+msgstr "नए पासवर्ड की पुष्टि"
+
+msgid "Enter the same password as before, for verification."
+msgstr "पुष्टि के लिए वही पासवर्ड फिर से डालें।"
+
+msgid "The two password fields didn’t match."
+msgstr "दोनों पासवर्ड मेल नहीं खाते।"
+
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "पासवर्ड इस जानकारी से बहुत मिलता-जुलता है: %(verbose_name)s।"
+
+msgid "This password is too common."
+msgstr "यह पासवर्ड बहुत आम है।"
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "आपका पासवर्ड आपकी अन्य व्यक्तिगत जानकारी से बहुत मिलता-जुलता नहीं हो सकता।"
+
+msgid "Your password can’t be a commonly used password."
+msgstr "आपका पासवर्ड आम तौर पर इस्तेमाल होने वाला पासवर्ड नहीं हो सकता।"
+
+msgid "username"
+msgstr "उपयोगकर्ता नाम"
+
+msgid "first name"
+msgstr "पहला नाम"
+
+msgid "last name"
+msgstr "उपनाम"
+
+msgid "email address"
+msgstr "ईमेल पता"
+
+#, python-format
+msgid "Your password must contain at least %(minimum)s characters, because the laboratory requires a second sign-in factor of your account."
+msgstr "आपके पासवर्ड में कम से कम %(minimum)s वर्ण होने चाहिए, क्योंकि प्रयोगशाला आपके खाते के लिए दूसरा साइन-इन कारक अनिवार्य करती है।"
+
+#, python-format
+msgid "Your password must contain at least %(minimum)s characters."
+msgstr "आपके पासवर्ड में कम से कम %(minimum)s वर्ण होने चाहिए।"
+
+#, python-format
+msgid "The password must contain at least %(minimum)s characters, because the laboratory requires a second sign-in factor of this account."
+msgstr "पासवर्ड में कम से कम %(minimum)s वर्ण होने चाहिए, क्योंकि प्रयोगशाला इस खाते के लिए दूसरा साइन-इन कारक अनिवार्य करती है।"
+
+#, python-format
+msgid "The password must contain at least %(minimum)s characters."
+msgstr "पासवर्ड में कम से कम %(minimum)s वर्ण होने चाहिए।"
+
+#, python-format
+msgid "This password is too short. It must contain at least %(min_length)s characters."
+msgstr "यह पासवर्ड बहुत छोटा है। इसमें कम से कम %(min_length)s वर्ण होने चाहिए।"
+
+msgid "This password is a common password with only digits, symbols, spaces or letter case changed."
+msgstr "यह एक आम पासवर्ड है जिसमें केवल अंक, चिह्न, खाली जगह या अक्षरों का छोटा-बड़ा रूप बदला गया है।"
+
+msgid "This password is a name of this laboratory, this application or the account with only digits, symbols, spaces or letter case changed."
+msgstr "यह पासवर्ड इस प्रयोगशाला, इस एप्लिकेशन या खाते का नाम है जिसमें केवल अंक, चिह्न, खाली जगह या अक्षरों का छोटा-बड़ा रूप बदला गया है।"
+
+msgid "This password repeats one character or a short text."
+msgstr "इस पासवर्ड में एक ही वर्ण या छोटा पाठ दोहराया गया है।"
+
+msgid "This password is a run of letters, digits or keyboard keys."
+msgstr "यह पासवर्ड अक्षरों, अंकों या कीबोर्ड की कुंजियों का क्रम है।"
+
+msgid "Your password can’t be a common password, or a name of this laboratory, this application or your account, with only digits, symbols, spaces or letter case changed, nor one character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+msgstr "आपका पासवर्ड न तो कोई आम पासवर्ड और न ही इस प्रयोगशाला, इस एप्लिकेशन या आपके खाते का नाम हो सकता है जिसमें केवल अंक, चिह्न, खाली जगह या अक्षरों का छोटा-बड़ा रूप बदला गया हो; न ही दोहराया गया एक वर्ण या छोटा पाठ, और न ही 123456789 या qwertyuiop जैसा क्रम।"
+
+msgid "This password was marked as compromised for this account. Choose a different one."
+msgstr "इस खाते के लिए इस पासवर्ड को असुरक्षित चिह्नित किया गया था। कोई दूसरा चुनें।"
+
+msgid "Your password can’t be one that was marked as compromised for your account."
+msgstr "आपका पासवर्ड ऐसा नहीं हो सकता जिसे आपके खाते के लिए असुरक्षित चिह्नित किया गया था।"
+
+msgid "The password can’t be one that was marked as compromised for the account."
+msgstr "पासवर्ड ऐसा नहीं हो सकता जिसे इस खाते के लिए असुरक्षित चिह्नित किया गया था।"
+
+msgid "The password can’t be too similar to the account’s other personal information."
+msgstr "पासवर्ड खाते की अन्य व्यक्तिगत जानकारी से बहुत मिलता-जुलता नहीं हो सकता।"
+
+msgid "The password can’t be a commonly used password."
+msgstr "पासवर्ड आम तौर पर इस्तेमाल होने वाला पासवर्ड नहीं हो सकता।"
+
+msgid "The password can’t be a common password, or a name of this laboratory, this application or the account, with only digits, symbols, spaces or letter case changed, nor one character or a short text repeated, nor a run such as 123456789 or qwertyuiop."
+msgstr "पासवर्ड न तो कोई आम पासवर्ड और न ही इस प्रयोगशाला, इस एप्लिकेशन या खाते का नाम हो सकता है जिसमें केवल अंक, चिह्न, खाली जगह या अक्षरों का छोटा-बड़ा रूप बदला गया हो; न ही दोहराया गया एक वर्ण या छोटा पाठ, और न ही 123456789 या qwertyuiop जैसा क्रम।"
 
 msgid "your password was marked as compromised"
 msgstr "आपके पासवर्ड को असुरक्षित चिह्नित किया गया"
@@ -508,6 +616,28 @@ msgstr "भाषा सहेजी नहीं जा सकी। कृप�
 
 msgid "Language saved."
 msgstr "भाषा सहेज ली गई।"
+
+msgid "staff with chosen roles"
+msgstr "चुनी गई भूमिकाओं वाला स्टाफ़"
+
+msgid "every staff account"
+msgstr "सभी स्टाफ़ खाते"
+
+msgid "accounts that can open the admin console"
+msgstr "वे खाते जो एडमिन कंसोल खोल सकते हैं"
+
+msgid "client portal accounts"
+msgstr "क्लाइंट पोर्टल खाते"
+
+msgid ", "
+msgstr ", "
+
+msgid "or"
+msgstr "या"
+
+#, python-format
+msgid "the %(roles)s role"
+msgstr "%(roles)s भूमिका"
 
 msgid "Dashboard"
 msgstr "डैशबोर्ड"
@@ -1312,11 +1442,11 @@ msgstr "जैसा भेजा गया"
 msgid "History"
 msgstr "इतिहास"
 
-msgid "Request submitted"
-msgstr "अनुरोध सबमिट किया गया"
-
 msgid "Received by the laboratory"
 msgstr "प्रयोगशाला को प्राप्त हुआ"
+
+msgid "Request submitted"
+msgstr "अनुरोध सबमिट किया गया"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -1472,9 +1602,6 @@ msgstr "मुझे याद रखें"
 msgid "Forgot your password?"
 msgstr "क्या आप अपना पासवर्ड भूल गए?"
 
-msgid "or"
-msgstr "या"
-
 msgid "Sign in with a passkey"
 msgstr "पासकी से साइन इन करें"
 
@@ -1514,6 +1641,84 @@ msgstr "ईमेल से रिकवरी उपलब्ध नहीं �
 
 msgid "Back to sign in"
 msgstr "साइन इन पर वापस जाएँ"
+
+msgid "Your password was marked as compromised. Choose a new one before you continue."
+msgstr "आपके पासवर्ड को असुरक्षित चिह्नित किया गया था। आगे बढ़ने से पहले नया पासवर्ड चुनें।"
+
+msgid "Sign out"
+msgstr "साइन आउट"
+
+msgid "Ask your administrator"
+msgstr "अपने व्यवस्थापक से संपर्क करें"
+
+msgid "This shared demonstration account cannot change its password. Sign out and sign in with another account."
+msgstr "यह साझा डेमो खाता अपना पासवर्ड नहीं बदल सकता। साइन आउट करें और किसी दूसरे खाते से साइन इन करें।"
+
+msgid "Why it is needed"
+msgstr "यह क्यों ज़रूरी है"
+
+#, python-format
+msgid "An administrator of your laboratory marked your password as compromised on <time datetime=\"%(iso)s\">%(when)s</time>: someone else may know it. It no longer signs you in on its own, and until you choose a new one this session opens only this page. Every session of your account that was open when it was marked has ended."
+msgstr "आपकी प्रयोगशाला के एक व्यवस्थापक ने <time datetime=\"%(iso)s\">%(when)s</time> को आपके पासवर्ड को असुरक्षित चिह्नित किया: हो सकता है कि कोई और इसे जानता हो। अब केवल इस पासवर्ड से साइन इन नहीं होता, और जब तक आप नया पासवर्ड नहीं चुनते, यह सत्र केवल यही पेज खोलता है। चिह्नित किए जाने के समय खुले आपके खाते के सभी सत्र समाप्त हो गए हैं।"
+
+msgid "Choose a password you have not used before, here or anywhere else. The marked password cannot be chosen again."
+msgstr "ऐसा पासवर्ड चुनें जिसे आपने पहले यहाँ या कहीं और इस्तेमाल न किया हो। चिह्नित पासवर्ड दोबारा नहीं चुना जा सकता।"
+
+msgid "Save the new password"
+msgstr "नया पासवर्ड सहेजें"
+
+msgid "Your laboratory requires a second sign-in factor for your account before you continue."
+msgstr "आगे बढ़ने से पहले आपकी प्रयोगशाला आपके खाते के लिए दूसरा साइन-इन कारक अनिवार्य करती है।"
+
+msgid "Set up authenticator app"
+msgstr "ऑथेंटिकेटर ऐप सेट करें"
+
+msgid "This shared demonstration account cannot add a second factor, so it cannot be used while the laboratory requires one. Sign out and sign in with another account."
+msgstr "यह साझा डेमो खाता दूसरा कारक नहीं जोड़ सकता, इसलिए जब तक प्रयोगशाला इसे अनिवार्य रखती है, इसका इस्तेमाल नहीं किया जा सकता। साइन आउट करें और किसी दूसरे खाते से साइन इन करें।"
+
+#, python-format
+msgid "The laboratory requires a second factor of %(reasons)s."
+msgstr "प्रयोगशाला इनके लिए दूसरा कारक अनिवार्य करती है: %(reasons)s।"
+
+msgid "The laboratory requires a second factor of your account."
+msgstr "प्रयोगशाला आपके खाते के लिए दूसरा कारक अनिवार्य करती है।"
+
+msgid "Until your account has one, this session opens only the pages that set it up."
+msgstr "जब तक आपके खाते में दूसरा कारक नहीं होता, यह सत्र केवल इसे सेट करने वाले पेज खोलता है।"
+
+msgid "How to set it up"
+msgstr "इसे कैसे सेट करें"
+
+msgid "Two-factor authentication"
+msgstr "टू-फ़ैक्टर प्रमाणीकरण"
+
+msgid "Generate"
+msgstr "जनरेट करें"
+
+msgid "Continue"
+msgstr "जारी रखें"
+
+msgid "Install an authenticator app on your phone, if you have none."
+msgstr "यदि आपके फ़ोन पर ऑथेंटिकेटर ऐप नहीं है, तो एक इंस्टॉल करें।"
+
+#, python-format
+msgid "Select %(setup_label)s and enter your password again when asked. Scan the code shown with the app and enter the 6-digit code the app gives."
+msgstr "“%(setup_label)s” चुनें और पूछे जाने पर अपना पासवर्ड फिर से डालें। दिखाए गए कोड को ऐप से स्कैन करें और ऐप का दिया 6 अंकों का कोड डालें।"
+
+#, python-format
+msgid "Your account keeps its recovery codes. %(two_factor_label)s opens next: check how many are left there, and select %(generate_label)s for new ones if you need them."
+msgstr "आपके खाते के रिकवरी कोड बने रहते हैं। इसके बाद “%(two_factor_label)s” खुलता है: देखें कि वहाँ कितने कोड बचे हैं, और ज़रूरत हो तो नए कोड के लिए “%(generate_label)s” चुनें।"
+
+#, python-format
+msgid "Your account's recovery codes are all used. %(two_factor_label)s opens next: select %(generate_label)s there to get new ones, and keep them somewhere safe."
+msgstr "आपके खाते के सभी रिकवरी कोड इस्तेमाल हो चुके हैं। इसके बाद “%(two_factor_label)s” खुलता है: नए कोड पाने के लिए वहाँ “%(generate_label)s” चुनें और उन्हें सुरक्षित जगह रखें।"
+
+msgid "Save the recovery codes shown next somewhere safe. Each one signs you in once if you lose your phone."
+msgstr "इसके बाद दिखाए गए रिकवरी कोड सुरक्षित जगह रखें। फ़ोन खो जाने पर हर कोड से आप एक बार साइन इन कर सकते हैं।"
+
+#, python-format
+msgid "Select %(continue_label)s to go on to the page you were opening, or to the start page."
+msgstr "जो पेज आप खोल रहे थे उस पर, या शुरुआती पेज पर जाने के लिए “%(continue_label)s” चुनें।"
 
 msgid "The browsers where your account is signed in now. Sign out any you do not recognize or no longer use."
 msgstr "वे ब्राउज़र जिनमें आपका खाता अभी साइन इन है। जिसे आप नहीं पहचानते या अब उपयोग नहीं करते, उससे साइन आउट करें।"
@@ -1914,14 +2119,8 @@ msgstr "साझा डेमो खाता: इसका पासवर्�
 msgid "Email addresses"
 msgstr "ईमेल पते"
 
-msgid "Two-factor authentication"
-msgstr "टू-फ़ैक्टर प्रमाणीकरण"
-
 msgid "Assistant connections"
 msgstr "असिस्टेंट कनेक्शन"
-
-msgid "Sign out"
-msgstr "साइन आउट"
 
 #, python-format
 msgid "What's new: %(count)s new change"
