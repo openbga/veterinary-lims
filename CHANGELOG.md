@@ -1308,6 +1308,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   uses the same words as the account menu in every language. The names of roles stay in English, as in
   the account menu, and accounts that have not chosen a language see the same English as before.
 
+- **Changed:** Interval pages name animals and list other intervals (2026-12-22, Reference intervals)
+
+  Each interval's title names its animals, such as Hematocrit · Dog · Under 6 months; its facts are grouped and its species' other intervals listed.
+
 - **Changed:** Record histories list the newest entry first and say what each correction changed (2026-12-22)
 
   Every **History** panel now starts with the newest entry, or the oldest if you choose **Oldest
