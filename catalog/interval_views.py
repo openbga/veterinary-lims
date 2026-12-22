@@ -235,12 +235,10 @@ def interval_detail(request, pk):
             "ended_count": ended,
             "interval_ended": state == "ended",
             "interval_never_in_use": state_label == "Never in use",
-            # The list has no component filter: its test, species and Ended status, searched for
-            # the component's name.
             "ended_url": reverse(
                 "catalog:interval-list",
                 query={
-                    "q": interval.component.name,
+                    "component": interval.component_id,
                     "test": interval.component.test_id,
                     "species": interval.species_id,
                     "status": "ended",

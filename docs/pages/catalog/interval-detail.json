@@ -192,7 +192,7 @@
         },
         {
           "label": "Ended intervals",
-          "description": "Ended intervals, and those ended before they were ever in use, are never listed here. When there are any, this link opens the Reference intervals list at the Ended status for the test and species, searched for the component's name, with their number beside it. Otherwise the sentence says none has ended."
+          "description": "Ended intervals, and those ended before they were ever in use, are never listed here. When there are any, this link opens the Reference intervals list filtered to this component, its test and species, at the Ended status, with their number beside it. Only this component's intervals are listed, not others with a similar name. Otherwise the sentence says none has ended."
         },
         {
           "label": "None in use or planned",

@@ -853,3 +853,54 @@ def test_the_status_of_each_band_reads_the_laboratory_day_near_midnight(
     bands = {entry["interval"]: entry["label"] for entry in response.context["bands"]}
     assert bands == {every: "In use", ends: "In use", starts: "Not yet in use"}
     assert response.context["ended_count"] == 0
+
+
+def test_ended_intervals_opens_the_list_at_this_component_only(
+    client, keeper, save_interval, serology, serum, dog, cat
+):
+    test = create_test(
+        actor=keeper,
+        code="EX-CALCIUM",
+        name="Synthetic calcium",
+        section=serology,
+        specimen_types=[serum],
+    )
+    calcium, ionized = (
+        add_component(
+            actor=keeper,
+            test_id=test.pk,
+            code=code,
+            name=name,
+            kind=ResultKind.NUMERIC,
+            decimals=2,
+        )
+        for code, name in (("CA", "Calcium"), ("ICA", "Ionized calcium"))
+    )
+    ended = {component: [] for component in (calcium, ionized)}
+    shown = {}
+    for component in (calcium, ionized):
+        shown[component] = save_interval(component=component)
+        ended[component].append(save_interval(component=component, sex="male", valid_to=today()))
+        # Another species' ended interval of the same component is not counted or listed.
+        save_interval(component=component, species=cat, valid_to=today())
+    ended[calcium].append(save_interval(component=calcium, sex="female", valid_to=today()))
+    client.force_login(keeper)
+
+    for component in (calcium, ionized):
+        response = client.get(_url("detail", shown[component]))
+        count = response.context["ended_count"]
+        assert count == len(ended[component])
+        link = re.search(
+            rf'<a href="([^"]+)">Ended intervals</a> \({count}\)', _bands_section(response)
+        )
+        assert link
+        target = urlsplit(unescape(link[1]))
+        assert dict(parse_qsl(target.query)) == {
+            "component": str(component.pk),
+            "test": str(test.pk),
+            "species": str(dog.pk),
+            "status": "ended",
+        }
+        page = client.get(unescape(link[1])).context["page_obj"]
+        assert set(page) == set(ended[component])
+        assert page.paginator.count == count
