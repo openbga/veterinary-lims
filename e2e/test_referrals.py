@@ -1,11 +1,14 @@
-"""A referral stays on the same order and the report is accessible only to staff."""
+"""A referral stays on the same order and the report is accessible only to staff. The Send-outs
+list names the order's submitter and animal and finds the order by them."""
 
 import re
+from urllib.parse import urlencode
 
 import pytest
 from django.urls import reverse
 from helpers import field, pick
 from playwright.sync_api import Page, expect
+from subject_lines import check_names_layout
 
 from accessions.days import laboratory_today
 from accessions.order_models import OrderedTest
@@ -73,4 +76,28 @@ def test_refer_ship_receive_and_find_the_source(page: Page, sign_in_as, view):
     assert page.evaluate("document.documentElement.scrollWidth") <= view.viewport["width"]
     page.get_by_role("link", name="Order results", exact=True).click()
     expect(page.get_by_role("link", name="Download returned report", exact=True)).to_be_visible()
+    _find_on_send_outs(page, view, order)
     assert page.console_errors == []
+
+
+def _find_on_send_outs(page: Page, view, order):
+    """Search finds the order by its animal's number and by its submitter, and the row names
+    both under the accession number, in the first column at 1280px and on the phone card."""
+    order = OrderedTest.objects.select_related(
+        "accession__submitter", "accession__owner", "specimen__subject__species"
+    ).get(pk=order.pk)
+    accession, subject = order.accession, order.specimen.subject
+    link = f"{accession.number} {order.test_code} on {order.specimen.display_code}"
+    for search in (subject.number, accession.submitter.name):
+        page.goto(reverse("referrals:list") + "?" + urlencode({"q": search}))
+        row = page.locator("table[aria-label='Send-outs'] tbody tr").filter(
+            has=page.get_by_role("link", name=link, exact=True)
+        )
+        expect(row).to_have_count(1)
+    header = row.locator("th")
+    expect(header).to_contain_text(accession.submitter.name)
+    if accession.owner_shown:
+        expect(header).to_contain_text(f"Owner {accession.owner_shown}")
+    expect(header).to_contain_text(subject.label)
+    expect(header.locator(".vr-signalment-species")).to_have_text(subject.species_name)
+    check_names_layout(page, view, header, "Send-outs")
