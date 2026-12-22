@@ -7,7 +7,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError, transaction
-from django.db.models import F, Q
+from django.db.models import Case, DecimalField, F, IntegerField, Q, Value, When
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
@@ -29,17 +30,16 @@ from .interval_forms import (
     numeric_components,
     whole_number,
 )
-from .interval_models import ReferenceInterval
+from .interval_models import IntervalSex, ReferenceInterval
 from .models import Component, ResultKind
 from .permissions import KEEPER_ROLES, can_keep_catalog, require_catalog_keeper
 
 COLUMNS = {
     "component": "component__name",
     "test": "component__test__name",
-    "species": "species__common_name",
-    "sex": "sex",
-    "age": "age_from_days",
-    "breed": "breed__name",
+    # Who the interval is for (catalog.intervals.subject_label): by species, then sex, age and
+    # breed, each with the interval that does not set it first (_for_order).
+    "for": ("species__common_name", "for_sex", "for_age_from", "for_age_under", "for_breed"),
     "low": "low",
     "high": "high",
     "valid_from": "valid_from",
@@ -90,11 +90,33 @@ def _refine(queryset, cleaned):
     return queryset
 
 
+# Above any age an interval can hold (14 digits, 6 after the point): an open upper age sorts last.
+NO_UPPER_AGE = 10**8
+
+
+def _for_order(queryset):
+    """The For column's sort keys: the sex in IntervalSex's order with Every sex first; Every age
+    first, then by the lower age (from birth when open) and the upper; Every breed first."""
+    sexes = [When(sex=value, then=Value(rank)) for rank, value in enumerate(IntervalSex.values, 1)]
+    days = DecimalField(max_digits=15, decimal_places=6)
+    every_age = Q(age_from_days__isnull=True, age_under_days__isnull=True)
+    return queryset.annotate(
+        for_sex=Case(*sexes, default=Value(0), output_field=IntegerField()),
+        for_age_from=Case(
+            When(every_age, then=Value(-1)),
+            default=Coalesce("age_from_days", Value(0), output_field=days),
+            output_field=days,
+        ),
+        for_age_under=Coalesce("age_under_days", Value(NO_UPPER_AGE), output_field=days),
+        for_breed=Coalesce("breed__name", Value("")),
+    )
+
+
 @login_required
 def interval_list(request):
     require_staff(request.user)
-    queryset = ReferenceInterval.objects.select_related(
-        "component__test", "species", "breed", "unit"
+    queryset = _for_order(
+        ReferenceInterval.objects.select_related("component__test", "species", "breed", "unit")
     )
     return list_response(
         request,

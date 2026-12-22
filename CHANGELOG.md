@@ -1308,6 +1308,12 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Changed:** Reference intervals list says who each interval is for (2026-12-22, Reference intervals)
+
+  **Reference intervals** gives each interval one line: a **For** column, such as "Dog · Under 1
+  year", names only the species, sex, age and breed the interval sets, and sorts by them in turn. On a
+  phone each interval is a short card. Saved column layouts for this list reset once.
+
 - **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
 
   A report version's page now names the submitter and the animal with its species, breed, sex and

@@ -311,6 +311,48 @@ def test_a_role_that_only_reads_sees_no_controls_to_change(page: Page, demo, vie
     expect(page.get_by_role("heading", level=1, name="Which interval applies")).to_be_visible()
 
 
+def test_each_interval_is_one_line_saying_who_it_is_for(page: Page, demo, view: View):
+    sign_in(page, "demo_technologist", demo.password)
+    open_intervals(page, view)
+    rows = page.locator("table.vr-table tbody tr")
+    expect(rows.first).to_be_visible()
+    for gone in ("Every sex", "Every age", "Every breed"):
+        expect(page.locator("main").get_by_text(gone)).to_have_count(0)
+    search_list(page, view, "Hematocrit")
+
+    # Sorted by For: by species, then the interval that sets nothing first, then breed and age.
+    if view.phone:
+        sheet = open_filter_sheet(page)
+        sheet.locator(".vr-sort-chips a", has_text=re.compile(r"^\s*For")).click()
+    else:
+        heads = page.locator("table.vr-table thead th")
+        expect(heads).to_have_text(
+            ["Component", "For", "Limits", "Test", "In use from", "Ends on", "Status"]
+        )
+        heads.get_by_role("link", name="For", exact=True).click()
+    expect(page).to_have_url(re.compile(r"sort=for"))
+    fors = [row.locator("td").first.inner_text().strip() for row in rows.all()]
+    assert fors == ["Cat", "Dog", "Dog · German Shepherd Dog", "Dog · Under 6 months"], fors
+    for row in rows.all():
+        expect(row).to_contain_text(DEMO)
+        expect(row).to_contain_text("Complete blood count")
+
+    young = rows.filter(has_text="Dog · Under 6 months")
+    status = young.locator('[data-vr-compact="aside"]')
+    expect(status).to_have_text("In use")
+    if view.phone:
+        # The compact card: the component with its status beside it, then who it is for, the
+        # limits and the test; the dates are left out.
+        name, aside = young.locator("th").bounding_box(), status.bounding_box()
+        assert abs(name["y"] - aside["y"]) < name["height"], (name, aside)
+        assert aside["x"] > name["x"] + name["width"] - 1, (name, aside)
+        expect(young.locator('[data-vr-compact="hide"]').first).to_be_hidden()
+        expect(young.get_by_text("Under 6 months")).to_be_visible()
+        expect(young.get_by_text("30.0 to 48.0 %")).to_be_visible()
+    no_sideways_scroll(page, view)
+    assert page.console_errors == []
+
+
 def test_the_filters_narrow_the_list(page: Page, demo, view: View):
     sign_in(page, "demo_technologist", demo.password)
     open_intervals(page, view)
