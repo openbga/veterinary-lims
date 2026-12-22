@@ -28,9 +28,9 @@
 {% endpanel %}
 {% history_panel events=history empty_title="No calls recorded" empty_body="The log keeps the results given by telephone or in person, including earlier revisions and corrections." %}
   {% for item in history %}{% with call=item.call %}
-    {% if call.withdrawn %}{% history_item title="Call withdrawn" at=call.recorded_at actor=call.recorded_by by="Withdrawn by" reason=call.reason extra="results/_call_details.html" %}
-    {% elif call.replaces_id %}{% history_item title="Call corrected" at=call.recorded_at actor=call.recorded_by by="Corrected by" reason=call.reason extra="results/_call_details.html" %}
-    {% else %}{% history_item title="Call recorded" at=call.recorded_at actor=call.recorded_by by="Recorded by" extra="results/_call_details.html" %}{% endif %}
+    {% if call.withdrawn %}{% history_item action="resultcall.withdrawn" title="Call withdrawn" at=call.recorded_at actor=call.recorded_by by="Withdrawn by" reason=call.reason extra="results/_call_details.html" %}
+    {% elif call.replaces_id %}{% history_item action="resultcall.corrected" title="Call corrected" at=call.recorded_at actor=call.recorded_by by="Corrected by" reason=call.reason extra="results/_call_details.html" %}
+    {% else %}{% history_item action="resultcall.recorded" title="Call recorded" at=call.recorded_at actor=call.recorded_by by="Recorded by" extra="results/_call_details.html" %}{% endif %}
   {% endwith %}{% endfor %}
 {% endhistory_panel %}
 {% endblock %}

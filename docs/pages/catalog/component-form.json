@@ -187,7 +187,7 @@
         },
         {
           "label": "History",
-          "description": "When editing, a History panel under the form lists the component's recorded changes with the reason, oldest first. The test's page lists them together with the test's own."
+          "description": "When editing, a History panel under the form lists the component's recorded changes with the reason, newest first unless you chose Oldest first. The test's page lists them together with the test's own."
         },
         {
           "label": "Access",

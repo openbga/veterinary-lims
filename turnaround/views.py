@@ -132,6 +132,7 @@ def _history():
                 changes.append((label, _shown(name, old), _shown(name, new)))
         yield {
             "title": title,
+            "action": event.action,
             "at": event.occurred_at,
             "actor": event.actor,
             "reason": event.reason,

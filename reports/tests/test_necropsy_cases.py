@@ -754,3 +754,20 @@ def test_regular_first_entry_wins_against_a_stale_case_opening(body_order, tech,
     assert isinstance(refused, ValidationError)
     assert body_order.results.get().value_text == "Ordinary text"
     assert not NecropsyCase.objects.exists()
+
+
+def test_a_corrected_disposition_is_filed_under_corrections_in_the_case_history(client, case, tech):
+    """Both revisions record casedisposition.recorded; the correction (number 2, with a reason)
+    is filed under Corrections, the first under Decisions (core.history.kind_of)."""
+    import re
+
+    disposition(tech, case)
+    disposition(tech, case, disposition="Cremation", reason="Owner asked for cremation")
+    client.force_login(tech)
+    html = client.get(url(case)).content.decode()
+    entries = re.findall(r"<li class=\"vr-history-item\"[^>]*>.*?</li>", html, re.S)
+    corrected = [entry for entry in entries if "Disposition corrected" in entry]
+    first = [entry for entry in entries if "Disposition recorded" in entry]
+    assert len(corrected) == 1 and 'data-vr-history-kind="corrections"' in corrected[0]
+    assert len(first) == 1 and 'data-vr-history-kind="decisions"' in first[0]
+    assert html.index("Disposition corrected") < html.index("Disposition recorded")

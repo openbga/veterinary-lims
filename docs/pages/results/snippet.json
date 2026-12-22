@@ -30,7 +30,7 @@
       {"label": "Retire snippet", "description": "Stop offering this snippet for insertion. This requires a reason and preserves your history."}
     ]},
     {"title": "History", "paragraphs": [
-      "The first entry shows the original text. Changes show the earlier and replacement wording. Each entry names the account and time and gives the reason for a change or retirement. The oldest entry comes first."
+      "The first entry shows the original text. Changes show the earlier and replacement wording. Each entry names the account and time and gives the reason for a change or retirement. The newest entry comes first unless you chose Oldest first."
     ]}
   ],
   "sources": ["results/urls.py", "results/narrative_views.py", "results/narrative_snippets.py", "results/narrative_models.py", "results/templates/results/snippet_detail.html"]

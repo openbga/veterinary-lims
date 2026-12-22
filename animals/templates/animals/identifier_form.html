@@ -5,7 +5,8 @@ Add an identifier to an animal, or deactivate or reactivate one: core/record_for
 animals of the same organization that hold it (holders) and, when editing, the identifier's
 history. Context: as core/record_form.html (form is animals.forms.IdentifierForm or
 IdentifierStatusForm), animal, animal_inactive (adding only), identifier and history (AuditEvent,
-newest first; shown oldest first; editing only). An identifier has no page of its own: saving
+newest first; shown newest first unless the
+person chose Oldest first; editing only). An identifier has no page of its own: saving
 returns to the animal's Identifiers panel.
 {% endcomment %}
 {% block content %}

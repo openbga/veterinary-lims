@@ -47,7 +47,7 @@
     </dl>
     <p class="vr-muted">Files stay here for administrators. A local receipt records when they became available.</p>
   {% endpanel %}
-  {% include "exports/_history.html" with history=history only %}
+  {% include "exports/_history.html" with history=history request=request csrf_token=csrf_token only %}
 {% endrecord_layout %}
 {% endblock %}
 {% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

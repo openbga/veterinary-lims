@@ -22,11 +22,11 @@
   {% history_panel events=history %}
     {% for row in history %}
       {% if row.number == 1 %}
-        {% history_item title="Snippet created" at=row.recorded_at actor=request.user detail=row.detail reason=None changes=None by=None extra=None %}
+        {% history_item action="narrativesnippet.created" title="Snippet created" at=row.recorded_at actor=request.user detail=row.detail reason=None changes=None by=None extra=None %}
       {% elif row.retired %}
-        {% history_item title="Snippet retired" at=row.recorded_at actor=request.user reason=row.reason detail=None changes=None by=None extra=None %}
+        {% history_item action="narrativesnippet.retired" title="Snippet retired" at=row.recorded_at actor=request.user reason=row.reason detail=None changes=None by=None extra=None %}
       {% else %}
-        {% history_item title="Snippet changed" at=row.recorded_at actor=request.user reason=row.reason changes=row.changes detail=None by=None extra=None %}
+        {% history_item action="narrativesnippet.changed" title="Snippet changed" at=row.recorded_at actor=request.user reason=row.reason changes=row.changes detail=None by=None extra=None %}
       {% endif %}
     {% endfor %}
   {% endhistory_panel %}

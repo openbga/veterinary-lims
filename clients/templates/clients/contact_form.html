@@ -2,7 +2,8 @@
 {% load ui %}
 {% comment %}
 Add or edit a client contact. Context: client, form, contact (edit only), history (AuditEvent,
-newest first; shown oldest first). A contact has no page of its own, so saving returns to the
+newest first; shown newest first unless the
+person chose Oldest first). A contact has no page of its own, so saving returns to the
 organization.
 {% endcomment %}
 {% block breadcrumbs %}{% url 'clients:client-list' as list_url %}{% url 'clients:client-detail' client.pk as client_url %}{% breadcrumbs section="Client organizations" section_url=list_url record=client.name record_url=client_url %}{% endblock %}

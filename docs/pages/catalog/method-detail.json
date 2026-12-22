@@ -269,7 +269,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Every recorded change to the method and its evidence, oldest first, with the person, the time and the reason. Titles read Method recorded, Method changed, Method corrected, Method approved (with the test revision it wrote), Method retired, Evidence recorded and Evidence withdrawn, the last two followed by the evidence's title. A change or correction lists Name, Procedure document or Principle and scope with the value before and after. With no entry the panel says No recorded changes."
+          "description": "Every recorded change to the method and its evidence, newest first unless you chose Oldest first, with the person, the time and the reason. Titles read Method recorded, Method changed, Method corrected, Method approved (with the test revision it wrote), Method retired, Evidence recorded and Evidence withdrawn, the last two followed by the evidence's title. A change or correction lists Name, Procedure document or Principle and scope with the value before and after. With no entry the panel says No recorded changes."
         }
       ]
     },

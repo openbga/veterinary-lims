@@ -27,6 +27,12 @@ from core.numbering import Counter
 from .group_models import GROUP_CONSTRAINTS, GroupSubjectFields
 from .numbering import NUMBER_PATTERN, PREFIX_PATTERN
 
+# The field of an accession (Accession) and of a specimen (Specimen, its own date where it has
+# one) that a numeric result's reference interval is chosen by (results.intervals.Inputs): the
+# collection date, the day the age is worked out on and the interval is valid for. A correction
+# to it says so in the record's history (core.history).
+COLLECTION_BASIS_FIELDS = frozenset({"collected_on"})
+
 # Said beside every free-text field whose wording the change history keeps as written.
 PERSON_NOTE = (
     "Do not repeat a person's name or contact details here; it is kept in the record's history."

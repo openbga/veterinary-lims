@@ -116,7 +116,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Breakpoint added and Breakpoint ended, oldest first, with the person, the time and the reason. A breakpoint with no recorded change says No recorded changes."
+          "description": "Breakpoint added and Breakpoint ended, newest first unless you chose Oldest first, with the person, the time and the reason. A breakpoint with no recorded change says No recorded changes."
         }
       ]
     },

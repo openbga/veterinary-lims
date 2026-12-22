@@ -405,7 +405,7 @@ def document(*, actor, match_id, expected_entry, action, reason="", **details):
         record_event(
             actor=current,
             obj=entry,
-            action=f"notification.{entry.get_action_display().lower()}",
+            action=entry.audit_action,
             after={"match": match.pk, "previous": entry.previous_id},
         )
         return entry

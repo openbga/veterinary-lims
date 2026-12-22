@@ -9,6 +9,7 @@ from django.views.decorators.cache import never_cache
 from accounts import compromised, enrolment, session_views, single_sign_on_views
 from core import (
     announcement_views,
+    history_views,
     lab_profile_views,
     language_views,
     lookups,
@@ -144,6 +145,7 @@ urlpatterns = [
     path("ready/", views.ready, name="ready"),
     path("lookups/<slug:name>/", lookups.lookup, name="lookup"),
     path("preferences/", preferences.preference, name="preference"),
+    path("preferences/history-order/", history_views.history_order, name="history-order"),
     # allauth's pages that change the person's sign-in factors, at its paths and names, with the
     # audit event and the email notice in the change's transaction (accounts.mfa_views).
     path("accounts/2fa/", include("accounts.mfa_urls")),

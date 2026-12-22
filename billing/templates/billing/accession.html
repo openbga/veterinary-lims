@@ -44,7 +44,7 @@
     {% endlist_results %}
   {% endpanel %}
   {% history_panel events=history empty_title="No billing history" empty_body="New charges and decisions will appear here." %}
-    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason detail=entry.detail %}{% endfor %}
+    {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason detail=entry.detail %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

@@ -201,6 +201,7 @@ class HistoryEntry(NamedTuple):
     reason: str
     detail: str
     sort: tuple
+    action: str = ""  # the audit action the entry records (core.history.ACTION_KINDS)
 
 
 ORDER_TITLES = {
@@ -248,6 +249,7 @@ def order_history(order):
                 reason=revision.reason,
                 detail="",
                 sort=(revision.changed_at, 1, revision.result_id, revision.number),
+                action="result.entered" if revision.number == 1 else "result.changed",
             )
         )
     files = (
@@ -277,6 +279,11 @@ def order_history(order):
                 row.reason,
                 detail,
                 (row.changed_at, 1, row.file_id, row.number),
+                "orderedtest.file_withdrawn"
+                if row.withdrawn
+                else "orderedtest.file_added"
+                if row.number == 1
+                else "orderedtest.image_changed",
             )
         )
     comment = OrderComment.objects.filter(order_id=order.pk).values_list("pk", flat=True).first()
@@ -330,6 +337,7 @@ def order_history(order):
                 reason=reason,
                 detail=detail,
                 sort=(event.occurred_at, 2, 0, 0),
+                action=event.action,
             )
         )
     entries.sort(key=lambda entry: entry.sort)

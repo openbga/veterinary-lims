@@ -38,7 +38,7 @@
   {% endfill %}
   {% history_panel events=history %}
   {% for version in history %}
-    {% if version.is_active %}{% history_item title="Condition published" at=version.published_at actor=version.published_by reason=version.reason extra="conditions/_revision.html" %}{% else %}{% history_item title="Condition retired" at=version.published_at actor=version.published_by reason=version.reason extra="conditions/_revision.html" %}{% endif %}
+    {% if version.is_active %}{% history_item action="condition.published" title="Condition published" at=version.published_at actor=version.published_by reason=version.reason extra="conditions/_revision.html" %}{% else %}{% history_item action="condition.retired" title="Condition retired" at=version.published_at actor=version.published_by reason=version.reason extra="conditions/_revision.html" %}{% endif %}
   {% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

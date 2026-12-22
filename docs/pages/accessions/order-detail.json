@@ -213,7 +213,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change, oldest first, with the person, the time and the reason. Test ordered gives the test's name and code, the revision, the specimen and the priority, and for an order outside the rule the reason given. Order cancelled gives the cancellation reason. With nothing recorded it says No recorded changes. For an add-on, the original entry includes the request and the check."
+          "description": "Each recorded change, newest first unless you chose Oldest first, with the person, the time and the reason. Test ordered gives the test's name and code, the revision, the specimen and the priority, and for an order outside the rule the reason given. Order cancelled gives the cancellation reason. With nothing recorded it says No recorded changes. For an add-on, the original entry includes the request and the check."
         }
       ]
     },

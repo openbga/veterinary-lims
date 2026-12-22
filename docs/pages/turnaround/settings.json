@@ -51,7 +51,7 @@
         },
         {
           "label": "History",
-          "description": "Lists changes in time order, including the old and new values, who made the change, when it was saved and the reason when one was given."
+          "description": "Lists changes newest first unless you chose Oldest first, including the old and new values, who made the change, when it was saved and the reason when one was given."
         }
       ]
     }

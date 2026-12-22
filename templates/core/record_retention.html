@@ -21,6 +21,6 @@ occurred_at, reason), can_manage_policy (edit happens in Django admin).
 {% endpanel %}
 
 {% history_panel events=policy_events|dictsort:"occurred_at" heading_id="retention-history-heading" class="mt-3 vr-narrow" empty_title="No changes recorded" empty_body="Changes to the retention statement are listed here with their reasons." %}
-      {% for event in policy_events|dictsort:"occurred_at" %}{% history_item title="Statement changed" at=event.occurred_at actor=event.actor by="Recorded by" reason=event.reason %}{% endfor %}
+      {% for event in policy_events|dictsort:"occurred_at" %}{% history_item action=event.action title="Statement changed" at=event.occurred_at actor=event.actor by="Recorded by" reason=event.reason %}{% endfor %}
 {% endhistory_panel %}
 {% endblock %}

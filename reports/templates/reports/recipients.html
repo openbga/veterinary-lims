@@ -73,7 +73,7 @@ Context from reports.delivery_views.recipient_list: accession, recipients, copie
     {% endlist_results %}
   {% endpanel %}
   {% history_panel events=history empty_title="No recipient changes yet" empty_body="Additions, replacements and revocations appear here." %}
-    {% for event in history %}{% history_item title=event.title at=event.at actor=event.actor reason=event.reason detail=event.detail %}{% endfor %}
+    {% for event in history %}{% history_item action=event.action title=event.title at=event.at actor=event.actor reason=event.reason detail=event.detail %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

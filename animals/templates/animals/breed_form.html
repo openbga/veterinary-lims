@@ -4,7 +4,8 @@
 Add a breed to a species, or edit one: core/record_form.html plus the breed's history when
 editing. Context: as core/record_form.html (form is animals.forms.BreedForm or BreedEditForm),
 species, species_retired (a retired species' breed can be corrected but not reactivated), history
-(AuditEvent of the breed, newest first; shown oldest first; empty when adding). A breed has no
+(AuditEvent of the breed, newest first; shown newest first unless the
+person chose Oldest first; empty when adding). A breed has no
 page of its own: saving returns to the species' Breeds panel.
 {% endcomment %}
 {% block content %}

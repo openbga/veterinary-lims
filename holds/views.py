@@ -82,6 +82,7 @@ def detail(request, pk):
         history = [
             {
                 "title": "Hold placed",
+                "action": "hold.placed",
                 "actor": hold.placed_by,
                 "at": hold.placed_at,
                 "reason": hold.reason,
@@ -92,6 +93,7 @@ def detail(request, pk):
             history.append(
                 {
                     "title": "Hold lifted",
+                    "action": "hold.lifted",
                     "actor": lift.lifted_by,
                     "at": lift.lifted_at,
                     "reason": lift.reason,

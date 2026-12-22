@@ -20,6 +20,6 @@
 {% endlist_results %}
 {% endpanel %}
 {% history_panel events=history %}
-  {% for event in history %}{% history_item title=event.title at=event.at actor=event.actor reason=event.reason changes=event.changes %}{% endfor %}
+  {% for event in history %}{% history_item action=event.action title=event.title at=event.at actor=event.actor reason=event.reason changes=event.changes %}{% endfor %}
 {% endhistory_panel %}
 {% endblock %}

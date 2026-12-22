@@ -87,7 +87,7 @@
   {% endpanel %}
   {% history_panel events=history %}
     {% for entry in history %}
-      {% history_item title=entry.title actor=entry.recorded_by by="Recorded by" reason=entry.reason detail=entry.detail extra="retention/_history_times.html" %}
+      {% history_item action=entry.audit_action title=entry.title actor=entry.recorded_by by="Recorded by" reason=entry.reason detail=entry.detail extra="retention/_history_times.html" %}
     {% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

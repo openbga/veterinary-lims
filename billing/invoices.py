@@ -230,7 +230,7 @@ def _save(document, lines, actor, latest):
     record_event(
         actor=actor,
         obj=document,
-        action="billing.credit_issued" if document.is_credit else "billing.invoice_issued",
+        action=document.audit_action,
         after={
             "code": document.code,
             "original": document.original_id,

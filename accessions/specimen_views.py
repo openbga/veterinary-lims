@@ -19,13 +19,14 @@ from django.utils.dateparse import parse_date
 from accounts.roles import require_staff
 from catalog.models import SpecimenType
 from core.concurrency import one_reading, reading_account
+from core.history import changes_basis
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 from external_ids.views import identifier_panel
 
-from .models import Accession
+from .models import COLLECTION_BASIS_FIELDS, Accession
 from .order_views import specimen_order_panel
 from .pool_rules import RELEASED, pools_open
 from .pool_selectors import membership_open, revision_history
@@ -256,11 +257,15 @@ def _specimen_history(specimen, parent):
         entries.append(
             {
                 "title": TITLES.get(event.action, event.action),
+                "action": event.action,
                 "at": event.occurred_at,
                 "actor": event.actor,
                 "reason": event.reason,
                 "changes": changes,
                 "detail": detail,
+                "interval_basis": event.action
+                in ("specimen.corrected", "specimen.derived_corrected")
+                and changes_basis(before, after, COLLECTION_BASIS_FIELDS),
             }
         )
     return entries
@@ -662,6 +667,7 @@ def _reason_history(row):
         entries.append(
             {
                 "title": f"Rejection reason {verb}",
+                "action": event.action,
                 "at": event.occurred_at,
                 "actor": event.actor,
                 "reason": event.reason,

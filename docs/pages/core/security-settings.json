@@ -133,7 +133,7 @@
         },
         {
           "label": "History",
-          "description": "The 20 most recent changes to the security and privacy contacts, the session limits and the second sign-in factor rule, newest first, each with what changed (and what it was before), the person, the time and the reason. Changes to the laboratory director are not listed here; they are on the laboratory profile. No changes recorded is the empty state."
+          "description": "The 20 most recent changes to the security and privacy contacts, the session limits and the second sign-in factor rule, newest first unless you chose Oldest first, the latest five until you select Show all, each with what changed (and what it was before), the person, the time and the reason. Changes to the laboratory director are not listed here; they are on the laboratory profile. No changes recorded is the empty state."
         }
       ]
     }

@@ -39,7 +39,7 @@
   {% endpanel %}
   {% history_panel title="Signed history" events=history empty_title="No signed entries yet" empty_body="Transfers and corrections will appear here in signing order." %}
     {% for chain, entry in history %}
-      {% history_item title=chain.specimen.display_code extra="custody/_entry.html" %}
+      {% history_item action=entry.audit_action title=chain.specimen.display_code extra="custody/_entry.html" %}
     {% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

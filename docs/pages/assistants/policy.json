@@ -202,7 +202,7 @@
       "items": [
         {
           "label": "History",
-          "description": "The 20 most recent changes, newest first: Assistant access changed, Assistant registered or Assistant registration changed (with the assistant's name), each with the administrator, the time and the reason. The before and after values are kept with each change. No changes recorded is the empty state."
+          "description": "The 20 most recent changes, newest first unless you chose Oldest first, the latest five until you select Show all: Assistant access changed, Assistant registered or Assistant registration changed (with the assistant's name), each with the administrator, the time and the reason. The before and after values are kept with each change. No changes recorded is the empty state."
         }
       ]
     }

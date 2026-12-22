@@ -175,6 +175,12 @@ class Notification(models.Model):
     recorded_by = _actor()
     recorded_at = models.DateTimeField(default=timezone.now)
 
+    @property
+    def audit_action(self):
+        """The audit action that records this entry: notification.recorded, .corrected or
+        .withdrawn (core.history.ACTION_KINDS)."""
+        return f"notification.{self.get_action_display().lower()}"
+
     class Meta:
         constraints = [
             models.UniqueConstraint(

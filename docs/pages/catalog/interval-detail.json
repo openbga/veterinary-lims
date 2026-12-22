@@ -155,7 +155,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change to the interval, oldest first, with the person, the time and the reason. Titles read Interval added, End given, End moved or Interval changed (the source, or the source and the end together). Changes list Source and Ends on with their values before and after, No end where no end was given. Adding an interval asks for no reason, so that entry may show none. With no entry the panel says No recorded changes."
+          "description": "Each recorded change to the interval, newest first unless you chose Oldest first, with the person, the time and the reason. Titles read Interval added, End given, End moved or Interval changed (the source, or the source and the end together). Changes list Source and Ends on with their values before and after, No end where no end was given. Adding an interval asks for no reason, so that entry may show none. With no entry the panel says No recorded changes."
         }
       ]
     },

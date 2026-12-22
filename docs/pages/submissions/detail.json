@@ -61,7 +61,7 @@
         },
         {
           "label": "History",
-          "description": "The original submission and any receipt in time order. The receipt also shows who received it, any differences and the reason."
+          "description": "The original submission and any receipt, newest first unless you chose Oldest first. The receipt also shows who received it, any differences and the reason."
         }
       ]
     },

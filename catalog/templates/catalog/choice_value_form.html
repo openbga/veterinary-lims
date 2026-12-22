@@ -4,7 +4,8 @@
 Add a value to a choice list, or edit one: core/record_form.html plus the value's history when
 editing. Context: as core/record_form.html (form is catalog.lab_test_forms.ChoiceValueForm or
 ChoiceValueEditForm), choice_list, list_retired (a retired list's values can be corrected but not
-added or reactivated), history (AuditEvent of the value, newest first; shown oldest first; empty
+added or reactivated), history (AuditEvent of the value, newest first; shown newest first unless the
+person chose Oldest first; empty
 when adding). A value has no page of its own: saving returns to the list's page.
 {% endcomment %}
 {% block content %}

@@ -107,7 +107,7 @@
         },
         {
           "label": "History",
-          "description": "When editing, a History panel under the form lists the species' recorded changes, oldest first."
+          "description": "When editing, a History panel under the form lists the species' recorded changes, newest first unless you chose Oldest first."
         },
         {
           "label": "Access",

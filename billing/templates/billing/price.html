@@ -31,7 +31,7 @@
     {% endlist_results %}
   {% endpanel %}
   {% history_panel events=history %}
-    {% history_item title="Published" at=row.recorded_at actor=row.recorded_by reason=row.reason %}
+    {% history_item action="billing.published" title="Published" at=row.recorded_at actor=row.recorded_by reason=row.reason %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}
