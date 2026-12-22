@@ -445,7 +445,7 @@ def test_a_tests_page_shows_which_species_have_intervals(page: Page, demo, view:
     alp = panel.locator("tbody tr").filter(has_text="Alkaline phosphatase")
     expect(alp).to_contain_text(re.compile(r"2 intervals, by age\s*Not every animal"))
     potassium.get_by_role("link", name="3.6 to 5.6 mmol/L").click()
-    expect(page.get_by_role("region", name="Interval")).to_contain_text("Potassium")
+    expect(page.get_by_role("region", name="Interval", exact=True)).to_contain_text("Potassium")
 
     # A test for every species with no interval in use says so in one sentence.
     page.goto(f"/tests/{Test.objects.get(code='BILE-ACIDS').pk}/")
