@@ -1290,6 +1290,28 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
+
+  On an amended report version's page, **What changed** is a table that gives each changed detail
+  or result line with what the corrected version printed and what this version prints, and marks
+  a species, sex or age change that alters the reference interval basis.
+
+- **Added:** Choose a new password and Set up a second sign-in factor in each person's language (2026-12-22, Accounts)
+
+  The two pages a sign-in can be held at are now in the language the person chose under **Language**,
+  for staff and client portal accounts: **Choose a new password**, after an administrator marked the
+  password as compromised, and **Set up a second sign-in factor**, where the laboratory requires one.
+  The rule a new password must meet, and why one is refused, follow the language wherever a signed-in
+  person chooses a password, **Change password** and the admin console included. In Hindi, Bengali and
+  Urdu this includes Django's own lines of the rule; some labels on **Change password** and in the
+  admin console are still in English there. The heading of **Two-factor authentication** now
+  uses the same words as the account menu in every language. The names of roles stay in English, as in
+  the account menu, and accounts that have not chosen a language see the same English as before.
+
+- **Changed:** Interval pages name animals and list other intervals (2026-12-22, Reference intervals)
+
+  Each interval's title names its animals, such as Hematocrit · Dog · Under 6 months; its facts are grouped and its species' other intervals listed.
+
 - **Changed:** Record histories list the newest entry first and say what each correction changed (2026-12-22)
 
   Every **History** panel now starts with the newest entry, or the oldest if you choose **Oldest
@@ -1312,6 +1334,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   **Reference intervals** gives each interval one line, with a **For** column such as "Dog · Under 1
   year"; an old link sorted by species, sex, age or breed opens sorted by component.
+
+- **Added:** See which species each test has reference intervals for (2026-12-22, Tests)
+
+  A test's page has a **Reference intervals by species** panel: for each numeric line, each species
+  shows its interval in use, how many bands split it and what they differ by, **Not every animal**
+  when no interval in use is for every animal of the species, **Ends on** when one ends within 30
+  days, or **None**. Each cell opens its interval, or the Reference intervals list filtered to that
+  component and species: a **Component** chip on the list, kept when other filters are applied.
+
+- **Changed:** Send-outs and Report deliveries name the practice and the animal (2026-12-22, Send-outs)
+
+  Each Send-outs row now shows, under the accession number, the submitting practice or farm, the owner
+  when the accession names a different one, and the specimen's animal with its species, breed, sex and
+  age at collection, or its group or pool. Report deliveries shows the same under the report number as
+  the version was released, with its first animal and how many more. Search on both lists also finds a
+  row by the submitter's name or an animal's name or number. So that Send-outs still fits a 1280-pixel
+  screen, its Referral recorded column is hidden by default below 1366 pixels; Columns shows it again.
 
 - **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
 

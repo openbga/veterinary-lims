@@ -1,4 +1,5 @@
-"""The staff pages share one filtered reading with the dashboard."""
+"""The staff pages share one filtered reading with the dashboard. Each send-out names its
+submitter, owner and the specimen's own subject, and search finds it by them."""
 
 from datetime import timedelta
 from unittest.mock import patch
@@ -9,12 +10,15 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
 from accessions.days import day_start, laboratory_today
+from accessions.models import Accession
 from accessions.order_models import OrderedTest
-from accessions.tests.order_fixtures import cancel
+from accessions.tests.order_fixtures import cancel, place
+from accessions.tests.pool_fixtures import sources  # noqa: F401
 from attachments.models import Attachment
 from core.models import AuditEvent
 from referrals.models import Laboratory, Referral
 from referrals.selectors import SEND_OUTS
+from reports.tests.subject_examples import GROUP_NAME, POOL, group_specimen, pooled_order
 from results.selectors import entry_progress
 from results.tests.conftest import complete, enter, review
 
@@ -288,6 +292,92 @@ def test_entry_worklist_respects_source_and_recheck(cs, tech, second, shipped):
     assert not offered().is_ready
     enter(tech, second, VALUE, reason="Rechecked")
     assert offered().is_ready
+
+
+def first_cell(response):
+    """The first row's row header (the Accession column) as rendered."""
+    assert response.status_code == 200
+    body = response.content.decode().split("<tbody>", 1)[1]
+    return body.split('<th scope="row">', 1)[1].split("</th>", 1)[0]
+
+
+def tags(html):
+    """The texts of the signalment tags in `html`."""
+    found = html.split('<ul class="vr-signalment"', 1)[1].split("</ul>", 1)[0]
+    return [part.split("</li>", 1)[0].rsplit(">", 1)[-1] for part in found.split("<li")[1:]]
+
+
+def test_each_send_out_names_the_submitter_the_owner_and_the_specimens_subject(
+    client, cs, second, assigned, subject, farm
+):
+    client.force_login(cs)
+    cell = first_cell(client.get(url("list")))
+    accession = second.accession
+    assert accession.number in cell
+    # One line: the submitter (and owner) and the subject; then its signalment tags.
+    assert (
+        f'<div class="small"><span class="vr-muted">{accession.submitter.name} · </span>Rex '
+        '<span class="vr-id vr-muted">AN-000901</span></div>'
+    ) in cell
+    assert tags(cell) == ["Dog", "Beagle", subject.get_sex_display(), subject.age_text]
+    # The owner shows only when the accession names one, and it is never the submitter.
+    Accession.objects.filter(pk=accession.pk).update(owner=farm)
+    cell = first_cell(client.get(url("list")))
+    assert f"{accession.submitter.name} · Owner {farm.name} · </span>Rex" in cell
+    Accession.objects.filter(pk=accession.pk).update(owner=None, owner_name="Example Owner")
+    assert " · Owner Example Owner · </span>" in first_cell(client.get(url("list")))
+
+
+def test_search_finds_a_send_out_by_the_submitter_or_the_animal(
+    client, cs, second, assigned, rex, clinic
+):
+    client.force_login(cs)
+    for search in (clinic.name.upper(), "rex", rex.number.lower()):
+        found = client.get(url("list"), {"q": search}).context["page_obj"]
+        assert list(found) == [assigned], search
+    assert not client.get(url("list"), {"q": "Nobody here"}).context["page_obj"]
+
+
+def test_a_group_send_out_shows_the_groups_number_name_species_and_kind(
+    client, cs, tech, receive, add, farm, site, dog, titre, outside
+):
+    specimen = group_specimen(cs, receive, add, farm, site, dog)
+    row = assign(cs, place(tech, specimen, titre)[0], outside)
+    number = specimen.subject.number
+    client.force_login(cs)
+    cell = first_cell(client.get(url("list")))
+    assert f" · Owner {farm.name} · </span>{number} {GROUP_NAME}</div>" in cell
+    assert tags(cell) == ["Dog", "Pen"]
+    for search in ("meadow", number):
+        assert list(client.get(url("list"), {"q": search}).context["page_obj"]) == [row]
+
+
+def test_a_pooled_send_out_shows_the_pool_and_its_species(
+    client,
+    cs,
+    sup,
+    sources,  # noqa: F811
+    titre,
+    outside,
+):
+    row = assign(cs, pooled_order(cs, sup, sources, titre), outside)
+    client.force_login(cs)
+    cell = first_cell(client.get(url("list")))
+    assert f" · </span>Pool {POOL}</div>" in cell and tags(cell) == ["Dog"]
+    assert list(client.get(url("list"), {"q": POOL.lower()}).context["page_obj"]) == [row]
+
+
+def test_the_send_outs_list_reads_the_names_without_a_query_per_row(
+    client, cs, second, order, outside, django_assert_max_num_queries
+):
+    assign(cs, second, outside)
+    client.force_login(cs)
+    client.get(url("list"))  # warm the per-request reads (preferences, menu)
+    with django_assert_max_num_queries(80) as one:
+        assert len(client.get(url("list")).context["page_obj"]) == 1
+    assign(cs, order, outside)
+    with django_assert_max_num_queries(len(one.captured_queries)):
+        assert len(client.get(url("list")).context["page_obj"]) == 2
 
 
 def test_a_corrected_referral_is_filed_under_corrections_in_its_history(

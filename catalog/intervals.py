@@ -47,7 +47,7 @@ only reads intervals. The database's equal-match trigger takes the component fir
 """
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
@@ -421,17 +421,22 @@ def critical_label(low, high, unit_symbol):
     return f"Critical {' or '.join(parts)} {unit_symbol}".rstrip()
 
 
-def subject_label(interval):
-    """Who the interval is for: "Dog · Female, intact or spayed · 6 months to under 1 year ·
-    Beagle"; the parts it does not set are left out."""
-    parts = [str(interval.species)]
+def subject_parts(interval):
+    """What the interval narrows its species to: its sex, age range and breed, the ones it sets."""
+    parts = []
     if interval.sex:
         parts.append(sex_label(interval))
     if has_age_range(interval):
         parts.append(age_range_label(interval))
     if interval.breed_id:
         parts.append(interval.breed.name)
-    return " · ".join(parts)
+    return parts
+
+
+def subject_label(interval):
+    """Who the interval is for: "Dog · Female, intact or spayed · 6 months to under 1 year ·
+    Beagle"; the parts it does not set are left out."""
+    return " · ".join([str(interval.species), *subject_parts(interval)])
 
 
 def status(interval, day=None):
@@ -444,6 +449,125 @@ def status(interval, day=None):
     if interval.valid_to is not None and interval.valid_to <= day:
         return "ended", "Ended"
     return "in_use", "In use"
+
+
+# Coverage: which components have an interval in use for which species
+
+# An interval whose end falls within this many days of the day asked about is changing soon.
+ENDS_SOON_DAYS = 30
+# The parts of a subject an interval may narrow its species to, in the order their words are
+# given: each with the value that tells bands apart (None when the interval does not set it) and
+# its words.
+PARTS = (
+    ("sex", lambda interval: interval.sex or None, sex_label),
+    (
+        "age",
+        lambda interval: (
+            (interval.age_from_days, interval.age_under_days) if has_age_range(interval) else None
+        ),
+        age_range_label,
+    ),
+    ("breed", lambda interval: interval.breed_id, lambda interval: interval.breed.name),
+)
+
+
+def _joined(words):
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
+
+
+@dataclass(frozen=True)
+class Cover:
+    """The intervals of one component and species in use on `day`, the most general first. Only
+    a component and species with at least one has a Cover (coverage())."""
+
+    day: date
+    intervals: tuple
+
+    @property
+    def interval(self):
+        """The one interval in use, or None when bands split the subject."""
+        return self.intervals[0] if len(self.intervals) == 1 else None
+
+    def _values(self, value):
+        return {value(interval) for interval in self.intervals}
+
+    @property
+    def split(self):
+        """What the bands differ by, in words: "by age", "by sex and age"; a part is named only
+        when its values differ across the bands (the age range's lower and upper age together).
+        "" for one interval, or for bands alike in every part."""
+        words = [word for word, value, _label in PARTS if len(self._values(value)) > 1]
+        return f"by {_joined(words)}" if words else ""
+
+    @property
+    def for_every_animal(self):
+        """Whether one of the intervals applies to every animal of the species: it sets no sex,
+        age range or breed. Otherwise an animal outside the bands, or whose sex, age or breed is
+        unknown, has none."""
+        return any(
+            all(value(interval) is None for _word, value, _label in PARTS)
+            for interval in self.intervals
+        )
+
+    @property
+    def shared(self):
+        """What every interval narrows the species to alike, in words, in PARTS order: ["Beagle"]
+        for bands of Beagles that differ by age; a single interval's own parts (subject_parts)."""
+        first = self.intervals[0]
+        return [
+            label(first)
+            for _word, value, label in PARTS
+            if self._values(value) == {value(first)} and value(first) is not None
+        ]
+
+    @property
+    def ends_on(self):
+        """The first end within ENDS_SOON_DAYS of the day among the intervals, or None."""
+        soon = self.day + timedelta(days=ENDS_SOON_DAYS)
+        return min(
+            (i.valid_to for i in self.intervals if i.valid_to is not None and i.valid_to <= soon),
+            default=None,
+        )
+
+    @property
+    def is_demo(self):
+        return any(interval.is_demo for interval in self.intervals)
+
+
+def _in_use(day, **scope):
+    """One query: the intervals in use on `day` of active numeric components, narrowed by
+    `scope`, each with its component, species, breed and unit."""
+    if not isinstance(day, date) or isinstance(day, datetime):  # a datetime is not a day
+        raise TypeError("Give the day as a date.")
+    return (
+        ReferenceInterval.objects.filter(
+            valid_from__lte=day,
+            component__is_active=True,
+            component__kind=ResultKind.NUMERIC,
+            **scope,
+        )
+        .exclude(valid_to__lte=day)
+        .select_related("component", "species", "breed", "unit")
+        .order_by("pk")
+    )
+
+
+def _covers(found, day):
+    grouped = {}
+    for interval in found:
+        grouped.setdefault((interval.component_id, interval.species_id), []).append(interval)
+    return {
+        key: Cover(day, tuple(sorted(bands, key=lambda i: (specificity(i), i.valid_from, i.pk))))
+        for key, bands in grouped.items()
+    }
+
+
+def coverage(test, day):
+    """Which of `test`'s active numeric components have an interval in use on `day`, for which
+    species: {(component id, species id): Cover}, read in one query. A pair with none is absent.
+    It reads the intervals as they stand: whether the test is offered for a species is the
+    caller's to say."""
+    return _covers(_in_use(day, component__test_id=_id(test)), day)
 
 
 def describe(interval):

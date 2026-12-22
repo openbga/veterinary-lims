@@ -53,11 +53,13 @@ def test_supervisor_opens_an_interval_from_the_list(page: Page, demo, view: View
     expect(rows.first).to_contain_text(DEMO)
     rows.first.get_by_role("link", name="Hematocrit").click()
 
-    expect(page.get_by_role("heading", level=1, name="Hematocrit · Dog")).to_be_visible()
+    title = "Hematocrit · Dog · German Shepherd Dog"
+    expect(page.get_by_role("heading", level=1, name=title)).to_be_visible()
+    expect(page).to_have_title(re.compile(f"^{title} · Reference intervals"))
     notice = page.get_by_text(re.compile("^Demonstration values: invented"))
     expect(notice).to_be_visible()
     expect(notice).to_contain_text("must not be used to interpret results")
-    facts = page.get_by_role("region", name="Interval")
+    facts = page.get_by_role("region", name="Interval", exact=True)
     expect(facts).to_contain_text("Hematocrit")
     expect(facts).to_contain_text("Complete blood count")
     expect(facts).to_contain_text("Dog")
@@ -67,11 +69,36 @@ def test_supervisor_opens_an_interval_from_the_list(page: Page, demo, view: View
     expect(facts).to_contain_text("59.0")
     expect(facts).to_contain_text("Demonstration values, invented")
     expect(facts).to_contain_text("No end given")
+    for group in ("Applies to", "Limits and unit", "Dates", "Where the limits come from"):
+        expect(facts.get_by_role("heading", level=3, name=group, exact=True)).to_be_visible()
     expect(page.get_by_role("link", name="Edit interval")).to_be_visible()
+
+    # The dog's other hematocrit bands sit beside it, this one marked in words.
+    bands = page.get_by_role("region", name="Hematocrit intervals for Dog")
+    rows = bands.locator("tbody tr")
+    expect(rows).to_have_count(3)
+    expect(rows.filter(has_text="This interval")).to_contain_text("German Shepherd Dog")
+    expect(bands).to_contain_text("the most specific applies")
+    expect(bands).to_contain_text(DEMO)
+    young = rows.filter(has_text="Under 6 months")
+    expect(young).to_contain_text("In use")
+    expect(young).to_contain_text("30.0 to 48.0 %")
     history = page.get_by_role("region", name=re.compile("History"))
     expect(history).to_contain_text("Interval added")
     expect(history).to_contain_text("Demonstration seed")
     no_sideways_scroll(page, view)
+
+    # Another band opens its own page, named for its animals.
+    young.get_by_role("link", name="Dog · Under 6 months").click()
+    expect(
+        page.get_by_role("heading", level=1, name="Hematocrit · Dog · Under 6 months")
+    ).to_be_visible()
+    crumbs = page.get_by_role("navigation", name=re.compile("Breadcrumb", re.I))
+    expect(crumbs).to_contain_text("Hematocrit · Dog · Under 6 months")
+    # Its breadcrumb still returns to the list as it was searched.
+    expect(crumbs.get_by_role("link", name="Reference intervals")).to_have_attribute(
+        "href", re.compile(r"q=German")
+    )
     assert page.console_errors == []
 
 
@@ -95,16 +122,22 @@ def test_supervisor_adds_an_interval_and_an_equal_one_is_refused(page: Page, dem
     expect(dialog.get_by_role("heading", name="New reference interval")).to_be_visible()
     fill_form("5.00")
     submit(page, "Add interval")
-    expect(page.get_by_role("heading", level=1, name="White blood cells · Dog")).to_be_visible()
+    expect(
+        page.get_by_role("heading", level=1, name="White blood cells · Dog · Spayed female")
+    ).to_be_visible()
     expect(page.get_by_text("Reference interval added.")).to_be_visible()
-    facts = page.get_by_role("region", name="Interval")
+    facts = page.get_by_role("region", name="Interval", exact=True)
     expect(facts).to_contain_text("Spayed female")
     expect(facts).to_contain_text("5.00")
     expect(facts).to_contain_text("15.00")
     expect(facts).to_contain_text("E2E synthetic source")
     expect(facts).to_contain_text("No end given")
-    # Typed by staff, not seeded: no demonstration notice.
-    expect(page.get_by_text(DEMO)).to_have_count(0)
+    # Typed by staff, not seeded: no demonstration notice. The seeded band beside it is marked.
+    expect(page.get_by_text(re.compile("^Demonstration values: invented"))).to_have_count(0)
+    expect(facts).not_to_contain_text(DEMO)
+    bands = page.get_by_role("region", name="White blood cells intervals for Dog")
+    expect(bands.locator("tbody tr").filter(has_text="This interval")).not_to_contain_text(DEMO)
+    expect(bands.locator("tbody tr").filter(has_text="5.50 to 16.50")).to_contain_text(DEMO)
     stored = ReferenceInterval.objects.get(source="E2E synthetic source")
     assert (stored.sex, str(stored.low), str(stored.high), stored.is_demo) == (
         "female_spayed",
@@ -152,6 +185,9 @@ def test_supervisor_gives_an_interval_an_end(page: Page, demo, view: View):
     expect(row).to_contain_text("Up to 110")
     row.get_by_role("link").first.click()
     expect(page.get_by_role("heading", level=1, name=re.compile(r"· Dog$"))).to_be_visible()
+    expect(
+        page.get_by_role("region", name="Alanine aminotransferase intervals for Dog")
+    ).to_be_visible()
 
     page.get_by_role("link", name="Edit interval").click()
     dialog = page.locator("#vr-form-dialog")
@@ -167,7 +203,7 @@ def test_supervisor_gives_an_interval_an_end(page: Page, demo, view: View):
     field(dialog, "Reason for change").fill("Synthetic: the analyser is replaced")
     submit(page, "Save changes")
     expect(page.get_by_text("Changes recorded with their reason.")).to_be_visible()
-    facts = page.get_by_role("region", name="Interval")
+    facts = page.get_by_role("region", name="Interval", exact=True)
     expect(facts).to_contain_text(end.isoformat())
     expect(facts).not_to_contain_text("No end given")
     stored = ReferenceInterval.objects.get(pk=interval.pk)
@@ -261,8 +297,12 @@ def test_preview_shows_which_interval_applies(page: Page, demo, view: View):
     expect(hematocrit).not_to_contain_text("30.0 to 48.0")
     # A link from the answer opens the interval's own page.
     hematocrit.get_by_role("link", name=re.compile("41.0 to 59.0")).click()
-    expect(page.get_by_role("heading", level=1, name="Hematocrit · Dog")).to_be_visible()
-    expect(page.get_by_role("region", name="Interval")).to_contain_text("German Shepherd Dog")
+    expect(
+        page.get_by_role("heading", level=1, name="Hematocrit · Dog · German Shepherd Dog")
+    ).to_be_visible()
+    expect(page.get_by_role("region", name="Interval", exact=True)).to_contain_text(
+        "German Shepherd Dog"
+    )
     assert page.console_errors == []
 
 
@@ -299,7 +339,7 @@ def test_a_role_that_only_reads_sees_no_controls_to_change(page: Page, demo, vie
     for label in CONTROLS:
         expect(page.get_by_role("link", name=label)).to_have_count(0)
     page.locator("table.vr-table tbody").get_by_role("link").first.click()
-    expect(page.get_by_role("region", name="Interval")).to_be_visible()
+    expect(page.get_by_role("region", name="Interval", exact=True)).to_be_visible()
     expect(page.get_by_role("region", name=re.compile("History"))).to_be_visible()
     for label in CONTROLS:
         expect(page.get_by_role("link", name=label)).to_have_count(0)
@@ -384,4 +424,75 @@ def test_the_filters_narrow_the_list(page: Page, demo, view: View):
     expect(page).to_have_url(re.compile(r"status=in_use"))
     expect(rows.first).to_be_visible()
     expect(rows.filter(has_text="Ended")).to_have_count(0)
+    assert page.console_errors == []
+
+
+def test_a_tests_page_shows_which_species_have_intervals(page: Page, demo, view: View):
+    from catalog.models import Test
+
+    sign_in(page, "demo_technologist", demo.password)
+    open_catalog(page, view, "Tests")
+    page.locator("table.vr-table tbody").get_by_role("link", name="Complete blood count").click()
+    expect(page.get_by_role("heading", level=1, name="Complete blood count")).to_be_visible()
+    panel = page.get_by_role("region", name=re.compile("^Reference intervals by species"))
+    expect(panel).to_be_visible()
+    expect(panel.get_by_role("status").filter(has_text=DEMO)).to_be_visible()
+    rows = panel.locator("tbody tr")
+    expect(rows.locator("th")).to_have_text(
+        [
+            "White blood cells",
+            "Red blood cells",
+            "Hemoglobin",
+            "Hematocrit",
+            "Mean cell volume",
+            "Platelets",
+        ]
+    )  # Band neutrophils, retired by the seed, is left out
+    expect(panel.locator("thead th")).to_have_count(3)  # Component, Cat, Dog
+    hematocrit = rows.filter(has_text="Hematocrit")
+    expect(hematocrit).to_contain_text("29.0 to 47.0 %")  # the cats' one interval
+    expect(hematocrit).to_contain_text("3 intervals, by age and breed")  # the dogs' bands
+    expect(panel.locator('[data-tone="danger"]')).to_have_count(0)  # red is kept for critical
+    no_sideways_scroll(page, view)
+
+    # The dogs' three bands open the list narrowed to them.
+    hematocrit.get_by_role("link", name="3 intervals, by age and breed").click()
+    expect(page).to_have_url(re.compile(r"/intervals/\?.*status=in_use"))
+    expect(page).to_have_url(re.compile(r"[?&]component=\d+"))  # the component, not a search
+    listed = page.locator("table.vr-table tbody tr")
+    expect(listed).to_have_count(3)
+    for text in listed.all_inner_texts():
+        assert "Hematocrit" in text and "Dog" in text, text
+    # Changing the status and applying keeps the component the cell chose.
+    scope = open_filter_sheet(page) if view.phone else page
+    pick(field(scope, "Status"), label="Any status")
+    scope.get_by_role("button", name="Apply").click()
+    expect(page).to_have_url(re.compile(r"[?&]component=\d+"))
+    expect(page).not_to_have_url(re.compile(r"status=in_use"))
+    if not view.phone:
+        expect(page.get_by_role("link", name="Remove filter Component: Hematocrit")).to_be_visible()
+    for text in listed.all_inner_texts():
+        assert "Hematocrit" in text and "Dog" in text, text
+
+    # A cat's potassium interval ends next month: the cell says when, in words.
+    page.goto(f"/tests/{Test.objects.get(code='CHEM').pk}/")
+    panel = page.get_by_role("region", name=re.compile("^Reference intervals by species"))
+    potassium = panel.locator("tbody tr").filter(has_text="Potassium")
+    expect(potassium).to_contain_text("3.6 to 5.6 mmol/L")
+    expect(potassium).to_contain_text("3.5 to 5.4 mmol/L")
+    expect(potassium).to_contain_text(
+        re.compile(r"3\.5 to 5\.4 mmol/L\s*Ends on \d{4}-\d{2}-\d{2}")
+    )
+    # The dogs' two age bands leave out a dog whose age is not recorded: amber, in words.
+    alp = panel.locator("tbody tr").filter(has_text="Alkaline phosphatase")
+    expect(alp).to_contain_text(re.compile(r"2 intervals, by age\s*Not every animal"))
+    potassium.get_by_role("link", name="3.6 to 5.6 mmol/L").click()
+    expect(page.get_by_role("region", name="Interval", exact=True)).to_contain_text("Potassium")
+
+    # A test for every species with no interval in use says so in one sentence.
+    page.goto(f"/tests/{Test.objects.get(code='BILE-ACIDS').pk}/")
+    panel = page.get_by_role("region", name=re.compile("^Reference intervals by species"))
+    expect(panel).to_contain_text("No reference intervals in use")
+    expect(panel.locator("table")).to_have_count(0)
+    no_sideways_scroll(page, view)
     assert page.console_errors == []
