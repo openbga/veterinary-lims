@@ -40,6 +40,31 @@ DAYS_PER_UNIT = {
 }
 
 
+# The identifier schemes a laboratory usually meets for each broad group of species, most usual
+# first: what the New animal form lists first once a species is chosen (animals.forms). Every other
+# scheme stays offered after them. Keys are animals.models.TaxonomicGroup values; a group not named
+# here has no usual scheme.
+USUAL_SCHEMES = {
+    "canine": ("microchip", "tattoo"),
+    "feline": ("microchip", "tattoo"),
+    "lagomorph": ("microchip", "tattoo"),
+    "mustelid": ("microchip", "tattoo"),
+    "rodent": ("microchip",),
+    "equine": ("microchip", "registration", "brand"),
+    "bovine": ("ain", "ear_tag", "nues_tag", "brand"),
+    "ovine": ("ain", "ear_tag", "nues_tag"),
+    "caprine": ("ain", "ear_tag", "nues_tag"),
+    "porcine": ("ear_tag", "tattoo"),
+    "cervid": ("ain", "ear_tag", "microchip"),
+    "camelid": ("ain", "ear_tag", "microchip"),
+}
+
+
+def usual_schemes(group):
+    """The identifier schemes usual for species of taxonomic group `group`, most usual first."""
+    return USUAL_SCHEMES.get(group or "", ())
+
+
 def sex_choices(species):
     """The sex values offered for an animal of `species`, in display order: all five when the
     species uses the neutered values, else male, female and unknown."""

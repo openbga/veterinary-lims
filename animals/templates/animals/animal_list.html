@@ -4,7 +4,8 @@
 The laboratory's animals. Context (core.lists.list_response): page_obj (Animal, with species,
 breed, client and active_identifiers), filter_form (AnimalFilter), q, sort, per_page,
 active_filters and the toolbar context (inline, more, more_open, active, placeholder);
-can_keep_animals (animals.permissions).
+can_keep_animals (animals.permissions). Each name has the animal's signalment today under it
+(animals/_signalment_today.html: species, breed, sex and age today).
 {% endcomment %}
 {% block page_actions %}{% if can_keep_animals %}<a class="btn btn-primary" href="{% url 'animal:create' %}">{% icon name="plus-lg" %}New animal</a>{% endif %}{% endblock %}
 {% block content %}
@@ -30,7 +31,7 @@ can_keep_animals (animals.permissions).
         {% for animal in page_obj %}
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' animal.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ animal.number }}</a></th>
-          <td>{{ animal.name|default:"—" }}</td>
+          <td>{{ animal.name|default:"—" }}{% include "animals/_signalment_today.html" %}</td>
           <td>{{ animal.species.common_name }}</td>
           <td>{{ animal.breed_shown|default:"—" }}</td>
           <td>{{ animal.get_sex_display }}</td>

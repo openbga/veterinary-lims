@@ -11,7 +11,7 @@ import re
 from datetime import timedelta
 
 import pytest
-from django.db.models.functions import Now
+from django.contrib.postgres.functions import TransactionNow
 from django.urls import reverse
 
 from accessions.services import ACCESSION_CHANGED, correct_accession
@@ -38,7 +38,10 @@ def end_session_and_keep(client, user, token, values):
     """The session passes its inactivity limit; the page sends what was typed to the keep
     address, as static/js/session.js does once it learns that."""
     open_rows = AccountSession.objects.filter(user=user, ended_at__isnull=True)
-    assert open_rows.update(last_active_at=Now() - INACTIVITY - timedelta(seconds=1)) == 1
+    # The session check reads the transaction's clock, which in a test is when the test began,
+    # so the last activity is set from that clock, not from this statement's.
+    expired = TransactionNow() - INACTIVITY - timedelta(seconds=1)
+    assert open_rows.update(last_active_at=expired) == 1
     assert client.get(reverse("dashboard")).status_code == 302  # the limit ends it: to sign in
     assert AccountSession.objects.filter(user=user).latest("pk").ended_at is not None
     answer = client.post(

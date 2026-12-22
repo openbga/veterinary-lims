@@ -1,0 +1,6 @@
+{% comment %}
+An animal's signalment as its record holds it today, as small tags under its name (the same look as
+includes/signalment.html, which shows an accession's copy at collection): the species first, then
+its breed, sex and age today. A breed or age not recorded is left out; an unknown sex reads "Sex
+unknown". Parameter: animal (with species and breed read along).
+{% endcomment %}<ul class="vr-signalment" aria-label="Signalment today"><li class="vr-signalment-species">{{ animal.species.common_name }}</li>{% if animal.breed_shown %}<li>{{ animal.breed_shown }}</li>{% endif %}<li>{% if animal.sex == "unknown" %}Sex unknown{% else %}{{ animal.get_sex_display }}{% endif %}</li>{% if animal.age_today %}<li>{{ animal.age_today|capfirst }}</li>{% endif %}</ul>
