@@ -47,6 +47,7 @@ from results.values import storable
 from . import case_records
 from .add_ons import new_add_ons
 from .content import DECIDED, content_sha256, instant, person, printed_result, read_accession
+from .display import VALUE_DEMO, moment, specimen_subject, subjects_by_place
 from .models import (
     Amendment,
     AmendmentTarget,
@@ -991,3 +992,242 @@ def summary(instruction, reported, current):
         and bool(changes)
         and len(targets) == instruction.target_count
     )
+
+
+# --- What each change printed before and prints now (an amended version's staff page) ----------
+
+# The printed details a reference interval is chosen by (results.intervals): an animal's species,
+# sex and age, and the collection date the age at collection is counted to. Breed is left out.
+INTERVAL_BASIS = ("species", "sex", "age")
+COLLECTION_DATE = "collected_on"
+# What a copy prints for each animal detail, when an instruction field is printed under another.
+ANIMAL_PRINTED_AS = {"breed": "breed", "age": "age at collection"}
+
+
+def amended_copy(version):
+    """The released copy that an amended `version` corrects, parsed; None for a version that is
+    not an amendment. Only the earlier version's frozen copy is read, from the same accession and
+    released before it, so a reader of `version` reads nothing they could not open as that
+    version's own page. The instruction's private before/after record is never read."""
+    if not version.amendment_id:
+        return None
+    content = (
+        ReportVersion.objects.filter(
+            accession_id=version.accession_id,
+            number__lt=version.number,
+            amendments=version.amendment_id,
+        )
+        .values_list("content", flat=True)
+        .first()
+    )
+    return None if content is None else json.loads(content)
+
+
+def _shown_value(text, *more):
+    """One printed value: its text ("" when the copy prints it empty) and what prints with it."""
+    return {"text": "" if text is None else str(text), "more": [part for part in more if part]}
+
+
+def _detail_text(path, value):
+    if path == ("premises",):
+        if not value:  # a copy with no collection premises prints none
+            return None
+        parts = ("site_name", "premises_number", "location_identifier")
+        return _shown_value(" · ".join(value[part] for part in parts if value.get(part)))
+    if path[-1] == "received_at":
+        return _shown_value(moment(value))
+    return _shown_value(value)
+
+
+def _line_text(line):
+    if line is None:
+        return None
+    value = line.get("value", "")
+    if value and line.get("demo"):
+        value = f"{value} ({VALUE_DEMO})"
+    if value and line.get("unit"):
+        value = f"{value} {line['unit']}"
+    interval = line.get("interval")
+    return _shown_value(
+        value,
+        f"Reference interval {interval}" if interval else "",
+        line.get("flag", ""),
+        line.get("note", ""),
+    )
+
+
+def _images_text(test):
+    if test is None:
+        return None
+    images = test.get("images") or []
+    if not images:
+        return _shown_value("No pictures")
+    noun = "picture" if len(images) == 1 else "pictures"
+    captions = "; ".join(image.get("caption") or "No caption" for image in images)
+    return _shown_value(f"{len(images)} {noun}: {captions}")
+
+
+def _summary_text(test):
+    if test is None:
+        return None
+    summary = (test.get("case") or {}).get("summary")
+    return _shown_value(summary["text"] if summary else "Pending pathologist sign-out")
+
+
+def _sentence(label):
+    label = str(label)
+    return label[:1].upper() + label[1:]
+
+
+def _row(where, identifier, field, was, now, *, note="", line="Detail", basis=False, printed=""):
+    """One change as the page shows it. `same`: both copies print it alike (a date of birth
+    corrected within the same printed age, a picture replaced under the same caption), so the
+    difference is in what the copies do not print."""
+    return {
+        "where": where,
+        "identifier": identifier,
+        "note": note,
+        "field": _sentence(field),
+        "printed": printed,
+        "was": was,
+        "now": now,
+        "line": line,
+        "basis": basis,
+        "same": was is not None and was == now,
+    }
+
+
+def _detail_rows(base, current):
+    """Each printed detail's label, as _printed_differences and _detail_labels word it, with its
+    row: the accession's, each animal's and each specimen's."""
+    rows = {}
+    number = _read(current, ("accession", "number")) or ""
+    for path, fields in ACCESSION_PRINT:
+        was, now = (_detail_text(path, _read(copy, path)) for copy in (base, current))
+        for field in fields:
+            label = _field_label(Accession, field)
+            basis = path[-1] == COLLECTION_DATE
+            rows.setdefault(
+                f"Accession — {label}", _row("Accession", number, label, was, now, basis=basis)
+            )
+    released = {item.get("place"): item for item in _read(base, ("animals",)) or []}
+    for animal in _read(current, ("animals",)) or []:
+        old = released.get(animal.get("place"))
+        for key, fields in ANIMAL_PRINT:
+            was = None if old is None else _shown_value(old.get(key))
+            now = _shown_value(animal.get(key))
+            for field in fields:
+                label = _field_label(Subject, field)
+                printed = ANIMAL_PRINTED_AS.get(key, "")
+                rows.setdefault(
+                    f"Animal {animal.get('number')} — {label}",
+                    _row(
+                        "Animal",
+                        animal.get("number") or "",
+                        label,
+                        was,
+                        now,
+                        note=animal.get("name") or "",
+                        basis=key in INTERVAL_BASIS,
+                        printed="" if printed == str(label).lower() else printed,
+                    ),
+                )
+    subjects = [_subjects_of(copy) for copy in (base, current)]
+    released = {item.get("code"): item for item in _read(base, ("specimens",)) or []}
+    printed = (*SPECIMEN_PRINT, *DECISION_PRINT, ("decision_label", "decision"))
+    for specimen in _read(current, ("specimens",)) or []:
+        code = specimen.get("code")
+        old = released.get(code)
+        for key, label in printed:
+            was, now = (
+                None if item is None else _shown_value(_specimen_value(found, item, key))
+                for found, item in zip(subjects, (old, specimen), strict=True)
+            )
+            rows.setdefault(
+                f"Specimen {code} — {label}",
+                _row("Specimen", code, label, was, now, basis=key == COLLECTION_DATE),
+            )
+    return rows
+
+
+def _subjects_of(content):
+    return subjects_by_place({"animals": [], **content})
+
+
+def _specimen_value(subjects, specimen, key):
+    if key == "animal":
+        try:
+            return specimen_subject(subjects, specimen)
+        except KeyError:
+            return ""
+    return specimen.get(key)
+
+
+def _tests_of(content):
+    return {
+        (specimen.get("code"), test.get("code")): test
+        for specimen in _read(content, ("specimens",)) or []
+        for test in specimen.get("tests") or []
+    }
+
+
+def _result_rows(base, current):
+    """Each result label, as summary and case_records.summary_changes word it, with its row."""
+    rows = {}
+    released, now_tests = _tests_of(base), _tests_of(current)
+    for key in (*now_tests, *(key for key in released if key not in now_tests)):
+        code, test_code = key
+        old, new = released.get(key), now_tests.get(key)
+        named = new or old
+        note = f"{named.get('name')} ({test_code})"
+        prefix = f"{code} — {test_code} /"
+
+        def add(suffix, field, was, now, _note=note, _code=code, _prefix=prefix):
+            rows.setdefault(
+                f"{_prefix} {suffix}",
+                _row("Specimen", _code, field, was, now, note=_note, line="Result"),
+            )
+
+        lines = {}
+        for which, test in enumerate((old, new)):
+            for line in (test or {}).get("lines") or []:
+                lines.setdefault(line.get("code"), [None, None])[which] = line
+        for line_code, (was, now) in lines.items():
+            name = (now or was).get("name")
+            add(line_code, f"{name} ({line_code})", _line_text(was), _line_text(now))
+        add("Images", "Report images", _images_text(old), _images_text(new))
+        add("Case summary", "Case summary", _summary_text(old), _summary_text(new))
+    return rows
+
+
+def printed_changes(base, content):
+    """Each item an amended version's copy (`content`) names under What changed, in its order,
+    with what the corrected version's copy (`base`) printed for it and what `content` prints:
+    {"where", "identifier", "note", "field", "printed", "was", "now", "same", "line", "basis"}.
+    Where is Accession, Animal or Specimen with its number or code (and the animal's name or the
+    test); was and now are {"text", "more"} as each copy prints the item, None where a copy
+    prints no such item; same marks an item both copies print alike; line is Detail or Result;
+    basis marks a species, sex, age or collection date, which the reference intervals are chosen
+    by. A label the copies cannot pair is kept with "unpaired". Both values come from the two
+    released copies alone, never from the instruction's private before/after record, so the page
+    says no more than the two versions already print. The PDF, JSON and CSV keep the labels
+    alone."""
+    labels = (content.get("amendment") or {}).get("changes") or []
+    if not labels:
+        return []
+    rows = {**_result_rows(base, content), **_detail_rows(base, content)}
+    found = []
+    for label in labels:
+        row = rows.get(label)
+        if row is None:  # a label this copy cannot pair: keep it, with nothing to compare
+            where, _, field = str(label).partition(" — ")
+            kind, _, identifier = where.partition(" ")
+            if kind in ("Animal", "Specimen") and identifier:
+                row = _row(kind, identifier, field, None, None)
+            elif kind == "Accession":
+                row = _row(kind, "", field, None, None)
+            else:  # a result: "<specimen code> — <test code> / <line code>"
+                row = _row("Specimen", where, field or where, None, None, line="Result")
+            row["unpaired"] = True
+        found.append(row)
+    return found

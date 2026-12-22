@@ -1,15 +1,22 @@
 {% extends "base.html" %}
 {% load ui %}
 {% comment %}
-One row per released version with additional recipients. Context: core.lists.list_response with
-DeliveryFilter and page_obj (report versions with counts of copies and pending manual dispatches).
+One row per released version with additional recipients. Under the report number, in at most two
+lines (vr-table-subjects, ui-standards section 5 rule 2), whom the version is about as it was
+released, from its frozen copy (reports.deliveries.as_released): the submitting organization, the
+owner when the copy names one and, since a report covers the whole accession, its first subject
+(an animal's name and number, a group's number and name, or a pool) with "and N more" counted as
+the report's own header counts (a pool's members are the pool), then that subject's signalment
+tags ({% signalment row=... %}). A later amendment changes none of it. On a phone the lines head
+the card. Context: core.lists.list_response with DeliveryFilter and page_obj (report versions with
+counts of copies and pending manual dispatches, and `released` on each row of the page).
 {% endcomment %}
 {% block content %}
 {% panel title="Report deliveries" table=True hidden_title=True %}
   {% grid_toolbar label="Filter deliveries" grid="reports.deliveries" invalid=filter_form.errors chips=active_filters sort=sort %}
   {% list_results items=page_obj noun="versions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter. No versions are shown until it is valid." no_results_title="No deliveries match these filters" empty_title="No deliveries yet" empty_body="Add recipients to an accession before release. Each report version for those recipients appears here." %}
     <div class="vr-table-wrap">
-      <table class="table table-hover vr-table" data-vr-grid="reports.deliveries" data-vr-grid-version="1" aria-label="Report deliveries">
+      <table class="table table-hover vr-table vr-table-subjects" data-vr-grid="reports.deliveries" data-vr-grid-version="1" aria-label="Report deliveries">
         <thead><tr>
           {% sort_header label="Report" asc="code" desc="-code" col="code" locked=True %}
           {% sort_header label="Mail and fax not recorded" asc="pending" desc="-pending" col="pending" %}
@@ -20,7 +27,7 @@ DeliveryFilter and page_obj (report versions with counts of copies and pending m
         </tr></thead>
         <tbody>{% for version in page_obj %}
           <tr>
-            <th scope="row"><a class="vr-row-link vr-id" href="{% url 'reports:version' version.pk %}">{{ version.code }}</a></th>
+            <th scope="row"><a class="vr-row-link vr-id" href="{% url 'reports:version' version.pk %}">{{ version.code }}</a>{% with about=version.released row=version.released.subject %}<div class="small"><span class="vr-muted">{{ about.submitter }}{% if about.owner %}{% if about.submitter %} · {% endif %}Owner {{ about.owner }}{% endif %}{% if row and about.submitter or row and about.owner %} · {% endif %}</span>{% if about.kind == "pool" %}Pool <span class="vr-id">{{ row.number }}</span>{% elif about.kind == "group" %}<span class="vr-id">{{ row.number }}</span> {{ row.name }}{% elif row %}{% if row.name %}{{ row.name }} <span class="vr-id vr-muted">{{ row.number }}</span>{% else %}<span class="vr-id">{{ row.number }}</span>{% endif %}{% endif %}{% if about.more %} <span class="vr-muted">and {{ about.more }} more</span>{% endif %}</div>{% if row %}{% signalment row=row %}{% endif %}{% endwith %}</th>
             <td class="text-end">{{ version.pending }}</td>
             <td>{{ version.kind_label }}</td>
             <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_at|date:"Y-m-d H:i" }}</time></td>

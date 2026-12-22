@@ -13,8 +13,10 @@ test's and its components' changes, oldest first: title, at, actor, reason, chan
 coverage (the Reference intervals by species panel, lab_test_views._interval_coverage: rows of
 component and cells, each cell a species, the url it leads to (the one interval, or the
 list filtered to the component and species), text (the interval's limits or "3 intervals, by age
-and breed"; empty for none), only (who a single narrower interval is for), state and tone; columns, the species shown; others, offered species left out of the
-columns for having no interval; every_species; any; demo) and demo_notice. A
+and breed"; empty for none), note (when no interval is for every animal of the species: what they
+are all for, "Beagle only", or "Not every animal" when the state says Ends on), state (Set, Not
+every animal, Ends on … or None) and tone; columns, the species shown; others, offered species
+left out of the columns for having no interval; every_species; any; demo) and demo_notice. A
 component has no page of its own: its name links to the edit form for those who may change it, and
 its changes are in this page's history.
 {% endcomment %}
@@ -112,13 +114,13 @@ its changes are in this page's history.
       <tr>
         <th scope="row">{{ row.component.name }}</th>
         {% for cell in row.cells %}
-        <td>{% if cell.text %}<div><a href="{{ cell.url }}">{{ cell.text }}</a>{% if cell.only %}<div class="small vr-muted">{{ cell.only }} only</div>{% endif %}<div>{% status label=cell.state tone=cell.tone plain=True %}</div></div>{% else %}<a href="{{ cell.url }}">{% status label=cell.state tone=cell.tone plain=True %}</a>{% endif %}</td>
+        <td>{% if cell.text %}<div><a href="{{ cell.url }}">{{ cell.text }}</a>{% if cell.note %}<div class="small vr-muted">{{ cell.note }}</div>{% endif %}<div>{% status label=cell.state tone=cell.tone plain=True %}</div></div>{% else %}<a href="{{ cell.url }}">{% status label=cell.state tone=cell.tone plain=True %}<span class="visually-hidden">: {{ row.component.name }}, {{ cell.species.common_name }}</span></a>{% endif %}</td>
         {% endfor %}
       </tr>
       {% endfor %}
     </tbody>
   </table></div>
-  {% if coverage.every_species %}<p class="small">Every other species: {% status label="None" tone="warning" plain=True %}</p>{% elif coverage.others %}<p class="small">Other species ({% for item in coverage.others %}{{ item.common_name }}{% if not forloop.last %}, {% endif %}{% endfor %}): {% status label="None" tone="warning" plain=True %}</p>{% endif %}
+  {% if coverage.every_species %}<p class="small">Every other species: {% status label="None" tone="warning" plain=True %}</p>{% elif coverage.others %}<p class="small">Other species ({% for item in coverage.others %}{{ item.common_name }}{% if not item.is_active %} (retired){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}): {% status label="None" tone="warning" plain=True %}</p>{% endif %}
   {% endif %}
 {% endpanel %}
 

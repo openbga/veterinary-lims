@@ -455,12 +455,24 @@ def status(interval, day=None):
 
 # An interval whose end falls within this many days of the day asked about is changing soon.
 ENDS_SOON_DAYS = 30
-# What a cell of intervals splits by, in the order the words are given.
-SPLITS = (
-    ("sex", lambda interval: bool(interval.sex)),
-    ("age", has_age_range),
-    ("breed", lambda interval: interval.breed_id is not None),
+# The parts of a subject an interval may narrow its species to, in the order their words are
+# given: each with the value that tells bands apart (None when the interval does not set it) and
+# its words.
+PARTS = (
+    ("sex", lambda interval: interval.sex or None, sex_label),
+    (
+        "age",
+        lambda interval: (
+            (interval.age_from_days, interval.age_under_days) if has_age_range(interval) else None
+        ),
+        age_range_label,
+    ),
+    ("breed", lambda interval: interval.breed_id, lambda interval: interval.breed.name),
 )
+
+
+def _joined(words):
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
 
 
 @dataclass(frozen=True)
@@ -476,18 +488,37 @@ class Cover:
         """The one interval in use, or None when bands split the subject."""
         return self.intervals[0] if len(self.intervals) == 1 else None
 
+    def _values(self, value):
+        return {value(interval) for interval in self.intervals}
+
     @property
     def split(self):
-        """What the bands differ by, in words: "by age", "by sex and age"; "" for one interval."""
-        if len(self.intervals) < 2:
-            return ""
-        words = [
-            word for word, sets in SPLITS if any(sets(interval) for interval in self.intervals)
+        """What the bands differ by, in words: "by age", "by sex and age"; a part is named only
+        when its values differ across the bands (the age range's lower and upper age together).
+        "" for one interval, or for bands alike in every part."""
+        words = [word for word, value, _label in PARTS if len(self._values(value)) > 1]
+        return f"by {_joined(words)}" if words else ""
+
+    @property
+    def for_every_animal(self):
+        """Whether one of the intervals applies to every animal of the species: it sets no sex,
+        age range or breed. Otherwise an animal outside the bands, or whose sex, age or breed is
+        unknown, has none."""
+        return any(
+            all(value(interval) is None for _word, value, _label in PARTS)
+            for interval in self.intervals
+        )
+
+    @property
+    def shared(self):
+        """What every interval narrows the species to alike, in words, in PARTS order: ["Beagle"]
+        for bands of Beagles that differ by age; a single interval's own parts (subject_parts)."""
+        first = self.intervals[0]
+        return [
+            label(first)
+            for _word, value, label in PARTS
+            if self._values(value) == {value(first)} and value(first) is not None
         ]
-        if not words:
-            return ""
-        joined = words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
-        return f"by {joined}"
 
     @property
     def ends_on(self):

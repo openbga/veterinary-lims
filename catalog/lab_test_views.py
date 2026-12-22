@@ -297,28 +297,34 @@ def _render_kept(request, template, context):
 # A test offered for more species than this shows a column only for those with an interval in use
 # (docs/ui-standards.md section 5, rule 2); the rest are named on one line under the table.
 COVERAGE_COLUMNS = 6
+# A cell whose intervals each narrow the species (a sex, an age range or a breed): an animal outside
+# them, or whose sex, age or breed is unknown, has no interval.
+NOT_EVERY_ANIMAL = "Not every animal"
 
 
 def _cover_words(cover):
-    """A coverage cell's words: the link's text, who a single narrower interval is for, and the
-    state with its tone (amber for None and for an end within catalog.intervals.ENDS_SOON_DAYS,
-    never red)."""
+    """A coverage cell's words: the link's text, a note when no interval applies to every animal
+    of the species (what they are all for, "Spayed female only", "Beagle only"; else, when the
+    state is taken by an end, "Not every animal"), and the state with its tone: Set (success) only
+    when an interval applies to every animal; amber for None, for Not every animal and for an end
+    within catalog.intervals.ENDS_SOON_DAYS, never red."""
     if cover is None:
-        return {"text": "", "only": "", "state": "None", "tone": "warning"}
+        return {"text": "", "note": "", "state": "None", "tone": "warning"}
     if cover.interval is not None:
         text = intervals.limits_label(cover.interval)
-        only = " · ".join(intervals.subject_parts(cover.interval))
     else:
         text = f"{len(cover.intervals)} intervals, {cover.split}".rstrip(", ")
-        only = ""
+    every = cover.for_every_animal
+    shared = "" if every else " · ".join(cover.shared)
+    note = f"{shared} only" if shared else ""
     if cover.ends_on is not None:
-        return {
-            "text": text,
-            "only": only,
-            "state": f"Ends on {cover.ends_on:%Y-%m-%d}",
-            "tone": "warning",
-        }
-    return {"text": text, "only": only, "state": "Set", "tone": "success"}
+        if not every and not note:
+            note = NOT_EVERY_ANIMAL
+        state = f"Ends on {cover.ends_on:%Y-%m-%d}"
+        return {"text": text, "note": note, "state": state, "tone": "warning"}
+    if not every:
+        return {"text": text, "note": note, "state": NOT_EVERY_ANIMAL, "tone": "warning"}
+    return {"text": text, "note": note, "state": "Set", "tone": "success"}
 
 
 def _interval_coverage(test, components, offered, day):
@@ -344,7 +350,7 @@ def _interval_coverage(test, components, offered, day):
         cells = []
         for item in columns:
             cover = covers.get((component.pk, item.pk))
-            query = {"test": test.pk, "species": item.pk, "q": component.name}
+            query = {"test": test.pk, "species": item.pk, "component": component.pk}
             if cover is not None and cover.interval is not None:
                 url = reverse("catalog:interval-detail", args=[cover.interval.pk])
             else:
