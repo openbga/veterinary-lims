@@ -556,6 +556,54 @@ def test_the_list_keeps_its_query_budget_sorted_by_for(client, keeper, numeric, 
     assert len(animals) == len([sql for sql in few if "animals_" in sql]), animals
 
 
+def test_the_for_heading_sorts_one_components_intervals_on_the_same_budget(
+    client, keeper, numeric, dog, cat
+):
+    from catalog.lab_tests import add_component
+
+    avidity = add_component(
+        actor=keeper,
+        test_id=numeric.test_id,
+        code="AVID-IDX",
+        name="Avidity index",
+        kind="numeric",
+        unit=numeric.unit,
+        decimals=2,
+    )
+    other = add_for(keeper, avidity, dog)
+    poodle = Breed.objects.create(species=dog, name="Poodle")
+    first = add_for(keeper, numeric, dog, breed=poodle, sex="male")
+    client.force_login(keeper)
+    url = reverse("catalog:interval-list")
+    chosen = {"component": numeric.pk}
+    client.get(url, chosen)  # The first visit may keep the sort for the account.
+
+    def visit():
+        with CaptureQueriesContext(connection) as queries:
+            response = client.get(url, chosen)
+        assert response.status_code == 200
+        return response, [query["sql"] for query in queries]
+
+    few_page, few = visit()
+    made = for_intervals(keeper, numeric, dog, cat)
+    many_page, many = visit()
+    assert other not in list(many_page.context["page_obj"])
+    assert len(many_page.context["page_obj"]) == len(made) + 1
+    # The component filter's own lookup is one query, whatever the number of rows.
+    assert len(many) == len(few), many
+
+    # The For heading keeps the component the link chose, and sorts that component's intervals.
+    heading = re.search(r'data-vr-col="for".*?href="([^"]+)"', main(many_page), re.S)
+    link = heading.group(1).replace("&amp;", "&")
+    assert f"component={numeric.pk}" in link and "sort=for" in link, link
+    sorted_page = client.get(url + link)
+    assert sorted_page.context["sort"] == "for"
+    rows = list(sorted_page.context["page_obj"])
+    assert other not in rows and len(rows) == len(made) + 1
+    # A male Poodle: after the dogs of every sex, before the females.
+    assert rows.index(made["dog_senior"]) < rows.index(first) < rows.index(made["dog_female"])
+
+
 def test_a_tests_page_links_to_its_intervals_whatever_it_reports(client, keeper, interval):
     from catalog.lab_tests import add_component, create_test
     from catalog.models import Section, SpecimenType
