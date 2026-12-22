@@ -374,6 +374,15 @@ class IntervalFilter(SearchFilter):
         label="Species",
     )
     status = forms.ChoiceField(required=False, choices=STATUS_CHOICES, label="Status")
+    # One component exactly, retired ones included, where a search for its name would also find
+    # others ("Calcium" and "Ionized calcium"). Set by links only (a test's page links each of its
+    # lines here): the list shows no control for it, only its chip.
+    component = forms.ModelChoiceField(
+        queryset=Component.objects.filter(kind=ResultKind.NUMERIC),
+        required=False,
+        widget=forms.HiddenInput,
+        label="Component",
+    )
 
 
 class _MarkedChoiceField(forms.ModelChoiceField):

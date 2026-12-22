@@ -376,6 +376,7 @@ def test_a_tests_page_shows_which_species_have_intervals(page: Page, demo, view:
     # The dogs' three bands open the list narrowed to them.
     hematocrit.get_by_role("link", name="3 intervals, by age and breed").click()
     expect(page).to_have_url(re.compile(r"/intervals/\?.*status=in_use"))
+    expect(page).to_have_url(re.compile(r"[?&]component=\d+"))  # the component, not a search
     listed = page.locator("table.vr-table tbody tr")
     expect(listed).to_have_count(3)
     for text in listed.all_inner_texts():
@@ -390,6 +391,9 @@ def test_a_tests_page_shows_which_species_have_intervals(page: Page, demo, view:
     expect(potassium).to_contain_text(
         re.compile(r"3\.5 to 5\.4 mmol/L\s*Ends on \d{4}-\d{2}-\d{2}")
     )
+    # The dogs' two age bands leave out a dog whose age is not recorded: amber, in words.
+    alp = panel.locator("tbody tr").filter(has_text="Alkaline phosphatase")
+    expect(alp).to_contain_text(re.compile(r"2 intervals, by age\s*Not every animal"))
     potassium.get_by_role("link", name="3.6 to 5.6 mmol/L").click()
     expect(page.get_by_role("region", name="Interval")).to_contain_text("Potassium")
 

@@ -226,19 +226,23 @@
         },
         {
           "label": "Limits and Set",
-          "description": "One interval is in use: its limits as typed, with the unit, and Set with a tick. When the interval is only for some animals of the species (a sex, an age range or a breed), the cell says who, for example Spayed female only. The limits open the interval's page."
+          "description": "One interval is in use for every animal of the species: its limits as typed, with the unit, and Set with a tick. The limits open the interval's page."
         },
         {
           "label": "2 intervals, by age",
-          "description": "Several bands are in use together, each for different animals. The cell counts them and says what they differ by: sex, age, breed or a mix, for example 3 intervals, by age and breed. Which band applies to an animal is decided by the most specific match (see Which interval applies). The text opens the Reference intervals list filtered to the test, the species, the component's name and In use."
+          "description": "Several bands are in use together, each for different animals. The cell counts them and says what they differ by: sex, age, breed or a mix, for example 3 intervals, by age and breed. A part is named only when the bands differ in it, so two bands for Beagles of different ages read 2 intervals, by age. Which band applies to an animal is decided by the most specific match (see Which interval applies). The text opens the Reference intervals list filtered to the test, the species, the component and In use."
+        },
+        {
+          "label": "Not every animal",
+          "description": "Every interval in use sets a sex, an age range or a breed, so an animal outside them, or whose sex, age or breed is not recorded, has no interval. The cell says what the intervals are all for when they share it, for example Spayed female only or Beagle only, and Not every animal in amber with a warning sign, in place of Set."
         },
         {
           "label": "Ends on",
-          "description": "An interval in use today ends within 30 days: the cell says Ends on with the first such end day, in amber with a warning sign, in place of Set. The end day is the first day the interval no longer applies. Check whether a replacement has been added."
+          "description": "An interval in use today ends within 30 days: the cell says Ends on with the first such end day, in amber with a warning sign, in place of Set or Not every animal. The end day is the first day the interval no longer applies. Check whether a replacement has been added."
         },
         {
           "label": "None",
-          "description": "No interval of the component and species is in use today, in amber with a warning sign (never red, which is kept for critical values). It opens the Reference intervals list filtered to the test, the species and the component's name, which shows any ended or planned intervals."
+          "description": "No interval of the component and species is in use today, in amber with a warning sign (never red, which is kept for critical values). It opens the Reference intervals list filtered to the test, the species and the component, which shows any ended or planned intervals."
         }
       ]
     },

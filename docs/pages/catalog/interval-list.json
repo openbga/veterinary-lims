@@ -63,6 +63,10 @@
           "description": "Shown next to the search: Any status, In use, Not yet in use or Ended. In use means the first day has come and the end, if any, has not. Not yet in use means the first day is still ahead. Ended includes an interval ended on or before today and one ended on its own first day (shown as Never in use on its page)."
         },
         {
+          "label": "Component",
+          "description": "Set by a link, not chosen here: each cell of the Reference intervals by species panel on a test's page opens this list with its component and species. Keeps that one component's intervals, so Calcium does not also keep Ionized calcium as a search for its name would. It shows as a Component chip under the toolbar; remove the chip, or select Apply or Clear all, to list every component again."
+        },
+        {
           "label": "New interval",
           "description": "Laboratory supervisors and Administrators add an interval here. The button is not shown to other staff roles, and the server refuses their requests too. The empty state offers the same action."
         },
