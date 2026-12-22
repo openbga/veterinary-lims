@@ -1314,6 +1314,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   shows its interval in use, how many bands split it, **Ends on** when one ends within 30 days, or
   **None**.
 
+- **Added:** See which tests are ready for a species (2026-12-22, Species)
+
+  A species' page lists the tests offered for it that report numbers, each with how many of its lines
+  have a reference interval in use today, and names the tests not offered for it.
+
 - **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
 
   A report version's page now names the submitter and the animal with its species, breed, sex and

@@ -4,13 +4,20 @@
     "animals:species-detail"
   ],
   "title": "Species",
-  "purpose": "See one species: its code, names, group and sex values, its breeds and its recorded changes.",
-  "summary": "One species: its code, names, taxonomic group and the sex values it offers, its breeds, and its recorded changes. Supervisors and Administrators change it from here.",
+  "purpose": "See one species: its code, names, group and sex values, the tests offered for it and their reference intervals, its breeds and its recorded changes.",
+  "summary": "One species: its code, names, group and sex values, the tests offered for it and how many of their lines have a reference interval, its breeds and changes. Supervisors and Administrators change it here.",
   "tasks": [
     {
       "title": "See which sex values a species offers",
       "steps": [
         "Read [[Sex values offered]] in the [[Species]] panel."
+      ]
+    },
+    {
+      "title": "See which tests have reference intervals for this species",
+      "steps": [
+        "Read the Tests for panel under the species' details: each test that reports numbers shows how many of its lines have an interval in use today, under [[Numeric lines with an interval in use]].",
+        "Select a test's name to open its page and see which lines have none."
       ]
     },
     {
@@ -94,6 +101,28 @@
       ]
     },
     {
+      "title": "Tests for panel",
+      "paragraphs": [
+        "Titled Tests for and the species' name, for example Tests for Dog. Every staff role sees it. It shows what the laboratory is ready to test for this species today, from the laboratory's own reference intervals: it never suggests limits.",
+        "The table lists the active tests offered for the species, by name, that report at least one number: tests that name the species, and tests offered for every species. Retired tests and retired lines are left out. The count beside the title is the number of tests listed.",
+        "The line under the table says how many tests offered for the species report no numeric results (only choices, text, titres or cultures), and names the active tests not offered for it, each a link to its page. When no test offered for the species reports a number, the table is replaced by No tests report numbers for this species."
+      ],
+      "items": [
+        {
+          "label": "Test",
+          "description": "The test's name, which opens its page. The test's page shows, under Reference intervals by species, which of its lines has an interval for which species."
+        },
+        {
+          "label": "Code",
+          "description": "The test's code."
+        },
+        {
+          "label": "Numeric lines with an interval in use",
+          "description": "How many of the test's active numeric lines have a reference interval in use today for this species, out of all of them, for example 6 of 6 lines. All of them shows a tick; fewer shows amber with a warning sign, never red, which is kept for critical values. An interval for only some animals (a sex, an age range or a breed) counts its line as having one. Ended and not yet started intervals do not count."
+        }
+      ]
+    },
+    {
       "title": "Breeds panel",
       "items": [
         {
@@ -130,7 +159,7 @@
     {
       "title": "Access and consistency",
       "paragraphs": [
-        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, breeds, counts and history are read together, so they agree with each other."
+        "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, the tests and their intervals, the breeds, counts and history are read together, so they agree with each other."
       ]
     }
   ],
@@ -142,6 +171,9 @@
     "animals/services.py",
     "animals/permissions.py",
     "animals/vocabulary.py",
-    "animals/templates/animals/species_detail.html"
+    "animals/templates/animals/species_detail.html",
+    "catalog/selectors.py",
+    "catalog/intervals.py",
+    "animals/tests/test_species_tests.py"
   ]
 }

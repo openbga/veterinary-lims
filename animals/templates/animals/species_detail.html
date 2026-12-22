@@ -3,7 +3,10 @@
 {% comment %}
 One species: its code, names and group, the sex values an animal of it can have, its breeds and
 its history. Context (animals.views.species_detail, drawn from one reading): species, breeds
-(active first), active_breeds, sex_values (labels, in order), can_keep_species, retired_notice,
+(active first), active_breeds, sex_values (labels, in order), species_tests
+(catalog.selectors.tests_for_species: ready, each a test offered for the species that reports
+numbers with its numeric lines and how many have an interval in use today; without_numbers;
+not_offered), can_keep_species, retired_notice,
 history (entries of the species' and its breeds' changes, oldest first: title, at, actor, reason,
 changes), list_url. A breed has no page of its own: its name links to the edit form for those who
 may change it, and its changes are in this page's history.
@@ -33,6 +36,26 @@ may change it, and its changes are in this page's history.
     </dl>
   {% endpanel %}
   {% endfill %}
+
+{% with ready=species_tests.ready without_numbers=species_tests.without_numbers not_offered=species_tests.not_offered %}
+{% panel title="Tests for "|add:species.common_name heading_id="species-tests-heading" count=ready|length table=True class="mb-3" %}
+  {% list_results items=ready empty_title="No tests report numbers for this species" empty_body="No active test offered for this species has a numeric line, so none takes a reference interval." %}
+    <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="species-tests-heading">
+      <thead><tr><th scope="col">Test</th><th scope="col">Code</th><th scope="col">Numeric lines with an interval in use</th></tr></thead>
+      <tbody>
+        {% for item in ready %}
+        <tr>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' item.test.pk %}">{{ item.test.name }}</a></th>
+          <td class="vr-id">{{ item.test.code }}</td>
+          <td>{% if item.complete %}{% status label=item.label tone="success" plain=True %}{% else %}{% status label=item.label tone="warning" plain=True %}{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table></div>
+  {% endlist_results %}
+  {% if without_numbers or not_offered %}<p class="small vr-muted">{% if without_numbers %}{{ without_numbers|length }} test{{ without_numbers|pluralize }} offered for {{ species.common_name }} report{{ without_numbers|pluralize:"s," }} no numeric results.{% endif %}{% if not_offered %} Not offered for {{ species.common_name }}: {% for test in not_offered %}<a href="{% url 'catalog:test-detail' test.pk %}">{{ test.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}</p>{% endif %}
+{% endpanel %}
+{% endwith %}
 
 {% panel title="Breeds" heading_id="breeds-heading" count=breeds|length table=True class="mb-3" %}
   {% fill actions %}{% if can_keep_species and species.is_active %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animals:breed-create' species.pk %}">Add breed</a>{% endif %}{% endfill %}

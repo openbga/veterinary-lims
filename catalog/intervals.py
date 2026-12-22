@@ -539,6 +539,13 @@ def coverage(test, day):
     return _covers(_in_use(day, component__test_id=_id(test)), day)
 
 
+def species_coverage(species, day):
+    """Which active numeric components have an interval in use on `day` for `species`, of every
+    test: {(component id, species id): Cover}, read in one query, each interval with its
+    component (so its test id). The same reading as coverage(), by species."""
+    return _covers(_in_use(day, species_id=_id(species)), day)
+
+
 def describe(interval):
     """One line naming an interval, for messages."""
     days = f"from {interval.valid_from:%Y-%m-%d}"

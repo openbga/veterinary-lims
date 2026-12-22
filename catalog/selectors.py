@@ -2,10 +2,22 @@
 record is not offered for a new record, but stays chosen on a record that already names it, so
 saving that record's other details keeps it. The test catalog and accessions read through these."""
 
-from django.contrib.auth import get_user_model
-from django.db.models import Exists, OuterRef, Q
+from collections import Counter
+from dataclasses import dataclass
 
-from .models import ChoiceList, ChoiceValue, Component, Section, SpecimenType, Test, Unit
+from django.contrib.auth import get_user_model
+from django.db.models import Count, Exists, OuterRef, Q
+
+from .models import (
+    ChoiceList,
+    ChoiceValue,
+    Component,
+    ResultKind,
+    Section,
+    SpecimenType,
+    Test,
+    Unit,
+)
 from .permissions import LEAD_ROLE
 from .revisions import revision_components as frozen_components
 
@@ -80,6 +92,76 @@ def for_species(queryset, species):
     return queryset.filter(
         ~Exists(named) | Exists(named.filter(species_id=getattr(species, "pk", species)))
     )
+
+
+@dataclass(frozen=True)
+class ReadyTest:
+    """An active test offered for a species that reports numbers: its `lines` (active numeric
+    components) and how many of them have a reference interval in use for the species
+    (`covered`)."""
+
+    test: Test
+    lines: int
+    covered: int
+
+    @property
+    def complete(self):
+        return self.covered == self.lines
+
+    @property
+    def label(self):
+        """In words: "6 of 6 lines", "0 of 1 line"."""
+        return f"{self.covered} of {self.lines} line{'' if self.lines == 1 else 's'}"
+
+
+@dataclass(frozen=True)
+class SpeciesTests:
+    """What the laboratory is ready to test for a species on a day (tests_for_species)."""
+
+    ready: list  # ReadyTest, by test name
+    without_numbers: list  # active tests offered for it that report no numeric line, by name
+    not_offered: list  # active tests not offered for it, by name
+
+
+def tests_for_species(species, on=None):
+    """The active tests and `species` (a record or its id) on day `on` (the laboratory's today
+    by default): those offered for it (by name, or for every species) that report numbers, each
+    with its active numeric lines and how many have a reference interval in use for the species
+    that day (catalog.intervals.species_coverage); those offered for it that report no number;
+    and those not offered for it. Two queries: the tests and the intervals."""
+    from . import intervals  # read when called, as interval_for below does
+
+    on = intervals.today() if on is None else on
+    species_id = getattr(species, "pk", species)
+    named = Test.species.through.objects.filter(test_id=OuterRef("pk"))
+    tests = list(
+        Test.objects.filter(is_active=True)
+        .annotate(
+            names_any=Exists(named),
+            names_this=Exists(named.filter(species_id=species_id)),
+            numeric_lines=Count(
+                "components",
+                filter=Q(components__is_active=True, components__kind=ResultKind.NUMERIC),
+            ),
+        )
+        .order_by("name", "pk")
+    )
+    covered = Counter(
+        cover.intervals[0].component.test_id
+        for cover in intervals.species_coverage(species_id, on).values()
+    )
+    ready, without_numbers, not_offered = [], [], []
+    for test in tests:
+        if test.names_any and not test.names_this:
+            not_offered.append(test)
+        elif test.numeric_lines:
+            ready.append(ReadyTest(test, test.numeric_lines, covered[test.pk]))
+        else:
+            without_numbers.append(test)
+    return SpeciesTests(ready, without_numbers, not_offered)
+
+
+tests_for_species.__test__ = False  # a catalog question, not a test case
 
 
 def orderable_tests(*, species, specimen_type):

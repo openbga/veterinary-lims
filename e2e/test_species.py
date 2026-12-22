@@ -155,3 +155,33 @@ def test_search_by_breed_and_the_retired_filter(page: Page, demo, view: View):
     expect(rows).to_have_count(1)
     expect(rows.first).to_contain_text("Synthetic yak")
     expect(rows.first).to_contain_text("Retired")
+
+
+def test_a_species_page_says_which_tests_have_intervals(page: Page, demo, view: View):
+    sign_in(page, "demo_technologist", demo.password)
+    open_species(page, view)
+    page.locator("table.vr-table tbody").get_by_role("link", name="Dog", exact=True).click()
+    expect(page.get_by_role("heading", level=1, name="Dog")).to_be_visible()
+    panel = page.get_by_role("region", name=re.compile("^Tests for Dog"))
+    expect(panel).to_be_visible()
+    # Between the species' facts and its breeds.
+    titles = page.locator("main h2").all_inner_texts()
+    assert titles.index("Species") < titles.index("Tests for Dog") < titles.index("Breeds"), titles
+    rows = panel.locator("tbody tr")
+    expect(rows.filter(has_text="Complete blood count")).to_contain_text("6 of 6 lines")
+    expect(rows.filter(has_text="Chemistry profile")).to_contain_text("8 of 8 lines")
+    bile = rows.filter(has_text="Bile acids, before and after a meal")  # for every species
+    expect(bile).to_contain_text("0 of 2 lines")
+    expect(bile.locator('[data-tone="warning"]')).to_have_count(1)
+    expect(panel.locator('[data-tone="danger"]')).to_have_count(0)  # red is kept for critical
+    expect(rows.filter(has_text="Bovine viral diarrhea virus PCR")).to_have_count(0)
+    expect(panel).to_contain_text("Not offered for Dog:")
+    expect(panel).to_contain_text("Bovine viral diarrhea virus PCR")
+    assert page.evaluate("document.documentElement.scrollWidth") <= view.viewport["width"]
+
+    rows.get_by_role("link", name="Complete blood count").click()
+    expect(page.get_by_role("heading", level=1, name="Complete blood count")).to_be_visible()
+    expect(
+        page.get_by_role("region", name=re.compile("^Reference intervals by species"))
+    ).to_be_visible()
+    assert page.console_errors == []
