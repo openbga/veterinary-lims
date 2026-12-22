@@ -1348,6 +1348,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   saved. A code that is an animal's ear tag, microchip or number names the animal and lists its
   specimens on open accessions. Another system's number links to **Find by identifier**.
 
+- **Added:** Sign-in codes and password reset emails in each person's language (2026-12-21, Accounts)
+
+  An emailed sign-in code, a password reset link and the confirmation of an email address added on
+  the email page now arrive in the language the receiving account chose under **Language**, as it
+  stands when the email is sent, although a code and a reset link are asked for from the sign-in
+  pages, which stay in English. An account that has not chosen gets the same English email as before.
+  The reply to an address that has no account stays in English. Codes, links, usernames and the
+  site's address stay as they are.
+
 - **Added:** Email notices in each person's language (2026-12-20, Accounts)
 
   The email that a report is ready or amended, and the notices about changes to how an account signs
