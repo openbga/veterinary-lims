@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from accounts.roles import require_staff
+from catalog.interval_views import DEMO_NOTICE
 from catalog.selectors import tests_for_species
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
@@ -201,6 +202,7 @@ def species_detail(request, pk):
             "active_breeds": sum(1 for breed in breeds if breed.is_active),
             "sex_values": [label for _value, label in sex_choices(species)],
             "species_tests": tests_for_species(species),
+            "demo_notice": DEMO_NOTICE,
             "can_keep_species": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
             "retired_notice": RETIRED_SPECIES,
             "history": _species_history(species, breeds),

@@ -173,13 +173,25 @@ def test_a_species_page_says_which_tests_have_intervals(page: Page, demo, view: 
     expect(cbc.locator('[data-tone="success"]')).to_have_count(1)
     chemistry = rows.filter(has_text="Chemistry profile")
     expect(chemistry).to_contain_text("7 of 8 lines")  # ALP has age bands only
-    expect(chemistry).to_contain_text("1 for some animals only")
+    expect(chemistry).to_contain_text("1 line for some animals only")
     expect(chemistry.locator('[data-tone="warning"]')).to_have_count(1)
     bile = rows.filter(has_text="Bile acids, before and after a meal")  # for every species
     expect(bile).to_contain_text("0 of 2 lines")
     expect(bile.locator('[data-tone="warning"]')).to_have_count(1)  # amber: red is for critical
     expect(rows.filter(has_text="Bovine viral diarrhea virus PCR")).to_have_count(0)
-    expect(panel).to_contain_text("Not offered for Dog:")
+    # The demonstration intervals bring the test page's notice.
+    expect(panel.get_by_text(re.compile("^Demonstration values: invented"))).to_be_visible()
+    # Up to ten tests not offered are named inline; beyond, behind a disclosure.
+    disclosure = panel.locator("details.vr-disclosure")
+    if disclosure.count():
+        summary = disclosure.locator("summary")
+        expect(summary).to_have_text(re.compile(r"^\d+ tests not offered for Dog$"))
+        if view.phone:  # it opens from the keyboard
+            summary.focus()
+            page.keyboard.press("Enter")
+            expect(disclosure).to_have_attribute("open", "")
+    else:
+        expect(panel).to_contain_text("Not offered for Dog:")
     expect(panel).to_contain_text("Bovine viral diarrhea virus PCR")
     assert page.evaluate("document.documentElement.scrollWidth") <= view.viewport["width"]
 

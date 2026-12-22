@@ -2,8 +2,8 @@
 record is not offered for a new record, but stays chosen on a record that already names it, so
 saving that record's other details keeps it. The test catalog and accessions read through these."""
 
-from collections import Counter
 from dataclasses import dataclass
+from datetime import date
 
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Exists, OuterRef, Q
@@ -99,12 +99,16 @@ class NumericTest:
     """A test offered for a species with numeric lines: its `lines` (active numeric components,
     the only kind a reference interval is kept for), how many of them have a reference interval
     in use for every animal of the species (`covered`), and how many have intervals in use only
-    for some animals: each sets a sex, an age range or a breed (`partial`)."""
+    for some animals: each sets a sex, an age range or a breed (`partial`). Of the lines
+    covered, `ending` have an interval ending within intervals.ENDS_SOON_DAYS of the day asked
+    about, the first on `ends_on` (None when none does): they still count until their end day."""
 
     test: Test
     lines: int
     covered: int
     partial: int = 0
+    ending: int = 0
+    ends_on: date | None = None
 
     @property
     def complete(self):
@@ -125,6 +129,7 @@ class SpeciesTests:
     numeric: list  # NumericTest, by test name
     without_numeric: list  # tests offered for it with no line that takes an interval, by name
     not_offered: list  # tests not offered for it, by name
+    demo: bool = False  # an interval counted for a listed test is a demonstration value
 
 
 def tests_for_species(species, on=None):
@@ -134,13 +139,16 @@ def tests_for_species(species, on=None):
     - numeric: those offered for it (by name, or for every species) with at least one active
       numeric line, each with how many of those lines have a reference interval in use that day
       for every animal of the species (Cover.for_every_animal, through
-      catalog.intervals.species_coverage) and how many only for some animals;
+      catalog.intervals.species_coverage), how many only for some animals, and how many of
+      those covered end soon, the first on which day;
     - without_numeric: those offered for it whose active lines are all of kinds that take no
       reference interval (choice, text, titre, culture, narrative, MIC or zone diameter);
     - not_offered: those that name other species only.
 
     Only tests that can be ordered are read, as orderable_tests reads them: active, with a
-    current revision and at least one active line. Two queries: the tests and the intervals."""
+    current revision and at least one active line. `demo` says whether an interval counted for
+    a listed test (for every animal or for some) is a demonstration value. Two queries: the
+    tests and the intervals."""
     from . import intervals  # read when called, as interval_for below does
 
     on = intervals.today() if on is None else on
@@ -162,21 +170,31 @@ def tests_for_species(species, on=None):
         )
         .order_by("name", "pk")
     )
-    covered, partial = Counter(), Counter()
+    covers = {}
     for cover in intervals.species_coverage(species_id, on).values():
-        test_id = cover.intervals[0].component.test_id
-        (covered if cover.for_every_animal else partial)[test_id] += 1
-    numeric, without_numeric, not_offered = [], [], []
+        covers.setdefault(cover.intervals[0].component.test_id, []).append(cover)
+    numeric, without_numeric, not_offered, demo = [], [], [], False
     for test in tests:
         if test.names_any and not test.names_this:
             not_offered.append(test)
         elif test.numeric_lines:
+            found = covers.get(test.pk, [])
+            counted = [cover for cover in found if cover.for_every_animal]
+            ends = [cover.ends_on for cover in counted if cover.ends_on is not None]
+            demo = demo or any(cover.is_demo for cover in found)
             numeric.append(
-                NumericTest(test, test.numeric_lines, covered[test.pk], partial[test.pk])
+                NumericTest(
+                    test,
+                    test.numeric_lines,
+                    covered=len(counted),
+                    partial=len(found) - len(counted),
+                    ending=len(ends),
+                    ends_on=min(ends, default=None),
+                )
             )
         else:
             without_numeric.append(test)
-    return SpeciesTests(numeric, without_numeric, not_offered)
+    return SpeciesTests(numeric, without_numeric, not_offered, demo)
 
 
 tests_for_species.__test__ = False  # a catalog question, not a test case

@@ -154,8 +154,12 @@ def test_the_selector_sorts_the_tests_for_a_species_in_two_queries(lab, dog):
     assert [test.code for test in found.not_offered] == ["FEL"]
 
 
-def test_a_retired_lines_interval_is_not_counted_and_every_line_covered_is_complete(lab, dog, cat):
-    # B has dog intervals in use and C an ended one: retired, neither counts, and A alone is left.
+def test_a_retired_lines_interval_is_not_counted_and_every_line_covered_is_complete(
+    lab, interval, dog, cat
+):
+    # B has dog bands in use and C, besides its ended interval, one for every dog from today:
+    # retired, neither counts (covered never exceeds lines), and A alone is left.
+    interval(lab["profile"], "C", dog, valid_from=days(0))
     Component.objects.filter(test=lab["profile"], code__in=("B", "C")).update(is_active=False)
     profile = {r.test.code: r for r in tests_for_species(dog).numeric}["PROF"]
     assert (profile.lines, profile.covered, profile.partial, profile.complete) == (1, 1, 0, True)
@@ -202,6 +206,35 @@ def test_a_line_counts_once_an_interval_is_for_every_animal(lab, interval, dog):
     assert profile() == (2, 0)
 
 
+def test_a_line_ending_within_30_days_still_counts_and_says_when(
+    client, keeper, catalog_of, interval, cat
+):
+    test = catalog_of("SOON", "Example ending soon", species=[cat], numeric=("S",))
+    interval(test, "S", cat, valid_to=days(10))
+    (row,) = tests_for_species(cat).numeric
+    assert (row.covered, row.complete, row.ending, row.ends_on) == (1, True, 1, days(10))
+    client.force_login(keeper)
+    html = panel_html(page(client, cat))
+    assert '<span class="vr-status vr-status-plain" data-tone="success">' in html
+    assert 'data-tone="warning"' not in html
+    assert f'1 line ends on <time datetime="{days(10):%Y-%m-%d}">{days(10):%Y-%m-%d}</time>' in html
+
+
+def test_a_demonstration_interval_brings_the_test_pages_notice(
+    client, keeper, catalog_of, interval, cat
+):
+    test = catalog_of("DEMO", "Example demonstration", species=[cat], numeric=("M", "N"))
+    interval(test, "M", cat)
+    client.force_login(keeper)
+    assert not tests_for_species(cat).demo
+    assert "Demonstration values" not in panel_html(page(client, cat))
+    interval(test, "N", cat, sex="male", is_demo=True)  # counted for some cats only
+    assert tests_for_species(cat).demo
+    html = panel_html(page(client, cat))
+    assert "Demonstration values" in html
+    assert "must not be used to interpret results" in html
+
+
 def page(client, species):
     response = client.get(reverse("animals:species-detail", args=[species.pk]))
     assert response.status_code == 200
@@ -222,7 +255,8 @@ def test_every_staff_role_sees_the_tests_for_the_species(client, make_user, lab,
     profile = reverse("catalog:test-detail", args=[lab["profile"].pk])
     assert f'<a class="vr-row-link" href="{profile}">Example profile</a>' in html
     assert "1 of 3 lines" in html and "0 of 1 line" in html
-    assert '<span class="d-block small vr-muted">1 for some animals only</span>' in html
+    assert '<span class="d-block small vr-muted">1 line for some animals only</span>' in html
+    assert "Demonstration values" not in html
     assert html.count('data-tone="warning"') == 2  # missing intervals are amber
     assert "2 tests offered for Dog have no line that takes a reference interval." in html
     assert "Not offered for Dog:" in html and "Example feline only" in html
@@ -270,7 +304,7 @@ def test_more_than_ten_tests_not_offered_are_listed_behind_a_disclosure(
         "11 tests are not offered for Dog.</p>"
     ) in html
     disclosure = html[html.index('<details class="vr-disclosure') : html.index("</details>")]
-    assert "<summary>Tests not offered for Dog</summary>" in disclosure
+    assert "<summary>11 tests not offered for Dog</summary>" in disclosure
     feline = reverse("catalog:test-detail", args=[lab["feline"].pk])
     assert f'<a href="{feline}">Example feline only</a>' in disclosure
     assert disclosure.count("<a ") == 11

@@ -573,7 +573,9 @@ def coverage(test, day):
 def species_coverage(species, day):
     """Which active numeric components have an interval in use on `day` for `species`, of every
     test: {(component id, species id): Cover}, read in one query, each interval with its
-    component (so its test id). The same reading as coverage(), by species."""
+    component (so its test id). The same reading as coverage(), by species. It reads every
+    test's components, retired and never-revised tests included: the species page's selector
+    (catalog.selectors.tests_for_species) drops those."""
     return _covers(_in_use(day, species_id=_id(species)), day)
 
 
