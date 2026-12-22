@@ -55,6 +55,7 @@ def _history(case):
         entries.append(
             {
                 "title": "Disposition recorded" if entry.number == 1 else "Disposition corrected",
+                "action": "casedisposition.recorded",
                 "at": entry.recorded_at,
                 "actor": entry.recorded_by,
                 "reason": entry.reason,
@@ -65,6 +66,7 @@ def _history(case):
         entries.append(
             {
                 "title": f"Summary {entry.number} recorded",
+                "action": "casesummary.recorded",
                 "at": entry.recorded_at,
                 "actor": entry.recorded_by,
                 "reason": entry.reason,
@@ -78,6 +80,7 @@ def _history(case):
         entries.append(
             {
                 "title": f"Summary {approval.summary.number} signed",
+                "action": "casesummary.signed",
                 "at": signature.signed_at,
                 "detail": f"{signature.signer_name} ({signature.signer_roles})",
             }

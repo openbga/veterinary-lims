@@ -17,7 +17,7 @@ reads this page.
   {% endif %}
 {% endpanel %}
 {% if page_obj.object_list %}
-{% history_panel events=page_obj.object_list title="Timeline, newest first" heading_id="timeline-heading" %}
+{% history_panel events=page_obj.object_list fixed=True title="Timeline, newest first" heading_id="timeline-heading" %}
   {% for item in page_obj %}
     {% history_item title=item.event.action|action_label at=item.at actor=item.event.actor reason=item.event.reason by=None changes=None detail=None extra=None %}
   {% endfor %}

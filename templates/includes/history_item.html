@@ -1,37 +1,49 @@
 {% load ui %}{% comment %}
-One entry of a record's history (docs/ui-standards.md section 6, rule 4): what happened, when, who,
-and the reason where one was required. Items sit in <ol class="vr-timeline">, newest last, in the
-record page's final panel (a card with an h2 "History").
+One entry of a record's history (docs/ui-standards.md section 6, rule 4): what happened and who did
+it, then when; what a change did, field by field; and the reason where one was required, set apart
+under its label. Items sit in <ol class="vr-timeline"> in the record page's final panel (a card
+with an h2 "History"), which orders, counts and filters them ({% history_panel %}).
 Parameters:
   title     what happened (e.g. event.action, "Disposition: hold → proceed")
   at        datetime of the event; shown as YYYY-MM-DD HH:MM and the time zone, in a <time>
   at_text   optional: the time as the page words it instead (with seconds and the numeric offset,
             where two events may read alike)
   actor     the user who did it (full name, else username); omit for system events
-  by        optional words before the actor, e.g. "Recorded by", "Released by"
-  reason    the reason or note entered with the change (line breaks kept)
-  changes   optional iterable of (label, before, after) for field changes; blank values read "blank";
-            the prior value is struck through in red pencil (<del>)
+  by        optional words before the actor, e.g. "Recorded by", "Released by" (default "by")
+  reason    the reason or note entered with the change (line breaks kept), under the label Reason
+  changes   optional iterable of (label, before, after) for field changes, shown as a table of
+            Field, Was and Now; blank values read "blank"; the prior value is struck through in
+            red pencil (<del>). Only values the page already shows its reader belong here
+  interval_basis  truthy when the change is a correction to a field a reference interval is chosen
+            by (core.history): the entry says "Changes the interval basis" in words
+  action    optional audit action code the entry records (core.models.AuditEvent.action), which
+            puts it under its kind's filter (core.history.ACTION_KINDS); without one, or for an
+            action of no kind, the entry shows only under All
   detail    optional extra line of plain text under the actor (e.g. "superseded: the rule changed")
   extra     optional template name for links such as evidence or downloads at the end of the
             item; the {% history_item %} tag renders it in the caller's context (so it sees the
             loop variable) and the item wraps it in its meta line style, so it writes plain lines
             (<div>s) without timeline classes
 Usage:
-  <ol class="vr-timeline">
-    {% for event in history %}{% history_item title=event.action at=event.occurred_at actor=event.actor reason=event.reason %}{% endfor %}
-  </ol>
+  {% history_panel events=history %}
+    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes action=entry.action interval_basis=entry.interval_basis %}{% endfor %}
+  {% endhistory_panel %}
 {% endcomment %}
-<li class="vr-history-item">
-  <div class="vr-timeline-head"><span class="vr-timeline-title">{{ title }}</span>{% if at %}
+<li class="vr-history-item"{% if kind %} data-vr-history-kind="{{ kind }}"{% endif %}>
+  <div class="vr-timeline-head"><span class="vr-timeline-title">{{ title }}</span>{% if actor %}
+    <span class="vr-timeline-actor">{{ by|default:"by" }} {{ actor.get_full_name|default:actor.get_username }}</span>{% endif %}{% if at %}
     <time class="vr-timeline-meta" datetime="{{ at|date:'c' }}">{% if at_text %}{{ at_text }}{% else %}{{ at|date:"Y-m-d H:i T" }}{% endif %}</time>{% endif %}</div>
+  {% if interval_basis %}<p class="vr-timeline-body">{% status label="Changes the interval basis" tone="warning" plain=None title=None lang=None %}</p>{% endif %}
   {% if changes %}
-  <ul class="vr-timeline-body vr-history-changes">
-    {% for label, before, after in changes %}<li><strong>{{ label }}:</strong> <del class="vr-prior">{{ before|default:"blank" }}</del> <span aria-hidden="true">→</span><span class="visually-hidden">changed to</span> {{ after|default:"blank" }}</li>{% endfor %}
-  </ul>
+  <table class="table vr-table vr-history-changes">
+    <caption class="visually-hidden">What changed</caption>
+    <thead><tr><th scope="col">Field</th><th scope="col">Was</th><th scope="col">Now</th></tr></thead>
+    <tbody>
+      {% for label, before, after in changes %}<tr><th scope="row">{{ label }}</th><td><del class="vr-prior">{{ before|default:"blank" }}</del></td><td>{{ after|default:"blank" }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
   {% endif %}
-  {% if reason %}<p class="vr-timeline-body">{{ reason|linebreaksbr }}</p>{% endif %}
-  {% if actor %}<p class="vr-timeline-meta">{% if by %}{{ by }} {% endif %}{{ actor.get_full_name|default:actor.get_username }}</p>{% endif %}
+  {% if reason %}<p class="vr-timeline-body vr-history-reason"><span class="vr-history-label">Reason</span> {{ reason|linebreaksbr }}</p>{% endif %}
   {% if detail %}<p class="vr-timeline-meta">{{ detail }}</p>{% endif %}
   {% if extra %}<div class="vr-timeline-meta">{{ extra }}</div>{% endif %}
 </li>

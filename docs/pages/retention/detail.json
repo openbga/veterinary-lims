@@ -97,7 +97,7 @@
         },
         {
           "label": "History",
-          "description": "Entries appear in order of recording, with account and time. Reviews identify the report, local day, time zone, class versions, classifications and applied periods. Reasons and earlier entries remain visible."
+          "description": "Entries appear in order of recording, newest first unless you chose Oldest first, with account and time. Reviews identify the report, local day, time zone, class versions, classifications and applied periods. Reasons and earlier entries remain visible."
         },
         {
           "label": "Event time and Entry time",

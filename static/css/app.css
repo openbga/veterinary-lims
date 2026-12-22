@@ -4205,9 +4205,92 @@ fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
   margin-top: var(--vr-stack);
 }
 
-.vr-history-changes {
-  margin-bottom: 0;
-  padding-inline-start: var(--vr-space-5);
+/* History panel (includes/history_panel.html): its tools above the entries (the filters by kind,
+   toggle buttons whose pressed one takes the current-item treatment, and the Order form), then
+   "Show all N entries" under them (static/js/history.js). */
+.vr-history-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vr-space-2) var(--vr-space-4);
+  margin-bottom: var(--vr-stack);
+}
+
+.vr-history-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vr-space-2);
+}
+
+.vr-history-filters[hidden] {
+  display: none;
+}
+
+.vr-history-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vr-space-1-5);
+}
+
+.vr-history-filter[aria-pressed="true"],
+.vr-history-filter[aria-pressed="true"]:hover {
+  background: var(--vr-ink);
+  color: var(--vr-on-ink);
+  font-weight: var(--vr-font-weight-bold);
+}
+
+.vr-history-filter > .vr-count {
+  color: inherit;
+}
+
+.vr-history-order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vr-space-2);
+  margin-inline-start: auto;
+}
+
+.vr-history-more {
+  margin-top: var(--vr-stack);
+}
+
+.vr-timeline-actor {
+  color: var(--vr-text);
+}
+
+/* A correction's fields: Field, Was and Now, rows on the panel's surface inside the entry. */
+.vr-table.vr-history-changes {
+  margin: var(--vr-space-2) 0 0;
+}
+
+.vr-table.vr-history-changes > thead > tr > th {
+  background: transparent;
+}
+
+.vr-table.vr-history-changes > tbody > tr > * {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.vr-table.vr-history-changes > tbody > tr > th {
+  width: 30%;
+  font-weight: var(--vr-font-weight-bold);
+}
+
+/* The reason, set apart under its label. */
+.vr-history-label {
+  display: block;
+  color: var(--vr-text-muted);
+  font-size: var(--vr-font-size-1);
+  font-weight: var(--vr-font-weight-bold);
+  letter-spacing: var(--vr-tracking-label);
+  text-transform: uppercase;
+}
+
+.vr-history-reason {
+  margin-top: var(--vr-space-2);
 }
 
 /* Lab record-retention statement (core/record_retention.html): free text kept as entered. */
@@ -6115,6 +6198,12 @@ details.card:not([open]) > summary.card-header {
     background: var(--vr-row-fill);
   }
 
+  /* A correction's fields sit inside a history entry, itself on the second surface. */
+  table.vr-table.vr-history-changes:not(.vr-table-scroll) > tbody > tr {
+    --vr-row-fill: var(--vr-surface);
+    padding: var(--vr-space-2) var(--vr-space-3);
+  }
+
   /* The stacked-row card carries a row's urgency edge at its start, and its first cell none. */
   table.vr-table:not(.vr-table-scroll) > tbody > tr[data-vr-urgency] {
     background-image: var(--vr-urgency-image);
@@ -6656,6 +6745,7 @@ p.vr-entry-contact {
   .vr-topbar,
   .vr-sidenav,
   .vr-page-actions,
+  .vr-history-tools,
   .vr-grid-toolbar,
   .vr-grid-filter,
   .vr-chips,
@@ -6672,6 +6762,11 @@ p.vr-entry-contact {
 
   .vr-shell {
     display: block;
+  }
+
+  /* Every history entry prints, whatever the filter or the latest five left in view. */
+  .vr-timeline > li[hidden] {
+    display: block !important; /* print only: beats Bootstrap's [hidden] */
   }
 
   .vr-main {

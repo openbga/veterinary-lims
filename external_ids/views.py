@@ -275,6 +275,7 @@ def _identifier_history(identifier, kind, record):
         entries.append(
             {
                 "title": IDENTIFIER_TITLES.get(event.action, event.action),
+                "action": event.action,
                 "at": lab_zone(event.occurred_at),  # the laboratory's day and time
                 "actor": event.actor,
                 "reason": event.reason,
@@ -302,6 +303,7 @@ def _system_history(row):
         entries.append(
             {
                 "title": f"System {verb}",
+                "action": event.action,
                 "at": lab_zone(event.occurred_at),  # the laboratory's day and time
                 "actor": event.actor,
                 "reason": event.reason,

@@ -24,6 +24,7 @@ from animals.models import IdentifierScheme
 from clients.models import Client, ClientContact, ClientSite
 from core import access
 from core.concurrency import one_reading, reading_account
+from core.history import changes_basis
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import ListQuery, list_response, return_list_params
@@ -48,7 +49,7 @@ from .forms import (
     quiet_formset,
 )
 from .group_subjects import COUNT_LABELS
-from .models import Accession, Priority, Purpose, Route, Status
+from .models import COLLECTION_BASIS_FIELDS, Accession, Priority, Purpose, Route, Status
 from .official import OfficialFormError
 from .official_forms import change_rows, receipt_rows, receipt_values
 from .official_views import official_panel
@@ -282,13 +283,21 @@ def _entry(event, names, marked=()):
         detail = " ".join(parts)
     elif event.action == "accession.status_followed":  # the order tests item
         changes, detail = status_followed(before, after, marked)
+    if event.action == "accession.amended":  # names the fields an amendment changed
+        basis = not COLLECTION_BASIS_FIELDS.isdisjoint(after.get("fields") or ())
+    else:
+        basis = event.action == "accession.corrected" and changes_basis(
+            before, after, COLLECTION_BASIS_FIELDS
+        )
     return {
         "title": title,
+        "action": event.action,
         "at": event.occurred_at,
         "actor": event.actor,
         "reason": event.reason,
         "changes": changes,
         "detail": detail,
+        "interval_basis": basis,
     }
 
 

@@ -16,6 +16,7 @@ from django.utils import timezone
 from accounts.roles import require_staff
 from clients.models import Client
 from core.concurrency import one_reading, reading_account
+from core.history import changes_basis
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
@@ -37,7 +38,7 @@ from .services import (
     update_animal,
     update_identifier,
 )
-from .vocabulary import AgeUnit, Sex
+from .vocabulary import INTERVAL_BASIS_FIELDS, AgeUnit, Sex
 
 ANIMAL_COLUMNS = {
     "number": "number_sequence",
@@ -195,11 +196,14 @@ def _entry(event, names):
         )
     return {
         "title": title,
+        "action": event.action,
         "at": event.occurred_at,
         "actor": event.actor,
         "reason": event.reason,
         "changes": changes,
         "detail": detail,
+        "interval_basis": event.action == "animal.updated"
+        and changes_basis(before, after, INTERVAL_BASIS_FIELDS),
     }
 
 

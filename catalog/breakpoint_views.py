@@ -54,6 +54,7 @@ def _history(obj, titles):
     return [
         {
             "title": titles.get(event.action.rpartition(".")[2], "Changed"),
+            "action": event.action,
             "at": event.occurred_at,
             "actor": event.actor,
             "reason": event.reason,

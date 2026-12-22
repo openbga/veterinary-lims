@@ -179,10 +179,11 @@ def priced_total(lines):
 def history(lines, accession):
     entries = []
 
-    def add(record, title, reason=""):
+    def add(record, title, reason="", *, action):
         entries.append(
             {
                 "title": title,
+                "action": action,  # the audit action of the same change (core.history)
                 "actor": record.recorded_by,
                 "at": record.recorded_at,
                 "reason": reason,
@@ -192,26 +193,38 @@ def history(lines, accession):
     for row in lines:
         name = f"Line {row.pk} · {row.description}"
         original = f"{row.currency} {row.amount:.2f}" if row.amount is not None else "Missing price"
-        add(row, f"{name} · {original} · Bill to {row.payer.name}", row.reason)
+        charged = "billing.charged" if row.amount is not None else "billing.missing_price"
+        add(row, f"{name} · {original} · Bill to {row.payer.name}", row.reason, action=charged)
         for change in row.payer_changes.all():
-            add(change, f"{name} · Bill to {change.payer.name}", change.reason)
+            add(
+                change,
+                f"{name} · Bill to {change.payer.name}",
+                change.reason,
+                action="billing.payer_changed",
+            )
         if hasattr(row, "assigned"):
             add(
                 row.assigned,
                 f"{name} · Price assigned · {row.currency_code} {row.signed_amount:.2f}",
                 row.assigned.reason,
+                action="billing.price_assigned",
             )
         if hasattr(row, "readiness"):
-            add(row.readiness, f"{name} · Ready after {row.readiness.version.code}")
+            add(
+                row.readiness,
+                f"{name} · Ready after {row.readiness.version.code}",
+                action="billing.ready",
+            )
         if row.invoice_id:
             entries.append(
                 {
                     "title": f"{name} · Issued on {row.invoice_code}",
+                    "action": "billing.invoice_issued",
                     "at": row.issued_at,
                     "detail": f"Billed to {row.bill_to_name} · Issued by {row.issued_by_name}",
                 }
             )
         if hasattr(row, "reversal"):
             source = row.reversal.order or accession
-            add(row.reversal, f"{name} · Reversed", source.cancel_reason)
+            add(row.reversal, f"{name} · Reversed", source.cancel_reason, action="billing.reversed")
     return sorted(entries, key=lambda entry: entry["at"])

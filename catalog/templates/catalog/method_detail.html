@@ -119,7 +119,7 @@ file_withdraw_route (empty unless files may be withdrawn), history, list_url.
 {% endpanel %}
 
 {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this method and its evidence are listed here with their reasons." %}
-  {% for entry in history %}{% history_item title=entry.title at=entry.at at_text=entry.at_text actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at at_text=entry.at_text actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
 {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

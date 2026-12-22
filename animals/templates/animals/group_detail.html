@@ -34,7 +34,7 @@ Staff record and change history of a group. group, history and permissions come 
   {% endpanel %}
   {% endfill %}
   {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this group appear here with their reasons." %}
-    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
+    {% for entry in history %}{% history_item action=entry.action interval_basis=entry.interval_basis title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

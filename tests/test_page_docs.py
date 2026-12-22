@@ -38,6 +38,7 @@ NON_PAGE_ROUTES = {
     "ready": "JSON database readiness probe",
     "lookup": "JSON option lookup for remote selects (core/lookups.py)",
     "preference": "POST-only per-user presentation setting (core/preferences.py)",
+    "history-order": "POST-only Order of a record's History panel (core/history_views.py)",
     "account-session": "JSON time left in the session, asked before the sign-out warning",
     "account-session-continue": "POST-only Stay signed in from the sign-out warning (JSON)",
     "account-session-keep": "POST-only keeping of typing after a session limit (JSON)",

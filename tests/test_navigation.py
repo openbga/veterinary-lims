@@ -70,6 +70,7 @@ NON_PAGE_ROUTES = {
     "health",
     "lookup",
     "preference",
+    "history-order",
     "account-session",
     "account-session-continue",
     "account-session-keep",

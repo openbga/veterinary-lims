@@ -100,7 +100,7 @@
         },
         {
           "label": "History",
-          "description": "A History panel under the form lists this identifier's recorded changes, oldest first, with the person, the time and the reason. The animal's page lists them with its own."
+          "description": "A History panel under the form lists this identifier's recorded changes, newest first unless you chose Oldest first, with the person, the time and the reason. The animal's page lists them with its own."
         }
       ]
     },

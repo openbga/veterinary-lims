@@ -3,7 +3,8 @@
 {% comment %}
 One request as the client portal shows it: its status, organization, site and when it was submitted,
 the requisition to print, who sent it with its reference and collection date, the accession it
-opened (when the account may see it), the animals and specimens as submitted and its history
+opened (when the account may see it), the animals and specimens as submitted and its history,
+newest first, its two steps without the History panel's tools, which are in English
 (submissions.views.detail): submission, receipt, accession, declared (the declaration's animals),
 list_title and list_url.
 The page is translated (core.language), so <main> says it is in the person's language: records and
@@ -38,9 +39,9 @@ the requisition stay as entered.
   {% translate "As submitted" as heading %}
   {% include "submissions/portal/_animals.html" with heading=heading heading_id="declared-animals" animals=declared only %}
   {% translate "History" as history_title %}
-  {% history_panel events=submission title=history_title heading_id="history-heading" %}
-    {% translate "Request submitted" as title %}{% history_item title=title at=submission.submitted_at detail=submission.sender %}
+  {% history_panel events=submission fixed=True title=history_title heading_id="history-heading" %}
     {% if receipt %}{% translate "Received by the laboratory" as title %}{% history_item title=title at=receipt.received_at %}{% endif %}
+    {% translate "Request submitted" as title %}{% history_item title=title at=submission.submitted_at detail=submission.sender %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

@@ -65,10 +65,16 @@ def detail(request, pk):
         reader = _reader(request)
         record = get_object_or_404(records(reader), pk=pk)
         history = [
-            {"title": "Recorded", "event": record},
+            {"title": "Recorded", "event": record, "action": "authorization.granted"},
         ]
         if hasattr(record, "withdrawal"):
-            history.append({"title": "Withdrawn", "event": record.withdrawal})
+            history.append(
+                {
+                    "title": "Withdrawn",
+                    "event": record.withdrawal,
+                    "action": "authorization.withdrawn",
+                }
+            )
         access.note(request, AccessKind.RECORD, target=record)
         return render(
             request,

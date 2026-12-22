@@ -148,7 +148,7 @@
         },
         {
           "label": "History",
-          "description": "If a session limit signs you out while you edit a site, your entries, including Phone, are put back when you sign in again and open the same site; if someone changed the site in between, saving it is refused and the page says so. When editing, a History panel under the form lists the site's recorded changes with the person, the time and the reason, oldest first, and, for a change of the PIN or LID, the previous and the new number (blank when there was none). An invented number carries its demonstration label in History even after you replace it. A new site has none."
+          "description": "If a session limit signs you out while you edit a site, your entries, including Phone, are put back when you sign in again and open the same site; if someone changed the site in between, saving it is refused and the page says so. When editing, a History panel under the form lists the site's recorded changes with the person, the time and the reason, newest first unless you chose Oldest first, and, for a change of the PIN or LID, the previous and the new number (blank when there was none). An invented number carries its demonstration label in History even after you replace it. A new site has none."
         }
       ]
     }

@@ -109,6 +109,7 @@ def _history(run):
         entries.append(
             {
                 "title": EVENT_TITLES.get(event.action, event.action),
+                "action": event.action,
                 "at": do_timezone(event.occurred_at, laboratory_zone()),
                 "actor": event.actor,
                 "reason": event.reason,

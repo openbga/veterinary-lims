@@ -114,6 +114,12 @@ class Component:
     # extra template values from (values, context), worked out before the body is drawn
     before: Callable | None = None
     caller_templates: tuple = ()  # parameters naming a template rendered in the page's context
+    # A block tag that gathers the tags its body draws: the context key under which it offers a
+    # list while the body renders; the list is passed to derive as values["collected"].
+    collects: str = ""
+    # A tag gathered by an enclosing block: the context key of that block's list, to which the
+    # tag appends (its html, its values) as well as drawing itself where it stands.
+    collected_by: str = ""
 
 
 class ComponentNode(template.Node):
@@ -134,21 +140,30 @@ class ComponentNode(template.Node):
         if spec.before:
             values.update(spec.before(values, context))
         body, slots = "", {}
+        collected = []
         if self.nodelist is not None:
             parts = []
-            for node in self.nodelist:
-                if isinstance(node, FillNode):
-                    slots[node.name] = mark_safe(node.nodelist.render(context).strip())
-                else:
-                    parts.append(node.render_annotated(context))
+            with context.push(**({spec.collects: collected} if spec.collects else {})):
+                for node in self.nodelist:
+                    if isinstance(node, FillNode):
+                        slots[node.name] = mark_safe(node.nodelist.render(context).strip())
+                    else:
+                        parts.append(node.render_annotated(context))
             body = mark_safe("".join(parts).strip())
+        if spec.collects:
+            values["collected"] = collected
         if spec.body:  # a single component may have its own "body" parameter (empty_state)
             values["body"], values["slots"] = body, slots
         if spec.derive:
             values.update(spec.derive(values, body, slots, self.nodelist is not None))
         for name in PASS_THROUGH:
             values.setdefault(name, context.get(name, ""))
-        return engine.get_template(spec.template).render(context.new(values))
+        html = engine.get_template(spec.template).render(context.new(values))
+        if spec.collected_by:
+            gathered = context.get(spec.collected_by)
+            if gathered is not None:
+                gathered.append((html, values))
+        return html
 
 
 def compile_component(name, spec):
@@ -239,15 +254,103 @@ def notice_values(values, body, slots, has_body):
     return {"tone": tone, "variant": variant, "label": label, "label_lang": frame_code()}
 
 
+# The context key under which {% history_panel %} gathers the {% history_item %} entries its body
+# draws, so that it can order, count and filter them (core.history).
+HISTORY_ENTRIES = "_vr_history_entries"
+HISTORY_SHOWN = 5  # entries shown before "Show all N entries" (static/js/history.js)
+
+
+def history_item_values(values, body, slots, has_body):
+    from core import history
+
+    return {"kind": history.kind_of(values["action"])}
+
+
+def _read(event, name):
+    """`event.name` as a template reads it: a key or an attribute, else empty."""
+    if isinstance(event, dict):
+        return event.get(name, "")
+    return getattr(event, name, "")
+
+
+def _history_entries(events):
+    """The default entries of a panel without a body: each AuditEvent drawn as {% history_item %}
+    draws it, with (html, values) as the tag gathers them."""
+    from django.template.loader import get_template
+
+    spec = COMPONENTS["history_item"]
+    entries = []
+    for event in events:
+        values = dict.fromkeys(spec.params, "")
+        read = {
+            name: _read(event, name)
+            for name in ("action", "occurred_at", "actor", "reason", "detail")
+        }
+        values.update(
+            title=action_label(read["action"]),
+            at=read["occurred_at"],
+            actor=read["actor"],
+            reason=read["reason"],
+            detail=read["detail"],
+            action=read["action"],
+        )
+        values.update(history_item_values(values, "", {}, False))
+        entries.append((get_template(spec.template).render(values), values))
+    return entries
+
+
+def history_panel_before(values, context):
+    from core import history
+
+    return {"order": history.order_for(context.get("request"))}
+
+
 def history_panel_values(values, body, slots, has_body):
+    from core import history
+
     title = values["title"] or "History"
-    events = values["events"] or []
-    if values["newest_first"]:
-        events = list(reversed(list(events)))
+    heading_id = values["heading_id"] or f"{slugify(title)}-heading"
+    entries = values["collected"]
+    raw = ""
+    if not entries and body:
+        raw = body  # a body of its own markup, shown as it is
+    elif not entries and not body:
+        entries = _history_entries(values["events"] or [])
+    entries = list(entries)
+    fixed = bool(values["fixed"]) or bool(raw)
+    order = values["order"]
+    if not fixed:
+        if values["newest_first"]:
+            entries.reverse()  # now oldest first, as pages give them by default
+        if order == history.NEWEST:
+            entries.reverse()
+    counts = {kind: 0 for kind in history.KINDS}
+    for _html, item in entries:
+        if item.get("kind") in counts:
+            counts[item["kind"]] += 1
+    total = len(entries)
+    controls = not fixed and total > 1
+    order_form = None
+    if controls:
+        from core.history_views import HistoryOrderForm
+
+        order_form = HistoryOrderForm(initial={"order": order}, auto_id=f"{heading_id}-%s")
     return {
         "title": title,
-        "events": events,
-        "heading_id": values["heading_id"] or f"{slugify(title)}-heading",
+        "heading_id": heading_id,
+        "items": raw or mark_safe("".join(html for html, _item in entries)),
+        "has_entries": bool(values["events"]),
+        "total": total,
+        "controls": controls,
+        "filters": [
+            {"kind": kind, "label": label, "count": counts[kind]}
+            for kind, label in history.KINDS.items()
+        ]
+        if controls and any(counts.values())
+        else [],
+        "order_form": order_form,
+        "shown": HISTORY_SHOWN,
+        "limited": controls and total > HISTORY_SHOWN,
     }
 
 
@@ -359,11 +462,13 @@ COMPONENTS = {
     ),
     "history_panel": Component(
         I + "history_panel.html",
-        ("events", "newest_first", "title", "heading_id", "count", "class", "empty_title",
-         "empty_body"),
+        ("events", "newest_first", "fixed", "title", "heading_id", "count", "class",
+         "empty_title", "empty_body"),
         body="block",
         reads=("form_dialog",),
+        before=history_panel_before,
         derive=history_panel_values,
+        collects=HISTORY_ENTRIES,
     ),
     "page_meta": Component(I + "page_meta.html", body="block"),
     "more_actions": Component(
@@ -447,8 +552,11 @@ COMPONENTS = {
     ),
     "history_item": Component(
         I + "history_item.html",
-        ("title", "at", "actor", "by", "reason", "changes", "detail", "extra", "at_text"),
+        ("title", "at", "actor", "by", "reason", "changes", "detail", "extra", "at_text",
+         "action", "interval_basis"),
         caller_templates=("extra",),
+        derive=history_item_values,
+        collected_by=HISTORY_ENTRIES,
     ),
     "page_toc": Component(I + "page_toc.html", ("items", "label")),
     "record_foot": Component(I + "record_foot.html", ("identifier",)),

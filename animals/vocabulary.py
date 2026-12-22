@@ -22,6 +22,22 @@ class Sex(models.TextChoices):
 
 NEUTERED_SEXES = frozenset({Sex.MALE_CASTRATED, Sex.FEMALE_SPAYED})
 
+# The fields of an animal (animals.Animal), a group (animals.AnimalGroup) and the subject an
+# accession copies from them (accessions.Subject) that a numeric result's reference interval is
+# chosen by (results.intervals.Inputs): the species, the sex, and the basis of the age (the date
+# of birth, or the estimated age, its unit and the day it was given). A correction to one of them
+# says so in the record's history (core.history). A group has only its species of these.
+INTERVAL_BASIS_FIELDS = frozenset(
+    {
+        "species",
+        "sex",
+        "birth_date",
+        "estimated_age_value",
+        "estimated_age_unit",
+        "estimated_age_given_on",
+    }
+)
+
 
 class AgeUnit(models.TextChoices):
     DAYS = "days", "Days"

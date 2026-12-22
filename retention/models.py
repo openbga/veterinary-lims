@@ -116,6 +116,11 @@ class Event(Entry):
     schedule = models.ForeignKey(Schedule, null=True, blank=True, on_delete=models.PROTECT)
     corrects = models.OneToOneField("self", null=True, blank=True, on_delete=models.PROTECT)
 
+    @property
+    def audit_action(self):
+        """The audit action that records this event (core.history.ACTION_KINDS)."""
+        return f"retention.{self.kind}"
+
     class Meta:
         indexes = [models.Index(fields=["specimen", "-id"], name="retention_last_event")]
         constraints = [

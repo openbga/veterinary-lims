@@ -53,7 +53,7 @@
         },
         {
           "label": "History",
-          "description": "The original submission and any receipt in time order."
+          "description": "Any receipt by the laboratory, then the original submission: newest first."
         }
       ]
     },

@@ -106,7 +106,7 @@ button), on_hold (a pause on review or release visible to a reviewer).
 
 {% include "results/_order_files.html" %}
 {% history_panel events=history empty_title="No results yet" empty_body="Each value saved is listed here; a change shows the earlier value and its reason." %}
-  {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
+  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
 {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

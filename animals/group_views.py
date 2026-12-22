@@ -12,6 +12,7 @@ from django.urls import reverse
 from accounts.roles import require_staff
 from clients.models import Client
 from core.concurrency import one_reading, reading_account
+from core.history import changes_basis
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
@@ -29,6 +30,7 @@ from .groups import (
 )
 from .models import AnimalGroup, GroupKind
 from .permissions import ANIMAL_ROLES, can_keep_animals, require_animal_keeper
+from .vocabulary import INTERVAL_BASIS_FIELDS
 
 INACTIVE = "This group stays on past accessions. Reactivate it to use it on new ones."
 COLUMNS = {
@@ -96,11 +98,14 @@ def _history(group):
             )
         yield {
             "title": "Group changed" if changes else "Group created",
+            "action": event.action,
             "at": event.occurred_at,
             "actor": event.actor,
             "reason": event.reason,
             "changes": changes,
             "detail": detail,
+            "interval_basis": event.action == "animal_group.updated"
+            and changes_basis(before, after, INTERVAL_BASIS_FIELDS),
         }
 
 

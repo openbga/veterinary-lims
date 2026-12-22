@@ -103,6 +103,7 @@ def _entry(event):
         ]
     return {
         "title": title,
+        "action": event.action,
         "at": event.occurred_at,
         "actor": event.actor,
         "reason": event.reason,

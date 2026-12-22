@@ -351,6 +351,7 @@ def _history(method, evidence):
         entries.append(
             {
                 "title": title,
+                "action": event.action,
                 "at": event.occurred_at,
                 "at_text": instant(event.occurred_at),
                 "actor": event.actor,
