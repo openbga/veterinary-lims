@@ -1330,6 +1330,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Changed:** Reference intervals list shows who each is for (2026-12-22, Reference intervals)
+
+  **Reference intervals** gives each interval one line, with a **For** column such as "Dog · Under 1
+  year"; an old link sorted by species, sex, age or breed opens sorted by component.
+
 - **Added:** See which species each test has reference intervals for (2026-12-22, Tests)
 
   A test's page has a **Reference intervals by species** panel: for each numeric line, each species

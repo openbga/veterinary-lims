@@ -377,6 +377,233 @@ def test_the_list_keeps_its_query_budget(client, keeper, numeric, dog, make_user
     assert len(queries) <= 40
 
 
+def for_intervals(keeper, numeric, dog, cat):
+    """Intervals that differ only in who they are for, added out of order."""
+    numeric.test.species.add(cat)
+    beagle = Breed.objects.create(species=dog, name="Beagle")
+    made = {}
+    for name, species, extra in (
+        ("dog_beagle", dog, {"breed": beagle}),
+        ("dog_senior", dog, {"age_from": 7, "age_from_unit": "years"}),
+        ("cat_male", cat, {"sex": "male"}),
+        ("dog_female", dog, {"sex": "female"}),
+        ("dog_young", dog, {"age_under": 6, "age_under_unit": "months"}),
+        ("dog", dog, {}),
+        (
+            "dog_adult",
+            dog,
+            {"age_from": 1, "age_from_unit": "years", "age_under": 7, "age_under_unit": "years"},
+        ),
+        ("cat", cat, {}),
+    ):
+        made[name] = create_interval(
+            unit_shown=UNCLAIMED,
+            actor=keeper,
+            component=numeric,
+            species=species,
+            low="1",
+            high="2",
+            source="Synthetic",
+            valid_from=datetime.date(2026, 1, 1),
+            **extra,
+        )
+    return made
+
+
+def test_the_list_says_who_each_interval_is_for_on_one_line(client, keeper, numeric, dog, cat):
+    made = for_intervals(keeper, numeric, dog, cat)
+    client.force_login(keeper)
+    page = main(client.get(reverse("catalog:interval-list"), {"sort": "for"}))
+    heads = re.findall(r'data-vr-col="([a-z_]+)"', page)
+    assert heads == ["component", "for", "low", "test", "valid_from", "valid_to", "status"]
+    assert 'data-vr-grid-version="2"' in page and "vr-table-compact" in page
+    for label in ("Dog · Under 6 months", "Cat · Male, intact or castrated", "Dog · Beagle"):
+        assert f"<td>{label}</td>" in page, label
+    assert "<td>Dog</td>" in page and "<td>Cat</td>" in page
+    for word in ("Every sex", "Every age", "Every breed"):
+        assert word not in page
+    # On a phone: the status beside the component, the dates left out of the card.
+    assert page.count('data-vr-compact="aside"') == len(made)
+    assert page.count('data-vr-compact="hide"') == 2 * len(made)
+
+
+def test_sorting_by_for_goes_by_species_then_sex_age_and_breed(client, keeper, numeric, dog, cat):
+    made = for_intervals(keeper, numeric, dog, cat)
+    client.force_login(keeper)
+    url = reverse("catalog:interval-list")
+    expected = [
+        made[name]
+        for name in (
+            "cat",
+            "cat_male",
+            "dog",
+            "dog_beagle",
+            "dog_young",
+            "dog_adult",
+            "dog_senior",
+            "dog_female",
+        )
+    ]
+    assert list(client.get(url, {"sort": "for"}).context["page_obj"]) == expected
+    assert list(client.get(url, {"sort": "-for"}).context["page_obj"]) == expected[::-1]
+    # A sort the list no longer offers falls back to the default, by component.
+    assert client.get(url, {"sort": "species"}).context["sort"] == "component"
+
+
+def sorted_by_for(client, descending=False):
+    url = reverse("catalog:interval-list")
+    return list(client.get(url, {"sort": "-for" if descending else "for"}).context["page_obj"])
+
+
+def add_for(keeper, component, species, **extra):
+    return create_interval(
+        unit_shown=UNCLAIMED,
+        actor=keeper,
+        component=component,
+        species=species,
+        low="1",
+        high="2",
+        source="Synthetic",
+        valid_from=datetime.date(2026, 1, 1),
+        **extra,
+    )
+
+
+def test_sorting_by_for_puts_the_sexes_in_the_lists_order(client, keeper, numeric, dog):
+    from catalog.interval_models import IntervalSex
+
+    made = {sex: add_for(keeper, numeric, dog, sex=sex) for sex in reversed(IntervalSex.values)}
+    client.force_login(keeper)
+    # Male, Female, Castrated male, Spayed female: the order of the Sex field, not the alphabet.
+    assert sorted_by_for(client) == [made[sex] for sex in IntervalSex.values]
+
+
+def test_sorting_by_for_goes_by_the_upper_age_when_the_lower_ages_are_alike(
+    client, keeper, numeric, dog
+):
+    beagle = Breed.objects.create(species=dog, name="Beagle")
+    years = {"age_from": 1, "age_from_unit": "years", "age_under_unit": "years"}
+    # The breed would put the adult first; the upper age, compared before it, puts the young first.
+    adult = add_for(keeper, numeric, dog, age_under=7, **years)
+    young_beagle = add_for(keeper, numeric, dog, age_under=2, breed=beagle, **years)
+    client.force_login(keeper)
+    assert sorted_by_for(client) == [young_beagle, adult]
+    assert sorted_by_for(client, descending=True) == [adult, young_beagle]
+
+
+def test_sorting_by_for_counts_an_open_lower_age_as_from_birth(client, keeper, numeric, dog):
+    beagle = Breed.objects.create(species=dog, name="Beagle")
+    # Under 1 year, from birth; 0 days to under 6 months, typed with its 0. Alike in the lower
+    # age, so the upper decides, before the breed.
+    open_lower = add_for(keeper, numeric, dog, age_under=1, age_under_unit="years")
+    from_zero = add_for(
+        keeper,
+        numeric,
+        dog,
+        age_from=0,
+        age_from_unit="days",
+        age_under=6,
+        age_under_unit="months",
+        breed=beagle,
+    )
+    client.force_login(keeper)
+    assert sorted_by_for(client) == [from_zero, open_lower]
+
+
+def test_sorting_by_for_goes_by_component_for_the_same_subject(client, keeper, numeric, dog):
+    from catalog.lab_tests import add_component
+
+    avidity = add_component(
+        actor=keeper,
+        test_id=numeric.test_id,
+        code="AVID-IDX",
+        name="Avidity index",
+        kind="numeric",
+        unit=numeric.unit,
+        decimals=2,
+    )
+    # Added first, so the creation order alone would list it first.
+    later_name = add_for(keeper, avidity, dog)
+    earlier_name = add_for(keeper, numeric, dog)
+    client.force_login(keeper)
+    assert later_name.subject_display == earlier_name.subject_display == "Dog"
+    assert sorted_by_for(client) == [earlier_name, later_name]
+    assert sorted_by_for(client, descending=True) == [later_name, earlier_name]
+
+
+def test_the_list_keeps_its_query_budget_sorted_by_for(client, keeper, numeric, dog, cat):
+    poodle = Breed.objects.create(species=dog, name="Poodle")
+    add_for(keeper, numeric, dog, breed=poodle, sex="male")
+    client.force_login(keeper)
+    url = reverse("catalog:interval-list")
+    client.get(url, {"sort": "for"})  # The first visit may keep the sort for the account.
+
+    def visit():
+        with CaptureQueriesContext(connection) as queries:
+            response = client.get(url, {"sort": "for"})
+        assert response.status_code == 200
+        return len(response.context["page_obj"]), [query["sql"] for query in queries]
+
+    one, few = visit()
+    made = for_intervals(keeper, numeric, dog, cat)
+    shown, many = visit()
+    assert (one, shown) == (1, len(made) + 1)
+    # No query per row, whatever its species, breed or test: nine intervals cost what one does.
+    assert len(many) == len(few), many
+    catalog = [sql for sql in many if "catalog_" in sql]
+    assert len(catalog) <= 3, catalog
+    animals = [sql for sql in many if "animals_" in sql]
+    assert len(animals) == len([sql for sql in few if "animals_" in sql]), animals
+
+
+def test_the_for_heading_sorts_one_components_intervals_on_the_same_budget(
+    client, keeper, numeric, dog, cat
+):
+    from catalog.lab_tests import add_component
+
+    avidity = add_component(
+        actor=keeper,
+        test_id=numeric.test_id,
+        code="AVID-IDX",
+        name="Avidity index",
+        kind="numeric",
+        unit=numeric.unit,
+        decimals=2,
+    )
+    other = add_for(keeper, avidity, dog)
+    poodle = Breed.objects.create(species=dog, name="Poodle")
+    first = add_for(keeper, numeric, dog, breed=poodle, sex="male")
+    client.force_login(keeper)
+    url = reverse("catalog:interval-list")
+    chosen = {"component": numeric.pk}
+    client.get(url, chosen)  # The first visit may keep the sort for the account.
+
+    def visit():
+        with CaptureQueriesContext(connection) as queries:
+            response = client.get(url, chosen)
+        assert response.status_code == 200
+        return response, [query["sql"] for query in queries]
+
+    few_page, few = visit()
+    made = for_intervals(keeper, numeric, dog, cat)
+    many_page, many = visit()
+    assert other not in list(many_page.context["page_obj"])
+    assert len(many_page.context["page_obj"]) == len(made) + 1
+    # The component filter's own lookup is one query, whatever the number of rows.
+    assert len(many) == len(few), many
+
+    # The For heading keeps the component the link chose, and sorts that component's intervals.
+    heading = re.search(r'data-vr-col="for".*?href="([^"]+)"', main(many_page), re.S)
+    link = heading.group(1).replace("&amp;", "&")
+    assert f"component={numeric.pk}" in link and "sort=for" in link, link
+    sorted_page = client.get(url + link)
+    assert sorted_page.context["sort"] == "for"
+    rows = list(sorted_page.context["page_obj"])
+    assert other not in rows and len(rows) == len(made) + 1
+    # A male Poodle: after the dogs of every sex, before the females.
+    assert rows.index(made["dog_senior"]) < rows.index(first) < rows.index(made["dog_female"])
+
+
 def test_a_tests_page_links_to_its_intervals_whatever_it_reports(client, keeper, interval):
     from catalog.lab_tests import add_component, create_test
     from catalog.models import Section, SpecimenType

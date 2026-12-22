@@ -37,8 +37,13 @@ class GridRequest:
         return cls(params.get("page", "1"), per_page, sort, params.get("q", "").strip())
 
     def page(self, queryset, columns):
-        field = columns[self.sort.removeprefix("-")]
-        ordered = queryset.order_by(("-" if self.sort.startswith("-") else "") + field, "pk")
+        """One page of `queryset` in the chosen sort. A column sorts by one field path, or by a
+        tuple of them in turn (all ascending or all descending), then by pk."""
+        fields = columns[self.sort.removeprefix("-")]
+        prefix = "-" if self.sort.startswith("-") else ""
+        if isinstance(fields, str):
+            fields = (fields,)
+        ordered = queryset.order_by(*(prefix + field for field in fields), "pk")
         return Paginator(ordered, self.per_page).get_page(self.page_number)
 
 

@@ -38,9 +38,9 @@
   "good_to_know": [
     "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New interval]]; client portal accounts and accounts without a laboratory role are refused.",
     "The product ships no reference intervals. The laboratory enters its own. Values marked [[Demonstration values]] are invented for the demonstration and are not for interpreting results.",
-    "Limits are shown exactly as typed, so 0.50 stays 0.50, with the component's unit.",
-    "An interval is never deleted or edited in place. It is ended, and a new one is added, so every earlier result keeps the limits it was compared with.",
-    "Status is worked out from today's date: In use, Not yet in use, or Ended."
+    "Limits are shown exactly as typed, so 0.50 stays 0.50, with the component's unit. Status is worked out from today's date: In use, Not yet in use, or Ended.",
+    "[[For]] names only what an interval sets: Dog alone means every sex, age and breed of dog, and Dog · Under 6 months only young dogs.",
+    "An interval is never deleted or edited in place. It is ended, and a new one is added, so every earlier result keeps the limits it was compared with."
   ],
   "sections": [
     {
@@ -88,28 +88,16 @@
           "description": "The numeric component the interval is for. The default sort is by component name, ascending. This column is always shown."
         },
         {
-          "label": "Test",
-          "description": "The test the component belongs to. Sortable."
-        },
-        {
-          "label": "Species",
-          "description": "The species the interval is for. Sortable."
-        },
-        {
-          "label": "Sex",
-          "description": "Every sex when the interval does not set one, otherwise Male, intact or castrated; Female, intact or spayed; Castrated male; or Spayed female. Sortable."
-        },
-        {
-          "label": "Age",
-          "description": "Every age, or the range as typed, such as 6 months to under 1 year, From 7 years or Under 6 months. The lower age is included and the upper age is not. Sortable by the lower age."
-        },
-        {
-          "label": "Breed",
-          "description": "Every breed when none is set, otherwise the breed's name. Sortable. Hidden by default on narrow screens until you show it in Columns."
+          "label": "For",
+          "description": "Who the interval is for: the species, then only what the interval sets of sex, age range and breed, joined by a dot, such as Dog · Under 1 year, Cat · Male, intact or castrated, or Dog · German Shepherd Dog. The species alone means every sex, age and breed. The age range is shown as typed; the lower age is included and the upper age is not. Sortable: by species, then sex (every sex first, then Male, Female, Castrated male and Spayed female), age (every age first, then by the lower age, from birth when none is set, then the upper) and breed (every breed first), then component. Selecting the heading again reverses the order."
         },
         {
           "label": "Limits",
           "description": "The limits exactly as typed, with the unit: 5.50 to 16.50 mg/dL, Up to 110 mg/dL when only a high limit is given, or From 10 U/L when only a low limit is given. Demonstration values appears beside it for an invented interval. Sortable by the low limit."
+        },
+        {
+          "label": "Test",
+          "description": "The test the component belongs to. Sortable."
         },
         {
           "label": "In use from",
@@ -146,11 +134,15 @@
         },
         {
           "label": "Columns",
-          "description": "Show, hide or reorder columns. The Component column stays visible. The layout is saved for your account; it does not change data, search or sort."
+          "description": "Show, hide or reorder columns. The Component column stays visible. The layout is saved for your account; it does not change data, search or sort. A layout saved before the For column replaced Species, Sex, Age and Breed is reset: the list shows its default columns until you save a new layout."
         },
         {
           "label": "Pagination and rows per page",
           "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        },
+        {
+          "label": "On a phone",
+          "description": "Each interval is a short card: the component with its status beside it, then who it is for, the limits (with Demonstration values for an invented interval) and the test. In use from and Ends on are left out of the card; open the interval for its dates. Search, filters and sorting are behind the Filter and sort button."
         }
       ]
     },
