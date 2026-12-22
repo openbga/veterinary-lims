@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 {% load ui %}
 {% comment %}
-One row per released version with additional recipients. Context: core.lists.list_response with
-DeliveryFilter and page_obj (report versions with counts of copies and pending manual dispatches).
+One row per released version with additional recipients. Under the report number the row names
+the accession's submitting organization, the owner or producer when the accession names one, and,
+since a report covers the whole accession, its first subject as the accession records it now (an
+animal's name and number, a group's or a pool's, with its signalment tags) and "and N more" for the
+others. These lines stay in the first column so the list fits at 1280px, and head the card on a
+phone. Context: core.lists.list_response with DeliveryFilter and page_obj (report versions with
+counts of copies and pending manual dispatches, the accession's organizations, its first subject
+as accession.first_subjects and its number of subjects as `subjects`; reports.deliveries).
 {% endcomment %}
 {% block content %}
 {% panel title="Report deliveries" table=True hidden_title=True %}
@@ -20,7 +26,7 @@ DeliveryFilter and page_obj (report versions with counts of copies and pending m
         </tr></thead>
         <tbody>{% for version in page_obj %}
           <tr>
-            <th scope="row"><a class="vr-row-link vr-id" href="{% url 'reports:version' version.pk %}">{{ version.code }}</a></th>
+            <th scope="row">{% with accession=version.accession %}<a class="vr-row-link vr-id" href="{% url 'reports:version' version.pk %}">{{ version.code }}</a><div class="vr-muted small">{{ accession.submitter.name }}{% if accession.owner_shown %} · Owner {{ accession.owner_shown }}{% endif %}</div>{% for subject in accession.first_subjects %}<div>{{ subject.label }}{% if subject.animal_id and subject.name %} <span class="vr-id vr-muted">{{ subject.number }}</span>{% endif %}{% signalment subject=subject %}</div>{% endfor %}{% if version.subjects > 1 %}<div class="vr-muted small">and {{ version.subjects|add:"-1" }} more</div>{% endif %}{% endwith %}</th>
             <td class="text-end">{{ version.pending }}</td>
             <td>{{ version.kind_label }}</td>
             <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_at|date:"Y-m-d H:i" }}</time></td>

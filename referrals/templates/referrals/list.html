@@ -1,8 +1,15 @@
 {% extends "base.html" %}
 {% load ui %}
 {% comment %}
-One row per order, its current referral and the current laboratory deadline.
-Context: core.lists.list_response with SendOutFilter, page_obj and today (laboratory date).
+One row per order, its current referral and the current laboratory deadline. Under the
+accession number the row names the submitting organization, the owner or producer when the
+accession names one (an owner is never the submitter), and the specimen's own subject as the
+accession records it: an animal's name and number, a group's or a pool's, with its signalment tags
+({% signalment %}: species, and for an animal its breed, sex and age at collection). These lines
+stay in the first column, a demonstration specimen's mark goes under its code and Referral
+recorded is a low-priority column, so the list fits at 1280px; on a phone they head the card.
+Context: core.lists.list_response with SendOutFilter, page_obj (referrals.selectors.send_outs, the
+accession's organizations and the subject read along) and today (laboratory date).
 {% endcomment %}
 {% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'referrals:laboratory-list' %}">Referral laboratories</a>{% endblock %}
 {% block content %}
@@ -18,7 +25,7 @@ Context: core.lists.list_response with SendOutFilter, page_obj and today (labora
           {% sort_header label="Test" asc="test" desc="-test" col="test" %}
           {% sort_header label="Laboratory" asc="laboratory" desc="-laboratory" col="laboratory" %}
           <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
-          {% sort_header label="Referral recorded" asc="referred" desc="-referred" col="referred" %}
+          {% sort_header label="Referral recorded" asc="referred" desc="-referred" col="referred" priority="low" %}
           {% sort_header label="Shipped" asc="shipped" desc="-shipped" col="shipped" %}
           {% sort_header label="Due" asc="due" desc="-due" col="due" %}
           {% sort_header label="Report received" asc="received" desc="-received" col="received" %}
@@ -27,8 +34,8 @@ Context: core.lists.list_response with SendOutFilter, page_obj and today (labora
       {% chosen_query_string as list_query %}<tbody>
         {% for row in page_obj %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'referrals:detail' row.order_id %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row.order.accession.number }}<span class="visually-hidden"> {{ row.test_code }} on {{ row.order.specimen.display_code }}</span></a></th>
-          <td class="vr-id">{{ row.order.specimen.display_code }}</td>
+          <th scope="row">{% with accession=row.order.accession subject=row.order.specimen.subject %}<a class="vr-row-link vr-id" href="{% url 'referrals:detail' row.order_id %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ accession.number }}<span class="visually-hidden"> {{ row.test_code }} on {{ row.order.specimen.display_code }}</span></a><div class="vr-muted small">{{ accession.submitter.name }}{% if accession.owner_shown %} · Owner {{ accession.owner_shown }}{% endif %}</div><div>{{ subject.label }}{% if subject.animal_id and subject.name %} <span class="vr-id vr-muted">{{ subject.number }}</span>{% endif %}{% signalment subject=subject %}</div>{% endwith %}</th>
+          <td><div><span class="vr-id">{{ row.order.specimen.code }}</span>{% if row.order.specimen.is_demonstration %}<div class="vr-muted small">Demonstration</div>{% endif %}</div></td>
           <td>{{ row.test_name }} <span class="vr-id vr-muted">{{ row.test_code }}</span></td>
           <td>{{ row.laboratory_name }}</td>
           <td>{% include "referrals/_status.html" with row=row order=row.order only %}</td>

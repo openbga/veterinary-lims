@@ -201,7 +201,7 @@ def delivery_list(request):
             default_sort="released",
             template="reports/deliveries.html",
             title="Report deliveries",
-            placeholder="Report or accession number",
+            placeholder="Report or accession number, submitter or animal",
             inline=("show",),
             extra=menu_reading(request, reader),
         )

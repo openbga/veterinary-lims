@@ -2,6 +2,7 @@
 
 import re
 from datetime import timedelta
+from urllib.parse import urlencode
 
 import pytest
 from conftest import View
@@ -12,6 +13,7 @@ from playwright.sync_api import Locator, Page, expect
 from test_kept_typing import INACTIVITY, KEPT, open_session
 from test_phone_layout import check
 from test_portal_reports import download_of, open_reports, row_of, search
+from test_referrals import _check_names_layout
 
 pytestmark = pytest.mark.django_db(transaction=True)
 REFERENCE = "CAH-8821"
@@ -50,6 +52,31 @@ def _check_status_layout(page: Page, view: View, status: Locator, detail: Locato
         assert badge["y"] + badge["height"] <= note["y"], (
             f"{status.inner_text()} must be above its details at {width}px in {view.theme}"
         )
+
+
+def _names_on_the_list(page: Page, view: View, version, queue: str):
+    """The row names the accession's submitter and first subject under the report number, and
+    search finds it by the submitter's name and the animal's number."""
+    from accessions.models import Subject
+
+    accession = version.accession
+    subjects = Subject.objects.filter(accession=accession).select_related(
+        "animal", "species", "pool"
+    )
+    first = subjects.order_by("sequence").first()
+    for text in (first.number, accession.submitter.name):
+        page.goto(queue + "&" + urlencode({"q": text}))
+        expect(page.get_by_role("link", name=version.code, exact=True)).to_be_visible()
+    header = page.locator("table[aria-label='Report deliveries'] tbody th").filter(
+        has=page.get_by_role("link", name=version.code, exact=True)
+    )
+    expect(header).to_contain_text(accession.submitter.name)
+    expect(header).to_contain_text(first.label)
+    expect(header.locator(".vr-signalment-species")).to_have_text(first.species_name)
+    if subjects.count() > 1:
+        expect(header).to_contain_text(f"and {subjects.count() - 1} more")
+    _check_names_layout(page, view, header, "Report deliveries")
+    page.goto(queue)
 
 
 def _help(page, dialog, slug, phrase):
@@ -118,6 +145,7 @@ def test_record_and_revoke_a_shared_report(page: Page, demo, view: View, mailout
     sign_in(page, STAFF, demo.password)
     page.goto(queue)
     expect(page.get_by_role("link", name=version.code, exact=True)).to_be_visible()
+    _names_on_the_list(page, view, version, queue)
     _inspect(page, view, "Pending list")
     page.get_by_role("link", name=f"Delivery record for {version.code}").click()
     expect(page.get_by_text("Shared in portal", exact=True)).to_be_visible()

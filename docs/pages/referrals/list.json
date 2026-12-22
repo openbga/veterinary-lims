@@ -5,12 +5,12 @@
   ],
   "title": "Send-outs",
   "purpose": "Find orders referred to another laboratory and see which still need a shipping date or returned report.",
-  "summary": "Find referred orders by accession, test, laboratory or tracking number. See which ones are waiting for a shipping date and which outside reports are overdue.",
+  "summary": "Find referred orders by accession, practice or farm, animal, test, laboratory or tracking number. See which still need a shipping date and which outside reports are overdue.",
   "tasks": [
     {
       "title": "Find an order",
       "steps": [
-        "Type a number or part of a name in [[Search]], choose a [[Laboratory]] if needed and select [[Apply]].",
+        "Type a number or part of a name in [[Search]], such as the submitting practice or the animal, choose a [[Laboratory]] if needed and select [[Apply]].",
         "Select the accession number to open the referral on that order."
       ]
     },
@@ -38,6 +38,7 @@
   "good_to_know": [
     "All staff can read this list. Client services, Laboratory supervisors and Administrators record referrals from each order.",
     "Overdue means the report’s due date has passed. An order with no deadline still appears under Waiting for a report.",
+    "Each row shows the specimen’s own animal, group or pool as the accession records it. A later change to the animal’s record does not change the row.",
     "Recording the returned report ends the outside wait, even if no results have been entered yet. Withdrawal opens it again.",
     "To start a referral, open an order and select [[Refer order]] before entering a result."
   ],
@@ -47,7 +48,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches part of an accession number, specimen code, test name or code, laboratory name or code, tracking number or outside accession number. Letter case does not matter."
+          "description": "Matches part of an accession number, specimen code, test name or code, laboratory name or code, tracking number or outside accession number, the submitting organization’s name, or the name or number of the specimen’s animal, group or pool. An animal’s name matches as its record has it or as the accession corrected it. Letter case does not matter."
         },
         {
           "label": "Laboratory",
@@ -89,7 +90,15 @@
       "items": [
         {
           "label": "Accession, Specimen and Test",
-          "description": "One row per order. Select the accession number to open that order’s referral. Orders on the same accession can have different reports."
+          "description": "One row per order. Select the accession number to open that order’s referral. Orders on the same accession can have different reports. Under the accession number are the submitting organization, the owner or producer when the accession names one, and the specimen’s own subject. A demonstration specimen is marked Demonstration under its code."
+        },
+        {
+          "label": "Submitter and owner",
+          "description": "The organization that submitted the accession. When the accession names a different owner or producer, an organization or a name as written, it follows as Owner. Shown under the accession number."
+        },
+        {
+          "label": "Animal, group or pool",
+          "description": "The subject the specimen was taken from, as the accession records it: an animal’s name and number, a group’s number and name, or a pool’s number. Then its species, a group’s kind (Herd, Flock), and for an animal its breed, sex and age at collection. A breed or age not given is left out. A later change to the animal’s record does not change it; a correction on the accession does."
         },
         {
           "label": "Laboratory and Status",
@@ -97,7 +106,7 @@
         },
         {
           "label": "Referral recorded and Shipped",
-          "description": "When staff entered the referral and when the order shipped. A shipping date can predate entry. Corrections keep the original referral time."
+          "description": "When staff entered the referral and when the order shipped. A shipping date can predate entry. Corrections keep the original referral time. Referral recorded is hidden by default on screens narrower than 1366 pixels and on a phone; show it with Columns."
         },
         {
           "label": "Due",
@@ -128,6 +137,8 @@
     "referrals/dashboard.py",
     "referrals/templates/referrals/list.html",
     "referrals/templates/referrals/_due.html",
-    "core/lists.py"
+    "core/lists.py",
+    "templates/includes/signalment.html",
+    "accessions/models.py"
   ]
 }

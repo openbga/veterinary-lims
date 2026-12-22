@@ -1,7 +1,8 @@
 """One row per report version for the dashboard and its list. One row per copy on the record."""
 
-from django.db.models import Count, Exists, OuterRef, Q
+from django.db.models import Count, Exists, OuterRef, Prefetch, Q, Subquery
 
+from accessions.models import Subject
 from clients.permissions import MANAGE_ROLES, require_client_manager
 from core.lists import ListQuery
 
@@ -17,10 +18,49 @@ def _versions(user):
         deliveries__recipient__revocation=None,
         deliveries__dispatch=None,
     )
+    # A search by an animal joins the accession's subjects, so each copy is counted once.
     return (
         ReportVersion.objects.filter(deliveries__isnull=False)
-        .only("accession", "code", "kind", "amendment", "released_at")
-        .annotate(copies=Count("deliveries"), pending=Count("deliveries", filter=waiting))
+        .only(
+            "accession__number",
+            "accession__submitter__name",
+            "accession__owner__name",
+            "accession__owner_name",
+            "code",
+            "kind",
+            "amendment",
+            "released_at",
+        )
+        .select_related("accession__submitter", "accession__owner")
+        .prefetch_related(_first_subject())
+        .annotate(
+            copies=Count("deliveries", distinct=True),
+            pending=Count("deliveries", filter=waiting, distinct=True),
+            subjects=_subject_count(),
+        )
+    )
+
+
+def _first_subject():
+    """A report covers its whole accession: the row names the accession's first subject (as
+    `accession.first_subjects`, a list of one) with what its name and signalment read, and
+    counts the others (_subject_count)."""
+    return Prefetch(
+        "accession__subjects",
+        queryset=Subject.objects.select_related("animal", "species", "breed", "pool").order_by(
+            "sequence"
+        )[:1],
+        to_attr="first_subjects",
+    )
+
+
+def _subject_count():
+    return Subquery(
+        Subject.objects.filter(accession_id=OuterRef("accession_id"))
+        .order_by()
+        .values("accession_id")
+        .annotate(total=Count("pk"))
+        .values("total")
     )
 
 
@@ -33,7 +73,18 @@ def _refine(versions, cleaned):
 DELIVERIES = ListQuery(
     rows=_versions,
     form_class=DeliveryFilter,
-    search_fields=("code",),
+    search_fields=(
+        "code",
+        # The submitting organization, and any subject of the accession: an animal's name (as
+        # its record has it or as the accession corrected it) or number, a group's or pool's.
+        "accession__submitter__name",
+        "accession__subjects__animal__name",
+        "accession__subjects__amended_name",
+        "accession__subjects__animal__number",
+        "accession__subjects__group_snapshot__name",
+        "accession__subjects__group_snapshot__number",
+        "accession__subjects__pool__reference",
+    ),
     roles=MANAGE_ROLES,
     refine=_refine,
 )
