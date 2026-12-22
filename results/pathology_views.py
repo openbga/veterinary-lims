@@ -75,6 +75,7 @@ def assignment_context(user, order, components=(), case=False):
         "assignment_history": [
             {
                 "title": "Case assigned" if entry.number == 1 else "Assignment changed",
+                "action": "results.case_assignment_changed",
                 "at": entry.recorded_at,
                 "actor": entry.recorded_by,
                 "reason": entry.reason,

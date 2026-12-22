@@ -141,7 +141,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change to the panel, oldest first, with the person, the time, the reason and each changed field's value before and after: Name, Tests it orders, Offered for species and Active. Titles read Panel added or Panel changed, followed by the number of the revision in force after the change. With nothing recorded it says No recorded changes."
+          "description": "Each recorded change to the panel, newest first unless you chose Oldest first, with the person, the time, the reason and each changed field's value before and after: Name, Tests it orders, Offered for species and Active. Titles read Panel added or Panel changed, followed by the number of the revision in force after the change. With nothing recorded it says No recorded changes."
         }
       ]
     },

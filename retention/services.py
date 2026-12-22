@@ -284,7 +284,7 @@ def record(*, actor, specimen_id, claim, kind, occurred_at=None, location="", re
         )
         record_event(
             actor=current,
-            action=f"retention.{kind}",
+            action=event.audit_action,
             obj=event,
             before={"event": corrects.pk} if corrects else None,
             after={

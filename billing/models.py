@@ -315,6 +315,11 @@ class Invoice(models.Model):
         return self.kind == InvoiceKind.CREDIT
 
     @property
+    def audit_action(self):
+        """The audit action that records issuing this document (core.history.ACTION_KINDS)."""
+        return "billing.credit_issued" if self.is_credit else "billing.invoice_issued"
+
+    @property
     def payer_reference(self):
         return account_reference(self.payer_account, self.payer_id)
 

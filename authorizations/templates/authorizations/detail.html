@@ -27,7 +27,7 @@ the register's list_url, and history in date order, including a reason for every
   {% endpanel %}
   {% endfill %}
   {% history_panel events=history empty_title="No history" empty_body="The grant and any withdrawal appear here." %}
-    {% for item in history %}{% history_item title=item.title at=item.event.recorded_at actor=item.event.recorded_by reason=item.event.reason changes=None by=None detail=None extra=None %}{% endfor %}
+    {% for item in history %}{% history_item action=item.action title=item.title at=item.event.recorded_at actor=item.event.recorded_by reason=item.event.reason changes=None by=None detail=None extra=None %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

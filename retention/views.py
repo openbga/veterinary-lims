@@ -177,6 +177,7 @@ def _history(specimen):
     )
     for schedule in schedules:
         schedule.title = f"Retention reviewed · first due {schedule.due_on}"
+        schedule.audit_action = "retention.reviewed"
         details = [f"{schedule.report_code} released {schedule.released_on} ({schedule.zone})"]
         for bound in schedule.bindings.all():
             label = {True: "positive", False: "standard", None: "single period"}[bound.positive]

@@ -112,7 +112,7 @@
         },
         {
           "label": "Identifier ended",
-          "description": "Who ended it, when and the reason. Entries are listed oldest first and are never changed."
+          "description": "Who ended it, when and the reason. Entries are listed newest first unless you chose Oldest first, and are never changed."
         }
       ]
     },

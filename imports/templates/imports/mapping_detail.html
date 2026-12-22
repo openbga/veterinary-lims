@@ -62,7 +62,7 @@ is_place, crumbs.
   {% endpanel %}
   {% endif %}
   {% history_panel events=history empty_title="No history" empty_body="Each version saved appears here with its reason." %}
-    {% for entry in history %}{% history_item title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=None extra=None %}{% endfor %}
+    {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=None extra=None %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

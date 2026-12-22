@@ -73,7 +73,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change, oldest first, with the person, the time and the reason. The first entry is Rejection reason added; later ones are Rejection reason changed and list the wording and whether it was active, from the earlier value to the new one. With nothing recorded it says No recorded changes."
+          "description": "Each recorded change, newest first unless you chose Oldest first, with the person, the time and the reason. The first entry is Rejection reason added; later ones are Rejection reason changed and list the wording and whether it was active, from the earlier value to the new one. With nothing recorded it says No recorded changes."
         }
       ]
     },

@@ -55,7 +55,7 @@
   {% endif %}
   {% history_panel events=history empty_title="No notification recorded" empty_body="The record and any corrections or withdrawals appear here." %}
     {% for entry in history %}
-      {% history_item title=entry.get_action_display at=entry.recorded_at actor=entry.recorded_by by="Recorded by" reason=entry.reason extra="conditions/_entry.html" %}
+      {% history_item action=entry.audit_action title=entry.get_action_display at=entry.recorded_at actor=entry.recorded_by by="Recorded by" reason=entry.reason extra="conditions/_entry.html" %}
     {% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

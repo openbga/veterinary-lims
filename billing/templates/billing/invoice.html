@@ -22,7 +22,7 @@
   {% include "billing/_invoice_lines.html" %}
   {% history_panel events=history %}
     {% for event in history %}
-      {% history_item title=event.code at=event.issued_at detail=event.issued_by_name reason=event.reason %}
+      {% history_item action=event.audit_action title=event.code at=event.issued_at detail=event.issued_by_name reason=event.reason %}
     {% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}

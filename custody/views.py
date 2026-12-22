@@ -78,6 +78,8 @@ def detail(request, pk):
             ((chain, entry) for chain in chains for entry in chain.entries),
             key=lambda row: (row[1].signature.signed_at, row[1].pk),
         )
+        for _chain, entry in history:  # the audit action of the entry (core.history)
+            entry.audit_action = "custody.corrected" if entry.corrects_id else "custody.recorded"
         access.note(request, AccessKind.RECORD, target=case)
         if history:
             access.note(request, AccessKind.HISTORY, target=case)

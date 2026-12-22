@@ -190,3 +190,38 @@ def test_list_budget_filter_sort_and_paging(
     assert signed_in.get(url, {"q": "t015"}).context["page_obj"].paginator.count == 1
     for status in ("failed", "invalid"):
         assert not signed_in.get(url, {"status": status}).context["page_obj"]
+
+
+def test_the_history_order_is_offered_saved_and_honoured_on_a_target_page(
+    client, enabled, administrator
+):
+    """exports/_history.html is included with `only`: it passes the request and CSRF token, so
+    the Order form posts with its token and the saved order applies to the page."""
+    import re
+
+    from django.test import Client
+
+    from core import history
+    from core.models import UserPreference
+
+    _edit(enabled, administrator)
+    browser = Client(enforce_csrf_checks=True)
+    browser.force_login(administrator)
+    page = browser.get(route("target", enabled)).content.decode()
+    form = re.search(r"<form[^>]*data-vr-history-order[^>]*>.*?</form>", page, re.S).group(0)
+    token = re.search(r'name="csrfmiddlewaretoken" value="([^"]+)"', form).group(1)
+    assert f'name="next" value="{route("target", enabled)}#history-heading"' in form
+    assert 'data-vr-history="newest"' in page
+    saved = browser.post(
+        reverse("history-order"),
+        {"csrfmiddlewaretoken": token, "order": "oldest"},
+        headers={"X-Requested-With": "fetch"},
+    )
+    assert saved.status_code == 204
+    assert (
+        UserPreference.objects.get(user=administrator, key=history.ORDER_KEY).value
+        == history.OLDEST
+    )
+    page = browser.get(route("target", enabled)).content.decode()
+    assert 'data-vr-history="oldest"' in page
+    assert re.search(r'<option value="oldest" selected\s*>Oldest first</option>', page)

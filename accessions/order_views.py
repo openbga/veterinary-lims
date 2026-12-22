@@ -196,6 +196,7 @@ def _order_history(order):
         entries.append(
             {
                 "title": TITLES.get(event.action, event.action),
+                "action": event.action,
                 "at": event.occurred_at,
                 "actor": event.actor,
                 "reason": event.reason,

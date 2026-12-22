@@ -110,6 +110,7 @@ def history(accession):
         events.append(
             {
                 "title": f"{action} · {label}",
+                "action": "reportrecipient.added",
                 "at": row.added_at,
                 "actor": row.added_by,
                 "detail": row.destination,
@@ -121,6 +122,7 @@ def history(accession):
             events.append(
                 {
                     "title": f"Recipient revoked · {label}",
+                    "action": "reportrecipient.revoked",
                     "at": change.revoked_at,
                     "actor": change.revoked_by,
                     "reason": change.reason,

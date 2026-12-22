@@ -4,7 +4,8 @@
 New species, or edit one: core/record_form.html, with the species' code (which never changes, so
 the edit form has no field for it) and its history when editing. Context: as core/record_form.html
 (form is animals.forms.SpeciesForm or SpeciesEditForm), code (editing only), history (AuditEvent of
-the species, newest first; shown oldest first; empty when adding).
+the species, newest first; shown newest first unless the
+person chose Oldest first; empty when adding).
 {% endcomment %}
 {% block content %}
 {% if object %}<p class="vr-muted">Code <span class="vr-id">{{ code }}</span>. A species' code never changes.</p>{% endif %}

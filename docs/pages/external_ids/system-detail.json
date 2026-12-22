@@ -92,7 +92,7 @@
         },
         {
           "label": "System changed",
-          "description": "Who changed the name, scheme or status, when, the reason and each earlier and new value. Entries are listed oldest first and are never changed."
+          "description": "Who changed the name, scheme or status, when, the reason and each earlier and new value. Entries are listed newest first unless you chose Oldest first, and are never changed."
         }
       ]
     },

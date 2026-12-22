@@ -126,6 +126,7 @@ def _history(test, versions):
     return [
         {
             "title": f"Version {event.after.get('version')} saved",
+            "action": event.action,
             "at": do_timezone(event.occurred_at, laboratory_zone()),
             "actor": event.actor,
             "reason": event.reason,

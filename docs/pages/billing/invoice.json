@@ -84,7 +84,7 @@
         },
         {
           "label": "Issued by / History",
-          "description": "The issuing name stays as recorded. History shows the issue and any later notes in issue order with who, when and why."
+          "description": "The issuing name stays as recorded. History shows the issue and any later notes in issue order, newest first unless you chose Oldest first, with who, when and why."
         },
         {
           "label": "Download PDF / PDF SHA-256",

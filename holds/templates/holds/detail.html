@@ -71,7 +71,7 @@ it now. Context: hold, orders, history, page_title and crumbs.
     {% endpanel %}
   {% endif %}
   {% history_panel events=history %}
-    {% for event in history %}{% history_item title=event.title actor=event.actor at=event.at reason=event.reason by=None detail=None changes=None extra=None %}{% endfor %}
+    {% for event in history %}{% history_item action=event.action title=event.title actor=event.actor at=event.at reason=event.reason by=None detail=None changes=None extra=None %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

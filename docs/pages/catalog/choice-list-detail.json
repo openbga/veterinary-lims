@@ -139,7 +139,7 @@
       "items": [
         {
           "label": "History panel",
-          "description": "Each recorded change to the list and to its values, oldest first, with the person, the time, the reason and each changed field's value before and after. Titles read Choice list added, Choice list changed, Value added or Value changed, the last two followed by the value's label. A record with no recorded change says No recorded changes."
+          "description": "Each recorded change to the list and to its values, newest first unless you chose Oldest first, with the person, the time, the reason and each changed field's value before and after. Titles read Choice list added, Choice list changed, Value added or Value changed, the last two followed by the value's label. A record with no recorded change says No recorded changes."
         }
       ]
     },

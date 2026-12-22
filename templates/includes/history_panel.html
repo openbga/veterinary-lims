@@ -1,29 +1,69 @@
 {% comment %}
 A record's history (docs/ui-standards.md section 6, rule 4): the final panel, "History", with its
-events newest last as includes/history_item.html entries, or an empty state. Rendered by the
-{% history_panel %} block tag ({% load ui %}). With an empty body each event is an AuditEvent
-(title event.action|action_label, occurred_at, actor, reason, detail); a body replaces that with
-the caller's own {% history_item %} loop, for other event shapes.
+entries as includes/history_item.html, newest first or, by the person's own choice, oldest first
+(core.history), or an empty state. Rendered by the {% history_panel %} block tag ({% load ui %}).
+With an empty body each event is an AuditEvent (title event.action|action_label, occurred_at,
+actor, reason, detail, action); a body replaces that with the caller's own {% history_item %}
+loop, for other event shapes. The tag gathers the entries the body draws, so it can order them.
+With more than one entry the panel has its tools (static/js/history.js):
+  - Order: Newest first or Oldest first, the person's own setting for every History panel. With
+    JavaScript a change reorders the entries at once and is saved in the background; without it
+    the Show button posts it (core.history_views) and the page comes back in that order.
+  - Filters with counts (All, Corrections, Decisions, Orders and results), toggle buttons with
+    aria-pressed, when an entry has a kind (core.history.ACTION_KINDS); an entry of no kind shows
+    only under All. Hidden without JavaScript, when every entry shows.
+  - The latest five entries of the filter in force, then "Show all N entries". Without JavaScript
+    every entry shows.
+  A status line announces what a filter or Show all left in view; focus stays on the filter, and
+  Show all moves it to the first entry it revealed. A filter that matches nothing shows "No
+  entries of this kind." with "Show every kind", which returns to All.
+  The Order form needs the page's request and csrf_token: an include rendered with `only` passes
+  both, or the panel offers no Order.
 In the shared form dialog it is not shown: a dialog ends with its form's action row, and the full
 page shows the history below the form. A fetched dialog (form_dialog, a documented read) renders
 nothing; a form URL opened directly becomes the dialog with this panel hidden (.vr-page-only).
 Parameters:
   events        the events, oldest first; required even with a body (it decides the empty state)
-  newest_first  truthy when events come newest first: they are shown reversed
+  newest_first  truthy when the events (and the body's entries) come newest first
+  fixed         truthy when the page sets the order and shows every entry (a paginated timeline):
+                the entries show as given, with no tools
   title         the panel heading (default "History");  heading_id: default "<slug>-heading"
-  count         optional text after the title (or a "count" part for markup), e.g. "12 entries, oldest first"
+  count         optional text after the title (or a "count" part for markup), e.g. "12 entries"
   class         extra classes on the panel (default none; e.g. "mt-3", "vr-narrow")
   empty_title   default "No recorded changes yet";  empty_body: optional sentence
 Usage:
   {% history_panel events=history newest_first=True class="mt-3" %}{% endhistory_panel %}
   {% history_panel events=schedule_events|dictsort:"occurred_at" %}
-    {% for event in schedule_events|dictsort:"occurred_at" %}{% history_item title="Delivery target changed" at=event.occurred_at actor=event.actor reason=event.reason %}{% endfor %}
+    {% for event in schedule_events|dictsort:"occurred_at" %}{% history_item title="Delivery target changed" at=event.occurred_at actor=event.actor reason=event.reason action=event.action %}{% endfor %}
   {% endhistory_panel %}
 {% endcomment %}{% if not form_dialog %}
-{% load ui %}{% with items=body %}{% panel title=title heading_id=heading_id class=class|add:" vr-page-only" count=slots.count|default:count %}
-{% if events %}
-<ol class="vr-timeline">
-  {% if items %}{{ items }}{% else %}{% for event in events %}{% history_item title=event.action|action_label at=event.occurred_at actor=event.actor reason=event.reason detail=event.detail by=None changes=None extra=None %}{% endfor %}{% endif %}
+{% load ui %}{% panel title=title heading_id=heading_id class=class|add:" vr-page-only" count=slots.count|default:count %}
+{% if has_entries %}
+{% if controls %}
+<div class="vr-history-tools" data-vr-history-tools>
+  {% if filters %}<div class="vr-history-filters" role="group" aria-label="Show entries of one kind" data-vr-history-filters hidden>
+    <button class="btn btn-sm btn-outline-secondary vr-history-filter" type="button" aria-pressed="true" aria-controls="{{ heading_id }}-entries" data-vr-history-filter="" data-vr-count="{{ total }}" data-vr-label="All">All <span class="vr-count">{{ total }}</span></button>
+    {% for filter in filters %}<button class="btn btn-sm btn-outline-secondary vr-history-filter" type="button" aria-pressed="false" aria-controls="{{ heading_id }}-entries" data-vr-history-filter="{{ filter.kind }}" data-vr-count="{{ filter.count }}" data-vr-label="{{ filter.label }}">{{ filter.label }} <span class="vr-count">{{ filter.count }}</span></button>{% endfor %}
+  </div>{% endif %}
+  {% if order_form %}<form class="vr-history-order" method="post" action="{% url 'history-order' %}" data-vr-history-order>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}#{{ heading_id }}">
+    <label class="vr-count" for="{{ order_form.order.id_for_label }}">{{ order_form.order.label }}</label>
+    {{ order_form.order }}
+    <button class="btn btn-sm btn-outline-secondary" type="submit" data-vr-history-order-submit>Show</button>
+  </form>{% endif %}
+</div>
+{% endif %}
+<ol class="vr-timeline" id="{{ heading_id }}-entries"{% if controls %} data-vr-history="{{ order }}" data-vr-history-shown="{{ shown }}"{% endif %}>
+  {{ items }}
 </ol>
+{% if controls %}
+{% if filters %}<div class="vr-history-none" data-vr-history-none hidden>
+  <p class="vr-muted">No entries of this kind.</p>
+  <button class="btn btn-sm btn-outline-secondary" type="button" data-vr-history-every>Show every kind</button>
+</div>{% endif %}
+{% if limited %}<button class="btn btn-sm btn-outline-secondary vr-history-more" type="button" aria-controls="{{ heading_id }}-entries" data-vr-history-more data-vr-label-more="Show all {count} entries" hidden>Show all {{ total }} entries</button>{% endif %}
+<p class="visually-hidden" role="status" data-vr-history-status data-vr-label-all="{filter}: {count} entries" data-vr-label-one="{filter}: 1 entry" data-vr-label-none="{filter}: no entries" data-vr-label-latest="{filter}: the latest {shown} of {count} entries"></p>
+{% endif %}
 {% else %}{% empty_state kind="empty" title=empty_title|default:"No recorded changes yet" body=empty_body action_url=None clear_url=None %}{% endif %}
-{% endpanel %}{% endwith %}{% endif %}
+{% endpanel %}{% endif %}

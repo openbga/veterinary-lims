@@ -71,6 +71,7 @@ NON_PAGE_ROUTES = {
     "lookup",
     "animal:identifier-check",
     "preference",
+    "history-order",
     "account-session",
     "account-session-continue",
     "account-session-keep",

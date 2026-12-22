@@ -237,8 +237,9 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
    a two-column table.
 3. Each related list is a table card following section 5, with its `Add <thing>` button in the
    card header. A related record opens through its identifier link.
-4. History is one component, `includes/history_item.html`, newest last, in the final panel:
-   what happened, when, who, and the reason where one was required.
+4. History is one component, `includes/history_item.html`, newest first by default (each person
+   may choose "Oldest first"), in the final panel: what happened, who, when, and the reason
+   where one was required.
 5. Layout is `{% record_layout %}` (`includes/record_layout.html`). A side column (from 1200px)
    may hold the context and launch panel of the most frequent record action. It usually sits
    beside the first panel (the record's key facts) and grows with its content up to the viewport

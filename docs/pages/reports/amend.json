@@ -135,7 +135,7 @@
         },
         {
           "label": "List of changes",
-          "description": "The amended report names every printed detail that differs from the version being amended, not only the details corrected here. This includes corrections made with Correct details since that release, a renamed animal record and corrected specimens, as well as each corrected result line."
+          "description": "The amended report names every printed detail that differs from the version being amended, not only the details corrected here. This includes corrections made with Correct details since that release, a renamed animal record and corrected specimens, as well as each corrected result line. The PDF and JSON name each item. On the released version's staff page, each item also shows what the corrected version printed and what the new version prints, read from the two released copies. Clients get the names alone, in the PDF and JSON."
         },
         {
           "label": "Reopen with current details",
@@ -179,6 +179,7 @@
     "referrals/evidence.py",
     "reports/content.py",
     "referrals/services.py",
-    "holds/rules.py"
+    "holds/rules.py",
+    "reports/templates/reports/_content.html"
   ]
 }

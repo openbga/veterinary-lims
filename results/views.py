@@ -258,6 +258,7 @@ def _history(order):
         entries.append(
             {
                 "title": entry.title,
+                "action": entry.action,
                 "at": entry.at,
                 "actor": entry.actor,
                 "reason": entry.reason,
