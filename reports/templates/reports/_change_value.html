@@ -1,0 +1,6 @@
+{% comment %}
+What one copy prints for an item under What changed on an amended version's page
+(reports.amendments.printed_changes): the value as printed, then what prints with it (a result
+line's reference interval, flag and note) in muted lines. Context (only): value ({"text", "more"},
+or None where that copy prints no such item), unpaired (the item could not be found in the copies).
+{% endcomment %}{% if unpaired %}<span class="vr-muted">Not available</span>{% elif value is None %}<span class="vr-muted">Not printed</span>{% else %}{% if value.text %}{{ value.text|linebreaksbr }}{% else %}<span class="vr-muted">Not given</span>{% endif %}{% for part in value.more %}<div class="vr-muted small">{{ part|linebreaksbr }}</div>{% endfor %}{% endif %}

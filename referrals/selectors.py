@@ -48,7 +48,18 @@ def send_outs(user):
     test = KeyTransform("test", "order__test_revision__content")
     return (
         with_withdrawals()
-        .select_related("laboratory", "order__specimen", "order__accession", "order__test_revision")
+        # The accession's submitter and owner, and the specimen's subject with what its name and
+        # signalment read (animal, copied species and breed, pool), come with each row.
+        .select_related(
+            "laboratory",
+            "order__accession__submitter",
+            "order__accession__owner",
+            "order__specimen__subject__animal",
+            "order__specimen__subject__species",
+            "order__specimen__subject__breed",
+            "order__specimen__subject__pool",
+            "order__test_revision",
+        )
         .annotate(
             test_code=KeyTextTransform("code", test),
             test_name=KeyTextTransform("name", test),
@@ -103,6 +114,15 @@ SEND_OUTS = ListQuery(
         "outside_accession",
         "test_code",
         "test_name",
+        # The submitting organization, and the specimen's own subject: an animal's name (as its
+        # record has it or as the accession corrected it) or number, a group's or pool's.
+        "order__accession__submitter__name",
+        "order__specimen__subject__animal__name",
+        "order__specimen__subject__amended_name",
+        "order__specimen__subject__animal__number",
+        "order__specimen__subject__group_snapshot__name",
+        "order__specimen__subject__group_snapshot__number",
+        "order__specimen__subject__pool__reference",
     ),
     filter_fields={"laboratory": "laboratory"},
     refine=filter_state,

@@ -19,7 +19,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response
 
 from . import recipients
-from .deliveries import DELIVERIES, copies, history
+from .deliveries import DELIVERIES, as_released, copies, history
 from .delivery_forms import DispatchForm, RecipientForm, RevocationForm
 from .models import DeliveryMethod, ReportRecipient
 
@@ -201,9 +201,10 @@ def delivery_list(request):
             default_sort="released",
             template="reports/deliveries.html",
             title="Report deliveries",
-            placeholder="Report or accession number",
+            placeholder="Report or accession number, submitter or animal",
             inline=("show",),
             extra=menu_reading(request, reader),
+            page_rows=as_released,
         )
 
 

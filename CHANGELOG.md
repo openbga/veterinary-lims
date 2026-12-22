@@ -1290,6 +1290,12 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
+
+  On an amended report version's page, **What changed** is a table that gives each changed detail
+  or result line with what the corrected version printed and what this version prints, and marks
+  a species, sex or age change that alters the reference interval basis.
+
 - **Changed:** Record histories list the newest entry first and say what each correction changed (2026-12-22)
 
   Every **History** panel now starts with the newest entry, or the oldest if you choose **Oldest
@@ -1315,6 +1321,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   when no interval in use is for every animal of the species, **Ends on** when one ends within 30
   days, or **None**. Each cell opens its interval, or the Reference intervals list filtered to that
   component and species: a **Component** chip on the list, kept when other filters are applied.
+
+- **Changed:** Send-outs and Report deliveries name the practice and the animal (2026-12-22, Send-outs)
+
+  Each Send-outs row now shows, under the accession number, the submitting practice or farm, the owner
+  when the accession names a different one, and the specimen's animal with its species, breed, sex and
+  age at collection, or its group or pool. Report deliveries shows the same under the report number as
+  the version was released, with its first animal and how many more. Search on both lists also finds a
+  row by the submitter's name or an animal's name or number. So that Send-outs still fits a 1280-pixel
+  screen, its Referral recorded column is hidden by default below 1366 pixels; Columns shows it again.
 
 - **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
 

@@ -69,6 +69,7 @@ NON_PAGE_ROUTES = {
     "catalog:csv-file",
     "health",
     "lookup",
+    "animal:identifier-check",
     "preference",
     "history-order",
     "account-session",

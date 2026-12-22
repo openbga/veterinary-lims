@@ -290,7 +290,9 @@ def version(request, pk):
     the accession's other versions, and its release record with the PDF's checksum. Everything
     it says of the report comes from the copy and the release record, never the live records, so
     the page reads the same forever. Its links go to the accession's page, which every reader
-    of a version opens too (require_reader, as accessions.views.accession_detail asks)."""
+    of a version opens too (require_reader, as accessions.views.accession_detail asks). An
+    amended version pairs each item under What changed with what the version it corrects printed
+    (reports.amendments.printed_changes), from that version's copy alone."""
     with one_reading():
         reader = reading_account(request)
         require_reader(reader)
@@ -304,6 +306,10 @@ def version(request, pk):
         accession_url = reverse("accessions:detail", kwargs={"pk": found.accession_id})
         if any(test["earlier"] for specimen in report["specimens"] for test in specimen["tests"]):
             access.note(request, AccessKind.HISTORY, target=found)
+        # An amendment pairs each change with the corrected version's copy, which the same
+        # reader opens as that version's page (require_reader, same accession).
+        base = amendments.amended_copy(found)
+        changes = None if base is None else amendments.printed_changes(base, reading.content)
         return render(
             request,
             "reports/version.html",
@@ -317,6 +323,7 @@ def version(request, pk):
                 ),
                 "replaced_by": reading.replaced_by,
                 "report": report,
+                "amendment_changes": changes,
                 "headline": display.headline(reading.content),
                 "glance": display.glance(reading.content),
                 "accession_url": accession_url,
