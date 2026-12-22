@@ -343,3 +343,74 @@ def test_the_filters_narrow_the_list(page: Page, demo, view: View):
     expect(rows.first).to_be_visible()
     expect(rows.filter(has_text="Ended")).to_have_count(0)
     assert page.console_errors == []
+
+
+def test_a_tests_page_shows_which_species_have_intervals(page: Page, demo, view: View):
+    from catalog.models import Test
+
+    sign_in(page, "demo_technologist", demo.password)
+    open_catalog(page, view, "Tests")
+    page.locator("table.vr-table tbody").get_by_role("link", name="Complete blood count").click()
+    expect(page.get_by_role("heading", level=1, name="Complete blood count")).to_be_visible()
+    panel = page.get_by_role("region", name=re.compile("^Reference intervals by species"))
+    expect(panel).to_be_visible()
+    expect(panel.get_by_role("status").filter(has_text=DEMO)).to_be_visible()
+    rows = panel.locator("tbody tr")
+    expect(rows.locator("th")).to_have_text(
+        [
+            "White blood cells",
+            "Red blood cells",
+            "Hemoglobin",
+            "Hematocrit",
+            "Mean cell volume",
+            "Platelets",
+        ]
+    )  # Band neutrophils, retired by the seed, is left out
+    expect(panel.locator("thead th")).to_have_count(3)  # Component, Cat, Dog
+    hematocrit = rows.filter(has_text="Hematocrit")
+    expect(hematocrit).to_contain_text("29.0 to 47.0 %")  # the cats' one interval
+    expect(hematocrit).to_contain_text("3 intervals, by age and breed")  # the dogs' bands
+    expect(panel.locator('[data-tone="danger"]')).to_have_count(0)  # red is kept for critical
+    no_sideways_scroll(page, view)
+
+    # The dogs' three bands open the list narrowed to them.
+    hematocrit.get_by_role("link", name="3 intervals, by age and breed").click()
+    expect(page).to_have_url(re.compile(r"/intervals/\?.*status=in_use"))
+    expect(page).to_have_url(re.compile(r"[?&]component=\d+"))  # the component, not a search
+    listed = page.locator("table.vr-table tbody tr")
+    expect(listed).to_have_count(3)
+    for text in listed.all_inner_texts():
+        assert "Hematocrit" in text and "Dog" in text, text
+    # Changing the status and applying keeps the component the cell chose.
+    scope = open_filter_sheet(page) if view.phone else page
+    pick(field(scope, "Status"), label="Any status")
+    scope.get_by_role("button", name="Apply").click()
+    expect(page).to_have_url(re.compile(r"[?&]component=\d+"))
+    expect(page).not_to_have_url(re.compile(r"status=in_use"))
+    if not view.phone:
+        expect(page.get_by_role("link", name="Remove filter Component: Hematocrit")).to_be_visible()
+    for text in listed.all_inner_texts():
+        assert "Hematocrit" in text and "Dog" in text, text
+
+    # A cat's potassium interval ends next month: the cell says when, in words.
+    page.goto(f"/tests/{Test.objects.get(code='CHEM').pk}/")
+    panel = page.get_by_role("region", name=re.compile("^Reference intervals by species"))
+    potassium = panel.locator("tbody tr").filter(has_text="Potassium")
+    expect(potassium).to_contain_text("3.6 to 5.6 mmol/L")
+    expect(potassium).to_contain_text("3.5 to 5.4 mmol/L")
+    expect(potassium).to_contain_text(
+        re.compile(r"3\.5 to 5\.4 mmol/L\s*Ends on \d{4}-\d{2}-\d{2}")
+    )
+    # The dogs' two age bands leave out a dog whose age is not recorded: amber, in words.
+    alp = panel.locator("tbody tr").filter(has_text="Alkaline phosphatase")
+    expect(alp).to_contain_text(re.compile(r"2 intervals, by age\s*Not every animal"))
+    potassium.get_by_role("link", name="3.6 to 5.6 mmol/L").click()
+    expect(page.get_by_role("region", name="Interval")).to_contain_text("Potassium")
+
+    # A test for every species with no interval in use says so in one sentence.
+    page.goto(f"/tests/{Test.objects.get(code='BILE-ACIDS').pk}/")
+    panel = page.get_by_role("region", name=re.compile("^Reference intervals by species"))
+    expect(panel).to_contain_text("No reference intervals in use")
+    expect(panel.locator("table")).to_have_count(0)
+    no_sideways_scroll(page, view)
+    assert page.console_errors == []
