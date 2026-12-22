@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 05:48-0500\n"
+"POT-Creation-Date: 2026-12-21 17:19-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -701,6 +701,15 @@ msgstr "होल्ड रजिस्टर"
 msgid "Affected reports"
 msgstr "प्रभावित रिपोर्ट"
 
+msgid "Report views"
+msgstr "रिपोर्ट दृश्य"
+
+msgid "By animal"
+msgstr "पशु के अनुसार"
+
+msgid "By submission"
+msgstr "सबमिशन के अनुसार"
+
 msgctxt "notice tone"
 msgid "Note"
 msgstr "टिप्पणी"
@@ -740,6 +749,10 @@ msgstr "दस्तावेज़"
 msgctxt "list noun"
 msgid "requests"
 msgstr "अनुरोध"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "पशु"
 
 #, python-format
 msgid "%(noun)s pages"
@@ -843,6 +856,9 @@ msgstr "नई रिपोर्ट: पिछले 30 दिनों मे�
 
 msgid "Number, client reference, animal or group"
 msgstr "संख्या, क्लाइंट संदर्भ, पशु या समूह"
+
+msgid "Animal, owner or client reference"
+msgstr "पशु, मालिक या क्लाइंट संदर्भ"
 
 msgid "Your work at the laboratory"
 msgstr "प्रयोगशाला में आपका काम"
@@ -1028,6 +1044,30 @@ msgstr "कोई रिपोर्ट जारी नहीं: रद्द"
 
 msgid "Not released yet"
 msgstr "अभी जारी नहीं"
+
+msgid "No animals yet"
+msgstr "अभी कोई पशु नहीं"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "आपके सबमिशन और आपके साथ साझा की गई रिपोर्टों के पशु यहाँ दिखते हैं।"
+
+msgid "No animals match this search"
+msgstr "इस खोज से कोई पशु मेल नहीं खाता"
+
+msgid "Animals and their latest reports"
+msgstr "पशु और उनकी नवीनतम रिपोर्ट"
+
+msgid "Animal"
+msgstr "पशु"
+
+msgid "Owner"
+msgstr "मालिक"
+
+msgid "Latest report"
+msgstr "नवीनतम रिपोर्ट"
+
+msgid "Earlier submissions"
+msgstr "पिछले सबमिशन"
 
 msgid "Email is off"
 msgstr "ईमेल बंद है"
@@ -1236,9 +1276,6 @@ msgstr "सबसे पुरानी प्रविष्टि <time dateti
 msgid "All requests"
 msgstr "सभी अनुरोध"
 
-msgid "Animal"
-msgstr "पशु"
-
 msgid "Specimen"
 msgstr "नमूना"
 
@@ -1370,6 +1407,55 @@ msgstr "अनुरोध सबमिट हो गया। अब आप अ
 
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "सहेजते समय एक रिकॉर्ड बदल गया। मौजूदा विकल्प देखें और फिर से प्रयास करें।"
+
+#, python-format
+msgid "Hello from %(site_name)s!"
+msgstr "%(site_name)s की ओर से नमस्ते!"
+
+#, python-format
+msgid ""
+"Thank you for using %(site_name)s!\n"
+"%(site_domain)s"
+msgstr ""
+"%(site_name)s का उपयोग करने के लिए धन्यवाद!\n"
+"%(site_domain)s"
+
+#, python-format
+msgid "You're receiving this email because user %(user_display)s has given your email address to register an account on %(site_domain)s."
+msgstr "आपको यह ईमेल इसलिए मिला है क्योंकि उपयोगकर्ता %(user_display)s ने %(site_domain)s पर एक खाते के लिए आपका ईमेल पता दिया है।"
+
+msgid "Your email verification code is listed below. Please enter it in your open browser window."
+msgstr "आपका ईमेल सत्यापन कोड नीचे दिया गया है। इसे अपनी खुली ब्राउज़र विंडो में दर्ज करें।"
+
+#, python-format
+msgid "To confirm this is correct, go to %(activate_url)s"
+msgstr "यह सही है, इसकी पुष्टि के लिए इस लिंक पर जाएँ: %(activate_url)s"
+
+msgid "Please Confirm Your Email Address"
+msgstr "अपने ईमेल पते की पुष्टि करें"
+
+msgid "Your sign-in code is listed below. Please enter it in your open browser window."
+msgstr "आपका साइन-इन कोड नीचे दिया गया है। इसे अपनी खुली ब्राउज़र विंडो में दर्ज करें।"
+
+msgid "This mail can be safely ignored if you did not initiate this action."
+msgstr "अगर यह कार्रवाई आपने शुरू नहीं की है, तो इस ईमेल को अनदेखा किया जा सकता है।"
+
+msgid "Sign-In Code"
+msgstr "साइन-इन कोड"
+
+msgid ""
+"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+msgstr ""
+"आपको यह ईमेल इसलिए मिला है क्योंकि आपने या किसी और ने आपके खाते का पासवर्ड रीसेट करने का अनुरोध किया है।\n"
+"अगर आपने अनुरोध नहीं किया है, तो इसे अनदेखा किया जा सकता है। अपना पासवर्ड रीसेट करने के लिए नीचे दिए गए लिंक पर क्लिक करें।"
+
+#, python-format
+msgid "In case you forgot, your username is %(username)s."
+msgstr "अगर आप भूल गए हों, तो आपका उपयोगकर्ता नाम %(username)s है।"
+
+msgid "Password Reset Email"
+msgstr "पासवर्ड रीसेट ईमेल"
 
 msgid "Sign In"
 msgstr "साइन इन"
@@ -1875,40 +1961,3 @@ msgstr "खाते प्रयोगशाला द्वारा जार
 
 msgid "Portal"
 msgstr "पोर्टल"
-
-msgid "By animal"
-msgstr "पशु के अनुसार"
-
-msgid "By submission"
-msgstr "सबमिशन के अनुसार"
-
-msgid "Owner"
-msgstr "मालिक"
-
-msgid "Latest report"
-msgstr "नवीनतम रिपोर्ट"
-
-msgid "Earlier submissions"
-msgstr "पिछले सबमिशन"
-
-msgid "Animals and their latest reports"
-msgstr "पशु और उनकी नवीनतम रिपोर्ट"
-
-msgid "No animals yet"
-msgstr "अभी कोई पशु नहीं"
-
-msgid "Animals in your submissions and in reports shared with you appear here."
-msgstr "आपके सबमिशन और आपके साथ साझा की गई रिपोर्टों के पशु यहाँ दिखते हैं।"
-
-msgid "No animals match this search"
-msgstr "इस खोज से कोई पशु मेल नहीं खाता"
-
-msgid "Animal, owner or client reference"
-msgstr "पशु, मालिक या क्लाइंट संदर्भ"
-
-msgctxt "list noun"
-msgid "animals"
-msgstr "पशु"
-
-msgid "Report views"
-msgstr "रिपोर्ट दृश्य"

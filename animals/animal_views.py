@@ -4,6 +4,7 @@ and the forms that record and change them. Every staff role reads; ANIMAL_ROLES 
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import BigIntegerField, Q, Value
@@ -12,6 +13,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.cache import add_never_cache_headers
 
 from accounts.roles import require_staff
 from clients.models import Client
@@ -25,9 +27,23 @@ from core.panels import page_panels
 from external_ids.views import identifier_panel
 
 from .forms import AnimalEditForm, AnimalFilter, AnimalForm, IdentifierForm, IdentifierStatusForm
-from .models import Animal, AnimalIdentifier, Breed, IdentifierScheme, Species
+from .models import (
+    KEY_MAX,
+    Animal,
+    AnimalIdentifier,
+    Breed,
+    IdentifierScheme,
+    Species,
+    identifier_key,
+)
 from .permissions import ANIMAL_ROLES, can_keep_animals, require_animal_keeper
-from .selectors import search_animals, with_identifiers
+from .selectors import (
+    compared,
+    identifier_holders,
+    namesakes,
+    search_animals,
+    with_identifiers,
+)
 from .services import (
     ANIMAL_CHANGED,
     IDENTIFIER_CHANGED,
@@ -116,6 +132,75 @@ def _duplicates(exc):
         {"scheme": IdentifierScheme(scheme).label, "value": value, "animals": animals}
         for (scheme, value), animals in exc.holders.items()
     ]
+
+
+def _compared(holders):
+    """The animals a duplicate notice names (from _duplicates), read again to be set side by
+    side with the one being saved: each once, the first selectors.COMPARED."""
+    seen = []
+    for holder in holders:
+        for animal in holder["animals"]:
+            if animal.pk not in seen:
+                seen.append(animal.pk)
+    return compared(seen)
+
+
+def _form_entry(form):
+    """The animal being saved, as the comparison shows it beside the others: what the New animal
+    and Edit forms hold (cleaned; nothing for a field that did not clean). Unsaved: no number,
+    nothing stored. The identifier pages show the stored animal instead."""
+    data = getattr(form, "cleaned_data", {}) or {}
+    return Animal(
+        name=data.get("name") or "",
+        species=data.get("species"),
+        breed=data.get("breed"),
+        breed_text=data.get("breed_text") or "",
+        sex=data.get("sex") or "",
+        birth_date=data.get("birth_date"),
+        estimated_age_value=data.get("estimated_age_value"),
+        estimated_age_unit=data.get("estimated_age_unit") or "",
+        estimated_age_given_on=data.get("estimated_age_given_on"),
+        markings=data.get("markings") or "",
+        owner_name=data.get("owner_name") or "",
+    )
+
+
+# The salt of the namesake confirmations, so no other signed value stands for one.
+NAMESAKES_SALT = "animals.namesake-confirmation"
+
+
+def _namesakes_facts(request, client_id, found):
+    """What the namesake notice shows: who sees it, for which organization, and the animals
+    named."""
+    return {
+        "actor": request.user.pk,
+        "organization": client_id,
+        "animals": sorted(animal.pk for animal in found),
+    }
+
+
+def _namesakes_confirmed(request, form, client_id, found):
+    """Whether the person ticked "save anyway" on a notice whose signed facts are exactly what
+    holds now (`found`); anything else shows the notice again."""
+    if not form.cleaned_data.get("confirm_namesakes"):
+        return False
+    try:
+        shown = signing.loads(form.data.get("confirm_namesakes_offered", ""), salt=NAMESAKES_SALT)
+    except signing.BadSignature:
+        return False
+    return shown == _namesakes_facts(request, client_id, found)
+
+
+def _form_namesakes(form):
+    """The namesakes of the animal a valid New animal form records (selectors.namesakes)."""
+    data = form.cleaned_data
+    return namesakes(
+        data["client"].pk,
+        data["species"].pk,
+        data.get("name"),
+        data.get("owner_name"),
+        identified=bool(form.identifiers()),
+    )
 
 
 # --- History ------------------------------------------------------------------------------------
@@ -300,8 +385,11 @@ def animal_create(request):
     client = _preset_client(request)
     data = request.POST if request.method == "POST" else None
     duplicates = data is not None and bool(data.get("confirm_duplicates_offered"))
-    form = AnimalForm(data, client=client, duplicates=duplicates)
+    offered = data is not None and bool(data.get("confirm_namesakes_offered"))
+    form = AnimalForm(data, client=client, duplicates=duplicates, namesakes=offered)
     holders = []
+    alike = []
+    alike_count = 0
     if client is not None:
         back = reverse("clients:client-detail", kwargs={"pk": client.pk})
         crumbs = [("Client organizations", reverse("clients:client-list")), (client.name, back)]
@@ -309,6 +397,22 @@ def animal_create(request):
         back = reverse("animal:list")
         crumbs = [("Animals", back)]
     if request.method == "POST" and form.is_valid():
+        # A warning, read outside the save's transaction: two people recording the same animal
+        # at the same moment may both pass it. The identifier check under its lock still holds.
+        organization = form.cleaned_data["client"].pk
+        found = _form_namesakes(form)
+        if found and not _namesakes_confirmed(request, form, organization, found):
+            # Shown first, with its own box: no identifier tells these animals apart.
+            alike = compared(found)
+            alike_count = len(found)
+            posted = data.copy()
+            posted["confirm_namesakes_offered"] = signing.dumps(
+                _namesakes_facts(request, organization, found), salt=NAMESAKES_SALT
+            )
+            posted.pop("confirm_namesakes", None)
+            form = AnimalForm(posted, client=client, duplicates=duplicates, namesakes=True)
+            form.is_valid()  # cleaned again; the notice above the form says why it waits
+    if request.method == "POST" and form.is_valid() and not alike:
         try:
             animal = create_animal(
                 actor=request.user,
@@ -319,7 +423,9 @@ def animal_create(request):
             )
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
-            form = AnimalForm(_offered(data, exc), client=client, duplicates=True)
+            form = AnimalForm(
+                _offered(data, exc), client=client, duplicates=True, namesakes=offered
+            )
             form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
@@ -337,6 +443,11 @@ def animal_create(request):
             "crumbs": [*crumbs, ("New animal", None)],
             "cancel_url": back,
             "holders": holders,
+            "compared": _compared(holders),
+            "namesakes": alike,
+            "namesake_count": alike_count,
+            "entry": _form_entry(form) if holders or alike else None,
+            "use_existing": True,
         },
     )
 
@@ -390,6 +501,8 @@ def animal_edit(request, pk):
             "crumbs": [("Animals", reverse("animal:list")), (label, record_url), ("Edit", None)],
             "cancel_url": record_url,
             "holders": holders,
+            "compared": _compared(holders),
+            "entry": _form_entry(form) if holders else None,
         },
     )
 
@@ -397,11 +510,11 @@ def animal_edit(request, pk):
 @login_required
 def identifier_add(request, pk):
     require_animal_keeper(request.user)
-    animal = get_object_or_404(Animal, pk=pk)
+    animal = get_object_or_404(Animal.objects.select_related("species", "breed"), pk=pk)
     record_url = reverse("animal:detail", kwargs={"pk": animal.pk})
     data = request.POST if request.method == "POST" else None
     duplicates = data is not None and bool(data.get("confirm_duplicates_offered"))
-    form = IdentifierForm(data, duplicates=duplicates)
+    form = IdentifierForm(data, duplicates=duplicates, animal=animal)
     holders = []
     if request.method == "POST" and form.is_valid():
         try:
@@ -414,7 +527,7 @@ def identifier_add(request, pk):
             )
         except DuplicateIdentifier as exc:
             holders = _duplicates(exc)
-            form = IdentifierForm(_offered(data, exc), duplicates=True)
+            form = IdentifierForm(_offered(data, exc), duplicates=True, animal=animal)
             form.is_valid()  # cleaned again; the notice above the form says why it waits
         except ValidationError as exc:
             _errors(form, exc)
@@ -437,6 +550,8 @@ def identifier_add(request, pk):
             ],
             "cancel_url": record_url,
             "holders": holders,
+            "compared": _compared(holders),
+            "entry": compared([animal])[0] if holders else None,
         },
     )
 
@@ -497,6 +612,48 @@ def identifier_edit(request, pk, identifier_pk):
             ],
             "cancel_url": record_url,
             "holders": holders,
+            "compared": _compared(holders),
+            "entry": compared([animal])[0] if holders else None,
             "history": list(events.select_related("actor").order_by("-occurred_at")),
         },
     )
+
+
+# At most this many characters are checked as typed: an identifier's longest key.
+CHECK_MAX = KEY_MAX
+
+
+@login_required
+def identifier_check(request):
+    """The as-typed check of an identifier on the New animal and Add identifier forms (static/js/
+    animal-form.js): which active animals of the organization (`client`, or the organization of
+    `animal`, the one being given it) already hold it under `scheme`, set side by side. Only
+    that organization's animals; read-only, nothing recorded. A preview: the save checks again
+    (animals.services) and asks to confirm. Empty when nothing is held or the input is not one."""
+    require_animal_keeper(request.user)
+    scheme = request.GET.get("scheme", "")
+    value = request.GET.get("value", "")
+    found = []
+    animal = None
+    if scheme in IdentifierScheme.values and len(value) <= CHECK_MAX and identifier_key(value):
+        animal_id = whole_number(request.GET.get("animal"))
+        if animal_id is not None:
+            animal = Animal.objects.filter(pk=animal_id).first()
+            client_id = animal.client_id if animal is not None else None
+        else:
+            client_id = whole_number(request.GET.get("client"))
+        if client_id is not None:
+            found = identifier_holders(client_id, scheme, value, exclude_animal=animal)
+    response = render(
+        request,
+        "animals/_identifier_check.html",
+        {
+            "scheme": IdentifierScheme(scheme).label if found else "",
+            "value": value.strip(),
+            "count": len(found),
+            "compared": compared(found),
+            "use_existing": animal is None,
+        },
+    )
+    add_never_cache_headers(response)
+    return response

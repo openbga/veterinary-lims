@@ -6093,6 +6093,7 @@ details.card:not([open]) > summary.card-header {
   .vr-history-item div > a,
   .vr-change-notes > summary,
   .vr-link-list > li > a,
+  .vr-page-meta > li > a,
   .vr-disclosure > summary,
   .vr-app-foot a,
   .vr-entrance-row > a,

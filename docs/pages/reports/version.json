@@ -5,13 +5,21 @@
   ],
   "title": "Report version",
   "purpose": "Read a released report version and download its PDF, JSON copy or results CSV.",
-  "summary": "One released version of an accession's report, including what it reports and the versions it replaces. Find its release details and download it in PDF, JSON or CSV.",
+  "summary": "One released version of an accession's report: whom it is about, what was found, the copy it holds and its release record. Download it in PDF, JSON or CSV.",
   "tasks": [
     {
-      "title": "Download the current PDF",
+      "title": "See whom the report is about and what was found",
       "steps": [
-        "Read Replaced by, or open the version marked Current under Versions of this report.",
-        "Select [[Download PDF]]. The file is the one released, byte for byte."
+        "Read the header: the accession number, the submitter, and the animal with its species, breed, sex and age, or the group or pool.",
+        "Under [[At a glance]], read the tests reviewed and pending, the lines flagged and any line with no reference interval.",
+        "Select [[Results]], [[Specimens]] or [[Accession page]] to open the accession, or [[Release record]] for the release details."
+      ]
+    },
+    {
+      "title": "Download the report or its data",
+      "steps": [
+        "Read [[Replaced by]] under [[Release record]], or open the version marked Current under [[Versions of this report]].",
+        "Select [[Download PDF]] for the file as released, [[Download JSON]] for the data copy or [[Download CSV]] for the reviewed result lines."
       ]
     },
     {
@@ -19,12 +27,6 @@
       "steps": [
         "Find the animal and specimen. Read [[Official form]] with the test it belongs to.",
         "Check the form number, edition and serial against the order. A later correction applies to future orders."
-      ]
-    },
-    {
-      "title": "Download report data or results",
-      "steps": [
-        "Select [[Download JSON]] for the data copy or [[Download CSV]] for the reviewed result lines."
       ]
     },
     {
@@ -43,40 +45,66 @@
     }
   ],
   "good_to_know": [
-    "A version never changes. A replaced one is kept as it was released and says which version replaced it.",
+    "A version never changes. Everything on this page comes from the copy kept at release, so a later change to the animal or accession does not show here.",
     "Each download is an access record: who and when.",
-    "The SHA-256 shown is the checksum of the PDF as released: a copy with another checksum is not this version.",
+    "The SHA-256 under Release record is the checksum of the PDF as released: a copy with another checksum is not this version.",
     "An amended report can still be preliminary if other work is pending. Each version keeps its own report number, date and PDF.",
     "Releasing a report locks all pool membership lists on the accession. The released copy keeps its member references."
   ],
   "sections": [
     {
-      "title": "What the page shows",
+      "title": "Header",
       "items": [
         {
           "label": "Preliminary, Final or Amended, Current or Replaced",
           "description": "An amended version corrects an earlier release. Its kind tells you whether pending work remains. Current identifies the latest release."
         },
         {
-          "label": "Report number",
-          "description": "The accession number, R and the version's number."
+          "label": "Accession",
+          "description": "The accession number as the version holds it."
         },
         {
-          "label": "Released / Released by",
-          "description": "When the version was released, in the laboratory's time zone with its offset, and who released it."
+          "label": "Submitter",
+          "description": "The submitting organization as the version holds it."
         },
         {
-          "label": "Amendment opened by",
-          "description": "Who opened the correction and when. The name is kept as it appeared when this version was released."
+          "label": "Animal, group or pool",
+          "description": "For one animal, its number and name with its signalment as tags: the species (highlighted), then breed, sex and age at collection. A breed or age that was not given is left out, and an unknown sex reads Sex unknown. A group shows its number and name with its species and kind; a pool shows Pool and its external identifier with its species. Animals whose specimens were pooled are counted through their pool."
         },
         {
-          "label": "Replaces / Replaced by",
-          "description": "The earlier versions this one replaces, and the version that replaced it, if any."
+          "label": "Animals, pools or subjects",
+          "description": "An accession with several animals shows how many, linking to the Animals table under What the report holds. Several pools, or a mix of animals, groups and pools, link to the Specimens table, which names each specimen's subject."
+        }
+      ]
+    },
+    {
+      "title": "At a glance",
+      "items": [
+        {
+          "label": "Tests reviewed / Tests pending",
+          "description": "How many tests the version reports as reviewed, and how many were not reviewed yet when it was released. Cancelled tests are not counted."
         },
         {
-          "label": "PDF",
-          "description": "The PDF's size and SHA-256 checksum."
+          "label": "Lines flagged",
+          "description": "How many result lines of the reviewed tests carry a flag, such as Low or High. Each flag is shown with its line under What the report holds."
         },
+        {
+          "label": "No reference interval",
+          "description": "Each reviewed test with lines that no reference interval matched for the animal or group, or that no individual interval applies to for a pool, with the specimen and the lines' names. Shown only when there is one."
+        },
+        {
+          "label": "Release",
+          "description": "The kind of report, when and by whom it was released, and what it replaces. For a preliminary report it adds how many tests are pending and names up to three, then how many more; with no test pending, it says why the report is preliminary."
+        },
+        {
+          "label": "Go to",
+          "description": "Results and Specimens open those sections of the accession's page, and Accession page opens its top. That page shows the accession as it is now, which can differ from this version. Release record moves to the release details at the end of this page."
+        }
+      ]
+    },
+    {
+      "title": "What the report holds",
+      "items": [
         {
           "label": "Amendment to report",
           "description": "The version being corrected, the reason and the affected items, also shown in the PDF. The items include every printed detail and result line that differs from the corrected version."
@@ -88,10 +116,6 @@
         {
           "label": "Identification pending",
           "description": "A reviewed finding included a numbered reference and amount without an identification. The version remains preliminary. The PDF and the note on the JSON and CSV result line keep the wording released at the time. A later amendment leaves this version intact."
-        },
-        {
-          "label": "Versions of this report",
-          "description": "Every version of the accession's report, the current one first."
         },
         {
           "label": "Signed out by pathologist",
@@ -108,6 +132,47 @@
         {
           "label": "Susceptibility",
           "description": "Under the test, a table per isolate lists each drug with its value, interpretation and the breakpoint used, as the PDF prints it. The JSON gives them under the result line, and the CSV has one row per drug after its line, with the interpretation in the flag column and the breakpoint (or why there is none) in the reference_interval column. Report data with susceptibility results is schema vl.report-data/8."
+        }
+      ]
+    },
+    {
+      "title": "Versions and release record",
+      "items": [
+        {
+          "label": "Versions of this report",
+          "description": "Every version of the accession's report, the current one first."
+        },
+        {
+          "label": "Release record",
+          "description": "The release details at the end of the page. For a preliminary report it starts with why the report is preliminary."
+        },
+        {
+          "label": "Report number",
+          "description": "The accession number, R and the version's number."
+        },
+        {
+          "label": "Kind",
+          "description": "Preliminary report or Final report, as released."
+        },
+        {
+          "label": "Version",
+          "description": "The version's number on the accession: 1 for the first release."
+        },
+        {
+          "label": "Released / Released by",
+          "description": "When the version was released, in the laboratory's time zone with its offset, and who released it."
+        },
+        {
+          "label": "Amendment opened by",
+          "description": "Who opened the correction and when. The name is kept as it appeared when this version was released."
+        },
+        {
+          "label": "Replaces / Replaced by",
+          "description": "The earlier versions this one replaces, and the version that replaced it, if any."
+        },
+        {
+          "label": "PDF",
+          "description": "The PDF's size and SHA-256 checksum."
         }
       ]
     },
@@ -213,6 +278,8 @@
     "reports/earlier.py",
     "reports/display.py",
     "reports/templates/reports/_earlier_table.html",
-    "reports/templates/reports/_earlier_value.html"
+    "reports/templates/reports/_earlier_value.html",
+    "results/display.py",
+    "templates/includes/signalment.html"
   ]
 }

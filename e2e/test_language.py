@@ -382,3 +382,41 @@ def test_where_you_are_signed_in_and_sign_in_history_in_french(
         page.locator("#main").get_by_text(fr("Signed out from another session"), exact=True)
     ).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_a_sign_in_code_asked_for_in_english_arrives_in_the_chosen_language(
+    page: Page, demo, view, settings
+):
+    """Hindi is one of the languages django-allauth's own catalogues leave out: the email's text
+    comes from the application's catalogues (accounts.adapter, templates/account/email/)."""
+    from django.core import mail
+    from django.utils import translation
+    from helpers import make_user
+
+    from core.models import UserPreference
+
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
+    person = make_user("e2e_code_hindi", demo.password, "billing")
+    UserPreference.objects.create(user=person, key="language", value="hi")
+    mail.outbox = []
+
+    page.goto("/accounts/login/")
+    page.get_by_role("link", name="Email me a sign-in code").click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    page.get_by_role("textbox").fill(person.email)
+    page.get_by_role("button", name="Send code").click()
+    expect(page).to_have_url(re.compile(r"/accounts/login/code/confirm/$"))
+
+    (sent,) = mail.outbox
+    assert sent.to == [person.email] and sent.extra_headers["Content-Language"] == "hi"
+    with translation.override("hi"):
+        assert translation.gettext("Sign-In Code") in sent.subject
+        line = "Your sign-in code is listed below. Please enter it in your open browser window."
+        assert translation.gettext(line) in sent.body
+    code = re.search(r"^([A-Z0-9]{4}-[A-Z0-9]{4})$", sent.body, re.MULTILINE).group(1)
+
+    page.get_by_role("textbox").fill(code)
+    page.get_by_role("button", name="Confirm", exact=True).click()
+    expect(page.locator("html")).to_have_attribute("lang", "hi")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")

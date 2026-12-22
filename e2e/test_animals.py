@@ -182,6 +182,48 @@ def test_a_malformed_ain_is_refused_inline_and_keeps_what_was_typed(page: Page, 
     assert page.console_errors == []
 
 
+def test_the_new_animal_form_reads_the_age_back_and_shows_who_holds_the_chip(
+    page: Page, demo, view: View
+):
+    from clients.models import Client
+
+    clinic = Client.objects.get(account_number="EXCAH")
+    first = make_animal("Fixture Ranger", CHIP)
+    sign_in(page, "demo_client_services", demo.password)
+    dialog = open_add_animal(page, clinic)
+    readback = dialog.locator("[data-age-readback]")
+
+    # The age: only the chosen way's fields show, and the line under the choice reads it back.
+    expect(dialog.get_by_label("Date of birth known", exact=True)).to_be_checked()
+    expect(field(dialog, "Estimated age")).to_be_hidden()
+    dialog.get_by_label("Estimated age only", exact=True).check()
+    expect(field(dialog, "Date of birth")).to_be_hidden()
+    field(dialog, "Estimated age").fill("7")
+    pick(field(dialog, "Age unit"), label="Years")
+    expect(readback).to_have_text(f"About 7 years, as given on {page_today().isoformat()}.")
+    dialog.get_by_label("Date of birth known", exact=True).check()
+    field(dialog, "Date of birth").fill((page_today() - timedelta(days=125)).isoformat())
+    field(dialog, "Animal name").click()  # leave the date field: it commits on change
+    expect(readback).to_have_text("4 months old today.")
+
+    # The schemes usual for a dog come first, and the chip's digits are counted as typed.
+    pick(field(dialog, "Species"), label="Dog")
+    groups = native_select(field(dialog, "Identifier scheme")).locator("optgroup")
+    expect(groups.first).to_have_attribute("label", "Usual for dog")
+    pick(field(dialog, "Identifier scheme"), label="Microchip")
+    field(dialog, "Identifier").fill("985 112")
+    expect(dialog.locator("[data-identifier-typed]")).to_have_text("6 of 9 to 15 digits.")
+
+    # The chip another animal of the practice holds: shown side by side before any save.
+    field(dialog, "Identifier").fill(CHIP.replace(" ", ""))
+    expect(dialog.locator("[data-identifier-typed]")).to_have_text(f"15 digits, read as {CHIP}.")
+    held = dialog.locator("[data-identifier-holders]")
+    expect(held).to_contain_text("Already held in this organization")
+    expect(held.get_by_role("link", name=f"Use {first.number} Fixture Ranger")).to_be_visible()
+    fits(page, view)
+    assert page.console_errors == []
+
+
 def test_changing_re_identifying_and_deactivating_an_animal(page: Page, demo, view: View):
     from animals.models import Animal
 
@@ -196,8 +238,9 @@ def test_changing_re_identifying_and_deactivating_an_animal(page: Page, demo, vi
     # An estimated age in place of the date of birth, and a changed owner's name.
     page.get_by_role("link", name="Edit animal", exact=True).click()
     expect(dialog).to_be_visible()
-    field(dialog, "Date of birth").fill("")
-    field(dialog, "Animal name").click()
+    # Choosing the estimate hides the date of birth, which is then not sent.
+    dialog.get_by_label("Estimated age only", exact=True).check()
+    expect(field(dialog, "Date of birth")).to_be_hidden()
     field(dialog, "Estimated age").fill("3")
     pick(field(dialog, "Age unit"), label="Years")
     field(dialog, "Owner's name").fill(NEW_OWNER)

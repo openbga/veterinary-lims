@@ -1308,6 +1308,13 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   </details>
 
+- **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
+
+  A report version's page now names the submitter and the animal with its species, breed, sex and
+  age under the title, and **At a glance** counts the tests reviewed and pending and the lines
+  flagged, names the lines with no reference interval and says what is still pending. The release
+  details and the PDF's checksum move to **Release record** at the end of the page.
+
 - **Added:** Decide every specimen of an accession on one page at the bench (2026-12-21, Accessions)
 
   **Receipt decisions**, on an accession's Specimens panel, shows each received specimen as a card
@@ -1330,6 +1337,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   reference. **By submission** keeps the accession table with its status and Show filters. A report
   shared with your organization names the animal only as its released version does.
 
+- **Changed:** Register an animal once and recognise it again (2026-12-21, Animals)
+
+  **New animal** now asks **How is the age known?** (Date of birth known, Estimated age only or Not known),
+  shows only that choice's fields and reads the age back, such as "4 months old today". Once a
+  species is chosen, the identifier schemes usual for it come first: microchip for dogs, cats and
+  horses, AIN and ear tag for cattle, sheep and goats. An AIN or microchip number has its digits
+  counted as you type, and animals of the same organization that already hold the identifier
+  appear under the box side by side, each with a **Use** button. When saving finds a matching
+  identifier, or an animal with the same name, species and owner and no identifier to tell them
+  apart, both animals are compared before you confirm. **Add identifier** gets the same scheme order
+  and check. The **Animals** list shows each animal's species, breed, sex and age today under its
+  name.
+
 - **Changed:** Scan a box of specimens without leaving the Scan page (2026-12-21, Accessions)
 
   **Scan a specimen** now stays open after each scan. The specimen shows as a card with its
@@ -1339,6 +1359,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   emptied for the next tube, and the last ten scans stay listed while the page is open; nothing is
   saved. A code that is an animal's ear tag, microchip or number names the animal and lists its
   specimens on open accessions. Another system's number links to **Find by identifier**.
+
+- **Added:** Sign-in codes and password reset emails in each person's language (2026-12-21, Accounts)
+
+  An emailed sign-in code, a password reset link and the confirmation of an email address added on
+  the email page now arrive in the language the receiving account chose under **Language**, as it
+  stands when the email is sent, although a code and a reset link are asked for from the sign-in
+  pages, which stay in English. An account that has not chosen gets the same English email as before.
+  The reply to an address that has no account stays in English. Codes, links, usernames and the
+  site's address stay as they are.
 
 - **Added:** Email notices in each person's language (2026-12-20, Accounts)
 

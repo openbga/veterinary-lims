@@ -1,0 +1,29 @@
+{% comment %}
+The animal being saved set side by side with animals of the same organization that may be the same
+one (a duplicate identifier, a namesake, the as-typed identifier check), so the person can see
+whether they are. Parameters: animals (from animals.selectors.compared, with last_received), entry
+(optional: the animal being saved, unsaved on the New animal form), use_existing (the New animal
+form: each animal's link reads "Use", since recording it again is what the person wants to avoid),
+label (the table's accessible name). Use and Open are plain links: they leave the form for that
+animal's page, and what was typed is not kept.
+{% endcomment %}{% load ui %}<div class="vr-table-wrap">
+  <table class="table table-sm vr-table mb-2" aria-label="{{ label }}">
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">Detail</span></th>
+        {% if entry %}<th scope="col">This entry</th>{% endif %}
+        {% for animal in animals %}<th scope="col"><span class="vr-id">{{ animal.number }}</span>{% if animal.name %} {{ animal.name }}{% endif %}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Species</th>{% if entry %}<td>{{ entry.species.common_name|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.species.common_name }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Breed</th>{% if entry %}<td>{{ entry.breed_shown|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.breed_shown|default:"—" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Sex</th>{% if entry %}<td>{{ entry.get_sex_display|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.get_sex_display }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Age today</th>{% if entry %}<td>{{ entry.age_today|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.age_today|default:"—" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Owner's name</th>{% if entry %}<td>{{ entry.owner_name|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.owner_name|default:"—" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Colour and markings</th>{% if entry %}<td>{{ entry.markings|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.markings|default:"—" }}</td>{% endfor %}</tr>
+      <tr><th scope="row">Last accession</th>{% if entry %}<td>{{ entry.last_received|date:"Y-m-d"|default:"—" }}</td>{% endif %}{% for animal in animals %}<td>{{ animal.last_received|date:"Y-m-d"|default:"—" }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+</div>
+<p class="d-flex flex-wrap gap-2 mb-2">{% for animal in animals %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'animal:detail' animal.pk %}">{% if use_existing %}Use{% else %}Open{% endif %} {{ animal.number }}{% if animal.name %} {{ animal.name }}{% endif %}</a>{% endfor %}</p>

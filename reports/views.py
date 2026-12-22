@@ -286,8 +286,11 @@ def release(request, pk):
 @transaction.non_atomic_requests
 @login_required
 def version(request, pk):
-    """A released version: its frozen copy as it reads, its release and checksums, the PDF to
-    download, and the accession's other versions."""
+    """A released version: whom it reports on and what was found, its frozen copy as it reads,
+    the accession's other versions, and its release record with the PDF's checksum. Everything
+    it says of the report comes from the copy and the release record, never the live records, so
+    the page reads the same forever. Its links go to the accession's page, which every reader
+    of a version opens too (require_reader, as accessions.views.accession_detail asks)."""
     with one_reading():
         reader = reading_account(request)
         require_reader(reader)
@@ -298,6 +301,7 @@ def version(request, pk):
         found = reading.version
         release = reading.release
         report = display.shown(reading.content)
+        accession_url = reverse("accessions:detail", kwargs={"pk": found.accession_id})
         if any(test["earlier"] for specimen in report["specimens"] for test in specimen["tests"]):
             access.note(request, AccessKind.HISTORY, target=found)
         return render(
@@ -306,7 +310,6 @@ def version(request, pk):
             {
                 "page_title": f"Report {found.code}",
                 "version": found,
-                "accession": found.accession,
                 "release": {**release, "released": display.moment(release["released_at"])},
                 "kind_title": display.KIND_TITLES[found.kind],
                 "replaces_text": display.replaces_text(
@@ -314,6 +317,9 @@ def version(request, pk):
                 ),
                 "replaced_by": reading.replaced_by,
                 "report": report,
+                "headline": display.headline(reading.content),
+                "glance": display.glance(reading.content),
+                "accession_url": accession_url,
                 "versions": list(reversed(accession_versions(found.accession_id))),
                 "crumbs": _crumbs(found.accession, found.code),
                 **roles,

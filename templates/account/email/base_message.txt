@@ -1,0 +1,16 @@
+{% comment %}
+The frame of the emails django-allauth sends: a sign-in code, a password reset link, the
+confirmation of an address added on the Email addresses page, and the reply to an address no
+account has. They keep allauth's English wording. These copies (with login_code_*,
+password_reset_key_* and email_confirmation_*) put their text in the application's catalogues
+(locale/), so that each email is worded in the language of the account it goes to
+(accounts.adapter.ClosedSignupAdapter.send_mail), also in the languages allauth's own catalogues
+leave out. The reply to an unknown address, which reaches no account, stays English.
+{% endcomment %}
+{% load i18n %}{% autoescape off %}{% blocktrans with site_name=current_site.name %}Hello from {{ site_name }}!{% endblocktrans %}
+
+{% block content %}{% endblock content %}
+
+{% blocktrans with site_name=current_site.name site_domain=current_site.domain %}Thank you for using {{ site_name }}!
+{{ site_domain }}{% endblocktrans %}
+{% endautoescape %}

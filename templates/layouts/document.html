@@ -83,6 +83,8 @@ core/templatetags/navigation.py. Error pages (400/403/404) keep this shell for s
   <script src="{% static 'js/form-dialog.js' %}" defer></script>
   {# Result entry's as-typed interval flag (results/_interval_preview.html); inert on other pages. #}
   <script src="{% static 'js/interval-preview.js' %}" defer></script>
+  {# The animal forms' age choice, scheme order and as-typed identifier check; inert elsewhere. #}
+  <script src="{% static 'js/animal-form.js' %}" defer></script>
   {% if "pathologist" in user_roles %}<script src="{% static 'js/narrative.js' %}" defer></script>{% endif %}
 </head>
 <body class="{% block body_class %}vr-app{% endblock %}" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if user.is_authenticated %} data-vr-user="{{ user.pk }}"{% endif %} data-vr-icons="{% static 'img/icons.svg' %}">

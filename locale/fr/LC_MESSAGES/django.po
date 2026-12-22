@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 05:48-0500\n"
+"POT-Creation-Date: 2026-12-21 17:19-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -701,6 +701,15 @@ msgstr "Registre des blocages"
 msgid "Affected reports"
 msgstr "Rapports concernés"
 
+msgid "Report views"
+msgstr "Vues des rapports"
+
+msgid "By animal"
+msgstr "Par animal"
+
+msgid "By submission"
+msgstr "Par envoi"
+
 msgctxt "notice tone"
 msgid "Note"
 msgstr "Remarque"
@@ -740,6 +749,10 @@ msgstr "documents"
 msgctxt "list noun"
 msgid "requests"
 msgstr "demandes"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "animaux"
 
 #, python-format
 msgid "%(noun)s pages"
@@ -843,6 +856,9 @@ msgstr "Nouveaux rapports : le rapport en vigueur, publié au cours des 30 derni
 
 msgid "Number, client reference, animal or group"
 msgstr "Numéro, référence client, animal ou groupe"
+
+msgid "Animal, owner or client reference"
+msgstr "Animal, propriétaire ou référence client"
 
 msgid "Your work at the laboratory"
 msgstr "Vos travaux au laboratoire"
@@ -1028,6 +1044,30 @@ msgstr "Aucun rapport publié : annulé"
 
 msgid "Not released yet"
 msgstr "Pas encore publié"
+
+msgid "No animals yet"
+msgstr "Aucun animal pour l’instant"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "Les animaux de vos envois et des rapports partagés avec vous apparaissent ici."
+
+msgid "No animals match this search"
+msgstr "Aucun animal ne correspond à cette recherche"
+
+msgid "Animals and their latest reports"
+msgstr "Animaux et leurs derniers rapports"
+
+msgid "Animal"
+msgstr "Animal"
+
+msgid "Owner"
+msgstr "Propriétaire"
+
+msgid "Latest report"
+msgstr "Dernier rapport"
+
+msgid "Earlier submissions"
+msgstr "Envois précédents"
 
 msgid "Email is off"
 msgstr "E-mail désactivé"
@@ -1236,9 +1276,6 @@ msgstr "Envoi le plus ancien <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Toutes les demandes"
 
-msgid "Animal"
-msgstr "Animal"
-
 msgid "Specimen"
 msgstr "Échantillon"
 
@@ -1370,6 +1407,55 @@ msgstr "Demande envoyée. Vous pouvez maintenant imprimer le bon de demande."
 
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "Un élément a changé pendant la sauvegarde. Vérifiez les choix actuels et réessayez."
+
+#, python-format
+msgid "Hello from %(site_name)s!"
+msgstr "Bonjour de la part de %(site_name)s !"
+
+#, python-format
+msgid ""
+"Thank you for using %(site_name)s!\n"
+"%(site_domain)s"
+msgstr ""
+"Merci d’utiliser %(site_name)s !\n"
+"%(site_domain)s"
+
+#, python-format
+msgid "You're receiving this email because user %(user_display)s has given your email address to register an account on %(site_domain)s."
+msgstr "Vous recevez cet e-mail parce que l’utilisateur %(user_display)s a indiqué votre adresse e-mail pour un compte sur %(site_domain)s."
+
+msgid "Your email verification code is listed below. Please enter it in your open browser window."
+msgstr "Votre code de vérification de l’adresse e-mail figure ci-dessous. Saisissez-le dans la fenêtre de votre navigateur restée ouverte."
+
+#, python-format
+msgid "To confirm this is correct, go to %(activate_url)s"
+msgstr "Pour confirmer que c’est exact, rendez-vous sur %(activate_url)s"
+
+msgid "Please Confirm Your Email Address"
+msgstr "Confirmez votre adresse e-mail"
+
+msgid "Your sign-in code is listed below. Please enter it in your open browser window."
+msgstr "Votre code de connexion figure ci-dessous. Saisissez-le dans la fenêtre de votre navigateur restée ouverte."
+
+msgid "This mail can be safely ignored if you did not initiate this action."
+msgstr "Vous pouvez ignorer cet e-mail si vous n’êtes pas à l’origine de cette demande."
+
+msgid "Sign-In Code"
+msgstr "Code de connexion"
+
+msgid ""
+"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+msgstr ""
+"Vous recevez cet e-mail parce que vous, ou quelqu’un d’autre, avez demandé la réinitialisation du mot de passe de votre compte.\n"
+"Vous pouvez l’ignorer si vous ne l’avez pas demandée. Cliquez sur le lien ci-dessous pour réinitialiser votre mot de passe."
+
+#, python-format
+msgid "In case you forgot, your username is %(username)s."
+msgstr "Au cas où vous l’auriez oublié, votre nom d’utilisateur est %(username)s."
+
+msgid "Password Reset Email"
+msgstr "Réinitialisation du mot de passe"
 
 msgid "Sign In"
 msgstr "Connexion"
@@ -1875,40 +1961,3 @@ msgstr "Les comptes sont créés par le laboratoire."
 
 msgid "Portal"
 msgstr "Portail"
-
-msgid "By animal"
-msgstr "Par animal"
-
-msgid "By submission"
-msgstr "Par envoi"
-
-msgid "Owner"
-msgstr "Propriétaire"
-
-msgid "Latest report"
-msgstr "Dernier rapport"
-
-msgid "Earlier submissions"
-msgstr "Envois précédents"
-
-msgid "Animals and their latest reports"
-msgstr "Animaux et leurs derniers rapports"
-
-msgid "No animals yet"
-msgstr "Aucun animal pour l’instant"
-
-msgid "Animals in your submissions and in reports shared with you appear here."
-msgstr "Les animaux de vos envois et des rapports partagés avec vous apparaissent ici."
-
-msgid "No animals match this search"
-msgstr "Aucun animal ne correspond à cette recherche"
-
-msgid "Animal, owner or client reference"
-msgstr "Animal, propriétaire ou référence client"
-
-msgctxt "list noun"
-msgid "animals"
-msgstr "animaux"
-
-msgid "Report views"
-msgstr "Vues des rapports"

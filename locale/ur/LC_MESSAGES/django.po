@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-21 05:48-0500\n"
+"POT-Creation-Date: 2026-12-21 17:19-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -701,6 +701,15 @@ msgstr "ہولڈ رجسٹر"
 msgid "Affected reports"
 msgstr "متاثرہ رپورٹیں"
 
+msgid "Report views"
+msgstr "رپورٹ کے منظر"
+
+msgid "By animal"
+msgstr "جانور کے لحاظ سے"
+
+msgid "By submission"
+msgstr "جمع کرانے کے لحاظ سے"
+
 msgctxt "notice tone"
 msgid "Note"
 msgstr "نوٹ"
@@ -740,6 +749,10 @@ msgstr "دستاویزات"
 msgctxt "list noun"
 msgid "requests"
 msgstr "درخواستیں"
+
+msgctxt "list noun"
+msgid "animals"
+msgstr "جانور"
 
 #, python-format
 msgid "%(noun)s pages"
@@ -843,6 +856,9 @@ msgstr "نئی رپورٹیں: موجودہ رپورٹ، جو پچھلے 30 دن
 
 msgid "Number, client reference, animal or group"
 msgstr "نمبر، کلائنٹ حوالہ، جانور یا گروپ"
+
+msgid "Animal, owner or client reference"
+msgstr "جانور، مالک یا کلائنٹ حوالہ"
 
 msgid "Your work at the laboratory"
 msgstr "لیبارٹری میں آپ کا کام"
@@ -1028,6 +1044,30 @@ msgstr "کوئی رپورٹ جاری نہیں ہوئی: منسوخ"
 
 msgid "Not released yet"
 msgstr "ابھی جاری نہیں ہوئی"
+
+msgid "No animals yet"
+msgstr "ابھی کوئی جانور نہیں"
+
+msgid "Animals in your submissions and in reports shared with you appear here."
+msgstr "آپ کے جمع کرائے گئے نمونوں اور آپ کے ساتھ شیئر کی گئی رپورٹوں کے جانور یہاں نظر آتے ہیں۔"
+
+msgid "No animals match this search"
+msgstr "اس تلاش سے کوئی جانور نہیں ملتا"
+
+msgid "Animals and their latest reports"
+msgstr "جانور اور ان کی تازہ ترین رپورٹیں"
+
+msgid "Animal"
+msgstr "جانور"
+
+msgid "Owner"
+msgstr "مالک"
+
+msgid "Latest report"
+msgstr "تازہ ترین رپورٹ"
+
+msgid "Earlier submissions"
+msgstr "پچھلے جمع کرائے گئے نمونے"
 
 msgid "Email is off"
 msgstr "ای میل بند ہے"
@@ -1236,9 +1276,6 @@ msgstr "سب سے پرانی جمع <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "تمام درخواستیں"
 
-msgid "Animal"
-msgstr "جانور"
-
 msgid "Specimen"
 msgstr "نمونہ"
 
@@ -1370,6 +1407,55 @@ msgstr "درخواست جمع کرا دی گئی۔ اب آپ درخواست فا
 
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "محفوظ کرتے وقت ایک ریکارڈ بدل گیا۔ موجودہ انتخاب دیکھیں اور دوبارہ کوشش کریں۔"
+
+#, python-format
+msgid "Hello from %(site_name)s!"
+msgstr "%(site_name)s کی طرف سے سلام!"
+
+#, python-format
+msgid ""
+"Thank you for using %(site_name)s!\n"
+"%(site_domain)s"
+msgstr ""
+"%(site_name)s استعمال کرنے کا شکریہ!\n"
+"%(site_domain)s"
+
+#, python-format
+msgid "You're receiving this email because user %(user_display)s has given your email address to register an account on %(site_domain)s."
+msgstr "آپ کو یہ ای میل اس لیے ملی ہے کہ صارف %(user_display)s نے %(site_domain)s پر ایک اکاؤنٹ کے لیے آپ کا ای میل پتہ دیا ہے۔"
+
+msgid "Your email verification code is listed below. Please enter it in your open browser window."
+msgstr "آپ کا ای میل تصدیقی کوڈ نیچے درج ہے۔ اسے اپنی کھلی براؤزر ونڈو میں درج کریں۔"
+
+#, python-format
+msgid "To confirm this is correct, go to %(activate_url)s"
+msgstr "یہ درست ہونے کی تصدیق کے لیے اس لنک پر جائیں: %(activate_url)s"
+
+msgid "Please Confirm Your Email Address"
+msgstr "اپنے ای میل پتے کی تصدیق کریں"
+
+msgid "Your sign-in code is listed below. Please enter it in your open browser window."
+msgstr "آپ کا سائن ان کوڈ نیچے درج ہے۔ اسے اپنی کھلی براؤزر ونڈو میں درج کریں۔"
+
+msgid "This mail can be safely ignored if you did not initiate this action."
+msgstr "اگر یہ کارروائی آپ نے شروع نہیں کی تو اس ای میل کو نظر انداز کر سکتے ہیں۔"
+
+msgid "Sign-In Code"
+msgstr "سائن ان کوڈ"
+
+msgid ""
+"You're receiving this email because you or someone else has requested a password reset for your user account.\n"
+"It can be safely ignored if you did not request a password reset. Click the link below to reset your password."
+msgstr ""
+"آپ کو یہ ای میل اس لیے ملی ہے کہ آپ نے یا کسی اور نے آپ کے اکاؤنٹ کا پاس ورڈ ری سیٹ کرنے کی درخواست کی ہے۔\n"
+"اگر آپ نے درخواست نہیں کی تو اسے نظر انداز کر سکتے ہیں۔ اپنا پاس ورڈ ری سیٹ کرنے کے لیے نیچے دیے گئے لنک پر کلک کریں۔"
+
+#, python-format
+msgid "In case you forgot, your username is %(username)s."
+msgstr "اگر آپ بھول گئے ہوں تو آپ کا صارف نام %(username)s ہے۔"
+
+msgid "Password Reset Email"
+msgstr "پاس ورڈ ری سیٹ کی ای میل"
 
 msgid "Sign In"
 msgstr "سائن ان"
@@ -1875,40 +1961,3 @@ msgstr "اکاؤنٹس لیبارٹری کی طرف سے جاری کیے جات�
 
 msgid "Portal"
 msgstr "پورٹل"
-
-msgid "By animal"
-msgstr "جانور کے لحاظ سے"
-
-msgid "By submission"
-msgstr "جمع کرانے کے لحاظ سے"
-
-msgid "Owner"
-msgstr "مالک"
-
-msgid "Latest report"
-msgstr "تازہ ترین رپورٹ"
-
-msgid "Earlier submissions"
-msgstr "پچھلے جمع کرائے گئے نمونے"
-
-msgid "Animals and their latest reports"
-msgstr "جانور اور ان کی تازہ ترین رپورٹیں"
-
-msgid "No animals yet"
-msgstr "ابھی کوئی جانور نہیں"
-
-msgid "Animals in your submissions and in reports shared with you appear here."
-msgstr "آپ کے جمع کرائے گئے نمونوں اور آپ کے ساتھ شیئر کی گئی رپورٹوں کے جانور یہاں نظر آتے ہیں۔"
-
-msgid "No animals match this search"
-msgstr "اس تلاش سے کوئی جانور نہیں ملتا"
-
-msgid "Animal, owner or client reference"
-msgstr "جانور، مالک یا کلائنٹ حوالہ"
-
-msgctxt "list noun"
-msgid "animals"
-msgstr "جانور"
-
-msgid "Report views"
-msgstr "رپورٹ کے منظر"
