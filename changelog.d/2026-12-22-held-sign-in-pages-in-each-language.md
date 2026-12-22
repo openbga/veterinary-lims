@@ -12,5 +12,6 @@ password as compromised, and **Set up a second sign-in factor**, where the labor
 The rule a new password must meet, and why one is refused, follow the language wherever a signed-in
 person chooses a password, **Change password** and the admin console included. In Hindi, Bengali and
 Urdu this includes Django's own lines of the rule; some labels on **Change password** and in the
-admin console are still in English there. The names of roles stay in English, as in the account
-menu, and accounts that have not chosen a language see the same English as before.
+admin console are still in English there. The heading of **Two-factor authentication** now
+uses the same words as the account menu in every language. The names of roles stay in English, as in
+the account menu, and accounts that have not chosen a language see the same English as before.
