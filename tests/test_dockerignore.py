@@ -1,5 +1,6 @@
 """The container image carries every application package: .dockerignore sends only listed files,
-so a new app missing from it builds an image that fails to migrate."""
+so a new app missing from it builds an image that fails to migrate. It carries every template too:
+without the project's copy, the image shows the installed package's own."""
 
 from pathlib import Path
 
@@ -18,4 +19,12 @@ def test_every_local_app_is_sent_to_the_image():
     ]
     assert local, "no local apps found"
     missing = [name for name in local if f"!{name}/**/*.py" not in rules]
+    assert not missing, f"Add to .dockerignore: {missing}"
+
+
+def test_every_kind_of_project_template_is_sent_to_the_image():
+    rules = set((ROOT / ".dockerignore").read_text().split())
+    kinds = {path.suffix for path in (ROOT / "templates").rglob("*.*") if path.name[0] != "."}
+    assert {".html", ".txt"} <= kinds
+    missing = [kind for kind in sorted(kinds) if f"!templates/**/*{kind}" not in rules]
     assert not missing, f"Add to .dockerignore: {missing}"

@@ -443,11 +443,10 @@ django-allauth sends follow the same rule: `accounts.adapter.ClosedSignupAdapter
 each under `of_account` of the account it goes to (the context's `user`, or for a sign-in code the
 active account with that address, as allauth's request form finds it) and names that language in
 `Content-Language`, so a code or a reset link asked for from the English sign-in pages arrives in
-the account's language, and the reply to an unknown address in English. Their templates are copied
-into `templates/account/email/` with allauth's English wording, so their text is in the
-application's catalogues, including the languages allauth's own catalogues lack. Where a view serves a
-staff page and a portal page, the portal page
-has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
+the account's language, and the reply to an unknown address in English. The templates of the code,
+reset and confirmation emails are copied into `templates/account/email/` with allauth's English
+wording, so their text is in the application's catalogues, including the languages allauth's own
+catalogues lack. Where a view serves a staff page and a portal page, the portal page has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
 a receipt's form under English, and a message a service raises for both is marked with
 `gettext_noop` and translated only where the portal shows it (`submissions.views.portal_errors`);
 `accounts.session_list` raises its refusals the same way, and `accounts.session_views` words them. The shared list parts (toolbar,
