@@ -16,7 +16,7 @@
     {
       "title": "See which tests have reference intervals for this species",
       "steps": [
-        "Read the Tests for panel under the species' details: each test that reports numbers shows how many of its lines have an interval in use today, under [[Numeric lines with an interval in use]].",
+        "Read the Tests for panel under the species' details: each test with numeric lines shows how many of them have an interval in use today, under [[Numeric lines with an interval in use]].",
         "Select a test's name to open its page and see which lines have none."
       ]
     },
@@ -103,9 +103,10 @@
     {
       "title": "Tests for panel",
       "paragraphs": [
-        "Titled Tests for and the species' name, for example Tests for Dog. Every staff role sees it. It shows what the laboratory is ready to test for this species today, from the laboratory's own reference intervals: it never suggests limits.",
-        "The table lists the active tests offered for the species, by name, that report at least one number: tests that name the species, and tests offered for every species. Retired tests and retired lines are left out. The count beside the title is the number of tests listed.",
-        "The line under the table says how many tests offered for the species report no numeric results (only choices, text, titres or cultures), and names the active tests not offered for it, each a link to its page. When no test offered for the species reports a number, the table is replaced by No tests report numbers for this species."
+        "Titled Tests for and the species' name, for example Tests for Dog. Every staff role sees it. It shows which tests offered for this species have reference intervals in use today, from the laboratory's own intervals: it never suggests limits, and it says nothing about whether a test is fit to run for the species.",
+        "Only tests that can be ordered are read: active, with a first revision and at least one active line. Retired tests, retired lines, tests whose lines are all retired and imported tests still without a revision are left out of the panel altogether.",
+        "The table lists, by name, the tests offered for the species that have at least one numeric line: tests that name the species, and tests offered for every species. Only numeric lines take a reference interval. The count beside the title is the number of tests listed.",
+        "The line under the table says how many tests offered for the species have no line that takes a reference interval: their lines are all choices from a list, text, titres, cultures, narratives or susceptibility results (an MIC or a zone diameter is a number, but it is interpreted from the laboratory's breakpoints, not from a reference interval). It then names the tests not offered for the species, each a link to its page. Beyond ten, it gives their number and lists them under Tests not offered for and the species' name, which opens and closes. When no test offered for the species has a numeric line, the table is replaced by No test offered for this species takes a reference interval."
       ],
       "items": [
         {
@@ -118,7 +119,7 @@
         },
         {
           "label": "Numeric lines with an interval in use",
-          "description": "How many of the test's active numeric lines have a reference interval in use today for this species, out of all of them, for example 6 of 6 lines. All of them shows a tick; fewer shows amber with a warning sign, never red, which is kept for critical values. An interval for only some animals (a sex, an age range or a breed) counts its line as having one. Ended and not yet started intervals do not count."
+          "description": "How many of the test's active numeric lines have a reference interval in use today for this species, out of all of them, for example 6 of 6 lines. All of them shows a tick; fewer shows amber with a warning sign, never red, which is kept for critical values. An interval for only some animals (a sex, an age range or a breed) counts its line as having one. An interval counts from its first day; one that starts later, or whose end day is today or earlier, does not count (the end day is the first day it no longer applies). A line whose interval ends within 30 days still counts here, with a tick; the test's page shows its end day in amber under Reference intervals by species."
         }
       ]
     },

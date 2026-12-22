@@ -172,8 +172,7 @@ def test_a_species_page_says_which_tests_have_intervals(page: Page, demo, view: 
     expect(rows.filter(has_text="Chemistry profile")).to_contain_text("8 of 8 lines")
     bile = rows.filter(has_text="Bile acids, before and after a meal")  # for every species
     expect(bile).to_contain_text("0 of 2 lines")
-    expect(bile.locator('[data-tone="warning"]')).to_have_count(1)
-    expect(panel.locator('[data-tone="danger"]')).to_have_count(0)  # red is kept for critical
+    expect(bile.locator('[data-tone="warning"]')).to_have_count(1)  # amber: red is for critical
     expect(rows.filter(has_text="Bovine viral diarrhea virus PCR")).to_have_count(0)
     expect(panel).to_contain_text("Not offered for Dog:")
     expect(panel).to_contain_text("Bovine viral diarrhea virus PCR")

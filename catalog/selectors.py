@@ -95,10 +95,10 @@ def for_species(queryset, species):
 
 
 @dataclass(frozen=True)
-class ReadyTest:
-    """An active test offered for a species that reports numbers: its `lines` (active numeric
-    components) and how many of them have a reference interval in use for the species
-    (`covered`)."""
+class NumericTest:
+    """A test offered for a species with numeric lines: its `lines` (active numeric components,
+    the only kind a reference interval is kept for) and how many of them have a reference
+    interval in use for the species (`covered`)."""
 
     test: Test
     lines: int
@@ -116,26 +116,39 @@ class ReadyTest:
 
 @dataclass(frozen=True)
 class SpeciesTests:
-    """What the laboratory is ready to test for a species on a day (tests_for_species)."""
+    """The tests offered for a species on a day and how many of their numeric lines have a
+    reference interval in use (tests_for_species). It says which intervals the laboratory has
+    recorded, not whether a test is fit to run."""
 
-    ready: list  # ReadyTest, by test name
-    without_numbers: list  # active tests offered for it that report no numeric line, by name
-    not_offered: list  # active tests not offered for it, by name
+    numeric: list  # NumericTest, by test name
+    without_numeric: list  # tests offered for it with no line that takes an interval, by name
+    not_offered: list  # tests not offered for it, by name
 
 
 def tests_for_species(species, on=None):
-    """The active tests and `species` (a record or its id) on day `on` (the laboratory's today
-    by default): those offered for it (by name, or for every species) that report numbers, each
-    with its active numeric lines and how many have a reference interval in use for the species
-    that day (catalog.intervals.species_coverage); those offered for it that report no number;
-    and those not offered for it. Two queries: the tests and the intervals."""
+    """The tests for `species` (a record or its id) on day `on` (the laboratory's today by
+    default), sorted three ways:
+
+    - numeric: those offered for it (by name, or for every species) with at least one active
+      numeric line, each with how many of those lines have a reference interval in use for the
+      species that day (catalog.intervals.species_coverage);
+    - without_numeric: those offered for it whose active lines are all of kinds that take no
+      reference interval (choice, text, titre, culture, narrative, MIC or zone diameter);
+    - not_offered: those that name other species only.
+
+    Only tests that can be ordered are read, as orderable_tests reads them: active, with a
+    current revision and at least one active line. Two queries: the tests and the intervals."""
     from . import intervals  # read when called, as interval_for below does
 
     on = intervals.today() if on is None else on
     species_id = getattr(species, "pk", species)
     named = Test.species.through.objects.filter(test_id=OuterRef("pk"))
     tests = list(
-        Test.objects.filter(is_active=True)
+        Test.objects.filter(
+            Exists(Component.objects.filter(test_id=OuterRef("pk"), is_active=True)),
+            is_active=True,
+            current_revision__isnull=False,
+        )
         .annotate(
             names_any=Exists(named),
             names_this=Exists(named.filter(species_id=species_id)),
@@ -150,15 +163,15 @@ def tests_for_species(species, on=None):
         cover.intervals[0].component.test_id
         for cover in intervals.species_coverage(species_id, on).values()
     )
-    ready, without_numbers, not_offered = [], [], []
+    numeric, without_numeric, not_offered = [], [], []
     for test in tests:
         if test.names_any and not test.names_this:
             not_offered.append(test)
         elif test.numeric_lines:
-            ready.append(ReadyTest(test, test.numeric_lines, covered[test.pk]))
+            numeric.append(NumericTest(test, test.numeric_lines, covered[test.pk]))
         else:
-            without_numbers.append(test)
-    return SpeciesTests(ready, without_numbers, not_offered)
+            without_numeric.append(test)
+    return SpeciesTests(numeric, without_numeric, not_offered)
 
 
 tests_for_species.__test__ = False  # a catalog question, not a test case

@@ -1,7 +1,7 @@
-"""What the laboratory is ready to test for a species: catalog.selectors.tests_for_species and the
-Tests for <species> panel of a species' page (who sees it, its rows and their counts of lines with
-an interval in use, the line under it, its empty state and its query budget). Synthetic data
-only."""
+"""Which tests offered for a species have reference intervals: catalog.selectors.tests_for_species
+and the Tests for <species> panel of a species' page (who sees it, its rows and their counts of
+lines with an interval in use, the line under it, its empty state and its query budget). Synthetic
+data only."""
 
 import datetime
 
@@ -14,7 +14,16 @@ from animals.models import Species
 from catalog import intervals
 from catalog.intervals import UNCLAIMED, create_interval
 from catalog.lab_tests import add_component, create_test
-from catalog.models import Component, Coolant, ResultKind, Section, SpecimenType, Unit
+from catalog.models import (
+    ChoiceList,
+    Component,
+    Coolant,
+    ResultKind,
+    Section,
+    SpecimenType,
+    Test,
+    Unit,
+)
 from catalog.selectors import tests_for_species
 
 from .conftest import READERS
@@ -38,7 +47,7 @@ def catalog_of(keeper):
     serum = SpecimenType.objects.create(code="SERUM", name="Serum", coolant=Coolant.COLD_PACKS)
     unit = Unit.objects.create(code="MG-DL", symbol="mg/dL")
 
-    def make(code, name, *, species=(), numeric=(), text=False):
+    def make(code, name, *, species=(), numeric=(), text=False, mic=False):
         test = create_test(
             actor=keeper,
             code=code,
@@ -60,6 +69,16 @@ def catalog_of(keeper):
         if text:
             add_component(
                 actor=keeper, test_id=test.pk, code="NOTE", name="Comment", kind=ResultKind.TEXT
+            )
+        if mic:
+            drugs = ChoiceList.objects.create(code="DRUGS", name="Example drugs")
+            add_component(
+                actor=keeper,
+                test_id=test.pk,
+                code="MIC",
+                name="Example MIC",
+                kind=ResultKind.MIC,
+                choice_list=drugs,
             )
         return test
 
@@ -87,8 +106,9 @@ def interval(keeper):
 @pytest.fixture
 def lab(catalog_of, interval, dog, cat):
     """Dog and cat tests: a profile with three lines (two with a dog interval in use, one ended),
-    a test for every species with one line and a cat interval only, a text-only test, a cat-only
-    test and a retired test."""
+    a test for every species with one line and a cat interval only, a text-only test and a
+    susceptibility test (no line takes an interval), a cat-only test, and three tests that cannot
+    be ordered: a retired one, one whose only line is retired and one without a revision."""
     profile = catalog_of("PROF", "Example profile", species=[dog, cat], numeric=("A", "B", "C"))
     interval(profile, "A", dog)
     interval(profile, "B", dog, sex="male")
@@ -98,9 +118,23 @@ def lab(catalog_of, interval, dog, cat):
     anyone = catalog_of("ANY", "Example any species", numeric=("X",), text=True)
     interval(anyone, "X", cat)
     words = catalog_of("WORDS", "Example narrative", species=[dog], text=True)
+    catalog_of("AST", "Example susceptibility", species=[dog], mic=True)
     feline = catalog_of("FEL", "Example feline only", species=[cat], numeric=("F",))
     retired = catalog_of("OLD", "Example retired", species=[dog], numeric=("R",))
-    type(retired).objects.filter(pk=retired.pk).update(is_active=False)
+    Test.objects.filter(pk=retired.pk).update(is_active=False)
+    emptied = catalog_of("EMPTIED", "Example emptied", species=[dog], numeric=("E",))
+    Component.objects.filter(test=emptied).update(is_active=False)
+    # Inserted without a revision, as an import may leave one: never ordered, so left out.
+    draft = Test.objects.create(code="DRAFT", name="Example draft", section=profile.section)
+    Component.objects.create(
+        test=draft,
+        code="D",
+        name="Line D",
+        kind=ResultKind.NUMERIC,
+        unit=Unit.objects.get(code="MG-DL"),
+        decimals=1,
+        order=1,
+    )
     return {"profile": profile, "anyone": anyone, "words": words, "feline": feline}
 
 
@@ -108,20 +142,53 @@ def test_the_selector_sorts_the_tests_for_a_species_in_two_queries(lab, dog):
     with CaptureQueriesContext(connection) as queries:
         found = tests_for_species(dog)
     assert len(queries) == 2
-    assert [(r.test.code, r.lines, r.covered, r.label) for r in found.ready] == [
+    assert [(r.test.code, r.lines, r.covered, r.label) for r in found.numeric] == [
         ("ANY", 1, 0, "0 of 1 line"),
         ("PROF", 3, 2, "2 of 3 lines"),
     ]
-    assert not any(r.complete for r in found.ready)
-    assert [test.code for test in found.without_numbers] == ["WORDS"]
+    assert not any(r.complete for r in found.numeric)
+    # A susceptibility line reports a number, but it takes breakpoints, not an interval.
+    assert [test.code for test in found.without_numeric] == ["WORDS", "AST"]
+    # Retired, emptied and never-revised tests cannot be ordered: on none of the three lists.
     assert [test.code for test in found.not_offered] == ["FEL"]
 
 
-def test_a_retired_line_is_not_counted_and_every_line_covered_is_complete(lab, cat):
+def test_a_retired_lines_interval_is_not_counted_and_every_line_covered_is_complete(lab, dog, cat):
+    # B has dog intervals in use and C an ended one: retired, neither counts, and A alone is left.
     Component.objects.filter(test=lab["profile"], code__in=("B", "C")).update(is_active=False)
-    found = {r.test.code: r for r in tests_for_species(cat).ready}
-    assert (found["PROF"].lines, found["PROF"].covered, found["PROF"].complete) == (1, 1, True)
-    assert found["ANY"].label == "1 of 1 line" and found["FEL"].label == "0 of 1 line"
+    profile = {r.test.code: r for r in tests_for_species(dog).numeric}["PROF"]
+    assert (profile.lines, profile.covered, profile.complete) == (1, 1, True)
+    found = {r.test.code: r for r in tests_for_species(cat).numeric}
+    assert found["ANY"].label == "1 of 1 line" and found["ANY"].complete
+    assert found["FEL"].label == "0 of 1 line"
+
+
+@pytest.mark.parametrize(
+    ("starts", "ends", "counted"),
+    [
+        (0, None, True),  # starts today
+        (1, None, False),  # starts tomorrow
+        (-30, 0, False),  # its end day, the first day it no longer applies, is today
+        (-30, 1, True),  # ends tomorrow: still in use today
+    ],
+)
+def test_an_interval_counts_from_its_first_day_until_its_end_day(
+    catalog_of, interval, cat, starts, ends, counted
+):
+    test = catalog_of("EDGE", "Example edge", species=[cat], numeric=("E",))
+    interval(test, "E", cat, valid_from=days(starts), valid_to=None if ends is None else days(ends))
+    (row,) = tests_for_species(cat).numeric
+    assert row.covered == (1 if counted else 0)
+
+
+def test_the_day_asked_about_decides_which_intervals_are_in_use(lab, dog):
+    def profile(on):
+        return {r.test.code: r for r in tests_for_species(dog.pk, on=on).numeric}["PROF"].covered
+
+    assert profile(days(0)) == 2  # A, B
+    assert profile(days(-2)) == 3  # C ended yesterday: in use the day before
+    assert profile(days(-31)) == 1  # A and B started 30 days ago; C was in use
+    assert profile(days(-91)) == 0  # before any of them
 
 
 def page(client, species):
@@ -144,10 +211,11 @@ def test_every_staff_role_sees_the_tests_for_the_species(client, make_user, lab,
     profile = reverse("catalog:test-detail", args=[lab["profile"].pk])
     assert f'<a class="vr-row-link" href="{profile}">Example profile</a>' in html
     assert "2 of 3 lines" in html and "0 of 1 line" in html
-    assert "1 test offered for Dog reports no numeric results." in html
+    assert html.count('data-tone="warning"') == 2  # missing intervals are amber
+    assert "2 tests offered for Dog have no line that takes a reference interval." in html
     assert "Not offered for Dog:" in html and "Example feline only" in html
-    assert "Example retired" not in html
-    assert 'data-tone="danger"' not in html  # missing intervals are amber, never red
+    for left_out in ("Example retired", "Example emptied", "Example draft"):
+        assert left_out not in html
 
 
 def test_a_complete_test_is_marked_done_and_an_incomplete_one_amber(client, keeper, lab, cat):
@@ -158,17 +226,41 @@ def test_a_complete_test_is_marked_done_and_an_incomplete_one_amber(client, keep
     assert '<span class="vr-status vr-status-plain" data-tone="success">' in html
     assert "1 of 1 line" in html and "1 of 3 lines" in html
     assert html.count('data-tone="warning"') == 2  # the profile and the feline-only test
+    # Every test offered for a cat has a numeric line: the note opens on the tests not offered.
+    assert '<p class="small vr-muted">Not offered for Cat: <a ' in html
 
 
-def test_a_species_with_no_test_reporting_numbers_says_so(client, keeper, lab):
+def test_a_species_with_no_test_taking_an_interval_says_so(client, keeper, lab):
     hamster = Species.objects.create(code="HAMSTER", common_name="Hamster", group="rodent")
     client.force_login(keeper)
     html = panel_html(page(client, hamster))
     assert "Example any species" in html  # offered for every species
     Component.objects.filter(test=lab["anyone"], code="X").update(is_active=False)
     html = panel_html(page(client, hamster))
-    assert "No tests report numbers for this species" in html
-    assert "1 test offered for Hamster reports no numeric results." in html
+    assert "No test offered for this species takes a reference interval" in html
+    assert "1 test offered for Hamster has no line that takes a reference interval." in html
+
+
+def test_more_than_ten_tests_not_offered_are_listed_behind_a_disclosure(
+    client, keeper, catalog_of, lab, dog, cat
+):
+    client.force_login(keeper)
+    for index in range(9):  # with the feline-only test, ten not offered for a dog
+        catalog_of(f"FEL{index}", f"Example feline {index}", species=[cat], text=True)
+    html = panel_html(page(client, dog))
+    assert "Not offered for Dog: <a " in html and "<details" not in html
+    catalog_of("FEL9", "Example feline 9", species=[cat], text=True)
+    html = panel_html(page(client, dog))
+    assert "Not offered for Dog:" not in html
+    assert (
+        "2 tests offered for Dog have no line that takes a reference interval. "
+        "11 tests are not offered for Dog.</p>"
+    ) in html
+    disclosure = html[html.index('<details class="vr-disclosure') : html.index("</details>")]
+    assert "<summary>Tests not offered for Dog</summary>" in disclosure
+    feline = reverse("catalog:test-detail", args=[lab["feline"].pk])
+    assert f'<a href="{feline}">Example feline only</a>' in disclosure
+    assert disclosure.count("<a ") == 11
 
 
 def test_the_panel_keeps_its_query_budget(client, make_user, catalog_of, interval, lab, dog):
@@ -181,7 +273,7 @@ def test_the_panel_keeps_its_query_budget(client, make_user, catalog_of, interva
         interval(test, "P", dog)
     with CaptureQueriesContext(connection) as after:
         response = page(client, dog)
-    assert len(response.context["species_tests"].ready) == 7
+    assert len(response.context["species_tests"].numeric) == 7
     reads = [q["sql"] for q in after if 'FROM "catalog_referenceinterval"' in q["sql"]]
     assert len(reads) == 1, reads
     assert len(after) == len(before)
