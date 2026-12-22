@@ -1290,6 +1290,13 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
+
+  A report version's page now names the submitter and the animal with its species, breed, sex and
+  age under the title, and **At a glance** counts the tests reviewed and pending and the lines
+  flagged, names the lines with no reference interval and says what is still pending. The release
+  details and the PDF's checksum move to **Release record** at the end of the page.
+
 - **Added:** Decide every specimen of an accession on one page at the bench (2026-12-21, Accessions)
 
   **Receipt decisions**, on an accession's Specimens panel, shows each received specimen as a card
