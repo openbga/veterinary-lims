@@ -10,6 +10,7 @@ from django.db import DatabaseError, transaction
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.http import urlencode
 
 from accounts.roles import require_staff
 from animals.vocabulary import age_in_days
@@ -218,18 +219,22 @@ def interval_detail(request, pk):
         )
         day = intervals.today()
         bands, ended = _bands(interval, day)
+        state, state_label = intervals.status(interval, day)
+        list_params = return_list_params(request, IntervalFilter)
         context = {
             "page_title": _identifier(interval),
-            "list_url": reverse(
-                "catalog:interval-list", query=return_list_params(request, IntervalFilter)
-            ),
+            "list_url": reverse("catalog:interval-list", query=list_params),
+            # The list's filters travel on to the other bands, so their breadcrumb returns there.
+            "list_query": urlencode(list_params),
             "interval": interval,
             "bands": bands,
+            # The species as stored ("Dog"), as the facts and the title print it.
             "bands_title": (
-                f"{interval.component.name} intervals for {interval.species.common_name.lower()}"
+                f"{interval.component.name} intervals for {interval.species.common_name}"
             ),
             "ended_count": ended,
-            "interval_ended": intervals.status(interval, day)[0] == "ended",
+            "interval_ended": state == "ended",
+            "interval_never_in_use": state_label == "Never in use",
             # The list has no component filter: its test, species and Ended status, searched for
             # the component's name.
             "ended_url": reverse(

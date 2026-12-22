@@ -11,13 +11,13 @@
       "title": "Read what an interval applies to",
       "steps": [
         "Read the title: the component, then the species and only the sex, age or breed the interval sets, such as Hematocrit · Dog · Under 6 months.",
-        "In the [[Interval]] panel, [[Applies to]] lists the animals, [[Limits]] the limits with the unit, [[In use]] the days and [[Source]] where they come from."
+        "In the [[Interval]] panel, [[Applies to]] lists the animals, [[Limits and unit]] the limits, [[Dates]] the first day and the end, and [[Where the limits come from]] the source."
       ]
     },
     {
       "title": "Compare it with the species' other intervals",
       "steps": [
-        "Read the panel named for the component and species, such as Hematocrit intervals for dog. The row marked [[This interval]] is this one.",
+        "Read the panel named for the component and species, such as Hematocrit intervals for Dog. The row marked [[This interval]] is this one.",
         "Select another row's animals to open that interval, or [[Ended intervals]] to see the ones no longer in use."
       ]
     },
@@ -149,7 +149,7 @@
         }
       ],
       "paragraphs": [
-        "The facts are in four groups: Applies to (component, test, species, sex, age and breed), Limits (the limits as printed, each limit, the unit and the critical limits), In use (the first day and the end) and Source (where the limits come from and who added the interval)."
+        "The facts are in four groups: Applies to (component, test, species, sex, age and breed), Limits and unit (the limits as printed, each limit, the unit and the critical limits), Dates (the first day and the end) and Where the limits come from (the source and who added the interval)."
       ]
     },
     {
@@ -162,17 +162,17 @@
     {
       "title": "Intervals for the species panel",
       "paragraphs": [
-        "Titled with the component and the species, for example Hematocrit intervals for dog, with the number of rows. It lists every interval of this component and species that is in use today or not yet in use, this one among them unless it has ended. Intervals of other species or other components are not shown.",
+        "Titled with the component and the species, for example Hematocrit intervals for Dog, with the number of rows. It lists every interval of this component and species that is in use today or not yet in use, this one among them unless it has ended. Intervals of other species or other components are not shown.",
         "Rows come grouped by the animals they are for, the widest first: every animal of the species, then by sex, then those with an age range, then a breed's; alike ones by their first day. A sentence above the table restates the rule: of the intervals in use on a day that match an animal, the most specific applies."
       ],
       "items": [
         {
           "label": "For",
-          "description": "Who the interval is for, named like the page title without the component. Each opens that interval's page. This interval's row is not a link and says This interval under its name."
+          "description": "Who the interval is for, named like the page title without the component. Each opens that interval's page, keeping the list's filters so its Reference intervals breadcrumb returns to the same list. This interval's row is not a link and says This interval under its name."
         },
         {
           "label": "This interval",
-          "description": "Marks the row of the interval whose page you are on, in words. It is missing when this interval has ended; a sentence above the table then says it is not listed."
+          "description": "Marks the row of the interval whose page you are on, in words. It is missing when this interval has ended or was never in use; a sentence above the table then says which, and that it is not listed."
         },
         {
           "label": "Status",

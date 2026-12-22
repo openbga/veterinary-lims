@@ -69,12 +69,12 @@ def test_supervisor_opens_an_interval_from_the_list(page: Page, demo, view: View
     expect(facts).to_contain_text("59.0")
     expect(facts).to_contain_text("Demonstration values, invented")
     expect(facts).to_contain_text("No end given")
-    for group in ("Applies to", "Limits", "In use", "Source"):
+    for group in ("Applies to", "Limits and unit", "Dates", "Where the limits come from"):
         expect(facts.get_by_role("heading", level=3, name=group, exact=True)).to_be_visible()
     expect(page.get_by_role("link", name="Edit interval")).to_be_visible()
 
     # The dog's other hematocrit bands sit beside it, this one marked in words.
-    bands = page.get_by_role("region", name="Hematocrit intervals for dog")
+    bands = page.get_by_role("region", name="Hematocrit intervals for Dog")
     rows = bands.locator("tbody tr")
     expect(rows).to_have_count(3)
     expect(rows.filter(has_text="This interval")).to_contain_text("German Shepherd Dog")
@@ -93,8 +93,11 @@ def test_supervisor_opens_an_interval_from_the_list(page: Page, demo, view: View
     expect(
         page.get_by_role("heading", level=1, name="Hematocrit · Dog · Under 6 months")
     ).to_be_visible()
-    expect(page.get_by_role("navigation", name=re.compile("Breadcrumb", re.I))).to_contain_text(
-        "Hematocrit · Dog · Under 6 months"
+    crumbs = page.get_by_role("navigation", name=re.compile("Breadcrumb", re.I))
+    expect(crumbs).to_contain_text("Hematocrit · Dog · Under 6 months")
+    # Its breadcrumb still returns to the list as it was searched.
+    expect(crumbs.get_by_role("link", name="Reference intervals")).to_have_attribute(
+        "href", re.compile(r"q=German")
     )
     assert page.console_errors == []
 
@@ -132,7 +135,7 @@ def test_supervisor_adds_an_interval_and_an_equal_one_is_refused(page: Page, dem
     # Typed by staff, not seeded: no demonstration notice. The seeded band beside it is marked.
     expect(page.get_by_text(re.compile("^Demonstration values: invented"))).to_have_count(0)
     expect(facts).not_to_contain_text(DEMO)
-    bands = page.get_by_role("region", name="White blood cells intervals for dog")
+    bands = page.get_by_role("region", name="White blood cells intervals for Dog")
     expect(bands.locator("tbody tr").filter(has_text="This interval")).not_to_contain_text(DEMO)
     expect(bands.locator("tbody tr").filter(has_text="5.50 to 16.50")).to_contain_text(DEMO)
     stored = ReferenceInterval.objects.get(source="E2E synthetic source")
@@ -183,7 +186,7 @@ def test_supervisor_gives_an_interval_an_end(page: Page, demo, view: View):
     row.get_by_role("link").first.click()
     expect(page.get_by_role("heading", level=1, name=re.compile(r"· Dog$"))).to_be_visible()
     expect(
-        page.get_by_role("region", name="Alanine aminotransferase intervals for dog")
+        page.get_by_role("region", name="Alanine aminotransferase intervals for Dog")
     ).to_be_visible()
 
     page.get_by_role("link", name="Edit interval").click()

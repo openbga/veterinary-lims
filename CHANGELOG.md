@@ -1290,9 +1290,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
-- **Changed:** An interval's page names its animals and shows the other bands (2026-12-22, Reference intervals)
+- **Changed:** Interval pages name animals and list other intervals (2026-12-22, Reference intervals)
 
-  An interval's title says who it is for, such as Hematocrit · Dog · Under 6 months, and the page lists the component's other intervals for the species in use or not yet in use.
+  Each interval's title names its animals, such as Hematocrit · Dog · Under 6 months; its facts are grouped and its species' other intervals listed.
 
 - **Changed:** Record histories list the newest entry first and say what each correction changed (2026-12-22)
 
