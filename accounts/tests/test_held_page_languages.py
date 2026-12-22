@@ -30,6 +30,12 @@ CHOSEN = [code for code, _name in project.LANGUAGES if code != "en"]
 NEW_PAGE = "/account/new-password/"
 SETUP = "/account/second-factor/"
 NEW_PASSWORD = "copper lantern orchard seventeen"
+MARKED_ON = (
+    'An administrator of your laboratory marked your password as compromised on <time datetime="'
+    '%(iso)s">%(when)s</time>: someone else may know it. It no longer signs you in on its own, and '
+    "until you choose a new one this session opens only this page. Every session of your account "
+    "that was open when it was marked has ended."
+)
 
 
 @pytest.fixture(autouse=True)
@@ -139,7 +145,10 @@ def test_choose_a_new_password_is_in_the_persons_language(make_user, code):
     )
     assert 'lang="en"' not in main
     # The date the password was marked is set apart, so its digits keep their order.
-    assert re.search(r'<time datetime="[^"]+">[^<]+</time>', main)
+    why = re.search(r"<p>([^<]*)<time datetime=\"[^\"]+\">[^<]+</time>([^<]*)</p>", main)
+    assert why, "the paragraph with the date"
+    sentence = translated(code, MARKED_ON)
+    assert why.groups() == (sentence.split("<time")[0], sentence.split("</time>")[1])
 
     for typed, confirmation, refusal in (
         (NEW_PASSWORD, "something else entirely", "The two password fields didn’t match."),
@@ -292,6 +301,25 @@ def test_djangos_own_refusals_are_translated_in_every_language(make_user, code):
     ]
 
 
+def test_the_admin_consoles_page_for_another_account_states_the_rule_for_it(make_user, client):
+    person = make_user("rule-managed", "client_services")
+    owner = make_user("rule-owner", is_staff=True, is_superuser=True)
+    speaks(owner, "fr")
+    client.force_login(owner)
+    page = client.get(reverse("admin:auth_user_password_change", args=[person.pk]))
+    body = page.content.decode()
+    for text in (
+        "The password can’t be too similar to the account’s other personal information.",
+        "The password can’t be a commonly used password.",
+    ):
+        assert translated("fr", text) in body, text
+    assert (
+        translated("fr", "The password must contain at least %(minimum)s characters.", minimum=15)
+        in body
+    )
+    assert translated("fr", "Your password can’t be a commonly used password.") not in body
+
+
 # --- Set up a second sign-in factor ---------------------------------------------------------------
 
 
@@ -321,14 +349,32 @@ def test_the_setup_page_is_in_the_persons_language(make_user, client, code):
     ):
         assert translated(code, text) in main, text
         assert text not in main, text
+    with translation.override(code):
+        reasons = translation.gettext(", ").join(second_factor.reasons(person))
+    assert (
+        translated(code, "The laboratory requires a second factor of %(reasons)s.", reasons=reasons)
+        in main
+    )
     # Each step names a button in the words the button has.
     setup = translated(code, "Set up authenticator app")
-    assert main.count(setup) == 2
-    assert translated(code, "Continue") in main
+    assert f">{setup}</a>" in main
+    for step, label in (
+        (
+            "Select %(setup_label)s and enter your password again when asked. Scan the code shown "
+            "with the app and enter the 6-digit code the app gives.",
+            {"setup_label": setup},
+        ),
+        (
+            "Select %(continue_label)s to go on to the page you were opening, or to the start "
+            "page.",
+            {"continue_label": translated(code, "Continue")},
+        ),
+    ):
+        assert translated(code, step, **label) in main, step
     # The roles keep the names the account menu shows, marked as English.
     for role in ("Laboratory supervisor", "Technologist"):
-        assert f'<span lang="en">{role}</span>' in main
-    assert "&lt;span" not in main and "%(" not in main
+        assert f'<bdi lang="en">{role}</bdi>' in main
+    assert "&lt;bdi" not in main and "%(" not in main
 
 
 def test_reasons_are_plain_words_in_english_and_joined_in_the_persons_language(make_user):
@@ -366,6 +412,15 @@ def test_the_recovery_code_steps_name_the_translated_buttons(make_user, client):
     for unused in codes.get_unused_codes():
         assert codes.validate_code(unused)
     assert translated("ur", used, **labels) in main_part(client.get(SETUP))[1]
+
+
+@pytest.mark.parametrize("code", CHOSEN)
+def test_the_page_a_step_names_has_that_heading(make_user, client, code):
+    person = make_user("held-heading", "client_services")
+    speaks(person, code)
+    client.force_login(person)
+    _tag, main = main_part(client.get(reverse("mfa_index")))
+    assert translated(code, "Two-factor authentication") in main
 
 
 def test_continue_after_the_setup_is_in_the_persons_language(make_user, client):

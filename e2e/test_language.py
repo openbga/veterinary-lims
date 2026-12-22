@@ -458,7 +458,7 @@ def test_a_held_sign_in_is_in_the_persons_language(page: Page, demo, view, setti
     ).to_be_visible()
     why = main.get_by_role("region", name=ar("Why it is needed"))
     expect(why).to_contain_text(ar("every staff account"))
-    expect(why.locator("span[lang=en]")).to_have_text("Technologist")
+    expect(why.locator("bdi[lang=en]")).to_have_text("Technologist")
     expect(main.get_by_role("link", name=ar("Set up authenticator app"))).to_be_visible()
     expect(main.get_by_role("button", name=ar("Sign out"))).to_be_visible()
     assert fits()

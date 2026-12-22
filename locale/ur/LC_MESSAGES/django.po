@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:34-0500\n"
+"POT-Creation-Date: 2026-12-22 17:51-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -15,13 +15,16 @@ msgid "Nothing was saved: your password's mark changed after this page was opene
 msgstr "کچھ بھی محفوظ نہیں ہوا: یہ صفحہ کھلنے کے بعد آپ کے پاس ورڈ کا نشان بدل گیا۔ اگر آپ سے اب بھی کہا جائے تو دوبارہ نیا پاس ورڈ منتخب کریں۔"
 
 msgid "You signed in through single sign-on, and your marked password cannot confirm it is you. Your account has no authenticator app to confirm it instead, so a new password cannot be chosen from this session. Ask your laboratory's administrator to reset your password."
-msgstr "آپ نے سنگل سائن آن کے ذریعے سائن ان کیا ہے، اور آپ کا نشان زد پاس ورڈ یہ تصدیق نہیں کر سکتا کہ یہ آپ ہی ہیں۔ اس کے بجائے تصدیق کے لیے آپ کے اکاؤنٹ میں کوئی تصدیقی ایپ نہیں ہے، اس لیے اس سیشن سے نیا پاس ورڈ منتخب نہیں کیا جا سکتا۔ اپنی لیبارٹری کے منتظم سے اپنا پاس ورڈ دوبارہ ترتیب دینے کو کہیں۔"
+msgstr "آپ نے سنگل سائن آن کے ذریعے سائن ان کیا ہے، اور آپ کا غیر محفوظ قرار دیا گیا پاس ورڈ یہ تصدیق نہیں کر سکتا کہ یہ آپ ہی ہیں۔ اس کے بجائے تصدیق کے لیے آپ کے اکاؤنٹ میں کوئی تصدیقی ایپ نہیں ہے، اس لیے اس سیشن سے نیا پاس ورڈ منتخب نہیں کیا جا سکتا۔ اپنی لیبارٹری کے منتظم سے اپنا پاس ورڈ دوبارہ ترتیب دینے کو کہیں۔"
 
 msgid "Your new password is saved."
 msgstr "آپ کا نیا پاس ورڈ محفوظ ہو گیا۔"
 
 msgid "Choose a new password"
 msgstr "نیا پاس ورڈ منتخب کریں"
+
+msgid "Two-Factor Authentication"
+msgstr "دو عنصری تصدیق"
 
 msgid "Set up a second sign-in factor"
 msgstr "سائن ان کا دوسرا عنصر ترتیب دیں"
@@ -1659,7 +1662,7 @@ msgid "An administrator of your laboratory marked your password as compromised o
 msgstr "آپ کی لیبارٹری کے ایک منتظم نے <time datetime=\"%(iso)s\">%(when)s</time> کو آپ کے پاس ورڈ کو غیر محفوظ قرار دیا: ہو سکتا ہے کہ کوئی اور اسے جانتا ہو۔ اب صرف اس پاس ورڈ سے سائن ان نہیں ہوتا، اور جب تک آپ نیا پاس ورڈ منتخب نہیں کرتے، یہ سیشن صرف یہی صفحہ کھولتا ہے۔ غیر محفوظ قرار دیے جانے کے وقت آپ کے اکاؤنٹ کے جو سیشن کھلے تھے وہ سب ختم ہو گئے ہیں۔"
 
 msgid "Choose a password you have not used before, here or anywhere else. The marked password cannot be chosen again."
-msgstr "ایسا پاس ورڈ منتخب کریں جو آپ نے پہلے یہاں یا کہیں اور استعمال نہ کیا ہو۔ نشان زد پاس ورڈ دوبارہ منتخب نہیں کیا جا سکتا۔"
+msgstr "ایسا پاس ورڈ منتخب کریں جو آپ نے پہلے یہاں یا کہیں اور استعمال نہ کیا ہو۔ غیر محفوظ قرار دیا گیا پاس ورڈ دوبارہ منتخب نہیں کیا جا سکتا۔"
 
 msgid "Save the new password"
 msgstr "نیا پاس ورڈ محفوظ کریں"

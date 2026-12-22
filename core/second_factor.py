@@ -230,8 +230,9 @@ def _roles_reason(labels):
     """ "the Laboratory supervisor or Technologist role" in the active language."""
     from core.templatetags.interface_language import frame_code
 
-    if frame_code():
-        labels = [format_html('<span lang="en">{}</span>', label) for label in labels]
+    # Isolated, so English names joined in a right-to-left sentence keep their order.
+    form = '<bdi lang="en">{}</bdi>' if frame_code() else "{}"
+    labels = [format_html(form, label) for label in labels]
     names = labels[-1]
     if len(labels) > 1:
         names = gettext(", ").join(labels[:-1]) + f" {gettext('or')} " + names

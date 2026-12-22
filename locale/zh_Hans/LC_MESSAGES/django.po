@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:34-0500\n"
+"POT-Creation-Date: 2026-12-22 17:51-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,6 +22,9 @@ msgstr "您的新密码已保存。"
 
 msgid "Choose a new password"
 msgstr "设置新密码"
+
+msgid "Two-Factor Authentication"
+msgstr "双重验证"
 
 msgid "Set up a second sign-in factor"
 msgstr "设置第二登录因素"

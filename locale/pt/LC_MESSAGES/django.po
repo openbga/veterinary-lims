@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:34-0500\n"
+"POT-Creation-Date: 2026-12-22 17:51-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -22,6 +22,9 @@ msgstr "A sua nova senha foi guardada."
 
 msgid "Choose a new password"
 msgstr "Escolher uma nova senha"
+
+msgid "Two-Factor Authentication"
+msgstr "Autenticação de dois fatores"
 
 msgid "Set up a second sign-in factor"
 msgstr "Configurar um segundo fator de início de sessão"
@@ -615,10 +618,10 @@ msgid "Language saved."
 msgstr "Idioma guardado."
 
 msgid "staff with chosen roles"
-msgstr "o pessoal com determinadas funções"
+msgstr "os funcionários com determinadas funções"
 
 msgid "every staff account"
-msgstr "todas as contas do pessoal"
+msgstr "todas as contas de funcionários"
 
 msgid "accounts that can open the admin console"
 msgstr "as contas que podem abrir a consola de administração"
