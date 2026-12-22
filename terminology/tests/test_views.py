@@ -670,7 +670,7 @@ def test_the_detail_page_shows_the_map_its_record_and_its_history(client, sup, c
         assert part in body, part
     assert f'href="{reverse("animals:species-detail", args=[dog.pk])}"' in body
     assert "no record with this code yet" not in body and "(retired)" not in body
-    # History: added, then changed, oldest first, with reasons and before and after.
+    # History: changed, then added (newest first), with reasons and before and after.
     assert body.index("Map changed") < body.index("Map added")  # newest first
     for part in ("Spelled out in full", "Dog (example)", "First note", "Kim Keeper"):
         assert part in body, part

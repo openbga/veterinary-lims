@@ -19,6 +19,8 @@ Parameters:
   action    optional audit action code the entry records (core.models.AuditEvent.action), which
             puts it under its kind's filter (core.history.ACTION_KINDS); without one, or for an
             action of no kind, the entry shows only under All
+  correction  truthy when the entry corrects an earlier one but reuses its first action (a
+            corrected disposition or referral): it then shows under Corrections
   detail    optional extra line of plain text under the actor (e.g. "superseded: the rule changed")
   extra     optional template name for links such as evidence or downloads at the end of the
             item; the {% history_item %} tag renders it in the caller's context (so it sees the

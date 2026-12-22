@@ -15,7 +15,10 @@ With more than one entry the panel has its tools (static/js/history.js):
   - The latest five entries of the filter in force, then "Show all N entries". Without JavaScript
     every entry shows.
   A status line announces what a filter or Show all left in view; focus stays on the filter, and
-  Show all moves it to the first entry it revealed.
+  Show all moves it to the first entry it revealed. A filter that matches nothing shows "No
+  entries of this kind." with "Show every kind", which returns to All.
+  The Order form needs the page's request and csrf_token: an include rendered with `only` passes
+  both, or the panel offers no Order.
 In the shared form dialog it is not shown: a dialog ends with its form's action row, and the full
 page shows the history below the form. A fetched dialog (form_dialog, a documented read) renders
 nothing; a form URL opened directly becomes the dialog with this panel hidden (.vr-page-only).
@@ -42,19 +45,23 @@ Usage:
     <button class="btn btn-sm btn-outline-secondary vr-history-filter" type="button" aria-pressed="true" aria-controls="{{ heading_id }}-entries" data-vr-history-filter="" data-vr-count="{{ total }}" data-vr-label="All">All <span class="vr-count">{{ total }}</span></button>
     {% for filter in filters %}<button class="btn btn-sm btn-outline-secondary vr-history-filter" type="button" aria-pressed="false" aria-controls="{{ heading_id }}-entries" data-vr-history-filter="{{ filter.kind }}" data-vr-count="{{ filter.count }}" data-vr-label="{{ filter.label }}">{{ filter.label }} <span class="vr-count">{{ filter.count }}</span></button>{% endfor %}
   </div>{% endif %}
-  <form class="vr-history-order" method="post" action="{% url 'history-order' %}" data-vr-history-order>
+  {% if order_form %}<form class="vr-history-order" method="post" action="{% url 'history-order' %}" data-vr-history-order>
     {% csrf_token %}
     <input type="hidden" name="next" value="{{ request.get_full_path }}#{{ heading_id }}">
     <label class="vr-count" for="{{ order_form.order.id_for_label }}">{{ order_form.order.label }}</label>
     {{ order_form.order }}
     <button class="btn btn-sm btn-outline-secondary" type="submit" data-vr-history-order-submit>Show</button>
-  </form>
+  </form>{% endif %}
 </div>
 {% endif %}
 <ol class="vr-timeline" id="{{ heading_id }}-entries"{% if controls %} data-vr-history="{{ order }}" data-vr-history-shown="{{ shown }}"{% endif %}>
   {{ items }}
 </ol>
 {% if controls %}
+{% if filters %}<div class="vr-history-none" data-vr-history-none hidden>
+  <p class="vr-muted">No entries of this kind.</p>
+  <button class="btn btn-sm btn-outline-secondary" type="button" data-vr-history-every>Show every kind</button>
+</div>{% endif %}
 {% if limited %}<button class="btn btn-sm btn-outline-secondary vr-history-more" type="button" aria-controls="{{ heading_id }}-entries" data-vr-history-more data-vr-label-more="Show all {count} entries" hidden>Show all {{ total }} entries</button>{% endif %}
 <p class="visually-hidden" role="status" data-vr-history-status data-vr-label-all="{filter}: {count} entries" data-vr-label-one="{filter}: 1 entry" data-vr-label-none="{filter}: no entries" data-vr-label-latest="{filter}: the latest {shown} of {count} entries"></p>
 {% endif %}

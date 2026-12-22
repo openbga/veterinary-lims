@@ -51,18 +51,27 @@ TOC = (
 
 def _history(case):
     entries = []
-    for entry in CaseDisposition.objects.filter(case=case).select_related("recorded_by"):
+    for entry in (
+        CaseDisposition.objects.filter(case=case)
+        .select_related("recorded_by")
+        .order_by("recorded_at", "pk")
+    ):
         entries.append(
             {
                 "title": "Disposition recorded" if entry.number == 1 else "Disposition corrected",
                 "action": "casedisposition.recorded",
+                "correction": entry.number > 1,
                 "at": entry.recorded_at,
                 "actor": entry.recorded_by,
                 "reason": entry.reason,
                 "detail": f"{entry.disposition} · {entry.date}",
             }
         )
-    for entry in CaseSummary.objects.filter(case=case).select_related("recorded_by"):
+    for entry in (
+        CaseSummary.objects.filter(case=case)
+        .select_related("recorded_by")
+        .order_by("recorded_at", "pk")
+    ):
         entries.append(
             {
                 "title": f"Summary {entry.number} recorded",
@@ -73,8 +82,10 @@ def _history(case):
                 "detail": entry.text,
             }
         )
-    for approval in CaseApproval.objects.filter(summary__case=case).select_related(
-        "summary", "sign_off"
+    for approval in (
+        CaseApproval.objects.filter(summary__case=case)
+        .select_related("summary", "sign_off")
+        .order_by("sign_off__signed_at", "pk")
     ):
         signature = approval.sign_off
         entries.append(
@@ -85,6 +96,7 @@ def _history(case):
                 "detail": f"{signature.signer_name} ({signature.signer_roles})",
             }
         )
+    # A stable sort: entries at the same moment keep the order each query gave them (by pk).
     return sorted(entries, key=lambda entry: entry["at"])
 
 

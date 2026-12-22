@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 from django.conf import settings
 from django.contrib.auth.models import Group
-from django.template import RequestContext, Template
+from django.template import Context, RequestContext, Template
 from django.test import RequestFactory
 from django.urls import reverse
 
@@ -333,6 +333,52 @@ def test_filters_count_each_kind_and_are_hidden_until_the_script_runs():
     # An entry of no kind is under All only: it carries no kind.
     assert html.count("data-vr-history-kind=") == 3
     assert 'role="status"' in html
+
+
+def test_an_entry_that_corrects_an_earlier_one_is_a_correction_whatever_action_it_reuses():
+    assert history.kind_of("casedisposition.recorded") == history.DECISIONS
+    assert history.kind_of("casedisposition.recorded", True) == history.CORRECTIONS
+    assert history.kind_of("referral.assigned") == history.ORDERS
+    assert history.kind_of("referral.received", True) == history.CORRECTIONS
+    assert history.kind_of("results.case_assignment_changed") == history.CORRECTIONS
+    assert history.kind_of("", True) == history.CORRECTIONS
+
+
+@pytest.mark.django_db
+def test_a_marked_correction_is_counted_under_corrections():
+    entries = [
+        {"title": "Disposition recorded", "action": "casedisposition.recorded"},
+        {"title": "Disposition corrected", "action": "casedisposition.recorded", "fix": True},
+    ]
+    source = (
+        "{% history_panel events=entries %}{% for e in entries %}"
+        "{% history_item title=e.title action=e.action correction=e.fix %}"
+        "{% endfor %}{% endhistory_panel %}"
+    )
+    html = render(source, staff_user(), entries=entries)
+    counts = dict(re.findall(r'data-vr-history-filter="(\w*)" data-vr-count="(\d+)"', html))
+    assert counts == {"": "2", "corrections": "1", "decisions": "1", "orders": "0"}
+
+
+@pytest.mark.django_db
+def test_a_filter_that_matches_nothing_says_so_and_offers_every_kind():
+    html = render(LOOP, staff_user(), entries=ENTRIES)
+    none = re.search(r"<div class=\"vr-history-none\"[^>]*>.*?</div>", html, re.S).group(0)
+    assert "hidden" in none.split(">", 1)[0]  # the script shows it when a filter matches nothing
+    assert "No entries of this kind." in none and ">Show every kind</button>" in none
+    plain = [{"title": "Note", "action": ""}, {"title": "Other note", "action": ""}]
+    assert "vr-history-none" not in render(LOOP, staff_user("history-plain"), entries=plain)
+
+
+@pytest.mark.django_db
+def test_without_the_pages_request_and_token_the_panel_offers_no_order():
+    """An include rendered with `only` and without request and csrf_token: an Order form there
+    could not be saved, so the panel leaves it out and keeps its filters."""
+    template = Template("{% load ui %}" + LOOP)
+    html = template.render(Context({"entries": ENTRIES}))
+    assert "data-vr-history-order" not in html
+    assert "data-vr-history-filters" in html
+    assert 'data-vr-history="newest"' in html
 
 
 @pytest.mark.django_db

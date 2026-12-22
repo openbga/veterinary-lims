@@ -4244,6 +4244,21 @@ fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
   color: inherit;
 }
 
+.vr-history-none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vr-space-2);
+}
+
+.vr-history-none[hidden] {
+  display: none;
+}
+
+.vr-history-none > p {
+  margin: 0;
+}
+
 .vr-history-order {
   display: flex;
   flex-wrap: wrap;
@@ -6746,6 +6761,7 @@ p.vr-entry-contact {
   .vr-sidenav,
   .vr-page-actions,
   .vr-history-tools,
+  .vr-history-none,
   .vr-grid-toolbar,
   .vr-grid-filter,
   .vr-chips,

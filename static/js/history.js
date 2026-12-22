@@ -50,6 +50,20 @@
     });
   }
 
+  // The CSRF token as static/js/preferences.js reads it (the body's hx-headers), else the form's.
+  function csrfToken(form) {
+    try {
+      var token = JSON.parse(document.body.getAttribute("hx-headers") || "{}")["X-CSRFToken"];
+      if (token) {
+        return token;
+      }
+    } catch (error) {
+      // fall through to the form's own token
+    }
+    var field = form.querySelector("[name=csrfmiddlewaretoken]");
+    return field ? field.value : "";
+  }
+
   function save(form) {
     var failed = function () {
       document.dispatchEvent(new CustomEvent("vr:request-error", { detail: { message: NOT_SAVED } }));
@@ -57,7 +71,7 @@
     fetch(form.action, {
       method: "POST",
       credentials: "same-origin",
-      headers: { "X-Requested-With": "fetch" },
+      headers: { "X-Requested-With": "fetch", "X-CSRFToken": csrfToken(form) },
       body: new FormData(form),
     }).then(function (response) {
       if (!response.ok || response.redirected) {
@@ -76,6 +90,7 @@
     var more = panel.querySelector("[data-vr-history-more]");
     var status = panel.querySelector("[data-vr-history-status]");
     var form = panel.querySelector("[data-vr-history-order]");
+    var none = panel.querySelector("[data-vr-history-none]");
     var shown = parseInt(list.getAttribute("data-vr-history-shown"), 10) || 5;
     var kind = "";
     var label = "All";
@@ -99,6 +114,9 @@
       entries().forEach(function (entry) {
         entry.hidden = visible.indexOf(entry) === -1;
       });
+      if (none) {
+        none.hidden = matching.length !== 0; // a filter that matches nothing says so
+      }
       if (more) {
         more.hidden = everything || matching.length <= shown;
         more.textContent = words(more, "more", { count: matching.length });
@@ -139,6 +157,14 @@
         kind = button.getAttribute("data-vr-history-filter");
         label = button.getAttribute("data-vr-label");
         announce(apply()); // focus stays on the pressed filter
+      });
+    }
+
+    if (none && filters) {
+      none.querySelector("[data-vr-history-every]").addEventListener("click", function () {
+        var all = filters.querySelector('[data-vr-history-filter=""]');
+        all.click();
+        all.focus(); // the button is gone: focus goes to the All filter
       });
     }
 

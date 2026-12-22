@@ -102,6 +102,7 @@ def referral_history(order, *, supervisor):
             {
                 "title": f"{title} · revision {row.number}",
                 "action": action,
+                "correction": bool(row.reason),  # Referral corrected, Report replaced
                 "at": do_timezone(row.recorded_at, zone),
                 "actor": row.recorded_by,
                 "reason": row.reason,

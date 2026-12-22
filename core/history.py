@@ -4,8 +4,8 @@ Kinds. The panel filters its entries by kind: Corrections, Decisions, and Orders
 ACTION_KINDS is the one mapping from an audit action (core.models.AuditEvent.action) to its kind;
 an entry built from something other than an audit event names the audit action the same change
 records. An action the panel shows only under All is listed in ALL_ONLY, deliberately: every
-action the code records is in exactly one of the two (core/tests/test_history.py reads them from
-the source).
+action the code records is in exactly one of the two (tests/test_history.py reads them from the
+source).
 
   Corrections         a change to details already recorded: corrected, amended, updated, changed
   Decisions           a judgement someone made about the record: accepted, rejected, reviewed,
@@ -276,10 +276,12 @@ ALL_ONLY = frozenset(
 )
 
 
-def kind_of(action):
+def kind_of(action, correcting=False):
     """The kind of an entry recording `action` (CORRECTIONS, DECISIONS or ORDERS), or None for an
-    entry shown only under All."""
-    return ACTION_KINDS.get(action or "")
+    entry shown only under All. An entry that corrects an earlier one (`correcting`: a later
+    revision recorded with a reason) is a correction whatever action it reuses: a corrected body
+    disposition records casedisposition.recorded again, a corrected referral referral.assigned."""
+    return CORRECTIONS if correcting else ACTION_KINDS.get(action or "")
 
 
 def changes_basis(before, after, fields):

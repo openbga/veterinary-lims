@@ -164,7 +164,7 @@
         },
         {
           "label": "All, Corrections, Decisions, Orders and results",
-          "description": "Each filter shows how many entries it holds and lists only those; the pressed one is in force. Corrections are changes to details already recorded. Decisions are judgements such as accepting, rejecting, reviewing, releasing, placing or lifting a hold, cancelling, withdrawing and retiring. Orders and results are tests ordered, results entered, started, completed or reopened, and the runs, referrals and telephone calls that carry them. Any other entry, such as a record being added, is listed under All only. The filters appear when the panel has entries of these kinds and JavaScript runs; without JavaScript every entry is listed."
+          "description": "Each filter shows how many entries it holds and lists only those; the pressed one is in force. Corrections are changes to details already recorded. Decisions are judgements such as accepting, rejecting, reviewing, releasing, placing or lifting a hold, cancelling, withdrawing and retiring. Orders and results are tests ordered, results entered, started, completed or reopened, and the runs, referrals and telephone calls that carry them. A later revision recorded with a reason, such as a corrected body disposition or referral, is a correction. Any other entry, such as a record being added, is listed under All only. A filter with no entries says No entries of this kind; Show every kind returns to All. The filters appear when the panel has entries of these kinds and JavaScript runs; without JavaScript every entry is listed."
         },
         {
           "label": "Show all",

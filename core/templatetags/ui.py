@@ -263,7 +263,7 @@ HISTORY_SHOWN = 5  # entries shown before "Show all N entries" (static/js/histor
 def history_item_values(values, body, slots, has_body):
     from core import history
 
-    return {"kind": history.kind_of(values["action"])}
+    return {"kind": history.kind_of(values["action"], bool(values["correction"]))}
 
 
 def _read(event, name):
@@ -302,7 +302,15 @@ def _history_entries(events):
 def history_panel_before(values, context):
     from core import history
 
-    return {"order": history.order_for(context.get("request"))}
+    request = context.get("request")
+    signed_in = bool(getattr(getattr(request, "user", None), "is_authenticated", False))
+    # The Order form needs the page's request and CSRF token: an include rendered with `only`
+    # must pass both (exports/_history.html), or the panel offers no Order rather than one that
+    # cannot be saved.
+    return {
+        "order": history.order_for(request),
+        "can_order": signed_in and bool(context.get("csrf_token")),
+    }
 
 
 def history_panel_values(values, body, slots, has_body):
@@ -331,7 +339,7 @@ def history_panel_values(values, body, slots, has_body):
     total = len(entries)
     controls = not fixed and total > 1
     order_form = None
-    if controls:
+    if controls and values["can_order"]:
         from core.history_views import HistoryOrderForm
 
         order_form = HistoryOrderForm(initial={"order": order}, auto_id=f"{heading_id}-%s")
@@ -553,7 +561,7 @@ COMPONENTS = {
     "history_item": Component(
         I + "history_item.html",
         ("title", "at", "actor", "by", "reason", "changes", "detail", "extra", "at_text",
-         "action", "interval_basis"),
+         "action", "interval_basis", "correction"),
         caller_templates=("extra",),
         derive=history_item_values,
         collected_by=HISTORY_ENTRIES,

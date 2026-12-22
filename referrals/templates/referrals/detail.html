@@ -47,7 +47,7 @@ document, today, history (referrals.history), reviewed and refusal.
   {% endpanel %}
   {% endif %}
   {% history_panel events=history empty_title="No referral history" empty_body="The referral, shipment, reports and changes appear here." %}
-    {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=None extra="referrals/_event.html" %}{% endfor %}
+    {% for entry in history %}{% history_item action=entry.action correction=entry.correction title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=None extra="referrals/_event.html" %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

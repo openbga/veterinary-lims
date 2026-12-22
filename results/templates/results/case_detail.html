@@ -60,7 +60,7 @@
     {% endpanel %}
   {% endif %}
   {% history_panel events=history heading_id="case-history" empty_title="No other entries yet" empty_body="Changes to the assignment, disposition, summary and signatures appear here. Results and history keeps the gross findings." %}
-    {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason detail=entry.detail changes=None by=None extra=None %}{% endfor %}
+    {% for entry in history %}{% history_item action=entry.action correction=entry.correction title=entry.title at=entry.at actor=entry.actor reason=entry.reason detail=entry.detail changes=None by=None extra=None %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

@@ -112,6 +112,18 @@ def test_history_newest_first_filtered_shown_in_full_and_ordered_oldest_first(
     expect(history.locator("li.vr-history-item:visible")).to_have_count(8)
     fits(page, view)
 
+    # A filter that matches nothing says so and leads back to every kind.
+    decisions = filters.get_by_role("button", name=re.compile(r"^Decisions 0$"))
+    decisions.click()
+    expect(history.locator("li.vr-history-item:visible")).to_have_count(0)
+    expect(history.get_by_text("No entries of this kind.")).to_be_visible()
+    expect(status).to_have_text("Decisions: no entries")
+    history.get_by_role("button", name="Show every kind").click()
+    expect(everything).to_have_attribute("aria-pressed", "true")
+    expect(everything).to_be_focused()
+    expect(history.get_by_text("No entries of this kind.")).to_be_hidden()
+    expect(history.locator("li.vr-history-item:visible")).to_have_count(8)
+
     # Oldest first applies at once and is saved for the account.
     with page.expect_response(
         lambda response: response.url.endswith("/preferences/history-order/")

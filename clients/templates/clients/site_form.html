@@ -3,7 +3,8 @@
 {% comment %}
 Add or edit a client site (requirement C2): core/record_form.html plus the site's history when
 editing. Context: as core/record_form.html (form is clients.forms.SiteForm or SiteEditForm),
-history (AuditEvent of the site, newest first; shown oldest first; empty when adding; each with
+history (AuditEvent of the site, newest first; shown newest first unless the
+person chose Oldest first; empty when adding; each with
 `changes`, the premises numbers it changed as (label, before, after)). A site has no page of its
 own: saving returns to the organization's Sites panel. shown_demo_numbers lists the displayed numbers that came from the demonstration seed.
 {% endcomment %}
