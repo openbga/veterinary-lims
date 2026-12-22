@@ -221,9 +221,10 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
 def _recipient(template_prefix, email, context):
     """The account an allauth email goes to, or None: the account it is about (a password reset,
     an address to confirm), or for a sign-in code the active account allauth sends the code for,
-    found by the address the way allauth's request form finds it. That is the account allauth
-    signs in, since an address belongs to one account (ACCOUNT_UNIQUE_EMAIL, allauth's default)
-    and a code is asked for only from that form (ACCOUNT_LOGIN_BY_CODE_REQUIRED is not set)."""
+    found by the address with the lookup allauth's request form uses to choose whom it signs in
+    (a code is asked for only from that form: ACCOUNT_LOGIN_BY_CODE_REQUIRED is not set). An
+    account that has verified the address comes before one that has only added it. If the address
+    was removed between a request and a resend, no account is found and the email is English."""
     user = context.get("user")
     if user is not None:
         return user

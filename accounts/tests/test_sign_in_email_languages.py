@@ -7,6 +7,7 @@ import re
 
 import pytest
 from allauth.account.adapter import get_adapter
+from allauth.account.models import EmailAddress
 from allauth.core.context import request_context
 from django.conf import settings as django_settings
 from django.core import mail
@@ -73,6 +74,33 @@ def test_a_sign_in_code_is_worded_in_the_accounts_language(make_user, code):
     assert re.search(r"^[A-Z0-9]{4}-[A-Z0-9]{4}$", sent.body, re.MULTILINE)
 
 
+@pytest.mark.parametrize("code", CHOSEN)
+def test_reset_and_confirmation_emails_are_worded_in_every_language(make_user, code):
+    person = make_user(f"mail_{code.lower()}", "technologist")
+    choose(person, code)
+    reset = request_reset(person.email)
+    browser = Client()
+    browser.force_login(person)
+    added = f"mail-{code.lower()}-second@example.invalid"
+    browser.post(reverse("account_email"), {"action_add": "1", "email": added})
+    confirmation = mail.outbox[-1]
+    assert (reset.to, confirmation.to) == ([person.email], [added])
+    for sent, subject, english, link in (
+        (reset, "Password Reset Email", "You're receiving", "/accounts/password/reset/key/"),
+        (
+            confirmation,
+            "Please Confirm Your Email Address",
+            "You're receiving",
+            "/accounts/confirm-email/",
+        ),
+    ):
+        assert sent.extra_headers["Content-Language"] == code
+        assert in_language(code, subject) != subject
+        assert sent.subject == f"[testserver] {in_language(code, subject)}"
+        assert english not in sent.body and "Hello from" not in sent.body
+        assert link in sent.body and person.username in sent.body
+
+
 def test_a_password_reset_link_is_worded_in_the_accounts_language(make_user):
     person = make_user("reset_fr", "technologist")
     choose(person, "fr")
@@ -108,6 +136,37 @@ def test_an_email_to_an_address_no_account_has_stays_english(make_user):
     assert sent.subject == "[testserver] Unknown Account"
     assert sent.extra_headers["Content-Language"] == "en"
     assert sent.body.startswith("Hello from testserver!")
+
+
+def test_a_deactivated_account_gets_the_english_reply_of_an_unknown_address(make_user):
+    # Its language would tell whoever reads the email that the account exists.
+    person = make_user("inactive_fr", "technologist")
+    choose(person, "fr")
+    person.is_active = False
+    person.save(update_fields=["is_active"])
+    for sent in (request_reset(person.email), request_code(person.email)):
+        assert sent.subject == "[testserver] Unknown Account"
+        assert sent.extra_headers["Content-Language"] == "en"
+
+
+def test_a_code_follows_the_account_that_verified_the_address(make_user):
+    # Another account may add an address it has not verified; the code signs in the account that
+    # verified it, and is worded for that account.
+    owner = make_user("verified_fr", "technologist")
+    other = make_user("unverified_es", "technologist")
+    choose(owner, "fr")
+    choose(other, "es")
+    EmailAddress.objects.create(user=other, email=owner.email, verified=False)
+    EmailAddress.objects.update_or_create(
+        user=owner, email=owner.email, defaults={"verified": True, "primary": True}
+    )
+    browser = Client()
+    browser.post(reverse("account_request_login_code"), {"email": owner.email})
+    sent = mail.outbox[-1]
+    assert sent.extra_headers["Content-Language"] == "fr"
+    code = re.search(r"^[A-Z0-9]{4}-[A-Z0-9]{4}$", sent.body, re.MULTILINE).group()
+    browser.post(reverse("account_confirm_login_code"), {"code": code})
+    assert browser.session["_auth_user_id"] == str(owner.pk)
 
 
 def test_an_added_address_is_confirmed_in_the_accounts_language(make_user):

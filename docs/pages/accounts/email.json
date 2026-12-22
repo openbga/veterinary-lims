@@ -33,7 +33,7 @@
     "You cannot remove the primary address while other addresses remain. Make another one primary first.",
     "Verifying an address is optional. An unverified address does not stop you adding an authenticator app.",
     "Changes here affect only your sign-in account, never any client contact's address.",
-    "The confirmation email for an added address is in the language your account chose under Language."
+    "The confirmation email for an added address is in the language your account chose under Language, English if none was chosen."
   ],
   "sections": [
     {
