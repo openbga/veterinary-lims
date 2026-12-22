@@ -4,13 +4,14 @@
     "catalog:test-detail"
   ],
   "title": "Test",
-  "purpose": "See one test: its details, the components its result reports, its revisions and its recorded changes.",
-  "summary": "One test: its section, species, specimen types, components and revisions, and its recorded changes. Supervisors and Administrators change it from here.",
+  "purpose": "See one test: its details, the components its result reports, which species have reference intervals, its revisions and its recorded changes.",
+  "summary": "One test: its section, species, specimen types, components, the species each line has a reference interval for, and its revisions and changes. Supervisors and Administrators change it from here.",
   "tasks": [
     {
       "title": "See what a test reports",
       "steps": [
         "Read the [[Components]] panel: each line shows its print order, result kind and unit or choice list.",
+        "Read [[Reference intervals by species]] to see, for each numeric line, whether dogs, cats or other species have an interval in use today. Select a cell to open its interval or intervals.",
         "For a calculated line, check the two codes and rounding rule under [[Result kind]] against the [[Decimal places]].",
         "Read [[Official paperwork]] for the form number, edition, time limit and required fields, or to confirm it is an ordinary test."
       ]
@@ -208,6 +209,40 @@
       ]
     },
     {
+      "title": "Reference intervals by species panel",
+      "paragraphs": [
+        "Shows, for each active numeric component of the test, whether each species has a reference interval in use today. Every staff role sees it. It only reads the laboratory's own intervals: it never suggests limits, and an interval is added or ended from Reference intervals.",
+        "Rows are the active numeric components in print order; retired components and lines that do not report a number are left out. A calculated line is numeric and is included. Columns are the species the test is offered for. A test offered for more than six species shows only the species with an interval in use, then one line, Other species, naming the rest with None. A test offered for every species shows the species with an interval in use, then the line Every other species: None.",
+        "A test with no numeric lines says No numeric lines. When no species has an interval in use for any of the test's numeric lines, the panel says No reference intervals in use, with New interval for Laboratory supervisors and Administrators. When an interval shown is a demonstration value, the panel says Demonstration values: they are invented and must not be used to interpret results."
+      ],
+      "items": [
+        {
+          "label": "Component",
+          "description": "The component's name, as printed on reports. On a phone each component is a card, with a line for each species."
+        },
+        {
+          "label": "Species column",
+          "description": "One for each species shown, by common name; a retired species is marked (retired). Each cell shows the intervals in use today for that component and species, and links to them."
+        },
+        {
+          "label": "Limits and Set",
+          "description": "One interval is in use: its limits as typed, with the unit, and Set with a tick. When the interval is only for some animals of the species (a sex, an age range or a breed), the cell says who, for example Spayed female only. The limits open the interval's page."
+        },
+        {
+          "label": "2 intervals, by age",
+          "description": "Several bands are in use together, each for different animals. The cell counts them and says what they differ by: sex, age, breed or a mix, for example 3 intervals, by age and breed. Which band applies to an animal is decided by the most specific match (see Which interval applies). The text opens the Reference intervals list filtered to the test, the species, the component's name and In use."
+        },
+        {
+          "label": "Ends on",
+          "description": "An interval in use today ends within 30 days: the cell says Ends on with the first such end day, in amber with a warning sign, in place of Set. The end day is the first day the interval no longer applies. Check whether a replacement has been added."
+        },
+        {
+          "label": "None",
+          "description": "No interval of the component and species is in use today, in amber with a warning sign (never red, which is kept for critical values). It opens the Reference intervals list filtered to the test, the species and the component's name, which shows any ended or planned intervals."
+        }
+      ]
+    },
+    {
       "title": "Revisions panel",
       "paragraphs": [
         "Each saved change to the test or its components is kept as a revision, numbered from 1, newest first. Orders are made against the revision in force and their results keep it. A revision is never changed or deleted, and the database refuses an attempt to do either. A revision keeps the section's name and each unit's symbol and list's name as they read when it was made: a later correction of a unit's symbol or a section's name shows from the test's next revision, not in earlier ones."
@@ -280,6 +315,10 @@
     "catalog/methods.py",
     "catalog/method_models.py",
     "config/settings.py",
-    "catalog/tests/test_method_views.py"
+    "catalog/tests/test_method_views.py",
+    "catalog/intervals.py",
+    "catalog/interval_views.py",
+    "catalog/interval_models.py",
+    "catalog/tests/test_interval_coverage.py"
   ]
 }
