@@ -111,8 +111,16 @@ def pending_summary(content):
 def subjects(content):
     """(kind, row) of each subject the copy reports on, in place order: "animal", "group" or
     "pool" with its row of the copy. An animal whose specimens were pooled is a pool's member,
-    not a subject of its own here: the pool is what was tested."""
-    pooled = {member["animal"] for pool in content.get("pools", ()) for member in pool["members"]}
+    not a subject of its own here: the pool is what was tested. A member that also has a specimen
+    of its own with tests is a subject as well, since its own results are reported too."""
+    tested_alone = {
+        specimen.get("animal")
+        for specimen in content["specimens"]
+        if "pool" not in specimen and specimen.get("tests")
+    }
+    pooled = {
+        member["animal"] for pool in content.get("pools", ()) for member in pool["members"]
+    } - tested_alone
     found = [
         *(("animal", row) for row in content["animals"] if row["place"] not in pooled),
         *(("group", row) for row in content.get("groups", ())),

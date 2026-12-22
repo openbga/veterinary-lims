@@ -142,6 +142,18 @@ def test_a_group_or_a_pool_is_named_and_a_mix_is_counted():
     pooled = copy(animals=[animal(1), animal(2, "AN-100002")], pools=[pool])
     # The members are the pool's: the pool is what was tested.
     assert display.headline(pooled) == {"kind": "pool", "row": pool}
+    # A member with a tested specimen of its own is reported on as well as the pool.
+    own = copy(
+        ("26-000004-3", [ordered("reviewed", 1, [line("Fecal flotation")])]),
+        animals=[animal(1), animal(2, "AN-100002")],
+        pools=[pool],
+    )
+    own["specimens"][0]["animal"] = 1
+    assert display.headline(own) == {
+        "count": 2,
+        "noun": "subjects",
+        "anchor": "version-specimens-heading",
+    }
     mixed = copy(animals=[animal(1)], groups=[{**herd, "place": 2, "species": "Dog"}])
     assert display.headline(mixed) == {
         "count": 2,
