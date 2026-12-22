@@ -97,12 +97,14 @@ def for_species(queryset, species):
 @dataclass(frozen=True)
 class NumericTest:
     """A test offered for a species with numeric lines: its `lines` (active numeric components,
-    the only kind a reference interval is kept for) and how many of them have a reference
-    interval in use for the species (`covered`)."""
+    the only kind a reference interval is kept for), how many of them have a reference interval
+    in use for every animal of the species (`covered`), and how many have intervals in use only
+    for some animals: each sets a sex, an age range or a breed (`partial`)."""
 
     test: Test
     lines: int
     covered: int
+    partial: int = 0
 
     @property
     def complete(self):
@@ -130,8 +132,9 @@ def tests_for_species(species, on=None):
     default), sorted three ways:
 
     - numeric: those offered for it (by name, or for every species) with at least one active
-      numeric line, each with how many of those lines have a reference interval in use for the
-      species that day (catalog.intervals.species_coverage);
+      numeric line, each with how many of those lines have a reference interval in use that day
+      for every animal of the species (Cover.for_every_animal, through
+      catalog.intervals.species_coverage) and how many only for some animals;
     - without_numeric: those offered for it whose active lines are all of kinds that take no
       reference interval (choice, text, titre, culture, narrative, MIC or zone diameter);
     - not_offered: those that name other species only.
@@ -159,16 +162,18 @@ def tests_for_species(species, on=None):
         )
         .order_by("name", "pk")
     )
-    covered = Counter(
-        cover.intervals[0].component.test_id
-        for cover in intervals.species_coverage(species_id, on).values()
-    )
+    covered, partial = Counter(), Counter()
+    for cover in intervals.species_coverage(species_id, on).values():
+        test_id = cover.intervals[0].component.test_id
+        (covered if cover.for_every_animal else partial)[test_id] += 1
     numeric, without_numeric, not_offered = [], [], []
     for test in tests:
         if test.names_any and not test.names_this:
             not_offered.append(test)
         elif test.numeric_lines:
-            numeric.append(NumericTest(test, test.numeric_lines, covered[test.pk]))
+            numeric.append(
+                NumericTest(test, test.numeric_lines, covered[test.pk], partial[test.pk])
+            )
         else:
             without_numeric.append(test)
     return SpeciesTests(numeric, without_numeric, not_offered)

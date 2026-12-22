@@ -16,7 +16,7 @@
     {
       "title": "See which tests have reference intervals for this species",
       "steps": [
-        "Read the Tests for panel under the species' details: each test with numeric lines shows how many of them have an interval in use today, under [[Numeric lines with an interval in use]].",
+        "Read the Tests for panel under the species' details: [[Numeric lines with an interval for every animal]] says, for each test, how many of its numeric lines have one today.",
         "Select a test's name to open its page and see which lines have none."
       ]
     },
@@ -118,8 +118,8 @@
           "description": "The test's code."
         },
         {
-          "label": "Numeric lines with an interval in use",
-          "description": "How many of the test's active numeric lines have a reference interval in use today for this species, out of all of them, for example 6 of 6 lines. All of them shows a tick; fewer shows amber with a warning sign, never red, which is kept for critical values. An interval for only some animals (a sex, an age range or a breed) counts its line as having one. An interval counts from its first day; one that starts later, or whose end day is today or earlier, does not count (the end day is the first day it no longer applies). A line whose interval ends within 30 days still counts here, with a tick; the test's page shows its end day in amber under Reference intervals by species."
+          "label": "Numeric lines with an interval for every animal",
+          "description": "How many of the test's active numeric lines have a reference interval in use today for every animal of this species, out of all of them, for example 6 of 6 lines. All of them shows a tick; fewer shows amber with a warning sign, never red, which is kept for critical values. A line counts when one of its intervals sets no sex, age range or breed. A line whose intervals each set one, for example bands by age, does not count, because an animal outside them, or whose sex, age or breed is not recorded, has none: the small line under the count says how many such lines there are, for example 1 for some animals only, and the test's page says Not every animal for them. An interval counts from its first day; one that starts later, or whose end day is today or earlier, does not count (the end day is the first day it no longer applies). A line whose interval ends within 30 days still counts here, with a tick; the test's page shows its end day in amber under Reference intervals by species."
         }
       ]
     },

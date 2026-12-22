@@ -7,5 +7,6 @@ area: Species
 link: animals:species-list
 ---
 A species' page lists the tests offered for it that have numeric lines, each with how many of those
-lines have a reference interval in use today. A line under the table counts the tests offered with
+lines have a reference interval in use today for every animal of the species, and how many have
+intervals for some animals only. A line under the table counts the tests offered with
 no line that takes a reference interval and names the tests not offered for the species.

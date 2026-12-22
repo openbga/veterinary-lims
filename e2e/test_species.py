@@ -168,8 +168,13 @@ def test_a_species_page_says_which_tests_have_intervals(page: Page, demo, view: 
     titles = page.locator("main h2").all_inner_texts()
     assert titles.index("Species") < titles.index("Tests for Dog") < titles.index("Breeds"), titles
     rows = panel.locator("tbody tr")
-    expect(rows.filter(has_text="Complete blood count")).to_contain_text("6 of 6 lines")
-    expect(rows.filter(has_text="Chemistry profile")).to_contain_text("8 of 8 lines")
+    cbc = rows.filter(has_text="Complete blood count")
+    expect(cbc).to_contain_text("6 of 6 lines")  # HCT's age and breed bands beside a general one
+    expect(cbc.locator('[data-tone="success"]')).to_have_count(1)
+    chemistry = rows.filter(has_text="Chemistry profile")
+    expect(chemistry).to_contain_text("7 of 8 lines")  # ALP has age bands only
+    expect(chemistry).to_contain_text("1 for some animals only")
+    expect(chemistry.locator('[data-tone="warning"]')).to_have_count(1)
     bile = rows.filter(has_text="Bile acids, before and after a meal")  # for every species
     expect(bile).to_contain_text("0 of 2 lines")
     expect(bile.locator('[data-tone="warning"]')).to_have_count(1)  # amber: red is for critical

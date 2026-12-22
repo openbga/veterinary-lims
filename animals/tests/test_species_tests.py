@@ -105,7 +105,8 @@ def interval(keeper):
 
 @pytest.fixture
 def lab(catalog_of, interval, dog, cat):
-    """Dog and cat tests: a profile with three lines (two with a dog interval in use, one ended),
+    """Dog and cat tests: a profile with three lines (for a dog, one with an interval in use for
+    every animal, one with sex bands only, one ended),
     a test for every species with one line and a cat interval only, a text-only test and a
     susceptibility test (no line takes an interval), a cat-only test, and three tests that cannot
     be ordered: a retired one, one whose only line is retired and one without a revision."""
@@ -142,9 +143,9 @@ def test_the_selector_sorts_the_tests_for_a_species_in_two_queries(lab, dog):
     with CaptureQueriesContext(connection) as queries:
         found = tests_for_species(dog)
     assert len(queries) == 2
-    assert [(r.test.code, r.lines, r.covered, r.label) for r in found.numeric] == [
-        ("ANY", 1, 0, "0 of 1 line"),
-        ("PROF", 3, 2, "2 of 3 lines"),
+    assert [(r.test.code, r.lines, r.covered, r.partial, r.label) for r in found.numeric] == [
+        ("ANY", 1, 0, 0, "0 of 1 line"),
+        ("PROF", 3, 1, 1, "1 of 3 lines"),  # B's bands are for male and female dogs only
     ]
     assert not any(r.complete for r in found.numeric)
     # A susceptibility line reports a number, but it takes breakpoints, not an interval.
@@ -157,7 +158,7 @@ def test_a_retired_lines_interval_is_not_counted_and_every_line_covered_is_compl
     # B has dog intervals in use and C an ended one: retired, neither counts, and A alone is left.
     Component.objects.filter(test=lab["profile"], code__in=("B", "C")).update(is_active=False)
     profile = {r.test.code: r for r in tests_for_species(dog).numeric}["PROF"]
-    assert (profile.lines, profile.covered, profile.complete) == (1, 1, True)
+    assert (profile.lines, profile.covered, profile.partial, profile.complete) == (1, 1, 0, True)
     found = {r.test.code: r for r in tests_for_species(cat).numeric}
     assert found["ANY"].label == "1 of 1 line" and found["ANY"].complete
     assert found["FEL"].label == "0 of 1 line"
@@ -185,10 +186,20 @@ def test_the_day_asked_about_decides_which_intervals_are_in_use(lab, dog):
     def profile(on):
         return {r.test.code: r for r in tests_for_species(dog.pk, on=on).numeric}["PROF"].covered
 
-    assert profile(days(0)) == 2  # A, B
-    assert profile(days(-2)) == 3  # C ended yesterday: in use the day before
+    assert profile(days(0)) == 1  # A (B's bands are for some dogs only)
+    assert profile(days(-2)) == 2  # A, and C, which ended yesterday
     assert profile(days(-31)) == 1  # A and B started 30 days ago; C was in use
     assert profile(days(-91)) == 0  # before any of them
+
+
+def test_a_line_counts_once_an_interval_is_for_every_animal(lab, interval, dog):
+    def profile():
+        row = {r.test.code: r for r in tests_for_species(dog).numeric}["PROF"]
+        return row.covered, row.partial
+
+    assert profile() == (1, 1)
+    interval(lab["profile"], "B", dog)  # beside the sex bands, for a dog whose sex is unknown
+    assert profile() == (2, 0)
 
 
 def page(client, species):
@@ -210,7 +221,8 @@ def test_every_staff_role_sees_the_tests_for_the_species(client, make_user, lab,
     assert "Tests for Dog" in html
     profile = reverse("catalog:test-detail", args=[lab["profile"].pk])
     assert f'<a class="vr-row-link" href="{profile}">Example profile</a>' in html
-    assert "2 of 3 lines" in html and "0 of 1 line" in html
+    assert "1 of 3 lines" in html and "0 of 1 line" in html
+    assert '<span class="d-block small vr-muted">1 for some animals only</span>' in html
     assert html.count('data-tone="warning"') == 2  # missing intervals are amber
     assert "2 tests offered for Dog have no line that takes a reference interval." in html
     assert "Not offered for Dog:" in html and "Example feline only" in html
@@ -225,6 +237,7 @@ def test_a_complete_test_is_marked_done_and_an_incomplete_one_amber(client, keep
     # The any-species test's one line has a cat interval: done. The profile has 1 of 3.
     assert '<span class="vr-status vr-status-plain" data-tone="success">' in html
     assert "1 of 1 line" in html and "1 of 3 lines" in html
+    assert "for some animals only" not in html  # the cat intervals are for every cat
     assert html.count('data-tone="warning"') == 2  # the profile and the feline-only test
     # Every test offered for a cat has a numeric line: the note opens on the tests not offered.
     assert '<p class="small vr-muted">Not offered for Cat: <a ' in html

@@ -5,9 +5,10 @@ One species: its code, names and group, the sex values an animal of it can have,
 its history. Context (animals.views.species_detail, drawn from one reading): species, breeds
 (active first), active_breeds, sex_values (labels, in order), species_tests
 (catalog.selectors.tests_for_species: numeric, each a test offered for the species with its
-numeric lines and how many have an interval in use today; without_numeric, the tests offered with
-no line that takes an interval; not_offered, listed inline up to ten and behind a disclosure
-beyond), can_keep_species, retired_notice,
+numeric lines, how many have an interval in use today for every animal and how many only for
+some (partial); without_numeric, the tests offered with no line that takes an interval;
+not_offered, listed inline up to ten and behind a disclosure beyond), can_keep_species,
+retired_notice,
 history (entries of the species' and its breeds' changes, oldest first: title, at, actor, reason,
 changes), list_url. A breed has no page of its own: its name links to the edit form for those who
 may change it, and its changes are in this page's history.
@@ -42,13 +43,13 @@ may change it, and its changes are in this page's history.
 {% panel title="Tests for "|add:species.common_name heading_id="species-tests-heading" count=numeric|length table=True class="mb-3" %}
   {% list_results items=numeric empty_title="No test offered for this species takes a reference interval" empty_body="No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for." %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="species-tests-heading">
-      <thead><tr><th scope="col">Test</th><th scope="col">Code</th><th scope="col">Numeric lines with an interval in use</th></tr></thead>
+      <thead><tr><th scope="col">Test</th><th scope="col">Code</th><th scope="col">Numeric lines with an interval for every animal</th></tr></thead>
       <tbody>
         {% for item in numeric %}
         <tr>
           <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' item.test.pk %}">{{ item.test.name }}</a></th>
           <td class="vr-id">{{ item.test.code }}</td>
-          <td>{% if item.complete %}{% status label=item.label tone="success" plain=True %}{% else %}{% status label=item.label tone="warning" plain=True %}{% endif %}</td>
+          <td>{% if item.complete %}{% status label=item.label tone="success" plain=True %}{% else %}{% status label=item.label tone="warning" plain=True %}{% endif %}{% if item.partial %}<span class="d-block small vr-muted">{{ item.partial }} for some animals only</span>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

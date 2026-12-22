@@ -1325,7 +1325,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 - **Added:** See which tests have reference intervals for a species (2026-12-22, Species)
 
   A species' page lists the tests offered for it that have numeric lines, each with how many of those
-  lines have a reference interval in use today. A line under the table counts the tests offered with
+  lines have a reference interval in use today for every animal of the species, and how many have
+  intervals for some animals only. A line under the table counts the tests offered with
   no line that takes a reference interval and names the tests not offered for the species.
 
 - **Changed:** Send-outs and Report deliveries name the practice and the animal (2026-12-22, Send-outs)
