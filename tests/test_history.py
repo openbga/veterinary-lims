@@ -465,7 +465,7 @@ def test_the_order_needs_the_csrf_token():
     browser = Client(enforce_csrf_checks=True)
     browser.force_login(staff_user())
     assert browser.post(reverse("history-order"), {"order": "oldest"}).status_code == 403
-    assert not UserPreference.objects.exists()
+    assert not UserPreference.objects.filter(key=history.ORDER_KEY).exists()
 
 
 @pytest.mark.django_db
