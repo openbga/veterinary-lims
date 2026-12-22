@@ -443,14 +443,110 @@ def test_sorting_by_for_goes_by_species_then_sex_age_and_breed(client, keeper, n
     assert client.get(url, {"sort": "species"}).context["sort"] == "component"
 
 
-def test_the_list_keeps_its_query_budget_sorted_by_for(client, keeper, numeric, dog, cat):
-    for_intervals(keeper, numeric, dog, cat)
+def sorted_by_for(client, descending=False):
+    url = reverse("catalog:interval-list")
+    return list(client.get(url, {"sort": "-for" if descending else "for"}).context["page_obj"])
+
+
+def add_for(keeper, component, species, **extra):
+    return create_interval(
+        unit_shown=UNCLAIMED,
+        actor=keeper,
+        component=component,
+        species=species,
+        low="1",
+        high="2",
+        source="Synthetic",
+        valid_from=datetime.date(2026, 1, 1),
+        **extra,
+    )
+
+
+def test_sorting_by_for_puts_the_sexes_in_the_lists_order(client, keeper, numeric, dog):
+    from catalog.interval_models import IntervalSex
+
+    made = {sex: add_for(keeper, numeric, dog, sex=sex) for sex in reversed(IntervalSex.values)}
     client.force_login(keeper)
-    with CaptureQueriesContext(connection) as queries:
-        response = client.get(reverse("catalog:interval-list"), {"sort": "for"})
-    assert response.status_code == 200
-    catalog = [query["sql"] for query in queries if "catalog_" in query["sql"]]
+    # Male, Female, Castrated male, Spayed female: the order of the Sex field, not the alphabet.
+    assert sorted_by_for(client) == [made[sex] for sex in IntervalSex.values]
+
+
+def test_sorting_by_for_goes_by_the_upper_age_when_the_lower_ages_are_alike(
+    client, keeper, numeric, dog
+):
+    beagle = Breed.objects.create(species=dog, name="Beagle")
+    years = {"age_from": 1, "age_from_unit": "years", "age_under_unit": "years"}
+    # The breed would put the adult first; the upper age, compared before it, puts the young first.
+    adult = add_for(keeper, numeric, dog, age_under=7, **years)
+    young_beagle = add_for(keeper, numeric, dog, age_under=2, breed=beagle, **years)
+    client.force_login(keeper)
+    assert sorted_by_for(client) == [young_beagle, adult]
+    assert sorted_by_for(client, descending=True) == [adult, young_beagle]
+
+
+def test_sorting_by_for_counts_an_open_lower_age_as_from_birth(client, keeper, numeric, dog):
+    beagle = Breed.objects.create(species=dog, name="Beagle")
+    # Under 1 year, from birth; 0 days to under 6 months, typed with its 0. Alike in the lower
+    # age, so the upper decides, before the breed.
+    open_lower = add_for(keeper, numeric, dog, age_under=1, age_under_unit="years")
+    from_zero = add_for(
+        keeper,
+        numeric,
+        dog,
+        age_from=0,
+        age_from_unit="days",
+        age_under=6,
+        age_under_unit="months",
+        breed=beagle,
+    )
+    client.force_login(keeper)
+    assert sorted_by_for(client) == [from_zero, open_lower]
+
+
+def test_sorting_by_for_goes_by_component_for_the_same_subject(client, keeper, numeric, dog):
+    from catalog.lab_tests import add_component
+
+    avidity = add_component(
+        actor=keeper,
+        test_id=numeric.test_id,
+        code="AVID-IDX",
+        name="Avidity index",
+        kind="numeric",
+        unit=numeric.unit,
+        decimals=2,
+    )
+    # Added first, so the creation order alone would list it first.
+    later_name = add_for(keeper, avidity, dog)
+    earlier_name = add_for(keeper, numeric, dog)
+    client.force_login(keeper)
+    assert later_name.subject_display == earlier_name.subject_display == "Dog"
+    assert sorted_by_for(client) == [earlier_name, later_name]
+    assert sorted_by_for(client, descending=True) == [later_name, earlier_name]
+
+
+def test_the_list_keeps_its_query_budget_sorted_by_for(client, keeper, numeric, dog, cat):
+    poodle = Breed.objects.create(species=dog, name="Poodle")
+    add_for(keeper, numeric, dog, breed=poodle, sex="male")
+    client.force_login(keeper)
+    url = reverse("catalog:interval-list")
+    client.get(url, {"sort": "for"})  # The first visit may keep the sort for the account.
+
+    def visit():
+        with CaptureQueriesContext(connection) as queries:
+            response = client.get(url, {"sort": "for"})
+        assert response.status_code == 200
+        return len(response.context["page_obj"]), [query["sql"] for query in queries]
+
+    one, few = visit()
+    made = for_intervals(keeper, numeric, dog, cat)
+    shown, many = visit()
+    assert (one, shown) == (1, len(made) + 1)
+    # No query per row, whatever its species, breed or test: nine intervals cost what one does.
+    assert len(many) == len(few), many
+    catalog = [sql for sql in many if "catalog_" in sql]
     assert len(catalog) <= 3, catalog
+    animals = [sql for sql in many if "animals_" in sql]
+    assert len(animals) == len([sql for sql in few if "animals_" in sql]), animals
 
 
 def test_a_tests_page_links_to_its_intervals_whatever_it_reports(client, keeper, interval):

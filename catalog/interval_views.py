@@ -38,8 +38,16 @@ COLUMNS = {
     "component": "component__name",
     "test": "component__test__name",
     # Who the interval is for (catalog.intervals.subject_label): by species, then sex, age and
-    # breed, each with the interval that does not set it first (_for_order).
-    "for": ("species__common_name", "for_sex", "for_age_from", "for_age_under", "for_breed"),
+    # breed, each with the interval that does not set it first (_for_order); intervals for the
+    # same subject then by component.
+    "for": (
+        "species__common_name",
+        "for_sex",
+        "for_age_from",
+        "for_age_under",
+        "for_breed",
+        "component__name",
+    ),
     "low": "low",
     "high": "high",
     "valid_from": "valid_from",

@@ -38,9 +38,9 @@
   "good_to_know": [
     "Every staff role can read this list. Only Laboratory supervisors and Administrators see [[New interval]]; client portal accounts and accounts without a laboratory role are refused.",
     "The product ships no reference intervals. The laboratory enters its own. Values marked [[Demonstration values]] are invented for the demonstration and are not for interpreting results.",
+    "Limits are shown exactly as typed, so 0.50 stays 0.50, with the component's unit. Status is worked out from today's date: In use, Not yet in use, or Ended.",
     "[[For]] names only what an interval sets: Dog alone means every sex, age and breed of dog, and Dog · Under 6 months only young dogs.",
-    "An interval is never deleted or edited in place. It is ended, and a new one is added, so every earlier result keeps the limits it was compared with.",
-    "Status is worked out from today's date: In use, Not yet in use, or Ended."
+    "An interval is never deleted or edited in place. It is ended, and a new one is added, so every earlier result keeps the limits it was compared with."
   ],
   "sections": [
     {
@@ -85,7 +85,7 @@
         },
         {
           "label": "For",
-          "description": "Who the interval is for: the species, then only what the interval sets of sex, age range and breed, joined by a dot, such as Dog · Under 1 year, Cat · Male, intact or castrated, or Dog · German Shepherd Dog. The species alone means every sex, age and breed. The age range is shown as typed; the lower age is included and the upper age is not. Sortable: by species, then sex (every sex first), age (every age first, then by the lower age) and breed (every breed first)."
+          "description": "Who the interval is for: the species, then only what the interval sets of sex, age range and breed, joined by a dot, such as Dog · Under 1 year, Cat · Male, intact or castrated, or Dog · German Shepherd Dog. The species alone means every sex, age and breed. The age range is shown as typed; the lower age is included and the upper age is not. Sortable: by species, then sex (every sex first, then Male, Female, Castrated male and Spayed female), age (every age first, then by the lower age, from birth when none is set, then the upper) and breed (every breed first), then component. Selecting the heading again reverses the order."
         },
         {
           "label": "Limits",
@@ -130,7 +130,7 @@
         },
         {
           "label": "Columns",
-          "description": "Show, hide or reorder columns. The Component column stays visible. The layout is saved for your account; it does not change data, search or sort. Layouts saved before the For column replaced Species, Sex, Age and Breed are not used: the list opens once with its default columns."
+          "description": "Show, hide or reorder columns. The Component column stays visible. The layout is saved for your account; it does not change data, search or sort. A layout saved before the For column replaced Species, Sex, Age and Breed is reset: the list shows its default columns until you save a new layout."
         },
         {
           "label": "Pagination and rows per page",

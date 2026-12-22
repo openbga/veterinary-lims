@@ -320,7 +320,7 @@ def test_each_interval_is_one_line_saying_who_it_is_for(page: Page, demo, view: 
         expect(page.locator("main").get_by_text(gone)).to_have_count(0)
     search_list(page, view, "Hematocrit")
 
-    # Sorted by For: by species, then the interval that sets nothing first, then breed and age.
+    # Sorted by For: by species, then the interval that sets nothing first, then age and breed.
     if view.phone:
         sheet = open_filter_sheet(page)
         sheet.locator(".vr-sort-chips a", has_text=re.compile(r"^\s*For")).click()
