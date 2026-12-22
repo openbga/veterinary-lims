@@ -1314,7 +1314,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   shows its interval in use, how many bands split it and what they differ by, **Not every animal**
   when no interval in use is for every animal of the species, **Ends on** when one ends within 30
   days, or **None**. Each cell opens its interval, or the Reference intervals list filtered to that
-  component and species, shown as a **Component** chip on the list.
+  component and species: a **Component** chip on the list, kept when other filters are applied.
 
 - **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
 

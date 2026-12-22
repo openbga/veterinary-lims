@@ -226,7 +226,7 @@ def test_rows_are_the_active_numeric_lines_in_print_order_and_columns_the_offere
         "Set",
         "success",
     )
-    assert bands["only"] == ""  # one band is for every dog
+    assert bands["note"] == ""  # one band is for every dog
     listed = client.get(bands["url"])
     assert sorted(i.low for i in listed.context["page_obj"]) == [7, 8]
     chips = {chip["label"]: chip["value"] for chip in listed.context["active_filters"]}
@@ -275,6 +275,56 @@ def test_a_none_cell_lists_its_own_component_not_one_with_a_similar_name(
     assert chips["Component"] == "Calcium" and chips["Species"] == "Cat"
 
 
+def test_apply_keeps_the_component_a_cell_chose_and_its_chip_removes_only_it(
+    client, keeper, profile, add
+):
+    in_use = add("BUN")
+    ended = add("BUN", sex="male", valid_from=days(-300), valid_to=days(-10))
+    add("CREA")
+    client.force_login(keeper)
+    url = reverse("catalog:interval-list")
+    urea = profile.components.get(code="BUN")
+    response = client.get(url, {"component": urea.pk, "status": "in_use"})
+    html = response.content.decode()
+    start = html.index('<form class="vr-grid-toolbar"')
+    form = html[start : html.index("</form>", start)]
+    assert re.search(rf'<input type="hidden" name="component" value="{urea.pk}"', form)
+    # Apply sends the toolbar form: the status changed, the component carried.
+    applied = client.get(url, {"q": "", "status": "ended", "component": urea.pk})
+    assert list(applied.context["page_obj"]) == [ended]
+    chips = {chip["name"]: chip["remove_url"] for chip in applied.context["active_filters"]}
+    assert "component=" not in chips["component"] and "status=ended" in chips["component"]
+    assert f"component={urea.pk}" in chips["status"]
+    # Without a component chosen the form carries none.
+    html = client.get(url, {"status": "in_use"}).content.decode()
+    assert 'name="component"' not in html[html.index('<form class="vr-grid-toolbar"') :]
+    assert in_use in list(client.get(url, {"component": urea.pk}).context["page_obj"])
+
+
+def test_the_component_chip_marks_a_retired_one_and_a_stale_link_says_what_is_wrong(
+    client, keeper, profile, add
+):
+    add("BUN")
+    retire(profile)
+    old = profile.components.get(code="OLD")
+    client.force_login(keeper)
+    url = reverse("catalog:interval-list")
+    listed = client.get(url, {"component": old.pk})
+    chips = {chip["name"]: chip["value"] for chip in listed.context["active_filters"]}
+    assert chips == {"component": "Old line (retired)"}
+    text = profile.components.get(code="NOTE")  # reports no number
+    for stale in ("999999999", "abc", str(text.pk)):
+        response = client.get(url, {"component": stale, "status": "in_use"})
+        html = response.content.decode()
+        assert response.context["filter_form"].errors, stale
+        error = html[html.index('data-kind="error"') :]
+        error = error[: error.index("</div>")]
+        assert "The component this link names is not a numeric component" in error, stale
+        assert "Correct the highlighted filter" not in error, stale  # nothing is highlighted
+        start = html.index('<form class="vr-grid-toolbar"')
+        assert 'name="component"' not in html[start : html.index("</form>", start)], stale
+
+
 def test_a_narrower_single_interval_says_who_it_is_for_and_an_end_says_when(
     client, keeper, profile, add
 ):
@@ -285,8 +335,8 @@ def test_a_narrower_single_interval_says_who_it_is_for_and_an_end_says_when(
     response = page(client, profile)
     found = cells(response)
     narrow = found["CREA", "DOG"]
-    assert (narrow["only"], narrow["state"], narrow["tone"]) == (
-        "Spayed female",
+    assert (narrow["note"], narrow["state"], narrow["tone"]) == (
+        "Spayed female only",
         "Not every animal",
         "warning",
     )
@@ -305,28 +355,36 @@ def test_bands_none_of_which_is_for_every_animal_say_what_they_share_in_amber(
     add("BUN", age_from=1, age_from_unit="years", low="8", high="28")
     add("CA", sex="male", valid_to=days(20))
     add("CA", sex="female", low="1.1")
+    add("OLD", breed=beagle, valid_to=days(25))
     client.force_login(keeper)
     response = page(client, profile)
     found = cells(response)
     beagles = found["CREA", "DOG"]
-    assert (beagles["text"], beagles["only"], beagles["state"], beagles["tone"]) == (
+    assert (beagles["text"], beagles["note"], beagles["state"], beagles["tone"]) == (
         "2 intervals, by age",
-        "Beagle",
+        "Beagle only",
         "Not every animal",
         "warning",
     )
     ages = found["BUN", "DOG"]
-    assert (ages["text"], ages["only"], ages["state"], ages["tone"]) == (
+    assert (ages["text"], ages["note"], ages["state"], ages["tone"]) == (
         "2 intervals, by age",
         "",
         "Not every animal",
         "warning",
     )
-    sexes = found["CA", "DOG"]  # an end soon is said first
-    assert (sexes["text"], sexes["state"], sexes["tone"]) == (
+    # An end soon takes the state; the note still says not every animal has an interval.
+    sexes = found["CA", "DOG"]
+    assert (sexes["text"], sexes["note"], sexes["state"], sexes["tone"]) == (
         "2 intervals, by sex",
+        "Not every animal",
         f"Ends on {days(20):%Y-%m-%d}",
         "warning",
+    )
+    beagle_ending = found["OLD", "DOG"]  # what they are for says it already
+    assert (beagle_ending["note"], beagle_ending["state"]) == (
+        "Beagle only",
+        f"Ends on {days(25):%Y-%m-%d}",
     )
     html = panel_html(response)
     assert "Beagle only" in html
@@ -356,11 +414,11 @@ def test_the_panel_reads_the_laboratorys_day_not_the_utc_one(
     tomorrow = days(1)
     add("CREA", valid_from=tomorrow)  # starts tomorrow
     add("BUN", valid_to=tomorrow)  # ends tomorrow
-    client.force_login(keeper)
     # 02:00 UTC tomorrow is still today in New York.
     stamp = datetime.datetime.combine(tomorrow, datetime.time(2), tzinfo=datetime.UTC)
     settings.TIME_ZONE = zone
     monkeypatch.setattr(timezone, "now", lambda: stamp)
+    client.force_login(keeper)  # after the clock is set, so the session outlives the page
     with timezone.override("Asia/Tokyo"):  # already tomorrow there: the thread's zone is not read
         found = cells(page(client, profile))
     if still_today:

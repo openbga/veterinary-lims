@@ -64,7 +64,7 @@
         },
         {
           "label": "Component",
-          "description": "Set by a link, not chosen here: each cell of the Reference intervals by species panel on a test's page opens this list with its component and species. Keeps that one component's intervals, so Calcium does not also keep Ionized calcium as a search for its name would. It shows as a Component chip under the toolbar; remove the chip, or select Apply or Clear all, to list every component again."
+          "description": "Set by a link, not chosen here: each cell of the Reference intervals by species panel on a test's page opens this list with its component and species. Keeps that one component's intervals, so Calcium does not also keep Ionized calcium as a search for its name would. It shows as a Component chip under the toolbar (on a phone, in the filter summary), marked (retired) for a retired component, and stays when you change other filters and select Apply. Remove its chip, or select Clear all (on a phone, in Filter and sort), to list every component again. A link naming a component that is not a numeric component of the catalog says so in place of the list; select Clear filters."
         },
         {
           "label": "New interval",

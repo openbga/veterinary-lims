@@ -381,6 +381,16 @@ def test_a_tests_page_shows_which_species_have_intervals(page: Page, demo, view:
     expect(listed).to_have_count(3)
     for text in listed.all_inner_texts():
         assert "Hematocrit" in text and "Dog" in text, text
+    # Changing the status and applying keeps the component the cell chose.
+    scope = open_filter_sheet(page) if view.phone else page
+    pick(field(scope, "Status"), label="Any status")
+    scope.get_by_role("button", name="Apply").click()
+    expect(page).to_have_url(re.compile(r"[?&]component=\d+"))
+    expect(page).not_to_have_url(re.compile(r"status=in_use"))
+    if not view.phone:
+        expect(page.get_by_role("link", name="Remove filter Component: Hematocrit")).to_be_visible()
+    for text in listed.all_inner_texts():
+        assert "Hematocrit" in text and "Dog" in text, text
 
     # A cat's potassium interval ends next month: the cell says when, in words.
     page.goto(f"/tests/{Test.objects.get(code='CHEM').pk}/")
