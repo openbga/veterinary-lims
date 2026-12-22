@@ -191,3 +191,5 @@ def test_allauths_notifications_go_by_their_account(make_user, settings):
     sent = mail.outbox[-1]
     assert sent.to == [person.email]
     assert sent.extra_headers["Content-Language"] == "fr"
+    with translation.override("fr"):
+        assert translation.gettext("Password Changed") in sent.subject
