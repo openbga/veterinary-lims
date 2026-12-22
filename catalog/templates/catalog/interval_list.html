@@ -3,7 +3,8 @@
 {% comment %}
 The laboratory's reference intervals. Context (core.lists.list_response): page_obj
 (ReferenceInterval, each with its component and test, species, breed and unit), filter_form
-(catalog.interval_forms.IntervalFilter: test, species, status), q, sort, per_page, active_filters
+(catalog.interval_forms.IntervalFilter: test, species, status; component, set by links only and
+carried by Apply as a hidden field), q, sort, per_page, active_filters
 and the toolbar context (inline, more, more_open, active, placeholder); can_keep_catalog
 (catalog.permissions). Limits are shown exactly as typed, with the unit; an interval invented for
 the demonstration says "Demonstration values" beside its limits.
@@ -12,8 +13,8 @@ the demonstration says "Demonstration values" beside its limits.
 {% block content %}
 {% if can_keep_catalog %}{% url 'catalog:interval-create' as create_url %}{% endif %}
 {% panel title="Reference intervals" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter reference intervals" grid="catalog.intervals" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="intervals" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No intervals are hidden by an invalid filter." no_results_title="No intervals match these filters" empty_title="No reference intervals yet" empty_body="Add the laboratory's reference intervals for its numeric components, by species and, where they differ, by sex, age or breed. The product ships none." action_url=create_url action_label="New interval" %}
+  {% grid_toolbar label="Filter reference intervals" grid="catalog.intervals" invalid=filter_form.errors chips=active_filters sort=sort hidden=filter_form.hidden_fields %}
+  {% list_results items=page_obj noun="intervals" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=filter_form.errors.component.0|default:"Correct the highlighted filter above. No intervals are hidden by an invalid filter." no_results_title="No intervals match these filters" empty_title="No reference intervals yet" empty_body="Add the laboratory's reference intervals for its numeric components, by species and, where they differ, by sex, age or breed. The product ships none." action_url=create_url action_label="New interval" %}
   <div class="vr-table-wrap">
     <table class="table table-hover vr-table" data-vr-grid="catalog.intervals" data-vr-grid-version="1" aria-labelledby="reference-intervals-heading">
       <thead>

@@ -20,9 +20,10 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 
-from . import calculations, choice_lists, lab_tests, titres
+from . import calculations, choice_lists, intervals, lab_tests, titres
 from .contention import answer_contention
 from .forms import StatusFilter
+from .interval_views import DEMO_NOTICE
 from .lab_test_forms import (
     ChoiceListEditForm,
     ChoiceListForm,
@@ -293,6 +294,82 @@ def _render_kept(request, template, context):
 
 # Tests
 
+# A test offered for more species than this shows a column only for those with an interval in use
+# (docs/ui-standards.md section 5, rule 2); the rest are named on one line under the table.
+COVERAGE_COLUMNS = 6
+# A cell whose intervals each narrow the species (a sex, an age range or a breed): an animal outside
+# them, or whose sex, age or breed is unknown, has no interval.
+NOT_EVERY_ANIMAL = "Not every animal"
+
+
+def _cover_words(cover):
+    """A coverage cell's words: the link's text, a note when no interval applies to every animal
+    of the species (what they are all for, "Spayed female only", "Beagle only"; else, when the
+    state is taken by an end, "Not every animal"), and the state with its tone: Set (success) only
+    when an interval applies to every animal; amber for None, for Not every animal and for an end
+    within catalog.intervals.ENDS_SOON_DAYS, never red."""
+    if cover is None:
+        return {"text": "", "note": "", "state": "None", "tone": "warning"}
+    if cover.interval is not None:
+        text = intervals.limits_label(cover.interval)
+    else:
+        text = f"{len(cover.intervals)} intervals, {cover.split}".rstrip(", ")
+    every = cover.for_every_animal
+    shared = "" if every else " · ".join(cover.shared)
+    note = f"{shared} only" if shared else ""
+    if cover.ends_on is not None:
+        if not every and not note:
+            note = NOT_EVERY_ANIMAL
+        state = f"Ends on {cover.ends_on:%Y-%m-%d}"
+        return {"text": text, "note": note, "state": state, "tone": "warning"}
+    if not every:
+        return {"text": text, "note": note, "state": NOT_EVERY_ANIMAL, "tone": "warning"}
+    return {"text": text, "note": note, "state": "Set", "tone": "success"}
+
+
+def _interval_coverage(test, components, offered, day):
+    """The Reference intervals by species panel: a row for each active numeric component in print
+    order, a column for each species (those offered, or, past COVERAGE_COLUMNS or for a test
+    offered for every species, those with an interval in use), and each cell's intervals in use on
+    `day` with where it leads. The intervals are read in one query (catalog.intervals.coverage)."""
+    lines = [c for c in components if c.is_active and c.kind == ResultKind.NUMERIC]
+    covers = intervals.coverage(test, day)
+    covered = {}
+    for cover in covers.values():
+        covered.setdefault(cover.intervals[0].species_id, cover.intervals[0].species)
+    if offered and len(offered) <= COVERAGE_COLUMNS:
+        columns, others = list(offered), []
+    elif offered:
+        columns = [item for item in offered if item.pk in covered]
+        others = [item for item in offered if item.pk not in covered]
+    else:
+        columns = sorted(covered.values(), key=lambda item: (item.common_name, item.pk))
+        others = []
+    rows = []
+    for component in lines:
+        cells = []
+        for item in columns:
+            cover = covers.get((component.pk, item.pk))
+            query = {"test": test.pk, "species": item.pk, "component": component.pk}
+            if cover is not None and cover.interval is not None:
+                url = reverse("catalog:interval-detail", args=[cover.interval.pk])
+            else:
+                url = reverse(
+                    "catalog:interval-list",
+                    query=query | ({"status": "in_use"} if cover is not None else {}),
+                )
+            cells.append({"species": item, "cover": cover, "url": url, **_cover_words(cover)})
+        rows.append({"component": component, "cells": cells})
+    shown = [cell["cover"] for row in rows for cell in row["cells"] if cell["cover"]]
+    return {
+        "rows": rows,
+        "columns": columns,
+        "others": others,
+        "every_species": not offered,
+        "any": bool(shown),
+        "demo": any(cover.is_demo for cover in shown),
+    }
+
 
 def _refine_tests(queryset, cleaned):
     if cleaned.get("species"):
@@ -347,14 +424,17 @@ def test_detail(request, pk):
             component.titre_label = titres.describe(component.titre)
             component.calculation_label = calculations.describe(component.calculation, codes)
         revisions = list(test.revisions.select_related("created_by").order_by("-number"))
+        species = list(test.species.order_by("common_name", "pk"))
         context = {
             "page_title": test.name,
             "list_url": reverse("catalog:test-list", query=return_list_params(request, TestFilter)),
             "test": test,
             "official": requirements(test.official_form),
-            "species": list(test.species.order_by("common_name")),
+            "species": species,
             "specimen_types": list(test.specimen_types.order_by("name")),
             "components": components,
+            "coverage": _interval_coverage(test, components, species, intervals.today()),
+            "demo_notice": DEMO_NOTICE,
             "active_components": sum(1 for component in components if component.is_active),
             "revisions": revisions,
             "can_keep_catalog": bool(roles["user_roles"].intersection(KEEPER_ROLES)),

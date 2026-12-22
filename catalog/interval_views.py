@@ -111,7 +111,7 @@ def interval_list(request):
             "breed__name",
             "source",
         ),
-        filter_fields={"species": "species"},
+        filter_fields={"species": "species", "component": "component"},
         template="catalog/interval_list.html",
         title="Reference intervals",
         placeholder="Component, test, breed or source",

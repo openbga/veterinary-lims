@@ -167,7 +167,7 @@ def send_out_list(request):
             default_sort="due" if request.GET.get("state") == "overdue" else "referred",
             template="referrals/list.html",
             title="Send-outs",
-            placeholder="Accession, specimen, test, laboratory or tracking number",
+            placeholder="Accession, submitter, animal, test, laboratory or tracking number",
             inline=("state", "laboratory"),
             extra={"today": laboratory_today(), **roles},
         )
