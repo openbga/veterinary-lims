@@ -46,7 +46,7 @@ def as_released(rows):
         found = display.subjects(content)
         kind, subject = found[0] if found else ("", None)
         row.released = {
-            "submitter": content["submitter"]["organization"],
+            "submitter": (content.get("submitter") or {}).get("organization", ""),
             "owner": content.get("owner", ""),
             "kind": kind,
             "subject": subject,
@@ -69,7 +69,7 @@ DELIVERIES = ListQuery(
         # The submitting organization, and any subject of the accession, as the accession reads
         # now: an animal's name (as its record has it or as the accession corrected it) or
         # number, a group's or pool's. The row shows them as the version was released
-        # (as_released), so a name corrected since finds the row under either name.
+        # (as_released); a name changed since then may no longer find it.
         "accession__submitter__name",
         "accession__subjects__animal__name",
         "accession__subjects__amended_name",

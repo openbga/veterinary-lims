@@ -140,12 +140,13 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
    themselves, and a truncated value carries its full text in a tooltip and for screen readers. Identifier first
    and locked; status next to the identifier in queues; numbers right-aligned with the unit in
    the header; dates as `YYYY-MM-DD HH:MM` in a `<time>` element; actions last and locked.
-   One narrow exception to the two lines: a list may show who a row is about in two lines under
-   its identifier, inside the first column and never as new columns. The first line names the
+   One narrow exception to the two lines, for Send-outs and Report deliveries only (any other list
+   needs a change to this standard): the list shows who a row is about in two lines under its
+   identifier, inside the first column and never as new columns. The first line names the
    submitter, the owner when there is one and the subject (with "and N more" when there are
    several), and the second holds the subject's `{% signalment %}` tags. The table carries
-   `vr-table-subjects`, which lets those two lines wrap within the column and keeps them on their own
-   lines in the phone card. Send-outs and Report deliveries use it.
+   `vr-table-subjects`, which lets each of those two lines wrap within the column and keeps them on their own
+   lines in the phone card.
 3. Opening a record. The identifier in the first column is the link to the record page
    (`th[scope=row] > a.vr-row-link`). It is the only way a row opens: no `Open`, `View` or
    `Details` link, no whole-row click, no `Edit` button standing in for it.

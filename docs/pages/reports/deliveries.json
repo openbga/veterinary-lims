@@ -33,7 +33,7 @@
     "Each released version appears once, even if several copies are waiting. The pending dashboard count uses the same rule.",
     "An unavailable recipient can still need attention. Do not send until you check the delivery record.",
     "The application sends no physical mail or fax. Portal copies require no manual confirmation.",
-    "Each row shows the submitter and animals as the version was released. Search also matches the accession as it reads now, so a name corrected since finds the row either way."
+    "Each row shows the submitter and animals as the version was released. Search matches names as the records and the accession read now, which may differ from the names on a row released earlier."
   ],
   "sections": [
     {
@@ -41,7 +41,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Enter part of the report number or accession number, the submitting organization’s name, or the name or number of any animal, group or pool on the accession. Search matches the accession as it reads now, an animal’s name as its record has it or as the accession corrected it, while the row shows the names as the version was released, so a corrected name finds the row under the old name and the new one. Clear the search and filters to see all releases with additional recipients."
+          "description": "Enter part of the report number or accession number, the submitting organization’s name, or the name or number of any animal, group or pool on the accession. Search matches the accession as it reads now, an animal’s name as its record has it or as the accession corrected it. The row shows the names as the version was released, so a name changed since may not find it. Clear the search and filters to see all releases with additional recipients."
         },
         {
           "label": "Show",

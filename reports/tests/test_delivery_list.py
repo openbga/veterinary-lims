@@ -88,13 +88,14 @@ def test_a_released_name_stays_while_search_finds_the_corrected_one(
     client, cs, sup, accession, subject, reviewed_order, releaser, copies
 ):
     """An amendment writes the corrected name to the accession when it is opened; the released
-    version's row keeps the name its PDF carries, and search finds it by either name."""
+    version's row keeps the name its PDF carries, and search finds it by the animal's own name and
+    by the corrected one."""
     version = publish(releaser, accession)
-    amend(sup, accession, animals={subject.pk: {"amended_name": "Rexford"}})
+    amend(sup, accession, animals={subject.pk: {"amended_name": "Bruno"}})
     client.force_login(cs)
     cell = first_cell(listed(client))
-    assert "Rex <span" in cell and "Rexford" not in cell
-    assert found(client, "rexford") == found(client, "Rex") == [version.pk]
+    assert "Rex <span" in cell and "Bruno" not in cell
+    assert found(client, "bruno") == found(client, "Rex") == [version.pk]
 
 
 def test_search_finds_a_version_by_the_submitter_or_any_of_its_animals(
