@@ -32,8 +32,8 @@
     {
       "title": "Check a correction",
       "steps": [
-        "Read [[Amendment to report]] for the earlier report number, the reason and the items changed.",
-        "Open the earlier version under [[Versions of this report]] to compare the two copies."
+        "Read [[Amendment to report]] for the earlier report number and the reason.",
+        "Under [[What changed]], read each item's [[Was]] and [[Now]] values. Items marked Changes the interval basis can change the flags."
       ]
     },
     {
@@ -107,7 +107,11 @@
       "items": [
         {
           "label": "Amendment to report",
-          "description": "The version being corrected, the reason and the affected items, also shown in the PDF. The items include every printed detail and result line that differs from the corrected version."
+          "description": "The version being corrected and the reason, also shown in the PDF. What changed follows the reason."
+        },
+        {
+          "label": "What changed",
+          "description": "One row per item the amendment names: every printed detail and result line that was corrected or reads otherwise than in the corrected version, not only the fields named when the amendment was opened. Where names the accession, the animal (number and name) or the specimen (with the test for a result). Field names the detail or the result line. Was is what the corrected version printed and Now is what this version prints, both read from the two released copies; a result also shows its reference interval, flag and note. Not given means the copy printed the item empty, and Not printed that the copy has no such item. A corrected date of birth or age estimate shows the age at collection, as both copies print it. Reads the same in print marks an item whose correction does not show in the printed text, such as a date of birth that still gives the same age, a picture replaced under the same caption or a result corrected to the same printed value. Not available means the version names the change but the two copies no longer let the page pair its values: compare the versions themselves. Kind marks each item Detail or Result, and a change to the species, sex, age (date of birth or estimated age) or the collection date as Changes the interval basis, since reference intervals and flags follow them. Breed is not marked. On a phone each item is a card. The PDF and JSON name the items without their values."
         },
         {
           "label": "What the report holds",
@@ -280,6 +284,8 @@
     "reports/templates/reports/_earlier_table.html",
     "reports/templates/reports/_earlier_value.html",
     "results/display.py",
-    "templates/includes/signalment.html"
+    "templates/includes/signalment.html",
+    "reports/templates/reports/_change_value.html",
+    "reports/tests/test_amendment_values.py"
   ]
 }

@@ -1290,6 +1290,12 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
+
+  On an amended report version's page, **What changed** is a table that gives each changed detail
+  or result line with what the corrected version printed and what this version prints, and marks
+  a species, sex or age change that alters the reference interval basis.
+
 - **Changed:** Record histories list the newest entry first and say what each correction changed (2026-12-22)
 
   Every **History** panel now starts with the newest entry, or the oldest if you choose **Oldest

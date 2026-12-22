@@ -6,16 +6,37 @@ each specimen's tests (a derived specimen's with its received specimen's deviati
 test with the panel it was ordered from; a reviewed one with each line's value, unit, reference
 interval, flag and note, its comment and who reviewed it; a pending or cancelled one named) and
 the tests pending. Context: report (reports.display.shown of the copy), id_prefix
-(heading ids, unique on the page). Values, limits and numbers from the demonstration seed are
-marked.
+(heading ids, unique on the page) and, on an amended version's page, amendment_changes
+(reports.amendments.printed_changes: each change with what the corrected version printed and what
+this one prints, noting an item both print alike, a table that stacks into one card per change
+on a phone); without it, What
+changed lists the labels as the PDF prints them. Values, limits and numbers from the
+demonstration seed are marked.
 {% endcomment %}
 {% if report.amendment %}
 <section class="vr-form-section mb-3" aria-labelledby="{{ id_prefix }}-amendment-heading">
   <h2 class="h6" id="{{ id_prefix }}-amendment-heading">Amendment to report <span class="vr-id">{{ report.amendment.base }}</span></h2>
   <p>{{ report.amendment.reason|linebreaksbr }}</p>
   {% if report.amendment.changes %}
-  <h3 class="h6">What changed</h3>
+  <h3 class="h6" id="{{ id_prefix }}-changes-heading">What changed</h3>
+  {% if amendment_changes %}
+  <div class="vr-table-wrap"><table class="table vr-table mb-0" aria-labelledby="{{ id_prefix }}-changes-heading">
+    <thead><tr><th scope="col">Where</th><th scope="col">Field</th><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Kind</th></tr></thead>
+    <tbody>
+      {% for change in amendment_changes %}
+      <tr>
+        <th scope="row">{{ change.where }}{% if change.identifier %} <span class="vr-id">{{ change.identifier }}</span>{% endif %}{% if change.note %}<div class="vr-muted small">{{ change.note }}</div>{% endif %}</th>
+        <td><div>{{ change.field }}{% if change.printed %}<div class="vr-muted small">Printed as {{ change.printed }}</div>{% endif %}</div></td>
+        <td class="vr-wrap"><div>{% include "reports/_change_value.html" with value=change.was unpaired=change.unpaired only %}</div></td>
+        <td class="vr-wrap"><div>{% include "reports/_change_value.html" with value=change.now unpaired=change.unpaired only %}{% if change.same %}<div class="vr-muted small">Reads the same in print</div>{% endif %}</div></td>
+        <td><div>{% if change.line == "Result" %}{% status label="Result" tone="info" plain=True %}{% else %}{% status label="Detail" tone="neutral" plain=True %}{% endif %}{% if change.basis %}<div>{% status label="Changes the interval basis" tone="warning" plain=True %}</div>{% endif %}</div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  {% else %}
   <ul class="mb-0">{% for change in report.amendment.changes %}<li>{{ change }}</li>{% endfor %}</ul>
+  {% endif %}
   {% endif %}
 </section>
 {% endif %}
