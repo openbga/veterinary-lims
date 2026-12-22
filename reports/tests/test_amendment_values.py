@@ -145,6 +145,7 @@ def test_each_label_is_paired_with_both_printed_values_in_its_order():
     assert rows[2]["printed"] == "age at collection" and rows[1]["printed"] == ""
     assert rows[1]["note"] == "Pepper"
     assert values[3] == ({"text": "Beagle", "more": []}, {"text": "Beagle", "more": []})
+    assert [row["same"] for row in rows] == [False, False, False, True, False, False, False, False]
     assert values[4] == ({"text": "Serum", "more": []}, {"text": "Plasma", "more": []})
     assert values[5] == (
         {"text": "31.5 g/L", "more": []},
@@ -161,27 +162,69 @@ def test_each_label_is_paired_with_both_printed_values_in_its_order():
     )
 
 
-def test_species_sex_and_age_carry_the_interval_basis_and_nothing_else_does():
+def test_species_sex_age_and_collection_date_carry_the_interval_basis_and_nothing_else_does():
+    labels = {
+        "Animal AN-100001 — species": True,
+        "Animal AN-100001 — sex": True,
+        "Animal AN-100001 — Age at collection": True,
+        "Animal AN-100001 — Date of birth": True,
+        "Animal AN-100001 — Estimated age": True,
+        "Accession — Collection date": True,
+        f"Specimen {SPECIMEN} — Collection date": True,
+        "Animal AN-100001 — animal name": False,
+        "Animal AN-100001 — breed": False,
+        "Animal AN-100001 — Breed as written": False,
+        "Accession — Received": False,
+        "Accession — Client's reference": False,
+        f"Specimen {SPECIMEN} — specimen type": False,
+        f"{SPECIMEN} — BIOPANEL / ALB": False,
+    }
+    rows = amendments.printed_changes(copy(), amended(list(labels)))
+    assert [row["basis"] for row in rows] == list(labels.values())
+    assert not any(row.get("unpaired") for row in rows)
+
+
+def test_a_correction_that_reads_the_same_in_print_is_kept_and_noted():
+    """A date of birth corrected within the same printed age, a picture replaced under the same
+    caption and a result corrected to the same printed text."""
     labels = [
-        "Animal AN-100001 — species",
-        "Animal AN-100001 — sex",
-        "Animal AN-100001 — Age at collection",
-        "Animal AN-100001 — Estimated age",
-        "Animal AN-100001 — animal name",
-        "Animal AN-100001 — breed",
-        "Accession — Collection date",
+        "Animal AN-100001 — Date of birth",
+        f"{SPECIMEN} — BIOPANEL / Images",
+        f"{SPECIMEN} — BIOPANEL / ALB",
+        "Accession — Client's reference",
     ]
-    rows = amendments.printed_changes(copy(), amended(labels))
-    assert [row["basis"] for row in rows] == [True, True, True, True, False, False, False]
+    rows = amendments.printed_changes(
+        copy(), amended(labels, accession__client_reference="CORR-12")
+    )
+    assert [row["same"] for row in rows] == [True, True, True, False]
+    assert rows[0]["was"] == rows[0]["now"] == {"text": "4 years", "more": []}
+
+
+def test_the_premises_print_with_their_location_identifier_and_none_is_not_printed():
+    premises = {
+        "site_name": "North pasture",
+        "premises_number": "00EX123",
+        "location_identifier": "LOC-1",
+        "demonstration": True,
+    }
+    label = ["Accession — collection premises"]
+    (added,) = amendments.printed_changes(copy(), amended(label, premises=premises))
+    assert added["was"] is None
+    assert added["now"] == {"text": "North pasture · 00EX123 · LOC-1", "more": []}
+    moved = amendments.printed_changes(
+        copy(premises=premises),
+        amended(label, premises={**premises, "location_identifier": "LOC-2"}),
+    )
+    assert moved[0]["now"]["text"] == "North pasture · 00EX123 · LOC-2" and not moved[0]["same"]
 
 
 def test_a_label_the_copies_cannot_pair_is_kept_with_nothing_compared():
     rows = amendments.printed_changes(
         copy(), amended(["Accession — Something retired", "26-000042-9 — OLD / X"])
     )
-    assert [(row["where"], row["field"], row["line"]) for row in rows] == [
-        ("Accession", "Something retired", "Detail"),
-        ("26-000042-9", "OLD / X", "Result"),
+    assert [(row["where"], row["identifier"], row["field"], row["line"]) for row in rows] == [
+        ("Accession", "", "Something retired", "Detail"),
+        ("Specimen", "26-000042-9", "OLD / X", "Result"),
     ]
     assert all(row["unpaired"] and row["was"] is row["now"] is None for row in rows)
     assert amendments.printed_changes(copy(), copy()) == []
@@ -194,6 +237,7 @@ def test_an_item_one_copy_does_not_print_reads_as_not_printed():
     )
     (row,) = amendments.printed_changes(copy(), now)
     assert row["was"] is None and row["now"] == {"text": "5.7 mmol/L", "more": ["High"]}
+    assert not row["same"]
 
 
 # --- The pages -----------------------------------------------------------------------------------
@@ -298,12 +342,67 @@ def test_the_release_preview_keeps_the_list_of_labels(
     assert f"{reviewed_order.specimen.display_code} — BIOPANEL / ALB" in changes
 
 
-def test_the_earlier_copy_comes_only_from_the_same_accession(corrected, accession):
+def page_rows(client, reader, version):
+    client.force_login(reader)
+    response = client.get(reverse("reports:version", args=[version.pk]))
+    assert response.status_code == 200
+    return cells(what_changed(response.content.decode()))
+
+
+def test_a_version_amended_twice_compares_with_the_version_it_corrects(
+    client, corrected, accession, sup, releaser, tech
+):
+    """R3 corrects R2, so its values were R2's, not R1's."""
+    _original, second = corrected
+    amend(sup, accession, details={"client_reference": "CORR-13"})
+    third = release(releaser, accession).version
+    assert json.loads(third.content)["amendment"]["base"] == second.code
+    assert amendments.amended_copy(third) == json.loads(second.content)
+    rows = {row[1]: row for row in page_rows(client, tech, third)}
+    assert rows["Client's reference"][2:4] == ["CORR-12", "CORR-13"]
+    assert "Sex" not in rows
+
+
+def test_an_earlier_version_of_another_accession_is_never_returned(
+    corrected, receive, add, tech, panel, value, releaser, rex, sup
+):
+    from reports.models import ReportVersion
+    from reports.tests.test_portal import released
+
     original, version = corrected
+    other, other_first = released(receive, add, tech, panel, value, releaser, rex)
+    amend(sup, other, details={"client_reference": "OTHER-2"})
+    other_amended = release(releaser, other).version
+    assert other_amended.number == version.number == 2
     assert amendments.amended_copy(version) == json.loads(original.content)
+    assert amendments.amended_copy(other_amended) == json.loads(other_first.content)
     assert amendments.amended_copy(original) is None
-    version.accession_id = version.accession_id + 1000
-    assert amendments.amended_copy(version) is None
+    # Pointed at the other accession's amendment, or at the other accession, it reads nothing.
+    forged = ReportVersion.objects.defer("pdf").get(pk=version.pk)
+    forged.amendment_id = other_amended.amendment_id
+    assert amendments.amended_copy(forged) is None
+    forged = ReportVersion.objects.defer("pdf").get(pk=version.pk)
+    forged.accession_id = other.pk
+    assert amendments.amended_copy(forged) is None
+
+
+def test_a_result_corrected_to_the_same_printed_text_is_noted_on_the_page(
+    client, accession, order, tech, sup, releaser, value
+):
+    from reports.tests.conftest import finish
+    from results.tests.conftest import FULL_PANEL
+
+    finish(order, tech, releaser, dict(FULL_PANEL, HW=value("NEG").pk, NOTE="Not done: Missing"))
+    release(releaser, accession)
+    amend(sup, accession, line(order, "NOTE"))
+    enter(tech, order, {"NOTE": ("not done", "Missing")}, reason=REASON)
+    complete(tech, order)
+    review(releaser, order)
+    amended = release(releaser, accession).version
+    (row,) = page_rows(client, tech, amended)
+    assert row[1].endswith("(NOTE)") and row[4] == "Result"
+    assert row[2] == "Not done: Missing"
+    assert row[3] == "Not done: Missing Reads the same in print"
 
 
 def test_readers_without_a_staff_role_are_refused(client, corrected, make_user, clinic):

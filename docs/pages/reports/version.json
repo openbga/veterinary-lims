@@ -48,7 +48,7 @@
     "A version never changes. Everything on this page comes from the copy kept at release, so a later change to the animal or accession does not show here.",
     "Each download is an access record: who and when.",
     "The SHA-256 under Release record is the checksum of the PDF as released: a copy with another checksum is not this version.",
-    "An amended report can still be preliminary if other work is pending. What changed shows each item as the corrected version printed it and as this one prints it.",
+    "An amended report can still be preliminary if other work is pending. Each version keeps its own report number, date and PDF.",
     "Releasing a report locks all pool membership lists on the accession. The released copy keeps its member references."
   ],
   "sections": [
@@ -111,7 +111,7 @@
         },
         {
           "label": "What changed",
-          "description": "One row per item that differs from the corrected version: every printed detail and result line, not only the fields named when the amendment was opened. Where names the accession, the animal (number and name) or the specimen (with the test for a result). Field names the detail or the result line. Was is what the corrected version printed and Now is what this version prints, both read from the two released copies; a result also shows its reference interval, flag and note. Not given means the copy printed the item empty, and Not printed that the copy has no such item. A corrected date of birth or age estimate shows the age at collection, as both copies print it. Kind marks each item Detail or Result, and a species, sex or age as Changes the interval basis, since reference intervals and flags follow them. On a phone each item is a card. The PDF and JSON name the items without their values."
+          "description": "One row per item the amendment names: every printed detail and result line that was corrected or reads otherwise than in the corrected version, not only the fields named when the amendment was opened. Where names the accession, the animal (number and name) or the specimen (with the test for a result). Field names the detail or the result line. Was is what the corrected version printed and Now is what this version prints, both read from the two released copies; a result also shows its reference interval, flag and note. Not given means the copy printed the item empty, and Not printed that the copy has no such item. A corrected date of birth or age estimate shows the age at collection, as both copies print it. Reads the same in print marks an item whose correction does not show in the printed text, such as a date of birth that still gives the same age, a picture replaced under the same caption or a result corrected to the same printed value. Not available means the version names the change but the two copies no longer let the page pair its values: compare the versions themselves. Kind marks each item Detail or Result, and a change to the species, sex, age (date of birth or estimated age) or the collection date as Changes the interval basis, since reference intervals and flags follow them. Breed is not marked. On a phone each item is a card. The PDF and JSON name the items without their values."
         },
         {
           "label": "What the report holds",

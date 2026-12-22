@@ -8,7 +8,8 @@ interval, flag and note, its comment and who reviewed it; a pending or cancelled
 the tests pending. Context: report (reports.display.shown of the copy), id_prefix
 (heading ids, unique on the page) and, on an amended version's page, amendment_changes
 (reports.amendments.printed_changes: each change with what the corrected version printed and what
-this one prints, a table that stacks into one card per change on a phone); without it, What
+this one prints, noting an item both print alike, a table that stacks into one card per change
+on a phone); without it, What
 changed lists the labels as the PDF prints them. Values, limits and numbers from the
 demonstration seed are marked.
 {% endcomment %}
@@ -27,7 +28,7 @@ demonstration seed are marked.
         <th scope="row">{{ change.where }}{% if change.identifier %} <span class="vr-id">{{ change.identifier }}</span>{% endif %}{% if change.note %}<div class="vr-muted small">{{ change.note }}</div>{% endif %}</th>
         <td><div>{{ change.field }}{% if change.printed %}<div class="vr-muted small">Printed as {{ change.printed }}</div>{% endif %}</div></td>
         <td class="vr-wrap"><div>{% include "reports/_change_value.html" with value=change.was unpaired=change.unpaired only %}</div></td>
-        <td class="vr-wrap"><div>{% include "reports/_change_value.html" with value=change.now unpaired=change.unpaired only %}</div></td>
+        <td class="vr-wrap"><div>{% include "reports/_change_value.html" with value=change.now unpaired=change.unpaired only %}{% if change.same %}<div class="vr-muted small">Reads the same in print</div>{% endif %}</div></td>
         <td><div>{% if change.line == "Result" %}{% status label="Result" tone="info" plain=True %}{% else %}{% status label="Detail" tone="neutral" plain=True %}{% endif %}{% if change.basis %}<div>{% status label="Changes the interval basis" tone="warning" plain=True %}</div>{% endif %}</div></td>
       </tr>
       {% endfor %}
