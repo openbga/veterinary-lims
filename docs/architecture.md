@@ -464,9 +464,9 @@ page, in English, and the admin console stays in English. The provider's name is
 own; only the words used without one are translated. The pages where an assistant is approved, listed
 and ended are translated, while a look-up's title and a class of fields keep English in their
 declarations (`assistants.lookups`, `assistants.models.Disclosure`), marked with `gettext_noop`:
-the assistant is told them, the settings show them, and an approval is bound to them
-(`assistants.consent._snapshot`), so a language changed while the page is open leaves the approval
-as it was. Only the approval page words them. The shared list parts (toolbar,
+the assistant is told the titles, the settings show both, and an approval is bound to the titles and
+the classes' keys (`assistants.consent._snapshot`), so a language changed while the page is open
+leaves the approval as it was. Only the approval page words them. The shared list parts (toolbar,
 chips, states, footer, pager and the Columns dialog) are the frame's, so they follow the language on
 every list, and so is a record page's foot ("Viewed … by …", `includes/record_foot.html`); a list's noun is translated where `LIST_NOUNS` in `core/templatetags/ui.py` has it and is
 otherwise the page's own word, marked English.

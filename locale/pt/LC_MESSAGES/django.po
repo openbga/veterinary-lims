@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:18-0500\n"
+"POT-Creation-Date: 2026-12-23 08:39-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -520,6 +520,9 @@ msgstr "Guardado com a conexão terminada."
 msgid "End access"
 msgstr "Terminar o acesso"
 
+msgid "Choose a valid sort order and page size."
+msgstr "Escolha uma ordenação e um tamanho de página válidos."
+
 msgid "All assistant connections"
 msgstr "Todas as conexões do assistente"
 
@@ -561,7 +564,7 @@ msgid "Open an animal"
 msgstr "Abrir um animal"
 
 msgid "Read a section's worklist"
-msgstr "Ler a lista de trabalho de uma secção"
+msgstr "Ler a lista de trabalho de um setor"
 
 msgid "Read an order's results"
 msgstr "Ler os resultados de um pedido de teste"
@@ -736,23 +739,23 @@ msgid "The assistant acts as you and as nobody else."
 msgstr "O assistente atua em seu nome e em nome de mais ninguém."
 
 msgid "It can read your name, your organization, the laboratory's name and the look-ups this connection may use."
-msgstr "Pode ler o seu nome, a sua organização, o nome do laboratório e as consultas que esta conexão pode usar."
+msgstr "Pode ler o seu nome, a sua organização, o nome do laboratório e as pesquisas que esta conexão pode usar."
 
 msgid "It can read your name, your roles, the laboratory's name and the look-ups this connection may use."
-msgstr "Pode ler o seu nome, as suas funções, o nome do laboratório e as consultas que esta conexão pode usar."
+msgstr "Pode ler o seu nome, as suas funções, o nome do laboratório e as pesquisas que esta conexão pode usar."
 
 msgid "It can also read what these look-ups return of the records you can open yourself."
-msgstr "Também pode ler o que estas consultas devolvem dos registos que o próprio titular da conta pode abrir."
+msgstr "Também pode ler o que estas pesquisas devolvem dos registos que o próprio titular da conta pode abrir."
 
 msgid "It cannot make changes."
 msgstr "Não pode fazer alterações."
 
 #, python-format
 msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and also: %(classes)s."
-msgstr "As consultas devolvem dados dos registos, como números, estados, espécies, testes, resultados e datas, e também: %(classes)s."
+msgstr "As pesquisas devolvem dados dos registos, como números, estados, espécies, testes, resultados e datas, e também: %(classes)s."
 
 msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and nothing else."
-msgstr "As consultas devolvem dados dos registos, como números, estados, espécies, testes, resultados e datas, e nada mais."
+msgstr "As pesquisas devolvem dados dos registos, como números, estados, espécies, testes, resultados e datas, e nada mais."
 
 msgid "You can end this connection at any time from <strong>Assistant connections</strong> in your account menu."
 msgstr "Pode terminar esta conexão a qualquer momento em <strong>Conexões do assistente</strong> no menu da sua conta."
@@ -764,8 +767,8 @@ msgid "Decline"
 msgstr "Recusar"
 
 #, python-format
-msgid "If you are still here, continue to <strong class=\"text-break\">%(host)s</strong> to send your decision."
-msgstr "Se ainda vê esta página, continue para <strong class=\"text-break\">%(host)s</strong> para enviar a sua decisão."
+msgid "If you are still here, continue to <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> to send your decision."
+msgstr "Se ainda vê esta página, continue para <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> para enviar a sua decisão."
 
 msgid "Continue"
 msgstr "Continuar"

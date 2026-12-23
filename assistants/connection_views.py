@@ -46,7 +46,7 @@ def _list(request, *, admin):
     try:
         grid = GridRequest.parse(request.GET, columns, "-approved")
     except ValueError:
-        return HttpResponseBadRequest("Choose a valid sort order and page size.")
+        return HttpResponseBadRequest(gettext("Choose a valid sort order and page size."))
     form = SearchFilter(request.GET)
     with one_reading():
         rows = _allowed(reading_account(request), admin)

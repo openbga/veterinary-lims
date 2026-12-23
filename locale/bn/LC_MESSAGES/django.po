@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:18-0500\n"
+"POT-Creation-Date: 2026-12-23 08:39-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -520,6 +520,9 @@ msgstr "শেষ হওয়া সংযোগের সঙ্গে রা�
 msgid "End access"
 msgstr "অ্যাক্সেস শেষ করুন"
 
+msgid "Choose a valid sort order and page size."
+msgstr "একটি বৈধ ক্রম ও পেজের আকার বেছে নিন।"
+
 msgid "All assistant connections"
 msgstr "সব অ্যাসিস্ট্যান্ট সংযোগ"
 
@@ -764,8 +767,8 @@ msgid "Decline"
 msgstr "প্রত্যাখ্যান করুন"
 
 #, python-format
-msgid "If you are still here, continue to <strong class=\"text-break\">%(host)s</strong> to send your decision."
-msgstr "আপনি এখনও এই পেজে থাকলে, আপনার সিদ্ধান্ত পাঠাতে <strong class=\"text-break\">%(host)s</strong>-এ চালিয়ে যান।"
+msgid "If you are still here, continue to <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> to send your decision."
+msgstr "আপনি এখনও এই পেজে থাকলে, আপনার সিদ্ধান্ত পাঠাতে <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong>-এ চালিয়ে যান।"
 
 msgid "Continue"
 msgstr "চালিয়ে যান"

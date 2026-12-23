@@ -22,7 +22,7 @@ from core.models import UserPreference
 from tests.conftest import PASSWORD
 
 from .test_connection_views import path, rows  # noqa: F401 - rows is a fixture
-from .test_consent import LOCAL, answer, decide, person, start  # noqa: F401 - person is a fixture
+from .test_consent import DESTINATION, LOCAL, answer, decide, person, start  # noqa: F401 - person is a fixture
 
 pytestmark = [pytest.mark.django_db, pytest.mark.confirmation]
 
@@ -146,8 +146,8 @@ def test_the_approval_is_in_the_persons_language(client, person, code):  # noqa:
     says(
         approved.text,
         code,
-        'If you are still here, continue to <strong class="text-break">%(host)s</strong> to send '
-        "your decision.",
+        'If you are still here, continue to <strong class="text-break" dir="ltr">%(host)s</strong> '
+        "to send your decision.",
         host="127.0.0.1:52801",
     )
     row = Connection.objects.get()
@@ -370,6 +370,51 @@ def test_an_administrator_ends_a_connection_in_their_language(client, rows, code
     other.refresh_from_db()
     assert other.end_reason == "Retiring this assistant" and other.ended_by == admin.user
     assert Activity.objects.get().action == Activity.Action.ENDED
+
+
+@pytest.mark.parametrize("code", ["ar", "ur"])
+def test_the_address_to_check_reads_left_to_right(client, person, code):  # noqa: F811
+    """Laid out right to left, [::1]:52801 would read 52801:[1::]."""
+    host = "[::1]:52801"
+    Client.objects.update(
+        redirect_uris=[DESTINATION, f"http://{host}/connect"], client_id="https://reader.example/"
+    )
+    speaks(person, code)
+    page = start(client, client_id="https://reader.example/", redirect_uri=f"http://{host}/connect")
+    main = main_part(page)[1]
+    for value in (host, "https://reader.example/"):
+        assert f'<bdi dir="ltr">{value}</bdi>' in main
+    declined = client.post(
+        reverse("assistants:authorize"),
+        {"approval": page.context["form"]["approval"].value(), "decision": "deny"},
+        secure=True,
+        headers=ACCEPT,
+    )
+    assert f'dir="ltr">{host}</strong>' in main_part(declined)[1]
+
+
+def test_an_administrator_who_cannot_confirm_is_told_in_their_language(client, rows):  # noqa: F811
+    admin, other = rows
+    admin.user.groups.add(Group.objects.get_or_create(name="admin")[0])
+    admin.user.set_unusable_password()
+    admin.user.save(update_fields=["password"])
+    speaks(admin.user, "ur")
+    client.force_login(admin.user)
+    main = main_part(client.get(path("end", other)))[1]
+    says(main, "ur", confirmation.NO_METHOD)
+    assert 'type="submit"' not in main
+
+
+def test_an_address_with_an_unknown_page_size_is_refused_in_the_persons_language(
+    client,
+    rows,  # noqa: F811
+):
+    own, _other = rows
+    speaks(own.user, "fr")
+    client.force_login(own.user)
+    refused = client.get(reverse("assistants:connections"), {"per_page": "7"})
+    assert refused.status_code == 400
+    assert refused.text == worded("fr", "Choose a valid sort order and page size.")
 
 
 def test_the_english_pages_mark_no_language(client, rows, person):  # noqa: F811

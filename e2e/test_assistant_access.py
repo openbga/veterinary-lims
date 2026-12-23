@@ -168,6 +168,7 @@ def test_approve_then_end_a_connection(page, demo, sign_in_as, settings, live_se
     fits(page)
     page.get_by_role("button", name=re.compile("End connection to Example reader")).press("Enter")
     dialog = page.get_by_role("dialog")
+    expect(dialog).to_be_focused()  # opened: a key pressed while it still fades in is lost
     dialog.get_by_role("button", name=re.compile("End connection")).press("Enter")
     expect(page.get_by_text("Ended the connection to Example reader.")).to_be_visible()
     row.refresh_from_db()
@@ -258,6 +259,7 @@ def test_connect_and_end_in_arabic(page, demo, sign_in_as, settings, live_server
     main.get_by_role("button", name=re.compile(end)).press("Enter")
     dialog = page.get_by_role("dialog", name=ar("End this connection?"))
     expect(dialog).to_have_attribute("lang", "ar")
+    expect(dialog).to_be_focused()
     dialog.get_by_role("button", name=ar("Cancel"), exact=True).press("Enter")
     expect(dialog).to_be_hidden()
 

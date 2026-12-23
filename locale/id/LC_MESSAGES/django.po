@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:18-0500\n"
+"POT-Creation-Date: 2026-12-23 08:39-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -516,6 +516,9 @@ msgstr "Disimpan bersama koneksi yang diakhiri."
 msgid "End access"
 msgstr "Akhiri akses"
 
+msgid "Choose a valid sort order and page size."
+msgstr "Pilih urutan dan ukuran halaman yang valid."
+
 msgid "All assistant connections"
 msgstr "Semua koneksi asisten"
 
@@ -759,8 +762,8 @@ msgid "Decline"
 msgstr "Tolak"
 
 #, python-format
-msgid "If you are still here, continue to <strong class=\"text-break\">%(host)s</strong> to send your decision."
-msgstr "Jika Anda masih di halaman ini, lanjutkan ke <strong class=\"text-break\">%(host)s</strong> untuk mengirim keputusan Anda."
+msgid "If you are still here, continue to <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> to send your decision."
+msgstr "Jika Anda masih di halaman ini, lanjutkan ke <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> untuk mengirim keputusan Anda."
 
 msgid "Continue"
 msgstr "Lanjutkan"

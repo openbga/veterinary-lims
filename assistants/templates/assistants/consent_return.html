@@ -7,6 +7,6 @@ the person's language (core.language), as the page says it is.
 {% endcomment %}
 {% block entrance_heading %}<h1 class="h4">{{ page_title }}</h1>{% endblock %}
 {% block content %}
-<p>{% blocktranslate %}If you are still here, continue to <strong class="text-break">{{ host }}</strong> to send your decision.{% endblocktranslate %}</p>
+<p>{% blocktranslate %}If you are still here, continue to <strong class="text-break" dir="ltr">{{ host }}</strong> to send your decision.{% endblocktranslate %}</p>
 <a class="btn btn-primary" rel="noreferrer" href="{{ destination }}">{% translate "Continue" %}</a>
 {% endblock %}

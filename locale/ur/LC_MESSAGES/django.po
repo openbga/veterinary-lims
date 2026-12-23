@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:18-0500\n"
+"POT-Creation-Date: 2026-12-23 08:39-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -520,6 +520,9 @@ msgstr "ختم شدہ کنکشن کے ساتھ محفوظ رکھی جاتی ہے
 msgid "End access"
 msgstr "رسائی ختم کریں"
 
+msgid "Choose a valid sort order and page size."
+msgstr "درست ترتیب اور صفحے کا سائز منتخب کریں۔"
+
 msgid "All assistant connections"
 msgstr "تمام اسسٹنٹ کنکشنز"
 
@@ -585,10 +588,10 @@ msgid "Open a client organization"
 msgstr "کلائنٹ تنظیم کھولیں"
 
 msgid "List your submissions"
-msgstr "اپنی جمع کرائی گئی تفصیلات کی فہرست دیکھیں"
+msgstr "اپنے جمع کرائے گئے نمونوں کی فہرست دیکھیں"
 
 msgid "List a submission's reports"
-msgstr "کسی جمع کرائی گئی تفصیل کی رپورٹوں کی فہرست دیکھیں"
+msgstr "جمع کرائے گئے نمونوں کی رپورٹوں کی فہرست دیکھیں"
 
 msgid "Owner and submitter details"
 msgstr "مالک اور جمع کرانے والے کی تفصیلات"
@@ -764,8 +767,8 @@ msgid "Decline"
 msgstr "مسترد کریں"
 
 #, python-format
-msgid "If you are still here, continue to <strong class=\"text-break\">%(host)s</strong> to send your decision."
-msgstr "اگر آپ اب بھی اسی صفحے پر ہیں تو اپنا فیصلہ بھیجنے کے لیے <strong class=\"text-break\">%(host)s</strong> پر جاری رکھیں۔"
+msgid "If you are still here, continue to <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> to send your decision."
+msgstr "اگر آپ اب بھی اسی صفحے پر ہیں تو اپنا فیصلہ بھیجنے کے لیے <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> پر جاری رکھیں۔"
 
 msgid "Continue"
 msgstr "جاری رکھیں"

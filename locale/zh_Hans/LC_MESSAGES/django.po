@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:18-0500\n"
+"POT-Creation-Date: 2026-12-23 08:39-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -516,6 +516,9 @@ msgstr "与已结束的连接一起保存。"
 msgid "End access"
 msgstr "结束访问"
 
+msgid "Choose a valid sort order and page size."
+msgstr "请选择有效的排序方式和每页行数。"
+
 msgid "All assistant connections"
 msgstr "所有助手连接"
 
@@ -557,7 +560,7 @@ msgid "Open an animal"
 msgstr "打开动物"
 
 msgid "Read a section's worklist"
-msgstr "读取某个科室的工作清单"
+msgstr "读取某个专业组的工作清单"
 
 msgid "Read an order's results"
 msgstr "读取检测申请的结果"
@@ -593,7 +596,7 @@ msgid "Premises and location identifiers"
 msgstr "养殖场所和位置标识符"
 
 msgid "Text people wrote"
-msgstr "人员填写的文字"
+msgstr "人工填写的文字"
 
 msgid "See whom this connection acts for"
 msgstr "查看此连接代表谁操作"
@@ -759,8 +762,8 @@ msgid "Decline"
 msgstr "拒绝"
 
 #, python-format
-msgid "If you are still here, continue to <strong class=\"text-break\">%(host)s</strong> to send your decision."
-msgstr "如果您仍停留在此页面，请继续前往 <strong class=\"text-break\">%(host)s</strong> 以发送您的决定。"
+msgid "If you are still here, continue to <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> to send your decision."
+msgstr "如果您仍停留在此页面，请继续前往 <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> 以发送您的决定。"
 
 msgid "Continue"
 msgstr "继续"

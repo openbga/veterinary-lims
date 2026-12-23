@@ -72,8 +72,9 @@ runs (mark_sensitive, from core.request_logging), so an error report leaves them
 carry no required attribute, so a page confirmed in another tab meanwhile can still be sent.
 
 Language (core.language). The words here are English on a page that is not translated yet, and in
-the person's language on a form that sets confirm_translated (Single sign-on). What django-allauth
-says of a wrong code or of the failed sign-in limit follows the person's language on every form.
+the person's language on a form that sets confirm_translated (Single sign-on and the assistant
+connection forms). What django-allauth says of a wrong code or of the failed sign-in limit follows
+the person's language on every form.
 """
 
 import time

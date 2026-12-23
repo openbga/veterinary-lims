@@ -6,7 +6,8 @@ approves or declines an assistant's request after confirming it is them. Names t
 the host the decision goes back to (with a warning when that is a program on this computer) and
 what the assistant will be able to read: look_ups and classes, the offer's look-ups and optional
 classes in the person's language. Translated (core.language): <main> says it is in that language;
-the assistant's name and ID, the host and the username stay as they are.
+the assistant's name and ID, the host and the username stay as they are. The host and the ID read
+left to right in Arabic and Urdu too: reordered, an address would not be the one to check.
 {% endcomment %}
 {% block main_lang %}{% frame_lang %}{% endblock %}
 {% block breadcrumbs %}{% url 'assistants:connections' as account_url %}{% translate "Assistant connections" as section_label %}{% breadcrumbs section=section_label section_url=account_url %}{% endblock %}
@@ -23,10 +24,10 @@ the assistant's name and ID, the host and the username stay as they are.
   {% blocktranslate asvar lifetime count counter=policy.lifetime_days %}{{ counter }} day{% plural %}{{ counter }} days{% endblocktranslate %}{% blocktranslate asvar idle count counter=policy.idle_days %}{{ counter }} day{% plural %}{{ counter }} days{% endblocktranslate %}
   <dl class="vr-facts">
     {% fact label=assistant_label value=assistant.name class="text-break" %}
-    {% fact label=return_label value=destination class="text-break" %}
+    {% fact label=return_label class="text-break" %}<bdi dir="ltr">{{ destination }}</bdi>{% endfact %}
     {% fact label=account_label value=user.get_username class="text-break" %}
     {% fact label=limits_label %}{% blocktranslate %}Up to {{ lifetime }}, ending after {{ idle }} without use{% endblocktranslate %}{% endfact %}
-    {% fact label=id_label value=assistant.client_id wide=True class="text-break" %}
+    {% fact label=id_label wide=True class="text-break" %}<bdi dir="ltr">{{ assistant.client_id }}</bdi>{% endfact %}
   </dl>
 {% endpanel %}
 {% translate "What the assistant can read" as reads_title %}{% translate "; " as semicolon %}
