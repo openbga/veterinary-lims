@@ -129,6 +129,8 @@ def worklist_rows(user):
             "necropsy_case__first_finding",
             "accession__submitter",
             "accession__owner",
+            "specimen__subject__animal",
+            "specimen__subject__species",
             "specimen__subject__breed",
             "specimen__subject__pool",
         )

@@ -1292,10 +1292,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Changed:** Pathology cases name the practice and the animal (2026-12-23, Pathology cases)
 
-  Each Pathology cases row now shows, under the accession number, the submitting practice or farm, the
-  owner when the accession names a different one, and the specimen's animal with its species, breed,
-  sex and age at collection, or its group or pool. Search also finds a case by the submitter's name or
-  an animal's name or number.
+  Each row names the submitting practice or farm, any owner and the animal with its signalment, and
+  search finds cases by them.
 
 - **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
 

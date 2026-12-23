@@ -31,16 +31,16 @@
       ]
     },
     {
-      "title": "Find the cases from one practice or for one animal",
+      "title": "Find the cases from one practice, farm or animal",
       "steps": [
-        "Type part of the practice’s name, or the animal’s name or number, in [[Search]] and select [[Apply]].",
+        "Type part of the submitting practice’s or farm’s name, or the animal’s name or number, in [[Search]] and select [[Apply]].",
         "Read the species, breed, sex and age under each accession number to choose the case to open."
       ]
     }
   ],
   "good_to_know": [
     "The list excludes cancelled work. Complete orders stay in Your cases until they are signed out.",
-    "The tags under the animal are what the accession recorded at receipt. A later change to the animal’s record does not change them.",
+    "Under each accession number are the submitter, any owner and the specimen’s own subject. Its tags are what the accession recorded at receipt, with any correction made on the accession.",
     "A case with signed gross findings stays open while a current signed summary is pending.",
     "When an assignee loses the Pathologist role or their account becomes inactive, the assignment remains visible. A supervisor can change it.",
     "Supervisors use [[Preliminary report deadline]] to set the laboratory’s optional alert."

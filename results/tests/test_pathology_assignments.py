@@ -376,15 +376,34 @@ def test_unsaved_actor_is_refused_before_locking(pathology):
 
 
 def test_the_case_list_reads_the_same_number_of_queries_for_more_cases(
-    client, sup, pathology, pathologist, tech, specimen, clinpath, dog, serum, make_user
+    client,
+    sup,
+    cs,
+    pathology,
+    pathologist,
+    tech,
+    specimen,
+    clinpath,
+    dog,
+    serum,
+    make_user,
+    receive,
+    add,
+    farm,
+    site,
+    sources,  # noqa: F811
 ):
+    from accessions.models import Accession
     from accessions.tests.order_fixtures import place
     from catalog.lab_tests import add_component, create_test
     from catalog.models import ResultKind
     from catalog.tests.method_helpers import approve_for_orders
+    from reports.tests.subject_examples import group_specimen, pooled_order
 
     list_url = reverse("results:pathology-cases")
     save(pathologist, pathology, claim=True)()
+    # Whom each case is about is read along: an owner, a group and a pool add no query per row.
+    Accession.objects.filter(pk=pathology.accession_id).update(owner=farm)
     client.force_login(pathologist)
     client.get(list_url)  # warm what is read once and save the page size
     with CaptureQueriesContext(connection) as few:
@@ -406,8 +425,10 @@ def test_the_case_list_reads_the_same_number_of_queries_for_more_cases(
         (order,) = place(tech, specimen, test)
         if n % 2:
             save(sup, order, pathologist=readers[n % 3])()
+    place(tech, group_specimen(cs, receive, add, farm, site, dog), pathology.test)
+    pooled_order(cs, sup, sources, pathology.test)
     with CaptureQueriesContext(connection) as many:
-        assert len(client.get(list_url).context["page_obj"]) == 7
+        assert len(client.get(list_url).context["page_obj"]) == 9
     assert len(many) == len(few)  # no query per row
 
 
@@ -492,6 +513,7 @@ def test_a_pooled_case_shows_the_pool_and_its_species(
     order = pooled_order(cs, sup, sources, pathology.test)
     list_url = reverse("results:pathology-cases")
     client.force_login(pathologist)
-    cell = first_cell(client.get(list_url, {"q": POOL.lower()}))
+    response = client.get(list_url, {"q": POOL.lower()})
+    cell = first_cell(response)
     assert f" · </span>Pool {POOL}</div>" in cell and tags(cell) == ["Dog"]
-    assert list(client.get(list_url, {"q": POOL.lower()}).context["page_obj"]) == [order]
+    assert list(response.context["page_obj"]) == [order]
