@@ -133,7 +133,7 @@
         },
         {
           "label": "Narrative",
-          "description": "Staff see all saved sections. The report choice, Full report or Diagnosis only, shows first, with Demonstration value when the narrative is one. Each section follows under its label, in the order the report prints them: Gross description, Microscopic description, Diagnoses and Narrative comment. Diagnoses are numbered in bold, one for each line typed. Diagnosis only keeps both descriptions and the narrative comment off the report, and each of them says Not on the report beside its label. The order comment prints separately. Sign-out records who approved the whole order and when. History keeps earlier text and sign-outs."
+          "description": "Staff see all saved sections. The report choice, Full report or Diagnosis only, shows first, with Demonstration value when the narrative is one. Each filled section follows under its label, in the order the report prints them: Gross description, Microscopic description, Diagnoses and Narrative comment. Diagnoses are numbered in bold in the order typed, one for each line that is not blank. Diagnosis only keeps both descriptions and the narrative comment off the report, and each of them says Not on the report beside its label. The order comment prints separately. Sign-out records who approved the whole order and when. History keeps earlier text and sign-outs."
         },
         {
           "label": "Susceptibility",

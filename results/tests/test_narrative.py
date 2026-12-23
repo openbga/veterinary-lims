@@ -557,12 +557,23 @@ def test_database_rejects_malformed_sections_before_recording_a_revision(patholo
 
 
 def _staff_narrative(html):
-    """The labels and numbered diagnoses of the one staff narrative on a page, in page order."""
-    assert html.count('class="vr-facts vr-narrative-sections"') == 1
-    block = html.split('class="vr-facts vr-narrative-sections"', 1)[1].split("</dl>", 1)[0]
-    labels = [" ".join(strip_tags(dt).split()) for dt in re.findall(r"<dt>(.*?)</dt>", block, re.S)]
-    numbered = block.split('<ol class="vr-narrative-diagnoses">', 1)[1].split("</ol>", 1)[0]
-    return labels, re.findall(r"<li>(.*?)</li>", numbered, re.S)
+    """The one staff narrative on a page: the words of its status labels, its section labels and
+    its numbered diagnoses, in page order, and the whole block's text (the page's Help drawer
+    names the same labels, so text checks look only here)."""
+    start = re.compile(r"<dl\b[^>]*\bvr-narrative-sections\b[^>]*>")
+    assert len(start.findall(html)) == 1
+    before, block = start.split(html, 1)
+    block = block.split("</dl>", 1)[0]
+    head = before.rsplit("<div>", 1)[1]  # the report choice and demonstration mark above it
+    statuses = [
+        strip_tags(s).strip() for s in re.findall(r"<span\b[^>]*vr-status.*?</span>", head, re.S)
+    ]
+    labels = [
+        " ".join(strip_tags(dt).split()) for dt in re.findall(r"<dt\b[^>]*>(.*?)</dt>", block, re.S)
+    ]
+    numbered = re.split(r"<ol\b[^>]*\bvr-narrative-diagnoses\b[^>]*>", block, maxsplit=1)[1]
+    diagnoses = re.findall(r"<li\b[^>]*>(.*?)</li>", numbered.split("</ol>", 1)[0], re.S)
+    return statuses, labels, diagnoses, strip_tags(head + block)
 
 
 def test_staff_pages_label_each_section_in_report_order_and_number_the_diagnoses(
@@ -581,17 +592,16 @@ def test_staff_pages_label_each_section_in_report_order_and_number_the_diagnoses
     for response in pages:
         assert response.status_code == 200
         html = response.content.decode()
-        assert _staff_narrative(html) == (
-            [
-                f"Gross description {off}",
-                f"Microscopic description {off}",
-                "Diagnoses",
-                f"Narrative comment {off}",
-            ],
-            ["Maple", "River"],
-        )
-        assert "Diagnosis only</span>" in html and "Full report</span>" not in html
-        assert "Only the diagnoses from this line" not in html
+        statuses, labels, diagnoses, text = _staff_narrative(html)
+        assert statuses == ["Diagnosis only"]
+        assert labels == [
+            f"Gross description {off}",
+            f"Microscopic description {off}",
+            "Diagnoses",
+            f"Narrative comment {off}",
+        ]
+        assert diagnoses == ["Maple", "River"]
+        assert "Only the diagnoses from this line" not in text
 
 
 def test_a_full_report_names_only_its_filled_sections_and_escapes_each_diagnosis(
@@ -603,11 +613,11 @@ def test_a_full_report_names_only_its_filled_sections_and_escapes_each_diagnosis
     enter(tech, pathology, {"NAR": full})
     client.force_login(tech)
     html = client.get(reverse("results:order", args=[pathology.pk])).content.decode()
-    assert _staff_narrative(html) == (
-        ["Diagnoses", "Narrative comment"],
-        ["Maple", "River &lt;example&gt;"],
-    )
-    assert "Full report</span>" in html and "Not on the report" not in html
+    statuses, labels, diagnoses, text = _staff_narrative(html)
+    assert statuses == ["Full report"]
+    assert labels == ["Diagnoses", "Narrative comment"]
+    assert diagnoses == ["Maple", "River &lt;example&gt;"]
+    assert "Not on the report" not in text
 
 
 @pytest.mark.parametrize("demo", [True, False])

@@ -98,7 +98,7 @@
         },
         {
           "label": "Narrative",
-          "description": "Read all sections, including those kept within the laboratory. The report choice shows first. Each section follows under its label, in the order the report prints them, with the diagnoses numbered in bold, one for each line typed. Full report includes every filled section. Diagnosis only prints just the diagnoses from this line: each section it leaves out says Not on the report beside its label. The separate order comment still prints."
+          "description": "Read all sections, including those kept within the laboratory. The report choice shows first. Each filled section follows under its label, in the order the report prints them, with the diagnoses numbered in bold in the order typed. Full report includes every filled section. Diagnosis only prints just the diagnoses from this line: each section it leaves out says Not on the report beside its label. The separate order comment still prints."
         },
         {
           "label": "Images for the report",

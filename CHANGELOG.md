@@ -1292,8 +1292,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 - **Changed:** A saved narrative reads like a report (2026-12-23, Review results)
 
-  On an order's **Results** page, **Review results** and **Mark complete**, each narrative section
-  has its own label and the diagnoses are a numbered bold list. The released report does not change.
+  Wherever staff see a saved narrative, the diagnoses are a numbered bold list and the report choice
+  shows first. With Diagnosis only, sections left off the report say so. The released report is unchanged.
 
 - **Changed:** Pathology cases name the practice and the animal (2026-12-23, Pathology cases)
 

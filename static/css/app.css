@@ -3965,7 +3965,7 @@ fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
 }
 
 /* A saved narrative on staff pages (results/_narrative.html): its sections are facts in one
-   column, in the order the report prints them, under the pills of its report choice. It sits in a
+   column, in the order the report prints them, under the status of its report choice. It sits in a
    table cell, so it takes its width from the cell rather than sizing a container of its own. The
    diagnoses are a numbered list in bold; a section the report leaves out says so beside its
    label, in regular weight. */

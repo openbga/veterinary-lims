@@ -53,6 +53,8 @@ def test_snippet_to_signed_narrative(page: Page, demo, view: View):
 
     page.goto(order_url)
     expect(main).to_contain_text("demonstration value")
+    narrative = main.locator("td").filter(has=page.locator("dl.vr-narrative-sections"))
+    expect(narrative.locator(".vr-status")).to_have_text(["Full report", "Demonstration value"])
     page.get_by_role("link", name="Enter results", exact=True).click()
     expect(dialog).to_be_visible()
     field(dialog, "Narrative comment").fill("")
