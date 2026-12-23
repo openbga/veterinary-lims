@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-22)
+## December 2026 (2026-12-08 to 2026-12-23)
 
 ### High impact
 
@@ -1289,6 +1289,23 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** A saved narrative reads like a report (2026-12-23, Review results)
+
+  Wherever staff see a saved narrative, the diagnoses are a numbered bold list and the report choice
+  shows first. With Diagnosis only, sections left off the report say so. The released report is unchanged.
+
+- **Changed:** Pathology cases name the practice and the animal (2026-12-23, Pathology cases)
+
+  Each row names the submitting practice or farm, any owner and the animal with its signalment, and
+  search finds cases by them.
+
+- **Added:** Read the clinical history while entering results (2026-12-23, Result entry)
+
+  The **Enter results** dialog shows the clinical history the submitter gave, with the submitting
+  organization and site, the client's reference and the day received, above **Comment on the
+  order**. An order's **Results** page shows it as a **Clinical history** fact of the order's
+  details. It is read-only there and is still corrected on the accession, with a reason.
 
 - **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
 

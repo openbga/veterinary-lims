@@ -1,5 +1,17 @@
 {% extends "base.html" %}
 {% load ui %}
+{% comment %}
+One row per open pathology order (a case). Under the accession number, in at most two lines
+(vr-table-subjects, ui-standards section 5 rule 2): the submitting organization, the owner or
+producer when the accession names one (an owner is never the submitter) and the specimen's own
+subject (an animal's name and number, a group's number and name, or a pool), then its signalment
+tags ({% signalment %}: the copy the accession made at receipt, with any correction on the
+accession). The names are the organizations' and the animal's as their records have them, unless
+the accession corrected the animal's name. On a phone the lines head the card.
+Context: core.lists.list_response with PathologyFilter, page_obj (results.pathology_selectors
+.worklist_rows, the accession's organizations and the subject read along) and today (laboratory
+date).
+{% endcomment %}
 {% block page_actions %}
   {% if can_manage %}<a class="btn btn-outline-secondary" href="{% url 'results:preliminary-deadline' %}">Preliminary report deadline</a>{% endif %}
 {% endblock %}
@@ -8,7 +20,7 @@
   {% grid_toolbar label="Filter pathology cases" grid="results.pathology_cases" invalid=filter_form.errors chips=active_filters sort=sort %}
   {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filters to see matching cases." no_results_title="No cases match these filters" empty_title="No open pathology cases" empty_body="Open narrative and necropsy orders appear here." %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="results.pathology_cases" data-vr-grid-version="1" aria-label="Pathology cases">
+    <table class="table table-hover vr-table vr-table-subjects" data-vr-grid="results.pathology_cases" data-vr-grid-version="1" aria-label="Pathology cases">
       <thead><tr>
         {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
         {% sort_header label="Test" asc="test" desc="-test" col="test" %}
@@ -23,7 +35,7 @@
         {% for order in page_obj %}
         {% with urgency=order.due_day|urgency:today %}
         <tr{% if urgency %} data-vr-urgency="{{ urgency }}"{% endif %}>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% if order.necropsy_case %}{% url 'results:case' order.pk %}{% else %}{% url 'results:order' order.pk %}{% endif %}">{{ order.accession.number }}<span class="visually-hidden"> · {{ order.test_name }} · {{ order.specimen.display_code }}</span></a></th>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% if order.necropsy_case %}{% url 'results:case' order.pk %}{% else %}{% url 'results:order' order.pk %}{% endif %}">{{ order.accession.number }}<span class="visually-hidden"> · {{ order.test_name }} · {{ order.specimen.display_code }}</span></a>{% with accession=order.accession subject=order.specimen.subject %}<div class="small"><span class="vr-muted">{{ accession.submitter.name }}{% if accession.owner_shown %} · Owner {{ accession.owner_shown }}{% endif %} · </span>{{ subject.label }}{% if subject.animal_id and subject.name %} <span class="vr-id vr-muted">{{ subject.number }}</span>{% endif %}</div>{% signalment subject=subject %}{% endwith %}</th>
           <td><div>{{ order.test_name }} <span class="vr-muted vr-id">{{ order.specimen.display_code }}</span></div></td>
           <td><div>{% firstof order.pathologist_name "Unassigned" %}{% if order.current_pathologist_id and not order.pathologist_eligible %} <span class="vr-muted">(no longer eligible)</span>{% endif %}</div></td>
           <td><div>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %} {% endif %}{% if order.case_summary_signed %}{% status label="Summary signed" tone="success" plain=True %}{% elif order.necropsy_case and order.status == "reviewed" %}{% status label="Gross findings signed" tone="info" plain=True %}{% else %}{% include "accessions/_order_status.html" with plain=True %}{% endif %}</div></td>

@@ -1,8 +1,15 @@
-{% comment %}All sections of a saved narrative, for staff checking the result only.{% endcomment %}
-<div><strong>{% if narrative.print_mode == "diagnosis" %}Diagnosis only{% else %}Full report{% endif %}</strong>{% if row.is_demo %} (demonstration value){% endif %}</div>
-{% if narrative.gross %}<div>Gross description</div><div>{{ narrative.gross|linebreaksbr }}</div>{% endif %}
-{% if narrative.microscopic %}<div>Microscopic description</div><div>{{ narrative.microscopic|linebreaksbr }}</div>{% endif %}
-<div>Diagnoses</div>
-{% for diagnosis in narrative.diagnoses %}<div>{{ diagnosis }}</div>{% endfor %}
-{% if narrative.comment %}<div>Narrative comment</div><div>{{ narrative.comment|linebreaksbr }}</div>{% endif %}
-{% if narrative.print_mode == "diagnosis" %}<div class="vr-muted small">Only the diagnoses from this line will appear on the report.</div>{% endif %}
+{% load ui %}{% comment %}
+All sections of a saved narrative, for staff checking the result only. The report choice, and the
+demonstration mark when the value is one, come first as status labels. Then each filled section
+under its label, in one column of facts and in the order the report prints them: gross,
+microscopic, diagnoses, narrative comment. The diagnoses are a numbered list, one item per line the
+pathologist typed. With Diagnosis only, each section the report leaves out says so beside its
+label. The client's report has its own projection (results.narrative.printed) and never uses this
+template. Context: narrative (the saved sections, results.narrative.read_narrative), row.is_demo.
+{% endcomment %}<div>{% if narrative.print_mode == "diagnosis" %}{% status label="Diagnosis only" plain=True %}{% else %}{% status label="Full report" plain=True %}{% endif %}{% if row.is_demo %} {% status label="Demonstration value" tone="warning" plain=True %}{% endif %}</div>
+<dl class="vr-facts vr-narrative-sections">
+  {% if narrative.gross %}{% fact %}{% fill label %}Gross description{% if narrative.print_mode == "diagnosis" %} <span class="vr-narrative-aside">· Not on the report</span>{% endif %}{% endfill %}{{ narrative.gross|linebreaksbr }}{% endfact %}{% endif %}
+  {% if narrative.microscopic %}{% fact %}{% fill label %}Microscopic description{% if narrative.print_mode == "diagnosis" %} <span class="vr-narrative-aside">· Not on the report</span>{% endif %}{% endfill %}{{ narrative.microscopic|linebreaksbr }}{% endfact %}{% endif %}
+  {% fact label="Diagnoses" %}<ol class="vr-narrative-diagnoses">{% for diagnosis in narrative.diagnoses %}<li>{{ diagnosis }}</li>{% endfor %}</ol>{% endfact %}
+  {% if narrative.comment %}{% fact %}{% fill label %}Narrative comment{% if narrative.print_mode == "diagnosis" %} <span class="vr-narrative-aside">· Not on the report</span>{% endif %}{% endfill %}{{ narrative.comment|linebreaksbr }}{% endfact %}{% endif %}
+</dl>

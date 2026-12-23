@@ -5,7 +5,7 @@
   ],
   "title": "Enter results",
   "purpose": "Enter or change an order's results and say a line was not done.",
-  "summary": "Enter or correct results for this order. Calculated lines show their formula and the inputs last saved. Changing a saved value requires a reason.",
+  "summary": "Enter or correct results for this order, with the submitter's clinical history above the form. Calculated lines show their formula and the inputs last saved. Changing a saved value requires a reason.",
   "tasks": [
     {
       "title": "Enter a number or a reported titre",
@@ -107,7 +107,11 @@
         },
         {
           "label": "Saved",
-          "description": "The saved value and its numeric flag and interval or its titre interpretation appear under the line."
+          "description": "The saved value and its numeric flag and interval or its titre interpretation appear under the line. A saved narrative shows its report choice, then each filled section under its label, with the diagnoses numbered."
+        },
+        {
+          "label": "Clinical history",
+          "description": "Shown above the form. The history the submitter gave with the accession (signs, duration, treatment, herd details), as the accession reads now, for every order. Below it: the submitting organization and, when named, its site, the client's reference when given, and the day received. When none was given it says: The submitter gave no clinical history. Read-only here: it is corrected on the accession's page, with a reason."
         },
         {
           "label": "Comment on the order",
@@ -256,6 +260,7 @@
     "catalog/calculations.py",
     "results/calculations.py",
     "results/templates/results/_value.html",
+    "results/templates/results/_narrative.html",
     "results/tests/test_calculations.py",
     "results/findings.py",
     "reports/tests/test_culture_findings.py",
@@ -276,6 +281,8 @@
     "reports/panels.py",
     "reports/templates/reports/_comparison.html",
     "reports/templates/reports/_earlier_table.html",
-    "reports/templates/reports/_earlier_value.html"
+    "reports/templates/reports/_earlier_value.html",
+    "results/clinical_history.py",
+    "results/templates/results/_clinical_history.html"
   ]
 }

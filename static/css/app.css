@@ -2903,9 +2903,9 @@ a.vr-navlink[aria-current="page"]:hover {
   white-space: normal;
 }
 
-/* Whom a row is about (section 5, rule 2: Send-outs and Report deliveries, .vr-table-subjects): two
-   lines under the identifier link, the submitter, owner and subject, then the subject's signalment
-   tags. They wrap, so naming them never widens the list past its card. */
+/* Whom a row is about (section 5, rule 2: Send-outs, Report deliveries and Pathology cases,
+   .vr-table-subjects): two lines under the identifier link, the submitter, owner and subject, then
+   the subject's signalment tags. They wrap, so naming them never widens the list past its card. */
 .vr-table.vr-table-subjects > tbody > tr > th[scope="row"] > .vr-row-link ~ :is(div, ul) {
   white-space: normal;
 }
@@ -3962,6 +3962,29 @@ fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
 .vr-facts dd {
   margin: 0;
   overflow-wrap: anywhere;
+}
+
+/* A saved narrative on staff pages (results/_narrative.html): its sections are facts in one
+   column, in the order the report prints them, under the status of its report choice. It sits in a
+   table cell, so it takes its width from the cell rather than sizing a container of its own. The
+   diagnoses are a numbered list in bold; a section the report leaves out says so beside its
+   label, in regular weight. */
+.vr-narrative-sections {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vr-space-2);
+  margin-top: var(--vr-space-2);
+  container-type: normal;
+}
+
+.vr-narrative-aside {
+  font-weight: var(--vr-font-weight-regular);
+}
+
+.vr-narrative-diagnoses {
+  margin: 0;
+  padding-inline-start: var(--vr-space-5);
+  color: var(--vr-text-strong);
+  font-weight: var(--vr-font-weight-bold);
 }
 
 /* Record layout (includes/record_layout.html): the first panel and the action panel share the top

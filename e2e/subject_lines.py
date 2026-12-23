@@ -1,5 +1,5 @@
 """Checks shared by the journeys of the lists that name whom a row is about under its identifier
-(Send-outs and Report deliveries, `vr-table-subjects`)."""
+(Send-outs, Report deliveries and Pathology cases, `vr-table-subjects`)."""
 
 from playwright.sync_api import Locator, Page
 from test_phone_layout import check

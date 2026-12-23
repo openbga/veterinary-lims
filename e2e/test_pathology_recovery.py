@@ -1,15 +1,19 @@
-"""Session expiry in case and deadline dialogs, across both widths and themes."""
+"""Session expiry in case and deadline dialogs, across both widths and themes. The Pathology
+cases list names each case's submitter and animal and finds the case by them."""
 
 import re
 from datetime import timedelta
+from urllib.parse import urlencode
 
 import pytest
 from django.db.models.functions import Now
 from django.urls import reverse
 from helpers import field, sign_in
 from playwright.sync_api import Page, expect
+from subject_lines import check_names_layout
 from test_kept_typing import INACTIVITY, open_session
 
+from accessions.order_models import OrderedTest
 from accounts.models import User
 from results.pathology_assignments import set_preliminary_deadline
 from results.pathology_models import CaseAssignment
@@ -80,3 +84,31 @@ def test_deadline_recovers_hours_and_refuses_a_stale_save(page: Page, demo, view
     expect(hours).to_have_value("24")
     assert preliminary_deadline() == current
     assert page.console_errors == [EXPIRED_POST_CONSOLE]
+
+
+def test_a_case_names_its_practice_and_animal_and_is_found_by_them(page: Page, demo, view):
+    """Search finds the demonstration pathology order by its animal's number and by its
+    submitter, and the row names both under the accession number, in the first column at 1280px
+    and on the phone card."""
+    order = OrderedTest.objects.select_related(
+        "accession__submitter", "accession__owner", "specimen__subject__species"
+    ).get(test__code="DEMO-NARR")
+    accession, subject = order.accession, order.specimen.subject
+    sign_in(page, "demo_pathologist", demo.password)
+    link = re.compile(
+        rf"^{re.escape(accession.number)} · .+ · {re.escape(order.specimen.display_code)}$"
+    )
+    for search in (subject.number, accession.submitter.name):
+        page.goto(reverse("results:pathology-cases") + "?" + urlencode({"q": search}))
+        row = page.locator("table[aria-label='Pathology cases'] tbody tr").filter(
+            has=page.get_by_role("link", name=link)
+        )
+        expect(row).to_have_count(1)
+    header = row.locator("th")
+    expect(header).to_contain_text(accession.submitter.name)
+    if accession.owner_shown:
+        expect(header).to_contain_text(f"Owner {accession.owner_shown}")
+    expect(header).to_contain_text(subject.label)
+    expect(header.locator(".vr-signalment-species")).to_have_text(subject.species_name)
+    check_names_layout(page, view, header, "Pathology cases")
+    assert page.console_errors == []
