@@ -8,6 +8,7 @@ person's language. In English both say nothing, and the page's own lang attribut
   <main{% content_lang %}>                 lang="en" while another language is active
   <div{% content_lang ltr=True %}>         also dir="ltr" while it is written right to left
   <p class="vr-form-note"{% frame_lang %}>   lang="<code>" of the active language, if not English
+  <li>{% error_prefix %}{{ error }}</li>   "Error:" before a field's message, in the active language
 """
 
 from django import template
@@ -54,3 +55,16 @@ def frame_lang():
     """` lang="<code>"` on a translated part inside English content, while it is not English."""
     code = _active()
     return format_html(' lang="{}"', code) if code else ""
+
+
+@register.simple_tag
+def error_prefix():
+    """The word "Error:" that app.css draws before each message under a field, so it is not told by
+    its colour alone. The word is the frame's and the message may be the page's, in English, so the
+    word names its own language. It is drawn from the attribute (generated content): the message's
+    text stays the message."""
+    return format_html(
+        '<span class="vr-error-prefix" data-vr-label="{}"{}></span>',
+        translation.gettext("Error:"),
+        frame_lang(),
+    )

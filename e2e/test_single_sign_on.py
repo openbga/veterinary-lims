@@ -163,8 +163,8 @@ def test_a_staff_member_links_their_account_and_signs_in_with_it(page: Page, dem
 
 
 def test_linking_and_unlinking_in_arabic(page: Page, demo, provider, view):
-    """The page's form opens in the shared dialog, which says it is English: the form, its title
-    and the Cancel the script adds say they are Arabic, also when a refusal opens it again."""
+    """The page's form opens in the shared dialog, whose own words are Arabic too: the form, its
+    title and the Cancel the script adds say they are Arabic, also when a refusal opens it again."""
     from django.utils import translation
 
     from core.models import UserPreference

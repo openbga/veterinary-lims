@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:39-0500\n"
+"POT-Creation-Date: 2026-12-23 11:18-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1019,6 +1019,9 @@ msgstr "या"
 #, python-format
 msgid "the %(roles)s role"
 msgstr "%(roles)s भूमिका"
+
+msgid "Error:"
+msgstr "त्रुटि:"
 
 msgid "Dashboard"
 msgstr "डैशबोर्ड"
@@ -2318,9 +2321,6 @@ msgstr "पासवर्ड-आधारित प्रमाणीकरण 
 msgid "Enable password-based authentication"
 msgstr "पासवर्ड-आधारित प्रमाणीकरण सक्षम करें"
 
-msgid "Error:"
-msgstr "त्रुटि:"
-
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "क्या आप वाकई %(object_name)s “%(escaped_object)s” को हटाना चाहते हैं? निम्नलिखित सभी संबंधित आइटम हटा दिए जाएँगे:"
@@ -2392,6 +2392,45 @@ msgstr "फ़िल्टर हटाएँ %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "बदलाव सहेजें"
+
+msgid "Loading form…"
+msgstr "फ़ॉर्म लोड हो रहा है…"
+
+msgid "Form"
+msgstr "फ़ॉर्म"
+
+msgid "Maximize"
+msgstr "बड़ा करें"
+
+msgid "Restore size"
+msgstr "पहले का आकार करें"
+
+msgid "Try again"
+msgstr "फिर से प्रयास करें"
+
+msgid "You do not have permission for this action. Your input was kept."
+msgstr "आपको इस कार्रवाई की अनुमति नहीं है। आपकी प्रविष्टियाँ सुरक्षित रखी गई हैं।"
+
+msgid "The form could not be loaded or saved. Your input was kept; try again."
+msgstr "फ़ॉर्म लोड या सहेजा नहीं जा सका। आपकी प्रविष्टियाँ सुरक्षित रखी गई हैं; फिर से प्रयास करें।"
+
+msgid "The request could not be completed. Your input was kept; check the connection and try again."
+msgstr "अनुरोध पूरा नहीं हो सका। आपकी प्रविष्टियाँ सुरक्षित रखी गई हैं; कनेक्शन जाँचें और फिर से प्रयास करें।"
+
+msgid "Close form"
+msgstr "फ़ॉर्म बंद करें"
+
+msgid "Discard unsaved changes?"
+msgstr "बिना सहेजे बदलाव छोड़ दें?"
+
+msgid "Discard changes"
+msgstr "बदलाव छोड़ दें"
+
+msgid "The changes you made in this form are not saved."
+msgstr "इस फ़ॉर्म में किए गए आपके बदलाव सहेजे नहीं गए हैं।"
+
+msgid "Keep editing"
+msgstr "संपादन जारी रखें"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."

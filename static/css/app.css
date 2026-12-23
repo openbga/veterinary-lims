@@ -3544,8 +3544,9 @@ fieldset.vr-field > legend {
   font-size: var(--vr-font-size-3);
 }
 
-.vr-field-errors li::before {
-  content: "Error: ";
+/* The word is in the person's language ({% error_prefix %}, core/templatetags/interface_language.py). */
+.vr-error-prefix::before {
+  content: attr(data-vr-label) " ";
 }
 
 .vr-choices .form-check {

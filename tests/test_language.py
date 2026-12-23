@@ -424,8 +424,7 @@ def test_english_parts_of_a_translated_page_say_they_are_english(client, staff):
     client.force_login(staff("tech-parts", "technologist"))
     choose(client, "ar")
     body = client.get(reverse("dashboard")).content.decode()
-    for dialog in ("vr-form-dialog", "vr-form-discard"):
-        assert re.search(rf'id="{dialog}" lang="en"', body), dialog
+    assert re.search(r'id="vr-session-warning" lang="en"', body)
     # The Columns dialog is the frame's: it is in the page's own language.
     columns = re.search(r'<div class="modal fade" id="vr-columns-dialog"[^>]*>', body).group(0)
     assert "lang=" not in columns
@@ -461,6 +460,131 @@ def test_the_session_warning_and_a_fetched_form_say_they_are_english(client, sta
     # The dialog finds Cancel by this mark: its text is translated (static/js/form-dialog.js).
     cancel = r'<a class="btn btn-link" href="[^"]+" data-vr-form-cancel lang="ar">'
     assert re.search(cancel, fragment) and translated("ar", "Cancel") in fragment
+
+
+DIALOG_WORDS = (
+    "Loading form…",
+    "Form",
+    "Maximize",
+    "Restore size",
+    "Try again",
+    "You do not have permission for this action. Your input was kept.",
+    "The form could not be loaded or saved. Your input was kept; try again.",
+    "The request could not be completed. Your input was kept; check the connection and try again.",
+    "Close form",
+    "Discard unsaved changes?",
+    "Discard changes",
+    "The changes you made in this form are not saved.",
+    "Keep editing",
+)
+
+
+def form_dialog(body):
+    """The form dialog and its question about unsaved changes, as a page draws them."""
+    start = body.index('<div class="modal fade vr-form-dialog"')
+    end = body.index("</div>", body.index("data-vr-form-keep autofocus", start))
+    return body[start:end]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("code", CHOSEN)
+def test_the_form_dialog_is_in_the_persons_language(client, staff, code):
+    """Its own words are the frame's, on a page that is itself still in English."""
+    client.force_login(staff("tech-dialog", "technologist"))
+    english = form_dialog(client.get(reverse("dashboard")).content.decode())
+    choose(client, code)
+    dialog = form_dialog(client.get(reverse("dashboard")).content.decode())
+    assert re.search(rf'id="vr-form-dialog" lang="{code}"', dialog)
+    assert re.search(rf'id="vr-form-discard" lang="{code}"', dialog)
+    assert 'lang="en"' not in dialog
+    for text in DIALOG_WORDS:
+        assert re.search(rf'[">]{re.escape(text)}["<]', english), text
+        assert translated(code, text) != text, f"{code}: {text!r} is not translated"
+        assert translated(code, text) in dialog
+        assert not re.search(rf'[">]{re.escape(text)}["<]', dialog), f"{code}: {text!r}"
+    assert f'aria-label="{translated(code, "Close")}"' in dialog
+
+
+@pytest.mark.django_db
+def test_the_form_dialog_carries_every_word_its_script_shows(client, staff):
+    client.force_login(staff("tech-words", "technologist"))
+    dialog = form_dialog(client.get(reverse("dashboard")).content.decode())
+    script = (ROOT / "static/js/form-dialog.js").read_text()
+    calls = re.findall(r"(?<!function )\blabel\(((?:[^()]|\([^()]*\))*)\)", script)
+    # A call may choose between two names; a status or an event's name in its condition is not one.
+    read = set()
+    for call in calls:
+        read.update(re.findall(r'"([a-z]+)"', call.rpartition("?")[2]))
+    carried = dict(re.findall(r'data-vr-label-([a-z]+)="([^"]*)"', dialog))
+    assert read == set(carried) and len(read) == 8
+    assert all(carried.values())
+
+
+def field_errors():
+    """Each way a field's errors are drawn: the shared field, Django's own error list, the search
+    box of a list."""
+    from django import forms
+    from django.template.loader import render_to_string
+
+    class Example(forms.Form):
+        code = forms.CharField()
+        kinds = forms.MultipleChoiceField(choices=[("a", "A")], widget=forms.CheckboxSelectMultiple)
+        agreed = forms.BooleanField()
+
+    form = Example({})
+    assert not form.is_valid()
+    return [
+        *(str(form[name].as_field_group()) for name in form.fields),
+        str(form["code"].errors),
+        render_to_string("includes/grid_search.html", {"errors": ["No such code."]}),
+    ]
+
+
+def test_the_word_before_a_fields_error_is_in_the_persons_language():
+    for drawn in field_errors():
+        assert '<li><span class="vr-error-prefix" data-vr-label="Error:"></span>' in drawn
+    for code in CHOSEN:
+        with translation.override(code):
+            word = translation.gettext("Error:")
+            if code != "es":  # the same word in Spanish
+                assert word != "Error:", code
+            mark = f'<li><span class="vr-error-prefix" data-vr-label="{word}" lang="{code}"></span>'
+            for drawn in field_errors():
+                assert mark in drawn, code
+    css = (ROOT / "static/css/app.css").read_text()
+    assert 'content: attr(data-vr-label) " ";' in css and '"Error: "' not in css
+
+
+def test_a_forms_own_errors_have_no_word_before_them():
+    """Errors of the whole form are drawn in a notice, which says Error itself."""
+    from django import forms
+
+    class Example(forms.Form):
+        def clean(self):
+            raise forms.ValidationError("Choose another day.")
+
+    drawn = str(Example({}).non_field_errors())
+    assert "<li>Choose another day.</li>" in drawn and "vr-error-prefix" not in drawn
+
+
+def test_every_template_that_draws_field_errors_names_them():
+    """A template that writes its own field errors keeps the word (never colour alone), and loads
+    the tag that draws it."""
+    from django.template import engines
+
+    missing, drawn = [], 0
+    for folder in [ROOT / "templates", *ROOT.glob("*/templates")]:
+        for path in folder.rglob("*.html"):
+            text = path.read_text()
+            if "vr-field-errors" not in text:
+                continue
+            engines["django"].from_string(text)  # refuses a tag that is not loaded
+            for tag in re.finditer(r'<(ul|p) class="[^>]*vr-field-errors.*?</\1>', text, re.S):
+                drawn += 1
+                if tag.group(0).count("{{ error }}") != tag.group(0).count("{% error_prefix %}"):
+                    missing.append(str(path.relative_to(ROOT)))
+    assert not missing
+    assert drawn >= 10
 
 
 def main_tag(body):
