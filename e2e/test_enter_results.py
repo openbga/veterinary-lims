@@ -189,8 +189,7 @@ def test_the_clinical_history_is_read_on_the_results_page_and_in_the_entry_dialo
     """The submitter's history, with the practice, site, client's reference and day received, is a
     fact of the results page and a read-only section of the dialog, above the comment, on a
     numeric order and on a narrative one; focus still lands in the form."""
-    from django.utils import timezone
-
+    from accessions.days import laboratory_date
     from accessions.order_models import OrderedTest
     from results.narrative_seed import CODE
 
@@ -200,7 +199,7 @@ def test_the_clinical_history_is_read_on_the_results_page_and_in_the_entry_dialo
     source = re.compile(
         rf"From {re.escape(accession.submitter.name)}, {re.escape(accession.submitter_site.name)}"
         rf" · client's reference {re.escape(accession.client_reference)}"
-        rf" · received {timezone.localtime(accession.received_at).date().isoformat()}"
+        rf" · received {laboratory_date(accession.received_at).isoformat()}"
     )
     sign_in(page, "demo_pathologist", demo.password)
     open_results_page(page, order)
@@ -219,13 +218,21 @@ def test_the_clinical_history_is_read_on_the_results_page_and_in_the_entry_dialo
     expect(dialog.locator("form.vr-form :focus")).to_have_count(1)
     fits(page, view)
 
-    narrative = OrderedTest.objects.get(test__code=CODE)
-    assert narrative.accession_id == accession.pk
+    narrative = OrderedTest.objects.select_related("specimen").get(
+        test__code=CODE, accession=accession
+    )
     page.goto(f"/results/orders/{narrative.pk}/")
     page.get_by_role("link", name="Enter results", exact=True).click()
     expect(dialog).to_be_visible()
+    expect(dialog.locator("#vr-form-title")).to_have_text(
+        f"Enter results: {narrative.test_name} on {narrative.specimen.display_code}"
+    )
     history = dialog.get_by_role("region", name="Clinical history", exact=True)
     expect(history).to_contain_text(accession.history)
+    expect(history).to_contain_text(source)
+    comment = dialog.get_by_role("region", name="Comment on the order", exact=True)
+    assert history.bounding_box()["y"] < comment.bounding_box()["y"]
+    expect(dialog.locator("form.vr-form :focus")).to_have_count(1)
     fits(page, view)
     assert page.console_errors == []
 

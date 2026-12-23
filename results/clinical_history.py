@@ -9,8 +9,9 @@ Rendered by results/templates/results/_clinical_history.html.
 """
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date
 
+from accessions.days import laboratory_date
 from accessions.models import Accession
 
 
@@ -20,12 +21,14 @@ class ClinicalHistory:
     submitter: str  # the submitting organization's name
     site: str  # the submitting site's name, blank when none was named
     client_reference: str  # the submitter's own number for the submission, blank when not given
-    received_at: datetime
+    received_on: date  # the laboratory's day the accession was received
 
 
 def clinical_history(accession):
     """The clinical history of `accession` (an Accession or its id), read in one query in the
-    caller's reading (core.concurrency.one_reading), or None when there is no such accession."""
+    caller's reading (core.concurrency.one_reading), or None when there is no such accession.
+    The query reads the names of the submitting organization and site with the accession's own
+    fields, so a page needs nothing more read along with its accession."""
     accession_id = getattr(accession, "pk", accession)
     row = (
         Accession.objects.filter(pk=accession_id)
@@ -42,5 +45,5 @@ def clinical_history(accession):
         submitter=submitter,
         site=site or "",
         client_reference=reference,
-        received_at=received_at,
+        received_on=laboratory_date(received_at),
     )

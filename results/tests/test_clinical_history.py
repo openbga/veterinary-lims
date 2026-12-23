@@ -5,11 +5,11 @@ show next; and a reader the results pages refuse never sees it."""
 
 import pytest
 from django.urls import reverse
-from django.utils import timezone
 
+from accessions.days import laboratory_date
 from accessions.models import Accession
 from results.clinical_history import clinical_history
-from results.tests.conftest import ENTRANTS, enter
+from results.tests.conftest import ENTRANTS
 
 pytestmark = pytest.mark.django_db
 
@@ -24,7 +24,7 @@ def accession(receive, rex, site):  # the order fixtures' accession, with a hist
 
 
 def received_day(accession):
-    return timezone.localtime(Accession.objects.get(pk=accession.pk).received_at).date()
+    return laboratory_date(Accession.objects.get(pk=accession.pk).received_at)
 
 
 def correct(actor, order, **changes):
@@ -62,7 +62,7 @@ def test_the_history_reads_its_text_and_whom_it_came_from(accession):
         "Main clinic",
         "EX-0042",
     )
-    assert timezone.localtime(found.received_at).date() == received_day(accession)
+    assert found.received_on == received_day(accession)
     assert clinical_history(accession.pk) == found
     assert clinical_history(999999) is None
 
@@ -80,7 +80,8 @@ def test_both_pages_show_the_history_read_only_with_its_source(client, tech, ord
     day = received_day(order.accession).isoformat()
     assert (
         "From Example Clinic, Main clinic · client's reference "
-        f'<span class="vr-id">EX-0042</span> · received <time datetime="{day}">{day}</time>'
+        '<span class="vr-id vr-id-wrap">EX-0042</span> · received '
+        f'<time datetime="{day}">{day}</time>'
     ) in page
     # Nothing on these pages edits it: no field carries its name.
     assert 'name="history"' not in page
@@ -89,20 +90,21 @@ def test_both_pages_show_the_history_read_only_with_its_source(client, tech, ord
 def test_the_dialog_shows_it_after_the_subject_and_before_the_comment(client, tech, order):
     client.force_login(tech)
     page = main(client.get(pages(order)["enter"]))
-    heading = page.index('<h2 class="h6" id="entry-history-heading">Clinical history</h2>')
-    assert page.index("A saved value is changed only with a reason") < heading
+    heading = page.index('id="entry-history-heading">Clinical history</h2>')
+    assert page.index("collected ") < heading  # the subject sentence
     assert heading < page.index('id="entry-comment-heading"')
     assert heading < page.index("<form")
+    section = page[heading : page.index('id="entry-comment-heading"')]
+    assert "Synthetic history: vomiting for two days" in section
     assert 'aria-labelledby="entry-history-heading"' in page
 
 
 def test_the_results_page_shows_it_as_a_fact_of_the_animal_and_specimen(client, tech, order):
-    enter(tech, order, {"ALB": "31.5"})
     client.force_login(tech)
     page = main(client.get(pages(order)["order"]))
     panel = page[page.index('id="subject-heading"') : page.index('id="results-heading"')]
-    assert '<div class="vr-fact-wide"><dt>Clinical history</dt>' in panel
-    assert "Synthetic history: vomiting for two days" in panel
+    fact = panel[panel.index("<dt>Clinical history</dt>") :]
+    assert "Synthetic history: vomiting for two days" in fact[: fact.index("</dd>")]
 
 
 @pytest.mark.parametrize("name", ["enter", "order"])
@@ -110,7 +112,7 @@ def test_no_history_says_so_and_still_names_its_source(client, cs, tech, order, 
     correct(cs, order, history="", client_reference="")
     client.force_login(tech)
     page = main(client.get(pages(order)[name]))
-    assert '<div class="vr-muted">The submitter gave no clinical history.</div>' in page
+    assert "The submitter gave no clinical history." in page
     assert "From Example Clinic, Main clinic · received" in page
     assert "client's reference" not in page
 
@@ -130,6 +132,14 @@ def test_every_entrant_role_sees_it_in_the_dialog(client, make_result_user, orde
     client.force_login(make_result_user(f"u-{role}", role))
     page = main(client.get(pages(order)["enter"]))
     assert "Synthetic history: vomiting for two days" in page
+
+
+def test_client_services_reads_it_on_the_results_page_but_is_refused_the_dialog(client, cs, order):
+    client.force_login(cs)
+    assert "Synthetic history: vomiting for two days" in main(client.get(pages(order)["order"]))
+    response = client.get(pages(order)["enter"])
+    assert response.status_code == 403
+    assert "Synthetic history" not in response.content.decode()
 
 
 def test_a_reader_the_results_pages_refuse_never_sees_it(client, make_user, order, clinic, other):

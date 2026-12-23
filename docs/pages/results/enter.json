@@ -111,7 +111,7 @@
         },
         {
           "label": "Clinical history",
-          "description": "Shown above the form. The history the submitter gave with the accession (signs, duration, treatment, herd details), as the accession reads now, for every order. Below it: the submitting organization and site, the client's reference when given, and the day received. When none was given it says The submitter gave no clinical history. Read-only here: it is corrected on the accession's page, with a reason."
+          "description": "Shown above the form. The history the submitter gave with the accession (signs, duration, treatment, herd details), as the accession reads now, for every order. Below it: the submitting organization and, when named, its site, the client's reference when given, and the day received. When none was given it says: The submitter gave no clinical history. Read-only here: it is corrected on the accession's page, with a reason."
         },
         {
           "label": "Comment on the order",
