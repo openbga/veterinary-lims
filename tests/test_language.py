@@ -567,15 +567,24 @@ def test_a_forms_own_errors_have_no_word_before_them():
     assert "<li>Choose another day.</li>" in drawn and "vr-error-prefix" not in drawn
 
 
-def test_every_list_of_field_errors_names_them():
-    """A template that writes its own list of field errors keeps the word (never colour alone)."""
-    missing = []
+def test_every_template_that_draws_field_errors_names_them():
+    """A template that writes its own field errors keeps the word (never colour alone), and loads
+    the tag that draws it."""
+    from django.template import engines
+
+    missing, drawn = [], 0
     for folder in [ROOT / "templates", *ROOT.glob("*/templates")]:
         for path in folder.rglob("*.html"):
-            for items in re.findall(r'<ul class="vr-field-errors.*?</ul>', path.read_text(), re.S):
-                if "<li>{% error_prefix %}" not in items:
+            text = path.read_text()
+            if "vr-field-errors" not in text:
+                continue
+            engines["django"].from_string(text)  # refuses a tag that is not loaded
+            for tag in re.finditer(r'<(ul|p) class="[^>]*vr-field-errors.*?</\1>', text, re.S):
+                drawn += 1
+                if tag.group(0).count("{{ error }}") != tag.group(0).count("{% error_prefix %}"):
                     missing.append(str(path.relative_to(ROOT)))
     assert not missing
+    assert drawn >= 10
 
 
 def main_tag(body):

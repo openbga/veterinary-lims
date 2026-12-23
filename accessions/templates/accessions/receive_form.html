@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load ui interface_language %}
 {% comment %}
 Receive accession, second step: the details, the animals chosen from the submitter's and the owner
 organization's, and new animals recorded on the same page, one row each (Add new animal adds a
@@ -35,12 +35,12 @@ cancel_url.
 {% endfor %}
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
 {{ formset.management_form }}
-{% for error in formset.non_form_errors %}<p class="vr-field-errors">{{ error }}</p>{% endfor %}
+{% for error in formset.non_form_errors %}<p class="vr-field-errors">{% error_prefix %}{{ error }}</p>{% endfor %}
 {% for row in formset %}
 <fieldset class="vr-form-section" aria-describedby="new-animal-{{ forloop.counter0 }}-note">
   <legend>New animal {{ forloop.counter }}</legend>
   <p class="vr-muted small" id="new-animal-{{ forloop.counter0 }}-note">Recorded with a number of its own when the accession is received. A row left blank is skipped.</p>
-  {% for error in row.non_field_errors %}<p class="vr-field-errors">{{ error }}</p>{% endfor %}
+  {% for error in row.non_field_errors %}<p class="vr-field-errors">{% error_prefix %}{{ error }}</p>{% endfor %}
   <div class="row g-3">
     <div class="col-md-6">{{ row.client.as_field_group }}</div>
     <div class="col-md-6">{{ row.name.as_field_group }}</div>
@@ -63,11 +63,11 @@ cancel_url.
 </div>
 {% if official.available or official.forms or official.non_form_errors %}
 {{ official.management_form }}
-{% for error in official.non_form_errors %}<p class="vr-field-errors">{{ error }}</p>{% endfor %}
+{% for error in official.non_form_errors %}<p class="vr-field-errors">{% error_prefix %}{{ error }}</p>{% endfor %}
 {% for row in official %}
 <fieldset class="vr-form-section">
   <legend>Official form {{ forloop.counter }}</legend>
-  {% for error in row.non_field_errors %}<p class="vr-field-errors">{{ error }}</p>{% endfor %}
+  {% for error in row.non_field_errors %}<p class="vr-field-errors">{% error_prefix %}{{ error }}</p>{% endfor %}
   {% for legend, fields in row.grouped %}
   <div class="row g-3">
     {% for field, css in fields %}<div class="{{ css }}">{{ field.as_field_group }}</div>{% endfor %}

@@ -2394,7 +2394,7 @@ msgid "Save changes"
 msgstr "Guardar alterações"
 
 msgid "Loading form…"
-msgstr "Carregando o formulário…"
+msgstr "A carregar o formulário…"
 
 msgid "Form"
 msgstr "Formulário"
@@ -2409,28 +2409,28 @@ msgid "Try again"
 msgstr "Tentar novamente"
 
 msgid "You do not have permission for this action. Your input was kept."
-msgstr "Você não tem permissão para esta ação. Os seus dados foram mantidos."
+msgstr "Não tem permissão para esta ação. Os seus dados foram mantidos."
 
 msgid "The form could not be loaded or saved. Your input was kept; try again."
-msgstr "Não foi possível carregar ou salvar o formulário. Os seus dados foram mantidos; tente novamente."
+msgstr "Não foi possível carregar ou guardar o formulário. Os seus dados foram mantidos; tente novamente."
 
 msgid "The request could not be completed. Your input was kept; check the connection and try again."
-msgstr "Não foi possível concluir a solicitação. Os seus dados foram mantidos; verifique a conexão e tente novamente."
+msgstr "Não foi possível concluir o pedido. Os seus dados foram mantidos; verifique a conexão e tente novamente."
 
 msgid "Close form"
 msgstr "Fechar o formulário"
 
 msgid "Discard unsaved changes?"
-msgstr "Descartar as alterações não salvas?"
+msgstr "Descartar as alterações não guardadas?"
 
 msgid "Discard changes"
 msgstr "Descartar as alterações"
 
 msgid "The changes you made in this form are not saved."
-msgstr "As alterações feitas neste formulário não foram salvas."
+msgstr "As alterações que fez neste formulário não foram guardadas."
 
 msgid "Keep editing"
-msgstr "Continuar editando"
+msgstr "Continuar a editar"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."

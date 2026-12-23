@@ -193,11 +193,24 @@ def test_the_form_dialog_in_arabic_around_an_english_form(page: Page, demo, view
     expect(dialog).to_have_attribute("lang", "ar")
     expect(title).to_have_text(ar("Loading form…"))
     page.unroute(failing)
+
+    def with_an_action(route):
+        """The form's page with an action in its header, which the dialog shows in its own."""
+        answer = route.fetch()
+        region = '<div class="vr-page-actions">'
+        assert region in answer.text()
+        action = f'{region}<a class="btn btn-sm" href="/lab/profile/">New version</a>'
+        route.fulfill(response=answer, body=answer.text().replace(region, action))
+
+    page.route(failing, with_an_action)
     dialog.get_by_role("button", name=ar("Try again"), exact=True).click()
 
     expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
     expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
     expect(title).to_have_attribute("lang", "en")
+    action = dialog.locator("[data-vr-form-tools]").get_by_role("link", name="New version")
+    expect(action).to_have_attribute("lang", "en")
+    page.unroute(failing)
     if not view.phone:  # a phone's dialog always fills the screen
         resize = dialog.locator("[data-vr-form-maximize]")
         expect(resize).to_have_text(ar("Maximize"))
