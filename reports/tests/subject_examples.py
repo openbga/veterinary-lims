@@ -1,5 +1,5 @@
 """Synthetic specimens of a group and of a pool, for the lists that name whom a row is about
-(Send-outs and Report deliveries)."""
+(Send-outs, Report deliveries and Pathology cases)."""
 
 from accessions.group_subjects import group_token
 from accessions.tests.order_fixtures import place

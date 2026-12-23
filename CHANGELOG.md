@@ -1290,6 +1290,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** Pathology cases name the practice and the animal (2026-12-23, Pathology cases)
+
+  Each row names the submitting practice or farm, any owner and the animal with its signalment, and
+  search finds cases by them.
+
 - **Added:** Read the clinical history while entering results (2026-12-23, Result entry)
 
   The **Enter results** dialog shows the clinical history the submitter gave, with the submitting

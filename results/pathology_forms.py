@@ -86,7 +86,21 @@ def _refine(rows, cleaned, *, today=None):
 PATHOLOGY_CASES = ListQuery(
     rows=worklist_rows,
     form_class=PathologyFilter,
-    search_fields=("accession__number", "specimen__code", "frozen_code", "frozen_name"),
+    search_fields=(
+        "accession__number",
+        "specimen__code",
+        "frozen_code",
+        "frozen_name",
+        # The submitting organization, and the specimen's own subject: an animal's name (as its
+        # record has it or as the accession corrected it) or number, a group's or pool's.
+        "accession__submitter__name",
+        "specimen__subject__animal__name",
+        "specimen__subject__amended_name",
+        "specimen__subject__animal__number",
+        "specimen__subject__group_snapshot__name",
+        "specimen__subject__group_snapshot__number",
+        "specimen__subject__pool__reference",
+    ),
     filter_fields={"priority": "priority"},
     refine=_refine,
     roles=ASSIGNMENT_ROLES,
