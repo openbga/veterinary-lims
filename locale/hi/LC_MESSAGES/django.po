@@ -1985,7 +1985,7 @@ msgid "Linked"
 msgstr "लिंक करने का समय"
 
 msgid "Last sign-in with it"
-msgstr "इससे पिछला साइन-इन"
+msgstr "इस पहचान से अंतिम साइन-इन"
 
 msgid "Not yet"
 msgstr "अभी तक नहीं"

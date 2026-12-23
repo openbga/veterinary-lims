@@ -442,7 +442,7 @@ msgid "Not recorded"
 msgstr "Sin registrar"
 
 msgid "single sign-on"
-msgstr "inicio de sesión único"
+msgstr "su servicio de inicio de sesión único"
 
 msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
 msgstr "El inicio de sesión único no está disponible en este momento. Inténtelo más tarde o inicie sesión con su contraseña."

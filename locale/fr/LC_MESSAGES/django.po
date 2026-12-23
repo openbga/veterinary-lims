@@ -438,7 +438,7 @@ msgid "Not recorded"
 msgstr "Non renseigné"
 
 msgid "single sign-on"
-msgstr "authentification unique"
+msgstr "votre service d’authentification unique"
 
 msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
 msgstr "L’authentification unique n’est pas disponible pour le moment. Réessayez plus tard ou connectez-vous avec votre mot de passe."

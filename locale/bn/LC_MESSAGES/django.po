@@ -438,7 +438,7 @@ msgid "Not recorded"
 msgstr "রেকর্ড করা হয়নি"
 
 msgid "single sign-on"
-msgstr "সিঙ্গল সাইন-অন"
+msgstr "সিঙ্গল সাইন-অন সার্ভিস"
 
 msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
 msgstr "সিঙ্গল সাইন-অন এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন, অথবা আপনার পাসওয়ার্ড দিয়ে সাইন ইন করুন।"

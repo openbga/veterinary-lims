@@ -30,6 +30,7 @@ from .test_single_sign_on import (
     password_sign_in,
     sign_in,
     signed_in_as,
+    start,
 )
 
 pytestmark = [pytest.mark.django_db, pytest.mark.confirmation]
@@ -236,7 +237,7 @@ def test_a_provider_without_a_name_is_worded_and_a_name_never_is(client, staff, 
     speaks(staff, "fr")
     password_sign_in(client, staff)
     _tag, main = main_part(client.get(reverse(PAGE)))
-    assert "Connectez-vous via authentification unique au lieu" in main
+    assert "Connectez-vous via votre service d’authentification unique au lieu" in main
     assert "single sign-on" not in main
     settings.OIDC_PROVIDER_NAME = "Provider"  # also a word of the page
     _tag, main = main_part(client.get(reverse(PAGE)))
@@ -352,6 +353,16 @@ def test_the_providers_refusals_are_in_the_language_of_the_person_signed_in(
     # An answer nobody here asked for.
     answer = client.get(reverse("account-sso-callback") + "?state=x&code=y")
     assert told(answer)[-1] == translated("es", sso.EXPIRED)
+    # A sign-in finished after this browser signed in another way.
+    other = BrowserClient()
+    answered = local(at_provider(start(other)))
+    pending = other.session[sso.PENDING_KEY]
+    other.force_login(staff)
+    session = other.session
+    session[sso.PENDING_KEY] = pending
+    session.save()
+    linked(staff, provider)
+    assert told(other.get(answered))[-1] == translated("es", "You are already signed in.")
 
 
 def test_linking_an_identity_of_another_account_is_refused_in_the_persons_language(
@@ -379,6 +390,15 @@ def test_a_refused_sign_in_is_in_english_like_the_sign_in_page(client, staff, pr
     refused = sign_in(client)
     assert signed_in_as(client) is None
     assert told(refused) == [sso.NOT_SIGNED_IN]
+    # Also a refusal that has a translation, in a browser that chose a language and signed out.
+    User.objects.filter(pk=staff.pk).update(is_active=True)
+    browser = BrowserClient()
+    password_sign_in(browser, staff)
+    browser.post(reverse("account_logout"))
+    provider.error = "access_denied"
+    refused = sign_in(browser)
+    assert signed_in_as(browser) is None
+    assert told(refused)[-1] == sso.CANCELLED.format(provider=NAME)
 
 
 def test_the_same_fields_stay_english_on_a_page_that_is_not_translated(client, make_user):
@@ -398,3 +418,25 @@ def test_the_same_fields_stay_english_on_a_page_that_is_not_translated(client, m
         assert text in main, text
     refused = client.post(address, {"confirm_password": "not-the-password"})
     assert "Incorrect password." in main_part(refused)[1]
+
+
+def test_the_admin_consoles_unlink_page_stays_english(client, staff, provider):
+    owner = User.objects.create_superuser("quillon-super", "super@example.invalid", PASSWORD)
+    speaks(owner, "fr")
+    client.force_login(owner)
+    link = linked(staff, provider)
+    address = reverse("admin:accounts_user_single_sign_on", args=[staff.pk])
+    body = client.get(address).content.decode()
+    for text in (
+        confirmation.LEGEND,
+        "Your password",
+        confirmation.HELP[True, False] % {"window": "5 minutes"},
+    ):
+        assert text in body, text
+    refused = client.post(
+        address,
+        {"reason": "Synthetic test", "drawn": link.pk + 1, "confirm_password": PASSWORD},
+    ).content.decode()
+    assert sso.CHANGED_MEANWHILE in refused
+    link.refresh_from_db()
+    assert link.unlinked_at is None

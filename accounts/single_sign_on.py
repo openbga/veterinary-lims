@@ -140,7 +140,7 @@ REFUSED_ACTION = "account.single_sign_on_refused"
 ACTIONS = (LINKED, UNLINKED, SIGNED_IN, REFUSED_ACTION)
 
 # What the provider is called when the deployment names none (config.settings): words, not a name,
-# so the Single sign-on page translates them.
+# so the Single sign-on page translates them, as a phrase that reads after any preposition.
 UNNAMED_PROVIDER = gettext_noop("single sign-on")
 
 # Messages are kept in English and worded where they are shown: in the person's language on the
