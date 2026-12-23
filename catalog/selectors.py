@@ -2,10 +2,22 @@
 record is not offered for a new record, but stays chosen on a record that already names it, so
 saving that record's other details keeps it. The test catalog and accessions read through these."""
 
-from django.contrib.auth import get_user_model
-from django.db.models import Exists, OuterRef, Q
+from dataclasses import dataclass
+from datetime import date
 
-from .models import ChoiceList, ChoiceValue, Component, Section, SpecimenType, Test, Unit
+from django.contrib.auth import get_user_model
+from django.db.models import Count, Exists, OuterRef, Q
+
+from .models import (
+    ChoiceList,
+    ChoiceValue,
+    Component,
+    ResultKind,
+    Section,
+    SpecimenType,
+    Test,
+    Unit,
+)
 from .permissions import LEAD_ROLE
 from .revisions import revision_components as frozen_components
 
@@ -80,6 +92,112 @@ def for_species(queryset, species):
     return queryset.filter(
         ~Exists(named) | Exists(named.filter(species_id=getattr(species, "pk", species)))
     )
+
+
+@dataclass(frozen=True)
+class NumericTest:
+    """A test offered for a species with numeric lines: its `lines` (active numeric components,
+    the only kind a reference interval is kept for), how many of them have a reference interval
+    in use for every animal of the species (`covered`), and how many have intervals in use only
+    for some animals: each sets a sex, an age range or a breed (`partial`). Of the lines
+    covered, `ending` have an interval ending within intervals.ENDS_SOON_DAYS of the day asked
+    about, the first on `ends_on` (None when none does): they still count until their end day."""
+
+    test: Test
+    lines: int
+    covered: int
+    partial: int = 0
+    ending: int = 0
+    ends_on: date | None = None
+
+    @property
+    def complete(self):
+        return self.covered == self.lines
+
+    @property
+    def label(self):
+        """In words: "6 of 6 lines", "0 of 1 line"."""
+        return f"{self.covered} of {self.lines} line{'' if self.lines == 1 else 's'}"
+
+
+@dataclass(frozen=True)
+class SpeciesTests:
+    """The tests offered for a species on a day and how many of their numeric lines have a
+    reference interval in use (tests_for_species). It says which intervals the laboratory has
+    recorded, not whether a test is fit to run."""
+
+    numeric: list  # NumericTest, by test name
+    without_numeric: list  # tests offered for it with no line that takes an interval, by name
+    not_offered: list  # tests not offered for it, by name
+    demo: bool = False  # an interval counted for a listed test is a demonstration value
+
+
+def tests_for_species(species, on=None):
+    """The tests for `species` (a record or its id) on day `on` (the laboratory's today by
+    default), sorted three ways:
+
+    - numeric: those offered for it (by name, or for every species) with at least one active
+      numeric line, each with how many of those lines have a reference interval in use that day
+      for every animal of the species (Cover.for_every_animal, through
+      catalog.intervals.species_coverage), how many only for some animals, and how many of
+      those covered end soon, the first on which day;
+    - without_numeric: those offered for it whose active lines are all of kinds that take no
+      reference interval (choice, text, titre, culture, narrative, MIC or zone diameter);
+    - not_offered: those that name other species only.
+
+    Only tests that can be ordered are read, as orderable_tests reads them: active, with a
+    current revision and at least one active line. `demo` says whether an interval counted for
+    a listed test (for every animal or for some) is a demonstration value. Two queries: the
+    tests and the intervals."""
+    from . import intervals  # read when called, as interval_for below does
+
+    on = intervals.today() if on is None else on
+    species_id = getattr(species, "pk", species)
+    named = Test.species.through.objects.filter(test_id=OuterRef("pk"))
+    tests = list(
+        Test.objects.filter(
+            Exists(Component.objects.filter(test_id=OuterRef("pk"), is_active=True)),
+            is_active=True,
+            current_revision__isnull=False,
+        )
+        .annotate(
+            names_any=Exists(named),
+            names_this=Exists(named.filter(species_id=species_id)),
+            numeric_lines=Count(
+                "components",
+                filter=Q(components__is_active=True, components__kind=ResultKind.NUMERIC),
+            ),
+        )
+        .order_by("name", "pk")
+    )
+    covers = {}
+    for cover in intervals.species_coverage(species_id, on).values():
+        covers.setdefault(cover.intervals[0].component.test_id, []).append(cover)
+    numeric, without_numeric, not_offered, demo = [], [], [], False
+    for test in tests:
+        if test.names_any and not test.names_this:
+            not_offered.append(test)
+        elif test.numeric_lines:
+            found = covers.get(test.pk, [])
+            counted = [cover for cover in found if cover.for_every_animal]
+            ends = [cover.ends_on for cover in counted if cover.ends_on is not None]
+            demo = demo or any(cover.is_demo for cover in found)
+            numeric.append(
+                NumericTest(
+                    test,
+                    test.numeric_lines,
+                    covered=len(counted),
+                    partial=len(found) - len(counted),
+                    ending=len(ends),
+                    ends_on=min(ends, default=None),
+                )
+            )
+        else:
+            without_numeric.append(test)
+    return SpeciesTests(numeric, without_numeric, not_offered, demo)
+
+
+tests_for_species.__test__ = False  # a catalog question, not a test case
 
 
 def orderable_tests(*, species, specimen_type):

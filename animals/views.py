@@ -12,6 +12,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
 from accounts.roles import require_staff
+from catalog.interval_views import DEMO_NOTICE
+from catalog.selectors import tests_for_species
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
@@ -182,8 +184,8 @@ def species_list(request):
 @transaction.non_atomic_requests  # one_reading opens its own transaction
 @login_required
 def species_detail(request, pk):
-    # One reading for the access check and the whole page: the facts, the breeds, the counts and
-    # the history agree.
+    # One reading for the access check and the whole page: the facts, the tests offered for the
+    # species with their reference intervals, the breeds, the counts and the history agree.
     with one_reading():
         reader = reading_account(request)
         require_staff(reader)
@@ -199,6 +201,8 @@ def species_detail(request, pk):
             "breeds": breeds,
             "active_breeds": sum(1 for breed in breeds if breed.is_active),
             "sex_values": [label for _value, label in sex_choices(species)],
+            "species_tests": tests_for_species(species),
+            "demo_notice": DEMO_NOTICE,
             "can_keep_species": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
             "retired_notice": RETIRED_SPECIES,
             "history": _species_history(species, breeds),

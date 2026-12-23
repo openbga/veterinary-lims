@@ -155,3 +155,49 @@ def test_search_by_breed_and_the_retired_filter(page: Page, demo, view: View):
     expect(rows).to_have_count(1)
     expect(rows.first).to_contain_text("Synthetic yak")
     expect(rows.first).to_contain_text("Retired")
+
+
+def test_a_species_page_says_which_tests_have_intervals(page: Page, demo, view: View):
+    sign_in(page, "demo_technologist", demo.password)
+    open_species(page, view)
+    page.locator("table.vr-table tbody").get_by_role("link", name="Dog", exact=True).click()
+    expect(page.get_by_role("heading", level=1, name="Dog")).to_be_visible()
+    panel = page.get_by_role("region", name=re.compile("^Tests for Dog"))
+    expect(panel).to_be_visible()
+    # Between the species' facts and its breeds.
+    titles = page.locator("main h2").all_inner_texts()
+    assert titles.index("Species") < titles.index("Tests for Dog") < titles.index("Breeds"), titles
+    rows = panel.locator("tbody tr")
+    cbc = rows.filter(has_text="Complete blood count")
+    expect(cbc).to_contain_text("6 of 6 lines")  # HCT's age and breed bands beside a general one
+    expect(cbc.locator('[data-tone="success"]')).to_have_count(1)
+    chemistry = rows.filter(has_text="Chemistry profile")
+    expect(chemistry).to_contain_text("7 of 8 lines")  # ALP has age bands only
+    expect(chemistry).to_contain_text("1 line for some animals only")
+    expect(chemistry.locator('[data-tone="warning"]')).to_have_count(1)
+    bile = rows.filter(has_text="Bile acids, before and after a meal")  # for every species
+    expect(bile).to_contain_text("0 of 2 lines")
+    expect(bile.locator('[data-tone="warning"]')).to_have_count(1)  # amber: red is for critical
+    expect(rows.filter(has_text="Bovine viral diarrhea virus PCR")).to_have_count(0)
+    # The demonstration intervals bring the test page's notice.
+    expect(panel.get_by_text(re.compile("^Demonstration values: invented"))).to_be_visible()
+    # Up to ten tests not offered are named inline; beyond, behind a disclosure.
+    disclosure = panel.locator("details.vr-disclosure")
+    if disclosure.count():
+        summary = disclosure.locator("summary")
+        expect(summary).to_have_text(re.compile(r"^\d+ tests not offered for Dog$"))
+        if view.phone:  # it opens from the keyboard
+            summary.focus()
+            page.keyboard.press("Enter")
+            expect(disclosure).to_have_attribute("open", "")
+    else:
+        expect(panel).to_contain_text("Not offered for Dog:")
+    expect(panel).to_contain_text("Bovine viral diarrhea virus PCR")
+    assert page.evaluate("document.documentElement.scrollWidth") <= view.viewport["width"]
+
+    rows.get_by_role("link", name="Complete blood count").click()
+    expect(page.get_by_role("heading", level=1, name="Complete blood count")).to_be_visible()
+    expect(
+        page.get_by_role("region", name=re.compile("^Reference intervals by species"))
+    ).to_be_visible()
+    assert page.console_errors == []

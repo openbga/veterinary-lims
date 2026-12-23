@@ -1343,6 +1343,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   days, or **None**. Each cell opens its interval, or the Reference intervals list filtered to that
   component and species: a **Component** chip on the list, kept when other filters are applied.
 
+- **Added:** See which tests have reference intervals for a species (2026-12-22, Species)
+
+  A species' page lists the tests offered for it that have numeric lines, each with how many of those
+  lines have a reference interval in use today for every animal of the species, how many have
+  intervals for some animals only, and when the first of those ending within 30 days ends. A line
+  under the table counts the tests offered with no line that takes a reference interval and names the
+  tests not offered for the species.
+
 - **Changed:** Send-outs and Report deliveries name the practice and the animal (2026-12-22, Send-outs)
 
   Each Send-outs row now shows, under the accession number, the submitting practice or farm, the owner
