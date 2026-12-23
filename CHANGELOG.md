@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-22)
+## December 2026 (2026-12-08 to 2026-12-23)
 
 ### High impact
 
@@ -1289,6 +1289,11 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** Pathology cases name the practice and the animal (2026-12-23, Pathology cases)
+
+  Each row names the submitting practice or farm, any owner and the animal with its signalment, and
+  search finds cases by them.
 
 - **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
 

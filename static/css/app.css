@@ -2903,9 +2903,9 @@ a.vr-navlink[aria-current="page"]:hover {
   white-space: normal;
 }
 
-/* Whom a row is about (section 5, rule 2: Send-outs and Report deliveries, .vr-table-subjects): two
-   lines under the identifier link, the submitter, owner and subject, then the subject's signalment
-   tags. They wrap, so naming them never widens the list past its card. */
+/* Whom a row is about (section 5, rule 2: Send-outs, Report deliveries and Pathology cases,
+   .vr-table-subjects): two lines under the identifier link, the submitter, owner and subject, then
+   the subject's signalment tags. They wrap, so naming them never widens the list past its card. */
 .vr-table.vr-table-subjects > tbody > tr > th[scope="row"] > .vr-row-link ~ :is(div, ul) {
   white-space: normal;
 }
