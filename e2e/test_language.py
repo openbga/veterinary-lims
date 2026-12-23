@@ -163,6 +163,67 @@ def test_cancel_closes_the_form_dialog_in_another_language(page: Page, demo):
     assert page.evaluate("window.vrStayed") is True
 
 
+def test_the_form_dialog_in_arabic_around_an_english_form(page: Page, demo, view):
+    """The dialog's controls, its failed-load message, the word before a field's error and the
+    question about unsaved changes are in Arabic; the form it shows says it is English."""
+    from django.utils import translation
+
+    def ar(text):
+        with translation.override("ar"):
+            return translation.gettext(text)
+
+    sign_in(page, "demo_admin", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/lab/profile/")
+    dialog = page.locator("#vr-form-dialog")
+    title = dialog.locator("#vr-form-title")
+    add = page.get_by_role("link", name="Add certificate", exact=True).first
+
+    failing = re.compile(r"/certificates/")
+    page.route(failing, lambda route: route.fulfill(status=500, body="Unavailable"))
+    add.click()
+    failed = (
+        "The request could not be completed. Your input was kept; "
+        "check the connection and try again."
+    )
+    expect(dialog.get_by_text(ar(failed), exact=True)).to_be_visible()
+    expect(dialog).to_have_attribute("lang", "ar")
+    expect(title).to_have_text(ar("Loading form…"))
+    page.unroute(failing)
+    dialog.get_by_role("button", name=ar("Try again"), exact=True).click()
+
+    expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    expect(title).to_have_attribute("lang", "en")
+    if not view.phone:  # a phone's dialog always fills the screen
+        resize = dialog.locator("[data-vr-form-maximize]")
+        expect(resize).to_have_text(ar("Maximize"))
+        resize.click()
+        expect(resize).to_have_text(ar("Restore size"))
+        resize.click()
+        expect(resize).to_have_text(ar("Maximize"))
+
+    dialog.locator("form button[type=submit]").first.click()
+    error = dialog.locator(".vr-field-errors li").first
+    expect(error).to_be_visible()
+    drawn = error.locator(".vr-error-prefix").evaluate(
+        "node => getComputedStyle(node, '::before').content"
+    )
+    assert ar("Error:") in drawn, drawn
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    dialog.locator("form input[type=text]:visible").first.fill("Synthetic 1")
+    dialog.get_by_role("button", name=ar("Close form"), exact=True).click()
+    question = page.get_by_role("dialog", name=ar("Discard unsaved changes?"))
+    expect(question.get_by_role("button", name=ar("Keep editing"), exact=True)).to_be_focused()
+    question.get_by_role("button", name=ar("Discard changes"), exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(add).to_be_focused()
+
+
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
     """A portal account's home and Preferences are translated: <main> and the form dialog's title
     are in Arabic, the page mirrors without overflowing, and the saved message is Arabic."""

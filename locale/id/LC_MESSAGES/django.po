@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:39-0500\n"
+"POT-Creation-Date: 2026-12-23 11:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1013,6 +1013,9 @@ msgstr "atau"
 #, python-format
 msgid "the %(roles)s role"
 msgstr "peran %(roles)s"
+
+msgid "Error:"
+msgstr "Kesalahan:"
 
 msgid "Dashboard"
 msgstr "Dasbor"
@@ -2304,9 +2307,6 @@ msgstr "Nonaktifkan autentikasi berbasis kata sandi"
 msgid "Enable password-based authentication"
 msgstr "Aktifkan autentikasi berbasis kata sandi"
 
-msgid "Error:"
-msgstr "Kesalahan:"
-
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "Yakin ingin menghapus %(object_name)s “%(escaped_object)s”? Semua item terkait berikut akan dihapus:"
@@ -2378,6 +2378,45 @@ msgstr "Hapus filter %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "Simpan perubahan"
+
+msgid "Loading form…"
+msgstr "Memuat formulir…"
+
+msgid "Form"
+msgstr "Formulir"
+
+msgid "Maximize"
+msgstr "Perbesar"
+
+msgid "Restore size"
+msgstr "Kembalikan ukuran"
+
+msgid "Try again"
+msgstr "Coba lagi"
+
+msgid "You do not have permission for this action. Your input was kept."
+msgstr "Anda tidak memiliki izin untuk tindakan ini. Isian Anda dipertahankan."
+
+msgid "The form could not be loaded or saved. Your input was kept; try again."
+msgstr "Formulir tidak dapat dimuat atau disimpan. Isian Anda dipertahankan; coba lagi."
+
+msgid "The request could not be completed. Your input was kept; check the connection and try again."
+msgstr "Permintaan tidak dapat diselesaikan. Isian Anda dipertahankan; periksa koneksi lalu coba lagi."
+
+msgid "Close form"
+msgstr "Tutup formulir"
+
+msgid "Discard unsaved changes?"
+msgstr "Buang perubahan yang belum disimpan?"
+
+msgid "Discard changes"
+msgstr "Buang perubahan"
+
+msgid "The changes you made in this form are not saved."
+msgstr "Perubahan yang Anda buat di formulir ini belum disimpan."
+
+msgid "Keep editing"
+msgstr "Lanjutkan mengedit"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."

@@ -1,12 +1,15 @@
-{% load ui interface_language %}<div class="modal fade vr-form-dialog" id="vr-form-dialog"{% content_lang %} tabindex="-1" aria-labelledby="vr-form-title" aria-hidden="true" data-bs-backdrop="static" hx-request='{"timeout":30000}'>
+{% load i18n ui interface_language %}{% comment %}
+The one dialog every form opens in (static/js/form-dialog.js). Its own words are the frame's, in the
+person's language; the page it shows, that page's title and its actions say their own.
+{% endcomment %}<div class="modal fade vr-form-dialog" id="vr-form-dialog"{% frame_lang %} data-vr-label-loading="{% translate 'Loading form…' %}" data-vr-label-untitled="{% translate 'Form' %}" data-vr-label-maximize="{% translate 'Maximize' %}" data-vr-label-restore="{% translate 'Restore size' %}" data-vr-label-retry="{% translate 'Try again' %}" data-vr-label-refused="{% translate 'You do not have permission for this action. Your input was kept.' %}" data-vr-label-failed="{% translate 'The form could not be loaded or saved. Your input was kept; try again.' %}" data-vr-label-unreachable="{% translate 'The request could not be completed. Your input was kept; check the connection and try again.' %}" tabindex="-1" aria-labelledby="vr-form-title" aria-hidden="true" data-bs-backdrop="static" hx-request='{"timeout":30000}'>
   <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
     <div class="modal-content">
       <div class="modal-header vr-form-dialog-header">
-        <h2 class="modal-title" id="vr-form-title" tabindex="-1">Loading form…</h2>
+        <h2 class="modal-title" id="vr-form-title" tabindex="-1">{% translate "Loading form…" %}</h2>
         <div class="d-flex align-items-center gap-2 ms-auto" data-vr-form-tools>
           {% include "documentation/button.html" %}
-          <button type="button" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex" data-vr-form-maximize aria-pressed="false">Maximize</button>
-          <button type="button" class="btn btn-sm btn-outline-secondary vr-btn-icon" data-vr-form-close aria-label="Close form">{% icon name="x-lg" %}</button>
+          <button type="button" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex" data-vr-form-maximize aria-pressed="false">{% translate "Maximize" %}</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary vr-btn-icon" data-vr-form-close aria-label="{% translate 'Close form' %}">{% icon name="x-lg" %}</button>
         </div>
       </div>
       {% notice tone="danger" blocking=True hidden=True id="vr-form-error" class="m-3" %}<span data-vr-notice-text></span>{% endnotice %}
@@ -14,4 +17,5 @@
     </div>
   </div>
 </div>
-{% confirm_dialog id="vr-form-discard" title="Discard unsaved changes?" label="Discard changes" body="The changes you made in this form are not saved." confirm_hook="vr-form-discard" cancel_hook="vr-form-keep" cancel_label="Keep editing" %}
+{% translate "Discard unsaved changes?" as discard_title %}{% translate "Discard changes" as discard_label %}{% translate "The changes you made in this form are not saved." as discard_body %}{% translate "Keep editing" as keep_label %}
+{% confirm_dialog id="vr-form-discard" title=discard_title label=discard_label body=discard_body confirm_hook="vr-form-discard" cancel_hook="vr-form-keep" cancel_label=keep_label translated=True %}

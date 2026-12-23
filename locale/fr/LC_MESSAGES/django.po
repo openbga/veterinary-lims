@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:39-0500\n"
+"POT-Creation-Date: 2026-12-23 11:18-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1019,6 +1019,9 @@ msgstr "ou"
 #, python-format
 msgid "the %(roles)s role"
 msgstr "le rôle %(roles)s"
+
+msgid "Error:"
+msgstr "Erreur :"
 
 msgid "Dashboard"
 msgstr "Tableau de bord"
@@ -2318,9 +2321,6 @@ msgstr "Désactiver l’authentification par mot de passe"
 msgid "Enable password-based authentication"
 msgstr "Activer l’authentification par mot de passe"
 
-msgid "Error:"
-msgstr "Erreur :"
-
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "Voulez-vous vraiment supprimer %(object_name)s « %(escaped_object)s » ? Tous les éléments liés suivants seront supprimés :"
@@ -2392,6 +2392,45 @@ msgstr "Retirer le filtre %(label)s : %(value)s"
 
 msgid "Save changes"
 msgstr "Enregistrer les modifications"
+
+msgid "Loading form…"
+msgstr "Chargement du formulaire…"
+
+msgid "Form"
+msgstr "Formulaire"
+
+msgid "Maximize"
+msgstr "Agrandir"
+
+msgid "Restore size"
+msgstr "Rétablir la taille"
+
+msgid "Try again"
+msgstr "Réessayer"
+
+msgid "You do not have permission for this action. Your input was kept."
+msgstr "Vous n’êtes pas autorisé à effectuer cette action. Vos saisies ont été conservées."
+
+msgid "The form could not be loaded or saved. Your input was kept; try again."
+msgstr "Le formulaire n’a pas pu être chargé ou enregistré. Vos saisies ont été conservées ; réessayez."
+
+msgid "The request could not be completed. Your input was kept; check the connection and try again."
+msgstr "La demande n’a pas abouti. Vos saisies ont été conservées ; vérifiez la connexion et réessayez."
+
+msgid "Close form"
+msgstr "Fermer le formulaire"
+
+msgid "Discard unsaved changes?"
+msgstr "Abandonner les modifications non enregistrées ?"
+
+msgid "Discard changes"
+msgstr "Abandonner les modifications"
+
+msgid "The changes you made in this form are not saved."
+msgstr "Les modifications apportées à ce formulaire ne sont pas enregistrées."
+
+msgid "Keep editing"
+msgstr "Continuer la saisie"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."

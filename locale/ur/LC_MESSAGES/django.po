@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:39-0500\n"
+"POT-Creation-Date: 2026-12-23 11:18-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1019,6 +1019,9 @@ msgstr "یا"
 #, python-format
 msgid "the %(roles)s role"
 msgstr "%(roles)s کا کردار"
+
+msgid "Error:"
+msgstr "خرابی:"
 
 msgid "Dashboard"
 msgstr "ڈیش بورڈ"
@@ -2318,9 +2321,6 @@ msgstr "پاس ورڈ پر مبنی تصدیق غیر فعال کریں"
 msgid "Enable password-based authentication"
 msgstr "پاس ورڈ پر مبنی تصدیق فعال کریں"
 
-msgid "Error:"
-msgstr "خرابی:"
-
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "کیا آپ واقعی %(object_name)s “%(escaped_object)s” کو حذف کرنا چاہتے ہیں؟ درج ذیل تمام متعلقہ آئٹمز بھی حذف ہو جائیں گے:"
@@ -2392,6 +2392,45 @@ msgstr "فلٹر ہٹائیں %(label)s: %(value)s"
 
 msgid "Save changes"
 msgstr "تبدیلیاں محفوظ کریں"
+
+msgid "Loading form…"
+msgstr "فارم لوڈ ہو رہا ہے…"
+
+msgid "Form"
+msgstr "فارم"
+
+msgid "Maximize"
+msgstr "بڑا کریں"
+
+msgid "Restore size"
+msgstr "سائز بحال کریں"
+
+msgid "Try again"
+msgstr "دوبارہ کوشش کریں"
+
+msgid "You do not have permission for this action. Your input was kept."
+msgstr "آپ کو اس کارروائی کی اجازت نہیں ہے۔ آپ کی درج کردہ معلومات محفوظ رکھی گئیں۔"
+
+msgid "The form could not be loaded or saved. Your input was kept; try again."
+msgstr "فارم لوڈ یا محفوظ نہیں ہو سکا۔ آپ کی درج کردہ معلومات محفوظ رکھی گئیں؛ دوبارہ کوشش کریں۔"
+
+msgid "The request could not be completed. Your input was kept; check the connection and try again."
+msgstr "درخواست مکمل نہیں ہو سکی۔ آپ کی درج کردہ معلومات محفوظ رکھی گئیں؛ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
+
+msgid "Close form"
+msgstr "فارم بند کریں"
+
+msgid "Discard unsaved changes?"
+msgstr "غیر محفوظ تبدیلیاں رد کریں؟"
+
+msgid "Discard changes"
+msgstr "تبدیلیاں رد کریں"
+
+msgid "The changes you made in this form are not saved."
+msgstr "اس فارم میں آپ کی کی گئی تبدیلیاں محفوظ نہیں ہوئیں۔"
+
+msgid "Keep editing"
+msgstr "ترمیم جاری رکھیں"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."

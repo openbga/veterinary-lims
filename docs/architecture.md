@@ -426,7 +426,9 @@ the audit trail are never translated. A page whose own text is translated (the c
 Requests with a request's page and New request, Reports, a submission's page, Invoices and
 Preferences; for every account, Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English
-(`core/templatetags/interface_language.py`). A choice label the model keeps in English for staff
+(`core/templatetags/interface_language.py`). The form dialog around that fragment is the frame's: its
+controls, messages and question about unsaved changes follow the language on every page, and
+`static/js/form-dialog.js` marks the page's title and header actions it shows with the page's language. A choice label the model keeps in English for staff
 pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`,
 `reports.portal.STATUS_NAMES`, `billing.portal_views.KIND_NAMES`, `submissions.selectors.STATUS_NAMES`,
 `submissions.forms.SCHEME_NAMES`, and a sign-in entry's event and details in

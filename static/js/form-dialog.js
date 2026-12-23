@@ -131,6 +131,11 @@
       }
     }
 
+    // The dialog's own words, in the person's language (includes/form_dialog.html).
+    function label(name) {
+      return element.getAttribute("data-vr-label-" + name);
+    }
+
     function setSize(size) {
       dialog.classList.toggle("modal-lg", size !== "xl");
       dialog.classList.toggle("modal-xl", size === "xl");
@@ -192,7 +197,7 @@
       text.replaceChildren(document.createTextNode(message));
       errorRegion.hidden = false;
       if (retry) {
-        var button = window.vrUi.button("Try again", "secondary", true);
+        var button = window.vrUi.button(label("retry"), "secondary", true);
         button.classList.add("ms-2");
         button.setAttribute("data-vr-form-retry", "");
         text.after(button);
@@ -314,7 +319,7 @@
         active = true;
         needsFocus = true;
         dialog.classList.remove("modal-fullscreen");
-        maximize.textContent = "Maximize";
+        maximize.textContent = label("maximize");
         maximize.setAttribute("aria-pressed", "false");
         modal.show(source);
         setBusy();
@@ -339,10 +344,10 @@
         content.replaceChildren();
         var status = document.createElement("p");
         status.setAttribute("role", "status");
-        status.textContent = "Loading form…";
+        status.textContent = label("loading");
         content.append(status);
-        title.textContent = "Loading form";
-        title.removeAttribute("lang"); // English, like the dialog around it
+        title.textContent = label("loading");
+        title.removeAttribute("lang"); // the person's language, like the dialog around it
       }
       // HTMX owns transport, CSRF inheritance, submitter values, and script execution.
       window.htmx.ajax("GET", url, {
@@ -369,9 +374,9 @@
         });
       }
       var heading = page.querySelector(".vr-page-header h1, h1");
-      title.textContent = heading ? heading.textContent.trim() : "Form";
-      // The dialog itself says it is English; a translated page's title is in the page's language.
-      if (page.hasAttribute("lang")) {
+      title.textContent = heading ? heading.textContent.trim() : label("untitled");
+      // The dialog's own words are in the person's language; the page's title is in the page's.
+      if (heading && page.hasAttribute("lang")) {
         title.setAttribute("lang", page.getAttribute("lang"));
       } else {
         title.removeAttribute("lang");
@@ -417,6 +422,9 @@
       var first = tools.firstElementChild;
       Array.from(region ? region.children : []).forEach(function (action) {
         action.setAttribute("data-vr-page-action", "");
+        if (page.hasAttribute("lang") && !action.hasAttribute("lang")) {
+          action.setAttribute("lang", page.getAttribute("lang")); // still the page's own words
+        }
         tools.insertBefore(action, first);
       });
     }
@@ -456,7 +464,7 @@
         currentUrl = form.action;
         localForm = { form: form };
         title.textContent = form.getAttribute("data-vr-local-title") || button.textContent;
-        // The dialog says it is English: the form and its title say the language of their page.
+        // The dialog is in the person's language: the form and its title say their page's.
         title.setAttribute("lang", language);
         form.setAttribute("lang", language);
         setSize(form.getAttribute("data-vr-local-size"));
@@ -516,7 +524,7 @@
         confirmLeave(close);
       } else if (target.hasAttribute("data-vr-form-maximize")) {
         var full = dialog.classList.toggle("modal-fullscreen");
-        target.textContent = full ? "Restore size" : "Maximize";
+        target.textContent = label(full ? "restore" : "maximize");
         target.setAttribute("aria-pressed", full ? "true" : "false");
         modal.handleUpdate();
       } else if (target.hasAttribute("data-vr-form-retry") && retryUrl) {
@@ -743,8 +751,7 @@
         window.location.assign(discarded);
       } else {
         detail.shouldSwap = false;
-        showError(status === 403 ? "You do not have permission for this action. Your input was kept." :
-          "The form could not be loaded or saved. Your input was kept; try again.", Boolean(retryUrl));
+        showError(label(status === 403 ? "refused" : "failed"), Boolean(retryUrl));
       }
     });
     document.addEventListener("htmx:afterSwap", function (event) {
@@ -774,9 +781,8 @@
           discardUrl = null; // a Discard load that failed is ended: Try again asks for it again
         }
         if (isDialogRequest(event) && !nativeLeaving) {
-          showError(name === "htmx:responseError" && event.detail.xhr.status === 403 ?
-            "You do not have permission for this action. Your input was kept." :
-            "The request could not be completed. Your input was kept; check the connection and try again.", Boolean(retryUrl));
+          showError(label(name === "htmx:responseError" && event.detail.xhr.status === 403 ?
+            "refused" : "unreachable"), Boolean(retryUrl));
         }
       });
     });

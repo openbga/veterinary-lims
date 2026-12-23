@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 08:39-0500\n"
+"POT-Creation-Date: 2026-12-23 11:18-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1013,6 +1013,9 @@ msgstr "或"
 #, python-format
 msgid "the %(roles)s role"
 msgstr "%(roles)s 角色"
+
+msgid "Error:"
+msgstr "错误："
 
 msgid "Dashboard"
 msgstr "仪表板"
@@ -2304,9 +2307,6 @@ msgstr "禁用密码验证"
 msgid "Enable password-based authentication"
 msgstr "启用密码验证"
 
-msgid "Error:"
-msgstr "错误："
-
 #, python-format
 msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
 msgstr "确定要删除%(object_name)s“%(escaped_object)s”吗？以下所有相关项目都将被删除："
@@ -2378,6 +2378,45 @@ msgstr "移除筛选条件 %(label)s：%(value)s"
 
 msgid "Save changes"
 msgstr "保存更改"
+
+msgid "Loading form…"
+msgstr "正在加载表单…"
+
+msgid "Form"
+msgstr "表单"
+
+msgid "Maximize"
+msgstr "最大化"
+
+msgid "Restore size"
+msgstr "还原大小"
+
+msgid "Try again"
+msgstr "重试"
+
+msgid "You do not have permission for this action. Your input was kept."
+msgstr "您没有执行此操作的权限。您的输入已保留。"
+
+msgid "The form could not be loaded or saved. Your input was kept; try again."
+msgstr "无法加载或保存表单。您的输入已保留，请重试。"
+
+msgid "The request could not be completed. Your input was kept; check the connection and try again."
+msgstr "请求未能完成。您的输入已保留，请检查网络连接后重试。"
+
+msgid "Close form"
+msgstr "关闭表单"
+
+msgid "Discard unsaved changes?"
+msgstr "放弃未保存的更改？"
+
+msgid "Discard changes"
+msgstr "放弃更改"
+
+msgid "The changes you made in this form are not saved."
+msgstr "您在此表单中所做的更改尚未保存。"
+
+msgid "Keep editing"
+msgstr "继续编辑"
 
 msgid "Check the highlighted field below."
 msgid_plural "Check the highlighted fields below."

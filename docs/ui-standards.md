@@ -422,6 +422,7 @@ respond with a change to their own surface or outline.
 | Apply filters / reset them | `Apply` / `Clear all` | |
 
 Text of the frame (top bar, navigation, account and theme menus, Help panel, shared form parts,
+the form dialog's own controls and messages,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
 pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
@@ -440,7 +441,9 @@ each translated part in them says it is not (`{% frame_lang %}`; a notice's defa
 `{% status lang=... %}`, a list state's title or body in the frame's words through `{% empty_state title_lang=... body_lang=... %}`, each line marked on its own). A
 list's noun the frame has no word for stays the page's and says it is English. A translated page puts `{% frame_lang %}` in `{% block main_lang %}`, so its
 `<main>`, and the form dialog that shows it, say they are in the person's language, and it marks what
-stays English inside it (the laboratory's announcements). Pass
+stays English inside it (the laboratory's announcements). A list of
+field errors written by hand starts each item with `{% error_prefix %}`, which draws "Error:" in the
+person's language without adding it to the message's text. Pass
 a translated label to a component with `{% translate "..." as label %}`, and give a confirmation
 dialog on a translated page `translated=True`. A form drawn with `{% form_page local=True %}` takes
 its page's language into the form dialog, with its title, and a form that asks to confirm it is the
