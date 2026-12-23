@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-22)
+## December 2026 (2026-12-08 to 2026-12-23)
 
 ### High impact
 
@@ -1289,6 +1289,13 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** Pathology cases name the practice and the animal (2026-12-23, Pathology cases)
+
+  Each Pathology cases row now shows, under the accession number, the submitting practice or farm, the
+  owner when the accession names a different one, and the specimen's animal with its species, breed,
+  sex and age at collection, or its group or pool. Search also finds a case by the submitter's name or
+  an animal's name or number.
 
 - **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
 

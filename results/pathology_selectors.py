@@ -122,7 +122,16 @@ def worklist_rows(user):
     assignment = CaseAssignment.objects.filter(order_id=OuterRef("pk")).order_by("-number")
     rows = (
         with_order_details(case_orders())
-        .select_related("necropsy_case__first_finding")
+        # Whom each case is about, named under its accession number: the submitter, the owner, and
+        # the specimen's own subject with what its name and signalment read (the animal, the
+        # copied species and breed, a pool), in the list's one query.
+        .select_related(
+            "necropsy_case__first_finding",
+            "accession__submitter",
+            "accession__owner",
+            "specimen__subject__breed",
+            "specimen__subject__pool",
+        )
         .alias(
             urgency=Case(When(priority=Priority.STAT, then=Value(0)), default=Value(1)),
             queue=Row(F("urgency"), F("accession__received_at")),

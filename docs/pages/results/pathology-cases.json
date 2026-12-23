@@ -5,7 +5,7 @@
   ],
   "title": "Pathology cases",
   "purpose": "Find open pathology work and the queues linked from the Pathologist dashboard.",
-  "summary": "Pathologists and supervisors can find assigned and unassigned orders. Select an accession number to open the case or order.",
+  "summary": "Pathologists and supervisors can find assigned and unassigned orders, with the practice and the animal under each accession number. Select an accession number to open the case or order.",
   "tasks": [
     {
       "title": "Find your assigned work",
@@ -29,10 +29,18 @@
         "Under [[More filters]], choose [[Only one open]] in [[Other-section orders]].",
         "Select [[Apply]] to see cases waiting on exactly one order in another section."
       ]
+    },
+    {
+      "title": "Find the cases from one practice or for one animal",
+      "steps": [
+        "Type part of the practice’s name, or the animal’s name or number, in [[Search]] and select [[Apply]].",
+        "Read the species, breed, sex and age under each accession number to choose the case to open."
+      ]
     }
   ],
   "good_to_know": [
     "The list excludes cancelled work. Complete orders stay in Your cases until they are signed out.",
+    "The tags under the animal are what the accession recorded at receipt. A later change to the animal’s record does not change them.",
     "A case with signed gross findings stays open while a current signed summary is pending.",
     "When an assignee loses the Pathologist role or their account becomes inactive, the assignment remains visible. A supervisor can change it.",
     "Supervisors use [[Preliminary report deadline]] to set the laboratory’s optional alert."
@@ -51,7 +59,7 @@
       "items": [
         {
           "label": "Search",
-          "description": "Matches the accession number, specimen code or test code or name as ordered."
+          "description": "Matches part of the accession number, specimen code or test code or name as ordered, the submitting organization’s name, or the name or number of the specimen’s animal, group or pool. An animal’s name matches as its record has it or as the accession corrected it. Letter case does not matter."
         },
         {
           "label": "Cases",
@@ -91,7 +99,15 @@
       "items": [
         {
           "label": "Accession",
-          "description": "The accession number opens the necropsy case if one exists, or the order’s results."
+          "description": "The accession number opens the necropsy case if one exists, or the order’s results. Under it are the submitting organization, the owner or producer when the accession names one, and the specimen’s own subject."
+        },
+        {
+          "label": "Submitter and owner",
+          "description": "The submitting organization’s name as its record has it now. When the accession names a different owner or producer, an organization or a name as written, it follows as Owner. Shown under the accession number, on the same line as the subject."
+        },
+        {
+          "label": "Animal, group or pool",
+          "description": "The subject the specimen was taken from, with tags under it. An animal shows its name and number, then its signalment: species (highlighted), breed, sex and age at collection. A breed or age that was not given is left out, and an unknown sex reads Sex unknown. A group shows its number and name, then its species (highlighted) and kind, such as Herd. A pool shows Pool and the external identifier, then its species (highlighted). The name follows the animal’s record unless the accession corrected it. The tags are what the accession copied at receipt, with any correction made on this accession; a later change to the animal’s or group’s record does not change them."
         },
         {
           "label": "Test",
@@ -130,6 +146,8 @@
     "results/pathology_selectors.py",
     "results/pathology_dashboard.py",
     "results/templates/results/pathology_cases.html",
+    "templates/includes/signalment.html",
+    "accessions/models.py",
     "results/urls.py",
     "results/case_selectors.py",
     "core/grids.py",

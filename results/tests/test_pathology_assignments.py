@@ -1,4 +1,5 @@
-"""Assignment preserves responsibility, history and independent sign-out."""
+"""Assignment preserves responsibility, history and independent sign-out. The case list names
+each case's submitter, owner and the specimen's own subject, and search finds it by them."""
 
 from functools import partial
 
@@ -9,6 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from accessions.order_models import OrderedTest
+from accessions.tests.pool_fixtures import sources  # noqa: F401  the pooled specimens
 from accessions.tests.test_order_concurrency import race
 from core.models import AuditEvent
 from results.pathology_assignments import CLOSED, STALE, assign_case, assignment_claim
@@ -407,3 +409,89 @@ def test_the_case_list_reads_the_same_number_of_queries_for_more_cases(
     with CaptureQueriesContext(connection) as many:
         assert len(client.get(list_url).context["page_obj"]) == 7
     assert len(many) == len(few)  # no query per row
+
+
+def first_cell(response):
+    """The first row's row header (the Accession column) as rendered."""
+    assert response.status_code == 200
+    body = response.content.decode().split("<tbody>", 1)[1]
+    return body.split('<th scope="row">', 1)[1].split("</th>", 1)[0]
+
+
+def tags(html):
+    """The texts of the signalment tags in `html`."""
+    found = html.split('<ul class="vr-signalment"', 1)[1].split("</ul>", 1)[0]
+    return [part.split("</li>", 1)[0].rsplit(">", 1)[-1] for part in found.split("<li")[1:]]
+
+
+def test_each_case_names_the_submitter_the_owner_and_the_specimens_subject(
+    client, pathology, pathologist, subject, farm
+):
+    from accessions.models import Accession
+
+    list_url = reverse("results:pathology-cases")
+    client.force_login(pathologist)
+    response = client.get(list_url)
+    assert 'class="table table-hover vr-table vr-table-subjects"' in response.content.decode()
+    cell = first_cell(response)
+    accession = pathology.accession
+    assert accession.number in cell
+    # One line: the submitter (and owner) and the subject; then its signalment tags.
+    assert (
+        f'<div class="small"><span class="vr-muted">{accession.submitter.name} · </span>Rex '
+        '<span class="vr-id vr-muted">AN-000901</span></div>'
+    ) in cell
+    assert tags(cell) == ["Dog", "Beagle", subject.get_sex_display(), subject.age_text]
+    # The owner shows only when the accession names one, and it is never the submitter.
+    Accession.objects.filter(pk=accession.pk).update(owner=farm)
+    cell = first_cell(client.get(list_url))
+    assert f"{accession.submitter.name} · Owner {farm.name} · </span>Rex" in cell
+    Accession.objects.filter(pk=accession.pk).update(owner=None, owner_name="Example Owner")
+    assert " · Owner Example Owner · </span>" in first_cell(client.get(list_url))
+
+
+def test_search_finds_a_case_by_the_submitter_or_the_animal(
+    client, pathology, pathologist, rex, clinic
+):
+    list_url = reverse("results:pathology-cases")
+    client.force_login(pathologist)
+    for search in (clinic.name.upper(), "rex", rex.number.lower()):
+        found = client.get(list_url, {"q": search}).context["page_obj"]
+        assert list(found) == [pathology], search
+    assert not client.get(list_url, {"q": "Nobody here"}).context["page_obj"]
+
+
+def test_a_group_case_shows_the_groups_number_name_species_and_kind(
+    client, pathology, pathologist, tech, cs, receive, add, farm, site, dog
+):
+    from accessions.tests.order_fixtures import place
+    from reports.tests.subject_examples import GROUP_NAME, group_specimen
+
+    specimen = group_specimen(cs, receive, add, farm, site, dog)
+    (order,) = place(tech, specimen, pathology.test)
+    number = specimen.subject.number
+    list_url = reverse("results:pathology-cases")
+    client.force_login(pathologist)
+    cell = first_cell(client.get(list_url, {"q": GROUP_NAME.lower()}))
+    assert f" · Owner {farm.name} · </span>{number} {GROUP_NAME}</div>" in cell
+    assert tags(cell) == ["Dog", "Pen"]
+    for search in ("meadow", number):
+        assert list(client.get(list_url, {"q": search}).context["page_obj"]) == [order]
+
+
+def test_a_pooled_case_shows_the_pool_and_its_species(
+    client,
+    pathology,
+    pathologist,
+    cs,
+    sup,
+    sources,  # noqa: F811
+):
+    from reports.tests.subject_examples import POOL, pooled_order
+
+    order = pooled_order(cs, sup, sources, pathology.test)
+    list_url = reverse("results:pathology-cases")
+    client.force_login(pathologist)
+    cell = first_cell(client.get(list_url, {"q": POOL.lower()}))
+    assert f" · </span>Pool {POOL}</div>" in cell and tags(cell) == ["Dog"]
+    assert list(client.get(list_url, {"q": POOL.lower()}).context["page_obj"]) == [order]

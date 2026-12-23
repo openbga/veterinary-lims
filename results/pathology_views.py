@@ -113,7 +113,7 @@ def worklist(request):
             default_sort="queue",
             template="results/pathology_cases.html",
             title=TITLE,
-            placeholder="Accession, specimen or test",
+            placeholder="Accession, specimen, test, submitter or animal",
             inline=("queue", "priority", "deadline"),
             more=("other_orders",),
             extra={
