@@ -1,0 +1,29 @@
+{% load ui %}{% comment %}
+The facts of the order's subject as the accession copied it, as rows of the calling page's
+dl.vr-facts: a pool's number, species and membership; a group's facts (accessions/_group_facts.html);
+or an animal (linking to its record), its species, sex, breed and age on the collection day. The
+page puts the panel and the dl around them and adds its own facts after them.
+Context, passed explicitly:
+  subject        accessions.models.Subject (results.views._subject_facts)
+  pool_revision  the pool's membership revision for a pool (accessions.pool_selectors.membership),
+                 otherwise None
+  age_text       the animal's age on the collection day in words, or None when not known
+Usage:
+  {% include "results/_subject_facts.html" with subject=subject pool_revision=pool_revision age_text=age_text only %}
+{% endcomment %}
+{% if subject.is_pool %}
+{% fact label="Pool" value=subject.number %}
+{% fact label="Species" value=subject.species_name %}
+{% fact label="Pool membership" wide=True %}
+  Membership {{ pool_revision.number }}
+  {% include "accessions/_pool_members.html" with revision=pool_revision only %}
+{% endfact %}
+{% elif subject.is_group %}
+{% include "accessions/_group_facts.html" with group=subject only %}
+{% else %}
+{% fact label="Animal" %}{% if subject.animal %}<a href="{% url 'animal:detail' subject.animal.pk %}">{{ subject.label }}</a>{% else %}—{% endif %}{% endfact %}
+{% fact label="Species" value=subject.species_name %}
+{% fact label="Sex" value=subject.get_sex_display %}
+{% fact label="Breed" %}{% firstof subject.breed.name subject.breed_text "Not given" %}{% endfact %}
+{% fact label="Age at collection" %}{% firstof age_text "Not known" %}{% endfact %}
+{% endif %}

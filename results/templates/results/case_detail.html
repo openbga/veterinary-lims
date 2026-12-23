@@ -1,12 +1,23 @@
 {% extends "base.html" %}
 {% load ui %}
+{% comment %}
+A necropsy case: the header names the case's state, STAT when the order or its accession is STAT,
+the subject with its signalment tags and the accession's own status; then the subject and the
+submission (the Results page's subject facts, the submitting organization and site, the owner or
+producer when the accession names one, the client's reference, collection and receipt, and the
+clinical history, read-only), the gross findings, assignment, summary, disposition, section
+results and history. Context (results.case_views.case_detail, one reading): order, page
+(results.case_selectors.case_reading), gross, subject, pool_revision, collected_on, age_text, owner,
+clinical_history (results.clinical_history.ClinicalHistory), history, toc, the assignment context
+(results.pathology_views.assignment_context), enters, disposes, reviews, signer, releaser,
+blocked, active, crumbs.
+{% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% if not active %}{% status label="Cancelled" tone="neutral" plain=True %}{% elif page.signed %}{% status label="Summary signed" tone="success" plain=True %}{% elif order.status == "reviewed" %}{% status label="Gross findings signed" tone="info" plain=True %}{% else %}{% include "accessions/_order_status.html" with plain=True %}{% endif %}</li>
-  <li>{{ order.specimen.subject.label }}</li>
-  <li>{{ order.specimen.subject.species_name }}</li>
-  <li>{{ order.test_code }}</li>
-  <li>{{ order.accession.get_status_display }}</li>
+  {% if order.is_stat or order.accession.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
+  <li><strong>{{ subject.label }}</strong>{% if subject.animal_id and subject.name %} <span class="vr-id">{{ subject.number }}</span>{% endif %}{% signalment subject=subject %}</li>
+  <li>Accession {{ order.accession.get_status_display|lower }}</li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}
   {% if disposes %}<a class="btn btn-outline-secondary" href="{% url 'results:case-disposition' order.pk %}">Record disposition</a>{% endif %}
@@ -24,7 +35,19 @@
 {% if not active %}{% notice tone="neutral" label="Cancelled" %}This case is closed to changes.{% endnotice %}{% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Gross findings" heading_id="findings-heading" %}
+  {% panel title=subject.get_kind_display|add:" and submission" heading_id="submission-heading" %}
+    <dl class="vr-facts">
+      {% include "results/_subject_facts.html" with subject=subject pool_revision=pool_revision age_text=age_text only %}
+      {% fact label="Submitting organization" %}{{ clinical_history.submitter }}{% if clinical_history.site %}, {{ clinical_history.site }}{% endif %}{% endfact %}
+      {% if owner %}{% fact label="Owner or producer" value=owner %}{% endif %}
+      {% fact label="Client's reference" empty="Not given" %}{% if order.accession.client_reference %}<span class="vr-id vr-id-wrap">{{ order.accession.client_reference }}</span>{% endif %}{% endfact %}
+      {% fact label="Collected" %}<time datetime="{{ collected_on|date:'Y-m-d' }}">{{ collected_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% fact label="Received" %}<time datetime="{{ order.accession.received_at|date:'c' }}">{{ order.accession.received_at|date:"Y-m-d H:i" }}</time>{% endfact %}
+      {% fact label="Clinical history" wide=True %}{% include "results/_clinical_history.html" with clinical_history=clinical_history without_source=True only %}{% endfact %}
+    </dl>
+  {% endpanel %}
+  {% endfill %}
+  {% panel title="Gross findings" heading_id="findings-heading" class="mb-3" %}
     <p class="vr-wrap">{{ gross.value_text|linebreaksbr }}{% if gross.is_demo %} (demonstration value){% endif %}</p>
     <dl class="vr-facts">
       {% fact label="First recorded" %}<time datetime="{{ page.case.first_recorded_at|date:'c' }}">{{ page.case.first_recorded_at|date:"Y-m-d H:i T" }}</time> by {{ page.case.first_finding.changed_by.get_full_name|default:page.case.first_finding.changed_by.username }}{% endfact %}
@@ -33,7 +56,6 @@
       {% if releaser %}{% fact label="Report" %}<a href="{% url 'reports:release' order.accession_id %}">Release report</a>{% endfact %}{% endif %}
     </dl>
   {% endpanel %}
-  {% endfill %}
   {% include "results/_assignment.html" %}
   {% panel title="Case summary" heading_id="summary-heading" class="mb-3" %}
     {% if page.summary %}
