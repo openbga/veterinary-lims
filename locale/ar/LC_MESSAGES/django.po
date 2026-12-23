@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:51-0500\n"
+"POT-Creation-Date: 2026-12-22 20:22-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,14 +23,79 @@ msgstr "حُفظت كلمة مرورك الجديدة."
 msgid "Choose a new password"
 msgstr "اختيار كلمة مرور جديدة"
 
+msgid "Confirm it is you"
+msgstr "أكّد أنك صاحب الحساب"
+
+msgid "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm it is you again."
+msgstr "تغيّرت عوامل تسجيل دخولك، أو انتهت مدة تأكيدك، بينما كانت هذه الصفحة مفتوحة. أكّد مجددًا أنك صاحب الحساب."
+
+msgid "Your account has no password to confirm it is you, so this change cannot be saved. Set a password on Change password first."
+msgstr "ليس لحسابك كلمة مرور تؤكد أنك صاحب الحساب، ولذلك لا يمكن حفظ هذا التغيير. عيّن أولًا كلمة مرور في «تغيير كلمة المرور»."
+
+#, python-format
+msgid "Saving this change asks for your password and a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "يتطلب حفظ هذا التغيير إدخال كلمة مرورك ورمز من تطبيق المصادقة (أو رمز استرداد) مجددًا. بعد التأكيد لا يُطلب منك ذلك مرة أخرى في هذا المتصفح لمدة %(window)s."
+
+#, python-format
+msgid "Saving this change asks for a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "يتطلب حفظ هذا التغيير إدخال رمز من تطبيق المصادقة (أو رمز استرداد) مجددًا. بعد التأكيد لا يُطلب منك ذلك مرة أخرى في هذا المتصفح لمدة %(window)s."
+
+#, python-format
+msgid "Saving this change asks for your password again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "يتطلب حفظ هذا التغيير إدخال كلمة مرورك مجددًا. بعد التأكيد لا يُطلب منك ذلك مرة أخرى في هذا المتصفح لمدة %(window)s."
+
+msgid "Incorrect code."
+msgstr "الرمز غير صحيح."
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "محاولات تسجيل الدخول الفاشلة كثيرة جدًا. حاول مجددًا لاحقًا."
+
+#, python-format
+msgid "%(count)s second"
+msgid_plural "%(count)s seconds"
+msgstr[0] "%(count)s ثانية"
+msgstr[1] "%(count)s ثانية"
+msgstr[2] "%(count)s ثانيتين"
+msgstr[3] "%(count)s ثوانٍ"
+msgstr[4] "%(count)s ثانية"
+msgstr[5] "%(count)s ثانية"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s دقيقة"
+msgstr[1] "%(count)s دقيقة"
+msgstr[2] "%(count)s دقيقتين"
+msgstr[3] "%(count)s دقائق"
+msgstr[4] "%(count)s دقيقة"
+msgstr[5] "%(count)s دقيقة"
+
+msgid "Your password"
+msgstr "كلمة مرورك"
+
+msgid "Enter your password to save this change."
+msgstr "أدخل كلمة مرورك لحفظ هذا التغيير."
+
+msgid "Authenticator or recovery code"
+msgstr "رمز المصادقة أو رمز الاسترداد"
+
+msgid "Enter a code from your authenticator app, or a recovery code, to save this change."
+msgstr "أدخل رمزًا من تطبيق المصادقة، أو رمز استرداد، لحفظ هذا التغيير."
+
+msgid "Too many attempts to confirm it is you. Wait a minute, then try again."
+msgstr "محاولات تأكيد أنك صاحب الحساب كثيرة جدًا. انتظر دقيقة ثم حاول مجددًا."
+
+msgid "Incorrect password."
+msgstr "كلمة المرور غير صحيحة."
+
+msgid "Enter your password again with the code."
+msgstr "أدخل كلمة مرورك مجددًا مع الرمز."
+
 msgid "Two-Factor Authentication"
 msgstr "المصادقة الثنائية"
 
 msgid "Set up a second sign-in factor"
 msgstr "إعداد عامل ثانٍ لتسجيل الدخول"
-
-msgid "Authenticator or recovery code"
-msgstr "رمز المصادقة أو رمز الاسترداد"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "بضع كلمات لا رابط بينها، مع مسافات إن شئت، تكوّن كلمة مرور طويلة يسهل تذكّرها. يمكن استخدام حروف أي لغة والأرقام والرموز والمسافات، ويمكن لمدير كلمات المرور أن يملأها."
@@ -387,6 +452,68 @@ msgstr "رُفض قبل التحقق من الرمز"
 
 msgid "Not recorded"
 msgstr "غير مسجل"
+
+msgid "single sign-on"
+msgstr "خدمة تسجيل الدخول الأحادي"
+
+msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
+msgstr "تسجيل الدخول الأحادي غير متاح الآن. حاول مجددًا لاحقًا، أو سجّل الدخول بكلمة مرورك."
+
+msgid "That single sign-on was not started in this browser, was already used or took longer than 10 minutes. Start again."
+msgstr "لم يبدأ تسجيل الدخول الأحادي هذا في هذا المتصفح، أو سبق استخدامه، أو استغرق أكثر من 10 دقائق. ابدأ من جديد."
+
+#, python-brace-format
+msgid "The answer from {provider} was not accepted. Try again."
+msgstr "لم يُقبل الرد الوارد من {provider}. حاول مجددًا."
+
+#, python-brace-format
+msgid "Signing in at {provider} was cancelled or not completed."
+msgstr "أُلغي تسجيل الدخول لدى {provider} أو لم يكتمل."
+
+msgid "Your account is already linked. Unlink it first."
+msgstr "حسابك مرتبط بالفعل. ألغِ ربطه أولًا."
+
+msgid "The account is not linked to single sign-on."
+msgstr "الحساب غير مرتبط بتسجيل الدخول الأحادي."
+
+#, python-brace-format
+msgid "That identity at {provider} is already linked to another account here."
+msgstr "هذه الهوية لدى {provider} مرتبطة بالفعل بحساب آخر هنا."
+
+msgid "Linking was started in another session or for another account. Start again."
+msgstr "بدأ الربط في جلسة أخرى أو لحساب آخر. ابدأ من جديد."
+
+msgid "Single sign-on is for laboratory staff accounts."
+msgstr "تسجيل الدخول الأحادي مخصص لحسابات موظفي المختبر."
+
+msgid "This is a shared demonstration account. It cannot be linked to single sign-on."
+msgstr "هذا حساب تجريبي مشترك. لا يمكن ربطه بتسجيل الدخول الأحادي."
+
+msgid "The link changed while this page was open. Look at it again and start again."
+msgstr "تغيّر الربط بينما كانت هذه الصفحة مفتوحة. راجعه ثم ابدأ من جديد."
+
+msgid "The link shown was already ended, so nothing was unlinked. The account is not linked to single sign-on."
+msgstr "كان الربط المعروض قد انتهى بالفعل، ولذلك لم يُلغَ أي ربط. الحساب غير مرتبط بتسجيل الدخول الأحادي."
+
+msgid "Your account has no password or authenticator app to confirm it is you, so its single sign-on cannot be changed from here. Ask your laboratory's administrator to reset your password."
+msgstr "ليس لحسابك كلمة مرور ولا تطبيق مصادقة لتأكيد أنك صاحب الحساب، ولذلك لا يمكن تغيير تسجيل الدخول الأحادي الخاص به من هنا. اطلب من مسؤول مختبرك إعادة تعيين كلمة مرورك."
+
+msgid "Single sign-on can be changed only at READ COMMITTED."
+msgstr "لا يمكن تغيير تسجيل الدخول الأحادي إلا في وضع READ COMMITTED."
+
+msgid "Your account is no longer available."
+msgstr "لم يعد حسابك متاحًا."
+
+#, python-format
+msgid "Your account is linked to %(identity)s at %(provider)s. You can now sign in with it."
+msgstr "حسابك مرتبط بالهوية %(identity)s لدى %(provider)s. يمكنك الآن تسجيل الدخول بها."
+
+msgid "You are already signed in."
+msgstr "لقد سجّلت الدخول بالفعل."
+
+#, python-format
+msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
+msgstr "لم يعد حسابك مرتبطًا: لم يعد بإمكانك تسجيل الدخول عبر %(provider)s. سجّل الدخول بكلمة مرورك."
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "يجب أن يحتوي المعرّف على حرف أو رقم واحد على الأقل."
@@ -1877,6 +2004,86 @@ msgstr "لم يُسجَّل شيء بعد"
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
 msgstr "آخر %(days)s يومًا، وأحدث %(limit)s إدخال. المتصفح والعنوان كما أبلغ عنهما كل متصفح والشبكة، وقد يكونان غير صحيحين؛ ويعرض تسجيل الخروج متصفح الجلسة التي انتهت وعنوانها. راجع <a href=\"%(sessions_url)s\">أماكن تسجيل دخولك</a> لتسجيل الخروج من جلسة."
+
+#, python-format
+msgid "Sign in through %(provider)s instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them."
+msgstr "سجّل الدخول عبر %(provider)s بدلًا من كتابة كلمة مرورك. لا يغيّر الربط أي شيء آخر في حسابك: تبقى أدوارك كما حددها المختبر."
+
+msgid "Nothing was changed"
+msgstr "لم يتغيّر شيء"
+
+msgid "Your link"
+msgstr "الربط الخاص بك"
+
+msgctxt "single sign-on"
+msgid "Linked"
+msgstr "مرتبط"
+
+msgid "Not linked"
+msgstr "غير مرتبط"
+
+msgid "Provider"
+msgstr "المزوّد"
+
+msgid "Identity at the provider"
+msgstr "الهوية لدى المزوّد"
+
+msgctxt "single sign-on date"
+msgid "Linked"
+msgstr "تاريخ الربط"
+
+msgid "Last sign-in with it"
+msgstr "آخر تسجيل دخول بها"
+
+msgid "Not yet"
+msgstr "ليس بعد"
+
+msgid "Made with another provider"
+msgstr "أُنشئ لدى مزوّد آخر"
+
+msgid "This link was made with a provider the laboratory no longer uses, so it does not sign you in. Unlink it, then link your account again."
+msgstr "أُنشئ هذا الربط لدى مزوّد لم يعد المختبر يستخدمه، ولذلك لا يصلح لتسجيل دخولك. ألغِ الربط، ثم اربط حسابك من جديد."
+
+#, python-format
+msgid "Signing in through %(provider)s does not ask for your authenticator app here: the laboratory has set its provider to ask for a second factor itself."
+msgstr "لا يطلب تسجيل الدخول عبر %(provider)s تطبيق المصادقة الخاص بك هنا: ضبط المختبر المزوّد ليطلب بنفسه عاملًا ثانيًا."
+
+#, python-format
+msgid "If your account has an authenticator app, signing in through %(provider)s still asks for a code from it, as after your password."
+msgstr "إذا كان في حسابك تطبيق مصادقة، فسيظل تسجيل الدخول عبر %(provider)s يطلب رمزًا منه، كما بعد كلمة مرورك."
+
+msgid "Pages that ask you to confirm it is you still ask for your password here."
+msgstr "تظل الصفحات التي تطلب منك تأكيد أنك صاحب الحساب تطلب كلمة مرورك هنا."
+
+#, python-format
+msgid "Continue to %(provider)s"
+msgstr "المتابعة إلى %(provider)s"
+
+#, python-format
+msgid "Your identity is confirmed. Continue to %(provider)s and sign in there as yourself; you then come back here with the link made. The button works once, in this browser, for %(pending_window)s."
+msgstr "تأكدت هويتك. تابع إلى %(provider)s وسجّل الدخول هناك بهويتك أنت؛ ثم تعود إلى هنا وقد أُنشئ الربط. يعمل الزر مرة واحدة، في هذا المتصفح، لمدة %(pending_window)s."
+
+msgid "Unlink"
+msgstr "إلغاء الربط"
+
+#, python-format
+msgid "After unlinking, %(provider)s no longer signs you in; sign in with your password. Sessions already open stay open until they end."
+msgstr "بعد إلغاء الربط لن يمكنك تسجيل الدخول عبر %(provider)s؛ سجّل الدخول بكلمة مرورك. تبقى الجلسات المفتوحة بالفعل مفتوحة حتى تنتهي."
+
+#, python-format
+msgid "Unlink your identity at %(provider)s from this account. Sessions already open stay open."
+msgstr "ألغِ ربط هويتك لدى %(provider)s بهذا الحساب. تبقى الجلسات المفتوحة بالفعل مفتوحة."
+
+msgid "Link your account"
+msgstr "ربط حسابك"
+
+#, python-format
+msgid "Confirm it is you, then continue to %(provider)s and sign in there as yourself. One identity at %(provider)s links to one account here."
+msgstr "أكّد أنك صاحب الحساب، ثم تابع إلى %(provider)s وسجّل الدخول هناك بهويتك أنت. ترتبط كل هوية لدى المزوّد بحساب واحد هنا."
+
+#, python-format
+msgid "After this you continue to %(provider)s, which asks you to sign in there, and come back here with the link made."
+msgstr "بعد ذلك تتابع إلى %(provider)s، حيث يُطلب منك تسجيل الدخول، ثم تعود إلى هنا وقد أُنشئ الربط."
 
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."

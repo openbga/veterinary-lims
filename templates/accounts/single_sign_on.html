@@ -1,67 +1,77 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Single sign-on (accounts.single_sign_on_views.single_sign_on_page), for a staff account, reached from
 the user menu while the deployment configures single sign-on (the page answers as not found
 otherwise, and a client portal account is refused). Shows the account's link to its identity at
 the laboratory's OpenID Connect provider and links or unlinks it. Context: provider (the provider's
 name), link (the open SingleSignOnLink or None), link_signs_in (it was made with the provider
-configured now), second_factor_at_provider (OIDC_SECOND_FACTOR_AT_PROVIDER), pending_minutes (how
-long a link request lasts), shared (a shared demonstration account: shown, never changed),
+configured now), second_factor_at_provider (OIDC_SECOND_FACTOR_AT_PROVIDER), pending_window (how
+long a link request lasts, in words), shared (a shared demonstration account: shown, never changed),
 continue_url (after Link your account: the provider's address, an ordinary link because the
 site's form-action policy keeps form submissions on this site), stale (why a form sent from a page
 drawn before the link changed did nothing), no_local_factor (the account has neither a password
 nor an authenticator app, so nothing can be changed here: the guidance, and no form), form (LinkForm or UnlinkForm:
-Confirm it is you, and for Unlink the link the page showed).
+Confirm it is you, and for Unlink the link the page showed). Translated (core.language): <main> says
+it is in the person's language; the provider's name and the identity's label stay as they are.
 {% endcomment %}
-{% block page_intro %}<p class="vr-page-intro">Sign in through {{ provider }} instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them.</p>{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{% blocktranslate %}Sign in through {{ provider }} instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them.{% endblocktranslate %}</p>{% endblock %}
 {% block content %}
 {% if no_local_factor %}
-{% notice tone="warning" label="Ask your administrator" %}{{ no_local_factor }}{% endnotice %}
+{% translate "Ask your administrator" as ask_label %}
+{% notice tone="warning" label=ask_label %}{{ no_local_factor }}{% endnotice %}
 {% endif %}
 {% if stale %}
-{% notice tone="warning" label="Nothing was changed" %}{{ stale }}{% endnotice %}
+{% translate "Nothing was changed" as unchanged_label %}
+{% notice tone="warning" label=unchanged_label %}{{ stale }}{% endnotice %}
 {% endif %}
 {% if shared %}
-{% notice tone="info" label="Shared demonstration account" %}This is a shared demonstration account. It cannot be linked to single sign-on.{% endnotice %}
+{% translate "Shared demonstration account" as shared_label %}
+{% notice tone="info" label=shared_label %}{% translate "This is a shared demonstration account. It cannot be linked to single sign-on." %}{% endnotice %}
 {% endif %}
-{% panel title="Your link" heading_id="sso-link-heading" class="mb-3" %}
+{% translate "Your link" as link_title %}
+{% panel title=link_title heading_id="sso-link-heading" class="mb-3" %}
+  {% translate "Status" as status_label %}{% translate "Linked" context "single sign-on" as linked %}{% translate "Not linked" as not_linked %}{% translate "Provider" as provider_label %}{% translate "Identity at the provider" as identity_label %}{% translate "Linked" context "single sign-on date" as linked_at_label %}{% translate "Last sign-in with it" as last_label %}
   <dl class="vr-facts">
-    {% fact label="Status" %}{% if link %}{% status label="Linked" tone="success" plain=True %}{% else %}{% status label="Not linked" tone="neutral" plain=True %}{% endif %}{% endfact %}
-    {% fact label="Provider" value=provider %}
+    {% fact label=status_label %}{% if link %}{% status label=linked tone="success" plain=True %}{% else %}{% status label=not_linked tone="neutral" plain=True %}{% endif %}{% endfact %}
+    {% fact label=provider_label value=provider %}
     {% if link %}
-    {% fact label="Identity at the provider" value=link.label class="text-break" wide=True %}
-    {% fact label="Linked" %}<time datetime="{{ link.linked_at|date:'c' }}">{{ link.linked_at|date:"Y-m-d H:i" }}</time>{% endfact %}
-    {% fact label="Last sign-in with it" %}{% if link.last_used_at %}<time datetime="{{ link.last_used_at|date:'c' }}">{{ link.last_used_at|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">Not yet</span>{% endif %}{% endfact %}
+    {% fact label=identity_label value=link.label class="text-break" wide=True %}
+    {% fact label=linked_at_label %}<time dir="ltr" datetime="{{ link.linked_at|date:'c' }}">{{ link.linked_at|date:"Y-m-d H:i" }}</time>{% endfact %}
+    {% fact label=last_label %}{% if link.last_used_at %}<time dir="ltr" datetime="{{ link.last_used_at|date:'c' }}">{{ link.last_used_at|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">{% translate "Not yet" %}</span>{% endif %}{% endfact %}
     {% endif %}
   </dl>
-  {% if link and not link_signs_in %}{% notice tone="warning" label="Made with another provider" %}This link was made with a provider the laboratory no longer uses, so it does not sign you in. Unlink it, then link your account again.{% endnotice %}{% endif %}
-  {% fill footer %}<p class="vr-muted small mb-0">{% if second_factor_at_provider %}Signing in through {{ provider }} does not ask for your authenticator app here: the laboratory has set its provider to ask for a second factor itself.{% else %}If your account has an authenticator app, signing in through {{ provider }} still asks for a code from it, as after your password.{% endif %} Pages that ask you to confirm it is you still ask for your password here.</p>{% endfill %}
+  {% if link and not link_signs_in %}{% translate "Made with another provider" as other_label %}{% notice tone="warning" label=other_label %}{% translate "This link was made with a provider the laboratory no longer uses, so it does not sign you in. Unlink it, then link your account again." %}{% endnotice %}{% endif %}
+  {% fill footer %}<p class="vr-muted small mb-0">{% if second_factor_at_provider %}{% blocktranslate %}Signing in through {{ provider }} does not ask for your authenticator app here: the laboratory has set its provider to ask for a second factor itself.{% endblocktranslate %}{% else %}{% blocktranslate %}If your account has an authenticator app, signing in through {{ provider }} still asks for a code from it, as after your password.{% endblocktranslate %}{% endif %} {% translate "Pages that ask you to confirm it is you still ask for your password here." %}</p>{% endfill %}
 {% endpanel %}
 {% if continue_url %}
-{% panel title="Continue to "|add:provider heading_id="sso-continue-heading" %}
-  <p>Your identity is confirmed. Continue to {{ provider }} and sign in there as yourself; you then come back here with the link made. The button works once, in this browser, for {{ pending_minutes }} minutes.</p>
-  {% url 'account-single-sign-on' as cancel_url %}{% form_actions cancel_url=cancel_url no_submit=True %}<a class="btn btn-primary" href="{{ continue_url }}">Continue to {{ provider }}</a>{% endform_actions %}
+{% blocktranslate asvar continue_label %}Continue to {{ provider }}{% endblocktranslate %}
+{% panel title=continue_label heading_id="sso-continue-heading" %}
+  <p>{% blocktranslate %}Your identity is confirmed. Continue to {{ provider }} and sign in there as yourself; you then come back here with the link made. The button works once, in this browser, for {{ pending_window }}.{% endblocktranslate %}</p>
+  {% url 'account-single-sign-on' as cancel_url %}{% form_actions cancel_url=cancel_url no_submit=True %}<a class="btn btn-primary" href="{{ continue_url }}">{{ continue_label }}</a>{% endform_actions %}
 {% endpanel %}
 {% elif form %}
 {% url 'account-single-sign-on' as page_url %}
 {% if link %}
-{% panel title="Unlink" heading_id="sso-change-heading" %}
-  <p>After unlinking, {{ provider }} no longer signs you in; sign in with your password. Sessions already open stay open until they end.</p>
-  {% form_page form=form action=page_url local=True submit_label="Unlink" destructive=True no_required_note=True %}
+{% translate "Unlink" as unlink_label %}
+{% panel title=unlink_label heading_id="sso-change-heading" %}
+  <p>{% blocktranslate %}After unlinking, {{ provider }} no longer signs you in; sign in with your password. Sessions already open stay open until they end.{% endblocktranslate %}</p>
+  {% form_page form=form action=page_url local=True submit_label=unlink_label destructive=True no_required_note=True %}
     <fieldset class="vr-form-section">
-      <p class="vr-form-note">Unlink your identity at {{ provider }} from this account. Sessions already open stay open.</p>
+      <p class="vr-form-note">{% blocktranslate %}Unlink your identity at {{ provider }} from this account. Sessions already open stay open.{% endblocktranslate %}</p>
       {% for field in form.confirm_fields %}{{ field.as_field_group }}{% endfor %}
       {% for field in form.hidden_fields %}{{ field }}{% endfor %}
     </fieldset>
   {% endform_page %}
 {% endpanel %}
 {% else %}
-{% panel title="Link your account" heading_id="sso-change-heading" %}
-  <p>Confirm it is you, then continue to {{ provider }} and sign in there as yourself. One identity at {{ provider }} links to one account here.</p>
-  {% form_page form=form action=page_url local=True submit_label="Link your account" no_required_note=True %}
+{% translate "Link your account" as link_label %}
+{% panel title=link_label heading_id="sso-change-heading" %}
+  <p>{% blocktranslate %}Confirm it is you, then continue to {{ provider }} and sign in there as yourself. One identity at {{ provider }} links to one account here.{% endblocktranslate %}</p>
+  {% form_page form=form action=page_url local=True submit_label=link_label no_required_note=True %}
     <fieldset class="vr-form-section">
-      <p class="vr-form-note">After this you continue to {{ provider }}, which asks you to sign in there, and come back here with the link made.</p>
+      <p class="vr-form-note">{% blocktranslate %}After this you continue to {{ provider }}, which asks you to sign in there, and come back here with the link made.{% endblocktranslate %}</p>
       {% for field in form.confirm_fields %}{{ field.as_field_group }}{% endfor %}
       {% for field in form.hidden_fields %}{{ field }}{% endfor %}
     </fieldset>

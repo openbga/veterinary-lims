@@ -4,7 +4,8 @@ Single sign-on page (confirming it is them with their password, then an ordinary
 provider, because the site's form-action policy keeps form submissions on the site), signs out,
 and signs in with "Sign in with <provider>"; the sign-in history names the way they signed in.
 Run at desktop and phone widths in both themes. Without a provider configured nothing offers
-single sign-on and its address answers as not found."""
+single sign-on and its address answers as not found. In Arabic the page, and the dialog its forms
+open in, read right to left and say which language they are in."""
 
 import re
 
@@ -159,6 +160,82 @@ def test_a_staff_member_links_their_account_and_signs_in_with_it(page: Page, dem
     expect(newest).to_contain_text("Signed in")
     expect(newest).to_contain_text("Single sign-on")
     fits(page, "sign-in history")
+
+
+def test_linking_and_unlinking_in_arabic(page: Page, demo, provider, view):
+    """The page's form opens in the shared dialog, which says it is English: the form, its title
+    and the Cancel the script adds say they are Arabic, also when a refusal opens it again."""
+    from django.utils import translation
+
+    from core.models import UserPreference
+
+    def ar(text, **values):
+        with translation.override("ar"):
+            found = translation.gettext(text)
+        assert found != text, text
+        return found % values if values else found
+
+    staff = User.objects.get(username=STAFF)
+    UserPreference.objects.create(user=staff, key="language", value="ar")
+    sign_in(page, STAFF, demo.password)
+    page.goto("/account/single-sign-on/")
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    assert page.evaluate("document.documentElement.dir") == "rtl"
+    expect(main.get_by_role("heading", level=1, name=ar("Single sign-on"))).to_be_visible()
+    expect(main.get_by_role("region", name=ar("Your link"))).to_contain_text(ar("Not linked"))
+    fits(page, "not linked, Arabic")
+
+    def opened(name):
+        """The dialog showing the form `name`, in Arabic throughout."""
+        dialog = page.get_by_role("dialog", name=name)
+        expect(dialog).to_be_visible()
+        expect(dialog.locator("#vr-form-title")).to_have_attribute("lang", "ar")
+        expect(dialog.locator("form")).to_have_attribute("lang", "ar")
+        cancel = dialog.locator("form").get_by_role("button", name=ar("Cancel"), exact=True)
+        expect(cancel).to_have_attribute("lang", "ar")
+        fits(page, f"dialog {name}")
+        return dialog
+
+    link = ar("Link your account")
+    main.get_by_role("button", name=link, exact=True).click()
+    dialog = opened(link)
+    field(dialog, ar("Your password")).fill("not the password")
+    dialog.get_by_role("button", name=link, exact=True).click()
+    dialog = opened(link)
+    expect(dialog).to_contain_text(ar("Incorrect password."))
+    field(dialog, ar("Your password")).fill(demo.password)
+    dialog.get_by_role("button", name=link, exact=True).click()
+
+    go = main.get_by_role(
+        "link", name=ar("Continue to %(provider)s", provider=PROVIDER_NAME), exact=True
+    )
+    expect(go).to_be_visible()
+    tall_enough(view, go, "Continue to the provider, Arabic")
+    fits(page, "continue to provider, Arabic")
+    go.click()
+    at_provider(page)
+    expect(page).to_have_url(PAGE_URL)
+    expect(
+        page.get_by_text(
+            ar(
+                "Your account is linked to %(identity)s at %(provider)s. You can now sign in "
+                "with it.",
+                identity=LABEL,
+                provider=PROVIDER_NAME,
+            )
+        )
+    ).to_be_visible()
+    status = main.get_by_role("region", name=ar("Your link"))
+    expect(status).to_contain_text(LABEL)
+    fits(page, "linked, Arabic")
+
+    unlink = ar("Unlink")
+    main.get_by_role("button", name=unlink, exact=True).click()
+    opened(unlink).get_by_role("button", name=unlink, exact=True).click()
+    expect(status).to_contain_text(ar("Not linked"))
+    assert SingleSignOnLink.objects.get(user=staff).unlinked_at is not None
+    fits(page, "unlinked, Arabic")
 
 
 def test_without_a_provider_single_sign_on_is_not_offered(page: Page, demo):

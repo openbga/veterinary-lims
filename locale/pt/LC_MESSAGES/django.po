@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:51-0500\n"
+"POT-Creation-Date: 2026-12-22 20:22-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,14 +23,71 @@ msgstr "A sua nova senha foi guardada."
 msgid "Choose a new password"
 msgstr "Escolher uma nova senha"
 
+msgid "Confirm it is you"
+msgstr "Confirme que é o próprio titular da conta"
+
+msgid "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm it is you again."
+msgstr "Os seus fatores de entrada mudaram, ou a sua confirmação expirou, enquanto esta página estava aberta. Confirme novamente que é o próprio titular da conta."
+
+msgid "Your account has no password to confirm it is you, so this change cannot be saved. Set a password on Change password first."
+msgstr "A sua conta não tem uma senha para confirmar que é o próprio titular, pelo que esta alteração não pode ser guardada. Defina primeiro uma senha em «Alterar senha»."
+
+#, python-format
+msgid "Saving this change asks for your password and a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "Para guardar esta alteração, são pedidos novamente a sua senha e um código da sua aplicação de autenticação (ou um código de recuperação). Depois de confirmar, não voltam a ser pedidos neste navegador durante %(window)s."
+
+#, python-format
+msgid "Saving this change asks for a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "Para guardar esta alteração, é pedido novamente um código da sua aplicação de autenticação (ou um código de recuperação). Depois de confirmar, não volta a ser pedido neste navegador durante %(window)s."
+
+#, python-format
+msgid "Saving this change asks for your password again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "Para guardar esta alteração, é pedida novamente a sua senha. Depois de confirmar, não volta a ser pedida neste navegador durante %(window)s."
+
+msgid "Incorrect code."
+msgstr "Código incorreto."
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "Demasiadas tentativas de entrada falhadas. Tente novamente mais tarde."
+
+#, python-format
+msgid "%(count)s second"
+msgid_plural "%(count)s seconds"
+msgstr[0] "%(count)s segundo"
+msgstr[1] "%(count)s segundos"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s minuto"
+msgstr[1] "%(count)s minutos"
+
+msgid "Your password"
+msgstr "A sua senha"
+
+msgid "Enter your password to save this change."
+msgstr "Introduza a sua senha para guardar esta alteração."
+
+msgid "Authenticator or recovery code"
+msgstr "Código do autenticador ou de recuperação"
+
+msgid "Enter a code from your authenticator app, or a recovery code, to save this change."
+msgstr "Introduza um código da sua aplicação de autenticação, ou um código de recuperação, para guardar esta alteração."
+
+msgid "Too many attempts to confirm it is you. Wait a minute, then try again."
+msgstr "Demasiadas tentativas de confirmar que é o próprio titular da conta. Aguarde um minuto e tente novamente."
+
+msgid "Incorrect password."
+msgstr "Senha incorreta."
+
+msgid "Enter your password again with the code."
+msgstr "Introduza novamente a sua senha juntamente com o código."
+
 msgid "Two-Factor Authentication"
 msgstr "Autenticação de dois fatores"
 
 msgid "Set up a second sign-in factor"
 msgstr "Configurar um segundo fator de início de sessão"
-
-msgid "Authenticator or recovery code"
-msgstr "Código do autenticador ou de recuperação"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "Algumas palavras sem relação entre si, com espaços se quiser, formam uma senha longa e fácil de memorizar. Podem ser usadas letras de qualquer idioma, algarismos, símbolos e espaços, e um gestor de senhas pode preenchê-la."
@@ -379,6 +436,68 @@ msgstr "Recusado antes de verificar o código"
 
 msgid "Not recorded"
 msgstr "Não registado"
+
+msgid "single sign-on"
+msgstr "seu serviço de login único"
+
+msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
+msgstr "O login único não está disponível neste momento. Tente mais tarde ou entre com a sua senha."
+
+msgid "That single sign-on was not started in this browser, was already used or took longer than 10 minutes. Start again."
+msgstr "Esse login único não foi iniciado neste navegador, já tinha sido usado ou demorou mais de 10 minutos. Comece de novo."
+
+#, python-brace-format
+msgid "The answer from {provider} was not accepted. Try again."
+msgstr "A resposta de {provider} não foi aceite. Tente novamente."
+
+#, python-brace-format
+msgid "Signing in at {provider} was cancelled or not completed."
+msgstr "A entrada através de {provider} foi cancelada ou não foi concluída."
+
+msgid "Your account is already linked. Unlink it first."
+msgstr "A sua conta já está associada. Desassocie-a primeiro."
+
+msgid "The account is not linked to single sign-on."
+msgstr "A conta não está associada ao login único."
+
+#, python-brace-format
+msgid "That identity at {provider} is already linked to another account here."
+msgstr "Essa identidade junto de {provider} já está associada aqui a outra conta."
+
+msgid "Linking was started in another session or for another account. Start again."
+msgstr "A associação foi iniciada noutra sessão ou para outra conta. Comece de novo."
+
+msgid "Single sign-on is for laboratory staff accounts."
+msgstr "O login único destina-se às contas do pessoal do laboratório."
+
+msgid "This is a shared demonstration account. It cannot be linked to single sign-on."
+msgstr "Esta é uma conta de demonstração compartilhada. Não pode ser associada ao login único."
+
+msgid "The link changed while this page was open. Look at it again and start again."
+msgstr "A associação mudou enquanto esta página estava aberta. Verifique-a e comece de novo."
+
+msgid "The link shown was already ended, so nothing was unlinked. The account is not linked to single sign-on."
+msgstr "A associação mostrada já tinha terminado, pelo que nada foi desassociado. A conta não está associada ao login único."
+
+msgid "Your account has no password or authenticator app to confirm it is you, so its single sign-on cannot be changed from here. Ask your laboratory's administrator to reset your password."
+msgstr "A sua conta não tem senha nem aplicação de autenticação para confirmar que é o próprio titular, pelo que o seu login único não pode ser alterado aqui. Peça ao administrador do seu laboratório que redefina a sua senha."
+
+msgid "Single sign-on can be changed only at READ COMMITTED."
+msgstr "O login único só pode ser alterado em READ COMMITTED."
+
+msgid "Your account is no longer available."
+msgstr "A sua conta já não está disponível."
+
+#, python-format
+msgid "Your account is linked to %(identity)s at %(provider)s. You can now sign in with it."
+msgstr "A sua conta está associada a %(identity)s junto de %(provider)s. Já pode entrar com essa identidade."
+
+msgid "You are already signed in."
+msgstr "Já tem a sessão iniciada."
+
+#, python-format
+msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
+msgstr "A sua conta já não está associada: já não pode entrar através de %(provider)s. Entre com a sua senha."
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "Um identificador tem de ter pelo menos uma letra ou um algarismo."
@@ -1837,6 +1956,86 @@ msgstr "Ainda nada registado"
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
 msgstr "Os últimos %(days)s dias, as %(limit)s entradas mais recentes. O navegador e o endereço são os indicados por cada navegador e pela rede, e podem estar errados; um logout mostra os da sessão que terminou. Consulte <a href=\"%(sessions_url)s\">Onde você está conectado</a> para terminar uma sessão."
+
+#, python-format
+msgid "Sign in through %(provider)s instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them."
+msgstr "Entre através de %(provider)s em vez de escrever a sua senha. A associação não muda mais nada na sua conta: as suas funções continuam como o laboratório as definiu."
+
+msgid "Nothing was changed"
+msgstr "Nada foi alterado"
+
+msgid "Your link"
+msgstr "A sua associação"
+
+msgctxt "single sign-on"
+msgid "Linked"
+msgstr "Associada"
+
+msgid "Not linked"
+msgstr "Não associada"
+
+msgid "Provider"
+msgstr "Fornecedor"
+
+msgid "Identity at the provider"
+msgstr "Identidade junto do fornecedor"
+
+msgctxt "single sign-on date"
+msgid "Linked"
+msgstr "Associada em"
+
+msgid "Last sign-in with it"
+msgstr "Última entrada com ela"
+
+msgid "Not yet"
+msgstr "Ainda não"
+
+msgid "Made with another provider"
+msgstr "Feita com outro fornecedor"
+
+msgid "This link was made with a provider the laboratory no longer uses, so it does not sign you in. Unlink it, then link your account again."
+msgstr "Esta associação foi feita com um fornecedor que o laboratório já não usa, pelo que não serve para entrar. Desassocie-a e volte a associar a sua conta."
+
+#, python-format
+msgid "Signing in through %(provider)s does not ask for your authenticator app here: the laboratory has set its provider to ask for a second factor itself."
+msgstr "A entrada através de %(provider)s não pede aqui a sua aplicação de autenticação: o laboratório configurou o seu fornecedor para pedir ele próprio um segundo fator."
+
+#, python-format
+msgid "If your account has an authenticator app, signing in through %(provider)s still asks for a code from it, as after your password."
+msgstr "Se a sua conta tiver uma aplicação de autenticação, a entrada através de %(provider)s continua a pedir um código dela, tal como depois da sua senha."
+
+msgid "Pages that ask you to confirm it is you still ask for your password here."
+msgstr "As páginas que lhe pedem para confirmar que é o próprio titular da conta continuam a pedir aqui a sua senha."
+
+#, python-format
+msgid "Continue to %(provider)s"
+msgstr "Continuar para %(provider)s"
+
+#, python-format
+msgid "Your identity is confirmed. Continue to %(provider)s and sign in there as yourself; you then come back here with the link made. The button works once, in this browser, for %(pending_window)s."
+msgstr "A sua identidade está confirmada. Continue para %(provider)s e entre com a sua própria identidade; depois volta aqui com a associação feita. O botão funciona uma só vez, neste navegador, durante %(pending_window)s."
+
+msgid "Unlink"
+msgstr "Desassociar"
+
+#, python-format
+msgid "After unlinking, %(provider)s no longer signs you in; sign in with your password. Sessions already open stay open until they end."
+msgstr "Depois de desassociar, já não pode entrar através de %(provider)s; entre com a sua senha. As sessões já abertas continuam abertas até terminarem."
+
+#, python-format
+msgid "Unlink your identity at %(provider)s from this account. Sessions already open stay open."
+msgstr "Desassocie desta conta a sua identidade junto de %(provider)s. As sessões já abertas continuam abertas."
+
+msgid "Link your account"
+msgstr "Associar a sua conta"
+
+#, python-format
+msgid "Confirm it is you, then continue to %(provider)s and sign in there as yourself. One identity at %(provider)s links to one account here."
+msgstr "Confirme que é o próprio titular da conta, continue para %(provider)s e entre com a sua própria identidade. Cada identidade do fornecedor é associada aqui a uma só conta."
+
+#, python-format
+msgid "After this you continue to %(provider)s, which asks you to sign in there, and come back here with the link made."
+msgstr "Depois disto continua para %(provider)s, onde lhe é pedido que entre, e volta aqui com a associação feita."
 
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."

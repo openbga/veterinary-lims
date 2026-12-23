@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:51-0500\n"
+"POT-Creation-Date: 2026-12-22 20:22-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,14 +23,71 @@ msgstr "آپ کا نیا پاس ورڈ محفوظ ہو گیا۔"
 msgid "Choose a new password"
 msgstr "نیا پاس ورڈ منتخب کریں"
 
+msgid "Confirm it is you"
+msgstr "تصدیق کریں کہ یہ آپ ہی ہیں"
+
+msgid "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm it is you again."
+msgstr "یہ صفحہ کھلا ہونے کے دوران آپ کے سائن ان عناصر بدل گئے، یا آپ کی تصدیق کی مدت ختم ہو گئی۔ دوبارہ تصدیق کریں کہ یہ آپ ہی ہیں۔"
+
+msgid "Your account has no password to confirm it is you, so this change cannot be saved. Set a password on Change password first."
+msgstr "یہ تصدیق کرنے کے لیے کہ یہ آپ ہی ہیں، آپ کے اکاؤنٹ میں کوئی پاس ورڈ نہیں ہے، اس لیے یہ تبدیلی محفوظ نہیں کی جا سکتی۔ پہلے “پاس ورڈ تبدیل کریں” میں ایک پاس ورڈ مقرر کریں۔"
+
+#, python-format
+msgid "Saving this change asks for your password and a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "یہ تبدیلی محفوظ کرنے کے لیے آپ کا پاس ورڈ اور آپ کی تصدیقی ایپ کا ایک کوڈ (یا بازیابی کا کوڈ) دوبارہ مانگا جاتا ہے۔ تصدیق کرنے کے بعد اس براؤزر میں %(window)s تک آپ سے دوبارہ نہیں پوچھا جاتا۔"
+
+#, python-format
+msgid "Saving this change asks for a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "یہ تبدیلی محفوظ کرنے کے لیے آپ کی تصدیقی ایپ کا ایک کوڈ (یا بازیابی کا کوڈ) دوبارہ مانگا جاتا ہے۔ تصدیق کرنے کے بعد اس براؤزر میں %(window)s تک آپ سے دوبارہ نہیں پوچھا جاتا۔"
+
+#, python-format
+msgid "Saving this change asks for your password again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "یہ تبدیلی محفوظ کرنے کے لیے آپ کا پاس ورڈ دوبارہ مانگا جاتا ہے۔ تصدیق کرنے کے بعد اس براؤزر میں %(window)s تک آپ سے دوبارہ نہیں پوچھا جاتا۔"
+
+msgid "Incorrect code."
+msgstr "کوڈ غلط ہے۔"
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "سائن ان کی بہت زیادہ ناکام کوششیں ہوئیں۔ بعد میں دوبارہ کوشش کریں۔"
+
+#, python-format
+msgid "%(count)s second"
+msgid_plural "%(count)s seconds"
+msgstr[0] "%(count)s سیکنڈ"
+msgstr[1] "%(count)s سیکنڈ"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s منٹ"
+msgstr[1] "%(count)s منٹ"
+
+msgid "Your password"
+msgstr "آپ کا پاس ورڈ"
+
+msgid "Enter your password to save this change."
+msgstr "یہ تبدیلی محفوظ کرنے کے لیے اپنا پاس ورڈ درج کریں۔"
+
+msgid "Authenticator or recovery code"
+msgstr "تصدیقی ایپ کا کوڈ یا بازیابی کا کوڈ"
+
+msgid "Enter a code from your authenticator app, or a recovery code, to save this change."
+msgstr "یہ تبدیلی محفوظ کرنے کے لیے اپنی تصدیقی ایپ کا ایک کوڈ یا بازیابی کا کوڈ درج کریں۔"
+
+msgid "Too many attempts to confirm it is you. Wait a minute, then try again."
+msgstr "یہ تصدیق کرنے کی بہت زیادہ کوششیں ہوئیں کہ یہ آپ ہی ہیں۔ ایک منٹ انتظار کریں، پھر دوبارہ کوشش کریں۔"
+
+msgid "Incorrect password."
+msgstr "پاس ورڈ غلط ہے۔"
+
+msgid "Enter your password again with the code."
+msgstr "کوڈ کے ساتھ اپنا پاس ورڈ دوبارہ درج کریں۔"
+
 msgid "Two-Factor Authentication"
 msgstr "دو عنصری تصدیق"
 
 msgid "Set up a second sign-in factor"
 msgstr "سائن ان کا دوسرا عنصر ترتیب دیں"
-
-msgid "Authenticator or recovery code"
-msgstr "تصدیقی ایپ کا کوڈ یا بازیابی کا کوڈ"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "چند غیر متعلقہ الفاظ، چاہیں تو درمیان میں خالی جگہ کے ساتھ، ایک لمبا اور یاد رکھنے میں آسان پاس ورڈ بناتے ہیں۔ کسی بھی زبان کے حروف، ہندسے، علامتیں اور خالی جگہیں استعمال کی جا سکتی ہیں، اور پاس ورڈ مینیجر اسے خود بھر سکتا ہے۔"
@@ -379,6 +436,68 @@ msgstr "کوڈ جانچنے سے پہلے مسترد کر دیا گیا"
 
 msgid "Not recorded"
 msgstr "درج نہیں"
+
+msgid "single sign-on"
+msgstr "سنگل سائن آن"
+
+msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
+msgstr "سنگل سائن آن اس وقت دستیاب نہیں ہے۔ بعد میں دوبارہ کوشش کریں، یا اپنے پاس ورڈ سے سائن ان کریں۔"
+
+msgid "That single sign-on was not started in this browser, was already used or took longer than 10 minutes. Start again."
+msgstr "وہ سنگل سائن آن اس براؤزر میں شروع نہیں ہوا تھا، پہلے ہی استعمال ہو چکا تھا یا اس میں 10 منٹ سے زیادہ لگے۔ دوبارہ شروع کریں۔"
+
+#, python-brace-format
+msgid "The answer from {provider} was not accepted. Try again."
+msgstr "{provider} کا جواب قبول نہیں کیا گیا۔ دوبارہ کوشش کریں۔"
+
+#, python-brace-format
+msgid "Signing in at {provider} was cancelled or not completed."
+msgstr "{provider} پر سائن ان منسوخ کر دیا گیا یا مکمل نہیں ہوا۔"
+
+msgid "Your account is already linked. Unlink it first."
+msgstr "آپ کا اکاؤنٹ پہلے سے منسلک ہے۔ پہلے اس کا ربط ختم کریں۔"
+
+msgid "The account is not linked to single sign-on."
+msgstr "یہ اکاؤنٹ سنگل سائن آن سے منسلک نہیں ہے۔"
+
+#, python-brace-format
+msgid "That identity at {provider} is already linked to another account here."
+msgstr "{provider} پر وہ شناخت یہاں پہلے سے کسی دوسرے اکاؤنٹ سے منسلک ہے۔"
+
+msgid "Linking was started in another session or for another account. Start again."
+msgstr "منسلک کرنے کا عمل کسی دوسرے سیشن میں یا کسی دوسرے اکاؤنٹ کے لیے شروع ہوا تھا۔ دوبارہ شروع کریں۔"
+
+msgid "Single sign-on is for laboratory staff accounts."
+msgstr "سنگل سائن آن لیبارٹری کے عملے کے اکاؤنٹس کے لیے ہے۔"
+
+msgid "This is a shared demonstration account. It cannot be linked to single sign-on."
+msgstr "یہ ایک مشترکہ ڈیمو اکاؤنٹ ہے۔ اسے سنگل سائن آن سے منسلک نہیں کیا جا سکتا۔"
+
+msgid "The link changed while this page was open. Look at it again and start again."
+msgstr "یہ صفحہ کھلا ہونے کے دوران ربط بدل گیا۔ اسے دوبارہ دیکھیں اور پھر سے شروع کریں۔"
+
+msgid "The link shown was already ended, so nothing was unlinked. The account is not linked to single sign-on."
+msgstr "دکھایا گیا ربط پہلے ہی ختم ہو چکا تھا، اس لیے کوئی ربط ختم نہیں کیا گیا۔ یہ اکاؤنٹ سنگل سائن آن سے منسلک نہیں ہے۔"
+
+msgid "Your account has no password or authenticator app to confirm it is you, so its single sign-on cannot be changed from here. Ask your laboratory's administrator to reset your password."
+msgstr "یہ تصدیق کرنے کے لیے کہ یہ آپ ہی ہیں، آپ کے اکاؤنٹ میں نہ پاس ورڈ ہے اور نہ تصدیقی ایپ، اس لیے اس کا سنگل سائن آن یہاں سے تبدیل نہیں کیا جا سکتا۔ اپنی لیبارٹری کے منتظم سے اپنا پاس ورڈ دوبارہ ترتیب دینے کو کہیں۔"
+
+msgid "Single sign-on can be changed only at READ COMMITTED."
+msgstr "سنگل سائن آن صرف READ COMMITTED پر تبدیل کیا جا سکتا ہے۔"
+
+msgid "Your account is no longer available."
+msgstr "آپ کا اکاؤنٹ اب دستیاب نہیں ہے۔"
+
+#, python-format
+msgid "Your account is linked to %(identity)s at %(provider)s. You can now sign in with it."
+msgstr "آپ کا اکاؤنٹ %(provider)s پر %(identity)s سے منسلک ہے۔ اب آپ اس سے سائن ان کر سکتے ہیں۔"
+
+msgid "You are already signed in."
+msgstr "آپ پہلے سے سائن ان ہیں۔"
+
+#, python-format
+msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
+msgstr "آپ کا اکاؤنٹ اب منسلک نہیں ہے: اب %(provider)s سے سائن ان نہیں ہوتا۔ اپنے پاس ورڈ سے سائن ان کریں۔"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "شناخت کنندہ میں کم از کم ایک حرف یا ہندسہ ہونا ضروری ہے۔"
@@ -1837,6 +1956,86 @@ msgstr "ابھی تک کچھ درج نہیں ہوا"
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
 msgstr "پچھلے %(days)s دن، تازہ ترین %(limit)s اندراجات۔ براؤزر اور پتا ویسے ہی ہیں جیسے ہر براؤزر اور نیٹ ورک نے بتائے، اور غلط ہو سکتے ہیں؛ سائن آؤٹ میں اسی سیشن کا براؤزر اور پتا دکھایا جاتا ہے جو ختم ہوا۔ کسی سیشن کو سائن آؤٹ کرنے کے لیے <a href=\"%(sessions_url)s\">جہاں آپ سائن ان ہیں</a> دیکھیں۔"
+
+#, python-format
+msgid "Sign in through %(provider)s instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them."
+msgstr "اپنا پاس ورڈ لکھنے کے بجائے %(provider)s کے ذریعے سائن ان کریں۔ منسلک کرنے سے آپ کے اکاؤنٹ میں اور کچھ نہیں بدلتا: آپ کے کردار ویسے ہی رہتے ہیں جیسے لیبارٹری نے مقرر کیے ہیں۔"
+
+msgid "Nothing was changed"
+msgstr "کچھ بھی تبدیل نہیں کیا گیا"
+
+msgid "Your link"
+msgstr "آپ کا ربط"
+
+msgctxt "single sign-on"
+msgid "Linked"
+msgstr "منسلک"
+
+msgid "Not linked"
+msgstr "غیر منسلک"
+
+msgid "Provider"
+msgstr "فراہم کنندہ"
+
+msgid "Identity at the provider"
+msgstr "فراہم کنندہ کے پاس شناخت"
+
+msgctxt "single sign-on date"
+msgid "Linked"
+msgstr "منسلک کرنے کا وقت"
+
+msgid "Last sign-in with it"
+msgstr "اس سے آخری سائن ان"
+
+msgid "Not yet"
+msgstr "ابھی تک نہیں"
+
+msgid "Made with another provider"
+msgstr "کسی دوسرے فراہم کنندہ کے ساتھ بنایا گیا"
+
+msgid "This link was made with a provider the laboratory no longer uses, so it does not sign you in. Unlink it, then link your account again."
+msgstr "یہ ربط ایسے فراہم کنندہ کے ساتھ بنایا گیا تھا جسے لیبارٹری اب استعمال نہیں کرتی، اس لیے اس سے سائن ان نہیں ہوتا۔ یہ ربط ختم کریں، پھر اپنا اکاؤنٹ دوبارہ منسلک کریں۔"
+
+#, python-format
+msgid "Signing in through %(provider)s does not ask for your authenticator app here: the laboratory has set its provider to ask for a second factor itself."
+msgstr "%(provider)s کے ذریعے سائن ان کرنے پر یہاں آپ کی تصدیقی ایپ نہیں مانگی جاتی: لیبارٹری نے اپنے فراہم کنندہ کو خود دوسرا عنصر مانگنے کے لیے ترتیب دیا ہے۔"
+
+#, python-format
+msgid "If your account has an authenticator app, signing in through %(provider)s still asks for a code from it, as after your password."
+msgstr "اگر آپ کے اکاؤنٹ میں تصدیقی ایپ ہے تو %(provider)s کے ذریعے سائن ان کرنے پر بھی اس کا کوڈ مانگا جاتا ہے، جیسے آپ کے پاس ورڈ کے بعد۔"
+
+msgid "Pages that ask you to confirm it is you still ask for your password here."
+msgstr "جو صفحات آپ سے یہ تصدیق کرنے کو کہتے ہیں کہ یہ آپ ہی ہیں، وہ یہاں اب بھی آپ کا پاس ورڈ مانگتے ہیں۔"
+
+#, python-format
+msgid "Continue to %(provider)s"
+msgstr "%(provider)s پر جاری رکھیں"
+
+#, python-format
+msgid "Your identity is confirmed. Continue to %(provider)s and sign in there as yourself; you then come back here with the link made. The button works once, in this browser, for %(pending_window)s."
+msgstr "آپ کی شناخت کی تصدیق ہو گئی ہے۔ %(provider)s پر جاری رکھیں اور وہاں اپنی ہی شناخت سے سائن ان کریں؛ پھر ربط بن جانے پر آپ یہاں واپس آ جاتے ہیں۔ یہ بٹن اس براؤزر میں ایک ہی بار، %(pending_window)s تک کام کرتا ہے۔"
+
+msgid "Unlink"
+msgstr "ربط ختم کریں"
+
+#, python-format
+msgid "After unlinking, %(provider)s no longer signs you in; sign in with your password. Sessions already open stay open until they end."
+msgstr "ربط ختم کرنے کے بعد %(provider)s سے سائن ان نہیں ہوتا؛ اپنے پاس ورڈ سے سائن ان کریں۔ پہلے سے کھلے سیشن ختم ہونے تک کھلے رہتے ہیں۔"
+
+#, python-format
+msgid "Unlink your identity at %(provider)s from this account. Sessions already open stay open."
+msgstr "%(provider)s پر اپنی شناخت کا اس اکاؤنٹ سے ربط ختم کریں۔ پہلے سے کھلے سیشن کھلے رہتے ہیں۔"
+
+msgid "Link your account"
+msgstr "اپنا اکاؤنٹ منسلک کریں"
+
+#, python-format
+msgid "Confirm it is you, then continue to %(provider)s and sign in there as yourself. One identity at %(provider)s links to one account here."
+msgstr "تصدیق کریں کہ یہ آپ ہی ہیں، پھر %(provider)s پر جاری رکھیں اور وہاں اپنی ہی شناخت سے سائن ان کریں۔ فراہم کنندہ کے پاس ایک شناخت یہاں ایک ہی اکاؤنٹ سے منسلک ہوتی ہے۔"
+
+#, python-format
+msgid "After this you continue to %(provider)s, which asks you to sign in there, and come back here with the link made."
+msgstr "اس کے بعد آپ %(provider)s پر جاتے ہیں، جہاں آپ سے سائن ان کرنے کو کہا جاتا ہے، اور ربط بن جانے پر یہاں واپس آ جاتے ہیں۔"
 
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."

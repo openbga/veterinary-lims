@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:51-0500\n"
+"POT-Creation-Date: 2026-12-22 20:22-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,14 +23,71 @@ msgstr "আপনার নতুন পাসওয়ার্ড সংরক
 msgid "Choose a new password"
 msgstr "নতুন পাসওয়ার্ড বেছে নিন"
 
+msgid "Confirm it is you"
+msgstr "নিশ্চিত করুন যে এটি আপনিই"
+
+msgid "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm it is you again."
+msgstr "এই পেজটি খোলা থাকার সময় আপনার সাইন-ইন ফ্যাক্টর বদলে গেছে, অথবা আপনার নিশ্চিতকরণের মেয়াদ শেষ হয়েছে। আবার নিশ্চিত করুন যে এটি আপনিই।"
+
+msgid "Your account has no password to confirm it is you, so this change cannot be saved. Set a password on Change password first."
+msgstr "এটি আপনিই তা নিশ্চিত করার জন্য আপনার অ্যাকাউন্টে কোনো পাসওয়ার্ড নেই, তাই এই পরিবর্তন সংরক্ষণ করা যাবে না। আগে “পাসওয়ার্ড পরিবর্তন করুন” পেজে একটি পাসওয়ার্ড সেট করুন।"
+
+#, python-format
+msgid "Saving this change asks for your password and a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "এই পরিবর্তন সংরক্ষণ করতে আপনার পাসওয়ার্ড এবং আপনার অথেনটিকেটর অ্যাপের একটি কোড (বা একটি রিকভারি কোড) আবার চাওয়া হয়। নিশ্চিত করার পর এই ব্রাউজারে %(window)s আপনাকে আর জিজ্ঞাসা করা হয় না।"
+
+#, python-format
+msgid "Saving this change asks for a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "এই পরিবর্তন সংরক্ষণ করতে আপনার অথেনটিকেটর অ্যাপের একটি কোড (বা একটি রিকভারি কোড) আবার চাওয়া হয়। নিশ্চিত করার পর এই ব্রাউজারে %(window)s আপনাকে আর জিজ্ঞাসা করা হয় না।"
+
+#, python-format
+msgid "Saving this change asks for your password again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "এই পরিবর্তন সংরক্ষণ করতে আপনার পাসওয়ার্ড আবার চাওয়া হয়। নিশ্চিত করার পর এই ব্রাউজারে %(window)s আপনাকে আর জিজ্ঞাসা করা হয় না।"
+
+msgid "Incorrect code."
+msgstr "কোডটি ভুল।"
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "সাইন ইনের ব্যর্থ চেষ্টা অনেক বেশি হয়েছে। পরে আবার চেষ্টা করুন।"
+
+#, python-format
+msgid "%(count)s second"
+msgid_plural "%(count)s seconds"
+msgstr[0] "%(count)s সেকেন্ড"
+msgstr[1] "%(count)s সেকেন্ড"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s মিনিট"
+msgstr[1] "%(count)s মিনিট"
+
+msgid "Your password"
+msgstr "আপনার পাসওয়ার্ড"
+
+msgid "Enter your password to save this change."
+msgstr "এই পরিবর্তন সংরক্ষণ করতে আপনার পাসওয়ার্ড লিখুন।"
+
+msgid "Authenticator or recovery code"
+msgstr "অথেনটিকেটর বা রিকভারি কোড"
+
+msgid "Enter a code from your authenticator app, or a recovery code, to save this change."
+msgstr "এই পরিবর্তন সংরক্ষণ করতে আপনার অথেনটিকেটর অ্যাপের একটি কোড বা একটি রিকভারি কোড লিখুন।"
+
+msgid "Too many attempts to confirm it is you. Wait a minute, then try again."
+msgstr "এটি আপনিই তা নিশ্চিত করার চেষ্টা অনেক বেশি হয়েছে। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।"
+
+msgid "Incorrect password."
+msgstr "পাসওয়ার্ডটি ভুল।"
+
+msgid "Enter your password again with the code."
+msgstr "কোডের সঙ্গে আপনার পাসওয়ার্ড আবার লিখুন।"
+
 msgid "Two-Factor Authentication"
 msgstr "টু-ফ্যাক্টর প্রমাণীকরণ"
 
 msgid "Set up a second sign-in factor"
 msgstr "দ্বিতীয় সাইন-ইন ফ্যাক্টর সেট আপ করুন"
-
-msgid "Authenticator or recovery code"
-msgstr "অথেনটিকেটর বা রিকভারি কোড"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "কয়েকটি সম্পর্কহীন শব্দ, চাইলে মাঝে ফাঁকা স্থান দিয়ে, একটি দীর্ঘ অথচ সহজে মনে রাখার মতো পাসওয়ার্ড তৈরি করে। যেকোনো ভাষার অক্ষর, অঙ্ক, চিহ্ন ও ফাঁকা স্থান ব্যবহার করা যায়, এবং পাসওয়ার্ড ম্যানেজার এটি পূরণ করে দিতে পারে।"
@@ -379,6 +436,68 @@ msgstr "কোড যাচাইয়ের আগেই প্রত্যা
 
 msgid "Not recorded"
 msgstr "রেকর্ড করা হয়নি"
+
+msgid "single sign-on"
+msgstr "সিঙ্গল সাইন-অন সার্ভিস"
+
+msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
+msgstr "সিঙ্গল সাইন-অন এখন পাওয়া যাচ্ছে না। পরে আবার চেষ্টা করুন, অথবা আপনার পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
+
+msgid "That single sign-on was not started in this browser, was already used or took longer than 10 minutes. Start again."
+msgstr "সেই সিঙ্গল সাইন-অন এই ব্রাউজারে শুরু হয়নি, আগেই ব্যবহার করা হয়েছে অথবা 10 মিনিটের বেশি সময় নিয়েছে। আবার শুরু করুন।"
+
+#, python-brace-format
+msgid "The answer from {provider} was not accepted. Try again."
+msgstr "{provider} থেকে আসা উত্তর গ্রহণ করা হয়নি। আবার চেষ্টা করুন।"
+
+#, python-brace-format
+msgid "Signing in at {provider} was cancelled or not completed."
+msgstr "{provider}-এ সাইন ইন বাতিল করা হয়েছে বা সম্পূর্ণ হয়নি।"
+
+msgid "Your account is already linked. Unlink it first."
+msgstr "আপনার অ্যাকাউন্ট আগে থেকেই লিঙ্ক করা আছে। আগে সেটি আনলিঙ্ক করুন।"
+
+msgid "The account is not linked to single sign-on."
+msgstr "অ্যাকাউন্টটি সিঙ্গল সাইন-অনের সঙ্গে লিঙ্ক করা নেই।"
+
+#, python-brace-format
+msgid "That identity at {provider} is already linked to another account here."
+msgstr "{provider}-এ থাকা সেই পরিচয় এখানে আগে থেকেই অন্য একটি অ্যাকাউন্টের সঙ্গে লিঙ্ক করা আছে।"
+
+msgid "Linking was started in another session or for another account. Start again."
+msgstr "লিঙ্ক করা অন্য একটি সেশনে বা অন্য একটি অ্যাকাউন্টের জন্য শুরু হয়েছিল। আবার শুরু করুন।"
+
+msgid "Single sign-on is for laboratory staff accounts."
+msgstr "সিঙ্গল সাইন-অন ল্যাবরেটরির কর্মীদের অ্যাকাউন্টের জন্য।"
+
+msgid "This is a shared demonstration account. It cannot be linked to single sign-on."
+msgstr "এটি একটি ভাগ করা ডেমো অ্যাকাউন্ট। এটি সিঙ্গল সাইন-অনের সঙ্গে লিঙ্ক করা যায় না।"
+
+msgid "The link changed while this page was open. Look at it again and start again."
+msgstr "এই পেজটি খোলা থাকার সময় লিঙ্কটি বদলে গেছে। আবার দেখে নিয়ে নতুন করে শুরু করুন।"
+
+msgid "The link shown was already ended, so nothing was unlinked. The account is not linked to single sign-on."
+msgstr "দেখানো লিঙ্কটি আগেই শেষ হয়ে গিয়েছিল, তাই কিছুই আনলিঙ্ক করা হয়নি। অ্যাকাউন্টটি সিঙ্গল সাইন-অনের সঙ্গে লিঙ্ক করা নেই।"
+
+msgid "Your account has no password or authenticator app to confirm it is you, so its single sign-on cannot be changed from here. Ask your laboratory's administrator to reset your password."
+msgstr "এটি আপনিই তা নিশ্চিত করার জন্য আপনার অ্যাকাউন্টে কোনো পাসওয়ার্ড বা অথেনটিকেটর অ্যাপ নেই, তাই এর সিঙ্গল সাইন-অন এখান থেকে বদলানো যাবে না। আপনার ল্যাবরেটরির অ্যাডমিনিস্ট্রেটরকে আপনার পাসওয়ার্ড রিসেট করতে বলুন।"
+
+msgid "Single sign-on can be changed only at READ COMMITTED."
+msgstr "সিঙ্গল সাইন-অন শুধু READ COMMITTED অবস্থায় বদলানো যায়।"
+
+msgid "Your account is no longer available."
+msgstr "আপনার অ্যাকাউন্ট আর উপলব্ধ নেই।"
+
+#, python-format
+msgid "Your account is linked to %(identity)s at %(provider)s. You can now sign in with it."
+msgstr "আপনার অ্যাকাউন্ট %(provider)s-এ থাকা %(identity)s পরিচয়ের সঙ্গে লিঙ্ক করা হয়েছে। এখন আপনি এটি দিয়ে সাইন ইন করতে পারেন।"
+
+msgid "You are already signed in."
+msgstr "আপনি আগে থেকেই সাইন ইন করা আছেন।"
+
+#, python-format
+msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
+msgstr "আপনার অ্যাকাউন্ট আর লিঙ্ক করা নেই: %(provider)s দিয়ে আর সাইন ইন করা যায় না। আপনার পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "শনাক্তকারীতে অন্তত একটি অক্ষর বা অঙ্ক থাকতে হবে।"
@@ -1837,6 +1956,86 @@ msgstr "এখনও কিছু রেকর্ড করা হয়নি"
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
 msgstr "গত %(days)s দিন, সবচেয়ে সাম্প্রতিক %(limit)sটি এন্ট্রি। ব্রাউজার ও ঠিকানা প্রতিটি ব্রাউজার ও নেটওয়ার্ক যেভাবে জানিয়েছে সেভাবেই দেখানো হয়, এবং তা ভুল হতে পারে; কোনো সাইন-আউটে যে সেশনটি শেষ হয়েছে তার তথ্য দেখানো হয়। কোনো সেশন থেকে সাইন আউট করতে <a href=\"%(sessions_url)s\">যেখানে আপনি সাইন ইন করেছেন</a> দেখুন।"
+
+#, python-format
+msgid "Sign in through %(provider)s instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them."
+msgstr "আপনার পাসওয়ার্ড লেখার বদলে %(provider)s-এর মাধ্যমে সাইন ইন করুন। লিঙ্ক করলে আপনার অ্যাকাউন্টের আর কিছু বদলায় না: আপনার ভূমিকাগুলো ল্যাবরেটরি যেমন ঠিক করেছে তেমনই থাকে।"
+
+msgid "Nothing was changed"
+msgstr "কিছুই বদলানো হয়নি"
+
+msgid "Your link"
+msgstr "আপনার লিঙ্ক"
+
+msgctxt "single sign-on"
+msgid "Linked"
+msgstr "লিঙ্ক করা আছে"
+
+msgid "Not linked"
+msgstr "লিঙ্ক করা নেই"
+
+msgid "Provider"
+msgstr "প্রোভাইডার"
+
+msgid "Identity at the provider"
+msgstr "প্রোভাইডারের কাছে পরিচয়"
+
+msgctxt "single sign-on date"
+msgid "Linked"
+msgstr "লিঙ্ক করার সময়"
+
+msgid "Last sign-in with it"
+msgstr "এটি দিয়ে সর্বশেষ সাইন-ইন"
+
+msgid "Not yet"
+msgstr "এখনও নয়"
+
+msgid "Made with another provider"
+msgstr "অন্য প্রোভাইডারের সঙ্গে তৈরি"
+
+msgid "This link was made with a provider the laboratory no longer uses, so it does not sign you in. Unlink it, then link your account again."
+msgstr "এই লিঙ্কটি এমন একটি প্রোভাইডারের সঙ্গে তৈরি হয়েছিল যা ল্যাবরেটরি আর ব্যবহার করে না, তাই এটি দিয়ে সাইন ইন করা যায় না। এটি আনলিঙ্ক করে আপনার অ্যাকাউন্ট আবার লিঙ্ক করুন।"
+
+#, python-format
+msgid "Signing in through %(provider)s does not ask for your authenticator app here: the laboratory has set its provider to ask for a second factor itself."
+msgstr "%(provider)s-এর মাধ্যমে সাইন ইন করলে এখানে আপনার অথেনটিকেটর অ্যাপ চাওয়া হয় না: ল্যাবরেটরি তার প্রোভাইডারকে নিজেই দ্বিতীয় ফ্যাক্টর চাওয়ার জন্য সেট করেছে।"
+
+#, python-format
+msgid "If your account has an authenticator app, signing in through %(provider)s still asks for a code from it, as after your password."
+msgstr "আপনার অ্যাকাউন্টে অথেনটিকেটর অ্যাপ থাকলে %(provider)s-এর মাধ্যমে সাইন ইন করার সময়ও তার একটি কোড চাওয়া হয়, যেমন আপনার পাসওয়ার্ডের পরে হয়।"
+
+msgid "Pages that ask you to confirm it is you still ask for your password here."
+msgstr "যেসব পেজ আপনাকে নিশ্চিত করতে বলে যে এটি আপনিই, সেগুলো এখানে এখনও আপনার পাসওয়ার্ড চায়।"
+
+#, python-format
+msgid "Continue to %(provider)s"
+msgstr "%(provider)s-এ যান"
+
+#, python-format
+msgid "Your identity is confirmed. Continue to %(provider)s and sign in there as yourself; you then come back here with the link made. The button works once, in this browser, for %(pending_window)s."
+msgstr "আপনার পরিচয় নিশ্চিত হয়েছে। %(provider)s-এ যান এবং সেখানে নিজের পরিচয়ে সাইন ইন করুন; তারপর লিঙ্ক তৈরি হয়ে গেলে আপনি এখানে ফিরে আসবেন। বোতামটি এই ব্রাউজারে একবারই, %(pending_window)s কাজ করে।"
+
+msgid "Unlink"
+msgstr "আনলিঙ্ক করুন"
+
+#, python-format
+msgid "After unlinking, %(provider)s no longer signs you in; sign in with your password. Sessions already open stay open until they end."
+msgstr "আনলিঙ্ক করার পর %(provider)s দিয়ে আর সাইন ইন করা যায় না; আপনার পাসওয়ার্ড দিয়ে সাইন ইন করুন। আগে থেকে খোলা সেশনগুলো শেষ না হওয়া পর্যন্ত খোলা থাকে।"
+
+#, python-format
+msgid "Unlink your identity at %(provider)s from this account. Sessions already open stay open."
+msgstr "এই অ্যাকাউন্ট থেকে %(provider)s-এ থাকা আপনার পরিচয় আনলিঙ্ক করুন। আগে থেকে খোলা সেশনগুলো খোলা থাকে।"
+
+msgid "Link your account"
+msgstr "আপনার অ্যাকাউন্ট লিঙ্ক করুন"
+
+#, python-format
+msgid "Confirm it is you, then continue to %(provider)s and sign in there as yourself. One identity at %(provider)s links to one account here."
+msgstr "নিশ্চিত করুন যে এটি আপনিই, তারপর %(provider)s-এ যান এবং সেখানে নিজের পরিচয়ে সাইন ইন করুন। প্রোভাইডারের একটি পরিচয় এখানে একটি অ্যাকাউন্টের সঙ্গেই লিঙ্ক হয়।"
+
+#, python-format
+msgid "After this you continue to %(provider)s, which asks you to sign in there, and come back here with the link made."
+msgstr "এরপর আপনি %(provider)s-এ যাবেন, যেখানে আপনাকে সাইন ইন করতে বলা হবে, এবং লিঙ্ক তৈরি হয়ে গেলে এখানে ফিরে আসবেন।"
 
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."

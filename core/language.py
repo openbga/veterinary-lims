@@ -11,11 +11,12 @@ The choice changes words only: what a person may open, and every record and iden
 they are. The catalogues in locale/ translate the application's frame (top bar, menus, navigation,
 shared form and list parts and notices), this page and the client portal's home, Requests (with
 a request's page and New request), Reports, submission, Invoices and Preferences pages, each
-account's own session, sign-in history and held sign-in pages (accounts.compromised,
-accounts.enrolment) with the password rule, and the email notices and django-allauth's emails (a
-sign-in code, a password reset link), which are worded in the receiving account's language
-(of_account, accounts.adapter); text a catalogue leaves out is shown in English. Arabic and
-Urdu are written right to left, and the frame mirrors for them (templates/layouts/document.html).
+account's own session, sign-in history, Single sign-on and held sign-in pages
+(accounts.single_sign_on_views, accounts.compromised, accounts.enrolment) with the password rule,
+and the email notices and django-allauth's emails (a sign-in code, a password reset link), which
+are worded in the receiving account's language (of_account, accounts.adapter); text a catalogue
+leaves out is shown in English. Arabic and Urdu are written right to left, and the frame mirrors
+for them (templates/layouts/document.html).
 """
 
 from django.conf import settings
