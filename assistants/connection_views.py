@@ -1,5 +1,8 @@
 """Assistant connections: each person's own on their account pages, where they end any of
-them, and every connection for administrators, who end one with a reason."""
+them, and every connection for administrators, who end one with a reason.
+
+These pages and their messages are in the person's language (core.language). An assistant's name
+and an account's username stay as recorded, and so does what is kept with an ended connection."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -9,6 +12,7 @@ from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from accounts import confirmation
@@ -61,7 +65,9 @@ def _list(request, *, admin):
         request,
         "assistants/connections.html",
         {
-            "page_title": "All assistant connections" if admin else "Assistant connections",
+            "page_title": (
+                gettext("All assistant connections") if admin else gettext("Assistant connections")
+            ),
             "admin": admin,
             "grid": "assistants.all" if admin else "assistants.mine",
             "page_obj": page,
@@ -70,7 +76,9 @@ def _list(request, *, admin):
             "sort": grid.sort,
             "per_page": grid.per_page,
             "active_filters": active_filters(request, form),
-            "placeholder": "Assistant or username" if admin else "Assistant name",
+            "placeholder": (
+                gettext("Assistant or username") if admin else gettext("Assistant name")
+            ),
         },
     )
 
@@ -96,12 +104,15 @@ def _end(request, pk, *, admin, reason):
     policy = base.hold_policy()
     row = get_object_or_404(rows.select_for_update(), pk=pk)
     if row.ended_at or base.live_until(row, policy) <= timezone.now():
-        messages.info(request, "This connection has already ended.")
+        messages.info(request, gettext("This connection has already ended."))
     else:
         if admin and not confirmation.current(request):
             raise PermissionDenied
         base.end(row, actor=actor, reason=reason)
-        messages.success(request, f"Ended the connection to {row.client_name}.")
+        messages.success(
+            request,
+            gettext("Ended the connection to %(assistant)s.") % {"assistant": row.client_name},
+        )
     return redirect("assistants:all-connections" if admin else "assistants:connections")
 
 
@@ -117,7 +128,7 @@ def end_connection(request, pk):
     rows = _allowed(reading_account(request), admin=True)
     row = get_object_or_404(rows.select_related("user"), pk=pk)
     if row.ended_at or base.live_until(row, base.current_policy()) <= timezone.now():
-        messages.info(request, "This connection has already ended.")
+        messages.info(request, gettext("This connection has already ended."))
         return redirect("assistants:all-connections")
     form = EndConnectionForm(request.POST if request.method == "POST" else None)
     if form.is_bound and form.is_valid():
@@ -126,7 +137,7 @@ def end_connection(request, pk):
         request,
         "assistants/connection_end.html",
         {
-            "page_title": "End connection",
+            "page_title": gettext("End connection"),
             "connection": row,
             "form": form,
             "cancel_url": reverse("assistants:all-connections"),

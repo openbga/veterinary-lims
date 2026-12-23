@@ -1,37 +1,41 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Assistant connections (assistants.connection_views): the person's own, reached from the account
 menu, where they end any of them; and, for administrators, every account's connections, each
-ended with a reason on its own page.
+ended with a reason on its own page. Translated (core.language): <main> and the dialogs say they
+are in the person's language; an assistant's name, a username and times stay as recorded.
 {% endcomment %}
-{% block page_intro %}<p class="vr-page-intro">{% if admin %}Review connections across accounts. Manage who may connect in <a href="{% url 'assistants:settings' %}">Assistant access</a>.{% else %}Assistants you connected act as you. End any connection you no longer use or recognize.{% endif %}</p>{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_intro %}{% url 'assistants:settings' as settings_url %}<p class="vr-page-intro">{% if admin %}{% blocktranslate %}Review connections across accounts. Manage who may connect in <a href="{{ settings_url }}">Assistant access</a>.{% endblocktranslate %}{% else %}{% translate "Assistants you connected act as you. End any connection you no longer use or recognize." %}{% endif %}</p>{% endblock %}
 {% block content %}
+{% translate "Filter assistant connections" as filter_label %}{% translate "No assistant connections yet" as empty_title %}{% translate "A connection appears here once its approval is given." as empty_body %}
+{% translate "Assistant" as assistant_label %}{% translate "Account" as account_label %}{% translate "Approved" context "assistant connection" as approved_label %}{% translate "Last used" as used_label %}{% translate "End connection" as end_label %}
 {% panel title=page_title table=True hidden_title=True %}
-  {% grid_toolbar label="Filter assistant connections" grid=grid invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="connections" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path empty_title="No assistant connections yet" empty_body="A connection appears here once its approval is given." %}
+  {% grid_toolbar label=filter_label grid=grid invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% list_results items=page_obj noun="connections" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path empty_title=empty_title empty_body=empty_body %}
   <div class="vr-table-wrap">
     <table class="table table-hover vr-table" data-vr-grid="{{ grid }}" data-vr-grid-version="1">
       <thead><tr>
-        {% sort_header label="Assistant" asc="assistant" desc="-assistant" col="assistant" locked=True %}
-        {% if admin %}{% sort_header label="Account" asc="account" desc="-account" col="account" %}{% endif %}
-        {% sort_header label="Approved" asc="approved" desc="-approved" first="desc" col="approved" %}
-        {% sort_header label="Last used" asc="used" desc="-used" first="desc" col="used" %}
-        <th scope="col" data-vr-col="end">End</th>
-        <th scope="col" class="text-end" data-vr-col="actions" data-vr-col-locked>Actions</th>
+        {% sort_header label=assistant_label asc="assistant" desc="-assistant" col="assistant" locked=True %}
+        {% if admin %}{% sort_header label=account_label asc="account" desc="-account" col="account" %}{% endif %}
+        {% sort_header label=approved_label asc="approved" desc="-approved" first="desc" col="approved" %}
+        {% sort_header label=used_label asc="used" desc="-used" first="desc" col="used" %}
+        <th scope="col" data-vr-col="end">{% translate "End" context "assistant connection" %}</th>
+        <th scope="col" class="text-end" data-vr-col="actions" data-vr-col-locked>{% translate "Actions" %}</th>
       </tr></thead>
       <tbody>
         {% for row in page_obj %}
         <tr>
           <th scope="row"><span class="text-wrap vr-break-anywhere">{{ row.client_name }}</span></th>
           {% if admin %}<td><span class="vr-break-anywhere">{{ row.user.get_username }}</span></td>{% endif %}
-          <td class="vr-nowrap"><time datetime="{{ row.approved_at|date:'c' }}">{{ row.approved_at|date:"Y-m-d H:i" }}</time></td>
-          <td class="vr-nowrap">{% if row.last_used_at %}<time datetime="{{ row.last_used_at|date:'c' }}">{{ row.last_used_at|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">Never</span>{% endif %}</td>
-          <td><span>{% if row.ended_at %}Ended{% elif row.open %}Ends{% else %}Expired{% endif %} <time class="vr-nowrap" datetime="{{ row.until|date:'c' }}">{{ row.until|date:"Y-m-d H:i" }}</time></span></td>
+          <td class="vr-nowrap"><time dir="ltr" datetime="{{ row.approved_at|date:'c' }}">{{ row.approved_at|date:"Y-m-d H:i" }}</time></td>
+          <td class="vr-nowrap">{% if row.last_used_at %}<time dir="ltr" datetime="{{ row.last_used_at|date:'c' }}">{{ row.last_used_at|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">{% translate "Never" context "last used" %}</span>{% endif %}</td>
+          <td><span>{% with iso=row.until|date:"c" when=row.until|date:"Y-m-d H:i" %}{% if row.ended_at %}{% blocktranslate context "assistant connection" %}Ended <time class="vr-nowrap" dir="ltr" datetime="{{ iso }}">{{ when }}</time>{% endblocktranslate %}{% elif row.open %}{% blocktranslate context "assistant connection" %}Ends <time class="vr-nowrap" dir="ltr" datetime="{{ iso }}">{{ when }}</time>{% endblocktranslate %}{% else %}{% blocktranslate context "assistant connection" %}Expired <time class="vr-nowrap" dir="ltr" datetime="{{ iso }}">{{ when }}</time>{% endblocktranslate %}{% endif %}{% endwith %}</span></td>
           <td class="text-end">
-            {% if not row.open %}<span class="vr-muted">Ended</span>
-            {% elif admin %}<a class="btn btn-sm btn-outline-danger" href="{% url 'assistants:end' row.pk %}">End connection<span class="visually-hidden"> to {{ row.client_name }} for {{ row.user.get_username }}</span></a>
-            {% else %}<button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#end-{{ row.pk }}">End connection<span class="visually-hidden"> to {{ row.client_name }}, approved {{ row.approved_at|date:"Y-m-d H:i" }}</span></button>{% endif %}
+            {% if not row.open %}<span class="vr-muted">{% translate "Ended" context "assistant connection" %}</span>
+            {% elif admin %}<a class="btn btn-sm btn-outline-danger" href="{% url 'assistants:end' row.pk %}">{{ end_label }}<span class="visually-hidden"> {% blocktranslate with assistant=row.client_name account=row.user.get_username %}to {{ assistant }} for {{ account }}{% endblocktranslate %}</span></a>
+            {% else %}<button class="btn btn-sm btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#end-{{ row.pk }}">{{ end_label }}<span class="visually-hidden"> {% blocktranslate with assistant=row.client_name approved=row.approved_at|date:"Y-m-d H:i" %}to {{ assistant }}, approved {{ approved }}{% endblocktranslate %}</span></button>{% endif %}
           </td>
         </tr>
         {% endfor %}
@@ -41,9 +45,11 @@ ended with a reason on its own page.
   {% endlist_results %}
 {% endpanel %}
 {% if not admin %}
+  {% translate "End this connection?" as end_title %}{% translate "The assistant loses this access immediately. To connect again, start a new request from your assistant." as end_body %}
   {% for row in page_obj %}{% if row.open %}
     {% url 'assistants:disconnect' row.pk as disconnect_url %}
-    {% with number=row.pk|stringformat:"s" %}{% confirm_dialog id="end-"|add:number label="End connection" object=row.client_name title="End this connection?" action=disconnect_url body="The assistant loses this access immediately. To connect again, start a new request from your assistant." %}{% endwith %}
+    {% blocktranslate asvar end_one_label with assistant=row.client_name %}End connection {{ assistant }}{% endblocktranslate %}
+    {% with number=row.pk|stringformat:"s" %}{% confirm_dialog id="end-"|add:number label=end_one_label title=end_title action=disconnect_url body=end_body translated=True %}{% endwith %}
   {% endif %}{% endfor %}
 {% endif %}
 {% endblock %}

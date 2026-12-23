@@ -1,4 +1,8 @@
-"""Browser step of the authorization code flow. Never redirect to an unverified address."""
+"""Browser step of the authorization code flow. Never redirect to an unverified address.
+
+The pages are in the person's language (core.language). What the decision is bound to (_snapshot),
+the errors returned to the assistant and the history stay in English, so that a language changed
+while the page is open changes nothing the person approved."""
 
 import hashlib
 import json
@@ -12,6 +16,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpResponseNotFound, HttpResponseRedirect
 from django.shortcuts import render
+from django.utils.translation import gettext, gettext_noop
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_http_methods
 
@@ -32,7 +37,7 @@ PARAMETERS = {
     "resource",
     "scope",
 }
-TITLE = "Connect an assistant"
+TITLE = gettext_noop("Connect an assistant")
 REVIEW_SECONDS = 600
 REVIEW = "assistant_consent"
 
@@ -73,7 +78,7 @@ def _return(request, client, params, **answer):
             request,
             "assistants/consent_return.html",
             {
-                "page_title": "Return to the assistant",
+                "page_title": gettext("Return to the assistant"),
                 "destination": destination,
                 "host": urlsplit(uri).netloc,
             },
@@ -97,7 +102,7 @@ def _refuse(request, client=None, *, params=None, error="invalid_request", recor
             )
     if params:
         return _return(request, client, params, error=error)
-    return render(request, "assistants/consent.html", {"page_title": TITLE}, status=400)
+    return render(request, "assistants/consent.html", {"page_title": gettext(TITLE)}, status=400)
 
 
 def _snapshot(client, offer, policy):
@@ -214,12 +219,15 @@ def _authorize(request):
         request,
         "assistants/consent.html",
         {
-            "page_title": TITLE,
+            "page_title": gettext(TITLE),
             "assistant": client,
             "destination": callback.netloc,
             "local": callback.scheme == "http",
             "policy": policy,
             "offer": offer,
+            # The declarations keep their titles in English (assistants.registry): worded here.
+            "look_ups": [gettext(title) for title in offer.descriptions],
+            "classes": [gettext(label) for label in offer.class_labels],
             "form": form,
             "not_confirming": not form.confirm_fields(),
         },

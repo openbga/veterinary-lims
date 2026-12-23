@@ -1,14 +1,17 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 End connection (assistants.connection_views.end_connection), administrators only: ends someone's
-connection with a reason after the administrator confirms it is them.
+connection with a reason after the administrator confirms it is them. Translated (core.language):
+<main> says it is in the person's language; the assistant's name and the username stay as recorded.
 {% endcomment %}
-{% block breadcrumbs %}{% breadcrumbs section="All assistant connections" section_url=cancel_url %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block breadcrumbs %}{% translate "All assistant connections" as section_label %}{% breadcrumbs section=section_label section_url=cancel_url %}{% endblock %}
 {% block content %}
-{% notice tone="warning" label="Access stops immediately" %}End access for <strong class="text-break">{{ connection.client_name }}</strong> through <strong class="text-break">{{ connection.user.get_username }}</strong>, approved <time datetime="{{ connection.approved_at|date:'c' }}">{{ connection.approved_at|date:"Y-m-d H:i" }}</time>. The account holder must approve a new connection to restore access.{% endnotice %}
-{% if form.confirm_refused %}{% notice tone="warning" blocking=True %}{{ form.confirm_refused }}{% endnotice %}{% endif %}
-{% form_page form=form no_submit=form.confirm_refused cancel_url=cancel_url submit_label="End connection" destructive=True %}
+{% translate "Access stops immediately" as stops_label %}{% translate "End connection" as end_label %}
+{% notice tone="warning" label=stops_label %}{% blocktranslate with assistant=connection.client_name account=connection.user.get_username iso=connection.approved_at|date:"c" when=connection.approved_at|date:"Y-m-d H:i" %}End access for <strong class="text-break">{{ assistant }}</strong> through <strong class="text-break">{{ account }}</strong>, approved <time class="vr-nowrap" dir="ltr" datetime="{{ iso }}">{{ when }}</time>. The account holder must approve a new connection to restore access.{% endblocktranslate %}{% endnotice %}
+{% if form.confirm_refused %}{% notice tone="warning" blocking=True %}{% translate form.confirm_refused %}{% endnotice %}{% endif %}
+{% form_page form=form no_submit=form.confirm_refused cancel_url=cancel_url submit_label=end_label destructive=True %}
   {% form_sections form=form %}
 {% endform_page %}
 {% endblock %}

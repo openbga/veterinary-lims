@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:22-0500\n"
+"POT-Creation-Date: 2026-12-23 08:18-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -515,6 +515,266 @@ msgstr "Un número oficial de identificación animal tiene 15 dígitos, por ejem
 msgid "A microchip number is 9 to 15 digits."
 msgstr "Un número de microchip tiene de 9 a 15 dígitos."
 
+msgid "Reason"
+msgstr "Motivo"
+
+msgid "Kept with the ended connection."
+msgstr "Se conserva con la conexión finalizada."
+
+msgid "End access"
+msgstr "Finalizar el acceso"
+
+msgid "All assistant connections"
+msgstr "Todas las conexiones del asistente"
+
+msgid "Assistant connections"
+msgstr "Conexiones del asistente"
+
+msgid "Assistant or username"
+msgstr "Asistente o nombre de usuario"
+
+msgid "Assistant name"
+msgstr "Nombre del asistente"
+
+msgid "This connection has already ended."
+msgstr "Esta conexión ya había finalizado."
+
+#, python-format
+msgid "Ended the connection to %(assistant)s."
+msgstr "Se finalizó la conexión con %(assistant)s."
+
+msgid "End connection"
+msgstr "Finalizar conexión"
+
+msgid "Connect an assistant"
+msgstr "Conectar un asistente"
+
+msgid "Return to the assistant"
+msgstr "Volver al asistente"
+
+msgid "Find accessions"
+msgstr "Buscar ingresos"
+
+msgid "Open an accession"
+msgstr "Abrir un ingreso"
+
+msgid "Find animals"
+msgstr "Buscar animales"
+
+msgid "Open an animal"
+msgstr "Abrir un animal"
+
+msgid "Read a section's worklist"
+msgstr "Leer la lista de trabajo de una sección"
+
+msgid "Read an order's results"
+msgstr "Leer los resultados de una orden"
+
+msgid "List an accession's reports"
+msgstr "Listar los informes de un ingreso"
+
+msgid "Find a record by another system's identifier"
+msgstr "Buscar un registro por el identificador de otro sistema"
+
+msgid "Find tests in the catalog"
+msgstr "Buscar pruebas en el catálogo"
+
+msgid "Open a test"
+msgstr "Abrir una prueba"
+
+msgid "Find client organizations"
+msgstr "Buscar organizaciones clientes"
+
+msgid "Open a client organization"
+msgstr "Abrir una organización cliente"
+
+msgid "List your submissions"
+msgstr "Listar sus envíos"
+
+msgid "List a submission's reports"
+msgstr "Listar los informes de un envío"
+
+msgid "Owner and submitter details"
+msgstr "Datos del propietario y del remitente"
+
+msgid "Premises and location identifiers"
+msgstr "Identificadores de explotación y de ubicación"
+
+msgid "Text people wrote"
+msgstr "Texto escrito por personas"
+
+msgid "See whom this connection acts for"
+msgstr "Ver en nombre de quién actúa esta conexión"
+
+msgid "Access stops immediately"
+msgstr "El acceso se interrumpe de inmediato"
+
+#, python-format
+msgid "End access for <strong class=\"text-break\">%(assistant)s</strong> through <strong class=\"text-break\">%(account)s</strong>, approved <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>. The account holder must approve a new connection to restore access."
+msgstr "Finalizar el acceso de <strong class=\"text-break\">%(assistant)s</strong> a través de <strong class=\"text-break\">%(account)s</strong>, aprobado el <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>. El titular de la cuenta debe aprobar una nueva conexión para restablecer el acceso."
+
+#, python-format
+msgid "Review connections across accounts. Manage who may connect in <a href=\"%(settings_url)s\">Assistant access</a>."
+msgstr "Revise las conexiones de todas las cuentas. Gestione quién puede conectarse en <a href=\"%(settings_url)s\">Acceso del asistente</a>."
+
+msgid "Assistants you connected act as you. End any connection you no longer use or recognize."
+msgstr "Los asistentes que usted conectó actúan en su nombre. Finalice cualquier conexión que ya no use o que no reconozca."
+
+msgid "Filter assistant connections"
+msgstr "Filtrar las conexiones del asistente"
+
+msgid "No assistant connections yet"
+msgstr "Aún no hay conexiones del asistente"
+
+msgid "A connection appears here once its approval is given."
+msgstr "Una conexión aparece aquí una vez aprobada."
+
+msgid "Assistant"
+msgstr "Asistente"
+
+msgid "Account"
+msgstr "Cuenta"
+
+msgctxt "assistant connection"
+msgid "Approved"
+msgstr "Aprobada"
+
+msgid "Last used"
+msgstr "Último uso"
+
+msgctxt "assistant connection"
+msgid "End"
+msgstr "Fin"
+
+msgid "Actions"
+msgstr "Acciones"
+
+msgctxt "last used"
+msgid "Never"
+msgstr "Nunca"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ended <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Finalizó el <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ends <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Finaliza el <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Expired <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Caducó el <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+msgctxt "assistant connection"
+msgid "Ended"
+msgstr "Finalizada"
+
+#, python-format
+msgid "to %(assistant)s for %(account)s"
+msgstr "con %(assistant)s para %(account)s"
+
+#, python-format
+msgid "to %(assistant)s, approved %(approved)s"
+msgstr "con %(assistant)s, aprobada el %(approved)s"
+
+msgid "End this connection?"
+msgstr "¿Finalizar esta conexión?"
+
+msgid "The assistant loses this access immediately. To connect again, start a new request from your assistant."
+msgstr "El asistente pierde este acceso de inmediato. Para volver a conectarse, inicie una nueva solicitud desde su asistente."
+
+#, python-format
+msgid "End connection %(assistant)s"
+msgstr "Finalizar conexión con %(assistant)s"
+
+msgid "Approve only a request you started in an assistant you trust."
+msgstr "Apruebe solo una solicitud que usted haya iniciado en un asistente de su confianza."
+
+msgid "Connection unavailable"
+msgstr "Conexión no disponible"
+
+msgid "This request is invalid or has expired. Start again from your assistant. If the problem continues, contact your administrator."
+msgstr "Esta solicitud no es válida o ha caducado. Vuelva a empezar desde su asistente. Si el problema continúa, póngase en contacto con su administrador."
+
+msgid "Return to this computer"
+msgstr "Regreso a este equipo"
+
+msgid "A program on this computer will receive your decision. Continue only if you just started the connection in that program."
+msgstr "Un programa de este equipo recibirá su decisión. Continúe solo si acaba de iniciar la conexión en ese programa."
+
+msgid "Connection request"
+msgstr "Solicitud de conexión"
+
+msgid "Return to"
+msgstr "Regresa a"
+
+msgid "Your account"
+msgstr "Su cuenta"
+
+msgid "Connection limits"
+msgstr "Límites de la conexión"
+
+msgid "Assistant ID"
+msgstr "ID del asistente"
+
+#, python-format
+msgid "%(counter)s day"
+msgid_plural "%(counter)s days"
+msgstr[0] "%(counter)s día"
+msgstr[1] "%(counter)s días"
+msgstr[2] "%(counter)s días"
+
+#, python-format
+msgid "Up to %(lifetime)s, ending after %(idle)s without use"
+msgstr "Hasta %(lifetime)s; finaliza tras %(idle)s sin uso"
+
+msgid "What the assistant can read"
+msgstr "Qué puede leer el asistente"
+
+msgid "; "
+msgstr "; "
+
+msgid "The assistant acts as you and as nobody else."
+msgstr "El asistente actúa en su nombre y en el de nadie más."
+
+msgid "It can read your name, your organization, the laboratory's name and the look-ups this connection may use."
+msgstr "Puede leer su nombre, su organización, el nombre del laboratorio y las consultas que esta conexión puede usar."
+
+msgid "It can read your name, your roles, the laboratory's name and the look-ups this connection may use."
+msgstr "Puede leer su nombre, sus roles, el nombre del laboratorio y las consultas que esta conexión puede usar."
+
+msgid "It can also read what these look-ups return of the records you can open yourself."
+msgstr "También puede leer lo que estas consultas devuelven de los registros que usted mismo puede abrir."
+
+msgid "It cannot make changes."
+msgstr "No puede hacer cambios."
+
+#, python-format
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and also: %(classes)s."
+msgstr "Las consultas devuelven datos de los registros, como números, estados, especies, pruebas, resultados y fechas, y también: %(classes)s."
+
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and nothing else."
+msgstr "Las consultas devuelven datos de los registros, como números, estados, especies, pruebas, resultados y fechas, y nada más."
+
+msgid "You can end this connection at any time from <strong>Assistant connections</strong> in your account menu."
+msgstr "Puede finalizar esta conexión en cualquier momento desde <strong>Conexiones del asistente</strong> en el menú de su cuenta."
+
+msgid "Approve connection"
+msgstr "Aprobar conexión"
+
+msgid "Decline"
+msgstr "Rechazar"
+
+#, python-format
+msgid "If you are still here, continue to <strong class=\"text-break\">%(host)s</strong> to send your decision."
+msgstr "Si todavía ve esta página, continúe a <strong class=\"text-break\">%(host)s</strong> para enviar su decisión."
+
+msgid "Continue"
+msgstr "Continuar"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "Factura"
@@ -1008,6 +1268,10 @@ msgctxt "list noun"
 msgid "animals"
 msgstr "animales"
 
+msgctxt "list noun"
+msgid "connections"
+msgstr "conexiones"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "Páginas de %(noun)s"
@@ -1224,9 +1488,6 @@ msgstr "por <span class=\"vr-id vr-nowrap\">%(code)s</span>"
 #, python-format
 msgid "of %(code)s"
 msgstr "de %(code)s"
-
-msgid "Actions"
-msgstr "Acciones"
 
 msgid "Submission"
 msgstr "Envío"
@@ -1823,9 +2084,6 @@ msgstr "Autenticación de dos factores"
 msgid "Generate"
 msgstr "Generar"
 
-msgid "Continue"
-msgstr "Continuar"
-
 msgid "Install an authenticator app on your phone, if you have none."
 msgstr "Instale una aplicación de autenticación en su teléfono si no tiene ninguna."
 
@@ -2320,9 +2578,6 @@ msgstr "Claro"
 msgid "Dark"
 msgstr "Oscuro"
 
-msgid "Account"
-msgstr "Cuenta"
-
 msgid "No lab role assigned"
 msgstr "Sin rol de laboratorio asignado"
 
@@ -2331,9 +2586,6 @@ msgstr "Cuenta de demostración compartida: no se pueden cambiar su contraseña 
 
 msgid "Email addresses"
 msgstr "Direcciones de correo electrónico"
-
-msgid "Assistant connections"
-msgstr "Conexiones del asistente"
 
 #, python-format
 msgid "What's new: %(count)s new change"

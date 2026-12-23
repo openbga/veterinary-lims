@@ -5,6 +5,10 @@ offered when its group is on and the person's kind of account may use it, and a 
 record facts and only the optional classes both the policy and the approval allow at that
 moment. Only authorize_call may supply a connection: it holds the account, the policy and the
 connection until the answer and its history are ready together.
+
+A look-up's title is English for the assistant, the settings and what an approval is bound to; it
+is marked for translation because the approval page words it in the person's language
+(assistants.consent).
 """
 
 import json
@@ -13,6 +17,7 @@ from dataclasses import dataclass
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
+from django.utils.translation import gettext_noop
 from django.views.decorators.debug import sensitive_variables
 
 from accounts.roles import ROLE_LABELS, ROLES
@@ -65,7 +70,7 @@ def _whoami(context, arguments):
 
 WHOAMI = Tool(
     "whoami",
-    "See whom this connection acts for",
+    gettext_noop("See whom this connection acts for"),
     "Read the name and staff roles of the person this connection acts for, or the client "
     "organization of a portal account, the laboratory's name and the look-ups this connection "
     "may use now.",

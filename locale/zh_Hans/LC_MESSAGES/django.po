@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:22-0500\n"
+"POT-Creation-Date: 2026-12-23 08:18-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -507,6 +507,264 @@ msgstr "官方动物识别号为 15 位数字，例如 840 003 456 789 012。"
 msgid "A microchip number is 9 to 15 digits."
 msgstr "微芯片编号为 9 至 15 位数字。"
 
+msgid "Reason"
+msgstr "原因"
+
+msgid "Kept with the ended connection."
+msgstr "与已结束的连接一起保存。"
+
+msgid "End access"
+msgstr "结束访问"
+
+msgid "All assistant connections"
+msgstr "所有助手连接"
+
+msgid "Assistant connections"
+msgstr "助手连接"
+
+msgid "Assistant or username"
+msgstr "助手或用户名"
+
+msgid "Assistant name"
+msgstr "助手名称"
+
+msgid "This connection has already ended."
+msgstr "此连接已经结束。"
+
+#, python-format
+msgid "Ended the connection to %(assistant)s."
+msgstr "已结束与 %(assistant)s 的连接。"
+
+msgid "End connection"
+msgstr "结束连接"
+
+msgid "Connect an assistant"
+msgstr "连接助手"
+
+msgid "Return to the assistant"
+msgstr "返回助手"
+
+msgid "Find accessions"
+msgstr "查找样本登记"
+
+msgid "Open an accession"
+msgstr "打开样本登记"
+
+msgid "Find animals"
+msgstr "查找动物"
+
+msgid "Open an animal"
+msgstr "打开动物"
+
+msgid "Read a section's worklist"
+msgstr "读取某个科室的工作清单"
+
+msgid "Read an order's results"
+msgstr "读取检测申请的结果"
+
+msgid "List an accession's reports"
+msgstr "列出样本登记的报告"
+
+msgid "Find a record by another system's identifier"
+msgstr "按其他系统的标识符查找记录"
+
+msgid "Find tests in the catalog"
+msgstr "在目录中查找检测项目"
+
+msgid "Open a test"
+msgstr "打开检测项目"
+
+msgid "Find client organizations"
+msgstr "查找客户机构"
+
+msgid "Open a client organization"
+msgstr "打开客户机构"
+
+msgid "List your submissions"
+msgstr "列出您的送检"
+
+msgid "List a submission's reports"
+msgstr "列出送检的报告"
+
+msgid "Owner and submitter details"
+msgstr "畜主和送检人信息"
+
+msgid "Premises and location identifiers"
+msgstr "养殖场所和位置标识符"
+
+msgid "Text people wrote"
+msgstr "人员填写的文字"
+
+msgid "See whom this connection acts for"
+msgstr "查看此连接代表谁操作"
+
+msgid "Access stops immediately"
+msgstr "访问将立即停止"
+
+#, python-format
+msgid "End access for <strong class=\"text-break\">%(assistant)s</strong> through <strong class=\"text-break\">%(account)s</strong>, approved <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>. The account holder must approve a new connection to restore access."
+msgstr "结束 <strong class=\"text-break\">%(assistant)s</strong> 通过 <strong class=\"text-break\">%(account)s</strong> 获得的访问（批准时间：<time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>）。账户持有人必须批准新的连接才能恢复访问。"
+
+#, python-format
+msgid "Review connections across accounts. Manage who may connect in <a href=\"%(settings_url)s\">Assistant access</a>."
+msgstr "查看所有账户的连接。在<a href=\"%(settings_url)s\">助手访问</a>中管理谁可以连接。"
+
+msgid "Assistants you connected act as you. End any connection you no longer use or recognize."
+msgstr "您连接的助手以您的身份操作。请结束任何您不再使用或不认识的连接。"
+
+msgid "Filter assistant connections"
+msgstr "筛选助手连接"
+
+msgid "No assistant connections yet"
+msgstr "尚无助手连接"
+
+msgid "A connection appears here once its approval is given."
+msgstr "连接获得批准后会显示在此处。"
+
+msgid "Assistant"
+msgstr "助手"
+
+msgid "Account"
+msgstr "账户"
+
+msgctxt "assistant connection"
+msgid "Approved"
+msgstr "批准时间"
+
+msgid "Last used"
+msgstr "上次使用"
+
+msgctxt "assistant connection"
+msgid "End"
+msgstr "结束时间"
+
+msgid "Actions"
+msgstr "操作"
+
+msgctxt "last used"
+msgid "Never"
+msgstr "从未"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ended <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "已于 <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> 结束"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ends <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "将于 <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> 结束"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Expired <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "已于 <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> 过期"
+
+msgctxt "assistant connection"
+msgid "Ended"
+msgstr "已结束"
+
+#, python-format
+msgid "to %(assistant)s for %(account)s"
+msgstr "（助手 %(assistant)s，账户 %(account)s）"
+
+#, python-format
+msgid "to %(assistant)s, approved %(approved)s"
+msgstr "（助手 %(assistant)s，批准时间 %(approved)s）"
+
+msgid "End this connection?"
+msgstr "要结束此连接吗？"
+
+msgid "The assistant loses this access immediately. To connect again, start a new request from your assistant."
+msgstr "助手会立即失去此访问权限。如需重新连接，请从您的助手发起新的请求。"
+
+#, python-format
+msgid "End connection %(assistant)s"
+msgstr "结束连接 %(assistant)s"
+
+msgid "Approve only a request you started in an assistant you trust."
+msgstr "请仅批准您在信任的助手中发起的请求。"
+
+msgid "Connection unavailable"
+msgstr "连接不可用"
+
+msgid "This request is invalid or has expired. Start again from your assistant. If the problem continues, contact your administrator."
+msgstr "此请求无效或已过期。请从您的助手重新开始。如果问题仍然存在，请联系您的管理员。"
+
+msgid "Return to this computer"
+msgstr "返回此计算机"
+
+msgid "A program on this computer will receive your decision. Continue only if you just started the connection in that program."
+msgstr "此计算机上的某个程序将收到您的决定。仅当您刚刚在该程序中发起连接时才继续。"
+
+msgid "Connection request"
+msgstr "连接请求"
+
+msgid "Return to"
+msgstr "返回到"
+
+msgid "Your account"
+msgstr "您的账户"
+
+msgid "Connection limits"
+msgstr "连接限制"
+
+msgid "Assistant ID"
+msgstr "助手 ID"
+
+#, python-format
+msgid "%(counter)s day"
+msgid_plural "%(counter)s days"
+msgstr[0] "%(counter)s 天"
+
+#, python-format
+msgid "Up to %(lifetime)s, ending after %(idle)s without use"
+msgstr "最长 %(lifetime)s，连续 %(idle)s未使用即结束"
+
+msgid "What the assistant can read"
+msgstr "助手可以读取的内容"
+
+msgid "; "
+msgstr "；"
+
+msgid "The assistant acts as you and as nobody else."
+msgstr "助手仅以您的身份操作，不代表任何其他人。"
+
+msgid "It can read your name, your organization, the laboratory's name and the look-ups this connection may use."
+msgstr "它可以读取您的姓名、您的机构、实验室名称以及此连接可以使用的查询。"
+
+msgid "It can read your name, your roles, the laboratory's name and the look-ups this connection may use."
+msgstr "它可以读取您的姓名、您的角色、实验室名称以及此连接可以使用的查询。"
+
+msgid "It can also read what these look-ups return of the records you can open yourself."
+msgstr "它还可以读取这些查询从您本人可以打开的记录中返回的内容。"
+
+msgid "It cannot make changes."
+msgstr "它不能进行任何更改。"
+
+#, python-format
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and also: %(classes)s."
+msgstr "查询会返回编号、状态、物种、检测项目、结果和日期等记录信息，还包括：%(classes)s。"
+
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and nothing else."
+msgstr "查询会返回编号、状态、物种、检测项目、结果和日期等记录信息，不返回其他内容。"
+
+msgid "You can end this connection at any time from <strong>Assistant connections</strong> in your account menu."
+msgstr "您可以随时从账户菜单中的<strong>助手连接</strong>结束此连接。"
+
+msgid "Approve connection"
+msgstr "批准连接"
+
+msgid "Decline"
+msgstr "拒绝"
+
+#, python-format
+msgid "If you are still here, continue to <strong class=\"text-break\">%(host)s</strong> to send your decision."
+msgstr "如果您仍停留在此页面，请继续前往 <strong class=\"text-break\">%(host)s</strong> 以发送您的决定。"
+
+msgid "Continue"
+msgstr "继续"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "发票"
@@ -998,6 +1256,10 @@ msgctxt "list noun"
 msgid "animals"
 msgstr "动物"
 
+msgctxt "list noun"
+msgid "connections"
+msgstr "连接"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s分页"
@@ -1208,9 +1470,6 @@ msgstr "由 <span class=\"vr-id vr-nowrap\">%(code)s</span> 替换"
 #, python-format
 msgid "of %(code)s"
 msgstr "（%(code)s）"
-
-msgid "Actions"
-msgstr "操作"
 
 msgid "Submission"
 msgstr "送检"
@@ -1805,9 +2064,6 @@ msgstr "双重验证"
 msgid "Generate"
 msgstr "生成"
 
-msgid "Continue"
-msgstr "继续"
-
 msgid "Install an authenticator app on your phone, if you have none."
 msgstr "如果您的手机上没有验证器应用，请先安装一个。"
 
@@ -2292,9 +2548,6 @@ msgstr "浅色"
 msgid "Dark"
 msgstr "深色"
 
-msgid "Account"
-msgstr "账户"
-
 msgid "No lab role assigned"
 msgstr "未分配实验室角色"
 
@@ -2303,9 +2556,6 @@ msgstr "共享演示账户：无法更改其密码和双重验证设置。"
 
 msgid "Email addresses"
 msgstr "电子邮件地址"
-
-msgid "Assistant connections"
-msgstr "助手连接"
 
 #, python-format
 msgid "What's new: %(count)s new change"

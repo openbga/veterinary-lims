@@ -1295,6 +1295,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Wherever staff see a saved narrative, the diagnoses are a numbered bold list and the report choice
   shows first. With Diagnosis only, sections left off the report say so. The released report is unchanged.
 
+- **Added:** Assistant connections in each person's language (2026-12-23, Accounts)
+
+  Where the laboratory allows AI assistants, **Connect an assistant** is now in the language the person
+  chose under **Language**: what the assistant can read, the look-ups and classes of fields it may use,
+  the limits of the connection, and the password or code asked for to confirm it is them. So are
+  **Assistant connections** and, for administrators, **All assistant connections** and **End
+  connection**. The names of assistants and accounts stay as recorded. Assistant access, Assistant
+  activity and what an assistant is told stay in English.
+
 - **Changed:** Pathology cases name the practice and the animal (2026-12-23, Pathology cases)
 
   Each row names the submitting practice or farm, any owner and the animal with its signalment, and

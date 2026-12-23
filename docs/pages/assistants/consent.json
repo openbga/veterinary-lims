@@ -69,7 +69,8 @@
       "paragraphs": [
         "The assistant acts as you and as nobody else. It can always ask whom the connection acts for: your name, your staff roles or, for a portal account, your client organization, the laboratory's name and the look-ups the connection may use. The list under it names each look-up the laboratory lets you use, such as Find accessions or Open an animal.",
         "Look-ups read only records you can open yourself in the application, by the same rules. They return record facts such as numbers, statuses, species, tests, results and dates. The page also names any of owner and submitter details, premises and location identifiers and text people wrote that the laboratory allows; otherwise it says nothing else is returned. The assistant cannot make changes.",
-        "What you approve is fixed with the connection. It never grows afterwards: anything new would need a new approval. The laboratory can still narrow it at any time."
+        "What you approve is fixed with the connection. It never grows afterwards: anything new would need a new approval. The laboratory can still narrow it at any time.",
+        "The page is in the language you chose under Language, English if none, with the look-ups and classes named in it. The assistant's name and ID and the return address stay as registered, and the assistant itself is told the look-ups' names in English."
       ]
     },
     {
@@ -129,6 +130,7 @@
     "assistants/templates/assistants/consent.html",
     "assistants/templates/assistants/consent_return.html",
     "assistants/tests/test_consent.py",
+    "assistants/tests/test_languages.py",
     "assistants/tests/test_history.py"
   ]
 }

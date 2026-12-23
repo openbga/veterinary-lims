@@ -1,10 +1,12 @@
 {% extends "layouts/entrance.html" %}
+{% load i18n %}
 {% comment %}
 Drawn after an approval or a refusal (assistants.consent): the browser follows its Refresh header
-to the assistant's exact registered return address; the link is for a browser that does not.
+to the assistant's exact registered return address; the link is for a browser that does not. In
+the person's language (core.language), as the page says it is.
 {% endcomment %}
 {% block entrance_heading %}<h1 class="h4">{{ page_title }}</h1>{% endblock %}
 {% block content %}
-<p>If you are still here, continue to <strong class="text-break">{{ host }}</strong> to send your decision.</p>
-<a class="btn btn-primary" rel="noreferrer" href="{{ destination }}">Continue</a>
+<p>{% blocktranslate %}If you are still here, continue to <strong class="text-break">{{ host }}</strong> to send your decision.{% endblocktranslate %}</p>
+<a class="btn btn-primary" rel="noreferrer" href="{{ destination }}">{% translate "Continue" %}</a>
 {% endblock %}

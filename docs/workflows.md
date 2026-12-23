@@ -90,7 +90,8 @@ language, at every workstation where they sign in; other people, and the sign-in
 English. The top bar, the navigation menu, the account and theme menus, the Help panel's controls,
 the shared parts of forms, lists and notices, standard field error messages, the password and
 email pages with the rule a new password must meet, Where you are signed in, Sign-in history,
-Single sign-on and the two pages a sign-in can be held at (Choose a new password and Set up a second sign-in factor) are translated, and so are the client portal's home page, Requests with each
+Single sign-on, the two pages a sign-in can be held at (Choose a new password and Set up a second sign-in factor)
+and the pages where an assistant is connected, listed and ended are translated, and so are the client portal's home page, Requests with each
 request's page and New request, Reports with each submission's page, Invoices and Preferences.
 Email notices that a report is ready or amended, and about changes to how the account signs in,
 arrive in that language too, and so do a sign-in code, a password reset link and the confirmation
