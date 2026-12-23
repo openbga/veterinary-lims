@@ -3964,6 +3964,29 @@ fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
   overflow-wrap: anywhere;
 }
 
+/* A saved narrative on staff pages (results/_narrative.html): its sections are facts in one
+   column, in the order the report prints them, under the pills of its report choice. It sits in a
+   table cell, so it takes its width from the cell rather than sizing a container of its own. The
+   diagnoses are a numbered list in bold; a section the report leaves out says so beside its
+   label, in regular weight. */
+.vr-narrative-sections {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--vr-space-2);
+  margin-top: var(--vr-space-2);
+  container-type: normal;
+}
+
+.vr-narrative-aside {
+  font-weight: var(--vr-font-weight-regular);
+}
+
+.vr-narrative-diagnoses {
+  margin: 0;
+  padding-inline-start: var(--vr-space-5);
+  color: var(--vr-text-strong);
+  font-weight: var(--vr-font-weight-bold);
+}
+
 /* Record layout (includes/record_layout.html): the first panel and the action panel share the top
    row from 1200px; the remaining panels follow at full width. Below 1200px everything stacks in
    document order: lead, actions, the rest. The action panel never hides content silently: it

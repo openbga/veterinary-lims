@@ -47,7 +47,7 @@
         },
         {
           "label": "Narrative",
-          "description": "Check the supplied wording, each diagnosis and the report choice. Full report includes all filled sections. Diagnosis only omits both descriptions and the narrative comment. Completing this order sends it for independent pathologist sign-out."
+          "description": "Check the supplied wording, each diagnosis and the report choice. The report choice shows first, then each section under its label in report order, with the diagnoses numbered. Full report includes all filled sections. Diagnosis only omits both descriptions and the narrative comment, and each says Not on the report. Completing this order sends it for independent pathologist sign-out."
         },
         {
           "label": "Gross findings",
@@ -102,6 +102,7 @@
     "results/corrections.py",
     "results/display.py",
     "results/templates/results/_value.html",
+    "results/templates/results/_narrative.html",
     "catalog/calculations.py",
     "results/calculations.py",
     "results/tests/test_calculations.py",

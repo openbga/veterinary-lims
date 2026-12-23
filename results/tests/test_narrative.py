@@ -1,5 +1,6 @@
 """Narrative entry, privacy and exact approvals on a mixed synthetic order."""
 
+import re
 from dataclasses import replace
 from functools import partial
 
@@ -10,8 +11,10 @@ from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, connection, transaction
+from django.template.loader import render_to_string
 from django.test import Client
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from accessions.order_models import OrderStatus
 from accessions.tests.conftest import PASSWORD
@@ -551,3 +554,67 @@ def test_database_rejects_malformed_sections_before_recording_a_revision(patholo
             value_text="Maple\nRiver",
             narrative=read_narrative(DRAFT) | invalid,
         )
+
+
+def _staff_narrative(html):
+    """The labels and numbered diagnoses of the one staff narrative on a page, in page order."""
+    assert html.count('class="vr-facts vr-narrative-sections"') == 1
+    block = html.split('class="vr-facts vr-narrative-sections"', 1)[1].split("</dl>", 1)[0]
+    labels = [" ".join(strip_tags(dt).split()) for dt in re.findall(r"<dt>(.*?)</dt>", block, re.S)]
+    numbered = block.split('<ol class="vr-narrative-diagnoses">', 1)[1].split("</ol>", 1)[0]
+    return labels, re.findall(r"<li>(.*?)</li>", numbered, re.S)
+
+
+def test_staff_pages_label_each_section_in_report_order_and_number_the_diagnoses(
+    client, pathology, tech, reviewer
+):
+    enter(tech, pathology, {"NAR": DRAFT, "NOTE": "Additional line."})
+    client.force_login(tech)
+    pages = [
+        client.get(reverse(name, args=[pathology.pk]))
+        for name in ("results:order", "results:complete")
+    ]
+    complete(tech, pathology)
+    client.force_login(reviewer)
+    pages.append(client.get(page(pathology)))
+    off = "· Not on the report"
+    for response in pages:
+        assert response.status_code == 200
+        html = response.content.decode()
+        assert _staff_narrative(html) == (
+            [
+                f"Gross description {off}",
+                f"Microscopic description {off}",
+                "Diagnoses",
+                f"Narrative comment {off}",
+            ],
+            ["Maple", "River"],
+        )
+        assert "Diagnosis only</span>" in html and "Full report</span>" not in html
+        assert "Only the diagnoses from this line" not in html
+
+
+def test_a_full_report_names_only_its_filled_sections_and_escapes_each_diagnosis(
+    client, pathology, tech
+):
+    full = Narrative(
+        diagnoses="Maple\n\n  River <example>  ", print_mode=PrintMode.FULL, comment="NoteMarker"
+    )
+    enter(tech, pathology, {"NAR": full})
+    client.force_login(tech)
+    html = client.get(reverse("results:order", args=[pathology.pk])).content.decode()
+    assert _staff_narrative(html) == (
+        ["Diagnoses", "Narrative comment"],
+        ["Maple", "River &lt;example&gt;"],
+    )
+    assert "Full report</span>" in html and "Not on the report" not in html
+
+
+@pytest.mark.parametrize("demo", [True, False])
+def test_a_demonstration_narrative_carries_the_warning_pill_beside_its_report_choice(demo):
+    html = render_to_string(
+        "results/_narrative.html", {"narrative": read_narrative(DRAFT), "row": {"is_demo": demo}}
+    )
+    marked = 'data-tone="warning"' in html and "Demonstration value</span>" in html
+    assert marked is demo
+    assert html.index("Diagnosis only") < html.index("Gross description")
