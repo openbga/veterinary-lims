@@ -70,29 +70,58 @@ written to an audit event: the fields never count as a change of the form (has_c
 is never drawn back into the page, and every request marks the fields sensitive before any view
 runs (mark_sensitive, from core.request_logging), so an error report leaves them out. The fields
 carry no required attribute, so a page confirmed in another tab meanwhile can still be sent.
+
+Language (core.language). The words here are English on a page that is not translated yet, and in
+the person's language on a form that sets confirm_translated (Single sign-on). What django-allauth
+says of a wrong code or of the failed sign-in limit follows the person's language on every form.
 """
 
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
 
 from allauth.account import app_settings as account_settings
 from allauth.core import context
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils import translation
+from django.utils.translation import gettext, gettext_noop, ngettext
 
 PASSWORD_FIELD = "confirm_password"
 CODE_FIELD = "confirm_code"
 # The field allauth's re-authentication page posts the password in (accounts.forms.
 # PasswordReauthenticateForm): its view names no sensitive fields of its own.
 REAUTHENTICATION_FIELD = "password"
-LEGEND = "Confirm it is you"
-AGAIN = (
+LEGEND = gettext_noop("Confirm it is you")
+AGAIN = gettext_noop(
     "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm "
     "it is you again."
 )
-NO_METHOD = (
+NO_METHOD = gettext_noop(
     "Your account has no password to confirm it is you, so this change cannot be saved. Set a "
     "password on Change password first."
+)
+# Why a form asks and for how long, by what it asks for: (password, code).
+HELP = {
+    (True, True): gettext_noop(
+        "Saving this change asks for your password and a code from your authenticator app (or a "
+        "recovery code) again. Once you have confirmed, you are not asked again in this browser "
+        "for %(window)s."
+    ),
+    (False, True): gettext_noop(
+        "Saving this change asks for a code from your authenticator app (or a recovery code) "
+        "again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+    ),
+    (True, False): gettext_noop(
+        "Saving this change asks for your password again. Once you have confirmed, you are not "
+        "asked again in this browser for %(window)s."
+    ),
+}
+# django-allauth's own refusals on these forms, marked so that the application's catalogues hold
+# them in the languages django-allauth lacks (Hindi, Bengali and Urdu).
+ALLAUTH_REFUSALS = (
+    gettext_noop("Incorrect code."),
+    gettext_noop("Too many failed login attempts. Try again later."),
 )
 
 
@@ -101,11 +130,16 @@ def window():
     return account_settings.REAUTHENTICATION_TIMEOUT
 
 
-def window_label():
-    minutes, seconds = divmod(window(), 60)
+def duration_label(length):
+    """A length of time in seconds, in words of the active language (whole minutes as minutes)."""
+    minutes, seconds = divmod(length, 60)
     if seconds:
-        return f"{window()} seconds"
-    return f"{minutes} minute{'s' if minutes != 1 else ''}"
+        return ngettext("%(count)s second", "%(count)s seconds", length) % {"count": length}
+    return ngettext("%(count)s minute", "%(count)s minutes", minutes) % {"count": minutes}
+
+
+def window_label():
+    return duration_label(window())
 
 
 @dataclass(frozen=True)
@@ -325,24 +359,30 @@ class CodeInput(Unrequired, forms.TextInput):
         return None
 
 
-def password_field():
+def password_field(word=str):
+    """Your password. `word` words its text: as it is (English), or in the person's language."""
     return ConfirmationField(
-        label="Your password",
+        label=word(gettext_noop("Your password")),
         strip=False,
         widget=PasswordInput(attrs={"autocomplete": "current-password", "class": "form-control"}),
-        error_messages={"required": "Enter your password to save this change."},
+        error_messages={"required": word(gettext_noop("Enter your password to save this change."))},
     )
 
 
-def code_field():
+def code_field(word=str):
+    """Authenticator or recovery code, worded as password_field() is."""
     return ConfirmationField(
-        label="Authenticator or recovery code",
+        label=word(gettext_noop("Authenticator or recovery code")),
         widget=CodeInput(
             attrs={"autocomplete": "one-time-code", "spellcheck": "false", "class": "form-control"}
         ),
         error_messages={
-            "required": "Enter a code from your authenticator app, or a recovery code, to save "
-            "this change."
+            "required": word(
+                gettext_noop(
+                    "Enter a code from your authenticator app, or a recovery code, to save this "
+                    "change."
+                )
+            )
         },
     )
 
@@ -358,7 +398,12 @@ class ConfirmIdentity:
     whose other fields are refused is kept: the page is drawn again without asking.
 
     `grouped()` adds the section to a form drawn by sections (core.lab_profile_forms.GroupedForm,
-    includes/form_sections.html)."""
+    includes/form_sections.html).
+
+    `confirm_translated` says that the page the form is on is translated (core.language): the
+    confirmation is then worded in the person's language, and otherwise in English like the page."""
+
+    confirm_translated = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -374,6 +419,10 @@ class ConfirmIdentity:
         if not ok:
             self._ask(state)
 
+    def _word(self, text):
+        """`text`, a message marked in this module, in the language of the form's page."""
+        return gettext(text) if self.confirm_translated else text
+
     def _ask(self, state):
         """Ask for the factors `state` (Factors) has: add their fields, the first with the help."""
         self.confirming = True
@@ -382,9 +431,9 @@ class ConfirmIdentity:
         if not (password or code):
             self.confirm_refused = NO_METHOD
         if password:
-            self.fields[PASSWORD_FIELD] = password_field()
+            self.fields[PASSWORD_FIELD] = password_field(self._word)
         if code:
-            self.fields[CODE_FIELD] = code_field()
+            self.fields[CODE_FIELD] = code_field(self._word)
         if password or code:
             # Why it asks, and for how long, under the first field (its described-by help).
             first = PASSWORD_FIELD if password else CODE_FIELD
@@ -399,21 +448,13 @@ class ConfirmIdentity:
     def grouped(self):
         groups = super().grouped()
         fields = self.confirm_fields()
-        return [*groups, (LEGEND, fields)] if fields else groups
+        return [*groups, (self._word(LEGEND), fields)] if fields else groups
 
     def confirmation_help(self):
-        password, code = self.confirm_with or (False, False)
-        asked = (
-            "your password and a code from your authenticator app (or a recovery code)"
-            if password and code
-            else "a code from your authenticator app (or a recovery code)"
-            if code
-            else "your password"
-        )
-        return (
-            f"Saving this change asks for {asked} again. Once you have confirmed, you are not "
-            f"asked again in this browser for {window_label()}."
-        )
+        text = HELP.get(self.confirm_with, HELP[True, False])
+        # The window is worded by its number, in the same language as the sentence.
+        with nullcontext() if self.confirm_translated else translation.override("en"):
+            return gettext(text) % {"window": window_label()}
 
     def clean(self):
         if not self.confirming:
@@ -422,7 +463,7 @@ class ConfirmIdentity:
             ok, state = check(self.confirm_request)
             if not ok:
                 self._ask(state)
-                self.add_error(None, self.confirm_refused or AGAIN)
+                self.add_error(None, self._word(self.confirm_refused or AGAIN))
                 self._focus_confirmation()
                 return self.cleaned_data
         elif not self._confirm():
@@ -462,7 +503,7 @@ class ConfirmIdentity:
 
         request = self.confirm_request
         if self.confirm_refused or request is None:
-            self.add_error(None, self.confirm_refused or NO_METHOD)
+            self.add_error(None, self._word(self.confirm_refused or NO_METHOD))
             return False
         if PASSWORD_FIELD in self.errors or CODE_FIELD in self.errors:
             return False  # a field left empty: its own message says what to enter
@@ -470,7 +511,11 @@ class ConfirmIdentity:
         if not ratelimit.consume(request, action="reauthenticate", user=user):
             self.add_error(
                 None,
-                "Too many attempts to confirm it is you. Wait a minute, then try again.",
+                self._word(
+                    gettext_noop(
+                        "Too many attempts to confirm it is you. Wait a minute, then try again."
+                    )
+                ),
             )
             return False
         password_ok = PASSWORD_FIELD not in self.fields
@@ -483,7 +528,7 @@ class ConfirmIdentity:
                 self.add_error(PASSWORD_FIELD, error)
                 return False
             if not password_ok:
-                self.add_error(PASSWORD_FIELD, "Incorrect password.")
+                self.add_error(PASSWORD_FIELD, self._word(gettext_noop("Incorrect password.")))
                 return False
         code_form = None
         if CODE_FIELD in self.fields:
@@ -495,7 +540,10 @@ class ConfirmIdentity:
             if not code_form.is_valid():
                 if PASSWORD_FIELD in self.fields:
                     # Not kept by the page: it is asked for again with the next code.
-                    self.add_error(PASSWORD_FIELD, "Enter your password again with the code.")
+                    self.add_error(
+                        PASSWORD_FIELD,
+                        self._word(gettext_noop("Enter your password again with the code.")),
+                    )
                 for message in code_form.errors.get("code", ["Incorrect code."]):
                     self.add_error(CODE_FIELD, message)
                 return False
@@ -517,7 +565,7 @@ class ConfirmIdentity:
                 self.fields.pop(name, None)
                 self._bound_fields_cache.pop(name, None)
             self._ask(state)
-            self.add_error(None, self.confirm_refused or AGAIN)
+            self.add_error(None, self._word(self.confirm_refused or AGAIN))
             return False
         if PASSWORD_FIELD in self.fields:
             reauthenticate_by_password(request)

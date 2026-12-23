@@ -1360,6 +1360,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   row by the submitter's name or an animal's name or number. So that Send-outs still fits a 1280-pixel
   screen, its Referral recorded column is hidden by default below 1366 pixels; Columns shows it again.
 
+- **Added:** Single sign-on in each person's language (2026-12-22, Accounts)
+
+  Where the laboratory uses single sign-on, the **Single sign-on** page is now in the language the
+  person chose under **Language**: linking and unlinking the account, the password or code it asks for
+  to confirm it is them, why a request is refused, and the message after coming back from the provider.
+  The provider's name stays as the laboratory set it. Other pages that ask for the same confirmation,
+  the sign-in page and the admin console stay in English, except that a wrong authenticator code and
+  too many failed attempts are now also worded in Hindi, Bengali and Urdu there.
+
 - **Changed:** A released report opens with the animal and what was found (2026-12-21, Accessions)
 
   A report version's page now names the submitter and the animal with its species, breed, sex and

@@ -424,7 +424,7 @@ flipped there. Numbers and dates keep English's formats in every language (`conf
 reads the same; only month and weekday names follow the language. Records, identifiers, reports and
 the audit trail are never translated. A page whose own text is translated (the client portal's home,
 Requests with a request's page and New request, Reports, a submission's page, Invoices and
-Preferences; for every account, Where you are signed in, Sign-in history, Choose a new password and Set up a second sign-in factor) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
+Preferences; for every account, Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English
 (`core/templatetags/interface_language.py`). A choice label the model keeps in English for staff
 pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`,
@@ -455,7 +455,13 @@ refuses a password. Django's own lines of it are marked there too, since Django 
 or Urdu for most of them, and a line about another account's password (the admin console) is reworded
 in English before it is translated whole. The reasons Set up a second sign-in factor gives
 (`core.second_factor.reasons`) keep each role's English name, as the account menu shows it, marked
-English. The shared list parts (toolbar,
+English. The fields that confirm it is the person (`accounts.confirmation`) are drawn on translated
+and untranslated pages alike, so a form whose page is translated says so (`confirm_translated`) and
+the others keep them in English; django-allauth's own refusals there follow the language everywhere.
+Single sign-on's messages (`accounts.single_sign_on`) are marked with `gettext_noop` and worded by
+the page and by the answer to a person who is signed in; a refused sign-in is told on the sign-in
+page, in English, and the admin console stays in English. The provider's name is the deployment's
+own; only the words used without one are translated. The shared list parts (toolbar,
 chips, states, footer, pager and the Columns dialog) are the frame's, so they follow the language on
 every list, and so is a record page's foot ("Viewed … by …", `includes/record_foot.html`); a list's noun is translated where `LIST_NOUNS` in `core/templatetags/ui.py` has it and is
 otherwise the page's own word, marked English.

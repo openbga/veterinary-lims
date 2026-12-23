@@ -433,12 +433,17 @@
       }
       form.dataset.vrLocalReady = "true";
       form.action = form.getAttribute("action") ? new URL(form.getAttribute("action"), window.location.href).href : window.location.href;
+      // The language the page around the form says it is in (core.language), read before the form
+      // leaves it: English on a page that is not translated.
+      var language = form.closest("[lang]").getAttribute("lang");
       var button = window.vrUi.button(form.getAttribute("data-vr-local-form") || "Open form", "secondary");
       form.before(button);
       form.hidden = true;
       form.remove(); // Keep field IDs out of the background while another form is open.
       if (!form.querySelector("[data-vr-form-close], .vr-form-actions .btn-link")) {
-        var cancel = window.vrUi.button("Cancel", "quiet");
+        // Cancel is the frame's word, as includes/form_actions.html draws it.
+        var cancel = window.vrUi.button(form.getAttribute("data-vr-label-cancel") || "Cancel", "quiet");
+        cancel.lang = document.documentElement.lang;
         cancel.setAttribute("data-vr-form-close", "");
         var actions = form.querySelector(".vr-form-actions") || form;
         actions.insertBefore(cancel, actions.querySelector("button[type=submit]"));
@@ -451,7 +456,9 @@
         currentUrl = form.action;
         localForm = { form: form };
         title.textContent = form.getAttribute("data-vr-local-title") || button.textContent;
-        title.removeAttribute("lang"); // a record page's own form: English, like the dialog
+        // The dialog says it is English: the form and its title say the language of their page.
+        title.setAttribute("lang", language);
+        form.setAttribute("lang", language);
         setSize(form.getAttribute("data-vr-local-size"));
         content.replaceChildren(form);
         form.hidden = false;

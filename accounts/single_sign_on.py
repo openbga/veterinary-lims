@@ -75,6 +75,7 @@ from django.db import IntegrityError, connection, transaction
 from django.db.models.functions import Now
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
+from django.utils.translation import gettext, gettext_noop
 from django.views.decorators.debug import sensitive_variables
 
 from core.blank_text import is_blank
@@ -138,35 +139,53 @@ SIGNED_IN = "account.single_sign_on_signed_in"
 REFUSED_ACTION = "account.single_sign_on_refused"
 ACTIONS = (LINKED, UNLINKED, SIGNED_IN, REFUSED_ACTION)
 
-UNAVAILABLE = (
+# What the provider is called when the deployment names none (config.settings): words, not a name,
+# so the Single sign-on page translates them.
+UNNAMED_PROVIDER = gettext_noop("single sign-on")
+
+# Messages are kept in English and worded where they are shown: in the person's language on the
+# Single sign-on page (accounts.single_sign_on_views), in English on the sign-in page and in the
+# admin console.
+UNAVAILABLE = gettext_noop(
     "Single sign-on is not available right now. Try again later, or sign in with your password."
 )
-EXPIRED = (
+EXPIRED = gettext_noop(
     "That single sign-on was not started in this browser, was already used or took longer than "
     "10 minutes. Start again."
 )
-REFUSED = "The answer from {provider} was not accepted. Try again."
-CANCELLED = "Signing in at {provider} was cancelled or not completed."
+REFUSED = gettext_noop("The answer from {provider} was not accepted. Try again.")
+CANCELLED = gettext_noop("Signing in at {provider} was cancelled or not completed.")
 # The one answer to every identity that does not sign in (not linked, or linked to an account that
 # is not an active staff account): it says nothing about which accounts exist.
 NOT_SIGNED_IN = (
     "Single sign-on did not sign you in. Sign in with your password, and link your account under "
     "Single sign-on in the account menu, or ask your laboratory's administrator."
 )
-ALREADY_LINKED = "Your account is already linked. Unlink it first."
-NOT_LINKED = "The account is not linked to single sign-on."
-LINKED_ELSEWHERE = "That identity at {provider} is already linked to another account here."
-NOT_YOURS = "Linking was started in another session or for another account. Start again."
-STAFF_ONLY = "Single sign-on is for laboratory staff accounts."
-SHARED = "This is a shared demonstration account. It cannot be linked to single sign-on."
-CHANGED_MEANWHILE = "The link changed while this page was open. Look at it again and start again."
-UNLINK_ENDED = "The link shown was already ended, so nothing was unlinked. " + NOT_LINKED
-NO_LOCAL_FACTOR = (
+ALREADY_LINKED = gettext_noop("Your account is already linked. Unlink it first.")
+NOT_LINKED = gettext_noop("The account is not linked to single sign-on.")
+LINKED_ELSEWHERE = gettext_noop(
+    "That identity at {provider} is already linked to another account here."
+)
+NOT_YOURS = gettext_noop(
+    "Linking was started in another session or for another account. Start again."
+)
+STAFF_ONLY = gettext_noop("Single sign-on is for laboratory staff accounts.")
+SHARED = gettext_noop(
+    "This is a shared demonstration account. It cannot be linked to single sign-on."
+)
+CHANGED_MEANWHILE = gettext_noop(
+    "The link changed while this page was open. Look at it again and start again."
+)
+UNLINK_ENDED = gettext_noop(
+    "The link shown was already ended, so nothing was unlinked. The account is not linked to "
+    "single sign-on."
+)
+NO_LOCAL_FACTOR = gettext_noop(
     "Your account has no password or authenticator app to confirm it is you, so its single "
     "sign-on cannot be changed from here. Ask your laboratory's administrator to reset your "
     "password."
 )
-ISOLATION = "Single sign-on can be changed only at READ COMMITTED."
+ISOLATION = gettext_noop("Single sign-on can be changed only at READ COMMITTED.")
 
 
 class ProviderUnavailable(Exception):  # noqa: N818 - named for what happened
@@ -209,8 +228,17 @@ def provider_name():
     return settings.OIDC_PROVIDER_NAME
 
 
+def provider_shown():
+    """The provider's name for a page in the person's language (core.language): the name the
+    deployment gave it as it is, and the words used without one translated."""
+    name = provider_name()
+    return gettext(name) if name == UNNAMED_PROVIDER else name
+
+
 def _text(template):
-    return template.format(provider=provider_name())
+    """A message naming the provider, in the active language: the person's when they are signed in,
+    English while they are not."""
+    return gettext(template).format(provider=provider_shown())
 
 
 # --- Requests to the provider --------------------------------------------------------------------
@@ -746,7 +774,7 @@ def _held(actor):
 
     held = hold_actor(actor)
     if held is None:
-        raise PermissionDenied("Your account is no longer available.")
+        raise PermissionDenied(gettext_noop("Your account is no longer available."))
     return held
 
 

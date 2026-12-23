@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:51-0500\n"
+"POT-Creation-Date: 2026-12-22 20:22-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,14 +23,69 @@ msgstr "您的新密码已保存。"
 msgid "Choose a new password"
 msgstr "设置新密码"
 
+msgid "Confirm it is you"
+msgstr "确认是您本人"
+
+msgid "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm it is you again."
+msgstr "在此页面打开期间，您的登录因素已更改，或您的确认已过期。请再次确认是您本人。"
+
+msgid "Your account has no password to confirm it is you, so this change cannot be saved. Set a password on Change password first."
+msgstr "您的账户没有可用于确认是您本人的密码，因此无法保存此更改。请先在“修改密码”中设置密码。"
+
+#, python-format
+msgid "Saving this change asks for your password and a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "保存此更改需要再次输入您的密码和验证器应用中的验证码（或恢复码）。确认后，%(window)s内在此浏览器中不会再次询问。"
+
+#, python-format
+msgid "Saving this change asks for a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "保存此更改需要再次输入验证器应用中的验证码（或恢复码）。确认后，%(window)s内在此浏览器中不会再次询问。"
+
+#, python-format
+msgid "Saving this change asks for your password again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "保存此更改需要再次输入您的密码。确认后，%(window)s内在此浏览器中不会再次询问。"
+
+msgid "Incorrect code."
+msgstr "验证码不正确。"
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "登录失败次数过多。请稍后再试。"
+
+#, python-format
+msgid "%(count)s second"
+msgid_plural "%(count)s seconds"
+msgstr[0] "%(count)s 秒"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s 分钟"
+
+msgid "Your password"
+msgstr "您的密码"
+
+msgid "Enter your password to save this change."
+msgstr "请输入您的密码以保存此更改。"
+
+msgid "Authenticator or recovery code"
+msgstr "验证器或恢复码"
+
+msgid "Enter a code from your authenticator app, or a recovery code, to save this change."
+msgstr "请输入验证器应用中的验证码或恢复码以保存此更改。"
+
+msgid "Too many attempts to confirm it is you. Wait a minute, then try again."
+msgstr "确认是您本人的尝试次数过多。请等待一分钟，然后重试。"
+
+msgid "Incorrect password."
+msgstr "密码不正确。"
+
+msgid "Enter your password again with the code."
+msgstr "请连同验证码再次输入您的密码。"
+
 msgid "Two-Factor Authentication"
 msgstr "双重验证"
 
 msgid "Set up a second sign-in factor"
 msgstr "设置第二登录因素"
-
-msgid "Authenticator or recovery code"
-msgstr "验证器或恢复码"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "几个互不相关的词（可以加空格）就能组成一个又长又好记的密码。可以使用任何语言的字母、数字、符号和空格，也可以由密码管理器填写。"
@@ -377,6 +432,68 @@ msgstr "在检查验证码之前被拒绝"
 
 msgid "Not recorded"
 msgstr "未记录"
+
+msgid "single sign-on"
+msgstr "单点登录"
+
+msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
+msgstr "单点登录目前不可用。请稍后再试，或使用您的密码登录。"
+
+msgid "That single sign-on was not started in this browser, was already used or took longer than 10 minutes. Start again."
+msgstr "该单点登录不是在此浏览器中发起的、已被使用过，或耗时超过 10 分钟。请重新开始。"
+
+#, python-brace-format
+msgid "The answer from {provider} was not accepted. Try again."
+msgstr "{provider} 的应答未被接受。请重试。"
+
+#, python-brace-format
+msgid "Signing in at {provider} was cancelled or not completed."
+msgstr "在 {provider} 的登录已取消或未完成。"
+
+msgid "Your account is already linked. Unlink it first."
+msgstr "您的账户已关联。请先取消关联。"
+
+msgid "The account is not linked to single sign-on."
+msgstr "该账户未关联单点登录。"
+
+#, python-brace-format
+msgid "That identity at {provider} is already linked to another account here."
+msgstr "{provider} 上的该身份已关联到此处的另一个账户。"
+
+msgid "Linking was started in another session or for another account. Start again."
+msgstr "关联是在另一个会话中或为另一个账户发起的。请重新开始。"
+
+msgid "Single sign-on is for laboratory staff accounts."
+msgstr "单点登录仅供实验室员工账户使用。"
+
+msgid "This is a shared demonstration account. It cannot be linked to single sign-on."
+msgstr "这是共享演示账户，无法关联单点登录。"
+
+msgid "The link changed while this page was open. Look at it again and start again."
+msgstr "在此页面打开期间，关联已更改。请重新查看，然后重新开始。"
+
+msgid "The link shown was already ended, so nothing was unlinked. The account is not linked to single sign-on."
+msgstr "所显示的关联此前已结束，因此未取消任何关联。该账户未关联单点登录。"
+
+msgid "Your account has no password or authenticator app to confirm it is you, so its single sign-on cannot be changed from here. Ask your laboratory's administrator to reset your password."
+msgstr "您的账户没有可用于确认是您本人的密码或验证器应用，因此无法在此更改其单点登录。请联系您所在实验室的管理员重置密码。"
+
+msgid "Single sign-on can be changed only at READ COMMITTED."
+msgstr "只有在 READ COMMITTED 下才能更改单点登录。"
+
+msgid "Your account is no longer available."
+msgstr "您的账户已不可用。"
+
+#, python-format
+msgid "Your account is linked to %(identity)s at %(provider)s. You can now sign in with it."
+msgstr "您的账户已关联到 %(provider)s 上的 %(identity)s。您现在可以使用该身份登录。"
+
+msgid "You are already signed in."
+msgstr "您已登录。"
+
+#, python-format
+msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
+msgstr "您的账户已取消关联：不能再通过 %(provider)s 登录。请使用您的密码登录。"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "标识符至少需要包含一个字母或数字。"
@@ -1827,6 +1944,86 @@ msgstr "尚无记录"
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
 msgstr "过去 %(days)s 天内最近的 %(limit)s 条记录。浏览器和地址为各浏览器及网络所报告的信息，可能有误；退出登录记录显示的是已结束会话的信息。如需退出某个会话，请参阅<a href=\"%(sessions_url)s\">登录位置</a>。"
+
+#, python-format
+msgid "Sign in through %(provider)s instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them."
+msgstr "通过 %(provider)s 登录，无需输入密码。关联不会更改您账户的其他任何内容：您的角色仍由实验室设定。"
+
+msgid "Nothing was changed"
+msgstr "未作任何更改"
+
+msgid "Your link"
+msgstr "您的关联"
+
+msgctxt "single sign-on"
+msgid "Linked"
+msgstr "已关联"
+
+msgid "Not linked"
+msgstr "未关联"
+
+msgid "Provider"
+msgstr "提供方"
+
+msgid "Identity at the provider"
+msgstr "在提供方的身份"
+
+msgctxt "single sign-on date"
+msgid "Linked"
+msgstr "关联时间"
+
+msgid "Last sign-in with it"
+msgstr "上次使用该身份登录"
+
+msgid "Not yet"
+msgstr "尚未使用"
+
+msgid "Made with another provider"
+msgstr "通过其他提供方建立"
+
+msgid "This link was made with a provider the laboratory no longer uses, so it does not sign you in. Unlink it, then link your account again."
+msgstr "此关联是通过实验室已不再使用的提供方建立的，因此无法用于登录。请取消关联，然后重新关联您的账户。"
+
+#, python-format
+msgid "Signing in through %(provider)s does not ask for your authenticator app here: the laboratory has set its provider to ask for a second factor itself."
+msgstr "通过 %(provider)s 登录时，此处不会要求使用您的验证器应用：实验室已将其提供方设置为自行要求第二因素。"
+
+#, python-format
+msgid "If your account has an authenticator app, signing in through %(provider)s still asks for a code from it, as after your password."
+msgstr "如果您的账户有验证器应用，通过 %(provider)s 登录时仍会要求输入其中的验证码，与输入密码后相同。"
+
+msgid "Pages that ask you to confirm it is you still ask for your password here."
+msgstr "要求确认是您本人的页面仍会在此处要求输入您的密码。"
+
+#, python-format
+msgid "Continue to %(provider)s"
+msgstr "前往 %(provider)s"
+
+#, python-format
+msgid "Your identity is confirmed. Continue to %(provider)s and sign in there as yourself; you then come back here with the link made. The button works once, in this browser, for %(pending_window)s."
+msgstr "您的身份已确认。请前往 %(provider)s 并以您本人的身份登录；随后您将返回此处，关联即已建立。该按钮只能在此浏览器中使用一次，有效期为%(pending_window)s。"
+
+msgid "Unlink"
+msgstr "取消关联"
+
+#, python-format
+msgid "After unlinking, %(provider)s no longer signs you in; sign in with your password. Sessions already open stay open until they end."
+msgstr "取消关联后，不能再通过 %(provider)s 登录；请使用您的密码登录。已打开的会话会保持打开，直到其结束。"
+
+#, python-format
+msgid "Unlink your identity at %(provider)s from this account. Sessions already open stay open."
+msgstr "从此账户取消关联您在 %(provider)s 的身份。已打开的会话会保持打开。"
+
+msgid "Link your account"
+msgstr "关联您的账户"
+
+#, python-format
+msgid "Confirm it is you, then continue to %(provider)s and sign in there as yourself. One identity at %(provider)s links to one account here."
+msgstr "请确认是您本人，然后前往 %(provider)s 并以您本人的身份登录。提供方的一个身份只能关联此处的一个账户。"
+
+#, python-format
+msgid "After this you continue to %(provider)s, which asks you to sign in there, and come back here with the link made."
+msgstr "此后您将前往 %(provider)s，在那里按要求登录，然后返回此处，关联即已建立。"
 
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."

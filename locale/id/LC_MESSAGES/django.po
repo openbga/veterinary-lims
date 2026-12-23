@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 17:51-0500\n"
+"POT-Creation-Date: 2026-12-22 20:22-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -23,14 +23,69 @@ msgstr "Kata sandi baru Anda telah disimpan."
 msgid "Choose a new password"
 msgstr "Pilih kata sandi baru"
 
+msgid "Confirm it is you"
+msgstr "Pastikan ini memang Anda"
+
+msgid "Your sign-in factors changed, or your confirmation ran out, while this page was open. Confirm it is you again."
+msgstr "Faktor masuk Anda berubah, atau konfirmasi Anda kedaluwarsa, saat halaman ini terbuka. Pastikan sekali lagi bahwa ini memang Anda."
+
+msgid "Your account has no password to confirm it is you, so this change cannot be saved. Set a password on Change password first."
+msgstr "Akun Anda tidak memiliki kata sandi untuk memastikan bahwa ini memang Anda, sehingga perubahan ini tidak dapat disimpan. Tetapkan dulu kata sandi di “Ubah kata sandi”."
+
+#, python-format
+msgid "Saving this change asks for your password and a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "Untuk menyimpan perubahan ini, kata sandi Anda dan kode dari aplikasi autentikator Anda (atau kode pemulihan) diminta lagi. Setelah Anda mengonfirmasi, keduanya tidak diminta lagi di browser ini selama %(window)s."
+
+#, python-format
+msgid "Saving this change asks for a code from your authenticator app (or a recovery code) again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "Untuk menyimpan perubahan ini, kode dari aplikasi autentikator Anda (atau kode pemulihan) diminta lagi. Setelah Anda mengonfirmasi, kode tidak diminta lagi di browser ini selama %(window)s."
+
+#, python-format
+msgid "Saving this change asks for your password again. Once you have confirmed, you are not asked again in this browser for %(window)s."
+msgstr "Untuk menyimpan perubahan ini, kata sandi Anda diminta lagi. Setelah Anda mengonfirmasi, kata sandi tidak diminta lagi di browser ini selama %(window)s."
+
+msgid "Incorrect code."
+msgstr "Kode salah."
+
+msgid "Too many failed login attempts. Try again later."
+msgstr "Terlalu banyak percobaan masuk yang gagal. Coba lagi nanti."
+
+#, python-format
+msgid "%(count)s second"
+msgid_plural "%(count)s seconds"
+msgstr[0] "%(count)s detik"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s menit"
+
+msgid "Your password"
+msgstr "Kata sandi Anda"
+
+msgid "Enter your password to save this change."
+msgstr "Masukkan kata sandi Anda untuk menyimpan perubahan ini."
+
+msgid "Authenticator or recovery code"
+msgstr "Kode autentikator atau kode pemulihan"
+
+msgid "Enter a code from your authenticator app, or a recovery code, to save this change."
+msgstr "Masukkan kode dari aplikasi autentikator Anda, atau kode pemulihan, untuk menyimpan perubahan ini."
+
+msgid "Too many attempts to confirm it is you. Wait a minute, then try again."
+msgstr "Terlalu banyak percobaan untuk memastikan bahwa ini memang Anda. Tunggu satu menit, lalu coba lagi."
+
+msgid "Incorrect password."
+msgstr "Kata sandi salah."
+
+msgid "Enter your password again with the code."
+msgstr "Masukkan lagi kata sandi Anda bersama kode tersebut."
+
 msgid "Two-Factor Authentication"
 msgstr "Autentikasi dua faktor"
 
 msgid "Set up a second sign-in factor"
 msgstr "Siapkan faktor masuk kedua"
-
-msgid "Authenticator or recovery code"
-msgstr "Kode autentikator atau kode pemulihan"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "Beberapa kata yang tidak saling berkaitan, dengan spasi jika Anda mau, menjadi kata sandi panjang yang mudah diingat. Huruf dari bahasa apa pun, angka, simbol, dan spasi dapat digunakan, dan pengelola kata sandi dapat mengisikannya."
@@ -377,6 +432,68 @@ msgstr "Ditolak sebelum kode diperiksa"
 
 msgid "Not recorded"
 msgstr "Tidak dicatat"
+
+msgid "single sign-on"
+msgstr "layanan single sign-on"
+
+msgid "Single sign-on is not available right now. Try again later, or sign in with your password."
+msgstr "Single sign-on tidak tersedia saat ini. Coba lagi nanti, atau masuk dengan kata sandi Anda."
+
+msgid "That single sign-on was not started in this browser, was already used or took longer than 10 minutes. Start again."
+msgstr "Single sign-on tersebut tidak dimulai di browser ini, sudah digunakan, atau memakan waktu lebih dari 10 menit. Mulai lagi."
+
+#, python-brace-format
+msgid "The answer from {provider} was not accepted. Try again."
+msgstr "Jawaban dari {provider} tidak diterima. Coba lagi."
+
+#, python-brace-format
+msgid "Signing in at {provider} was cancelled or not completed."
+msgstr "Proses masuk di {provider} dibatalkan atau tidak diselesaikan."
+
+msgid "Your account is already linked. Unlink it first."
+msgstr "Akun Anda sudah ditautkan. Lepaskan tautannya terlebih dahulu."
+
+msgid "The account is not linked to single sign-on."
+msgstr "Akun ini tidak ditautkan ke single sign-on."
+
+#, python-brace-format
+msgid "That identity at {provider} is already linked to another account here."
+msgstr "Identitas di {provider} tersebut sudah ditautkan ke akun lain di sini."
+
+msgid "Linking was started in another session or for another account. Start again."
+msgstr "Penautan dimulai di sesi lain atau untuk akun lain. Mulai lagi."
+
+msgid "Single sign-on is for laboratory staff accounts."
+msgstr "Single sign-on ditujukan bagi akun staf laboratorium."
+
+msgid "This is a shared demonstration account. It cannot be linked to single sign-on."
+msgstr "Ini adalah akun demonstrasi bersama. Akun ini tidak dapat ditautkan ke single sign-on."
+
+msgid "The link changed while this page was open. Look at it again and start again."
+msgstr "Tautan berubah saat halaman ini terbuka. Periksa lagi, lalu mulai lagi."
+
+msgid "The link shown was already ended, so nothing was unlinked. The account is not linked to single sign-on."
+msgstr "Tautan yang ditampilkan sudah berakhir, jadi tidak ada yang dilepaskan. Akun ini tidak ditautkan ke single sign-on."
+
+msgid "Your account has no password or authenticator app to confirm it is you, so its single sign-on cannot be changed from here. Ask your laboratory's administrator to reset your password."
+msgstr "Akun Anda tidak memiliki kata sandi atau aplikasi autentikator untuk memastikan bahwa ini memang Anda, sehingga single sign-on akun ini tidak dapat diubah dari sini. Minta administrator laboratorium Anda untuk mengatur ulang kata sandi Anda."
+
+msgid "Single sign-on can be changed only at READ COMMITTED."
+msgstr "Single sign-on hanya dapat diubah pada READ COMMITTED."
+
+msgid "Your account is no longer available."
+msgstr "Akun Anda tidak lagi tersedia."
+
+#, python-format
+msgid "Your account is linked to %(identity)s at %(provider)s. You can now sign in with it."
+msgstr "Akun Anda ditautkan ke %(identity)s di %(provider)s. Sekarang Anda dapat masuk dengan identitas itu."
+
+msgid "You are already signed in."
+msgstr "Anda sudah masuk."
+
+#, python-format
+msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
+msgstr "Akun Anda tidak lagi ditautkan: Anda tidak dapat lagi masuk melalui %(provider)s. Masuk dengan kata sandi Anda."
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "Pengenal memerlukan setidaknya satu huruf atau angka."
@@ -1827,6 +1944,86 @@ msgstr "Belum ada yang dicatat"
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."
 msgstr "%(days)s hari terakhir, %(limit)s entri terbaru. Browser dan alamat ditampilkan sesuai yang dilaporkan oleh setiap browser dan jaringan, dan bisa saja keliru; entri keluar menampilkan data sesi yang berakhir. Buka <a href=\"%(sessions_url)s\">Tempat Anda masuk</a> untuk keluar dari suatu sesi."
+
+#, python-format
+msgid "Sign in through %(provider)s instead of typing your password. Linking changes nothing else about your account: your roles stay as the laboratory set them."
+msgstr "Masuk melalui %(provider)s tanpa mengetik kata sandi Anda. Penautan tidak mengubah hal lain pada akun Anda: peran Anda tetap seperti yang ditetapkan laboratorium."
+
+msgid "Nothing was changed"
+msgstr "Tidak ada yang diubah"
+
+msgid "Your link"
+msgstr "Tautan Anda"
+
+msgctxt "single sign-on"
+msgid "Linked"
+msgstr "Ditautkan"
+
+msgid "Not linked"
+msgstr "Tidak ditautkan"
+
+msgid "Provider"
+msgstr "Penyedia"
+
+msgid "Identity at the provider"
+msgstr "Identitas di penyedia"
+
+msgctxt "single sign-on date"
+msgid "Linked"
+msgstr "Ditautkan pada"
+
+msgid "Last sign-in with it"
+msgstr "Terakhir masuk dengannya"
+
+msgid "Not yet"
+msgstr "Belum pernah"
+
+msgid "Made with another provider"
+msgstr "Dibuat dengan penyedia lain"
+
+msgid "This link was made with a provider the laboratory no longer uses, so it does not sign you in. Unlink it, then link your account again."
+msgstr "Tautan ini dibuat dengan penyedia yang tidak lagi digunakan laboratorium, sehingga tidak dapat dipakai untuk masuk. Lepaskan tautannya, lalu tautkan lagi akun Anda."
+
+#, python-format
+msgid "Signing in through %(provider)s does not ask for your authenticator app here: the laboratory has set its provider to ask for a second factor itself."
+msgstr "Masuk melalui %(provider)s tidak meminta aplikasi autentikator Anda di sini: laboratorium telah mengatur penyedianya untuk meminta faktor kedua sendiri."
+
+#, python-format
+msgid "If your account has an authenticator app, signing in through %(provider)s still asks for a code from it, as after your password."
+msgstr "Jika akun Anda memiliki aplikasi autentikator, masuk melalui %(provider)s tetap meminta kode dari aplikasi itu, seperti setelah kata sandi Anda."
+
+msgid "Pages that ask you to confirm it is you still ask for your password here."
+msgstr "Halaman yang meminta Anda memastikan bahwa ini memang Anda tetap meminta kata sandi Anda di sini."
+
+#, python-format
+msgid "Continue to %(provider)s"
+msgstr "Lanjutkan ke %(provider)s"
+
+#, python-format
+msgid "Your identity is confirmed. Continue to %(provider)s and sign in there as yourself; you then come back here with the link made. The button works once, in this browser, for %(pending_window)s."
+msgstr "Identitas Anda sudah dipastikan. Lanjutkan ke %(provider)s dan masuk di sana sebagai diri Anda sendiri; setelah itu Anda kembali ke sini dengan tautan yang sudah dibuat. Tombol ini berfungsi satu kali, di browser ini, selama %(pending_window)s."
+
+msgid "Unlink"
+msgstr "Lepaskan tautan"
+
+#, python-format
+msgid "After unlinking, %(provider)s no longer signs you in; sign in with your password. Sessions already open stay open until they end."
+msgstr "Setelah tautan dilepaskan, Anda tidak dapat lagi masuk melalui %(provider)s; masuk dengan kata sandi Anda. Sesi yang sudah terbuka tetap terbuka sampai berakhir."
+
+#, python-format
+msgid "Unlink your identity at %(provider)s from this account. Sessions already open stay open."
+msgstr "Lepaskan tautan identitas Anda di %(provider)s dari akun ini. Sesi yang sudah terbuka tetap terbuka."
+
+msgid "Link your account"
+msgstr "Tautkan akun Anda"
+
+#, python-format
+msgid "Confirm it is you, then continue to %(provider)s and sign in there as yourself. One identity at %(provider)s links to one account here."
+msgstr "Pastikan ini memang Anda, lalu lanjutkan ke %(provider)s dan masuk di sana sebagai diri Anda sendiri. Satu identitas di penyedia ditautkan ke satu akun di sini."
+
+#, python-format
+msgid "After this you continue to %(provider)s, which asks you to sign in there, and come back here with the link made."
+msgstr "Setelah ini Anda melanjutkan ke %(provider)s, yang meminta Anda masuk di sana, lalu kembali ke sini dengan tautan yang sudah dibuat."
 
 msgid "Please correct the error below."
 msgid_plural "Please correct the errors below."

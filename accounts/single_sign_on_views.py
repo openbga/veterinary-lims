@@ -17,6 +17,10 @@ admin console's own sign-in and CSRF check (admin_configured_only).
 The redirect address registered at the provider is fixed: the deployment's public address
 (jobs.outbox.base_url: PUBLIC_URL, as for links in emailed notices), whichever of the
 deployment's host names the browser used.
+
+Language (core.language). The owner's page, and what the provider's answer says to a person who is
+signed in, are in the person's language. The sign-in page is in English for everyone, and so is what
+it says of a refused sign-in: nobody is signed in then, so English is the active language.
 """
 
 import functools
@@ -35,12 +39,13 @@ from django.urls import path, reverse
 from django.urls.resolvers import URLPattern
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters, sensitive_variables
 from django.views.decorators.http import require_GET, require_http_methods
 
 from . import single_sign_on as sso
-from .confirmation import ConfirmIdentity
+from .confirmation import ConfirmIdentity, duration_label
 
 PAGE = "account-single-sign-on"
 
@@ -153,31 +158,36 @@ def callback(request):
     back = PAGE if linking and request.user.is_authenticated else settings.LOGIN_URL
     if not sso.answered(pending, request.GET):
         sso.log_refusal(None, request, "state")
-        return _refuse(request, sso.EXPIRED, back)
+        return _refuse(request, gettext(sso.EXPIRED), back)
     claimed = sso.claim_outcome(pending)
     if claimed == sso.TAKEN:
         # Another request carrying this answer took it: that request decides for the browser,
         # whose session this one leaves as it is.
         sso.log_refusal(None, request, "used")
         request.session.modified = False
-        messages.error(request, sso.EXPIRED)
+        messages.error(request, gettext(sso.EXPIRED))
         return redirect(back)
     if claimed != sso.CLAIMED:
         # The shared cache could not be used: nobody holds the answer, which is refused like any
         # other, with nothing left to resume.
         sso.log_unavailable(request, "claim")
-        return _refuse(request, sso.UNAVAILABLE, back)
+        return _refuse(request, gettext(sso.UNAVAILABLE), back)
     try:
         found = sso.identity(pending, request.GET)
     except sso.ProviderUnavailable as unavailable:
         sso.log_unavailable(request, unavailable.step)
-        return _refuse(request, sso.UNAVAILABLE, back)
+        return _refuse(request, gettext(sso.UNAVAILABLE), back)
     except sso.Refused as refused:
         sso.log_refusal(None, request, refused.reason)
         return _refuse(request, refused.message, back)
     if linking:
         return _linked(request, pending, found)
     return _sign_in(request, pending, found)
+
+
+def _worded(error):
+    """A ValidationError's messages in the person's language."""
+    return [gettext(message) for message in error.messages]
 
 
 def _refuse(request, message, back):
@@ -195,15 +205,17 @@ def _linked(request, pending, found):
     try:
         sso.link(actor=request.user, pending=pending, found=found, session_id=_session_id(request))
     except PermissionDenied as refused:
-        messages.error(request, str(refused) or sso.NOT_YOURS)
+        messages.error(request, gettext(str(refused) or sso.NOT_YOURS))
         return redirect(PAGE)
     except ValidationError as refused:
-        messages.error(request, " ".join(refused.messages))
+        messages.error(request, " ".join(_worded(refused)))
         return redirect(PAGE)
     messages.success(
         request,
-        f"Your account is linked to {found.label} at {sso.provider_name()}. You can now sign in "
-        "with it.",
+        gettext(
+            "Your account is linked to %(identity)s at %(provider)s. You can now sign in with it."
+        )
+        % {"identity": found.label, "provider": sso.provider_shown()},
     )
     return redirect(PAGE)
 
@@ -212,7 +224,7 @@ def _sign_in(request, pending, found):
     next_url = _safe_next(request, pending.get("next"))
     if request.user.is_authenticated:
         # Signed in meanwhile, in another tab: this answer signs in nobody else.
-        messages.info(request, "You are already signed in.")
+        messages.info(request, gettext("You are already signed in."))
         return redirect(next_url or settings.LOGIN_REDIRECT_URL)
     user, link_id = sso.account_for(found, request)
     if user is None:
@@ -246,10 +258,13 @@ def redraw_for(form, link):
 class LinkForm(ConfirmIdentity, forms.Form):
     """Confirm it is you before leaving for the provider to link the account."""
 
+    confirm_translated = True
+
 
 class UnlinkForm(ConfirmIdentity, forms.Form):
     """Confirm it is you before ending the account's link. `drawn` is the link the page showed."""
 
+    confirm_translated = True
     drawn = forms.IntegerField(widget=forms.HiddenInput, min_value=1)
 
 
@@ -279,19 +294,19 @@ def _pending_link(request, user):
 def single_sign_on_page(request):
     """The owner's Single sign-on page: the account's link, and linking or unlinking it. A POST
     that carries the link it showed (`drawn`) is an unlink, any other a link: a page drawn before
-    the link changed never turns one into the other."""
+    the link changed never turns one into the other. In the person's language (core.language)."""
     user = request.user
     refused = sso.link_refusal(user)
     if refused == sso.STAFF_ONLY:
         raise PermissionDenied(refused)
     link = sso.current_link(user)
     context = {
-        "page_title": "Single sign-on",
-        "provider": sso.provider_name(),
+        "page_title": gettext("Single sign-on"),
+        "provider": sso.provider_shown(),
         "link": link,
         "link_signs_in": sso.signs_in(link),
         "second_factor_at_provider": settings.OIDC_SECOND_FACTOR_AT_PROVIDER,
-        "pending_minutes": sso.PENDING_SECONDS // 60,
+        "pending_window": duration_label(sso.PENDING_SECONDS),
         "shared": refused == sso.SHARED,
     }
     if refused:
@@ -310,7 +325,7 @@ def single_sign_on_page(request):
     local = read(user)
     if not (local.password or local.app):
         # Nothing here can confirm it is them (accounts.confirmation): no form, and the way out.
-        context["no_local_factor"] = sso.NO_LOCAL_FACTOR
+        context["no_local_factor"] = gettext(sso.NO_LOCAL_FACTOR)
         return render(request, "accounts/single_sign_on.html", context)
     continue_url = _pending_link(request, user) if link is None else None
     if request.method == "GET" and continue_url and "continue" in request.GET:
@@ -318,11 +333,11 @@ def single_sign_on_page(request):
         return render(request, "accounts/single_sign_on.html", context)
     if link is None and intent == UNLINK:
         # The link the page showed was ended meanwhile.
-        context["stale"] = sso.UNLINK_ENDED
+        context["stale"] = gettext(sso.UNLINK_ENDED)
         context["form"] = LinkForm()
         return render(request, "accounts/single_sign_on.html", context)
     if link is not None and intent == LINK:
-        context["stale"] = sso.ALREADY_LINKED
+        context["stale"] = gettext(sso.ALREADY_LINKED)
         context["form"] = UnlinkForm(initial={"drawn": link.pk})
         return render(request, "accounts/single_sign_on.html", context)
     if link is None:
@@ -333,11 +348,11 @@ def single_sign_on_page(request):
                 url, pending = sso.begin(sso.LINK, _callback_uri(), **kept)
             except sso.ProviderUnavailable as unavailable:
                 sso.log_unavailable(request, unavailable.step)
-                form.add_error(None, sso.UNAVAILABLE)
+                form.add_error(None, gettext(sso.UNAVAILABLE))
             except PermissionDenied as error:
-                form.add_error(None, str(error))
+                form.add_error(None, gettext(str(error)))
             except ValidationError as error:
-                form.add_error(None, error)
+                form.add_error(None, _worded(error))
             else:
                 request.session[sso.PENDING_KEY] = {**pending, "url": url}
                 return redirect(reverse(PAGE) + "?continue")
@@ -347,22 +362,25 @@ def single_sign_on_page(request):
             try:
                 sso.unlink_own(actor=user, drawn=form.cleaned_data["drawn"])
             except PermissionDenied as error:
-                form.add_error(None, str(error))
+                form.add_error(None, gettext(str(error)))
             except ValidationError as error:
-                form.add_error(None, error)
+                form.add_error(None, _worded(error))
                 # Drawn again for the link as it is now, so that the form unlinks the link shown.
                 link = sso.current_link(user)
                 context.update(link=link, link_signs_in=sso.signs_in(link))
                 if link is None:
                     context["form"] = LinkForm()
-                    context["stale"] = sso.UNLINK_ENDED
+                    context["stale"] = gettext(sso.UNLINK_ENDED)
                     return render(request, "accounts/single_sign_on.html", context)
                 redraw_for(form, link)
             else:
                 messages.success(
                     request,
-                    f"Your account is no longer linked: {sso.provider_name()} no longer signs you "
-                    "in. Sign in with your password.",
+                    gettext(
+                        "Your account is no longer linked: %(provider)s no longer signs you in. "
+                        "Sign in with your password."
+                    )
+                    % {"provider": sso.provider_shown()},
                 )
                 return redirect(PAGE)
     context["form"] = form
