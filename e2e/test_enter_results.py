@@ -183,6 +183,53 @@ def test_a_technologist_enters_every_line_of_a_urinalysis_and_marks_it_complete(
     assert page.console_errors == []
 
 
+def test_the_clinical_history_is_read_on_the_results_page_and_in_the_entry_dialog(
+    page: Page, demo, view: View
+):
+    """The submitter's history, with the practice, site, client's reference and day received, is a
+    fact of the results page and a read-only section of the dialog, above the comment, on a
+    numeric order and on a narrative one; focus still lands in the form."""
+    from django.utils import timezone
+
+    from accessions.order_models import OrderedTest
+    from results.narrative_seed import CODE
+
+    order = urinalysis()
+    accession = order.accession
+    assert accession.history and accession.client_reference
+    source = re.compile(
+        rf"From {re.escape(accession.submitter.name)}, {re.escape(accession.submitter_site.name)}"
+        rf" · client's reference {re.escape(accession.client_reference)}"
+        rf" · received {timezone.localtime(accession.received_at).date().isoformat()}"
+    )
+    sign_in(page, "demo_pathologist", demo.password)
+    open_results_page(page, order)
+    facts = page.get_by_role("region", name="Animal and specimen", exact=True)
+    expect(facts).to_contain_text(accession.history)
+    expect(facts).to_contain_text(source)
+    fits(page, view)
+
+    dialog = open_entry_form(page, order)
+    history = dialog.get_by_role("region", name="Clinical history", exact=True)
+    expect(history).to_contain_text(accession.history)
+    expect(history).to_contain_text(source)
+    expect(history.locator("input, textarea, select")).to_have_count(0)
+    comment = dialog.get_by_role("region", name="Comment on the order", exact=True)
+    assert history.bounding_box()["y"] < comment.bounding_box()["y"]
+    expect(dialog.locator("form.vr-form :focus")).to_have_count(1)
+    fits(page, view)
+
+    narrative = OrderedTest.objects.get(test__code=CODE)
+    assert narrative.accession_id == accession.pk
+    page.goto(f"/results/orders/{narrative.pk}/")
+    page.get_by_role("link", name="Enter results", exact=True).click()
+    expect(dialog).to_be_visible()
+    history = dialog.get_by_role("region", name="Clinical history", exact=True)
+    expect(history).to_contain_text(accession.history)
+    fits(page, view)
+    assert page.console_errors == []
+
+
 def test_a_value_with_a_comma_is_refused_beside_its_field_and_what_was_typed_is_kept(
     page: Page, demo, view: View
 ):

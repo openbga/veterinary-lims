@@ -1,0 +1,13 @@
+{% comment %}
+The clinical history the submitter gave with the accession, read-only: its text with its line
+breaks, or "The submitter gave no clinical history.", then a muted line naming whom it came from
+(the submitting organization and site, the client's reference when given, the day received). The
+page puts its own heading or fact label around it. Nothing here is editable: the history is
+corrected on the accession's page, with a reason.
+Context, passed explicitly:
+  clinical_history  results.clinical_history.ClinicalHistory (results.clinical_history.clinical_history)
+Usage:
+  {% include "results/_clinical_history.html" with clinical_history=clinical_history only %}
+{% endcomment %}
+{% if clinical_history.text %}<div>{{ clinical_history.text|linebreaksbr }}</div>{% else %}<div class="vr-muted">The submitter gave no clinical history.</div>{% endif %}
+<div class="vr-muted small">From {{ clinical_history.submitter }}{% if clinical_history.site %}, {{ clinical_history.site }}{% endif %}{% if clinical_history.client_reference %} · client's reference <span class="vr-id">{{ clinical_history.client_reference }}</span>{% endif %} · received <time datetime="{{ clinical_history.received_at|date:'Y-m-d' }}">{{ clinical_history.received_at|date:"Y-m-d" }}</time></div>
