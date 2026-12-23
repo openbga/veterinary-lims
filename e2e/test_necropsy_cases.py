@@ -136,3 +136,39 @@ def test_gross_and_summary_release(page: Page, demo, view: View):
     expect(main).to_contain_text(GROSS)
     expect(main).not_to_contain_text(SUMMARY)
     assert page.console_errors == []
+
+
+def test_the_case_opens_with_the_animal_and_the_submission(page: Page, demo, view: View):
+    """The demonstration case's header names the animal with its signalment tags and the
+    accession's own status; its first panel holds the animal, the submitter, the owner, the
+    client's reference and the clinical history, before the gross findings and first in the
+    page's own links, at desktop and phone widths, light and dark."""
+    from accessions.order_models import OrderedTest
+
+    order = OrderedTest.objects.select_related(
+        "accession__submitter", "accession__owner", "specimen__subject__species"
+    ).get(test__code="DEMO-CASE")
+    accession, subject = order.accession, order.specimen.subject
+    main = page.get_by_role("main")
+    sign_in(page, "demo_pathologist", demo.password)
+    page.goto(reverse("results:case", args=[order.pk]))
+    meta = page.locator(".vr-page-meta")
+    expect(meta).to_contain_text(subject.label)
+    expect(meta.locator(".vr-signalment-species")).to_have_text(subject.species_name)
+    expect(meta).to_contain_text(f"Accession {accession.get_status_display().lower()}")
+    expect(meta).not_to_contain_text(order.test_code)
+    panel = main.locator("section[aria-labelledby='submission-heading']")
+    expect(panel.get_by_role("heading", level=2)).to_have_text("Animal and submission")
+    expect(panel).to_contain_text(accession.submitter.name)
+    if accession.owner_shown:
+        expect(panel).to_contain_text(accession.owner_shown)
+    if accession.client_reference:
+        expect(panel).to_contain_text(accession.client_reference)
+    expect(panel).to_contain_text(accession.history.splitlines()[0])
+    headings = main.get_by_role("heading", level=2)
+    expect(headings.first).to_have_text("Animal and submission")
+    expect(headings.nth(1)).to_have_text("Gross findings")
+    toc = page.get_by_role("navigation", name="On this page")
+    expect(toc.get_by_role("link").first).to_have_text("Animal and submission")
+    layout(page, view, "Animal and submission")
+    assert page.console_errors == []
