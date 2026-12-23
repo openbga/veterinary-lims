@@ -73,6 +73,10 @@
         {
           "label": "Collected",
           "description": "The specimen's own collection date, or the accession's."
+        },
+        {
+          "label": "Clinical history",
+          "description": "The last fact of the panel. The history the submitter gave with the accession (signs, duration, treatment, herd details), as the accession reads now, for every order. Below it: the submitting organization and, when named, its site, the client's reference when given, and the day received. When none was given it says: The submitter gave no clinical history. Read-only here: it is corrected on the accession's page, with a reason."
         }
       ]
     },
@@ -331,6 +335,8 @@
     "accessions/templates/accessions/_pool_members.html",
     "accessions/pool_selectors.py",
     "authorizations/permissions.py",
-    "holds/rules.py"
+    "holds/rules.py",
+    "results/clinical_history.py",
+    "results/templates/results/_clinical_history.html"
   ]
 }

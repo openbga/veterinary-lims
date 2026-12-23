@@ -46,6 +46,7 @@ from core.panels import page_panels
 from turnaround.selectors import filter_deadline, scheduled_orders
 
 from . import corrections, display, findings, narrative, order_images, sources, susceptibility
+from .clinical_history import clinical_history
 from .forms import (
     CommentForm,
     CompleteForm,
@@ -346,6 +347,7 @@ def order_page(request, pk):
             "page_title": f"Results: {order.test_name} on {order.specimen.display_code}",
             "order": order,
             "accession": order.accession,
+            "clinical_history": clinical_history(order.accession_id),
             "rows": _rows(lines, order.specimen.subject, origins_of(order)),
             "comment": comment,
             "comment_label": _comment_label(comment),
@@ -620,6 +622,7 @@ def _entry_context(order, form, reading, reader, intervals=None, far=()):
         "form": form,
         "order": order,
         "accession": order.accession,
+        "clinical_history": clinical_history(order.accession_id),
         "source": sources.source_of(order),
         "correction": reading["correction"],
         "rows": list(zip(form.rows, _rows(lines, order.specimen.subject), strict=True)),

@@ -1295,6 +1295,13 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Each row names the submitting practice or farm, any owner and the animal with its signalment, and
   search finds cases by them.
 
+- **Added:** Read the clinical history while entering results (2026-12-23, Result entry)
+
+  The **Enter results** dialog shows the clinical history the submitter gave, with the submitting
+  organization and site, the client's reference and the day received, above **Comment on the
+  order**. An order's **Results** page shows it as a **Clinical history** fact of the order's
+  details. It is read-only there and is still corrected on the accession, with a reason.
+
 - **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
 
   On an amended report version's page, **What changed** is a table that gives each changed detail

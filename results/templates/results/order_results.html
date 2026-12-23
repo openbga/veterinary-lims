@@ -10,7 +10,9 @@ accession, specimen, test and revision), accession, rows (results.views._rows), 
 name of the link to the comment's page, shown with can_enter), history, crumbs, subject,
 collected_on, age_days, age_text; latest_review (the order's latest review, or None), returned
 (its latest review returned it), can_review (the reader may review it now: the Review results
-button), on_hold (a pause on review or release visible to a reviewer).
+button), on_hold (a pause on review or release visible to a reviewer), clinical_history
+(results.clinical_history.ClinicalHistory: the history the submitter gave, a read-only fact,
+results/_clinical_history.html).
 {% endcomment %}
 {% block title %}Results of {{ order.test_code }} on {{ order.specimen.display_code }} · OpenBGA Veterinary LIMS{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
@@ -69,6 +71,7 @@ button), on_hold (a pause on review or release visible to a reviewer).
       {% fact label="Collected" %}<time datetime="{{ collected_on|date:'Y-m-d' }}">{{ collected_on|date:"Y-m-d" }}</time>{% endfact %}
       {% fact label="Specimen" %}<a class="vr-id" href="{% url 'accessions:specimen-detail' order.specimen_id %}">{{ order.specimen.display_code }}</a> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span>{% endfact %}
       {% fact label="Test" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_name }}</a> <span class="vr-id vr-muted">{{ order.test_code }}</span>{% if order.panel_revision_id %}<div class="small vr-muted">Panel <span class="vr-id">{{ order.panel_code }}</span></div>{% endif %}{% endfact %}
+      {% fact label="Clinical history" wide=True %}{% include "results/_clinical_history.html" with clinical_history=clinical_history only %}{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}
