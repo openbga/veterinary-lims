@@ -7,10 +7,14 @@ corrected on the accession's page, with a reason.
 Context, passed explicitly:
   clinical_history  results.clinical_history.ClinicalHistory (results.clinical_history.clinical_history);
                     None renders nothing
+  without_source    optional; truthy leaves out the muted line, for a page that shows the
+                    submitter, site, client's reference and receipt as facts of their own (the
+                    necropsy case page)
 Usage:
   {% include "results/_clinical_history.html" with clinical_history=clinical_history only %}
+  {% include "results/_clinical_history.html" with clinical_history=clinical_history without_source=True only %}
 {% endcomment %}
 {% if clinical_history %}
 {% if clinical_history.text %}<div>{{ clinical_history.text|linebreaksbr }}</div>{% else %}<div class="vr-muted">The submitter gave no clinical history.</div>{% endif %}
-<div class="vr-muted small">From {{ clinical_history.submitter }}{% if clinical_history.site %}, {{ clinical_history.site }}{% endif %}{% if clinical_history.client_reference %} · client's reference <span class="vr-id vr-id-wrap">{{ clinical_history.client_reference }}</span>{% endif %} · received <time datetime="{{ clinical_history.received_on|date:'Y-m-d' }}">{{ clinical_history.received_on|date:"Y-m-d" }}</time></div>
+{% if not without_source %}<div class="vr-muted small">From {{ clinical_history.submitter }}{% if clinical_history.site %}, {{ clinical_history.site }}{% endif %}{% if clinical_history.client_reference %} · client's reference <span class="vr-id vr-id-wrap">{{ clinical_history.client_reference }}</span>{% endif %} · received <time datetime="{{ clinical_history.received_on|date:'Y-m-d' }}">{{ clinical_history.received_on|date:"Y-m-d" }}</time></div>{% endif %}
 {% endif %}

@@ -1307,6 +1307,13 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   order**. An order's **Results** page shows it as a **Clinical history** fact of the order's
   details. It is read-only there and is still corrected on the accession, with a reason.
 
+- **Changed:** The necropsy case opens with the animal and the submission (2026-12-23, Pathology cases)
+
+  A **Necropsy case** names the animal with its signalment under the title and opens with its
+  facts, the submitting organization, any owner, the client's reference, the receipt and the
+  clinical history. The accession's status there now starts with "Accession", so it no longer
+  reads like a repeat of the case's.
+
 - **Changed:** An amended report shows what each value was and is now (2026-12-22, Accessions)
 
   On an amended report version's page, **What changed** is a table that gives each changed detail

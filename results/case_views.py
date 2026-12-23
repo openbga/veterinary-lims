@@ -23,11 +23,12 @@ from . import cases, signout
 from .case_forms import CaseForm
 from .case_models import CaseApproval, CaseDisposition, CaseSummary
 from .case_selectors import LOCKED, UNAVAILABLE, can_open, case_reading
+from .clinical_history import clinical_history
 from .pathology_views import assignment_context
 from .permissions import can_enter, can_review, require_entrant, require_reviewer
 from .selectors import order_results, value_authors
 from .services import CONFLICT
-from .views import _crumbs, _errors, _order
+from .views import _crumbs, _errors, _order, _subject_facts
 
 TITLE = "Necropsy case"
 ACTIONS = {
@@ -47,6 +48,22 @@ TOC = (
     ("sections-heading", "Section results"),
     ("case-history", "History"),
 )
+
+
+def _submission(order, lines):
+    """The first panel's facts: the subject as the accession copied it (the Results page's subject
+    facts), whom the accession came from, its owner or producer when it names one, and the
+    clinical history the submitter gave. All of it is the case's own accession, read in the
+    caller's reading."""
+    facts = _subject_facts(order, lines)
+    return {
+        "subject": facts["subject"],
+        "pool_revision": facts["pool_revision"],
+        "collected_on": facts["collected_on"],
+        "age_text": facts["age_text"],
+        "owner": order.accession.owner_shown,
+        "clinical_history": clinical_history(order.accession_id),
+    }
 
 
 def _history(case):
@@ -129,6 +146,13 @@ def case_detail(request, pk):
         history = sorted(
             [*_history(page.case), *assignment["assignment_history"]], key=lambda entry: entry["at"]
         )
+        lines = order_results(order)
+        submission = _submission(order, lines)
+        toc = TOC
+        if page.specimens:
+            toc = (*TOC[:-1], ("case-specimens", "Derived specimens"), TOC[-1])
+        # The first panel's title names the subject's kind: Animal, Group or Pool and submission.
+        title = f"{submission['subject'].get_kind_display()} and submission"
         return render(
             request,
             "results/case_detail.html",
@@ -137,14 +161,12 @@ def case_detail(request, pk):
                 "crumbs": _crumbs(order, TITLE),
                 "order": order,
                 "page": page,
-                "gross": order_results(order)[0].result,
+                "gross": lines[0].result,
                 "history": history,
                 **assignment,
-                "toc": (
-                    (*TOC[:-1], ("case-specimens", "Derived specimens"), TOC[-1])
-                    if page.specimens
-                    else TOC
-                ),
+                **submission,
+                "submission_title": title,
+                "toc": (("submission-heading", title), *toc),
                 "enters": active and can_enter(reader),
                 # The body's disposition is still recorded after a cancellation.
                 "disposes": can_enter(reader),

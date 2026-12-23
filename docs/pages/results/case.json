@@ -10,6 +10,7 @@
     {
       "title": "Check what is ready for release",
       "steps": [
+        "Read [[Animal and submission]] for the signalment, the submitter, any owner and the clinical history.",
         "Read [[Gross findings]]. Open [[Results and history]] for earlier wording and any returns.",
         "Check [[Section results]] for orders awaiting review. Open an order to check its images and history.",
         "After approval of the findings, use [[Release report]] for a preliminary version while the summary is pending."
@@ -46,6 +47,14 @@
     {
       "title": "On this page",
       "items": [
+        {
+          "label": "Header",
+          "description": "Under the title: the case's state (Cancelled, Summary signed, Gross findings signed or the order's status), STAT when the order is STAT, the animal or group with its signalment tags, and the accession's own status, for example Accession in progress."
+        },
+        {
+          "label": "Animal and submission",
+          "description": "The animal as the accession recorded it (species, sex, breed and age at collection, as on the order's Results page), or a group's or pool's facts under Group and submission or Pool and submission. Then the submitting organization and site, the owner or producer when the accession names one, the client's reference, the collection day, when the accession was received, and the clinical history the submitter gave, or a line saying none was given. Nothing here is editable: correct these on the accession or its specimen, with a reason, and the case shows the corrected details next."
+        },
         {
           "label": "Gross findings",
           "description": "Current supplied text. First recorded identifies the first entry, including after corrections. Results and history opens the order. The accession number opens the reports panel."
@@ -134,6 +143,10 @@
     "results/templates/results/_assignment.html",
     "results/pathology_assignments.py",
     "results/pathology_selectors.py",
-    "authorizations/permissions.py"
+    "authorizations/permissions.py",
+    "results/views.py",
+    "results/clinical_history.py",
+    "results/templates/results/_subject_facts.html",
+    "results/templates/results/_clinical_history.html"
   ]
 }
