@@ -1,5 +1,6 @@
 """Narrative entry, privacy and exact approvals on a mixed synthetic order."""
 
+import re
 from dataclasses import replace
 from functools import partial
 
@@ -10,8 +11,10 @@ from allauth.mfa.totp.internal.auth import TOTP, generate_totp_secret
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DatabaseError, connection, transaction
+from django.template.loader import render_to_string
 from django.test import Client
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from accessions.order_models import OrderStatus
 from accessions.tests.conftest import PASSWORD
@@ -551,3 +554,77 @@ def test_database_rejects_malformed_sections_before_recording_a_revision(patholo
             value_text="Maple\nRiver",
             narrative=read_narrative(DRAFT) | invalid,
         )
+
+
+def _staff_narrative(html):
+    """The one staff narrative on a page: the words of its status labels, its section labels and
+    its numbered diagnoses, in page order, and the whole block's text (the page's Help drawer
+    names the same labels, so text checks look only here)."""
+    start = re.compile(r"<dl\b[^>]*\bvr-narrative-sections\b[^>]*>")
+    assert len(start.findall(html)) == 1
+    before, block = start.split(html, 1)
+    block = block.split("</dl>", 1)[0]
+    head = before.rsplit("<div>", 1)[1]  # the report choice and demonstration mark above it
+    statuses = [
+        strip_tags(s).strip() for s in re.findall(r"<span\b[^>]*vr-status.*?</span>", head, re.S)
+    ]
+    labels = [
+        " ".join(strip_tags(dt).split()) for dt in re.findall(r"<dt\b[^>]*>(.*?)</dt>", block, re.S)
+    ]
+    numbered = re.split(r"<ol\b[^>]*\bvr-narrative-diagnoses\b[^>]*>", block, maxsplit=1)[1]
+    diagnoses = re.findall(r"<li\b[^>]*>(.*?)</li>", numbered.split("</ol>", 1)[0], re.S)
+    return statuses, labels, diagnoses, strip_tags(head + block)
+
+
+def test_staff_pages_label_each_section_in_report_order_and_number_the_diagnoses(
+    client, pathology, tech, reviewer
+):
+    enter(tech, pathology, {"NAR": DRAFT, "NOTE": "Additional line."})
+    client.force_login(tech)
+    pages = [
+        client.get(reverse(name, args=[pathology.pk]))
+        for name in ("results:order", "results:complete")
+    ]
+    complete(tech, pathology)
+    client.force_login(reviewer)
+    pages.append(client.get(page(pathology)))
+    off = "· Not on the report"
+    for response in pages:
+        assert response.status_code == 200
+        html = response.content.decode()
+        statuses, labels, diagnoses, text = _staff_narrative(html)
+        assert statuses == ["Diagnosis only"]
+        assert labels == [
+            f"Gross description {off}",
+            f"Microscopic description {off}",
+            "Diagnoses",
+            f"Narrative comment {off}",
+        ]
+        assert diagnoses == ["Maple", "River"]
+        assert "Only the diagnoses from this line" not in text
+
+
+def test_a_full_report_names_only_its_filled_sections_and_escapes_each_diagnosis(
+    client, pathology, tech
+):
+    full = Narrative(
+        diagnoses="Maple\n\n  River <example>  ", print_mode=PrintMode.FULL, comment="NoteMarker"
+    )
+    enter(tech, pathology, {"NAR": full})
+    client.force_login(tech)
+    html = client.get(reverse("results:order", args=[pathology.pk])).content.decode()
+    statuses, labels, diagnoses, text = _staff_narrative(html)
+    assert statuses == ["Full report"]
+    assert labels == ["Diagnoses", "Narrative comment"]
+    assert diagnoses == ["Maple", "River &lt;example&gt;"]
+    assert "Not on the report" not in text
+
+
+@pytest.mark.parametrize("demo", [True, False])
+def test_a_demonstration_narrative_carries_the_warning_pill_beside_its_report_choice(demo):
+    html = render_to_string(
+        "results/_narrative.html", {"narrative": read_narrative(DRAFT), "row": {"is_demo": demo}}
+    )
+    marked = 'data-tone="warning"' in html and "Demonstration value</span>" in html
+    assert marked is demo
+    assert html.index("Diagnosis only") < html.index("Gross description")

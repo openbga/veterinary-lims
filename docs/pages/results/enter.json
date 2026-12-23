@@ -107,7 +107,7 @@
         },
         {
           "label": "Saved",
-          "description": "The saved value and its numeric flag and interval or its titre interpretation appear under the line."
+          "description": "The saved value and its numeric flag and interval or its titre interpretation appear under the line. A saved narrative shows its report choice, then each filled section under its label, with the diagnoses numbered."
         },
         {
           "label": "Clinical history",
@@ -260,6 +260,7 @@
     "catalog/calculations.py",
     "results/calculations.py",
     "results/templates/results/_value.html",
+    "results/templates/results/_narrative.html",
     "results/tests/test_calculations.py",
     "results/findings.py",
     "reports/tests/test_culture_findings.py",

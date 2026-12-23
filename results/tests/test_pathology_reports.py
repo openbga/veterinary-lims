@@ -48,6 +48,7 @@ def _copies(client, version, tech, reader):
     client.force_login(tech)
     html = client.get(reverse("reports:version", args=[version.pk]))
     assert html.status_code == 200
+    assert "vr-narrative-sections" not in html.content.decode()  # the staff layout stays off it
     text.append(html.content.decode())
     for copy in text:
         assert all(word in copy for word in ("Rory Example", "Maple", "River"))
