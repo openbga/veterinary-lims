@@ -152,7 +152,7 @@ def case_detail(request, pk):
         if page.specimens:
             toc = (*TOC[:-1], ("case-specimens", "Derived specimens"), TOC[-1])
         # The first panel's title names the subject's kind: Animal, Group or Pool and submission.
-        kind = submission["subject"].get_kind_display()
+        title = f"{submission['subject'].get_kind_display()} and submission"
         return render(
             request,
             "results/case_detail.html",
@@ -165,7 +165,8 @@ def case_detail(request, pk):
                 "history": history,
                 **assignment,
                 **submission,
-                "toc": (("submission-heading", f"{kind} and submission"), *toc),
+                "submission_title": title,
+                "toc": (("submission-heading", title), *toc),
                 "enters": active and can_enter(reader),
                 # The body's disposition is still recorded after a cancellation.
                 "disposes": can_enter(reader),

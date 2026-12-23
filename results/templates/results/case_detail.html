@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% load ui %}
 {% comment %}
-A necropsy case: the header names the case's state, STAT when the order or its accession is STAT,
-the subject with its signalment tags and the accession's own status; then the subject and the
+A necropsy case: the header names the case's state, STAT when the order is STAT (as on its Results
+page), the subject with its signalment tags and the accession's own status; then the subject and the
 submission (the Results page's subject facts, the submitting organization and site, the owner or
 producer when the accession names one, the client's reference, collection and receipt, and the
-clinical history, read-only), the gross findings, assignment, summary, disposition, section
-results and history. Context (results.case_views.case_detail, one reading): order, page
-(results.case_selectors.case_reading), gross, subject, pool_revision, collected_on, age_text, owner,
-clinical_history (results.clinical_history.ClinicalHistory), history, toc, the assignment context
-(results.pathology_views.assignment_context), enters, disposes, reviews, signer, releaser,
-blocked, active, crumbs.
+clinical history, read-only), the gross findings, assignment, summary, disposition, section results
+and history. Context (results.case_views.case_detail, one reading): order, page
+(results.case_selectors.case_reading), gross, submission_title, subject, pool_revision,
+collected_on, age_text, owner, clinical_history (results.clinical_history.ClinicalHistory), history,
+toc, the assignment context (results.pathology_views.assignment_context), enters, disposes, reviews,
+signer, releaser, blocked, active, crumbs.
 {% endcomment %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% if not active %}{% status label="Cancelled" tone="neutral" plain=True %}{% elif page.signed %}{% status label="Summary signed" tone="success" plain=True %}{% elif order.status == "reviewed" %}{% status label="Gross findings signed" tone="info" plain=True %}{% else %}{% include "accessions/_order_status.html" with plain=True %}{% endif %}</li>
-  {% if order.is_stat or order.accession.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
+  {% if order.is_stat %}<li>{% status label="STAT" tone="warning" plain=True %}</li>{% endif %}
   <li><strong>{{ subject.label }}</strong>{% if subject.animal_id and subject.name %} <span class="vr-id">{{ subject.number }}</span>{% endif %}{% signalment subject=subject %}</li>
   <li>Accession {{ order.accession.get_status_display|lower }}</li>
 {% endpage_meta %}{% endblock %}
@@ -35,7 +35,7 @@ blocked, active, crumbs.
 {% if not active %}{% notice tone="neutral" label="Cancelled" %}This case is closed to changes.{% endnotice %}{% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title=subject.get_kind_display|add:" and submission" heading_id="submission-heading" %}
+  {% panel title=submission_title heading_id="submission-heading" %}
     <dl class="vr-facts">
       {% include "results/_subject_facts.html" with subject=subject pool_revision=pool_revision age_text=age_text only %}
       {% fact label="Submitting organization" %}{{ clinical_history.submitter }}{% if clinical_history.site %}, {{ clinical_history.site }}{% endif %}{% endfact %}

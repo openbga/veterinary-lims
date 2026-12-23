@@ -49,11 +49,11 @@
       "items": [
         {
           "label": "Header",
-          "description": "Under the title: the case's state (Cancelled, Summary signed, Gross findings signed or the order's status), STAT when the order or its accession is STAT, the animal or group with its signalment tags, and the accession's own status, for example Accession in progress."
+          "description": "Under the title: the case's state (Cancelled, Summary signed, Gross findings signed or the order's status), STAT when the order is STAT, the animal or group with its signalment tags, and the accession's own status, for example Accession in progress."
         },
         {
           "label": "Animal and submission",
-          "description": "The animal as the accession recorded it (species, sex, breed and age at collection, as on the order's Results page), or a group's or pool's facts under Group and submission or Pool and submission. Then the submitting organization and site, the owner or producer when the accession names one, the client's reference, the collection day, when the accession was received, and the clinical history the submitter gave, or a line saying none was given. Nothing here is editable: correct these on the accession, with a reason, and the case shows the corrected details next."
+          "description": "The animal as the accession recorded it (species, sex, breed and age at collection, as on the order's Results page), or a group's or pool's facts under Group and submission or Pool and submission. Then the submitting organization and site, the owner or producer when the accession names one, the client's reference, the collection day, when the accession was received, and the clinical history the submitter gave, or a line saying none was given. Nothing here is editable: correct these on the accession or its specimen, with a reason, and the case shows the corrected details next."
         },
         {
           "label": "Gross findings",

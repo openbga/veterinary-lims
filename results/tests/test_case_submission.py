@@ -11,6 +11,7 @@ import pytest
 from django.urls import reverse
 
 from accessions.models import Accession
+from accessions.order_models import OrderedTest
 from accessions.tests.order_fixtures import place
 from catalog.models import Coolant, SpecimenType
 from results import case_selectors, cases
@@ -141,7 +142,10 @@ def test_the_header_names_the_subject_with_its_tags_and_the_accessions_status(
     assert "<li>Accession in progress</li>" in meta
     assert case_order.test_code not in meta  # the test code stays in the breadcrumbs
     assert "STAT" not in meta
+    # STAT follows the order's own priority, as on its Results page and the Pathology cases list.
     Accession.objects.filter(pk=case_order.accession_id).update(priority="stat")
+    assert "STAT" not in header(client.get(url(case_order)))
+    OrderedTest.objects.filter(pk=case_order.pk).update(priority="stat")
     assert "STAT" in header(client.get(url(case_order)))
 
 
