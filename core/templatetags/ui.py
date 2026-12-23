@@ -62,6 +62,7 @@ LIST_NOUNS = {
     "documents": pgettext_lazy("list noun", "documents"),
     "requests": pgettext_lazy("list noun", "requests"),
     "animals": pgettext_lazy("list noun", "animals"),
+    "connections": pgettext_lazy("list noun", "connections"),
 }
 
 

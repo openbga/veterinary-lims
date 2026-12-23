@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:22-0500\n"
+"POT-Creation-Date: 2026-12-23 08:39-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -507,6 +507,267 @@ msgstr "Nomor identifikasi hewan resmi terdiri dari 15 digit, misalnya 840 003 4
 msgid "A microchip number is 9 to 15 digits."
 msgstr "Nomor mikrocip terdiri dari 9 hingga 15 digit."
 
+msgid "Reason"
+msgstr "Alasan"
+
+msgid "Kept with the ended connection."
+msgstr "Disimpan bersama koneksi yang diakhiri."
+
+msgid "End access"
+msgstr "Akhiri akses"
+
+msgid "Choose a valid sort order and page size."
+msgstr "Pilih urutan dan ukuran halaman yang valid."
+
+msgid "All assistant connections"
+msgstr "Semua koneksi asisten"
+
+msgid "Assistant connections"
+msgstr "Koneksi asisten"
+
+msgid "Assistant or username"
+msgstr "Asisten atau nama pengguna"
+
+msgid "Assistant name"
+msgstr "Nama asisten"
+
+msgid "This connection has already ended."
+msgstr "Koneksi ini sudah berakhir."
+
+#, python-format
+msgid "Ended the connection to %(assistant)s."
+msgstr "Koneksi ke %(assistant)s telah diakhiri."
+
+msgid "End connection"
+msgstr "Akhiri koneksi"
+
+msgid "Connect an assistant"
+msgstr "Hubungkan asisten"
+
+msgid "Return to the assistant"
+msgstr "Kembali ke asisten"
+
+msgid "Find accessions"
+msgstr "Cari aksesi"
+
+msgid "Open an accession"
+msgstr "Buka aksesi"
+
+msgid "Find animals"
+msgstr "Cari hewan"
+
+msgid "Open an animal"
+msgstr "Buka hewan"
+
+msgid "Read a section's worklist"
+msgstr "Baca daftar kerja suatu bagian"
+
+msgid "Read an order's results"
+msgstr "Baca hasil suatu permintaan tes"
+
+msgid "List an accession's reports"
+msgstr "Tampilkan daftar laporan suatu aksesi"
+
+msgid "Find a record by another system's identifier"
+msgstr "Cari catatan berdasarkan pengenal dari sistem lain"
+
+msgid "Find tests in the catalog"
+msgstr "Cari tes dalam katalog"
+
+msgid "Open a test"
+msgstr "Buka tes"
+
+msgid "Find client organizations"
+msgstr "Cari organisasi klien"
+
+msgid "Open a client organization"
+msgstr "Buka organisasi klien"
+
+msgid "List your submissions"
+msgstr "Tampilkan daftar kiriman Anda"
+
+msgid "List a submission's reports"
+msgstr "Tampilkan daftar laporan suatu kiriman"
+
+msgid "Owner and submitter details"
+msgstr "Detail pemilik dan pengirim"
+
+msgid "Premises and location identifiers"
+msgstr "Pengenal tempat usaha dan lokasi"
+
+msgid "Text people wrote"
+msgstr "Teks yang ditulis orang"
+
+msgid "See whom this connection acts for"
+msgstr "Lihat atas nama siapa koneksi ini bertindak"
+
+msgid "Access stops immediately"
+msgstr "Akses langsung berhenti"
+
+#, python-format
+msgid "End access for <strong class=\"text-break\">%(assistant)s</strong> through <strong class=\"text-break\">%(account)s</strong>, approved <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>. The account holder must approve a new connection to restore access."
+msgstr "Akhiri akses <strong class=\"text-break\">%(assistant)s</strong> melalui <strong class=\"text-break\">%(account)s</strong>, yang disetujui pada <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>. Pemegang akun harus menyetujui koneksi baru untuk memulihkan akses."
+
+#, python-format
+msgid "Review connections across accounts. Manage who may connect in <a href=\"%(settings_url)s\">Assistant access</a>."
+msgstr "Tinjau koneksi di semua akun. Atur siapa yang boleh terhubung di <a href=\"%(settings_url)s\">Akses asisten</a>."
+
+msgid "Assistants you connected act as you. End any connection you no longer use or recognize."
+msgstr "Asisten yang Anda hubungkan bertindak atas nama Anda. Akhiri koneksi apa pun yang tidak lagi Anda gunakan atau tidak Anda kenali."
+
+msgid "Filter assistant connections"
+msgstr "Filter koneksi asisten"
+
+msgid "No assistant connections yet"
+msgstr "Belum ada koneksi asisten"
+
+msgid "A connection appears here once its approval is given."
+msgstr "Koneksi muncul di sini setelah disetujui."
+
+msgid "Assistant"
+msgstr "Asisten"
+
+msgid "Account"
+msgstr "Akun"
+
+msgctxt "assistant connection"
+msgid "Approved"
+msgstr "Disetujui"
+
+msgid "Last used"
+msgstr "Terakhir digunakan"
+
+msgctxt "assistant connection"
+msgid "End"
+msgstr "Akhir"
+
+msgid "Actions"
+msgstr "Tindakan"
+
+msgctxt "last used"
+msgid "Never"
+msgstr "Belum pernah"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ended <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Diakhiri <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ends <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Berakhir <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Expired <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Kedaluwarsa <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+msgctxt "assistant connection"
+msgid "Ended"
+msgstr "Berakhir"
+
+#, python-format
+msgid "to %(assistant)s for %(account)s"
+msgstr "ke %(assistant)s untuk %(account)s"
+
+#, python-format
+msgid "to %(assistant)s, approved %(approved)s"
+msgstr "ke %(assistant)s, disetujui %(approved)s"
+
+msgid "End this connection?"
+msgstr "Akhiri koneksi ini?"
+
+msgid "The assistant loses this access immediately. To connect again, start a new request from your assistant."
+msgstr "Asisten langsung kehilangan akses ini. Untuk terhubung lagi, mulai permintaan baru dari asisten Anda."
+
+#, python-format
+msgid "End connection %(assistant)s"
+msgstr "Akhiri koneksi ke %(assistant)s"
+
+msgid "Approve only a request you started in an assistant you trust."
+msgstr "Setujui hanya permintaan yang Anda mulai di asisten yang Anda percayai."
+
+msgid "Connection unavailable"
+msgstr "Koneksi tidak tersedia"
+
+msgid "This request is invalid or has expired. Start again from your assistant. If the problem continues, contact your administrator."
+msgstr "Permintaan ini tidak valid atau sudah kedaluwarsa. Mulai lagi dari asisten Anda. Jika masalah berlanjut, hubungi administrator Anda."
+
+msgid "Return to this computer"
+msgstr "Kembali ke komputer ini"
+
+msgid "A program on this computer will receive your decision. Continue only if you just started the connection in that program."
+msgstr "Sebuah program di komputer ini akan menerima keputusan Anda. Lanjutkan hanya jika Anda baru saja memulai koneksi di program itu."
+
+msgid "Connection request"
+msgstr "Permintaan koneksi"
+
+msgid "Return to"
+msgstr "Kembali ke"
+
+msgid "Your account"
+msgstr "Akun Anda"
+
+msgid "Connection limits"
+msgstr "Batas koneksi"
+
+msgid "Assistant ID"
+msgstr "ID asisten"
+
+#, python-format
+msgid "%(counter)s day"
+msgid_plural "%(counter)s days"
+msgstr[0] "%(counter)s hari"
+
+#, python-format
+msgid "Up to %(lifetime)s, ending after %(idle)s without use"
+msgstr "Paling lama %(lifetime)s, berakhir setelah %(idle)s tanpa penggunaan"
+
+msgid "What the assistant can read"
+msgstr "Yang dapat dibaca asisten"
+
+msgid "; "
+msgstr "; "
+
+msgid "The assistant acts as you and as nobody else."
+msgstr "Asisten bertindak atas nama Anda dan bukan atas nama orang lain."
+
+msgid "It can read your name, your organization, the laboratory's name and the look-ups this connection may use."
+msgstr "Asisten dapat membaca nama Anda, organisasi Anda, nama laboratorium, dan pencarian yang boleh digunakan koneksi ini."
+
+msgid "It can read your name, your roles, the laboratory's name and the look-ups this connection may use."
+msgstr "Asisten dapat membaca nama Anda, peran Anda, nama laboratorium, dan pencarian yang boleh digunakan koneksi ini."
+
+msgid "It can also read what these look-ups return of the records you can open yourself."
+msgstr "Asisten juga dapat membaca apa yang dikembalikan pencarian ini dari catatan yang dapat Anda buka sendiri."
+
+msgid "It cannot make changes."
+msgstr "Asisten tidak dapat membuat perubahan."
+
+#, python-format
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and also: %(classes)s."
+msgstr "Pencarian mengembalikan fakta catatan seperti nomor, status, spesies, tes, hasil, dan tanggal, dan juga: %(classes)s."
+
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and nothing else."
+msgstr "Pencarian mengembalikan fakta catatan seperti nomor, status, spesies, tes, hasil, dan tanggal, dan tidak ada yang lain."
+
+msgid "You can end this connection at any time from <strong>Assistant connections</strong> in your account menu."
+msgstr "Anda dapat mengakhiri koneksi ini kapan saja dari <strong>Koneksi asisten</strong> di menu akun Anda."
+
+msgid "Approve connection"
+msgstr "Setujui koneksi"
+
+msgid "Decline"
+msgstr "Tolak"
+
+#, python-format
+msgid "If you are still here, continue to <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> to send your decision."
+msgstr "Jika Anda masih di halaman ini, lanjutkan ke <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> untuk mengirim keputusan Anda."
+
+msgid "Continue"
+msgstr "Lanjutkan"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "Faktur"
@@ -998,6 +1259,10 @@ msgctxt "list noun"
 msgid "animals"
 msgstr "hewan"
 
+msgctxt "list noun"
+msgid "connections"
+msgstr "koneksi"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "Halaman %(noun)s"
@@ -1208,9 +1473,6 @@ msgstr "oleh <span class=\"vr-id vr-nowrap\">%(code)s</span>"
 #, python-format
 msgid "of %(code)s"
 msgstr "dari %(code)s"
-
-msgid "Actions"
-msgstr "Tindakan"
 
 msgid "Submission"
 msgstr "Kiriman"
@@ -1805,9 +2067,6 @@ msgstr "Autentikasi dua faktor"
 msgid "Generate"
 msgstr "Buat"
 
-msgid "Continue"
-msgstr "Lanjutkan"
-
 msgid "Install an authenticator app on your phone, if you have none."
 msgstr "Pasang aplikasi autentikator di ponsel Anda jika belum ada."
 
@@ -2292,9 +2551,6 @@ msgstr "Terang"
 msgid "Dark"
 msgstr "Gelap"
 
-msgid "Account"
-msgstr "Akun"
-
 msgid "No lab role assigned"
 msgstr "Belum ada peran laboratorium"
 
@@ -2303,9 +2559,6 @@ msgstr "Akun demonstrasi bersama: kata sandi dan pengaturan autentikasi dua fakt
 
 msgid "Email addresses"
 msgstr "Alamat email"
-
-msgid "Assistant connections"
-msgstr "Koneksi asisten"
 
 #, python-format
 msgid "What's new: %(count)s new change"

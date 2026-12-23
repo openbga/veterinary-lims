@@ -11,6 +11,7 @@ from datetime import date
 
 from django.db.models import OuterRef, Q, Subquery
 from django.db.models.functions import Length
+from django.utils.translation import gettext_noop
 
 from accessions.days import laboratory_today, within_days
 from accessions.models import Accession, Purpose, Status
@@ -900,7 +901,7 @@ PAGE_ORDER_RECEIVED = "Newest received first."
 TOOLS = (
     Tool(
         "find_accessions",
-        "Find accessions",
+        gettext_noop("Find accessions"),
         "Find accessions by part of their number, by submitting or owner organization (part of "
         "its name or its exact account code), status, purpose and the day received. Each row "
         "gives the number, status, purpose, priority, when it was received, the submitting "
@@ -922,7 +923,7 @@ TOOLS = (
     ),
     Tool(
         "get_accession",
-        "Open an accession",
+        gettext_noop("Open an accession"),
         "Open one accession by its exact number: its details, its animals, its specimens with "
         "their receipt decisions and its ordered tests, each test with its order ID for "
         "get_order_results.",
@@ -936,7 +937,7 @@ TOOLS = (
     ),
     Tool(
         "find_animals",
-        "Find animals",
+        gettext_noop("Find animals"),
         "Find animals by part of their name or number (such as AN-000123) or by an identifier "
         "such as a microchip or ear tag, however it is spaced.",
         (Group.ANIMALS,),
@@ -950,7 +951,7 @@ TOOLS = (
     ),
     Tool(
         "get_animal",
-        "Open an animal",
+        gettext_noop("Open an animal"),
         "Open one animal by its exact laboratory number, with its active identifiers.",
         (Group.ANIMALS,),
         "staff",
@@ -962,7 +963,7 @@ TOOLS = (
     ),
     Tool(
         "read_worklist",
-        "Read a section's worklist",
+        gettext_noop("Read a section's worklist"),
         "Read the open orders of one section by its exact section code, optionally only those "
         "overdue or due today, or only STAT orders. Each row has its order ID for "
         "get_order_results.",
@@ -983,7 +984,7 @@ TOOLS = (
     ),
     Tool(
         "get_order_results",
-        "Read an order's results",
+        gettext_noop("Read an order's results"),
         "Read the result lines of one order by its order ID, each with its value as entered, "
         "unit, flag and the reference interval kept with it, and the order's latest review.",
         (Group.RESULTS,),
@@ -996,7 +997,7 @@ TOOLS = (
     ),
     Tool(
         "list_report_versions",
-        "List an accession's reports",
+        gettext_noop("List an accession's reports"),
         "List the released report versions of one accession by its exact number, newest first, "
         "with whether each is current or which version replaced it.",
         (Group.RESULTS,),
@@ -1009,7 +1010,7 @@ TOOLS = (
     ),
     Tool(
         "find_by_identifier",
-        "Find a record by another system's identifier",
+        gettext_noop("Find a record by another system's identifier"),
         "Find the accession, specimen or animal that carries an identifier of another system, by "
         "the system's exact code and the identifier, however it is spaced.",
         (Group.ACCESSIONS, Group.ANIMALS),
@@ -1026,7 +1027,7 @@ TOOLS = (
     ),
     Tool(
         "find_tests",
-        "Find tests in the catalog",
+        gettext_noop("Find tests in the catalog"),
         "Find tests by part of their name or code, by exact section code or by species name. "
         "Active tests only unless include_inactive is true.",
         (Group.CATALOG,),
@@ -1044,7 +1045,7 @@ TOOLS = (
     ),
     Tool(
         "get_test",
-        "Open a test",
+        gettext_noop("Open a test"),
         "Open one test by its exact code, with its result lines and the reference intervals in "
         "use today.",
         (Group.CATALOG,),
@@ -1057,7 +1058,7 @@ TOOLS = (
     ),
     Tool(
         "find_clients",
-        "Find client organizations",
+        gettext_noop("Find client organizations"),
         "Find client organizations by part of their name or their exact account code.",
         (Group.CLIENTS,),
         "staff",
@@ -1070,7 +1071,7 @@ TOOLS = (
     ),
     Tool(
         "get_client",
-        "Open a client organization",
+        gettext_noop("Open a client organization"),
         "Open one client organization by its organization ID from find_clients, with its sites.",
         (Group.CLIENTS,),
         "staff",
@@ -1082,7 +1083,7 @@ TOOLS = (
     ),
     Tool(
         "portal_accessions",
-        "List your submissions",
+        gettext_noop("List your submissions"),
         "List the submissions the client portal shows this account, optionally by status, with "
         "the number of the current report.",
         (Group.RESULTS,),
@@ -1095,7 +1096,7 @@ TOOLS = (
     ),
     Tool(
         "portal_report_versions",
-        "List a submission's reports",
+        gettext_noop("List a submission's reports"),
         "List the released report versions the client portal shows this account for one "
         "submission by its exact accession number, "
         "newest first, with whether each is current or which version replaced it.",

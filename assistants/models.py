@@ -7,6 +7,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from core.request_logging import current_request_id
 
@@ -23,12 +24,13 @@ class Group(models.TextChoices):
 
 
 class Disclosure(models.TextChoices):
-    """The class of every field a look-up can return (assistants.schema.Field)."""
+    """The class of every field a look-up can return (assistants.schema.Field). The optional ones'
+    labels are translated on the approval page only (assistants.consent)."""
 
     FACTS = "facts", "Record facts"
-    OWNERS = "owners", "Owner and submitter details"
-    PREMISES = "premises", "Premises and location identifiers"
-    TEXT = "text", "Text people wrote"
+    OWNERS = "owners", gettext_noop("Owner and submitter details")
+    PREMISES = "premises", gettext_noop("Premises and location identifiers")
+    TEXT = "text", gettext_noop("Text people wrote")
 
 
 # Record facts are returned whenever a look-up is on; these start off.

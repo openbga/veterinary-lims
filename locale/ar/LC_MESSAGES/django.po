@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:22-0500\n"
+"POT-Creation-Date: 2026-12-23 08:39-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -527,6 +527,272 @@ msgstr "يتكوّن رقم التعريف الرسمي للحيوان من 15 �
 msgid "A microchip number is 9 to 15 digits."
 msgstr "يتكوّن رقم الشريحة الإلكترونية من 9 إلى 15 رقمًا."
 
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Kept with the ended connection."
+msgstr "يُحفظ مع الاتصال المنتهي."
+
+msgid "End access"
+msgstr "إنهاء الوصول"
+
+msgid "Choose a valid sort order and page size."
+msgstr "اختر ترتيبًا وحجم صفحة صالحين."
+
+msgid "All assistant connections"
+msgstr "كل اتصالات المساعد"
+
+msgid "Assistant connections"
+msgstr "اتصالات المساعد"
+
+msgid "Assistant or username"
+msgstr "المساعد أو اسم المستخدم"
+
+msgid "Assistant name"
+msgstr "اسم المساعد"
+
+msgid "This connection has already ended."
+msgstr "انتهى هذا الاتصال من قبل."
+
+#, python-format
+msgid "Ended the connection to %(assistant)s."
+msgstr "أُنهي الاتصال بـ%(assistant)s."
+
+msgid "End connection"
+msgstr "إنهاء الاتصال"
+
+msgid "Connect an assistant"
+msgstr "ربط مساعد"
+
+msgid "Return to the assistant"
+msgstr "العودة إلى المساعد"
+
+msgid "Find accessions"
+msgstr "البحث عن سجلات استقبال"
+
+msgid "Open an accession"
+msgstr "فتح سجل استقبال"
+
+msgid "Find animals"
+msgstr "البحث عن حيوانات"
+
+msgid "Open an animal"
+msgstr "فتح حيوان"
+
+msgid "Read a section's worklist"
+msgstr "قراءة قائمة عمل أحد الأقسام"
+
+msgid "Read an order's results"
+msgstr "قراءة نتائج طلب فحص"
+
+msgid "List an accession's reports"
+msgstr "سرد تقارير سجل استقبال"
+
+msgid "Find a record by another system's identifier"
+msgstr "البحث عن سجل بمعرّف من نظام آخر"
+
+msgid "Find tests in the catalog"
+msgstr "البحث عن فحوصات في الفهرس"
+
+msgid "Open a test"
+msgstr "فتح فحص"
+
+msgid "Find client organizations"
+msgstr "البحث عن مؤسسات عميلة"
+
+msgid "Open a client organization"
+msgstr "فتح مؤسسة عميلة"
+
+msgid "List your submissions"
+msgstr "سرد إرسالياتك"
+
+msgid "List a submission's reports"
+msgstr "سرد تقارير إرسالية"
+
+msgid "Owner and submitter details"
+msgstr "بيانات المالك والمُرسِل"
+
+msgid "Premises and location identifiers"
+msgstr "معرّفات المنشأة والموقع"
+
+msgid "Text people wrote"
+msgstr "نص كتبه أشخاص"
+
+msgid "See whom this connection acts for"
+msgstr "معرفة من يعمل هذا الاتصال نيابةً عنه"
+
+msgid "Access stops immediately"
+msgstr "يتوقف الوصول فورًا"
+
+#, python-format
+msgid "End access for <strong class=\"text-break\">%(assistant)s</strong> through <strong class=\"text-break\">%(account)s</strong>, approved <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>. The account holder must approve a new connection to restore access."
+msgstr "إنهاء وصول <strong class=\"text-break\">%(assistant)s</strong> عبر <strong class=\"text-break\">%(account)s</strong>، الذي تمت الموافقة عليه في <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>. يجب أن يوافق صاحب الحساب على اتصال جديد لاستعادة الوصول."
+
+#, python-format
+msgid "Review connections across accounts. Manage who may connect in <a href=\"%(settings_url)s\">Assistant access</a>."
+msgstr "راجع الاتصالات في كل الحسابات. أدِر من يمكنه الاتصال من <a href=\"%(settings_url)s\">وصول المساعد</a>."
+
+msgid "Assistants you connected act as you. End any connection you no longer use or recognize."
+msgstr "يعمل المساعدون الذين ربطتهم نيابةً عنك. أنهِ أي اتصال لم تعد تستخدمه أو لا تتعرّف عليه."
+
+msgid "Filter assistant connections"
+msgstr "تصفية اتصالات المساعد"
+
+msgid "No assistant connections yet"
+msgstr "لا توجد اتصالات مساعد بعد"
+
+msgid "A connection appears here once its approval is given."
+msgstr "يظهر الاتصال هنا بعد الموافقة عليه."
+
+msgid "Assistant"
+msgstr "المساعد"
+
+msgid "Account"
+msgstr "الحساب"
+
+msgctxt "assistant connection"
+msgid "Approved"
+msgstr "تاريخ الموافقة"
+
+msgid "Last used"
+msgstr "آخر استخدام"
+
+msgctxt "assistant connection"
+msgid "End"
+msgstr "الانتهاء"
+
+msgid "Actions"
+msgstr "الإجراءات"
+
+msgctxt "last used"
+msgid "Never"
+msgstr "أبدًا"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ended <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "انتهى في <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ends <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "ينتهي في <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Expired <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "انتهت صلاحيته في <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+
+msgctxt "assistant connection"
+msgid "Ended"
+msgstr "منتهٍ"
+
+#, python-format
+msgid "to %(assistant)s for %(account)s"
+msgstr "بـ%(assistant)s لحساب %(account)s"
+
+#, python-format
+msgid "to %(assistant)s, approved %(approved)s"
+msgstr "بـ%(assistant)s، تمت الموافقة عليه في %(approved)s"
+
+msgid "End this connection?"
+msgstr "هل تريد إنهاء هذا الاتصال؟"
+
+msgid "The assistant loses this access immediately. To connect again, start a new request from your assistant."
+msgstr "يفقد المساعد هذا الوصول فورًا. للاتصال مجددًا، ابدأ طلبًا جديدًا من مساعدك."
+
+#, python-format
+msgid "End connection %(assistant)s"
+msgstr "إنهاء الاتصال بـ%(assistant)s"
+
+msgid "Approve only a request you started in an assistant you trust."
+msgstr "لا توافق إلا على طلب بدأته بنفسك في مساعد تثق به."
+
+msgid "Connection unavailable"
+msgstr "الاتصال غير متاح"
+
+msgid "This request is invalid or has expired. Start again from your assistant. If the problem continues, contact your administrator."
+msgstr "هذا الطلب غير صالح أو انتهت صلاحيته. ابدأ من جديد من مساعدك. إذا استمرت المشكلة، فاتصل بالمسؤول لديك."
+
+msgid "Return to this computer"
+msgstr "العودة إلى هذا الحاسوب"
+
+msgid "A program on this computer will receive your decision. Continue only if you just started the connection in that program."
+msgstr "سيتلقى برنامج على هذا الحاسوب قرارك. لا تتابع إلا إذا كنت قد بدأت الاتصال للتو في ذلك البرنامج."
+
+msgid "Connection request"
+msgstr "طلب اتصال"
+
+msgid "Return to"
+msgstr "العودة إلى"
+
+msgid "Your account"
+msgstr "حسابك"
+
+msgid "Connection limits"
+msgstr "حدود الاتصال"
+
+msgid "Assistant ID"
+msgstr "معرّف المساعد"
+
+#, python-format
+msgid "%(counter)s day"
+msgid_plural "%(counter)s days"
+msgstr[0] "%(counter)s يوم"
+msgstr[1] "%(counter)s يوم"
+msgstr[2] "%(counter)s يومين"
+msgstr[3] "%(counter)s أيام"
+msgstr[4] "%(counter)s يومًا"
+msgstr[5] "%(counter)s يوم"
+
+#, python-format
+msgid "Up to %(lifetime)s, ending after %(idle)s without use"
+msgstr "حتى %(lifetime)s، وينتهي بعد %(idle)s دون استخدام"
+
+msgid "What the assistant can read"
+msgstr "ما يمكن للمساعد قراءته"
+
+msgid "; "
+msgstr "؛ "
+
+msgid "The assistant acts as you and as nobody else."
+msgstr "يعمل المساعد نيابةً عنك وحدك، لا عن أي شخص آخر."
+
+msgid "It can read your name, your organization, the laboratory's name and the look-ups this connection may use."
+msgstr "يمكنه قراءة اسمك ومؤسستك واسم المختبر وعمليات البحث التي يجوز لهذا الاتصال استخدامها."
+
+msgid "It can read your name, your roles, the laboratory's name and the look-ups this connection may use."
+msgstr "يمكنه قراءة اسمك وأدوارك واسم المختبر وعمليات البحث التي يجوز لهذا الاتصال استخدامها."
+
+msgid "It can also read what these look-ups return of the records you can open yourself."
+msgstr "يمكنه أيضًا قراءة ما تعيده عمليات البحث هذه من السجلات التي يمكنك فتحها بنفسك."
+
+msgid "It cannot make changes."
+msgstr "لا يمكنه إجراء أي تغييرات."
+
+#, python-format
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and also: %(classes)s."
+msgstr "تعيد عمليات البحث بيانات السجلات، مثل الأرقام والحالات والأنواع والفحوصات والنتائج والتواريخ، وكذلك: %(classes)s."
+
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and nothing else."
+msgstr "تعيد عمليات البحث بيانات السجلات، مثل الأرقام والحالات والأنواع والفحوصات والنتائج والتواريخ، ولا شيء غير ذلك."
+
+msgid "You can end this connection at any time from <strong>Assistant connections</strong> in your account menu."
+msgstr "يمكنك إنهاء هذا الاتصال في أي وقت من <strong>اتصالات المساعد</strong> في قائمة حسابك."
+
+msgid "Approve connection"
+msgstr "الموافقة على الاتصال"
+
+msgid "Decline"
+msgstr "رفض"
+
+#, python-format
+msgid "If you are still here, continue to <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> to send your decision."
+msgstr "إذا كنت لا تزال هنا، فتابع إلى <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> لإرسال قرارك."
+
+msgid "Continue"
+msgstr "متابعة"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "فاتورة"
@@ -1023,6 +1289,10 @@ msgctxt "list noun"
 msgid "animals"
 msgstr "حيوانات"
 
+msgctxt "list noun"
+msgid "connections"
+msgstr "اتصالات"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "صفحات %(noun)s"
@@ -1248,9 +1518,6 @@ msgstr "بالإصدار <span class=\"vr-id vr-nowrap\">%(code)s</span>"
 #, python-format
 msgid "of %(code)s"
 msgstr "لـ %(code)s"
-
-msgid "Actions"
-msgstr "الإجراءات"
 
 msgid "Submission"
 msgstr "الإرسالية"
@@ -1850,9 +2117,6 @@ msgstr "المصادقة الثنائية"
 msgid "Generate"
 msgstr "إنشاء"
 
-msgid "Continue"
-msgstr "متابعة"
-
 msgid "Install an authenticator app on your phone, if you have none."
 msgstr "ثبّت تطبيق مصادقة على هاتفك إن لم يكن لديك واحد."
 
@@ -2362,9 +2626,6 @@ msgstr "فاتح"
 msgid "Dark"
 msgstr "داكن"
 
-msgid "Account"
-msgstr "الحساب"
-
 msgid "No lab role assigned"
 msgstr "لم يُعيَّن دور في المختبر"
 
@@ -2373,9 +2634,6 @@ msgstr "حساب تجريبي مشترك: لا يمكن تغيير كلمة ال
 
 msgid "Email addresses"
 msgstr "عناوين البريد الإلكتروني"
-
-msgid "Assistant connections"
-msgstr "اتصالات المساعد"
 
 #, python-format
 msgid "What's new: %(count)s new change"

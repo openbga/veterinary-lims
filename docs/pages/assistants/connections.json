@@ -36,7 +36,8 @@
     {
       "title": "Who can use this page",
       "paragraphs": [
-        "Every signed-in account, staff or client portal, opens it from Assistant connections in the account menu, whether or not assistant access is on. It lists only your own account's connections. Administrators see every account's connections on All assistant connections."
+        "Every signed-in account, staff or client portal, opens it from Assistant connections in the account menu, whether or not assistant access is on. It lists only your own account's connections. Administrators see every account's connections on All assistant connections.",
+        "The page is in the language you chose under Language, English if none. An assistant's name stays as it was when you approved it."
       ]
     },
     {
@@ -97,6 +98,7 @@
     "core/lists.py",
     "templates/includes/user_menu.html",
     "templates/includes/grid_toolbar.html",
-    "assistants/tests/test_connection_views.py"
+    "assistants/tests/test_connection_views.py",
+    "assistants/tests/test_languages.py"
   ]
 }

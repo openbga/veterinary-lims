@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 20:22-0500\n"
+"POT-Creation-Date: 2026-12-23 08:39-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -511,6 +511,268 @@ msgstr "سرکاری جانور شناختی نمبر 15 ہندسوں کا ہو�
 msgid "A microchip number is 9 to 15 digits."
 msgstr "مائیکروچپ نمبر 9 سے 15 ہندسوں کا ہوتا ہے۔"
 
+msgid "Reason"
+msgstr "وجہ"
+
+msgid "Kept with the ended connection."
+msgstr "ختم شدہ کنکشن کے ساتھ محفوظ رکھی جاتی ہے۔"
+
+msgid "End access"
+msgstr "رسائی ختم کریں"
+
+msgid "Choose a valid sort order and page size."
+msgstr "درست ترتیب اور صفحے کا سائز منتخب کریں۔"
+
+msgid "All assistant connections"
+msgstr "تمام اسسٹنٹ کنکشنز"
+
+msgid "Assistant connections"
+msgstr "اسسٹنٹ کنکشنز"
+
+msgid "Assistant or username"
+msgstr "اسسٹنٹ یا صارف نام"
+
+msgid "Assistant name"
+msgstr "اسسٹنٹ کا نام"
+
+msgid "This connection has already ended."
+msgstr "یہ کنکشن پہلے ہی ختم ہو چکا ہے۔"
+
+#, python-format
+msgid "Ended the connection to %(assistant)s."
+msgstr "%(assistant)s سے کنکشن ختم کر دیا گیا۔"
+
+msgid "End connection"
+msgstr "کنکشن ختم کریں"
+
+msgid "Connect an assistant"
+msgstr "اسسٹنٹ منسلک کریں"
+
+msgid "Return to the assistant"
+msgstr "اسسٹنٹ پر واپس جائیں"
+
+msgid "Find accessions"
+msgstr "اکسیشنز تلاش کریں"
+
+msgid "Open an accession"
+msgstr "اکسیشن کھولیں"
+
+msgid "Find animals"
+msgstr "جانور تلاش کریں"
+
+msgid "Open an animal"
+msgstr "جانور کھولیں"
+
+msgid "Read a section's worklist"
+msgstr "کسی شعبے کی ورک لسٹ پڑھیں"
+
+msgid "Read an order's results"
+msgstr "کسی ٹیسٹ آرڈر کے نتائج پڑھیں"
+
+msgid "List an accession's reports"
+msgstr "کسی اکسیشن کی رپورٹوں کی فہرست دیکھیں"
+
+msgid "Find a record by another system's identifier"
+msgstr "کسی دوسرے سسٹم کے شناخت کنندہ سے ریکارڈ تلاش کریں"
+
+msgid "Find tests in the catalog"
+msgstr "کیٹلاگ میں ٹیسٹ تلاش کریں"
+
+msgid "Open a test"
+msgstr "ٹیسٹ کھولیں"
+
+msgid "Find client organizations"
+msgstr "کلائنٹ تنظیمیں تلاش کریں"
+
+msgid "Open a client organization"
+msgstr "کلائنٹ تنظیم کھولیں"
+
+msgid "List your submissions"
+msgstr "اپنے جمع کرائے گئے نمونوں کی فہرست دیکھیں"
+
+msgid "List a submission's reports"
+msgstr "جمع کرائے گئے نمونوں کی رپورٹوں کی فہرست دیکھیں"
+
+msgid "Owner and submitter details"
+msgstr "مالک اور جمع کرانے والے کی تفصیلات"
+
+msgid "Premises and location identifiers"
+msgstr "احاطے اور مقام کے شناخت کنندہ"
+
+msgid "Text people wrote"
+msgstr "لوگوں کا لکھا ہوا متن"
+
+msgid "See whom this connection acts for"
+msgstr "دیکھیں کہ یہ کنکشن کس کی طرف سے کام کرتا ہے"
+
+msgid "Access stops immediately"
+msgstr "رسائی فوراً بند ہو جاتی ہے"
+
+#, python-format
+msgid "End access for <strong class=\"text-break\">%(assistant)s</strong> through <strong class=\"text-break\">%(account)s</strong>, approved <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>. The account holder must approve a new connection to restore access."
+msgstr "<strong class=\"text-break\">%(account)s</strong> کے ذریعے <strong class=\"text-break\">%(assistant)s</strong> کی رسائی ختم کریں، جس کی منظوری <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> کو دی گئی تھی۔ رسائی بحال کرنے کے لیے اکاؤنٹ ہولڈر کو نیا کنکشن منظور کرنا ہوگا۔"
+
+#, python-format
+msgid "Review connections across accounts. Manage who may connect in <a href=\"%(settings_url)s\">Assistant access</a>."
+msgstr "تمام اکاؤنٹس کے کنکشنز کا جائزہ لیں۔ کون منسلک ہو سکتا ہے، اس کا انتظام <a href=\"%(settings_url)s\">اسسٹنٹ تک رسائی</a> میں کریں۔"
+
+msgid "Assistants you connected act as you. End any connection you no longer use or recognize."
+msgstr "آپ کے منسلک کردہ اسسٹنٹ آپ کی طرف سے کام کرتے ہیں۔ جو کنکشن آپ اب استعمال نہیں کرتے یا نہیں پہچانتے، اسے ختم کر دیں۔"
+
+msgid "Filter assistant connections"
+msgstr "اسسٹنٹ کنکشنز فلٹر کریں"
+
+msgid "No assistant connections yet"
+msgstr "ابھی کوئی اسسٹنٹ کنکشن نہیں"
+
+msgid "A connection appears here once its approval is given."
+msgstr "منظوری ملنے کے بعد کنکشن یہاں ظاہر ہوتا ہے۔"
+
+msgid "Assistant"
+msgstr "اسسٹنٹ"
+
+msgid "Account"
+msgstr "اکاؤنٹ"
+
+msgctxt "assistant connection"
+msgid "Approved"
+msgstr "منظور شدہ"
+
+msgid "Last used"
+msgstr "آخری استعمال"
+
+msgctxt "assistant connection"
+msgid "End"
+msgstr "اختتام"
+
+msgid "Actions"
+msgstr "کارروائیاں"
+
+msgctxt "last used"
+msgid "Never"
+msgstr "کبھی نہیں"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ended <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "<time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> کو ختم ہوا"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Ends <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "<time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> کو ختم ہوگا"
+
+#, python-format
+msgctxt "assistant connection"
+msgid "Expired <time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "<time class=\"vr-nowrap\" dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> کو میعاد ختم ہوئی"
+
+msgctxt "assistant connection"
+msgid "Ended"
+msgstr "ختم شدہ"
+
+#, python-format
+msgid "to %(assistant)s for %(account)s"
+msgstr "(اسسٹنٹ %(assistant)s، اکاؤنٹ %(account)s)"
+
+#, python-format
+msgid "to %(assistant)s, approved %(approved)s"
+msgstr "(اسسٹنٹ %(assistant)s، منظوری %(approved)s)"
+
+msgid "End this connection?"
+msgstr "یہ کنکشن ختم کریں؟"
+
+msgid "The assistant loses this access immediately. To connect again, start a new request from your assistant."
+msgstr "اسسٹنٹ کی یہ رسائی فوراً ختم ہو جاتی ہے۔ دوبارہ منسلک ہونے کے لیے اپنے اسسٹنٹ سے نئی درخواست شروع کریں۔"
+
+#, python-format
+msgid "End connection %(assistant)s"
+msgstr "کنکشن ختم کریں: %(assistant)s"
+
+msgid "Approve only a request you started in an assistant you trust."
+msgstr "صرف وہی درخواست منظور کریں جو آپ نے کسی قابل اعتماد اسسٹنٹ میں شروع کی ہو۔"
+
+msgid "Connection unavailable"
+msgstr "کنکشن دستیاب نہیں"
+
+msgid "This request is invalid or has expired. Start again from your assistant. If the problem continues, contact your administrator."
+msgstr "یہ درخواست درست نہیں یا اس کی میعاد ختم ہو چکی ہے۔ اپنے اسسٹنٹ سے دوبارہ شروع کریں۔ مسئلہ برقرار رہے تو اپنے منتظم سے رابطہ کریں۔"
+
+msgid "Return to this computer"
+msgstr "اس کمپیوٹر پر واپسی"
+
+msgid "A program on this computer will receive your decision. Continue only if you just started the connection in that program."
+msgstr "اس کمپیوٹر پر موجود ایک پروگرام آپ کا فیصلہ وصول کرے گا۔ صرف اسی صورت میں جاری رکھیں جب آپ نے ابھی ابھی اسی پروگرام میں کنکشن شروع کیا ہو۔"
+
+msgid "Connection request"
+msgstr "کنکشن کی درخواست"
+
+msgid "Return to"
+msgstr "واپسی کا پتہ"
+
+msgid "Your account"
+msgstr "آپ کا اکاؤنٹ"
+
+msgid "Connection limits"
+msgstr "کنکشن کی حدود"
+
+msgid "Assistant ID"
+msgstr "اسسٹنٹ ID"
+
+#, python-format
+msgid "%(counter)s day"
+msgid_plural "%(counter)s days"
+msgstr[0] "%(counter)s دن"
+msgstr[1] "%(counter)s دن"
+
+#, python-format
+msgid "Up to %(lifetime)s, ending after %(idle)s without use"
+msgstr "زیادہ سے زیادہ %(lifetime)s، %(idle)s تک استعمال نہ ہونے پر ختم"
+
+msgid "What the assistant can read"
+msgstr "اسسٹنٹ کیا پڑھ سکتا ہے"
+
+msgid "; "
+msgstr "؛ "
+
+msgid "The assistant acts as you and as nobody else."
+msgstr "اسسٹنٹ صرف آپ کی طرف سے کام کرتا ہے، کسی اور کی طرف سے نہیں۔"
+
+msgid "It can read your name, your organization, the laboratory's name and the look-ups this connection may use."
+msgstr "یہ آپ کا نام، آپ کی تنظیم، لیبارٹری کا نام اور وہ تلاشیں پڑھ سکتا ہے جو یہ کنکشن استعمال کر سکتا ہے۔"
+
+msgid "It can read your name, your roles, the laboratory's name and the look-ups this connection may use."
+msgstr "یہ آپ کا نام، آپ کے کردار، لیبارٹری کا نام اور وہ تلاشیں پڑھ سکتا ہے جو یہ کنکشن استعمال کر سکتا ہے۔"
+
+msgid "It can also read what these look-ups return of the records you can open yourself."
+msgstr "یہ وہ معلومات بھی پڑھ سکتا ہے جو یہ تلاشیں ان ریکارڈز سے واپس دیتی ہیں جنہیں آپ خود کھول سکتے ہیں۔"
+
+msgid "It cannot make changes."
+msgstr "یہ کوئی تبدیلی نہیں کر سکتا۔"
+
+#, python-format
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and also: %(classes)s."
+msgstr "تلاشیں ریکارڈ کے حقائق واپس دیتی ہیں، جیسے نمبر، حالتیں، انواع، ٹیسٹ، نتائج اور تاریخیں، اور ساتھ ہی: %(classes)s۔"
+
+msgid "Look-ups return record facts such as numbers, statuses, species, tests, results and dates, and nothing else."
+msgstr "تلاشیں ریکارڈ کے حقائق واپس دیتی ہیں، جیسے نمبر، حالتیں، انواع، ٹیسٹ، نتائج اور تاریخیں، اور کچھ نہیں۔"
+
+msgid "You can end this connection at any time from <strong>Assistant connections</strong> in your account menu."
+msgstr "آپ اپنے اکاؤنٹ مینیو میں <strong>اسسٹنٹ کنکشنز</strong> سے یہ کنکشن کسی بھی وقت ختم کر سکتے ہیں۔"
+
+msgid "Approve connection"
+msgstr "کنکشن منظور کریں"
+
+msgid "Decline"
+msgstr "مسترد کریں"
+
+#, python-format
+msgid "If you are still here, continue to <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> to send your decision."
+msgstr "اگر آپ اب بھی اسی صفحے پر ہیں تو اپنا فیصلہ بھیجنے کے لیے <strong class=\"text-break\" dir=\"ltr\">%(host)s</strong> پر جاری رکھیں۔"
+
+msgid "Continue"
+msgstr "جاری رکھیں"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "انوائس"
@@ -1003,6 +1265,10 @@ msgctxt "list noun"
 msgid "animals"
 msgstr "جانور"
 
+msgctxt "list noun"
+msgid "connections"
+msgstr "کنکشنز"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s کے صفحات"
@@ -1216,9 +1482,6 @@ msgstr "<span class=\"vr-id vr-nowrap\">%(code)s</span> سے"
 #, python-format
 msgid "of %(code)s"
 msgstr "%(code)s کا"
-
-msgid "Actions"
-msgstr "کارروائیاں"
 
 msgid "Submission"
 msgstr "جمع کرائی گئی تفصیل"
@@ -1814,9 +2077,6 @@ msgstr "دو عنصری تصدیق"
 msgid "Generate"
 msgstr "بنائیں"
 
-msgid "Continue"
-msgstr "جاری رکھیں"
-
 msgid "Install an authenticator app on your phone, if you have none."
 msgstr "اگر آپ کے فون پر تصدیقی ایپ نہیں ہے تو ایک انسٹال کریں۔"
 
@@ -2306,9 +2566,6 @@ msgstr "لائٹ"
 msgid "Dark"
 msgstr "ڈارک"
 
-msgid "Account"
-msgstr "اکاؤنٹ"
-
 msgid "No lab role assigned"
 msgstr "لیب کا کوئی کردار تفویض نہیں کیا گیا"
 
@@ -2317,9 +2574,6 @@ msgstr "مشترکہ ڈیمو اکاؤنٹ: اس کا پاس ورڈ اور دو 
 
 msgid "Email addresses"
 msgstr "ای میل ایڈریسز"
-
-msgid "Assistant connections"
-msgstr "اسسٹنٹ کنکشنز"
 
 #, python-format
 msgid "What's new: %(count)s new change"

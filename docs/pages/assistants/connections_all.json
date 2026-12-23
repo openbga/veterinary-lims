@@ -35,7 +35,8 @@
     {
       "title": "Who can use this page",
       "paragraphs": [
-        "Only staff with the Administrator role; other accounts are refused. Reached from All assistant connections on Assistant access."
+        "Only staff with the Administrator role; other accounts are refused. Reached from All assistant connections on Assistant access.",
+        "The page is in the language you chose under Language, English if none; the names of assistants and accounts stay as recorded. Assistant access and Assistant activity are in English."
       ]
     },
     {
@@ -85,6 +86,7 @@
     "core/forms.py",
     "core/lists.py",
     "templates/includes/grid_toolbar.html",
-    "assistants/tests/test_connection_views.py"
+    "assistants/tests/test_connection_views.py",
+    "assistants/tests/test_languages.py"
   ]
 }

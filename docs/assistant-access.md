@@ -169,6 +169,10 @@ the assistant, the day approved, the last use and when it ends, and ends any of 
 Administrators see every connection under **All assistant connections** and end one after
 confirming it is them, with a reason.
 
+The approval page, these two lists and the page that ends a connection are in the language each
+person chose under **Language**. The assistant's name and ID, the return address and usernames stay
+as registered. The settings, the activity list and everything an assistant is told are in English.
+
 **Assistant activity** lists, for administrators, every approval, refusal, token exchange,
 renewal, ended connection and call: the time, the account, the assistant and connection, the
 event, what was asked for by name, the record a look-up opened (its kind and ID) or the number of
