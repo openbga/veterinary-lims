@@ -188,7 +188,7 @@
       "items": [
         {
           "label": "Results panel",
-          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings. A Growth finding lists the reference numbers and amounts with the supplied identifications or Identification pending."
+          "description": "Each line shows its saved value. A number shows its flag and reference interval or why it was not compared. A calculated line shows the formula and rounding from the ordered revision, with the values and revisions of both inputs. While it waits, it names the missing inputs. A titre shows the reported dilution and its interpretation for the copied species, or why there is none. The page marks demonstration values and settings. A Growth finding lists the reference numbers and amounts with the supplied identifications or Identification pending. A narrative shows its report choice, then each filled section under its label in report order, with the diagnoses numbered."
         },
         {
           "label": "Results and history",
@@ -256,6 +256,7 @@
     "reports/amendments.py",
     "results/intervals.py",
     "results/templates/results/_value.html",
+    "results/templates/results/_narrative.html",
     "results/findings.py",
     "results/tests/test_findings.py",
     "accessions/official.py",

@@ -53,6 +53,8 @@ def test_snippet_to_signed_narrative(page: Page, demo, view: View):
 
     page.goto(order_url)
     expect(main).to_contain_text("demonstration value")
+    narrative = main.locator("td").filter(has=page.locator("dl.vr-narrative-sections"))
+    expect(narrative.locator(".vr-status")).to_have_text(["Full report", "Demonstration value"])
     page.get_by_role("link", name="Enter results", exact=True).click()
     expect(dialog).to_be_visible()
     field(dialog, "Narrative comment").fill("")
@@ -88,6 +90,15 @@ def test_snippet_to_signed_narrative(page: Page, demo, view: View):
     page.goto(reverse("results:review", args=[order.pk]))
     expect(main).to_contain_text("Revised example note.")
     expect(main).to_contain_text("Diagnosis only")
+    sections = main.locator("dl.vr-narrative-sections")
+    expect(sections.locator("dt")).to_contain_text(
+        ["Gross description", "Microscopic description", "Diagnoses", "Narrative comment"]
+    )
+    expect(sections.get_by_role("term").filter(has_text="Narrative comment")).to_contain_text(
+        "Not on the report"
+    )
+    expect(sections.get_by_role("list").get_by_role("listitem")).to_have_text(["Maple", "River"])
+    layout(page, view, "Narrative sections")
     page.locator(".vr-topbar [data-vr-documentation-toggle]").click()
     tasks = page.locator("#vr-help-tasks")
     expect(tasks).to_be_visible()
@@ -111,5 +122,6 @@ def test_snippet_to_signed_narrative(page: Page, demo, view: View):
     expect(main).to_contain_text("Maple")
     expect(main).to_contain_text("River")
     expect(main).not_to_contain_text("Revised example note.")
+    expect(main.locator(".vr-narrative-sections")).to_have_count(0)
     layout(page, view, "Printable narrative")
     assert page.console_errors == []
