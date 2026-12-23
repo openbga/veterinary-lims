@@ -4,19 +4,21 @@
     "catalog:interval-detail"
   ],
   "title": "Reference interval",
-  "purpose": "See one reference interval: who it is for, its limits and unit, its source, the days it is in use and its recorded changes.",
-  "summary": "One reference interval: the animals it is for, its limits and unit, where they come from, the days it is in use and what has changed. Supervisors and Administrators can correct the source or end it.",
+  "purpose": "See one reference interval: the animals it is for, its limits and unit, the days it is in use, its source, the other intervals of its component and species, and its recorded changes.",
+  "summary": "One reference interval, titled by the animals it is for, beside the other intervals of its component and species. Supervisors and Administrators can correct the source or end it.",
   "tasks": [
     {
       "title": "Read what an interval applies to",
       "steps": [
-        "Read the [[Interval]] panel: component, species, sex, age and breed say who it is for, and [[Limits as printed]] shows the limits with the unit."
+        "Read the title: the component, then the species and only the sex, age or breed the interval sets, such as Hematocrit · Dog · Under 6 months.",
+        "In the [[Interval]] panel, [[Applies to]] lists the animals, [[Limits and unit]] the limits, [[Dates]] the first day and the end, and [[Where the limits come from]] the source."
       ]
     },
     {
-      "title": "See whether it is in use",
+      "title": "Compare it with the species' other intervals",
       "steps": [
-        "Look at the status under the title: In use, Not yet in use or Ended. Read [[In use from]] and [[Ends on]] for the dates."
+        "Read the panel named for the component and species, such as Hematocrit intervals for Dog. The row marked [[This interval]] is this one.",
+        "Select another row's animals to open that interval, or [[Ended intervals]] to see the ones no longer in use."
       ]
     },
     {
@@ -45,13 +47,17 @@
     "Every staff role can read this page. Only Laboratory supervisors and Administrators see [[Edit interval]]; the server refuses other roles.",
     "What the interval applies to, its limits, unit and first day never change. Only the source and the end can, each with a reason.",
     "An interval marked [[Demonstration values]] is invented for the demonstration and must not be used to interpret results. The product ships no reference intervals.",
-    "An end is the first day the interval no longer applies. It is today or later and is never removed, so what applied on a past day stays as it was.",
-    "An interval is never deleted. A result that names it always finds it, with its limits as they were."
+    "The other intervals of the component and species show only those in use or not yet in use. Ended ones are on the list, through [[Ended intervals]].",
+    "An interval is never deleted. A result that names it always finds it, with its limits as they were. An end is today or later and is never removed."
   ],
   "sections": [
     {
       "title": "Header",
       "items": [
+        {
+          "label": "Title",
+          "description": "The component, then who the interval is for: the species, then only the sex, age range and breed it sets, as the Which interval applies page names it, for example Hematocrit · Dog · Under 6 months or Hematocrit · Dog · German Shepherd Dog. The breadcrumb, the browser tab and the edit form's breadcrumb use the same name."
+        },
         {
           "label": "Status",
           "description": "In use when the first day has come and no end has been reached; Not yet in use when the first day is still ahead; Ended when the end is today or earlier; Never in use when it was ended on its own first day. Worked out from today's date, not recorded."
@@ -102,6 +108,10 @@
           "description": "Every breed, or one breed of the species. An animal whose breed is unknown or not listed matches only an interval that sets no breed."
         },
         {
+          "label": "Limits as printed",
+          "description": "The limits as they read with the unit: 5.50 to 16.50 mg/dL, Up to 110 mg/dL or From 10 U/L."
+        },
+        {
           "label": "Low limit",
           "description": "The lower limit exactly as typed (0.50 stays 0.50), or None (open) when only a high limit was given."
         },
@@ -114,12 +124,12 @@
           "description": "The component's unit when the interval was added, or No unit. It never changes, and a component's unit cannot be changed while one of its intervals has not ended."
         },
         {
-          "label": "Limits as printed",
-          "description": "The limits as they read with the unit: 5.50 to 16.50 mg/dL, Up to 110 mg/dL or From 10 U/L."
+          "label": "Critical low limit",
+          "description": "The lower critical limit exactly as saved, or None. A number must be strictly below this limit for a Critical low mark."
         },
         {
-          "label": "Source",
-          "description": "Where the limits come from, as the laboratory wrote it. This is the one descriptive detail that can be corrected."
+          "label": "Critical high limit",
+          "description": "The upper critical limit exactly as saved, or None. A number must be strictly above this limit for a Critical high mark."
         },
         {
           "label": "In use from",
@@ -130,17 +140,16 @@
           "description": "The first day the interval no longer applies, so the interval is not used on that day, or No end given."
         },
         {
+          "label": "Source",
+          "description": "Where the limits come from, as the laboratory wrote it. This is the one descriptive detail that can be corrected."
+        },
+        {
           "label": "Added",
           "description": "When the interval was added, as year-month-day and time, and the person who added it."
-        },
-        {
-          "label": "Critical low limit",
-          "description": "The lower critical limit exactly as saved, or None. A number must be strictly below this limit for a Critical low mark."
-        },
-        {
-          "label": "Critical high limit",
-          "description": "The upper critical limit exactly as saved, or None. A number must be strictly above this limit for a Critical high mark."
         }
+      ],
+      "paragraphs": [
+        "The facts are in four groups: Applies to (component, test, species, sex, age and breed), Limits and unit (the limits as printed, each limit, the unit and the critical limits), Dates (the first day and the end) and Where the limits come from (the source and who added the interval)."
       ]
     },
     {
@@ -148,6 +157,47 @@
       "paragraphs": [
         "For one animal on one day, among the intervals of its component and species that are in use that day and match its sex, age and breed, the most specific applies: one with a breed first, then one with an age range, then by sex, where Castrated male or Spayed female is above Male or Female, which is above every sex. Two intervals that would match the same animal on the same day with equal specificity cannot both be saved.",
         "An interval is in use on its first day and not on its end day. Ending one today stops it from today and leaves earlier days as they were."
+      ]
+    },
+    {
+      "title": "Intervals for the species panel",
+      "paragraphs": [
+        "Titled with the component and the species, for example Hematocrit intervals for Dog, with the number of rows. It lists every interval of this component and species that is in use today or not yet in use, this one among them unless it has ended. Intervals of other species or other components are not shown.",
+        "Rows come grouped by the animals they are for, the widest first: every animal of the species, then by sex, then those with an age range, then a breed's; alike ones by their first day. A sentence above the table restates the rule: of the intervals in use on a day that match an animal, the most specific applies."
+      ],
+      "items": [
+        {
+          "label": "For",
+          "description": "Who the interval is for, named like the page title without the component. Each opens that interval's page, keeping the list's filters so its Reference intervals breadcrumb returns to the same list. This interval's row is not a link and says This interval under its name."
+        },
+        {
+          "label": "This interval",
+          "description": "Marks the row of the interval whose page you are on, in words. It is missing when this interval has ended or was never in use; a sentence above the table then says which, and that it is not listed."
+        },
+        {
+          "label": "Status",
+          "description": "In use, or Not yet in use when its first day is still ahead, worked out from today's date."
+        },
+        {
+          "label": "Limits",
+          "description": "The limits as printed, with the unit, and Demonstration values beside an interval invented for the demonstration."
+        },
+        {
+          "label": "In use from",
+          "description": "The first day the interval applies, as year-month-day."
+        },
+        {
+          "label": "Ends on",
+          "description": "The first day it no longer applies, or No end given."
+        },
+        {
+          "label": "Ended intervals",
+          "description": "Ended intervals, and those ended before they were ever in use, are never listed here. When there are any, this link opens the Reference intervals list filtered to this component, its test and species, at the Ended status, with their number beside it. Only this component's intervals are listed, not others with a similar name. Otherwise the sentence says none has ended."
+        },
+        {
+          "label": "None in use or planned",
+          "description": "Shown in place of the table when no interval of this component and species is in use or set to start later."
+        }
       ]
     },
     {
@@ -162,7 +212,7 @@
     {
       "title": "Access and consistency",
       "paragraphs": [
-        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The page and its history are read together, so they agree. An interval cannot be deleted, and the database refuses a change to what it applies to, its limits, unit or first day, the removal of an end, and a deletion."
+        "Every active staff account with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The page, the intervals beside it and its history are read together, so they agree. An interval cannot be deleted, and the database refuses a change to what it applies to, its limits, unit or first day, the removal of an end, and a deletion."
       ]
     }
   ],
@@ -175,6 +225,8 @@
     "catalog/migrations/0006_reference_interval_rules.py",
     "catalog/templates/catalog/interval_detail.html",
     "catalog/tests/test_interval_views.py",
-    "results/intervals.py"
+    "results/intervals.py",
+    "catalog/interval_forms.py",
+    "catalog/tests/test_review_interval_views.py"
   ]
 }
