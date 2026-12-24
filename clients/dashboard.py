@@ -1,6 +1,9 @@
 """Client organization figures on the staff dashboard (core.dashboards). Each counts the Client
 organizations list (clients.views.CLIENT_LIST) for the filters its link carries."""
 
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
+
 from core.dashboards import Figure, register
 
 from .views import CLIENT_LIST
@@ -8,9 +11,11 @@ from .views import CLIENT_LIST
 register(
     Figure(
         key="clients.no_contact",
-        label="Active organizations without an active contact",
-        definition="Active client organizations with no active contact: add the people the "
-        "laboratory deals with there.",
+        label=_("Active organizations without an active contact"),
+        definition=_(
+            "Active client organizations with no active contact: add the people the "
+            "laboratory deals with there."
+        ),
         group="now",
         roles=("client_services",),
         url="clients:client-list",
@@ -19,7 +24,7 @@ register(
         icon="building",
         unit="organization",
         tone="warning",
-        status="Incomplete",
+        status=pgettext_lazy("dashboard status", "Incomplete"),
         order=300,
     )
 )

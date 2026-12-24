@@ -1,8 +1,8 @@
-{% comment %}Only the current laboratory month's shares. Each opens the corresponding series.{% endcomment %}
+{% load i18n %}{% comment %}Only the current laboratory month's shares. Each opens the corresponding series.{% endcomment %}
 <div class="vr-outcomes">
-  <h3 class="vr-outcomes-title"><a href="{{ data.url }}">Laboratory indicators</a> · {{ data.today|date:"F Y" }} to date</h3>
+  <h3 class="vr-outcomes-title"><a href="{{ data.url }}">{% translate "Laboratory indicators" %}</a> · {% blocktranslate trimmed with month=data.today|date:"F Y" %}{{ month }} to date{% endblocktranslate %}</h3>
   <div class="vr-outcomes-reasons">
-    <div><a href="{{ data.url }}#rejected">Rejected&nbsp; <strong>{% if data.current.rejected_share is not None %}{{ data.current.rejected_share }}%{% else %}no share{% endif %}</strong></a></div>
-    <div><a href="{{ data.url }}#deviation">Accepted with a deviation&nbsp; <strong>{% if data.current.deviation_share is not None %}{{ data.current.deviation_share }}%{% else %}no share{% endif %}</strong></a></div>
+    <div><a href="{{ data.url }}#rejected">{% translate "Rejected" context "receipt decision" %}&nbsp; <strong>{% if data.current.rejected_share is not None %}{{ data.current.rejected_share }}%{% else %}{% translate "no share" context "receipt decision" %}{% endif %}</strong></a></div>
+    <div><a href="{{ data.url }}#deviation">{% translate "Accepted with a deviation" context "receipt decision" %}&nbsp; <strong>{% if data.current.deviation_share is not None %}{{ data.current.deviation_share }}%{% else %}{% translate "no share" context "receipt decision" %}{% endif %}</strong></a></div>
   </div>
 </div>

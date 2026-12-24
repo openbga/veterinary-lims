@@ -4,12 +4,128 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 05:17-0500\n"
+"POT-Creation-Date: 2026-12-24 08:19-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Specimens not decided yet"
+msgstr "Spesimen yang belum diputuskan"
+
+msgid "Specimens whose receipt decision is not decided yet, on accessions that are not cancelled."
+msgstr "Spesimen yang keputusan penerimaannya belum dibuat, pada aksesi yang tidak dibatalkan."
+
+msgid "Received before today"
+msgstr "Diterima sebelum hari ini"
+
+msgid "Accessions with no specimen"
+msgstr "Aksesi tanpa spesimen"
+
+msgid "Accessions with status Received and no specimen recorded."
+msgstr "Aksesi berstatus Diterima tanpa spesimen yang tercatat."
+
+msgctxt "dashboard status"
+msgid "Needs specimens"
+msgstr "Perlu spesimen"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled, where the client is not recorded as consulted."
+msgstr "Spesimen yang diterima dengan penyimpangan, pada aksesi yang tidak dibatalkan, tanpa catatan bahwa klien telah dimintai pendapat."
+
+msgid "Deviations without client consultation"
+msgstr "Penyimpangan tanpa konsultasi klien"
+
+msgctxt "dashboard status"
+msgid "Client not consulted"
+msgstr "Klien belum dimintai pendapat"
+
+msgid "Accessions received today"
+msgstr "Aksesi yang diterima hari ini"
+
+msgid "Accessions received on the laboratory's today that are not cancelled."
+msgstr "Aksesi yang diterima pada hari ini menurut laboratorium dan tidak dibatalkan."
+
+msgid "STAT"
+msgstr "STAT"
+
+msgctxt "dashboard status"
+msgid "Received"
+msgstr "Diterima"
+
+msgid "Open orders by section"
+msgstr "Order terbuka per bagian"
+
+msgid "Each section's open orders (ordered or in progress, on accessions that are not cancelled), as its worklist shows them, with the STAT part and the oldest order's days since receipt. Sections with orders you can enter come first."
+msgstr "Order terbuka setiap bagian (dipesan atau sedang dikerjakan, pada aksesi yang tidak dibatalkan), seperti ditampilkan daftar kerjanya, dengan bagian STAT dan jumlah hari sejak penerimaan order terlama. Bagian dengan order yang dapat Anda isi ditampilkan lebih dahulu."
+
+msgctxt "dashboard status"
+msgid "Open orders"
+msgstr "Order terbuka"
+
+msgid "Open orders in the sections you lead"
+msgstr "Order terbuka di bagian yang Anda pimpin"
+
+msgid "Each section you lead (every section when you lead none), as on the bench dashboard, with the orders placed outside the catalog's rule as one more part."
+msgstr "Setiap bagian yang Anda pimpin (semua bagian jika Anda tidak memimpin satu pun), seperti di dasbor meja kerja, ditambah order yang dibuat di luar aturan katalog."
+
+msgid "Specimens not decided since before today"
+msgstr "Spesimen yang belum diputuskan sejak sebelum hari ini"
+
+msgid "Specimens not decided yet, on accessions that are not cancelled, received before the laboratory's today: the received-before-today part of Specimens not decided yet."
+msgstr "Spesimen yang belum diputuskan, pada aksesi yang tidak dibatalkan, yang diterima sebelum hari ini menurut laboratorium: yaitu rincian Diterima sebelum hari ini dari Spesimen yang belum diputuskan."
+
+msgctxt "dashboard status"
+msgid "Waiting since before today"
+msgstr "Menunggu sejak sebelum hari ini"
+
+msgid "Receipt outcomes"
+msgstr "Hasil penerimaan"
+
+msgid "Shares of this month's receipt decisions that rejected a specimen or accepted it with a deviation. Open Laboratory indicators for counts and earlier months."
+msgstr "Persentase keputusan penerimaan bulan ini yang menolak spesimen atau menerimanya dengan penyimpangan. Buka Indikator laboratorium untuk melihat jumlah dan bulan-bulan sebelumnya."
+
+msgid "Ordered outside the rule"
+msgstr "Dipesan di luar aturan"
+
+msgid "oldest received today"
+msgstr "yang terlama diterima hari ini"
+
+#, python-format
+msgid "oldest %(days)s day since receipt"
+msgid_plural "oldest %(days)s days since receipt"
+msgstr[0] "yang terlama %(days)s hari sejak penerimaan"
+
+#, python-format
+msgid "%(section)s (retired)"
+msgstr "%(section)s (tidak dipakai lagi)"
+
+#, python-format
+msgid "%(count)s section with no open orders"
+msgid_plural "%(count)s sections with no open orders"
+msgstr[0] "%(count)s bagian tanpa order terbuka"
+
+msgid "You lead no section, so every section is shown."
+msgstr "Anda tidak memimpin bagian mana pun, jadi semua bagian ditampilkan."
+
+msgid "Laboratory indicators"
+msgstr "Indikator laboratorium"
+
+#, python-format
+msgid "%(month)s to date"
+msgstr "%(month)s hingga hari ini"
+
+msgctxt "receipt decision"
+msgid "Rejected"
+msgstr "Ditolak"
+
+msgctxt "receipt decision"
+msgid "no share"
+msgstr "tanpa persentase"
+
+msgctxt "receipt decision"
+msgid "Accepted with a deviation"
+msgstr "Diterima dengan penyimpangan"
 
 msgid "Change Password"
 msgstr "Ubah kata sandi"
@@ -1028,6 +1144,54 @@ msgstr "Jika Anda masih di halaman ini, lanjutkan ke <strong class=\"text-break\
 msgid "Continue"
 msgstr "Lanjutkan"
 
+msgid "Authorizations ending"
+msgstr "Otorisasi yang akan berakhir"
+
+msgid "Personal authorizations and proficiency certifications ending today or within the notice period, including upcoming records and excluding withdrawals."
+msgstr "Otorisasi pribadi dan sertifikasi kecakapan yang berakhir hari ini atau dalam masa pemberitahuan, termasuk yang belum berlaku dan tidak termasuk yang telah dicabut."
+
+msgctxt "dashboard date"
+msgid "Soonest end"
+msgstr "Paling cepat berakhir:"
+
+msgctxt "dashboard status"
+msgid "Ending soon"
+msgstr "Segera berakhir"
+
+msgid "This month"
+msgstr "Bulan ini"
+
+msgid "Previous month"
+msgstr "Bulan sebelumnya"
+
+msgid "Ready to invoice"
+msgstr "Siap difakturkan"
+
+msgid "Charges made ready by a final report that have not been issued on an invoice, with the signed total, the bill-to organizations and the first day any became ready."
+msgstr "Biaya yang menjadi siap karena laporan akhir dan belum tercantum dalam faktur yang diterbitkan, dengan total bertanda, organisasi yang ditagih, dan hari pertama salah satunya menjadi siap."
+
+msgid "Final with no charges"
+msgstr "Sudah final tanpa biaya"
+
+msgid "Accessions first finalized on or after the first price list's effective date with no recorded charge line other than credits, with the oldest final release."
+msgstr "Aksesi yang pertama kali final pada atau setelah tanggal berlaku daftar harga pertama tanpa baris biaya yang tercatat selain kredit, dengan rilis final terlama."
+
+msgctxt "dashboard date"
+msgid "Oldest release"
+msgstr "Rilis terlama:"
+
+msgid "Ready charges without a billing contact"
+msgstr "Biaya siap tanpa kontak penagihan"
+
+msgid "Ready charges for inactive bill-to organizations or for organizations with no active contact with the Billing responsibility."
+msgstr "Biaya siap untuk organisasi yang ditagih yang tidak aktif atau yang tidak memiliki kontak aktif dengan tanggung jawab penagihan."
+
+msgid "Issued invoices and credit notes"
+msgstr "Faktur dan nota kredit yang diterbitkan"
+
+msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
+msgstr "Jumlah dan nilai bertanda menurut jenis dokumen dan tanggal terbit setempat, untuk bulan ini hingga hari ini dan bulan kalender sebelumnya secara penuh."
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "Faktur"
@@ -1062,6 +1226,44 @@ msgstr "Faktur"
 
 msgid "Invoice or credit note number"
 msgstr "Nomor faktur atau nota kredit"
+
+msgid "Period"
+msgstr "Periode"
+
+msgid "Credit notes"
+msgstr "Nota kredit"
+
+#, python-format
+msgid "<time datetime=\"%(first_day)s\">%(first)s</time> to <time datetime=\"%(last_day)s\">%(last)s</time>"
+msgstr "<time datetime=\"%(first_day)s\">%(first)s</time> hingga <time datetime=\"%(last_day)s\">%(last)s</time>"
+
+#, python-format
+msgid "%(period)s invoices, %(count)s"
+msgstr "%(period)s, faktur: %(count)s"
+
+#, python-format
+msgid "%(period)s credit notes, %(count)s"
+msgstr "%(period)s, nota kredit: %(count)s"
+
+msgid "Charge lines"
+msgstr "Baris biaya"
+
+#, python-format
+msgid "Ready charge lines, %(count)s"
+msgstr "Baris biaya yang siap: %(count)s"
+
+msgid "Bill-to organizations"
+msgstr "Organisasi yang ditagih"
+
+#, python-format
+msgid "Bill-to organizations with ready charges, %(count)s"
+msgstr "Organisasi yang ditagih dengan biaya siap: %(count)s"
+
+msgid "Amount"
+msgstr "Nilai"
+
+msgid "Oldest day ready"
+msgstr "Hari pertama siap"
 
 msgid "Invoices and credit notes"
 msgstr "Faktur dan nota kredit"
@@ -1120,6 +1322,16 @@ msgstr "Nota kredit untuk <span class=\"vr-id\">%(code)s</span>"
 #, python-format
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "Faktur untuk <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Active organizations without an active contact"
+msgstr "Organisasi aktif tanpa kontak aktif"
+
+msgid "Active client organizations with no active contact: add the people the laboratory deals with there."
+msgstr "Organisasi klien aktif tanpa kontak aktif: tambahkan orang yang berhubungan dengan laboratorium di sana."
+
+msgctxt "dashboard status"
+msgid "Incomplete"
+msgstr "Belum lengkap"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -1231,6 +1443,114 @@ msgstr "Laboratorium"
 msgid "Address"
 msgstr "Alamat"
 
+msgid "Matches without a notification"
+msgstr "Kecocokan tanpa pemberitahuan"
+
+msgid "Current matches without a recorded notification. Overdue means past the laboratory's target, measured from the first matching review."
+msgstr "Kecocokan yang berlaku tanpa pemberitahuan yang tercatat. Terlambat berarti melewati batas waktu laboratorium, dihitung dari tinjauan pertama yang cocok."
+
+msgid "Overdue"
+msgstr "Terlambat"
+
+msgctxt "dashboard date"
+msgid "Oldest review"
+msgstr "Tinjauan terlama:"
+
+msgctxt "dashboard status"
+msgid "Pending"
+msgstr "Tertunda"
+
+msgid "Announcements showing now"
+msgstr "Pengumuman yang sedang tampil"
+
+msgid "Announcements showing now to staff, clients or on the sign-in page: started and not yet ended or withdrawn."
+msgstr "Pengumuman yang sedang tampil bagi staf, klien, atau di halaman masuk: sudah dimulai dan belum berakhir atau ditarik."
+
+msgctxt "dashboard status"
+msgid "Showing"
+msgstr "Sedang tampil"
+
+msgid "Needs you now"
+msgstr "Perlu Anda tangani sekarang"
+
+msgid "Nothing waiting"
+msgstr "Tidak ada yang menunggu"
+
+msgid "At risk"
+msgstr "Berisiko"
+
+msgid "Nothing at risk"
+msgstr "Tidak ada yang berisiko"
+
+msgid "Received today"
+msgstr "Diterima hari ini"
+
+msgid "Nothing received yet today"
+msgstr "Belum ada yang diterima hari ini"
+
+msgid "How the laboratory is doing"
+msgstr "Keadaan laboratorium"
+
+msgid "Nothing counted yet"
+msgstr "Belum ada yang dihitung"
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d tahun"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d bulan"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d minggu"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d hari"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d jam"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d menit"
+
+msgid ", "
+msgstr ", "
+
+msgctxt "dashboard status"
+msgid "Needs a decision"
+msgstr "Perlu keputusan"
+
+msgctxt "dashboard status"
+msgid "Waiting"
+msgstr "Menunggu"
+
+msgctxt "dashboard status"
+msgid "In progress"
+msgstr "Sedang dikerjakan"
+
+msgctxt "dashboard status"
+msgid "Needs attention"
+msgstr "Perlu perhatian"
+
+msgctxt "dashboard status"
+msgid "Overdue"
+msgstr "Terlambat"
+
+msgctxt "dashboard date"
+msgid "Oldest"
+msgstr "Terlama:"
+
 msgid "Search"
 msgstr "Cari"
 
@@ -1263,9 +1583,6 @@ msgstr "akun yang dapat membuka konsol admin"
 
 msgid "client portal accounts"
 msgstr "akun portal klien"
-
-msgid ", "
-msgstr ", "
 
 msgid "or"
 msgstr "atau"
@@ -1526,6 +1843,81 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "koneksi"
 
+msgctxt "counted"
+msgid "record"
+msgid_plural "records"
+msgstr[0] "catatan"
+
+msgctxt "counted"
+msgid "accession"
+msgid_plural "accessions"
+msgstr[0] "aksesi"
+
+msgctxt "counted"
+msgid "announcement"
+msgid_plural "announcements"
+msgstr[0] "pengumuman"
+
+msgctxt "counted"
+msgid "charge line"
+msgid_plural "charge lines"
+msgstr[0] "baris biaya"
+
+msgctxt "counted"
+msgid "hold"
+msgid_plural "holds"
+msgstr[0] "penahanan"
+
+msgctxt "counted"
+msgid "job"
+msgid_plural "jobs"
+msgstr[0] "tugas"
+
+msgctxt "counted"
+msgid "match"
+msgid_plural "matches"
+msgstr[0] "kecocokan"
+
+msgctxt "counted"
+msgid "notice"
+msgid_plural "notices"
+msgstr[0] "pemberitahuan"
+
+msgctxt "counted"
+msgid "order"
+msgid_plural "orders"
+msgstr[0] "order"
+
+msgctxt "counted"
+msgid "organization"
+msgid_plural "organizations"
+msgstr[0] "organisasi"
+
+msgctxt "counted"
+msgid "request"
+msgid_plural "requests"
+msgstr[0] "permintaan"
+
+msgctxt "counted"
+msgid "result"
+msgid_plural "results"
+msgstr[0] "hasil"
+
+msgctxt "counted"
+msgid "run"
+msgid_plural "runs"
+msgstr[0] "run"
+
+msgctxt "counted"
+msgid "specimen"
+msgid_plural "specimens"
+msgstr[0] "spesimen"
+
+msgctxt "counted"
+msgid "version"
+msgid_plural "versions"
+msgstr[0] "versi"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "Halaman %(noun)s"
@@ -1536,6 +1928,106 @@ msgstr "Tanpa filter"
 #, python-format
 msgid "Search: %(text)s"
 msgstr "Pencarian: %(text)s"
+
+msgid "Holds in force"
+msgstr "Penahanan yang berlaku"
+
+msgid "Holds covering today that have not been lifted. Each order counts once across overlapping holds. Cancelled orders and accessions are excluded."
+msgstr "Penahanan yang mencakup hari ini dan belum dicabut. Setiap order dihitung sekali meskipun penahanan saling tumpang tindih. Order dan aksesi yang dibatalkan tidak termasuk."
+
+msgid "Orders on hold"
+msgstr "Order yang ditahan"
+
+msgctxt "dashboard status"
+msgid "In force"
+msgstr "Berlaku"
+
+msgid "Scheduled jobs that failed"
+msgstr "Tugas terjadwal yang gagal"
+
+msgid "Scheduled jobs whose last run failed; the date is the oldest last success among them."
+msgstr "Tugas terjadwal yang terakhir kali gagal dijalankan; tanggalnya adalah keberhasilan terakhir yang paling lama di antaranya."
+
+msgctxt "dashboard status"
+msgid "Failed"
+msgstr "Gagal"
+
+msgctxt "dashboard date"
+msgid "Oldest last success"
+msgstr "Keberhasilan terakhir yang paling lama:"
+
+msgid "Email notices that failed"
+msgstr "Pemberitahuan email yang gagal"
+
+msgid "Email notices with status Failed: every attempt to send them failed. Waiting to be retried counts the notices that failed an attempt and will be tried again."
+msgstr "Pemberitahuan email berstatus Gagal: semua upaya pengiriman gagal. Menunggu dicoba lagi menghitung pemberitahuan yang gagal dalam satu upaya dan akan dicoba lagi."
+
+msgid "Waiting to be retried"
+msgstr "Menunggu dicoba lagi"
+
+msgid "Never run on this deployment"
+msgstr "Belum pernah dijalankan di instalasi ini"
+
+msgctxt "before a time"
+msgid "Not started since"
+msgstr "Tidak dimulai sejak"
+
+msgctxt "before a time"
+msgid "Running; last started"
+msgstr "Berjalan; terakhir dimulai:"
+
+msgid "Scheduler"
+msgstr "Penjadwal"
+
+msgid "Whether the scheduled jobs run, as the Scheduled jobs page works it out: running (a job started in the last 30 minutes), not started since a given time, or never run."
+msgstr "Apakah tugas terjadwal berjalan, sebagaimana ditentukan halaman Tugas terjadwal: berjalan (sebuah tugas dimulai dalam 30 menit terakhir), tidak dimulai sejak waktu tertentu, atau belum pernah dijalankan."
+
+msgid "Referred, not shipped"
+msgstr "Dirujuk, belum dikirim"
+
+msgid "Orders with no shipping date. Excludes cancelled orders and accessions."
+msgstr "Order tanpa tanggal pengiriman. Order dan aksesi yang dibatalkan tidak termasuk."
+
+msgctxt "dashboard date"
+msgid "Oldest referral"
+msgstr "Rujukan terlama:"
+
+msgctxt "dashboard status"
+msgid "Not shipped"
+msgstr "Belum dikirim"
+
+msgid "Referrals without results"
+msgstr "Rujukan tanpa hasil"
+
+msgid "Shipped orders without a current returned report after the referral laboratory’s deadline in calendar days. Excludes cancelled orders and accessions."
+msgstr "Order yang sudah dikirim tanpa laporan balasan yang berlaku setelah batas waktu laboratorium rujukan dalam hari kalender. Order dan aksesi yang dibatalkan tidak termasuk."
+
+msgctxt "dashboard date"
+msgid "Longest overdue"
+msgstr "Paling lama terlambat:"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
+msgstr "Spesimen yang diterima dengan penyimpangan, pada aksesi yang tidak dibatalkan dan belum memiliki laporan final, tanpa catatan bahwa klien telah dimintai pendapat."
+
+msgid "Reviewed, not yet released"
+msgstr "Sudah ditinjau, belum dirilis"
+
+msgid "Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those reviews."
+msgstr "Aksesi yang tidak dibatalkan dengan tes yang sudah ditinjau tetapi tidak tercantum dalam versi laporan mana pun yang telah dirilis, dengan tinjauan terlama di antaranya."
+
+msgctxt "dashboard status"
+msgid "Ready to release"
+msgstr "Siap dirilis"
+
+msgid "Mail and fax not recorded"
+msgstr "Pos dan faks yang belum dicatat"
+
+msgid "Released versions with at least one mail or fax delivery still to record. Each version counts once, even when several copies are waiting."
+msgstr "Versi yang dirilis dengan sedikitnya satu pengiriman pos atau faks yang masih harus dicatat. Setiap versi dihitung sekali, meskipun beberapa salinan masih menunggu."
+
+msgctxt "dashboard status"
+msgid "To record"
+msgstr "Perlu dicatat"
 
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Muat ulang Preferensi dan periksa pilihan Anda sebelum menyimpan."
@@ -1850,11 +2342,138 @@ msgstr "Email laporan"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "Ini hanya mengubah akun portal Anda. Email keamanan dan pemberitahuan terpisah kepada kontak Hasil dan laporan tidak berubah."
 
+msgid "Waiting for your review"
+msgstr "Menunggu tinjauan Anda"
+
+msgid "Complete orders with no hold, not waiting for a run's acceptance, that you are authorized to review and whose values you neither entered nor changed. STAT orders come first, then the longest waiting since completion."
+msgstr "Order lengkap tanpa penahanan, yang tidak menunggu persetujuan run, yang boleh Anda tinjau, dan yang nilainya tidak Anda masukkan atau ubah. Order STAT lebih dahulu, lalu yang paling lama menunggu sejak selesai."
+
+msgctxt "dashboard date"
+msgid "Oldest marked complete"
+msgstr "Terlama ditandai selesai:"
+
+msgctxt "dashboard status"
+msgid "Waiting for review"
+msgstr "Menunggu tinjauan"
+
+msgid "Returned to you"
+msgstr "Dikembalikan kepada Anda"
+
+msgid "Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again."
+msgstr "Order yang dikembalikan peninjau kepada Anda, sebagai orang yang memasukkan atau mengubah nilainya, dan belum ditandai selesai lagi."
+
+msgctxt "dashboard date"
+msgid "Oldest return"
+msgstr "Pengembalian terlama:"
+
+msgctxt "dashboard status"
+msgid "Returned"
+msgstr "Dikembalikan"
+
+msgid "Current critical result revisions with no call recorded, oldest mark first."
+msgstr "Revisi hasil kritis yang berlaku tanpa catatan panggilan telepon, yang paling lama ditandai lebih dahulu."
+
+msgctxt "dashboard date"
+msgid "Oldest marked critical"
+msgstr "Terlama ditandai kritis:"
+
+msgctxt "dashboard status"
+msgid "No call recorded"
+msgstr "Tidak ada panggilan tercatat"
+
+msgid "Due today"
+msgstr "Jatuh tempo hari ini"
+
+msgid "Your cases"
+msgstr "Kasus Anda"
+
+msgid "Open narrative and necropsy orders assigned to you and awaiting sign-out."
+msgstr "Order naratif dan nekropsi terbuka yang ditugaskan kepada Anda dan menunggu penandatanganan."
+
+msgctxt "dashboard date"
+msgid "Oldest receipt"
+msgstr "Penerimaan terlama:"
+
+msgctxt "dashboard status"
+msgid "Awaiting sign-out"
+msgstr "Menunggu penandatanganan"
+
+msgid "Cases nobody has taken"
+msgstr "Kasus yang belum diambil siapa pun"
+
+msgid "Open narrative and necropsy orders with no assigned pathologist."
+msgstr "Order naratif dan nekropsi terbuka tanpa patolog yang ditugaskan."
+
+msgctxt "dashboard status"
+msgid "Unassigned"
+msgstr "Belum ditugaskan"
+
+msgid "Your cases waiting on other sections"
+msgstr "Kasus Anda yang menunggu bagian lain"
+
+msgid "Your cases on accessions with ordered or in-progress work in another section."
+msgstr "Kasus Anda pada aksesi dengan pekerjaan yang dipesan atau sedang dikerjakan di bagian lain."
+
+msgid "Only one open"
+msgstr "Tinggal satu yang terbuka"
+
+msgctxt "dashboard status"
+msgid "Waiting on another section"
+msgstr "Menunggu bagian lain"
+
+msgid "Necropsies without a preliminary report"
+msgstr "Nekropsi tanpa laporan pendahuluan"
+
+msgid "Cases with gross findings recorded longer ago than the laboratory's deadline and no released report of their reviewed findings."
+msgstr "Kasus dengan temuan makroskopis yang tercatat lebih lama daripada batas waktu laboratorium dan tanpa laporan yang dirilis atas temuan yang sudah ditinjau."
+
+msgctxt "dashboard status"
+msgid "No report released"
+msgstr "Tidak ada laporan yang dirilis"
+
+msgid "Specimens due for disposal"
+msgstr "Spesimen yang harus dimusnahkan"
+
+msgid "One per specimen with a current review, a first due day on or before today and no recorded disposal. The date is the oldest first due day."
+msgstr "Satu per spesimen dengan tinjauan yang berlaku, hari jatuh tempo pertama pada atau sebelum hari ini, dan tanpa pemusnahan yang tercatat. Tanggalnya adalah hari jatuh tempo pertama yang paling lama."
+
+msgctxt "dashboard date"
+msgid "Oldest due"
+msgstr "Jatuh tempo terlama:"
+
+msgctxt "dashboard status"
+msgid "Due"
+msgstr "Jatuh tempo"
+
+msgid "Runs waiting for acceptance"
+msgstr "Run yang menunggu persetujuan"
+
+msgid "Runs not accepted or rejected yet that hold a result or a control value, whose operator is someone else, the oldest set up first."
+msgstr "Run yang belum disetujui atau ditolak, yang memuat hasil atau nilai kontrol, dan yang operatornya orang lain; yang paling lama disiapkan lebih dahulu."
+
+msgctxt "dashboard date"
+msgid "Oldest set up"
+msgstr "Terlama disiapkan:"
+
+msgctxt "dashboard status"
+msgid "Waiting for acceptance"
+msgstr "Menunggu persetujuan"
+
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "Pilihan ini berubah atau tidak lagi tersedia. Periksa daftar saat ini dan pilih lagi."
 
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "Pilih salah satu lokasi Anda. Akses Anda hanya mencakup lokasi yang tercantum."
+
+msgid "Requests waiting for receipt"
+msgstr "Permintaan yang menunggu penerimaan"
+
+msgid "Portal requests that have no receipt, with the earliest submission time."
+msgstr "Permintaan portal yang belum diterima, dengan waktu pengiriman paling awal."
+
+msgctxt "dashboard date"
+msgid "Oldest submission"
+msgstr "Pengiriman terlama:"
 
 #, python-format
 msgid "Use text of up to %(length)s characters."
@@ -2634,6 +3253,66 @@ msgstr "Ya, saya yakin"
 msgid "No, take me back"
 msgstr "Tidak, kembali"
 
+msgid "Could not be counted"
+msgstr "Tidak dapat dihitung"
+
+msgctxt "dashboard count"
+msgid "None"
+msgstr "Tidak ada"
+
+#, python-format
+msgid "Parts of %(figure)s"
+msgstr "Rincian %(figure)s"
+
+msgid "New organization"
+msgstr "Organisasi baru"
+
+msgid "Dashboards"
+msgstr "Dasbor"
+
+msgid "Queue definitions"
+msgstr "Definisi antrean"
+
+#, python-format
+msgid "%(group)s figures"
+msgstr "%(group)s: angka"
+
+msgid "Recently added organizations"
+msgstr "Organisasi yang baru ditambahkan"
+
+msgid "No client organizations yet"
+msgstr "Belum ada organisasi klien"
+
+msgid "Organizations appear here once they are added."
+msgstr "Organisasi muncul di sini setelah ditambahkan."
+
+msgid "All client organizations"
+msgstr "Semua organisasi klien"
+
+msgid "All organizations"
+msgstr "Semua organisasi"
+
+msgid "Location"
+msgstr "Lokasi"
+
+msgid "Account code"
+msgstr "Kode akun"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
+msgstr "Setiap angka membuka daftarnya dengan filter yang sama, dan daftar itu menampilkan jumlah yang sama saat dibuka. Satu catatan dapat dihitung dalam lebih dari satu angka."
+
+#, python-format
+msgid "Oldest since <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>."
+msgstr "Terlama sejak <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>."
+
 msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "Pilih bahasa untuk menu dan halaman Anda sendiri. Pengguna lain tetap memakai bahasa mereka."
 
@@ -2673,6 +3352,14 @@ msgstr "Tutup"
 
 msgid "Cancel"
 msgstr "Batal"
+
+#, python-format
+msgid "Week %(week)s"
+msgstr "Minggu %(week)s"
+
+#, python-format
+msgid "Counted at <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Dihitung pukul <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "These filters cannot be applied"
 msgstr "Filter ini tidak dapat diterapkan"
@@ -3010,6 +3697,40 @@ msgstr "Akun diberikan oleh laboratorium."
 
 msgid "Portal"
 msgstr "Portal"
+
+msgid "Some open orders use demonstration targets."
+msgstr "Beberapa order terbuka memakai batas waktu demonstrasi."
+
+msgid "The calendar includes demonstration holidays."
+msgstr "Kalender memuat hari libur demonstrasi."
+
+msgid "Turnaround by section"
+msgstr "Waktu penyelesaian per bagian"
+
+msgid "Section"
+msgstr "Bagian"
+
+msgid "All sections"
+msgstr "Semua bagian"
+
+#, python-format
+msgid "Overdue orders, all sections: %(count)s"
+msgstr "Order terlambat, semua bagian: %(count)s"
+
+#, python-format
+msgid "Orders due today, all sections: %(count)s"
+msgstr "Order yang jatuh tempo hari ini, semua bagian: %(count)s"
+
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
+#, python-format
+msgid "Overdue orders, %(section)s (%(code)s): %(count)s"
+msgstr "Order terlambat, %(section)s (%(code)s): %(count)s"
+
+#, python-format
+msgid "Orders due today, %(section)s (%(code)s): %(count)s"
+msgstr "Order yang jatuh tempo hari ini, %(section)s (%(code)s): %(count)s"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "Seorang pengguna sudah terdaftar dengan alamat e-mail ini."

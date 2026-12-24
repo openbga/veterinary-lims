@@ -18,6 +18,8 @@ from urllib.parse import urlencode
 
 from django.db.models import Count, Max, Min, Q
 from django.urls import reverse
+from django.utils.translation import gettext, ngettext
+from django.utils.translation import gettext_lazy as _
 
 from catalog.models import Section
 from core.concurrency import one_reading
@@ -70,7 +72,7 @@ def _worklist(section, **params):
 
 STAT_PART = SectionPart(
     "stat",
-    "STAT",
+    _("STAT"),
     lambda today: Q(priority=Priority.STAT),
     lambda section, today: _worklist(section, priority=Priority.STAT),
 )
@@ -80,7 +82,7 @@ STAT_PART = SectionPart(
 # review (the worklist's "Ordered outside the rule" filter).
 OUTSIDE_PART = SectionPart(
     "outside",
-    "Ordered outside the rule",
+    _("Ordered outside the rule"),
     lambda today: Q(outside_rule=True),
     lambda section, today: _worklist(section, outside="yes"),
 )
@@ -90,8 +92,10 @@ def _days(days):
     if days is None:
         return ""
     if days == 0:
-        return "oldest received today"
-    return f"oldest {days} day{'s' if days != 1 else ''} since receipt"
+        return gettext("oldest received today")
+    return ngettext(
+        "oldest %(days)s day since receipt", "oldest %(days)s days since receipt", days
+    ) % {"days": days}
 
 
 def section_rows(user, today, sections=None, extra_parts=()):
@@ -144,7 +148,11 @@ def section_rows(user, today, sections=None, extra_parts=()):
             {
                 "pk": section.pk,
                 "key": f"section-{section.pk}",
-                "label": section.name if section.is_active else f"{section.name} (retired)",
+                "label": (
+                    section.name
+                    if section.is_active
+                    else gettext("%(section)s (retired)") % {"section": section.name}
+                ),
                 # Part of every accessible name of the row, as on turnaround's panel: two
                 # sections may share a name (a retired one and its replacement).
                 "code": section.code,
@@ -200,12 +208,17 @@ def _folded(empty):
         return None
     return {
         "count": empty,
-        "label": f"{empty} section{'s' if empty != 1 else ''} with no open orders",
+        "label": ngettext(
+            "%(count)s section with no open orders",
+            "%(count)s sections with no open orders",
+            empty,
+        )
+        % {"count": empty},
         "url": reverse("accessions:worklists"),
     }
 
 
-NO_LED_SECTION = "You lead no section, so every section is shown."
+NO_LED_SECTION = _("You lead no section, so every section is shown.")
 
 
 def led_section_rows(user, today):

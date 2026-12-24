@@ -1,10 +1,10 @@
-{% load ui %}
+{% load i18n ui %}
 <div class="vr-outcomes">
-  <h3 class="vr-outcomes-title">Ready to invoice</h3>
+  <h3 class="vr-outcomes-title">{% translate "Ready to invoice" %}</h3>
   <dl class="vr-facts">
-    {% fact label="Charge lines" %}<a href="{{ data.charges_url }}" aria-label="Ready charge lines, {{ data.count }}">{{ data.count|floatformat:"0g" }}</a>{% endfact %}
-    {% fact label="Bill-to organizations" %}<a href="{{ data.payers_url }}" aria-label="Bill-to organizations with ready charges, {{ data.payers }}">{{ data.payers|floatformat:"0g" }}</a>{% endfact %}
-    {% fact label="Amount" %}{% if data.currency %}{{ data.currency }} {{ data.total|floatformat:"2u" }}{% else %}—{% endif %}{% endfact %}
-    {% fact label="Oldest day ready" %}{% if data.oldest %}<time datetime="{{ data.oldest|date:'Y-m-d' }}">{{ data.oldest|date:"M j, Y" }}</time>{% else %}—{% endif %}{% endfact %}
+    {% translate "Charge lines" as label %}{% fact label=label %}<a href="{{ data.charges_url }}" aria-label="{% blocktranslate trimmed with count=data.count %}Ready charge lines, {{ count }}{% endblocktranslate %}">{{ data.count|floatformat:"0g" }}</a>{% endfact %}
+    {% translate "Bill-to organizations" as label %}{% fact label=label %}<a href="{{ data.payers_url }}" aria-label="{% blocktranslate trimmed with count=data.payers %}Bill-to organizations with ready charges, {{ count }}{% endblocktranslate %}">{{ data.payers|floatformat:"0g" }}</a>{% endfact %}
+    {% translate "Amount" as label %}{% fact label=label %}{% if data.currency %}{{ data.currency }} {{ data.total|floatformat:"2u" }}{% else %}—{% endif %}{% endfact %}
+    {% translate "Oldest day ready" as label %}{% fact label=label %}{% if data.oldest %}<time datetime="{{ data.oldest|date:'Y-m-d' }}">{{ data.oldest|date:"M j, Y" }}</time>{% else %}—{% endif %}{% endfact %}
   </dl>
 </div>

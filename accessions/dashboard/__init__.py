@@ -21,6 +21,8 @@ accessions with no final report version.
 from datetime import timedelta
 
 from django.utils.functional import lazy
+from django.utils.translation import gettext, gettext_noop, pgettext_lazy
+from django.utils.translation import gettext_lazy as _
 
 from accounts.roles import ROLES
 from core.dashboards import Figure, Panel, Part, Readers, RowSet, register
@@ -38,9 +40,11 @@ NOT_CANCELLED = {"cancelled": "no"}
 register(
     Figure(
         key="accessions.undecided",
-        label="Specimens not decided yet",
-        definition="Specimens whose receipt decision is not decided yet, on accessions that are "
-        "not cancelled.",
+        label=_("Specimens not decided yet"),
+        definition=_(
+            "Specimens whose receipt decision is not decided yet, on accessions that are "
+            "not cancelled."
+        ),
         group="now",
         roles=("client_services", *BENCH),
         url="accessions:specimen-list",
@@ -49,7 +53,7 @@ register(
         parts=(
             Part(
                 "before_today",
-                "Received before today",
+                _("Received before today"),
                 lambda today: {"received_to": (today - timedelta(days=1)).isoformat()},
             ),
         ),
@@ -64,8 +68,8 @@ register(
 register(
     Figure(
         key="accessions.no_specimen",
-        label="Accessions with no specimen",
-        definition="Accessions with status Received and no specimen recorded.",
+        label=_("Accessions with no specimen"),
+        definition=_("Accessions with status Received and no specimen recorded."),
         group="now",
         roles=("client_services",),
         url="accessions:list",
@@ -75,7 +79,7 @@ register(
         icon="inbox",
         unit="accession",
         tone="warning",
-        status="Needs specimens",
+        status=pgettext_lazy("dashboard status", "Needs specimens"),
         order=200,
     )
 )
@@ -89,7 +93,8 @@ def narrow_deviations(params, *, wording, app):
     """Count Deviations without client consultation, and link to its list, with these Specimens
     list filters too (a later app's, which it registered on the list: register_list_filter),
     while the app named `app` is installed; `wording` says what they keep, after "on accessions
-    that are not cancelled and" in the figure's definition.
+    that are not cancelled and" in the figure's definition; the app marks that whole sentence for
+    translation (gettext_noop), or it stays in English.
 
     One link carries one value per filter, so an app narrows each filter once: a second narrowing
     of a filter the same app already narrows is refused, naming both (portal verification, V2).
@@ -113,17 +118,27 @@ def _deviations(today):
 
 
 def _deviations_definition():
+    """The whole sentence in English, then translated whole: how the parts join differs between
+    languages. The app that narrows the figure marks the sentence its wording makes."""
     kept = "".join(f" and {wording}" for _params, wording in DEVIATION_FILTERS.values())
-    return (
+    english = (
         f"Specimens accepted with a deviation, on accessions that are not cancelled{kept}, where "
         "the client is not recorded as consulted."
     )
+    return gettext(english)
+
+
+# The sentence above with no narrowing.
+gettext_noop(
+    "Specimens accepted with a deviation, on accessions that are not cancelled, where the client "
+    "is not recorded as consulted."
+)
 
 
 register(
     Figure(
         key="accessions.deviation_unconsulted",
-        label="Deviations without client consultation",
+        label=_("Deviations without client consultation"),
         # Worded when shown: with the narrowings of the apps installed then.
         definition=lazy(_deviations_definition, str)(),
         group="risk",
@@ -135,7 +150,7 @@ register(
         icon="exclamation-triangle",
         unit="specimen",
         tone="warning",
-        status="Client not consulted",
+        status=pgettext_lazy("dashboard status", "Client not consulted"),
         order=100,
     )
 )
@@ -148,18 +163,18 @@ def _today(today):
 register(
     Figure(
         key="accessions.received_today",
-        label="Accessions received today",
-        definition="Accessions received on the laboratory's today that are not cancelled.",
+        label=_("Accessions received today"),
+        definition=_("Accessions received on the laboratory's today that are not cancelled."),
         group="today",
         roles=("client_services",),
         url="accessions:list",
         query=ACCESSION_LIST,
         params=_today,
-        parts=(Part("stat", "STAT", {"priority": "stat"}),),
+        parts=(Part("stat", _("STAT"), {"priority": "stat"}),),
         icon="calendar3",
         unit="accession",
         tone="info",
-        status="Received",
+        status=pgettext_lazy("dashboard status", "Received"),
         order=100,
     )
 )
@@ -168,10 +183,12 @@ register(
 register(
     RowSet(
         key="accessions.sections",
-        label="Open orders by section",
-        definition="Each section's open orders (ordered or in progress, on accessions that are not "
-        "cancelled), as its worklist shows them, with the STAT part and the oldest order's days "
-        "since receipt. Sections with orders you can enter come first.",
+        label=_("Open orders by section"),
+        definition=_(
+            "Each section's open orders (ordered or in progress, on accessions that are not "
+            "cancelled), as its worklist shows them, with the STAT part and the oldest order's "
+            "days since receipt. Sections with orders you can enter come first."
+        ),
         group="now",
         roles=BENCH,
         query=Readers(roles=ROLES),  # every staff role reads the worklists
@@ -179,7 +196,7 @@ register(
         icon="list-check",
         unit="order",
         tone="info",
-        status="Open orders",
+        status=pgettext_lazy("dashboard status", "Open orders"),
         order=50,
     )
 )
@@ -190,9 +207,11 @@ register(
 register(
     RowSet(
         key="accessions.led_sections",
-        label="Open orders in the sections you lead",
-        definition="Each section you lead (every section when you lead none), as on the bench "
-        "dashboard, with the orders placed outside the catalog's rule as one more part.",
+        label=_("Open orders in the sections you lead"),
+        definition=_(
+            "Each section you lead (every section when you lead none), as on the bench "
+            "dashboard, with the orders placed outside the catalog's rule as one more part."
+        ),
         group="now",
         roles=("supervisor",),
         query=Readers(roles=ROLES),
@@ -200,7 +219,7 @@ register(
         icon="list-check",
         unit="order",
         tone="info",
-        status="Open orders",
+        status=pgettext_lazy("dashboard status", "Open orders"),
         order=50,
     )
 )
@@ -213,10 +232,12 @@ def _before_today(today):
 register(
     Figure(
         key="accessions.undecided_before_today",
-        label="Specimens not decided since before today",
-        definition="Specimens not decided yet, on accessions that are not cancelled, received "
-        "before the laboratory's today: the received-before-today part of Specimens not decided "
-        "yet.",
+        label=_("Specimens not decided since before today"),
+        definition=_(
+            "Specimens not decided yet, on accessions that are not cancelled, received "
+            "before the laboratory's today: the received-before-today part of Specimens not "
+            "decided yet."
+        ),
         group="risk",
         roles=("supervisor",),
         url="accessions:specimen-list",
@@ -226,7 +247,7 @@ register(
         icon="pause-circle-fill",
         unit="specimen",
         tone="warning",
-        status="Waiting since before today",
+        status=pgettext_lazy("dashboard status", "Waiting since before today"),
         order=50,
     )
 )
@@ -234,9 +255,12 @@ register(
 register(
     Panel(
         key="accessions.receipt_outcomes",
-        label="Receipt outcomes",
-        definition="Shares of this month's receipt decisions that rejected a specimen or "
-        "accepted it with a deviation. Open Laboratory indicators for counts and earlier months.",
+        label=_("Receipt outcomes"),
+        definition=_(
+            "Shares of this month's receipt decisions that rejected a specimen or "
+            "accepted it with a deviation. Open Laboratory indicators for counts and "
+            "earlier months."
+        ),
         group="doing",
         roles=("supervisor",),
         query=SPECIMEN_LIST,

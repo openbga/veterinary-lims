@@ -49,6 +49,13 @@ Three kinds of declaration share those rules (key, label, definition, group, rol
 - Panel: the app's own `template` drawn from `measure(user, today)` -> {"count", ...} (the
   supervisor's receipt outcomes); every number in it links to its list.
 
+A declaration marks its own words for translation where it is written (gettext_lazy; its status and
+the words before its date with the contexts "dashboard status" and "dashboard date"), and `measure`
+words what it returns with gettext, so the page follows the reader's language (core.language).
+`unit` stays an English noun, which the page words with its plural (COUNTED_NOUNS in
+core/templatetags/ui.py). Names of sections, and the roles that name each dashboard, stay as they
+are.
+
 `listed(response, part=None)`, when given, reads the number the linked page shows (a page with no
 list of its own); otherwise that number is the list's row count.
 """
@@ -67,6 +74,8 @@ from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.module_loading import autodiscover_modules
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy, pgettext_lazy
 
 from accounts.roles import ROLE_LABELS
 
@@ -114,20 +123,32 @@ class Group:
 
 
 GROUPS = (
-    Group("now", "Needs you now", "Nothing waiting"),
-    Group("risk", "At risk", "Nothing at risk"),
-    Group("today", "Received today", "Nothing received yet today"),
-    Group("doing", "How the laboratory is doing", "Nothing counted yet"),
+    Group("now", _("Needs you now"), _("Nothing waiting")),
+    Group("risk", _("At risk"), _("Nothing at risk")),
+    Group("today", _("Received today"), _("Nothing received yet today")),
+    Group("doing", _("How the laboratory is doing"), _("Nothing counted yet")),
 )
 GROUP_KEYS = tuple(group.key for group in GROUPS)
 
+# How long the oldest record has waited is worded by Django (timesince), which has no Hindi, Bengali
+# or Urdu for these: marked here, so every catalogue has them.
+DURATIONS = (
+    ngettext_lazy("%(num)d year", "%(num)d years", "num"),
+    ngettext_lazy("%(num)d month", "%(num)d months", "num"),
+    ngettext_lazy("%(num)d week", "%(num)d weeks", "num"),
+    ngettext_lazy("%(num)d day", "%(num)d days", "num"),
+    ngettext_lazy("%(num)d hour", "%(num)d hours", "num"),
+    ngettext_lazy("%(num)d minute", "%(num)d minutes", "num"),
+    _(", "),  # between two of them
+)
+
 # How a figure with work in it reads, beside its icon (never by colour alone).
 STATUS = {
-    "hold": "Needs a decision",
-    "info": "Waiting",
-    "progress": "In progress",
-    "warning": "Needs attention",
-    "danger": "Overdue",
+    "hold": pgettext_lazy("dashboard status", "Needs a decision"),
+    "info": pgettext_lazy("dashboard status", "Waiting"),
+    "progress": pgettext_lazy("dashboard status", "In progress"),
+    "warning": pgettext_lazy("dashboard status", "Needs attention"),
+    "danger": pgettext_lazy("dashboard status", "Overdue"),
 }
 
 
@@ -173,11 +194,12 @@ class Figure:
     parts: tuple = ()
     oldest: str = ""
     icon: str = "inbox"
-    unit: str = "record"  # what is counted, for screen readers
+    unit: str = "record"  # what is counted, for screen readers (COUNTED_NOUNS)
     tone: str = "info"
     status: str = ""
     order: int = 100  # place within its group; lower first
-    oldest_label: str = "Oldest"  # how the date beside the count reads
+    # How the date beside the count reads.
+    oldest_label: str = pgettext_lazy("dashboard date", "Oldest")
     measure: Callable | None = None  # (user, today) -> the page's own counts; see above
     listed: Callable | None = None  # (response, part key or None) -> the number the page shows
     # () -> SQL predicate: whether the laboratory has enabled this list-backed figure, read in the

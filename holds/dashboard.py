@@ -1,3 +1,6 @@
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
+
 from core.dashboards import Figure, Part, register
 
 from .selectors import IN_FORCE, REGISTER, totals
@@ -12,21 +15,23 @@ def _listed(response, part):
 register(
     Figure(
         key="holds.active",
-        label="Holds in force",
-        definition="Holds covering today that have not been lifted. Each order counts once "
-        "across overlapping holds. Cancelled orders and accessions are excluded.",
+        label=_("Holds in force"),
+        definition=_(
+            "Holds covering today that have not been lifted. Each order counts once "
+            "across overlapping holds. Cancelled orders and accessions are excluded."
+        ),
         group="risk",
         roles=("supervisor",),
         url="holds:register",
         query=REGISTER,
         params=IN_FORCE,
-        parts=(Part("orders", "Orders on hold", {}),),
+        parts=(Part("orders", _("Orders on hold"), {}),),
         measure=totals,
         listed=_listed,
         icon="x-octagon",
         unit="hold",
         tone="warning",
-        status="In force",
+        status=pgettext_lazy("dashboard status", "In force"),
         order=350,
     )
 )

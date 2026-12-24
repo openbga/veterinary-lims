@@ -7,6 +7,7 @@ from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import NoReverseMatch, reverse
 from django.utils.cache import add_never_cache_headers
+from django.utils.translation import gettext
 
 from accessions.days import laboratory_today
 from accounts.roles import dashboard_roles, has_role, require_staff
@@ -89,7 +90,7 @@ def _render_dashboard(request, current, choices, roles, capabilities):
         request,
         "core/dashboard.html",
         {
-            "page_title": "Dashboard",
+            "page_title": gettext("Dashboard"),
             "dashboard": current,
             "dashboard_choices": choices if len(choices) > 1 else [],
             "figure_groups": board["groups"],

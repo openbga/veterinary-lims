@@ -1,4 +1,6 @@
 from django.db.models import Count, Min
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from core.dashboards import Figure, register
 
@@ -19,9 +21,11 @@ def due_totals(user, today):
 register(
     Figure(
         key="retention.due",
-        label="Specimens due for disposal",
-        definition="One per specimen with a current review, a first due day on or before today "
-        "and no recorded disposal. The date is the oldest first due day.",
+        label=_("Specimens due for disposal"),
+        definition=_(
+            "One per specimen with a current review, a first due day on or before today "
+            "and no recorded disposal. The date is the oldest first due day."
+        ),
         roles=("technologist",),
         group="now",
         url="retention:queue",
@@ -29,10 +33,10 @@ register(
         params=DUE,
         measure=due_totals,
         oldest="due_day",
-        oldest_label="Oldest due",
+        oldest_label=pgettext_lazy("dashboard date", "Oldest due"),
         icon="clock-history",
         tone="warning",
-        status="Due",
+        status=pgettext_lazy("dashboard status", "Due"),
         unit="specimen",
         order=150,
     )

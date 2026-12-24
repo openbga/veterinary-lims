@@ -61,6 +61,10 @@
           "description": "Today's date and ISO week number, in the laboratory's time zone, not the browser's, and on the dashboard the time the figures were counted."
         },
         {
+          "label": "Language",
+          "description": "The dashboard is in the language you chose with Language in the account menu. Role names, sections, organizations, codes and announcements stay as they are, and the lists a count opens are still in English apart from their shared controls."
+        },
+        {
           "label": "Counted at",
           "description": "In the date line: the time of day the figures on this page were counted. Figures are counted each time the page opens and are never kept from an earlier visit, so reloading gives fresh counts."
         },

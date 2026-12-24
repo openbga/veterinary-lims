@@ -6,15 +6,16 @@ Parameters:
   tabs   iterable of {label, url, current, note}; note is optional visually hidden text after the
          label (e.g. "(locked)")
   label  accessible name of the <nav>, e.g. "Setup sections"
+  english  truthy when the labels stay in English on a translated page (the dashboards' role names)
 Declared sets render through the tag, which fills both parameters:
   {% load navigation %}{% section_tabs "setup" %}
 A view-built set (the sub-views of one record) passes them directly:
   {% include "includes/section_tabs.html" with tabs=section_tabs label="Record views" %}
 {% endcomment %}
-<nav class="vr-section-tabs" aria-label="{{ label }}">
+{% load interface_language %}<nav class="vr-section-tabs" aria-label="{{ label }}">
   <ul class="nav nav-tabs">
     {% for tab in tabs %}
-    <li class="nav-item"><a class="nav-link{% if tab.current %} active{% endif %}" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}>{{ tab.label }}{% if tab.note %} <span class="visually-hidden">{{ tab.note }}</span>{% endif %}</a></li>
+    <li class="nav-item"><a class="nav-link{% if tab.current %} active{% endif %}" href="{{ tab.url }}"{% if tab.current %} aria-current="page"{% endif %}{% if english %}{% content_lang %}{% endif %}>{{ tab.label }}{% if tab.note %} <span class="visually-hidden">{{ tab.note }}</span>{% endif %}</a></li>
     {% endfor %}
   </ul>
 </nav>

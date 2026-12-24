@@ -237,6 +237,42 @@ def test_the_form_dialog_in_arabic_around_an_english_form(page: Page, demo, view
     expect(add).to_be_focused()
 
 
+def test_the_dashboard_in_arabic(page: Page, demo, view):
+    """Saving a language lands on a dashboard in that language: its groups, figures and Queue
+    definitions, which opens and closes by the keyboard. The page mirrors without overflowing, names
+    stay as entered, and a count still opens its list."""
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="لوحة المعلومات")).to_be_visible()
+    waiting = main.get_by_role("region", name="بحاجة إليك الآن")
+    expect(waiting).to_contain_text("عينات لم يُتخذ قرار بشأنها بعد")
+    recent = main.get_by_role("region", name="مؤسسات أُضيفت حديثًا")
+    expect(recent.get_by_role("link", name="Example Companion Animal Hospital")).to_be_visible()
+    turnaround = main.get_by_role("region", name="زمن الإنجاز حسب القسم")
+    expect(turnaround.get_by_role("rowheader", name="كل الأقسام")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    opener = main.get_by_role("button", name="تعريفات قوائم الانتظار")
+    opener.press("Enter")
+    sheet = page.get_by_role("dialog", name="تعريفات قوائم الانتظار")
+    expect(sheet).to_be_visible()
+    expect(sheet).to_contain_text("سجلات استقبال حالتها مستلَم ولم تُسجَّل لها أي عينة.")
+    expect(sheet.get_by_role("button", name="إغلاق تعريفات قوائم الانتظار")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    expect(sheet).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(sheet).to_be_hidden()
+    expect(opener).to_be_focused()
+
+    waiting.locator('[data-figure="accessions.undecided"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/specimens/\?.*decision=pending"))
+
+
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
     """A portal account's home and Preferences are translated: <main> and the form dialog's title
     are in Arabic, the page mirrors without overflowing, and the saved message is Arabic."""

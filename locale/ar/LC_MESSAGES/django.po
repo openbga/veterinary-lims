@@ -4,12 +4,138 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 05:17-0500\n"
+"POT-Creation-Date: 2026-12-24 08:19-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Specimens not decided yet"
+msgstr "عينات لم يُتخذ قرار بشأنها بعد"
+
+msgid "Specimens whose receipt decision is not decided yet, on accessions that are not cancelled."
+msgstr "عينات لم يُتخذ بعد قرار استلامها، في سجلات استقبال غير ملغاة."
+
+msgid "Received before today"
+msgstr "مستلمة قبل اليوم"
+
+msgid "Accessions with no specimen"
+msgstr "سجلات استقبال بلا عينة"
+
+msgid "Accessions with status Received and no specimen recorded."
+msgstr "سجلات استقبال حالتها مستلَم ولم تُسجَّل لها أي عينة."
+
+msgctxt "dashboard status"
+msgid "Needs specimens"
+msgstr "تحتاج إلى عينات"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled, where the client is not recorded as consulted."
+msgstr "عينات قُبلت مع انحراف، في سجلات استقبال غير ملغاة، ولم يُسجَّل أن العميل استُشير بشأنها."
+
+msgid "Deviations without client consultation"
+msgstr "انحرافات دون استشارة العميل"
+
+msgctxt "dashboard status"
+msgid "Client not consulted"
+msgstr "لم يُستشر العميل"
+
+msgid "Accessions received today"
+msgstr "سجلات استقبال مستلمة اليوم"
+
+msgid "Accessions received on the laboratory's today that are not cancelled."
+msgstr "سجلات استقبال غير ملغاة استُلمت في يوم المختبر الحالي."
+
+msgid "STAT"
+msgstr "STAT"
+
+msgctxt "dashboard status"
+msgid "Received"
+msgstr "مستلمة"
+
+msgid "Open orders by section"
+msgstr "أوامر الفحص المفتوحة حسب القسم"
+
+msgid "Each section's open orders (ordered or in progress, on accessions that are not cancelled), as its worklist shows them, with the STAT part and the oldest order's days since receipt. Sections with orders you can enter come first."
+msgstr "أوامر الفحص المفتوحة في كل قسم (المطلوبة أو قيد التنفيذ، في سجلات استقبال غير ملغاة)، كما تعرضها قائمة عمله، مع جزء STAT وعدد الأيام منذ استلام أقدم أمر. تظهر أولًا الأقسام التي يمكنك إدخال نتائج أوامرها."
+
+msgctxt "dashboard status"
+msgid "Open orders"
+msgstr "أوامر مفتوحة"
+
+msgid "Open orders in the sections you lead"
+msgstr "أوامر الفحص المفتوحة في الأقسام التي تقودها"
+
+msgid "Each section you lead (every section when you lead none), as on the bench dashboard, with the orders placed outside the catalog's rule as one more part."
+msgstr "كل قسم تقوده (وكل الأقسام إن لم تكن تقود أي قسم)، كما في لوحة معلومات منضدة العمل، مع جزء إضافي للأوامر المطلوبة خارج قاعدة الفهرس."
+
+msgid "Specimens not decided since before today"
+msgstr "عينات بلا قرار منذ ما قبل اليوم"
+
+msgid "Specimens not decided yet, on accessions that are not cancelled, received before the laboratory's today: the received-before-today part of Specimens not decided yet."
+msgstr "عينات لم يُتخذ قرار بشأنها بعد، في سجلات استقبال غير ملغاة، استُلمت قبل يوم المختبر الحالي: وهي جزء «مستلمة قبل اليوم» من «عينات لم يُتخذ قرار بشأنها بعد»."
+
+msgctxt "dashboard status"
+msgid "Waiting since before today"
+msgstr "بالانتظار منذ ما قبل اليوم"
+
+msgid "Receipt outcomes"
+msgstr "نتائج الاستلام"
+
+msgid "Shares of this month's receipt decisions that rejected a specimen or accepted it with a deviation. Open Laboratory indicators for counts and earlier months."
+msgstr "نسب قرارات الاستلام لهذا الشهر التي رفضت عينة أو قبلتها مع انحراف. افتح «مؤشرات المختبر» للاطلاع على الأعداد والأشهر السابقة."
+
+msgid "Ordered outside the rule"
+msgstr "مطلوبة خارج القاعدة"
+
+msgid "oldest received today"
+msgstr "أقدمها استُلم اليوم"
+
+#, python-format
+msgid "oldest %(days)s day since receipt"
+msgid_plural "oldest %(days)s days since receipt"
+msgstr[0] "أقدمها استُلم اليوم"
+msgstr[1] "أقدمها منذ يوم واحد من الاستلام"
+msgstr[2] "أقدمها منذ يومين من الاستلام"
+msgstr[3] "أقدمها منذ %(days)s أيام من الاستلام"
+msgstr[4] "أقدمها منذ %(days)s يومًا من الاستلام"
+msgstr[5] "أقدمها منذ %(days)s يوم من الاستلام"
+
+#, python-format
+msgid "%(section)s (retired)"
+msgstr "%(section)s (متوقف)"
+
+#, python-format
+msgid "%(count)s section with no open orders"
+msgid_plural "%(count)s sections with no open orders"
+msgstr[0] "لا أقسام بلا أوامر مفتوحة"
+msgstr[1] "قسم واحد بلا أوامر مفتوحة"
+msgstr[2] "قسمان بلا أوامر مفتوحة"
+msgstr[3] "%(count)s أقسام بلا أوامر مفتوحة"
+msgstr[4] "%(count)s قسمًا بلا أوامر مفتوحة"
+msgstr[5] "%(count)s قسم بلا أوامر مفتوحة"
+
+msgid "You lead no section, so every section is shown."
+msgstr "أنت لا تقود أي قسم، لذلك تُعرض كل الأقسام."
+
+msgid "Laboratory indicators"
+msgstr "مؤشرات المختبر"
+
+#, python-format
+msgid "%(month)s to date"
+msgstr "%(month)s حتى تاريخه"
+
+msgctxt "receipt decision"
+msgid "Rejected"
+msgstr "مرفوضة"
+
+msgctxt "receipt decision"
+msgid "no share"
+msgstr "لا نسبة"
+
+msgctxt "receipt decision"
+msgid "Accepted with a deviation"
+msgstr "مقبولة مع انحراف"
 
 msgid "Change Password"
 msgstr "تغيير كلمة المرور"
@@ -1058,6 +1184,54 @@ msgstr "إذا كنت لا تزال هنا، فتابع إلى <strong class=\"t
 msgid "Continue"
 msgstr "متابعة"
 
+msgid "Authorizations ending"
+msgstr "صلاحيات تنتهي قريبًا"
+
+msgid "Personal authorizations and proficiency certifications ending today or within the notice period, including upcoming records and excluding withdrawals."
+msgstr "الصلاحيات الشخصية وشهادات الكفاءة التي تنتهي اليوم أو خلال فترة الإشعار، بما فيها السجلات التي لم تبدأ بعد، دون المسحوبة."
+
+msgctxt "dashboard date"
+msgid "Soonest end"
+msgstr "أقرب انتهاء:"
+
+msgctxt "dashboard status"
+msgid "Ending soon"
+msgstr "تنتهي قريبًا"
+
+msgid "This month"
+msgstr "هذا الشهر"
+
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+msgid "Ready to invoice"
+msgstr "جاهز للفوترة"
+
+msgid "Charges made ready by a final report that have not been issued on an invoice, with the signed total, the bill-to organizations and the first day any became ready."
+msgstr "رسوم جعلها تقرير نهائي جاهزة ولم تصدر بعد في فاتورة، مع الإجمالي بإشارته والمؤسسات التي تُرسل إليها الفاتورة وأول يوم أصبح فيه أي منها جاهزًا."
+
+msgid "Final with no charges"
+msgstr "نهائية بلا رسوم"
+
+msgid "Accessions first finalized on or after the first price list's effective date with no recorded charge line other than credits, with the oldest final release."
+msgstr "سجلات استقبال صدر تقريرها النهائي أول مرة في تاريخ سريان أول قائمة أسعار أو بعده دون أي بند رسوم مسجَّل سوى الإشعارات الدائنة، مع أقدم إصدار نهائي."
+
+msgctxt "dashboard date"
+msgid "Oldest release"
+msgstr "أقدم إصدار:"
+
+msgid "Ready charges without a billing contact"
+msgstr "رسوم جاهزة بلا جهة اتصال للفوترة"
+
+msgid "Ready charges for inactive bill-to organizations or for organizations with no active contact with the Billing responsibility."
+msgstr "رسوم جاهزة لمؤسسات فوترة غير نشطة أو لمؤسسات ليس لها جهة اتصال نشطة مسؤولة عن الفوترة."
+
+msgid "Issued invoices and credit notes"
+msgstr "الفواتير والإشعارات الدائنة الصادرة"
+
+msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
+msgstr "الأعداد والمبالغ بإشارتها حسب نوع المستند وتاريخ الإصدار المحلي، لهذا الشهر حتى اليوم وللشهر التقويمي السابق كاملًا."
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "فاتورة"
@@ -1092,6 +1266,44 @@ msgstr "الفواتير"
 
 msgid "Invoice or credit note number"
 msgstr "رقم الفاتورة أو الإشعار الدائن"
+
+msgid "Period"
+msgstr "الفترة"
+
+msgid "Credit notes"
+msgstr "الإشعارات الدائنة"
+
+#, python-format
+msgid "<time datetime=\"%(first_day)s\">%(first)s</time> to <time datetime=\"%(last_day)s\">%(last)s</time>"
+msgstr "من <time datetime=\"%(first_day)s\">%(first)s</time> إلى <time datetime=\"%(last_day)s\">%(last)s</time>"
+
+#, python-format
+msgid "%(period)s invoices, %(count)s"
+msgstr "%(period)s، الفواتير: %(count)s"
+
+#, python-format
+msgid "%(period)s credit notes, %(count)s"
+msgstr "%(period)s، الإشعارات الدائنة: %(count)s"
+
+msgid "Charge lines"
+msgstr "بنود الرسوم"
+
+#, python-format
+msgid "Ready charge lines, %(count)s"
+msgstr "بنود الرسوم الجاهزة: %(count)s"
+
+msgid "Bill-to organizations"
+msgstr "مؤسسات الفوترة"
+
+#, python-format
+msgid "Bill-to organizations with ready charges, %(count)s"
+msgstr "مؤسسات الفوترة التي لها رسوم جاهزة: %(count)s"
+
+msgid "Amount"
+msgstr "المبلغ"
+
+msgid "Oldest day ready"
+msgstr "أقدم يوم جاهزية"
 
 msgid "Invoices and credit notes"
 msgstr "الفواتير والإشعارات الدائنة"
@@ -1150,6 +1362,16 @@ msgstr "إشعار دائن عن <span class=\"vr-id\">%(code)s</span>"
 #, python-format
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "فاتورة عن <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Active organizations without an active contact"
+msgstr "مؤسسات نشطة بلا جهة اتصال نشطة"
+
+msgid "Active client organizations with no active contact: add the people the laboratory deals with there."
+msgstr "مؤسسات عميلة نشطة ليس لها أي جهة اتصال نشطة: أضف الأشخاص الذين يتعامل معهم المختبر فيها."
+
+msgctxt "dashboard status"
+msgid "Incomplete"
+msgstr "غير مكتملة"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -1266,6 +1488,144 @@ msgstr "المختبر"
 msgid "Address"
 msgstr "العنوان"
 
+msgid "Matches without a notification"
+msgstr "حالات مطابقة بلا إشعار"
+
+msgid "Current matches without a recorded notification. Overdue means past the laboratory's target, measured from the first matching review."
+msgstr "حالات مطابقة حالية بلا إشعار مسجَّل. «متأخرة» تعني تجاوز المهلة التي حددها المختبر، محسوبة من أول مراجعة مطابقة."
+
+msgid "Overdue"
+msgstr "متأخرة"
+
+msgctxt "dashboard date"
+msgid "Oldest review"
+msgstr "أقدم مراجعة:"
+
+msgctxt "dashboard status"
+msgid "Pending"
+msgstr "معلّقة"
+
+msgid "Announcements showing now"
+msgstr "إعلانات معروضة الآن"
+
+msgid "Announcements showing now to staff, clients or on the sign-in page: started and not yet ended or withdrawn."
+msgstr "إعلانات معروضة الآن للموظفين أو العملاء أو في صفحة تسجيل الدخول: بدأت ولم تنتهِ ولم تُسحب بعد."
+
+msgctxt "dashboard status"
+msgid "Showing"
+msgstr "معروضة"
+
+msgid "Needs you now"
+msgstr "بحاجة إليك الآن"
+
+msgid "Nothing waiting"
+msgstr "لا شيء بالانتظار"
+
+msgid "At risk"
+msgstr "معرّض للخطر"
+
+msgid "Nothing at risk"
+msgstr "لا شيء معرّض للخطر"
+
+msgid "Received today"
+msgstr "المستلَم اليوم"
+
+msgid "Nothing received yet today"
+msgstr "لم يُستلم شيء اليوم بعد"
+
+msgid "How the laboratory is doing"
+msgstr "أداء المختبر"
+
+msgid "Nothing counted yet"
+msgstr "لا أعداد بعد"
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d سنة"
+msgstr[1] "سنة واحدة"
+msgstr[2] "سنتان"
+msgstr[3] "%(num)d سنوات"
+msgstr[4] "%(num)d سنة"
+msgstr[5] "%(num)d سنة"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d شهر"
+msgstr[1] "شهر واحد"
+msgstr[2] "شهران"
+msgstr[3] "%(num)d أشهر"
+msgstr[4] "%(num)d شهرًا"
+msgstr[5] "%(num)d شهر"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d أسبوع"
+msgstr[1] "أسبوع واحد"
+msgstr[2] "أسبوعان"
+msgstr[3] "%(num)d أسابيع"
+msgstr[4] "%(num)d أسبوعًا"
+msgstr[5] "%(num)d أسبوع"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d يوم"
+msgstr[1] "يوم واحد"
+msgstr[2] "يومان"
+msgstr[3] "%(num)d أيام"
+msgstr[4] "%(num)d يومًا"
+msgstr[5] "%(num)d يوم"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d ساعة"
+msgstr[1] "ساعة واحدة"
+msgstr[2] "ساعتان"
+msgstr[3] "%(num)d ساعات"
+msgstr[4] "%(num)d ساعة"
+msgstr[5] "%(num)d ساعة"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d دقيقة"
+msgstr[1] "دقيقة واحدة"
+msgstr[2] "دقيقتان"
+msgstr[3] "%(num)d دقائق"
+msgstr[4] "%(num)d دقيقة"
+msgstr[5] "%(num)d دقيقة"
+
+msgid ", "
+msgstr "، "
+
+msgctxt "dashboard status"
+msgid "Needs a decision"
+msgstr "بحاجة إلى قرار"
+
+msgctxt "dashboard status"
+msgid "Waiting"
+msgstr "بالانتظار"
+
+msgctxt "dashboard status"
+msgid "In progress"
+msgstr "قيد التنفيذ"
+
+msgctxt "dashboard status"
+msgid "Needs attention"
+msgstr "بحاجة إلى انتباه"
+
+msgctxt "dashboard status"
+msgid "Overdue"
+msgstr "متأخرة"
+
+msgctxt "dashboard date"
+msgid "Oldest"
+msgstr "الأقدم:"
+
 msgid "Search"
 msgstr "بحث"
 
@@ -1298,9 +1658,6 @@ msgstr "الحسابات التي يمكنها فتح وحدة تحكم الإد
 
 msgid "client portal accounts"
 msgstr "حسابات بوابة العملاء"
-
-msgid ", "
-msgstr "، "
 
 msgid "or"
 msgstr "أو"
@@ -1561,6 +1918,156 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "اتصالات"
 
+msgctxt "counted"
+msgid "record"
+msgid_plural "records"
+msgstr[0] "سجل"
+msgstr[1] "سجل"
+msgstr[2] "سجلان"
+msgstr[3] "سجلات"
+msgstr[4] "سجلًا"
+msgstr[5] "سجل"
+
+msgctxt "counted"
+msgid "accession"
+msgid_plural "accessions"
+msgstr[0] "سجل استقبال"
+msgstr[1] "سجل استقبال"
+msgstr[2] "سجلا استقبال"
+msgstr[3] "سجلات استقبال"
+msgstr[4] "سجل استقبال"
+msgstr[5] "سجل استقبال"
+
+msgctxt "counted"
+msgid "announcement"
+msgid_plural "announcements"
+msgstr[0] "إعلان"
+msgstr[1] "إعلان"
+msgstr[2] "إعلانان"
+msgstr[3] "إعلانات"
+msgstr[4] "إعلانًا"
+msgstr[5] "إعلان"
+
+msgctxt "counted"
+msgid "charge line"
+msgid_plural "charge lines"
+msgstr[0] "بند رسوم"
+msgstr[1] "بند رسوم"
+msgstr[2] "بندا رسوم"
+msgstr[3] "بنود رسوم"
+msgstr[4] "بند رسوم"
+msgstr[5] "بند رسوم"
+
+msgctxt "counted"
+msgid "hold"
+msgid_plural "holds"
+msgstr[0] "إيقاف"
+msgstr[1] "إيقاف"
+msgstr[2] "إيقافان"
+msgstr[3] "إيقافات"
+msgstr[4] "إيقافًا"
+msgstr[5] "إيقاف"
+
+msgctxt "counted"
+msgid "job"
+msgid_plural "jobs"
+msgstr[0] "مهمة"
+msgstr[1] "مهمة"
+msgstr[2] "مهمتان"
+msgstr[3] "مهام"
+msgstr[4] "مهمة"
+msgstr[5] "مهمة"
+
+msgctxt "counted"
+msgid "match"
+msgid_plural "matches"
+msgstr[0] "حالة مطابقة"
+msgstr[1] "حالة مطابقة"
+msgstr[2] "حالتا مطابقة"
+msgstr[3] "حالات مطابقة"
+msgstr[4] "حالة مطابقة"
+msgstr[5] "حالة مطابقة"
+
+msgctxt "counted"
+msgid "notice"
+msgid_plural "notices"
+msgstr[0] "إشعار"
+msgstr[1] "إشعار"
+msgstr[2] "إشعاران"
+msgstr[3] "إشعارات"
+msgstr[4] "إشعارًا"
+msgstr[5] "إشعار"
+
+msgctxt "counted"
+msgid "order"
+msgid_plural "orders"
+msgstr[0] "أمر فحص"
+msgstr[1] "أمر فحص"
+msgstr[2] "أمرا فحص"
+msgstr[3] "أوامر فحص"
+msgstr[4] "أمر فحص"
+msgstr[5] "أمر فحص"
+
+msgctxt "counted"
+msgid "organization"
+msgid_plural "organizations"
+msgstr[0] "مؤسسة"
+msgstr[1] "مؤسسة"
+msgstr[2] "مؤسستان"
+msgstr[3] "مؤسسات"
+msgstr[4] "مؤسسة"
+msgstr[5] "مؤسسة"
+
+msgctxt "counted"
+msgid "request"
+msgid_plural "requests"
+msgstr[0] "طلب"
+msgstr[1] "طلب"
+msgstr[2] "طلبان"
+msgstr[3] "طلبات"
+msgstr[4] "طلبًا"
+msgstr[5] "طلب"
+
+msgctxt "counted"
+msgid "result"
+msgid_plural "results"
+msgstr[0] "نتيجة"
+msgstr[1] "نتيجة"
+msgstr[2] "نتيجتان"
+msgstr[3] "نتائج"
+msgstr[4] "نتيجة"
+msgstr[5] "نتيجة"
+
+msgctxt "counted"
+msgid "run"
+msgid_plural "runs"
+msgstr[0] "دفعة تشغيل"
+msgstr[1] "دفعة تشغيل"
+msgstr[2] "دفعتا تشغيل"
+msgstr[3] "دفعات تشغيل"
+msgstr[4] "دفعة تشغيل"
+msgstr[5] "دفعة تشغيل"
+
+msgctxt "counted"
+msgid "specimen"
+msgid_plural "specimens"
+msgstr[0] "عينة"
+msgstr[1] "عينة"
+msgstr[2] "عينتان"
+msgstr[3] "عينات"
+msgstr[4] "عينة"
+msgstr[5] "عينة"
+
+msgctxt "counted"
+msgid "version"
+msgid_plural "versions"
+msgstr[0] "إصدار"
+msgstr[1] "إصدار"
+msgstr[2] "إصداران"
+msgstr[3] "إصدارات"
+msgstr[4] "إصدارًا"
+msgstr[5] "إصدار"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "صفحات %(noun)s"
@@ -1571,6 +2078,106 @@ msgstr "لا عوامل تصفية"
 #, python-format
 msgid "Search: %(text)s"
 msgstr "بحث: %(text)s"
+
+msgid "Holds in force"
+msgstr "إيقافات سارية"
+
+msgid "Holds covering today that have not been lifted. Each order counts once across overlapping holds. Cancelled orders and accessions are excluded."
+msgstr "إيقافات تشمل اليوم ولم تُرفع. يُحسب كل أمر فحص مرة واحدة وإن تداخلت الإيقافات. تُستثنى أوامر الفحص وسجلات الاستقبال الملغاة."
+
+msgid "Orders on hold"
+msgstr "أوامر فحص موقوفة"
+
+msgctxt "dashboard status"
+msgid "In force"
+msgstr "سارية"
+
+msgid "Scheduled jobs that failed"
+msgstr "مهام مجدولة فشلت"
+
+msgid "Scheduled jobs whose last run failed; the date is the oldest last success among them."
+msgstr "مهام مجدولة فشل آخر تشغيل لها؛ والتاريخ هو أقدم آخر نجاح بينها."
+
+msgctxt "dashboard status"
+msgid "Failed"
+msgstr "فشلت"
+
+msgctxt "dashboard date"
+msgid "Oldest last success"
+msgstr "أقدم آخر نجاح:"
+
+msgid "Email notices that failed"
+msgstr "إشعارات بريد إلكتروني فشلت"
+
+msgid "Email notices with status Failed: every attempt to send them failed. Waiting to be retried counts the notices that failed an attempt and will be tried again."
+msgstr "إشعارات بريد إلكتروني حالتها «فشلت»: فشلت كل محاولات إرسالها. ويحصي «بانتظار إعادة المحاولة» الإشعارات التي فشلت في محاولة وستُعاد محاولتها."
+
+msgid "Waiting to be retried"
+msgstr "بانتظار إعادة المحاولة"
+
+msgid "Never run on this deployment"
+msgstr "لم يعمل قط في هذا التثبيت"
+
+msgctxt "before a time"
+msgid "Not started since"
+msgstr "لم يبدأ منذ"
+
+msgctxt "before a time"
+msgid "Running; last started"
+msgstr "يعمل؛ آخر بدء:"
+
+msgid "Scheduler"
+msgstr "المجدول"
+
+msgid "Whether the scheduled jobs run, as the Scheduled jobs page works it out: running (a job started in the last 30 minutes), not started since a given time, or never run."
+msgstr "ما إذا كانت المهام المجدولة تعمل، كما تحدده صفحة «المهام المجدولة»: تعمل (بدأت مهمة خلال آخر 30 دقيقة)، أو لم تبدأ منذ وقت معيّن، أو لم تعمل قط."
+
+msgid "Referred, not shipped"
+msgstr "محالة ولم تُشحن"
+
+msgid "Orders with no shipping date. Excludes cancelled orders and accessions."
+msgstr "أوامر فحص بلا تاريخ شحن. تُستثنى أوامر الفحص وسجلات الاستقبال الملغاة."
+
+msgctxt "dashboard date"
+msgid "Oldest referral"
+msgstr "أقدم إحالة:"
+
+msgctxt "dashboard status"
+msgid "Not shipped"
+msgstr "لم تُشحن"
+
+msgid "Referrals without results"
+msgstr "إحالات بلا نتائج"
+
+msgid "Shipped orders without a current returned report after the referral laboratory’s deadline in calendar days. Excludes cancelled orders and accessions."
+msgstr "أوامر فحص شُحنت ولا تقرير حالي وارد لها بعد مهلة مختبر الإحالة بالأيام التقويمية. تُستثنى أوامر الفحص وسجلات الاستقبال الملغاة."
+
+msgctxt "dashboard date"
+msgid "Longest overdue"
+msgstr "أطول تأخر:"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
+msgstr "عينات قُبلت مع انحراف، في سجلات استقبال غير ملغاة وليس لها تقرير نهائي، ولم يُسجَّل أن العميل استُشير بشأنها."
+
+msgid "Reviewed, not yet released"
+msgstr "رُوجعت ولم تصدر بعد"
+
+msgid "Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those reviews."
+msgstr "سجلات استقبال غير ملغاة فيها فحص رُوجع ولا يتضمنه أي إصدار صادر من التقرير، مع أقدم تلك المراجعات."
+
+msgctxt "dashboard status"
+msgid "Ready to release"
+msgstr "جاهزة للإصدار"
+
+msgid "Mail and fax not recorded"
+msgstr "بريد وفاكس لم يُسجَّلا"
+
+msgid "Released versions with at least one mail or fax delivery still to record. Each version counts once, even when several copies are waiting."
+msgstr "إصدارات صادرة بقي تسجيل تسليم واحد على الأقل لها بالبريد أو الفاكس. يُحسب كل إصدار مرة واحدة وإن كانت عدة نسخ بالانتظار."
+
+msgctxt "dashboard status"
+msgid "To record"
+msgstr "للتسجيل"
 
 msgid "Reload Preferences and check your choice before saving."
 msgstr "أعد تحميل التفضيلات وتحقق من اختيارك قبل الحفظ."
@@ -1900,11 +2507,138 @@ msgstr "رسائل التقارير"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "هذا يغيّر حساب البوابة الخاص بك فقط. لا تتأثر رسائل الأمان والإشعارات المنفصلة إلى جهات اتصال النتائج والتقارير."
 
+msgid "Waiting for your review"
+msgstr "بانتظار مراجعتك"
+
+msgid "Complete orders with no hold, not waiting for a run's acceptance, that you are authorized to review and whose values you neither entered nor changed. STAT orders come first, then the longest waiting since completion."
+msgstr "أوامر فحص مكتملة بلا إيقاف ولا تنتظر قبول دفعة تشغيل، لديك صلاحية مراجعتها ولم تُدخل قيمها ولم تغيّرها. تأتي أوامر STAT أولًا، ثم الأطول انتظارًا منذ الاكتمال."
+
+msgctxt "dashboard date"
+msgid "Oldest marked complete"
+msgstr "أقدم اكتمال:"
+
+msgctxt "dashboard status"
+msgid "Waiting for review"
+msgstr "بانتظار المراجعة"
+
+msgid "Returned to you"
+msgstr "معادة إليك"
+
+msgid "Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again."
+msgstr "أوامر فحص أعادتها المراجعة إليك لأنك أدخلت قيمها أو غيّرتها، ولم تُحدَّد مكتملة من جديد."
+
+msgctxt "dashboard date"
+msgid "Oldest return"
+msgstr "أقدم إعادة:"
+
+msgctxt "dashboard status"
+msgid "Returned"
+msgstr "معادة"
+
+msgid "Current critical result revisions with no call recorded, oldest mark first."
+msgstr "المراجعات الحالية للنتائج الحرجة التي لا اتصال مسجَّل لها، الأقدم تحديدًا أولًا."
+
+msgctxt "dashboard date"
+msgid "Oldest marked critical"
+msgstr "أقدم تحديد كنتيجة حرجة:"
+
+msgctxt "dashboard status"
+msgid "No call recorded"
+msgstr "لا اتصال مسجَّل"
+
+msgid "Due today"
+msgstr "تستحق اليوم"
+
+msgid "Your cases"
+msgstr "حالاتك"
+
+msgid "Open narrative and necropsy orders assigned to you and awaiting sign-out."
+msgstr "أوامر الفحص المفتوحة للتقارير السردية والتشريح المسندة إليك والتي تنتظر التوقيع."
+
+msgctxt "dashboard date"
+msgid "Oldest receipt"
+msgstr "أقدم استلام:"
+
+msgctxt "dashboard status"
+msgid "Awaiting sign-out"
+msgstr "بانتظار التوقيع"
+
+msgid "Cases nobody has taken"
+msgstr "حالات لم يتولَّها أحد"
+
+msgid "Open narrative and necropsy orders with no assigned pathologist."
+msgstr "أوامر الفحص المفتوحة للتقارير السردية والتشريح التي لم يُسند إليها اختصاصي علم أمراض."
+
+msgctxt "dashboard status"
+msgid "Unassigned"
+msgstr "غير مسندة"
+
+msgid "Your cases waiting on other sections"
+msgstr "حالاتك التي تنتظر أقسامًا أخرى"
+
+msgid "Your cases on accessions with ordered or in-progress work in another section."
+msgstr "حالاتك في سجلات استقبال لها عمل مطلوب أو قيد التنفيذ في قسم آخر."
+
+msgid "Only one open"
+msgstr "بقي واحد مفتوح فقط"
+
+msgctxt "dashboard status"
+msgid "Waiting on another section"
+msgstr "بانتظار قسم آخر"
+
+msgid "Necropsies without a preliminary report"
+msgstr "حالات تشريح بلا تقرير أولي"
+
+msgid "Cases with gross findings recorded longer ago than the laboratory's deadline and no released report of their reviewed findings."
+msgstr "حالات مضى على تسجيل نتائجها العيانية وقت أطول من مهلة المختبر ولم يصدر تقرير بنتائجها المراجَعة."
+
+msgctxt "dashboard status"
+msgid "No report released"
+msgstr "لم يصدر أي تقرير"
+
+msgid "Specimens due for disposal"
+msgstr "عينات حان التخلص منها"
+
+msgid "One per specimen with a current review, a first due day on or before today and no recorded disposal. The date is the oldest first due day."
+msgstr "واحد لكل عينة لها مراجعة حالية وأول يوم استحقاق لها اليوم أو قبله ولم يُسجَّل التخلص منها. والتاريخ هو أقدم أول يوم استحقاق."
+
+msgctxt "dashboard date"
+msgid "Oldest due"
+msgstr "أقدم استحقاق:"
+
+msgctxt "dashboard status"
+msgid "Due"
+msgstr "مستحقة"
+
+msgid "Runs waiting for acceptance"
+msgstr "دفعات تشغيل بانتظار القبول"
+
+msgid "Runs not accepted or rejected yet that hold a result or a control value, whose operator is someone else, the oldest set up first."
+msgstr "دفعات تشغيل لم تُقبل ولم تُرفض بعد، فيها نتيجة أو قيمة ضبط، ومشغّلها شخص آخر، الأقدم إعدادًا أولًا."
+
+msgctxt "dashboard date"
+msgid "Oldest set up"
+msgstr "أقدم إعداد:"
+
+msgctxt "dashboard status"
+msgid "Waiting for acceptance"
+msgstr "بانتظار القبول"
+
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "تغيّر هذا الخيار أو لم يعد متاحًا. راجع القائمة الحالية واختر مرة أخرى."
 
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "اختر أحد مواقعك. يقتصر وصولك على المواقع المدرجة."
+
+msgid "Requests waiting for receipt"
+msgstr "طلبات بانتظار الاستلام"
+
+msgid "Portal requests that have no receipt, with the earliest submission time."
+msgstr "طلبات البوابة التي لم تُستلم، مع أقدم وقت إرسال."
+
+msgctxt "dashboard date"
+msgid "Oldest submission"
+msgstr "أقدم إرسال:"
 
 #, python-format
 msgid "Use text of up to %(length)s characters."
@@ -2709,6 +3443,66 @@ msgstr "نعم، أنا متأكد"
 msgid "No, take me back"
 msgstr "لا، أعدني"
 
+msgid "Could not be counted"
+msgstr "تعذّر العدّ"
+
+msgctxt "dashboard count"
+msgid "None"
+msgstr "لا شيء"
+
+#, python-format
+msgid "Parts of %(figure)s"
+msgstr "أجزاء %(figure)s"
+
+msgid "New organization"
+msgstr "مؤسسة جديدة"
+
+msgid "Dashboards"
+msgstr "لوحات المعلومات"
+
+msgid "Queue definitions"
+msgstr "تعريفات قوائم الانتظار"
+
+#, python-format
+msgid "%(group)s figures"
+msgstr "%(group)s: الأرقام"
+
+msgid "Recently added organizations"
+msgstr "مؤسسات أُضيفت حديثًا"
+
+msgid "No client organizations yet"
+msgstr "لا مؤسسات عميلة بعد"
+
+msgid "Organizations appear here once they are added."
+msgstr "تظهر المؤسسات هنا بعد إضافتها."
+
+msgid "All client organizations"
+msgstr "كل المؤسسات العميلة"
+
+msgid "All organizations"
+msgstr "كل المؤسسات"
+
+msgid "Location"
+msgstr "الموقع الجغرافي"
+
+msgid "Account code"
+msgstr "رمز الحساب"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "نشطة"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "غير نشطة"
+
+msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
+msgstr "يفتح كل عدد قائمته بعوامل التصفية نفسها، وتعرض القائمة العدد نفسه عند فتحها. وقد يُحسب السجل الواحد في أكثر من رقم."
+
+#, python-format
+msgid "Oldest since <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>."
+msgstr "الأقدم منذ <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>."
+
 msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "اختر لغة قوائمك وصفحاتك. يحتفظ الآخرون بلغاتهم."
 
@@ -2748,6 +3542,14 @@ msgstr "إغلاق"
 
 msgid "Cancel"
 msgstr "إلغاء"
+
+#, python-format
+msgid "Week %(week)s"
+msgstr "الأسبوع %(week)s"
+
+#, python-format
+msgid "Counted at <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "حُسبت الأعداد في <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "These filters cannot be applied"
 msgstr "لا يمكن تطبيق عوامل التصفية هذه"
@@ -3095,6 +3897,40 @@ msgstr "يُصدر المختبر الحسابات."
 
 msgid "Portal"
 msgstr "البوابة"
+
+msgid "Some open orders use demonstration targets."
+msgstr "تستخدم بعض أوامر الفحص المفتوحة مُهلًا تجريبية."
+
+msgid "The calendar includes demonstration holidays."
+msgstr "يتضمن التقويم عطلًا تجريبية."
+
+msgid "Turnaround by section"
+msgstr "زمن الإنجاز حسب القسم"
+
+msgid "Section"
+msgstr "القسم"
+
+msgid "All sections"
+msgstr "كل الأقسام"
+
+#, python-format
+msgid "Overdue orders, all sections: %(count)s"
+msgstr "أوامر الفحص المتأخرة، كل الأقسام: %(count)s"
+
+#, python-format
+msgid "Orders due today, all sections: %(count)s"
+msgstr "أوامر الفحص المستحقة اليوم، كل الأقسام: %(count)s"
+
+msgid "(retired)"
+msgstr "(متوقف)"
+
+#, python-format
+msgid "Overdue orders, %(section)s (%(code)s): %(count)s"
+msgstr "أوامر الفحص المتأخرة، %(section)s (%(code)s): %(count)s"
+
+#, python-format
+msgid "Orders due today, %(section)s (%(code)s): %(count)s"
+msgstr "أوامر الفحص المستحقة اليوم، %(section)s (%(code)s): %(count)s"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "هنالك مستخدم مسجل سابقا يستخدم عنوان البريد الإلكتروني نفسه."

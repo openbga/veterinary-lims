@@ -9,6 +9,7 @@ from urllib.parse import urlencode
 from django.contrib.postgres.aggregates import BoolOr
 from django.db.models import Q
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 from accessions.dashboard.sections import SectionPart, SectionRowProvider, register_provider
 
@@ -21,8 +22,8 @@ def _worklist(section, deadline):
 
 
 # As turnaround's own panel says them (turnaround/templates/turnaround/_dashboard.html), rule 24.
-DEMO_TARGETS = "Some open orders use demonstration targets."
-DEMO_CALENDAR = "The calendar includes demonstration holidays."
+DEMO_TARGETS = _("Some open orders use demonstration targets.")
+DEMO_CALENDAR = _("The calendar includes demonstration holidays.")
 
 register_provider(
     SectionRowProvider(
@@ -31,13 +32,13 @@ register_provider(
         parts=(
             SectionPart(
                 "overdue",
-                "Overdue",
+                _("Overdue"),
                 lambda today: Q(due_day__lt=today),
                 lambda section, today: _worklist(section, "overdue"),
             ),
             SectionPart(
                 "due_today",
-                "Due today",
+                _("Due today"),
                 lambda today: Q(due_day=today),
                 lambda section, today: _worklist(section, "today"),
             ),

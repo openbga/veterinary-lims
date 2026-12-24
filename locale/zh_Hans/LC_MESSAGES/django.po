@@ -4,12 +4,128 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 05:17-0500\n"
+"POT-Creation-Date: 2026-12-24 08:19-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Specimens not decided yet"
+msgstr "尚未决定的样本"
+
+msgid "Specimens whose receipt decision is not decided yet, on accessions that are not cancelled."
+msgstr "接收决定尚未作出的样本，所属样本登记未取消。"
+
+msgid "Received before today"
+msgstr "今天之前接收"
+
+msgid "Accessions with no specimen"
+msgstr "没有样本的样本登记"
+
+msgid "Accessions with status Received and no specimen recorded."
+msgstr "状态为“已接收”且未记录任何样本的样本登记。"
+
+msgctxt "dashboard status"
+msgid "Needs specimens"
+msgstr "需要样本"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled, where the client is not recorded as consulted."
+msgstr "在有偏差的情况下接受的样本，所属样本登记未取消，且没有咨询客户的记录。"
+
+msgid "Deviations without client consultation"
+msgstr "未咨询客户的偏差"
+
+msgctxt "dashboard status"
+msgid "Client not consulted"
+msgstr "未咨询客户"
+
+msgid "Accessions received today"
+msgstr "今天接收的样本登记"
+
+msgid "Accessions received on the laboratory's today that are not cancelled."
+msgstr "在实验室的今天接收且未取消的样本登记。"
+
+msgid "STAT"
+msgstr "STAT"
+
+msgctxt "dashboard status"
+msgid "Received"
+msgstr "已接收"
+
+msgid "Open orders by section"
+msgstr "各专业组的未完成检测单"
+
+msgid "Each section's open orders (ordered or in progress, on accessions that are not cancelled), as its worklist shows them, with the STAT part and the oldest order's days since receipt. Sections with orders you can enter come first."
+msgstr "每个专业组的未完成检测单（已开单或进行中，所属样本登记未取消），与其工作清单所示一致，并列出 STAT 部分和最早检测单自接收以来的天数。您可以录入结果的专业组排在前面。"
+
+msgctxt "dashboard status"
+msgid "Open orders"
+msgstr "未完成检测单"
+
+msgid "Open orders in the sections you lead"
+msgstr "您负责的专业组的未完成检测单"
+
+msgid "Each section you lead (every section when you lead none), as on the bench dashboard, with the orders placed outside the catalog's rule as one more part."
+msgstr "您负责的每个专业组（如果您不负责任何专业组，则为全部），与检测台仪表板相同，另加一部分：在目录规则之外开具的检测单。"
+
+msgid "Specimens not decided since before today"
+msgstr "今天之前至今尚未决定的样本"
+
+msgid "Specimens not decided yet, on accessions that are not cancelled, received before the laboratory's today: the received-before-today part of Specimens not decided yet."
+msgstr "尚未决定的样本，所属样本登记未取消，且在实验室的今天之前接收：即“尚未决定的样本”中的“今天之前接收”部分。"
+
+msgctxt "dashboard status"
+msgid "Waiting since before today"
+msgstr "今天之前就在等待"
+
+msgid "Receipt outcomes"
+msgstr "接收结果"
+
+msgid "Shares of this month's receipt decisions that rejected a specimen or accepted it with a deviation. Open Laboratory indicators for counts and earlier months."
+msgstr "本月接收决定中拒收样本或在有偏差的情况下接受样本所占的比例。打开“实验室指标”可查看数量和以前的月份。"
+
+msgid "Ordered outside the rule"
+msgstr "在规则之外开单"
+
+msgid "oldest received today"
+msgstr "最早的于今天接收"
+
+#, python-format
+msgid "oldest %(days)s day since receipt"
+msgid_plural "oldest %(days)s days since receipt"
+msgstr[0] "最早的自接收以来 %(days)s 天"
+
+#, python-format
+msgid "%(section)s (retired)"
+msgstr "%(section)s（已停用）"
+
+#, python-format
+msgid "%(count)s section with no open orders"
+msgid_plural "%(count)s sections with no open orders"
+msgstr[0] "%(count)s 个专业组没有未完成检测单"
+
+msgid "You lead no section, so every section is shown."
+msgstr "您不负责任何专业组，因此显示全部专业组。"
+
+msgid "Laboratory indicators"
+msgstr "实验室指标"
+
+#, python-format
+msgid "%(month)s to date"
+msgstr "%(month)s至今"
+
+msgctxt "receipt decision"
+msgid "Rejected"
+msgstr "拒收"
+
+msgctxt "receipt decision"
+msgid "no share"
+msgstr "无比例"
+
+msgctxt "receipt decision"
+msgid "Accepted with a deviation"
+msgstr "在有偏差的情况下接受"
 
 msgid "Change Password"
 msgstr "修改密码"
@@ -1028,6 +1144,54 @@ msgstr "如果您仍停留在此页面，请继续前往 <strong class=\"text-br
 msgid "Continue"
 msgstr "继续"
 
+msgid "Authorizations ending"
+msgstr "即将到期的授权"
+
+msgid "Personal authorizations and proficiency certifications ending today or within the notice period, including upcoming records and excluding withdrawals."
+msgstr "今天或在提前通知期内到期的个人授权和能力认证，包括尚未生效的记录，不包括已撤回的记录。"
+
+msgctxt "dashboard date"
+msgid "Soonest end"
+msgstr "最近到期："
+
+msgctxt "dashboard status"
+msgid "Ending soon"
+msgstr "即将到期"
+
+msgid "This month"
+msgstr "本月"
+
+msgid "Previous month"
+msgstr "上月"
+
+msgid "Ready to invoice"
+msgstr "待开发票"
+
+msgid "Charges made ready by a final report that have not been issued on an invoice, with the signed total, the bill-to organizations and the first day any became ready."
+msgstr "因最终报告而可以开票、但尚未列入已开具发票的费用，并列出带正负号的总额、付款机构和最早可以开票的日期。"
+
+msgid "Final with no charges"
+msgstr "已出最终报告但无费用"
+
+msgid "Accessions first finalized on or after the first price list's effective date with no recorded charge line other than credits, with the oldest final release."
+msgstr "在首个价目表生效之日或之后首次出具最终报告、且除贷项外没有任何费用明细记录的样本登记，并列出最早的最终发布。"
+
+msgctxt "dashboard date"
+msgid "Oldest release"
+msgstr "最早发布："
+
+msgid "Ready charges without a billing contact"
+msgstr "没有账单联系人的待开票费用"
+
+msgid "Ready charges for inactive bill-to organizations or for organizations with no active contact with the Billing responsibility."
+msgstr "付款机构已停用，或付款机构没有负责账单的有效联系人的待开票费用。"
+
+msgid "Issued invoices and credit notes"
+msgstr "已开具的发票和贷项通知单"
+
+msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
+msgstr "按单据类型和当地开具日期统计的数量和带正负号的金额，包括本月截至今天和上一个完整自然月。"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "发票"
@@ -1062,6 +1226,44 @@ msgstr "发票"
 
 msgid "Invoice or credit note number"
 msgstr "发票或贷项通知单编号"
+
+msgid "Period"
+msgstr "期间"
+
+msgid "Credit notes"
+msgstr "贷项通知单"
+
+#, python-format
+msgid "<time datetime=\"%(first_day)s\">%(first)s</time> to <time datetime=\"%(last_day)s\">%(last)s</time>"
+msgstr "<time datetime=\"%(first_day)s\">%(first)s</time> 至 <time datetime=\"%(last_day)s\">%(last)s</time>"
+
+#, python-format
+msgid "%(period)s invoices, %(count)s"
+msgstr "%(period)s发票：%(count)s"
+
+#, python-format
+msgid "%(period)s credit notes, %(count)s"
+msgstr "%(period)s贷项通知单：%(count)s"
+
+msgid "Charge lines"
+msgstr "费用明细"
+
+#, python-format
+msgid "Ready charge lines, %(count)s"
+msgstr "待开票的费用明细：%(count)s"
+
+msgid "Bill-to organizations"
+msgstr "付款机构"
+
+#, python-format
+msgid "Bill-to organizations with ready charges, %(count)s"
+msgstr "有待开票费用的付款机构：%(count)s"
+
+msgid "Amount"
+msgstr "金额"
+
+msgid "Oldest day ready"
+msgstr "最早可开票日期"
 
 msgid "Invoices and credit notes"
 msgstr "发票和贷项通知单"
@@ -1120,6 +1322,16 @@ msgstr "<span class=\"vr-id\">%(code)s</span> 的贷项通知单"
 #, python-format
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "<span class=\"vr-id\">%(code)s</span> 的发票"
+
+msgid "Active organizations without an active contact"
+msgstr "没有有效联系人的启用机构"
+
+msgid "Active client organizations with no active contact: add the people the laboratory deals with there."
+msgstr "没有任何有效联系人的启用客户机构：请添加实验室在该机构的往来人员。"
+
+msgctxt "dashboard status"
+msgid "Incomplete"
+msgstr "不完整"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -1231,6 +1443,114 @@ msgstr "实验室"
 msgid "Address"
 msgstr "地址"
 
+msgid "Matches without a notification"
+msgstr "没有通知记录的匹配项"
+
+msgid "Current matches without a recorded notification. Overdue means past the laboratory's target, measured from the first matching review."
+msgstr "没有通知记录的当前匹配项。“逾期”表示已超过实验室规定的期限，从首次匹配的审核开始计算。"
+
+msgid "Overdue"
+msgstr "逾期"
+
+msgctxt "dashboard date"
+msgid "Oldest review"
+msgstr "最早审核："
+
+msgctxt "dashboard status"
+msgid "Pending"
+msgstr "待处理"
+
+msgid "Announcements showing now"
+msgstr "正在显示的公告"
+
+msgid "Announcements showing now to staff, clients or on the sign-in page: started and not yet ended or withdrawn."
+msgstr "正在向员工、客户或在登录页面显示的公告：已开始，且尚未结束或撤回。"
+
+msgctxt "dashboard status"
+msgid "Showing"
+msgstr "正在显示"
+
+msgid "Needs you now"
+msgstr "现在需要您处理"
+
+msgid "Nothing waiting"
+msgstr "没有待处理事项"
+
+msgid "At risk"
+msgstr "存在风险"
+
+msgid "Nothing at risk"
+msgstr "没有风险事项"
+
+msgid "Received today"
+msgstr "今天接收"
+
+msgid "Nothing received yet today"
+msgstr "今天尚未接收任何内容"
+
+msgid "How the laboratory is doing"
+msgstr "实验室运行情况"
+
+msgid "Nothing counted yet"
+msgstr "尚无统计"
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d 年"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d 个月"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d 周"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d 天"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d 小时"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d 分钟"
+
+msgid ", "
+msgstr "、"
+
+msgctxt "dashboard status"
+msgid "Needs a decision"
+msgstr "需要决定"
+
+msgctxt "dashboard status"
+msgid "Waiting"
+msgstr "等待中"
+
+msgctxt "dashboard status"
+msgid "In progress"
+msgstr "进行中"
+
+msgctxt "dashboard status"
+msgid "Needs attention"
+msgstr "需要注意"
+
+msgctxt "dashboard status"
+msgid "Overdue"
+msgstr "逾期"
+
+msgctxt "dashboard date"
+msgid "Oldest"
+msgstr "最早："
+
 msgid "Search"
 msgstr "搜索"
 
@@ -1263,9 +1583,6 @@ msgstr "可以打开管理控制台的账户"
 
 msgid "client portal accounts"
 msgstr "客户门户账户"
-
-msgid ", "
-msgstr "、"
 
 msgid "or"
 msgstr "或"
@@ -1526,6 +1843,81 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "连接"
 
+msgctxt "counted"
+msgid "record"
+msgid_plural "records"
+msgstr[0] "条记录"
+
+msgctxt "counted"
+msgid "accession"
+msgid_plural "accessions"
+msgstr[0] "个样本登记"
+
+msgctxt "counted"
+msgid "announcement"
+msgid_plural "announcements"
+msgstr[0] "条公告"
+
+msgctxt "counted"
+msgid "charge line"
+msgid_plural "charge lines"
+msgstr[0] "条费用明细"
+
+msgctxt "counted"
+msgid "hold"
+msgid_plural "holds"
+msgstr[0] "项暂扣"
+
+msgctxt "counted"
+msgid "job"
+msgid_plural "jobs"
+msgstr[0] "个任务"
+
+msgctxt "counted"
+msgid "match"
+msgid_plural "matches"
+msgstr[0] "个匹配项"
+
+msgctxt "counted"
+msgid "notice"
+msgid_plural "notices"
+msgstr[0] "条通知"
+
+msgctxt "counted"
+msgid "order"
+msgid_plural "orders"
+msgstr[0] "个检测单"
+
+msgctxt "counted"
+msgid "organization"
+msgid_plural "organizations"
+msgstr[0] "个机构"
+
+msgctxt "counted"
+msgid "request"
+msgid_plural "requests"
+msgstr[0] "个申请"
+
+msgctxt "counted"
+msgid "result"
+msgid_plural "results"
+msgstr[0] "个结果"
+
+msgctxt "counted"
+msgid "run"
+msgid_plural "runs"
+msgstr[0] "个检测批次"
+
+msgctxt "counted"
+msgid "specimen"
+msgid_plural "specimens"
+msgstr[0] "个样本"
+
+msgctxt "counted"
+msgid "version"
+msgid_plural "versions"
+msgstr[0] "个版本"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s分页"
@@ -1536,6 +1928,106 @@ msgstr "无筛选条件"
 #, python-format
 msgid "Search: %(text)s"
 msgstr "搜索：%(text)s"
+
+msgid "Holds in force"
+msgstr "生效中的暂扣"
+
+msgid "Holds covering today that have not been lifted. Each order counts once across overlapping holds. Cancelled orders and accessions are excluded."
+msgstr "涵盖今天且尚未解除的暂扣。即使多项暂扣重叠，每个检测单也只计一次。不包括已取消的检测单和样本登记。"
+
+msgid "Orders on hold"
+msgstr "被暂扣的检测单"
+
+msgctxt "dashboard status"
+msgid "In force"
+msgstr "生效中"
+
+msgid "Scheduled jobs that failed"
+msgstr "失败的计划任务"
+
+msgid "Scheduled jobs whose last run failed; the date is the oldest last success among them."
+msgstr "上次运行失败的计划任务；日期为其中最早的上次成功时间。"
+
+msgctxt "dashboard status"
+msgid "Failed"
+msgstr "失败"
+
+msgctxt "dashboard date"
+msgid "Oldest last success"
+msgstr "最早的上次成功："
+
+msgid "Email notices that failed"
+msgstr "发送失败的电子邮件通知"
+
+msgid "Email notices with status Failed: every attempt to send them failed. Waiting to be retried counts the notices that failed an attempt and will be tried again."
+msgstr "状态为“失败”的电子邮件通知：所有发送尝试均已失败。“等待重试”统计某次尝试失败、将再次发送的通知。"
+
+msgid "Waiting to be retried"
+msgstr "等待重试"
+
+msgid "Never run on this deployment"
+msgstr "在此部署中从未运行"
+
+msgctxt "before a time"
+msgid "Not started since"
+msgstr "自以下时间起未启动："
+
+msgctxt "before a time"
+msgid "Running; last started"
+msgstr "正在运行；上次启动："
+
+msgid "Scheduler"
+msgstr "任务调度程序"
+
+msgid "Whether the scheduled jobs run, as the Scheduled jobs page works it out: running (a job started in the last 30 minutes), not started since a given time, or never run."
+msgstr "计划任务是否在运行，以“计划任务”页面的判断为准：正在运行（最近 30 分钟内有任务启动）、自某一时间起未启动，或从未运行。"
+
+msgid "Referred, not shipped"
+msgstr "已安排外送，尚未寄出"
+
+msgid "Orders with no shipping date. Excludes cancelled orders and accessions."
+msgstr "没有寄出日期的检测单。不包括已取消的检测单和样本登记。"
+
+msgctxt "dashboard date"
+msgid "Oldest referral"
+msgstr "最早外送："
+
+msgctxt "dashboard status"
+msgid "Not shipped"
+msgstr "未寄出"
+
+msgid "Referrals without results"
+msgstr "没有结果的外送检测"
+
+msgid "Shipped orders without a current returned report after the referral laboratory’s deadline in calendar days. Excludes cancelled orders and accessions."
+msgstr "已寄出、但超过送检实验室期限（按日历日计算）仍没有当前返回报告的检测单。不包括已取消的检测单和样本登记。"
+
+msgctxt "dashboard date"
+msgid "Longest overdue"
+msgstr "逾期最久："
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
+msgstr "在有偏差的情况下接受的样本，所属样本登记未取消且没有最终报告，且没有咨询客户的记录。"
+
+msgid "Reviewed, not yet released"
+msgstr "已审核，尚未发布"
+
+msgid "Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those reviews."
+msgstr "未取消、且有已审核检测项目尚未列入任何已发布报告版本的样本登记，并列出其中最早的审核。"
+
+msgctxt "dashboard status"
+msgid "Ready to release"
+msgstr "可以发布"
+
+msgid "Mail and fax not recorded"
+msgstr "未记录的邮寄和传真"
+
+msgid "Released versions with at least one mail or fax delivery still to record. Each version counts once, even when several copies are waiting."
+msgstr "至少还有一次邮寄或传真发送有待记录的已发布版本。即使有多份副本在等待，每个版本也只计一次。"
+
+msgctxt "dashboard status"
+msgid "To record"
+msgstr "待记录"
 
 msgid "Reload Preferences and check your choice before saving."
 msgstr "请重新加载偏好设置并检查您的选择后再保存。"
@@ -1850,11 +2342,138 @@ msgstr "报告电子邮件"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "这只会更改您的门户账户。安全电子邮件以及发给结果和报告联系人的单独通知不受影响。"
 
+msgid "Waiting for your review"
+msgstr "等待您审核"
+
+msgid "Complete orders with no hold, not waiting for a run's acceptance, that you are authorized to review and whose values you neither entered nor changed. STAT orders come first, then the longest waiting since completion."
+msgstr "已完成、没有暂扣、不在等待检测批次接受，且您有权审核、其数值既非您录入也非您修改的检测单。STAT 检测单在前，其次是完成后等待最久的检测单。"
+
+msgctxt "dashboard date"
+msgid "Oldest marked complete"
+msgstr "最早标记完成："
+
+msgctxt "dashboard status"
+msgid "Waiting for review"
+msgstr "等待审核"
+
+msgid "Returned to you"
+msgstr "退回给您"
+
+msgid "Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again."
+msgstr "审核人员退回给您（因为您录入或修改了其数值）、且尚未再次标记为完成的检测单。"
+
+msgctxt "dashboard date"
+msgid "Oldest return"
+msgstr "最早退回："
+
+msgctxt "dashboard status"
+msgid "Returned"
+msgstr "已退回"
+
+msgid "Current critical result revisions with no call recorded, oldest mark first."
+msgstr "没有通知电话记录的当前危急值修订，最早标记的在前。"
+
+msgctxt "dashboard date"
+msgid "Oldest marked critical"
+msgstr "最早标记为危急："
+
+msgctxt "dashboard status"
+msgid "No call recorded"
+msgstr "没有电话记录"
+
+msgid "Due today"
+msgstr "今天到期"
+
+msgid "Your cases"
+msgstr "您的病例"
+
+msgid "Open narrative and necropsy orders assigned to you and awaiting sign-out."
+msgstr "分配给您、等待签发的未完成叙述性报告和尸检检测单。"
+
+msgctxt "dashboard date"
+msgid "Oldest receipt"
+msgstr "最早接收："
+
+msgctxt "dashboard status"
+msgid "Awaiting sign-out"
+msgstr "等待签发"
+
+msgid "Cases nobody has taken"
+msgstr "无人接手的病例"
+
+msgid "Open narrative and necropsy orders with no assigned pathologist."
+msgstr "未分配病理学家的未完成叙述性报告和尸检检测单。"
+
+msgctxt "dashboard status"
+msgid "Unassigned"
+msgstr "未分配"
+
+msgid "Your cases waiting on other sections"
+msgstr "您正在等待其他专业组的病例"
+
+msgid "Your cases on accessions with ordered or in-progress work in another section."
+msgstr "您的病例中，所属样本登记在另一专业组还有已开单或进行中工作的病例。"
+
+msgid "Only one open"
+msgstr "仅剩一个未完成"
+
+msgctxt "dashboard status"
+msgid "Waiting on another section"
+msgstr "等待其他专业组"
+
+msgid "Necropsies without a preliminary report"
+msgstr "没有初步报告的尸检"
+
+msgid "Cases with gross findings recorded longer ago than the laboratory's deadline and no released report of their reviewed findings."
+msgstr "大体所见的记录时间已超过实验室期限、且其已审核所见尚未发布报告的病例。"
+
+msgctxt "dashboard status"
+msgid "No report released"
+msgstr "未发布报告"
+
+msgid "Specimens due for disposal"
+msgstr "到期待处置的样本"
+
+msgid "One per specimen with a current review, a first due day on or before today and no recorded disposal. The date is the oldest first due day."
+msgstr "每个样本计一次：有当前审核、首个到期日为今天或更早、且没有处置记录。日期为最早的首个到期日。"
+
+msgctxt "dashboard date"
+msgid "Oldest due"
+msgstr "最早到期："
+
+msgctxt "dashboard status"
+msgid "Due"
+msgstr "到期"
+
+msgid "Runs waiting for acceptance"
+msgstr "等待接受的检测批次"
+
+msgid "Runs not accepted or rejected yet that hold a result or a control value, whose operator is someone else, the oldest set up first."
+msgstr "尚未接受或拒绝、已有结果或质控值，且操作人员是他人的检测批次，最早设置的在前。"
+
+msgctxt "dashboard date"
+msgid "Oldest set up"
+msgstr "最早设置："
+
+msgctxt "dashboard status"
+msgid "Waiting for acceptance"
+msgstr "等待接受"
+
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "此选项已更改或不再可用。请查看当前列表并重新选择。"
 
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "请选择您的一个地点。您的访问权限仅限于列出的地点。"
+
+msgid "Requests waiting for receipt"
+msgstr "等待接收的申请"
+
+msgid "Portal requests that have no receipt, with the earliest submission time."
+msgstr "尚无接收记录的门户申请，并列出最早的提交时间。"
+
+msgctxt "dashboard date"
+msgid "Oldest submission"
+msgstr "最早提交："
 
 #, python-format
 msgid "Use text of up to %(length)s characters."
@@ -2634,6 +3253,66 @@ msgstr "是，我确定"
 msgid "No, take me back"
 msgstr "否，返回"
 
+msgid "Could not be counted"
+msgstr "无法统计"
+
+msgctxt "dashboard count"
+msgid "None"
+msgstr "无"
+
+#, python-format
+msgid "Parts of %(figure)s"
+msgstr "%(figure)s的组成部分"
+
+msgid "New organization"
+msgstr "新建机构"
+
+msgid "Dashboards"
+msgstr "仪表板"
+
+msgid "Queue definitions"
+msgstr "队列定义"
+
+#, python-format
+msgid "%(group)s figures"
+msgstr "%(group)s：数字"
+
+msgid "Recently added organizations"
+msgstr "最近添加的机构"
+
+msgid "No client organizations yet"
+msgstr "尚无客户机构"
+
+msgid "Organizations appear here once they are added."
+msgstr "机构添加后会显示在这里。"
+
+msgid "All client organizations"
+msgstr "所有客户机构"
+
+msgid "All organizations"
+msgstr "所有机构"
+
+msgid "Location"
+msgstr "所在地"
+
+msgid "Account code"
+msgstr "账户代码"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "停用"
+
+msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
+msgstr "每个数字都会以相同的筛选条件打开其列表，列表打开时显示相同的数量。一条记录可能计入多个数字。"
+
+#, python-format
+msgid "Oldest since <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>."
+msgstr "最早的始于 <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>。"
+
 msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "选择您自己的菜单和页面所使用的语言。其他人的设置不受影响。"
 
@@ -2673,6 +3352,14 @@ msgstr "关闭"
 
 msgid "Cancel"
 msgstr "取消"
+
+#, python-format
+msgid "Week %(week)s"
+msgstr "第 %(week)s 周"
+
+#, python-format
+msgid "Counted at <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "统计于 <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "These filters cannot be applied"
 msgstr "无法应用这些筛选条件"
@@ -3010,6 +3697,40 @@ msgstr "账户由实验室分配。"
 
 msgid "Portal"
 msgstr "门户"
+
+msgid "Some open orders use demonstration targets."
+msgstr "部分未完成检测单使用演示用的期限。"
+
+msgid "The calendar includes demonstration holidays."
+msgstr "日历中包含演示用的节假日。"
+
+msgid "Turnaround by section"
+msgstr "各专业组周转时间"
+
+msgid "Section"
+msgstr "专业组"
+
+msgid "All sections"
+msgstr "全部专业组"
+
+#, python-format
+msgid "Overdue orders, all sections: %(count)s"
+msgstr "逾期检测单，全部专业组：%(count)s"
+
+#, python-format
+msgid "Orders due today, all sections: %(count)s"
+msgstr "今天到期的检测单，全部专业组：%(count)s"
+
+msgid "(retired)"
+msgstr "（已停用）"
+
+#, python-format
+msgid "Overdue orders, %(section)s (%(code)s): %(count)s"
+msgstr "逾期检测单，%(section)s（%(code)s）：%(count)s"
+
+#, python-format
+msgid "Orders due today, %(section)s (%(code)s): %(count)s"
+msgstr "今天到期的检测单，%(section)s（%(code)s）：%(count)s"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "此电子邮件地址已被其他用户注册。"
