@@ -385,7 +385,7 @@ No features are currently listed under Next. See [Later](#later) for longer-term
   French, Bengali, Portuguese, Indonesian and Urdu, with right-to-left layout for Arabic and Urdu.
   The choice of language, the right-to-left layout, the translated frame with the form dialog, the client portal's
   home, Requests, Reports, Invoices and Preferences pages, Where you are signed in, Sign-in
-  history, Single sign-on, Change password, Email addresses, Two-factor authentication, Confirm access, Sign out, Choose a new password, Set up a second sign-in factor, the password rule, the pages where an assistant is connected, listed and ended, the email notices and the sign-in and password reset emails are [built](#language-choice-and-right-to-left-layout); other page content, page help and reports
+  history, Single sign-on, Change password, Email addresses, Two-factor authentication, Confirm access, Sign out, Choose a new password, Set up a second sign-in factor, the password rule, the pages where an assistant is connected, listed and ended, the email notices and the sign-in and password reset emails are [built](#language-choice-and-right-to-left-layout); other page content, parts of the password reset pages, page help and reports
   are in English today.
 - **Basis:** Ethnologue 200, 2026 edition.
 - **Depends on:** Language choice and right-to-left layout.

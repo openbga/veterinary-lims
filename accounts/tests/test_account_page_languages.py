@@ -321,3 +321,6 @@ def test_a_page_has_the_name_its_menu_item_gives_it(code):
             ("Sign Out", "Sign out"),
         ):
             assert translation.gettext(page) == translation.gettext(item)
+        # Set password's two fields use one word (they had two in Portuguese, Hindi and Urdu).
+        again = translation.gettext("Password (again)")
+        assert again.startswith(translation.gettext("Password"))

@@ -147,7 +147,7 @@ msgstr "Códigos de recuperación"
 #, python-format
 msgid "There is %(unused_count)s out of %(total_count)s recovery codes available."
 msgid_plural "There are %(unused_count)s out of %(total_count)s recovery codes available."
-msgstr[0] "Hay %(unused_count)s de %(total_count)s códigos de recuperación disponible."
+msgstr[0] "Hay disponible %(unused_count)s de %(total_count)s códigos de recuperación."
 msgstr[1] "Hay %(unused_count)s de %(total_count)s códigos de recuperación disponibles."
 msgstr[2] "Hay %(unused_count)s de %(total_count)s códigos de recuperación disponibles."
 
