@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-23)
+## December 2026 (2026-12-08 to 2026-12-24)
 
 ### High impact
 
@@ -1769,6 +1769,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
 
 ### Low impact
+
+- **Fixed:** Password reset pages in each person's language (2026-12-24, Accounts)
+
+  A signed-in person who follows **Forgot your password?** now reads the password reset pages in the
+  language they chose. Parts of them were in English in Hindi, Bengali and Urdu. In every language
+  but English, a link that no longer works is now called an invalid link instead of a bad token.
+
+  After a new password is saved from an emailed link, the person is signed out and the next page is in
+  English. Its notice is now in English too.
 
 - **Added:** Where you are signed in and Sign-in history in each person's language (2026-12-21, Accounts)
 

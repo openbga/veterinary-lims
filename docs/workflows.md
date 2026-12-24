@@ -90,15 +90,16 @@ language, at every workstation where they sign in; other people, and the sign-in
 English. The top bar, the navigation menu, the account and theme menus, the Help panel's controls,
 the shared parts of forms, lists and notices, the controls and messages of the dialog a form opens in,
 the word before a field's error, standard field error messages, Change
-password with the rule a new password must meet, Email addresses, Two-factor authentication with its
+password with the rule a new password must meet, the password reset pages for someone signed in, Email addresses, Two-factor authentication with its
 pages, Confirm access, Sign out, Where you are signed in, Sign-in history,
 Single sign-on, the two pages a sign-in can be held at (Choose a new password and Set up a second sign-in factor)
 and the pages where an assistant is connected, listed and ended are translated, and so are the client portal's home page, Requests with each
 request's page and New request, Reports with each submission's page, Invoices and Preferences.
 Email notices that a report is ready or amended, and about changes to how the account signs in,
 arrive in that language too, and so do a sign-in code, a password reset link and the confirmation
-of an added email address, although a code and a reset link are asked for from the English
-sign-in pages. The requisition to print stays in English. The rest of each
+of an added email address, although a code and a reset link are usually asked for from the English
+sign-in pages. Choosing a new password from a reset link signs the person out, so the page after it
+is in English. The requisition to print stays in English. The rest of each
 page, its help, the laboratory's announcements and every record stay as they are. In Arabic and Urdu
 the page mirrors, with the navigation menu on the right. Choosing English goes back.
 

@@ -1,6 +1,7 @@
 """The account pages django-allauth draws for a signed-in person, in that person's language
-(accounts.allauth_messages): Change password and Set password, Email addresses and Confirm email
-address, Two-factor authentication with its pages, Confirm access and Sign out.
+(accounts.allauth_messages): Change password and Set password, the pages after "Forgot your
+password?", Email addresses and Confirm email address, Two-factor authentication with its pages,
+Confirm access and Sign out.
 
 allauth has no Hindi, Bengali or Urdu: the pages said they were in those languages and read in
 English. The pages are read here for English left in them, so a message a later allauth adds or
@@ -14,7 +15,9 @@ from pathlib import Path
 
 import allauth
 import pytest
+from allauth.account.forms import default_token_generator
 from allauth.account.models import EmailAddress, EmailConfirmationHMAC
+from allauth.account.utils import user_pk_to_url_str
 from allauth.mfa.models import Authenticator
 from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 from allauth.mfa.totp.internal.auth import TOTP
@@ -202,12 +205,73 @@ def test_set_password_and_an_account_without_an_address_keep_no_english(signed_i
     assert english_left(main, "qwertyuiop") == []
 
 
+def reset_link(person):
+    """The link the password reset email carries."""
+    key = default_token_generator.make_token(person)
+    return reverse("account_reset_password_from_key", args=[user_pk_to_url_str(person), key])
+
+
+@pytest.mark.parametrize("code", OTHER_SCRIPT)
+def test_the_password_reset_pages_keep_no_english(signed_in, settings, code):
+    """A signed-in person who follows "Forgot your password?" on Change password, to the form the
+    emailed link opens."""
+    settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+    person, browser = signed_in(code)
+    # An entrance page: the product's name stands over the panel.
+    kept = (person.username, person.email, "OpenBGA", "Veterinary", "LIMS")
+    ask = reverse("account_reset_password")
+    with translation.override(code):
+        already = translation.gettext("You are already logged in as %(user_display)s.")
+
+    asked = main_part(browser.get(ask), code)
+    assert already % {"user_display": person.username} in asked
+    assert english_left(asked, *kept) == []
+    mistyped = main_part(browser.post(ask, {"email": "no-address"}), code)
+    assert translated(code, "Enter a valid email address.") in mistyped
+    assert english_left(mistyped, "no-address", *kept) == []
+    sent = main_part(browser.post(ask, {"email": person.email}, follow=True), code)
+    assert already % {"user_display": person.username} in sent
+    assert english_left(sent, *kept) == []
+
+    refused = browser.get(reverse("account_reset_password_from_key", args=["1", "used-link"]))
+    refused = main_part(refused, code)
+    assert f'href="{ask}"' in refused
+    assert english_left(refused, *kept) == []
+    chosen = main_part(browser.get(reset_link(person), follow=True), code)
+    # The password rule names a run of keyboard keys as it is typed.
+    assert english_left(chosen, "qwertyuiop", *kept) == []
+    done = main_part(browser.get(reverse("account_reset_password_from_key_done")), code)
+    assert english_left(done, *kept) == []
+
+    settings.EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"
+    for name in ("account_reset_password", "account_reset_password_done"):
+        assert english_left(main_part(browser.get(reverse(name)), code), *kept) == [], name
+
+
+@pytest.mark.parametrize("own", [True, False], ids=["own link", "another account's link"])
+def test_the_notice_after_a_reset_is_in_english_like_its_page(signed_in, make_user, own):
+    """A reset signs the browser out, so the page that follows is in English: its notice was
+    still in the language being left."""
+    person, browser = signed_in("ur")
+    account = person if own else make_user("page-other", "client_services")
+    form = browser.get(reset_link(account), follow=True)
+    new = "copper lantern orchard seventeen"
+    fields = {"password1": new, "password2": new}
+    saved = browser.post(form.request["PATH_INFO"], fields, follow=True)
+    assert saved.request["PATH_INFO"] == reverse("account_reset_password_from_key_done")
+    assert saved["Content-Language"] == "en" and not saved.context["user"].is_authenticated
+    assert notices(saved) == ["Password successfully changed."]
+    account.refresh_from_db()
+    assert account.check_password(new)
+
+
 @pytest.mark.parametrize("code", CHOSEN)
 def test_each_heading_is_in_every_language(signed_in, code):
     person, browser = signed_in(code)
     app_and_codes(person)
     for name, heading in (
         ("account_change_password", "Change Password"),
+        ("account_reset_password_done", "Password Reset"),
         ("account_email", "Email Addresses"),
         ("account_logout", "Sign Out"),
         ("mfa_index", "Two-Factor Authentication"),
@@ -317,6 +381,7 @@ def test_a_page_has_the_name_its_menu_item_gives_it(code):
         for page, item in (
             ("Two-Factor Authentication", "Two-factor authentication"),
             ("Change Password", "Change password"),
+            ("Password Reset", "Reset password"),
             ("Email Addresses", "Email addresses"),
             ("Sign Out", "Sign out"),
         ):

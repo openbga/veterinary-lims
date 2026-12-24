@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:09-0500\n"
+"POT-Creation-Date: 2026-12-24 02:19-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,29 @@ msgstr "Kata sandi berhasil diubah."
 
 msgid "Password successfully set."
 msgstr "Kata sandi berhasil disetel."
+
+msgid "Password Reset"
+msgstr "Atur ulang kata sandi"
+
+msgid "Note"
+msgstr "Catatan"
+
+#, python-format
+msgid "You are already logged in as %(user_display)s."
+msgstr "Anda sudah masuk sebagai %(user_display)s."
+
+msgid "We have sent you an email. If you have not received it please check your spam folder. Otherwise contact us if you do not receive it in a few minutes."
+msgstr "Kami telah mengirimkan email kepada Anda. Jika Anda belum menerimanya, silakan periksa folder spam Anda. Jika email itu tidak tiba dalam beberapa menit, hubungi kami."
+
+msgid "Bad Token"
+msgstr "Tautan tidak valid"
+
+#, python-format
+msgid "The password reset link was invalid, possibly because it has already been used.  Please request a <a href=\"%(passwd_reset_url)s\">new password reset</a>."
+msgstr "Tautan untuk mengatur ulang kata sandi tidak valid, mungkin karena sudah digunakan. Silakan <a href=\"%(passwd_reset_url)s\">minta tautan baru untuk mengatur ulang kata sandi</a>."
+
+msgid "Your password is now changed."
+msgstr "Kata sandi Anda telah diubah."
 
 msgid "Email Addresses"
 msgstr "Alamat email"

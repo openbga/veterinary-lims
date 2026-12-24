@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:09-0500\n"
+"POT-Creation-Date: 2026-12-24 02:19-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,29 @@ msgstr "পাসওয়ার্ড পরিবর্তন করা হয
 
 msgid "Password successfully set."
 msgstr "পাসওয়ার্ড সেট করা হয়েছে।"
+
+msgid "Password Reset"
+msgstr "পাসওয়ার্ড রিসেট করুন"
+
+msgid "Note"
+msgstr "নোট"
+
+#, python-format
+msgid "You are already logged in as %(user_display)s."
+msgstr "আপনি ইতিমধ্যেই %(user_display)s হিসেবে সাইন ইন করে আছেন।"
+
+msgid "We have sent you an email. If you have not received it please check your spam folder. Otherwise contact us if you do not receive it in a few minutes."
+msgstr "আমরা আপনাকে একটি ইমেল পাঠিয়েছি। সেটি না পেয়ে থাকলে অনুগ্রহ করে আপনার স্প্যাম ফোল্ডার দেখুন। কয়েক মিনিটের মধ্যেও না পেলে আমাদের সঙ্গে যোগাযোগ করুন।"
+
+msgid "Bad Token"
+msgstr "লিংকটি বৈধ নয়"
+
+#, python-format
+msgid "The password reset link was invalid, possibly because it has already been used.  Please request a <a href=\"%(passwd_reset_url)s\">new password reset</a>."
+msgstr "পাসওয়ার্ড রিসেট করার লিংকটি বৈধ ছিল না, সম্ভবত সেটি আগেই ব্যবহার করা হয়েছে। অনুগ্রহ করে <a href=\"%(passwd_reset_url)s\">পাসওয়ার্ড রিসেট করার নতুন লিংকের অনুরোধ করুন</a>।"
+
+msgid "Your password is now changed."
+msgstr "আপনার পাসওয়ার্ড এখন পরিবর্তন করা হয়েছে।"
 
 msgid "Email Addresses"
 msgstr "ইমেল ঠিকানা"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:09-0500\n"
+"POT-Creation-Date: 2026-12-24 02:19-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,29 @@ msgstr "Contraseña cambiada con éxito."
 
 msgid "Password successfully set."
 msgstr "Contraseña establecida con éxito."
+
+msgid "Password Reset"
+msgstr "Restablecer contraseña"
+
+msgid "Note"
+msgstr "Nota"
+
+#, python-format
+msgid "You are already logged in as %(user_display)s."
+msgstr "Ya ha iniciado sesión como %(user_display)s."
+
+msgid "We have sent you an email. If you have not received it please check your spam folder. Otherwise contact us if you do not receive it in a few minutes."
+msgstr "Le hemos enviado un correo electrónico. Si no lo ha recibido, compruebe su carpeta de correo no deseado. Si no lo recibe en unos minutos, póngase en contacto con nosotros."
+
+msgid "Bad Token"
+msgstr "Enlace no válido"
+
+#, python-format
+msgid "The password reset link was invalid, possibly because it has already been used.  Please request a <a href=\"%(passwd_reset_url)s\">new password reset</a>."
+msgstr "El enlace para restablecer la contraseña no es válido, posiblemente porque ya se ha utilizado. Por favor, <a href=\"%(passwd_reset_url)s\">solicite un enlace nuevo para restablecerla</a>."
+
+msgid "Your password is now changed."
+msgstr "Su contraseña ha cambiado."
 
 msgid "Email Addresses"
 msgstr "Direcciones de correo electrónico"
