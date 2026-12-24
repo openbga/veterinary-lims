@@ -36,12 +36,15 @@ def test_adoption_matches_archive_and_every_changed_hunk_carries_a_ruling(part):
     scoped_upgrade = part == "upgrade" and hashlib.sha256(new).hexdigest() == (
         "68c6c70fbb5f4b05e2e502c28a654ee31e2ed1ec8fcbb75148ea8abe360f6d34"
     )
+    # Ruled (scan card): a scan shows the specimen as a card instead of redirecting to its page, so
+    # the access checks read the card's Open specimen link. No other part may carry this ruling.
+    rulings = r"L12|Question 1|revision 0" + (r"|scan card" if part == "access" else "")
     unmarked = [
         "\n".join(hunk)
         for hunk in hunks
         # Ruled (revision 0): the adopted cases that posted 0 for the default carry this marker too.
         if not any(
-            re.search(r"Ruled \((?:L12|Question 1|revision 0)\)", line)
+            re.search(rf"Ruled \((?:{rulings})\)", line)
             or (scoped_upgrade and line.startswith("+") and "Ruled (26)" in line)
             for line in hunk
         )
