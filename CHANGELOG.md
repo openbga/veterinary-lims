@@ -1777,7 +1777,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   but English, a link that no longer works is now called an invalid link instead of a bad token.
 
   After a new password is saved from an emailed link, the person is signed out and the next page is in
-  English. Its notice is now in English too.
+  English. Its notice is now in English too. When a link for another account
+  signs the person out, the notice on the form it opens is in their language, like the form.
 
 - **Added:** Where you are signed in and Sign-in history in each person's language (2026-12-21, Accounts)
 
