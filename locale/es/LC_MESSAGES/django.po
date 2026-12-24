@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:26-0500\n"
+"POT-Creation-Date: 2026-12-24 05:17-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2195,6 +2195,60 @@ msgstr "Solicitud enviada. Ya puede imprimir el formulario de solicitud."
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "Un registro cambió mientras se guardaba. Revise las opciones actuales e inténtelo de nuevo."
 
+msgid "Request not accepted"
+msgstr "Solicitud no aceptada"
+
+msgid "The request could not be accepted"
+msgstr "No se pudo aceptar la solicitud"
+
+msgid "The page may have expired. Go back, reload the page and try again."
+msgstr "Es posible que la página haya caducado. Vuelva atrás, recargue la página e inténtelo de nuevo."
+
+msgid "Go to your home page"
+msgstr "Ir a su página de inicio"
+
+msgid "Form not submitted"
+msgstr "Formulario no enviado"
+
+msgid "Access denied"
+msgstr "Acceso denegado"
+
+msgid "The form could not be submitted"
+msgstr "No se pudo enviar el formulario"
+
+msgid "You do not have access to this page"
+msgstr "No tiene acceso a esta página"
+
+msgid "This form could not be verified. Reload the page and try again. Nothing was changed."
+msgstr "No se pudo verificar este formulario. Recargue la página e inténtelo de nuevo. No se cambió nada."
+
+msgid "What you had typed in it is kept for 24 hours: open the same page again in this browser to get it back."
+msgstr "Lo que había escrito en él se conserva durante 24 horas: vuelva a abrir la misma página en este navegador para recuperarlo."
+
+msgid "Your account does not include the role or client access this page needs. Nothing was changed."
+msgstr "Su cuenta no incluye el rol o el acceso de cliente que necesita esta página. No se cambió nada."
+
+msgid "If you need access, ask a laboratory administrator."
+msgstr "Si necesita acceso, pídaselo a un administrador del laboratorio."
+
+msgid "Not found"
+msgstr "No encontrado"
+
+msgid "Page not found"
+msgstr "Página no encontrada"
+
+msgid "The address may be mistyped, or the record is not available to your account."
+msgstr "Puede que la dirección esté mal escrita o que el registro no esté disponible para su cuenta."
+
+msgid "Server error"
+msgstr "Error del servidor"
+
+msgid "Something went wrong"
+msgstr "Algo salió mal"
+
+msgid "The server could not complete the request. If you were saving, check whether the change was recorded before trying again."
+msgstr "El servidor no pudo completar la solicitud. Si estaba guardando, compruebe si el cambio quedó registrado antes de volver a intentarlo."
+
 #, python-format
 msgid "Hello from %(site_name)s!"
 msgstr "¡Hola desde %(site_name)s!"
@@ -2798,6 +2852,44 @@ msgstr "Borrar todo"
 msgid "Sort by"
 msgstr "Ordenar por"
 
+msgid "Not put back"
+msgstr "No restaurado"
+
+msgid "Put back"
+msgstr "Restaurado"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> was kept, but none of it fits the form as it is now, so it could not be put back."
+msgstr "Lo que estaba escribiendo aquí cuando se cerró su sesión el <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> se conservó, pero nada de ello encaja en el formulario actual, por lo que no se pudo restaurar."
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Choose Discard to open the form as the record stands now."
+msgstr "Este formulario se conservó sin la versión del registro sobre la que lo rellenó, por lo que no se permite guardarlo. Elija «Descartar» para abrir el formulario con el estado actual del registro."
+
+msgid "This record changed after you typed it, so saving this form is refused. Choose Discard to open the form as the record stands now."
+msgstr "Este registro cambió después de que usted escribiera, por lo que no se permite guardar este formulario. Elija «Descartar» para abrir el formulario con el estado actual del registro."
+
+msgid "Discard"
+msgstr "Descartar"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> is back in the form."
+msgstr "Lo que estaba escribiendo aquí cuando se cerró su sesión el <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> vuelve a estar en el formulario."
+
+msgid "Check it before you send it."
+msgstr "Compruébelo antes de enviarlo."
+
+msgid "Files you had chosen were not kept."
+msgstr "Los archivos que había elegido no se conservaron."
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "Este formulario se conservó sin la versión del registro sobre la que lo rellenó, por lo que no se permite guardarlo. Copie lo que necesite y luego elija «Descartar» para abrir el formulario con el estado actual del registro."
+
+msgid "This record changed after you typed it, so saving this form is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "Este registro cambió después de que usted escribiera, por lo que no se permite guardar este formulario. Copie lo que necesite y luego elija «Descartar» para abrir el formulario con el estado actual del registro."
+
+msgid "Some of what you typed or chose is no longer on the form, so it was not put back. Check each field."
+msgstr "Parte de lo que escribió o eligió ya no está en el formulario, por lo que no se restauró. Compruebe cada campo."
+
 #, python-format
 msgid "No %(noun)s match these filters"
 msgstr "No hay %(noun)s que coincidan con estos filtros"
@@ -2859,6 +2951,27 @@ msgstr "Los campos marcados con <span class=\"vr-req\" aria-hidden=\"true\">*</s
 
 msgid "Times are laboratory local time."
 msgstr "Las horas son la hora local del laboratorio."
+
+msgid "The request could not be completed. Check the connection and try again."
+msgstr "No se pudo completar la solicitud. Compruebe la conexión e inténtelo de nuevo."
+
+msgid "Still there?"
+msgstr "¿Sigue ahí?"
+
+msgid "Your session ends soon"
+msgstr "Su sesión terminará pronto"
+
+msgid "You will be signed out in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> because there has been no activity."
+msgstr "Su sesión se cerrará en <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> porque no ha habido actividad."
+
+msgid "Your session reaches its longest length in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Save your work; you will need to sign in again."
+msgstr "Su sesión alcanza su duración máxima en <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Guarde su trabajo; tendrá que iniciar sesión de nuevo."
+
+msgid "If you are signed out, what you have typed in the form is kept for 24 hours and comes back when you sign in again. Files you chose are not kept."
+msgstr "Si se cierra su sesión, lo que ha escrito en el formulario se conserva durante 24 horas y vuelve a aparecer cuando inicie sesión de nuevo. Los archivos que eligió no se conservan."
+
+msgid "Stay signed in"
+msgstr "Mantener la sesión iniciada"
 
 #, python-format
 msgid "Close %(title)s"

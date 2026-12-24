@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:26-0500\n"
+"POT-Creation-Date: 2026-12-24 05:17-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2184,6 +2184,60 @@ msgstr "অনুরোধ জমা দেওয়া হয়েছে। �
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "সংরক্ষণের সময় একটি রেকর্ড বদলে গেছে। বর্তমান বিকল্পগুলো পর্যালোচনা করে আবার চেষ্টা করুন।"
 
+msgid "Request not accepted"
+msgstr "অনুরোধ গৃহীত হয়নি"
+
+msgid "The request could not be accepted"
+msgstr "অনুরোধটি গ্রহণ করা যায়নি"
+
+msgid "The page may have expired. Go back, reload the page and try again."
+msgstr "পেজটির মেয়াদ হয়তো শেষ হয়ে গেছে। ফিরে যান, পেজটি আবার লোড করুন এবং আবার চেষ্টা করুন।"
+
+msgid "Go to your home page"
+msgstr "আপনার হোম পেজে যান"
+
+msgid "Form not submitted"
+msgstr "ফর্ম জমা হয়নি"
+
+msgid "Access denied"
+msgstr "অ্যাক্সেস নেই"
+
+msgid "The form could not be submitted"
+msgstr "ফর্মটি জমা দেওয়া যায়নি"
+
+msgid "You do not have access to this page"
+msgstr "এই পেজে আপনার অ্যাক্সেস নেই"
+
+msgid "This form could not be verified. Reload the page and try again. Nothing was changed."
+msgstr "এই ফর্মটি যাচাই করা যায়নি। পেজটি আবার লোড করে আবার চেষ্টা করুন। কিছুই পরিবর্তন করা হয়নি।"
+
+msgid "What you had typed in it is kept for 24 hours: open the same page again in this browser to get it back."
+msgstr "এতে আপনি যা লিখেছিলেন তা 24 ঘণ্টা রাখা হয়: ফিরে পেতে এই ব্রাউজারে একই পেজ আবার খুলুন।"
+
+msgid "Your account does not include the role or client access this page needs. Nothing was changed."
+msgstr "এই পেজের জন্য যে ভূমিকা বা ক্লায়েন্ট অ্যাক্সেস দরকার তা আপনার অ্যাকাউন্টে নেই। কিছুই পরিবর্তন করা হয়নি।"
+
+msgid "If you need access, ask a laboratory administrator."
+msgstr "অ্যাক্সেস দরকার হলে ল্যাবরেটরির কোনো অ্যাডমিনিস্ট্রেটরকে বলুন।"
+
+msgid "Not found"
+msgstr "পাওয়া যায়নি"
+
+msgid "Page not found"
+msgstr "পেজটি পাওয়া যায়নি"
+
+msgid "The address may be mistyped, or the record is not available to your account."
+msgstr "ঠিকানাটি হয়তো ভুল লেখা হয়েছে, অথবা রেকর্ডটি আপনার অ্যাকাউন্টের জন্য উপলব্ধ নয়।"
+
+msgid "Server error"
+msgstr "সার্ভারের ত্রুটি"
+
+msgid "Something went wrong"
+msgstr "কিছু একটা সমস্যা হয়েছে"
+
+msgid "The server could not complete the request. If you were saving, check whether the change was recorded before trying again."
+msgstr "সার্ভার অনুরোধটি সম্পূর্ণ করতে পারেনি। আপনি সংরক্ষণ করছিলেন এমন হলে, আবার চেষ্টা করার আগে দেখে নিন পরিবর্তনটি নথিভুক্ত হয়েছে কি না।"
+
 #, python-format
 msgid "Hello from %(site_name)s!"
 msgstr "%(site_name)s থেকে শুভেচ্ছা!"
@@ -2782,6 +2836,44 @@ msgstr "সব মুছুন"
 msgid "Sort by"
 msgstr "সাজানোর ভিত্তি"
 
+msgid "Not put back"
+msgstr "ফেরানো হয়নি"
+
+msgid "Put back"
+msgstr "ফেরানো হয়েছে"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> was kept, but none of it fits the form as it is now, so it could not be put back."
+msgstr "<time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> সময়ে সাইন আউট হওয়ার সময় আপনি এখানে যা লিখছিলেন তা রাখা হয়েছিল, কিন্তু তার কোনো অংশই ফর্মের বর্তমান রূপের সঙ্গে মেলে না, তাই তা ফেরানো যায়নি।"
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Choose Discard to open the form as the record stands now."
+msgstr "রেকর্ডের যে সংস্করণ দেখে আপনি এই ফর্মটি পূরণ করেছিলেন সেটি ছাড়াই ফর্মটি রাখা হয়েছিল, তাই এটি সংরক্ষণ করা যাবে না। রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাদ দিন” বেছে নিন।"
+
+msgid "This record changed after you typed it, so saving this form is refused. Choose Discard to open the form as the record stands now."
+msgstr "আপনি লেখার পরে এই রেকর্ডটি পরিবর্তিত হয়েছে, তাই এই ফর্মটি সংরক্ষণ করা যাবে না। রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাদ দিন” বেছে নিন।"
+
+msgid "Discard"
+msgstr "বাদ দিন"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> is back in the form."
+msgstr "<time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> সময়ে সাইন আউট হওয়ার সময় আপনি এখানে যা লিখছিলেন তা ফর্মে ফিরে এসেছে।"
+
+msgid "Check it before you send it."
+msgstr "পাঠানোর আগে এটি দেখে নিন।"
+
+msgid "Files you had chosen were not kept."
+msgstr "আপনার বেছে নেওয়া ফাইলগুলি রাখা হয়নি।"
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "রেকর্ডের যে সংস্করণ দেখে আপনি এই ফর্মটি পূরণ করেছিলেন সেটি ছাড়াই ফর্মটি রাখা হয়েছিল, তাই এটি সংরক্ষণ করা যাবে না। যা দরকার তা কপি করুন, তারপর রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাদ দিন” বেছে নিন।"
+
+msgid "This record changed after you typed it, so saving this form is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "আপনি লেখার পরে এই রেকর্ডটি পরিবর্তিত হয়েছে, তাই এই ফর্মটি সংরক্ষণ করা যাবে না। যা দরকার তা কপি করুন, তারপর রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাদ দিন” বেছে নিন।"
+
+msgid "Some of what you typed or chose is no longer on the form, so it was not put back. Check each field."
+msgstr "আপনি যা লিখেছিলেন বা বেছে নিয়েছিলেন তার কিছু অংশ আর ফর্মে নেই, তাই তা ফেরানো হয়নি। প্রতিটি ক্ষেত্র দেখে নিন।"
+
 #, python-format
 msgid "No %(noun)s match these filters"
 msgstr "এই ফিল্টারগুলোর সাথে মেলে এমন কোনো %(noun)s নেই"
@@ -2843,6 +2935,27 @@ msgstr "<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"visual
 
 msgid "Times are laboratory local time."
 msgstr "সময় ল্যাবরেটরির স্থানীয় সময়ে দেখানো হয়েছে।"
+
+msgid "The request could not be completed. Check the connection and try again."
+msgstr "অনুরোধটি সম্পূর্ণ করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+
+msgid "Still there?"
+msgstr "আপনি কি এখনও আছেন?"
+
+msgid "Your session ends soon"
+msgstr "আপনার সেশন শীঘ্রই শেষ হবে"
+
+msgid "You will be signed out in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> because there has been no activity."
+msgstr "কোনো কার্যকলাপ না থাকায় <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> পরে আপনি সাইন আউট হয়ে যাবেন।"
+
+msgid "Your session reaches its longest length in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Save your work; you will need to sign in again."
+msgstr "<span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span> পরে আপনার সেশন সর্বোচ্চ সময়সীমায় পৌঁছাবে। আপনার কাজ সংরক্ষণ করুন; আপনাকে আবার সাইন ইন করতে হবে।"
+
+msgid "If you are signed out, what you have typed in the form is kept for 24 hours and comes back when you sign in again. Files you chose are not kept."
+msgstr "আপনি সাইন আউট হয়ে গেলে, ফর্মে যা লিখেছেন তা 24 ঘণ্টা রাখা হয় এবং আবার সাইন ইন করলে ফিরে আসে। আপনার বেছে নেওয়া ফাইলগুলি রাখা হয় না।"
+
+msgid "Stay signed in"
+msgstr "সাইন ইন থাকুন"
 
 #, python-format
 msgid "Close %(title)s"

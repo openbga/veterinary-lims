@@ -19,7 +19,6 @@
   var REQUEST_TIMEOUT_MS = 15000;
   var KEEP_TIMEOUT_MS = 8000; // sending what was typed, before going to the sign-in page
   var LONGEST_DELAY_MS = 2147483647; // setTimeout's limit
-  var REQUEST_FAILED = "The request could not be completed. Check the connection and try again.";
 
   function csrfToken() {
     try {
@@ -493,7 +492,8 @@
           return;
         }
         if (!answer) {
-          showError(REQUEST_FAILED);
+          // In the page's language (includes/session_warning.html).
+          showError(element.getAttribute("data-vr-label-failed") || "The request could not be completed. Check the connection and try again.");
           // The press may have been recorded and only its answer lost: ask after the short
           // retry delay (and again if unanswered), and close the warning if it was extended.
           setTimeout(function () { recheck(true); }, FAILED_RETRY_MS);

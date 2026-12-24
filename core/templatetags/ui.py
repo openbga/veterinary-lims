@@ -449,8 +449,8 @@ COMPONENTS = {
     ),
     "notice": Component(
         I + "notice.html",
-        ("tone", "label", "heading", "blocking", "dismissible", "focus", "hidden", "id",
-         "class", "hook"),
+        ("tone", "label", "label_lang", "heading", "blocking", "dismissible", "focus", "hidden",
+         "id", "class", "hook"),
         body="block",
         derive=notice_values,
     ),

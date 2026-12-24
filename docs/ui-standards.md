@@ -422,7 +422,8 @@ respond with a change to their own surface or outline.
 | Apply filters / reset them | `Apply` / `Clear all` | |
 
 Text of the frame (top bar, navigation, account and theme menus, Help panel, shared form parts,
-the form dialog's own controls and messages,
+the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
+on typing given back, the error pages,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
 pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
@@ -438,7 +439,7 @@ numeric date with its time (`2026-12-21 05:33`) `dir="ltr"` as well, or right to
 time first. While a language other than English is active,
 `<main>` and the Help panel's article say their content is English (`{% content_lang %}`) and
 each translated part in them says it is not (`{% frame_lang %}`; a notice's default label through
-`{% status lang=... %}`, a list state's title or body in the frame's words through `{% empty_state title_lang=... body_lang=... %}`, each line marked on its own). A
+`{% status lang=... %}`, a translated label of its own through `{% notice label_lang=... %}`, a list state's title or body in the frame's words through `{% empty_state title_lang=... body_lang=... %}`, each line marked on its own). A
 list's noun the frame has no word for stays the page's and says it is English. A translated page puts `{% frame_lang %}` in `{% block main_lang %}`, so its
 `<main>`, and the form dialog that shows it, say they are in the person's language, and it marks what
 stays English inside it (the laboratory's announcements). A list of
