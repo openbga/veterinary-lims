@@ -898,6 +898,11 @@ def test_what_the_browser_says_about_a_request_in_arabic(page: Page, demo, view)
                 "Your display setting may not have been saved: the server did not confirm it. "
                 "Reload the page to see what is saved.",
             ),
+            (
+                None,
+                "Your display setting may not have been saved: the server did not confirm it. "
+                "Reload the page to see what is saved.",
+            ),
         ):
             page.route("**/preferences/", answering(answer))
             toggle.click()

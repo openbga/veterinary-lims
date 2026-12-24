@@ -323,7 +323,10 @@ def test_the_scripts_name_every_message_about_a_request_and_word_none():
         for name in ("app", "preferences", "history")
     }
     named = set(re.findall(r'requestWords\("([a-z-]+)"\)', scripts["app"]))
-    named |= {f"setting-{name}" for name in re.findall(r'"(full|refused)"', scripts["preferences"])}
+    full = re.findall(
+        r'"Too many saved preferences\." \? "(\w+)" : "(\w+)"', scripts["preferences"]
+    )
+    named |= {f"setting-{name}" for name in full[0]}
     named |= {
         f"setting-{name}" for name in re.findall(r'notSaved\("(\w+)"\)', scripts["preferences"])
     }
@@ -331,4 +334,5 @@ def test_the_scripts_name_every_message_about_a_request_and_word_none():
     assert named == set(REQUEST_WORDS)
     for name, script in scripts.items():
         for text in REQUEST_WORDS.values():
-            assert text.split(".")[0].split(" (")[0] not in script, f"{name}.js words {text!r}"
+            # The opening words: a long sentence was split over several strings.
+            assert " ".join(text.split()[:4]) not in script, f"{name}.js words {text!r}"

@@ -3507,7 +3507,7 @@ msgid "%(column)s hidden."
 msgstr "%(column)s چھپایا گیا۔"
 
 msgid "Columns reset to the default layout."
-msgstr "کالم ڈیفالٹ ترتیب پر واپس کر دیے گئے۔"
+msgstr "کالم ڈیفالٹ لے آؤٹ پر واپس کر دیے گئے۔"
 
 msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
 msgstr "منتخب کریں کہ کون سے کالم دکھائے جائیں اور کس ترتیب سے۔ تبدیلیاں فوراً لاگو ہوتی ہیں اور آپ کے اکاؤنٹ کے لیے ہر ورک اسٹیشن پر محفوظ رہتی ہیں۔ آپ کالم کے عنوانات کو گھسیٹ بھی سکتے ہیں۔"

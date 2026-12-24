@@ -3752,13 +3752,13 @@ msgid "The server could not be reached. Check the connection and try again."
 msgstr "Não foi possível contactar o servidor. Verifique a conexão e tente novamente."
 
 msgid "Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can."
-msgstr "A sua definição de visualização aplica-se apenas a esta página: a sua conta já guarda o número máximo de definições de listas e disposições."
+msgstr "A sua configuração de visualização aplica-se apenas a esta página: a sua conta já guarda o número máximo de configurações de listas e disposições."
 
 msgid "Your display setting could not be saved and applies to this page only. Reload the page and try again."
-msgstr "Não foi possível guardar a sua definição de visualização, que se aplica apenas a esta página. Recarregue a página e tente novamente."
+msgstr "Não foi possível guardar a sua configuração de visualização, que se aplica apenas a esta página. Recarregue a página e tente novamente."
 
 msgid "Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved."
-msgstr "A sua definição de visualização pode não ter sido guardada: o servidor não a confirmou. Recarregue a página para ver o que está guardado."
+msgstr "A sua configuração de visualização pode não ter sido guardada: o servidor não a confirmou. Recarregue a página para ver o que está guardado."
 
 msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
 msgstr "Não foi possível guardar a ordem do histórico, que se aplica apenas a esta página. Recarregue a página e tente novamente."

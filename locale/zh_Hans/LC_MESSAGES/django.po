@@ -3721,7 +3721,7 @@ msgid "Your display setting may not have been saved: the server did not confirm 
 msgstr "您的显示设置可能未保存：服务器未确认。请重新加载页面，查看已保存的内容。"
 
 msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
-msgstr "无法保存历史记录的排序，该排序仅适用于此页面。请重新加载页面后重试。"
+msgstr "无法保存历史记录的顺序，该顺序仅适用于此页面。请重新加载页面后重试。"
 
 msgid "Accounts are issued by the laboratory."
 msgstr "账户由实验室分配。"

@@ -768,7 +768,10 @@
   // A background request made without HTMX (static/js/preferences.js, static/js/history.js)
   // reports its failure here, by the name of its message.
   document.addEventListener("vr:request-error", function (event) {
-    showRequestError(requestWords(event.detail.name));
+    var message = event.detail && requestWords(event.detail.name);
+    if (message) {
+      showRequestError(message);
+    }
   });
 
   document.addEventListener("htmx:sendError", function (event) {
