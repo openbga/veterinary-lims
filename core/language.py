@@ -13,6 +13,7 @@ shared form and list parts and notices), this page and the client portal's home,
 a request's page and New request), Reports, submission, Invoices and Preferences pages, each
 account's own session, sign-in history, Single sign-on and held sign-in pages
 (accounts.single_sign_on_views, accounts.compromised, accounts.enrolment) with the password rule,
+django-allauth's pages for a signed-in person (accounts.allauth_messages),
 the pages where an assistant is approved, listed and ended (assistants.consent,
 assistants.connection_views), and the email notices and django-allauth's emails (a sign-in code, a
 password reset link), which are worded in the receiving account's language (of_account,

@@ -8,10 +8,11 @@ scene-light.svg or scene-dark.svg by the page's data-bs-theme, built by
 tools/entrance_scene/build.py. No script; the sky colour shows while it loads. The art is a
 background, so assistive technology skips it; the headline and subline are plain paragraphs (not
 headings: the page's heading is "Sign in") and are read first, before the sign-in panel. Below
-992px the whole scene, text included, is not shown.
-{% endcomment %}
+992px the whole scene, text included, is not shown. Its text is in English, and says so on the
+entrance pages a signed-in person opens in their own language (Confirm access, Confirm email address).
+{% endcomment %}{% load interface_language %}
 <div class="vr-scene">
-  <div class="vr-scene-headline">
+  <div class="vr-scene-headline"{% content_lang ltr=True %}>
     <p class="vr-scene-title">Every submission, in good order</p>
     <p class="vr-scene-sub">Client practices, producers and agencies, their submissions and results, kept by your veterinary diagnostic laboratory in one place.</p>
   </div>

@@ -4,12 +4,248 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:18-0500\n"
+"POT-Creation-Date: 2026-12-23 21:09-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Change Password"
+msgstr "Cambiar contraseña"
+
+msgid "Set Password"
+msgstr "Establecer contraseña"
+
+msgid "Current Password"
+msgstr "Contraseña actual"
+
+msgid "New Password"
+msgstr "Nueva contraseña"
+
+msgid "New Password (again)"
+msgstr "Nueva contraseña (de nuevo)"
+
+msgid "Password (again)"
+msgstr "Contraseña (de nuevo)"
+
+msgid "Please type your current password."
+msgstr "Por favor, escriba su contraseña actual."
+
+msgid "You must type the same password each time."
+msgstr "Debe escribir la misma contraseña cada vez."
+
+msgid "Password successfully changed."
+msgstr "Contraseña cambiada con éxito."
+
+msgid "Password successfully set."
+msgstr "Contraseña establecida con éxito."
+
+msgid "Email Addresses"
+msgstr "Direcciones de correo electrónico"
+
+msgid "The following email addresses are associated with your account:"
+msgstr "Las siguientes direcciones de correo electrónico están asociadas a su cuenta:"
+
+msgid "Verified"
+msgstr "Verificado"
+
+msgid "Unverified"
+msgstr "Sin verificar"
+
+msgid "Primary"
+msgstr "Principal"
+
+msgid "Make Primary"
+msgstr "Definir como principal"
+
+msgid "Re-send Verification"
+msgstr "Reenviar verificación"
+
+msgid "Remove"
+msgstr "Eliminar"
+
+msgid "Add Email Address"
+msgstr "Añadir correo electrónico"
+
+msgid "Email address"
+msgstr "Dirección de correo electrónico"
+
+msgid "Add Email"
+msgstr "Añadir correo electrónico"
+
+msgid "Do you really want to remove the selected email address?"
+msgstr "¿Seguro que desea eliminar la dirección de correo electrónico seleccionada?"
+
+msgid "Warning:"
+msgstr "Advertencia:"
+
+msgid "You currently do not have any email address set up. You should really add an email address so you can receive notifications, reset your password, etc."
+msgstr "Actualmente no tiene ninguna dirección de correo electrónico configurada. Debería añadir una dirección de correo electrónico para recibir notificaciones, restablecer su contraseña, etc."
+
+msgid "This email address is already associated with this account."
+msgstr "Esta dirección de correo electrónico ya está asociada a esta cuenta."
+
+msgid "Enter a valid email address."
+msgstr "Introduzca una dirección de correo electrónico válida."
+
+msgid "Your primary email address must be verified."
+msgstr "Su dirección principal de correo electrónico debe ser verificada."
+
+#, python-format
+msgid "You cannot remove your primary email address (%(email)s)."
+msgstr "No puede eliminar su correo electrónico principal (%(email)s)."
+
+#, python-format
+msgid "Confirmation email sent to %(email)s."
+msgstr "Correo electrónico de confirmación enviado a %(email)s."
+
+#, python-format
+msgid "Removed email address %(email)s."
+msgstr "Correo electrónico %(email)s eliminado."
+
+msgid "Primary email address set."
+msgstr "Dirección principal de correo electrónico establecida."
+
+msgid "Confirm Email Address"
+msgstr "Confirmar dirección de correo electrónico"
+
+#, python-format
+msgid "Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email address for user %(user_display)s."
+msgstr "Por favor, confirme que <a href=\"mailto:%(email)s\">%(email)s</a> es una dirección de correo electrónico para el usuario %(user_display)s."
+
+#, python-format
+msgid "Unable to confirm %(email)s because it is already confirmed by a different account."
+msgstr "No se puede confirmar %(email)s porque ya está confirmado por otra cuenta."
+
+#, python-format
+msgid "This email confirmation link expired or is invalid. Please <a href=\"%(email_url)s\">issue a new email confirmation request</a>."
+msgstr "Este enlace de confirmación por correo electrónico ha caducado o no es válido. Por favor, <a href=\"%(email_url)s\">emita una nueva solicitud de confirmación por correo electrónico</a>."
+
+#, python-format
+msgid "You have confirmed %(email)s."
+msgstr "Ha confirmado %(email)s."
+
+msgid "Authenticator App"
+msgstr "Aplicación de autenticación"
+
+msgid "Authentication using an authenticator app is active."
+msgstr "La autenticación con una aplicación de autenticación está activa."
+
+msgid "An authenticator app is not active."
+msgstr "No hay ninguna aplicación de autenticación activa."
+
+msgid "Activate"
+msgstr "Activar"
+
+msgid "Deactivate"
+msgstr "Desactivar"
+
+msgid "Recovery Codes"
+msgstr "Códigos de recuperación"
+
+#, python-format
+msgid "There is %(unused_count)s out of %(total_count)s recovery codes available."
+msgid_plural "There are %(unused_count)s out of %(total_count)s recovery codes available."
+msgstr[0] "Hay disponible %(unused_count)s de %(total_count)s códigos de recuperación."
+msgstr[1] "Hay %(unused_count)s de %(total_count)s códigos de recuperación disponibles."
+msgstr[2] "Hay %(unused_count)s de %(total_count)s códigos de recuperación disponibles."
+
+msgid "No recovery codes set up."
+msgstr "No se han configurado códigos de recuperación."
+
+msgid "View"
+msgstr "Ver"
+
+msgid "Download"
+msgstr "Descargar"
+
+msgid "Activate Authenticator App"
+msgstr "Activar la aplicación de autenticación"
+
+msgid "To protect your account with two-factor authentication, scan the QR code below with your authenticator app. Then, input the verification code generated by the app below."
+msgstr "Escanee el código QR a continuación con su aplicación de autenticación para proteger su cuenta con autenticación de dos factores. Luego, introduzca el código de verificación generado por la aplicación a continuación."
+
+msgid "Authenticator secret"
+msgstr "Secreto de autenticador"
+
+msgid "You can store this secret and use it to reinstall your authenticator app at a later time."
+msgstr "Puede guardar este secreto y usarlo más tarde para reinstalar su aplicación de autenticación."
+
+msgid "Authenticator code"
+msgstr "Código del autenticador"
+
+msgid "Code"
+msgstr "Código"
+
+msgid "Be patient, you are sending too many requests."
+msgstr "Tenga paciencia, está enviando demasiadas solicitudes."
+
+msgid "Authenticator app activated."
+msgstr "La aplicación de autenticación ha sido activada."
+
+msgid "Deactivate Authenticator App"
+msgstr "Deshabilitar la aplicación de autenticación"
+
+msgid "You are about to deactivate authenticator app based authentication. Are you sure?"
+msgstr "Está a punto de desactivar la autenticación a través de la aplicación de autenticación. ¿Está seguro?"
+
+msgid "Authenticator app deactivated."
+msgstr "Aplicación de autenticación desactivada."
+
+msgid "You are about to generate a new set of recovery codes for your account."
+msgstr "Está a punto de generar un nuevo conjunto de códigos de recuperación para su cuenta."
+
+msgid "This action will invalidate your existing codes."
+msgstr "Esta operación invalidará sus códigos existentes."
+
+msgid "Are you sure?"
+msgstr "¿Está seguro?"
+
+msgid "You cannot generate recovery codes without having two-factor authentication enabled."
+msgstr "No puede generar códigos de recuperación sin tener activada la autenticación de dos factores."
+
+msgid "A new set of recovery codes has been generated."
+msgstr "Se ha generado un nuevo conjunto de códigos de recuperación."
+
+msgid "Unused codes"
+msgstr "Códigos no utilizados"
+
+msgid "Download codes"
+msgstr "Descargar los códigos"
+
+msgid "Generate new codes"
+msgstr "Crear nuevos códigos"
+
+msgid "Confirm Access"
+msgstr "Confirmar acceso"
+
+msgid "Please reauthenticate to safeguard your account."
+msgstr "Por favor, vuelva a autenticarse para proteger su cuenta."
+
+msgid "Enter your password:"
+msgstr "Introduzca su contraseña:"
+
+msgid "Enter an authenticator code:"
+msgstr "Introduzca un código de autenticación:"
+
+msgid "Confirm"
+msgstr "Confirmar"
+
+msgid "Alternative options"
+msgstr "Opciones alternativas"
+
+msgid "Use your password"
+msgstr "Utilice su contraseña"
+
+msgid "Use authenticator app or code"
+msgstr "Utilice la aplicación o el código de autenticación"
+
+msgid "Sign Out"
+msgstr "Cerrar sesión"
+
+msgid "Are you sure you want to sign out?"
+msgstr "¿Seguro que desea cerrar sesión?"
 
 msgid "Nothing was saved: your password's mark changed after this page was opened. Choose a new password again if you are still asked to."
 msgstr "No se guardó nada: la marca de su contraseña cambió después de abrir esta página. Elija de nuevo una contraseña si todavía se le pide."
@@ -2645,6 +2881,7 @@ msgstr "Saltar al contenido principal"
 msgid "Menu"
 msgstr "Menú"
 
+msgctxt "navigation"
 msgid "Primary"
 msgstr "Principal"
 
@@ -2668,3 +2905,6 @@ msgstr "Las cuentas las emite el laboratorio."
 
 msgid "Portal"
 msgstr "Portal"
+
+#~ msgid "A user is already registered with this email address."
+#~ msgstr "Ya hay registrado un usuario con esta dirección de correo electrónico."

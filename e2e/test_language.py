@@ -568,3 +568,66 @@ def test_a_held_sign_in_is_in_the_persons_language(page: Page, demo, view, setti
     save.click()
     expect(page.get_by_text(ar("Your new password is saved."))).to_be_visible()
     assert page.console_errors == []
+
+
+def test_two_factor_authentication_and_email_addresses_in_urdu(page: Page, demo, view):
+    """django-allauth has no Urdu of its own: a person adds an authenticator app, confirming it is
+    them on the way, reads their recovery codes and opens Email addresses, all in Urdu."""
+    from django.utils import translation
+    from helpers import field, make_user
+
+    from accounts.tests.test_confirm_identity import code_for
+    from core.models import UserPreference
+
+    def ur(text):
+        with translation.override("ur"):
+            found = translation.gettext(text)
+        assert found != text, text
+        return found
+
+    def fits():
+        return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    person = make_user("e2e_urdu", demo.password, "technologist")
+    UserPreference.objects.create(user=person, key="language", value="ur")
+    sign_in(page, person.username, demo.password)
+    main = page.locator("#main")
+
+    page.goto("/accounts/2fa/")
+    expect(main).to_have_attribute("lang", "ur")
+    assert root(page, "dir") == "rtl"
+    expect(main.get_by_role("heading", level=1)).to_have_text(ur("Two-Factor Authentication"))
+    expect(main).to_contain_text(ur("An authenticator app is not active."))
+    assert fits()
+    main.get_by_role("link", name=ur("Activate"), exact=True).click()
+
+    # Confirm access: the page's decorative headline is English, and says so.
+    expect(main.get_by_role("heading", level=1)).to_have_text(ur("Confirm Access"))
+    expect(page.locator(".vr-scene-headline")).to_have_attribute("lang", "en")
+    assert fits()
+    main.locator("input[type=password]").fill(demo.password)
+    main.get_by_role("button", name=ur("Confirm"), exact=True).click()
+
+    expect(main.get_by_role("heading", level=1)).to_have_text(ur("Activate Authenticator App"))
+    secret = main.get_by_label(ur("Authenticator secret")).input_value()
+    assert fits()
+    code = field(main, ur("Authenticator code"))
+    code.fill("000")
+    main.get_by_role("button", name=ur("Activate"), exact=True).click()
+    expect(main).to_contain_text(ur("Incorrect code."))
+    code.fill(code_for(secret))
+    main.get_by_role("button", name=ur("Activate"), exact=True).click()
+
+    expect(page.get_by_text(ur("Authenticator app activated."))).to_be_visible()
+    expect(main.get_by_role("heading", level=1)).to_have_text(ur("Recovery Codes"))
+    codes = main.get_by_label(ur("Unused codes")).input_value().split()
+    assert len(codes) == 10
+    expect(main.get_by_role("link", name=ur("Download codes"))).to_be_visible()
+    assert fits()
+
+    page.goto("/accounts/email/")
+    expect(main.get_by_role("heading", level=1)).to_have_text(ur("Email Addresses"))
+    expect(main.get_by_role("radio", name=person.email)).to_be_visible()
+    expect(main.get_by_role("button", name=ur("Make Primary"))).to_be_visible()
+    assert fits()
+    assert page.console_errors == []

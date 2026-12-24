@@ -448,7 +448,12 @@ active account with that address, as allauth's request form finds it) and names 
 the account's language, and the reply to an unknown address in English. The templates of the code,
 reset and confirmation emails are copied into `templates/account/email/` with allauth's English
 wording, so their text is in the application's catalogues, including the languages allauth's own
-catalogues lack. Where a view serves a staff page and a portal page, the portal page has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
+catalogues lack. allauth's pages for a signed-in person (Change password, Set password, Email
+addresses, Confirm email address, Two-factor authentication with its pages, Confirm access and Sign
+out) keep its templates; `accounts/allauth_messages.py` marks the text they show, so it is in the
+application's catalogues too, in every language and in the menu's own terms. An allauth upgrade
+that rewords a marked message, or adds English to a page the tests read, fails
+`accounts/tests/test_account_page_languages.py`. Where a view serves a staff page and a portal page, the portal page has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
 a receipt's form under English, and a message a service raises for both is marked with
 `gettext_noop` and translated only where the portal shows it (`submissions.views.portal_errors`);
 `accounts.session_list` raises its refusals the same way, and `accounts.session_views` words them.
