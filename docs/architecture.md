@@ -434,8 +434,9 @@ automatic sign-out (`includes/session_warning.html`) and the notice on typing gi
 `data-vr-label-failed`, and each part of the notice names its language, since the form around it may be in
 English. The error pages (`layouts/error.html`) are translated pages; the server error page takes the language active
 when the view failed, which needs no request or database. A visitor who is not signed in gets them in
-English, and so does anyone when a layer outside `LanguageMiddleware` refuses the request or fails (an access
-record that cannot be written, for example). A choice label the model keeps in English for staff
+English, and so does anyone when a request is refused before `LanguageMiddleware` runs, or a layer outside it
+fails afterwards (an access record that cannot be written, for example). A form that could not be verified is
+refused inside it, so that page is translated. A choice label the model keeps in English for staff
 pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`,
 `reports.portal.STATUS_NAMES`, `billing.portal_views.KIND_NAMES`, `submissions.selectors.STATUS_NAMES`,
 `submissions.forms.SCHEME_NAMES`, and a sign-in entry's event and details in
