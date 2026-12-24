@@ -4,12 +4,132 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 05:17-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Specimens not decided yet"
+msgstr "Muestras aún sin decisión"
+
+msgid "Specimens whose receipt decision is not decided yet, on accessions that are not cancelled."
+msgstr "Muestras cuya decisión de recepción aún no se ha tomado, en ingresos no cancelados."
+
+msgid "Received before today"
+msgstr "Recibidas antes de hoy"
+
+msgid "Accessions with no specimen"
+msgstr "Ingresos sin muestra"
+
+msgid "Accessions with status Received and no specimen recorded."
+msgstr "Ingresos con estado Recibido y ninguna muestra registrada."
+
+msgctxt "dashboard status"
+msgid "Needs specimens"
+msgstr "Faltan muestras"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled, where the client is not recorded as consulted."
+msgstr "Muestras aceptadas con una desviación, en ingresos no cancelados, en las que no consta que se consultara al cliente."
+
+msgid "Deviations without client consultation"
+msgstr "Desviaciones sin consulta al cliente"
+
+msgctxt "dashboard status"
+msgid "Client not consulted"
+msgstr "Cliente no consultado"
+
+msgid "Accessions received today"
+msgstr "Ingresos recibidos hoy"
+
+msgid "Accessions received on the laboratory's today that are not cancelled."
+msgstr "Ingresos recibidos en el día de hoy del laboratorio que no están cancelados."
+
+msgid "STAT"
+msgstr "STAT"
+
+msgctxt "dashboard status"
+msgid "Received"
+msgstr "Recibidos"
+
+msgid "Open orders by section"
+msgstr "Órdenes abiertas por sección"
+
+msgid "Each section's open orders (ordered or in progress, on accessions that are not cancelled), as its worklist shows them, with the STAT part and the oldest order's days since receipt. Sections with orders you can enter come first."
+msgstr "Las órdenes abiertas de cada sección (solicitadas o en curso, en ingresos no cancelados), tal como las muestra su lista de trabajo, con la parte STAT y los días desde la recepción de la orden más antigua. Primero aparecen las secciones con órdenes en las que usted puede introducir resultados."
+
+msgctxt "dashboard status"
+msgid "Open orders"
+msgstr "Órdenes abiertas"
+
+msgid "Open orders in the sections you lead"
+msgstr "Órdenes abiertas en las secciones que usted dirige"
+
+msgid "Each section you lead (every section when you lead none), as on the bench dashboard, with the orders placed outside the catalog's rule as one more part."
+msgstr "Cada sección que usted dirige (todas si no dirige ninguna), como en el panel de la mesa de trabajo, con las órdenes hechas fuera de la regla del catálogo como una parte más."
+
+msgid "Specimens not decided since before today"
+msgstr "Muestras sin decisión desde antes de hoy"
+
+msgid "Specimens not decided yet, on accessions that are not cancelled, received before the laboratory's today: the received-before-today part of Specimens not decided yet."
+msgstr "Muestras aún sin decisión, en ingresos no cancelados, recibidas antes del día de hoy del laboratorio: es la parte «Recibidas antes de hoy» de «Muestras aún sin decisión»."
+
+msgctxt "dashboard status"
+msgid "Waiting since before today"
+msgstr "Pendientes desde antes de hoy"
+
+msgid "Receipt outcomes"
+msgstr "Resultados de la recepción"
+
+msgid "Shares of this month's receipt decisions that rejected a specimen or accepted it with a deviation. Open Laboratory indicators for counts and earlier months."
+msgstr "Porcentajes de las decisiones de recepción de este mes que rechazaron una muestra o la aceptaron con una desviación. Abra «Indicadores del laboratorio» para ver los recuentos y los meses anteriores."
+
+msgid "Ordered outside the rule"
+msgstr "Ordenadas fuera de la regla"
+
+msgid "oldest received today"
+msgstr "la más antigua, recibida hoy"
+
+#, python-format
+msgid "oldest %(days)s day since receipt"
+msgid_plural "oldest %(days)s days since receipt"
+msgstr[0] "la más antigua, %(days)s día desde la recepción"
+msgstr[1] "la más antigua, %(days)s días desde la recepción"
+msgstr[2] "la más antigua, %(days)s días desde la recepción"
+
+#, python-format
+msgid "%(section)s (retired)"
+msgstr "%(section)s (retirada)"
+
+#, python-format
+msgid "%(count)s section with no open orders"
+msgid_plural "%(count)s sections with no open orders"
+msgstr[0] "%(count)s sección sin órdenes abiertas"
+msgstr[1] "%(count)s secciones sin órdenes abiertas"
+msgstr[2] "%(count)s secciones sin órdenes abiertas"
+
+msgid "You lead no section, so every section is shown."
+msgstr "Usted no dirige ninguna sección, por lo que se muestran todas."
+
+msgid "Laboratory indicators"
+msgstr "Indicadores del laboratorio"
+
+#, python-format
+msgid "%(month)s to date"
+msgstr "%(month)s hasta la fecha"
+
+msgctxt "receipt decision"
+msgid "Rejected"
+msgstr "Rechazadas"
+
+msgctxt "receipt decision"
+msgid "no share"
+msgstr "sin porcentaje"
+
+msgctxt "receipt decision"
+msgid "Accepted with a deviation"
+msgstr "Aceptadas con una desviación"
 
 msgid "Change Password"
 msgstr "Cambiar contraseña"
@@ -352,6 +472,12 @@ msgstr "Autenticación de dos factores"
 
 msgid "Set up a second sign-in factor"
 msgstr "Configurar un segundo factor de inicio de sesión"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "Esta es una cuenta de demostración compartida. No se pueden cambiar su contraseña, sus direcciones de correo ni la configuración de dos factores."
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "Inició sesión mediante inicio de sesión único, y su cuenta no tiene contraseña ni aplicación de autenticación para confirmar aquí que es usted, por lo que su configuración de inicio de sesión no se puede cambiar desde esta sesión. Pida al administrador de su laboratorio que restablezca su contraseña."
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "Unas cuantas palabras sin relación entre sí, con espacios si lo desea, forman una contraseña larga y fácil de recordar. Se pueden usar letras de cualquier idioma, dígitos, símbolos y espacios, y un gestor de contraseñas puede rellenarla."
@@ -1040,6 +1166,54 @@ msgstr "Si todavía ve esta página, continúe a <strong class=\"text-break\" di
 msgid "Continue"
 msgstr "Continuar"
 
+msgid "Authorizations ending"
+msgstr "Autorizaciones por vencer"
+
+msgid "Personal authorizations and proficiency certifications ending today or within the notice period, including upcoming records and excluding withdrawals."
+msgstr "Autorizaciones personales y certificaciones de competencia que terminan hoy o dentro del plazo de aviso, incluidas las futuras y excluidas las retiradas."
+
+msgctxt "dashboard date"
+msgid "Soonest end"
+msgstr "Fin más próximo:"
+
+msgctxt "dashboard status"
+msgid "Ending soon"
+msgstr "Vencen pronto"
+
+msgid "This month"
+msgstr "Este mes"
+
+msgid "Previous month"
+msgstr "Mes anterior"
+
+msgid "Ready to invoice"
+msgstr "Listo para facturar"
+
+msgid "Charges made ready by a final report that have not been issued on an invoice, with the signed total, the bill-to organizations and the first day any became ready."
+msgstr "Cargos que un informe final dejó listos y que aún no figuran en una factura emitida, con el total con signo, las organizaciones a las que se factura y el primer día en que alguno quedó listo."
+
+msgid "Final with no charges"
+msgstr "Finalizados sin cargos"
+
+msgid "Accessions first finalized on or after the first price list's effective date with no recorded charge line other than credits, with the oldest final release."
+msgstr "Ingresos finalizados por primera vez en la fecha de entrada en vigor de la primera lista de precios o después, sin ninguna línea de cargo registrada salvo abonos, con la publicación final más antigua."
+
+msgctxt "dashboard date"
+msgid "Oldest release"
+msgstr "Publicación más antigua:"
+
+msgid "Ready charges without a billing contact"
+msgstr "Cargos listos sin contacto de facturación"
+
+msgid "Ready charges for inactive bill-to organizations or for organizations with no active contact with the Billing responsibility."
+msgstr "Cargos listos de organizaciones a las que se factura que están inactivas o que no tienen un contacto activo con la responsabilidad de facturación."
+
+msgid "Issued invoices and credit notes"
+msgstr "Facturas y notas de crédito emitidas"
+
+msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
+msgstr "Recuentos e importes con signo por tipo de documento y fecha local de emisión, de este mes hasta hoy y del mes natural anterior completo."
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "Factura"
@@ -1074,6 +1248,44 @@ msgstr "Facturas"
 
 msgid "Invoice or credit note number"
 msgstr "Número de factura o nota de crédito"
+
+msgid "Period"
+msgstr "Período"
+
+msgid "Credit notes"
+msgstr "Notas de crédito"
+
+#, python-format
+msgid "<time datetime=\"%(first_day)s\">%(first)s</time> to <time datetime=\"%(last_day)s\">%(last)s</time>"
+msgstr "del <time datetime=\"%(first_day)s\">%(first)s</time> al <time datetime=\"%(last_day)s\">%(last)s</time>"
+
+#, python-format
+msgid "%(period)s invoices, %(count)s"
+msgstr "%(period)s, facturas: %(count)s"
+
+#, python-format
+msgid "%(period)s credit notes, %(count)s"
+msgstr "%(period)s, notas de crédito: %(count)s"
+
+msgid "Charge lines"
+msgstr "Líneas de cargo"
+
+#, python-format
+msgid "Ready charge lines, %(count)s"
+msgstr "Líneas de cargo listas: %(count)s"
+
+msgid "Bill-to organizations"
+msgstr "Organizaciones a las que se factura"
+
+#, python-format
+msgid "Bill-to organizations with ready charges, %(count)s"
+msgstr "Organizaciones a las que se factura con cargos listos: %(count)s"
+
+msgid "Amount"
+msgstr "Importe"
+
+msgid "Oldest day ready"
+msgstr "Primer día en que quedó listo"
 
 msgid "Invoices and credit notes"
 msgstr "Facturas y notas de crédito"
@@ -1132,6 +1344,16 @@ msgstr "Nota de crédito sobre <span class=\"vr-id\">%(code)s</span>"
 #, python-format
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "Factura de <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Active organizations without an active contact"
+msgstr "Organizaciones activas sin un contacto activo"
+
+msgid "Active client organizations with no active contact: add the people the laboratory deals with there."
+msgstr "Organizaciones cliente activas sin ningún contacto activo: añada a las personas con las que trata el laboratorio allí."
+
+msgctxt "dashboard status"
+msgid "Incomplete"
+msgstr "Incompletas"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -1245,6 +1467,126 @@ msgstr "Laboratorio"
 msgid "Address"
 msgstr "Dirección"
 
+msgid "Matches without a notification"
+msgstr "Coincidencias sin notificación"
+
+msgid "Current matches without a recorded notification. Overdue means past the laboratory's target, measured from the first matching review."
+msgstr "Coincidencias vigentes sin una notificación registrada. «Con retraso» significa que se superó el plazo fijado por el laboratorio, contado desde la primera revisión coincidente."
+
+msgid "Overdue"
+msgstr "Con retraso"
+
+msgctxt "dashboard date"
+msgid "Oldest review"
+msgstr "Revisión más antigua:"
+
+msgctxt "dashboard status"
+msgid "Pending"
+msgstr "Pendientes"
+
+msgid "Announcements showing now"
+msgstr "Anuncios visibles ahora"
+
+msgid "Announcements showing now to staff, clients or on the sign-in page: started and not yet ended or withdrawn."
+msgstr "Anuncios visibles ahora para el personal, los clientes o en la página de inicio de sesión: ya comenzados y aún no terminados ni retirados."
+
+msgctxt "dashboard status"
+msgid "Showing"
+msgstr "Visibles"
+
+msgid "Needs you now"
+msgstr "Requiere su atención ahora"
+
+msgid "Nothing waiting"
+msgstr "Nada pendiente"
+
+msgid "At risk"
+msgstr "En riesgo"
+
+msgid "Nothing at risk"
+msgstr "Nada en riesgo"
+
+msgid "Received today"
+msgstr "Recibido hoy"
+
+msgid "Nothing received yet today"
+msgstr "Aún no se ha recibido nada hoy"
+
+msgid "How the laboratory is doing"
+msgstr "Cómo va el laboratorio"
+
+msgid "Nothing counted yet"
+msgstr "Aún no hay recuentos"
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d año"
+msgstr[1] "%(num)d años"
+msgstr[2] "%(num)d años"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d mes"
+msgstr[1] "%(num)d meses"
+msgstr[2] "%(num)d meses"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d semana"
+msgstr[1] "%(num)d semanas"
+msgstr[2] "%(num)d semanas"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d día"
+msgstr[1] "%(num)d días"
+msgstr[2] "%(num)d días"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d hora"
+msgstr[1] "%(num)d horas"
+msgstr[2] "%(num)d horas"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d minuto"
+msgstr[1] "%(num)d minutos"
+msgstr[2] "%(num)d minutos"
+
+msgid ", "
+msgstr ", "
+
+msgctxt "dashboard status"
+msgid "Needs a decision"
+msgstr "Requiere una decisión"
+
+msgctxt "dashboard status"
+msgid "Waiting"
+msgstr "En espera"
+
+msgctxt "dashboard status"
+msgid "In progress"
+msgstr "En curso"
+
+msgctxt "dashboard status"
+msgid "Needs attention"
+msgstr "Requiere atención"
+
+msgctxt "dashboard status"
+msgid "Overdue"
+msgstr "Con retraso"
+
+msgctxt "dashboard date"
+msgid "Oldest"
+msgstr "Más antiguo:"
+
 msgid "Search"
 msgstr "Buscar"
 
@@ -1277,9 +1619,6 @@ msgstr "las cuentas que pueden abrir la consola de administración"
 
 msgid "client portal accounts"
 msgstr "las cuentas del portal de clientes"
-
-msgid ", "
-msgstr ", "
 
 msgid "or"
 msgstr "o"
@@ -1540,6 +1879,111 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "conexiones"
 
+msgctxt "counted"
+msgid "record"
+msgid_plural "records"
+msgstr[0] "registro"
+msgstr[1] "registros"
+msgstr[2] "registros"
+
+msgctxt "counted"
+msgid "accession"
+msgid_plural "accessions"
+msgstr[0] "ingreso"
+msgstr[1] "ingresos"
+msgstr[2] "ingresos"
+
+msgctxt "counted"
+msgid "announcement"
+msgid_plural "announcements"
+msgstr[0] "anuncio"
+msgstr[1] "anuncios"
+msgstr[2] "anuncios"
+
+msgctxt "counted"
+msgid "charge line"
+msgid_plural "charge lines"
+msgstr[0] "línea de cargo"
+msgstr[1] "líneas de cargo"
+msgstr[2] "líneas de cargo"
+
+msgctxt "counted"
+msgid "hold"
+msgid_plural "holds"
+msgstr[0] "retención"
+msgstr[1] "retenciones"
+msgstr[2] "retenciones"
+
+msgctxt "counted"
+msgid "job"
+msgid_plural "jobs"
+msgstr[0] "tarea"
+msgstr[1] "tareas"
+msgstr[2] "tareas"
+
+msgctxt "counted"
+msgid "match"
+msgid_plural "matches"
+msgstr[0] "coincidencia"
+msgstr[1] "coincidencias"
+msgstr[2] "coincidencias"
+
+msgctxt "counted"
+msgid "notice"
+msgid_plural "notices"
+msgstr[0] "aviso"
+msgstr[1] "avisos"
+msgstr[2] "avisos"
+
+msgctxt "counted"
+msgid "order"
+msgid_plural "orders"
+msgstr[0] "orden"
+msgstr[1] "órdenes"
+msgstr[2] "órdenes"
+
+msgctxt "counted"
+msgid "organization"
+msgid_plural "organizations"
+msgstr[0] "organización"
+msgstr[1] "organizaciones"
+msgstr[2] "organizaciones"
+
+msgctxt "counted"
+msgid "request"
+msgid_plural "requests"
+msgstr[0] "solicitud"
+msgstr[1] "solicitudes"
+msgstr[2] "solicitudes"
+
+msgctxt "counted"
+msgid "result"
+msgid_plural "results"
+msgstr[0] "resultado"
+msgstr[1] "resultados"
+msgstr[2] "resultados"
+
+msgctxt "counted"
+msgid "run"
+msgid_plural "runs"
+msgstr[0] "serie analítica"
+msgstr[1] "series analíticas"
+msgstr[2] "series analíticas"
+
+msgctxt "counted"
+msgid "specimen"
+msgid_plural "specimens"
+msgstr[0] "muestra"
+msgstr[1] "muestras"
+msgstr[2] "muestras"
+
+msgctxt "counted"
+msgid "version"
+msgid_plural "versions"
+msgstr[0] "versión"
+msgstr[1] "versiones"
+msgstr[2] "versiones"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "Páginas de %(noun)s"
@@ -1550,6 +1994,106 @@ msgstr "Sin filtros"
 #, python-format
 msgid "Search: %(text)s"
 msgstr "Búsqueda: %(text)s"
+
+msgid "Holds in force"
+msgstr "Retenciones vigentes"
+
+msgid "Holds covering today that have not been lifted. Each order counts once across overlapping holds. Cancelled orders and accessions are excluded."
+msgstr "Retenciones que abarcan el día de hoy y no se han levantado. Cada orden cuenta una vez aunque se superpongan retenciones. Se excluyen las órdenes y los ingresos cancelados."
+
+msgid "Orders on hold"
+msgstr "Órdenes retenidas"
+
+msgctxt "dashboard status"
+msgid "In force"
+msgstr "Vigentes"
+
+msgid "Scheduled jobs that failed"
+msgstr "Tareas programadas con error"
+
+msgid "Scheduled jobs whose last run failed; the date is the oldest last success among them."
+msgstr "Tareas programadas cuya última ejecución falló; la fecha es la del último éxito más antiguo entre ellas."
+
+msgctxt "dashboard status"
+msgid "Failed"
+msgstr "Con error"
+
+msgctxt "dashboard date"
+msgid "Oldest last success"
+msgstr "Último éxito más antiguo:"
+
+msgid "Email notices that failed"
+msgstr "Avisos por correo electrónico con error"
+
+msgid "Email notices with status Failed: every attempt to send them failed. Waiting to be retried counts the notices that failed an attempt and will be tried again."
+msgstr "Avisos por correo electrónico con estado «Con error»: fallaron todos los intentos de enviarlos. «Pendientes de reintento» cuenta los avisos que fallaron en un intento y se volverán a intentar."
+
+msgid "Waiting to be retried"
+msgstr "Pendientes de reintento"
+
+msgid "Never run on this deployment"
+msgstr "Nunca se ha ejecutado en esta instalación"
+
+msgctxt "before a time"
+msgid "Not started since"
+msgstr "Sin iniciarse desde"
+
+msgctxt "before a time"
+msgid "Running; last started"
+msgstr "En marcha; último inicio:"
+
+msgid "Scheduler"
+msgstr "Programador de tareas"
+
+msgid "Whether the scheduled jobs run, as the Scheduled jobs page works it out: running (a job started in the last 30 minutes), not started since a given time, or never run."
+msgstr "Si las tareas programadas se ejecutan, según lo determina la página «Tareas programadas»: en marcha (una tarea se inició en los últimos 30 minutos), sin iniciarse desde una hora determinada o nunca ejecutadas."
+
+msgid "Referred, not shipped"
+msgstr "Derivadas, sin enviar"
+
+msgid "Orders with no shipping date. Excludes cancelled orders and accessions."
+msgstr "Órdenes sin fecha de envío. Se excluyen las órdenes y los ingresos cancelados."
+
+msgctxt "dashboard date"
+msgid "Oldest referral"
+msgstr "Derivación más antigua:"
+
+msgctxt "dashboard status"
+msgid "Not shipped"
+msgstr "Sin enviar"
+
+msgid "Referrals without results"
+msgstr "Derivaciones sin resultados"
+
+msgid "Shipped orders without a current returned report after the referral laboratory’s deadline in calendar days. Excludes cancelled orders and accessions."
+msgstr "Órdenes enviadas sin un informe vigente recibido una vez vencido el plazo del laboratorio de referencia, en días naturales. Se excluyen las órdenes y los ingresos cancelados."
+
+msgctxt "dashboard date"
+msgid "Longest overdue"
+msgstr "Mayor retraso:"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
+msgstr "Muestras aceptadas con una desviación, en ingresos no cancelados y sin informe final, en las que no consta que se consultara al cliente."
+
+msgid "Reviewed, not yet released"
+msgstr "Revisados, aún sin publicar"
+
+msgid "Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those reviews."
+msgstr "Ingresos no cancelados con una prueba revisada que ninguna versión publicada del informe incluye, con la más antigua de esas revisiones."
+
+msgctxt "dashboard status"
+msgid "Ready to release"
+msgstr "Listos para publicar"
+
+msgid "Mail and fax not recorded"
+msgstr "Correo postal y fax sin registrar"
+
+msgid "Released versions with at least one mail or fax delivery still to record. Each version counts once, even when several copies are waiting."
+msgstr "Versiones publicadas con al menos una entrega por correo postal o fax pendiente de registrar. Cada versión cuenta una vez, aunque haya varias copias pendientes."
+
+msgctxt "dashboard status"
+msgid "To record"
+msgstr "Por registrar"
 
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Vuelva a cargar Preferencias y revise su elección antes de guardar."
@@ -1870,11 +2414,138 @@ msgstr "Correos de informes"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "Esto solo cambia su cuenta del portal. Los correos de seguridad y los avisos aparte a los contactos de Resultados e informes no cambian."
 
+msgid "Waiting for your review"
+msgstr "Pendientes de su revisión"
+
+msgid "Complete orders with no hold, not waiting for a run's acceptance, that you are authorized to review and whose values you neither entered nor changed. STAT orders come first, then the longest waiting since completion."
+msgstr "Órdenes completas, sin retención y que no esperan la aceptación de una serie, que usted está autorizado a revisar y cuyos valores no ha introducido ni modificado. Primero las órdenes STAT y después las que más tiempo llevan esperando desde que se completaron."
+
+msgctxt "dashboard date"
+msgid "Oldest marked complete"
+msgstr "Completada más antigua:"
+
+msgctxt "dashboard status"
+msgid "Waiting for review"
+msgstr "Pendientes de revisión"
+
+msgid "Returned to you"
+msgstr "Devueltas a usted"
+
+msgid "Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again."
+msgstr "Órdenes que un revisor devolvió a usted, que introdujo o modificó sus valores, y que no se han vuelto a marcar como completas."
+
+msgctxt "dashboard date"
+msgid "Oldest return"
+msgstr "Devolución más antigua:"
+
+msgctxt "dashboard status"
+msgid "Returned"
+msgstr "Devueltas"
+
+msgid "Current critical result revisions with no call recorded, oldest mark first."
+msgstr "Versiones vigentes de resultados críticos sin llamada registrada, primero las marcadas hace más tiempo."
+
+msgctxt "dashboard date"
+msgid "Oldest marked critical"
+msgstr "Marca crítica más antigua:"
+
+msgctxt "dashboard status"
+msgid "No call recorded"
+msgstr "Sin llamada registrada"
+
+msgid "Due today"
+msgstr "Vencen hoy"
+
+msgid "Your cases"
+msgstr "Sus casos"
+
+msgid "Open narrative and necropsy orders assigned to you and awaiting sign-out."
+msgstr "Órdenes abiertas de informe narrativo y de necropsia asignadas a usted y pendientes de firma."
+
+msgctxt "dashboard date"
+msgid "Oldest receipt"
+msgstr "Recepción más antigua:"
+
+msgctxt "dashboard status"
+msgid "Awaiting sign-out"
+msgstr "Pendientes de firma"
+
+msgid "Cases nobody has taken"
+msgstr "Casos que nadie ha tomado"
+
+msgid "Open narrative and necropsy orders with no assigned pathologist."
+msgstr "Órdenes abiertas de informe narrativo y de necropsia sin patólogo asignado."
+
+msgctxt "dashboard status"
+msgid "Unassigned"
+msgstr "Sin asignar"
+
+msgid "Your cases waiting on other sections"
+msgstr "Sus casos en espera de otras secciones"
+
+msgid "Your cases on accessions with ordered or in-progress work in another section."
+msgstr "Sus casos en ingresos con trabajo solicitado o en curso en otra sección."
+
+msgid "Only one open"
+msgstr "Solo queda una abierta"
+
+msgctxt "dashboard status"
+msgid "Waiting on another section"
+msgstr "En espera de otra sección"
+
+msgid "Necropsies without a preliminary report"
+msgstr "Necropsias sin informe preliminar"
+
+msgid "Cases with gross findings recorded longer ago than the laboratory's deadline and no released report of their reviewed findings."
+msgstr "Casos con hallazgos macroscópicos registrados hace más tiempo que el plazo del laboratorio y sin un informe publicado de sus hallazgos revisados."
+
+msgctxt "dashboard status"
+msgid "No report released"
+msgstr "Ningún informe publicado"
+
+msgid "Specimens due for disposal"
+msgstr "Muestras por eliminar"
+
+msgid "One per specimen with a current review, a first due day on or before today and no recorded disposal. The date is the oldest first due day."
+msgstr "Una por muestra con una revisión vigente, un primer día de vencimiento hoy o anterior y sin eliminación registrada. La fecha es la del primer vencimiento más antiguo."
+
+msgctxt "dashboard date"
+msgid "Oldest due"
+msgstr "Vencimiento más antiguo:"
+
+msgctxt "dashboard status"
+msgid "Due"
+msgstr "Por eliminar"
+
+msgid "Runs waiting for acceptance"
+msgstr "Series pendientes de aceptación"
+
+msgid "Runs not accepted or rejected yet that hold a result or a control value, whose operator is someone else, the oldest set up first."
+msgstr "Series aún sin aceptar ni rechazar que contienen un resultado o un valor de control y cuyo operador es otra persona, primero las preparadas hace más tiempo."
+
+msgctxt "dashboard date"
+msgid "Oldest set up"
+msgstr "Preparada hace más tiempo:"
+
+msgctxt "dashboard status"
+msgid "Waiting for acceptance"
+msgstr "Pendientes de aceptación"
+
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "Esta opción cambió o ya no está disponible. Revise la lista actual y vuelva a elegir."
 
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "Elija una de sus sedes. Su acceso solo abarca las sedes indicadas."
+
+msgid "Requests waiting for receipt"
+msgstr "Solicitudes pendientes de recepción"
+
+msgid "Portal requests that have no receipt, with the earliest submission time."
+msgstr "Solicitudes del portal sin recepción, con la hora de envío más antigua."
+
+msgctxt "dashboard date"
+msgid "Oldest submission"
+msgstr "Envío más antiguo:"
 
 #, python-format
 msgid "Use text of up to %(length)s characters."
@@ -2664,6 +3335,66 @@ msgstr "Sí, estoy seguro"
 msgid "No, take me back"
 msgstr "No, volver"
 
+msgid "Could not be counted"
+msgstr "No se pudo contar"
+
+msgctxt "dashboard count"
+msgid "None"
+msgstr "Ninguno"
+
+#, python-format
+msgid "Parts of %(figure)s"
+msgstr "Partes de %(figure)s"
+
+msgid "New organization"
+msgstr "Nueva organización"
+
+msgid "Dashboards"
+msgstr "Paneles"
+
+msgid "Queue definitions"
+msgstr "Definiciones de las colas"
+
+#, python-format
+msgid "%(group)s figures"
+msgstr "%(group)s: cifras"
+
+msgid "Recently added organizations"
+msgstr "Organizaciones añadidas recientemente"
+
+msgid "No client organizations yet"
+msgstr "Aún no hay organizaciones cliente"
+
+msgid "Organizations appear here once they are added."
+msgstr "Las organizaciones aparecen aquí cuando se añaden."
+
+msgid "All client organizations"
+msgstr "Todas las organizaciones cliente"
+
+msgid "All organizations"
+msgstr "Todas las organizaciones"
+
+msgid "Location"
+msgstr "Ubicación"
+
+msgid "Account code"
+msgstr "Código de cuenta"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "Activa"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "Inactiva"
+
+msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
+msgstr "Cada recuento abre su lista con los mismos filtros, y la lista muestra el mismo número al abrirse. Un registro puede contarse en más de una cifra."
+
+#, python-format
+msgid "Oldest since <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>."
+msgstr "El más antiguo, desde <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>."
+
 msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "Elija el idioma de sus propios menús y páginas. Las demás personas conservan el suyo."
 
@@ -2703,6 +3434,14 @@ msgstr "Cerrar"
 
 msgid "Cancel"
 msgstr "Cancelar"
+
+#, python-format
+msgid "Week %(week)s"
+msgstr "Semana %(week)s"
+
+#, python-format
+msgid "Counted at <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Recuento de las <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "These filters cannot be applied"
 msgstr "No se pueden aplicar estos filtros"
@@ -3044,6 +3783,40 @@ msgstr "Las cuentas las emite el laboratorio."
 
 msgid "Portal"
 msgstr "Portal"
+
+msgid "Some open orders use demonstration targets."
+msgstr "Algunas órdenes abiertas usan plazos de demostración."
+
+msgid "The calendar includes demonstration holidays."
+msgstr "El calendario incluye días festivos de demostración."
+
+msgid "Turnaround by section"
+msgstr "Tiempo de respuesta por sección"
+
+msgid "Section"
+msgstr "Sección"
+
+msgid "All sections"
+msgstr "Todas las secciones"
+
+#, python-format
+msgid "Overdue orders, all sections: %(count)s"
+msgstr "Órdenes con retraso, todas las secciones: %(count)s"
+
+#, python-format
+msgid "Orders due today, all sections: %(count)s"
+msgstr "Órdenes que vencen hoy, todas las secciones: %(count)s"
+
+msgid "(retired)"
+msgstr "(retirada)"
+
+#, python-format
+msgid "Overdue orders, %(section)s (%(code)s): %(count)s"
+msgstr "Órdenes con retraso, %(section)s (%(code)s): %(count)s"
+
+#, python-format
+msgid "Orders due today, %(section)s (%(code)s): %(count)s"
+msgstr "Órdenes que vencen hoy, %(section)s (%(code)s): %(count)s"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "Ya hay registrado un usuario con esta dirección de correo electrónico."

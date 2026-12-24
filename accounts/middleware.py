@@ -21,9 +21,10 @@ proof already. Choose a new password, after a superuser marked the password as c
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect
+from django.utils.translation import gettext, gettext_noop
 
 ALLOWED_ROUTES = frozenset({"account_login", "account_logout"})
-REFUSAL = (
+REFUSAL = gettext_noop(
     "This is a shared demonstration account. Its password, email addresses and two-factor "
     "settings cannot be changed."
 )
@@ -42,7 +43,7 @@ FACTOR_ROUTES = frozenset(
         "mfa_download_recovery_codes",
     }
 )
-NO_LOCAL_PROOF = (
+NO_LOCAL_PROOF = gettext_noop(
     "You signed in through single sign-on, and your account has no password or authenticator app "
     "to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask "
     "your laboratory's administrator to reset your password."
@@ -80,7 +81,7 @@ def needs_local_proof(request):
         return None
     user = request.user
     if not get_reauthentication_flows(user):
-        messages.error(request, NO_LOCAL_PROOF)
+        messages.error(request, gettext(NO_LOCAL_PROOF))
         return redirect("dashboard")
     if did_recently_reauthenticate(request):
         return None
@@ -111,7 +112,7 @@ class LockedCredentialsMiddleware:
         if not user.is_authenticated:
             return None
         if user.credentials_locked:
-            messages.warning(request, REFUSAL)
+            messages.warning(request, gettext(REFUSAL))
             return redirect("dashboard")
         if match.view_name in FACTOR_ROUTES:
             return needs_local_proof(request)

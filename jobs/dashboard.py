@@ -12,6 +12,9 @@ page and is counted with that page's own reads (jobs.selectors), so its numbers 
 Only administrators open the Scheduled jobs page (jobs.views.require_admin).
 """
 
+from django.utils.translation import gettext, pgettext, pgettext_lazy
+from django.utils.translation import gettext_lazy as _
+
 from core.dashboards import Figure, Part, Readers, Statement, register
 
 from . import selectors
@@ -41,9 +44,10 @@ def _listed_notices(response, part):
 register(
     Figure(
         key="jobs.failed",
-        label="Scheduled jobs that failed",
-        definition="Scheduled jobs whose last run failed; the date is the oldest last success "
-        "among them.",
+        label=_("Scheduled jobs that failed"),
+        definition=_(
+            "Scheduled jobs whose last run failed; the date is the oldest last success among them."
+        ),
         group="now",
         roles=("admin",),
         url="jobs:overview",
@@ -53,8 +57,8 @@ register(
         icon="arrow-counterclockwise",
         unit="job",
         tone="danger",
-        status="Failed",
-        oldest_label="Oldest last success",
+        status=pgettext_lazy("dashboard status", "Failed"),
+        oldest_label=pgettext_lazy("dashboard date", "Oldest last success"),
         order=100,
     )
 )
@@ -62,20 +66,22 @@ register(
 register(
     Figure(
         key="jobs.notices_failed",
-        label="Email notices that failed",
-        definition="Email notices with status Failed: every attempt to send them failed. Waiting "
-        "to be retried counts the notices that failed an attempt and will be tried again.",
+        label=_("Email notices that failed"),
+        definition=_(
+            "Email notices with status Failed: every attempt to send them failed. Waiting "
+            "to be retried counts the notices that failed an attempt and will be tried again."
+        ),
         group="now",
         roles=("admin",),
         url="jobs:overview",
         query=ADMINISTRATORS,
         measure=_failed_notices,
         listed=_listed_notices,
-        parts=(Part("retrying", "Waiting to be retried", {}),),
+        parts=(Part("retrying", _("Waiting to be retried"), {}),),
         icon="envelope",
         unit="notice",
         tone="danger",
-        status="Failed",
+        status=pgettext_lazy("dashboard status", "Failed"),
         order=200,
     )
 )
@@ -86,21 +92,23 @@ def _scheduler(user, today):
 
     state, latest = selectors.scheduler_status(selectors.job_rows())
     if state == "never":
-        text, at = "Never run on this deployment", None
+        text, at = gettext("Never run on this deployment"), None
     elif state == "stale":
-        text, at = "Not started since", latest
+        text, at = pgettext("before a time", "Not started since"), latest
     else:
-        text, at = "Running; last started", latest
+        text, at = pgettext("before a time", "Running; last started"), latest
     return {"text": text, "at": at, "alert": state != "running", "url": reverse("jobs:overview")}
 
 
 register(
     Statement(
         key="jobs.scheduler",
-        label="Scheduler",
-        definition="Whether the scheduled jobs run, as the Scheduled jobs page works it out: "
-        "running (a job started in the last 30 minutes), not started since a given time, or "
-        "never run.",
+        label=_("Scheduler"),
+        definition=_(
+            "Whether the scheduled jobs run, as the Scheduled jobs page works it out: "
+            "running (a job started in the last 30 minutes), not started since a given time, or "
+            "never run."
+        ),
         group="risk",
         roles=("admin",),
         query=ADMINISTRATORS,

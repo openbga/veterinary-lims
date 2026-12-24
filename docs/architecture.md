@@ -422,7 +422,7 @@ which loads Bootstrap's right-to-left build; `static/css/app.css` uses logical p
 flipped there. Numbers and dates keep English's formats in every language (`config/formats`,
 `FORMAT_MODULE_PATH`): a decimal keeps its point, so a value typed, shown or read back by a script
 reads the same; only month and weekday names follow the language. Records, identifiers, reports and
-the audit trail are never translated. A page whose own text is translated (the client portal's home,
+the audit trail are never translated. A page whose own text is translated (the staff Dashboard; the client portal's home,
 Requests with a request's page and New request, Reports, a submission's page, Invoices and
 Preferences; for every account, Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English
@@ -436,7 +436,13 @@ English. The error pages (`layouts/error.html`) are translated pages; the server
 when the view failed, which needs no request or database. A visitor who is not signed in gets them in
 English, and so does anyone when a request is refused before `LanguageMiddleware` runs, or a layer outside it
 fails afterwards (an access record that cannot be written, for example). A form that could not be verified is
-refused inside it, so that page is translated. A choice label the model keeps in English for staff
+refused inside it, so that page is translated. The Dashboard's figures are worded where each app declares them
+(`<app>/dashboard.py`, `gettext_lazy`), what they count from `COUNTED_NOUNS` in `core/templatetags/ui.py`,
+which keeps each noun's plurals, and a sentence built from parts (Deviations without client consultation)
+is built in English and translated whole. How long the oldest record has waited uses Django's words, marked
+again in `core.dashboards.DURATIONS` since Django has none in Hindi, Bengali or Urdu. The role that names
+each dashboard stays in English, as in the account menu, and says so. `tests/test_dashboard_languages.py`
+fails for a figure whose words are not marked. A choice label the model keeps in English for staff
 pages gets a translated name where a translated page shows it (`clients.portal.SITE_KINDS`,
 `reports.portal.STATUS_NAMES`, `billing.portal_views.KIND_NAMES`, `submissions.selectors.STATUS_NAMES`,
 `submissions.forms.SCHEME_NAMES`, and a sign-in entry's event and details in

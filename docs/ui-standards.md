@@ -425,7 +425,7 @@ Text of the frame (top bar, navigation, account and theme menus, Help panel, sha
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
 on typing given back, the error pages,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
-pages (the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+pages (the staff Dashboard; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script
@@ -436,7 +436,7 @@ shadow's offset or an icon that points along the line has no logical form: resta
 right-to-left block at the end of `app.css`. Put a date or time in a translated sentence in a
 `<time>` element: it is isolated, so its digits keep their order after an Arabic word. Give a
 numeric date with its time (`2026-12-21 05:33`) `dir="ltr"` as well, or right to left shows the
-time first. While a language other than English is active,
+time first; a date after a word in the same `<time>` goes in a `<bdi>`. While a language other than English is active,
 `<main>` and the Help panel's article say their content is English (`{% content_lang %}`) and
 each translated part in them says it is not (`{% frame_lang %}`; a notice's default label through
 `{% status lang=... %}`, a translated label of its own through `{% notice label_lang=... %}`, a list state's title or body in the frame's words through `{% empty_state title_lang=... body_lang=... %}`, each line marked on its own). A

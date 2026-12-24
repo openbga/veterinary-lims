@@ -17,6 +17,8 @@ where the frame's Min would skip it and name a later one.
 """
 
 from django.db.models import Count, Min, Q
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from core.dashboards import Figure, Part, register
 
@@ -26,7 +28,7 @@ from .permissions import REVIEW_CAPABILITY
 from .review_selectors import UNRECORDED
 from .review_views import RETURNED, REVIEW_QUEUE
 
-STAT = Part("stat", "STAT", {"priority": "stat"})
+STAT = Part("stat", _("STAT"), {"priority": "stat"})
 
 
 def _waiting(user, today):
@@ -46,21 +48,23 @@ def _waiting(user, today):
 register(
     Figure(
         key="results.waiting_for_review",
-        label="Waiting for your review",
-        definition="Complete orders with no hold, not waiting for a run's acceptance, that "
-        "you are authorized to review and whose values you neither entered nor changed. "
-        "STAT orders come first, then the longest waiting since completion.",
+        label=_("Waiting for your review"),
+        definition=_(
+            "Complete orders with no hold, not waiting for a run's acceptance, that "
+            "you are authorized to review and whose values you neither entered nor changed. "
+            "STAT orders come first, then the longest waiting since completion."
+        ),
         group="now",
         capability=REVIEW_CAPABILITY,
         url="results:review-queue",
         query=REVIEW_QUEUE,
         parts=(STAT,),
         measure=_waiting,
-        oldest_label="Oldest marked complete",
+        oldest_label=pgettext_lazy("dashboard date", "Oldest marked complete"),
         icon="check2",
         unit="order",
         tone="hold",
-        status="Waiting for review",
+        status=pgettext_lazy("dashboard status", "Waiting for review"),
         order=120,
     )
 )
@@ -68,20 +72,22 @@ register(
 register(
     Figure(
         key="results.returned_to_you",
-        label="Returned to you",
-        definition="Orders a reviewer returned to you, the person who entered or changed their "
-        "values, and not marked complete again.",
+        label=_("Returned to you"),
+        definition=_(
+            "Orders a reviewer returned to you, the person who entered or changed their "
+            "values, and not marked complete again."
+        ),
         group="now",
         roles=("technologist", "pathologist"),
         url="results:returned",
         query=RETURNED,
         params={"entrant": "me"},
         oldest="returned_at",
-        oldest_label="Oldest return",
+        oldest_label=pgettext_lazy("dashboard date", "Oldest return"),
         icon="reply",
         unit="order",
         tone="warning",
-        status="Returned",
+        status=pgettext_lazy("dashboard status", "Returned"),
         order=130,
     )
 )
@@ -90,18 +96,18 @@ register(
 register(
     Figure(
         key="results.critical_without_call",
-        label=CRITICAL_TITLE,
-        definition="Current critical result revisions with no call recorded, oldest mark first.",
+        label=_(CRITICAL_TITLE),  # marked where it is declared
+        definition=_("Current critical result revisions with no call recorded, oldest mark first."),
         group="risk",
         roles=("technologist", "pathologist", "supervisor"),
         url="results:critical-results",
         query=CRITICAL_RESULTS,
         oldest="changed_at",
-        oldest_label="Oldest marked critical",
+        oldest_label=pgettext_lazy("dashboard date", "Oldest marked critical"),
         icon="telephone",
         unit="result",
         tone="danger",
-        status="No call recorded",
+        status=pgettext_lazy("dashboard status", "No call recorded"),
         order=100,
     )
 )

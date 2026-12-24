@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load announcements ui %}
+{% load announcements i18n interface_language ui %}
 {% comment %}
 One role's dashboard (core.views.dashboard, core.dashboards). Context: dashboard (the Dashboard
 shown), dashboard_choices (links to each of the person's dashboards, empty when they have one),
@@ -7,17 +7,22 @@ figure_groups (each with key, title, empty, clear, its counted figures and the b
 RowSet as the section table, a Panel full width, each run of other figures as headline tiles),
 figures (all of them), counted_at, turnaround (turnaround.selectors.section_deadlines) and
 recent_clients (None when this dashboard does not show Recently added organizations).
+The page is translated (core.language), so <main> says it is in the person's language: the names of
+sections and organizations stay as recorded, and the role names that name each dashboard and the
+laboratory's announcements say they are English.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block page_dateline %}{% include "includes/dateline.html" with counted_at=counted_at %}{% endblock %}
-{% block page_actions %}{% if can_manage_clients and dashboard.key != "billing" %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_manage_clients and dashboard.key != "billing" %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}{% translate "New organization" %}</a>{% endif %}{% endblock %}
 {% block content %}
-{% if dashboard_choices %}{% include "includes/section_tabs.html" with tabs=dashboard_choices label="Dashboards" %}{% endif %}
+{% if dashboard_choices %}{% translate "Dashboards" as tabs_label %}{% include "includes/section_tabs.html" with tabs=dashboard_choices label=tabs_label english=True %}{% endif %}
 {% announcements %}
+{% translate "Queue definitions" as definitions_title %}
 <div class="vr-dashboard" data-dashboard="{{ dashboard.key }}">
   <div class="vr-dashboard-panels">
     {% for group in figure_groups %}
     {% panel title=group.title heading_id="group-"|add:group.key flush=True %}
-      {% fill actions %}{% if forloop.first %}<button type="button" class="btn btn-link vr-btn-icon" data-bs-toggle="offcanvas" data-bs-target="#queue-definitions" aria-controls="queue-definitions" aria-expanded="false" title="Queue definitions" aria-label="Queue definitions">{% icon name="info-circle" %}</button>{% endif %}{% endfill %}
+      {% fill actions %}{% if forloop.first %}<button type="button" class="btn btn-link vr-btn-icon" data-bs-toggle="offcanvas" data-bs-target="#queue-definitions" aria-controls="queue-definitions" aria-expanded="false" title="{{ definitions_title }}" aria-label="{{ definitions_title }}">{% icon name="info-circle" %}</button>{% endif %}{% endfill %}
       <div class="vr-dashboard-queues">
         {% if group.clear %}<p class="vr-form-note vr-dashboard-clear" role="status">{% icon name="check-circle-fill" %}{{ group.empty }}</p>{% endif %}
         {% for block in group.blocks %}
@@ -27,7 +32,7 @@ recent_clients (None when this dashboard does not show Recently added organizati
           {% if figure.notice %}<li class="vr-figure vr-figure-notice"><p class="vr-form-note" role="note">{% icon name="info-circle" %}{{ figure.notice }}</p></li>{% endif %}
           {% for row in figure.rows %}{% include "core/_figure_row.html" with figure=row bar_max=figure.max_count %}{% endfor %}
           {% for note in figure.notes %}<li class="vr-figure vr-figure-notice"><p class="vr-form-note" role="note">{% icon name="info-circle" %}{{ note }}</p></li>{% endfor %}
-          {% if figure.folded %}<li class="vr-figure vr-figure-folded" data-figure="{{ figure.key }}.folded"><a class="vr-queue-link" data-tone="neutral" href="{{ figure.folded.url }}"><span class="vr-queue-icon">{% icon name="check-circle-fill" %}</span><span class="vr-queue-copy"><strong>{{ figure.folded.label }}</strong><small>None</small></span>{% icon name="chevron-right" class="vr-queue-chevron" %}</a></li>{% endif %}
+          {% if figure.folded %}<li class="vr-figure vr-figure-folded" data-figure="{{ figure.key }}.folded"><a class="vr-queue-link" data-tone="neutral" href="{{ figure.folded.url }}"><span class="vr-queue-icon">{% icon name="check-circle-fill" %}</span><span class="vr-queue-copy"><strong>{{ figure.folded.label }}</strong><small>{% translate "None" context "dashboard count" %}</small></span>{% icon name="chevron-right" class="vr-queue-chevron" %}</a></li>{% endif %}
           {% endif %}
         </ul>
         {% endwith %}{% elif block.kind == "panel" %}{% with figure=block.figures.0 %}
@@ -35,7 +40,7 @@ recent_clients (None when this dashboard does not show Recently added organizati
           {% if figure.failed %}{% include "core/_figure_row.html" with figure=figure %}{% else %}<li class="vr-figure vr-figure-panel" data-figure="{{ figure.key }}">{{ figure.html }}</li>{% endif %}
         </ul>
         {% endwith %}{% else %}
-        <ul class="vr-queue-list vr-figure-tiles" data-group="{{ group.key }}" aria-label="{{ group.title }} figures">
+        <ul class="vr-queue-list vr-figure-tiles" data-group="{{ group.key }}" aria-label="{% blocktranslate trimmed with group=group.title %}{{ group }} figures{% endblocktranslate %}">
           {% for figure in block.figures %}
           {% if figure.kind == "statement" %}
           <li class="vr-figure" data-figure="{{ figure.key }}">
@@ -43,7 +48,7 @@ recent_clients (None when this dashboard does not show Recently added organizati
               <span class="vr-queue-icon">{% if figure.failed or figure.alert %}{% icon name="exclamation-triangle" %}{% else %}{% icon name="check-circle-fill" %}{% endif %}</span>
               <span class="vr-queue-copy">
                 <strong>{{ figure.label }}</strong>
-                <small>{% if figure.failed %}Could not be counted{% else %}{{ figure.text }}{% if figure.at %} <time datetime="{{ figure.at|date:'c' }}">{{ figure.at|date:"Y-m-d H:i" }}</time>{% endif %}{% endif %}</small>
+                <small>{% if figure.failed %}{% translate "Could not be counted" %}{% else %}{{ figure.text }}{% if figure.at %} <time datetime="{{ figure.at|date:'c' }}" dir="ltr">{{ figure.at|date:"Y-m-d H:i" }}</time>{% endif %}{% endif %}</small>
               </span>
               {% if figure.url %}{% icon name="chevron-right" class="vr-queue-chevron" %}
             </a>{% else %}</div>{% endif %}
@@ -59,19 +64,20 @@ recent_clients (None when this dashboard does not show Recently added organizati
 
     {% if recent_clients is not None %}
     {% if can_manage_clients %}{% url 'clients:client-create' as create_url %}{% endif %}
-    {% panel title="Recently added organizations" heading_id="recent-heading" table=True class="vr-dashboard-recent" %}
-      {% fill title %}<span class="vr-dashboard-area" data-family="clients" aria-hidden="true">Clients</span>Recently added organizations{% endfill %}
-      {% fill actions %}{% if recent_clients %}<a class="btn btn-link btn-sm" href="{% url 'clients:client-list' %}" aria-label="All client organizations">All organizations {% icon name="arrow-right" %}</a>{% endif %}{% endfill %}
-      {% list_results items=recent_clients empty_title="No client organizations yet" empty_body="Organizations appear here once they are added." action_url=create_url action_label="New organization" %}
+    {% translate "Recently added organizations" as recent_title %}{% translate "No client organizations yet" as empty_title %}{% translate "Organizations appear here once they are added." as empty_body %}{% translate "New organization" as create_label %}
+    {% panel title=recent_title heading_id="recent-heading" table=True class="vr-dashboard-recent" %}
+      {% fill title %}<span class="vr-dashboard-area" data-family="clients" aria-hidden="true">{% translate "Clients" %}</span>{{ recent_title }}{% endfill %}
+      {% fill actions %}{% if recent_clients %}<a class="btn btn-link btn-sm" href="{% url 'clients:client-list' %}" aria-label="{% translate "All client organizations" %}">{% translate "All organizations" %} {% icon name="arrow-right" %}</a>{% endif %}{% endfill %}
+      {% list_results items=recent_clients empty_title=empty_title empty_body=empty_body action_url=create_url action_label=create_label %}
         <div class="vr-table-wrap">
           {# Keep native columns on phones. Location moves beside the code so the table fits its panel. #}
           <table class="table table-hover vr-table vr-table-scroll vr-dashboard-directory">
-            <thead><tr><th scope="col">Organization</th><th class="vr-directory-location" scope="col">Location</th><th class="text-end" scope="col">Status</th></tr></thead>
+            <thead><tr><th scope="col">{% translate "Organization" %}</th><th class="vr-directory-location" scope="col">{% translate "Location" %}</th><th class="text-end" scope="col">{% translate "Status" %}</th></tr></thead>
             <tbody>{% for client in recent_clients %}
               <tr>
-                <th scope="row" class="vr-wrap"><a class="vr-row-link" href="{% url 'clients:client-detail' client.pk %}" aria-labelledby="org-{{ client.pk }}" aria-describedby="org-meta-{{ client.pk }}"><span id="org-{{ client.pk }}">{{ client.name }}</span><small id="org-meta-{{ client.pk }}"><span class="visually-hidden">Account code </span>{{ client.account_number|default:"—" }}<span class="vr-directory-inline-location"> · {{ client.city }}{% if client.city and client.state %}, {% endif %}{{ client.state }}{% if not client.city and not client.state %}—{% endif %}</span></small></a></th>
+                <th scope="row" class="vr-wrap"><a class="vr-row-link" href="{% url 'clients:client-detail' client.pk %}" aria-labelledby="org-{{ client.pk }}" aria-describedby="org-meta-{{ client.pk }}"><span id="org-{{ client.pk }}">{{ client.name }}</span><small id="org-meta-{{ client.pk }}"><span class="visually-hidden">{% translate "Account code" %} </span>{{ client.account_number|default:"—" }}<span class="vr-directory-inline-location"> · {{ client.city }}{% if client.city and client.state %}, {% endif %}{{ client.state }}{% if not client.city and not client.state %}—{% endif %}</span></small></a></th>
                 <td class="vr-directory-location">{{ client.city }}{% if client.city and client.state %}, {% endif %}{{ client.state }}{% if not client.city and not client.state %}—{% endif %}</td>
-                <td class="text-end">{% if client.is_active %}{% status label="Active" tone="success" %}{% else %}{% status label="Inactive" tone="neutral" %}{% endif %}</td>
+                <td class="text-end">{% if client.is_active %}{% translate "Active" context "organization status" as label %}{% status label=label tone="success" %}{% else %}{% translate "Inactive" context "organization status" as label %}{% status label=label tone="neutral" %}{% endif %}</td>
               </tr>
             {% endfor %}</tbody>
           </table>
@@ -83,10 +89,11 @@ recent_clients (None when this dashboard does not show Recently added organizati
   </div>
 </div>
 {% if figures %}
-{% sheet id="queue-definitions" title="Queue definitions" %}
-  <p>Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure.</p>
+{% frame_language as sheet_lang %}
+{% sheet id="queue-definitions" title=definitions_title lang=sheet_lang %}
+  <p>{% translate "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure." %}</p>
   <dl class="vr-dashboard-definitions">{% for figure in figures %}
-    {% fact label=figure.label %}{{ figure.definition }}{% for part in figure.parts %} {{ part.label }}: {{ part.count }}.{% endfor %}{% if figure.date_only %} {{ figure.oldest_label }} <time datetime="{{ figure.oldest_at|date:'Y-m-d' }}">{{ figure.oldest_at|date:"Y-m-d" }}</time>.{% elif figure.oldest_at %} Oldest since <time datetime="{{ figure.oldest_at|date:'c' }}">{{ figure.oldest_at|date:"Y-m-d H:i T" }}</time>.{% endif %}{% endfact %}
+    {% fact label=figure.label %}{{ figure.definition }}{% for part in figure.parts %} {{ part.label }}: {{ part.count }}.{% endfor %}{% if figure.date_only %} {{ figure.oldest_label }} <time datetime="{{ figure.oldest_at|date:'Y-m-d' }}">{{ figure.oldest_at|date:"Y-m-d" }}</time>.{% elif figure.oldest_at %} {% blocktranslate trimmed with iso=figure.oldest_at|date:"c" when=figure.oldest_at|date:"Y-m-d H:i T" %}Oldest since <time datetime="{{ iso }}" dir="ltr">{{ when }}</time>.{% endblocktranslate %}{% endif %}{% endfact %}
   {% endfor %}</dl>
 {% endsheet %}
 {% endif %}

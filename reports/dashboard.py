@@ -13,6 +13,9 @@ earlier one.
   and uses what it registers only while this app is installed (accessions.registry).
 """
 
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop, pgettext_lazy
+
 from accessions.dashboard import narrow_deviations
 from accessions.views import ACCESSION_LIST
 from core.dashboards import Figure, register
@@ -25,24 +28,31 @@ from .selectors import FINAL_FILTER, LIST_FILTER, UNRELEASED, WITHOUT_FINAL
 narrow_deviations(
     {FINAL_FILTER: WITHOUT_FINAL}, wording="have no final report", app=ReportsConfig.name
 )
+# The figure's definition with that wording (accessions.dashboard._deviations_definition).
+gettext_noop(
+    "Specimens accepted with a deviation, on accessions that are not cancelled and have no final "
+    "report, where the client is not recorded as consulted."
+)
 
 register(
     Figure(
         key="reports.unreleased",
-        label="Reviewed, not yet released",
-        definition="Accessions that are not cancelled with a reviewed test that no released "
-        "report version reports, with the oldest of those reviews.",
+        label=_("Reviewed, not yet released"),
+        definition=_(
+            "Accessions that are not cancelled with a reviewed test that no released "
+            "report version reports, with the oldest of those reviews."
+        ),
         group="now",
         capability=REVIEW_CAPABILITY,
         url="accessions:list",
         query=ACCESSION_LIST,
         params={LIST_FILTER: UNRELEASED},
         oldest="oldest_unreleased_review",
-        oldest_label="Oldest review",
+        oldest_label=pgettext_lazy("dashboard date", "Oldest review"),
         icon="file-earmark-text",
         unit="accession",
         tone="info",
-        status="Ready to release",
+        status=pgettext_lazy("dashboard status", "Ready to release"),
         order=125,
     )
 )
@@ -50,20 +60,22 @@ register(
 register(
     Figure(
         key="reports.pending_deliveries",
-        label="Mail and fax not recorded",
-        definition="Released versions with at least one mail or fax delivery still to record. "
-        "Each version counts once, even when several copies are waiting.",
+        label=_("Mail and fax not recorded"),
+        definition=_(
+            "Released versions with at least one mail or fax delivery still to record. "
+            "Each version counts once, even when several copies are waiting."
+        ),
         group="now",
         roles=("client_services",),
         url="reports:deliveries",
         query=DELIVERIES,
         params={"show": "pending"},
         oldest="released_at",
-        oldest_label="Oldest release",
+        oldest_label=pgettext_lazy("dashboard date", "Oldest release"),
         icon="file-earmark-text",
         unit="version",
         tone="warning",
-        status="To record",
+        status=pgettext_lazy("dashboard status", "To record"),
         order=275,
     )
 )

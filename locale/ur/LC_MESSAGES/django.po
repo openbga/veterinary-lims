@@ -4,12 +4,130 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 05:17-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Specimens not decided yet"
+msgstr "نمونے جن کا فیصلہ ابھی نہیں ہوا"
+
+msgid "Specimens whose receipt decision is not decided yet, on accessions that are not cancelled."
+msgstr "ایسے نمونے جن کی وصولی کا فیصلہ ابھی نہیں ہوا، ان اکسیشنز پر جو منسوخ نہیں۔"
+
+msgid "Received before today"
+msgstr "آج سے پہلے موصول"
+
+msgid "Accessions with no specimen"
+msgstr "بغیر نمونے کے اکسیشنز"
+
+msgid "Accessions with status Received and no specimen recorded."
+msgstr "وہ اکسیشنز جن کی حالت موصول ہے اور جن میں کوئی نمونہ درج نہیں۔"
+
+msgctxt "dashboard status"
+msgid "Needs specimens"
+msgstr "نمونے درکار"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled, where the client is not recorded as consulted."
+msgstr "انحراف کے ساتھ قبول کیے گئے نمونے، ان اکسیشنز پر جو منسوخ نہیں، جن میں کلائنٹ سے مشورہ درج نہیں۔"
+
+msgid "Deviations without client consultation"
+msgstr "کلائنٹ سے مشورے کے بغیر انحراف"
+
+msgctxt "dashboard status"
+msgid "Client not consulted"
+msgstr "کلائنٹ سے مشورہ نہیں ہوا"
+
+msgid "Accessions received today"
+msgstr "آج موصول ہونے والے اکسیشنز"
+
+msgid "Accessions received on the laboratory's today that are not cancelled."
+msgstr "لیبارٹری کے آج کے دن موصول ہونے والے اکسیشنز جو منسوخ نہیں۔"
+
+msgid "STAT"
+msgstr "STAT"
+
+msgctxt "dashboard status"
+msgid "Received"
+msgstr "موصول"
+
+msgid "Open orders by section"
+msgstr "شعبے کے لحاظ سے کھلے آرڈرز"
+
+msgid "Each section's open orders (ordered or in progress, on accessions that are not cancelled), as its worklist shows them, with the STAT part and the oldest order's days since receipt. Sections with orders you can enter come first."
+msgstr "ہر شعبے کے کھلے آرڈرز (آرڈر شدہ یا جاری، ان اکسیشنز پر جو منسوخ نہیں)، جیسے اس کی ورک لسٹ دکھاتی ہے، STAT حصے اور سب سے پرانے آرڈر کی وصولی سے اب تک کے دنوں کے ساتھ۔ وہ شعبے پہلے آتے ہیں جن کے آرڈرز میں آپ نتائج درج کر سکتے ہیں۔"
+
+msgctxt "dashboard status"
+msgid "Open orders"
+msgstr "کھلے آرڈرز"
+
+msgid "Open orders in the sections you lead"
+msgstr "آپ کی سربراہی والے شعبوں کے کھلے آرڈرز"
+
+msgid "Each section you lead (every section when you lead none), as on the bench dashboard, with the orders placed outside the catalog's rule as one more part."
+msgstr "ہر وہ شعبہ جس کی سربراہی آپ کے پاس ہے (اگر کسی کی نہیں تو تمام شعبے)، جیسے بینچ ڈیش بورڈ پر، اور ایک اضافی حصہ: کیٹلاگ کے اصول سے ہٹ کر دیے گئے آرڈرز۔"
+
+msgid "Specimens not decided since before today"
+msgstr "آج سے پہلے کے نمونے جن کا فیصلہ نہیں ہوا"
+
+msgid "Specimens not decided yet, on accessions that are not cancelled, received before the laboratory's today: the received-before-today part of Specimens not decided yet."
+msgstr "نمونے جن کا فیصلہ ابھی نہیں ہوا، ان اکسیشنز پر جو منسوخ نہیں، اور جو لیبارٹری کے آج کے دن سے پہلے موصول ہوئے: یہ ”نمونے جن کا فیصلہ ابھی نہیں ہوا“ کا ”آج سے پہلے موصول“ حصہ ہے۔"
+
+msgctxt "dashboard status"
+msgid "Waiting since before today"
+msgstr "آج سے پہلے سے منتظر"
+
+msgid "Receipt outcomes"
+msgstr "وصولی کے نتائج"
+
+msgid "Shares of this month's receipt decisions that rejected a specimen or accepted it with a deviation. Open Laboratory indicators for counts and earlier months."
+msgstr "اس مہینے کے وصولی کے فیصلوں کا وہ فیصد جن میں نمونہ مسترد ہوا یا انحراف کے ساتھ قبول ہوا۔ تعداد اور پچھلے مہینوں کے لیے ”لیبارٹری کے اشاریے“ کھولیں۔"
+
+msgid "Ordered outside the rule"
+msgstr "اصول سے ہٹ کر آرڈر شدہ"
+
+msgid "oldest received today"
+msgstr "سب سے پرانا آج موصول ہوا"
+
+#, python-format
+msgid "oldest %(days)s day since receipt"
+msgid_plural "oldest %(days)s days since receipt"
+msgstr[0] "سب سے پرانے کی وصولی کو %(days)s دن ہوا"
+msgstr[1] "سب سے پرانے کی وصولی کو %(days)s دن ہوئے"
+
+#, python-format
+msgid "%(section)s (retired)"
+msgstr "%(section)s (اب استعمال میں نہیں)"
+
+#, python-format
+msgid "%(count)s section with no open orders"
+msgid_plural "%(count)s sections with no open orders"
+msgstr[0] "%(count)s شعبے میں کوئی کھلا آرڈر نہیں"
+msgstr[1] "%(count)s شعبوں میں کوئی کھلا آرڈر نہیں"
+
+msgid "You lead no section, so every section is shown."
+msgstr "آپ کسی شعبے کے سربراہ نہیں، اس لیے تمام شعبے دکھائے گئے ہیں۔"
+
+msgid "Laboratory indicators"
+msgstr "لیبارٹری کے اشاریے"
+
+#, python-format
+msgid "%(month)s to date"
+msgstr "%(month)s، آج تک"
+
+msgctxt "receipt decision"
+msgid "Rejected"
+msgstr "مسترد"
+
+msgctxt "receipt decision"
+msgid "no share"
+msgstr "کوئی فیصد نہیں"
+
+msgctxt "receipt decision"
+msgid "Accepted with a deviation"
+msgstr "انحراف کے ساتھ قبول"
 
 msgid "Change Password"
 msgstr "پاس ورڈ تبدیل کریں"
@@ -349,6 +467,12 @@ msgstr "دو عنصری تصدیق"
 
 msgid "Set up a second sign-in factor"
 msgstr "سائن ان کا دوسرا عنصر ترتیب دیں"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "یہ ایک مشترکہ ڈیمو اکاؤنٹ ہے۔ اس کا پاس ورڈ، ای میل پتے اور دو عنصری تصدیق کی ترتیبات تبدیل نہیں کی جا سکتیں۔"
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "آپ نے سنگل سائن آن کے ذریعے سائن ان کیا ہے، اور یہاں یہ تصدیق کرنے کے لیے کہ یہ آپ ہی ہیں، آپ کے اکاؤنٹ میں نہ پاس ورڈ ہے اور نہ تصدیقی ایپ، اس لیے اس کی سائن ان کی ترتیبات اس سیشن سے تبدیل نہیں کی جا سکتیں۔ اپنی لیبارٹری کے منتظم سے اپنا پاس ورڈ دوبارہ ترتیب دینے کو کہیں۔"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "چند غیر متعلقہ الفاظ، چاہیں تو درمیان میں خالی جگہ کے ساتھ، ایک لمبا اور یاد رکھنے میں آسان پاس ورڈ بناتے ہیں۔ کسی بھی زبان کے حروف، ہندسے، علامتیں اور خالی جگہیں استعمال کی جا سکتی ہیں، اور پاس ورڈ مینیجر اسے خود بھر سکتا ہے۔"
@@ -1034,6 +1158,54 @@ msgstr "اگر آپ اب بھی اسی صفحے پر ہیں تو اپنا فیص
 msgid "Continue"
 msgstr "جاری رکھیں"
 
+msgid "Authorizations ending"
+msgstr "ختم ہونے والی اجازتیں"
+
+msgid "Personal authorizations and proficiency certifications ending today or within the notice period, including upcoming records and excluding withdrawals."
+msgstr "ذاتی اجازتیں اور مہارت کی اسناد جو آج یا اطلاع کی مدت کے اندر ختم ہو رہی ہیں؛ آئندہ شروع ہونے والے ریکارڈ شامل ہیں، واپس لیے گئے نہیں۔"
+
+msgctxt "dashboard date"
+msgid "Soonest end"
+msgstr "سب سے پہلے اختتام:"
+
+msgctxt "dashboard status"
+msgid "Ending soon"
+msgstr "جلد ختم"
+
+msgid "This month"
+msgstr "یہ مہینہ"
+
+msgid "Previous month"
+msgstr "پچھلا مہینہ"
+
+msgid "Ready to invoice"
+msgstr "انوائس کے لیے تیار"
+
+msgid "Charges made ready by a final report that have not been issued on an invoice, with the signed total, the bill-to organizations and the first day any became ready."
+msgstr "حتمی رپورٹ سے تیار ہونے والے چارجز جو ابھی کسی جاری شدہ انوائس میں نہیں، علامت سمیت کل رقم، بل ادا کرنے والی تنظیموں اور کسی چارج کے تیار ہونے کے پہلے دن کے ساتھ۔"
+
+msgid "Final with no charges"
+msgstr "حتمی، مگر کوئی چارج نہیں"
+
+msgid "Accessions first finalized on or after the first price list's effective date with no recorded charge line other than credits, with the oldest final release."
+msgstr "وہ اکسیشنز جو پہلی قیمتوں کی فہرست کے نافذ ہونے کی تاریخ کو یا اس کے بعد پہلی بار حتمی ہوئے اور جن میں کریڈٹ کے سوا کوئی چارج لائن درج نہیں، سب سے پرانے حتمی اجرا کے ساتھ۔"
+
+msgctxt "dashboard date"
+msgid "Oldest release"
+msgstr "سب سے پرانا اجرا:"
+
+msgid "Ready charges without a billing contact"
+msgstr "بلنگ رابطے کے بغیر تیار چارجز"
+
+msgid "Ready charges for inactive bill-to organizations or for organizations with no active contact with the Billing responsibility."
+msgstr "غیر فعال بل ادا کرنے والی تنظیموں کے، یا ایسی تنظیموں کے تیار چارجز جن کا بلنگ کی ذمہ داری والا کوئی فعال رابطہ نہیں۔"
+
+msgid "Issued invoices and credit notes"
+msgstr "جاری شدہ انوائسز اور کریڈٹ نوٹس"
+
+msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
+msgstr "دستاویز کی قسم اور مقامی تاریخِ اجرا کے لحاظ سے تعداد اور علامت سمیت رقم، اس مہینے کی آج تک اور پچھلے پورے کیلنڈر مہینے کی۔"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "انوائس"
@@ -1068,6 +1240,44 @@ msgstr "انوائسز"
 
 msgid "Invoice or credit note number"
 msgstr "انوائس یا کریڈٹ نوٹ نمبر"
+
+msgid "Period"
+msgstr "مدت"
+
+msgid "Credit notes"
+msgstr "کریڈٹ نوٹس"
+
+#, python-format
+msgid "<time datetime=\"%(first_day)s\">%(first)s</time> to <time datetime=\"%(last_day)s\">%(last)s</time>"
+msgstr "<time datetime=\"%(first_day)s\">%(first)s</time> سے <time datetime=\"%(last_day)s\">%(last)s</time> تک"
+
+#, python-format
+msgid "%(period)s invoices, %(count)s"
+msgstr "%(period)s، انوائسز: %(count)s"
+
+#, python-format
+msgid "%(period)s credit notes, %(count)s"
+msgstr "%(period)s، کریڈٹ نوٹس: %(count)s"
+
+msgid "Charge lines"
+msgstr "چارج لائنیں"
+
+#, python-format
+msgid "Ready charge lines, %(count)s"
+msgstr "تیار چارج لائنیں: %(count)s"
+
+msgid "Bill-to organizations"
+msgstr "بل ادا کرنے والی تنظیمیں"
+
+#, python-format
+msgid "Bill-to organizations with ready charges, %(count)s"
+msgstr "تیار چارجز والی بل ادا کرنے والی تنظیمیں: %(count)s"
+
+msgid "Amount"
+msgstr "رقم"
+
+msgid "Oldest day ready"
+msgstr "تیار ہونے کا سب سے پرانا دن"
 
 msgid "Invoices and credit notes"
 msgstr "انوائسز اور کریڈٹ نوٹس"
@@ -1126,6 +1336,16 @@ msgstr "<span class=\"vr-id\">%(code)s</span> کے لیے کریڈٹ نوٹ"
 #, python-format
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "<span class=\"vr-id\">%(code)s</span> کے لیے انوائس"
+
+msgid "Active organizations without an active contact"
+msgstr "فعال رابطے کے بغیر فعال تنظیمیں"
+
+msgid "Active client organizations with no active contact: add the people the laboratory deals with there."
+msgstr "فعال کلائنٹ تنظیمیں جن کا کوئی فعال رابطہ نہیں: وہاں کے وہ لوگ شامل کریں جن سے لیبارٹری کا کام پڑتا ہے۔"
+
+msgctxt "dashboard status"
+msgid "Incomplete"
+msgstr "نامکمل"
 
 msgctxt "site kind"
 msgid "Clinic or hospital"
@@ -1238,6 +1458,120 @@ msgstr "لیبارٹری"
 msgid "Address"
 msgstr "پتا"
 
+msgid "Matches without a notification"
+msgstr "اطلاع کے بغیر مماثلتیں"
+
+msgid "Current matches without a recorded notification. Overdue means past the laboratory's target, measured from the first matching review."
+msgstr "موجودہ مماثلتیں جن کی کوئی اطلاع درج نہیں۔ ”تاخیر شدہ“ کا مطلب ہے کہ لیبارٹری کی مقررہ مدت، جو پہلے مماثل جائزے سے گنی جاتی ہے، گزر چکی ہے۔"
+
+msgid "Overdue"
+msgstr "تاخیر شدہ"
+
+msgctxt "dashboard date"
+msgid "Oldest review"
+msgstr "سب سے پرانا جائزہ:"
+
+msgctxt "dashboard status"
+msgid "Pending"
+msgstr "زیرِ التوا"
+
+msgid "Announcements showing now"
+msgstr "اس وقت دکھائے جانے والے اعلانات"
+
+msgid "Announcements showing now to staff, clients or on the sign-in page: started and not yet ended or withdrawn."
+msgstr "عملے کو، کلائنٹس کو یا سائن ان صفحے پر اس وقت دکھائے جانے والے اعلانات: شروع ہو چکے، ابھی ختم نہیں ہوئے اور واپس نہیں لیے گئے۔"
+
+msgctxt "dashboard status"
+msgid "Showing"
+msgstr "دکھائے جا رہے ہیں"
+
+msgid "Needs you now"
+msgstr "ابھی آپ کی توجہ درکار"
+
+msgid "Nothing waiting"
+msgstr "کچھ منتظر نہیں"
+
+msgid "At risk"
+msgstr "خطرے میں"
+
+msgid "Nothing at risk"
+msgstr "کچھ خطرے میں نہیں"
+
+msgid "Received today"
+msgstr "آج موصول"
+
+msgid "Nothing received yet today"
+msgstr "آج ابھی تک کچھ موصول نہیں ہوا"
+
+msgid "How the laboratory is doing"
+msgstr "لیبارٹری کی کارکردگی"
+
+msgid "Nothing counted yet"
+msgstr "ابھی کچھ نہیں گنا گیا"
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d سال"
+msgstr[1] "%(num)d سال"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d مہینہ"
+msgstr[1] "%(num)d مہینے"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d ہفتہ"
+msgstr[1] "%(num)d ہفتے"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d دن"
+msgstr[1] "%(num)d دن"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d گھنٹہ"
+msgstr[1] "%(num)d گھنٹے"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d منٹ"
+msgstr[1] "%(num)d منٹ"
+
+msgid ", "
+msgstr "، "
+
+msgctxt "dashboard status"
+msgid "Needs a decision"
+msgstr "فیصلہ درکار"
+
+msgctxt "dashboard status"
+msgid "Waiting"
+msgstr "منتظر"
+
+msgctxt "dashboard status"
+msgid "In progress"
+msgstr "جاری"
+
+msgctxt "dashboard status"
+msgid "Needs attention"
+msgstr "توجہ درکار"
+
+msgctxt "dashboard status"
+msgid "Overdue"
+msgstr "تاخیر شدہ"
+
+msgctxt "dashboard date"
+msgid "Oldest"
+msgstr "سب سے پرانا:"
+
 msgid "Search"
 msgstr "تلاش"
 
@@ -1270,9 +1604,6 @@ msgstr "وہ اکاؤنٹس جو ایڈمن کنسول کھول سکتے ہیں"
 
 msgid "client portal accounts"
 msgstr "کلائنٹ پورٹل کے اکاؤنٹس"
-
-msgid ", "
-msgstr "، "
 
 msgid "or"
 msgstr "یا"
@@ -1533,6 +1864,96 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "کنکشنز"
 
+msgctxt "counted"
+msgid "record"
+msgid_plural "records"
+msgstr[0] "ریکارڈ"
+msgstr[1] "ریکارڈز"
+
+msgctxt "counted"
+msgid "accession"
+msgid_plural "accessions"
+msgstr[0] "اکسیشن"
+msgstr[1] "اکسیشنز"
+
+msgctxt "counted"
+msgid "announcement"
+msgid_plural "announcements"
+msgstr[0] "اعلان"
+msgstr[1] "اعلانات"
+
+msgctxt "counted"
+msgid "charge line"
+msgid_plural "charge lines"
+msgstr[0] "چارج لائن"
+msgstr[1] "چارج لائنیں"
+
+msgctxt "counted"
+msgid "hold"
+msgid_plural "holds"
+msgstr[0] "ہولڈ"
+msgstr[1] "ہولڈز"
+
+msgctxt "counted"
+msgid "job"
+msgid_plural "jobs"
+msgstr[0] "کام"
+msgstr[1] "کام"
+
+msgctxt "counted"
+msgid "match"
+msgid_plural "matches"
+msgstr[0] "مماثلت"
+msgstr[1] "مماثلتیں"
+
+msgctxt "counted"
+msgid "notice"
+msgid_plural "notices"
+msgstr[0] "اطلاع"
+msgstr[1] "اطلاعات"
+
+msgctxt "counted"
+msgid "order"
+msgid_plural "orders"
+msgstr[0] "آرڈر"
+msgstr[1] "آرڈرز"
+
+msgctxt "counted"
+msgid "organization"
+msgid_plural "organizations"
+msgstr[0] "تنظیم"
+msgstr[1] "تنظیمیں"
+
+msgctxt "counted"
+msgid "request"
+msgid_plural "requests"
+msgstr[0] "درخواست"
+msgstr[1] "درخواستیں"
+
+msgctxt "counted"
+msgid "result"
+msgid_plural "results"
+msgstr[0] "نتیجہ"
+msgstr[1] "نتائج"
+
+msgctxt "counted"
+msgid "run"
+msgid_plural "runs"
+msgstr[0] "رن"
+msgstr[1] "رنز"
+
+msgctxt "counted"
+msgid "specimen"
+msgid_plural "specimens"
+msgstr[0] "نمونہ"
+msgstr[1] "نمونے"
+
+msgctxt "counted"
+msgid "version"
+msgid_plural "versions"
+msgstr[0] "ورژن"
+msgstr[1] "ورژنز"
+
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s کے صفحات"
@@ -1543,6 +1964,106 @@ msgstr "کوئی فلٹر نہیں"
 #, python-format
 msgid "Search: %(text)s"
 msgstr "تلاش: %(text)s"
+
+msgid "Holds in force"
+msgstr "نافذ ہولڈز"
+
+msgid "Holds covering today that have not been lifted. Each order counts once across overlapping holds. Cancelled orders and accessions are excluded."
+msgstr "آج کے دن پر لاگو ہولڈز جو ہٹائے نہیں گئے۔ ہولڈز ایک دوسرے پر آئیں تب بھی ہر آرڈر ایک بار گنا جاتا ہے۔ منسوخ آرڈرز اور اکسیشنز شامل نہیں۔"
+
+msgid "Orders on hold"
+msgstr "ہولڈ پر آرڈرز"
+
+msgctxt "dashboard status"
+msgid "In force"
+msgstr "نافذ"
+
+msgid "Scheduled jobs that failed"
+msgstr "ناکام طے شدہ کام"
+
+msgid "Scheduled jobs whose last run failed; the date is the oldest last success among them."
+msgstr "وہ طے شدہ کام جو آخری بار چلنے پر ناکام ہوئے؛ تاریخ ان میں سب سے پرانی آخری کامیابی کی ہے۔"
+
+msgctxt "dashboard status"
+msgid "Failed"
+msgstr "ناکام"
+
+msgctxt "dashboard date"
+msgid "Oldest last success"
+msgstr "سب سے پرانی آخری کامیابی:"
+
+msgid "Email notices that failed"
+msgstr "ناکام ای میل اطلاعات"
+
+msgid "Email notices with status Failed: every attempt to send them failed. Waiting to be retried counts the notices that failed an attempt and will be tried again."
+msgstr "ای میل اطلاعات جن کی حالت ناکام ہے: انہیں بھیجنے کی ہر کوشش ناکام ہوئی۔ ”دوبارہ کوشش کی منتظر“ ان اطلاعات کو گنتا ہے جو ایک کوشش میں ناکام ہوئیں اور دوبارہ بھیجی جائیں گی۔"
+
+msgid "Waiting to be retried"
+msgstr "دوبارہ کوشش کی منتظر"
+
+msgid "Never run on this deployment"
+msgstr "اس تنصیب پر کبھی نہیں چلا"
+
+msgctxt "before a time"
+msgid "Not started since"
+msgstr "اس وقت کے بعد شروع نہیں ہوا:"
+
+msgctxt "before a time"
+msgid "Running; last started"
+msgstr "چل رہا ہے؛ آخری آغاز:"
+
+msgid "Scheduler"
+msgstr "شیڈولر"
+
+msgid "Whether the scheduled jobs run, as the Scheduled jobs page works it out: running (a job started in the last 30 minutes), not started since a given time, or never run."
+msgstr "آیا طے شدہ کام چل رہے ہیں، جیسا کہ ”طے شدہ کام“ صفحہ طے کرتا ہے: چل رہے ہیں (پچھلے 30 منٹ میں کوئی کام شروع ہوا)، کسی مقررہ وقت کے بعد شروع نہیں ہوئے، یا کبھی نہیں چلے۔"
+
+msgid "Referred, not shipped"
+msgstr "ریفر شدہ، ارسال نہیں ہوئے"
+
+msgid "Orders with no shipping date. Excludes cancelled orders and accessions."
+msgstr "وہ آرڈرز جن کی ارسال کی تاریخ نہیں۔ منسوخ آرڈرز اور اکسیشنز شامل نہیں۔"
+
+msgctxt "dashboard date"
+msgid "Oldest referral"
+msgstr "سب سے پرانا ریفرل:"
+
+msgctxt "dashboard status"
+msgid "Not shipped"
+msgstr "ارسال نہیں ہوئے"
+
+msgid "Referrals without results"
+msgstr "نتائج کے بغیر ریفرلز"
+
+msgid "Shipped orders without a current returned report after the referral laboratory’s deadline in calendar days. Excludes cancelled orders and accessions."
+msgstr "ارسال شدہ آرڈرز جن کی کوئی موجودہ واپس آئی ہوئی رپورٹ ریفرل لیبارٹری کی کیلنڈر دنوں والی مدت گزرنے کے بعد بھی نہیں۔ منسوخ آرڈرز اور اکسیشنز شامل نہیں۔"
+
+msgctxt "dashboard date"
+msgid "Longest overdue"
+msgstr "سب سے طویل تاخیر:"
+
+msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
+msgstr "انحراف کے ساتھ قبول کیے گئے نمونے، ان اکسیشنز پر جو منسوخ نہیں اور جن کی حتمی رپورٹ نہیں، جن میں کلائنٹ سے مشورہ درج نہیں۔"
+
+msgid "Reviewed, not yet released"
+msgstr "جائزہ شدہ، ابھی جاری نہیں"
+
+msgid "Accessions that are not cancelled with a reviewed test that no released report version reports, with the oldest of those reviews."
+msgstr "وہ اکسیشنز جو منسوخ نہیں اور جن کا کوئی جائزہ شدہ ٹیسٹ رپورٹ کے کسی جاری شدہ ورژن میں نہیں، ان جائزوں میں سب سے پرانے کے ساتھ۔"
+
+msgctxt "dashboard status"
+msgid "Ready to release"
+msgstr "جاری کرنے کے لیے تیار"
+
+msgid "Mail and fax not recorded"
+msgstr "ڈاک اور فیکس جو درج نہیں ہوئے"
+
+msgid "Released versions with at least one mail or fax delivery still to record. Each version counts once, even when several copies are waiting."
+msgstr "جاری شدہ ورژنز جن کی ڈاک یا فیکس کی کم از کم ایک ترسیل درج کرنا باقی ہے۔ کئی نقول منتظر ہوں تب بھی ہر ورژن ایک بار گنا جاتا ہے۔"
+
+msgctxt "dashboard status"
+msgid "To record"
+msgstr "درج کرنا باقی"
 
 msgid "Reload Preferences and check your choice before saving."
 msgstr "محفوظ کرنے سے پہلے ترجیحات دوبارہ لوڈ کریں اور اپنا انتخاب جانچیں۔"
@@ -1860,11 +2381,138 @@ msgstr "رپورٹ ای میلز"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "اس سے صرف آپ کا پورٹل اکاؤنٹ بدلتا ہے۔ سیکیورٹی ای میلز اور نتائج اور رپورٹس کے رابطوں کو الگ اطلاعات متاثر نہیں ہوتیں۔"
 
+msgid "Waiting for your review"
+msgstr "آپ کے جائزے کے منتظر"
+
+msgid "Complete orders with no hold, not waiting for a run's acceptance, that you are authorized to review and whose values you neither entered nor changed. STAT orders come first, then the longest waiting since completion."
+msgstr "مکمل آرڈرز جن پر ہولڈ نہیں، جو کسی رن کی منظوری کے منتظر نہیں، جن کے جائزے کی آپ کو اجازت ہے اور جن کی قدریں نہ آپ نے درج کیں نہ بدلیں۔ STAT آرڈرز پہلے آتے ہیں، پھر وہ جو مکمل ہونے کے بعد سب سے زیادہ دیر سے منتظر ہیں۔"
+
+msgctxt "dashboard date"
+msgid "Oldest marked complete"
+msgstr "سب سے پہلے مکمل نشان زد:"
+
+msgctxt "dashboard status"
+msgid "Waiting for review"
+msgstr "جائزے کے منتظر"
+
+msgid "Returned to you"
+msgstr "آپ کو واپس کیے گئے"
+
+msgid "Orders a reviewer returned to you, the person who entered or changed their values, and not marked complete again."
+msgstr "وہ آرڈرز جو جائزہ لینے والے نے آپ کو واپس کیے، کیونکہ ان کی قدریں آپ نے درج کیں یا بدلیں، اور جو دوبارہ مکمل نشان زد نہیں ہوئے۔"
+
+msgctxt "dashboard date"
+msgid "Oldest return"
+msgstr "سب سے پرانی واپسی:"
+
+msgctxt "dashboard status"
+msgid "Returned"
+msgstr "واپس کیے گئے"
+
+msgid "Current critical result revisions with no call recorded, oldest mark first."
+msgstr "نازک نتائج کی موجودہ نظرثانیاں جن کے لیے کوئی کال درج نہیں، سب سے پہلے نشان زد پہلے۔"
+
+msgctxt "dashboard date"
+msgid "Oldest marked critical"
+msgstr "سب سے پہلے نازک نشان زد:"
+
+msgctxt "dashboard status"
+msgid "No call recorded"
+msgstr "کوئی کال درج نہیں"
+
+msgid "Due today"
+msgstr "آج واجب"
+
+msgid "Your cases"
+msgstr "آپ کے کیسز"
+
+msgid "Open narrative and necropsy orders assigned to you and awaiting sign-out."
+msgstr "آپ کو سونپے گئے کھلے بیانیہ رپورٹ اور نیکروپسی کے آرڈرز جو دستخط کے منتظر ہیں۔"
+
+msgctxt "dashboard date"
+msgid "Oldest receipt"
+msgstr "سب سے پرانی وصولی:"
+
+msgctxt "dashboard status"
+msgid "Awaiting sign-out"
+msgstr "دستخط کے منتظر"
+
+msgid "Cases nobody has taken"
+msgstr "کیسز جو کسی نے نہیں لیے"
+
+msgid "Open narrative and necropsy orders with no assigned pathologist."
+msgstr "کھلے بیانیہ رپورٹ اور نیکروپسی کے آرڈرز جو کسی پیتھالوجسٹ کو نہیں سونپے گئے۔"
+
+msgctxt "dashboard status"
+msgid "Unassigned"
+msgstr "کسی کو نہیں سونپے گئے"
+
+msgid "Your cases waiting on other sections"
+msgstr "دوسرے شعبوں کے منتظر آپ کے کیسز"
+
+msgid "Your cases on accessions with ordered or in-progress work in another section."
+msgstr "آپ کے وہ کیسز جن کے اکسیشنز پر کسی دوسرے شعبے میں آرڈر شدہ یا جاری کام ہے۔"
+
+msgid "Only one open"
+msgstr "صرف ایک کھلا"
+
+msgctxt "dashboard status"
+msgid "Waiting on another section"
+msgstr "دوسرے شعبے کے منتظر"
+
+msgid "Necropsies without a preliminary report"
+msgstr "ابتدائی رپورٹ کے بغیر نیکروپسیز"
+
+msgid "Cases with gross findings recorded longer ago than the laboratory's deadline and no released report of their reviewed findings."
+msgstr "وہ کیسز جن کے ظاہری مشاہدات لیبارٹری کی مقررہ مدت سے زیادہ پہلے درج ہوئے اور جن کے جائزہ شدہ مشاہدات کی کوئی رپورٹ جاری نہیں ہوئی۔"
+
+msgctxt "dashboard status"
+msgid "No report released"
+msgstr "کوئی رپورٹ جاری نہیں ہوئی"
+
+msgid "Specimens due for disposal"
+msgstr "تلفی کے لیے واجب نمونے"
+
+msgid "One per specimen with a current review, a first due day on or before today and no recorded disposal. The date is the oldest first due day."
+msgstr "ہر اس نمونے کے لیے ایک جس کا موجودہ جائزہ ہے، جس کا پہلا واجب دن آج یا اس سے پہلے ہے اور جس کی تلفی درج نہیں۔ تاریخ سب سے پرانے پہلے واجب دن کی ہے۔"
+
+msgctxt "dashboard date"
+msgid "Oldest due"
+msgstr "سب سے پرانا واجب دن:"
+
+msgctxt "dashboard status"
+msgid "Due"
+msgstr "واجب"
+
+msgid "Runs waiting for acceptance"
+msgstr "منظوری کے منتظر رنز"
+
+msgid "Runs not accepted or rejected yet that hold a result or a control value, whose operator is someone else, the oldest set up first."
+msgstr "وہ رنز جو ابھی منظور یا مسترد نہیں ہوئے، جن میں کوئی نتیجہ یا کنٹرول کی قدر ہے اور جن کا آپریٹر کوئی اور ہے، سب سے پہلے تیار کیے گئے پہلے۔"
+
+msgctxt "dashboard date"
+msgid "Oldest set up"
+msgstr "سب سے پہلے تیار:"
+
+msgctxt "dashboard status"
+msgid "Waiting for acceptance"
+msgstr "منظوری کے منتظر"
+
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "یہ انتخاب بدل گیا ہے یا اب دستیاب نہیں۔ موجودہ فہرست دیکھیں اور دوبارہ منتخب کریں۔"
 
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "اپنی سائٹوں میں سے ایک منتخب کریں۔ آپ کی رسائی صرف درج شدہ سائٹوں تک ہے۔"
+
+msgid "Requests waiting for receipt"
+msgstr "وصولی کی منتظر درخواستیں"
+
+msgid "Portal requests that have no receipt, with the earliest submission time."
+msgstr "پورٹل کی وہ درخواستیں جو ابھی وصول نہیں ہوئیں، سب سے پہلے بھیجے جانے کے وقت کے ساتھ۔"
+
+msgctxt "dashboard date"
+msgid "Oldest submission"
+msgstr "سب سے پہلے بھیجی گئی:"
 
 #, python-format
 msgid "Use text of up to %(length)s characters."
@@ -2649,6 +3297,66 @@ msgstr "جی ہاں، مجھے یقین ہے"
 msgid "No, take me back"
 msgstr "نہیں، واپس لے جائیں"
 
+msgid "Could not be counted"
+msgstr "گنتی نہیں ہو سکی"
+
+msgctxt "dashboard count"
+msgid "None"
+msgstr "کوئی نہیں"
+
+#, python-format
+msgid "Parts of %(figure)s"
+msgstr "%(figure)s کے حصے"
+
+msgid "New organization"
+msgstr "نئی تنظیم"
+
+msgid "Dashboards"
+msgstr "ڈیش بورڈز"
+
+msgid "Queue definitions"
+msgstr "قطاروں کی تعریفیں"
+
+#, python-format
+msgid "%(group)s figures"
+msgstr "%(group)s: اعداد"
+
+msgid "Recently added organizations"
+msgstr "حال ہی میں شامل کی گئی تنظیمیں"
+
+msgid "No client organizations yet"
+msgstr "ابھی کوئی کلائنٹ تنظیم نہیں"
+
+msgid "Organizations appear here once they are added."
+msgstr "شامل ہونے پر تنظیمیں یہاں نظر آتی ہیں۔"
+
+msgid "All client organizations"
+msgstr "تمام کلائنٹ تنظیمیں"
+
+msgid "All organizations"
+msgstr "تمام تنظیمیں"
+
+msgid "Location"
+msgstr "مقام"
+
+msgid "Account code"
+msgstr "اکاؤنٹ کوڈ"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "فعال"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "غیر فعال"
+
+msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
+msgstr "ہر تعداد اپنی فہرست انہی فلٹرز کے ساتھ کھولتی ہے، اور کھلنے پر فہرست وہی تعداد دکھاتی ہے۔ ایک ریکارڈ ایک سے زیادہ اعداد میں گنا جا سکتا ہے۔"
+
+#, python-format
+msgid "Oldest since <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time>."
+msgstr "سب سے پرانا <time datetime=\"%(iso)s\" dir=\"ltr\">%(when)s</time> سے۔"
+
 msgid "Choose the language of your own menus and pages. Other people keep theirs."
 msgstr "اپنے مینیو اور صفحات کی زبان منتخب کریں۔ دوسرے لوگوں کی زبان وہی رہتی ہے جو انہوں نے منتخب کی ہے۔"
 
@@ -2688,6 +3396,14 @@ msgstr "بند کریں"
 
 msgid "Cancel"
 msgstr "منسوخ کریں"
+
+#, python-format
+msgid "Week %(week)s"
+msgstr "ہفتہ نمبر %(week)s"
+
+#, python-format
+msgid "Counted at <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "<time datetime=\"%(iso)s\">%(when)s</time> پر گنا گیا"
 
 msgid "These filters cannot be applied"
 msgstr "یہ فلٹر لاگو نہیں ہو سکتے"
@@ -3027,6 +3743,40 @@ msgstr "اکاؤنٹس لیبارٹری کی طرف سے جاری کیے جات�
 
 msgid "Portal"
 msgstr "پورٹل"
+
+msgid "Some open orders use demonstration targets."
+msgstr "کچھ کھلے آرڈرز نمائشی مدتیں استعمال کرتے ہیں۔"
+
+msgid "The calendar includes demonstration holidays."
+msgstr "کیلنڈر میں نمائشی تعطیلات شامل ہیں۔"
+
+msgid "Turnaround by section"
+msgstr "شعبے کے لحاظ سے تکمیل کا وقت"
+
+msgid "Section"
+msgstr "شعبہ"
+
+msgid "All sections"
+msgstr "تمام شعبے"
+
+#, python-format
+msgid "Overdue orders, all sections: %(count)s"
+msgstr "تاخیر شدہ آرڈرز، تمام شعبے: %(count)s"
+
+#, python-format
+msgid "Orders due today, all sections: %(count)s"
+msgstr "آج واجب آرڈرز، تمام شعبے: %(count)s"
+
+msgid "(retired)"
+msgstr "(اب استعمال میں نہیں)"
+
+#, python-format
+msgid "Overdue orders, %(section)s (%(code)s): %(count)s"
+msgstr "تاخیر شدہ آرڈرز، %(section)s (%(code)s): %(count)s"
+
+#, python-format
+msgid "Orders due today, %(section)s (%(code)s): %(count)s"
+msgstr "آج واجب آرڈرز، %(section)s (%(code)s): %(count)s"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "اس ای میل پتے سے ایک صارف پہلے سے رجسٹرڈ ہے۔"

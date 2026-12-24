@@ -1,21 +1,22 @@
+{% load i18n %}{% translate "Issued invoices and credit notes" as panel_title %}
 <div class="vr-outcomes">
-  <h3 class="vr-outcomes-title">Issued invoices and credit notes</h3>
+  <h3 class="vr-outcomes-title">{{ panel_title }}</h3>
   <div class="vr-table-wrap">
-    <table class="table vr-table vr-outcomes-compare" aria-label="Issued invoices and credit notes">
+    <table class="table vr-table vr-outcomes-compare" aria-label="{{ panel_title }}">
       <thead>
         <tr>
-          <th scope="col">Period</th>
-          <th scope="col" class="text-end">Invoices</th>
-          <th scope="col" class="text-end">Credit notes</th>
+          <th scope="col">{% translate "Period" %}</th>
+          <th scope="col" class="text-end">{% translate "Invoices" %}</th>
+          <th scope="col" class="text-end">{% translate "Credit notes" %}</th>
         </tr>
       </thead>
       <tbody>
         {% for period in data.periods %}
         <tr>
-          <th scope="row">{{ period.name }}<small class="d-block vr-muted"><time datetime="{{ period.first|date:'Y-m-d' }}">{{ period.first|date:"M j" }}</time> to <time datetime="{{ period.last|date:'Y-m-d' }}">{{ period.last|date:"M j, Y" }}</time></small></th>
+          <th scope="row">{{ period.name }}<small class="d-block vr-muted">{% blocktranslate trimmed with first_day=period.first|date:"Y-m-d" first=period.first|date:"M j" last_day=period.last|date:"Y-m-d" last=period.last|date:"M j, Y" %}<time datetime="{{ first_day }}">{{ first }}</time> to <time datetime="{{ last_day }}">{{ last }}</time>{% endblocktranslate %}</small></th>
           {% for document in period.documents %}
           <td class="text-end">
-            <a href="{{ document.url }}" aria-label="{{ period.name }}{% if forloop.first %} invoices{% else %} credit notes{% endif %}, {{ document.count }}">{{ document.count|floatformat:"0g" }}</a>
+            <a href="{{ document.url }}" aria-label="{% if forloop.first %}{% blocktranslate trimmed with period=period.name count=document.count %}{{ period }} invoices, {{ count }}{% endblocktranslate %}{% else %}{% blocktranslate trimmed with period=period.name count=document.count %}{{ period }} credit notes, {{ count }}{% endblocktranslate %}{% endif %}">{{ document.count|floatformat:"0g" }}</a>
             <small class="d-block vr-muted">{% if data.currency %}{{ data.currency }} {{ document.total|floatformat:"2u" }}{% else %}—{% endif %}</small>
           </td>
           {% endfor %}

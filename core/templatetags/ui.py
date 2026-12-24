@@ -33,7 +33,7 @@ from django.template.base import token_kwargs
 from django.utils.html import format_html, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
-from django.utils.translation import gettext, pgettext_lazy
+from django.utils.translation import gettext, npgettext_lazy, pgettext_lazy
 
 from core.grids import PageSizeForm, chosen_query
 from core.templatetags.interface_language import frame_code
@@ -64,6 +64,35 @@ LIST_NOUNS = {
     "animals": pgettext_lazy("list noun", "animals"),
     "connections": pgettext_lazy("list noun", "connections"),
 }
+
+# What a dashboard's figure counts (core.dashboards.Figure.unit), read out after its number.
+COUNTED_NOUNS = {
+    "record": npgettext_lazy("counted", "record", "records"),
+    "accession": npgettext_lazy("counted", "accession", "accessions"),
+    "announcement": npgettext_lazy("counted", "announcement", "announcements"),
+    "charge line": npgettext_lazy("counted", "charge line", "charge lines"),
+    "hold": npgettext_lazy("counted", "hold", "holds"),
+    "job": npgettext_lazy("counted", "job", "jobs"),
+    "match": npgettext_lazy("counted", "match", "matches"),
+    "notice": npgettext_lazy("counted", "notice", "notices"),
+    "order": npgettext_lazy("counted", "order", "orders"),
+    "organization": npgettext_lazy("counted", "organization", "organizations"),
+    "request": npgettext_lazy("counted", "request", "requests"),
+    "result": npgettext_lazy("counted", "result", "results"),
+    "run": npgettext_lazy("counted", "run", "runs"),
+    "specimen": npgettext_lazy("counted", "specimen", "specimens"),
+    "version": npgettext_lazy("counted", "version", "versions"),
+}
+
+
+@register.filter
+def counted_noun(unit, count):
+    """`unit` in the number `count` asks for, in the person's language; a unit without an entry in
+    COUNTED_NOUNS stays the declaration's own English word, marked English."""
+    if unit in COUNTED_NOUNS:
+        return COUNTED_NOUNS[unit] % count
+    noun = unit if count == 1 else f"{unit}s"
+    return format_html('<span lang="en">{}</span>', noun) if frame_code() else noun
 
 
 def list_noun(noun):

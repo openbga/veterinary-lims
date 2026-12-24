@@ -5,6 +5,8 @@ from decimal import Decimal
 
 from django.db.models import Count, Min, Q, Sum
 from django.urls import reverse
+from django.utils.translation import gettext, pgettext_lazy
+from django.utils.translation import gettext_lazy as _
 
 from accessions.days import laboratory_date
 from accessions.views import ACCESSION_LIST
@@ -49,8 +51,12 @@ def _issued(user, today):
     month_start = today.replace(day=1)
     previous_end = month_start - timedelta(days=1)
     periods = [
-        {"name": "This month", "first": month_start, "last": today},
-        {"name": "Previous month", "first": previous_end.replace(day=1), "last": previous_end},
+        {"name": gettext("This month"), "first": month_start, "last": today},
+        {
+            "name": gettext("Previous month"),
+            "first": previous_end.replace(day=1),
+            "last": previous_end,
+        },
     ]
     filters = [
         {"kind": kind, "issued_from": period["first"], "issued_to": period["last"]}
@@ -91,9 +97,11 @@ def _issued_links(data):
 register(
     Panel(
         key="billing.ready",
-        label="Ready to invoice",
-        definition="Charges made ready by a final report that have not been issued on an invoice, "
-        "with the signed total, the bill-to organizations and the first day any became ready.",
+        label=_("Ready to invoice"),
+        definition=_(
+            "Charges made ready by a final report that have not been issued on an invoice, "
+            "with the signed total, the bill-to organizations and the first day any became ready."
+        ),
         group="now",
         roles=BILLING_ROLES,
         query=CHARGES,
@@ -106,16 +114,18 @@ register(
 register(
     Figure(
         key="billing.final_no_charges",
-        label="Final with no charges",
-        definition="Accessions first finalized on or after the first price list's effective date "
-        "with no recorded charge line other than credits, with the oldest final release.",
+        label=_("Final with no charges"),
+        definition=_(
+            "Accessions first finalized on or after the first price list's effective date "
+            "with no recorded charge line other than credits, with the oldest final release."
+        ),
         group="now",
         roles=BILLING_ROLES,
         url="accessions:list",
         query=ACCESSION_LIST,
         params=FINAL_NO_CHARGES,
         oldest="first_final_at",
-        oldest_label="Oldest release",
+        oldest_label=pgettext_lazy("dashboard date", "Oldest release"),
         icon="file-earmark-text",
         unit="accession",
         tone="warning",
@@ -125,9 +135,11 @@ register(
 register(
     Figure(
         key="billing.ready_without_contact",
-        label="Ready charges without a billing contact",
-        definition="Ready charges for inactive bill-to organizations or for organizations with no "
-        "active contact with the Billing responsibility.",
+        label=_("Ready charges without a billing contact"),
+        definition=_(
+            "Ready charges for inactive bill-to organizations or for organizations with no "
+            "active contact with the Billing responsibility."
+        ),
         group="risk",
         roles=BILLING_ROLES,
         url="billing:charges",
@@ -141,9 +153,11 @@ register(
 register(
     Panel(
         key="billing.issued",
-        label="Issued invoices and credit notes",
-        definition="Counts and signed amounts by document type and local issue date for this "
-        "month through today and the previous whole calendar month.",
+        label=_("Issued invoices and credit notes"),
+        definition=_(
+            "Counts and signed amounts by document type and local issue date for this "
+            "month through today and the previous whole calendar month."
+        ),
         group="doing",
         roles=BILLING_ROLES,
         query=INVOICES,

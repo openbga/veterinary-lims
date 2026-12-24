@@ -7,6 +7,7 @@ from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 from django.views.decorators.cache import never_cache
 
 from accessions.days import laboratory_zone
@@ -25,7 +26,8 @@ from .models import ResultCall
 from .permissions import can_enter, require_entrant
 from .services import CONFLICT
 
-CRITICAL_TITLE = "Critical results without a call"
+# The page is in English; the dashboard words it in the reader's language (results.dashboard).
+CRITICAL_TITLE = gettext_noop("Critical results without a call")
 CRITICAL_RESULTS = ListQuery(
     rows=uncalled_results,
     form_class=SearchFilter,
