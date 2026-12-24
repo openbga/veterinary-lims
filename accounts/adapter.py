@@ -166,8 +166,15 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
         ):
             return
         # The sign-out notice shows on the sign-in page, which is in English for everyone
-        # (core.language): it is written in English too, not in the language being left.
-        if message_template == "account/messages/logged_out.txt":
+        # (core.language): it is written in English too, not in the language being left. Except
+        # when a reset link for another account signs the person out: the form that link opens
+        # shows the notice in the same answer, still in their language. After the new password is
+        # saved nobody is signed in, so that notice is in English like the page it shows on.
+        if message_template == (
+            "account/messages/password_changed.txt"
+            if _resetting(request)
+            else "account/messages/logged_out.txt"
+        ):
             with translation.override("en"):
                 super().add_message(request, level, message_template, *args, **kwargs)
             return
@@ -216,6 +223,14 @@ class ClosedSignupAdapter(DefaultAccountAdapter):
         # checked and hashed.
         user.set_password(password)
         user.save(update_fields=["password"])
+
+
+def _resetting(request):
+    """Whether the request sets a password from an emailed reset link (sessions.RESETTING_VIEWS)."""
+    from .sessions import RESETTING_VIEWS
+
+    match = getattr(request, "resolver_match", None)
+    return match is not None and match.view_name in RESETTING_VIEWS
 
 
 def _recipient(template_prefix, email, context):

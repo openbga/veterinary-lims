@@ -631,3 +631,62 @@ def test_two_factor_authentication_and_email_addresses_in_urdu(page: Page, demo,
     expect(main.get_by_role("button", name=ur("Make Primary"))).to_be_visible()
     assert fits()
     assert page.console_errors == []
+
+
+def test_a_password_reset_in_urdu_while_signed_in(page: Page, demo, view):
+    """From Change password, a person asks for a reset link, finds a used one refused and chooses a
+    new password from a good one, all in Urdu. The reset signs them out: the page after it, with
+    its notice, is in English."""
+    from allauth.account.forms import default_token_generator
+    from allauth.account.utils import user_pk_to_url_str
+    from django.utils import translation
+    from helpers import field, make_user
+
+    from core.models import UserPreference
+
+    def ur(text):
+        with translation.override("ur"):
+            found = translation.gettext(text)
+        assert found != text, text
+        return found
+
+    def fits():
+        return page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    person = make_user("e2e_reset_urdu", demo.password, "technologist")
+    UserPreference.objects.create(user=person, key="language", value="ur")
+    sign_in(page, person.username, demo.password)
+    main = page.locator("#main")
+    heading = main.get_by_role("heading", level=1)
+
+    page.goto("/accounts/password/change/")
+    main.locator('a[href="/accounts/password/reset/"]').click()
+    expect(heading).to_have_text(ur("Reset password"))
+    assert root(page, "dir") == "rtl"
+    already = ur("You are already logged in as %(user_display)s.")
+    expect(main).to_contain_text(already % {"user_display": person.username})
+    assert fits()
+    field(main, ur("Email")).fill(person.email)
+    main.get_by_role("button", name=ur("Reset my password"), exact=True).click()
+    expect(heading).to_have_text(ur("Password Reset"))
+    assert fits()
+
+    page.goto("/accounts/password/reset/key/1-used-link/")
+    expect(heading).to_have_text(ur("Bad Token"))
+    expect(main.locator('p a[href="/accounts/password/reset/"]')).to_be_visible()
+    assert fits()
+
+    person.refresh_from_db()  # the link depends on the last sign-in
+    key = default_token_generator.make_token(person)
+    page.goto(f"/accounts/password/reset/key/{user_pk_to_url_str(person)}-{key}/")
+    expect(heading).to_have_text(ur("Change Password"))
+    assert fits()
+    field(main, ur("New Password")).fill("copper lantern orchard seventeen")
+    field(main, ur("New Password (again)")).fill("copper lantern orchard seventeen")
+    main.get_by_role("button", name=ur("Change Password"), exact=True).click()
+
+    expect(page.get_by_text("Password successfully changed.")).to_be_visible()
+    assert root(page, "lang") == "en"
+    expect(heading).to_have_text("Change Password")
+    assert fits()
+    assert page.console_errors == []

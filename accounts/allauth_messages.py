@@ -1,6 +1,6 @@
 """django-allauth's text on the account pages a signed-in person opens: Change password and Set
-password, Email addresses and Confirm email address, Two-factor authentication with its pages,
-Confirm access and Sign out.
+password, the pages after "Forgot your password?", Email addresses and Confirm email address,
+Two-factor authentication with its pages, Confirm access and Sign out.
 
 allauth's templates and forms mark this text and translate it from allauth's own catalogues, which
 have no Hindi, Bengali or Urdu: those pages said they were in the person's language and read in
@@ -11,10 +11,9 @@ nothing (accounts/tests/test_account_page_languages.py checks each against the i
 and reads the pages for text left in English).
 
 Left out: what this deployment never shows (sign-up, phone numbers, security keys, codes shown
-once), "You have signed out.", which is written in English for the sign-in page it shows on
-(accounts.adapter), and the pages of a visitor who is not signed in, which are in English. The
-password reset pages are among those; a signed-in person who follows "Forgot your password?" still
-finds parts of them in English in Hindi, Bengali and Urdu.
+once), and the pages of a visitor who is not signed in, which are in English. The
+password reset pages are in English for that visitor too, and in the person's language for someone
+signed in.
 """
 
 from django.utils.translation import gettext_noop as _
@@ -31,6 +30,26 @@ PASSWORD = (
     _("You must type the same password each time."),
     _("Password successfully changed."),
     _("Password successfully set."),
+)
+
+# The rest of these pages' text is in this application's copies of their templates
+# (templates/account/) or marked above.
+PASSWORD_RESET = (
+    _("Password Reset"),
+    _("Note"),
+    _("You are already logged in as %(user_display)s."),
+    _(
+        "We have sent you an email. If you have not received it please check your spam folder. "
+        "Otherwise contact us if you do not receive it in a few minutes."
+    ),
+    _("Bad Token"),
+    _(
+        "The password reset link was invalid, possibly because it has already been used.  Please "
+        'request a <a href="%(passwd_reset_url)s">new password reset</a>.'
+    ),
+    _("Your password is now changed."),
+    # On the form another account's link opens; in English on the sign-in page (accounts.adapter).
+    _("You have signed out."),
 )
 
 EMAIL = (

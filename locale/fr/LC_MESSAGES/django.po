@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 21:09-0500\n"
+"POT-Creation-Date: 2026-12-24 02:26-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -40,6 +40,32 @@ msgstr "Mot de passe modifié avec succès."
 
 msgid "Password successfully set."
 msgstr "Mot de passe défini avec succès."
+
+msgid "Password Reset"
+msgstr "Réinitialiser le mot de passe"
+
+msgid "Note"
+msgstr "Remarque"
+
+#, python-format
+msgid "You are already logged in as %(user_display)s."
+msgstr "Vous êtes déjà connecté en tant que %(user_display)s."
+
+msgid "We have sent you an email. If you have not received it please check your spam folder. Otherwise contact us if you do not receive it in a few minutes."
+msgstr "Nous vous avons envoyé un e-mail. Si vous ne l’avez pas reçu, vérifiez votre dossier de courrier indésirable. S’il n’arrive pas d’ici quelques minutes, contactez-nous."
+
+msgid "Bad Token"
+msgstr "Lien non valide"
+
+#, python-format
+msgid "The password reset link was invalid, possibly because it has already been used.  Please request a <a href=\"%(passwd_reset_url)s\">new password reset</a>."
+msgstr "Le lien de réinitialisation du mot de passe n’est pas valide, peut-être parce qu’il a déjà été utilisé. Veuillez <a href=\"%(passwd_reset_url)s\">demander un nouveau lien de réinitialisation</a>."
+
+msgid "Your password is now changed."
+msgstr "Votre mot de passe a été modifié."
+
+msgid "You have signed out."
+msgstr "Vous êtes déconnecté."
 
 msgid "Email Addresses"
 msgstr "Adresses e-mail"
