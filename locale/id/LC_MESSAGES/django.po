@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:00-0500\n"
+"POT-Creation-Date: 2026-12-24 17:17-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3697,6 +3697,31 @@ msgstr "Aksi cepat"
 
 msgid "Find"
 msgstr "Cari"
+
+msgid "Working. Please wait."
+msgstr "Sedang diproses. Harap tunggu."
+
+msgid "You do not have permission for that action. Nothing was changed."
+msgstr "Anda tidak memiliki izin untuk tindakan itu. Tidak ada yang diubah."
+
+#, python-format
+msgid "The server could not complete the request (%(status)s). Your input was kept; try again."
+msgstr "Server tidak dapat menyelesaikan permintaan (%(status)s). Isian Anda dipertahankan; coba lagi."
+
+msgid "The server could not be reached. Check the connection and try again."
+msgstr "Server tidak dapat dihubungi. Periksa koneksi lalu coba lagi."
+
+msgid "Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can."
+msgstr "Pengaturan tampilan Anda hanya berlaku di halaman ini: akun Anda sudah menyimpan pengaturan daftar dan tata letak sebanyak yang diperbolehkan."
+
+msgid "Your display setting could not be saved and applies to this page only. Reload the page and try again."
+msgstr "Pengaturan tampilan Anda tidak dapat disimpan dan hanya berlaku di halaman ini. Muat ulang halaman lalu coba lagi."
+
+msgid "Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved."
+msgstr "Pengaturan tampilan Anda mungkin belum tersimpan: server tidak mengonfirmasinya. Muat ulang halaman untuk melihat apa yang tersimpan."
+
+msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
+msgstr "Urutan riwayat tidak dapat disimpan dan hanya berlaku di halaman ini. Muat ulang halaman lalu coba lagi."
 
 msgid "Accounts are issued by the laboratory."
 msgstr "Akun diberikan oleh laboratorium."

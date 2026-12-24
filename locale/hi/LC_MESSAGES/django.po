@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:00-0500\n"
+"POT-Creation-Date: 2026-12-24 17:17-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3737,6 +3737,31 @@ msgstr "त्वरित कार्रवाइयाँ"
 
 msgid "Find"
 msgstr "खोजें"
+
+msgid "Working. Please wait."
+msgstr "काम जारी है। कृपया प्रतीक्षा करें।"
+
+msgid "You do not have permission for that action. Nothing was changed."
+msgstr "आपको उस कार्रवाई की अनुमति नहीं है। कुछ भी नहीं बदला गया।"
+
+#, python-format
+msgid "The server could not complete the request (%(status)s). Your input was kept; try again."
+msgstr "सर्वर अनुरोध पूरा नहीं कर सका (%(status)s)। आपकी प्रविष्टियाँ सुरक्षित रखी गई हैं; फिर से प्रयास करें।"
+
+msgid "The server could not be reached. Check the connection and try again."
+msgstr "सर्वर से संपर्क नहीं हो सका। कनेक्शन जाँचें और फिर से प्रयास करें।"
+
+msgid "Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can."
+msgstr "आपकी डिस्प्ले सेटिंग केवल इस पेज पर लागू है: आपके खाते में सूची की सेटिंग और लेआउट पहले से ही अधिकतम संख्या में सहेजे हुए हैं।"
+
+msgid "Your display setting could not be saved and applies to this page only. Reload the page and try again."
+msgstr "आपकी डिस्प्ले सेटिंग सहेजी नहीं जा सकी और केवल इस पेज पर लागू है। पेज को फिर से लोड करें और फिर से प्रयास करें।"
+
+msgid "Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved."
+msgstr "हो सकता है कि आपकी डिस्प्ले सेटिंग सहेजी न गई हो: सर्वर ने इसकी पुष्टि नहीं की। क्या सहेजा गया है, यह देखने के लिए पेज को फिर से लोड करें।"
+
+msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
+msgstr "इतिहास का क्रम सहेजा नहीं जा सका और केवल इस पेज पर लागू है। पेज को फिर से लोड करें और फिर से प्रयास करें।"
 
 msgid "Accounts are issued by the laboratory."
 msgstr "खाते प्रयोगशाला द्वारा जारी किए जाते हैं।"

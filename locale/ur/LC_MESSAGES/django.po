@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:00-0500\n"
+"POT-Creation-Date: 2026-12-24 17:17-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3507,7 +3507,7 @@ msgid "%(column)s hidden."
 msgstr "%(column)s چھپایا گیا۔"
 
 msgid "Columns reset to the default layout."
-msgstr "کالم ڈیفالٹ ترتیب پر واپس کر دیے گئے۔"
+msgstr "کالم ڈیفالٹ لے آؤٹ پر واپس کر دیے گئے۔"
 
 msgid "Choose which columns to show and their order. Changes apply now and are saved for your account, on any workstation. You can also drag column headers."
 msgstr "منتخب کریں کہ کون سے کالم دکھائے جائیں اور کس ترتیب سے۔ تبدیلیاں فوراً لاگو ہوتی ہیں اور آپ کے اکاؤنٹ کے لیے ہر ورک اسٹیشن پر محفوظ رہتی ہیں۔ آپ کالم کے عنوانات کو گھسیٹ بھی سکتے ہیں۔"
@@ -3737,6 +3737,31 @@ msgstr "فوری اقدامات"
 
 msgid "Find"
 msgstr "تلاش کریں"
+
+msgid "Working. Please wait."
+msgstr "کام جاری ہے۔ براہ کرم انتظار کریں۔"
+
+msgid "You do not have permission for that action. Nothing was changed."
+msgstr "آپ کو اُس کارروائی کی اجازت نہیں ہے۔ کچھ بھی تبدیل نہیں ہوا۔"
+
+#, python-format
+msgid "The server could not complete the request (%(status)s). Your input was kept; try again."
+msgstr "سرور درخواست مکمل نہیں کر سکا (%(status)s)۔ آپ کی درج کردہ معلومات محفوظ رکھی گئیں؛ دوبارہ کوشش کریں۔"
+
+msgid "The server could not be reached. Check the connection and try again."
+msgstr "سرور سے رابطہ نہیں ہو سکا۔ کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
+
+msgid "Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can."
+msgstr "آپ کی ڈسپلے کی ترتیب صرف اس صفحے پر لاگو ہے: آپ کے اکاؤنٹ میں فہرستوں کی ترتیبات اور لے آؤٹ پہلے ہی زیادہ سے زیادہ تعداد میں محفوظ ہیں۔"
+
+msgid "Your display setting could not be saved and applies to this page only. Reload the page and try again."
+msgstr "آپ کی ڈسپلے کی ترتیب محفوظ نہیں ہو سکی اور صرف اس صفحے پر لاگو ہے۔ صفحہ دوبارہ لوڈ کریں اور پھر کوشش کریں۔"
+
+msgid "Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved."
+msgstr "ہو سکتا ہے آپ کی ڈسپلے کی ترتیب محفوظ نہ ہوئی ہو: سرور نے اس کی تصدیق نہیں کی۔ کیا محفوظ ہے، یہ دیکھنے کے لیے صفحہ دوبارہ لوڈ کریں۔"
+
+msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
+msgstr "تاریخچے کی ترتیب محفوظ نہیں ہو سکی اور صرف اس صفحے پر لاگو ہے۔ صفحہ دوبارہ لوڈ کریں اور پھر کوشش کریں۔"
 
 msgid "Accounts are issued by the laboratory."
 msgstr "اکاؤنٹس لیبارٹری کی طرف سے جاری کیے جاتے ہیں۔"

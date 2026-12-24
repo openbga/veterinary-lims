@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:00-0500\n"
+"POT-Creation-Date: 2026-12-24 17:17-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3737,6 +3737,31 @@ msgstr "Ações rápidas"
 
 msgid "Find"
 msgstr "Pesquisar"
+
+msgid "Working. Please wait."
+msgstr "A processar. Aguarde, por favor."
+
+msgid "You do not have permission for that action. Nothing was changed."
+msgstr "Não tem permissão para essa ação. Nada foi alterado."
+
+#, python-format
+msgid "The server could not complete the request (%(status)s). Your input was kept; try again."
+msgstr "O servidor não conseguiu concluir o pedido (%(status)s). Os seus dados foram mantidos; tente novamente."
+
+msgid "The server could not be reached. Check the connection and try again."
+msgstr "Não foi possível contactar o servidor. Verifique a conexão e tente novamente."
+
+msgid "Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can."
+msgstr "A sua configuração de visualização aplica-se apenas a esta página: a sua conta já guarda o número máximo de configurações de listas e disposições."
+
+msgid "Your display setting could not be saved and applies to this page only. Reload the page and try again."
+msgstr "Não foi possível guardar a sua configuração de visualização, que se aplica apenas a esta página. Recarregue a página e tente novamente."
+
+msgid "Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved."
+msgstr "A sua configuração de visualização pode não ter sido guardada: o servidor não a confirmou. Recarregue a página para ver o que está guardado."
+
+msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
+msgstr "Não foi possível guardar a ordem do histórico, que se aplica apenas a esta página. Recarregue a página e tente novamente."
 
 msgid "Accounts are issued by the laboratory."
 msgstr "As contas são criadas pelo laboratório."

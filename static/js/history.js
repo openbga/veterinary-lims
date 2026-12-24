@@ -4,10 +4,6 @@
 (function () {
   "use strict";
 
-  var NOT_SAVED =
-    "The order of the history could not be saved and applies to this page only. Reload the page " +
-    "and try again.";
-
   // The page's words for a script-made sentence, from a data-vr-label-* attribute
   // (docs/ui-standards.md section 9), with {name} filled in.
   function words(element, name, values) {
@@ -66,7 +62,7 @@
 
   function save(form) {
     var failed = function () {
-      document.dispatchEvent(new CustomEvent("vr:request-error", { detail: { message: NOT_SAVED } }));
+      document.dispatchEvent(new CustomEvent("vr:request-error", { detail: { name: "history-order" } }));
     };
     fetch(form.action, {
       method: "POST",

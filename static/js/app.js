@@ -580,7 +580,8 @@
         var status = document.createElement("span");
         status.className = "visually-hidden vr-busy-mark";
         status.setAttribute("role", "status");
-        status.textContent = "Working. Please wait.";
+        status.lang = document.documentElement.lang; // the form around it may be in English
+        status.textContent = requestWords("working");
         form.append(status);
       }
     }, 0);
@@ -726,7 +727,13 @@
 
   // HTMX transport and server errors: keep the page as it is and say what happened, in a notice
   // where Django messages appear (docs/ui-standards.md section 8: no toasts). The notice markup is
-  // server-rendered once in <template id="vr-request-error"> (layouts/document.html).
+  // server-rendered once in <template id="vr-request-error"> (layouts/document.html), which also
+  // carries each message in the person's language as data-vr-label-<name>.
+  function requestWords(name) {
+    var template = document.getElementById("vr-request-error");
+    return template ? template.getAttribute("data-vr-label-" + name) || "" : "";
+  }
+
   function showRequestError(message) {
     var template = document.getElementById("vr-request-error");
     var main = document.querySelector(".vr-main");
@@ -753,16 +760,17 @@
       return; // The form dialog keeps its error beside the preserved inputs.
     }
     var status = event.detail.xhr ? event.detail.xhr.status : "";
-    var message = status === 403
-      ? "You do not have permission for that action. Nothing was changed."
-      : "The server could not complete the request (" + status + "). Your input was kept; try again.";
-    showRequestError(message);
+    showRequestError(
+      status === 403 ? requestWords("forbidden") : requestWords("failed").replace("{status}", status)
+    );
   });
 
-  // A background request made without HTMX (static/js/preferences.js) reports its failure here.
+  // A background request made without HTMX (static/js/preferences.js, static/js/history.js)
+  // reports its failure here, by the name of its message.
   document.addEventListener("vr:request-error", function (event) {
-    if (event.detail && event.detail.message) {
-      showRequestError(event.detail.message);
+    var message = event.detail && requestWords(event.detail.name);
+    if (message) {
+      showRequestError(message);
     }
   });
 
@@ -770,6 +778,6 @@
     if (event.detail.target && event.detail.target.closest("#vr-form-dialog")) {
       return;
     }
-    showRequestError("The server could not be reached. Check the connection and try again.");
+    showRequestError(requestWords("unreachable"));
   });
 })();

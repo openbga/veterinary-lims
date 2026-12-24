@@ -423,13 +423,14 @@ respond with a change to their own surface or outline.
 
 Text of the frame (top bar, navigation, account and theme menus, Help panel, shared form parts,
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
-on typing given back, the error pages,
+on typing given back, what the browser says about a request, the error pages,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
 pages (the staff Dashboard; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script
-that changes such text reads the page's words from a `data-vr-label-*` attribute. Layout never
+that changes such text reads the page's words from a `data-vr-label-*` attribute; a message about a
+request goes on `<template id="vr-request-error">`, and a script names it in a `vr:request-error` event. Layout never
 assumes left to right: `app.css` uses logical properties (`margin-inline-start`,
 `inset-inline-end`, `text-align: start`) instead of `left` and `right`. A background position, a
 shadow's offset or an icon that points along the line has no logical form: restate it in the

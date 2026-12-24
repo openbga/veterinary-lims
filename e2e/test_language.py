@@ -828,3 +828,111 @@ def test_the_error_pages_in_arabic(page: Page, demo, view):
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     main.get_by_role("link", name=ar("Go to your home page"), exact=True).click()
     expect(page).to_have_url(re.compile(r"/portal/$"))
+
+
+def test_what_the_browser_says_about_a_request_in_arabic(page: Page, demo, view):
+    """A display setting that could not be saved, a request that failed and a form being sent say so
+    in the person's language, also on a record page that is still in English."""
+    from django.utils import translation
+    from helpers import make_user, pick
+    from test_history_panel import recorded_animal
+
+    from core.models import UserPreference
+
+    def ar(text):
+        with translation.override("ar"):
+            found = translation.gettext(text)
+        assert found != text, text
+        return found
+
+    def says(text):
+        """The one notice, in the page's messages, with `text`; dismissed again by its button."""
+        notice = page.locator("#main [data-vr-request-error]")
+        expect(notice).to_have_count(1)
+        expect(notice.locator("[data-vr-notice-text]")).to_have_text(text)
+        expect(notice.locator("[data-vr-notice-text]")).to_have_attribute("lang", "ar")
+        expect(notice).to_be_focused()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        notice.get_by_role("button", name=ar("Dismiss"), exact=True).click()
+        expect(notice).to_have_count(0)
+
+    def answering(answer):
+        """A route handler giving `answer`, or no answer at all."""
+        return lambda route: route.fulfill(**answer) if answer else route.abort()
+
+    person = make_user("e2e_requests_arabic", demo.password, "client_services")
+    UserPreference.objects.create(user=person, key="language", value="ar")
+    animal = recorded_animal()
+    sign_in(page, person.username, demo.password)
+
+    # The order of a History panel, on a page whose content is English.
+    page.goto(f"/animals/{animal.pk}/")
+    expect(page.locator("#main")).to_have_attribute("lang", "en")
+    page.route("**/preferences/history-order/", lambda route: route.abort())
+    pick(page.locator("[data-vr-history-order] select"), "oldest")
+    says(
+        ar(
+            "The order of the history could not be saved and applies to this page only. Reload the "
+            "page and try again."
+        )
+    )
+
+    # The menu's width, on the translated Dashboard: each way it can stay unsaved. Not on a phone,
+    # which has no such setting.
+    page.goto("/")
+    if not view.phone:
+        toggle = page.locator("[data-vr-nav-toggle]")
+        for answer, text in (
+            (
+                {"status": 400, "body": "Too many saved preferences."},
+                "Your display setting applies to this page only: your account already keeps as "
+                "many saved list settings and layouts as it can.",
+            ),
+            (
+                {"status": 403, "body": "Refused"},
+                "Your display setting could not be saved and applies to this page only. Reload the "
+                "page and try again.",
+            ),
+            (
+                {"status": 503, "body": "Unavailable"},
+                "Your display setting may not have been saved: the server did not confirm it. "
+                "Reload the page to see what is saved.",
+            ),
+            (
+                None,
+                "Your display setting may not have been saved: the server did not confirm it. "
+                "Reload the page to see what is saved.",
+            ),
+        ):
+            page.route("**/preferences/", answering(answer))
+            toggle.click()
+            says(ar(text))
+            page.unroute("**/preferences/")
+
+    # A part of the page asked for with HTMX.
+    # Not awaited: the promise of a request that fails never settles.
+    ask = "() => { window.htmx.ajax('GET', '/example-part/', {target: '#main', swap: 'none'}); }"
+    failed = (
+        "The server could not complete the request (%(status)s). Your input was kept; try again."
+    )
+    for answer, text in (
+        (
+            {"status": 403, "body": "Refused"},
+            ar("You do not have permission for that action. Nothing was changed."),
+        ),
+        ({"status": 503, "body": "Unavailable"}, ar(failed) % {"status": 503}),
+        (None, ar("The server could not be reached. Check the connection and try again.")),
+    ):
+        page.route("**/example-part/", answering(answer))
+        page.evaluate(ask)
+        says(text)
+        page.unroute("**/example-part/")
+
+    # A form on its way: the word a screen reader hears while the button waits. The form is stopped
+    # after the application has seen it, so the page stays.
+    page.evaluate("() => window.addEventListener('submit', (event) => event.preventDefault())")
+    page.locator(".vr-topbar [data-bs-toggle=dropdown]").last.click()
+    page.locator("form[action$='/accounts/logout/'] button").filter(visible=True).click()
+    status = page.locator(".vr-busy-mark[role=status]")
+    expect(status).to_have_text(ar("Working. Please wait."))
+    expect(status).to_have_attribute("lang", "ar")

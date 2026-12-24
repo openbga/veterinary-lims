@@ -154,7 +154,17 @@ core/templatetags/navigation.py. Error pages (400/403/404) keep this shell for s
   {% endblock thumbbar %}
   {% endblock body %}
   {% block documentation_panel %}{% include "documentation/panel.html" %}{% endblock %}
-  <template id="vr-request-error">{% notice tone="danger" blocking=True dismissible=True hook="vr-request-error" %}<span data-vr-notice-text></span>{% endnotice %}</template>
+  {# What static/js/app.js says about a request: the notice when one fails, or when a display setting was not saved, and the word while a form is sent. In the person's language, also inside a <main> that is still English. #}
+  <template id="vr-request-error"
+    data-vr-label-working="{% translate 'Working. Please wait.' %}"
+    data-vr-label-forbidden="{% translate 'You do not have permission for that action. Nothing was changed.' %}"
+    data-vr-label-failed="{% blocktranslate trimmed with status='{status}' %}The server could not complete the request ({{ status }}). Your input was kept; try again.{% endblocktranslate %}"
+    data-vr-label-unreachable="{% translate 'The server could not be reached. Check the connection and try again.' %}"
+    data-vr-label-setting-full="{% translate 'Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can.' %}"
+    data-vr-label-setting-refused="{% translate 'Your display setting could not be saved and applies to this page only. Reload the page and try again.' %}"
+    data-vr-label-setting-unknown="{% translate 'Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved.' %}"
+    data-vr-label-history-order="{% translate 'The order of the history could not be saved and applies to this page only. Reload the page and try again.' %}"
+  >{% notice tone="danger" blocking=True dismissible=True hook="vr-request-error" %}<span data-vr-notice-text{% frame_lang %}></span>{% endnotice %}</template>
   {% include "includes/grid_columns_dialog.html" %}
   {{ form_route_patterns|json_script:"vr-form-routes" }}
   {% include "includes/form_dialog.html" %}
