@@ -1297,7 +1297,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   in again. In the client portal that notice was in English on pages already translated.
 
   The error pages follow the same choice: a page that is missing or not theirs to open, a form that could
-  not be verified, and a server error. Visitors who are not signed in still read them in English.
+  not be verified, and a server error while the page is prepared. Visitors who are not signed in still read
+  them in English.
 
 - **Changed:** A saved narrative reads like a report (2026-12-23, Review results)
 

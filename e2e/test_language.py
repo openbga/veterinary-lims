@@ -715,7 +715,7 @@ def test_a_portal_session_ends_in_arabic_and_the_typing_comes_back(page: Page, d
 
     from django.db.models.functions import Now
     from django.utils import translation
-    from helpers import field
+    from helpers import field, wait_until_true
     from test_session_limits import INACTIVITY, idle, open_session, signed_in_at, warning
 
     def ar(text):
@@ -726,7 +726,7 @@ def test_a_portal_session_ends_in_arabic_and_the_typing_comes_back(page: Page, d
 
     def fits():
         # Waited for: the page draws the form first, then moves it into its dialog.
-        page.wait_for_function("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        wait_until_true(page, "document.documentElement.scrollWidth <= window.innerWidth + 1")
 
     person = portal_account_in("ar", "e2e_session_arabic", demo.password)
     signed_in_at(page, demo, person.username, "/portal/requests/new/")

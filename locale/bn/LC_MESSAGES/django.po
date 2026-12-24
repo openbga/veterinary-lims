@@ -2191,40 +2191,40 @@ msgid "The request could not be accepted"
 msgstr "অনুরোধটি গ্রহণ করা যায়নি"
 
 msgid "The page may have expired. Go back, reload the page and try again."
-msgstr "পৃষ্ঠাটির মেয়াদ হয়তো শেষ হয়ে গেছে। ফিরে যান, পৃষ্ঠাটি আবার লোড করুন এবং আবার চেষ্টা করুন।"
+msgstr "পেজটির মেয়াদ হয়তো শেষ হয়ে গেছে। ফিরে যান, পেজটি আবার লোড করুন এবং আবার চেষ্টা করুন।"
 
 msgid "Go to your home page"
-msgstr "আপনার হোম পৃষ্ঠায় যান"
+msgstr "আপনার হোম পেজে যান"
 
 msgid "Form not submitted"
 msgstr "ফর্ম জমা হয়নি"
 
 msgid "Access denied"
-msgstr "প্রবেশাধিকার নেই"
+msgstr "অ্যাক্সেস নেই"
 
 msgid "The form could not be submitted"
 msgstr "ফর্মটি জমা দেওয়া যায়নি"
 
 msgid "You do not have access to this page"
-msgstr "এই পৃষ্ঠায় আপনার প্রবেশাধিকার নেই"
+msgstr "এই পেজে আপনার অ্যাক্সেস নেই"
 
 msgid "This form could not be verified. Reload the page and try again. Nothing was changed."
-msgstr "এই ফর্মটি যাচাই করা যায়নি। পৃষ্ঠাটি আবার লোড করে আবার চেষ্টা করুন। কিছুই পরিবর্তন করা হয়নি।"
+msgstr "এই ফর্মটি যাচাই করা যায়নি। পেজটি আবার লোড করে আবার চেষ্টা করুন। কিছুই পরিবর্তন করা হয়নি।"
 
 msgid "What you had typed in it is kept for 24 hours: open the same page again in this browser to get it back."
-msgstr "এতে আপনি যা লিখেছিলেন তা 24 ঘণ্টা রাখা হয়: ফিরে পেতে এই ব্রাউজারে একই পৃষ্ঠা আবার খুলুন।"
+msgstr "এতে আপনি যা লিখেছিলেন তা 24 ঘণ্টা রাখা হয়: ফিরে পেতে এই ব্রাউজারে একই পেজ আবার খুলুন।"
 
 msgid "Your account does not include the role or client access this page needs. Nothing was changed."
-msgstr "এই পৃষ্ঠার জন্য যে ভূমিকা বা ক্লায়েন্ট প্রবেশাধিকার দরকার তা আপনার অ্যাকাউন্টে নেই। কিছুই পরিবর্তন করা হয়নি।"
+msgstr "এই পেজের জন্য যে ভূমিকা বা ক্লায়েন্ট অ্যাক্সেস দরকার তা আপনার অ্যাকাউন্টে নেই। কিছুই পরিবর্তন করা হয়নি।"
 
 msgid "If you need access, ask a laboratory administrator."
-msgstr "প্রবেশাধিকার দরকার হলে পরীক্ষাগারের কোনো প্রশাসককে বলুন।"
+msgstr "অ্যাক্সেস দরকার হলে ল্যাবরেটরির কোনো অ্যাডমিনিস্ট্রেটরকে বলুন।"
 
 msgid "Not found"
 msgstr "পাওয়া যায়নি"
 
 msgid "Page not found"
-msgstr "পৃষ্ঠাটি পাওয়া যায়নি"
+msgstr "পেজটি পাওয়া যায়নি"
 
 msgid "The address may be mistyped, or the record is not available to your account."
 msgstr "ঠিকানাটি হয়তো ভুল লেখা হয়েছে, অথবা রেকর্ডটি আপনার অ্যাকাউন্টের জন্য উপলব্ধ নয়।"
@@ -2847,13 +2847,13 @@ msgid "What you were typing here when you were signed out at <time dir=\"ltr\" d
 msgstr "<time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> সময়ে সাইন আউট হওয়ার সময় আপনি এখানে যা লিখছিলেন তা রাখা হয়েছিল, কিন্তু তার কোনো অংশই ফর্মের বর্তমান রূপের সঙ্গে মেলে না, তাই তা ফেরানো যায়নি।"
 
 msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Choose Discard to open the form as the record stands now."
-msgstr "রেকর্ডের যে সংস্করণ দেখে আপনি এই ফর্মটি পূরণ করেছিলেন সেটি ছাড়াই ফর্মটি রাখা হয়েছিল, তাই এটি সংরক্ষণ করা যাবে না। রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাতিল করুন” বেছে নিন।"
+msgstr "রেকর্ডের যে সংস্করণ দেখে আপনি এই ফর্মটি পূরণ করেছিলেন সেটি ছাড়াই ফর্মটি রাখা হয়েছিল, তাই এটি সংরক্ষণ করা যাবে না। রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাদ দিন” বেছে নিন।"
 
 msgid "This record changed after you typed it, so saving this form is refused. Choose Discard to open the form as the record stands now."
-msgstr "আপনি লেখার পরে এই রেকর্ডটি পরিবর্তিত হয়েছে, তাই এই ফর্মটি সংরক্ষণ করা যাবে না। রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাতিল করুন” বেছে নিন।"
+msgstr "আপনি লেখার পরে এই রেকর্ডটি পরিবর্তিত হয়েছে, তাই এই ফর্মটি সংরক্ষণ করা যাবে না। রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাদ দিন” বেছে নিন।"
 
 msgid "Discard"
-msgstr "বাতিল করুন"
+msgstr "বাদ দিন"
 
 #, python-format
 msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> is back in the form."
@@ -2866,13 +2866,13 @@ msgid "Files you had chosen were not kept."
 msgstr "আপনার বেছে নেওয়া ফাইলগুলি রাখা হয়নি।"
 
 msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Copy what you need, then choose Discard to open the form as the record stands now."
-msgstr "রেকর্ডের যে সংস্করণ দেখে আপনি এই ফর্মটি পূরণ করেছিলেন সেটি ছাড়াই ফর্মটি রাখা হয়েছিল, তাই এটি সংরক্ষণ করা যাবে না। যা দরকার তা কপি করুন, তারপর রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাতিল করুন” বেছে নিন।"
+msgstr "রেকর্ডের যে সংস্করণ দেখে আপনি এই ফর্মটি পূরণ করেছিলেন সেটি ছাড়াই ফর্মটি রাখা হয়েছিল, তাই এটি সংরক্ষণ করা যাবে না। যা দরকার তা কপি করুন, তারপর রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাদ দিন” বেছে নিন।"
 
 msgid "This record changed after you typed it, so saving this form is refused. Copy what you need, then choose Discard to open the form as the record stands now."
-msgstr "আপনি লেখার পরে এই রেকর্ডটি পরিবর্তিত হয়েছে, তাই এই ফর্মটি সংরক্ষণ করা যাবে না। যা দরকার তা কপি করুন, তারপর রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাতিল করুন” বেছে নিন।"
+msgstr "আপনি লেখার পরে এই রেকর্ডটি পরিবর্তিত হয়েছে, তাই এই ফর্মটি সংরক্ষণ করা যাবে না। যা দরকার তা কপি করুন, তারপর রেকর্ডের বর্তমান অবস্থা অনুযায়ী ফর্মটি খুলতে “বাদ দিন” বেছে নিন।"
 
 msgid "Some of what you typed or chose is no longer on the form, so it was not put back. Check each field."
-msgstr "আপনি যা লিখেছিলেন বা বেছে নিয়েছিলেন তার কিছু অংশ আর ফর্মে নেই, তাই তা ফেরানো হয়নি। প্রতিটি ঘর দেখে নিন।"
+msgstr "আপনি যা লিখেছিলেন বা বেছে নিয়েছিলেন তার কিছু অংশ আর ফর্মে নেই, তাই তা ফেরানো হয়নি। প্রতিটি ক্ষেত্র দেখে নিন।"
 
 #, python-format
 msgid "No %(noun)s match these filters"

@@ -169,6 +169,16 @@ def test_the_notice_on_typing_given_back_is_in_the_persons_language(code, state,
     assert len(dates) == listed and listed == (not state.get("nothing"))
 
 
+@pytest.mark.parametrize("code", CHOSEN)
+def test_discard_is_told_apart_from_cancel_and_quoted_as_its_button_reads(code):
+    """Both can stand in one form: Cancel leaves it, Discard opens it again as the record stands."""
+    discard = words(code, "Discard")
+    assert discard != words(code, "Cancel")
+    for start in (UNKNOWN, CHANGED):
+        for quoting in (f"{start}C{DISCARD}", f"{start}Copy what you need, then c{DISCARD}"):
+            assert discard in words(code, quoting)
+
+
 # The error pages -------------------------------------------------------------------------------
 
 DENIED = (

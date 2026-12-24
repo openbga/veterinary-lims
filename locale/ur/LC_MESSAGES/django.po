@@ -2872,7 +2872,7 @@ msgid "This record changed after you typed it, so saving this form is refused. C
 msgstr "آپ کے لکھنے کے بعد یہ ریکارڈ بدل گیا، اس لیے اس فارم کو محفوظ کرنے کی اجازت نہیں ہے۔ جو چاہیے اسے کاپی کریں، پھر ریکارڈ کی موجودہ حالت کے ساتھ فارم کھولنے کے لیے ”رد کریں“ منتخب کریں۔"
 
 msgid "Some of what you typed or chose is no longer on the form, so it was not put back. Check each field."
-msgstr "آپ نے جو لکھا یا منتخب کیا تھا اس کا کچھ حصہ اب فارم میں نہیں ہے، اس لیے اسے واپس نہیں رکھا گیا۔ ہر خانہ دیکھ لیں۔"
+msgstr "آپ نے جو لکھا یا منتخب کیا تھا اس کا کچھ حصہ اب فارم میں نہیں ہے، اس لیے اسے واپس نہیں رکھا گیا۔ ہر فیلڈ دیکھ لیں۔"
 
 #, python-format
 msgid "No %(noun)s match these filters"
