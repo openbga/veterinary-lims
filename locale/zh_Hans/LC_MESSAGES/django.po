@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:00-0500\n"
+"POT-Creation-Date: 2026-12-24 17:17-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3697,6 +3697,31 @@ msgstr "快捷操作"
 
 msgid "Find"
 msgstr "查找"
+
+msgid "Working. Please wait."
+msgstr "正在处理，请稍候。"
+
+msgid "You do not have permission for that action. Nothing was changed."
+msgstr "您没有执行该操作的权限。未做任何更改。"
+
+#, python-format
+msgid "The server could not complete the request (%(status)s). Your input was kept; try again."
+msgstr "服务器未能完成请求（%(status)s）。您的输入已保留，请重试。"
+
+msgid "The server could not be reached. Check the connection and try again."
+msgstr "无法连接到服务器。请检查网络连接后重试。"
+
+msgid "Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can."
+msgstr "您的显示设置仅适用于此页面：您的账户保存的列表设置和布局数量已达上限。"
+
+msgid "Your display setting could not be saved and applies to this page only. Reload the page and try again."
+msgstr "无法保存您的显示设置，该设置仅适用于此页面。请重新加载页面后重试。"
+
+msgid "Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved."
+msgstr "您的显示设置可能未保存：服务器未确认。请重新加载页面，查看已保存的内容。"
+
+msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
+msgstr "无法保存历史记录的排序，该排序仅适用于此页面。请重新加载页面后重试。"
 
 msgid "Accounts are issued by the laboratory."
 msgstr "账户由实验室分配。"

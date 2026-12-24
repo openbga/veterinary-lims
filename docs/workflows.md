@@ -90,7 +90,8 @@ language, at every workstation where they sign in; other people, and the sign-in
 English. The top bar, the navigation menu, the account and theme menus, the Help panel's controls,
 the shared parts of forms, lists and notices, the controls and messages of the dialog a form opens in,
 the word before a field's error, standard field error messages, the warning before an automatic
-sign-out, the notice when what you were typing comes back after one, the error pages, Change
+sign-out, the notice when what you were typing comes back after one, the notices when a display setting is
+not saved or a request fails, the error pages, Change
 password with the rule a new password must meet, the password reset pages for someone signed in, Email addresses, Two-factor authentication with its
 pages, Confirm access, Sign out, Where you are signed in, Sign-in history,
 Single sign-on, the two pages a sign-in can be held at (Choose a new password and Set up a second sign-in factor),

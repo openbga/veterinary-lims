@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:00-0500\n"
+"POT-Creation-Date: 2026-12-24 17:17-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3737,6 +3737,31 @@ msgstr "দ্রুত কাজ"
 
 msgid "Find"
 msgstr "খুঁজুন"
+
+msgid "Working. Please wait."
+msgstr "কাজ চলছে। অনুগ্রহ করে অপেক্ষা করুন।"
+
+msgid "You do not have permission for that action. Nothing was changed."
+msgstr "ওই কাজটি করার অনুমতি আপনার নেই। কিছুই পরিবর্তন করা হয়নি।"
+
+#, python-format
+msgid "The server could not complete the request (%(status)s). Your input was kept; try again."
+msgstr "সার্ভার অনুরোধটি সম্পূর্ণ করতে পারেনি (%(status)s)। আপনার দেওয়া তথ্য রাখা হয়েছে; আবার চেষ্টা করুন।"
+
+msgid "The server could not be reached. Check the connection and try again."
+msgstr "সার্ভারের সঙ্গে যোগাযোগ করা যায়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+
+msgid "Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can."
+msgstr "আপনার প্রদর্শন সেটিং শুধু এই পেজে প্রযোজ্য: আপনার অ্যাকাউন্টে তালিকার সেটিং ও বিন্যাস ইতিমধ্যেই সর্বোচ্চ সংখ্যায় সংরক্ষিত আছে।"
+
+msgid "Your display setting could not be saved and applies to this page only. Reload the page and try again."
+msgstr "আপনার প্রদর্শন সেটিং সংরক্ষণ করা যায়নি এবং তা শুধু এই পেজে প্রযোজ্য। পেজটি আবার লোড করে আবার চেষ্টা করুন।"
+
+msgid "Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved."
+msgstr "আপনার প্রদর্শন সেটিং হয়তো সংরক্ষিত হয়নি: সার্ভার তা নিশ্চিত করেনি। কী সংরক্ষিত আছে তা দেখতে পেজটি আবার লোড করুন।"
+
+msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
+msgstr "ইতিহাসের ক্রম সংরক্ষণ করা যায়নি এবং তা শুধু এই পেজে প্রযোজ্য। পেজটি আবার লোড করে আবার চেষ্টা করুন।"
 
 msgid "Accounts are issued by the laboratory."
 msgstr "অ্যাকাউন্ট ল্যাবরেটরি থেকে দেওয়া হয়।"

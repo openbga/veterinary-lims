@@ -82,22 +82,11 @@
 
   // A setting the server refused applies to this page only; one whose answer never came may have
   // been saved. Say so where Django messages appear, as for any failed background request
-  // (app.js, docs/ui-standards.md section 8).
-  var NOT_SAVED = {
-    full:
-      "Your display setting applies to this page only: your account already keeps as many " +
-      "saved list settings and layouts as it can.",
-    refused:
-      "Your display setting could not be saved and applies to this page only. Reload the page " +
-      "and try again.",
-    unknown:
-      "Your display setting may not have been saved: the server did not confirm it. Reload the " +
-      "page to see what is saved.",
-  };
-
+  // (app.js, docs/ui-standards.md section 8), in the page's words for this outcome: "full",
+  // "refused" or "unknown" (data-vr-label-setting-*, layouts/document.html).
   function notSaved(outcome) {
     document.dispatchEvent(
-      new CustomEvent("vr:request-error", { detail: { message: NOT_SAVED[outcome] } })
+      new CustomEvent("vr:request-error", { detail: { name: "setting-" + outcome } })
     );
   }
 

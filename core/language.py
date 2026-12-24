@@ -9,9 +9,9 @@ read.
 
 The choice changes words only: what a person may open, and every record and identifier, stay as
 they are. The catalogues in locale/ translate the application's frame (top bar, menus, navigation,
-shared form and list parts and notices, the warning before an automatic sign-out and the notice on
-typing given back), the error pages, this page, the staff Dashboard (core.dashboards) and the client
-portal's home, Requests (with
+shared form and list parts and notices, the warning before an automatic sign-out, the notice on
+typing given back and what the browser says about a request), the error pages, this page, the
+staff Dashboard (core.dashboards) and the client portal's home, Requests (with
 a request's page and New request), Reports, submission, Invoices and Preferences pages, each
 account's own session, sign-in history, Single sign-on and held sign-in pages
 (accounts.single_sign_on_views, accounts.compromised, accounts.enrolment) with the password rule,

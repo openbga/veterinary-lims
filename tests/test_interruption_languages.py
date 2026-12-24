@@ -263,3 +263,72 @@ def test_the_server_error_page_needs_no_database_in_another_language():
     with translation.override("ar"):
         body = defaults.server_error(RequestFactory().get("/")).content.decode()
     assert '<html lang="ar" dir="rtl"' in body and "bootstrap.rtl.min" in body
+
+
+# What the browser says about a request -----------------------------------------------------------
+
+REQUEST_WORDS = {
+    "working": "Working. Please wait.",
+    "forbidden": "You do not have permission for that action. Nothing was changed.",
+    "failed": "The server could not complete the request (%(status)s). Your input was kept; try "
+    "again.",
+    "unreachable": "The server could not be reached. Check the connection and try again.",
+    "setting-full": "Your display setting applies to this page only: your account already keeps "
+    "as many saved list settings and layouts as it can.",
+    "setting-refused": "Your display setting could not be saved and applies to this page only. "
+    "Reload the page and try again.",
+    "setting-unknown": "Your display setting may not have been saved: the server did not confirm "
+    "it. Reload the page to see what is saved.",
+    "history-order": "The order of the history could not be saved and applies to this page only. "
+    "Reload the page and try again.",
+}
+
+
+def request_notice(page):
+    found = re.search(
+        r'<template id="vr-request-error"([^>]*)>(.*?)</template>', page.content.decode(), re.S
+    )
+    return dict(re.findall(r'data-vr-label-([a-z-]+)="([^"]*)"', found.group(1))), found.group(2)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("code", ["en", *CHOSEN])
+def test_what_the_browser_says_about_a_request_is_in_the_persons_language(client, staff, code):
+    user = staff("tech-requests", "technologist")
+    if code != "en":
+        speaks(user, code)
+    client.force_login(user)
+    carried, notice = request_notice(client.get(reverse("dashboard")))
+    assert {name: unescape(text) for name, text in carried.items()} == {
+        name: words(code, text).replace("%(status)s", "{status}")
+        for name, text in REQUEST_WORDS.items()
+    }
+    # The notice is put into a <main> that may be English, so its message names its language.
+    named = "" if code == "en" else f' lang="{code}"'
+    assert f"<span data-vr-notice-text{named}></span>" in notice
+
+
+@pytest.mark.django_db
+def test_the_portal_and_the_sign_in_page_carry_the_same_words(client, client_org, portal_user):
+    english, _notice = request_notice(client.get(reverse("account_login")))
+    assert english["working"] == REQUEST_WORDS["working"]
+    client.force_login(speaks(portal_user(client_org), "ur"))
+    carried, _notice = request_notice(client.get(reverse("portal:home")))
+    assert carried["setting-refused"] == words("ur", REQUEST_WORDS["setting-refused"])
+
+
+def test_the_scripts_name_every_message_about_a_request_and_word_none():
+    scripts = {
+        name: (settings.BASE_DIR / f"static/js/{name}.js").read_text()
+        for name in ("app", "preferences", "history")
+    }
+    named = set(re.findall(r'requestWords\("([a-z-]+)"\)', scripts["app"]))
+    named |= {f"setting-{name}" for name in re.findall(r'"(full|refused)"', scripts["preferences"])}
+    named |= {
+        f"setting-{name}" for name in re.findall(r'notSaved\("(\w+)"\)', scripts["preferences"])
+    }
+    named |= set(re.findall(r'detail: \{ name: "([a-z-]+)" \}', scripts["history"]))
+    assert named == set(REQUEST_WORDS)
+    for name, script in scripts.items():
+        for text in REQUEST_WORDS.values():
+            assert text.split(".")[0].split(" (")[0] not in script, f"{name}.js words {text!r}"

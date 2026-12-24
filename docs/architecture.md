@@ -432,7 +432,10 @@ controls, messages and question about unsaved changes follow the language on eve
 automatic sign-out (`includes/session_warning.html`) and the notice on typing given back
 (`includes/kept_notice.html`) are the frame's too: the warning carries the message its script shows in
 `data-vr-label-failed`, and each part of the notice names its language, since the form around it may be in
-English. The error pages (`layouts/error.html`) are translated pages; the server error page takes the language active
+English. What the scripts say about a request (one that failed, a display setting or a History order that was not
+saved, a form being sent) is on `<template id="vr-request-error">` in `layouts/document.html`, a
+`data-vr-label-*` attribute each: `static/js/app.js` shows the one a `vr:request-error` event names, marked
+with the person's language. The error pages (`layouts/error.html`) are translated pages; the server error page takes the language active
 when the view failed, which needs no request or database. A visitor who is not signed in gets them in
 English, and so does anyone when a request is refused before `LanguageMiddleware` runs, or a layer outside it
 fails afterwards (an access record that cannot be written, for example). A form that could not be verified is

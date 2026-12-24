@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 09:00-0500\n"
+"POT-Creation-Date: 2026-12-24 17:17-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3777,6 +3777,31 @@ msgstr "Acciones rápidas"
 
 msgid "Find"
 msgstr "Buscar"
+
+msgid "Working. Please wait."
+msgstr "Procesando. Espere, por favor."
+
+msgid "You do not have permission for that action. Nothing was changed."
+msgstr "No tiene permiso para esa acción. No se cambió nada."
+
+#, python-format
+msgid "The server could not complete the request (%(status)s). Your input was kept; try again."
+msgstr "El servidor no pudo completar la solicitud (%(status)s). Se conservaron sus datos; inténtelo de nuevo."
+
+msgid "The server could not be reached. Check the connection and try again."
+msgstr "No se pudo contactar con el servidor. Compruebe la conexión e inténtelo de nuevo."
+
+msgid "Your display setting applies to this page only: your account already keeps as many saved list settings and layouts as it can."
+msgstr "Su ajuste de visualización se aplica solo a esta página: su cuenta ya guarda el máximo de ajustes de listas y disposiciones."
+
+msgid "Your display setting could not be saved and applies to this page only. Reload the page and try again."
+msgstr "No se pudo guardar su ajuste de visualización y se aplica solo a esta página. Recargue la página e inténtelo de nuevo."
+
+msgid "Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved."
+msgstr "Es posible que su ajuste de visualización no se haya guardado: el servidor no lo confirmó. Recargue la página para ver qué está guardado."
+
+msgid "The order of the history could not be saved and applies to this page only. Reload the page and try again."
+msgstr "No se pudo guardar el orden del historial y se aplica solo a esta página. Recargue la página e inténtelo de nuevo."
 
 msgid "Accounts are issued by the laboratory."
 msgstr "Las cuentas las emite el laboratorio."
