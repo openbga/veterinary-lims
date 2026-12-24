@@ -249,12 +249,14 @@ def test_the_password_reset_pages_keep_no_english(signed_in, settings, code):
 
 
 @pytest.mark.parametrize("own", [True, False], ids=["own link", "another account's link"])
-def test_the_notice_after_a_reset_is_in_english_like_its_page(signed_in, make_user, own):
-    """A reset signs the browser out, so the page that follows is in English: its notice was
-    still in the language being left."""
+def test_each_notice_of_a_reset_is_in_the_language_of_its_page(signed_in, make_user, own):
+    """Another account's link signs the person out and shows its form at once, still in their
+    language. Saving the password signs the browser out, so the page that follows is in English."""
     person, browser = signed_in("ur")
     account = person if own else make_user("page-other", "client_services")
     form = browser.get(reset_link(account), follow=True)
+    assert form["Content-Language"] == "ur"
+    assert notices(form) == ([] if own else [translated("ur", "You have signed out.")])
     new = "copper lantern orchard seventeen"
     fields = {"password1": new, "password2": new}
     saved = browser.post(form.request["PATH_INFO"], fields, follow=True)

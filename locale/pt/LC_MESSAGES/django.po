@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:19-0500\n"
+"POT-Creation-Date: 2026-12-24 02:26-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -63,6 +63,9 @@ msgstr "O link de redefinição de senha é inválido, possivelmente porque já 
 
 msgid "Your password is now changed."
 msgstr "Sua senha foi alterada."
+
+msgid "You have signed out."
+msgstr "Você saiu da sua conta."
 
 msgid "Email Addresses"
 msgstr "Endereços de e-mail"

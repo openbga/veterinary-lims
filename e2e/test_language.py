@@ -676,6 +676,7 @@ def test_a_password_reset_in_urdu_while_signed_in(page: Page, demo, view):
     expect(main.locator('p a[href="/accounts/password/reset/"]')).to_be_visible()
     assert fits()
 
+    person.refresh_from_db()  # the link depends on the last sign-in
     key = default_token_generator.make_token(person)
     page.goto(f"/accounts/password/reset/key/{user_pk_to_url_str(person)}-{key}/")
     expect(heading).to_have_text(ur("Change Password"))

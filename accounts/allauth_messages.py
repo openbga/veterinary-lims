@@ -11,8 +11,7 @@ nothing (accounts/tests/test_account_page_languages.py checks each against the i
 and reads the pages for text left in English).
 
 Left out: what this deployment never shows (sign-up, phone numbers, security keys, codes shown
-once), "You have signed out.", which is written in English for the sign-in page it shows on
-(accounts.adapter), and the pages of a visitor who is not signed in, which are in English. The
+once), and the pages of a visitor who is not signed in, which are in English. The
 password reset pages are in English for that visitor too, and in the person's language for someone
 signed in.
 """
@@ -49,6 +48,8 @@ PASSWORD_RESET = (
         'request a <a href="%(passwd_reset_url)s">new password reset</a>.'
     ),
     _("Your password is now changed."),
+    # On the form another account's link opens; in English on the sign-in page (accounts.adapter).
+    _("You have signed out."),
 )
 
 EMAIL = (

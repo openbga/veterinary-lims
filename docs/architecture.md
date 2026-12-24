@@ -450,10 +450,10 @@ reset and confirmation emails are copied into `templates/account/email/` with al
 wording, so their text is in the application's catalogues, including the languages allauth's own
 catalogues lack. allauth's pages for a signed-in person (Change password, Set password, the password reset pages, Email
 addresses, Confirm email address, Two-factor authentication with its pages, Confirm access and Sign
-out) keep its templates, apart from two reset pages copied into `templates/account/`; `accounts/allauth_messages.py` marks the text they show, so it is in the
+out) keep its templates, with the few this application words or extends in `templates/account/` and `templates/mfa/`; `accounts/allauth_messages.py` marks the text they show, so it is in the
 application's catalogues too, in every language and in the menu's own terms. A reset by emailed link
 ends every session of the account, so the page after it is in English and `add_message` words its
-notice in English, like the sign-out notice. An allauth upgrade
+notice in English, like the sign-out notice on the sign-in page. An allauth upgrade
 that rewords a marked message, or adds English to a page the tests read, fails
 `accounts/tests/test_account_page_languages.py`. Where a view serves a staff page and a portal page, the portal page has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
 a receipt's form under English, and a message a service raises for both is marked with

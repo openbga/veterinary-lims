@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:19-0500\n"
+"POT-Creation-Date: 2026-12-24 02:26-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -55,14 +55,17 @@ msgid "We have sent you an email. If you have not received it please check your 
 msgstr "ہم نے آپ کو ایک ای میل بھیجی ہے۔ اگر وہ آپ کو نہیں ملی تو براہ کرم اپنا اسپام فولڈر دیکھیں۔ اگر چند منٹ میں بھی نہ ملے تو ہم سے رابطہ کریں۔"
 
 msgid "Bad Token"
-msgstr "غلط لنک"
+msgstr "لنک کارآمد نہیں"
 
 #, python-format
 msgid "The password reset link was invalid, possibly because it has already been used.  Please request a <a href=\"%(passwd_reset_url)s\">new password reset</a>."
-msgstr "پاس ورڈ ری سیٹ کرنے کا لنک غلط تھا، شاید اس لیے کہ اسے پہلے ہی استعمال کیا جا چکا ہے۔ براہ کرم <a href=\"%(passwd_reset_url)s\">پاس ورڈ ری سیٹ کرنے کے نئے لنک کی درخواست کریں</a>۔"
+msgstr "پاس ورڈ ری سیٹ کرنے کا لنک کارآمد نہیں تھا، شاید اس لیے کہ اسے پہلے ہی استعمال کیا جا چکا ہے۔ براہ کرم <a href=\"%(passwd_reset_url)s\">پاس ورڈ ری سیٹ کرنے کے نئے لنک کی درخواست کریں</a>۔"
 
 msgid "Your password is now changed."
 msgstr "آپ کا پاس ورڈ اب تبدیل ہو گیا ہے۔"
+
+msgid "You have signed out."
+msgstr "آپ سائن آؤٹ ہو گئے ہیں۔"
 
 msgid "Email Addresses"
 msgstr "ای میل ایڈریسز"

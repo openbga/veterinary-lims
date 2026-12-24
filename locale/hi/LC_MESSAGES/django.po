@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:19-0500\n"
+"POT-Creation-Date: 2026-12-24 02:26-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -63,6 +63,9 @@ msgstr "पासवर्ड रीसेट करने का लिंक �
 
 msgid "Your password is now changed."
 msgstr "आपका पासवर्ड अब बदल गया है।"
+
+msgid "You have signed out."
+msgstr "आप साइन आउट हो गए हैं।"
 
 msgid "Email Addresses"
 msgstr "ईमेल पते"
