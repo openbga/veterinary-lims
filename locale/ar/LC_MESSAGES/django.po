@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:26-0500\n"
+"POT-Creation-Date: 2026-12-24 05:17-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2228,6 +2228,60 @@ msgstr "أُرسل الطلب. يمكنك الآن طباعة استمارة ا�
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "تغيّر أحد السجلات أثناء الحفظ. راجع الخيارات الحالية وحاول مرة أخرى."
 
+msgid "Request not accepted"
+msgstr "لم يُقبل الطلب"
+
+msgid "The request could not be accepted"
+msgstr "تعذّر قبول الطلب"
+
+msgid "The page may have expired. Go back, reload the page and try again."
+msgstr "ربما انتهت صلاحية الصفحة. ارجع، ثم أعد تحميل الصفحة وحاول مرة أخرى."
+
+msgid "Go to your home page"
+msgstr "انتقل إلى صفحتك الرئيسية"
+
+msgid "Form not submitted"
+msgstr "لم يُرسل النموذج"
+
+msgid "Access denied"
+msgstr "الوصول مرفوض"
+
+msgid "The form could not be submitted"
+msgstr "تعذّر إرسال النموذج"
+
+msgid "You do not have access to this page"
+msgstr "ليس لديك حق الوصول إلى هذه الصفحة"
+
+msgid "This form could not be verified. Reload the page and try again. Nothing was changed."
+msgstr "تعذّر التحقق من هذا النموذج. أعد تحميل الصفحة وحاول مرة أخرى. لم يتغير أي شيء."
+
+msgid "What you had typed in it is kept for 24 hours: open the same page again in this browser to get it back."
+msgstr "يُحتفظ بما كتبته فيه لمدة 24 ساعة: افتح الصفحة نفسها مرة أخرى في هذا المتصفح لاستعادته."
+
+msgid "Your account does not include the role or client access this page needs. Nothing was changed."
+msgstr "لا يتضمن حسابك الدور أو وصول العميل الذي تتطلبه هذه الصفحة. لم يتغير أي شيء."
+
+msgid "If you need access, ask a laboratory administrator."
+msgstr "إذا كنت بحاجة إلى الوصول، فاطلب ذلك من أحد مسؤولي المختبر."
+
+msgid "Not found"
+msgstr "غير موجود"
+
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+msgid "The address may be mistyped, or the record is not available to your account."
+msgstr "ربما كُتب العنوان بشكل خاطئ، أو أن السجل غير متاح لحسابك."
+
+msgid "Server error"
+msgstr "خطأ في الخادم"
+
+msgid "Something went wrong"
+msgstr "حدث خطأ ما"
+
+msgid "The server could not complete the request. If you were saving, check whether the change was recorded before trying again."
+msgstr "تعذّر على الخادم إكمال الطلب. إذا كنت تحفظ شيئًا، فتحقق مما إذا كان التغيير قد سُجِّل قبل أن تعيد المحاولة."
+
 #, python-format
 msgid "Hello from %(site_name)s!"
 msgstr "مرحبًا من %(site_name)s!"
@@ -2846,6 +2900,44 @@ msgstr "مسح الكل"
 msgid "Sort by"
 msgstr "الترتيب حسب"
 
+msgid "Not put back"
+msgstr "لم تتم الاستعادة"
+
+msgid "Put back"
+msgstr "تمت الاستعادة"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> was kept, but none of it fits the form as it is now, so it could not be put back."
+msgstr "تم الاحتفاظ بما كنت تكتبه هنا عند تسجيل خروجك في <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>، لكن لا شيء منه يلائم النموذج بشكله الحالي، لذلك تعذّرت استعادته."
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Choose Discard to open the form as the record stands now."
+msgstr "تم الاحتفاظ بهذا النموذج دون إصدار السجل الذي ملأته بناءً عليه، لذلك يُرفض حفظه. اختر «تجاهل» لفتح النموذج وفق الحالة الحالية للسجل."
+
+msgid "This record changed after you typed it, so saving this form is refused. Choose Discard to open the form as the record stands now."
+msgstr "تغيّر هذا السجل بعد أن كتبت، لذلك يُرفض حفظ هذا النموذج. اختر «تجاهل» لفتح النموذج وفق الحالة الحالية للسجل."
+
+msgid "Discard"
+msgstr "تجاهل"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> is back in the form."
+msgstr "عاد إلى النموذج ما كنت تكتبه هنا عند تسجيل خروجك في <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time>."
+
+msgid "Check it before you send it."
+msgstr "راجعه قبل إرساله."
+
+msgid "Files you had chosen were not kept."
+msgstr "لم يتم الاحتفاظ بالملفات التي اخترتها."
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "تم الاحتفاظ بهذا النموذج دون إصدار السجل الذي ملأته بناءً عليه، لذلك يُرفض حفظه. انسخ ما تحتاج إليه، ثم اختر «تجاهل» لفتح النموذج وفق الحالة الحالية للسجل."
+
+msgid "This record changed after you typed it, so saving this form is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "تغيّر هذا السجل بعد أن كتبت، لذلك يُرفض حفظ هذا النموذج. انسخ ما تحتاج إليه، ثم اختر «تجاهل» لفتح النموذج وفق الحالة الحالية للسجل."
+
+msgid "Some of what you typed or chose is no longer on the form, so it was not put back. Check each field."
+msgstr "بعض ما كتبته أو اخترته لم يعد موجودًا في النموذج، لذلك لم تتم استعادته. تحقق من كل حقل."
+
 #, python-format
 msgid "No %(noun)s match these filters"
 msgstr "لا توجد %(noun)s تطابق عوامل التصفية هذه"
@@ -2907,6 +2999,27 @@ msgstr "الحقول المميّزة <span class=\"vr-req\" aria-hidden=\"true\
 
 msgid "Times are laboratory local time."
 msgstr "الأوقات بالتوقيت المحلي للمختبر."
+
+msgid "The request could not be completed. Check the connection and try again."
+msgstr "تعذّر إكمال الطلب. تحقق من الاتصال ثم أعد المحاولة."
+
+msgid "Still there?"
+msgstr "هل ما زلت هنا؟"
+
+msgid "Your session ends soon"
+msgstr "ستنتهي جلستك قريبًا"
+
+msgid "You will be signed out in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> because there has been no activity."
+msgstr "سيتم تسجيل خروجك خلال <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> لعدم وجود أي نشاط."
+
+msgid "Your session reaches its longest length in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Save your work; you will need to sign in again."
+msgstr "تبلغ جلستك أقصى مدة لها خلال <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. احفظ عملك؛ ستحتاج إلى تسجيل الدخول مرة أخرى."
+
+msgid "If you are signed out, what you have typed in the form is kept for 24 hours and comes back when you sign in again. Files you chose are not kept."
+msgstr "إذا تم تسجيل خروجك، فسيُحتفظ بما كتبته في النموذج لمدة 24 ساعة ويعود عند تسجيل دخولك مرة أخرى. لا يُحتفظ بالملفات التي اخترتها."
+
+msgid "Stay signed in"
+msgstr "البقاء مسجّل الدخول"
 
 #, python-format
 msgid "Close %(title)s"

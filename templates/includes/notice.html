@@ -7,6 +7,8 @@ Parameters:
   tone         neutral | info | progress | success | warning | danger | hold (default info)
   label        the status label; default per tone: Note, Note, In progress, Done, Warning, Error, On hold,
                translated into the person's language (core.language), as is Dismiss
+  label_lang   the language code of a translated label given in label, inside content that is still
+               English ({% frame_language as code %}); a default label names its own
   heading      optional title: the label and an h2 share the first line and the message takes the
                full width below (laboratory announcements)
   blocking     truthy when the notice blocks the task: role="alert"; otherwise role="status"

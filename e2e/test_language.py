@@ -690,3 +690,105 @@ def test_a_password_reset_in_urdu_while_signed_in(page: Page, demo, view):
     expect(heading).to_have_text("Change Password")
     assert fits()
     assert page.console_errors == []
+
+
+def portal_account_in(code: str, username: str, password: str):
+    """A portal account of the demonstration's hospital that has chosen the language `code`."""
+    from helpers import make_user
+
+    from accounts.models import User
+    from clients.models import PortalAccess
+    from core.models import UserPreference
+
+    organization = User.objects.get(username="demo_client").client
+    person = make_user(username, password, client=organization)
+    PortalAccess.objects.create(user=person, client=organization, whole_organization=True)
+    UserPreference.objects.create(user=person, key="language", value=code)
+    return person
+
+
+def test_a_portal_session_ends_in_arabic_and_the_typing_comes_back(page: Page, demo, view):
+    """The warning before an automatic sign-out is in the person's language, with what it says when
+    Stay signed in gets no answer. The sign-in page after it is in English; signed in again, the
+    notice on the typing given back is in the language of the page around it."""
+    from datetime import timedelta
+
+    from django.db.models.functions import Now
+    from django.utils import translation
+    from helpers import field
+    from test_session_limits import INACTIVITY, idle, open_session, signed_in_at, warning
+
+    def ar(text):
+        with translation.override("ar"):
+            found = translation.gettext(text)
+        assert found != text, text
+        return found
+
+    def fits():
+        # Waited for: the page draws the form first, then moves it into its dialog.
+        page.wait_for_function("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    person = portal_account_in("ar", "e2e_session_arabic", demo.password)
+    signed_in_at(page, demo, person.username, "/portal/requests/new/")
+    form = page.locator("form:has(input[data-vr-kept])")
+    expect(field(form, ar("Animal name"))).to_be_visible()
+    field(form, ar("Animal name")).fill("Synthetic Zaatar")
+
+    idle(page, person.username, timedelta(seconds=90))
+    dialog = warning(page, ar("Still there?"))
+    expect(dialog).to_be_visible()
+    stay = dialog.get_by_role("button", name=ar("Stay signed in"), exact=True)
+    expect(stay).to_be_focused()
+    expect(dialog.get_by_role("button", name=ar("Sign out"), exact=True)).to_be_visible()
+    expect(dialog.locator("[data-vr-session-kept]")).to_be_visible()
+    countdown = dialog.locator("[data-vr-session-countdown]").filter(visible=True)
+    expect(countdown).to_have_text(re.compile(r"^[01]:\d\d$"))
+    fits()
+    page.route("**/session/continue/", lambda route: route.abort())
+    stay.click()
+    failed = ar("The request could not be completed. Check the connection and try again.")
+    expect(dialog.get_by_role("alert")).to_contain_text(failed)
+
+    ended = Now() - INACTIVITY - timedelta(seconds=1)
+    assert open_session(person.username).update(last_active_at=ended) == 1
+    page.clock.fast_forward(91_000)
+    expect(page).to_have_url(re.compile(r"/accounts/login/\?next="), timeout=15_000)
+    assert root(page, "lang") == "en"
+
+    sign_in(page, person.username, demo.password, visit=False)
+    expect(page).to_have_url(re.compile(r"/portal/requests/new/$"))
+    notice = page.locator("[data-vr-kept-notice]")
+    expect(notice).to_contain_text(ar("Put back"))
+    expect(notice).to_contain_text(ar("Check it before you send it."))
+    expect(field(page.locator("form:has(input[data-vr-kept])"), ar("Animal name"))).to_have_value(
+        "Synthetic Zaatar"
+    )
+    fits()
+    notice.get_by_role("link", name=ar("Discard"), exact=True).click()
+    expect(notice).to_be_hidden()
+
+
+def test_the_error_pages_in_arabic(page: Page, demo, view):
+    """A missing page and one the account may not open say so in the person's language."""
+    from django.utils import translation
+
+    def ar(text):
+        with translation.override("ar"):
+            found = translation.gettext(text)
+        assert found != text, text
+        return found
+
+    person = portal_account_in("ar", "e2e_errors_arabic", demo.password)
+    sign_in(page, person.username, demo.password)
+    main = page.locator("#main")
+    for address, status, title in (
+        ("/no-such-page/", 404, "Page not found"),
+        ("/clients/", 403, "You do not have access to this page"),
+    ):
+        assert page.goto(address).status == status
+        assert root(page, "lang") == "ar" and root(page, "dir") == "rtl"
+        expect(main).to_have_attribute("lang", "ar")
+        expect(main.get_by_role("heading", level=1, name=ar(title), exact=True)).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    main.get_by_role("link", name=ar("Go to your home page"), exact=True).click()
+    expect(page).to_have_url(re.compile(r"/portal/$"))

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:26-0500\n"
+"POT-Creation-Date: 2026-12-24 05:17-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2173,6 +2173,60 @@ msgstr "Permintaan dikirim. Sekarang Anda dapat mencetak formulir permintaan."
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "Ada catatan yang berubah saat menyimpan. Tinjau pilihan saat ini dan coba lagi."
 
+msgid "Request not accepted"
+msgstr "Permintaan tidak diterima"
+
+msgid "The request could not be accepted"
+msgstr "Permintaan tidak dapat diterima"
+
+msgid "The page may have expired. Go back, reload the page and try again."
+msgstr "Halaman mungkin sudah kedaluwarsa. Kembali, muat ulang halaman, lalu coba lagi."
+
+msgid "Go to your home page"
+msgstr "Buka beranda Anda"
+
+msgid "Form not submitted"
+msgstr "Formulir tidak terkirim"
+
+msgid "Access denied"
+msgstr "Akses ditolak"
+
+msgid "The form could not be submitted"
+msgstr "Formulir tidak dapat dikirim"
+
+msgid "You do not have access to this page"
+msgstr "Anda tidak memiliki akses ke halaman ini"
+
+msgid "This form could not be verified. Reload the page and try again. Nothing was changed."
+msgstr "Formulir ini tidak dapat diverifikasi. Muat ulang halaman lalu coba lagi. Tidak ada yang diubah."
+
+msgid "What you had typed in it is kept for 24 hours: open the same page again in this browser to get it back."
+msgstr "Yang telah Anda ketik di dalamnya disimpan selama 24 jam: buka lagi halaman yang sama di browser ini untuk mendapatkannya kembali."
+
+msgid "Your account does not include the role or client access this page needs. Nothing was changed."
+msgstr "Akun Anda tidak memiliki peran atau akses klien yang diperlukan halaman ini. Tidak ada yang diubah."
+
+msgid "If you need access, ask a laboratory administrator."
+msgstr "Jika Anda memerlukan akses, hubungi administrator laboratorium."
+
+msgid "Not found"
+msgstr "Tidak ditemukan"
+
+msgid "Page not found"
+msgstr "Halaman tidak ditemukan"
+
+msgid "The address may be mistyped, or the record is not available to your account."
+msgstr "Alamat mungkin salah ketik, atau catatan tidak tersedia untuk akun Anda."
+
+msgid "Server error"
+msgstr "Kesalahan server"
+
+msgid "Something went wrong"
+msgstr "Terjadi kesalahan"
+
+msgid "The server could not complete the request. If you were saving, check whether the change was recorded before trying again."
+msgstr "Server tidak dapat menyelesaikan permintaan. Jika Anda sedang menyimpan, periksa apakah perubahan sudah tercatat sebelum mencoba lagi."
+
 #, python-format
 msgid "Hello from %(site_name)s!"
 msgstr "Salam dari %(site_name)s!"
@@ -2766,6 +2820,44 @@ msgstr "Hapus semua"
 msgid "Sort by"
 msgstr "Urutkan menurut"
 
+msgid "Not put back"
+msgstr "Tidak dikembalikan"
+
+msgid "Put back"
+msgstr "Dikembalikan"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> was kept, but none of it fits the form as it is now, so it could not be put back."
+msgstr "Yang sedang Anda ketik di sini saat Anda dikeluarkan pada <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> disimpan, tetapi tidak ada yang cocok dengan formulir saat ini, sehingga tidak dapat dikembalikan."
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Choose Discard to open the form as the record stands now."
+msgstr "Formulir ini disimpan tanpa versi catatan yang menjadi dasar pengisian Anda, sehingga penyimpanannya ditolak. Pilih “Buang” untuk membuka formulir sesuai keadaan catatan sekarang."
+
+msgid "This record changed after you typed it, so saving this form is refused. Choose Discard to open the form as the record stands now."
+msgstr "Catatan ini berubah setelah Anda mengetik, sehingga penyimpanan formulir ini ditolak. Pilih “Buang” untuk membuka formulir sesuai keadaan catatan sekarang."
+
+msgid "Discard"
+msgstr "Buang"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> is back in the form."
+msgstr "Yang sedang Anda ketik di sini saat Anda dikeluarkan pada <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> sudah kembali ke formulir."
+
+msgid "Check it before you send it."
+msgstr "Periksa sebelum Anda mengirimnya."
+
+msgid "Files you had chosen were not kept."
+msgstr "File yang telah Anda pilih tidak disimpan."
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "Formulir ini disimpan tanpa versi catatan yang menjadi dasar pengisian Anda, sehingga penyimpanannya ditolak. Salin yang Anda perlukan, lalu pilih “Buang” untuk membuka formulir sesuai keadaan catatan sekarang."
+
+msgid "This record changed after you typed it, so saving this form is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "Catatan ini berubah setelah Anda mengetik, sehingga penyimpanan formulir ini ditolak. Salin yang Anda perlukan, lalu pilih “Buang” untuk membuka formulir sesuai keadaan catatan sekarang."
+
+msgid "Some of what you typed or chose is no longer on the form, so it was not put back. Check each field."
+msgstr "Sebagian yang Anda ketik atau pilih tidak ada lagi di formulir, sehingga tidak dikembalikan. Periksa setiap kolom."
+
 #, python-format
 msgid "No %(noun)s match these filters"
 msgstr "Tidak ada %(noun)s yang cocok dengan filter ini"
@@ -2827,6 +2919,27 @@ msgstr "Kolom yang ditandai <span class=\"vr-req\" aria-hidden=\"true\">*</span>
 
 msgid "Times are laboratory local time."
 msgstr "Waktu ditampilkan dalam waktu setempat laboratorium."
+
+msgid "The request could not be completed. Check the connection and try again."
+msgstr "Permintaan tidak dapat diselesaikan. Periksa koneksi lalu coba lagi."
+
+msgid "Still there?"
+msgstr "Masih di sana?"
+
+msgid "Your session ends soon"
+msgstr "Sesi Anda segera berakhir"
+
+msgid "You will be signed out in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> because there has been no activity."
+msgstr "Anda akan dikeluarkan dalam <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> karena tidak ada aktivitas."
+
+msgid "Your session reaches its longest length in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Save your work; you will need to sign in again."
+msgstr "Sesi Anda mencapai batas waktu terlama dalam <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Simpan pekerjaan Anda; Anda perlu masuk lagi."
+
+msgid "If you are signed out, what you have typed in the form is kept for 24 hours and comes back when you sign in again. Files you chose are not kept."
+msgstr "Jika Anda dikeluarkan, yang telah Anda ketik di formulir disimpan selama 24 jam dan muncul kembali saat Anda masuk lagi. File yang Anda pilih tidak disimpan."
+
+msgid "Stay signed in"
+msgstr "Tetap masuk"
 
 #, python-format
 msgid "Close %(title)s"

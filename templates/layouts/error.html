@@ -1,13 +1,16 @@
 {% extends user.client_id|yesno:"layouts/portal.html,layouts/entrance.html,base.html" %}
-{% load documentation %}
+{% load documentation interface_language %}
 {% comment %}
 Error pages (400, 403, 404). Signed-in users keep their own shell so they can navigate away: staff
 get base.html, client users the portal (client_id set); anonymous visitors get the entrance panel.
 yesno maps an integer client_id to the portal, None (staff) to base.html, and the missing attribute
 of an anonymous user ("") to the entrance layout. No navigation item is current.
+Their words are in the person's language (core.language), and so is <main>; a visitor who is not signed
+in reads English.
 Blocks: title, page_heading (the h1 text, in either layout), content (explanation and next step).
 Usage: {% extends "layouts/error.html" %}{% block page_heading %}Page not found{% endblock %}
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block form_surface_attributes %}{% endblock %}
 {% block documentation_panel %}
   {% page_help "documentation:unavailable" as error_help %}

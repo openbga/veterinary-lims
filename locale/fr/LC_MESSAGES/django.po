@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:26-0500\n"
+"POT-Creation-Date: 2026-12-24 05:17-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2184,6 +2184,60 @@ msgstr "Demande envoyée. Vous pouvez maintenant imprimer le bon de demande."
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "Un élément a changé pendant la sauvegarde. Vérifiez les choix actuels et réessayez."
 
+msgid "Request not accepted"
+msgstr "Demande non acceptée"
+
+msgid "The request could not be accepted"
+msgstr "La demande n’a pas pu être acceptée"
+
+msgid "The page may have expired. Go back, reload the page and try again."
+msgstr "La page a peut-être expiré. Revenez en arrière, rechargez la page et réessayez."
+
+msgid "Go to your home page"
+msgstr "Aller à votre page d’accueil"
+
+msgid "Form not submitted"
+msgstr "Formulaire non envoyé"
+
+msgid "Access denied"
+msgstr "Accès refusé"
+
+msgid "The form could not be submitted"
+msgstr "Le formulaire n’a pas pu être envoyé"
+
+msgid "You do not have access to this page"
+msgstr "Vous n’avez pas accès à cette page"
+
+msgid "This form could not be verified. Reload the page and try again. Nothing was changed."
+msgstr "Ce formulaire n’a pas pu être vérifié. Rechargez la page et réessayez. Rien n’a été modifié."
+
+msgid "What you had typed in it is kept for 24 hours: open the same page again in this browser to get it back."
+msgstr "Ce que vous y aviez saisi est conservé pendant 24 heures : rouvrez la même page dans ce navigateur pour le retrouver."
+
+msgid "Your account does not include the role or client access this page needs. Nothing was changed."
+msgstr "Votre compte n’a pas le rôle ou l’accès client nécessaire pour cette page. Rien n’a été modifié."
+
+msgid "If you need access, ask a laboratory administrator."
+msgstr "Si vous avez besoin d’un accès, adressez-vous à un administrateur du laboratoire."
+
+msgid "Not found"
+msgstr "Introuvable"
+
+msgid "Page not found"
+msgstr "Page introuvable"
+
+msgid "The address may be mistyped, or the record is not available to your account."
+msgstr "L’adresse est peut-être mal saisie, ou l’élément n’est pas accessible à votre compte."
+
+msgid "Server error"
+msgstr "Erreur du serveur"
+
+msgid "Something went wrong"
+msgstr "Une erreur s’est produite"
+
+msgid "The server could not complete the request. If you were saving, check whether the change was recorded before trying again."
+msgstr "Le serveur n’a pas pu traiter la demande. Si vous étiez en train d’enregistrer, vérifiez si la modification a été prise en compte avant de réessayer."
+
 #, python-format
 msgid "Hello from %(site_name)s!"
 msgstr "Bonjour de la part de %(site_name)s !"
@@ -2782,6 +2836,44 @@ msgstr "Tout effacer"
 msgid "Sort by"
 msgstr "Trier par"
 
+msgid "Not put back"
+msgstr "Non rétabli"
+
+msgid "Put back"
+msgstr "Rétabli"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> was kept, but none of it fits the form as it is now, so it could not be put back."
+msgstr "Ce que vous saisissiez ici lors de votre déconnexion le <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> a été conservé, mais rien ne correspond au formulaire actuel ; la saisie n’a donc pas pu être rétablie."
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Choose Discard to open the form as the record stands now."
+msgstr "Ce formulaire a été conservé sans la version de l’élément à partir de laquelle vous l’aviez rempli ; son enregistrement est donc refusé. Choisissez « Abandonner » pour ouvrir le formulaire avec l’état actuel de l’élément."
+
+msgid "This record changed after you typed it, so saving this form is refused. Choose Discard to open the form as the record stands now."
+msgstr "Cet élément a changé après votre saisie ; l’enregistrement de ce formulaire est donc refusé. Choisissez « Abandonner » pour ouvrir le formulaire avec l’état actuel de l’élément."
+
+msgid "Discard"
+msgstr "Abandonner"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> is back in the form."
+msgstr "Ce que vous saisissiez ici lors de votre déconnexion le <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> est de nouveau dans le formulaire."
+
+msgid "Check it before you send it."
+msgstr "Vérifiez-le avant de l’envoyer."
+
+msgid "Files you had chosen were not kept."
+msgstr "Les fichiers que vous aviez choisis n’ont pas été conservés."
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "Ce formulaire a été conservé sans la version de l’élément à partir de laquelle vous l’aviez rempli ; son enregistrement est donc refusé. Copiez ce dont vous avez besoin, puis choisissez « Abandonner » pour ouvrir le formulaire avec l’état actuel de l’élément."
+
+msgid "This record changed after you typed it, so saving this form is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "Cet élément a changé après votre saisie ; l’enregistrement de ce formulaire est donc refusé. Copiez ce dont vous avez besoin, puis choisissez « Abandonner » pour ouvrir le formulaire avec l’état actuel de l’élément."
+
+msgid "Some of what you typed or chose is no longer on the form, so it was not put back. Check each field."
+msgstr "Une partie de ce que vous aviez saisi ou choisi n’est plus dans le formulaire et n’a donc pas été rétablie. Vérifiez chaque champ."
+
 #, python-format
 msgid "No %(noun)s match these filters"
 msgstr "Aucun des %(noun)s ne correspond à ces filtres"
@@ -2843,6 +2935,27 @@ msgstr "Les champs marqués d’un <span class=\"vr-req\" aria-hidden=\"true\">*
 
 msgid "Times are laboratory local time."
 msgstr "Les heures sont exprimées en heure locale du laboratoire."
+
+msgid "The request could not be completed. Check the connection and try again."
+msgstr "La demande n’a pas abouti. Vérifiez la connexion et réessayez."
+
+msgid "Still there?"
+msgstr "Êtes-vous toujours là ?"
+
+msgid "Your session ends soon"
+msgstr "Votre session se termine bientôt"
+
+msgid "You will be signed out in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> because there has been no activity."
+msgstr "Vous serez déconnecté dans <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> en raison de l’absence d’activité."
+
+msgid "Your session reaches its longest length in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Save your work; you will need to sign in again."
+msgstr "Votre session atteint sa durée maximale dans <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Enregistrez votre travail ; vous devrez vous reconnecter."
+
+msgid "If you are signed out, what you have typed in the form is kept for 24 hours and comes back when you sign in again. Files you chose are not kept."
+msgstr "Si vous êtes déconnecté, ce que vous avez saisi dans le formulaire est conservé pendant 24 heures et réapparaît lorsque vous vous reconnectez. Les fichiers choisis ne sont pas conservés."
+
+msgid "Stay signed in"
+msgstr "Rester connecté"
 
 #, python-format
 msgid "Close %(title)s"

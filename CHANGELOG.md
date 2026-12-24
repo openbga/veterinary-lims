@@ -1290,6 +1290,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** Sign-out warning and error pages in each person's language (2026-12-24, Accounts)
+
+  The warning before an automatic sign-out, **Still there?**, is now in the language each person chose,
+  with its countdown and buttons. So is the notice when what someone was typing comes back after they sign
+  in again. In the client portal that notice was in English on pages already translated.
+
+  The error pages follow the same choice: a page that is missing or not theirs to open, a form that could
+  not be verified, and a server error. Visitors who are not signed in still read them in English.
+
 - **Changed:** A saved narrative reads like a report (2026-12-23, Review results)
 
   Wherever staff see a saved narrative, the diagnoses are a numbered bold list and the report choice

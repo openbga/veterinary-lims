@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 02:26-0500\n"
+"POT-Creation-Date: 2026-12-24 05:17-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2173,6 +2173,60 @@ msgstr "申请已提交。您现在可以打印送检单。"
 msgid "A record changed while saving. Review the current choices and try again."
 msgstr "保存时有记录发生了更改。请检查当前选项后重试。"
 
+msgid "Request not accepted"
+msgstr "请求未被接受"
+
+msgid "The request could not be accepted"
+msgstr "无法接受该请求"
+
+msgid "The page may have expired. Go back, reload the page and try again."
+msgstr "页面可能已过期。请返回，重新加载页面后重试。"
+
+msgid "Go to your home page"
+msgstr "前往您的首页"
+
+msgid "Form not submitted"
+msgstr "表单未提交"
+
+msgid "Access denied"
+msgstr "访问被拒绝"
+
+msgid "The form could not be submitted"
+msgstr "表单未能提交"
+
+msgid "You do not have access to this page"
+msgstr "您无权访问此页面"
+
+msgid "This form could not be verified. Reload the page and try again. Nothing was changed."
+msgstr "无法验证此表单。请重新加载页面后重试。未做任何更改。"
+
+msgid "What you had typed in it is kept for 24 hours: open the same page again in this browser to get it back."
+msgstr "您在其中输入的内容会保留 24 小时：在此浏览器中再次打开同一页面即可找回。"
+
+msgid "Your account does not include the role or client access this page needs. Nothing was changed."
+msgstr "您的账户没有此页面所需的角色或客户访问权限。未做任何更改。"
+
+msgid "If you need access, ask a laboratory administrator."
+msgstr "如需访问权限，请联系实验室管理员。"
+
+msgid "Not found"
+msgstr "未找到"
+
+msgid "Page not found"
+msgstr "未找到页面"
+
+msgid "The address may be mistyped, or the record is not available to your account."
+msgstr "地址可能输入有误，或者您的账户无法查看该记录。"
+
+msgid "Server error"
+msgstr "服务器错误"
+
+msgid "Something went wrong"
+msgstr "出了点问题"
+
+msgid "The server could not complete the request. If you were saving, check whether the change was recorded before trying again."
+msgstr "服务器未能完成请求。如果您当时正在保存，请先确认更改是否已记录，然后再重试。"
+
 #, python-format
 msgid "Hello from %(site_name)s!"
 msgstr "来自 %(site_name)s 的问候！"
@@ -2766,6 +2820,44 @@ msgstr "全部清除"
 msgid "Sort by"
 msgstr "排序方式"
 
+msgid "Not put back"
+msgstr "未恢复"
+
+msgid "Put back"
+msgstr "已恢复"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> was kept, but none of it fits the form as it is now, so it could not be put back."
+msgstr "您在 <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> 被退出登录时在此输入的内容已保留，但没有任何内容适用于当前的表单，因此无法恢复。"
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Choose Discard to open the form as the record stands now."
+msgstr "此表单保留时没有记下您填写时所依据的记录版本，因此不能保存。请选择“放弃”，按记录的当前状态打开表单。"
+
+msgid "This record changed after you typed it, so saving this form is refused. Choose Discard to open the form as the record stands now."
+msgstr "此记录在您输入之后发生了更改，因此不能保存此表单。请选择“放弃”，按记录的当前状态打开表单。"
+
+msgid "Discard"
+msgstr "放弃"
+
+#, python-format
+msgid "What you were typing here when you were signed out at <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> is back in the form."
+msgstr "您在 <time dir=\"ltr\" datetime=\"%(iso)s\">%(when)s</time> 被退出登录时在此输入的内容已恢复到表单中。"
+
+msgid "Check it before you send it."
+msgstr "提交前请先检查。"
+
+msgid "Files you had chosen were not kept."
+msgstr "您选择的文件未保留。"
+
+msgid "This form was kept without the version of the record you typed it against, so saving it is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "此表单保留时没有记下您填写时所依据的记录版本，因此不能保存。请复制您需要的内容，然后选择“放弃”，按记录的当前状态打开表单。"
+
+msgid "This record changed after you typed it, so saving this form is refused. Copy what you need, then choose Discard to open the form as the record stands now."
+msgstr "此记录在您输入之后发生了更改，因此不能保存此表单。请复制您需要的内容，然后选择“放弃”，按记录的当前状态打开表单。"
+
+msgid "Some of what you typed or chose is no longer on the form, so it was not put back. Check each field."
+msgstr "您输入或选择的部分内容已不在表单中，因此未恢复。请检查每个字段。"
+
 #, python-format
 msgid "No %(noun)s match these filters"
 msgstr "没有符合这些筛选条件的%(noun)s"
@@ -2827,6 +2919,27 @@ msgstr "标有<span class=\"vr-req\" aria-hidden=\"true\">*</span><span class=\"
 
 msgid "Times are laboratory local time."
 msgstr "时间为实验室当地时间。"
+
+msgid "The request could not be completed. Check the connection and try again."
+msgstr "请求未能完成。请检查网络连接后重试。"
+
+msgid "Still there?"
+msgstr "您还在吗？"
+
+msgid "Your session ends soon"
+msgstr "您的会话即将结束"
+
+msgid "You will be signed out in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> because there has been no activity."
+msgstr "由于一直没有操作，您将在 <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">2:00</span> 后退出登录。"
+
+msgid "Your session reaches its longest length in <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span>. Save your work; you will need to sign in again."
+msgstr "您的会话将在 <span class=\"vr-session-countdown\" data-vr-session-countdown aria-live=\"off\">5:00</span> 后达到最长时限。请保存您的工作；之后您需要重新登录。"
+
+msgid "If you are signed out, what you have typed in the form is kept for 24 hours and comes back when you sign in again. Files you chose are not kept."
+msgstr "如果您被退出登录，您在表单中输入的内容会保留 24 小时，并在您再次登录后恢复。您选择的文件不会保留。"
+
+msgid "Stay signed in"
+msgstr "保持登录"
 
 #, python-format
 msgid "Close %(title)s"

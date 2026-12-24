@@ -419,3 +419,26 @@ def test_request_breadcrumb_keeps_filters_without_overwriting_a_newer_preference
         returned = client.get(back)
         assert returned.context["page_obj"].paginator.per_page == 100
         assert returned.context["sort"] == "-number"
+
+
+def test_typing_given_back_on_a_translated_page_says_so_in_its_language(sender, client, draft):
+    from django.utils import translation
+
+    from core.models import UserPreference
+
+    UserPreference.objects.create(user=sender, key="language", value="ur")
+    client.force_login(sender)
+    url = reverse("portal_submissions:new")
+    start = client.get(url)
+    data = {**_post(start, draft), "a1_name": "Synthetic kept name"}
+    end_session_and_keep(client, sender, kept_token(start), data)
+    client.force_login(sender)
+    recovered = client.get(url)
+    assert recovered.context["form"]["a1_name"].value() == "Synthetic kept name"
+    body = recovered.content.decode()
+    notice = body[body.index("data-vr-kept-notice") :]
+    notice = notice[: notice.index("data-vr-kept-discard")]
+    with translation.override("ur"):
+        assert translation.gettext("Put back") in notice
+        assert translation.gettext("Check it before you send it.") in notice
+    assert "Put back" not in notice and "What you were typing here" not in notice

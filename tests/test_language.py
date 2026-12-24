@@ -427,7 +427,6 @@ def test_english_parts_of_a_translated_page_say_they_are_english(client, staff):
     client.force_login(staff("tech-parts", "technologist"))
     choose(client, "ar")
     body = client.get(reverse("dashboard")).content.decode()
-    assert re.search(r'id="vr-session-warning" lang="en"', body)
     # The Columns dialog is the frame's: it is in the page's own language.
     columns = re.search(r'<div class="modal fade" id="vr-columns-dialog"[^>]*>', body).group(0)
     assert "lang=" not in columns
@@ -445,16 +444,16 @@ def test_english_parts_of_a_translated_page_say_they_are_english(client, staff):
 
 
 @pytest.mark.django_db
-def test_the_session_warning_and_a_fetched_form_say_they_are_english(client, staff):
-    """Outside <main>, English text is marked English and the translated frame keeps its own
-    language; in English nothing is marked."""
+def test_a_fetched_form_says_it_is_english_and_the_frame_does_not(client, staff):
+    """The content of a form is marked English, and the translated frame around it, the sign-out
+    warning included, keeps its own language; in English nothing is marked."""
     user = staff("tech-fetch", "admin")
     client.force_login(user)
     english = client.get(reverse("dashboard")).content.decode()
     assert not re.search(r'id="vr-(form-dialog|columns-dialog|session-warning)" lang=', english)
     choose(client, "ar")
     body = client.get(reverse("dashboard")).content.decode()
-    assert re.search(r'id="vr-session-warning" lang="en"', body)
+    assert not re.search(r'id="vr-session-warning"[^>]* lang=', body)
     dialog = body[body.index('id="vr-form-dialog"') :]
     assert re.search(r"data-vr-documentation-toggle[^>]*lang=\"ar\"", dialog)
     fetched = client.get(reverse("announcement-create"), headers={"X-VR-Form": "1"})
