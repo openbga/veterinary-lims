@@ -28,7 +28,7 @@ SCAN_POLICY = DEFAULT_PERMISSIONS_POLICY.replace("camera=()", "camera=(self)")
 
 def opened(response):
     """Where the scan's card opens the specimen (its Open specimen button): a scan stays on the
-    Scan page and shows the specimen as a card (labels.scan_cards)."""
+    Scan page and shows the specimen as a card (labels.scan_cards). Ruled (scan card)."""
     assert response.status_code == 200 and not response.has_header("Location")
     found = re.search(
         r'<a class="btn[^"]*" href="([^"]*)">(?:(?!</a>).)*Open specimen</a>',
@@ -155,7 +155,7 @@ def test_label_routes_services_and_links_agree_on_roles(
     check_status(client.post(scan, {"code": local.code}), scan_allowed)
     for item in two_clients:
         result = client.get(scan, {"code": item.code})
-        check_status(result, scan_allowed)
+        check_status(result, scan_allowed)  # Ruled (scan card): a card, not a redirect
         if scan_allowed:
             assert opened(result) == specimen_url(item)
             assert client.get(opened(result)).status_code == 200
@@ -254,6 +254,7 @@ def test_scan_opens_rejected_and_cancelled_specimens_but_print_links_are_absent(
     client.force_login(cs)
     for specimen in (rejected, cancelled):
         response = client.get(reverse("labels:scan"), {"code": specimen.code})
+        # Ruled (scan card): the card's Open specimen link leads there, not a redirect
         assert opened(response) == specimen_url(specimen)
         detail = client.get(opened(response))
         assert detail.status_code == 200
@@ -285,7 +286,7 @@ def test_manual_scan_uses_exact_case_and_one_message_for_nonmatching_text(
     assert blank.context["not_found"] is None
     for candidate in (specimen.code, f" \t{specimen.code}\r\n "):
         response = client.get(scan, {"code": candidate})
-        assert opened(response) == specimen_url(specimen)
+        assert opened(response) == specimen_url(specimen)  # Ruled (scan card)
     invalid = (
         specimen.code.lower(),
         specimen.code.replace("-", " -", 1),
@@ -325,7 +326,7 @@ def test_scan_form_submits_without_javascript_and_only_scan_enables_camera(clien
     submission = client.get(
         urljoin(scan, form.get("action", "")), {input_field["name"]: specimen.code}
     )
-    assert opened(submission) == specimen_url(specimen)
+    assert opened(submission) == specimen_url(specimen)  # Ruled (scan card)
 
     assets = [attrs["src"] for tag, attrs in page.tags if tag == "script" and "src" in attrs]
     assets.extend(

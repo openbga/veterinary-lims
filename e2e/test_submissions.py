@@ -123,7 +123,9 @@ def test_request_to_accession(page: Page, demo, view: View):
     assert Specimen.objects.get(accession=receipt.accession).containers == 2
     assert not OrderedTest.objects.filter(specimen__accession=receipt.accession).exists()
     page.get_by_role("link", name=request.number).click()
-    expect(page.get_by_text("Count confirmed at the desk.", exact=True)).to_be_visible()
+    reason = page.locator(".vr-history-reason", has_text="Count confirmed at the desk.")
+    expect(reason).to_have_text("Reason Count confirmed at the desk.")
+    expect(reason).to_be_visible()
     _fits(page, view)
     assert page.console_errors == []
 
