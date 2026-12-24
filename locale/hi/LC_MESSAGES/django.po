@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:20-0500\n"
+"POT-Creation-Date: 2026-12-23 21:09-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -25,6 +25,9 @@ msgstr "नया पासवर्ड"
 
 msgid "New Password (again)"
 msgstr "नया पासवर्ड (फिर से)"
+
+msgid "Password (again)"
+msgstr "पासवर्ड (फिर से)"
 
 msgid "Please type your current password."
 msgstr "कृपया अपना मौजूदा पासवर्ड दर्ज करें।"
@@ -83,8 +86,8 @@ msgstr "अभी आपके खाते में कोई ईमेल प
 msgid "This email address is already associated with this account."
 msgstr "यह ईमेल पता पहले से इस खाते से जुड़ा है।"
 
-msgid "A user is already registered with this email address."
-msgstr "इस ईमेल पते से एक उपयोगकर्ता पहले से पंजीकृत है।"
+msgid "Enter a valid email address."
+msgstr "मान्य ईमेल पता दर्ज करें।"
 
 msgid "Your primary email address must be verified."
 msgstr "आपका मुख्य ईमेल पता सत्यापित होना चाहिए।"
@@ -2885,3 +2888,6 @@ msgstr "खाते प्रयोगशाला द्वारा जार
 
 msgid "Portal"
 msgstr "पोर्टल"
+
+#~ msgid "A user is already registered with this email address."
+#~ msgstr "इस ईमेल पते से एक उपयोगकर्ता पहले से पंजीकृत है।"

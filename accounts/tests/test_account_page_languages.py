@@ -17,12 +17,7 @@ import pytest
 from allauth.account.models import EmailAddress, EmailConfirmationHMAC
 from allauth.mfa.models import Authenticator
 from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
-from allauth.mfa.totp.internal.auth import (
-    TOTP,
-    format_hotp_value,
-    hotp_value,
-    yield_hotp_counters_from_time,
-)
+from allauth.mfa.totp.internal.auth import TOTP
 from django.conf import settings as project
 from django.core.cache import cache
 from django.test import Client as BrowserClient
@@ -33,6 +28,7 @@ from accounts import allauth_messages
 from core.models import UserPreference
 
 from .conftest import PASSWORD
+from .test_confirm_identity import code_for
 
 pytestmark = pytest.mark.django_db
 
@@ -85,10 +81,6 @@ def app_and_codes(person):
     RecoveryCodes.activate(person)
 
 
-def app_code(secret):
-    return format_hotp_value(hotp_value(secret, next(iter(yield_hotp_counters_from_time()))))
-
-
 def main_part(response, code):
     """<main>'s content, on a page that says it is in this language."""
     assert response.status_code == 200, (response.status_code, response.headers.get("Location"))
@@ -132,9 +124,10 @@ def marked_messages():
 
 def test_every_message_marked_is_one_allauth_has():
     """A message allauth rewords would keep its translation here and lose it on the page."""
+    keys = {"Enter a valid email address."}  # Django's
     compiled = Path(allauth.__file__).parent / "locale/es/LC_MESSAGES/django.mo"
     with compiled.open("rb") as file:
-        keys = gnu_gettext.GNUTranslations(file)._catalog
+        keys |= gnu_gettext.GNUTranslations(file)._catalog.keys()
     known = {key[0] if isinstance(key, tuple) else key for key in keys}
     marked = marked_messages()
     assert len(marked) > 70 and len(marked) == len(set(marked))
@@ -204,7 +197,8 @@ def test_set_password_and_an_account_without_an_address_keep_no_english(signed_i
     person.save(update_fields=["password"])
     browser.force_login(person)
     main = main_part(browser.get(reverse("account_set_password")), code)
-    assert translated(code, "Set Password") in main
+    for text in ("Set Password", "Password", "Password (again)"):
+        assert translated(code, text) in main
     assert english_left(main, "qwertyuiop") == []
 
 
@@ -248,7 +242,7 @@ def test_what_the_two_factor_pages_answer_is_translated(signed_in, code):
     refused = browser.post(activate, {"code": "000"})
     assert translated(code, "Incorrect code.") in main_part(refused, code)
 
-    added = browser.post(activate, {"code": app_code(secret)}, follow=True)
+    added = browser.post(activate, {"code": code_for(secret)}, follow=True)
     assert translated(code, "Authenticator app activated.") in notices(added)
 
     generated = browser.post(reverse("mfa_generate_recovery_codes"), follow=True)
@@ -270,6 +264,8 @@ def test_what_the_email_and_password_pages_answer_is_translated(signed_in, code)
         return browser.post(page, {action: "", "email": email}, follow=True)
 
     again = act("action_add", first)
+    mistyped = main_part(act("action_add", "no-address"), code)
+    assert translated(code, "Enter a valid email address.") in mistyped
     known = translated(code, "This email address is already associated with this account.")
     assert known in main_part(again, code)
     second = "second@example.invalid"

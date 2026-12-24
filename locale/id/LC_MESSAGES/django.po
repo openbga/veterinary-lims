@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:20-0500\n"
+"POT-Creation-Date: 2026-12-23 21:09-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -26,8 +26,11 @@ msgstr "Kata sandi baru"
 msgid "New Password (again)"
 msgstr "Kata sandi baru (lagi)"
 
+msgid "Password (again)"
+msgstr "Kata sandi (lagi)"
+
 msgid "Please type your current password."
-msgstr "Silahkan ketik kata sandi Anda saat ini."
+msgstr "Silakan ketik kata sandi Anda saat ini."
 
 msgid "You must type the same password each time."
 msgstr "Anda harus mengetikkan kata sandi yang sama setiap kali."
@@ -42,7 +45,7 @@ msgid "Email Addresses"
 msgstr "Alamat email"
 
 msgid "The following email addresses are associated with your account:"
-msgstr "Alamat-alamat e-mail berikut ini terkait dengan akun Anda:"
+msgstr "Alamat-alamat email berikut ini terkait dengan akun Anda:"
 
 msgid "Verified"
 msgstr "Terverifikasi"
@@ -63,53 +66,53 @@ msgid "Remove"
 msgstr "Hapus"
 
 msgid "Add Email Address"
-msgstr "Tambahkan Alamat E-mail"
+msgstr "Tambahkan Alamat Email"
 
 msgid "Email address"
-msgstr "Alamat e-mail"
+msgstr "Alamat email"
 
 msgid "Add Email"
-msgstr "Tambahkan E-mail"
+msgstr "Tambahkan Email"
 
 msgid "Do you really want to remove the selected email address?"
-msgstr "Apakah Anda benar-benar ingin menghapus alamat e-mail yang dipilih?"
+msgstr "Apakah Anda benar-benar ingin menghapus alamat email yang dipilih?"
 
 msgid "Warning:"
 msgstr "Peringatan:"
 
 msgid "You currently do not have any email address set up. You should really add an email address so you can receive notifications, reset your password, etc."
-msgstr "Anda saat ini tidak memiliki alamat e-mail yang disetel. Anda sebaiknya menambahkan alamat e-mail agar dapat menerima notifikasi, mereset kata sandi, dll."
+msgstr "Anda saat ini tidak memiliki alamat email yang disetel. Anda sebaiknya menambahkan alamat email agar dapat menerima notifikasi, mengatur ulang kata sandi, dll."
 
 msgid "This email address is already associated with this account."
-msgstr "Alamat e-mail ini sudah terhubung dengan akun ini."
+msgstr "Alamat email ini sudah terhubung dengan akun ini."
 
-msgid "A user is already registered with this email address."
-msgstr "Seorang pengguna sudah terdaftar dengan alamat e-mail ini."
+msgid "Enter a valid email address."
+msgstr "Masukkan alamat email yang valid."
 
 msgid "Your primary email address must be verified."
-msgstr "Alamat e-mail utama Anda harus diverifikasi."
+msgstr "Alamat email utama Anda harus diverifikasi."
 
 #, python-format
 msgid "You cannot remove your primary email address (%(email)s)."
-msgstr "Anda tidak dapat menghapus alamat e-mail utama Anda (%(email)s)."
+msgstr "Anda tidak dapat menghapus alamat email utama Anda (%(email)s)."
 
 #, python-format
 msgid "Confirmation email sent to %(email)s."
-msgstr "E-mail konfirmasi dikirim ke %(email)s."
+msgstr "Email konfirmasi dikirim ke %(email)s."
 
 #, python-format
 msgid "Removed email address %(email)s."
-msgstr "Alamat e-mail %(email)s telah dihapus."
+msgstr "Alamat email %(email)s telah dihapus."
 
 msgid "Primary email address set."
-msgstr "Alamat e-mail utama telah disetel."
+msgstr "Alamat email utama telah disetel."
 
 msgid "Confirm Email Address"
-msgstr "Konfirmasi Alamat E-mail"
+msgstr "Konfirmasi Alamat Email"
 
 #, python-format
 msgid "Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email address for user %(user_display)s."
-msgstr "Mohon konfirmasi bahwa <a href=\"mailto:%(email)s\">%(email)s</a> adalah alamat e-mail untuk pengguna %(user_display)s."
+msgstr "Mohon konfirmasi bahwa <a href=\"mailto:%(email)s\">%(email)s</a> adalah alamat email untuk pengguna %(user_display)s."
 
 #, python-format
 msgid "Unable to confirm %(email)s because it is already confirmed by a different account."
@@ -117,11 +120,11 @@ msgstr "Tidak dapat mengonfirmasi %(email)s karena sudah dikonfirmasi oleh akun 
 
 #, python-format
 msgid "This email confirmation link expired or is invalid. Please <a href=\"%(email_url)s\">issue a new email confirmation request</a>."
-msgstr "Tautan konfirmasi e-mail ini sudah kedaluwarsa atau tidak valid. Silakan <a href=\"%(email_url)s\">kirimkan permintaan konfirmasi e-mail baru</a>."
+msgstr "Tautan konfirmasi email ini sudah kedaluwarsa atau tidak valid. Silakan <a href=\"%(email_url)s\">kirimkan permintaan konfirmasi email baru</a>."
 
 #, python-format
 msgid "You have confirmed %(email)s."
-msgstr "Anda telah mengkonfirmasi %(email)s."
+msgstr "Anda telah mengonfirmasi %(email)s."
 
 msgid "Authenticator App"
 msgstr "Aplikasi Autentikator"
@@ -2868,3 +2871,6 @@ msgstr "Akun diberikan oleh laboratorium."
 
 msgid "Portal"
 msgstr "Portal"
+
+#~ msgid "A user is already registered with this email address."
+#~ msgstr "Seorang pengguna sudah terdaftar dengan alamat e-mail ini."

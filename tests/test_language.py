@@ -302,9 +302,12 @@ def test_translations_keep_placeholders_and_markup_and_fit_in_attributes(code):
         text = re.sub(r"<[^>]+>", "", value)  # the markup is the msgid's own, checked below
         # Literal translations are drawn unescaped, some inside attributes.
         assert not re.search(r'["<>]|&(?!\w+;)', text), f"{code}: {msgid!r} has markup characters"
-        # Each placeholder once, or as often as the message has it (an address and its link).
-        kept, own = (sorted(re.findall(r"%\(\w+\)s", part)) for part in (value, msgid))
-        assert kept in (sorted(set(own)), own) or (isinstance(key, tuple) and not kept), (
+        # Each placeholder of the text once; those inside the markup are checked with it.
+        kept, own = (
+            sorted(re.findall(r"%\(\w+\)s", re.sub(r"<[^>]+>", "", part)))
+            for part in (value, msgid)
+        )
+        assert kept == sorted(set(own)) or (isinstance(key, tuple) and not kept), (
             f"{code}: {msgid!r} changes its placeholders"
         )
         assert sorted(re.findall(r"<[^>]+>", value)) == sorted(re.findall(r"<[^>]+>", msgid)), (

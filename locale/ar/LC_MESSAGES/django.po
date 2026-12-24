@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:20-0500\n"
+"POT-Creation-Date: 2026-12-23 21:09-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -25,6 +25,9 @@ msgstr "كلمة المرور الجديدة"
 
 msgid "New Password (again)"
 msgstr "كلمة المرور الجديدة (مجددا)"
+
+msgid "Password (again)"
+msgstr "كلمة المرور (مجددا)"
 
 msgid "Please type your current password."
 msgstr "الرجاء كتابة كلمة المرور الحالية."
@@ -83,15 +86,15 @@ msgstr "ليس لديك أي بريد إلكتروني مضبوط. عليك حق
 msgid "This email address is already associated with this account."
 msgstr "عنوان البريد الإلكتروني هذا مربوط بالفعل مع هذا الحساب."
 
-msgid "A user is already registered with this email address."
-msgstr "هنالك مستخدم مسجل سابقا يستخدم عنوان البريد الإلكتروني نفسه."
+msgid "Enter a valid email address."
+msgstr "أدخِل عنوان بريد إلكتروني صحيح."
 
 msgid "Your primary email address must be verified."
-msgstr "يجب توثيق عنوان بريدك الإلكتروني الرئيسي."
+msgstr "يجب توثيق عنوان بريدك الإلكتروني الأساسي."
 
 #, python-format
 msgid "You cannot remove your primary email address (%(email)s)."
-msgstr "لا يمكنك إزالة عنوان البريد الإلكتروني الرئيسي (%(email)s)."
+msgstr "لا يمكنك إزالة عنوان بريدك الإلكتروني الأساسي (%(email)s)."
 
 #, python-format
 msgid "Confirmation email sent to %(email)s."
@@ -102,7 +105,7 @@ msgid "Removed email address %(email)s."
 msgstr "تمت إزالة عنوان البريد الإلكتروني %(email)s."
 
 msgid "Primary email address set."
-msgstr "تم تعيين عنوان البريد الإلكتروني الرئيسي."
+msgstr "تم تعيين عنوان البريد الإلكتروني الأساسي."
 
 msgid "Confirm Email Address"
 msgstr "تأكيد البريد الإلكتروني"
@@ -173,10 +176,10 @@ msgid "You can store this secret and use it to reinstall your authenticator app 
 msgstr "يمكنك تخزين هذا السر واستخدامه لإعادة تثبيت تطبيق المصادقة الخاص بك في وقت لاحق."
 
 msgid "Authenticator code"
-msgstr "كود المصدق"
+msgstr "رمز المصادقة"
 
 msgid "Code"
-msgstr "شفرة"
+msgstr "الرمز"
 
 msgid "Be patient, you are sending too many requests."
 msgstr "كن صبوراً، فأنت ترسل عدداً كبيراً جداً من الطلبات."
@@ -224,10 +227,10 @@ msgid "Please reauthenticate to safeguard your account."
 msgstr "يرجى إعادة المصادقة لحماية حسابك."
 
 msgid "Enter your password:"
-msgstr "أدخل كلمة المرور الخاص بك:"
+msgstr "أدخل كلمة المرور الخاصة بك:"
 
 msgid "Enter an authenticator code:"
-msgstr "أدخل كود تطبيق المصادقة:"
+msgstr "أدخل رمز المصادقة:"
 
 msgid "Confirm"
 msgstr "تأكيد"
@@ -239,7 +242,7 @@ msgid "Use your password"
 msgstr "استخدم كلمة مرورك"
 
 msgid "Use authenticator app or code"
-msgstr "استخدم تطبيق المصادقة او الكود"
+msgstr "استخدم تطبيق المصادقة أو الرمز"
 
 msgid "Sign Out"
 msgstr "تسجيل الخروج"
@@ -2953,3 +2956,6 @@ msgstr "يُصدر المختبر الحسابات."
 
 msgid "Portal"
 msgstr "البوابة"
+
+#~ msgid "A user is already registered with this email address."
+#~ msgstr "هنالك مستخدم مسجل سابقا يستخدم عنوان البريد الإلكتروني نفسه."

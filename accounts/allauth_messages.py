@@ -6,13 +6,15 @@ allauth's templates and forms mark this text and translate it from allauth's own
 have no Hindi, Bengali or Urdu: those pages said they were in the person's language and read in
 English. Marked here too, the text is in this application's catalogues (locale/), which Django reads
 before an app's, for every language in settings.LANGUAGES. Nothing imports this module: makemessages
-reads it. Each message is allauth's, character for character, or it translates nothing
-(accounts/tests/test_account_page_languages.py checks each against the installed release, and reads
-the pages for text left in English).
+reads it. Each message is allauth's (one is Django's), character for character, or it translates
+nothing (accounts/tests/test_account_page_languages.py checks each against the installed release,
+and reads the pages for text left in English).
 
 Left out: what this deployment never shows (sign-up, phone numbers, security keys, codes shown
-once), the pages of a visitor who is not signed in, which are in English, and "You have signed
-out.", which is written in English for the sign-in page it shows on (accounts.adapter).
+once), "You have signed out.", which is written in English for the sign-in page it shows on
+(accounts.adapter), and the pages of a visitor who is not signed in, which are in English. The
+password reset pages are among those; a signed-in person who follows "Forgot your password?" still
+finds parts of them in English in Hindi, Bengali and Urdu.
 """
 
 from django.utils.translation import gettext_noop as _
@@ -24,6 +26,7 @@ PASSWORD = (
     _("Current Password"),
     _("New Password"),
     _("New Password (again)"),
+    _("Password (again)"),
     _("Please type your current password."),
     _("You must type the same password each time."),
     _("Password successfully changed."),
@@ -49,7 +52,7 @@ EMAIL = (
         "address so you can receive notifications, reset your password, etc."
     ),
     _("This email address is already associated with this account."),
-    _("A user is already registered with this email address."),
+    _("Enter a valid email address."),  # Django's, on the address typed
     _("Your primary email address must be verified."),
     _("You cannot remove your primary email address (%(email)s)."),
     _("Confirmation email sent to %(email)s."),

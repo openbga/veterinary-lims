@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 20:20-0500\n"
+"POT-Creation-Date: 2026-12-23 21:09-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -25,6 +25,9 @@ msgstr "نیا پاس ورڈ"
 
 msgid "New Password (again)"
 msgstr "نیا پاس ورڈ (دوبارہ)"
+
+msgid "Password (again)"
+msgstr "پاس ورڈ (دوبارہ)"
 
 msgid "Please type your current password."
 msgstr "براہ کرم اپنا موجودہ پاس ورڈ درج کریں۔"
@@ -83,8 +86,8 @@ msgstr "اس وقت آپ کے اکاؤنٹ میں کوئی ای میل پتہ ن
 msgid "This email address is already associated with this account."
 msgstr "یہ ای میل پتہ پہلے سے اس اکاؤنٹ سے منسلک ہے۔"
 
-msgid "A user is already registered with this email address."
-msgstr "اس ای میل پتے سے ایک صارف پہلے سے رجسٹرڈ ہے۔"
+msgid "Enter a valid email address."
+msgstr "درست ای میل پتہ درج کریں۔"
 
 msgid "Your primary email address must be verified."
 msgstr "آپ کا بنیادی ای میل پتہ تصدیق شدہ ہونا ضروری ہے۔"
@@ -2885,3 +2888,6 @@ msgstr "اکاؤنٹس لیبارٹری کی طرف سے جاری کیے جات�
 
 msgid "Portal"
 msgstr "پورٹل"
+
+#~ msgid "A user is already registered with this email address."
+#~ msgstr "اس ای میل پتے سے ایک صارف پہلے سے رجسٹرڈ ہے۔"
