@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:19-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -462,6 +462,12 @@ msgstr "双重验证"
 
 msgid "Set up a second sign-in factor"
 msgstr "设置第二登录因素"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "这是共享演示账户，无法更改其密码、电子邮件地址和双重验证设置。"
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "您是通过单点登录登录的，而您的账户没有可用于在此确认是您本人的密码或验证器应用，因此无法在此会话中更改其登录设置。请联系您所在实验室的管理员重置密码。"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "几个互不相关的词（可以加空格）就能组成一个又长又好记的密码。可以使用任何语言的字母、数字、符号和空格，也可以由密码管理器填写。"
@@ -2409,7 +2415,7 @@ msgid "Unassigned"
 msgstr "未分配"
 
 msgid "Your cases waiting on other sections"
-msgstr "您正在等待其他专业组的病例"
+msgstr "您名下等待其他专业组的病例"
 
 msgid "Your cases on accessions with ordered or in-progress work in another section."
 msgstr "您的病例中，所属样本登记在另一专业组还有已开单或进行中工作的病例。"

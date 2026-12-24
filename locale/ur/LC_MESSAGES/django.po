@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:19-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -467,6 +467,12 @@ msgstr "دو عنصری تصدیق"
 
 msgid "Set up a second sign-in factor"
 msgstr "سائن ان کا دوسرا عنصر ترتیب دیں"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "یہ ایک مشترکہ ڈیمو اکاؤنٹ ہے۔ اس کا پاس ورڈ، ای میل پتے اور دو عنصری تصدیق کی ترتیبات تبدیل نہیں کی جا سکتیں۔"
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "آپ نے سنگل سائن آن کے ذریعے سائن ان کیا ہے، اور یہاں یہ تصدیق کرنے کے لیے کہ یہ آپ ہی ہیں، آپ کے اکاؤنٹ میں نہ پاس ورڈ ہے اور نہ تصدیقی ایپ، اس لیے اس کی سائن ان کی ترتیبات اس سیشن سے تبدیل نہیں کی جا سکتیں۔ اپنی لیبارٹری کے منتظم سے اپنا پاس ورڈ دوبارہ ترتیب دینے کو کہیں۔"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "چند غیر متعلقہ الفاظ، چاہیں تو درمیان میں خالی جگہ کے ساتھ، ایک لمبا اور یاد رکھنے میں آسان پاس ورڈ بناتے ہیں۔ کسی بھی زبان کے حروف، ہندسے، علامتیں اور خالی جگہیں استعمال کی جا سکتی ہیں، اور پاس ورڈ مینیجر اسے خود بھر سکتا ہے۔"
@@ -1176,7 +1182,7 @@ msgid "Ready to invoice"
 msgstr "انوائس کے لیے تیار"
 
 msgid "Charges made ready by a final report that have not been issued on an invoice, with the signed total, the bill-to organizations and the first day any became ready."
-msgstr "حتمی رپورٹ سے تیار ہونے والے چارجز جو ابھی کسی جاری شدہ انوائس میں نہیں، علامت سمیت کل رقم، بل وصول کرنے والی تنظیموں اور کسی چارج کے تیار ہونے کے پہلے دن کے ساتھ۔"
+msgstr "حتمی رپورٹ سے تیار ہونے والے چارجز جو ابھی کسی جاری شدہ انوائس میں نہیں، علامت سمیت کل رقم، بل ادا کرنے والی تنظیموں اور کسی چارج کے تیار ہونے کے پہلے دن کے ساتھ۔"
 
 msgid "Final with no charges"
 msgstr "حتمی، مگر کوئی چارج نہیں"
@@ -1192,7 +1198,7 @@ msgid "Ready charges without a billing contact"
 msgstr "بلنگ رابطے کے بغیر تیار چارجز"
 
 msgid "Ready charges for inactive bill-to organizations or for organizations with no active contact with the Billing responsibility."
-msgstr "غیر فعال بل وصول کرنے والی تنظیموں کے، یا ایسی تنظیموں کے تیار چارجز جن کا بلنگ کی ذمہ داری والا کوئی فعال رابطہ نہیں۔"
+msgstr "غیر فعال بل ادا کرنے والی تنظیموں کے، یا ایسی تنظیموں کے تیار چارجز جن کا بلنگ کی ذمہ داری والا کوئی فعال رابطہ نہیں۔"
 
 msgid "Issued invoices and credit notes"
 msgstr "جاری شدہ انوائسز اور کریڈٹ نوٹس"
@@ -1261,11 +1267,11 @@ msgid "Ready charge lines, %(count)s"
 msgstr "تیار چارج لائنیں: %(count)s"
 
 msgid "Bill-to organizations"
-msgstr "بل وصول کرنے والی تنظیمیں"
+msgstr "بل ادا کرنے والی تنظیمیں"
 
 #, python-format
 msgid "Bill-to organizations with ready charges, %(count)s"
-msgstr "تیار چارجز والی بل وصول کرنے والی تنظیمیں: %(count)s"
+msgstr "تیار چارجز والی بل ادا کرنے والی تنظیمیں: %(count)s"
 
 msgid "Amount"
 msgstr "رقم"
@@ -2421,7 +2427,7 @@ msgid "Your cases"
 msgstr "آپ کے کیسز"
 
 msgid "Open narrative and necropsy orders assigned to you and awaiting sign-out."
-msgstr "آپ کو سونپے گئے کھلے بیانیہ رپورٹ اور نیکروپسی کے آرڈرز جو سائن آؤٹ کے منتظر ہیں۔"
+msgstr "آپ کو سونپے گئے کھلے بیانیہ رپورٹ اور نیکروپسی کے آرڈرز جو دستخط کے منتظر ہیں۔"
 
 msgctxt "dashboard date"
 msgid "Oldest receipt"
@@ -2429,7 +2435,7 @@ msgstr "سب سے پرانی وصولی:"
 
 msgctxt "dashboard status"
 msgid "Awaiting sign-out"
-msgstr "سائن آؤٹ کے منتظر"
+msgstr "دستخط کے منتظر"
 
 msgid "Cases nobody has taken"
 msgstr "کیسز جو کسی نے نہیں لیے"
@@ -3393,7 +3399,7 @@ msgstr "منسوخ کریں"
 
 #, python-format
 msgid "Week %(week)s"
-msgstr "ہفتہ %(week)s"
+msgstr "ہفتہ نمبر %(week)s"
 
 #, python-format
 msgid "Counted at <time datetime=\"%(iso)s\">%(when)s</time>"

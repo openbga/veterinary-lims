@@ -14,18 +14,13 @@ from django.utils import timezone, translation
 
 from accounts.models import User
 from core import dashboards
-from core.language import LANGUAGE_KEY
+from core.language import LANGUAGE_KEY, SESSION_KEY
 from core.models import UserPreference
 from core.templatetags.ui import COUNTED_NOUNS, counted_noun
 
 CHOSEN = [code for code, _name in settings.LANGUAGES if code != "en"]
-# Written the same in these languages: the laboratory's own mark, and words they share.
-SAME = {
-    "STAT": set(CHOSEN),
-    "Section": {"fr"},
-    "Active": {"fr"},
-    "Inactive": {"fr"},
-}
+# Written the same in these languages: the laboratory's own mark.
+SAME = {"STAT": set(CHOSEN)}
 
 
 def shown(text):
@@ -204,6 +199,11 @@ def test_right_to_left_keeps_dates_readable_and_panels_named(client, seeded, cod
     assert re.search(r"<time datetime=\"[\d-]+\">[^<\d]+ <bdi>\d{4}-\d\d-\d\d</bdi></time>", body)
     moments = re.findall(r"<time ([^>]*)>\d{4}-\d\d-\d\d \d\d:\d\d[^<]*</time>", body)
     assert moments and all('dir="ltr"' in moment for moment in moments)
+    # So does the exact time a tooltip gives, which can hold no markup.
+    exact = re.findall(r'<time datetime="[^"]*" title="([^"]*)">', body)
+    assert exact and all(
+        re.fullmatch("\u2066[\\d-]+ [\\d:]+ [A-Z]+\u2069", html.unescape(title)) for title in exact
+    )
     # Each panel's heading keeps an id of its own, whatever its title's script.
     ids = re.findall(r'<h2 class="card-title" id="([^"]*)"', body)
     assert "turnaround-by-section-heading" in ids and len(ids) == len(set(ids)) and all(ids)
@@ -221,7 +221,7 @@ def test_a_figure_that_could_not_be_counted_says_so_in_the_persons_language(code
 
 
 @pytest.mark.django_db
-def test_a_section_row_words_its_age_and_a_retired_section(monkeypatch):
+def test_a_section_row_words_its_age_and_a_retired_section():
     from accessions.dashboard.sections import _days, _folded
 
     assert _days(0) == "oldest received today"
@@ -232,3 +232,42 @@ def test_a_section_row_words_its_age_and_a_retired_section(monkeypatch):
     with translation.override("ar"):
         assert _folded(2)["label"] == "قسمان بلا أوامر مفتوحة"
         assert "3" in _days(3) and "أيام" in _days(3) and "يومًا" in _days(12)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("code", CHOSEN)
+def test_a_refusal_shown_on_the_dashboard_is_in_the_persons_language(
+    client, staff, monkeypatch, code
+):
+    """Account settings refused by accounts.middleware answer on the dashboard."""
+    from accounts import middleware
+
+    reader = staff("dash-refused", "client_services")
+
+    def answer(route):
+        page = client.get(reverse(route), follow=True)
+        assert page.redirect_chain == [(reverse("dashboard"), 302)]
+        return shown(main_part(page)[1])
+
+    def in_own_words(message):
+        with translation.override(code):
+            own = translation.gettext(message)
+        assert own != message
+        return own
+
+    # A shared demonstration account keeps its language in the browser's session.
+    User.objects.filter(pk=reader.pk).update(credentials_locked=True)
+    client.force_login(reader)
+    session = client.session
+    session[SESSION_KEY] = code
+    session.save()
+    assert in_own_words(middleware.REFUSAL) in answer("account_email")
+
+    reader.set_unusable_password()
+    reader.credentials_locked = False
+    reader.save()
+    client.logout()
+    client.force_login(reader)
+    read_in(code, reader)
+    monkeypatch.setattr(middleware, "started_by_single_sign_on", lambda request: True)
+    assert in_own_words(middleware.NO_LOCAL_PROOF) in answer("account_set_password")

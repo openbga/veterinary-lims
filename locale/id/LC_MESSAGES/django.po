@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:19-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -57,7 +57,7 @@ msgid "Open orders by section"
 msgstr "Order terbuka per bagian"
 
 msgid "Each section's open orders (ordered or in progress, on accessions that are not cancelled), as its worklist shows them, with the STAT part and the oldest order's days since receipt. Sections with orders you can enter come first."
-msgstr "Order terbuka setiap bagian (dipesan atau sedang dikerjakan, pada aksesi yang tidak dibatalkan), seperti ditampilkan daftar kerjanya, dengan bagian STAT dan jumlah hari sejak penerimaan order terlama. Bagian dengan order yang dapat Anda isi ditampilkan lebih dahulu."
+msgstr "Order terbuka setiap bagian (dipesan atau sedang dikerjakan, pada aksesi yang tidak dibatalkan), seperti ditampilkan daftar kerjanya, dengan rincian STAT dan jumlah hari sejak penerimaan order terlama. Bagian dengan order yang dapat Anda isi ditampilkan lebih dahulu."
 
 msgctxt "dashboard status"
 msgid "Open orders"
@@ -73,7 +73,7 @@ msgid "Specimens not decided since before today"
 msgstr "Spesimen yang belum diputuskan sejak sebelum hari ini"
 
 msgid "Specimens not decided yet, on accessions that are not cancelled, received before the laboratory's today: the received-before-today part of Specimens not decided yet."
-msgstr "Spesimen yang belum diputuskan, pada aksesi yang tidak dibatalkan, yang diterima sebelum hari ini menurut laboratorium: yaitu rincian Diterima sebelum hari ini dari Spesimen yang belum diputuskan."
+msgstr "Spesimen yang belum diputuskan, pada aksesi yang tidak dibatalkan, yang diterima sebelum hari ini menurut laboratorium: yaitu rincian “Diterima sebelum hari ini” dari “Spesimen yang belum diputuskan”."
 
 msgctxt "dashboard status"
 msgid "Waiting since before today"
@@ -83,7 +83,7 @@ msgid "Receipt outcomes"
 msgstr "Hasil penerimaan"
 
 msgid "Shares of this month's receipt decisions that rejected a specimen or accepted it with a deviation. Open Laboratory indicators for counts and earlier months."
-msgstr "Persentase keputusan penerimaan bulan ini yang menolak spesimen atau menerimanya dengan penyimpangan. Buka Indikator laboratorium untuk melihat jumlah dan bulan-bulan sebelumnya."
+msgstr "Persentase keputusan penerimaan bulan ini yang menolak spesimen atau menerimanya dengan penyimpangan. Buka “Indikator laboratorium” untuk melihat jumlah dan bulan-bulan sebelumnya."
 
 msgid "Ordered outside the rule"
 msgstr "Dipesan di luar aturan"
@@ -462,6 +462,12 @@ msgstr "Autentikasi dua faktor"
 
 msgid "Set up a second sign-in factor"
 msgstr "Siapkan faktor masuk kedua"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "Ini adalah akun demonstrasi bersama. Kata sandi, alamat email, dan pengaturan autentikasi dua faktornya tidak dapat diubah."
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "Anda masuk melalui single sign-on, dan akun Anda tidak memiliki kata sandi atau aplikasi autentikator untuk memastikan di sini bahwa ini memang Anda, sehingga pengaturan masuk akun ini tidak dapat diubah dari sesi ini. Minta administrator laboratorium Anda untuk mengatur ulang kata sandi Anda."
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "Beberapa kata yang tidak saling berkaitan, dengan spasi jika Anda mau, menjadi kata sandi panjang yang mudah diingat. Huruf dari bahasa apa pun, angka, simbol, dan spasi dapat digunakan, dan pengelola kata sandi dapat mengisikannya."
@@ -1168,7 +1174,7 @@ msgid "Ready to invoice"
 msgstr "Siap difakturkan"
 
 msgid "Charges made ready by a final report that have not been issued on an invoice, with the signed total, the bill-to organizations and the first day any became ready."
-msgstr "Biaya yang menjadi siap karena laporan akhir dan belum tercantum dalam faktur yang diterbitkan, dengan total bertanda, organisasi yang ditagih, dan hari pertama salah satunya menjadi siap."
+msgstr "Biaya yang menjadi siap karena laporan final dan belum tercantum dalam faktur yang diterbitkan, dengan total bertanda, organisasi yang ditagih, dan hari pertama salah satunya menjadi siap."
 
 msgid "Final with no charges"
 msgstr "Sudah final tanpa biaya"
@@ -1444,10 +1450,10 @@ msgid "Address"
 msgstr "Alamat"
 
 msgid "Matches without a notification"
-msgstr "Kecocokan tanpa pemberitahuan"
+msgstr "Kecocokan tanpa notifikasi"
 
 msgid "Current matches without a recorded notification. Overdue means past the laboratory's target, measured from the first matching review."
-msgstr "Kecocokan yang berlaku tanpa pemberitahuan yang tercatat. Terlambat berarti melewati batas waktu laboratorium, dihitung dari tinjauan pertama yang cocok."
+msgstr "Kecocokan yang berlaku tanpa notifikasi yang tercatat. “Terlambat” berarti melewati batas waktu laboratorium, dihitung dari tinjauan pertama yang cocok."
 
 msgid "Overdue"
 msgstr "Terlambat"
@@ -1960,7 +1966,7 @@ msgid "Email notices that failed"
 msgstr "Pemberitahuan email yang gagal"
 
 msgid "Email notices with status Failed: every attempt to send them failed. Waiting to be retried counts the notices that failed an attempt and will be tried again."
-msgstr "Pemberitahuan email berstatus Gagal: semua upaya pengiriman gagal. Menunggu dicoba lagi menghitung pemberitahuan yang gagal dalam satu upaya dan akan dicoba lagi."
+msgstr "Pemberitahuan email berstatus “Gagal”: semua upaya pengiriman gagal. “Menunggu dicoba lagi” menghitung pemberitahuan yang gagal dalam satu upaya dan akan dicoba lagi."
 
 msgid "Waiting to be retried"
 msgstr "Menunggu dicoba lagi"
@@ -1980,7 +1986,7 @@ msgid "Scheduler"
 msgstr "Penjadwal"
 
 msgid "Whether the scheduled jobs run, as the Scheduled jobs page works it out: running (a job started in the last 30 minutes), not started since a given time, or never run."
-msgstr "Apakah tugas terjadwal berjalan, sebagaimana ditentukan halaman Tugas terjadwal: berjalan (sebuah tugas dimulai dalam 30 menit terakhir), tidak dimulai sejak waktu tertentu, atau belum pernah dijalankan."
+msgstr "Apakah tugas terjadwal berjalan, sebagaimana ditentukan halaman “Tugas terjadwal”: berjalan (sebuah tugas dimulai dalam 30 menit terakhir), tidak dimulai sejak waktu tertentu, atau belum pernah dijalankan."
 
 msgid "Referred, not shipped"
 msgstr "Dirujuk, belum dikirim"
@@ -3355,7 +3361,7 @@ msgstr "Batal"
 
 #, python-format
 msgid "Week %(week)s"
-msgstr "Minggu %(week)s"
+msgstr "Minggu ke-%(week)s"
 
 #, python-format
 msgid "Counted at <time datetime=\"%(iso)s\">%(when)s</time>"

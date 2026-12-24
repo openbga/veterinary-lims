@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:19-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -467,6 +467,12 @@ msgstr "টু-ফ্যাক্টর প্রমাণীকরণ"
 
 msgid "Set up a second sign-in factor"
 msgstr "দ্বিতীয় সাইন-ইন ফ্যাক্টর সেট আপ করুন"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "এটি একটি ভাগ করা ডেমো অ্যাকাউন্ট। এর পাসওয়ার্ড, ইমেল ঠিকানা ও টু-ফ্যাক্টর সেটিংস পরিবর্তন করা যায় না।"
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "আপনি সিঙ্গল সাইন-অন দিয়ে সাইন ইন করেছেন, এবং এটি আপনিই তা এখানে নিশ্চিত করার জন্য আপনার অ্যাকাউন্টে কোনো পাসওয়ার্ড বা অথেনটিকেটর অ্যাপ নেই, তাই এর সাইন-ইন সেটিংস এই সেশন থেকে বদলানো যাবে না। আপনার ল্যাবরেটরির অ্যাডমিনিস্ট্রেটরকে আপনার পাসওয়ার্ড রিসেট করতে বলুন।"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "কয়েকটি সম্পর্কহীন শব্দ, চাইলে মাঝে ফাঁকা স্থান দিয়ে, একটি দীর্ঘ অথচ সহজে মনে রাখার মতো পাসওয়ার্ড তৈরি করে। যেকোনো ভাষার অক্ষর, অঙ্ক, চিহ্ন ও ফাঁকা স্থান ব্যবহার করা যায়, এবং পাসওয়ার্ড ম্যানেজার এটি পূরণ করে দিতে পারে।"
@@ -2421,7 +2427,7 @@ msgid "Your cases"
 msgstr "আপনার কেস"
 
 msgid "Open narrative and necropsy orders assigned to you and awaiting sign-out."
-msgstr "আপনাকে দেওয়া খোলা বর্ণনামূলক রিপোর্ট ও নেক্রপসি অর্ডার, যেগুলো সাইন-আউটের অপেক্ষায়।"
+msgstr "আপনাকে দেওয়া খোলা বর্ণনামূলক রিপোর্ট ও নেক্রপসি অর্ডার, যেগুলো স্বাক্ষরের অপেক্ষায়।"
 
 msgctxt "dashboard date"
 msgid "Oldest receipt"
@@ -2429,7 +2435,7 @@ msgstr "সবচেয়ে পুরোনো গ্রহণ:"
 
 msgctxt "dashboard status"
 msgid "Awaiting sign-out"
-msgstr "সাইন-আউটের অপেক্ষায়"
+msgstr "স্বাক্ষরের অপেক্ষায়"
 
 msgid "Cases nobody has taken"
 msgstr "কেউ নেয়নি এমন কেস"

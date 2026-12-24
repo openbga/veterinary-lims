@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:19-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -73,7 +73,7 @@ msgid "Specimens not decided since before today"
 msgstr "Amostras sem decisão desde antes de hoje"
 
 msgid "Specimens not decided yet, on accessions that are not cancelled, received before the laboratory's today: the received-before-today part of Specimens not decided yet."
-msgstr "Amostras ainda sem decisão, em entradas não canceladas, recebidas antes do dia de hoje do laboratório: é a parte Recebidas antes de hoje de Amostras ainda sem decisão."
+msgstr "Amostras ainda sem decisão, em entradas não canceladas, recebidas antes do dia de hoje do laboratório: é a parte «Recebidas antes de hoje» de «Amostras ainda sem decisão»."
 
 msgctxt "dashboard status"
 msgid "Waiting since before today"
@@ -83,7 +83,7 @@ msgid "Receipt outcomes"
 msgstr "Resultados da receção"
 
 msgid "Shares of this month's receipt decisions that rejected a specimen or accepted it with a deviation. Open Laboratory indicators for counts and earlier months."
-msgstr "Percentagens das decisões de receção deste mês que rejeitaram uma amostra ou a aceitaram com um desvio. Abra Indicadores do laboratório para ver as contagens e os meses anteriores."
+msgstr "Percentagens das decisões de receção deste mês que rejeitaram uma amostra ou a aceitaram com um desvio. Abra «Indicadores do laboratório» para ver as contagens e os meses anteriores."
 
 msgid "Ordered outside the rule"
 msgstr "Pedidas fora da regra"
@@ -467,6 +467,12 @@ msgstr "Autenticação de dois fatores"
 
 msgid "Set up a second sign-in factor"
 msgstr "Configurar um segundo fator de início de sessão"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "Esta é uma conta de demonstração compartilhada. A senha, os endereços de e-mail e as configurações de dois fatores não podem ser alterados."
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "Entrou através de login único, e a sua conta não tem senha nem aplicação de autenticação para confirmar aqui que é o próprio titular, pelo que as configurações de início de sessão não podem ser alteradas a partir desta sessão. Peça ao administrador do seu laboratório que redefina a sua senha."
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "Algumas palavras sem relação entre si, com espaços se quiser, formam uma senha longa e fácil de memorizar. Podem ser usadas letras de qualquer idioma, algarismos, símbolos e espaços, e um gestor de senhas pode preenchê-la."
@@ -1456,7 +1462,7 @@ msgid "Matches without a notification"
 msgstr "Correspondências sem notificação"
 
 msgid "Current matches without a recorded notification. Overdue means past the laboratory's target, measured from the first matching review."
-msgstr "Correspondências atuais sem uma notificação registada. Em atraso significa que o prazo do laboratório foi ultrapassado, contado a partir da primeira revisão correspondente."
+msgstr "Correspondências atuais sem uma notificação registada. «Em atraso» significa que o prazo do laboratório foi ultrapassado, contado a partir da primeira revisão correspondente."
 
 msgid "Overdue"
 msgstr "Em atraso"
@@ -1980,7 +1986,7 @@ msgstr "Tarefas agendadas cuja última execução falhou; a data é a do último
 
 msgctxt "dashboard status"
 msgid "Failed"
-msgstr "Falhou"
+msgstr "Falharam"
 
 msgctxt "dashboard date"
 msgid "Oldest last success"
@@ -1990,7 +1996,7 @@ msgid "Email notices that failed"
 msgstr "Notificações por e-mail que falharam"
 
 msgid "Email notices with status Failed: every attempt to send them failed. Waiting to be retried counts the notices that failed an attempt and will be tried again."
-msgstr "Notificações por e-mail com o estado Falhou: todas as tentativas de envio falharam. A aguardar nova tentativa conta as notificações que falharam uma tentativa e serão tentadas de novo."
+msgstr "Notificações por e-mail com o estado «Falharam»: todas as tentativas de envio falharam. «A aguardar nova tentativa» conta as notificações que falharam uma tentativa e serão tentadas de novo."
 
 msgid "Waiting to be retried"
 msgstr "A aguardar nova tentativa"
@@ -2010,7 +2016,7 @@ msgid "Scheduler"
 msgstr "Agendador"
 
 msgid "Whether the scheduled jobs run, as the Scheduled jobs page works it out: running (a job started in the last 30 minutes), not started since a given time, or never run."
-msgstr "Indica se as tarefas agendadas são executadas, tal como a página Tarefas agendadas o determina: em funcionamento (uma tarefa começou nos últimos 30 minutos), sem iniciar desde uma determinada hora ou nunca executadas."
+msgstr "Indica se as tarefas agendadas são executadas, tal como a página «Tarefas agendadas» o determina: em funcionamento (uma tarefa começou nos últimos 30 minutos), sem iniciar desde uma determinada hora ou nunca executadas."
 
 msgid "Referred, not shipped"
 msgstr "Envios externos por expedir"
@@ -2404,7 +2410,7 @@ msgid "Returned"
 msgstr "Devolvidas"
 
 msgid "Current critical result revisions with no call recorded, oldest mark first."
-msgstr "Revisões atuais de resultados críticos sem chamada registada, primeiro as marcadas há mais tempo."
+msgstr "Versões atuais de resultados críticos sem chamada registada, primeiro as marcadas há mais tempo."
 
 msgctxt "dashboard date"
 msgid "Oldest marked critical"

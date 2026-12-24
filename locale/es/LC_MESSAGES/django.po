@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:19-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -73,7 +73,7 @@ msgid "Specimens not decided since before today"
 msgstr "Muestras sin decisión desde antes de hoy"
 
 msgid "Specimens not decided yet, on accessions that are not cancelled, received before the laboratory's today: the received-before-today part of Specimens not decided yet."
-msgstr "Muestras aún sin decisión, en ingresos no cancelados, recibidas antes del día de hoy del laboratorio: es la parte Recibidas antes de hoy de Muestras aún sin decisión."
+msgstr "Muestras aún sin decisión, en ingresos no cancelados, recibidas antes del día de hoy del laboratorio: es la parte «Recibidas antes de hoy» de «Muestras aún sin decisión»."
 
 msgctxt "dashboard status"
 msgid "Waiting since before today"
@@ -83,7 +83,7 @@ msgid "Receipt outcomes"
 msgstr "Resultados de la recepción"
 
 msgid "Shares of this month's receipt decisions that rejected a specimen or accepted it with a deviation. Open Laboratory indicators for counts and earlier months."
-msgstr "Porcentajes de las decisiones de recepción de este mes que rechazaron una muestra o la aceptaron con una desviación. Abra Indicadores del laboratorio para ver los recuentos y los meses anteriores."
+msgstr "Porcentajes de las decisiones de recepción de este mes que rechazaron una muestra o la aceptaron con una desviación. Abra «Indicadores del laboratorio» para ver los recuentos y los meses anteriores."
 
 msgid "Ordered outside the rule"
 msgstr "Ordenadas fuera de la regla"
@@ -472,6 +472,12 @@ msgstr "Autenticación de dos factores"
 
 msgid "Set up a second sign-in factor"
 msgstr "Configurar un segundo factor de inicio de sesión"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "Esta es una cuenta de demostración compartida. No se pueden cambiar su contraseña, sus direcciones de correo ni la configuración de dos factores."
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "Inició sesión mediante inicio de sesión único, y su cuenta no tiene contraseña ni aplicación de autenticación para confirmar aquí que es usted, por lo que su configuración de inicio de sesión no se puede cambiar desde esta sesión. Pida al administrador de su laboratorio que restablezca su contraseña."
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "Unas cuantas palabras sin relación entre sí, con espacios si lo desea, forman una contraseña larga y fácil de recordar. Se pueden usar letras de cualquier idioma, dígitos, símbolos y espacios, y un gestor de contraseñas puede rellenarla."
@@ -1465,7 +1471,7 @@ msgid "Matches without a notification"
 msgstr "Coincidencias sin notificación"
 
 msgid "Current matches without a recorded notification. Overdue means past the laboratory's target, measured from the first matching review."
-msgstr "Coincidencias vigentes sin una notificación registrada. Con retraso significa que se superó el plazo fijado por el laboratorio, contado desde la primera revisión coincidente."
+msgstr "Coincidencias vigentes sin una notificación registrada. «Con retraso» significa que se superó el plazo fijado por el laboratorio, contado desde la primera revisión coincidente."
 
 msgid "Overdue"
 msgstr "Con retraso"
@@ -2020,7 +2026,7 @@ msgid "Email notices that failed"
 msgstr "Avisos por correo electrónico con error"
 
 msgid "Email notices with status Failed: every attempt to send them failed. Waiting to be retried counts the notices that failed an attempt and will be tried again."
-msgstr "Avisos por correo electrónico con estado Con error: fallaron todos los intentos de enviarlos. Pendientes de reintento cuenta los avisos que fallaron en un intento y se volverán a intentar."
+msgstr "Avisos por correo electrónico con estado «Con error»: fallaron todos los intentos de enviarlos. «Pendientes de reintento» cuenta los avisos que fallaron en un intento y se volverán a intentar."
 
 msgid "Waiting to be retried"
 msgstr "Pendientes de reintento"
@@ -2040,7 +2046,7 @@ msgid "Scheduler"
 msgstr "Programador de tareas"
 
 msgid "Whether the scheduled jobs run, as the Scheduled jobs page works it out: running (a job started in the last 30 minutes), not started since a given time, or never run."
-msgstr "Si las tareas programadas se ejecutan, según lo determina la página Tareas programadas: en marcha (una tarea se inició en los últimos 30 minutos), sin iniciarse desde una hora determinada o nunca ejecutadas."
+msgstr "Si las tareas programadas se ejecutan, según lo determina la página «Tareas programadas»: en marcha (una tarea se inició en los últimos 30 minutos), sin iniciarse desde una hora determinada o nunca ejecutadas."
 
 msgid "Referred, not shipped"
 msgstr "Derivadas, sin enviar"
@@ -2437,7 +2443,7 @@ msgid "Returned"
 msgstr "Devueltas"
 
 msgid "Current critical result revisions with no call recorded, oldest mark first."
-msgstr "Revisiones vigentes de resultados críticos sin llamada registrada, primero las marcadas hace más tiempo."
+msgstr "Versiones vigentes de resultados críticos sin llamada registrada, primero las marcadas hace más tiempo."
 
 msgctxt "dashboard date"
 msgid "Oldest marked critical"

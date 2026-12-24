@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:19-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -487,6 +487,12 @@ msgstr "المصادقة الثنائية"
 
 msgid "Set up a second sign-in factor"
 msgstr "إعداد عامل ثانٍ لتسجيل الدخول"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "هذا حساب تجريبي مشترك. لا يمكن تغيير كلمة المرور وعناوين البريد الإلكتروني وإعدادات التحقق بخطوتين الخاصة به."
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "سجّلت الدخول عبر تسجيل الدخول الأحادي، وليس لحسابك كلمة مرور ولا تطبيق مصادقة لتأكيد أنك صاحب الحساب هنا، ولذلك لا يمكن تغيير إعدادات تسجيل الدخول الخاصة به من هذه الجلسة. اطلب من مسؤول مختبرك إعادة تعيين كلمة مرورك."
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "بضع كلمات لا رابط بينها، مع مسافات إن شئت، تكوّن كلمة مرور طويلة يسهل تذكّرها. يمكن استخدام حروف أي لغة والأرقام والرموز والمسافات، ويمكن لمدير كلمات المرور أن يملأها."
@@ -2536,7 +2542,7 @@ msgid "Returned"
 msgstr "معادة"
 
 msgid "Current critical result revisions with no call recorded, oldest mark first."
-msgstr "المراجعات الحالية للنتائج الحرجة التي لا اتصال مسجَّل لها، الأقدم تحديدًا أولًا."
+msgstr "النسخ الحالية من النتائج الحرجة التي لا اتصال مسجَّل لها، الأقدم تحديدًا أولًا."
 
 msgctxt "dashboard date"
 msgid "Oldest marked critical"

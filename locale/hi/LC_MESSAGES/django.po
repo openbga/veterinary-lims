@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:19-0500\n"
+"POT-Creation-Date: 2026-12-24 09:00-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -467,6 +467,12 @@ msgstr "टू-फ़ैक्टर प्रमाणीकरण"
 
 msgid "Set up a second sign-in factor"
 msgstr "दूसरा साइन-इन कारक सेट करें"
+
+msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
+msgstr "यह एक साझा डेमो खाता है। इसका पासवर्ड, ईमेल पते और टू-फ़ैक्टर सेटिंग नहीं बदली जा सकतीं।"
+
+msgid "You signed in through single sign-on, and your account has no password or authenticator app to confirm it is you here, so its sign-in settings cannot be changed from this session. Ask your laboratory's administrator to reset your password."
+msgstr "आपने सिंगल साइन-ऑन से साइन इन किया है, और यहाँ यह पुष्टि करने के लिए कि यह आप ही हैं, आपके खाते में न पासवर्ड है और न ऑथेंटिकेटर ऐप, इसलिए इसकी साइन-इन सेटिंग इस सत्र से नहीं बदली जा सकतीं। अपनी प्रयोगशाला के व्यवस्थापक से अपना पासवर्ड रीसेट करने के लिए कहें।"
 
 msgid "A few unrelated words, with spaces if you like, make a long password that is easy to remember. Letters of any language, digits, symbols and spaces can be used, and a password manager can fill it in."
 msgstr "कुछ असंबंधित शब्द, चाहें तो बीच में खाली जगह के साथ, एक लंबा और याद रखने में आसान पासवर्ड बनाते हैं। किसी भी भाषा के अक्षर, अंक, चिह्न और खाली जगह इस्तेमाल किए जा सकते हैं, और पासवर्ड मैनेजर इसे भर सकता है।"
@@ -2421,7 +2427,7 @@ msgid "Your cases"
 msgstr "आपके केस"
 
 msgid "Open narrative and necropsy orders assigned to you and awaiting sign-out."
-msgstr "आपको सौंपे गए खुले विवरणात्मक रिपोर्ट और नेक्रॉप्सी ऑर्डर जो साइन-आउट की प्रतीक्षा में हैं।"
+msgstr "आपको सौंपे गए खुले विवरणात्मक रिपोर्ट और नेक्रॉप्सी ऑर्डर जो हस्ताक्षर की प्रतीक्षा में हैं।"
 
 msgctxt "dashboard date"
 msgid "Oldest receipt"
@@ -2429,7 +2435,7 @@ msgstr "सबसे पुरानी प्राप्ति:"
 
 msgctxt "dashboard status"
 msgid "Awaiting sign-out"
-msgstr "साइन-आउट की प्रतीक्षा में"
+msgstr "हस्ताक्षर की प्रतीक्षा में"
 
 msgid "Cases nobody has taken"
 msgstr "केस जो किसी ने नहीं लिए"
