@@ -4,12 +4,244 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:18-0500\n"
+"POT-Creation-Date: 2026-12-23 20:20-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Change Password"
+msgstr "পাসওয়ার্ড পরিবর্তন করুন"
+
+msgid "Set Password"
+msgstr "পাসওয়ার্ড সেট করুন"
+
+msgid "Current Password"
+msgstr "বর্তমান পাসওয়ার্ড"
+
+msgid "New Password"
+msgstr "নতুন পাসওয়ার্ড"
+
+msgid "New Password (again)"
+msgstr "নতুন পাসওয়ার্ড (আবার)"
+
+msgid "Please type your current password."
+msgstr "অনুগ্রহ করে আপনার বর্তমান পাসওয়ার্ড লিখুন।"
+
+msgid "You must type the same password each time."
+msgstr "আপনাকে প্রতিবার একই পাসওয়ার্ড লিখতে হবে।"
+
+msgid "Password successfully changed."
+msgstr "পাসওয়ার্ড পরিবর্তন করা হয়েছে।"
+
+msgid "Password successfully set."
+msgstr "পাসওয়ার্ড সেট করা হয়েছে।"
+
+msgid "Email Addresses"
+msgstr "ইমেল ঠিকানা"
+
+msgid "The following email addresses are associated with your account:"
+msgstr "এই ইমেল ঠিকানাগুলি আপনার অ্যাকাউন্টের সঙ্গে যুক্ত:"
+
+msgid "Verified"
+msgstr "যাচাই করা"
+
+msgid "Unverified"
+msgstr "যাচাই করা হয়নি"
+
+msgid "Primary"
+msgstr "মুখ্য"
+
+msgid "Make Primary"
+msgstr "মুখ্য করুন"
+
+msgid "Re-send Verification"
+msgstr "যাচাইয়ের ইমেল আবার পাঠান"
+
+msgid "Remove"
+msgstr "সরান"
+
+msgid "Add Email Address"
+msgstr "ইমেল ঠিকানা যোগ করুন"
+
+msgid "Email address"
+msgstr "ইমেল ঠিকানা"
+
+msgid "Add Email"
+msgstr "ইমেল যোগ করুন"
+
+msgid "Do you really want to remove the selected email address?"
+msgstr "আপনি কি সত্যিই নির্বাচিত ইমেল ঠিকানাটি সরাতে চান?"
+
+msgid "Warning:"
+msgstr "সতর্কতা:"
+
+msgid "You currently do not have any email address set up. You should really add an email address so you can receive notifications, reset your password, etc."
+msgstr "এখন আপনার অ্যাকাউন্টে কোনো ইমেল ঠিকানা নেই। বিজ্ঞপ্তি পেতে, পাসওয়ার্ড রিসেট করতে ইত্যাদির জন্য আপনার একটি ইমেল ঠিকানা যোগ করা উচিত।"
+
+msgid "This email address is already associated with this account."
+msgstr "এই ইমেল ঠিকানাটি আগে থেকেই এই অ্যাকাউন্টের সঙ্গে যুক্ত।"
+
+msgid "A user is already registered with this email address."
+msgstr "এই ইমেল ঠিকানা দিয়ে একজন ব্যবহারকারী আগে থেকেই নিবন্ধিত আছেন।"
+
+msgid "Your primary email address must be verified."
+msgstr "আপনার মুখ্য ইমেল ঠিকানা যাচাই করা থাকতে হবে।"
+
+#, python-format
+msgid "You cannot remove your primary email address (%(email)s)."
+msgstr "আপনি আপনার মুখ্য ইমেল ঠিকানা (%(email)s) সরাতে পারবেন না।"
+
+#, python-format
+msgid "Confirmation email sent to %(email)s."
+msgstr "নিশ্চিতকরণের ইমেল %(email)s ঠিকানায় পাঠানো হয়েছে।"
+
+#, python-format
+msgid "Removed email address %(email)s."
+msgstr "ইমেল ঠিকানা %(email)s সরানো হয়েছে।"
+
+msgid "Primary email address set."
+msgstr "মুখ্য ইমেল ঠিকানা সেট করা হয়েছে।"
+
+msgid "Confirm Email Address"
+msgstr "ইমেল ঠিকানা নিশ্চিত করুন"
+
+#, python-format
+msgid "Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email address for user %(user_display)s."
+msgstr "অনুগ্রহ করে নিশ্চিত করুন যে <a href=\"mailto:%(email)s\">%(email)s</a> ব্যবহারকারী %(user_display)s-এর ইমেল ঠিকানা।"
+
+#, python-format
+msgid "Unable to confirm %(email)s because it is already confirmed by a different account."
+msgstr "%(email)s নিশ্চিত করা যায়নি, কারণ অন্য একটি অ্যাকাউন্ট এটি আগেই নিশ্চিত করেছে।"
+
+#, python-format
+msgid "This email confirmation link expired or is invalid. Please <a href=\"%(email_url)s\">issue a new email confirmation request</a>."
+msgstr "ইমেল নিশ্চিত করার এই লিংকটির মেয়াদ শেষ হয়েছে অথবা এটি বৈধ নয়। অনুগ্রহ করে <a href=\"%(email_url)s\">নিশ্চিতকরণের নতুন ইমেলের অনুরোধ করুন</a>।"
+
+#, python-format
+msgid "You have confirmed %(email)s."
+msgstr "আপনি %(email)s নিশ্চিত করেছেন।"
+
+msgid "Authenticator App"
+msgstr "অথেনটিকেটর অ্যাপ"
+
+msgid "Authentication using an authenticator app is active."
+msgstr "অথেনটিকেটর অ্যাপ দিয়ে প্রমাণীকরণ সক্রিয় আছে।"
+
+msgid "An authenticator app is not active."
+msgstr "কোনো অথেনটিকেটর অ্যাপ সক্রিয় নেই।"
+
+msgid "Activate"
+msgstr "সক্রিয় করুন"
+
+msgid "Deactivate"
+msgstr "নিষ্ক্রিয় করুন"
+
+msgid "Recovery Codes"
+msgstr "রিকভারি কোড"
+
+#, python-format
+msgid "There is %(unused_count)s out of %(total_count)s recovery codes available."
+msgid_plural "There are %(unused_count)s out of %(total_count)s recovery codes available."
+msgstr[0] "%(total_count)sটি রিকভারি কোডের মধ্যে %(unused_count)sটি পাওয়া যাচ্ছে।"
+msgstr[1] "%(total_count)sটি রিকভারি কোডের মধ্যে %(unused_count)sটি পাওয়া যাচ্ছে।"
+
+msgid "No recovery codes set up."
+msgstr "কোনো রিকভারি কোড সেট করা নেই।"
+
+msgid "View"
+msgstr "দেখুন"
+
+msgid "Download"
+msgstr "ডাউনলোড করুন"
+
+msgid "Activate Authenticator App"
+msgstr "অথেনটিকেটর অ্যাপ সক্রিয় করুন"
+
+msgid "To protect your account with two-factor authentication, scan the QR code below with your authenticator app. Then, input the verification code generated by the app below."
+msgstr "টু-ফ্যাক্টর প্রমাণীকরণ দিয়ে আপনার অ্যাকাউন্ট সুরক্ষিত করতে নিচের QR কোডটি আপনার অথেনটিকেটর অ্যাপ দিয়ে স্ক্যান করুন। তারপর অ্যাপে দেখানো যাচাইকরণ কোডটি নিচে লিখুন।"
+
+msgid "Authenticator secret"
+msgstr "অথেনটিকেটরের গোপন কী"
+
+msgid "You can store this secret and use it to reinstall your authenticator app at a later time."
+msgstr "আপনি এই গোপন কী সংরক্ষণ করে রাখতে পারেন এবং পরে আপনার অথেনটিকেটর অ্যাপ আবার ইনস্টল করতে এটি ব্যবহার করতে পারেন।"
+
+msgid "Authenticator code"
+msgstr "অথেনটিকেটর কোড"
+
+msgid "Code"
+msgstr "কোড"
+
+msgid "Be patient, you are sending too many requests."
+msgstr "একটু অপেক্ষা করুন, আপনি খুব বেশি অনুরোধ পাঠাচ্ছেন।"
+
+msgid "Authenticator app activated."
+msgstr "অথেনটিকেটর অ্যাপ সক্রিয় করা হয়েছে।"
+
+msgid "Deactivate Authenticator App"
+msgstr "অথেনটিকেটর অ্যাপ নিষ্ক্রিয় করুন"
+
+msgid "You are about to deactivate authenticator app based authentication. Are you sure?"
+msgstr "আপনি অথেনটিকেটর অ্যাপ দিয়ে প্রমাণীকরণ নিষ্ক্রিয় করতে চলেছেন। আপনি কি নিশ্চিত?"
+
+msgid "Authenticator app deactivated."
+msgstr "অথেনটিকেটর অ্যাপ নিষ্ক্রিয় করা হয়েছে।"
+
+msgid "You are about to generate a new set of recovery codes for your account."
+msgstr "আপনি আপনার অ্যাকাউন্টের জন্য রিকভারি কোডের একটি নতুন সেট তৈরি করতে চলেছেন।"
+
+msgid "This action will invalidate your existing codes."
+msgstr "এতে আপনার বর্তমান কোডগুলি অকার্যকর হয়ে যাবে।"
+
+msgid "Are you sure?"
+msgstr "আপনি কি নিশ্চিত?"
+
+msgid "You cannot generate recovery codes without having two-factor authentication enabled."
+msgstr "টু-ফ্যাক্টর প্রমাণীকরণ চালু না থাকলে আপনি রিকভারি কোড তৈরি করতে পারবেন না।"
+
+msgid "A new set of recovery codes has been generated."
+msgstr "রিকভারি কোডের একটি নতুন সেট তৈরি করা হয়েছে।"
+
+msgid "Unused codes"
+msgstr "অব্যবহৃত কোড"
+
+msgid "Download codes"
+msgstr "কোড ডাউনলোড করুন"
+
+msgid "Generate new codes"
+msgstr "নতুন কোড তৈরি করুন"
+
+msgid "Confirm Access"
+msgstr "অ্যাক্সেস নিশ্চিত করুন"
+
+msgid "Please reauthenticate to safeguard your account."
+msgstr "আপনার অ্যাকাউন্টের সুরক্ষার জন্য অনুগ্রহ করে আবার নিশ্চিত করুন যে এটি আপনিই।"
+
+msgid "Enter your password:"
+msgstr "আপনার পাসওয়ার্ড লিখুন:"
+
+msgid "Enter an authenticator code:"
+msgstr "অথেনটিকেটর কোড লিখুন:"
+
+msgid "Confirm"
+msgstr "নিশ্চিত করুন"
+
+msgid "Alternative options"
+msgstr "অন্যান্য বিকল্প"
+
+msgid "Use your password"
+msgstr "আপনার পাসওয়ার্ড ব্যবহার করুন"
+
+msgid "Use authenticator app or code"
+msgstr "অথেনটিকেটর অ্যাপ বা কোড ব্যবহার করুন"
+
+msgid "Sign Out"
+msgstr "সাইন আউট"
+
+msgid "Are you sure you want to sign out?"
+msgstr "আপনি কি সত্যিই সাইন আউট করতে চান?"
 
 msgid "Nothing was saved: your password's mark changed after this page was opened. Choose a new password again if you are still asked to."
 msgstr "কিছুই সংরক্ষণ করা হয়নি: এই পেজ খোলার পরে আপনার পাসওয়ার্ডের চিহ্ন বদলে গেছে। আপনাকে এখনও বলা হলে আবার নতুন পাসওয়ার্ড বেছে নিন।"
@@ -2629,6 +2861,7 @@ msgstr "মূল বিষয়বস্তুতে যান"
 msgid "Menu"
 msgstr "মেনু"
 
+msgctxt "navigation"
 msgid "Primary"
 msgstr "মুখ্য"
 

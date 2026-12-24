@@ -4,12 +4,248 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:18-0500\n"
+"POT-Creation-Date: 2026-12-23 20:20-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+msgid "Change Password"
+msgstr "تغيير كلمة المرور"
+
+msgid "Set Password"
+msgstr "تعيين كلمة مرور"
+
+msgid "Current Password"
+msgstr "كلمة المرور الحالية"
+
+msgid "New Password"
+msgstr "كلمة المرور الجديدة"
+
+msgid "New Password (again)"
+msgstr "كلمة المرور الجديدة (مجددا)"
+
+msgid "Please type your current password."
+msgstr "الرجاء كتابة كلمة المرور الحالية."
+
+msgid "You must type the same password each time."
+msgstr "يجب عليك كتابة كلمة المرور نفسها في كل مرة."
+
+msgid "Password successfully changed."
+msgstr "تم تغيير كلمة المرور بنجاح."
+
+msgid "Password successfully set."
+msgstr "تم إعداد كلمة المرور بنجاح."
+
+msgid "Email Addresses"
+msgstr "عناوين البريد الإلكتروني"
+
+msgid "The following email addresses are associated with your account:"
+msgstr "عناوين البريد الإلكتروني التالية مربوطة مع حسابك:"
+
+msgid "Verified"
+msgstr "موثق"
+
+msgid "Unverified"
+msgstr "غير موثق"
+
+msgid "Primary"
+msgstr "أساسي"
+
+msgid "Make Primary"
+msgstr "اجعله أساسيا"
+
+msgid "Re-send Verification"
+msgstr "إعادة ارسال رسالة التأكيد"
+
+msgid "Remove"
+msgstr "أزِل"
+
+msgid "Add Email Address"
+msgstr "أضف عنوان بريد إلكتروني"
+
+msgid "Email address"
+msgstr "عنوان البريد الالكتروني"
+
+msgid "Add Email"
+msgstr "أضف بريدا إلكترونيا"
+
+msgid "Do you really want to remove the selected email address?"
+msgstr "هل تريد حقا حذف عنوان البريد الإلكتروني المحدد؟"
+
+msgid "Warning:"
+msgstr "تحذير:"
+
+msgid "You currently do not have any email address set up. You should really add an email address so you can receive notifications, reset your password, etc."
+msgstr "ليس لديك أي بريد إلكتروني مضبوط. عليك حقا إضافة عنوان لكي تتلقى الإشعارات، وتعيد تعيين كلمة المرور، إلخ."
+
+msgid "This email address is already associated with this account."
+msgstr "عنوان البريد الإلكتروني هذا مربوط بالفعل مع هذا الحساب."
+
+msgid "A user is already registered with this email address."
+msgstr "هنالك مستخدم مسجل سابقا يستخدم عنوان البريد الإلكتروني نفسه."
+
+msgid "Your primary email address must be verified."
+msgstr "يجب توثيق عنوان بريدك الإلكتروني الرئيسي."
+
+#, python-format
+msgid "You cannot remove your primary email address (%(email)s)."
+msgstr "لا يمكنك إزالة عنوان البريد الإلكتروني الرئيسي (%(email)s)."
+
+#, python-format
+msgid "Confirmation email sent to %(email)s."
+msgstr "تم إرسال رسالة تأكيد إلى العنوان %(email)s."
+
+#, python-format
+msgid "Removed email address %(email)s."
+msgstr "تمت إزالة عنوان البريد الإلكتروني %(email)s."
+
+msgid "Primary email address set."
+msgstr "تم تعيين عنوان البريد الإلكتروني الرئيسي."
+
+msgid "Confirm Email Address"
+msgstr "تأكيد البريد الإلكتروني"
+
+#, python-format
+msgid "Please confirm that <a href=\"mailto:%(email)s\">%(email)s</a> is an email address for user %(user_display)s."
+msgstr "يرجى تأكيد أن <a href=\"mailto:%(email)s\">%(email)s</a> هو عنوان بريد إلكتروني للمستخدم %(user_display)s."
+
+#, python-format
+msgid "Unable to confirm %(email)s because it is already confirmed by a different account."
+msgstr "فشل تأكيد %(email)s لأنه مؤكد بالفعل في حساب مختلف."
+
+#, python-format
+msgid "This email confirmation link expired or is invalid. Please <a href=\"%(email_url)s\">issue a new email confirmation request</a>."
+msgstr "هذا الرابط لتأكيد البريد الإلكتروني انتهت فترة صلاحيته أو إنه غير صالح. يرجى <a href=\"%(email_url)s\">طلب رابط جديد لتأكيد البريد الإلكتروني</a>."
+
+#, python-format
+msgid "You have confirmed %(email)s."
+msgstr "لقد أكدت عنوان البريد الإلكتروني %(email)s."
+
+msgid "Authenticator App"
+msgstr "تطبيق المصادقة"
+
+msgid "Authentication using an authenticator app is active."
+msgstr "المصادقة باستخدام تطبيق المصادقة نشطة."
+
+msgid "An authenticator app is not active."
+msgstr "تطبيق المصادقة غير نشط."
+
+msgid "Activate"
+msgstr "تفعيل"
+
+msgid "Deactivate"
+msgstr "إلغاء التنشيط"
+
+msgid "Recovery Codes"
+msgstr "رموز الاسترداد"
+
+#, python-format
+msgid "There is %(unused_count)s out of %(total_count)s recovery codes available."
+msgid_plural "There are %(unused_count)s out of %(total_count)s recovery codes available."
+msgstr[0] "هناك %(unused_count)s من %(total_count)s رموز الاسترداد المتاحة."
+msgstr[1] "هناك %(unused_count)s من %(total_count)s رموز الاسترداد المتاحة."
+msgstr[2] "هناك %(unused_count)s من %(total_count)s رموز الاسترداد المتاحة."
+msgstr[3] "هناك %(unused_count)s من %(total_count)s رموز الاسترداد المتاحة."
+msgstr[4] "هناك %(unused_count)s من %(total_count)s رموز الاسترداد المتاحة."
+msgstr[5] "هناك %(unused_count)s من %(total_count)s رموز الاسترداد المتاحة."
+
+msgid "No recovery codes set up."
+msgstr "لم يتم إعداد رموز الاسترداد."
+
+msgid "View"
+msgstr "استعراض"
+
+msgid "Download"
+msgstr "تحميل"
+
+msgid "Activate Authenticator App"
+msgstr "تفعيل تطبيق المصادقة"
+
+msgid "To protect your account with two-factor authentication, scan the QR code below with your authenticator app. Then, input the verification code generated by the app below."
+msgstr "لحماية حسابك من خلال المصادقة الثنائية، قم بمسح رمز الاستجابة السريعة أدناه باستخدام تطبيق المصادقة الخاص بك. ثم أدخل رمز التحقق الذي أنشأه التطبيق أدناه."
+
+msgid "Authenticator secret"
+msgstr "سر تطبيق المصادقة"
+
+msgid "You can store this secret and use it to reinstall your authenticator app at a later time."
+msgstr "يمكنك تخزين هذا السر واستخدامه لإعادة تثبيت تطبيق المصادقة الخاص بك في وقت لاحق."
+
+msgid "Authenticator code"
+msgstr "كود المصدق"
+
+msgid "Code"
+msgstr "شفرة"
+
+msgid "Be patient, you are sending too many requests."
+msgstr "كن صبوراً، فأنت ترسل عدداً كبيراً جداً من الطلبات."
+
+msgid "Authenticator app activated."
+msgstr "تم تفعيل تطبيق المصادقة."
+
+msgid "Deactivate Authenticator App"
+msgstr "قم بإلغاء تنشيط تطبيق المصادقة"
+
+msgid "You are about to deactivate authenticator app based authentication. Are you sure?"
+msgstr "أنت على وشك إلغاء تنشيط المصادقة المستندة إلى تطبيق المصادقة. هل أنت متأكد؟"
+
+msgid "Authenticator app deactivated."
+msgstr "تم تعطيل تطبيق المصادقة."
+
+msgid "You are about to generate a new set of recovery codes for your account."
+msgstr "أنت على وشك إنشاء مجموعة جديدة من رموز الاسترداد لحسابك."
+
+msgid "This action will invalidate your existing codes."
+msgstr "سيؤدي هذا الإجراء إلى إبطال رموزك الحالية."
+
+msgid "Are you sure?"
+msgstr "هل أنت متأكد؟"
+
+msgid "You cannot generate recovery codes without having two-factor authentication enabled."
+msgstr "لا يمكنك إنشاء رموز الاسترداد دون تمكين المصادقة الثنائية."
+
+msgid "A new set of recovery codes has been generated."
+msgstr "تم إنشاء مجموعة جديدة من رموز الاسترداد."
+
+msgid "Unused codes"
+msgstr "رموز غير مستخدمة"
+
+msgid "Download codes"
+msgstr "تنزيل الرموز"
+
+msgid "Generate new codes"
+msgstr "توليد رموز جديدة"
+
+msgid "Confirm Access"
+msgstr "تأكيد الوصول"
+
+msgid "Please reauthenticate to safeguard your account."
+msgstr "يرجى إعادة المصادقة لحماية حسابك."
+
+msgid "Enter your password:"
+msgstr "أدخل كلمة المرور الخاص بك:"
+
+msgid "Enter an authenticator code:"
+msgstr "أدخل كود تطبيق المصادقة:"
+
+msgid "Confirm"
+msgstr "تأكيد"
+
+msgid "Alternative options"
+msgstr "خيارات بديلة"
+
+msgid "Use your password"
+msgstr "استخدم كلمة مرورك"
+
+msgid "Use authenticator app or code"
+msgstr "استخدم تطبيق المصادقة او الكود"
+
+msgid "Sign Out"
+msgstr "تسجيل الخروج"
+
+msgid "Are you sure you want to sign out?"
+msgstr "هل تريد حقا تسجيل الخروج؟"
 
 msgid "Nothing was saved: your password's mark changed after this page was opened. Choose a new password again if you are still asked to."
 msgstr "لم يُحفظ شيء: تغيّر وسم كلمة مرورك بعد فتح هذه الصفحة. اختر كلمة مرور جديدة مرة أخرى إذا كان ذلك لا يزال مطلوبًا منك."
@@ -2693,6 +2929,7 @@ msgstr "انتقل إلى المحتوى الرئيسي"
 msgid "Menu"
 msgstr "القائمة"
 
+msgctxt "navigation"
 msgid "Primary"
 msgstr "الأساسية"
 
