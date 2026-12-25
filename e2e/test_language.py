@@ -1006,11 +1006,34 @@ def test_identifiers_keep_their_order_in_arabic(page: Page, demo, view):
     page.goto(f"/reports/versions/{version.pk}/")
     assert drawn(page.locator(".vr-record-foot .vr-id"))["text"] == parts
     assert drawn(page.locator(".breadcrumb-item.active"))["text"] == parts
+    # Within English words the number stays where the phrase has it, after them.
+    replaced = page.locator("tbody td div", has_text="Replaced by")
+    after = ReportVersion.objects.filter(accession=version.accession).order_by("pk").last()
+    after = after.code.replace("-", " ")
+    assert drawn(replaced)["text"] == f"Replaced by {after}"
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
 
+def test_a_number_field_keeps_its_side_in_arabic(page: Page, demo):
+    """Right to left, a number field ends at the left, beside its unit, as before its text's own
+    direction was followed in the other fields."""
+    from helpers import make_user
+
+    from catalog.models import Test as CatalogTest
+    from core.models import UserPreference
+
+    person = make_user("e2e_arabic", demo.password, "supervisor")
+    UserPreference.objects.create(user=person, key="language", value="ar")
+    sign_in(page, "e2e_arabic", demo.password)
+    page.goto(f"/tests/{CatalogTest.objects.first().pk}/edit/")
+    number = page.locator("input.vr-number:visible").first
+    style = "(e) => [getComputedStyle(e).unicodeBidi, getComputedStyle(e).textAlign]"
+    assert number.evaluate(style) == ["normal", "end"]
+
+
 def test_a_microchip_after_an_arabic_word_keeps_its_order(page: Page, demo, view):
-    """A portal request in Arabic names the scheme in Arabic and then the microchip as typed."""
+    """A portal request in Arabic names the scheme in Arabic and then the microchip as typed. The
+    reference keeps its order too."""
     from django.utils import translation
     from helpers import field, pick
 
@@ -1020,13 +1043,14 @@ def test_a_microchip_after_an_arabic_word_keeps_its_order(page: Page, demo, view
         with translation.override("ar"):
             return translation.pgettext(context, text) if context else translation.gettext(text)
 
-    chip = "985 112 000 777 001"
+    chip, reference = "985 112 000 777 001", "2026 114 77"
     portal_account_in("ar", "e2e_portal_arabic", demo.password)
     sign_in(page, "e2e_portal_arabic", demo.password)
     page.goto("/portal/requests/")
     page.get_by_role("link", name=ar("New request"), exact=True).first.click()
     form = page.locator("#vr-form-dialog")
     expect(form).to_be_visible()
+    field(form, ar("Reference")).fill(reference)
     field(form, ar("Collection date")).fill(laboratory_today().isoformat())
     field(form, ar("Animal name")).fill("Hazel")
     pick(field(form, ar("Identifier scheme")), label=ar("Microchip", "identifier scheme"))
@@ -1042,3 +1066,4 @@ def test_a_microchip_after_an_arabic_word_keeps_its_order(page: Page, demo, view
     shown = page.locator("#main tbody .vr-id", has_text=chip)
     expect(shown).to_be_visible()
     assert shown.evaluate(DRAWN)["text"] == chip
+    assert page.locator("#main dd", has_text=reference).evaluate(DRAWN)["text"] == reference

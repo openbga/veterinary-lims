@@ -30,7 +30,7 @@ the requisition stay as entered.
     {% panel title=details_title heading_id="request-details-heading" %}
       <dl class="vr-facts">
         {% translate "Submitted by" as label %}{% fact label=label value=submission.sender %}
-        {% translate "Reference" as label %}{% fact label=label value=submission.reference %}
+        {% translate "Reference" as label %}{% fact label=label value=submission.reference class="vr-id-text" %}
         {% translate "Collection date" as label %}{% fact label=label value=submission.declaration.collected_on %}
         {% if accession %}{% translate "Accession" as label %}{% fact label=label %}<a class="vr-id" href="{% url 'portal_reports:accession' accession.pk %}">{{ accession.number }}</a>{% endfact %}{% endif %}
       </dl>

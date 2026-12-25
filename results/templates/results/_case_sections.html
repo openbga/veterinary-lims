@@ -7,7 +7,7 @@
       <tbody>
         {% for row in page.display_sections %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{% url 'results:order' row.order %}"><bdi>{{ row.specimen }}</bdi> · {{ row.code }}</a><div class="vr-muted">{{ row.test }}</div></th>
+          <th scope="row"><a class="vr-row-link" href="{% url 'results:order' row.order %}"><span class="vr-id-text">{{ row.specimen }}</span> · {{ row.code }}</a><div class="vr-muted">{{ row.test }}</div></th>
           <td>{{ row.section }}</td>
           <td class="vr-wrap"><div>
             {% if row.review %}

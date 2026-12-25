@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import translation
 
 from accessions.models import Status
+from core.templatetags.interface_language import in_order
 from reports.portal import STATUS_NAMES
 from reports.tests.conftest import release
 from reports.tests.test_portal import portal_account
@@ -113,6 +114,7 @@ def test_the_reports_filters_and_their_chips_are_translated(
 def test_one_accession_is_in_the_persons_language(
     client, make_user, clinic, accession, reviewed_order, releaser
 ):
+    type(accession).objects.filter(pk=accession.pk).update(client_reference="2026 114 77")
     version = release(releaser, accession).version
     account = portal_account(make_user, "p-one", clinic, whole=True)
     client.force_login(account)
@@ -136,6 +138,10 @@ def test_one_accession_is_in_the_persons_language(
     assert crumbs.group(1) == translated("ar", "Breadcrumb")
     assert f">{translated('ar', 'Reports')}</a>" in crumbs.group(2)
     assert accession.number in body
+    # The client's reference follows an Arabic label: set apart, its groups keep their order.
+    reference = in_order("2026 114 77")
+    labelled = translated("ar", "Client reference %(reference)s") % {"reference": reference}
+    assert f"<li>{labelled}</li>" in body
 
 
 def test_every_accession_status_has_a_portal_name():

@@ -50,7 +50,7 @@ demonstration seed are marked.
   <h2 class="h6" id="{{ id_prefix }}-accession-heading">Accession</h2>
   <dl class="vr-facts mb-0">
     {% fact label="Accession number" %}<span class="vr-id">{{ report.accession.number }}</span>{% endfact %}
-    {% fact label="Client's reference" value=report.accession.client_reference %}
+    {% fact label="Client's reference" value=report.accession.client_reference class="vr-id-text" %}
     {% fact label="Submitter" value=report.submitter.organization %}
     {% fact label="Submitting site" value=report.submitter.site %}
     {% fact label="Submitting veterinarian" %}{% if report.submitter.veterinarian %}{{ report.submitter.veterinarian }}{% if report.submitter.licence %} <span class="vr-muted">(licence or accreditation {{ report.submitter.licence }})</span>{% endif %}{% endif %}{% endfact %}

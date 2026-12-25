@@ -1,4 +1,4 @@
 {% load ui %}
 {% if dispatch.replaced_by_id %}
-{% notice tone="warning" label="Replaced" %}This dispatch keeps <bdi>{{ dispatch.export.version.code }}</bdi>. The current report is <a href="{% url 'reports:version' dispatch.replaced_by_id %}"><bdi>{{ dispatch.replaced_by_code }}</bdi></a>. A resend uses the earlier version.{% endnotice %}
+{% notice tone="warning" label="Replaced" %}This dispatch keeps <span class="vr-id-text">{{ dispatch.export.version.code }}</span>. The current report is <a href="{% url 'reports:version' dispatch.replaced_by_id %}"><span class="vr-id-text">{{ dispatch.replaced_by_code }}</span></a>. A resend uses the earlier version.{% endnotice %}
 {% endif %}

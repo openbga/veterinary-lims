@@ -34,11 +34,11 @@
     {% fill actions %}{% if supervisor and reading.location and not reading.blocked %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'retention:correct-location' specimen.pk %}">Correct location</a>{% endif %}{% endfill %}
     <dl class="vr-facts">
       {% fact label="Accession" %}<a href="{% url 'accessions:detail' specimen.accession_id %}">{{ specimen.accession.number }}</a>{% endfact %}
-      {% fact label="Specimen" %}<a href="{% url 'accessions:specimen-detail' specimen.pk %}"><bdi>{{ specimen.display_code }}</bdi></a>{% endfact %}
-      {% if specimen.parent_id %}{% fact label="Derived from" %}<a href="{% url 'retention:detail' specimen.parent_id %}"><bdi>{{ specimen.parent.display_code }}</bdi></a>{% endfact %}{% endif %}
+      {% fact label="Specimen" %}<a href="{% url 'accessions:specimen-detail' specimen.pk %}"><span class="vr-id-text">{{ specimen.display_code }}</span></a>{% endfact %}
+      {% if specimen.parent_id %}{% fact label="Derived from" %}<a href="{% url 'retention:detail' specimen.parent_id %}"><span class="vr-id-text">{{ specimen.parent.display_code }}</span></a>{% endfact %}{% endif %}
       {% fact label="Last location reference" value=specimen.location_ref empty="Not recorded" %}
       {% if reading.location %}{% fact label="Location date and time" %}{% retention_time reading.location.occurred_at %}{% endfact %}{% endif %}
-      {% fact label="Latest report" %}{% if reading.report %}<a href="{% url 'reports:version' reading.report.pk %}"><bdi>{{ reading.report.code }}</bdi></a> · {{ reading.report.get_kind_display }}{% endif %}{% endfact %}
+      {% fact label="Latest report" %}{% if reading.report %}<a href="{% url 'reports:version' reading.report.pk %}"><span class="vr-id-text">{{ reading.report.code }}</span></a> · {{ reading.report.get_kind_display }}{% endif %}{% endfact %}
       {% if reading.released_on %}{% fact label="Final release (day zero)" %}<time datetime="{{ reading.released_on|date:'Y-m-d' }}">{{ reading.released_on|date:"Y-m-d" }}</time>{% endfact %}{% endif %}
       {% if specimen.recorded %}
         {% fact label="Disposal date and time" %}{% retention_time reading.event.occurred_at %}{% endfact %}

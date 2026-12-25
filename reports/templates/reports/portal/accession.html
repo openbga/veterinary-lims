@@ -11,7 +11,7 @@ as the laboratory entered them.
 {% endcomment %}
 {% block main_lang %}{% frame_lang %}{% endblock %}
 {% block breadcrumbs %}{% url 'portal_reports:animals' as list_url %}{% translate "Reports" as section %}{% breadcrumbs section=section section_url=list_url current=accession.number %}{% endblock %}
-{% block page_meta %}{% page_meta %}<li>{% include "reports/portal/_status.html" with accession=accession only %}</li>{% if not accession.own_submission %}<li>{% translate "Shared with you" %}</li>{% endif %}{% if accession.public_reference %}<li>{% blocktranslate trimmed with reference=accession.public_reference %}Client reference {{ reference }}{% endblocktranslate %}</li>{% endif %}{% endpage_meta %}{% endblock %}
+{% block page_meta %}{% page_meta %}<li>{% include "reports/portal/_status.html" with accession=accession only %}</li>{% if not accession.own_submission %}<li>{% translate "Shared with you" %}</li>{% endif %}{% if accession.public_reference %}<li>{% blocktranslate trimmed with reference=accession.public_reference|in_order %}Client reference {{ reference }}{% endblocktranslate %}</li>{% endif %}{% endpage_meta %}{% endblock %}
 {% block page_actions %}{% if current %}<a class="btn btn-primary" href="{% url 'portal_reports:pdf' current.pk %}">{% icon name="download" %}{% blocktranslate trimmed with code=current.code %}Open report <span class="vr-id">{{ code }}</span>{% endblocktranslate %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% translate "Reports" as versions_title %}
@@ -47,7 +47,7 @@ as the laboratory entered them.
 {% panel title=submission_title heading_id="portal-submission-heading" class="mb-3" %}
   <dl class="vr-facts mb-0">
     {% translate "Accession number" as label %}{% fact label=label %}<span class="vr-id">{{ accession.number }}</span>{% endfact %}
-    {% translate "Client reference" as label %}{% fact label=label value=accession.public_reference %}
+    {% translate "Client reference" as label %}{% fact label=label value=accession.public_reference class="vr-id-text" %}
     {% translate "Submitting site" as label %}{% fact label=label value=accession.public_site %}
     {% translate "Collected" as label %}{% fact label=label %}<time datetime="{{ accession.public_collected|date:'Y-m-d' }}">{{ accession.public_collected|date:"Y-m-d" }}</time>{% endfact %}
     {% translate "Received" context "column" as label %}{% fact label=label %}<time datetime="{{ accession.public_received|date:'c' }}">{{ accession.public_received|date:"Y-m-d H:i" }}</time>{% endfact %}

@@ -4,6 +4,6 @@
 {% block content %}
 {% include "exports/_replaced.html" with dispatch=object only %}
 {% if refusal %}{% notice tone="warning" label="Resend unavailable" blocking=True %}{{ refusal }}{% endnotice %}{% endif %}
-<p>Queue another local handoff of <strong><bdi>{{ object.export.version.code }}</bdi></strong> for <strong>{{ object.export.target }}</strong>. The report and code maps stay exactly as they were in {{ object }}.</p>
+<p>Queue another local handoff of <strong><span class="vr-id-text">{{ object.export.version.code }}</span></strong> for <strong>{{ object.export.target }}</strong>. The report and code maps stay exactly as they were in {{ object }}.</p>
 {% form_page form=form cancel_url=cancel_url submit_label=page_title no_submit=refusal %}{% endform_page %}
 {% endblock %}

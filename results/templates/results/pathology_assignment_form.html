@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load ui %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
-{% block page_intro %}<p class="vr-page-intro">{{ order.accession.number }} · {{ order.test_name }} · <bdi>{{ order.specimen.display_code }}</bdi></p>{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{{ order.accession.number }} · {{ order.test_name }} · <span class="vr-id-text">{{ order.specimen.display_code }}</span></p>{% endblock %}
 {% block content %}
   {% if blocked %}
     {% notice tone="warning" label="Assignment unavailable" blocking=True %}{{ blocked }}{% endnotice %}

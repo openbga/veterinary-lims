@@ -360,8 +360,7 @@ def test_the_stylesheet_mirrors_right_to_left():
     # A date inside a translated sentence keeps its order after an Arabic word.
     assert re.search(r"(?:^|\n)time\s*\{\s*unicode-bidi: isolate;", css)
     # Identifiers and typed values keep their order; e2e/test_language.py checks what is drawn.
-    ordered = r"\.vr-id, \.vr-id > \*, \.form-control,[^{]*\{\s*unicode-bidi: plaintext;"
-    assert re.search(ordered, rtl)
+    assert re.search(r"\.vr-id, \.vr-id-text,[^{]*\{\s*unicode-bidi: plaintext;", rtl)
     # DataTables aligns by left and right: its headers, numbers and dates are restated.
     assert re.search(r"table\.dataTable :is\(thead, tfoot\)[^{]*\{\s*text-align: start", rtl)
     assert re.search(r"\.dt-type-numeric, \.dt-type-date\)\s*\{\s*text-align: end", rtl)

@@ -438,7 +438,8 @@ right-to-left block at the end of `app.css`. Put a date or time in a translated 
 `<time>` element: it is isolated, so its digits keep their order after an Arabic word. Give a
 numeric date with its time (`2026-12-21 05:33`) `dir="ltr"` as well, or right to left shows the
 time first; a date after a word in the same `<time>` goes in a `<bdi>`. Put an identifier (a microchip,
-an accession, specimen or report number) in an element with `vr-id`, or in a `<bdi>` where it keeps the text's font:
+an accession, specimen or report number) in an element with `vr-id`, or with `vr-id-text` where it keeps the
+text's font (`{{ value|in_order }}` when a translated sentence takes it):
 right to left otherwise draws its groups in reverse, `985 112 000` as `000 112 985`. Fields, History's values and
 an English page title, breadcrumb or panel title have this already. While a language other than English is active,
 `<main>` and the Help panel's article say their content is English (`{% content_lang %}`) and
