@@ -786,7 +786,8 @@ def test_a_lists_shared_parts_are_translated_inside_an_english_page(client, staf
     ) % {"start": 1, "end": 1, "total": 1, "noun": '<span lang="en">organizations</span>'}
     assert f'<p class="vr-count" lang="ar">\n    {showing}' in body
     assert f'aria-label="{translated("ar", "Active filters")}"' in body
-    assert f'<span class="vr-muted">{translated("ar", "Search")}:</span> Example' in body
+    search = f'<span class="vr-muted">{translated("ar", "Search")}:</span>'
+    assert f'{search} <span class="vr-id-text">Example</span>' in body
     # The page's own empty-state title stays English.
     nothing = main_part(client.get(url, {"q": "no-such-organization"}).content.decode())
     assert "No organizations match these filters" in nothing

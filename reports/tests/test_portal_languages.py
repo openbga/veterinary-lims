@@ -95,8 +95,9 @@ def test_the_reports_filters_and_their_chips_are_translated(
     _, main = main_part(body)
     status, show = translated("es", "Status"), translated("es", "Show")
     preliminary = translated("es", "Preliminary", "accession status")
-    assert f"{status}:</span> {preliminary}" in main
-    assert f"{show}:</span> {translated('es', 'New reports')}" in main
+    assert f'{status}:</span> <span class="vr-id-text">{preliminary}</span>' in main
+    new = translated("es", "New reports")
+    assert f'{show}:</span> <span class="vr-id-text">{new}</span>' in main
     assert (
         translated("es", "Remove filter %(label)s: %(value)s")
         % {
