@@ -30,7 +30,6 @@ from django.db.models import (
 from django.db.models.fields.json import KT
 from django.db.models.functions import Cast, Coalesce, Concat, JSONObject, NullIf
 from django.db.models.lookups import Exact
-from django.utils.translation import pgettext_lazy
 
 from accessions.days import laboratory_today, laboratory_zone
 from accessions.models import Accession, Status, Subject, SubjectKind
@@ -43,17 +42,6 @@ from core.models import AccessKind, AccessRecord
 
 from .models import DeliveryMethod, Kind, ReportDelivery, ReportVersion
 from .recipients import eligible_recipients
-
-# An accession's status as the portal names it in the person's language (core.language), in its
-# filter and in reports/portal/_status.html. Staff pages keep the model's English labels.
-STATUS_NAMES = {
-    Status.RECEIVED: pgettext_lazy("accession status", "Received"),
-    Status.IN_PROGRESS: pgettext_lazy("accession status", "In progress"),
-    Status.PRELIMINARY: pgettext_lazy("accession status", "Preliminary"),
-    Status.FINAL: pgettext_lazy("accession status", "Final"),
-    Status.AMENDED: pgettext_lazy("accession status", "Amended"),
-    Status.CANCELLED: pgettext_lazy("accession status", "Cancelled"),
-}
 
 NO_ACCESS = object()  # portal_accessions: read the account's access now
 

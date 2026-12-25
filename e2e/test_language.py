@@ -4,7 +4,7 @@ language, mirrored right to left for Arabic, and back to English. Desktop and ph
 import re
 
 import pytest
-from helpers import sign_in
+from helpers import pick, sign_in
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -271,6 +271,73 @@ def test_the_dashboard_in_arabic(page: Page, demo, view):
 
     waiting.locator('[data-figure="accessions.undecided"] a.vr-queue-link').click()
     expect(page).to_have_url(re.compile(r"/specimens/\?.*decision=pending"))
+
+
+# Whether an element's first character is drawn to the left of its last one.
+LEFT_TO_RIGHT = """
+(element) => {
+  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
+  const at = (index) => {
+    const range = document.createRange();
+    range.setStart(text, index);
+    range.setEnd(text, index + 1);
+    return range.getBoundingClientRect().left;
+  };
+  return at(0) < at(text.length - 1);
+}
+"""
+
+
+def test_the_accessions_list_in_arabic(page: Page, demo, view):
+    """A dashboard count opens the Accessions list in Arabic: its filters work in the phone's sheet
+    and beside the search on a desktop, the chip names what was chosen, the records keep their
+    order, and an accession opened from it says that its page is in English."""
+    from accessions.models import Accession
+
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="accessions.no_specimen"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/accessions/\?.*specimens=none"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="سجلات الاستقبال")).to_be_visible()
+
+    page.goto("/accessions/")
+    expect(main.get_by_role("link", name="استلام إرسالية")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="المؤسسة المرسِلة")).to_be_visible()
+        expect(main.get_by_role("columnheader", name="موضوعات الفحص")).to_be_visible()
+    pick(scope.get_by_label("الأولوية", exact=True).first, label="STAT")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"priority=stat"))
+    expect(main.get_by_text(re.compile("الأولوية")).locator("visible=true").first).to_be_visible()
+    rows = main.locator("tbody tr")
+    urgent = Accession.objects.filter(priority="stat").count()
+    assert urgent
+    expect(rows).to_have_count(urgent)
+    expect(rows.filter(has_text="STAT")).to_have_count(urgent)
+    # A date with its time, and the client's reference, read as on an English page.
+    received = rows.first.locator("time")
+    assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d", received.inner_text())
+    assert received.evaluate(LEFT_TO_RIGHT)
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    page.goto("/accessions/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد سجلات استقبال تطابق عوامل التصفية هذه")).to_be_visible()
+    page.goto("/accessions/")
+    rows.first.locator("a.vr-row-link").click()
+    expect(page).to_have_url(re.compile(r"/accessions/\d+/"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
 
 
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):

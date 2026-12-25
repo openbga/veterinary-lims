@@ -21,6 +21,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from accessions.models import Status
+from accessions.wording import STATUS_NAMES
 from attachments.downloads import file_response
 from clients.portal import client_required
 from core import access
@@ -33,7 +34,6 @@ from core.models import AccessKind
 from .downloads import export_response, frozen_copy
 from .models import ReportVersion
 from .portal import (
-    STATUS_NAMES,
     animal_keys,
     animal_rows,
     has_access,

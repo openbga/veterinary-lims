@@ -2,6 +2,7 @@
 
 from django import forms
 from django.db.models import Exists, OuterRef, Subquery
+from django.utils.translation import gettext_lazy as _
 
 from accessions.days import day_start
 from accessions.forms import SCOPED_LIST_FILTERS as ACCESSION_FILTERS
@@ -44,8 +45,8 @@ def register(app):
         "billing_charges",
         forms.ChoiceField(
             required=False,
-            choices=[("", "Any charge record"), ("none", "Final with no charges")],
-            label="Billing charges",
+            choices=[("", _("Any charge record")), ("none", _("Final with no charges"))],
+            label=_("Billing charges"),
         ),
         _without_charges,
         app=app,

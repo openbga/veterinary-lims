@@ -9,8 +9,8 @@ from django.urls import reverse
 from django.utils import translation
 
 from accessions.models import Status
+from accessions.wording import STATUS_NAMES
 from core.templatetags.interface_language import in_order
-from reports.portal import STATUS_NAMES
 from reports.tests.conftest import release
 from reports.tests.test_portal import portal_account
 

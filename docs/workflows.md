@@ -96,7 +96,7 @@ not saved or a request fails, the error pages, Change
 password with the rule a new password must meet, the password reset pages for someone signed in, Email addresses, Two-factor authentication with its
 pages, Confirm access, Sign out, Where you are signed in, Sign-in history,
 Single sign-on, the two pages a sign-in can be held at (Choose a new password and Set up a second sign-in factor),
-the pages where an assistant is connected, listed and ended, and the staff Dashboard of every role with its Queue definitions are translated, and so are the client portal's home page, Requests with each
+the pages where an assistant is connected, listed and ended, the staff Dashboard of every role with its Queue definitions, and the Accessions list with its filters are translated, and so are the client portal's home page, Requests with each
 request's page and New request, Reports with each submission's page, Invoices and Preferences.
 Email notices that a report is ready or amended, and about changes to how the account signs in,
 arrive in that language too, and so do a sign-in code, a password reset link and the confirmation

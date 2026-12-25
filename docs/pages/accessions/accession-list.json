@@ -165,6 +165,10 @@
         {
           "label": "Pagination and rows per page",
           "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        },
+        {
+          "label": "Language",
+          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, statuses, purposes and messages. Names, species, numbers and references stay as entered, STAT is the same in every language, and an accession's own page and the forms opened here are still in English."
         }
       ]
     },
@@ -183,6 +187,7 @@
     "accessions/selectors.py",
     "accessions/specimen_selectors.py",
     "accessions/models.py",
+    "accessions/wording.py",
     "accessions/permissions.py",
     "accessions/templates/accessions/accession_list.html",
     "accessions/templates/accessions/_status.html",

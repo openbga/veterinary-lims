@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 08:44-0500\n"
+"POT-Creation-Date: 2026-12-25 11:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -118,6 +118,52 @@ msgstr[5] "%(count)s قسم بلا أوامر مفتوحة"
 msgid "You lead no section, so every section is shown."
 msgstr "أنت لا تقود أي قسم، لذلك تُعرض كل الأقسام."
 
+msgid "Any status"
+msgstr "أي حالة"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Routine or STAT"
+msgstr "أي أولوية"
+
+msgid "Priority"
+msgstr "الأولوية"
+
+msgid "Any organization"
+msgstr "أي مؤسسة"
+
+msgid "Client organization"
+msgstr "المؤسسة العميلة"
+
+msgid "The submitter or the owner organization."
+msgstr "المؤسسة المرسِلة أو المؤسسة المالكة."
+
+msgid "Open or cancelled"
+msgstr "مفتوحة أو ملغاة"
+
+msgid "Not cancelled"
+msgstr "غير ملغاة"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "ملغى"
+
+msgid "With or without specimens"
+msgstr "بعينات أو بدونها"
+
+msgid "No specimen recorded"
+msgstr "لا عينة مسجَّلة"
+
+msgid "Specimens"
+msgstr "العينات"
+
+msgid "Received from"
+msgstr "تاريخ الاستلام من"
+
+msgid "Received to"
+msgstr "تاريخ الاستلام إلى"
+
 msgid "Laboratory indicators"
 msgstr "مؤشرات المختبر"
 
@@ -136,6 +182,107 @@ msgstr "لا نسبة"
 msgctxt "receipt decision"
 msgid "Accepted with a deviation"
 msgstr "مقبولة مع انحراف"
+
+msgid "Accession numbers"
+msgstr "أرقام سجلات الاستقبال"
+
+msgid "Receive accession"
+msgstr "استلام إرسالية"
+
+msgid "Accessions"
+msgstr "سجلات الاستقبال"
+
+msgid "Filter accessions"
+msgstr "تصفية سجلات الاستقبال"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا يُخفي عامل تصفية غير صالح أي سجل استقبال."
+
+msgid "No accessions match these filters"
+msgstr "لا توجد سجلات استقبال تطابق عوامل التصفية هذه"
+
+msgid "No accessions yet"
+msgstr "لا سجلات استقبال بعد"
+
+msgid "Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals."
+msgstr "استلم الإرسالية عند وصولها: تحصل على رقمها فورًا، مع المُرسِل والمالك والحيوانات."
+
+msgid "Number"
+msgstr "الرقم"
+
+msgctxt "column"
+msgid "Received"
+msgstr "تاريخ الاستلام"
+
+msgid "Submitting organization"
+msgstr "المؤسسة المرسِلة"
+
+msgid "Subjects"
+msgstr "موضوعات الفحص"
+
+msgid "Client's reference"
+msgstr "مرجع العميل"
+
+msgid "Purpose"
+msgstr "الغرض"
+
+#, python-format
+msgid "Pool %(number)s"
+msgstr "عينة مجمَّعة %(number)s"
+
+msgid "Number, client's reference, animal, group or pool"
+msgstr "الرقم أو مرجع العميل أو الحيوان أو المجموعة أو العينة المجمَّعة"
+
+msgid "Accession numbering saved. New numbers use it."
+msgstr "حُفظ ترقيم سجلات الاستقبال. ستستخدمه الأرقام الجديدة."
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "مستلَم"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "قيد التنفيذ"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "أولي"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "نهائي"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "معدَّل"
+
+msgctxt "purpose of testing"
+msgid "Diagnostic"
+msgstr "تشخيصي"
+
+msgctxt "purpose of testing"
+msgid "Regulatory"
+msgstr "تنظيمي"
+
+msgctxt "purpose of testing"
+msgid "Surveillance"
+msgstr "ترصُّد"
+
+msgctxt "purpose of testing"
+msgid "Research"
+msgstr "بحثي"
+
+msgctxt "purpose of testing"
+msgid "Export"
+msgstr "تصدير"
+
+msgctxt "purpose of testing"
+msgid "Other"
+msgstr "أخرى"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "روتيني"
 
 msgid "Change Password"
 msgstr "تغيير كلمة المرور"
@@ -1253,6 +1400,12 @@ msgstr "الفواتير والإشعارات الدائنة الصادرة"
 msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
 msgstr "الأعداد والمبالغ بإشارتها حسب نوع المستند وتاريخ الإصدار المحلي، لهذا الشهر حتى اليوم وللشهر التقويمي السابق كاملًا."
 
+msgid "Any charge record"
+msgstr "أي حالة للرسوم"
+
+msgid "Billing charges"
+msgstr "رسوم الفوترة"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "فاتورة"
@@ -1353,9 +1506,6 @@ msgstr "لا فواتير بعد"
 
 msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
 msgstr "سيعرض المختبر الفواتير والإشعارات الدائنة هنا عندما يصدرها لمؤسستك."
-
-msgid "Number"
-msgstr "الرقم"
 
 msgid "This account"
 msgstr "هذا الحساب"
@@ -1704,12 +1854,6 @@ msgstr "المجموعات"
 
 msgid "Submission requests"
 msgstr "طلبات تقديم العينات"
-
-msgid "Accessions"
-msgstr "سجلات الاستقبال"
-
-msgid "Specimens"
-msgstr "العينات"
 
 msgid "Worklists"
 msgstr "قوائم العمل"
@@ -2260,30 +2404,6 @@ msgstr "مرجعك: %(reference)s"
 msgid "Sign in to the client portal to read the report."
 msgstr "سجّل الدخول إلى بوابة العملاء لقراءة التقرير."
 
-msgctxt "accession status"
-msgid "Received"
-msgstr "مستلَم"
-
-msgctxt "accession status"
-msgid "In progress"
-msgstr "قيد التنفيذ"
-
-msgctxt "accession status"
-msgid "Preliminary"
-msgstr "أولي"
-
-msgctxt "accession status"
-msgid "Final"
-msgstr "نهائي"
-
-msgctxt "accession status"
-msgid "Amended"
-msgstr "معدَّل"
-
-msgctxt "accession status"
-msgid "Cancelled"
-msgstr "ملغى"
-
 msgid "All submissions"
 msgstr "كل الإرساليات"
 
@@ -2296,12 +2416,6 @@ msgstr "في المختبر"
 msgid "At the laboratory, with a preliminary report"
 msgstr "في المختبر، مع تقرير أولي"
 
-msgid "Any status"
-msgstr "أي حالة"
-
-msgid "Status"
-msgstr "الحالة"
-
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
 msgstr "تقارير جديدة: التقرير الحالي، الصادر خلال آخر 30 يومًا ولم ينزّله هذا الحساب. في المختبر يستبعد الإرساليات الملغاة والمنتهية."
 
@@ -2310,6 +2424,15 @@ msgstr "الرقم أو مرجع العميل أو الحيوان أو المج�
 
 msgid "Animal, owner or client reference"
 msgstr "الحيوان أو المالك أو مرجع العميل"
+
+msgid "Any report"
+msgstr "أي تقرير"
+
+msgid "Report"
+msgstr "التقرير"
+
+msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
+msgstr "رُوجعت ولم تصدر بعد: فحص لم يُدرج آخر قبول له في تقرير بعد."
 
 msgid "Your work at the laboratory"
 msgstr "أعمالك في المختبر"
@@ -2392,9 +2515,6 @@ msgstr "يصدر المختبر التقرير بعد مراجعة الفحوص.
 msgid "Report versions"
 msgstr "إصدارات التقرير"
 
-msgid "Report"
-msgstr "التقرير"
-
 msgid "Released"
 msgstr "صدر في"
 
@@ -2446,10 +2566,6 @@ msgstr "الموقع المرسِل"
 msgid "Collected"
 msgstr "تاريخ الجمع"
 
-msgctxt "column"
-msgid "Received"
-msgstr "تاريخ الاستلام"
-
 msgid "Animals and groups"
 msgstr "الحيوانات والمجموعات"
 
@@ -2467,12 +2583,6 @@ msgstr "اطلب من المختبر منح هذا الحساب حق الوصو�
 
 msgid "Filter reports"
 msgstr "تصفية التقارير"
-
-msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
-msgstr "صحّح عامل التصفية المميَّز أعلاه. لا يُخفي عامل تصفية غير صالح أي سجل استقبال."
-
-msgid "No accessions match these filters"
-msgstr "لا توجد سجلات استقبال تطابق عوامل التصفية هذه"
 
 msgid "No submissions yet"
 msgstr "لا إرساليات بعد"
