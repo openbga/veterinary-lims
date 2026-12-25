@@ -2,6 +2,7 @@
 MAX_REQUEST_BODY_BYTES (12 MiB by default): raise it together with these."""
 
 from django.conf import settings
+from django.utils.translation import gettext
 
 MiB = 1024 * 1024
 # Hard ceiling in the database (check constraint); settings may lower the limit, not exceed it.
@@ -26,3 +27,15 @@ def human_size(size):
     if size < MiB:
         return f"{size / 1024:.0f} KB"
     return f"{size / MiB:.1f} MB"
+
+
+def size_in_words(size):
+    """human_size in the person's language (core.language), for the file picker's own text. Error
+    messages and records keep human_size, in English like the sentence around it."""
+    number, unit = human_size(size).split(" ")
+    words = {
+        "bytes": gettext("%(size)s bytes"),
+        "KB": gettext("%(size)s KB"),
+        "MB": gettext("%(size)s MB"),
+    }
+    return words[unit] % {"size": number}

@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from xml.etree import ElementTree
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_noop
 from PIL import Image, ImageFile, UnidentifiedImageError
 
 from .limits import human_size, max_file_bytes
@@ -71,7 +72,10 @@ ALLOWED_EXTENSIONS = tuple(KINDS)
 # For the file input's accept attribute: extensions plus image/* so phones offer the camera and
 # the photo library. The server decides; this only shapes the picker.
 ACCEPT = ",".join(["image/*", *(f".{ext}" for ext in KINDS)])
-ALLOWED_TEXT = "PDF, PNG, JPEG, GIF, WebP, TIFF, text, CSV, Word (.docx) or Excel (.xlsx)"
+# English in an error message, translated where the picker lists the types (attachments/forms.py).
+ALLOWED_TEXT = gettext_noop(
+    "PDF, PNG, JPEG, GIF, WebP, TIFF, text, CSV, Word (.docx) or Excel (.xlsx)"
+)
 
 
 @dataclass(frozen=True)

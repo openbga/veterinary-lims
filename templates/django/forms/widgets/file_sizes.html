@@ -1,0 +1,7 @@
+{% comment %}
+The size of a chosen file in the person's language, on a file field's box (file.html,
+attachment_files.html): static/js/controls.js fills in the number (sizeText).
+{% endcomment %}{% load i18n %}
+  data-vr-label-bytes="{% blocktranslate with size='{size}' %}{{ size }} bytes{% endblocktranslate %}"
+  data-vr-label-kb="{% blocktranslate with size='{size}' %}{{ size }} KB{% endblocktranslate %}"
+  data-vr-label-mb="{% blocktranslate with size='{size}' %}{{ size }} MB{% endblocktranslate %}"

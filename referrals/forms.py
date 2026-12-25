@@ -4,7 +4,7 @@ from django import forms
 
 from animals.models import CODE_MAX
 from attachments.forms import AttachmentsField, FilesInput
-from attachments.limits import human_size, max_entry_bytes, max_file_bytes
+from attachments.limits import max_entry_bytes, max_file_bytes, size_in_words
 from core.forms import REASON_HELP, ActiveFilter, SearchFilter, StyledForm
 
 from .models import Laboratory
@@ -159,7 +159,7 @@ class ReportInput(FilesInput):
         context = super().get_context(name, value, attrs)
         widget = context["widget"]
         widget["max_files"] = 1
-        widget["max_total"] = human_size(min(max_entry_bytes(), max_file_bytes()))
+        widget["max_total"] = size_in_words(min(max_entry_bytes(), max_file_bytes()))
         widget["attrs"].update(
             {
                 "data-max-files": "1",

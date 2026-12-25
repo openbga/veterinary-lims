@@ -11,7 +11,7 @@
 //   form                        novalidate: errors are server-rendered inline feedback
 //
 // The words these add come from <template id="vr-control-words"> (includes/control_words.html), in
-// the person's language.
+// the person's language; a file field carries its own (widgets/file.html).
 (function () {
   "use strict";
 
@@ -57,11 +57,11 @@
     return template ? template.getAttribute("data-vr-label-" + name) || "" : "";
   }
 
-  // A sentence with its {values} filled in, each set apart so that a date, a time zone or typed
-  // text keeps its order in a right-to-left sentence.
-  function sentence(name, values) {
+  // A text with its {values} filled in, each set apart so that a date, a time zone, a file's name
+  // or typed text keeps its order in a right-to-left sentence.
+  function fill(text, values) {
     var parts = document.createDocumentFragment();
-    words(name).split(/\{(\w+)\}/).forEach(function (part, index) {
+    text.split(/\{(\w+)\}/).forEach(function (part, index) {
       if (index % 2) {
         var value = document.createElement("bdi");
         value.textContent = values[part];
@@ -71,6 +71,11 @@
       }
     });
     return parts;
+  }
+
+  // The page's sentence of this name with its {values} filled in.
+  function sentence(name, values) {
+    return fill(words(name), values);
   }
 
   // The language of the content around an element: English on a page that is not translated yet.
@@ -1125,26 +1130,12 @@
 
   // ---------------------------------------------------------------- files
 
-  function sizeText(bytes) {
-    if (bytes < 1024) {
-      return bytes + " bytes";
-    }
-    return bytes < 1048576 ? Math.round(bytes / 1024) + " KB" : (bytes / 1048576).toFixed(1) + " MB";
-  }
-
-  var FILE_TYPES = { "application/pdf": "PDF", "image/png": "PNG", "image/jpeg": "JPEG", "text/csv": "CSV", "image/*": "images" };
-
-  // "image/png,image/jpeg" -> "PNG or JPEG"; the drop zone's hint and the input's description.
-  function acceptText(accept) {
-    var names = [];
-    accept.split(",").forEach(function (part) {
-      part = part.trim().toLowerCase();
-      var name = FILE_TYPES[part] || (part.charAt(0) === "." ? part.slice(1).toUpperCase() : part);
-      if (name && names.indexOf(name) === -1) {
-        names.push(name);
-      }
-    });
-    return names.length > 1 ? names.slice(0, -1).join(", ") + " or " + names[names.length - 1] : names[0] || "";
+  // A file's size in the words its field's box carries (widgets/file_sizes.html). Also for
+  // attachments.js.
+  function sizeText(box, bytes) {
+    var unit = bytes < 1024 ? "bytes" : bytes < 1048576 ? "kb" : "mb";
+    var size = { bytes: bytes, kb: Math.round(bytes / 1024), mb: (bytes / 1048576).toFixed(1) }[unit];
+    return box.getAttribute("data-vr-label-" + unit).replace("{size}", size);
   }
 
   function initFile(zone) {
@@ -1157,14 +1148,14 @@
     var drop = zone.querySelector(".vr-drop");
     function show() {
       var files = Array.prototype.slice.call(input.files || []);
-      name.textContent = files.length ? files.map(function (file) {
-        return file.name + " (" + sizeText(file.size) + ")";
-      }).join(", ") : name.getAttribute("data-vr-file-empty");
+      name.textContent = files.length ? "" : name.getAttribute("data-vr-file-empty");
+      files.forEach(function (file, index) {
+        name.append(index ? ", " : "", fill("{name} ({size})", { name: file.name, size: sizeText(zone, file.size) }));
+      });
       zone.classList.toggle("vr-file-chosen", files.length > 0);
     }
     var hint = zone.querySelector(".vr-drop-hint");
-    if (hint && input.accept) {
-      hint.textContent = acceptText(input.accept) + " files";
+    if (hint) {
       hint.id = input.id + "_accept";
       input.setAttribute("aria-describedby", [input.getAttribute("aria-describedby"), hint.id].filter(Boolean).join(" "));
     }
@@ -1289,7 +1280,7 @@
     each(scope, "[title]", initTooltip);
   }
 
-  window.vrControls = { init: init };
+  window.vrControls = { init: init, fill: fill, sizeText: sizeText };
 
   ["htmx:load", "htmx:afterSettle"].forEach(function (name) {
     document.addEventListener(name, function (event) {

@@ -439,8 +439,11 @@ with the person's language. What `static/js/controls.js` adds to date fields, pi
 `<template id="vr-control-words">` (`includes/control_words.html`), on every page. In a `<main>` that is still English the
 script marks each part with the person's language, but keeps a phrase that quotes the field's label ("Any status") in
 English, like the label. The calendar takes its month and weekday names from the browser for that language, with
-Gregorian years and the digits a date field reads; weeks start on Sunday in every language. File pickers
-(`file.html`, `attachments.js`), used on staff forms only, are still English. The error pages (`layouts/error.html`) are translated pages; the server error page takes the language active
+Gregorian years and the digits a date field reads; weeks start on Sunday in every language. A file picker
+carries its own words on its box, so only a form with one has them: `widgets/file.html` for `controls.js`, and
+`widgets/attachment_files.html` for `attachments.js`, where the limit of files takes the language's plural. The box
+names the person's language. The page's refusal of a file after it was sent is the form's own message and stays in
+the page's language (`attachments/limits.py`: `human_size` in a message, `size_in_words` in the picker). The error pages (`layouts/error.html`) are translated pages; the server error page takes the language active
 when the view failed, which needs no request or database. A visitor who is not signed in gets them in
 English, and so does anyone when a request is refused before `LanguageMiddleware` runs, or a layer outside it
 fails afterwards (an access record that cannot be written, for example). A form that could not be verified is
