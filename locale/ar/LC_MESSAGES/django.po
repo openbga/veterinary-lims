@@ -218,7 +218,7 @@ msgid "Submitting organization"
 msgstr "المؤسسة المرسِلة"
 
 msgid "Subjects"
-msgstr "موضوعات الفحص"
+msgstr "الحيوانات والمجموعات"
 
 msgid "Client's reference"
 msgstr "مرجع العميل"
@@ -278,7 +278,7 @@ msgstr "تصدير"
 
 msgctxt "purpose of testing"
 msgid "Other"
-msgstr "أخرى"
+msgstr "غرض آخر"
 
 msgctxt "priority"
 msgid "Routine"

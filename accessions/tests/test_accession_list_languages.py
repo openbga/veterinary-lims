@@ -134,6 +134,7 @@ def test_the_list_is_in_the_persons_language_with_records_as_entered(make_user, 
         *(subject.species_name for subject in subjects),
         "STAT",
         "Final",
+        "Pool",
         "OpenBGA Veterinary LIMS",  # the foot of the page: the product and its licence
         "AGPL-3.0-only",
     }
@@ -215,3 +216,21 @@ def test_the_message_after_numbering_is_read_on_the_translated_list(make_user, r
     assert page.redirect_chain == [(URL, 302)]
     said = "Accession numbering saved. New numbers use it."
     assert in_words("fr", said) != said and in_words("fr", said) in shown(main_part(page)[1])
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("code", ["en", "ar", "ur"])
+def test_an_active_filters_value_is_set_apart_and_escaped(make_user, read_in, code):
+    """In the chips and in the phone's summary: after a right-to-left label, 2026-03-04 is
+    otherwise drawn as 04-03-2026. What was typed is shown as typed."""
+    typed = "<b>985 112</b> {0} %(text)s"
+    client = read_in(code, make_user("list-chips", "billing"))
+    _tag, body = main_part(client.get(URL, {"received_from": "2026-03-04", "q": typed}))
+    chips = re.search(r'<ul class="vr-chips".*?</ul>', body, re.S).group(0)
+    summary = re.search(
+        r"<span data-vr-filter-state[^>]*>.*?<span data-vr-sort-state>", body
+    ).group(0)
+    for part in (chips, summary):
+        values = re.findall(r'<span class="vr-id-text">(.*?)</span>', part)
+        assert sorted(map(html.unescape, values)) == sorted(["2026-03-04", typed])
+        assert "<b>" not in part

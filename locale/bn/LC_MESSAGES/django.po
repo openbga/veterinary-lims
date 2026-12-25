@@ -254,7 +254,7 @@ msgstr "রোগনির্ণয়"
 
 msgctxt "purpose of testing"
 msgid "Regulatory"
-msgstr "নিয়ন্ত্রক"
+msgstr "নিয়ন্ত্রণমূলক"
 
 msgctxt "purpose of testing"
 msgid "Surveillance"

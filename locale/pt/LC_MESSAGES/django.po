@@ -246,7 +246,7 @@ msgstr "Final"
 
 msgctxt "accession status"
 msgid "Amended"
-msgstr "Retificado"
+msgstr "Retificada"
 
 msgctxt "purpose of testing"
 msgid "Diagnostic"
@@ -270,7 +270,7 @@ msgstr "Exportação"
 
 msgctxt "purpose of testing"
 msgid "Other"
-msgstr "Outro"
+msgstr "Outra"
 
 msgctxt "priority"
 msgid "Routine"

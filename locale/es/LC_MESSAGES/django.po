@@ -256,7 +256,7 @@ msgstr "Diagnóstico"
 
 msgctxt "purpose of testing"
 msgid "Regulatory"
-msgstr "Reglamentario"
+msgstr "Reglamentaria"
 
 msgctxt "purpose of testing"
 msgid "Surveillance"
@@ -272,7 +272,7 @@ msgstr "Exportación"
 
 msgctxt "purpose of testing"
 msgid "Other"
-msgstr "Otro"
+msgstr "Otra"
 
 msgctxt "priority"
 msgid "Routine"

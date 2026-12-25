@@ -315,21 +315,30 @@ def test_the_accessions_list_in_arabic(page: Page, demo, view):
         expect(scope).to_be_visible()
     else:
         expect(main.get_by_role("columnheader", name="المؤسسة المرسِلة")).to_be_visible()
-        expect(main.get_by_role("columnheader", name="موضوعات الفحص")).to_be_visible()
+        expect(main.get_by_role("columnheader", name="الحيوانات والمجموعات")).to_be_visible()
     pick(scope.get_by_label("الأولوية", exact=True).first, label="STAT")
     scope.get_by_role("button", name="تطبيق", exact=True).click()
     expect(page).to_have_url(re.compile(r"priority=stat"))
-    expect(main.get_by_text(re.compile("الأولوية")).locator("visible=true").first).to_be_visible()
+    shown = main.locator(".vr-filter-summary" if view.phone else ".vr-chip")
+    expect(shown).to_contain_text(re.compile(r"الأولوية:\s+STAT"))
     rows = main.locator("tbody tr")
     urgent = Accession.objects.filter(priority="stat").count()
     assert urgent
     expect(rows).to_have_count(urgent)
     expect(rows.filter(has_text="STAT")).to_have_count(urgent)
-    # A date with its time, and the client's reference, read as on an English page.
+    # A date with its time reads as on an English page.
     received = rows.first.locator("time")
     assert re.fullmatch(r"\d{4}-\d\d-\d\d \d\d:\d\d", received.inner_text())
     assert received.evaluate(LEFT_TO_RIGHT)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    # So do a date and a number among the active filters, after their Arabic labels.
+    page.goto("/accessions/?received_from=2026-03-04&q=985+112+000")
+    values = shown.locator(".vr-id-text")
+    expect(values.filter(has_text="2026-03-04")).to_be_visible()
+    expect(values.filter(has_text="985 112 000")).to_be_visible()
+    for value in values.all():
+        assert value.evaluate(LEFT_TO_RIGHT), value.inner_text()
 
     page.goto("/accessions/?q=nothing-like-this")
     expect(main.get_by_text("لا توجد سجلات استقبال تطابق عوامل التصفية هذه")).to_be_visible()

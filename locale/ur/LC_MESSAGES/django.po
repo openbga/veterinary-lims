@@ -197,7 +197,7 @@ msgid "No accessions yet"
 msgstr "ابھی کوئی اکسیشن نہیں"
 
 msgid "Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals."
-msgstr "نمونے پہنچنے پر وصول کریں: جمع کرانے والے، مالک اور جانوروں کے ساتھ انہیں فوراً نمبر مل جاتا ہے۔"
+msgstr "جمع کرائے گئے نمونے پہنچنے پر وصول کریں: جمع کرانے والے، مالک اور جانوروں کے ساتھ انہیں فوراً نمبر مل جاتا ہے۔"
 
 msgid "Number"
 msgstr "نمبر"
