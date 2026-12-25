@@ -435,7 +435,12 @@ automatic sign-out (`includes/session_warning.html`) and the notice on typing gi
 English. What the scripts say about a request (one that failed, a display setting or a History order that was not
 saved, a form being sent) is on `<template id="vr-request-error">` in `layouts/document.html`, a
 `data-vr-label-*` attribute each: `static/js/app.js` shows the one a `vr:request-error` event names, marked
-with the person's language. The error pages (`layouts/error.html`) are translated pages; the server error page takes the language active
+with the person's language. What `static/js/controls.js` adds to date fields, pickers and search boxes is on
+`<template id="vr-control-words">` (`includes/control_words.html`), on every page. In a `<main>` that is still English the
+script marks each part with the person's language, but keeps a phrase that quotes the field's label ("Any status") in
+English, like the label. The calendar takes its month and weekday names from the browser for that language, with
+Gregorian years and the digits a date field reads; weeks start on Sunday in every language. File pickers
+(`file.html`, `attachments.js`), used on staff forms only, are still English. The error pages (`layouts/error.html`) are translated pages; the server error page takes the language active
 when the view failed, which needs no request or database. A visitor who is not signed in gets them in
 English, and so does anyone when a request is refused before `LanguageMiddleware` runs, or a layer outside it
 fails afterwards (an access record that cannot be written, for example). A form that could not be verified is

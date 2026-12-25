@@ -9,6 +9,9 @@
 //   input[type=search]          one clear button
 //   [title]                     Bootstrap tooltip (focus and hover) instead of the native tooltip
 //   form                        novalidate: errors are server-rendered inline feedback
+//
+// The words these add come from <template id="vr-control-words"> (includes/control_words.html), in
+// the person's language.
 (function () {
   "use strict";
 
@@ -42,6 +45,46 @@
       callback(scope);
     }
     scope.querySelectorAll(selector).forEach(callback);
+  }
+
+  // ---------------------------------------------------------------- words
+
+  var LANGUAGE = document.documentElement.lang || "en";
+
+  // The page's word or sentence of this name, in the person's language.
+  function words(name) {
+    var template = document.getElementById("vr-control-words");
+    return template ? template.getAttribute("data-vr-label-" + name) || "" : "";
+  }
+
+  // A sentence with its {values} filled in, each set apart so that a date, a time zone or typed
+  // text keeps its order in a right-to-left sentence.
+  function sentence(name, values) {
+    var parts = document.createDocumentFragment();
+    words(name).split(/\{(\w+)\}/).forEach(function (part, index) {
+      if (index % 2) {
+        var value = document.createElement("bdi");
+        value.textContent = values[part];
+        parts.append(value);
+      } else {
+        parts.append(part);
+      }
+    });
+    return parts;
+  }
+
+  // The language of the content around an element: English on a page that is not translated yet.
+  function languageAt(element) {
+    var named = element.closest("[lang]");
+    return named ? named.lang : LANGUAGE;
+  }
+
+  // Mark a part this script adds beside `place` with its own language, where the content's differs.
+  function speak(part, place) {
+    if (languageAt(place) !== LANGUAGE) {
+      part.lang = LANGUAGE;
+    }
+    return part;
   }
 
   // ---------------------------------------------------------------- floating menus
@@ -267,9 +310,24 @@
     } else {
       text = select.getAttribute("aria-label") || "";
     }
-    text = text.replace(/\*/g, "").replace(/\s+/g, " ").trim();
-    // Lower-case the first letter unless the word is an abbreviation ("ZIP code", "PO box").
+    return text.replace(/\*/g, "").replace(/\s+/g, " ").trim();
+  }
+
+  // Inside an English phrase, lower-case the label's first letter unless the word is an
+  // abbreviation ("ZIP code", "PO box").
+  function lowerFirst(text) {
     return /^[A-Z][A-Z0-9]/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1);
+  }
+
+  // Words that quote a field's label are in the label's language, not always the person's: a page
+  // that is still English keeps "Any status" whole. English needs an article and a small letter;
+  // the other languages put the label after a colon, so its gender and case do not matter.
+  function isEnglish(element) {
+    return /^en\b/i.test(languageAt(element));
+  }
+
+  function quoting(name, label) {
+    return words(name).replace("{label}", function () { return label; });
   }
 
   // "a" or "an" by sound: "an organization", "a unit", "an hour", "an MRN", "a ZIP code".
@@ -288,12 +346,17 @@
 
   function nameEmptyChoice(select) {
     var empty = Array.prototype.find.call(select.options, function (option) { return option.value === ""; });
-    var thing = labelText(select);
-    if (!empty || !/^-+$/.test(empty.text.trim()) || !thing) {
+    var label = labelText(select);
+    if (!empty || !/^-+$/.test(empty.text.trim()) || !label) {
       return;
     }
     var form = select.form;
     var filter = form && (form.getAttribute("method") || "get").toLowerCase() === "get";
+    if (!isEnglish(select)) {
+      empty.text = quoting(filter ? "any" : "choose", label);
+      return;
+    }
+    var thing = lowerFirst(label);
     empty.text = filter ? "Any " + thing : ["Choose", article(thing), thing].filter(Boolean).join(" ");
   }
 
@@ -309,7 +372,11 @@
     var button = document.createElement("button");
     button.type = "button";
     button.className = "vr-ts-clear";
-    button.setAttribute("aria-label", "Clear " + (label || "selection"));
+    if (isEnglish(select)) {
+      button.setAttribute("aria-label", "Clear " + (lowerFirst(label) || "selection"));
+    } else {
+      button.setAttribute("aria-label", label ? quoting("clear-label", label) : words("clear-selection"));
+    }
     button.append(fragment(icon("x")));
     picker.wrapper.classList.add("vr-clearable");
     picker.wrapper.append(button);
@@ -341,6 +408,14 @@
       }, true);
     }
     sync();
+  }
+
+  // A line of a menu that is the control's own, not an option.
+  function menuLine(className, field, content) {
+    var line = document.createElement("div");
+    line.className = className;
+    line.append(content);
+    return speak(line, field);
   }
 
   function initSelect(select) {
@@ -377,18 +452,18 @@
       hideSelected: multiple,
       closeAfterSelect: !multiple,
       refreshThrottle: 0,
-      placeholder: multiple ? "Type to search" : empty ? empty.text : "",
+      placeholder: multiple ? words("type-to-search") : empty ? empty.text : "",
       render: {
         // The chosen option carries a tick (shown by CSS on .selected), as well as its weight.
         option: function (data, escape) {
           return '<div><span class="vr-ts-text">' + escape(data[this.settings.labelField]) + "</span>" +
             '<span class="vr-ts-check">' + icon("check2") + "</span></div>";
         },
-        no_results: function (data, escape) {
-          return '<div class="no-results">No matches for “' + escape(data.input) + "”.</div>";
+        no_results: function (data) {
+          return menuLine("no-results", select, sentence("no-matches", { text: data.input }));
         },
         loading_more: function () {
-          return '<div class="loading-more-results">Loading more…</div>';
+          return menuLine("loading-more-results", select, words("loading-more"));
         },
         no_more_results: function () {
           return "";
@@ -423,11 +498,14 @@
       picker.wrapper.append(caret);
     }
     addClear(select, picker, multiple, label);
-    if (!searchable) {
+    if (multiple) {
+      speak(picker.control_input, select); // its placeholder
+    } else if (!searchable) {
       typeAhead(picker);
-    } else if (!multiple) {
-      picker.control_input.setAttribute("placeholder", "Type to filter");
-      picker.control_input.setAttribute("aria-label", "Filter options");
+    } else {
+      speak(picker.control_input, select);
+      picker.control_input.setAttribute("placeholder", words("type-to-filter"));
+      picker.control_input.setAttribute("aria-label", words("filter-options"));
       picker.control_input.classList.add("form-control", "form-control-sm");
       picker.control_input.before(fragment(icon("search")));
     }
@@ -468,8 +546,8 @@
         option: function (data, escape) {
           return "<div>" + escape(data.text) + (data.note ? ' <span class="vr-ts-meta">· ' + escape(data.note) + "</span>" : "") + "</div>";
         },
-        option_create: function (data, escape) {
-          return '<div class="create">Use “' + escape(data.input) + "”</div>";
+        option_create: function (data) {
+          return menuLine("create", input, sentence("use", { text: data.input }));
         },
         no_results: null,
       },
@@ -541,9 +619,9 @@
       if (offset === "UTC") {
         offset = "UTC±00:00";
       }
-      return "Laboratory time, " + short + (offset.indexOf(short) === -1 ? " (" + offset + ")" : "");
+      return sentence("laboratory-time-in", { zone: short + (offset.indexOf(short) === -1 ? " (" + offset + ")" : "") });
     } catch (error) {
-      return "Laboratory time";
+      return words("laboratory-time");
     }
   }
 
@@ -633,13 +711,15 @@
     var hint = document.createElement("div");
     hint.className = datetime ? "form-text vr-date-hint" : "visually-hidden";
     hint.id = id + "_format";
+    speak(hint, native);
     var keys = document.createElement("span");
     keys.className = "visually-hidden";
-    keys.textContent = "Format " + format + (datetime ? ", 24-hour. " : ". ") + "Alt+Down opens the calendar. ";
+    keys.append(sentence(datetime ? "datetime-format" : "date-format", { format: format }), " ");
     hint.append(keys, datetime ? zoneLabel(this.zone) : "");
     var error = document.createElement("div");
     error.className = "invalid-feedback vr-date-error";
     error.id = id + "_format_error";
+    speak(error, native);
     native.setAttribute("aria-describedby", [native.getAttribute("aria-describedby"), hint.id].filter(Boolean).join(" "));
 
     native.parentNode.insertBefore(wrapper, native);
@@ -711,12 +791,13 @@
     }
   };
 
+  // `message` is a sentence (above), or "" to clear it.
   DateField.prototype.setError = function (message) {
     var errorId = this.error.id;
     var ids = (this.input.getAttribute("aria-describedby") || "").split(" ").filter(function (part) {
       return part && part !== errorId;
     });
-    this.error.textContent = message;
+    this.error.replaceChildren(message);
     this.input.classList.toggle("is-invalid", !!message);
     if (message) {
       ids.push(errorId);
@@ -740,17 +821,17 @@
     var value = this.parse(text);
     if (!value) {
       this.setNative(text);
-      this.setError("Enter " + (this.datetime ? "a date and time" : "a date") + " as " + this.format + ".");
+      this.setError(sentence(this.datetime ? "enter-datetime" : "enter-date", { format: this.format }));
       return false;
     }
     this.setNative(value);
     this.input.value = this.display(value);
     if (this.min && value < this.min) {
-      this.setError("Enter " + this.display(this.min) + " or later.");
+      this.setError(sentence("or-later", { date: this.display(this.min) }));
       return false;
     }
     if (this.max && value > this.max) {
-      this.setError("Enter " + this.display(this.max) + " or earlier.");
+      this.setError(sentence("or-earlier", { date: this.display(this.max) }));
       return false;
     }
     this.setError("");
@@ -773,7 +854,8 @@
     var popover = document.createElement("div");
     popover.className = "vr-popover vr-datepicker vr-floating" + (this.datetime ? " vr-datetime" : "");
     popover.setAttribute("role", "dialog");
-    popover.setAttribute("aria-label", this.datetime ? "Choose a date and time" : "Choose a date");
+    popover.setAttribute("aria-label", words(this.datetime ? "choose-datetime" : "choose-date"));
+    speak(popover, this.input);
     popover.hidden = true;
     var host = document.createElement("div");
     host.className = "vr-cal-host";
@@ -790,10 +872,10 @@
       time.autocomplete = "off";
       time.setAttribute("inputmode", "numeric");
       label.htmlFor = time.id;
-      label.textContent = "Time";
+      label.textContent = words("time");
       var zone = document.createElement("span");
       zone.className = "vr-tz";
-      zone.textContent = zoneLabel(this.zone);
+      zone.append(zoneLabel(this.zone));
       row.append(label, time, zone);
       popover.append(row);
       time.addEventListener("keydown", function (event) {
@@ -807,37 +889,37 @@
     }
     var shortcuts = document.createElement("div");
     shortcuts.className = "vr-cal-shortcuts";
-    function shortcut(label, role, action) {
-      var button = window.vrUi.button(label, role, true);
+    function shortcut(name, role, action) {
+      var button = window.vrUi.button(words(name), role, true);
       button.addEventListener("click", action);
       shortcuts.append(button);
       return button;
     }
     if (this.datetime) {
-      shortcut("Now", "secondary", function () {
+      shortcut("now", "secondary", function () {
         var now = labClock(self.zone);
         self.set(now.date, now.time + (self.seconds ? ":" + now.second : ""));
         self.close(true);
       });
-      shortcut("Today", "secondary", function () {
+      shortcut("today", "secondary", function () {
         self.pickDate(labClock(self.zone).date, self.parts().time);
       });
     } else {
-      shortcut("Today", "secondary", function () {
+      shortcut("today", "secondary", function () {
         self.set(labClock(self.zone).date);
         self.close(true);
       });
-      shortcut("Yesterday", "secondary", function () {
+      shortcut("yesterday", "secondary", function () {
         self.set(shiftDate(labClock(self.zone).date, -1));
         self.close(true);
       });
     }
-    shortcut("Clear", "quiet", function () {
+    shortcut("clear", "quiet", function () {
       self.set("");
       self.close(true);
     }).classList.add("ms-auto");
     if (this.datetime) {
-      shortcut("Done", "primary", function () { self.applyTime(true); });
+      shortcut("done", "primary", function () { self.applyTime(true); });
     }
     popover.append(shortcuts);
     popover.addEventListener("keydown", function (event) {
@@ -897,6 +979,26 @@
     this.time.select();
   };
 
+  // Month and weekday names follow the language; the days and years are the ones the field takes,
+  // so they stay Gregorian and in the same digits (config/formats).
+  var CALENDAR = "-u-ca-gregory-nu-latn";
+
+  // What the calendar's parts are called for assistive technology.
+  function calendarLabels() {
+    return {
+      application: words("calendar"),
+      navigation: words("calendar-navigation"),
+      arrowNext: { month: words("next-month"), year: words("next-years") },
+      arrowPrev: { month: words("previous-month"), year: words("previous-years") },
+      month: words("select-month"),
+      months: words("months"),
+      year: words("select-year"),
+      years: words("years"),
+      week: words("weekdays"),
+      dates: words("dates"),
+    };
+  }
+
   // The calendar is Vanilla Calendar Pro in inline mode, created on open and destroyed on close:
   // its own popup mode appends to <body>, which breaks a Bootstrap modal's focus trap.
   DateField.prototype.open = function (focusCalendar) {
@@ -913,7 +1015,8 @@
     this.pending = parts.date;
     this.calendar = new window.VanillaCalendarPro.Calendar(this.host, {
       firstWeekday: 0, // United States: weeks start on Sunday.
-      locale: "en-US",
+      locale: LANGUAGE === "en" ? "en-US" : LANGUAGE + CALENDAR,
+      labels: calendarLabels(),
       dateToday: today,
       dateMin: this.min ? this.min.slice(0, 10) : "1900-01-01",
       dateMax: this.max ? this.max.slice(0, 10) : "2099-12-31",
@@ -1097,7 +1200,8 @@
     var button = document.createElement("button");
     button.type = "button";
     button.className = "vr-search-clear";
-    button.setAttribute("aria-label", "Clear text");
+    button.setAttribute("aria-label", words("clear-text"));
+    speak(button, input);
     button.append(fragment(icon("x")));
     function sync() {
       button.hidden = !input.value || input.disabled;

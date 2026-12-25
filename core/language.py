@@ -10,13 +10,13 @@ read.
 The choice changes words only: what a person may open, and every record and identifier, stay as
 they are. The catalogues in locale/ translate the application's frame (top bar, menus, navigation,
 shared form and list parts and notices, the warning before an automatic sign-out, the notice on
-typing given back and what the browser says about a request), the error pages, this page, the
-staff Dashboard (core.dashboards) and the client portal's home, Requests (with
-a request's page and New request), Reports, submission, Invoices and Preferences pages, each
-account's own session, sign-in history, Single sign-on and held sign-in pages
-(accounts.single_sign_on_views, accounts.compromised, accounts.enrolment) with the password rule,
-django-allauth's pages for a signed-in person (accounts.allauth_messages),
-the pages where an assistant is approved, listed and ended (assistants.consent,
+typing given back, what the browser says about a request, and the words of date fields, choice
+pickers and search boxes), the error pages, this page, the staff Dashboard (core.dashboards) and
+the client portal's home, Requests (with a request's page and New request), Reports, submission,
+Invoices and Preferences pages, each account's own session, sign-in history, Single sign-on and
+held sign-in pages (accounts.single_sign_on_views, accounts.compromised, accounts.enrolment) with
+the password rule, django-allauth's pages for a signed-in person (accounts.allauth_messages), the
+pages where an assistant is approved, listed and ended (assistants.consent,
 assistants.connection_views), and the email notices and django-allauth's emails (a sign-in code, a
 password reset link), which are worded in the receiving account's language (of_account,
 accounts.adapter); text a catalogue leaves out is shown in English. Arabic and Urdu are written

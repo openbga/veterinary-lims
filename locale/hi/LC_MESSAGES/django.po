@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:17-0500\n"
+"POT-Creation-Date: 2026-12-25 05:19-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3396,6 +3396,153 @@ msgstr "बंद करें"
 
 msgid "Cancel"
 msgstr "रद्द करें"
+
+#, python-format
+msgid "Any: %(label)s"
+msgstr "कोई भी: %(label)s"
+
+#, python-format
+msgid "Choose: %(label)s"
+msgstr "चुनें: %(label)s"
+
+#, python-format
+msgid "Clear: %(label)s"
+msgstr "हटाएँ: %(label)s"
+
+msgid "Clear selection"
+msgstr "चयन हटाएँ"
+
+msgid "Clear text"
+msgstr "टेक्स्ट हटाएँ"
+
+msgid "Type to search"
+msgstr "खोजने के लिए टाइप करें"
+
+msgid "Type to filter"
+msgstr "फ़िल्टर करने के लिए टाइप करें"
+
+msgid "Filter options"
+msgstr "विकल्प फ़िल्टर करें"
+
+#, python-format
+msgid "No matches for “%(text)s”."
+msgstr "“%(text)s” से कुछ मेल नहीं खाता।"
+
+msgid "Loading more…"
+msgstr "और लोड हो रहा है…"
+
+#, python-format
+msgid "Use “%(text)s”"
+msgstr "“%(text)s” का उपयोग करें"
+
+#, python-format
+msgid "Format %(format)s. Alt+Down opens the calendar."
+msgstr "प्रारूप %(format)s। Alt+नीचे तीर से कैलेंडर खुलता है।"
+
+#, python-format
+msgid "Format %(format)s, 24-hour. Alt+Down opens the calendar."
+msgstr "प्रारूप %(format)s, 24 घंटे का। Alt+नीचे तीर से कैलेंडर खुलता है।"
+
+msgid "Laboratory time"
+msgstr "प्रयोगशाला का समय"
+
+#, python-format
+msgid "Laboratory time, %(zone)s"
+msgstr "प्रयोगशाला का समय, %(zone)s"
+
+#, python-format
+msgid "Enter a date as %(format)s."
+msgstr "तिथि %(format)s प्रारूप में दर्ज करें।"
+
+#, python-format
+msgid "Enter a date and time as %(format)s."
+msgstr "तिथि और समय %(format)s प्रारूप में दर्ज करें।"
+
+#, python-format
+msgid "Enter %(date)s or later."
+msgstr "%(date)s या उसके बाद की तिथि दर्ज करें।"
+
+#, python-format
+msgid "Enter %(date)s or earlier."
+msgstr "%(date)s या उससे पहले की तिथि दर्ज करें।"
+
+msgid "Choose a date"
+msgstr "तिथि चुनें"
+
+msgid "Choose a date and time"
+msgstr "तिथि और समय चुनें"
+
+msgctxt "calendar"
+msgid "Time"
+msgstr "समय"
+
+msgctxt "calendar"
+msgid "Now"
+msgstr "अभी"
+
+msgctxt "calendar"
+msgid "Today"
+msgstr "आज"
+
+msgctxt "calendar"
+msgid "Yesterday"
+msgstr "बीता कल"
+
+msgctxt "calendar"
+msgid "Clear"
+msgstr "हटाएँ"
+
+msgctxt "calendar"
+msgid "Done"
+msgstr "हो गया"
+
+msgctxt "calendar"
+msgid "Calendar"
+msgstr "कैलेंडर"
+
+msgctxt "calendar"
+msgid "Calendar navigation"
+msgstr "कैलेंडर नेविगेशन"
+
+msgctxt "calendar"
+msgid "Next month"
+msgstr "अगला महीना"
+
+msgctxt "calendar"
+msgid "Previous month"
+msgstr "पिछला महीना"
+
+msgctxt "calendar"
+msgid "Next list of years"
+msgstr "वर्षों की अगली सूची"
+
+msgctxt "calendar"
+msgid "Previous list of years"
+msgstr "वर्षों की पिछली सूची"
+
+msgctxt "calendar"
+msgid "Select month, current selected month:"
+msgstr "महीना चुनें, अभी चुना गया महीना:"
+
+msgctxt "calendar"
+msgid "Select year, current selected year:"
+msgstr "वर्ष चुनें, अभी चुना गया वर्ष:"
+
+msgctxt "calendar"
+msgid "List of months"
+msgstr "महीनों की सूची"
+
+msgctxt "calendar"
+msgid "List of years"
+msgstr "वर्षों की सूची"
+
+msgctxt "calendar"
+msgid "Days of the week"
+msgstr "सप्ताह के दिन"
+
+msgctxt "calendar"
+msgid "Dates in the current month"
+msgstr "दिखाए गए महीने की तिथियाँ"
 
 #, python-format
 msgid "Week %(week)s"

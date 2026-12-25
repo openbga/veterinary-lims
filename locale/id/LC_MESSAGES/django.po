@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:17-0500\n"
+"POT-Creation-Date: 2026-12-25 05:19-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3358,6 +3358,153 @@ msgstr "Tutup"
 
 msgid "Cancel"
 msgstr "Batal"
+
+#, python-format
+msgid "Any: %(label)s"
+msgstr "Semua: %(label)s"
+
+#, python-format
+msgid "Choose: %(label)s"
+msgstr "Pilih: %(label)s"
+
+#, python-format
+msgid "Clear: %(label)s"
+msgstr "Hapus: %(label)s"
+
+msgid "Clear selection"
+msgstr "Hapus pilihan"
+
+msgid "Clear text"
+msgstr "Hapus teks"
+
+msgid "Type to search"
+msgstr "Ketik untuk mencari"
+
+msgid "Type to filter"
+msgstr "Ketik untuk memfilter"
+
+msgid "Filter options"
+msgstr "Filter opsi"
+
+#, python-format
+msgid "No matches for “%(text)s”."
+msgstr "Tidak ada yang cocok dengan “%(text)s”."
+
+msgid "Loading more…"
+msgstr "Memuat lebih banyak…"
+
+#, python-format
+msgid "Use “%(text)s”"
+msgstr "Gunakan “%(text)s”"
+
+#, python-format
+msgid "Format %(format)s. Alt+Down opens the calendar."
+msgstr "Format %(format)s. Alt+Panah Bawah membuka kalender."
+
+#, python-format
+msgid "Format %(format)s, 24-hour. Alt+Down opens the calendar."
+msgstr "Format %(format)s, 24 jam. Alt+Panah Bawah membuka kalender."
+
+msgid "Laboratory time"
+msgstr "Waktu laboratorium"
+
+#, python-format
+msgid "Laboratory time, %(zone)s"
+msgstr "Waktu laboratorium, %(zone)s"
+
+#, python-format
+msgid "Enter a date as %(format)s."
+msgstr "Masukkan tanggal dengan format %(format)s."
+
+#, python-format
+msgid "Enter a date and time as %(format)s."
+msgstr "Masukkan tanggal dan waktu dengan format %(format)s."
+
+#, python-format
+msgid "Enter %(date)s or later."
+msgstr "Masukkan %(date)s atau sesudahnya."
+
+#, python-format
+msgid "Enter %(date)s or earlier."
+msgstr "Masukkan %(date)s atau sebelumnya."
+
+msgid "Choose a date"
+msgstr "Pilih tanggal"
+
+msgid "Choose a date and time"
+msgstr "Pilih tanggal dan waktu"
+
+msgctxt "calendar"
+msgid "Time"
+msgstr "Waktu"
+
+msgctxt "calendar"
+msgid "Now"
+msgstr "Sekarang"
+
+msgctxt "calendar"
+msgid "Today"
+msgstr "Hari ini"
+
+msgctxt "calendar"
+msgid "Yesterday"
+msgstr "Kemarin"
+
+msgctxt "calendar"
+msgid "Clear"
+msgstr "Hapus"
+
+msgctxt "calendar"
+msgid "Done"
+msgstr "Selesai"
+
+msgctxt "calendar"
+msgid "Calendar"
+msgstr "Kalender"
+
+msgctxt "calendar"
+msgid "Calendar navigation"
+msgstr "Navigasi kalender"
+
+msgctxt "calendar"
+msgid "Next month"
+msgstr "Bulan berikutnya"
+
+msgctxt "calendar"
+msgid "Previous month"
+msgstr "Bulan sebelumnya"
+
+msgctxt "calendar"
+msgid "Next list of years"
+msgstr "Daftar tahun berikutnya"
+
+msgctxt "calendar"
+msgid "Previous list of years"
+msgstr "Daftar tahun sebelumnya"
+
+msgctxt "calendar"
+msgid "Select month, current selected month:"
+msgstr "Pilih bulan, bulan yang dipilih saat ini:"
+
+msgctxt "calendar"
+msgid "Select year, current selected year:"
+msgstr "Pilih tahun, tahun yang dipilih saat ini:"
+
+msgctxt "calendar"
+msgid "List of months"
+msgstr "Daftar bulan"
+
+msgctxt "calendar"
+msgid "List of years"
+msgstr "Daftar tahun"
+
+msgctxt "calendar"
+msgid "Days of the week"
+msgstr "Hari dalam seminggu"
+
+msgctxt "calendar"
+msgid "Dates in the current month"
+msgstr "Tanggal dalam bulan yang ditampilkan"
 
 #, python-format
 msgid "Week %(week)s"

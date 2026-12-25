@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:17-0500\n"
+"POT-Creation-Date: 2026-12-25 05:19-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3358,6 +3358,153 @@ msgstr "关闭"
 
 msgid "Cancel"
 msgstr "取消"
+
+#, python-format
+msgid "Any: %(label)s"
+msgstr "任意：%(label)s"
+
+#, python-format
+msgid "Choose: %(label)s"
+msgstr "请选择：%(label)s"
+
+#, python-format
+msgid "Clear: %(label)s"
+msgstr "清除：%(label)s"
+
+msgid "Clear selection"
+msgstr "清除所选内容"
+
+msgid "Clear text"
+msgstr "清除文本"
+
+msgid "Type to search"
+msgstr "输入以搜索"
+
+msgid "Type to filter"
+msgstr "输入以筛选"
+
+msgid "Filter options"
+msgstr "筛选选项"
+
+#, python-format
+msgid "No matches for “%(text)s”."
+msgstr "没有与“%(text)s”匹配的内容。"
+
+msgid "Loading more…"
+msgstr "正在加载更多…"
+
+#, python-format
+msgid "Use “%(text)s”"
+msgstr "使用“%(text)s”"
+
+#, python-format
+msgid "Format %(format)s. Alt+Down opens the calendar."
+msgstr "格式为 %(format)s。按 Alt+向下键打开日历。"
+
+#, python-format
+msgid "Format %(format)s, 24-hour. Alt+Down opens the calendar."
+msgstr "格式为 %(format)s，24 小时制。按 Alt+向下键打开日历。"
+
+msgid "Laboratory time"
+msgstr "实验室时间"
+
+#, python-format
+msgid "Laboratory time, %(zone)s"
+msgstr "实验室时间，%(zone)s"
+
+#, python-format
+msgid "Enter a date as %(format)s."
+msgstr "请按 %(format)s 格式输入日期。"
+
+#, python-format
+msgid "Enter a date and time as %(format)s."
+msgstr "请按 %(format)s 格式输入日期和时间。"
+
+#, python-format
+msgid "Enter %(date)s or later."
+msgstr "请输入 %(date)s 或之后的日期。"
+
+#, python-format
+msgid "Enter %(date)s or earlier."
+msgstr "请输入 %(date)s 或之前的日期。"
+
+msgid "Choose a date"
+msgstr "选择日期"
+
+msgid "Choose a date and time"
+msgstr "选择日期和时间"
+
+msgctxt "calendar"
+msgid "Time"
+msgstr "时间"
+
+msgctxt "calendar"
+msgid "Now"
+msgstr "现在"
+
+msgctxt "calendar"
+msgid "Today"
+msgstr "今天"
+
+msgctxt "calendar"
+msgid "Yesterday"
+msgstr "昨天"
+
+msgctxt "calendar"
+msgid "Clear"
+msgstr "清除"
+
+msgctxt "calendar"
+msgid "Done"
+msgstr "完成"
+
+msgctxt "calendar"
+msgid "Calendar"
+msgstr "日历"
+
+msgctxt "calendar"
+msgid "Calendar navigation"
+msgstr "日历导航"
+
+msgctxt "calendar"
+msgid "Next month"
+msgstr "下个月"
+
+msgctxt "calendar"
+msgid "Previous month"
+msgstr "上个月"
+
+msgctxt "calendar"
+msgid "Next list of years"
+msgstr "后一组年份"
+
+msgctxt "calendar"
+msgid "Previous list of years"
+msgstr "前一组年份"
+
+msgctxt "calendar"
+msgid "Select month, current selected month:"
+msgstr "选择月份，当前所选月份："
+
+msgctxt "calendar"
+msgid "Select year, current selected year:"
+msgstr "选择年份，当前所选年份："
+
+msgctxt "calendar"
+msgid "List of months"
+msgstr "月份列表"
+
+msgctxt "calendar"
+msgid "List of years"
+msgstr "年份列表"
+
+msgctxt "calendar"
+msgid "Days of the week"
+msgstr "星期"
+
+msgctxt "calendar"
+msgid "Dates in the current month"
+msgstr "所显示月份的日期"
 
 #, python-format
 msgid "Week %(week)s"

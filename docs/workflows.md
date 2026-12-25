@@ -88,7 +88,8 @@ Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Indonesian or Urdu
 own language. Saving returns to the dashboard (the portal's home for a client account) in that
 language, at every workstation where they sign in; other people, and the sign-in page, stay in
 English. The top bar, the navigation menu, the account and theme menus, the Help panel's controls,
-the shared parts of forms, lists and notices, the controls and messages of the dialog a form opens in,
+the shared parts of forms, lists and notices, what date fields, choice pickers and search boxes say (with the calendar's
+months and weekdays), the controls and messages of the dialog a form opens in,
 the word before a field's error, standard field error messages, the warning before an automatic
 sign-out, the notice when what you were typing comes back after one, the notices when a display setting is
 not saved or a request fails, the error pages, Change
