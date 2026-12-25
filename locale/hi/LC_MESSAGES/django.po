@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:18-0500\n"
+"POT-Creation-Date: 2026-12-25 14:20-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -156,6 +156,48 @@ msgstr "प्राप्ति की तारीख से"
 msgid "Received to"
 msgstr "प्राप्ति की तारीख तक"
 
+msgid "Yes"
+msgstr "हाँ"
+
+msgid "No"
+msgstr "नहीं"
+
+msgid "Any decision"
+msgstr "कोई भी निर्णय"
+
+msgid "May take tests"
+msgstr "जाँच की जा सकती है"
+
+msgid "Decision"
+msgstr "निर्णय"
+
+msgid "May take tests: accepted, or accepted with a deviation."
+msgstr "जाँच की जा सकती है: स्वीकृत, या विचलन के साथ स्वीकृत।"
+
+msgid "Accession"
+msgstr "एक्सेशन"
+
+msgid "Consulted or not"
+msgstr "परामर्श हुआ या नहीं"
+
+msgid "Client consulted"
+msgstr "क्लाइंट से परामर्श"
+
+msgid "Any reason"
+msgstr "कोई भी कारण"
+
+msgid "Reason for rejecting"
+msgstr "अस्वीकृति का कारण"
+
+msgid "Decided from"
+msgstr "निर्णय की तारीख से"
+
+msgid "Decided to"
+msgstr "निर्णय की तारीख तक"
+
+msgid "Specimen, accession, animal, group or pool"
+msgstr "नमूना, एक्सेशन, पशु, समूह या पूल"
+
 msgid "Laboratory indicators"
 msgstr "प्रयोगशाला संकेतक"
 
@@ -222,6 +264,44 @@ msgstr "उद्देश्य"
 msgid "Pool %(number)s"
 msgstr "पूल %(number)s"
 
+msgid "Filter specimens"
+msgstr "नमूने फ़िल्टर करें"
+
+msgid "Correct the highlighted filter above. No specimens are hidden by an invalid filter."
+msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। अमान्य फ़िल्टर से कोई नमूना छिपता नहीं है।"
+
+msgid "No specimens match these filters"
+msgstr "इन फ़िल्टरों से कोई नमूना मेल नहीं खाता"
+
+msgid "No specimens yet"
+msgstr "अभी कोई नमूना नहीं"
+
+msgid "Specimens are recorded on an accession's page when it is received."
+msgstr "नमूने एक्सेशन के पृष्ठ पर, उसकी प्राप्ति के समय दर्ज किए जाते हैं।"
+
+msgid "Specimen"
+msgstr "नमूना"
+
+msgid "Subject"
+msgstr "जाँच का पशु या समूह"
+
+msgid "Specimen type"
+msgstr "नमूना प्रकार"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "निर्णय का समय"
+
+msgid "(demonstration)"
+msgstr "(डेमो)"
+
+#, python-format
+msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "पूल <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "Client not consulted"
+msgstr "क्लाइंट से परामर्श नहीं हुआ"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "संख्या, क्लाइंट संदर्भ, पशु, समूह या पूल"
 
@@ -275,6 +355,22 @@ msgstr "अन्य"
 msgctxt "priority"
 msgid "Routine"
 msgstr "सामान्य"
+
+msgctxt "specimen decision"
+msgid "Not decided yet"
+msgstr "अभी निर्णय नहीं हुआ"
+
+msgctxt "specimen decision"
+msgid "Accepted"
+msgstr "स्वीकृत"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "विचलन के साथ स्वीकृत"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "अस्वीकृत"
 
 msgid "Change Password"
 msgstr "पासवर्ड बदलें"
@@ -2008,6 +2104,10 @@ msgid "accessions"
 msgstr "एक्सेशन"
 
 msgctxt "list noun"
+msgid "specimens"
+msgstr "नमूने"
+
+msgctxt "list noun"
 msgid "documents"
 msgstr "दस्तावेज़"
 
@@ -2313,6 +2413,21 @@ msgstr "रिपोर्ट"
 
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "समीक्षित, अभी जारी नहीं: ऐसी जाँच जिसकी नवीनतम स्वीकृति अभी किसी रिपोर्ट में नहीं आई है।"
+
+msgid "Released or not"
+msgstr "जारी हुई या नहीं"
+
+msgid "No final report"
+msgstr "अंतिम रिपोर्ट नहीं"
+
+msgid "Final report released"
+msgstr "अंतिम रिपोर्ट जारी"
+
+msgid "Final report"
+msgstr "अंतिम रिपोर्ट"
+
+msgid "Whether the accession has a final report version released."
+msgstr "क्या एक्सेशन की रिपोर्ट का कोई अंतिम संस्करण जारी हुआ है।"
 
 msgid "Your work at the laboratory"
 msgstr "प्रयोगशाला में आपका काम"
@@ -2787,9 +2902,6 @@ msgstr "कोई पहचानकर्ता नहीं"
 msgid "Identifier"
 msgstr "पहचानकर्ता"
 
-msgid "Specimen type"
-msgstr "नमूना प्रकार"
-
 msgid "Containers"
 msgstr "कंटेनर"
 
@@ -2841,9 +2953,6 @@ msgstr "सबसे पुरानी प्रविष्टि <time dateti
 msgid "All requests"
 msgstr "सभी अनुरोध"
 
-msgid "Specimen"
-msgstr "नमूना"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "पशु %(number)s"
@@ -2867,9 +2976,6 @@ msgstr "अनुरोध का विवरण"
 
 msgid "Submitted by"
 msgstr "भेजने वाला"
-
-msgid "Accession"
-msgstr "एक्सेशन"
 
 msgid "As submitted"
 msgstr "जैसा भेजा गया"

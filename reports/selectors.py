@@ -305,12 +305,12 @@ def register_specimen_filter(app):
         forms.ChoiceField(
             required=False,
             choices=[
-                ("", "Released or not"),
-                (WITHOUT_FINAL, "No final report"),
-                (WITH_FINAL, "Final report released"),
+                ("", _("Released or not")),
+                (WITHOUT_FINAL, _("No final report")),
+                (WITH_FINAL, _("Final report released")),
             ],
-            label="Final report",
-            help_text="Whether the accession has a final report version released.",
+            label=_("Final report"),
+            help_text=_("Whether the accession has a final report version released."),
         ),
         _apply_final,
         app=app,

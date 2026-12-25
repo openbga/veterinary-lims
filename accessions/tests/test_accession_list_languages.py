@@ -6,8 +6,6 @@ import html
 import re
 
 import pytest
-from django.conf import settings
-from django.core.management import call_command
 from django.urls import reverse
 from django.utils import translation
 
@@ -15,14 +13,16 @@ from accessions.forms import AccessionFilter
 from accessions.models import Accession, Priority, Purpose, Status, Subject
 from accessions.wording import PRIORITY_NAMES, PURPOSE_NAMES, STATUS_NAMES
 from clients.models import Client
-from core.language import LANGUAGE_KEY
-from core.models import UserPreference
 
+from .language_fixtures import CHOSEN, in_words, left_in_english, main_part, shown
 from .pool_fixtures import store
 
-pytest_plugins = ["accessions.tests.order_fixtures", "accessions.tests.pool_fixtures"]
+pytest_plugins = [
+    "accessions.tests.language_fixtures",
+    "accessions.tests.order_fixtures",
+    "accessions.tests.pool_fixtures",
+]
 
-CHOSEN = [code for code, _name in settings.LANGUAGES if code != "en"]
 URL = reverse("accessions:list")
 # Written the same in these languages; STAT is the laboratory's own mark.
 SAME = {
@@ -33,45 +33,6 @@ SAME = {
     "Diagnostic": {"fr"},
     "Surveillance": {"fr"},
 }
-
-
-def shown(text):
-    """A page's words as a reader gets them: without markup, one space between them."""
-    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text)))
-
-
-def main_part(page):
-    body = page.content.decode()
-    tag = re.search(r'<main [^>]*id="main"[^>]*>', body)
-    return tag.group(0), body[tag.start() : body.index("</main>")]
-
-
-def in_words(code, text, context=None):
-    with translation.override(code):
-        if context:
-            return translation.pgettext(context, text)
-        return translation.gettext(text)
-
-
-@pytest.fixture
-def read_in(client):
-    """Sign `user` in with the language `code` chosen."""
-
-    def sign_in(code, user):
-        UserPreference.objects.filter(user=user, key=LANGUAGE_KEY).delete()
-        if code != "en":
-            UserPreference.objects.create(user=user, key=LANGUAGE_KEY, value=code)
-        client.force_login(user)
-        return client
-
-    return sign_in
-
-
-@pytest.fixture
-def seeded(db, monkeypatch):
-    monkeypatch.setenv("DEMO_PASSWORD", "synthetic-test-password-only")
-    monkeypatch.delenv("DEMO_ADMIN_PASSWORD", raising=False)
-    call_command("seed_demo", verbosity=0)
 
 
 def test_every_status_purpose_and_priority_has_a_name():
@@ -103,16 +64,6 @@ def test_every_filter_is_worded_in_every_language(code):
         assert own != english or code in SAME.get(english, ()), f"{code}: {english!r}"
 
 
-def texts(body):
-    """The page's texts and the words its attributes read out."""
-    body = re.sub(r"<(script|style|svg)\b.*?</\1>", "", body, flags=re.S)
-    found = re.findall(r">([^<>]+)<", body)
-    found += re.findall(
-        r'(?:aria-label|placeholder|title|data-vr-[a-z-]*label[a-z-]*)="([^"]+)"', body
-    )
-    return {shown(text).strip() for text in found} - {""}
-
-
 @pytest.mark.django_db
 def test_the_list_is_in_the_persons_language_with_records_as_entered(make_user, seeded, read_in):
     """Every text of the English page either changes or is a record. The rows are the same."""
@@ -135,14 +86,8 @@ def test_the_list_is_in_the_persons_language_with_records_as_entered(make_user, 
         "STAT",
         "Final",
         "Pool",
-        "OpenBGA Veterinary LIMS",  # the foot of the page: the product and its licence
-        "AGPL-3.0-only",
     }
-    kept = {
-        text
-        for text in texts(body) & texts(own)
-        if text not in records and not re.fullmatch(r"[\d.,:%/ –-]+(?: [A-Z]{3,4})?|·|—", text)
-    }
+    kept = left_in_english(body, own, records)
     assert not kept, f"still in English {sorted(kept)}"
     rows = [accession.pk for accession in english.context["page_obj"]]
     assert rows and rows == [accession.pk for accession in spanish.context["page_obj"]]

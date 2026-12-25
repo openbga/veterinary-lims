@@ -1,12 +1,13 @@
-"""An accession's status, purpose and priority as a translated page names them, in the person's
-language (core.language): the staff Accessions list, and the status in the client portal
-(reports.portal). Pages that are still in English show the model's own labels, and so do history
-and the audit trail. In English the two are the same words."""
+"""An accession's status, purpose and priority, and a specimen's receipt decision, as a translated
+page names them, in the person's language (core.language): the staff Accessions and Specimens lists,
+and the status in the client portal (reports.portal). Pages that are still in English show the
+model's own labels, and so do history and the audit trail. In English the two are the same words."""
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from .models import Priority, Purpose, Status
+from .specimen_models import Decision
 
 STATUS_NAMES = {
     Status.RECEIVED: pgettext_lazy("accession status", "Received"),
@@ -28,6 +29,12 @@ PRIORITY_NAMES = {
     Priority.ROUTINE: pgettext_lazy("priority", "Routine"),
     Priority.STAT: _("STAT"),
 }
+DECISION_NAMES = {
+    Decision.PENDING: pgettext_lazy("specimen decision", "Not decided yet"),
+    Decision.ACCEPTED: pgettext_lazy("specimen decision", "Accepted"),
+    Decision.DEVIATION: pgettext_lazy("specimen decision", "Accepted with a deviation"),
+    Decision.REJECTED: pgettext_lazy("specimen decision", "Rejected"),
+}
 
 
 def worded(rows):
@@ -37,4 +44,11 @@ def worded(rows):
         row.status_name = STATUS_NAMES[row.status]
         row.purpose_name = PURPOSE_NAMES[row.purpose]
         row.priority_name = PRIORITY_NAMES[row.priority]
+    return rows
+
+
+def worded_specimens(rows):
+    """The received specimens `rows`, each with decision_name, the name a translated list shows."""
+    for row in rows:
+        row.decision_name = DECISION_NAMES[row.decision]
     return rows

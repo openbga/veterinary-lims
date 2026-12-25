@@ -151,6 +151,10 @@
         {
           "label": "Pagination and rows per page",
           "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        },
+        {
+          "label": "Language",
+          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, receipt decisions and messages. Names, specimen types, reasons for rejecting, numbers and identifiers stay as entered. A specimen's own page is still in English."
         }
       ]
     },
@@ -168,6 +172,7 @@
     "accessions/specimen_list.py",
     "accessions/specimen_selectors.py",
     "accessions/specimen_models.py",
+    "accessions/wording.py",
     "accessions/days.py",
     "accessions/templates/accessions/specimen_list.html",
     "accessions/templates/accessions/_decision.html",

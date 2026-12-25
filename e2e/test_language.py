@@ -349,6 +349,58 @@ def test_the_accessions_list_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_the_specimens_list_in_arabic(page: Page, demo, view):
+    """The dashboard's count of undecided specimens opens the Specimens list in Arabic, filtered:
+    a decision chosen in the phone's sheet or beside the search on a desktop narrows it, records
+    keep their order, and a specimen opened from it says that its page is in English."""
+    from accessions.specimen_selectors import received_specimens
+
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="accessions.undecided"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/specimens/\?.*decision=pending"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="العينات")).to_be_visible()
+    shown = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(shown).to_contain_text(re.compile(r"القرار:\s+لم يُتخذ القرار بعد"))
+
+    page.goto("/accessions/specimens/")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="الحيوان أو المجموعة")).to_be_visible()
+    pick(scope.get_by_label("القرار", exact=True).first, label="مقبولة")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"decision=accepted"))
+    accepted = received_specimens().filter(decision="accepted").count()
+    assert accepted
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text(
+        re.compile(rf"\b{accepted}\b.*عينات")
+    )
+    row = main.locator("tbody tr").first
+    expect(row.locator(".vr-status")).to_have_text("مقبولة")
+    # Identifiers and a date with its time read as on an English page.
+    for value in (row.locator("a.vr-row-link"), row.locator("time").first):
+        assert value.evaluate(LEFT_TO_RIGHT), value.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    page.goto("/accessions/specimens/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد عينات تطابق عوامل التصفية هذه")).to_be_visible()
+    page.goto("/accessions/specimens/")
+    main.locator("a.vr-row-link").first.click()
+    expect(page).to_have_url(re.compile(r"/specimens/\d+/"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
+
+
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
     """A portal account's home and Preferences are translated: <main> and the form dialog's title
     are in Arabic, the page mirrors without overflowing, and the saved message is Arabic."""

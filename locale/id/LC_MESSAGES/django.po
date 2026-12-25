@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:18-0500\n"
+"POT-Creation-Date: 2026-12-25 14:20-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -154,6 +154,48 @@ msgstr "Diterima dari tanggal"
 msgid "Received to"
 msgstr "Diterima sampai tanggal"
 
+msgid "Yes"
+msgstr "Ya"
+
+msgid "No"
+msgstr "Tidak"
+
+msgid "Any decision"
+msgstr "Semua keputusan"
+
+msgid "May take tests"
+msgstr "Dapat diuji"
+
+msgid "Decision"
+msgstr "Keputusan"
+
+msgid "May take tests: accepted, or accepted with a deviation."
+msgstr "Dapat diuji: diterima, atau diterima dengan penyimpangan."
+
+msgid "Accession"
+msgstr "Aksesi"
+
+msgid "Consulted or not"
+msgstr "Sudah atau belum dimintai pendapat"
+
+msgid "Client consulted"
+msgstr "Klien dimintai pendapat"
+
+msgid "Any reason"
+msgstr "Semua alasan"
+
+msgid "Reason for rejecting"
+msgstr "Alasan penolakan"
+
+msgid "Decided from"
+msgstr "Diputuskan dari tanggal"
+
+msgid "Decided to"
+msgstr "Diputuskan sampai tanggal"
+
+msgid "Specimen, accession, animal, group or pool"
+msgstr "Spesimen, aksesi, hewan, kelompok, atau pool"
+
 msgid "Laboratory indicators"
 msgstr "Indikator laboratorium"
 
@@ -220,6 +262,44 @@ msgstr "Tujuan"
 msgid "Pool %(number)s"
 msgstr "Pool %(number)s"
 
+msgid "Filter specimens"
+msgstr "Filter spesimen"
+
+msgid "Correct the highlighted filter above. No specimens are hidden by an invalid filter."
+msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan spesimen apa pun."
+
+msgid "No specimens match these filters"
+msgstr "Tidak ada spesimen yang cocok dengan filter ini"
+
+msgid "No specimens yet"
+msgstr "Belum ada spesimen"
+
+msgid "Specimens are recorded on an accession's page when it is received."
+msgstr "Spesimen dicatat di halaman aksesi saat aksesi diterima."
+
+msgid "Specimen"
+msgstr "Spesimen"
+
+msgid "Subject"
+msgstr "Subjek"
+
+msgid "Specimen type"
+msgstr "Jenis spesimen"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "Diputuskan"
+
+msgid "(demonstration)"
+msgstr "(demonstrasi)"
+
+#, python-format
+msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "Client not consulted"
+msgstr "Klien belum dimintai pendapat"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "Nomor, referensi klien, hewan, kelompok, atau pool"
 
@@ -273,6 +353,22 @@ msgstr "Lainnya"
 msgctxt "priority"
 msgid "Routine"
 msgstr "Rutin"
+
+msgctxt "specimen decision"
+msgid "Not decided yet"
+msgstr "Belum diputuskan"
+
+msgctxt "specimen decision"
+msgid "Accepted"
+msgstr "Diterima"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "Diterima dengan penyimpangan"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "Ditolak"
 
 msgid "Change Password"
 msgstr "Ubah kata sandi"
@@ -1993,6 +2089,10 @@ msgid "accessions"
 msgstr "aksesi"
 
 msgctxt "list noun"
+msgid "specimens"
+msgstr "spesimen"
+
+msgctxt "list noun"
 msgid "documents"
 msgstr "dokumen"
 
@@ -2283,6 +2383,21 @@ msgstr "Laporan"
 
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "Sudah ditinjau, belum dirilis: tes yang persetujuan terakhirnya belum tercantum dalam laporan."
+
+msgid "Released or not"
+msgstr "Sudah atau belum dirilis"
+
+msgid "No final report"
+msgstr "Belum ada laporan final"
+
+msgid "Final report released"
+msgstr "Laporan final sudah dirilis"
+
+msgid "Final report"
+msgstr "Laporan final"
+
+msgid "Whether the accession has a final report version released."
+msgstr "Apakah versi final laporan aksesi sudah dirilis."
 
 msgid "Your work at the laboratory"
 msgstr "Pekerjaan Anda di laboratorium"
@@ -2754,9 +2869,6 @@ msgstr "Tanpa pengenal"
 msgid "Identifier"
 msgstr "Pengenal"
 
-msgid "Specimen type"
-msgstr "Jenis spesimen"
-
 msgid "Containers"
 msgstr "Wadah"
 
@@ -2807,9 +2919,6 @@ msgstr "Kiriman terlama <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Semua permintaan"
 
-msgid "Specimen"
-msgstr "Spesimen"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "Hewan %(number)s"
@@ -2833,9 +2942,6 @@ msgstr "Detail permintaan"
 
 msgid "Submitted by"
 msgstr "Dikirim oleh"
-
-msgid "Accession"
-msgstr "Aksesi"
 
 msgid "As submitted"
 msgstr "Seperti yang dikirim"

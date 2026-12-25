@@ -1334,6 +1334,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   still start on Sunday. On a page that is still in English, a choice that repeats the field's name, such as
   **Any status**, stays in English with it. File pickers are still in English.
 
+- **Changed:** Specimens list in each person's language (2026-12-25, Accessions)
+
+  The staff **Specimens** list, which the dashboard's counts of undecided specimens and deviations open, is now in the
+  language each person chose: its headings, search and filters (with **Final report**), receipt decisions, the note
+  **Client not consulted**, and what it says when nothing is there, nothing matches or a filter is not valid.
+
+  Names, specimen types, reasons for rejecting, accession numbers and specimen identifiers stay as entered, and keep
+  their order in Arabic and Urdu. A specimen's own page is still in English.
+
 - **Changed:** Dashboard in each person's language (2026-12-24, Dashboard)
 
   The staff dashboard, the page people return to after choosing a language, is now in that language for

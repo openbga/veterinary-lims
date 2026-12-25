@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:18-0500\n"
+"POT-Creation-Date: 2026-12-25 14:20-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -158,6 +158,48 @@ msgstr "Recibidos desde"
 msgid "Received to"
 msgstr "Recibidos hasta"
 
+msgid "Yes"
+msgstr "Sí"
+
+msgid "No"
+msgstr "No"
+
+msgid "Any decision"
+msgstr "Cualquier decisión"
+
+msgid "May take tests"
+msgstr "Admite pruebas"
+
+msgid "Decision"
+msgstr "Decisión"
+
+msgid "May take tests: accepted, or accepted with a deviation."
+msgstr "Admite pruebas: aceptada, o aceptada con una desviación."
+
+msgid "Accession"
+msgstr "Ingreso"
+
+msgid "Consulted or not"
+msgstr "Consultado o no"
+
+msgid "Client consulted"
+msgstr "Cliente consultado"
+
+msgid "Any reason"
+msgstr "Cualquier motivo"
+
+msgid "Reason for rejecting"
+msgstr "Motivo de rechazo"
+
+msgid "Decided from"
+msgstr "Decididas desde"
+
+msgid "Decided to"
+msgstr "Decididas hasta"
+
+msgid "Specimen, accession, animal, group or pool"
+msgstr "Muestra, ingreso, animal, grupo o pool"
+
 msgid "Laboratory indicators"
 msgstr "Indicadores del laboratorio"
 
@@ -224,6 +266,44 @@ msgstr "Finalidad"
 msgid "Pool %(number)s"
 msgstr "Pool %(number)s"
 
+msgid "Filter specimens"
+msgstr "Filtrar muestras"
+
+msgid "Correct the highlighted filter above. No specimens are hidden by an invalid filter."
+msgstr "Corrija el filtro resaltado arriba. Un filtro no válido no oculta ninguna muestra."
+
+msgid "No specimens match these filters"
+msgstr "Ninguna muestra coincide con estos filtros"
+
+msgid "No specimens yet"
+msgstr "Aún no hay muestras"
+
+msgid "Specimens are recorded on an accession's page when it is received."
+msgstr "Las muestras se registran en la página del ingreso cuando se recibe."
+
+msgid "Specimen"
+msgstr "Muestra"
+
+msgid "Subject"
+msgstr "Sujeto"
+
+msgid "Specimen type"
+msgstr "Tipo de muestra"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "Decidida"
+
+msgid "(demonstration)"
+msgstr "(demostración)"
+
+#, python-format
+msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "Client not consulted"
+msgstr "Cliente no consultado"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "Número, referencia del cliente, animal, grupo o pool"
 
@@ -277,6 +357,22 @@ msgstr "Otra"
 msgctxt "priority"
 msgid "Routine"
 msgstr "Rutina"
+
+msgctxt "specimen decision"
+msgid "Not decided yet"
+msgstr "Aún sin decisión"
+
+msgctxt "specimen decision"
+msgid "Accepted"
+msgstr "Aceptada"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "Aceptada con una desviación"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "Rechazada"
 
 msgid "Change Password"
 msgstr "Cambiar contraseña"
@@ -2023,6 +2119,10 @@ msgid "accessions"
 msgstr "ingresos"
 
 msgctxt "list noun"
+msgid "specimens"
+msgstr "muestras"
+
+msgctxt "list noun"
 msgid "documents"
 msgstr "documentos"
 
@@ -2343,6 +2443,21 @@ msgstr "Informe"
 
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "Revisados, aún sin publicar: una prueba cuya última aceptación todavía no figura en un informe."
+
+msgid "Released or not"
+msgstr "Publicado o no"
+
+msgid "No final report"
+msgstr "Sin informe final"
+
+msgid "Final report released"
+msgstr "Informe final publicado"
+
+msgid "Final report"
+msgstr "Informe final"
+
+msgid "Whether the accession has a final report version released."
+msgstr "Si el ingreso tiene publicada una versión final del informe."
 
 msgid "Your work at the laboratory"
 msgstr "Su trabajo en el laboratorio"
@@ -2820,9 +2935,6 @@ msgstr "Sin identificador"
 msgid "Identifier"
 msgstr "Identificador"
 
-msgid "Specimen type"
-msgstr "Tipo de muestra"
-
 msgid "Containers"
 msgstr "Recipientes"
 
@@ -2875,9 +2987,6 @@ msgstr "Envío más antiguo <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Todas las solicitudes"
 
-msgid "Specimen"
-msgstr "Muestra"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "Animal %(number)s"
@@ -2901,9 +3010,6 @@ msgstr "Detalles de la solicitud"
 
 msgid "Submitted by"
 msgstr "Enviada por"
-
-msgid "Accession"
-msgstr "Ingreso"
 
 msgid "As submitted"
 msgstr "Tal como se envió"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:18-0500\n"
+"POT-Creation-Date: 2026-12-25 14:20-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -164,6 +164,48 @@ msgstr "تاريخ الاستلام من"
 msgid "Received to"
 msgstr "تاريخ الاستلام إلى"
 
+msgid "Yes"
+msgstr "نعم"
+
+msgid "No"
+msgstr "لا"
+
+msgid "Any decision"
+msgstr "أي قرار"
+
+msgid "May take tests"
+msgstr "يمكن إجراء فحوصات عليها"
+
+msgid "Decision"
+msgstr "القرار"
+
+msgid "May take tests: accepted, or accepted with a deviation."
+msgstr "يمكن إجراء فحوصات عليها: مقبولة، أو مقبولة مع انحراف."
+
+msgid "Accession"
+msgstr "سجل الاستقبال"
+
+msgid "Consulted or not"
+msgstr "استُشير العميل أو لم يُستشر"
+
+msgid "Client consulted"
+msgstr "استشارة العميل"
+
+msgid "Any reason"
+msgstr "أي سبب"
+
+msgid "Reason for rejecting"
+msgstr "سبب الرفض"
+
+msgid "Decided from"
+msgstr "تاريخ القرار من"
+
+msgid "Decided to"
+msgstr "تاريخ القرار إلى"
+
+msgid "Specimen, accession, animal, group or pool"
+msgstr "العينة أو سجل الاستقبال أو الحيوان أو المجموعة أو العينة المجمَّعة"
+
 msgid "Laboratory indicators"
 msgstr "مؤشرات المختبر"
 
@@ -230,6 +272,44 @@ msgstr "الغرض"
 msgid "Pool %(number)s"
 msgstr "عينة مجمَّعة %(number)s"
 
+msgid "Filter specimens"
+msgstr "تصفية العينات"
+
+msgid "Correct the highlighted filter above. No specimens are hidden by an invalid filter."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا يُخفي عامل تصفية غير صالح أي عينة."
+
+msgid "No specimens match these filters"
+msgstr "لا توجد عينات تطابق عوامل التصفية هذه"
+
+msgid "No specimens yet"
+msgstr "لا عينات بعد"
+
+msgid "Specimens are recorded on an accession's page when it is received."
+msgstr "تُسجَّل العينات في صفحة سجل الاستقبال عند استلامه."
+
+msgid "Specimen"
+msgstr "العينة"
+
+msgid "Subject"
+msgstr "الحيوان أو المجموعة"
+
+msgid "Specimen type"
+msgstr "نوع العينة"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "تاريخ القرار"
+
+msgid "(demonstration)"
+msgstr "(تجريبية)"
+
+#, python-format
+msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "عينة مجمَّعة <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "Client not consulted"
+msgstr "لم يُستشر العميل"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "الرقم أو مرجع العميل أو الحيوان أو المجموعة أو العينة المجمَّعة"
 
@@ -283,6 +363,22 @@ msgstr "غرض آخر"
 msgctxt "priority"
 msgid "Routine"
 msgstr "روتيني"
+
+msgctxt "specimen decision"
+msgid "Not decided yet"
+msgstr "لم يُتخذ القرار بعد"
+
+msgctxt "specimen decision"
+msgid "Accepted"
+msgstr "مقبولة"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "مقبولة مع انحراف"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "مرفوضة"
 
 msgid "Change Password"
 msgstr "تغيير كلمة المرور"
@@ -2068,6 +2164,10 @@ msgid "accessions"
 msgstr "سجلات استقبال"
 
 msgctxt "list noun"
+msgid "specimens"
+msgstr "عينات"
+
+msgctxt "list noun"
 msgid "documents"
 msgstr "مستندات"
 
@@ -2433,6 +2533,21 @@ msgstr "التقرير"
 
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "رُوجعت ولم تصدر بعد: فحص لم يُدرج آخر قبول له في تقرير بعد."
+
+msgid "Released or not"
+msgstr "صدر أو لم يصدر"
+
+msgid "No final report"
+msgstr "لا تقرير نهائي"
+
+msgid "Final report released"
+msgstr "صدر التقرير النهائي"
+
+msgid "Final report"
+msgstr "التقرير النهائي"
+
+msgid "Whether the accession has a final report version released."
+msgstr "هل صدرت نسخة نهائية من تقرير سجل الاستقبال."
 
 msgid "Your work at the laboratory"
 msgstr "أعمالك في المختبر"
@@ -2919,9 +3034,6 @@ msgstr "دون معرّف"
 msgid "Identifier"
 msgstr "المعرّف"
 
-msgid "Specimen type"
-msgstr "نوع العينة"
-
 msgid "Containers"
 msgstr "الأوعية"
 
@@ -2977,9 +3089,6 @@ msgstr "أقدم إرسال <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "كل الطلبات"
 
-msgid "Specimen"
-msgstr "العينة"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "الحيوان %(number)s"
@@ -3003,9 +3112,6 @@ msgstr "تفاصيل الطلب"
 
 msgid "Submitted by"
 msgstr "المرسِل"
-
-msgid "Accession"
-msgstr "سجل الاستقبال"
 
 msgid "As submitted"
 msgstr "كما أُرسل"

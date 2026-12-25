@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:18-0500\n"
+"POT-Creation-Date: 2026-12-25 14:20-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -154,6 +154,48 @@ msgstr "接收日期从"
 msgid "Received to"
 msgstr "接收日期至"
 
+msgid "Yes"
+msgstr "是"
+
+msgid "No"
+msgstr "否"
+
+msgid "Any decision"
+msgstr "任意决定"
+
+msgid "May take tests"
+msgstr "可进行检测"
+
+msgid "Decision"
+msgstr "决定"
+
+msgid "May take tests: accepted, or accepted with a deviation."
+msgstr "可进行检测：已接受，或在有偏差的情况下接受。"
+
+msgid "Accession"
+msgstr "样本登记"
+
+msgid "Consulted or not"
+msgstr "已咨询或未咨询"
+
+msgid "Client consulted"
+msgstr "已咨询客户"
+
+msgid "Any reason"
+msgstr "任意原因"
+
+msgid "Reason for rejecting"
+msgstr "拒收原因"
+
+msgid "Decided from"
+msgstr "决定日期从"
+
+msgid "Decided to"
+msgstr "决定日期至"
+
+msgid "Specimen, accession, animal, group or pool"
+msgstr "样本、样本登记、动物、群组或混合样本"
+
 msgid "Laboratory indicators"
 msgstr "实验室指标"
 
@@ -220,6 +262,44 @@ msgstr "目的"
 msgid "Pool %(number)s"
 msgstr "混合样本 %(number)s"
 
+msgid "Filter specimens"
+msgstr "筛选样本"
+
+msgid "Correct the highlighted filter above. No specimens are hidden by an invalid filter."
+msgstr "请更正上方突出显示的筛选条件。无效的筛选条件不会隐藏任何样本。"
+
+msgid "No specimens match these filters"
+msgstr "没有符合这些筛选条件的样本"
+
+msgid "No specimens yet"
+msgstr "尚无样本"
+
+msgid "Specimens are recorded on an accession's page when it is received."
+msgstr "样本在接收时记录于样本登记的页面上。"
+
+msgid "Specimen"
+msgstr "样本"
+
+msgid "Subject"
+msgstr "检测对象"
+
+msgid "Specimen type"
+msgstr "样本类型"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "决定时间"
+
+msgid "(demonstration)"
+msgstr "（演示）"
+
+#, python-format
+msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "混合样本 <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "Client not consulted"
+msgstr "未咨询客户"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "编号、客户参考号、动物、群组或混合样本"
 
@@ -273,6 +353,22 @@ msgstr "其他"
 msgctxt "priority"
 msgid "Routine"
 msgstr "常规"
+
+msgctxt "specimen decision"
+msgid "Not decided yet"
+msgstr "尚未决定"
+
+msgctxt "specimen decision"
+msgid "Accepted"
+msgstr "已接受"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "在有偏差的情况下接受"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "拒收"
 
 msgid "Change Password"
 msgstr "修改密码"
@@ -1993,6 +2089,10 @@ msgid "accessions"
 msgstr "样本登记"
 
 msgctxt "list noun"
+msgid "specimens"
+msgstr "样本"
+
+msgctxt "list noun"
 msgid "documents"
 msgstr "文档"
 
@@ -2283,6 +2383,21 @@ msgstr "报告"
 
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "已审核，尚未发布：最近一次审核通过的结果尚未列入报告的检测项目。"
+
+msgid "Released or not"
+msgstr "已发布或未发布"
+
+msgid "No final report"
+msgstr "无最终报告"
+
+msgid "Final report released"
+msgstr "已发布最终报告"
+
+msgid "Final report"
+msgstr "最终报告"
+
+msgid "Whether the accession has a final report version released."
+msgstr "样本登记是否已发布最终版报告。"
 
 msgid "Your work at the laboratory"
 msgstr "您在实验室的工作"
@@ -2754,9 +2869,6 @@ msgstr "无标识符"
 msgid "Identifier"
 msgstr "标识符"
 
-msgid "Specimen type"
-msgstr "样本类型"
-
 msgid "Containers"
 msgstr "容器数"
 
@@ -2807,9 +2919,6 @@ msgstr "最早提交 <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "所有申请"
 
-msgid "Specimen"
-msgstr "样本"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "动物 %(number)s"
@@ -2833,9 +2942,6 @@ msgstr "申请详情"
 
 msgid "Submitted by"
 msgstr "提交人"
-
-msgid "Accession"
-msgstr "样本登记"
 
 msgid "As submitted"
 msgstr "提交时内容"
