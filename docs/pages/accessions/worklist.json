@@ -123,7 +123,7 @@
         },
         {
           "label": "Language",
-          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, priorities, statuses and messages. Section, animal, species, specimen type and test names, codes, numbers and identifiers stay as entered. An order's own page is still in English."
+          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, priorities, statuses and messages. Section, animal, species, specimen type and test names, codes, numbers and identifiers stay as entered, and STAT is the same in every language. An order's own page is still in English."
         }
       ]
     },

@@ -461,8 +461,8 @@ def test_a_long_decision_stays_on_its_card_on_a_phone(page: Page, demo):
 
 def test_a_sections_worklist_in_arabic(page: Page, demo, view):
     """A technologist's dashboard opens a section's worklist in Arabic: STAT chosen in the phone's
-    sheet or beside the search on a desktop narrows it, records keep their order and stay on their
-    card, the breadcrumb opens Worklists, and an order's own page says that it is in English."""
+    sheet or beside the search on a desktop narrows it, records read from the right and stay on
+    their card, the breadcrumb opens Worklists, and an order's page says it is in English."""
     from accessions.order_selectors import section_worklist
     from catalog.models import Section
 
@@ -485,10 +485,11 @@ def test_a_sections_worklist_in_arabic(page: Page, demo, view):
     rows = main.locator("tbody tr")
     expect(rows).to_have_count(count)
     expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("أوامر فحص")
-    # Identifiers read as on an English page, and nothing runs off its row or card.
+    # Each record is set apart, so the animal's name comes before its species from the right.
     row = rows.first
-    for value in (row.locator("a.vr-row-link"), row.locator("td .vr-id").first):
-        assert value.evaluate(LEFT_TO_RIGHT), value.inner_text()
+    name, species = (row.locator("bdi").nth(place).bounding_box() for place in (0, 1))
+    assert name["x"] >= species["x"] + species["width"]
+    # Nothing runs off its row or card.
     box = row.bounding_box()
     for part in row.locator(".vr-id, bdi, .vr-status").all():
         drawn = part.bounding_box()

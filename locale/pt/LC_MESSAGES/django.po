@@ -164,7 +164,7 @@ msgstr "Regra do catálogo"
 
 msgctxt "worklist filter"
 msgid "Any order"
-msgstr "Qualquer ordem"
+msgstr "Todas as ordens"
 
 msgid "Worklists"
 msgstr "Listas de trabalho"

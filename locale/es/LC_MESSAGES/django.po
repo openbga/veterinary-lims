@@ -86,7 +86,7 @@ msgid "Shares of this month's receipt decisions that rejected a specimen or acce
 msgstr "Porcentajes de las decisiones de recepción de este mes que rechazaron una muestra o la aceptaron con una desviación. Abra «Indicadores del laboratorio» para ver los recuentos y los meses anteriores."
 
 msgid "Ordered outside the rule"
-msgstr "Ordenadas fuera de la regla"
+msgstr "Solicitadas fuera de la regla"
 
 msgid "oldest received today"
 msgstr "la más antigua, recibida hoy"
@@ -166,7 +166,7 @@ msgstr "Regla del catálogo"
 
 msgctxt "worklist filter"
 msgid "Any order"
-msgstr "Cualquier orden"
+msgstr "Todas las órdenes"
 
 msgid "Worklists"
 msgstr "Listas de trabajo"

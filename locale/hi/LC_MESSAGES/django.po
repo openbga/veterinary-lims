@@ -357,7 +357,7 @@ msgid "Sections"
 msgstr "अनुभाग"
 
 msgid "Each section's worklist lists the orders it still has to work, STAT first and then the oldest received."
-msgstr "हर अनुभाग की वर्कलिस्ट में वे ऑर्डर होते हैं जिन पर उसे अभी काम करना है: पहले STAT, फिर सबसे पहले प्राप्त हुए।"
+msgstr "हर अनुभाग की वर्कलिस्ट में वे ऑर्डर होते हैं जिन पर उसे अभी काम करना है: पहले STAT, फिर वे जो सबसे पहले प्राप्त हुए।"
 
 msgid "No sections yet"
 msgstr "अभी कोई अनुभाग नहीं"

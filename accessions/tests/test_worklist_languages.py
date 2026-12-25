@@ -196,7 +196,9 @@ def test_right_to_left_sets_each_record_apart(make_user, sup, sources, titre, se
     subject = sources[0].subject
     named = f'<bdi>{subject.label}</bdi> <bdi class="vr-muted">{subject.species_name}</bdi>'
     assert named in body and '<bdi class="vr-muted">Serum</bdi>' in body
-    assert f'قائمة عمل <span class="vr-id-text">{serology.name}</span></h1>' in body
+    name = f'<span class="vr-id-text">{serology.name}</span>'
+    assert f"قائمة عمل {name}</h1>" in body
+    assert f'aria-current="page">{name}</li>' in body
 
 
 @pytest.mark.django_db
@@ -209,6 +211,19 @@ def test_the_demonstration_mark_follows_the_identifier(make_user, sup, read_in, 
     for code, mark in (("en", "demonstration"), ("fr", "démonstration"), ("ar", "تجريبية")):
         _tag, body = main_part(read_in(code, reader).get(worklist(chem.section)))
         assert f'<span class="vr-id vr-id-wrap">{specimen.code}</span> ({mark}) <bdi' in body
+
+
+@pytest.mark.django_db
+def test_a_list_of_orders_still_in_english_counts_them_in_the_persons_language(
+    make_user, read_in, work
+):
+    page = read_in("fr", make_user("work-count", "technologist")).get(
+        reverse("turnaround:worklist")
+    )
+    tag, body = main_part(page)
+    assert 'lang="en"' in tag and "No target" in body
+    count = body[body.index("vr-count") :]
+    assert "analyses" in count[: count.index("</p>")]
 
 
 @pytest.mark.django_db
