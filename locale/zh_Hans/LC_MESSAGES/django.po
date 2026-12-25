@@ -170,7 +170,7 @@ msgid "Decision"
 msgstr "决定"
 
 msgid "May take tests: accepted, or accepted with a deviation."
-msgstr "可进行检测：已接受，或在有偏差的情况下接受。"
+msgstr "可进行检测：接受，或在有偏差的情况下接受。"
 
 msgid "Accession"
 msgstr "样本登记"
@@ -360,7 +360,7 @@ msgstr "尚未决定"
 
 msgctxt "specimen decision"
 msgid "Accepted"
-msgstr "已接受"
+msgstr "接受"
 
 msgctxt "specimen decision"
 msgid "Accepted with a deviation"

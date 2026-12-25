@@ -137,7 +137,7 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
    so a change shows from the next page in every tab); a list opened without
    `per_page` or `sort` uses the user's saved values, and `Clear all` removes filters only.
    Rows are at most two lines; identifiers, dates, figures and statuses never wrap inside
-   themselves, and a truncated value carries its full text in a tooltip and for screen readers. Identifier first
+   themselves (on a phone's card a status too long for it takes a second line, between words), and a truncated value carries its full text in a tooltip and for screen readers. Identifier first
    and locked; status next to the identifier in queues; numbers right-aligned with the unit in
    the header; dates as `YYYY-MM-DD HH:MM` in a `<time>` element; actions last and locked.
    One narrow exception to the two lines, for Send-outs, Report deliveries and Pathology cases only

@@ -1342,6 +1342,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   Names, specimen types, reasons for rejecting, accession numbers and specimen identifiers stay as entered, and keep
   their order in Arabic and Urdu. A specimen's own page is still in English.
+  The row count under **Specimen retention** names its specimens in that language too.
 
   On a phone, in every language, the note **Client not consulted** now stands under its decision instead of being squeezed
   beside it or cut off, and a long status in a list takes a second line instead of running off its card.

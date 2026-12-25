@@ -276,14 +276,17 @@ def test_the_dashboard_in_arabic(page: Page, demo, view):
 # Whether an element's first character is drawn to the left of its last one.
 LEFT_TO_RIGHT = """
 (element) => {
-  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
-  const at = (index) => {
+  const texts = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) if (walker.currentNode.data.trim()) texts.push(walker.currentNode);
+  const at = (text, index) => {
     const range = document.createRange();
     range.setStart(text, index);
     range.setEnd(text, index + 1);
     return range.getBoundingClientRect().left;
   };
-  return at(0) < at(text.length - 1);
+  const last = texts.at(-1);
+  return at(texts[0], 0) < at(last, last.data.trimEnd().length - 1);
 }
 """
 
@@ -413,6 +416,10 @@ def test_the_specimens_list_in_arabic(page: Page, demo, view):
 def test_a_long_decision_stays_on_its_card_on_a_phone(page: Page, demo):
     """Spanish has the longest "Accepted with a deviation": it takes a second line instead of
     running off the card, with its note below it."""
+    from accessions.models import Specimen
+    from accessions.services import cancel_accession
+    from accounts.models import User
+
     page.set_viewport_size({"width": 390, "height": 844})
     sign_in(page, "demo_client_services", demo.password)
     page.goto("/account/language/")
@@ -428,6 +435,18 @@ def test_a_long_decision_stays_on_its_card_on_a_phone(page: Page, demo):
     assert note["y"] >= pill["y"] + pill["height"] - 1
     for part in (pill, note):
         assert part["x"] >= card["x"] and part["x"] + part["width"] <= card["x"] + card["width"]
+
+    # A short status beside an identifier stays whole, on one line.
+    specimen = Specimen.objects.filter(parent=None, accession__status="received").first()
+    cancel_accession(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=specimen.accession_id,
+        expected_revision=specimen.accession.revision,
+        reason="Synthetic cancellation for a phone's card",
+    )
+    page.goto("/accessions/specimens/?cancelled=yes")
+    pill = page.locator("#main tbody tr").first.locator(".vr-status", has_text="Cancelado")
+    assert pill.evaluate("(pill) => pill.getBoundingClientRect().height") < 30
 
 
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):

@@ -2541,7 +2541,8 @@ a.vr-navlink[aria-current="page"]:hover {
   flex: none;
 }
 
-/* In a list, pills never wrap inside themselves: the column gives them room. */
+/* In a list, pills never wrap inside themselves: the column gives them room (a phone's card may not,
+   see below). */
 .vr-table[data-vr-grid] td .vr-status {
   max-width: none;
   align-items: center;
@@ -2677,7 +2678,8 @@ a.vr-navlink[aria-current="page"]:hover {
 
 /* One sizing rule for every list (the tables grid.js presents, table[data-vr-grid]), so a list
    fits its card without scrolling sideways: column heads and names wrap; identifiers, dates and
-   times, figures, statuses and the row link stay on one line. Other tables (record sub-tables,
+   times, figures, statuses and the row link stay on one line (a long status in a phone's card may
+   take two). Other tables (record sub-tables,
    entry grids, previews) keep one line per cell, but their column heads wrap too; a record table
    fits through column priority, and only entry grids and wide data tables scroll. */
 .vr-table[data-vr-grid] > tbody > tr > * {
@@ -2693,10 +2695,12 @@ a.vr-navlink[aria-current="page"]:hover {
   min-width: 4.5rem;
 }
 
-/* In a phone's card a long status takes a second line instead of running off the card. */
+/* In a phone's card a long status takes a second line, between words only, instead of running off
+   the card. */
 @media (max-width: 575.98px) {
   .vr-table[data-vr-grid] td .vr-status {
     white-space: normal;
+    overflow-wrap: break-word;
   }
 }
 

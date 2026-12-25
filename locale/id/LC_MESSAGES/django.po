@@ -149,10 +149,10 @@ msgid "Specimens"
 msgstr "Spesimen"
 
 msgid "Received from"
-msgstr "Diterima dari tanggal"
+msgstr "Tanggal penerimaan dari"
 
 msgid "Received to"
-msgstr "Diterima sampai tanggal"
+msgstr "Tanggal penerimaan sampai"
 
 msgid "Yes"
 msgstr "Ya"
@@ -244,7 +244,7 @@ msgstr "Nomor"
 
 msgctxt "column"
 msgid "Received"
-msgstr "Diterima"
+msgstr "Waktu penerimaan"
 
 msgid "Submitting organization"
 msgstr "Organisasi pengirim"
