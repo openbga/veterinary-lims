@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:18-0500\n"
+"POT-Creation-Date: 2026-12-25 14:20-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -156,6 +156,48 @@ msgstr "موصولی کی تاریخ سے"
 msgid "Received to"
 msgstr "موصولی کی تاریخ تک"
 
+msgid "Yes"
+msgstr "ہاں"
+
+msgid "No"
+msgstr "نہیں"
+
+msgid "Any decision"
+msgstr "کوئی بھی فیصلہ"
+
+msgid "May take tests"
+msgstr "ٹیسٹ ہو سکتے ہیں"
+
+msgid "Decision"
+msgstr "فیصلہ"
+
+msgid "May take tests: accepted, or accepted with a deviation."
+msgstr "ٹیسٹ ہو سکتے ہیں: قبول، یا انحراف کے ساتھ قبول۔"
+
+msgid "Accession"
+msgstr "اکسیشن"
+
+msgid "Consulted or not"
+msgstr "مشورہ ہوا یا نہیں"
+
+msgid "Client consulted"
+msgstr "کلائنٹ سے مشورہ"
+
+msgid "Any reason"
+msgstr "کوئی بھی وجہ"
+
+msgid "Reason for rejecting"
+msgstr "مسترد کرنے کی وجہ"
+
+msgid "Decided from"
+msgstr "فیصلے کی تاریخ سے"
+
+msgid "Decided to"
+msgstr "فیصلے کی تاریخ تک"
+
+msgid "Specimen, accession, animal, group or pool"
+msgstr "نمونہ، اکسیشن، جانور، گروپ یا پول"
+
 msgid "Laboratory indicators"
 msgstr "لیبارٹری کے اشاریے"
 
@@ -222,6 +264,44 @@ msgstr "مقصد"
 msgid "Pool %(number)s"
 msgstr "پول %(number)s"
 
+msgid "Filter specimens"
+msgstr "نمونے فلٹر کریں"
+
+msgid "Correct the highlighted filter above. No specimens are hidden by an invalid filter."
+msgstr "اوپر نمایاں کیا گیا فلٹر درست کریں۔ غلط فلٹر سے کوئی نمونہ نہیں چھپتا۔"
+
+msgid "No specimens match these filters"
+msgstr "ان فلٹرز سے کوئی نمونہ نہیں ملتا"
+
+msgid "No specimens yet"
+msgstr "ابھی کوئی نمونہ نہیں"
+
+msgid "Specimens are recorded on an accession's page when it is received."
+msgstr "نمونے اکسیشن کے صفحے پر اس کی وصولی کے وقت درج کیے جاتے ہیں۔"
+
+msgid "Specimen"
+msgstr "نمونہ"
+
+msgid "Subject"
+msgstr "زیرِ جانچ جانور یا گروپ"
+
+msgid "Specimen type"
+msgstr "نمونے کی قسم"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "فیصلے کا وقت"
+
+msgid "(demonstration)"
+msgstr "(ڈیمو)"
+
+#, python-format
+msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "پول <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "Client not consulted"
+msgstr "کلائنٹ سے مشورہ نہیں ہوا"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "نمبر، کلائنٹ حوالہ، جانور، گروپ یا پول"
 
@@ -275,6 +355,22 @@ msgstr "دیگر"
 msgctxt "priority"
 msgid "Routine"
 msgstr "معمول"
+
+msgctxt "specimen decision"
+msgid "Not decided yet"
+msgstr "ابھی فیصلہ نہیں ہوا"
+
+msgctxt "specimen decision"
+msgid "Accepted"
+msgstr "قبول"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "انحراف کے ساتھ قبول"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "مسترد"
 
 msgid "Change Password"
 msgstr "پاس ورڈ تبدیل کریں"
@@ -2008,6 +2104,10 @@ msgid "accessions"
 msgstr "اکسیشنز"
 
 msgctxt "list noun"
+msgid "specimens"
+msgstr "نمونے"
+
+msgctxt "list noun"
 msgid "documents"
 msgstr "دستاویزات"
 
@@ -2313,6 +2413,21 @@ msgstr "رپورٹ"
 
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "جائزہ شدہ، ابھی جاری نہیں: ایسا ٹیسٹ جس کی تازہ ترین منظوری ابھی کسی رپورٹ میں نہیں آئی۔"
+
+msgid "Released or not"
+msgstr "جاری ہوئی یا نہیں"
+
+msgid "No final report"
+msgstr "حتمی رپورٹ نہیں"
+
+msgid "Final report released"
+msgstr "حتمی رپورٹ جاری ہوئی"
+
+msgid "Final report"
+msgstr "حتمی رپورٹ"
+
+msgid "Whether the accession has a final report version released."
+msgstr "آیا اکسیشن کی رپورٹ کا کوئی حتمی نسخہ جاری ہوا ہے۔"
 
 msgid "Your work at the laboratory"
 msgstr "لیبارٹری میں آپ کا کام"
@@ -2787,9 +2902,6 @@ msgstr "کوئی شناخت کنندہ نہیں"
 msgid "Identifier"
 msgstr "شناخت کنندہ"
 
-msgid "Specimen type"
-msgstr "نمونے کی قسم"
-
 msgid "Containers"
 msgstr "کنٹینرز"
 
@@ -2841,9 +2953,6 @@ msgstr "سب سے پرانی جمع <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "تمام درخواستیں"
 
-msgid "Specimen"
-msgstr "نمونہ"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "جانور %(number)s"
@@ -2867,9 +2976,6 @@ msgstr "درخواست کی تفصیلات"
 
 msgid "Submitted by"
 msgstr "بھیجنے والا"
-
-msgid "Accession"
-msgstr "اکسیشن"
 
 msgid "As submitted"
 msgstr "جیسا جمع کرایا گیا"

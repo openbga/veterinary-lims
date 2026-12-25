@@ -1,5 +1,6 @@
 {% load ui %}{% comment %}
 A specimen's receipt decision as a pill (docs/ui-standards.md section 8): Not decided yet is hold,
 Accepted success, Accepted with a deviation warning, Rejected danger. Parameters: specimen; plain
-(truthy in a table cell or the page's key facts).
-{% endcomment %}{% if specimen.decision == "accepted" %}{% status label=specimen.get_decision_display tone="success" plain=plain %}{% elif specimen.decision == "deviation" %}{% status label=specimen.get_decision_display tone="warning" plain=plain %}{% elif specimen.decision == "rejected" %}{% status label=specimen.get_decision_display tone="danger" plain=plain %}{% else %}{% status label=specimen.get_decision_display tone="hold" plain=plain %}{% endif %}
+(truthy in a table cell or the page's key facts); decision_name, the decision in the person's
+language on a translated page (accessions.wording), else the model's English label.
+{% endcomment %}{% with label=decision_name|default:specimen.get_decision_display %}{% if specimen.decision == "accepted" %}{% status label=label tone="success" plain=plain %}{% elif specimen.decision == "deviation" %}{% status label=label tone="warning" plain=plain %}{% elif specimen.decision == "rejected" %}{% status label=label tone="danger" plain=plain %}{% else %}{% status label=label tone="hold" plain=plain %}{% endif %}{% endwith %}

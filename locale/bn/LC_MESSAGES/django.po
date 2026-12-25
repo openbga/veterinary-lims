@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 11:18-0500\n"
+"POT-Creation-Date: 2026-12-25 14:20-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -156,6 +156,48 @@ msgstr "গ্রহণের তারিখ থেকে"
 msgid "Received to"
 msgstr "গ্রহণের তারিখ পর্যন্ত"
 
+msgid "Yes"
+msgstr "হ্যাঁ"
+
+msgid "No"
+msgstr "না"
+
+msgid "Any decision"
+msgstr "যেকোনো সিদ্ধান্ত"
+
+msgid "May take tests"
+msgstr "পরীক্ষা করা যাবে"
+
+msgid "Decision"
+msgstr "সিদ্ধান্ত"
+
+msgid "May take tests: accepted, or accepted with a deviation."
+msgstr "পরীক্ষা করা যাবে: গৃহীত, অথবা বিচ্যুতিসহ গৃহীত।"
+
+msgid "Accession"
+msgstr "অ্যাক্সেশন"
+
+msgid "Consulted or not"
+msgstr "পরামর্শ হোক বা না হোক"
+
+msgid "Client consulted"
+msgstr "ক্লায়েন্টের সঙ্গে পরামর্শ"
+
+msgid "Any reason"
+msgstr "যেকোনো কারণ"
+
+msgid "Reason for rejecting"
+msgstr "প্রত্যাখ্যানের কারণ"
+
+msgid "Decided from"
+msgstr "সিদ্ধান্তের তারিখ থেকে"
+
+msgid "Decided to"
+msgstr "সিদ্ধান্তের তারিখ পর্যন্ত"
+
+msgid "Specimen, accession, animal, group or pool"
+msgstr "নমুনা, অ্যাক্সেশন, প্রাণী, দল বা পুল"
+
 msgid "Laboratory indicators"
 msgstr "ল্যাবরেটরির সূচক"
 
@@ -222,6 +264,44 @@ msgstr "উদ্দেশ্য"
 msgid "Pool %(number)s"
 msgstr "পুল %(number)s"
 
+msgid "Filter specimens"
+msgstr "নমুনা ফিল্টার করুন"
+
+msgid "Correct the highlighted filter above. No specimens are hidden by an invalid filter."
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। অবৈধ ফিল্টার কোনো নমুনা লুকায় না।"
+
+msgid "No specimens match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো নমুনা মেলে না"
+
+msgid "No specimens yet"
+msgstr "এখনও কোনো নমুনা নেই"
+
+msgid "Specimens are recorded on an accession's page when it is received."
+msgstr "অ্যাক্সেশন গ্রহণের সময় তার পৃষ্ঠায় নমুনা নথিভুক্ত করা হয়।"
+
+msgid "Specimen"
+msgstr "নমুনা"
+
+msgid "Subject"
+msgstr "পরীক্ষাধীন প্রাণী বা দল"
+
+msgid "Specimen type"
+msgstr "নমুনার ধরন"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "সিদ্ধান্তের সময়"
+
+msgid "(demonstration)"
+msgstr "(ডেমো)"
+
+#, python-format
+msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "পুল <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "Client not consulted"
+msgstr "ক্লায়েন্টের সঙ্গে পরামর্শ হয়নি"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "নম্বর, ক্লায়েন্ট রেফারেন্স, প্রাণী, দল বা পুল"
 
@@ -275,6 +355,22 @@ msgstr "অন্যান্য"
 msgctxt "priority"
 msgid "Routine"
 msgstr "রুটিন"
+
+msgctxt "specimen decision"
+msgid "Not decided yet"
+msgstr "এখনও সিদ্ধান্ত হয়নি"
+
+msgctxt "specimen decision"
+msgid "Accepted"
+msgstr "গৃহীত"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "বিচ্যুতিসহ গৃহীত"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "প্রত্যাখ্যাত"
 
 msgid "Change Password"
 msgstr "পাসওয়ার্ড পরিবর্তন করুন"
@@ -2008,6 +2104,10 @@ msgid "accessions"
 msgstr "অ্যাক্সেশন"
 
 msgctxt "list noun"
+msgid "specimens"
+msgstr "নমুনা"
+
+msgctxt "list noun"
 msgid "documents"
 msgstr "নথি"
 
@@ -2313,6 +2413,21 @@ msgstr "রিপোর্ট"
 
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "পর্যালোচিত, এখনও প্রকাশিত নয়: এমন পরীক্ষা যার সর্বশেষ গৃহীত ফলাফল এখনও রিপোর্টে আসেনি।"
+
+msgid "Released or not"
+msgstr "প্রকাশিত হোক বা না হোক"
+
+msgid "No final report"
+msgstr "চূড়ান্ত রিপোর্ট নেই"
+
+msgid "Final report released"
+msgstr "চূড়ান্ত রিপোর্ট প্রকাশিত"
+
+msgid "Final report"
+msgstr "চূড়ান্ত রিপোর্ট"
+
+msgid "Whether the accession has a final report version released."
+msgstr "অ্যাক্সেশনটির রিপোর্টের কোনো চূড়ান্ত সংস্করণ প্রকাশিত হয়েছে কি না।"
 
 msgid "Your work at the laboratory"
 msgstr "ল্যাবরেটরিতে আপনার কাজ"
@@ -2787,9 +2902,6 @@ msgstr "কোনো শনাক্তকারী নেই"
 msgid "Identifier"
 msgstr "শনাক্তকারী"
 
-msgid "Specimen type"
-msgstr "নমুনার ধরন"
-
 msgid "Containers"
 msgstr "পাত্র"
 
@@ -2841,9 +2953,6 @@ msgstr "সবচেয়ে পুরোনো জমা <time datetime=\"%(is
 msgid "All requests"
 msgstr "সব অনুরোধ"
 
-msgid "Specimen"
-msgstr "নমুনা"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "প্রাণী %(number)s"
@@ -2867,9 +2976,6 @@ msgstr "অনুরোধের বিবরণ"
 
 msgid "Submitted by"
 msgstr "জমা দিয়েছেন"
-
-msgid "Accession"
-msgstr "অ্যাক্সেশন"
 
 msgid "As submitted"
 msgstr "যেভাবে জমা দেওয়া হয়েছে"

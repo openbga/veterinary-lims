@@ -137,7 +137,7 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
    so a change shows from the next page in every tab); a list opened without
    `per_page` or `sort` uses the user's saved values, and `Clear all` removes filters only.
    Rows are at most two lines; identifiers, dates, figures and statuses never wrap inside
-   themselves, and a truncated value carries its full text in a tooltip and for screen readers. Identifier first
+   themselves (on a phone's card a status too long for it takes a second line, between words), and a truncated value carries its full text in a tooltip and for screen readers. Identifier first
    and locked; status next to the identifier in queues; numbers right-aligned with the unit in
    the header; dates as `YYYY-MM-DD HH:MM` in a `<time>` element; actions last and locked.
    One narrow exception to the two lines, for Send-outs, Report deliveries and Pathology cases only
@@ -425,7 +425,7 @@ Text of the frame (top bar, navigation, account and theme menus, Help panel, sha
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
 on typing given back, what the browser says about a request, what date fields, choice and file pickers and search boxes say, the error pages,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
-pages (the staff Dashboard and Accessions list; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+pages (the staff Dashboard, Accessions list and Specimens list; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script

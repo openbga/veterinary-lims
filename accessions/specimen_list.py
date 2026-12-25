@@ -9,6 +9,8 @@ Dates are the laboratory's days (accessions.days): received is the accession's t
 which every specimen on it shares; decided is when the current decision was made. Later apps add
 filters of their own (register_list_filter), as on the Accessions list (accessions.forms), so this
 app imports none of them.
+
+The page is in the person's language (core.language, accessions.wording); records stay as entered.
 """
 
 from django import forms
@@ -16,6 +18,8 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import CharField, Q
 from django.db.models.fields.json import KeyTextTransform
 from django.db.models.functions import Coalesce
+from django.utils.translation import gettext, pgettext_lazy
+from django.utils.translation import gettext_lazy as _
 
 from animals.models import Animal
 from animals.selectors import search_animals
@@ -25,12 +29,13 @@ from core.lists import ListQuery, list_response
 from .days import within_days
 from .models import Status
 from .registry import Registry
-from .specimen_models import TESTABLE, Decision, RejectionReason
+from .specimen_models import TESTABLE, RejectionReason
 from .specimen_selectors import received_specimens, with_details
+from .wording import DECISION_NAMES, worded_specimens
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 TESTABLE_CHOICE = "testable"
-YES_NO = [("yes", "Yes"), ("no", "No")]
+YES_NO = [("yes", _("Yes")), ("no", _("No"))]
 
 SPECIMEN_COLUMNS = {
     "specimen": "code",
@@ -45,38 +50,45 @@ SPECIMEN_COLUMNS = {
 
 
 class SpecimenFilter(SearchFilter):
+    """The Specimens list's filters, in the person's language like the page (core.language). A
+    filter another app adds marks its own words too."""
+
     date_ranges = ("received", "decided")
 
     decision = forms.ChoiceField(
         required=False,
         choices=[
-            ("", "Any decision"),
-            *Decision.choices,
-            (TESTABLE_CHOICE, "May take tests"),
+            ("", _("Any decision")),
+            *DECISION_NAMES.items(),
+            (TESTABLE_CHOICE, _("May take tests")),
         ],
-        label="Decision",
-        help_text="May take tests: accepted, or accepted with a deviation.",
+        label=_("Decision"),
+        help_text=_("May take tests: accepted, or accepted with a deviation."),
     )
     cancelled = forms.ChoiceField(
         required=False,
-        choices=[("", "Open or cancelled"), ("no", "Not cancelled"), ("yes", "Cancelled")],
-        label="Accession",
+        choices=[
+            ("", _("Open or cancelled")),
+            ("no", _("Not cancelled")),
+            ("yes", pgettext_lazy("accession status", "Cancelled")),
+        ],
+        label=_("Accession"),
     )
     consulted = forms.ChoiceField(
         required=False,
-        choices=[("", "Consulted or not"), *YES_NO],
-        label="Client consulted",
+        choices=[("", _("Consulted or not")), *YES_NO],
+        label=_("Client consulted"),
     )
     reason = forms.ModelChoiceField(
         queryset=RejectionReason.objects.order_by("label", "pk"),
         required=False,
-        empty_label="Any reason",
-        label="Reason for rejecting",
+        empty_label=_("Any reason"),
+        label=_("Reason for rejecting"),
     )
-    received_from = forms.DateField(required=False, label="Received from", widget=DATE)
-    received_to = forms.DateField(required=False, label="Received to", widget=DATE)
-    decided_from = forms.DateField(required=False, label="Decided from", widget=DATE)
-    decided_to = forms.DateField(required=False, label="Decided to", widget=DATE)
+    received_from = forms.DateField(required=False, label=_("Received from"), widget=DATE)
+    received_to = forms.DateField(required=False, label=_("Received to"), widget=DATE)
+    decided_from = forms.DateField(required=False, label=_("Decided from"), widget=DATE)
+    decided_to = forms.DateField(required=False, label=_("Decided to"), widget=DATE)
 
     def __init__(self, *args, **kwargs):
         # The later apps' filters as the installed ones registered them (accessions.registry),
@@ -169,8 +181,8 @@ def specimen_list(request):
         columns=SPECIMEN_COLUMNS,
         default_sort="-received",
         template="accessions/specimen_list.html",
-        title="Specimens",
-        placeholder="Specimen, accession, animal, group or pool",
+        title=gettext("Specimens"),
+        placeholder=gettext("Specimen, accession, animal, group or pool"),
         inline=("decision", "cancelled"),
         more=(
             "consulted",
@@ -181,4 +193,5 @@ def specimen_list(request):
             "decided_to",
             *LIST_FILTERS.keys(),
         ),
+        page_rows=worded_specimens,
     )

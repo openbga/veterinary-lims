@@ -276,14 +276,27 @@ def test_the_dashboard_in_arabic(page: Page, demo, view):
 # Whether an element's first character is drawn to the left of its last one.
 LEFT_TO_RIGHT = """
 (element) => {
-  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
-  const at = (index) => {
+  const texts = [];
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) if (walker.currentNode.data.trim()) texts.push(walker.currentNode);
+  const at = (text, index) => {
     const range = document.createRange();
     range.setStart(text, index);
     range.setEnd(text, index + 1);
     return range.getBoundingClientRect().left;
   };
-  return at(0) < at(text.length - 1);
+  const last = texts.at(-1);
+  return at(texts[0], 0) < at(last, last.data.trimEnd().length - 1);
+}
+"""
+
+# How many lines a status's words take: its box may be taller, as the link beside it is on a phone.
+TEXT_LINES = """
+(pill) => {
+  const words = [...pill.childNodes].find((node) => node.nodeType === 3 && node.data.trim());
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  return range.getClientRects().length;
 }
 """
 
@@ -347,6 +360,103 @@ def test_the_accessions_list_in_arabic(page: Page, demo, view):
     expect(page).to_have_url(re.compile(r"/accessions/\d+/"))
     expect(main).to_have_attribute("lang", "en")
     assert page.console_errors == []
+
+
+def test_the_specimens_list_in_arabic(page: Page, demo, view):
+    """The dashboard's count of undecided specimens opens the Specimens list in Arabic, filtered:
+    a decision chosen in the phone's sheet or beside the search on a desktop narrows it, records
+    keep their order, and a specimen opened from it says that its page is in English."""
+    from accessions.specimen_selectors import received_specimens
+
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="accessions.undecided"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/specimens/\?.*decision=pending"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="العينات")).to_be_visible()
+    shown = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(shown).to_contain_text(re.compile(r"القرار:\s+لم يُتخذ القرار بعد"))
+
+    page.goto("/accessions/specimens/")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="الحيوان أو المجموعة")).to_be_visible()
+    pick(scope.get_by_label("القرار", exact=True).first, label="مقبولة")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"decision=accepted"))
+    accepted = received_specimens().filter(decision="accepted").count()
+    assert accepted
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text(
+        re.compile(rf"\b{accepted}\b.*عينات")
+    )
+    row = main.locator("tbody tr").first
+    expect(row.locator(".vr-status")).to_have_text("مقبولة")
+    # The note under a deviation stays inside its card or cell, below the decision.
+    noted = main.locator("tbody td", has_text="لم يُستشر العميل").first
+    page.goto("/accessions/specimens/?decision=deviation&consulted=no")
+    pill, note = noted.locator(".vr-status").bounding_box(), noted.locator("small").bounding_box()
+    cell = noted.bounding_box()
+    assert note["y"] >= pill["y"] + pill["height"] - 1 and pill["height"] < 40
+    for part in (pill, note):
+        assert part["x"] >= cell["x"] - 1
+        assert part["x"] + part["width"] <= cell["x"] + cell["width"] + 1
+    # Identifiers and a date with its time read as on an English page.
+    for value in (row.locator("a.vr-row-link .vr-id-text"), row.locator("time").first):
+        assert value.evaluate(LEFT_TO_RIGHT), value.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    page.goto("/accessions/specimens/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد عينات تطابق عوامل التصفية هذه")).to_be_visible()
+    page.goto("/accessions/specimens/")
+    main.locator("a.vr-row-link").first.click()
+    expect(page).to_have_url(re.compile(r"/specimens/\d+/"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
+
+
+def test_a_long_decision_stays_on_its_card_on_a_phone(page: Page, demo):
+    """Spanish has the longest "Accepted with a deviation": it takes a second line instead of
+    running off the card, with its note below it."""
+    from accessions.models import Specimen
+    from accessions.services import cancel_accession
+    from accounts.models import User
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    sign_in(page, "demo_client_services", demo.password)
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="Español").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/accessions/specimens/?decision=deviation&consulted=no")
+    row = page.locator("#main tbody tr").first
+    pill, note = row.locator(".vr-status").first, row.locator("small")
+    expect(pill).to_have_text("Aceptada con una desviación")
+    expect(note).to_have_text("Cliente no consultado")
+    card, pill, note = row.bounding_box(), pill.bounding_box(), note.bounding_box()
+    assert note["y"] >= pill["y"] + pill["height"] - 1
+    for part in (pill, note):
+        assert part["x"] >= card["x"] and part["x"] + part["width"] <= card["x"] + card["width"]
+
+    # A short status beside an identifier stays whole, on one line.
+    specimen = Specimen.objects.filter(parent=None, accession__status="received").first()
+    cancel_accession(
+        actor=User.objects.get(username="demo_admin"),
+        accession_id=specimen.accession_id,
+        expected_revision=specimen.accession.revision,
+        reason="Synthetic cancellation for a phone's card",
+    )
+    page.goto("/accessions/specimens/?cancelled=yes")
+    pill = page.locator("#main tbody tr").first.locator(".vr-status", has_text="Cancelado")
+    assert pill.evaluate(TEXT_LINES) == 1
 
 
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
