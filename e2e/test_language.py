@@ -290,6 +290,16 @@ LEFT_TO_RIGHT = """
 }
 """
 
+# How many lines a status's words take: its box may be taller, as the link beside it is on a phone.
+TEXT_LINES = """
+(pill) => {
+  const words = [...pill.childNodes].find((node) => node.nodeType === 3 && node.data.trim());
+  const range = document.createRange();
+  range.selectNodeContents(words);
+  return range.getClientRects().length;
+}
+"""
+
 
 def test_the_accessions_list_in_arabic(page: Page, demo, view):
     """A dashboard count opens the Accessions list in Arabic: its filters work in the phone's sheet
@@ -400,7 +410,7 @@ def test_the_specimens_list_in_arabic(page: Page, demo, view):
         assert part["x"] >= cell["x"] - 1
         assert part["x"] + part["width"] <= cell["x"] + cell["width"] + 1
     # Identifiers and a date with its time read as on an English page.
-    for value in (row.locator("a.vr-row-link"), row.locator("time").first):
+    for value in (row.locator("a.vr-row-link .vr-id-text"), row.locator("time").first):
         assert value.evaluate(LEFT_TO_RIGHT), value.inner_text()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
@@ -446,7 +456,7 @@ def test_a_long_decision_stays_on_its_card_on_a_phone(page: Page, demo):
     )
     page.goto("/accessions/specimens/?cancelled=yes")
     pill = page.locator("#main tbody tr").first.locator(".vr-status", has_text="Cancelado")
-    assert pill.evaluate("(pill) => pill.getBoundingClientRect().height") < 30
+    assert pill.evaluate(TEXT_LINES) == 1
 
 
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
