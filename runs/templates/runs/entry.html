@@ -25,7 +25,7 @@ keep, crumbs.
         {% for row in form.rows %}
           {% with order=row.cell.order %}
           <tr>
-            <th scope="row">{{ row.cell.reference }}</th>
+            <th scope="row" class="vr-id-text">{{ row.cell.reference }}</th>
             <td class="vr-id">{{ order.accession.number }}</td>
             <td>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></td>
             <td class="vr-id">{{ order.specimen.display_code }}</td>

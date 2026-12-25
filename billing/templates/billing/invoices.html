@@ -22,7 +22,7 @@
       {% for row in page_obj %}<tr>
         <th scope="row"><a class="vr-row-link vr-id" href="{% url 'billing:invoice' row.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row.code }}</a></th>
         <td>{{ row.get_kind_display }}</td>
-        <td><div>{{ row.payer_name }}<div class="vr-muted small">{{ row.payer_reference }}</div></div></td>
+        <td><div>{{ row.payer_name }}<div class="vr-id-text vr-muted small">{{ row.payer_reference }}</div></div></td>
         <td><time datetime="{{ row.issued_on|date:'Y-m-d' }}">{{ row.issued_on|date:"Y-m-d" }}</time></td>
         <td>{{ row.line_count }}</td>
         <td class="text-end vr-nowrap">{{ row.currency }} {{ row.total|floatformat:"2u" }}</td>

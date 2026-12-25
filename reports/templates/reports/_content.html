@@ -142,7 +142,7 @@ demonstration seed are marked.
     <thead><tr><th scope="col">Reference</th><th scope="col">Animal</th><th scope="col">Original specimen</th><th scope="col">Results and review</th></tr></thead>
     <tbody>
       {% for reference, animal, specimen, results in report.animal_rows %}
-        <tr><th scope="row">{{ reference }}</th><td>{{ animal }}</td><td>{{ specimen }}</td><td>{{ results|linebreaksbr }}</td></tr>
+        <tr><th scope="row" class="vr-id-text">{{ reference }}</th><td>{{ animal }}</td><td>{{ specimen }}</td><td>{{ results|linebreaksbr }}</td></tr>
       {% endfor %}
     </tbody>
   </table></div>

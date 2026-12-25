@@ -22,7 +22,7 @@ Saved entries stay readable. Completion, correction and independent review remai
         {% for row in form.rows %}
           {% with order=row.cell.order %}
           <tr>
-            <th scope="row">{{ row.cell.reference }}</th>
+            <th scope="row" class="vr-id-text">{{ row.cell.reference }}</th>
             <td>{{ row.cell.original.subject.number }} {{ row.cell.original.subject.name }}</td>
             <td><span class="vr-id-text">{{ order.specimen.display_code }}</span></td>
             <td>{% if row.field %}{{ row.field.as_field_group }}{% else %}<div>{{ row.saved|default:"Unavailable" }}{% if row.posted %}<div class="vr-muted">Not saved here · {{ row.posted|linebreaksbr }}</div>{% endif %}</div>{% endif %}</td>

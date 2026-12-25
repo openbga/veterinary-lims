@@ -21,7 +21,7 @@ Only an error-free trial offers receipt. Uploaded text stays editable in the sam
         {% for row in preview.rows %}
         <tr>
           <th scope="row">{{ row.line }}</th>
-          <td>{% if row.is_tube %}Tube {% endif %}{{ row.reference|default:"—" }}</td>
+          <td>{% if row.is_tube %}Tube {% endif %}<span class="vr-id-text">{{ row.reference|default:"—" }}</span></td>
           <td>{% if row.animal %}{{ row.animal.number }}{% elif row.is_tube %}New animal{% else %}—{% endif %}</td>
           <td>{{ row.name|default:"—" }}</td>
           <td>{{ row.sex_label|default:"Unknown" }}</td>

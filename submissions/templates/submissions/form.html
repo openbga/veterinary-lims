@@ -13,7 +13,7 @@
     <dl class="vr-facts">
       {% fact label="Organization" value=submission.organization %}
       {% fact label="Submitting site" value=submission.site_name %}
-      {% fact label="Reference" value=submission.reference %}
+      {% fact label="Reference" value=submission.reference class="vr-id-text" %}
       {% fact label="Collection date" value=submission.declaration.collected_on %}
     </dl>
   {% endpanel %}
