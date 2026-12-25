@@ -165,6 +165,7 @@ core/templatetags/navigation.py. Error pages (400/403/404) keep this shell for s
     data-vr-label-setting-unknown="{% translate 'Your display setting may not have been saved: the server did not confirm it. Reload the page to see what is saved.' %}"
     data-vr-label-history-order="{% translate 'The order of the history could not be saved and applies to this page only. Reload the page and try again.' %}"
   >{% notice tone="danger" blocking=True dismissible=True hook="vr-request-error" %}<span data-vr-notice-text{% frame_lang %}></span>{% endnotice %}</template>
+  {% include "includes/control_words.html" %}
   {% include "includes/grid_columns_dialog.html" %}
   {{ form_route_patterns|json_script:"vr-form-routes" }}
   {% include "includes/form_dialog.html" %}

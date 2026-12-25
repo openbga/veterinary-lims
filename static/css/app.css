@@ -5096,6 +5096,11 @@ html:has(> body.vr-entrance-page) {
   width: 20rem;
 }
 
+/* Weekday names that have no short form (الأربعاء, বৃহস্পতি, جمعرات) need wider columns. */
+.vr-datepicker:is(:lang(ar), :lang(bn), :lang(ur)) {
+  width: 22rem;
+}
+
 /* The calendar itself: Vanilla Calendar's layout sheet, coloured here. */
 .vr-datepicker [data-vc="calendar"] {
   min-width: 0;

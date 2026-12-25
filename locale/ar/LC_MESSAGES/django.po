@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:17-0500\n"
+"POT-Creation-Date: 2026-12-25 05:19-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3548,6 +3548,153 @@ msgstr "إغلاق"
 
 msgid "Cancel"
 msgstr "إلغاء"
+
+#, python-format
+msgid "Any: %(label)s"
+msgstr "أي قيمة: %(label)s"
+
+#, python-format
+msgid "Choose: %(label)s"
+msgstr "اختر: %(label)s"
+
+#, python-format
+msgid "Clear: %(label)s"
+msgstr "مسح: %(label)s"
+
+msgid "Clear selection"
+msgstr "مسح الاختيار"
+
+msgid "Clear text"
+msgstr "مسح النص"
+
+msgid "Type to search"
+msgstr "اكتب للبحث"
+
+msgid "Type to filter"
+msgstr "اكتب للتصفية"
+
+msgid "Filter options"
+msgstr "تصفية الخيارات"
+
+#, python-format
+msgid "No matches for “%(text)s”."
+msgstr "لا شيء يطابق «%(text)s»."
+
+msgid "Loading more…"
+msgstr "جارٍ تحميل المزيد…"
+
+#, python-format
+msgid "Use “%(text)s”"
+msgstr "استخدام «%(text)s»"
+
+#, python-format
+msgid "Format %(format)s. Alt+Down opens the calendar."
+msgstr "التنسيق %(format)s. يفتح Alt+السهم لأسفل التقويم."
+
+#, python-format
+msgid "Format %(format)s, 24-hour. Alt+Down opens the calendar."
+msgstr "التنسيق %(format)s بنظام 24 ساعة. يفتح Alt+السهم لأسفل التقويم."
+
+msgid "Laboratory time"
+msgstr "توقيت المختبر"
+
+#, python-format
+msgid "Laboratory time, %(zone)s"
+msgstr "توقيت المختبر، %(zone)s"
+
+#, python-format
+msgid "Enter a date as %(format)s."
+msgstr "أدخل تاريخًا بالتنسيق %(format)s."
+
+#, python-format
+msgid "Enter a date and time as %(format)s."
+msgstr "أدخل تاريخًا ووقتًا بالتنسيق %(format)s."
+
+#, python-format
+msgid "Enter %(date)s or later."
+msgstr "أدخل %(date)s أو ما بعده."
+
+#, python-format
+msgid "Enter %(date)s or earlier."
+msgstr "أدخل %(date)s أو ما قبله."
+
+msgid "Choose a date"
+msgstr "اختيار تاريخ"
+
+msgid "Choose a date and time"
+msgstr "اختيار تاريخ ووقت"
+
+msgctxt "calendar"
+msgid "Time"
+msgstr "الوقت"
+
+msgctxt "calendar"
+msgid "Now"
+msgstr "الآن"
+
+msgctxt "calendar"
+msgid "Today"
+msgstr "اليوم"
+
+msgctxt "calendar"
+msgid "Yesterday"
+msgstr "أمس"
+
+msgctxt "calendar"
+msgid "Clear"
+msgstr "مسح"
+
+msgctxt "calendar"
+msgid "Done"
+msgstr "تم"
+
+msgctxt "calendar"
+msgid "Calendar"
+msgstr "التقويم"
+
+msgctxt "calendar"
+msgid "Calendar navigation"
+msgstr "التنقل في التقويم"
+
+msgctxt "calendar"
+msgid "Next month"
+msgstr "الشهر التالي"
+
+msgctxt "calendar"
+msgid "Previous month"
+msgstr "الشهر السابق"
+
+msgctxt "calendar"
+msgid "Next list of years"
+msgstr "قائمة السنوات التالية"
+
+msgctxt "calendar"
+msgid "Previous list of years"
+msgstr "قائمة السنوات السابقة"
+
+msgctxt "calendar"
+msgid "Select month, current selected month:"
+msgstr "اختيار الشهر، الشهر المحدد حاليًا:"
+
+msgctxt "calendar"
+msgid "Select year, current selected year:"
+msgstr "اختيار السنة، السنة المحددة حاليًا:"
+
+msgctxt "calendar"
+msgid "List of months"
+msgstr "قائمة الأشهر"
+
+msgctxt "calendar"
+msgid "List of years"
+msgstr "قائمة السنوات"
+
+msgctxt "calendar"
+msgid "Days of the week"
+msgstr "أيام الأسبوع"
+
+msgctxt "calendar"
+msgid "Dates in the current month"
+msgstr "تواريخ الشهر المعروض"
 
 #, python-format
 msgid "Week %(week)s"

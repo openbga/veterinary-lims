@@ -137,7 +137,7 @@ def test_a_calendar_opens_at_the_start_of_its_field_right_to_left(page: Page, de
     valid_from = dialog.get_by_role("textbox", name=re.compile("^Valid from"))
     valid_from.click()
     valid_from.press("Alt+ArrowDown")
-    calendar = dialog.get_by_role("dialog", name="Choose a date")
+    calendar = dialog.get_by_role("dialog", name="اختيار تاريخ", exact=True)
     expect(calendar).to_be_visible()
     field_box, calendar_box = valid_from.bounding_box(), calendar.bounding_box()
     assert calendar_box["width"] < field_box["width"]
@@ -436,6 +436,207 @@ def test_a_portal_request_in_french(page: Page, demo, view):
     expect(page.get_by_role("link", name=re.compile(fr("Print requisition")))).to_be_visible()
     expect(page.get_by_role("region", name=fr("As submitted"))).to_contain_text("Noisette")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+# Fields with a first and a last day, an unnamed blank choice, a multiple choice and free text with
+# suggestions, as a form would hold them.
+MORE_CONTROLS = """
+(lang) => {
+  const form = document.createElement("form");
+  form.method = "post";
+  form.id = "synthetic-controls";
+  form.lang = lang;
+  form.innerHTML = `
+    <label for="syn_day">Day</label>
+    <input type="date" id="syn_day" name="day" max="2026-11-30" data-vr-date="date">
+    <label for="syn_from">From</label>
+    <input type="date" id="syn_from" name="from" min="2026-11-20" data-vr-date="date">
+    <label for="syn_one">Statut</label>
+    <select id="syn_one" name="one">
+      <option value="">---------</option><option value="a">A</option>
+    </select>
+    <label for="syn_many">Several</label>
+    <select id="syn_many" name="many" multiple><option value="a">A</option></select>
+    <label for="syn_text">Text</label>
+    <input type="text" id="syn_text" name="text" data-vr-suggest list="syn_list">
+    <datalist id="syn_list"><option value="Example"></option></datalist>`;
+  document.querySelector("#main").prepend(form);
+  window.vrControls.init(form);
+}
+"""
+
+
+# How far apart the weekday names of an open calendar are, at the closest.
+WEEKDAY_GAP = """
+(calendar) => {
+  const names = [...calendar.querySelectorAll("[data-vc-week-day]")].map((day) => {
+    const range = document.createRange();
+    range.selectNodeContents(day);
+    return range.getBoundingClientRect();
+  }).sort((a, b) => a.left - b.left);
+  return Math.min(...names.slice(1).map((name, i) => name.left - names[i].right));
+}
+"""
+
+
+def in_one_piece(line) -> bool:
+    """A menu's own line keeps its sentence in one element: the line is a flex box, which would
+    set the parts of a sentence apart."""
+    return line.evaluate("node => node.childNodes.length === 1")
+
+
+@pytest.mark.parametrize("code", ["fr", "ar", "ur"])
+def test_date_fields_and_pickers_speak_the_persons_language(page: Page, demo, view, code):
+    """The calendar by keyboard, what a date that cannot be read says, a picker's search and its
+    clear button, on a translated portal page. Days and years keep their digits, and a date keeps
+    its order in a right-to-left sentence."""
+    from django.utils import translation
+    from helpers import field, native_select
+
+    from accessions.days import laboratory_today
+
+    def says(text, context=None, /, **values):
+        with translation.override(code):
+            found = translation.pgettext(context, text) if context else translation.gettext(text)
+        assert found != text, text
+        return found % values if values else found
+
+    sign_in(page, "demo_client", demo.password)
+    choose_language(page, {"fr": "Français", "ar": "العربية", "ur": "اردو"}[code])
+    page.goto("/portal/requests/new/")
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+
+    day = field(dialog, says("Collection date"))
+    expect(day).to_have_accessible_description(
+        says("Format %(format)s. Alt+Down opens the calendar.", format="YYYY-MM-DD")
+    )
+    day.fill("2026-02-30")
+    day.press("Tab")
+    refusal = says("Enter a date as %(format)s.", format="YYYY-MM-DD")
+    expect(dialog.locator(".vr-date-error").first).to_have_text(refusal)
+    expect(day).to_have_attribute("aria-invalid", "true")
+
+    day.fill("2026-11-20")
+    day.press("Alt+ArrowDown")
+    calendar = dialog.get_by_role("dialog", name=says("Choose a date"), exact=True)
+    november = {"fr": "20 novembre 2026", "ar": "20 نوفمبر 2026", "ur": "20 نومبر، 2026"}[code]
+    expect(calendar.get_by_role("button", name=november, exact=True)).to_be_focused()
+    for name in ("Next month", "Previous month"):
+        expect(calendar.get_by_role("button", name=says(name, "calendar"))).to_be_visible()
+    month = says("Select month, current selected month:", "calendar")
+    expect(calendar.get_by_role("button", name=month)).to_be_visible()
+    box = calendar.bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= page.viewport_size["width"]
+    assert calendar.evaluate(WEEKDAY_GAP) >= 4, "weekday names run into each other"
+    calendar.get_by_role("button", name=says("Today", "calendar"), exact=True).click()
+    expect(calendar).to_be_hidden()
+    expect(day).to_have_value(laboratory_today().isoformat())
+    expect(dialog.locator(".vr-date-error").first).to_be_empty()
+
+    # The identifier scheme's list is long enough for a search box.
+    scheme = field(dialog, says("Identifier scheme"))
+    picker = native_select(scheme).locator("xpath=following-sibling::div[1]")
+    scheme.click()
+    search = picker.locator("input.dropdown-input")
+    expect(search).to_be_visible()
+    expect(search).to_have_attribute("aria-label", says("Filter options"))
+    expect(search).to_have_attribute("placeholder", says("Type to filter"))
+    search.fill("<b>12-34")
+    expect(picker.locator(".no-results")).to_have_text(
+        says("No matches for “%(text)s”.", text="<b>12-34")
+    )
+    assert in_one_piece(picker.locator(".no-results"))
+    page.keyboard.press("Escape")
+    clear = says("Clear: %(label)s", label=says("Identifier scheme"))
+    expect(picker.locator(".vr-ts-clear")).to_have_attribute("aria-label", clear)
+
+    # Controls no translated page has yet.
+    page.goto("/portal/requests/")
+    page.evaluate(MORE_CONTROLS, code)
+    form = page.locator("#synthetic-controls")
+    last = form.locator("#syn_day")
+    last.fill("2026-12-01")
+    last.press("Tab")
+    error = form.locator(".vr-date-error").first
+    expect(error).to_have_text(says("Enter %(date)s or earlier.", date="2026-11-30"))
+    lefts = error.locator("bdi").evaluate(
+        """node => [...node.textContent].map((_, i) => {
+          const range = document.createRange();
+          range.setStart(node.firstChild, i);
+          range.setEnd(node.firstChild, i + 1);
+          return range.getBoundingClientRect().left;
+        })"""
+    )
+    assert lefts == sorted(lefts), "the date is drawn out of order"
+    first = form.locator("#syn_from")
+    first.fill("2026-11-19")
+    first.press("Tab")
+    expect(form.locator(".vr-date-error").last).to_have_text(
+        says("Enter %(date)s or later.", date="2026-11-20")
+    )
+    choice = form.locator("#syn_one option").first
+    expect(choice).to_have_text(says("Choose: %(label)s", label="Statut"))
+    several = form.locator("#syn_many + .ts-wrapper input")
+    expect(several).to_have_attribute("placeholder", says("Type to search"))
+    free = form.locator("#syn_text + .ts-wrapper")
+    free.locator("input").press_sequentially("Zz-1")
+    use = free.locator(".create")
+    expect(use).to_have_text(says("Use “%(text)s”", text="Zz-1"))
+    assert in_one_piece(use)
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_controls_around_an_english_form_name_their_language(page: Page, demo):
+    """On a staff page that is still English, the calendar and what a date field says are in the
+    person's language and marked with it, while words that quote the field's English label stay in
+    English."""
+    from django.utils import translation
+    from helpers import field
+
+    def ar(text, context=None, /, **values):
+        with translation.override("ar"):
+            found = translation.pgettext(context, text) if context else translation.gettext(text)
+        assert found != text, text
+        return found % values if values else found
+
+    sign_in(page, "demo_admin", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/lab/announcements/new/")
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+    starts = field(dialog, "Show from")
+    hint = dialog.locator(".vr-date-hint").first
+    expect(hint).to_have_attribute("lang", "ar")
+    expect(hint.locator("bdi").last).to_have_text(re.compile(r"^E[SD]T \(UTC−0[45]:00\)$"))
+    starts.fill("2026-02-30 10:00")
+    starts.press("Alt+ArrowDown")
+    calendar = dialog.get_by_role("dialog", name=ar("Choose a date and time"), exact=True)
+    expect(calendar).to_have_attribute("lang", "ar")
+    expect(calendar.get_by_label(ar("Time", "calendar"), exact=True)).to_be_visible()
+    for name in ("Now", "Today", "Clear", "Done"):
+        button = calendar.get_by_role("button", name=ar(name, "calendar"), exact=True)
+        expect(button).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(calendar).to_be_hidden()
+    error = dialog.locator(".vr-date-error").first
+    expect(error).to_have_text(
+        ar("Enter a date and time as %(format)s.", format="YYYY-MM-DD HH:MM")
+    )
+    expect(error).to_have_attribute("lang", "ar")
+
+    page.goto("/clients/")
+    state = page.locator("#id_state")
+    expect(state.locator("option").first).to_have_text("Any state")
+    wrapper = state.locator("xpath=following-sibling::div[1]")
+    expect(wrapper.locator(".vr-ts-clear")).to_have_attribute("aria-label", "Clear state")
+    expect(wrapper.locator("input.dropdown-input")).to_have_attribute("lang", "ar")
+    expect(wrapper.locator("input.dropdown-input")).to_have_attribute(
+        "placeholder", ar("Type to filter")
+    )
 
 
 def test_where_you_are_signed_in_and_sign_in_history_in_french(

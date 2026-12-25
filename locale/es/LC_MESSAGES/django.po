@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:17-0500\n"
+"POT-Creation-Date: 2026-12-25 05:19-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3434,6 +3434,153 @@ msgstr "Cerrar"
 
 msgid "Cancel"
 msgstr "Cancelar"
+
+#, python-format
+msgid "Any: %(label)s"
+msgstr "Cualquiera: %(label)s"
+
+#, python-format
+msgid "Choose: %(label)s"
+msgstr "Elija: %(label)s"
+
+#, python-format
+msgid "Clear: %(label)s"
+msgstr "Borrar: %(label)s"
+
+msgid "Clear selection"
+msgstr "Borrar la selección"
+
+msgid "Clear text"
+msgstr "Borrar el texto"
+
+msgid "Type to search"
+msgstr "Escriba para buscar"
+
+msgid "Type to filter"
+msgstr "Escriba para filtrar"
+
+msgid "Filter options"
+msgstr "Filtrar las opciones"
+
+#, python-format
+msgid "No matches for “%(text)s”."
+msgstr "Nada coincide con «%(text)s»."
+
+msgid "Loading more…"
+msgstr "Cargando más…"
+
+#, python-format
+msgid "Use “%(text)s”"
+msgstr "Usar «%(text)s»"
+
+#, python-format
+msgid "Format %(format)s. Alt+Down opens the calendar."
+msgstr "Formato %(format)s. Alt+Flecha abajo abre el calendario."
+
+#, python-format
+msgid "Format %(format)s, 24-hour. Alt+Down opens the calendar."
+msgstr "Formato %(format)s, de 24 horas. Alt+Flecha abajo abre el calendario."
+
+msgid "Laboratory time"
+msgstr "Hora del laboratorio"
+
+#, python-format
+msgid "Laboratory time, %(zone)s"
+msgstr "Hora del laboratorio, %(zone)s"
+
+#, python-format
+msgid "Enter a date as %(format)s."
+msgstr "Introduzca una fecha con el formato %(format)s."
+
+#, python-format
+msgid "Enter a date and time as %(format)s."
+msgstr "Introduzca una fecha y una hora con el formato %(format)s."
+
+#, python-format
+msgid "Enter %(date)s or later."
+msgstr "Introduzca %(date)s o posterior."
+
+#, python-format
+msgid "Enter %(date)s or earlier."
+msgstr "Introduzca %(date)s o anterior."
+
+msgid "Choose a date"
+msgstr "Elegir una fecha"
+
+msgid "Choose a date and time"
+msgstr "Elegir una fecha y una hora"
+
+msgctxt "calendar"
+msgid "Time"
+msgstr "Hora"
+
+msgctxt "calendar"
+msgid "Now"
+msgstr "Ahora"
+
+msgctxt "calendar"
+msgid "Today"
+msgstr "Hoy"
+
+msgctxt "calendar"
+msgid "Yesterday"
+msgstr "Ayer"
+
+msgctxt "calendar"
+msgid "Clear"
+msgstr "Borrar"
+
+msgctxt "calendar"
+msgid "Done"
+msgstr "Listo"
+
+msgctxt "calendar"
+msgid "Calendar"
+msgstr "Calendario"
+
+msgctxt "calendar"
+msgid "Calendar navigation"
+msgstr "Navegación del calendario"
+
+msgctxt "calendar"
+msgid "Next month"
+msgstr "Mes siguiente"
+
+msgctxt "calendar"
+msgid "Previous month"
+msgstr "Mes anterior"
+
+msgctxt "calendar"
+msgid "Next list of years"
+msgstr "Lista de años siguiente"
+
+msgctxt "calendar"
+msgid "Previous list of years"
+msgstr "Lista de años anterior"
+
+msgctxt "calendar"
+msgid "Select month, current selected month:"
+msgstr "Elegir el mes, mes seleccionado:"
+
+msgctxt "calendar"
+msgid "Select year, current selected year:"
+msgstr "Elegir el año, año seleccionado:"
+
+msgctxt "calendar"
+msgid "List of months"
+msgstr "Lista de meses"
+
+msgctxt "calendar"
+msgid "List of years"
+msgstr "Lista de años"
+
+msgctxt "calendar"
+msgid "Days of the week"
+msgstr "Días de la semana"
+
+msgctxt "calendar"
+msgid "Dates in the current month"
+msgstr "Fechas del mes mostrado"
 
 #, python-format
 msgid "Week %(week)s"
