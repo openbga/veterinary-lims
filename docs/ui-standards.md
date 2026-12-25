@@ -435,9 +435,8 @@ assumes left to right: `app.css` uses logical properties (`margin-inline-start`,
 `inset-inline-end`, `text-align: start`) instead of `left` and `right`. A background position, a
 shadow's offset or an icon that points along the line has no logical form: restate it in the
 right-to-left block at the end of `app.css`. Put a date or time in a translated sentence in a
-`<time>` element: it is isolated, so its digits keep their order after an Arabic word. Give a
-numeric date with its time (`2026-12-21 05:33`) `dir="ltr"` as well, or right to left shows the
-time first; a date after a word in the same `<time>` goes in a `<bdi>`. Put an identifier (a microchip,
+`<time>` element: it is isolated and takes its direction from its own text, so a date with its time
+(`2026-12-21 05:33`) keeps its order after an Arabic word; a date after a word in the same `<time>` goes in a `<bdi>`. Put an identifier (a microchip,
 an accession, specimen or report number) in an element with `vr-id`, or with `vr-id-text` where it keeps the
 text's font (`{{ value|in_order }}` when a translated sentence takes it):
 right to left otherwise draws its groups in reverse, `985 112 000` as `000 112 985`. Fields, History's values,

@@ -31,7 +31,7 @@ orders_on_hold (distinct live orders for the In force filter without a search).
           <tr>
             <th scope="row"><a class="vr-row-link vr-id" href="{% url 'holds:detail' hold.pk %}">{{ hold }}</a></th>
             <td>{% include "holds/_state.html" with hold=hold only %}</td>
-            <td>{% if hold.test_id %}Test <span class="vr-id">{{ hold.scope }}</span>{% elif hold.run_id %}Run <span class="vr-id">{{ hold.scope }}</span>{% else %}<span class="vr-id">{{ hold.scope }}</span> · {{ hold.order_count }} order{{ hold.order_count|pluralize }}{% endif %}</td>
+            <td><span>{% if hold.test_id %}Test <span class="vr-id">{{ hold.scope }}</span>{% elif hold.run_id %}Run <span class="vr-id">{{ hold.scope }}</span>{% else %}<span class="vr-id">{{ hold.scope }}</span> · {{ hold.order_count }} order{{ hold.order_count|pluralize }}{% endif %}</span></td>
             <td class="vr-nowrap"><time datetime="{{ hold.starts_on|date:'Y-m-d' }}">{{ hold.starts_on|date:"Y-m-d" }}</time></td>
             <td class="vr-nowrap"><time datetime="{{ hold.ends_on|date:'Y-m-d' }}">{{ hold.ends_on|date:"Y-m-d" }}</time></td>
             <td>{{ hold.reference|default:"—" }}</td>

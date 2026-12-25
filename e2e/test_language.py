@@ -1068,6 +1068,7 @@ def test_values_and_intervals_read_in_order_right_to_left(page: Page, demo, view
     where the page's lines start, and an amount at the left end of its cell."""
     from helpers import make_user
 
+    from accessions.models import Accession
     from billing.models import Invoice
     from core.models import UserPreference
     from results.models import ResultRevision
@@ -1095,6 +1096,13 @@ def test_values_and_intervals_read_in_order_right_to_left(page: Page, demo, view
     value = page.locator("#main div", has_text=re.compile(rf"^\s*{judged.value_text} ")).last
     reads(value, judged.value_text)
     reads(page.locator("#main div.small", has_text=re.compile("^Interval ")).first, "Interval ")
+
+    # A phrase in a flex box, as a button is and as a cell is on a phone, stays in one piece.
+    panel = f"/accessions/{Accession.objects.get(number__endswith='-000001').pk}/"
+    page.goto(panel)
+    reads(page.locator("#main a.btn", has_text="Order tests on").first, "Order tests on 26-000001")
+    made = page.locator("#main td > span", has_text=re.compile(r"^\s*Made "))
+    reads(made.first, "Made 2")
 
     page.goto("/intervals/")
     limits = page.locator("#main tbody td div", has_text=re.compile(r"^\s*[\d.]+ to [\d.]+ ")).first

@@ -7238,13 +7238,13 @@ time {
    so what is directly inside a cell has it too), what a person types, a change's values in History,
    a date with its time, and a tooltip, which opens outside the content it belongs to. The microchip
    985 112 000 777 001 is otherwise drawn as 001 777 000 112 985. */
-[dir="rtl"] :is(.vr-id, .vr-id-text, :is(th, td).vr-id > *, time, .tooltip-inner):dir(rtl),
+[dir="rtl"] :is(.vr-id, .vr-id-text, :is(th, td).vr-id > *, time, .tooltip-inner),
 [dir="rtl"] :is(.form-control, .vr-history-changes td, .vr-history-changes del) {
   unicode-bidi: plaintext;
 }
 
 /* A field's own rule (the time in a calendar is centred) comes first. */
-[dir="rtl"] :is(.vr-id, .vr-id-text, .vr-history-changes td):dir(rtl),
+[dir="rtl"] :is(.vr-id, .vr-id-text, .vr-history-changes td),
 :where([dir="rtl"]) .form-control:not(:where(.vr-number)) {
   text-align: -webkit-match-parent;
   text-align: match-parent;
