@@ -12,7 +12,7 @@ page. An order placed from a panel shows the panel's code as its revision froze 
   {% fill actions %}{% if add_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_url }}">{% icon name="plus-lg" %}Order tests</a>{% endif %}{% if panel_url %}<a class="btn btn-outline-secondary btn-sm" href="{{ panel_url }}">{% icon name="plus-lg" %}Order a panel</a>{% endif %}{% endfill %}
   {% if not on_specimen and can_order and orderable_specimens %}
   <div class="d-flex flex-wrap gap-2" role="group" aria-label="Order tests on a specimen">
-    {% for candidate in orderable_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'accessions:order-add' candidate.pk %}">{% icon name="plus-lg" %}Order tests on <span class="vr-id vr-id-wrap">{{ candidate.display_code }}</span></a>{% endfor %}
+    {% for candidate in orderable_specimens %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'accessions:order-add' candidate.pk %}">{% icon name="plus-lg" %}<span>Order tests on <span class="vr-id vr-id-wrap">{{ candidate.display_code }}</span></span></a>{% endfor %}
   </div>
   {% endif %}
   <p class="vr-muted small">Tests can be ordered on an accepted specimen and on specimens made from it. For a later request, select Add-on after receipt when ordering. Cancel an order with a reason before entering results.</p>

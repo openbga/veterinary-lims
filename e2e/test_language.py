@@ -1015,8 +1015,8 @@ def test_identifiers_keep_their_order_in_arabic(page: Page, demo, view):
 
 
 def test_a_number_field_keeps_its_side_in_arabic(page: Page, demo):
-    """Right to left, a number field ends at the left, beside its unit, as before its text's own
-    direction was followed in the other fields."""
+    """Right to left, a number field ends at the left, beside its unit, and keeps a sign before the
+    number."""
     from helpers import make_user
 
     from catalog.models import Test as CatalogTest
@@ -1028,7 +1028,119 @@ def test_a_number_field_keeps_its_side_in_arabic(page: Page, demo):
     page.goto(f"/tests/{CatalogTest.objects.first().pk}/edit/")
     number = page.locator("input.vr-number:visible").first
     style = "(e) => [getComputedStyle(e).unicodeBidi, getComputedStyle(e).textAlign]"
-    assert number.evaluate(style) == ["normal", "end"]
+    assert number.evaluate(style) == ["plaintext", "left"]
+
+
+# Each character of a text and where it is drawn: the ones left of the character before them on the
+# same line, and the space from the text to the right and left edges of its cell or its own box.
+READS = """(element) => {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let last = null, back = "", left = Infinity, right = 0, text = "";
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement.closest(".visually-hidden")) continue;
+    for (let i = 0; i < node.data.length; i++) {
+      if (/\\s/.test(node.data[i])) { text += " "; continue; }
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const box = range.getClientRects()[0];
+      if (!box || !box.width) continue;
+      const middle = (box.top + box.bottom) / 2;
+      const beside = last && middle > last.top && middle < last.bottom;
+      if (beside && box.left < last.left) back += node.data[i];
+      last = box;
+      text += node.data[i];
+      left = Math.min(left, box.left);
+      right = Math.max(right, box.right);
+    }
+  }
+  const cell = (element.closest("td, dd") || element).getBoundingClientRect();
+  text = text.replace(/\\s+/g, " ").trim();
+  return { text, back, start: cell.right - right, end: left - cell.left };
+}"""
+
+
+@pytest.mark.parametrize("code", ["ar", "ur"])
+def test_values_and_intervals_read_in_order_right_to_left(page: Page, demo, view, code):
+    """English content that starts with a number or a sign is drawn as on an English page: a
+    result below a limit, an interval, a credit, an age and an address. It stays at the right,
+    where the page's lines start, and an amount at the left end of its cell."""
+    from helpers import make_user
+
+    from accessions.models import Accession
+    from billing.models import Invoice
+    from core.models import UserPreference
+    from results.models import ResultRevision
+
+    person = make_user("e2e_right_to_left", demo.password, "admin")
+    UserPreference.objects.create(user=person, key="language", value=code)
+    sign_in(page, "e2e_right_to_left", demo.password)
+    expect(page.locator("html")).to_have_attribute("dir", "rtl")
+
+    def reads(locator, starts):
+        expect(locator).to_be_visible()
+        drawn = locator.evaluate(READS)
+        assert drawn["text"].startswith(starts), drawn
+        assert not drawn["back"], f"drawn out of order: {drawn}"
+        return drawn
+
+    below = ResultRevision.objects.filter(value_text__startswith="<").first()
+    page.goto(f"/accessions/orders/{below.result.order_id}/")
+    reads(page.locator("#main div", has_text=re.compile(rf"^\s*{below.value_text}")).last, "<")
+
+    judged = ResultRevision.objects.filter(
+        interval_low__isnull=False, interval_high__isnull=False
+    ).first()
+    page.goto(f"/accessions/orders/{judged.result.order_id}/")
+    value = page.locator("#main div", has_text=re.compile(rf"^\s*{judged.value_text} ")).last
+    reads(value, judged.value_text)
+    reads(page.locator("#main div.small", has_text=re.compile("^Interval ")).first, "Interval ")
+
+    # A phrase in a flex box, as a button is and as a cell is on a phone, stays in one piece.
+    panel = f"/accessions/{Accession.objects.get(number__endswith='-000001').pk}/"
+    page.goto(panel)
+    reads(page.locator("#main a.btn", has_text="Order tests on").first, "Order tests on 26-000001")
+    made = page.locator("#main td > span", has_text=re.compile(r"^\s*Made "))
+    reads(made.first, "Made 2")
+
+    page.goto("/intervals/")
+    limits = page.locator("#main tbody td div", has_text=re.compile(r"^\s*[\d.]+ to [\d.]+ ")).first
+    assert reads(limits, "")["start"] < 40, "an interval left the start of its line"
+
+    page.goto("/animals/")
+    reads(page.locator(".vr-signalment li", has_text=re.compile(r"^\s*\d+ years")).first, "")
+    page.goto("/lab/profile/")
+    reads(page.locator("#main dd", has_text="Example Way").first, "200 Example Way")
+
+    credit = next(
+        invoice
+        for invoice in Invoice.objects.order_by("pk")
+        if any(line.amount < 0 for line in invoice.lines.all())
+    )
+    page.goto(f"/billing/invoices/{credit.pk}/")
+    amount = page.locator("#main tbody td", has_text=re.compile(r"^\s*-[\d.]+")).last
+    drawn = reads(amount, "-")
+    if not view.phone:
+        assert drawn["end"] < drawn["start"], "an amount left the end of its cell"
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_buttons_in_a_row_mirror_in_arabic(page: Page, demo):
+    """Two buttons beside each other follow the page, the first at the right, although their words
+    are English."""
+    from helpers import make_user
+
+    from core.models import UserPreference
+    from submissions.models import Submission
+
+    person = make_user("e2e_arabic", demo.password, "client_services")
+    UserPreference.objects.create(user=person, key="language", value="ar")
+    sign_in(page, "e2e_arabic", demo.password)
+    page.goto(f"/submissions/{Submission.objects.order_by('pk').first().pk}/receive/")
+    first = page.get_by_role("button", name="Add specimen for animal 1").bounding_box()
+    second = page.get_by_role("button", name="Add animal", exact=True).bounding_box()
+    assert first["x"] > second["x"]
 
 
 def test_a_microchip_after_an_arabic_word_keeps_its_order(page: Page, demo, view):

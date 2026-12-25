@@ -73,7 +73,7 @@ is waiting), crumbs.
       {% field field=add_form.specimen_type %}
       {% field field=add_form.containers %}
       <details class="vr-receipt-date"{% if add_form.collected_on.errors or add_form.collected_on.value|stringformat:"s" != accession.collected_on|date:"Y-m-d" %} open{% endif %}>
-        <summary>Collected <time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>, the accession's date. <span class="vr-receipt-change">Change</span></summary>
+        <summary><span>Collected <time datetime="{{ accession.collected_on|date:'Y-m-d' }}">{{ accession.collected_on|date:"Y-m-d" }}</time>, the accession's date.</span> <span class="vr-receipt-change">Change</span></summary>
         {% field field=add_form.collected_on %}
       </details>
     </fieldset>

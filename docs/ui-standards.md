@@ -435,13 +435,16 @@ assumes left to right: `app.css` uses logical properties (`margin-inline-start`,
 `inset-inline-end`, `text-align: start`) instead of `left` and `right`. A background position, a
 shadow's offset or an icon that points along the line has no logical form: restate it in the
 right-to-left block at the end of `app.css`. Put a date or time in a translated sentence in a
-`<time>` element: it is isolated, so its digits keep their order after an Arabic word. Give a
-numeric date with its time (`2026-12-21 05:33`) `dir="ltr"` as well, or right to left shows the
-time first; a date after a word in the same `<time>` goes in a `<bdi>`. Put an identifier (a microchip,
+`<time>` element: it is isolated and takes its direction from its own text, so a date with its time
+(`2026-12-21 05:33`) keeps its order after an Arabic word; a date after a word in the same `<time>` goes in a `<bdi>`. Put an identifier (a microchip,
 an accession, specimen or report number) in an element with `vr-id`, or with `vr-id-text` where it keeps the
 text's font (`{{ value|in_order }}` when a translated sentence takes it):
-right to left otherwise draws its groups in reverse, `985 112 000` as `000 112 985`. Fields, History's values and
-an English page title, breadcrumb or panel title have this already. While a language other than English is active,
+right to left otherwise draws its groups in reverse, `985 112 000` as `000 112 985`. Fields, History's values,
+tooltips and all content marked English have this already: there each text takes its direction from its own first
+letter, so `10 to 95 U/L` and `<10` read as on an English page. On a translated page, mark a phone number or an address
+line with `vr-id-text` yourself. Because `text-align: start` and `end` then follow the text and not the page, a component
+that sets one is restated as `right` or `left` in the right-to-left block. Keep a sentence in one element inside a flex
+box: its parts are otherwise laid out from the right. While a language other than English is active,
 `<main>` and the Help panel's article say their content is English (`{% content_lang %}`) and
 each translated part in them says it is not (`{% frame_lang %}`; a notice's default label through
 `{% status lang=... %}`, a translated label of its own through `{% notice label_lang=... %}`, a list state's title or body in the frame's words through `{% empty_state title_lang=... body_lang=... %}`, each line marked on its own). A
