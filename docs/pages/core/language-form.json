@@ -65,6 +65,7 @@
     "templates/includes/control_words.html",
     "templates/django/forms/widgets/file.html",
     "templates/django/forms/widgets/attachment_files.html",
+    "templates/django/forms/widgets/file_sizes.html",
     "static/js/controls.js",
     "static/js/attachments.js",
     "reports/notices.py",

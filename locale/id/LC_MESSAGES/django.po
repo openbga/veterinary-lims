@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 08:18-0500\n"
+"POT-Creation-Date: 2026-12-25 08:44-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1950,6 +1950,7 @@ msgstr "Tanpa filter"
 msgid "Search: %(text)s"
 msgstr "Pencarian: %(text)s"
 
+msgctxt "file type"
 msgid "images"
 msgstr "gambar"
 
@@ -1960,6 +1961,10 @@ msgstr "File %(types)s"
 #, python-format
 msgid "%(types)s or %(last)s files"
 msgstr "File %(types)s atau %(last)s"
+
+msgctxt "between file types"
+msgid ", "
+msgstr ", "
 
 msgid "Holds in force"
 msgstr "Penahanan yang berlaku"
@@ -3352,11 +3357,16 @@ msgid "Save"
 msgstr "Simpan"
 
 msgid "Choose files again"
-msgstr "Pilih file lagi"
+msgstr "Pilih ulang file"
 
 #, python-format
+msgctxt "file picker"
 msgid "Remove %(name)s"
 msgstr "Hapus %(name)s"
+
+msgctxt "file picker"
+msgid "Remove"
+msgstr "Hapus"
 
 #, python-format
 msgid "%(name)s: this type of file is not accepted."
@@ -3411,7 +3421,7 @@ msgid_plural "Up to %(count)s files, <bdi>%(size)s</bdi> together."
 msgstr[0] "Hingga %(count)s file, total <bdi>%(size)s</bdi>."
 
 msgid "Files are not scanned for viruses."
-msgstr "File tidak dipindai untuk virus."
+msgstr "File tidak dipindai terhadap virus."
 
 msgid "Choose a file"
 msgstr "Pilih file"

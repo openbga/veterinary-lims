@@ -33,7 +33,7 @@ from django.template.base import token_kwargs
 from django.utils.html import format_html, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
-from django.utils.translation import gettext, gettext_lazy, npgettext_lazy, pgettext_lazy
+from django.utils.translation import gettext, npgettext_lazy, pgettext, pgettext_lazy
 
 from core.grids import PageSizeForm, chosen_query
 from core.templatetags.interface_language import frame_code
@@ -736,7 +736,7 @@ FILE_TYPES = {
     "image/png": "PNG",
     "image/jpeg": "JPEG",
     "text/csv": "CSV",
-    "image/*": gettext_lazy("images"),
+    "image/*": pgettext_lazy("file type", "images"),
 }
 
 
@@ -753,7 +753,7 @@ def accepted_files(accept):
     if len(names) < 2:
         return gettext("%(types)s files") % {"types": "".join(names)}
     return gettext("%(types)s or %(last)s files") % {
-        "types": ", ".join(names[:-1]),
+        "types": pgettext("between file types", ", ").join(names[:-1]),
         "last": names[-1],
     }
 

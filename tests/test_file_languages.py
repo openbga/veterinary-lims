@@ -26,8 +26,8 @@ CHOSEN = [code for code, _name in settings.LANGUAGES if code != "en"]
 SIZES = {"bytes": "%(size)s bytes", "kb": "%(size)s KB", "mb": "%(size)s MB"}
 # Each sentence attachments.js shows, by its name on the field's box.
 PICKER = {
-    "remove": "Remove",
-    "remove-file": "Remove %(name)s",
+    "remove": ("file picker", "Remove"),
+    "remove-file": ("file picker", "Remove %(name)s"),
     "not-accepted": "%(name)s: this type of file is not accepted.",
     "empty": "%(name)s: the file is empty.",
     "too-large": "%(name)s: larger than %(limit)s.",
@@ -42,9 +42,11 @@ SHOWN = [
 
 
 def says(code, text):
-    """The translation of `text`, which a language other than English must have."""
+    """The translation of `text`, or of a (context, text), which a language other than English
+    must have."""
+    context, text = text if isinstance(text, tuple) else (None, text)
     with translation.override(code):
-        found = translation.gettext(text)
+        found = translation.pgettext(context, text) if context else translation.gettext(text)
     # A unit's symbol is the same in most languages.
     if code != "en" and text not in SIZES.values():
         assert found != text, f"{code}: {text!r} is not translated"
@@ -138,6 +140,20 @@ def test_the_english_pickers_read_as_before():
     assert "vr-drop-hint" not in forms.FileInput().render("plain", None, {"id": "id_plain"})
 
 
+@pytest.mark.parametrize(
+    "code, hint",
+    [
+        ("es", "Archivos de imagen, PDF o CSV"),
+        ("pt", "Ficheiros de imagem, PDF ou CSV"),
+        ("ar", "ملفات صور، PDF أو CSV"),
+        ("zh-hans", "图片、PDF 或 CSV 文件"),
+    ],
+)
+def test_the_accepted_types_read_as_a_phrase(code, hint):
+    with translation.override(code):
+        assert accepted_files("image/*,.pdf,.csv,text/csv") == hint
+
+
 @pytest.mark.parametrize("code", ["en", *CHOSEN])
 def test_the_limit_takes_the_languages_plural_and_one_file_has_its_own_words(settings, code):
     # A returned report is one file whatever the setting.
@@ -149,7 +165,7 @@ def test_the_limit_takes_the_languages_plural_and_one_file_has_its_own_words(set
     assert carried(report)[0]["too-many"] == says(code, "Choose one file.")
     assert one in report
     if code == "ar":
-        for count, noun in ((5, "5 ملفات"), (12, "12 ملفًا"), (100, "100 ملف ")):
+        for count, noun in ((2, "2 ملفين"), (5, "5 ملفات"), (12, "12 ملفًا"), (100, "100 ملف ")):
             settings.ATTACHMENT_MAX_FILES = count
             assert noun in carried(files_widget("ar"))[0]["too-many"]
 
@@ -190,7 +206,8 @@ def test_the_scripts_name_every_word_and_keep_none_of_their_own():
     controls = (root / "controls.js").read_text()
     files = controls[controls.index("---- files") : controls.index("---- search boxes")]
     assert set(SIZES) <= set(re.findall(r"\b[a-z]+\b", files))
-    for text in [*PICKER.values(), "Attach at most", "Choose one file.", "No file chosen"]:
+    texts = [text for text in PICKER.values() if isinstance(text, str)]
+    for text in [*texts, "Attach at most", "Choose one file.", "No file chosen"]:
         for part in re.split(r"%\(\w+\)s", text):
             part = part.strip(" .:;")
             if " " in part:

@@ -7,8 +7,8 @@ every file again by its content. Its words are the frame's, in the person's lang
 (core.language), and say so on a page that is still English; what the script says is on the box, a
 data-vr-label-* attribute each.
 {% endcomment %}{% load i18n interface_language ui static %}{% translate "Choose files again" as again_label %}<div class="vr-file-field vr-files" data-vr-files-field{% include "django/forms/widgets/file_sizes.html" %}
-  data-vr-label-remove-file="{% blocktranslate with name='{name}' %}Remove {{ name }}{% endblocktranslate %}"
-  data-vr-label-remove="{% translate 'Remove' %}"
+  data-vr-label-remove-file="{% blocktranslate with name='{name}' context 'file picker' %}Remove {{ name }}{% endblocktranslate %}"
+  data-vr-label-remove="{% translate 'Remove' context 'file picker' %}"
   data-vr-label-not-accepted="{% blocktranslate with name='{name}' %}{{ name }}: this type of file is not accepted.{% endblocktranslate %}"
   data-vr-label-empty="{% blocktranslate with name='{name}' %}{{ name }}: the file is empty.{% endblocktranslate %}"
   data-vr-label-too-large="{% blocktranslate with name='{name}' limit='{limit}' %}{{ name }}: larger than {{ limit }}.{% endblocktranslate %}"

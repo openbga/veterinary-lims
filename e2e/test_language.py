@@ -667,9 +667,9 @@ def test_file_pickers_speak_the_persons_language(page: Page, demo, view, code):
 
     from catalog.models import Method
 
-    def says(text, /, **values):
+    def says(text, context=None, /, **values):
         with translation.override(code):
-            found = translation.gettext(text)
+            found = translation.pgettext(context, text) if context else translation.gettext(text)
         assert found != text or text in ("%(size)s KB", "%(size)s MB"), text
         return found % values if values else found
 
@@ -741,8 +741,10 @@ def test_file_pickers_speak_the_persons_language(page: Page, demo, view, code):
             assert lefts == sorted(lefts), f"{value.inner_text()} is drawn out of order"
     fits()
     for name in ("run (1).exe", "empty.txt", "big.pdf"):
-        remove = picker.get_by_role("button", name=says("Remove %(name)s", name=name), exact=True)
-        expect(remove).to_have_text(says("Remove"))
+        remove = picker.get_by_role(
+            "button", name=says("Remove %(name)s", "file picker", name=name), exact=True
+        )
+        expect(remove).to_have_text(says("Remove", "file picker"))
         remove.click()
     expect(problem).to_be_hidden()
 
@@ -756,7 +758,7 @@ def test_file_pickers_speak_the_persons_language(page: Page, demo, view, code):
     expect(problem).to_have_text(many)
     for n in range(5):
         picker.get_by_role(
-            "button", name=says("Remove %(name)s", name=f"n{n}.txt"), exact=True
+            "button", name=says("Remove %(name)s", "file picker", name=f"n{n}.txt"), exact=True
         ).click()
     expect(problem).to_be_hidden()
 
