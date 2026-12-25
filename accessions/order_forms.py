@@ -29,6 +29,8 @@ from django.db.models import Exists, OuterRef
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from catalog.methods import method_refusals
 from catalog.models import Component, Panel, Test
@@ -58,6 +60,7 @@ from .order_models import (
 )
 from .order_selectors import active_test_ids, offered_tests
 from .pool_rules import allows_members
+from .wording import PRIORITY_NAMES
 
 SHOWN_SALT = "accessions.order-form.shown"
 SHOWN_STALE = (
@@ -684,17 +687,20 @@ class CancelOrderForm(StyledForm, forms.Form):
 
 class WorklistFilter(SearchFilter):
     """A section's worklist: search by accession, specimen, animal or test; STAT only; ordered
-    outside the catalog's rule only."""
+    outside the catalog's rule only. In the person's language, like the page (core.language)."""
 
     priority = forms.ChoiceField(
-        label="Priority",
+        label=_("Priority"),
         required=False,
-        choices=[("", "Any priority"), *Priority.choices],
+        choices=[("", _("Any priority")), *PRIORITY_NAMES.items()],
         widget=forms.Select,
     )
     outside = forms.ChoiceField(
-        label="Catalog's rule",
+        label=_("Catalog's rule"),
         required=False,
-        choices=[("", "Any order"), ("yes", "Ordered outside the rule")],
+        choices=[
+            ("", pgettext_lazy("worklist filter", "Any order")),
+            ("yes", _("Ordered outside the rule")),
+        ],
         widget=forms.Select,
     )

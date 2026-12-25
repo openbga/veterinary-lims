@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:20-0500\n"
+"POT-Creation-Date: 2026-12-25 17:19-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -156,6 +156,26 @@ msgstr "प्राप्ति की तारीख से"
 msgid "Received to"
 msgstr "प्राप्ति की तारीख तक"
 
+msgid "Any priority"
+msgstr "कोई भी प्राथमिकता"
+
+msgid "Catalog's rule"
+msgstr "कैटलॉग का नियम"
+
+msgctxt "worklist filter"
+msgid "Any order"
+msgstr "कोई भी ऑर्डर"
+
+msgid "Worklists"
+msgstr "वर्कलिस्ट"
+
+#, python-format
+msgid "%(section)s worklist"
+msgstr "%(section)s वर्कलिस्ट"
+
+msgid "Accession, specimen, animal, group, pool or test"
+msgstr "एक्सेशन, नमूना, पशु, समूह, पूल या जाँच"
+
 msgid "Yes"
 msgstr "हाँ"
 
@@ -302,6 +322,58 @@ msgstr "पूल <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 msgid "Client not consulted"
 msgstr "क्लाइंट से परामर्श नहीं हुआ"
 
+msgid "Filter the worklist"
+msgstr "वर्कलिस्ट फ़िल्टर करें"
+
+msgid "Correct the highlighted filter above. No orders are hidden by an invalid filter."
+msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। अमान्य फ़िल्टर से कोई ऑर्डर छिपता नहीं है।"
+
+msgid "No open orders match these filters"
+msgstr "इन फ़िल्टरों से कोई खुला ऑर्डर मेल नहीं खाता"
+
+msgid "Nothing to work"
+msgstr "करने के लिए कोई काम नहीं"
+
+msgid "Orders of this section's tests appear here when they are placed, and leave when they are complete or cancelled."
+msgstr "इस अनुभाग की जाँचों के ऑर्डर दिए जाने पर यहाँ दिखते हैं, और पूरे या रद्द होने पर सूची से हट जाते हैं।"
+
+msgid "Test"
+msgstr "जाँच"
+
+msgid "Days since receipt"
+msgstr "प्राप्ति से अब तक के दिन"
+
+msgid "Panel"
+msgstr "पैनल"
+
+msgid "Outside the catalog's rule"
+msgstr "कैटलॉग के नियम से बाहर"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "सामान्य"
+
+msgid "Sections"
+msgstr "अनुभाग"
+
+msgid "Each section's worklist lists the orders it still has to work, STAT first and then the oldest received."
+msgstr "हर अनुभाग की वर्कलिस्ट में वे ऑर्डर होते हैं जिन पर उसे अभी काम करना है: पहले STAT, फिर वे जो सबसे पहले प्राप्त हुए।"
+
+msgid "No sections yet"
+msgstr "अभी कोई अनुभाग नहीं"
+
+msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a worklist."
+msgstr "सुपरवाइज़र कैटलॉग में प्रयोगशाला के अनुभाग जोड़ते हैं; हर अनुभाग को एक वर्कलिस्ट मिलती है।"
+
+msgid "Section"
+msgstr "अनुभाग"
+
+msgid "Open orders"
+msgstr "खुले ऑर्डर"
+
+msgid "(retired)"
+msgstr "(अब उपयोग में नहीं)"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "संख्या, क्लाइंट संदर्भ, पशु, समूह या पूल"
 
@@ -352,10 +424,6 @@ msgctxt "purpose of testing"
 msgid "Other"
 msgstr "अन्य"
 
-msgctxt "priority"
-msgid "Routine"
-msgstr "सामान्य"
-
 msgctxt "specimen decision"
 msgid "Not decided yet"
 msgstr "अभी निर्णय नहीं हुआ"
@@ -371,6 +439,14 @@ msgstr "विचलन के साथ स्वीकृत"
 msgctxt "specimen decision"
 msgid "Rejected"
 msgstr "अस्वीकृत"
+
+msgctxt "order status"
+msgid "Ordered"
+msgstr "ऑर्डर किया गया"
+
+msgctxt "order status"
+msgid "In progress"
+msgstr "प्रगति में"
 
 msgid "Change Password"
 msgstr "पासवर्ड बदलें"
@@ -1891,9 +1967,6 @@ msgstr "समूह"
 msgid "Submission requests"
 msgstr "सबमिशन अनुरोध"
 
-msgid "Worklists"
-msgstr "वर्कलिस्ट"
-
 msgid "Result entry"
 msgstr "परिणाम दर्ज करना"
 
@@ -1944,9 +2017,6 @@ msgstr "मूल्य सूची"
 
 msgid "Species"
 msgstr "प्रजातियाँ"
-
-msgid "Sections"
-msgstr "अनुभाग"
 
 msgid "Specimen types"
 msgstr "नमूना प्रकार"
@@ -2106,6 +2176,10 @@ msgstr "एक्सेशन"
 msgctxt "list noun"
 msgid "specimens"
 msgstr "नमूने"
+
+msgctxt "list noun"
+msgid "orders"
+msgstr "ऑर्डर"
 
 msgctxt "list noun"
 msgid "documents"
@@ -4250,9 +4324,6 @@ msgstr "कैलेंडर में प्रदर्शन वाली �
 msgid "Turnaround by section"
 msgstr "अनुभाग के अनुसार टर्नअराउंड समय"
 
-msgid "Section"
-msgstr "अनुभाग"
-
 msgid "All sections"
 msgstr "सभी अनुभाग"
 
@@ -4263,9 +4334,6 @@ msgstr "समय-सीमा पार ऑर्डर, सभी अनुभ
 #, python-format
 msgid "Orders due today, all sections: %(count)s"
 msgstr "आज देय ऑर्डर, सभी अनुभाग: %(count)s"
-
-msgid "(retired)"
-msgstr "(अब उपयोग में नहीं)"
 
 #, python-format
 msgid "Overdue orders, %(section)s (%(code)s): %(count)s"

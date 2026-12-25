@@ -60,6 +60,7 @@ LIST_NOUNS = {
     "records": pgettext_lazy("list noun", "records"),
     "accessions": pgettext_lazy("list noun", "accessions"),
     "specimens": pgettext_lazy("list noun", "specimens"),
+    "orders": pgettext_lazy("list noun", "orders"),
     "documents": pgettext_lazy("list noun", "documents"),
     "requests": pgettext_lazy("list noun", "requests"),
     "animals": pgettext_lazy("list noun", "animals"),

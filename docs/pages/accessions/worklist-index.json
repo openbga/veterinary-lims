@@ -46,6 +46,10 @@
         {
           "label": "STAT",
           "description": "How many of those open orders are STAT, shown in a mark, or 0 when none is."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu. The names of sections stay as entered."
         }
       ]
     },

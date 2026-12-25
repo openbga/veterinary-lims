@@ -15,6 +15,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from accounts.roles import require_staff
 from catalog.models import Section
@@ -57,6 +58,7 @@ from .orders import order_panel as order_panel_tests
 from .specimen_models import Specimen
 from .specimen_selectors import orderable_specimens
 from .specimens import is_conflict
+from .wording import worded_open_orders
 
 NOT_TESTABLE = "Tests are ordered only on an accepted specimen."
 
@@ -448,7 +450,7 @@ def worklist_index(request):
     return render(
         request,
         "accessions/worklist_index.html",
-        {"page_title": "Worklists", "sections": worklist_sections()},
+        {"page_title": gettext("Worklists"), "sections": worklist_sections()},
     )
 
 
@@ -497,9 +499,10 @@ def worklist(request, pk):
         search_fields=(),  # _refine_worklist: accession, specimen, animal and test
         filter_fields={"priority": "priority"},
         template="accessions/worklist.html",
-        title=f"{section.name} worklist",
-        placeholder="Accession, specimen, animal, group, pool or test",
+        title=gettext("%(section)s worklist") % {"section": section.name},
+        placeholder=gettext("Accession, specimen, animal, group, pool or test"),
         inline=("priority", "outside"),
         extra={"section": section},
         refine=_refine_worklist,
+        page_rows=worded_open_orders,
     )

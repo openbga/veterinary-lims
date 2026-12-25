@@ -1,12 +1,14 @@
-"""An accession's status, purpose and priority, and a specimen's receipt decision, as a translated
-page names them, in the person's language (core.language): the staff Accessions and Specimens lists,
-and the status in the client portal (reports.portal). Pages that are still in English show the
+"""An accession's status, purpose and priority, a specimen's receipt decision and an open order's
+status as a translated page names them, in the person's language (core.language): the staff
+Accessions and Specimens lists and section worklists, and the status in the client portal
+(reports.portal). Pages that are still in English show the
 model's own labels, and so do history and the audit trail. In English the two are the same words."""
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from .models import Priority, Purpose, Status
+from .order_models import OrderStatus
 from .specimen_models import Decision
 
 STATUS_NAMES = {
@@ -35,6 +37,11 @@ DECISION_NAMES = {
     Decision.DEVIATION: pgettext_lazy("specimen decision", "Accepted with a deviation"),
     Decision.REJECTED: pgettext_lazy("specimen decision", "Rejected"),
 }
+# The statuses a worklist shows (order_models.OPEN_STATUSES).
+OPEN_ORDER_NAMES = {
+    OrderStatus.ORDERED: pgettext_lazy("order status", "Ordered"),
+    OrderStatus.IN_PROGRESS: pgettext_lazy("order status", "In progress"),
+}
 
 
 def worded(rows):
@@ -51,4 +58,11 @@ def worded_specimens(rows):
     """The received specimens `rows`, each with decision_name, the name a translated list shows."""
     for row in rows:
         row.decision_name = DECISION_NAMES[row.decision]
+    return rows
+
+
+def worded_open_orders(rows):
+    """The open orders `rows`, each with status_name, the name a translated worklist shows."""
+    for row in rows:
+        row.status_name = OPEN_ORDER_NAMES[row.status]
     return rows

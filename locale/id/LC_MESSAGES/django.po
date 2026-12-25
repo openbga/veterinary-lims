@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:20-0500\n"
+"POT-Creation-Date: 2026-12-25 17:19-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -154,6 +154,26 @@ msgstr "Tanggal penerimaan dari"
 msgid "Received to"
 msgstr "Tanggal penerimaan sampai"
 
+msgid "Any priority"
+msgstr "Semua prioritas"
+
+msgid "Catalog's rule"
+msgstr "Aturan katalog"
+
+msgctxt "worklist filter"
+msgid "Any order"
+msgstr "Semua order"
+
+msgid "Worklists"
+msgstr "Daftar kerja"
+
+#, python-format
+msgid "%(section)s worklist"
+msgstr "Daftar kerja %(section)s"
+
+msgid "Accession, specimen, animal, group, pool or test"
+msgstr "Aksesi, spesimen, hewan, kelompok, pool, atau tes"
+
 msgid "Yes"
 msgstr "Ya"
 
@@ -300,6 +320,58 @@ msgstr "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 msgid "Client not consulted"
 msgstr "Klien belum dimintai pendapat"
 
+msgid "Filter the worklist"
+msgstr "Filter daftar kerja"
+
+msgid "Correct the highlighted filter above. No orders are hidden by an invalid filter."
+msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan order apa pun."
+
+msgid "No open orders match these filters"
+msgstr "Tidak ada order terbuka yang cocok dengan filter ini"
+
+msgid "Nothing to work"
+msgstr "Tidak ada yang perlu dikerjakan"
+
+msgid "Orders of this section's tests appear here when they are placed, and leave when they are complete or cancelled."
+msgstr "Order untuk tes di bagian ini muncul di sini saat dibuat, dan keluar dari daftar saat selesai atau dibatalkan."
+
+msgid "Test"
+msgstr "Tes"
+
+msgid "Days since receipt"
+msgstr "Hari sejak penerimaan"
+
+msgid "Panel"
+msgstr "Panel"
+
+msgid "Outside the catalog's rule"
+msgstr "Di luar aturan katalog"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "Rutin"
+
+msgid "Sections"
+msgstr "Bagian"
+
+msgid "Each section's worklist lists the orders it still has to work, STAT first and then the oldest received."
+msgstr "Daftar kerja setiap bagian memuat order yang masih harus dikerjakan, STAT lebih dahulu, lalu yang paling lama diterima."
+
+msgid "No sections yet"
+msgstr "Belum ada bagian"
+
+msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a worklist."
+msgstr "Seorang supervisor menambahkan bagian laboratorium di katalog; setiap bagian mendapat daftar kerja."
+
+msgid "Section"
+msgstr "Bagian"
+
+msgid "Open orders"
+msgstr "Order terbuka"
+
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "Nomor, referensi klien, hewan, kelompok, atau pool"
 
@@ -350,10 +422,6 @@ msgctxt "purpose of testing"
 msgid "Other"
 msgstr "Lainnya"
 
-msgctxt "priority"
-msgid "Routine"
-msgstr "Rutin"
-
 msgctxt "specimen decision"
 msgid "Not decided yet"
 msgstr "Belum diputuskan"
@@ -369,6 +437,14 @@ msgstr "Diterima dengan penyimpangan"
 msgctxt "specimen decision"
 msgid "Rejected"
 msgstr "Ditolak"
+
+msgctxt "order status"
+msgid "Ordered"
+msgstr "Dipesan"
+
+msgctxt "order status"
+msgid "In progress"
+msgstr "Sedang dikerjakan"
 
 msgid "Change Password"
 msgstr "Ubah kata sandi"
@@ -1876,9 +1952,6 @@ msgstr "Kelompok"
 msgid "Submission requests"
 msgstr "Permintaan pengiriman"
 
-msgid "Worklists"
-msgstr "Daftar kerja"
-
 msgid "Result entry"
 msgstr "Entri hasil"
 
@@ -1929,9 +2002,6 @@ msgstr "Daftar harga"
 
 msgid "Species"
 msgstr "Spesies"
-
-msgid "Sections"
-msgstr "Bagian"
 
 msgid "Specimen types"
 msgstr "Jenis spesimen"
@@ -2091,6 +2161,10 @@ msgstr "aksesi"
 msgctxt "list noun"
 msgid "specimens"
 msgstr "spesimen"
+
+msgctxt "list noun"
+msgid "orders"
+msgstr "order"
 
 msgctxt "list noun"
 msgid "documents"
@@ -4208,9 +4282,6 @@ msgstr "Kalender memuat hari libur demonstrasi."
 msgid "Turnaround by section"
 msgstr "Waktu penyelesaian per bagian"
 
-msgid "Section"
-msgstr "Bagian"
-
 msgid "All sections"
 msgstr "Semua bagian"
 
@@ -4221,9 +4292,6 @@ msgstr "Order terlambat, semua bagian: %(count)s"
 #, python-format
 msgid "Orders due today, all sections: %(count)s"
 msgstr "Order yang jatuh tempo hari ini, semua bagian: %(count)s"
-
-msgid "(retired)"
-msgstr "(tidak dipakai lagi)"
 
 #, python-format
 msgid "Overdue orders, %(section)s (%(code)s): %(count)s"
