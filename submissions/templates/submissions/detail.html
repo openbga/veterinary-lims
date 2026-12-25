@@ -19,7 +19,7 @@
     {% panel title="Request details" %}
       <dl class="vr-facts">
         {% fact label="Submitted by" value=submission.sender %}
-        {% fact label="Reference" value=submission.reference %}
+        {% fact label="Reference" value=submission.reference class="vr-id-text" %}
         {% fact label="Collection date" value=submission.declaration.collected_on %}
         {% if accession %}{% fact label="Accession" %}<a class="vr-id" href="{% url 'accessions:detail' accession.pk %}">{{ accession.number }}</a>{% endfact %}{% endif %}
       </dl>

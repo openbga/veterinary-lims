@@ -18,7 +18,7 @@ heading_id, animals (the declaration's animals, scheme_label in the person's lan
         <tr>
           <th scope="row">{% blocktranslate trimmed with number=animal.key|slice:"1:" %}Animal {{ number }}{% endblocktranslate %}{% if animal.name %} · {{ animal.name }}{% endif %}</th>
           <td>{{ animal.species.name }} <span class="vr-id">{{ animal.species.code }}</span></td>
-          <td>{% if animal.identifier %}{{ animal.scheme_label }} · {{ animal.identifier }}{% else %}—{% endif %}</td>
+          <td>{% if animal.identifier %}{{ animal.scheme_label }} · <span class="vr-id vr-id-wrap">{{ animal.identifier }}</span>{% else %}—{% endif %}</td>
           <td>{% blocktranslate trimmed with number=item.key|slice:"1:" %}Specimen {{ number }}{% endblocktranslate %} · {{ item.type.name }} <span class="vr-id">{{ item.type.code }}</span></td>
           <td class="text-end">{{ item.containers }}</td>
           <td><ul class="list-unstyled mb-0">{% for choice in item.requested %}

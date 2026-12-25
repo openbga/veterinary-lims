@@ -7216,6 +7216,37 @@ time {
   unicode-bidi: isolate;
 }
 
+/* An identifier read against an animal, a tube or a printed report keeps the order it was entered
+   in: without this, right to left draws the microchip 985 112 000 777 001 as 001 777 000 112 985.
+   Each text takes its direction from its own first letter, and one of digits alone runs left to
+   right. Every identifier has it (.vr-id, or .vr-id-text in the font around it; on a phone a cell
+   lays out a link in it as a block of its own, so what is directly inside a cell has it too), with
+   what a person types and a change's values in History. So have the English page title, breadcrumb,
+   panel title, choice, notice and History line, which can begin with an identifier. The boxes stay right to
+   left, so padding and the frozen column do not move. A number field stays as it is: its one value
+   has no groups, and it ends beside its unit. */
+[dir="rtl"] :is(.vr-id, .vr-id-text, :is(th, td).vr-id > *),
+[dir="rtl"] :is(.form-control:not(.vr-number), .vr-history-changes td, .vr-history-changes del),
+[dir="rtl"] :is(.vr-page-title, .breadcrumb-item, .card-title, .form-check-label, .vr-timeline-title, .vr-timeline-meta, .vr-messages .alert > div):lang(en) {
+  unicode-bidi: plaintext;
+}
+
+/* Inside English words it is part of their phrase: "Replaced by 26-000012-R2" keeps the number last.
+   Set apart, it would move to the other side of them. */
+[dir="rtl"] :is(a, span, label):is(.vr-id, .vr-id-text):lang(en) {
+  direction: ltr;
+  unicode-bidi: embed;
+}
+
+/* Text keeps to the start of the page's line, whichever way it runs. A field's own rule (the time in
+   a calendar is centred) comes first. */
+[dir="rtl"] :is(.vr-id, .vr-id-text, .vr-history-changes td),
+[dir="rtl"] :is(.vr-page-title, .breadcrumb-item, .card-title, .form-check-label, .vr-timeline-title, .vr-timeline-meta, .vr-messages .alert > div):lang(en),
+:where([dir="rtl"]) .form-control:not(:where(.vr-number)) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 /* A closed disclosure's chevron points toward the end of the line. */
 details:not([open]) > summary:dir(rtl)::before {
   transform: rotate(90deg);

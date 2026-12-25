@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load ui %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
-{% block page_intro %}<p class="vr-page-intro">{{ order.specimen.display_code }} · {{ order.specimen.subject.label }} · {{ order.test_name }}</p>{% endblock %}
+{% block page_intro %}<p class="vr-page-intro"><span class="vr-id-text">{{ order.specimen.display_code }}</span> · {{ order.specimen.subject.label }} · {{ order.test_name }}</p>{% endblock %}
 {% block content %}
 {% if action == "sign" %}
   {% panel title="Case summary" heading_id="summary-heading" class="mb-3" %}

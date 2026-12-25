@@ -29,7 +29,7 @@ reports.panels.animal_panel supplies the component filter and the page of access
             <ul class="list-unstyled mb-0">
               {% for value in item.earlier_values %}
               <li><strong>{{ value.test }} / {{ value.line }}</strong> · {% include "reports/_earlier_value.html" with value=value only %}
-                <div class="vr-muted small">{{ value.specimen }} · Collected <time datetime="{{ value.collected_on }}">{{ value.collected_on }}</time></div>
+                <div class="vr-muted small"><span class="vr-id-text">{{ value.specimen }}</span> · Collected <time datetime="{{ value.collected_on }}">{{ value.collected_on }}</time></div>
               </li>
               {% endfor %}
             </ul>

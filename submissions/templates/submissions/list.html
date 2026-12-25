@@ -24,7 +24,7 @@
           <td>{% include "submissions/_status.html" with receipt=row.receipt plain=True only %}</td>
           <td>{{ row.organization }}</td>
           <td>{{ row.site_name|default:"—" }}</td>
-          <td>{{ row.reference|default:"—" }}</td>
+          <td class="vr-id-text">{{ row.reference|default:"—" }}</td>
           <td>{{ row.sender }}</td>
         </tr>
       {% endfor %}

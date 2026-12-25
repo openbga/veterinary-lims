@@ -24,7 +24,7 @@
   "good_to_know": [
     "Translated so far: menus, form and list controls, notices, field errors, the sign-out warning, error pages, Dashboard, portal menu pages, account pages and assistant connections. The rest is English.",
     "Records are not translated: names, identifiers, results and text people typed stay as entered. Numbers keep their decimal point and dates their order; month names follow the language.",
-    "Arabic and Urdu are written right to left, and the page mirrors for them: the navigation menu moves to the right-hand side and arrows point the other way.",
+    "Arabic and Urdu are written right to left, and the page mirrors: the navigation menu moves to the right and arrows point the other way. Microchip, accession and report numbers keep their order.",
     "Changing your language changes nothing that you may open or do.",
     "The sign-in page, and the application for anyone who has not chosen, are in English. Emails sent to you follow your choice, also sign-in codes, password resets and address confirmations."
   ],

@@ -8,6 +8,7 @@ person's language. In English both say nothing, and the page's own lang attribut
   <main{% content_lang %}>                 lang="en" while another language is active
   <div{% content_lang ltr=True %}>         also dir="ltr" while it is written right to left
   <p class="vr-form-note"{% frame_lang %}>   lang="<code>" of the active language, if not English
+  {{ reference|in_order }}                 an identifier in a translated sentence
   <li>{% error_prefix %}{{ error }}</li>   "Error:" before a field's message, in the active language
 """
 
@@ -27,6 +28,13 @@ def frame_code():
 
 
 _active = frame_code
+
+
+@register.filter
+def in_order(value):
+    """An identifier passed to a translated sentence, set apart so that right to left keeps its
+    groups in order (.vr-id-text in app.css)."""
+    return format_html('<span class="vr-id-text">{}</span>', value)
 
 
 @register.simple_tag

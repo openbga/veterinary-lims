@@ -28,7 +28,7 @@
   {% panel title="Matched review" %}
     <dl class="vr-facts">
       {% fact label="Accession" %}<a href="{% url 'accessions:detail' match.review.order.accession_id %}">{{ match.review.order.accession.number }}</a>{% endfact %}
-      {% fact label="Specimen" value=match.review.order.specimen.display_code %}
+      {% fact label="Specimen" %}<span class="vr-id-text">{{ match.review.order.specimen.display_code }}</span>{% endfact %}
       {% fact label="Test" %}<a href="{% url 'results:order' match.review.order_id %}">{{ match.review.order.test_code }} · {{ match.review.order.test_name }}</a>{% endfact %}
       {% fact label="Component" %}{{ match.reviewed_line.code }} · {{ match.reviewed_line.name }}{% endfact %}
       {% fact label="Reviewed value" %}{{ value|linebreaksbr }} · Revision {{ match.result_revision.number }}{% endfact %}
