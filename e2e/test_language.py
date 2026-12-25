@@ -459,6 +459,100 @@ def test_a_long_decision_stays_on_its_card_on_a_phone(page: Page, demo):
     assert pill.evaluate(TEXT_LINES) == 1
 
 
+def test_a_sections_worklist_in_arabic(page: Page, demo, view):
+    """A technologist's dashboard opens a section's worklist in Arabic: STAT chosen in the phone's
+    sheet or beside the search on a desktop narrows it, records keep their order and stay on their
+    card, the breadcrumb opens Worklists, and an order's own page says that it is in English."""
+    from accessions.order_selectors import section_worklist
+    from catalog.models import Section
+
+    section = Section.objects.get(code="CLINPATH")
+    address = f"/accessions/worklists/{section.pk}/"
+    sign_in(page, "demo_technologist", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+    main.locator(f'a[href="{address}"]').first.click()
+    expect(page).to_have_url(re.compile(re.escape(address) + "$"))
+    expect(main).to_have_attribute("lang", "ar")
+    title = main.get_by_role("heading", level=1, name="قائمة عمل Clinical pathology")
+    expect(title).to_be_visible()
+    count = section_worklist(section).count()
+    urgent = section_worklist(section).filter(priority="stat").count()
+    assert 0 < urgent < count
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(count)
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("أوامر فحص")
+    # Identifiers read as on an English page, and nothing runs off its row or card.
+    row = rows.first
+    for value in (row.locator("a.vr-row-link"), row.locator("td .vr-id").first):
+        assert value.evaluate(LEFT_TO_RIGHT), value.inner_text()
+    box = row.bounding_box()
+    for part in row.locator(".vr-id, bdi, .vr-status").all():
+        drawn = part.bounding_box()
+        assert drawn["x"] >= box["x"] and drawn["x"] + drawn["width"] <= box["x"] + box["width"]
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="الأيام منذ الاستلام")).to_be_visible()
+    pick(scope.get_by_label("الأولوية", exact=True).first, label="STAT")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"priority=stat"))
+    expect(rows).to_have_count(urgent)
+    page.goto(f"{address}?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد أوامر فحص مفتوحة تطابق عوامل التصفية هذه")).to_be_visible()
+
+    main.get_by_role("link", name="قوائم العمل", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/accessions/worklists/$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=2, name="الأقسام")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    main.get_by_role("link", name="Clinical pathology", exact=True).click()
+    rows.first.locator("a.vr-row-link").click()
+    expect(page).to_have_url(re.compile(r"/accessions/orders/\d+/"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
+
+
+@pytest.mark.parametrize("code", ["en", "fr"])
+def test_a_demonstration_specimen_stays_on_its_card_on_a_phone(page: Page, demo, code):
+    """The mark after a derived specimen's identifier takes the next line instead of running off
+    the card."""
+    from accessions.order_selectors import section_worklist
+    from catalog.models import Section
+
+    page.set_viewport_size({"width": 390, "height": 844})
+    sign_in(page, "demo_technologist", demo.password)
+    if code == "fr":
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Français").check()
+        page.get_by_role("button", name="Save", exact=True).click()
+        expect(page).to_have_url(re.compile(r"/$"))
+    section = Section.objects.get(code="CLINPATH")
+    derived = section_worklist(section).filter(specimen__parent__isnull=False).first()
+    assert derived.specimen.is_demonstration
+    page.goto(f"/accessions/worklists/{section.pk}/")
+    row = page.locator("#main tbody tr", has_text=derived.specimen.code).first
+    cell = row.locator("td > div", has_text=derived.specimen.code)
+    expect(cell).to_contain_text("(démonstration)" if code == "fr" else "(demonstration)")
+    card = row.bounding_box()
+    right = cell.evaluate(
+        """(cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          return Math.max(...[...range.getClientRects()].map((box) => box.right));
+        }"""
+    )
+    assert right <= card["x"] + card["width"]
+
+
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
     """A portal account's home and Preferences are translated: <main> and the form dialog's title
     are in Arabic, the page mirrors without overflowing, and the saved message is Arabic."""

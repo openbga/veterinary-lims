@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:20-0500\n"
+"POT-Creation-Date: 2026-12-25 17:19-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -158,6 +158,26 @@ msgstr "Recibidos desde"
 msgid "Received to"
 msgstr "Recibidos hasta"
 
+msgid "Any priority"
+msgstr "Cualquier prioridad"
+
+msgid "Catalog's rule"
+msgstr "Regla del catálogo"
+
+msgctxt "worklist filter"
+msgid "Any order"
+msgstr "Cualquier orden"
+
+msgid "Worklists"
+msgstr "Listas de trabajo"
+
+#, python-format
+msgid "%(section)s worklist"
+msgstr "Lista de trabajo de %(section)s"
+
+msgid "Accession, specimen, animal, group, pool or test"
+msgstr "Ingreso, muestra, animal, grupo, pool o prueba"
+
 msgid "Yes"
 msgstr "Sí"
 
@@ -304,6 +324,58 @@ msgstr "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 msgid "Client not consulted"
 msgstr "Cliente no consultado"
 
+msgid "Filter the worklist"
+msgstr "Filtrar la lista de trabajo"
+
+msgid "Correct the highlighted filter above. No orders are hidden by an invalid filter."
+msgstr "Corrija el filtro resaltado arriba. Un filtro no válido no oculta ninguna orden."
+
+msgid "No open orders match these filters"
+msgstr "Ninguna orden abierta coincide con estos filtros"
+
+msgid "Nothing to work"
+msgstr "Nada por hacer"
+
+msgid "Orders of this section's tests appear here when they are placed, and leave when they are complete or cancelled."
+msgstr "Las órdenes de las pruebas de esta sección aparecen aquí cuando se solicitan y salen cuando se completan o se cancelan."
+
+msgid "Test"
+msgstr "Prueba"
+
+msgid "Days since receipt"
+msgstr "Días desde la recepción"
+
+msgid "Panel"
+msgstr "Panel"
+
+msgid "Outside the catalog's rule"
+msgstr "Fuera de la regla del catálogo"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "Rutina"
+
+msgid "Sections"
+msgstr "Secciones"
+
+msgid "Each section's worklist lists the orders it still has to work, STAT first and then the oldest received."
+msgstr "La lista de trabajo de cada sección muestra las órdenes que aún tiene por hacer: primero las STAT y después las recibidas hace más tiempo."
+
+msgid "No sections yet"
+msgstr "Aún no hay secciones"
+
+msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a worklist."
+msgstr "Un supervisor añade las secciones del laboratorio en el catálogo; cada sección recibe una lista de trabajo."
+
+msgid "Section"
+msgstr "Sección"
+
+msgid "Open orders"
+msgstr "Órdenes abiertas"
+
+msgid "(retired)"
+msgstr "(retirada)"
+
 msgid "Number, client's reference, animal, group or pool"
 msgstr "Número, referencia del cliente, animal, grupo o pool"
 
@@ -354,10 +426,6 @@ msgctxt "purpose of testing"
 msgid "Other"
 msgstr "Otra"
 
-msgctxt "priority"
-msgid "Routine"
-msgstr "Rutina"
-
 msgctxt "specimen decision"
 msgid "Not decided yet"
 msgstr "Aún sin decisión"
@@ -373,6 +441,14 @@ msgstr "Aceptada con una desviación"
 msgctxt "specimen decision"
 msgid "Rejected"
 msgstr "Rechazada"
+
+msgctxt "order status"
+msgid "Ordered"
+msgstr "Solicitada"
+
+msgctxt "order status"
+msgid "In progress"
+msgstr "En curso"
 
 msgid "Change Password"
 msgstr "Cambiar contraseña"
@@ -1906,9 +1982,6 @@ msgstr "Grupos"
 msgid "Submission requests"
 msgstr "Solicitudes de envío"
 
-msgid "Worklists"
-msgstr "Listas de trabajo"
-
 msgid "Result entry"
 msgstr "Entrada de resultados"
 
@@ -1959,9 +2032,6 @@ msgstr "Listas de precios"
 
 msgid "Species"
 msgstr "Especies"
-
-msgid "Sections"
-msgstr "Secciones"
 
 msgid "Specimen types"
 msgstr "Tipos de muestra"
@@ -2121,6 +2191,10 @@ msgstr "ingresos"
 msgctxt "list noun"
 msgid "specimens"
 msgstr "muestras"
+
+msgctxt "list noun"
+msgid "orders"
+msgstr "órdenes"
 
 msgctxt "list noun"
 msgid "documents"
@@ -4292,9 +4366,6 @@ msgstr "El calendario incluye días festivos de demostración."
 msgid "Turnaround by section"
 msgstr "Tiempo de respuesta por sección"
 
-msgid "Section"
-msgstr "Sección"
-
 msgid "All sections"
 msgstr "Todas las secciones"
 
@@ -4305,9 +4376,6 @@ msgstr "Órdenes con retraso, todas las secciones: %(count)s"
 #, python-format
 msgid "Orders due today, all sections: %(count)s"
 msgstr "Órdenes que vencen hoy, todas las secciones: %(count)s"
-
-msgid "(retired)"
-msgstr "(retirada)"
 
 #, python-format
 msgid "Overdue orders, %(section)s (%(code)s): %(count)s"

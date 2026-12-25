@@ -120,6 +120,10 @@
         {
           "label": "Pagination and rows per page",
           "description": "The footer gives the visible range and total. Page size and sort stay with your account."
+        },
+        {
+          "label": "Language",
+          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, priorities, statuses and messages. Section, animal, species, specimen type and test names, codes, numbers and identifiers stay as entered. An order's own page is still in English."
         }
       ]
     },
@@ -138,6 +142,7 @@
     "accessions/order_forms.py",
     "accessions/order_selectors.py",
     "accessions/order_models.py",
+    "accessions/wording.py",
     "accessions/templates/accessions/worklist.html",
     "accessions/templates/accessions/_order_status.html",
     "accessions/group_models.py"
