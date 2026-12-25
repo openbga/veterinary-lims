@@ -1047,7 +1047,8 @@ READS = """(element) => {
       const box = range.getClientRects()[0];
       if (!box || !box.width) continue;
       const middle = (box.top + box.bottom) / 2;
-      if (last && middle > last.top && middle < last.bottom && box.left < last.left) back += node.data[i];
+      const beside = last && middle > last.top && middle < last.bottom;
+      if (beside && box.left < last.left) back += node.data[i];
       last = box;
       text += node.data[i];
       left = Math.min(left, box.left);
@@ -1055,7 +1056,8 @@ READS = """(element) => {
     }
   }
   const cell = (element.closest("td, dd") || element).getBoundingClientRect();
-  return { text: text.replace(/\\s+/g, " ").trim(), back, start: cell.right - right, end: left - cell.left };
+  text = text.replace(/\\s+/g, " ").trim();
+  return { text, back, start: cell.right - right, end: left - cell.left };
 }"""
 
 
@@ -1064,9 +1066,9 @@ def test_values_and_intervals_read_in_order_right_to_left(page: Page, demo, view
     """English content that starts with a number or a sign is drawn as on an English page: a
     result below a limit, an interval, a credit, an age and an address. It stays at the right,
     where the page's lines start, and an amount at the left end of its cell."""
-    from billing.models import Invoice
     from helpers import make_user
 
+    from billing.models import Invoice
     from core.models import UserPreference
     from results.models import ResultRevision
 
