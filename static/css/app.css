@@ -7077,7 +7077,7 @@ p.vr-entry-contact {
 }
 
 /* ======================================================================= Attachments (M2-B) */
-/* The file picker (attachments/widgets/files.html) and an entry's file list
+/* The file picker (django/forms/widgets/attachment_files.html) and an entry's file list
    (attachments/_entry_files.html). The picker reuses the frame's drop zone (.vr-file-field,
    .vr-file-ready); these rules add the list of chosen files and an entry's files. */
 .vr-files-list {

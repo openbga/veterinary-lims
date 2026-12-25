@@ -362,7 +362,7 @@ the no-JavaScript fallback and the submitted value, and the server stays the val
 | Free text with suggestions | `core.widgets.SuggestInput` (values or `(value, label)` pairs): Tom Select free text; what is typed is the value |
 | Date, date and time | A typed text field in the format the server reads (`YYYY-MM-DD`, `YYYY-MM-DD HH:MM`, with `:SS` where the field records seconds; US `MM/DD/YYYY` is also read), with a calendar popover (Alt+Down, Esc closes and returns focus; weeks start on Sunday). Shortcuts Today, Yesterday, Clear; Now, Today, Clear for date and time. Times are the laboratory's local time, stated under the field; shortcuts use the laboratory's clock, never the browser's zone. An unreadable or out-of-range date stops submission with the message under the field |
 | Number | A text field (`inputmode` numeric or decimal where the value cannot be negative), so the exact typed string reaches the Decimal field; no spinners. A unit is the widget attr `unit` (`forms.NumberInput(attrs={"unit": "%"})`): one input group with the unit as its addon, read with the field, wherever the field renders; the label carries no unit |
-| File | A drop zone that names the chosen file and its size and lists the accepted types; the native input keeps keyboard focus |
+| File | A drop zone that names the chosen file and its size and lists the accepted types, in the person's language; the native input keeps keyboard focus |
 | Search box | One clear button; the browser's own is hidden |
 | Checkbox, radio, switch | Bootstrap `form-check`, themed by tokens |
 | Validation | Every form is `novalidate` (set centrally by `controls.js`): no browser bubbles; errors are the server's inline messages |
@@ -423,7 +423,7 @@ respond with a change to their own surface or outline.
 
 Text of the frame (top bar, navigation, account and theme menus, Help panel, shared form parts,
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
-on typing given back, what the browser says about a request, what date fields, choice pickers and search boxes say, the error pages,
+on typing given back, what the browser says about a request, what date fields, choice and file pickers and search boxes say, the error pages,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
 pages (the staff Dashboard; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
@@ -432,7 +432,8 @@ placeholders and markup and carry no ASCII double quote: it may land in an attri
 that changes such text reads the page's words from a `data-vr-label-*` attribute; a message about a
 request goes on `<template id="vr-request-error">`, and a script names it in a `vr:request-error` event; what `controls.js` adds to a date field, a picker or a search box goes on
 `<template id="vr-control-words">` (`includes/control_words.html`), and the script fills in a sentence with `sentence()`, which sets each value apart
-so a date keeps its order right to left. A phrase that quotes the field's own label (`Any status`, `Clear status`) is in the label's language. Layout never
+so a date keeps its order right to left. A file picker's words are on its own box (`widgets/file.html`,
+`widgets/attachment_files.html`); its script fills them with `vrControls.fill()`, which sets a file's name and size apart. A phrase that quotes the field's own label (`Any status`, `Clear status`) is in the label's language. Layout never
 assumes left to right: `app.css` uses logical properties (`margin-inline-start`,
 `inset-inline-end`, `text-align: start`) instead of `left` and `right`. A background position, a
 shadow's offset or an icon that points along the line has no logical form: restate it in the

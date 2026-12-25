@@ -33,7 +33,7 @@ from django.template.base import token_kwargs
 from django.utils.html import format_html, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
-from django.utils.translation import gettext, npgettext_lazy, pgettext_lazy
+from django.utils.translation import gettext, gettext_lazy, npgettext_lazy, pgettext_lazy
 
 from core.grids import PageSizeForm, chosen_query
 from core.templatetags.interface_language import frame_code
@@ -728,6 +728,34 @@ def role_label(name):
     from accounts.roles import ROLE_LABELS
 
     return ROLE_LABELS.get(name, str(name).replace("_", " ").capitalize())
+
+
+# What the drop zone calls a type that its input's accept attribute names other than by extension.
+FILE_TYPES = {
+    "application/pdf": "PDF",
+    "image/png": "PNG",
+    "image/jpeg": "JPEG",
+    "text/csv": "CSV",
+    "image/*": gettext_lazy("images"),
+}
+
+
+@register.filter
+def accepted_files(accept):
+    """A file input's accept attribute as its drop zone's hint, in the person's language:
+    "image/png,image/jpeg" -> "PNG or JPEG files"."""
+    names = []
+    for part in str(accept).lower().split(","):
+        part = part.strip()
+        name = str(FILE_TYPES.get(part) or (part[1:].upper() if part[:1] == "." else part))
+        if name and name not in names:
+            names.append(name)
+    if len(names) < 2:
+        return gettext("%(types)s files") % {"types": "".join(names)}
+    return gettext("%(types)s or %(last)s files") % {
+        "types": ", ".join(names[:-1]),
+        "last": names[-1],
+    }
 
 
 @register.filter

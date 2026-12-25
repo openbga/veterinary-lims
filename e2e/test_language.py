@@ -639,6 +639,149 @@ def test_controls_around_an_english_form_name_their_language(page: Page, demo):
     )
 
 
+# Drops files on an attachments picker: [name, type, size in bytes] each.
+DROP_FILES = """(drop, files) => {
+  const transfer = new DataTransfer();
+  for (const [name, type, size] of files) {
+    transfer.items.add(new File([new Uint8Array(size)], name, {type}));
+  }
+  drop.dispatchEvent(new DragEvent("drop", {dataTransfer: transfer, bubbles: true}));
+}"""
+
+# Where each character of the element's first text is drawn, from the left.
+CHARACTER_LEFTS = """node => [...node.firstChild.data].map((_, i) => {
+  const range = document.createRange();
+  range.setStart(node.firstChild, i);
+  range.setEnd(node.firstChild, i + 1);
+  return range.getBoundingClientRect().left;
+})"""
+
+
+@pytest.mark.parametrize("code", ["fr", "ar", "ur"])
+def test_file_pickers_speak_the_persons_language(page: Page, demo, view, code):
+    """The laboratory's logo and a method's evidence, on staff forms that are still English: what
+    each picker offers, what it says about the files chosen, and the notice to choose them again
+    after a refused save. A file's name and size keep their order right to left."""
+    from django.urls import reverse
+    from django.utils import translation
+
+    from catalog.models import Method
+
+    def says(text, /, **values):
+        with translation.override(code):
+            found = translation.gettext(text)
+        assert found != text or text in ("%(size)s KB", "%(size)s MB"), text
+        return found % values if values else found
+
+    def fits():
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        inside = "node => node.scrollWidth <= node.clientWidth + 1"
+        assert dialog.locator(".vr-file-field").evaluate(inside)
+
+    sign_in(page, "demo_admin", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    name = {"fr": "Français", "ar": "العربية", "ur": "اردو"}[code]
+    page.get_by_role("radio", name=name).check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto(reverse("lab-logo-edit"))
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+    zone = dialog.locator("[data-vr-file]")
+    expect(zone).to_have_attribute("lang", code)
+    expect(zone.locator(".vr-drop-title")).to_have_text(says("Choose a file"))
+    expect(zone.locator(".vr-drop-text")).to_have_text(says("or drop it here"))
+    hint = says("%(types)s or %(last)s files", types="PNG", last="JPEG")
+    expect(zone.locator(".vr-drop-hint")).to_have_text(hint)
+    expect(zone.locator("input")).to_have_accessible_description(re.compile(re.escape(hint)))
+    chosen = zone.locator("[data-vr-file-name]")
+    expect(chosen).to_have_text(says("No file chosen"))
+    zone.locator("input").set_input_files(
+        {"name": "logo (2).png", "mimeType": "image/png", "buffer": b"0" * 3000}
+    )
+    expect(chosen).to_have_text(f"logo (2).png ({says('%(size)s KB', size=3)})")
+    lefts = chosen.locator("bdi").first.evaluate(CHARACTER_LEFTS)
+    assert lefts == sorted(lefts), "the file's name is drawn out of order"
+    fits()
+
+    method = Method.objects.order_by("pk").first().pk
+    page.goto(reverse("catalog:evidence-create", args=[method]))
+    expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+    picker = dialog.locator("[data-vr-files-field]")
+    expect(picker).to_have_attribute("lang", code)
+    expect(picker.locator(".vr-drop-title")).to_have_text(says("Add photos or files"))
+    expect(picker.locator(".vr-drop-hint")).to_contain_text(
+        says("Files are not scanned for viruses.")
+    )
+    drop = picker.locator(".vr-files-drop")
+    problem = picker.locator("[data-vr-files-problem]")
+    big = 11 * 1024 * 1024
+    drop.evaluate(DROP_FILES, [["run (1).exe", "", 5], ["empty.txt", "", 0], ["big.pdf", "", big]])
+    ten = says("%(size)s MB", size="10.0")
+    expect(problem).to_have_text(
+        " ".join(
+            [
+                says("%(name)s: this type of file is not accepted.", name="run (1).exe"),
+                says("%(name)s: the file is empty.", name="empty.txt"),
+                says("%(name)s: larger than %(limit)s.", name="big.pdf", limit=ten),
+                says(
+                    "The files add up to %(total)s; the limit is %(limit)s.",
+                    total=says("%(size)s MB", size="11.0"),
+                    limit=ten,
+                ),
+            ]
+        )
+    )
+    expect(problem).to_be_visible()
+    for value in problem.locator("bdi").all():
+        if re.search(
+            "[A-Za-z]", value.inner_text()
+        ):  # a unit in Arabic letters runs from the right
+            lefts = value.evaluate(CHARACTER_LEFTS)
+            assert lefts == sorted(lefts), f"{value.inner_text()} is drawn out of order"
+    fits()
+    for name in ("run (1).exe", "empty.txt", "big.pdf"):
+        remove = picker.get_by_role("button", name=says("Remove %(name)s", name=name), exact=True)
+        expect(remove).to_have_text(says("Remove"))
+        remove.click()
+    expect(problem).to_be_hidden()
+
+    drop.evaluate(DROP_FILES, [[f"n{n}.txt", "text/plain", 4 + n] for n in range(6)])
+    with translation.override(code):
+        many = translation.ngettext(
+            "Attach at most %(count)s file at a time.",
+            "Attach at most %(count)s files at a time.",
+            5,
+        ) % {"count": 5}
+    expect(problem).to_have_text(many)
+    for n in range(5):
+        picker.get_by_role(
+            "button", name=says("Remove %(name)s", name=f"n{n}.txt"), exact=True
+        ).click()
+    expect(problem).to_be_hidden()
+
+    # A refused save: the browser cleared the file, so the picker lists it to choose again.
+    dialog.get_by_role("button", name="Add evidence", exact=True).click()
+    retry = picker.locator("[data-vr-files-retry]")
+    expect(retry).to_contain_text(says("Choose files again"))
+    expect(retry).to_contain_text(
+        says("The browser cleared these files. Choose each one again to attach it.")
+    )
+    expect(retry.locator("li")).to_have_text(["n5.txt"])
+    leave = retry.get_by_role(
+        "checkbox", name=says("Leave out any listed files I do not choose again")
+    )
+    expect(leave).not_to_be_checked()
+    dialog.get_by_role("button", name="Add evidence", exact=True).click()
+    expect(problem).to_have_text(
+        says("Choose the listed files again or confirm you want to leave some out.")
+    )
+    expect(problem).to_be_focused()
+    leave.check()
+    expect(problem).to_be_hidden()
+    fits()
+
+
 def test_where_you_are_signed_in_and_sign_in_history_in_french(
     page: Page, browser, browser_context_args, demo, view
 ):

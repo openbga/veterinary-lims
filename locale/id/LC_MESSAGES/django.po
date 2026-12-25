@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 05:19-0500\n"
+"POT-Creation-Date: 2026-12-25 08:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1150,6 +1150,21 @@ msgstr "Jika Anda masih di halaman ini, lanjutkan ke <strong class=\"text-break\
 msgid "Continue"
 msgstr "Lanjutkan"
 
+msgid "PDF, PNG, JPEG, GIF, WebP, TIFF, text, CSV, Word (.docx) or Excel (.xlsx)"
+msgstr "PDF, PNG, JPEG, GIF, WebP, TIFF, teks, CSV, Word (.docx) atau Excel (.xlsx)"
+
+#, python-format
+msgid "%(size)s bytes"
+msgstr "%(size)s byte"
+
+#, python-format
+msgid "%(size)s KB"
+msgstr "%(size)s KB"
+
+#, python-format
+msgid "%(size)s MB"
+msgstr "%(size)s MB"
+
 msgid "Authorizations ending"
 msgstr "Otorisasi yang akan berakhir"
 
@@ -1934,6 +1949,17 @@ msgstr "Tanpa filter"
 #, python-format
 msgid "Search: %(text)s"
 msgstr "Pencarian: %(text)s"
+
+msgid "images"
+msgstr "gambar"
+
+#, python-format
+msgid "%(types)s files"
+msgstr "File %(types)s"
+
+#, python-format
+msgid "%(types)s or %(last)s files"
+msgstr "File %(types)s atau %(last)s"
 
 msgid "Holds in force"
 msgstr "Penahanan yang berlaku"
@@ -3324,6 +3350,77 @@ msgstr "Pilih bahasa untuk menu dan halaman Anda sendiri. Pengguna lain tetap me
 
 msgid "Save"
 msgstr "Simpan"
+
+msgid "Choose files again"
+msgstr "Pilih file lagi"
+
+#, python-format
+msgid "Remove %(name)s"
+msgstr "Hapus %(name)s"
+
+#, python-format
+msgid "%(name)s: this type of file is not accepted."
+msgstr "%(name)s: jenis file ini tidak diterima."
+
+#, python-format
+msgid "%(name)s: the file is empty."
+msgstr "%(name)s: file kosong."
+
+#, python-format
+msgid "%(name)s: larger than %(limit)s."
+msgstr "%(name)s: lebih besar dari %(limit)s."
+
+msgid "Choose one file."
+msgstr "Pilih satu file."
+
+#, python-format
+msgid "Attach at most %(count)s file at a time."
+msgid_plural "Attach at most %(count)s files at a time."
+msgstr[0] "Lampirkan paling banyak %(count)s file sekaligus."
+
+#, python-format
+msgid "The files add up to %(total)s; the limit is %(limit)s."
+msgstr "Total ukuran file %(total)s; batasnya %(limit)s."
+
+msgid "Choose the listed files again or confirm you want to leave some out."
+msgstr "Pilih lagi file yang tercantum atau konfirmasikan bahwa Anda ingin mengabaikan sebagian."
+
+msgid "The browser cleared these files. Choose each one again to attach it."
+msgstr "Browser telah menghapus pilihan file ini. Pilih lagi satu per satu untuk melampirkannya."
+
+msgid "Leave out any listed files I do not choose again"
+msgstr "Abaikan file tercantum yang tidak saya pilih lagi"
+
+msgid "Add photos or files"
+msgstr "Tambahkan foto atau file"
+
+msgid "camera, photo library or files"
+msgstr "kamera, galeri foto, atau file"
+
+#, python-format
+msgid "%(types)s."
+msgstr "%(types)s."
+
+#, python-format
+msgid "One file up to <bdi>%(size)s</bdi>."
+msgstr "Satu file hingga <bdi>%(size)s</bdi>."
+
+#, python-format
+msgid "Up to %(count)s file, <bdi>%(size)s</bdi> together."
+msgid_plural "Up to %(count)s files, <bdi>%(size)s</bdi> together."
+msgstr[0] "Hingga %(count)s file, total <bdi>%(size)s</bdi>."
+
+msgid "Files are not scanned for viruses."
+msgstr "File tidak dipindai untuk virus."
+
+msgid "Choose a file"
+msgstr "Pilih file"
+
+msgid "or drop it here"
+msgstr "atau letakkan di sini"
+
+msgid "No file chosen"
+msgstr "Belum ada file yang dipilih"
 
 msgid "Help"
 msgstr "Bantuan"

@@ -5,9 +5,10 @@ from dataclasses import dataclass
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext
 
 from .inspection import ACCEPT, ALLOWED_TEXT, clean_name, inspect_upload
-from .limits import human_size, max_entry_bytes, max_file_bytes, max_files
+from .limits import human_size, max_entry_bytes, max_file_bytes, max_files, size_in_words
 from .services import check_batch
 
 
@@ -64,10 +65,9 @@ class FilesInput(forms.FileInput):
         context = super().get_context(name, value, attrs)
         context["widget"].update(
             {
-                "allowed": ALLOWED_TEXT,
+                "allowed": gettext(ALLOWED_TEXT),
                 "max_files": max_files(),
-                "max_file": human_size(max_file_bytes()),
-                "max_total": human_size(max_entry_bytes()),
+                "max_total": size_in_words(max_entry_bytes()),
                 "previous": value or [],
             }
         )
