@@ -387,6 +387,15 @@ def test_the_specimens_list_in_arabic(page: Page, demo, view):
     )
     row = main.locator("tbody tr").first
     expect(row.locator(".vr-status")).to_have_text("مقبولة")
+    # The note under a deviation stays inside its card or cell, below the decision.
+    noted = main.locator("tbody td", has_text="لم يُستشر العميل").first
+    page.goto("/accessions/specimens/?decision=deviation&consulted=no")
+    pill, note = noted.locator(".vr-status").bounding_box(), noted.locator("small").bounding_box()
+    cell = noted.bounding_box()
+    assert note["y"] >= pill["y"] + pill["height"] - 1 and pill["height"] < 40
+    for part in (pill, note):
+        assert part["x"] >= cell["x"] - 1
+        assert part["x"] + part["width"] <= cell["x"] + cell["width"] + 1
     # Identifiers and a date with its time read as on an English page.
     for value in (row.locator("a.vr-row-link"), row.locator("time").first):
         assert value.evaluate(LEFT_TO_RIGHT), value.inner_text()

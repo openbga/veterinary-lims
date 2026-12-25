@@ -8,9 +8,11 @@ rejection reason and the decision_name accessions.wording.worded_specimens adds)
 more_open, active, placeholder).
 The page is translated (core.language), so <main> says it is in the person's language: records
 (names, types, reasons) stay as entered, each set apart so that it keeps its order right to left.
+On a phone a cell lays its children out in a row, so what belongs together shares one element.
 {% endcomment %}
 {% block main_lang %}{% frame_lang %}{% endblock %}
 {% block content %}
+{% get_current_language_bidi as right_to_left %}
 {% translate "Specimens" as list_title %}{% translate "Filter specimens" as filter_label %}
 {% panel title=list_title table=True hidden_title=True %}
   {% grid_toolbar label=filter_label grid="accessions.specimen" invalid=filter_form.errors chips=active_filters sort=sort %}
@@ -33,13 +35,13 @@ The page is translated (core.language), so <main> says it is in the person's lan
       <tbody>
         {% for specimen in page_obj %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{{ specimen.code }}{% if specimen.is_demonstration %} <bdi>{% translate "(demonstration)" %}</bdi>{% endif %}</a></th>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:specimen-detail' specimen.pk %}">{% if specimen.is_demonstration and right_to_left %}<span dir="rtl"><span class="vr-id-text">{{ specimen.code }}</span> {% translate "(demonstration)" %}</span>{% else %}{{ specimen.code }}{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}{% endif %}</a></th>
           <td><a class="vr-id" href="{% url 'accessions:detail' specimen.accession_id %}">{{ specimen.accession.number }}</a>{% if specimen.accession.status == "cancelled" %} {% translate "Cancelled" context "accession status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</td>
           <td>{% if specimen.subject.is_pool %}{% blocktranslate with number=specimen.subject.number %}Pool <span class="vr-id vr-id-wrap">{{ number }}</span>{% endblocktranslate %}{% else %}<span class="vr-id vr-id-wrap">{{ specimen.subject.number }}</span> <bdi>{{ specimen.subject.name }}</bdi>{% endif %}</td>
           <td><bdi>{{ specimen.specimen_type.name }}</bdi></td>
-          <td class="vr-nowrap"><time datetime="{{ specimen.accession.received_at|date:'c' }}">{{ specimen.accession.received_at|date:"Y-m-d H:i" }}</time></td>
-          <td>{% include "accessions/_decision.html" with decision_name=specimen.decision_name plain=True %}{% if specimen.decision == "deviation" and not specimen.client_consulted %}<small class="d-block vr-muted">{% translate "Client not consulted" %}</small>{% endif %}</td>
-          <td class="vr-nowrap">{% if specimen.decided_at %}<time datetime="{{ specimen.decided_at|date:'c' }}">{{ specimen.decided_at|date:"Y-m-d H:i" }}</time>{% else %}—{% endif %}</td>
+          <td class="vr-nowrap"><time datetime="{{ specimen.accession.received_at|date:'c' }}"><span class="vr-nowrap">{{ specimen.accession.received_at|date:"Y-m-d" }}</span> {{ specimen.accession.received_at|date:"H:i" }}</time></td>
+          <td><div>{% include "accessions/_decision.html" with decision_name=specimen.decision_name plain=True %}{% if specimen.decision == "deviation" and not specimen.client_consulted %}<small class="d-block vr-muted">{% translate "Client not consulted" %}</small>{% endif %}</div></td>
+          <td class="vr-nowrap">{% if specimen.decided_at %}<time datetime="{{ specimen.decided_at|date:'c' }}"><span class="vr-nowrap">{{ specimen.decided_at|date:"Y-m-d" }}</span> {{ specimen.decided_at|date:"H:i" }}</time>{% else %}—{% endif %}</td>
           <td>{% if specimen.rejection_reason %}<bdi>{{ specimen.rejection_reason.label }}</bdi>{% else %}—{% endif %}</td>
         </tr>
         {% endfor %}

@@ -148,10 +148,13 @@ def test_the_demonstration_mark_is_worded(make_user, read_in, add):
     specimen = add(is_demonstration=True)
     reader = make_user("list-demo", "client_services")
     _tag, body = main_part(read_in("en", reader).get(URL))
-    assert f"{specimen.display_code} " in shown(body)
+    assert f">{specimen.display_code}</a>" in body
     _tag, body = main_part(read_in("fr", reader).get(URL))
-    assert f"{specimen.code} <bdi>(démonstration)</bdi></a>" in body
+    assert f">{specimen.code} (démonstration)</a>" in body
     assert "(demonstration)" not in body
+    _tag, body = main_part(read_in("ar", reader).get(URL))
+    marked = f'<span class="vr-id-text">{specimen.code}</span> (تجريبية)'
+    assert f'<span dir="rtl">{marked}</span></a>' in body
 
 
 @pytest.mark.django_db
