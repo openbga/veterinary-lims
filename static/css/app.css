@@ -2693,6 +2693,13 @@ a.vr-navlink[aria-current="page"]:hover {
   min-width: 4.5rem;
 }
 
+/* In a phone's card a long status takes a second line instead of running off the card. */
+@media (max-width: 575.98px) {
+  .vr-table[data-vr-grid] td .vr-status {
+    white-space: normal;
+  }
+}
+
 /* List rows are at most two lines and dense (about eleven rows on a 900px screen): snug leading,
    a smaller vertical cell padding; a date and its time may stack. */
 .vr-table[data-vr-grid] > tbody > tr > * {

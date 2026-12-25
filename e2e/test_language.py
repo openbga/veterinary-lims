@@ -410,6 +410,26 @@ def test_the_specimens_list_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_a_long_decision_stays_on_its_card_on_a_phone(page: Page, demo):
+    """Spanish has the longest "Accepted with a deviation": it takes a second line instead of
+    running off the card, with its note below it."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    sign_in(page, "demo_client_services", demo.password)
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="Español").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/accessions/specimens/?decision=deviation&consulted=no")
+    row = page.locator("#main tbody tr").first
+    pill, note = row.locator(".vr-status").first, row.locator("small")
+    expect(pill).to_have_text("Aceptada con una desviación")
+    expect(note).to_have_text("Cliente no consultado")
+    card, pill, note = row.bounding_box(), pill.bounding_box(), note.bounding_box()
+    assert note["y"] >= pill["y"] + pill["height"] - 1
+    for part in (pill, note):
+        assert part["x"] >= card["x"] and part["x"] + part["width"] <= card["x"] + card["width"]
+
+
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
     """A portal account's home and Preferences are translated: <main> and the form dialog's title
     are in Arabic, the page mirrors without overflowing, and the saved message is Arabic."""

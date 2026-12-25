@@ -12,3 +12,6 @@ language each person chose: its headings, search and filters (with **Final repor
 
 Names, specimen types, reasons for rejecting, accession numbers and specimen identifiers stay as entered, and keep
 their order in Arabic and Urdu. A specimen's own page is still in English.
+
+On a phone, in every language, the note **Client not consulted** now stands under its decision instead of being squeezed
+beside it or cut off, and a long status in a list takes a second line instead of running off its card.
