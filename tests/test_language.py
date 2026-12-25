@@ -345,7 +345,9 @@ def test_the_stylesheet_mirrors_right_to_left():
         r"|(?:text-align|float|clear)\s*:\s*(?:left|right))\s*:?",
         re.M,
     )
-    found = [line.strip() for line in physical.findall(css)]
+    found = [line.strip() for line in physical.findall(layout)]
+    # Right to left, start and end follow a text's own direction, so its rules name the side.
+    found += [line.strip() for line in physical.findall(rtl) if "text-align" not in line]
     found += re.findall(r"to (?:left|right)\b", css)
     for prop, values in re.findall(r"^\s*(padding|margin|inset)\s*:\s*([^;]+);", css, re.M):
         parts = top_level_words(values.replace("!important", ""))
@@ -361,9 +363,11 @@ def test_the_stylesheet_mirrors_right_to_left():
     assert re.search(r"(?:^|\n)time\s*\{\s*unicode-bidi: isolate;", css)
     # Identifiers and typed values keep their order; e2e/test_language.py checks what is drawn.
     assert re.search(r"\.vr-id, \.vr-id-text,[^{]*\{\s*unicode-bidi: plaintext;", rtl)
+    # So does English content, whose intervals and signs come first in their text.
+    assert re.search(r":dir\(rtl\):lang\(en\)[^{]*\{\s*unicode-bidi: plaintext;", css)
     # DataTables aligns by left and right: its headers, numbers and dates are restated.
-    assert re.search(r"table\.dataTable :is\(thead, tfoot\)[^{]*\{\s*text-align: start", rtl)
-    assert re.search(r"\.dt-type-numeric, \.dt-type-date\)\s*\{\s*text-align: end", rtl)
+    assert re.search(r"table\.dataTable :is\(thead, tfoot\)[^{]*\{\s*text-align: right", rtl)
+    assert re.search(r"\.dt-type-numeric, \.dt-type-date\)\s*\{\s*text-align: left", rtl)
 
 
 @pytest.mark.django_db

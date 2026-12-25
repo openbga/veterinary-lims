@@ -25,8 +25,8 @@ form dialog shows it: records stay as the laboratory entered them.
       <dl class="vr-facts">
         {% translate "Organization" as label %}{% fact label=label value=client.name %}
         {% translate "General email" as label %}{% fact label=label %}{% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% endif %}{% endfact %}
-        {% translate "Main phone" as label %}{% fact label=label class="vr-nowrap" %}{% if client.phone %}<a href="tel:{{ client.phone|cut:' ' }}">{{ client.phone }}</a>{% endif %}{% endfact %}
-        {% translate "Mailing address" as label %}{% fact label=label wide=True empty=not_recorded %}{% for line in client.address_lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
+        {% translate "Main phone" as label %}{% fact label=label class="vr-nowrap" %}{% if client.phone %}<a class="vr-id-text" href="tel:{{ client.phone|cut:' ' }}">{{ client.phone }}</a>{% endif %}{% endfact %}
+        {% translate "Mailing address" as label %}{% fact label=label wide=True empty=not_recorded %}{% for line in client.address_lines %}{{ line|in_order }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
       </dl>
     {% endpanel %}
     {% translate "Sites" as sites_title %}{% translate "No sites to show" as empty_title %}{% translate "The laboratory has not given this account access to any of your organization's sites." as empty_body %}
@@ -36,7 +36,7 @@ form dialog shows it: records stay as the laboratory entered them.
           <thead><tr><th scope="col">{% translate "Site" %}</th><th scope="col">{% translate "Kind" %}</th><th scope="col">{% translate "Phone" %}</th></tr></thead>
           <tbody>
             {% for site in sites %}
-            <tr><th scope="row">{{ site.name }}{% if site.code %} <span class="vr-id vr-muted">{{ site.code }}</span>{% endif %}</th><td>{{ site.kind_shown }}</td><td class="vr-nowrap">{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% else %}—{% endif %}</td></tr>
+            <tr><th scope="row">{{ site.name }}{% if site.code %} <span class="vr-id vr-muted">{{ site.code }}</span>{% endif %}</th><td>{{ site.kind_shown }}</td><td class="vr-nowrap">{% if site.phone %}<a class="vr-id-text" href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% else %}—{% endif %}</td></tr>
             {% endfor %}
           </tbody>
         </table></div>
@@ -49,7 +49,7 @@ form dialog shows it: records stay as the laboratory entered them.
           <thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Role" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "Phone" %}</th></tr></thead>
           <tbody>
             {% for contact in contacts %}
-            <tr><th scope="row">{{ contact.name }}</th><td>{{ contact.role|default:"—" }}</td><td>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}—{% endif %}</td><td class="vr-nowrap">{% if contact.phone %}<a href="tel:{{ contact.phone|cut:' ' }}">{{ contact.phone }}</a>{% else %}—{% endif %}</td></tr>
+            <tr><th scope="row">{{ contact.name }}</th><td>{{ contact.role|default:"—" }}</td><td>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}—{% endif %}</td><td class="vr-nowrap">{% if contact.phone %}<a class="vr-id-text" href="tel:{{ contact.phone|cut:' ' }}">{{ contact.phone }}</a>{% else %}—{% endif %}</td></tr>
             {% endfor %}
           </tbody>
         </table></div>
@@ -62,9 +62,9 @@ form dialog shows it: records stay as the laboratory entered them.
       {% if logo %}<img class="vr-lab-logo" src="{% url 'lab-logo-image' logo.sha256 %}" alt="{% blocktranslate trimmed with lab=lab.name %}{{ lab }} logo{% endblocktranslate %}" width="{{ logo.width }}" height="{{ logo.height }}">{% endif %}
       <dl class="vr-facts">
         {% translate "Laboratory" as label %}{% fact label=label value=lab.name %}
-        {% translate "Phone" as label %}{% fact label=label class="vr-nowrap" %}{% if lab.phone %}<a href="tel:{{ lab.phone|cut:' ' }}">{{ lab.phone }}</a>{% endif %}{% endfact %}
+        {% translate "Phone" as label %}{% fact label=label class="vr-nowrap" %}{% if lab.phone %}<a class="vr-id-text" href="tel:{{ lab.phone|cut:' ' }}">{{ lab.phone }}</a>{% endif %}{% endfact %}
         {% translate "Email" as label %}{% fact label=label %}{% if lab.email %}<a href="mailto:{{ lab.email }}">{{ lab.email }}</a>{% endif %}{% endfact %}
-        {% translate "Address" as label %}{% fact label=label wide=True empty=not_recorded %}{% for line in lab.address_lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
+        {% translate "Address" as label %}{% fact label=label wide=True empty=not_recorded %}{% for line in lab.address_lines %}{{ line|in_order }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
       </dl>
     {% endpanel %}
   </div>

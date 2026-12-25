@@ -5,7 +5,7 @@
 <ul class="vr-link-list">
   {% for row in item.lines %}
   <li class="text-break">
-    <a href="{% url 'results:order' row.order.pk %}"><span class="vr-id-text">{{ row.order.specimen.display_code }}</span> · {{ row.order.test_code }} · {{ row.component.name }} ({{ row.component.code }})</a>
+    <a href="{% url 'results:order' row.order.pk %}"><span><span class="vr-id-text">{{ row.order.specimen.display_code }}</span> · {{ row.order.test_code }} · {{ row.component.name }} ({{ row.component.code }})</span></a>
     · revision {{ row.revision.number }}<div>{{ row.value|linebreaksbr }}{% if row.critical %} {% status label=row.critical tone="danger" plain=True %}{% endif %}{% if row.note %} · {{ row.note }}{% endif %}</div>
   </li>
   {% endfor %}
