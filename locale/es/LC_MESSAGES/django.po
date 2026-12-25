@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 08:44-0500\n"
+"POT-Creation-Date: 2026-12-25 11:18-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -112,6 +112,52 @@ msgstr[2] "%(count)s secciones sin órdenes abiertas"
 msgid "You lead no section, so every section is shown."
 msgstr "Usted no dirige ninguna sección, por lo que se muestran todas."
 
+msgid "Any status"
+msgstr "Cualquier estado"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Routine or STAT"
+msgstr "Rutina o STAT"
+
+msgid "Priority"
+msgstr "Prioridad"
+
+msgid "Any organization"
+msgstr "Cualquier organización"
+
+msgid "Client organization"
+msgstr "Organización cliente"
+
+msgid "The submitter or the owner organization."
+msgstr "La organización remitente o la propietaria."
+
+msgid "Open or cancelled"
+msgstr "Abiertos o cancelados"
+
+msgid "Not cancelled"
+msgstr "No cancelados"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "Cancelado"
+
+msgid "With or without specimens"
+msgstr "Con o sin muestras"
+
+msgid "No specimen recorded"
+msgstr "Ninguna muestra registrada"
+
+msgid "Specimens"
+msgstr "Muestras"
+
+msgid "Received from"
+msgstr "Recibidos desde"
+
+msgid "Received to"
+msgstr "Recibidos hasta"
+
 msgid "Laboratory indicators"
 msgstr "Indicadores del laboratorio"
 
@@ -130,6 +176,107 @@ msgstr "sin porcentaje"
 msgctxt "receipt decision"
 msgid "Accepted with a deviation"
 msgstr "Aceptadas con una desviación"
+
+msgid "Accession numbers"
+msgstr "Números de ingreso"
+
+msgid "Receive accession"
+msgstr "Recibir ingreso"
+
+msgid "Accessions"
+msgstr "Ingresos"
+
+msgid "Filter accessions"
+msgstr "Filtrar ingresos"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "Corrija el filtro resaltado arriba. Un filtro no válido no oculta ningún ingreso."
+
+msgid "No accessions match these filters"
+msgstr "Ningún ingreso coincide con estos filtros"
+
+msgid "No accessions yet"
+msgstr "Aún no hay ingresos"
+
+msgid "Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals."
+msgstr "Reciba un envío cuando llegue: se numera al momento, con su remitente, propietario y animales."
+
+msgid "Number"
+msgstr "Número"
+
+msgctxt "column"
+msgid "Received"
+msgstr "Recibido"
+
+msgid "Submitting organization"
+msgstr "Organización remitente"
+
+msgid "Subjects"
+msgstr "Sujetos"
+
+msgid "Client's reference"
+msgstr "Referencia del cliente"
+
+msgid "Purpose"
+msgstr "Finalidad"
+
+#, python-format
+msgid "Pool %(number)s"
+msgstr "Pool %(number)s"
+
+msgid "Number, client's reference, animal, group or pool"
+msgstr "Número, referencia del cliente, animal, grupo o pool"
+
+msgid "Accession numbering saved. New numbers use it."
+msgstr "Numeración de ingresos guardada. Los números nuevos la usan."
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "Recibido"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "En curso"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "Preliminar"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "Final"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "Modificado"
+
+msgctxt "purpose of testing"
+msgid "Diagnostic"
+msgstr "Diagnóstico"
+
+msgctxt "purpose of testing"
+msgid "Regulatory"
+msgstr "Reglamentaria"
+
+msgctxt "purpose of testing"
+msgid "Surveillance"
+msgstr "Vigilancia"
+
+msgctxt "purpose of testing"
+msgid "Research"
+msgstr "Investigación"
+
+msgctxt "purpose of testing"
+msgid "Export"
+msgstr "Exportación"
+
+msgctxt "purpose of testing"
+msgid "Other"
+msgstr "Otra"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "Rutina"
 
 msgid "Change Password"
 msgstr "Cambiar contraseña"
@@ -1229,6 +1376,12 @@ msgstr "Facturas y notas de crédito emitidas"
 msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
 msgstr "Recuentos e importes con signo por tipo de documento y fecha local de emisión, de este mes hasta hoy y del mes natural anterior completo."
 
+msgid "Any charge record"
+msgstr "Con o sin cargos"
+
+msgid "Billing charges"
+msgstr "Cargos de facturación"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "Factura"
@@ -1329,9 +1482,6 @@ msgstr "Aún no hay facturas"
 
 msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
 msgstr "El laboratorio mostrará aquí las facturas y notas de crédito cuando las emita a su organización."
-
-msgid "Number"
-msgstr "Número"
 
 msgid "This account"
 msgstr "Esta cuenta"
@@ -1659,12 +1809,6 @@ msgstr "Grupos"
 
 msgid "Submission requests"
 msgstr "Solicitudes de envío"
-
-msgid "Accessions"
-msgstr "Ingresos"
-
-msgid "Specimens"
-msgstr "Muestras"
 
 msgid "Worklists"
 msgstr "Listas de trabajo"
@@ -2170,30 +2314,6 @@ msgstr "Su referencia: %(reference)s"
 msgid "Sign in to the client portal to read the report."
 msgstr "Inicie sesión en el portal de clientes para leer el informe."
 
-msgctxt "accession status"
-msgid "Received"
-msgstr "Recibido"
-
-msgctxt "accession status"
-msgid "In progress"
-msgstr "En curso"
-
-msgctxt "accession status"
-msgid "Preliminary"
-msgstr "Preliminar"
-
-msgctxt "accession status"
-msgid "Final"
-msgstr "Final"
-
-msgctxt "accession status"
-msgid "Amended"
-msgstr "Modificado"
-
-msgctxt "accession status"
-msgid "Cancelled"
-msgstr "Cancelado"
-
 msgid "All submissions"
 msgstr "Todos los envíos"
 
@@ -2206,12 +2326,6 @@ msgstr "En el laboratorio"
 msgid "At the laboratory, with a preliminary report"
 msgstr "En el laboratorio, con un informe preliminar"
 
-msgid "Any status"
-msgstr "Cualquier estado"
-
-msgid "Status"
-msgstr "Estado"
-
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
 msgstr "Informes nuevos: el informe vigente, publicado en los últimos 30 días y no descargado por esta cuenta. En el laboratorio excluye los envíos cancelados y terminados."
 
@@ -2220,6 +2334,15 @@ msgstr "Número, referencia del cliente, animal o grupo"
 
 msgid "Animal, owner or client reference"
 msgstr "Animal, propietario o referencia del cliente"
+
+msgid "Any report"
+msgstr "Cualquier informe"
+
+msgid "Report"
+msgstr "Informe"
+
+msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
+msgstr "Revisados, aún sin publicar: una prueba cuya última aceptación todavía no figura en un informe."
 
 msgid "Your work at the laboratory"
 msgstr "Su trabajo en el laboratorio"
@@ -2293,9 +2416,6 @@ msgstr "El laboratorio publica el informe una vez revisadas las pruebas. Entonce
 msgid "Report versions"
 msgstr "Versiones del informe"
 
-msgid "Report"
-msgstr "Informe"
-
 msgid "Released"
 msgstr "Publicado"
 
@@ -2347,10 +2467,6 @@ msgstr "Sede remitente"
 msgid "Collected"
 msgstr "Recogido"
 
-msgctxt "column"
-msgid "Received"
-msgstr "Recibido"
-
 msgid "Animals and groups"
 msgstr "Animales y grupos"
 
@@ -2368,12 +2484,6 @@ msgstr "Pida al laboratorio que dé a esta cuenta acceso a los envíos de su org
 
 msgid "Filter reports"
 msgstr "Filtrar informes"
-
-msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
-msgstr "Corrija el filtro resaltado arriba. Un filtro no válido no oculta ningún ingreso."
-
-msgid "No accessions match these filters"
-msgstr "Ningún ingreso coincide con estos filtros"
 
 msgid "No submissions yet"
 msgstr "Aún no hay envíos"

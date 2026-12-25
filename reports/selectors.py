@@ -28,6 +28,7 @@ from urllib.parse import urlencode
 from django import forms
 from django.db.models import Count, Exists, Min, OuterRef, Subquery
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 
 from accessions.models import Accession, Status
 from accessions.order_models import OrderedTest, OrderStatus
@@ -265,9 +266,9 @@ def register_list_filter(app):
         LIST_FILTER,
         forms.ChoiceField(
             required=False,
-            choices=[("", "Any report"), (UNRELEASED, "Reviewed, not yet released")],
-            label="Report",
-            help_text=(
+            choices=[("", _("Any report")), (UNRELEASED, _("Reviewed, not yet released"))],
+            label=_("Report"),
+            help_text=_(
                 "Reviewed, not yet released: a test whose latest acceptance is still to report."
             ),
         ),

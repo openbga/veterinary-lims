@@ -425,7 +425,7 @@ Text of the frame (top bar, navigation, account and theme menus, Help panel, sha
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
 on typing given back, what the browser says about a request, what date fields, choice and file pickers and search boxes say, the error pages,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
-pages (the staff Dashboard; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+pages (the staff Dashboard and Accessions list; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script
@@ -445,7 +445,7 @@ text's font (`{{ value|in_order }}` when a translated sentence takes it):
 right to left otherwise draws its groups in reverse, `985 112 000` as `000 112 985`. Fields, History's values,
 tooltips and all content marked English have this already: there each text takes its direction from its own first
 letter, so `10 to 95 U/L` and `<10` read as on an English page. On a translated page, mark a phone number or an address
-line with `vr-id-text` yourself. Because `text-align: start` and `end` then follow the text and not the page, a component
+line with `vr-id-text` yourself, and put a name that follows or precedes other text in a `<bdi>`. Because `text-align: start` and `end` then follow the text and not the page, a component
 that sets one is restated as `right` or `left` in the right-to-left block. Keep a sentence in one element inside a flex
 box: its parts are otherwise laid out from the right. While a language other than English is active,
 `<main>` and the Help panel's article say their content is English (`{% content_lang %}`) and

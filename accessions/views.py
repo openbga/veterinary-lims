@@ -15,6 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
+from django.utils.translation import gettext as _
 
 from accessions.bulk_models import has_bulk_register
 from accounts import kept
@@ -85,6 +86,7 @@ from .specimen_models import Specimen
 from .specimen_selectors import received_specimens
 from .specimen_views import specimen_panel
 from .specimens import is_conflict
+from .wording import worded
 
 ACCESSION_COLUMNS = {
     "number": "number",
@@ -366,12 +368,13 @@ def accession_list(request):
         columns=ACCESSION_COLUMNS,
         default_sort="-received",
         template="accessions/accession_list.html",
-        title="Accessions",
-        placeholder="Number, client's reference, animal, group or pool",
+        title=_("Accessions"),
+        placeholder=_("Number, client's reference, animal, group or pool"),
         inline=("status", "priority"),
         more=("client", "cancelled", "specimens", "received_from", "received_to")
         + tuple(LIST_FILTERS.keys()),
         optional_more=SCOPED_LIST_FILTERS.keys(),
+        page_rows=worded,
         extra={
             "can_receive": can_receive(request.user),
             "can_set_numbering": can_set_numbering(request.user),
@@ -744,7 +747,8 @@ def numbering_edit(request):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Accession numbering saved. New numbers use it.")
+            # Read on the Accessions list, which is in the person's language.
+            messages.success(request, _("Accession numbering saved. New numbers use it."))
             return redirect("accessions:list")
     year = laboratory_today().year
     return render(

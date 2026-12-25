@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 08:44-0500\n"
+"POT-Creation-Date: 2026-12-25 11:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -108,6 +108,52 @@ msgstr[0] "%(count)s bagian tanpa order terbuka"
 msgid "You lead no section, so every section is shown."
 msgstr "Anda tidak memimpin bagian mana pun, jadi semua bagian ditampilkan."
 
+msgid "Any status"
+msgstr "Semua status"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Routine or STAT"
+msgstr "Rutin atau STAT"
+
+msgid "Priority"
+msgstr "Prioritas"
+
+msgid "Any organization"
+msgstr "Semua organisasi"
+
+msgid "Client organization"
+msgstr "Organisasi klien"
+
+msgid "The submitter or the owner organization."
+msgstr "Organisasi pengirim atau organisasi pemilik."
+
+msgid "Open or cancelled"
+msgstr "Terbuka atau dibatalkan"
+
+msgid "Not cancelled"
+msgstr "Tidak dibatalkan"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+msgid "With or without specimens"
+msgstr "Dengan atau tanpa spesimen"
+
+msgid "No specimen recorded"
+msgstr "Tidak ada spesimen tercatat"
+
+msgid "Specimens"
+msgstr "Spesimen"
+
+msgid "Received from"
+msgstr "Diterima dari tanggal"
+
+msgid "Received to"
+msgstr "Diterima sampai tanggal"
+
 msgid "Laboratory indicators"
 msgstr "Indikator laboratorium"
 
@@ -126,6 +172,107 @@ msgstr "tanpa persentase"
 msgctxt "receipt decision"
 msgid "Accepted with a deviation"
 msgstr "Diterima dengan penyimpangan"
+
+msgid "Accession numbers"
+msgstr "Nomor aksesi"
+
+msgid "Receive accession"
+msgstr "Terima aksesi"
+
+msgid "Accessions"
+msgstr "Aksesi"
+
+msgid "Filter accessions"
+msgstr "Filter aksesi"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan aksesi apa pun."
+
+msgid "No accessions match these filters"
+msgstr "Tidak ada aksesi yang cocok dengan filter ini"
+
+msgid "No accessions yet"
+msgstr "Belum ada aksesi"
+
+msgid "Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals."
+msgstr "Terima kiriman saat tiba: kiriman langsung diberi nomor, lengkap dengan pengirim, pemilik, dan hewannya."
+
+msgid "Number"
+msgstr "Nomor"
+
+msgctxt "column"
+msgid "Received"
+msgstr "Diterima"
+
+msgid "Submitting organization"
+msgstr "Organisasi pengirim"
+
+msgid "Subjects"
+msgstr "Subjek"
+
+msgid "Client's reference"
+msgstr "Referensi klien"
+
+msgid "Purpose"
+msgstr "Tujuan"
+
+#, python-format
+msgid "Pool %(number)s"
+msgstr "Pool %(number)s"
+
+msgid "Number, client's reference, animal, group or pool"
+msgstr "Nomor, referensi klien, hewan, kelompok, atau pool"
+
+msgid "Accession numbering saved. New numbers use it."
+msgstr "Penomoran aksesi telah disimpan. Nomor baru akan menggunakannya."
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "Diterima"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "Sedang diproses"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "Pendahuluan"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "Final"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "Diubah"
+
+msgctxt "purpose of testing"
+msgid "Diagnostic"
+msgstr "Diagnostik"
+
+msgctxt "purpose of testing"
+msgid "Regulatory"
+msgstr "Regulasi"
+
+msgctxt "purpose of testing"
+msgid "Surveillance"
+msgstr "Surveilans"
+
+msgctxt "purpose of testing"
+msgid "Research"
+msgstr "Penelitian"
+
+msgctxt "purpose of testing"
+msgid "Export"
+msgstr "Ekspor"
+
+msgctxt "purpose of testing"
+msgid "Other"
+msgstr "Lainnya"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "Rutin"
 
 msgid "Change Password"
 msgstr "Ubah kata sandi"
@@ -1213,6 +1360,12 @@ msgstr "Faktur dan nota kredit yang diterbitkan"
 msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
 msgstr "Jumlah dan nilai bertanda menurut jenis dokumen dan tanggal terbit setempat, untuk bulan ini hingga hari ini dan bulan kalender sebelumnya secara penuh."
 
+msgid "Any charge record"
+msgstr "Dengan atau tanpa biaya"
+
+msgid "Billing charges"
+msgstr "Biaya penagihan"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "Faktur"
@@ -1313,9 +1466,6 @@ msgstr "Belum ada faktur"
 
 msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
 msgstr "Laboratorium akan mencantumkan faktur dan nota kredit di sini saat menerbitkannya untuk organisasi Anda."
-
-msgid "Number"
-msgstr "Nomor"
 
 msgid "This account"
 msgstr "Akun ini"
@@ -1629,12 +1779,6 @@ msgstr "Kelompok"
 
 msgid "Submission requests"
 msgstr "Permintaan pengiriman"
-
-msgid "Accessions"
-msgstr "Aksesi"
-
-msgid "Specimens"
-msgstr "Spesimen"
 
 msgid "Worklists"
 msgstr "Daftar kerja"
@@ -2110,30 +2254,6 @@ msgstr "Referensi Anda: %(reference)s"
 msgid "Sign in to the client portal to read the report."
 msgstr "Masuk ke portal klien untuk membaca laporan."
 
-msgctxt "accession status"
-msgid "Received"
-msgstr "Diterima"
-
-msgctxt "accession status"
-msgid "In progress"
-msgstr "Sedang diproses"
-
-msgctxt "accession status"
-msgid "Preliminary"
-msgstr "Pendahuluan"
-
-msgctxt "accession status"
-msgid "Final"
-msgstr "Final"
-
-msgctxt "accession status"
-msgid "Amended"
-msgstr "Diubah"
-
-msgctxt "accession status"
-msgid "Cancelled"
-msgstr "Dibatalkan"
-
 msgid "All submissions"
 msgstr "Semua kiriman"
 
@@ -2146,12 +2266,6 @@ msgstr "Di laboratorium"
 msgid "At the laboratory, with a preliminary report"
 msgstr "Di laboratorium, dengan laporan pendahuluan"
 
-msgid "Any status"
-msgstr "Semua status"
-
-msgid "Status"
-msgstr "Status"
-
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
 msgstr "Laporan baru: laporan terkini, dirilis dalam 30 hari terakhir dan belum diunduh oleh akun ini. Di laboratorium tidak mencakup kiriman yang dibatalkan dan selesai."
 
@@ -2160,6 +2274,15 @@ msgstr "Nomor, referensi klien, hewan, atau kelompok"
 
 msgid "Animal, owner or client reference"
 msgstr "Hewan, pemilik, atau referensi klien"
+
+msgid "Any report"
+msgstr "Semua laporan"
+
+msgid "Report"
+msgstr "Laporan"
+
+msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
+msgstr "Sudah ditinjau, belum dirilis: tes yang persetujuan terakhirnya belum tercantum dalam laporan."
 
 msgid "Your work at the laboratory"
 msgstr "Pekerjaan Anda di laboratorium"
@@ -2227,9 +2350,6 @@ msgstr "Laboratorium merilis laporan setelah uji ditinjau. Laporan akan tercantu
 msgid "Report versions"
 msgstr "Versi laporan"
 
-msgid "Report"
-msgstr "Laporan"
-
 msgid "Released"
 msgstr "Dirilis"
 
@@ -2281,10 +2401,6 @@ msgstr "Lokasi pengirim"
 msgid "Collected"
 msgstr "Dikumpulkan"
 
-msgctxt "column"
-msgid "Received"
-msgstr "Diterima"
-
 msgid "Animals and groups"
 msgstr "Hewan dan kelompok"
 
@@ -2302,12 +2418,6 @@ msgstr "Minta laboratorium memberi akun ini akses ke kiriman organisasi Anda."
 
 msgid "Filter reports"
 msgstr "Filter laporan"
-
-msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
-msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan aksesi apa pun."
-
-msgid "No accessions match these filters"
-msgstr "Tidak ada aksesi yang cocok dengan filter ini"
 
 msgid "No submissions yet"
 msgstr "Belum ada kiriman"

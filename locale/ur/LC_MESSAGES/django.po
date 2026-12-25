@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 08:44-0500\n"
+"POT-Creation-Date: 2026-12-25 11:18-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -110,6 +110,52 @@ msgstr[1] "%(count)s شعبوں میں کوئی کھلا آرڈر نہیں"
 msgid "You lead no section, so every section is shown."
 msgstr "آپ کسی شعبے کے سربراہ نہیں، اس لیے تمام شعبے دکھائے گئے ہیں۔"
 
+msgid "Any status"
+msgstr "کوئی بھی حالت"
+
+msgid "Status"
+msgstr "حالت"
+
+msgid "Routine or STAT"
+msgstr "معمول یا STAT"
+
+msgid "Priority"
+msgstr "ترجیح"
+
+msgid "Any organization"
+msgstr "کوئی بھی تنظیم"
+
+msgid "Client organization"
+msgstr "کلائنٹ تنظیم"
+
+msgid "The submitter or the owner organization."
+msgstr "بھیجنے والی یا مالک تنظیم۔"
+
+msgid "Open or cancelled"
+msgstr "کھلے یا منسوخ"
+
+msgid "Not cancelled"
+msgstr "منسوخ نہیں"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "منسوخ"
+
+msgid "With or without specimens"
+msgstr "نمونوں کے ساتھ یا بغیر"
+
+msgid "No specimen recorded"
+msgstr "کوئی نمونہ درج نہیں"
+
+msgid "Specimens"
+msgstr "نمونے"
+
+msgid "Received from"
+msgstr "موصولی کی تاریخ سے"
+
+msgid "Received to"
+msgstr "موصولی کی تاریخ تک"
+
 msgid "Laboratory indicators"
 msgstr "لیبارٹری کے اشاریے"
 
@@ -128,6 +174,107 @@ msgstr "کوئی فیصد نہیں"
 msgctxt "receipt decision"
 msgid "Accepted with a deviation"
 msgstr "انحراف کے ساتھ قبول"
+
+msgid "Accession numbers"
+msgstr "اکسیشن نمبرز"
+
+msgid "Receive accession"
+msgstr "اکسیشن وصول کریں"
+
+msgid "Accessions"
+msgstr "اکسیشنز"
+
+msgid "Filter accessions"
+msgstr "اکسیشنز فلٹر کریں"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "اوپر نمایاں کیا گیا فلٹر درست کریں۔ غلط فلٹر سے کوئی اکسیشن نہیں چھپتا۔"
+
+msgid "No accessions match these filters"
+msgstr "ان فلٹرز سے کوئی اکسیشن نہیں ملتا"
+
+msgid "No accessions yet"
+msgstr "ابھی کوئی اکسیشن نہیں"
+
+msgid "Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals."
+msgstr "جمع کرائے گئے نمونے پہنچنے پر وصول کریں: جمع کرانے والے، مالک اور جانوروں کے ساتھ انہیں فوراً نمبر مل جاتا ہے۔"
+
+msgid "Number"
+msgstr "نمبر"
+
+msgctxt "column"
+msgid "Received"
+msgstr "موصول"
+
+msgid "Submitting organization"
+msgstr "بھیجنے والی تنظیم"
+
+msgid "Subjects"
+msgstr "زیرِ جانچ جانور اور گروپ"
+
+msgid "Client's reference"
+msgstr "کلائنٹ حوالہ"
+
+msgid "Purpose"
+msgstr "مقصد"
+
+#, python-format
+msgid "Pool %(number)s"
+msgstr "پول %(number)s"
+
+msgid "Number, client's reference, animal, group or pool"
+msgstr "نمبر، کلائنٹ حوالہ، جانور، گروپ یا پول"
+
+msgid "Accession numbering saved. New numbers use it."
+msgstr "اکسیشن نمبروں کی ترتیب محفوظ ہو گئی۔ نئے نمبر اسی کے مطابق ہوں گے۔"
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "موصول"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "جاری"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "ابتدائی"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "حتمی"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "ترمیم شدہ"
+
+msgctxt "purpose of testing"
+msgid "Diagnostic"
+msgstr "تشخیص"
+
+msgctxt "purpose of testing"
+msgid "Regulatory"
+msgstr "ضابطہ جاتی"
+
+msgctxt "purpose of testing"
+msgid "Surveillance"
+msgstr "نگرانی"
+
+msgctxt "purpose of testing"
+msgid "Research"
+msgstr "تحقیق"
+
+msgctxt "purpose of testing"
+msgid "Export"
+msgstr "برآمد"
+
+msgctxt "purpose of testing"
+msgid "Other"
+msgstr "دیگر"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "معمول"
 
 msgid "Change Password"
 msgstr "پاس ورڈ تبدیل کریں"
@@ -1221,6 +1368,12 @@ msgstr "جاری شدہ انوائسز اور کریڈٹ نوٹس"
 msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
 msgstr "دستاویز کی قسم اور مقامی تاریخِ اجرا کے لحاظ سے تعداد اور علامت سمیت رقم، اس مہینے کی آج تک اور پچھلے پورے کیلنڈر مہینے کی۔"
 
+msgid "Any charge record"
+msgstr "چارجز کے ساتھ یا بغیر"
+
+msgid "Billing charges"
+msgstr "بلنگ چارجز"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "انوائس"
@@ -1321,9 +1474,6 @@ msgstr "ابھی کوئی انوائس نہیں"
 
 msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
 msgstr "لیبارٹری جب آپ کی تنظیم کو انوائسز اور کریڈٹ نوٹس جاری کرے گی تو وہ یہاں دکھائے جائیں گے۔"
-
-msgid "Number"
-msgstr "نمبر"
 
 msgid "This account"
 msgstr "یہ اکاؤنٹ"
@@ -1644,12 +1794,6 @@ msgstr "گروہ"
 
 msgid "Submission requests"
 msgstr "جمع کرانے کی درخواستیں"
-
-msgid "Accessions"
-msgstr "اکسیشنز"
-
-msgid "Specimens"
-msgstr "نمونے"
 
 msgid "Worklists"
 msgstr "ورک لسٹس"
@@ -2140,30 +2284,6 @@ msgstr "آپ کا حوالہ: %(reference)s"
 msgid "Sign in to the client portal to read the report."
 msgstr "رپورٹ پڑھنے کے لیے کلائنٹ پورٹل میں سائن ان کریں۔"
 
-msgctxt "accession status"
-msgid "Received"
-msgstr "موصول"
-
-msgctxt "accession status"
-msgid "In progress"
-msgstr "جاری"
-
-msgctxt "accession status"
-msgid "Preliminary"
-msgstr "ابتدائی"
-
-msgctxt "accession status"
-msgid "Final"
-msgstr "حتمی"
-
-msgctxt "accession status"
-msgid "Amended"
-msgstr "ترمیم شدہ"
-
-msgctxt "accession status"
-msgid "Cancelled"
-msgstr "منسوخ"
-
 msgid "All submissions"
 msgstr "تمام جمع کرائے گئے نمونے"
 
@@ -2176,12 +2296,6 @@ msgstr "لیبارٹری میں"
 msgid "At the laboratory, with a preliminary report"
 msgstr "لیبارٹری میں، ابتدائی رپورٹ کے ساتھ"
 
-msgid "Any status"
-msgstr "کوئی بھی حالت"
-
-msgid "Status"
-msgstr "حالت"
-
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
 msgstr "نئی رپورٹیں: موجودہ رپورٹ، جو پچھلے 30 دنوں میں جاری ہوئی اور اس اکاؤنٹ نے ڈاؤن لوڈ نہیں کی۔ لیبارٹری میں منسوخ اور مکمل شدہ جمع کرائے گئے نمونے شامل نہیں۔"
 
@@ -2190,6 +2304,15 @@ msgstr "نمبر، کلائنٹ حوالہ، جانور یا گروپ"
 
 msgid "Animal, owner or client reference"
 msgstr "جانور، مالک یا کلائنٹ حوالہ"
+
+msgid "Any report"
+msgstr "کوئی بھی رپورٹ"
+
+msgid "Report"
+msgstr "رپورٹ"
+
+msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
+msgstr "جائزہ شدہ، ابھی جاری نہیں: ایسا ٹیسٹ جس کی تازہ ترین منظوری ابھی کسی رپورٹ میں نہیں آئی۔"
 
 msgid "Your work at the laboratory"
 msgstr "لیبارٹری میں آپ کا کام"
@@ -2260,9 +2383,6 @@ msgstr "ٹیسٹوں کا جائزہ لینے کے بعد لیبارٹری رپ�
 msgid "Report versions"
 msgstr "رپورٹ کے ورژن"
 
-msgid "Report"
-msgstr "رپورٹ"
-
 msgid "Released"
 msgstr "جاری ہوئی"
 
@@ -2314,10 +2434,6 @@ msgstr "بھیجنے والی سائٹ"
 msgid "Collected"
 msgstr "جمع کیا گیا"
 
-msgctxt "column"
-msgid "Received"
-msgstr "موصول"
-
 msgid "Animals and groups"
 msgstr "جانور اور گروپ"
 
@@ -2335,12 +2451,6 @@ msgstr "لیبارٹری سے کہیں کہ اس اکاؤنٹ کو آپ کی ت�
 
 msgid "Filter reports"
 msgstr "رپورٹیں فلٹر کریں"
-
-msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
-msgstr "اوپر نمایاں کیا گیا فلٹر درست کریں۔ غلط فلٹر سے کوئی اکسیشن نہیں چھپتا۔"
-
-msgid "No accessions match these filters"
-msgstr "ان فلٹرز سے کوئی اکسیشن نہیں ملتا"
 
 msgid "No submissions yet"
 msgstr "ابھی کچھ جمع نہیں کرایا گیا"

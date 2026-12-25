@@ -30,13 +30,13 @@ from dataclasses import dataclass
 from django import template
 from django.http import QueryDict
 from django.template.base import token_kwargs
-from django.utils.html import format_html, strip_tags
+from django.utils.html import format_html, format_html_join, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
 from django.utils.translation import gettext, npgettext_lazy, pgettext, pgettext_lazy
 
 from core.grids import PageSizeForm, chosen_query
-from core.templatetags.interface_language import frame_code
+from core.templatetags.interface_language import frame_code, in_order
 
 register = template.Library()
 
@@ -429,14 +429,15 @@ def sheet_values(values, body, slots, has_body):
 
 
 def grid_toolbar_values(values, body, slots, has_body):
-    """The phone summary of the active filters, and their count (the badge on the button)."""
+    """The phone summary of the active filters, and their count (the badge on the button). Each
+    value is set apart, as on its chip, so it keeps its order after a right-to-left label."""
     errors = values["invalid"]
     if not hasattr(errors, "keys"):  # not the form's errors: read them from the form
         errors = getattr(values["filter_form"], "errors", None) or {}
     if errors:  # a list with a refused filter applies none of them, the search included
         return {"filter_count": 0, "filter_summary": gettext("No filters")}
     chips = values["chips"] or values["active_filters"] or []
-    parts = [f"{chip['label']}: {chip['value']}" for chip in chips]
+    parts = [format_html("{}: {}", chip["label"], in_order(chip["value"])) for chip in chips]
     search = str(values["q"] or "").strip()
     # The search's own chip: by its field's name, or, for a chip built without one, by its text.
     searched = any(
@@ -444,10 +445,12 @@ def grid_toolbar_values(values, body, slots, has_body):
         for chip in chips
     )
     if search and not searched:
-        parts.append(gettext("Search: %(text)s") % {"text": search})
+        words = gettext("Search: %(text)s").replace("%(text)s", "{}")
+        parts.append(format_html(words, in_order(search)))
     return {
         "filter_count": len(parts),
-        "filter_summary": " · ".join(parts) or gettext("No filters"),
+        "filter_summary": format_html_join(" · ", "{}", ((part,) for part in parts))
+        or gettext("No filters"),
     }
 
 

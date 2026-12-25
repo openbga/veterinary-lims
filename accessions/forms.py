@@ -9,6 +9,8 @@ from django.db.models import Q
 from django.forms.models import ModelChoiceIterator
 from django.forms.utils import ErrorDict, ErrorList
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from animals.forms import AnimalForm, offer_confirmation
 from clients.models import Client, ClientContact, ClientSite
@@ -18,10 +20,11 @@ from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
 from .add_ons import final_released
 from .group_forms import GROUP_FIELDS, add_counts, add_group_choice, clean_group, extract_group
-from .models import PERSON_NOTE, Accession, AccessionSettings, Priority, Status
+from .models import PERSON_NOTE, Accession, AccessionSettings
 from .registry import Registry
 from .selectors import animal_option, offered_animals
 from .services import PREMISES_NOT_OFFERED, PREMISES_SHOWN_MISSING
+from .wording import PRIORITY_NAMES, STATUS_NAMES
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 DATETIME = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M")
@@ -757,34 +760,43 @@ SCOPED_LIST_FILTERS = ScopedFilters()
 
 
 class AccessionFilter(SearchFilter):
+    """The Accessions list's filters, in the person's language like the page (core.language). A
+    filter another app adds marks its own words too."""
+
     date_ranges = ("received",)
 
     status = forms.ChoiceField(
-        required=False, choices=[("", "Any status"), *Status.choices], label="Status"
+        required=False, choices=[("", _("Any status")), *STATUS_NAMES.items()], label=_("Status")
     )
     priority = forms.ChoiceField(
-        required=False, choices=[("", "Routine or STAT"), *Priority.choices], label="Priority"
+        required=False,
+        choices=[("", _("Routine or STAT")), *PRIORITY_NAMES.items()],
+        label=_("Priority"),
     )
     client = forms.ModelChoiceField(
         queryset=Client.objects.all(),
         widget=RemoteSelect("clients"),
         required=False,
-        empty_label="Any organization",
-        label="Client organization",
-        help_text="The submitter or the owner organization.",
+        empty_label=_("Any organization"),
+        label=_("Client organization"),
+        help_text=_("The submitter or the owner organization."),
     )
     cancelled = forms.ChoiceField(
         required=False,
-        choices=[("", "Open or cancelled"), ("no", "Not cancelled"), ("yes", "Cancelled")],
-        label="Cancelled",
+        choices=[
+            ("", _("Open or cancelled")),
+            ("no", _("Not cancelled")),
+            ("yes", pgettext_lazy("accession status", "Cancelled")),
+        ],
+        label=pgettext_lazy("accession status", "Cancelled"),
     )
     specimens = forms.ChoiceField(
         required=False,
-        choices=[("", "With or without specimens"), ("none", "No specimen recorded")],
-        label="Specimens",
+        choices=[("", _("With or without specimens")), ("none", _("No specimen recorded"))],
+        label=_("Specimens"),
     )
-    received_from = forms.DateField(required=False, label="Received from", widget=DATE)
-    received_to = forms.DateField(required=False, label="Received to", widget=DATE)
+    received_from = forms.DateField(required=False, label=_("Received from"), widget=DATE)
+    received_to = forms.DateField(required=False, label=_("Received to"), widget=DATE)
 
     def __init__(self, *args, actor=None, requested=None, **kwargs):
         # The later apps' installed filters, before the form copies and styles its fields.

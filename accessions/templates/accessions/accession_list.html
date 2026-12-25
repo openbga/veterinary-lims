@@ -1,29 +1,34 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 The laboratory's accessions, newest received first. Context (core.lists.list_response): page_obj
-(Accession, with its organizations and listed_subjects), filter_form (AccessionFilter), q, sort,
-per_page, active_filters and the toolbar context (inline, more, more_open, active, placeholder);
-can_receive and can_set_numbering (accessions.permissions).
+(Accession, with its organizations, listed_subjects and the names accessions.wording.worded adds),
+filter_form (AccessionFilter), q, sort, per_page, active_filters and the toolbar context (inline,
+more, more_open, active, placeholder); can_receive and can_set_numbering (accessions.permissions).
+The page is translated (core.language), so <main> says it is in the person's language: records
+(names, species, references) stay as entered, each set apart so that it keeps its order right to left.
 {% endcomment %}
-{% block page_actions %}{% if can_set_numbering %}<a class="btn btn-outline-secondary" href="{% url 'accessions:numbering' %}">Accession numbers</a>{% endif %}{% if can_receive %}<a class="btn btn-primary" href="{% url 'accessions:receive' %}">{% icon name="plus-lg" %}Receive accession</a>{% endif %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_actions %}{% if can_set_numbering %}<a class="btn btn-outline-secondary" href="{% url 'accessions:numbering' %}">{% translate "Accession numbers" %}</a>{% endif %}{% if can_receive %}<a class="btn btn-primary" href="{% url 'accessions:receive' %}">{% icon name="plus-lg" %}{% translate "Receive accession" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if can_receive %}{% url 'accessions:receive' as receive_url %}{% endif %}
-{% panel title="Accessions" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter accessions" grid="accessions.accession" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="accessions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No accessions are hidden by an invalid filter." no_results_title="No accessions match these filters" empty_title="No accessions yet" empty_body="Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals." action_url=receive_url action_label="Receive accession" %}
+{% translate "Accessions" as list_title %}{% translate "Filter accessions" as filter_label %}
+{% panel title=list_title table=True hidden_title=True %}
+  {% grid_toolbar label=filter_label grid="accessions.accession" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No accessions are hidden by an invalid filter." as error_body %}{% translate "No accessions match these filters" as no_results_title %}{% translate "No accessions yet" as empty_title %}{% translate "Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals." as empty_body %}{% translate "Receive accession" as receive_label %}
+  {% list_results items=page_obj noun="accessions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body action_url=receive_url action_label=receive_label %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="accessions.accession" data-vr-grid-version="1" aria-label="Accessions">
+    <table class="table table-hover vr-table" data-vr-grid="accessions.accession" data-vr-grid-version="1" aria-label="{{ list_title }}">
       <thead>
         <tr>
-          {% sort_header label="Number" asc="number" desc="-number" col="number" locked=True %}
-          {% sort_header label="Received" asc="received" desc="-received" col="received" %}
-          {% sort_header label="Submitting organization" asc="submitter" desc="-submitter" col="submitter" %}
-          <th scope="col" data-vr-col="animals" data-vr-col-label="Subjects">Subjects</th>
-          {% sort_header label="Client's reference" asc="reference" desc="-reference" col="reference" priority="low" %}
-          {% sort_header label="Purpose" asc="purpose" desc="-purpose" col="purpose" priority="low" %}
-          {% sort_header label="Priority" asc="priority" desc="-priority" col="priority" %}
-          {% sort_header label="Status" asc="status" desc="-status" col="status" %}
+          {% translate "Number" as label %}{% sort_header label=label asc="number" desc="-number" col="number" locked=True %}
+          {% translate "Received" context "column" as label %}{% sort_header label=label asc="received" desc="-received" col="received" %}
+          {% translate "Submitting organization" as label %}{% sort_header label=label asc="submitter" desc="-submitter" col="submitter" %}
+          {% translate "Subjects" as label %}<th scope="col" data-vr-col="animals" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Client's reference" as label %}{% sort_header label=label asc="reference" desc="-reference" col="reference" priority="low" %}
+          {% translate "Purpose" as label %}{% sort_header label=label asc="purpose" desc="-purpose" col="purpose" priority="low" %}
+          {% translate "Priority" as label %}{% sort_header label=label asc="priority" desc="-priority" col="priority" %}
+          {% translate "Status" as label %}{% sort_header label=label asc="status" desc="-status" col="status" %}
         </tr>
       </thead>
       {% chosen_query_string as list_query %}<tbody>
@@ -31,12 +36,12 @@ can_receive and can_set_numbering (accessions.permissions).
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:detail' accession.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ accession.number }}</a></th>
           <td class="vr-nowrap"><time datetime="{{ accession.received_at|date:'c' }}">{{ accession.received_at|date:"Y-m-d H:i" }}</time></td>
-          <td>{{ accession.submitter.name }}</td>
-          <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{{ subject.label }} <span class="vr-muted">{{ subject.species_name }}</span></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+          <td><bdi>{{ accession.submitter.name }}</bdi></td>
+          <td>{% if accession.listed_subjects %}<ul class="list-unstyled mb-0">{% for subject in accession.listed_subjects %}<li>{% if subject.is_pool %}{% blocktranslate with number=subject.number|in_order %}Pool {{ number }}{% endblocktranslate %}{% else %}<bdi>{{ subject.label }}</bdi>{% endif %} <bdi class="vr-muted">{{ subject.species_name }}</bdi></li>{% endfor %}</ul>{% else %}—{% endif %}</td>
           <td class="vr-id-text">{{ accession.client_reference|default:"—" }}</td>
-          <td>{{ accession.get_purpose_display }}</td>
-          <td>{% if accession.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
-          <td>{% include "accessions/_status.html" with plain=True %}</td>
+          <td>{{ accession.purpose_name }}</td>
+          <td>{% if accession.is_stat %}{% status label=accession.priority_name tone="warning" plain=True %}{% else %}{{ accession.priority_name }}{% endif %}</td>
+          <td>{% include "accessions/_status.html" with status_name=accession.status_name plain=True %}</td>
         </tr>
         {% endfor %}
       </tbody>

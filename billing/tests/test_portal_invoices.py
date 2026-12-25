@@ -466,7 +466,8 @@ def test_the_invoices_page_is_in_the_persons_language_with_documents_as_issued(
     ):
         assert translated(text) in main, text
     kind, credit_note = translated("Type"), translated("Credit note", "billing document")
-    assert f"{kind}:</span> {credit_note}" in main  # the filter's chip
+    chip = f'{kind}:</span> <span class="vr-id-text">{credit_note}</span>'
+    assert chip in main
     shown = translated('Credit note for <span class="vr-id">%(code)s</span>')
     assert shown % {"code": invoice.code} in main
     new = re.escape(translated("New", "billing document"))

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 08:44-0500\n"
+"POT-Creation-Date: 2026-12-25 11:18-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -110,6 +110,52 @@ msgstr[1] "%(count)s अनुभागों में कोई खुला �
 msgid "You lead no section, so every section is shown."
 msgstr "आप किसी अनुभाग का नेतृत्व नहीं करते, इसलिए सभी अनुभाग दिखाए गए हैं।"
 
+msgid "Any status"
+msgstr "कोई भी स्थिति"
+
+msgid "Status"
+msgstr "स्थिति"
+
+msgid "Routine or STAT"
+msgstr "सामान्य या STAT"
+
+msgid "Priority"
+msgstr "प्राथमिकता"
+
+msgid "Any organization"
+msgstr "कोई भी संगठन"
+
+msgid "Client organization"
+msgstr "क्लाइंट संगठन"
+
+msgid "The submitter or the owner organization."
+msgstr "भेजने वाला या मालिक संगठन।"
+
+msgid "Open or cancelled"
+msgstr "खुले या रद्द"
+
+msgid "Not cancelled"
+msgstr "रद्द नहीं"
+
+msgctxt "accession status"
+msgid "Cancelled"
+msgstr "रद्द"
+
+msgid "With or without specimens"
+msgstr "नमूनों के साथ या बिना"
+
+msgid "No specimen recorded"
+msgstr "कोई नमूना दर्ज नहीं"
+
+msgid "Specimens"
+msgstr "नमूने"
+
+msgid "Received from"
+msgstr "प्राप्ति की तारीख से"
+
+msgid "Received to"
+msgstr "प्राप्ति की तारीख तक"
+
 msgid "Laboratory indicators"
 msgstr "प्रयोगशाला संकेतक"
 
@@ -128,6 +174,107 @@ msgstr "कोई प्रतिशत नहीं"
 msgctxt "receipt decision"
 msgid "Accepted with a deviation"
 msgstr "विचलन के साथ स्वीकृत"
+
+msgid "Accession numbers"
+msgstr "एक्सेशन संख्याएँ"
+
+msgid "Receive accession"
+msgstr "एक्सेशन प्राप्त करें"
+
+msgid "Accessions"
+msgstr "एक्सेशन"
+
+msgid "Filter accessions"
+msgstr "एक्सेशन फ़िल्टर करें"
+
+msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
+msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। अमान्य फ़िल्टर से कोई एक्सेशन छिपता नहीं है।"
+
+msgid "No accessions match these filters"
+msgstr "इन फ़िल्टरों से कोई एक्सेशन मेल नहीं खाता"
+
+msgid "No accessions yet"
+msgstr "अभी कोई एक्सेशन नहीं"
+
+msgid "Receive a submission when it arrives: it is numbered at once, with its submitter, owner and animals."
+msgstr "सबमिशन पहुँचने पर उसे प्राप्त करें: सबमिट करने वाले, मालिक और पशुओं के साथ उसे तुरंत संख्या मिल जाती है।"
+
+msgid "Number"
+msgstr "संख्या"
+
+msgctxt "column"
+msgid "Received"
+msgstr "प्राप्त"
+
+msgid "Submitting organization"
+msgstr "भेजने वाला संगठन"
+
+msgid "Subjects"
+msgstr "जाँच के पशु और समूह"
+
+msgid "Client's reference"
+msgstr "क्लाइंट संदर्भ"
+
+msgid "Purpose"
+msgstr "उद्देश्य"
+
+#, python-format
+msgid "Pool %(number)s"
+msgstr "पूल %(number)s"
+
+msgid "Number, client's reference, animal, group or pool"
+msgstr "संख्या, क्लाइंट संदर्भ, पशु, समूह या पूल"
+
+msgid "Accession numbering saved. New numbers use it."
+msgstr "एक्सेशन संख्या की सेटिंग सहेज ली गई। नई संख्याएँ इसी के अनुसार होंगी।"
+
+msgctxt "accession status"
+msgid "Received"
+msgstr "प्राप्त"
+
+msgctxt "accession status"
+msgid "In progress"
+msgstr "प्रगति में"
+
+msgctxt "accession status"
+msgid "Preliminary"
+msgstr "प्रारंभिक"
+
+msgctxt "accession status"
+msgid "Final"
+msgstr "अंतिम"
+
+msgctxt "accession status"
+msgid "Amended"
+msgstr "संशोधित"
+
+msgctxt "purpose of testing"
+msgid "Diagnostic"
+msgstr "निदान"
+
+msgctxt "purpose of testing"
+msgid "Regulatory"
+msgstr "विनियामक"
+
+msgctxt "purpose of testing"
+msgid "Surveillance"
+msgstr "निगरानी"
+
+msgctxt "purpose of testing"
+msgid "Research"
+msgstr "अनुसंधान"
+
+msgctxt "purpose of testing"
+msgid "Export"
+msgstr "निर्यात"
+
+msgctxt "purpose of testing"
+msgid "Other"
+msgstr "अन्य"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "सामान्य"
 
 msgid "Change Password"
 msgstr "पासवर्ड बदलें"
@@ -1221,6 +1368,12 @@ msgstr "जारी इनवॉइस और क्रेडिट नोट"
 msgid "Counts and signed amounts by document type and local issue date for this month through today and the previous whole calendar month."
 msgstr "दस्तावेज़ के प्रकार और स्थानीय जारी तारीख के अनुसार संख्या और चिह्न सहित राशि, इस महीने की आज तक और पिछले पूरे कैलेंडर महीने की।"
 
+msgid "Any charge record"
+msgstr "शुल्क के साथ या बिना"
+
+msgid "Billing charges"
+msgstr "बिलिंग शुल्क"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "इनवॉइस"
@@ -1321,9 +1474,6 @@ msgstr "अभी कोई इनवॉइस नहीं"
 
 msgid "The laboratory will list invoices and credit notes here when it issues them to your organization."
 msgstr "प्रयोगशाला आपके संगठन को इनवॉइस और क्रेडिट नोट जारी करने पर उन्हें यहाँ दिखाएगी।"
-
-msgid "Number"
-msgstr "संख्या"
 
 msgid "This account"
 msgstr "यह खाता"
@@ -1644,12 +1794,6 @@ msgstr "समूह"
 
 msgid "Submission requests"
 msgstr "सबमिशन अनुरोध"
-
-msgid "Accessions"
-msgstr "एक्सेशन"
-
-msgid "Specimens"
-msgstr "नमूने"
 
 msgid "Worklists"
 msgstr "वर्कलिस्ट"
@@ -2140,30 +2284,6 @@ msgstr "आपका संदर्भ: %(reference)s"
 msgid "Sign in to the client portal to read the report."
 msgstr "रिपोर्ट पढ़ने के लिए क्लाइंट पोर्टल में साइन इन करें।"
 
-msgctxt "accession status"
-msgid "Received"
-msgstr "प्राप्त"
-
-msgctxt "accession status"
-msgid "In progress"
-msgstr "प्रगति में"
-
-msgctxt "accession status"
-msgid "Preliminary"
-msgstr "प्रारंभिक"
-
-msgctxt "accession status"
-msgid "Final"
-msgstr "अंतिम"
-
-msgctxt "accession status"
-msgid "Amended"
-msgstr "संशोधित"
-
-msgctxt "accession status"
-msgid "Cancelled"
-msgstr "रद्द"
-
 msgid "All submissions"
 msgstr "सभी सबमिशन"
 
@@ -2176,12 +2296,6 @@ msgstr "प्रयोगशाला में"
 msgid "At the laboratory, with a preliminary report"
 msgstr "प्रयोगशाला में, प्रारंभिक रिपोर्ट के साथ"
 
-msgid "Any status"
-msgstr "कोई भी स्थिति"
-
-msgid "Status"
-msgstr "स्थिति"
-
 msgid "New reports: the current report, released in the last 30 days and not downloaded by this account. At the laboratory excludes cancelled and finished submissions."
 msgstr "नई रिपोर्ट: पिछले 30 दिनों में जारी वर्तमान रिपोर्ट, जिसे इस खाते ने डाउनलोड नहीं किया है। प्रयोगशाला में रद्द और पूरे हो चुके सबमिशन शामिल नहीं हैं।"
 
@@ -2190,6 +2304,15 @@ msgstr "संख्या, क्लाइंट संदर्भ, पशु 
 
 msgid "Animal, owner or client reference"
 msgstr "पशु, मालिक या क्लाइंट संदर्भ"
+
+msgid "Any report"
+msgstr "कोई भी रिपोर्ट"
+
+msgid "Report"
+msgstr "रिपोर्ट"
+
+msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
+msgstr "समीक्षित, अभी जारी नहीं: ऐसी जाँच जिसकी नवीनतम स्वीकृति अभी किसी रिपोर्ट में नहीं आई है।"
 
 msgid "Your work at the laboratory"
 msgstr "प्रयोगशाला में आपका काम"
@@ -2260,9 +2383,6 @@ msgstr "परीक्षणों की समीक्षा के बा�
 msgid "Report versions"
 msgstr "रिपोर्ट संस्करण"
 
-msgid "Report"
-msgstr "रिपोर्ट"
-
 msgid "Released"
 msgstr "जारी"
 
@@ -2314,10 +2434,6 @@ msgstr "भेजने वाली साइट"
 msgid "Collected"
 msgstr "संग्रहित"
 
-msgctxt "column"
-msgid "Received"
-msgstr "प्राप्त"
-
 msgid "Animals and groups"
 msgstr "पशु और समूह"
 
@@ -2335,12 +2451,6 @@ msgstr "प्रयोगशाला से इस खाते को आप�
 
 msgid "Filter reports"
 msgstr "रिपोर्ट फ़िल्टर करें"
-
-msgid "Correct the highlighted filter above. No accessions are hidden by an invalid filter."
-msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। अमान्य फ़िल्टर से कोई एक्सेशन छिपता नहीं है।"
-
-msgid "No accessions match these filters"
-msgstr "इन फ़िल्टरों से कोई एक्सेशन मेल नहीं खाता"
 
 msgid "No submissions yet"
 msgstr "अभी कोई सबमिशन नहीं"

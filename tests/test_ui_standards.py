@@ -383,11 +383,12 @@ def test_grid_toolbar_summarizes_the_active_filters_for_phones(rf):
     none = toolbar()
     assert "No filters" in none and "vr-filter-count" not in none
     active = toolbar(active_filters=chips, q="west")
-    assert "Status: Active · Search: west" in active
+    status, search = (f'<span class="vr-id-text">{value}</span>' for value in ("Active", "west"))
+    assert f"Status: {status} · Search: {search}" in active
     assert '<span class="vr-filter-count">2<span class="visually-hidden"> active</span>' in active
     # A search that is already one of the chips is not counted twice.
     chip_search = [{"label": "Search", "value": "west", "remove_url": "?"}]
-    assert "Search: west" in toolbar(active_filters=chip_search, q="west")
+    assert f"Search: {search}" in toolbar(active_filters=chip_search, q="west")
     assert ">1<span" in toolbar(active_filters=chip_search, q="west")
 
 

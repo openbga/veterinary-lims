@@ -1,5 +1,7 @@
 {% load ui %}{% comment %}
 An accession's status as a pill (docs/ui-standards.md section 8): Received is info, In progress
 is progress, Preliminary is hold (a report is out, some tests pending), Final is success, Cancelled
-is neutral. Parameters: accession; plain (truthy in a table cell or the page's key facts).
-{% endcomment %}{% if accession.status == "cancelled" %}{% status label=accession.get_status_display tone="neutral" plain=plain %}{% elif accession.status == "in_progress" %}{% status label=accession.get_status_display tone="progress" plain=plain %}{% elif accession.status == "preliminary" %}{% status label=accession.get_status_display tone="hold" plain=plain %}{% elif accession.status == "final" or accession.status == "amended" %}{% status label=accession.get_status_display tone="success" plain=plain %}{% else %}{% status label=accession.get_status_display tone="info" plain=plain %}{% endif %}
+is neutral. Parameters: accession; plain (truthy in a table cell or the page's key facts);
+status_name, the status in the person's language on a translated page (accessions.wording), else
+the model's English label.
+{% endcomment %}{% with label=status_name|default:accession.get_status_display %}{% if accession.status == "cancelled" %}{% status label=label tone="neutral" plain=plain %}{% elif accession.status == "in_progress" %}{% status label=label tone="progress" plain=plain %}{% elif accession.status == "preliminary" %}{% status label=label tone="hold" plain=plain %}{% elif accession.status == "final" or accession.status == "amended" %}{% status label=label tone="success" plain=plain %}{% else %}{% status label=label tone="info" plain=plain %}{% endif %}{% endwith %}
