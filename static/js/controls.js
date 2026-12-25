@@ -410,11 +410,15 @@
     sync();
   }
 
-  // A line of a menu that is the control's own, not an option.
+  // A line of a menu that is the control's own, not an option. The line is a flex box, so its
+  // sentence stays in one element.
   function menuLine(className, field, content) {
     var line = document.createElement("div");
+    var text = document.createElement("span");
     line.className = className;
-    line.append(content);
+    text.className = "vr-ts-text";
+    text.append(content);
+    line.append(text);
     return speak(line, field);
   }
 

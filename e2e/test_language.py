@@ -438,7 +438,8 @@ def test_a_portal_request_in_french(page: Page, demo, view):
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
 
-# A field with a last day, an unnamed blank choice and a multiple choice, as a form would hold them.
+# Fields with a first and a last day, an unnamed blank choice, a multiple choice and free text with
+# suggestions, as a form would hold them.
 MORE_CONTROLS = """
 (lang) => {
   const form = document.createElement("form");
@@ -448,19 +449,43 @@ MORE_CONTROLS = """
   form.innerHTML = `
     <label for="syn_day">Day</label>
     <input type="date" id="syn_day" name="day" max="2026-11-30" data-vr-date="date">
+    <label for="syn_from">From</label>
+    <input type="date" id="syn_from" name="from" min="2026-11-20" data-vr-date="date">
     <label for="syn_one">Statut</label>
     <select id="syn_one" name="one">
       <option value="">---------</option><option value="a">A</option>
     </select>
     <label for="syn_many">Several</label>
-    <select id="syn_many" name="many" multiple><option value="a">A</option></select>`;
+    <select id="syn_many" name="many" multiple><option value="a">A</option></select>
+    <label for="syn_text">Text</label>
+    <input type="text" id="syn_text" name="text" data-vr-suggest list="syn_list">
+    <datalist id="syn_list"><option value="Example"></option></datalist>`;
   document.querySelector("#main").prepend(form);
   window.vrControls.init(form);
 }
 """
 
 
-@pytest.mark.parametrize("code", ["fr", "ar"])
+# How far apart the weekday names of an open calendar are, at the closest.
+WEEKDAY_GAP = """
+(calendar) => {
+  const names = [...calendar.querySelectorAll("[data-vc-week-day]")].map((day) => {
+    const range = document.createRange();
+    range.selectNodeContents(day);
+    return range.getBoundingClientRect();
+  }).sort((a, b) => a.left - b.left);
+  return Math.min(...names.slice(1).map((name, i) => name.left - names[i].right));
+}
+"""
+
+
+def in_one_piece(line) -> bool:
+    """A menu's own line keeps its sentence in one element: the line is a flex box, which would
+    set the parts of a sentence apart."""
+    return line.evaluate("node => node.childNodes.length === 1")
+
+
+@pytest.mark.parametrize("code", ["fr", "ar", "ur"])
 def test_date_fields_and_pickers_speak_the_persons_language(page: Page, demo, view, code):
     """The calendar by keyboard, what a date that cannot be read says, a picker's search and its
     clear button, on a translated portal page. Days and years keep their digits, and a date keeps
@@ -477,7 +502,7 @@ def test_date_fields_and_pickers_speak_the_persons_language(page: Page, demo, vi
         return found % values if values else found
 
     sign_in(page, "demo_client", demo.password)
-    choose_language(page, {"fr": "Français", "ar": "العربية"}[code])
+    choose_language(page, {"fr": "Français", "ar": "العربية", "ur": "اردو"}[code])
     page.goto("/portal/requests/new/")
     dialog = page.locator("#vr-form-dialog")
     expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
@@ -495,7 +520,7 @@ def test_date_fields_and_pickers_speak_the_persons_language(page: Page, demo, vi
     day.fill("2026-11-20")
     day.press("Alt+ArrowDown")
     calendar = dialog.get_by_role("dialog", name=says("Choose a date"), exact=True)
-    november = {"fr": "20 novembre 2026", "ar": "20 نوفمبر 2026"}[code]
+    november = {"fr": "20 novembre 2026", "ar": "20 نوفمبر 2026", "ur": "20 نومبر، 2026"}[code]
     expect(calendar.get_by_role("button", name=november, exact=True)).to_be_focused()
     for name in ("Next month", "Previous month"):
         expect(calendar.get_by_role("button", name=says(name, "calendar"))).to_be_visible()
@@ -503,6 +528,7 @@ def test_date_fields_and_pickers_speak_the_persons_language(page: Page, demo, vi
     expect(calendar.get_by_role("button", name=month)).to_be_visible()
     box = calendar.bounding_box()
     assert box["x"] >= 0 and box["x"] + box["width"] <= page.viewport_size["width"]
+    assert calendar.evaluate(WEEKDAY_GAP) >= 4, "weekday names run into each other"
     calendar.get_by_role("button", name=says("Today", "calendar"), exact=True).click()
     expect(calendar).to_be_hidden()
     expect(day).to_have_value(laboratory_today().isoformat())
@@ -520,18 +546,19 @@ def test_date_fields_and_pickers_speak_the_persons_language(page: Page, demo, vi
     expect(picker.locator(".no-results")).to_have_text(
         says("No matches for “%(text)s”.", text="<b>12-34")
     )
+    assert in_one_piece(picker.locator(".no-results"))
     page.keyboard.press("Escape")
     clear = says("Clear: %(label)s", label=says("Identifier scheme"))
     expect(picker.locator(".vr-ts-clear")).to_have_attribute("aria-label", clear)
 
-    # Controls no translated page has yet: a last day, Django's blank choice, a multiple choice.
+    # Controls no translated page has yet.
     page.goto("/portal/requests/")
     page.evaluate(MORE_CONTROLS, code)
     form = page.locator("#synthetic-controls")
     last = form.locator("#syn_day")
     last.fill("2026-12-01")
     last.press("Tab")
-    error = form.locator(".vr-date-error")
+    error = form.locator(".vr-date-error").first
     expect(error).to_have_text(says("Enter %(date)s or earlier.", date="2026-11-30"))
     lefts = error.locator("bdi").evaluate(
         """node => [...node.textContent].map((_, i) => {
@@ -542,10 +569,21 @@ def test_date_fields_and_pickers_speak_the_persons_language(page: Page, demo, vi
         })"""
     )
     assert lefts == sorted(lefts), "the date is drawn out of order"
+    first = form.locator("#syn_from")
+    first.fill("2026-11-19")
+    first.press("Tab")
+    expect(form.locator(".vr-date-error").last).to_have_text(
+        says("Enter %(date)s or later.", date="2026-11-20")
+    )
     choice = form.locator("#syn_one option").first
     expect(choice).to_have_text(says("Choose: %(label)s", label="Statut"))
     several = form.locator("#syn_many + .ts-wrapper input")
     expect(several).to_have_attribute("placeholder", says("Type to search"))
+    free = form.locator("#syn_text + .ts-wrapper")
+    free.locator("input").press_sequentially("Zz-1")
+    use = free.locator(".create")
+    expect(use).to_have_text(says("Use “%(text)s”", text="Zz-1"))
+    assert in_one_piece(use)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
 
 

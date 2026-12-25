@@ -3422,11 +3422,11 @@ msgstr "请按 %(format)s 格式输入日期和时间。"
 
 #, python-format
 msgid "Enter %(date)s or later."
-msgstr "请输入 %(date)s 或之后的日期。"
+msgstr "请输入 %(date)s 或更晚的值。"
 
 #, python-format
 msgid "Enter %(date)s or earlier."
-msgstr "请输入 %(date)s 或之前的日期。"
+msgstr "请输入 %(date)s 或更早的值。"
 
 msgid "Choose a date"
 msgstr "选择日期"

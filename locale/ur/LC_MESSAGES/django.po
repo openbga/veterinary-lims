@@ -3460,11 +3460,11 @@ msgstr "تاریخ اور وقت %(format)s فارمیٹ میں درج کریں�
 
 #, python-format
 msgid "Enter %(date)s or later."
-msgstr "%(date)s یا اس کے بعد کی تاریخ درج کریں۔"
+msgstr "%(date)s یا اس کے بعد کی قدر درج کریں۔"
 
 #, python-format
 msgid "Enter %(date)s or earlier."
-msgstr "%(date)s یا اس سے پہلے کی تاریخ درج کریں۔"
+msgstr "%(date)s یا اس سے پہلے کی قدر درج کریں۔"
 
 msgid "Choose a date"
 msgstr "تاریخ منتخب کریں"

@@ -3399,7 +3399,7 @@ msgstr "Annuler"
 
 #, python-format
 msgid "Any: %(label)s"
-msgstr "Au choix : %(label)s"
+msgstr "Indifférent : %(label)s"
 
 #, python-format
 msgid "Choose: %(label)s"
@@ -3460,11 +3460,11 @@ msgstr "Saisissez une date et une heure au format %(format)s."
 
 #, python-format
 msgid "Enter %(date)s or later."
-msgstr "Saisissez %(date)s ou une date ultérieure."
+msgstr "Saisissez %(date)s ou plus tard."
 
 #, python-format
 msgid "Enter %(date)s or earlier."
-msgstr "Saisissez %(date)s ou une date antérieure."
+msgstr "Saisissez %(date)s ou plus tôt."
 
 msgid "Choose a date"
 msgstr "Choisir une date"

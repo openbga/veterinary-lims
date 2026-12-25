@@ -3441,7 +3441,7 @@ msgstr "ফরম্যাট %(format)s। Alt+নিচের তীর চা
 
 #, python-format
 msgid "Format %(format)s, 24-hour. Alt+Down opens the calendar."
-msgstr "ফরম্যাট %(format)s, ২৪ ঘণ্টার। Alt+নিচের তীর চাপলে ক্যালেন্ডার খোলে।"
+msgstr "ফরম্যাট %(format)s, 24 ঘণ্টার। Alt+নিচের তীর চাপলে ক্যালেন্ডার খোলে।"
 
 msgid "Laboratory time"
 msgstr "ল্যাবরেটরির সময়"
@@ -3460,11 +3460,11 @@ msgstr "%(format)s ফরম্যাটে তারিখ ও সময় ল
 
 #, python-format
 msgid "Enter %(date)s or later."
-msgstr "%(date)s বা তার পরের তারিখ লিখুন।"
+msgstr "%(date)s বা তার পরের মান লিখুন।"
 
 #, python-format
 msgid "Enter %(date)s or earlier."
-msgstr "%(date)s বা তার আগের তারিখ লিখুন।"
+msgstr "%(date)s বা তার আগের মান লিখুন।"
 
 msgid "Choose a date"
 msgstr "তারিখ বেছে নিন"
@@ -3494,7 +3494,7 @@ msgstr "মুছুন"
 
 msgctxt "calendar"
 msgid "Done"
-msgstr "হয়ে গেছে"
+msgstr "সম্পন্ন"
 
 msgctxt "calendar"
 msgid "Calendar"

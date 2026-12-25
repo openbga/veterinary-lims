@@ -3612,11 +3612,11 @@ msgstr "أدخل تاريخًا ووقتًا بالتنسيق %(format)s."
 
 #, python-format
 msgid "Enter %(date)s or later."
-msgstr "أدخل %(date)s أو تاريخًا بعده."
+msgstr "أدخل %(date)s أو ما بعده."
 
 #, python-format
 msgid "Enter %(date)s or earlier."
-msgstr "أدخل %(date)s أو تاريخًا قبله."
+msgstr "أدخل %(date)s أو ما قبله."
 
 msgid "Choose a date"
 msgstr "اختيار تاريخ"

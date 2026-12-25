@@ -3460,11 +3460,11 @@ msgstr "Introduza uma data e uma hora no formato %(format)s."
 
 #, python-format
 msgid "Enter %(date)s or later."
-msgstr "Introduza %(date)s ou uma data posterior."
+msgstr "Introduza %(date)s ou posterior."
 
 #, python-format
 msgid "Enter %(date)s or earlier."
-msgstr "Introduza %(date)s ou uma data anterior."
+msgstr "Introduza %(date)s ou anterior."
 
 msgid "Choose a date"
 msgstr "Escolher uma data"
