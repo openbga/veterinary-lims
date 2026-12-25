@@ -936,3 +936,109 @@ def test_what_the_browser_says_about_a_request_in_arabic(page: Page, demo, view)
     status = page.locator(".vr-busy-mark[role=status]")
     expect(status).to_have_text(ar("Working. Please wait."))
     expect(status).to_have_attribute("lang", "ar")
+
+
+# The parts of a text (985, 112, ...) line by line, each from left to right as drawn, and the space
+# between the text and the right edge of its cell, or of its own box when it is in no cell.
+DRAWN = """(element) => {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+  const parts = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (node.parentElement.closest(".visually-hidden")) continue;
+    for (const match of node.data.matchAll(/[0-9A-Za-z]+/g)) {
+      const range = document.createRange();
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      const box = range.getBoundingClientRect();
+      parts.push([match[0], box.left, box.right, box.top]);
+    }
+  }
+  const cell = element.closest("th, td, h1") || element;
+  parts.sort((a, b) => (Math.abs(a[3] - b[3]) > 3 ? a[3] - b[3] : a[1] - b[1]));
+  return {
+    text: parts.map((part) => part[0]).join(" "),
+    gap: cell.getBoundingClientRect().right - Math.max(...parts.map((part) => part[2])),
+  };
+}"""
+
+
+def test_identifiers_keep_their_order_in_arabic(page: Page, demo, view):
+    """Right to left, a microchip and a report number are drawn as entered, never with their groups
+    reversed: in the animal's list and page, its identifier's field and History, and a report's
+    title, breadcrumb and foot. They stay at the right of their cell, where the line starts."""
+    from helpers import field, make_user
+
+    from animals.models import AnimalIdentifier
+    from core.models import UserPreference
+    from reports.models import ReportVersion
+
+    chip = AnimalIdentifier.objects.get(value="985 112 004 271 336")
+    person = make_user("e2e_arabic", demo.password, "client_services")
+    UserPreference.objects.create(user=person, key="language", value="ar")
+    sign_in(page, "e2e_arabic", demo.password)
+    expect(page.locator("html")).to_have_attribute("dir", "rtl")
+
+    def drawn(locator):
+        expect(locator).to_be_visible()
+        return locator.evaluate(DRAWN)
+
+    page.goto(f"/animals/?q={chip.value}")
+    assert drawn(page.locator("#main tbody .vr-id", has_text=chip.value))["text"] == chip.value
+    page.goto(f"/animals/{chip.animal_id}/")
+    shown = drawn(page.locator("tbody th.vr-id", has_text=chip.value))
+    assert shown["text"] == chip.value
+    assert 0 <= shown["gap"] < 40, "the identifier left the start of its line"
+
+    added = page.locator(".vr-timeline-title", has_text=chip.value).first
+    assert drawn(added)["gap"] < 40, "a wrapped History title left the start of its line"
+
+    page.locator("tbody th.vr-id a", has_text=chip.value).click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    typed = field(dialog, "Reason for change")
+    # What a field draws cannot be measured, so its style is checked.
+    assert typed.evaluate("(e) => getComputedStyle(e).unicodeBidi") == "plaintext"
+    assert drawn(dialog.locator(".vr-id", has_text=chip.value))["text"] == chip.value
+
+    version = ReportVersion.objects.order_by("pk").first()
+    parts = version.code.replace("-", " ")
+    page.goto(f"/reports/versions/{version.pk}/")
+    assert drawn(page.locator(".vr-record-foot .vr-id"))["text"] == parts
+    assert drawn(page.locator(".breadcrumb-item.active"))["text"] == parts
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
+def test_a_microchip_after_an_arabic_word_keeps_its_order(page: Page, demo, view):
+    """A portal request in Arabic names the scheme in Arabic and then the microchip as typed."""
+    from django.utils import translation
+    from helpers import field, pick
+
+    from accessions.days import laboratory_today
+
+    def ar(text, context=None):
+        with translation.override("ar"):
+            return translation.pgettext(context, text) if context else translation.gettext(text)
+
+    chip = "985 112 000 777 001"
+    portal_account_in("ar", "e2e_portal_arabic", demo.password)
+    sign_in(page, "e2e_portal_arabic", demo.password)
+    page.goto("/portal/requests/")
+    page.get_by_role("link", name=ar("New request"), exact=True).first.click()
+    form = page.locator("#vr-form-dialog")
+    expect(form).to_be_visible()
+    field(form, ar("Collection date")).fill(laboratory_today().isoformat())
+    field(form, ar("Animal name")).fill("Hazel")
+    pick(field(form, ar("Identifier scheme")), label=ar("Microchip", "identifier scheme"))
+    typed = field(form, ar("Identifier"))
+    typed.fill(chip)
+    assert typed.evaluate("(e) => getComputedStyle(e).unicodeBidi") == "plaintext"
+    pick(field(form, ar("Species")), label="Dog (DOG)")
+    pick(field(form, ar("Specimen type")), label="Serum (SERUM)")
+    form.locator("button[value^='offer:']").click()
+    pick(field(form, ar("Tests and panels")), label="Chemistry profile (CHEM)")
+    form.get_by_role("button", name=ar("Submit request")).click()
+    expect(page).to_have_url(re.compile(r"/portal/requests/\d+/$"))
+    shown = page.locator("#main tbody .vr-id", has_text=chip)
+    expect(shown).to_be_visible()
+    assert shown.evaluate(DRAWN)["text"] == chip

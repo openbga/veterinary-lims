@@ -3,7 +3,7 @@
 {% block breadcrumbs %}{% breadcrumbs section="Export outbox" tab="Dispatches" tab_url=list_url current=page_title %}{% endblock %}
 {% block page_meta %}{% page_meta %}
   <li>{% include "exports/_status.html" with dispatch=object only %}</li>
-  <li>{{ object.export.version.code }}</li>
+  <li><bdi>{{ object.export.version.code }}</bdi></li>
   <li>{{ object.export.target }}</li>
   <li>{% if object.previous_id %}Resend{% else %}Original{% endif %}</li>
 {% endpage_meta %}{% endblock %}
@@ -21,7 +21,7 @@
   {% fill lead %}
   {% panel title="Local handoff" %}
     <dl class="vr-facts">
-      {% fact label="Report" %}<a href="{% url 'reports:version' object.export.version_id %}">{{ object.export.version.code }}</a> · {{ object.export.version.get_kind_display }}{% endfact %}
+      {% fact label="Report" %}<a href="{% url 'reports:version' object.export.version_id %}"><bdi>{{ object.export.version.code }}</bdi></a> · {{ object.export.version.get_kind_display }}{% endfact %}
       {% fact label="Target" %}<a href="{% url 'exports:target' object.export.target_id %}">{{ object.export.target }}</a>{% endfact %}
       {% fact label="Requested" %}<time datetime="{{ object.requested_at|date:'c' }}">{{ object.requested_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
       {% fact label="Requested by" value=object.requested_by.get_full_name|default:object.requested_by.get_username %}

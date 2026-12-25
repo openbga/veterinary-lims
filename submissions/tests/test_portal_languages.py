@@ -123,7 +123,8 @@ def test_a_requests_page_is_in_the_persons_language_and_the_staff_page_stays_eng
     assert translated("fr", "Animal %(number)s") % {"number": 1} in body
     # The identifier's scheme takes the portal's name for it; the identifier stays as entered.
     scheme = translated("fr", "Client's own number", "identifier scheme")
-    assert f"{scheme} · ABC-22" in body and "Client&#x27;s own number" not in body
+    identifier = '<span class="vr-id vr-id-wrap">ABC-22</span>'  # keeps its order right to left
+    assert f"{scheme} · {identifier}" in body and "Client&#x27;s own number" not in body
     # The record foot is the frame's.
     viewed = translated("fr", 'Viewed <time datetime="%(iso)s">%(when)s</time> by %(name)s')
     assert viewed.split("<time")[0] in body.split('class="vr-record-foot"')[1]
@@ -135,7 +136,7 @@ def test_a_requests_page_is_in_the_persons_language_and_the_staff_page_stays_eng
         client.get(reverse("submissions:detail", args=[record.pk])).content.decode()
     )
     assert 'lang="en"' in tag
-    assert ">Request details<" in body and "Client&#x27;s own number · ABC-22" in body
+    assert ">Request details<" in body and f"Client&#x27;s own number · {identifier}" in body
     foot = body.split('class="vr-record-foot"')[1]
     assert 'lang="fr"' in foot  # the frame's words say they are French
 

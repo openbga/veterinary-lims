@@ -2,7 +2,7 @@
 {% load ui retention_times %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block page_intro %}
-<p class="vr-page-intro">{% if test %}{{ test.code }} · {{ test.name }}{% else %}{{ specimen.display_code }}{% endif %}</p>
+<p class="vr-page-intro">{% if test %}{{ test.code }} · {{ test.name }}{% else %}<bdi>{{ specimen.display_code }}</bdi>{% endif %}</p>
 {% endblock %}
 {% block content %}
 {% if blocked %}{% notice tone="hold" blocking=True label="Entry unavailable" %}{{ blocked }}{% endnotice %}

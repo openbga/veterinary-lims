@@ -17,7 +17,7 @@
   <ul class="vr-link-list">
     {% for result in pending %}{% with order=result.order %}
     <li>
-      <a href="{% url 'results:order' order.pk %}">{{ order.specimen.display_code }} · {{ order.test_code }} · {{ result.ordered_component.code }}</a>
+      <a href="{% url 'results:order' order.pk %}"><bdi>{{ order.specimen.display_code }}</bdi> · {{ order.test_code }} · {{ result.ordered_component.code }}</a>
       · revision {{ result.revision }} · {{ result.value_text }} {{ result.unit_symbol }}{% if result.is_demo %} (demonstration value){% endif %}
       {% status label=result.get_critical_flag_display tone="danger" plain=True %}{% if result.interval_is_demo %} (demonstration limits){% endif %}
       · <time datetime="{{ result.changed_at|date:'c' }}">{{ result.changed_at|date:"Y-m-d H:i" }}</time>

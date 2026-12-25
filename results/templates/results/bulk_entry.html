@@ -24,7 +24,7 @@ Saved entries stay readable. Completion, correction and independent review remai
           <tr>
             <th scope="row">{{ row.cell.reference }}</th>
             <td>{{ row.cell.original.subject.number }} {{ row.cell.original.subject.name }}</td>
-            <td>{{ order.specimen.display_code }}</td>
+            <td><bdi>{{ order.specimen.display_code }}</bdi></td>
             <td>{% if row.field %}{{ row.field.as_field_group }}{% else %}<div>{{ row.saved|default:"Unavailable" }}{% if row.posted %}<div class="vr-muted">Not saved here · {{ row.posted|linebreaksbr }}</div>{% endif %}</div>{% endif %}</td>
           </tr>
           {% endwith %}
