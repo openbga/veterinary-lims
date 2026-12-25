@@ -186,7 +186,7 @@ def test_a_retired_section_with_open_orders_says_so(make_user, read_in, work, cl
 @pytest.mark.django_db
 def test_right_to_left_sets_each_record_apart(make_user, sup, sources, titre, serology, read_in):
     pool = store(sup, sources, reference="EX 114 77")
-    set_limit(sup, titre, len(sources))
+    set_limit(sup, titre, sources)
     place(sup, pool, titre)
     place(sup, sources[0], titre)
     client = read_in("ar", make_user("work-rtl", "technologist"))
