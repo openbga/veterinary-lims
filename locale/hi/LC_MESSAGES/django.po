@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 23:19-0500\n"
+"POT-Creation-Date: 2026-12-26 02:18-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2849,6 +2849,18 @@ msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "कोई कॉल दर्ज नहीं"
 
+msgctxt "review filter"
+msgid "Waiting for"
+msgstr "किसकी प्रतीक्षा में"
+
+msgctxt "review filter"
+msgid "Your review"
+msgstr "आपकी समीक्षा"
+
+msgctxt "review filter"
+msgid "Any reviewer"
+msgstr "कोई भी समीक्षक"
+
 msgid "Due today"
 msgstr "आज देय"
 
@@ -2923,6 +2935,19 @@ msgstr "कोई भी संख्या"
 msgid "Accession, specimen, test, submitter or animal"
 msgstr "एक्सेशन, नमूना, जाँच, भेजने वाला या पशु"
 
+#, python-brace-format
+msgctxt "pathology"
+msgid "{test} on {specimen} is signed out."
+msgstr "नमूना {specimen} की जाँच {test} पर हस्ताक्षर हो गए हैं।"
+
+#, python-brace-format
+msgid "{test} on {specimen} is reviewed."
+msgstr "नमूना {specimen} की जाँच {test} की समीक्षा हो गई है।"
+
+#, python-brace-format
+msgid "{test} on {specimen} is returned to the entrant."
+msgstr "नमूना {specimen} की जाँच {test} परिणाम दर्ज करने वाले व्यक्ति को लौटा दी गई है।"
+
 msgid "Preliminary report deadline"
 msgstr "प्रारंभिक रिपोर्ट की समय-सीमा"
 
@@ -2975,6 +3000,63 @@ msgstr "प्रदर्शन वाली समय-सीमा"
 
 msgid "No due date"
 msgstr "कोई देय तिथि नहीं"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "इस सूची के ऑर्डर पूरे हैं: हर पंक्ति में मान है या उसे न करने का कारण। “आपकी समीक्षा” में वे ऑर्डर आते हैं जिनकी समीक्षा का आपको अधिकार है और जिनके मान न आपने दर्ज किए न बदले।"
+
+msgid "Filter the list"
+msgstr "सूची फ़िल्टर करें"
+
+msgid "No complete orders match these filters"
+msgstr "इन फ़िल्टरों से कोई पूरा ऑर्डर मेल नहीं खाता"
+
+msgid "Nothing to review"
+msgstr "समीक्षा के लिए कुछ नहीं"
+
+msgid "Orders appear here when an entrant marks them complete, and leave when they are reviewed or returned."
+msgstr "जब परिणाम दर्ज करने वाला व्यक्ति ऑर्डर को पूरा चिह्नित करता है तो वह यहाँ दिखता है, और समीक्षा होने या लौटाए जाने पर सूची से हट जाता है।"
+
+msgid "Orders waiting for review"
+msgstr "समीक्षा की प्रतीक्षा में ऑर्डर"
+
+msgctxt "column"
+msgid "Marked complete"
+msgstr "पूरा चिह्नित"
+
+msgctxt "column"
+msgid "Flags"
+msgstr "चिह्नित पंक्तियाँ"
+
+#, python-format
+msgid "results of %(test)s on %(specimen)s"
+msgstr "नमूना %(specimen)s पर %(test)s के परिणाम"
+
+msgctxt "order status"
+msgid "On hold"
+msgstr "होल्ड पर"
+
+msgid "You entered or changed a value: someone else reviews it"
+msgstr "आपने कोई मान दर्ज किया या बदला: इसकी समीक्षा कोई और करेगा"
+
+msgid "Its run is not accepted yet: reviewed after acceptance"
+msgstr "इसका रन अभी स्वीकार नहीं हुआ: समीक्षा स्वीकृति के बाद होगी"
+
+msgid "Review authorization required"
+msgstr "समीक्षा प्राधिकरण आवश्यक है"
+
+#, python-format
+msgid "review %(test)s on %(specimen)s"
+msgstr "नमूना %(specimen)s पर %(test)s की समीक्षा करें"
+
+#, python-format
+msgid "%(number)s flagged"
+msgid_plural "%(number)s flagged"
+msgstr[0] "%(number)s चिह्नित पंक्ति"
+msgstr[1] "%(number)s चिह्नित पंक्तियाँ"
+
+msgctxt "flagged lines"
+msgid "None"
+msgstr "कोई नहीं"
 
 msgid "Specimens due for disposal"
 msgstr "निपटान के लिए देय नमूने"

@@ -146,7 +146,8 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
    submitter, the owner when there is one and the subject (with "and N more" when there are
    several), and the second holds the subject's `{% signalment %}` tags. The table carries
    `vr-table-subjects`, which lets each of those two lines wrap within the column and keeps them on their own
-   lines in the phone card.
+   lines in the phone card. A note under an identifier (why a row opens somewhere else) carries
+   `vr-row-note`: one line in the table, its own wrapping lines in the phone card.
 3. Opening a record. The identifier in the first column is the link to the record page
    (`th[scope=row] > a.vr-row-link`). It is the only way a row opens: no `Open`, `View` or
    `Details` link, no whole-row click, no `Edit` button standing in for it.
@@ -425,7 +426,7 @@ Text of the frame (top bar, navigation, account and theme menus, Help panel, sha
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
 on typing given back, what the browser says about a request, what date fields, choice and file pickers and search boxes say, the error pages,
 shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
-pages (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+pages (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script

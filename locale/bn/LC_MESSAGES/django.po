@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 23:19-0500\n"
+"POT-Creation-Date: 2026-12-26 02:18-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2849,6 +2849,18 @@ msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "কোনো কল নথিভুক্ত নেই"
 
+msgctxt "review filter"
+msgid "Waiting for"
+msgstr "কিসের অপেক্ষায়"
+
+msgctxt "review filter"
+msgid "Your review"
+msgstr "আপনার পর্যালোচনা"
+
+msgctxt "review filter"
+msgid "Any reviewer"
+msgstr "যেকোনো পর্যালোচক"
+
 msgid "Due today"
 msgstr "আজ শেষ দিন"
 
@@ -2923,6 +2935,19 @@ msgstr "যেকোনো সংখ্যা"
 msgid "Accession, specimen, test, submitter or animal"
 msgstr "অ্যাক্সেশন, নমুনা, পরীক্ষা, প্রেরণকারী বা প্রাণী"
 
+#, python-brace-format
+msgctxt "pathology"
+msgid "{test} on {specimen} is signed out."
+msgstr "{specimen} নমুনার {test} পরীক্ষায় স্বাক্ষর হয়েছে।"
+
+#, python-brace-format
+msgid "{test} on {specimen} is reviewed."
+msgstr "{specimen} নমুনার {test} পরীক্ষার পর্যালোচনা হয়েছে।"
+
+#, python-brace-format
+msgid "{test} on {specimen} is returned to the entrant."
+msgstr "{specimen} নমুনার {test} পরীক্ষা যিনি ফলাফল লিখেছেন তাঁর কাছে ফেরত দেওয়া হয়েছে।"
+
 msgid "Preliminary report deadline"
 msgstr "প্রাথমিক রিপোর্টের সময়সীমা"
 
@@ -2975,6 +3000,63 @@ msgstr "প্রদর্শনের সময়সীমা"
 
 msgid "No due date"
 msgstr "কোনো শেষ তারিখ নেই"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "এই তালিকার অর্ডারগুলো সম্পূর্ণ: প্রতিটি লাইনে মান আছে, অথবা কেন করা হয়নি তার কারণ আছে। “আপনার পর্যালোচনা”-তে সেসব অর্ডার থাকে যেগুলো পর্যালোচনার অনুমোদন আপনার আছে এবং যেগুলোর মান আপনি লেখেননি বা বদলাননি।"
+
+msgid "Filter the list"
+msgstr "তালিকা ফিল্টার করুন"
+
+msgid "No complete orders match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো সম্পূর্ণ অর্ডার মেলে না"
+
+msgid "Nothing to review"
+msgstr "পর্যালোচনা করার মতো কিছু নেই"
+
+msgid "Orders appear here when an entrant marks them complete, and leave when they are reviewed or returned."
+msgstr "যিনি ফলাফল লিখেছেন তিনি সম্পূর্ণ চিহ্নিত করলে অর্ডার এখানে দেখা যায়, আর পর্যালোচনা হলে বা ফেরত দেওয়া হলে তালিকা থেকে সরে যায়।"
+
+msgid "Orders waiting for review"
+msgstr "পর্যালোচনার অপেক্ষায় থাকা অর্ডার"
+
+msgctxt "column"
+msgid "Marked complete"
+msgstr "সম্পূর্ণ চিহ্নিত"
+
+msgctxt "column"
+msgid "Flags"
+msgstr "চিহ্নিত লাইন"
+
+#, python-format
+msgid "results of %(test)s on %(specimen)s"
+msgstr "%(specimen)s নমুনায় %(test)s-এর ফলাফল"
+
+msgctxt "order status"
+msgid "On hold"
+msgstr "হোল্ডে"
+
+msgid "You entered or changed a value: someone else reviews it"
+msgstr "আপনি কোনো মান লিখেছেন বা বদলেছেন: অন্য কেউ এটি পর্যালোচনা করবেন"
+
+msgid "Its run is not accepted yet: reviewed after acceptance"
+msgstr "এর রান এখনও গৃহীত হয়নি: গৃহীত হওয়ার পর পর্যালোচনা হবে"
+
+msgid "Review authorization required"
+msgstr "পর্যালোচনার অনুমোদন প্রয়োজন"
+
+#, python-format
+msgid "review %(test)s on %(specimen)s"
+msgstr "%(specimen)s নমুনায় %(test)s পর্যালোচনা করুন"
+
+#, python-format
+msgid "%(number)s flagged"
+msgid_plural "%(number)s flagged"
+msgstr[0] "%(number)sটি চিহ্নিত লাইন"
+msgstr[1] "%(number)sটি চিহ্নিত লাইন"
+
+msgctxt "flagged lines"
+msgid "None"
+msgstr "নেই"
 
 msgid "Specimens due for disposal"
 msgstr "অপসারণের সময় হওয়া নমুনা"

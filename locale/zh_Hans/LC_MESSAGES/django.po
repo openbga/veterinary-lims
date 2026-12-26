@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 23:19-0500\n"
+"POT-Creation-Date: 2026-12-26 02:18-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2812,6 +2812,18 @@ msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "没有电话记录"
 
+msgctxt "review filter"
+msgid "Waiting for"
+msgstr "等待"
+
+msgctxt "review filter"
+msgid "Your review"
+msgstr "您的审核"
+
+msgctxt "review filter"
+msgid "Any reviewer"
+msgstr "任意审核人员"
+
 msgid "Due today"
 msgstr "今天到期"
 
@@ -2886,6 +2898,19 @@ msgstr "任意数量"
 msgid "Accession, specimen, test, submitter or animal"
 msgstr "样本登记、样本、检测项目、送检机构或动物"
 
+#, python-brace-format
+msgctxt "pathology"
+msgid "{test} on {specimen} is signed out."
+msgstr "样本 {specimen} 的检测项目 {test} 已签发。"
+
+#, python-brace-format
+msgid "{test} on {specimen} is reviewed."
+msgstr "样本 {specimen} 的检测项目 {test} 已审核。"
+
+#, python-brace-format
+msgid "{test} on {specimen} is returned to the entrant."
+msgstr "样本 {specimen} 的检测项目 {test} 已退回给录入结果的人员。"
+
 msgid "Preliminary report deadline"
 msgstr "初步报告期限"
 
@@ -2938,6 +2963,62 @@ msgstr "演示用的期限"
 
 msgid "No due date"
 msgstr "无到期日"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "此清单中的检测单均已完成：每一行都有数值或未做的原因。“您的审核”包括您有权审核、且其数值既非您录入也非您修改的检测单。"
+
+msgid "Filter the list"
+msgstr "筛选清单"
+
+msgid "No complete orders match these filters"
+msgstr "没有符合这些筛选条件的已完成检测单"
+
+msgid "Nothing to review"
+msgstr "没有待审核的检测单"
+
+msgid "Orders appear here when an entrant marks them complete, and leave when they are reviewed or returned."
+msgstr "录入结果的人员将检测单标记为完成后，检测单显示在此处；审核或退回后从清单中移除。"
+
+msgid "Orders waiting for review"
+msgstr "等待审核的检测单"
+
+msgctxt "column"
+msgid "Marked complete"
+msgstr "标记完成时间"
+
+msgctxt "column"
+msgid "Flags"
+msgstr "异常提示"
+
+#, python-format
+msgid "results of %(test)s on %(specimen)s"
+msgstr "样本 %(specimen)s 的 %(test)s 结果"
+
+msgctxt "order status"
+msgid "On hold"
+msgstr "已暂扣"
+
+msgid "You entered or changed a value: someone else reviews it"
+msgstr "您录入或修改过数值：由他人审核"
+
+msgid "Its run is not accepted yet: reviewed after acceptance"
+msgstr "所属检测批次尚未接受：接受后再审核"
+
+msgid "Review authorization required"
+msgstr "需要审核授权"
+
+#, python-format
+msgid "review %(test)s on %(specimen)s"
+msgstr "审核样本 %(specimen)s 的 %(test)s"
+
+#, python-format
+msgid "%(number)s flagged"
+msgid_plural "%(number)s flagged"
+msgstr[0] "%(number)s 项异常提示"
+
+msgctxt "flagged lines"
+msgid "None"
+msgstr "无"
 
 msgid "Specimens due for disposal"
 msgstr "到期待处置的样本"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 23:19-0500\n"
+"POT-Creation-Date: 2026-12-26 02:18-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2849,6 +2849,18 @@ msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "Aucun appel enregistré"
 
+msgctxt "review filter"
+msgid "Waiting for"
+msgstr "En attente de"
+
+msgctxt "review filter"
+msgid "Your review"
+msgstr "Votre revue"
+
+msgctxt "review filter"
+msgid "Any reviewer"
+msgstr "Tout réviseur"
+
 msgid "Due today"
 msgstr "À rendre aujourd’hui"
 
@@ -2923,6 +2935,19 @@ msgstr "Tous les nombres"
 msgid "Accession, specimen, test, submitter or animal"
 msgstr "Enregistrement, échantillon, analyse, expéditeur ou animal"
 
+#, python-brace-format
+msgctxt "pathology"
+msgid "{test} on {specimen} is signed out."
+msgstr "L’analyse {test} de l’échantillon {specimen} est signée."
+
+#, python-brace-format
+msgid "{test} on {specimen} is reviewed."
+msgstr "L’analyse {test} de l’échantillon {specimen} est revue."
+
+#, python-brace-format
+msgid "{test} on {specimen} is returned to the entrant."
+msgstr "L’analyse {test} de l’échantillon {specimen} est renvoyée à la personne qui a saisi les résultats."
+
 msgid "Preliminary report deadline"
 msgstr "Délai du rapport préliminaire"
 
@@ -2975,6 +3000,63 @@ msgstr "Délai de démonstration"
 
 msgid "No due date"
 msgstr "Aucune date d’échéance"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "Les analyses de cette liste sont terminées : chaque ligne a une valeur ou le motif pour lequel elle n’a pas été réalisée. « Votre revue » comprend les analyses que vous êtes habilité(e) à revoir et dont vous n’avez ni saisi ni modifié les valeurs."
+
+msgid "Filter the list"
+msgstr "Filtrer la liste"
+
+msgid "No complete orders match these filters"
+msgstr "Aucune analyse terminée ne correspond à ces filtres"
+
+msgid "Nothing to review"
+msgstr "Aucune analyse à revoir"
+
+msgid "Orders appear here when an entrant marks them complete, and leave when they are reviewed or returned."
+msgstr "Les analyses apparaissent ici quand la personne qui a saisi les résultats les marque comme terminées et quittent la liste quand elles sont revues ou renvoyées."
+
+msgid "Orders waiting for review"
+msgstr "Analyses en attente de revue"
+
+msgctxt "column"
+msgid "Marked complete"
+msgstr "Marquée comme terminée"
+
+msgctxt "column"
+msgid "Flags"
+msgstr "Lignes signalées"
+
+#, python-format
+msgid "results of %(test)s on %(specimen)s"
+msgstr "résultats de %(test)s de l’échantillon %(specimen)s"
+
+msgctxt "order status"
+msgid "On hold"
+msgstr "Bloquée"
+
+msgid "You entered or changed a value: someone else reviews it"
+msgstr "Vous avez saisi ou modifié une valeur : une autre personne la revoit"
+
+msgid "Its run is not accepted yet: reviewed after acceptance"
+msgstr "Sa série n’est pas encore acceptée : revue après l’acceptation"
+
+msgid "Review authorization required"
+msgstr "Habilitation à la revue requise"
+
+#, python-format
+msgid "review %(test)s on %(specimen)s"
+msgstr "revoir %(test)s de l’échantillon %(specimen)s"
+
+#, python-format
+msgid "%(number)s flagged"
+msgid_plural "%(number)s flagged"
+msgstr[0] "%(number)s ligne signalée"
+msgstr[1] "%(number)s lignes signalées"
+
+msgctxt "flagged lines"
+msgid "None"
+msgstr "Aucune"
 
 msgid "Specimens due for disposal"
 msgstr "Échantillons à éliminer"
