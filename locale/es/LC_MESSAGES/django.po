@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:17-0500\n"
+"POT-Creation-Date: 2026-12-26 11:18-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1639,6 +1639,15 @@ msgstr "Con o sin cargos"
 msgid "Billing charges"
 msgstr "Cargos de facturación"
 
+msgid "With or without ready charges"
+msgstr "Con o sin cargos listos"
+
+msgid "Has ready charges"
+msgstr "Con cargos listos"
+
+msgid "Ready charges"
+msgstr "Cargos listos"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "Factura"
@@ -1777,6 +1786,38 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "Incompletas"
 
+msgctxt "organization status"
+msgid "All statuses"
+msgstr "Activas e inactivas"
+
+msgctxt "organization status"
+msgid "All"
+msgstr "Todas"
+
+msgctxt "organization type"
+msgid "Any type"
+msgstr "Cualquier tipo"
+
+msgid "Organization type"
+msgstr "Tipo de organización"
+
+msgctxt "address"
+msgid "Any state"
+msgstr "Cualquier estado"
+
+msgctxt "address"
+msgid "State"
+msgstr "Estado (EE. UU.)"
+
+msgid "Any contacts"
+msgstr "Cualquier contacto"
+
+msgid "No active contact"
+msgstr "Sin contacto activo"
+
+msgid "Contacts"
+msgstr "Contactos"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "Clínica u hospital"
@@ -1800,6 +1841,52 @@ msgstr "Campo o lugar de recolección"
 msgctxt "site kind"
 msgid "Other"
 msgstr "Otro"
+
+msgid "New organization"
+msgstr "Nueva organización"
+
+msgid "Filter client organizations"
+msgstr "Filtrar organizaciones cliente"
+
+msgid "Correct the highlighted filter above. No organizations are hidden by an invalid filter."
+msgstr "Corrija el filtro resaltado arriba. Un filtro no válido no oculta ninguna organización."
+
+msgid "No organizations match these filters"
+msgstr "Ninguna organización coincide con estos filtros"
+
+msgid "No client organizations yet"
+msgstr "Aún no hay organizaciones cliente"
+
+msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
+msgstr "Añada las organizaciones a las que presta servicio su laboratorio y luego sus contactos y cuentas del portal."
+
+msgid "Organization"
+msgstr "Organización"
+
+msgid "Account code"
+msgstr "Código de cuenta"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgctxt "address"
+msgid "City"
+msgstr "Ciudad"
+
+#, python-format
+msgid "Part of <bdi>%(name)s</bdi>"
+msgstr "Parte de <bdi>%(name)s</bdi>"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "Inactiva"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "Activa"
 
 #, python-format
 msgid "Account <span class=\"vr-id\">%(number)s</span>"
@@ -1828,9 +1915,6 @@ msgstr "Lo que el laboratorio tiene registrado sobre su organización."
 msgid "Your organization"
 msgstr "Su organización"
 
-msgid "Organization"
-msgstr "Organización"
-
 msgid "General email"
 msgstr "Correo electrónico general"
 
@@ -1855,9 +1939,6 @@ msgstr "Sede"
 msgid "Kind"
 msgstr "Tipo"
 
-msgid "Phone"
-msgstr "Teléfono"
-
 msgid "Contacts on file"
 msgstr "Contactos registrados"
 
@@ -1873,9 +1954,6 @@ msgstr "Nombre"
 msgid "Role"
 msgstr "Función"
 
-msgid "Email"
-msgstr "Correo electrónico"
-
 msgid "Your laboratory"
 msgstr "Su laboratorio"
 
@@ -1888,6 +1966,64 @@ msgstr "Laboratorio"
 
 msgid "Address"
 msgstr "Dirección"
+
+msgid "Client organizations"
+msgstr "Organizaciones cliente"
+
+msgid "Organization, account code, email, phone or city"
+msgstr "Nombre, código de cuenta, correo, teléfono o ciudad"
+
+msgctxt "organization type"
+msgid "Companion-animal practice"
+msgstr "Clínica de animales de compañía"
+
+msgctxt "organization type"
+msgid "Mixed or large-animal practice"
+msgstr "Clínica mixta o de grandes animales"
+
+msgctxt "organization type"
+msgid "Equine practice"
+msgstr "Clínica equina"
+
+msgctxt "organization type"
+msgid "Specialty or referral hospital"
+msgstr "Hospital de especialidades o de referencia"
+
+msgctxt "organization type"
+msgid "Producer, farm or ranch"
+msgstr "Productor, granja o rancho"
+
+msgctxt "organization type"
+msgid "Animal owner"
+msgstr "Propietario de animales"
+
+msgctxt "organization type"
+msgid "Government agency"
+msgstr "Organismo público"
+
+msgctxt "organization type"
+msgid "Shelter or rescue"
+msgstr "Refugio o entidad de rescate"
+
+msgctxt "organization type"
+msgid "Zoo, aquarium or wildlife organization"
+msgstr "Zoológico, acuario u organización de fauna silvestre"
+
+msgctxt "organization type"
+msgid "Research institution"
+msgstr "Institución de investigación"
+
+msgctxt "organization type"
+msgid "Referring laboratory"
+msgstr "Laboratorio remitente"
+
+msgctxt "organization type"
+msgid "Internal department"
+msgstr "Departamento interno"
+
+msgctxt "organization type"
+msgid "Other"
+msgstr "Otro"
 
 msgid "Matches without a notification"
 msgstr "Coincidencias sin notificación"
@@ -2072,9 +2208,6 @@ msgstr "Error:"
 
 msgid "Dashboard"
 msgstr "Panel"
-
-msgid "Client organizations"
-msgstr "Organizaciones cliente"
 
 msgid "Animals"
 msgstr "Animales"
@@ -2318,6 +2451,10 @@ msgstr "conexiones"
 msgctxt "list noun"
 msgid "results"
 msgstr "resultados"
+
+msgctxt "list noun"
+msgid "organizations"
+msgstr "organizaciones"
 
 msgctxt "counted"
 msgid "record"
@@ -4037,9 +4174,6 @@ msgstr "Ninguno"
 msgid "Parts of %(figure)s"
 msgstr "Partes de %(figure)s"
 
-msgid "New organization"
-msgstr "Nueva organización"
-
 msgid "Dashboards"
 msgstr "Paneles"
 
@@ -4053,9 +4187,6 @@ msgstr "%(group)s: cifras"
 msgid "Recently added organizations"
 msgstr "Organizaciones añadidas recientemente"
 
-msgid "No client organizations yet"
-msgstr "Aún no hay organizaciones cliente"
-
 msgid "Organizations appear here once they are added."
 msgstr "Las organizaciones aparecen aquí cuando se añaden."
 
@@ -4067,17 +4198,6 @@ msgstr "Todas las organizaciones"
 
 msgid "Location"
 msgstr "Ubicación"
-
-msgid "Account code"
-msgstr "Código de cuenta"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "Activa"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "Inactiva"
 
 msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
 msgstr "Cada recuento abre su lista con los mismos filtros, y la lista muestra el mismo número al abrirse. Un registro puede contarse en más de una cifra."

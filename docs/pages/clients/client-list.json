@@ -152,6 +152,10 @@
         {
           "label": "Pagination",
           "description": "First, Previous, Next and Last keep the filters and sort. The footer gives the visible range and the total count, with matching filters when a filter applies."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, organization types, statuses and messages. Names, account codes, email addresses, phone numbers, cities and states stay as entered. An organization's own page and its forms are still in English."
         }
       ]
     },
@@ -182,6 +186,7 @@
     "clients/views.py",
     "clients/models.py",
     "clients/forms.py",
+    "clients/wording.py",
     "clients/permissions.py",
     "core/lists.py",
     "core/grids.py",

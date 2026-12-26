@@ -10,6 +10,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from accounts import kept
 from accounts.grant_ends import has_ended, last_day_of
@@ -45,6 +46,7 @@ from .services import (
     update_site,
 )
 from .timeline import timeline_page
+from .wording import worded
 
 CLIENT_COLUMNS = {
     name: name
@@ -109,8 +111,9 @@ def client_list(request):
         columns=CLIENT_COLUMNS,
         default_sort="name",
         template="clients/client_list.html",
-        title="Client organizations",
-        placeholder="Organization, account code, email, phone or city",
+        title=gettext("Client organizations"),
+        placeholder=gettext("Organization, account code, email, phone or city"),
+        page_rows=worded,
         inline=("active",),
         more=("organization_type", "state", "contacts"),
         optional_more=SCOPED_LIST_FILTERS.keys(),

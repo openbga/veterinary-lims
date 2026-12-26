@@ -902,6 +902,71 @@ def test_critical_results_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_client_organizations_in_arabic(page: Page, demo, view):
+    """A dashboard count opens the organizations without an active contact in Arabic, filtered. A
+    type chosen in the phone's sheet or beside the search on a desktop narrows the list, a phone
+    number keeps its order, and an organization opened from it says that its page is in English."""
+    from clients.models import Client
+
+    Client.objects.filter(account_number="EXMAC").update(phone="(555) 010-0111")
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="clients.no_contact"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/clients/\?active=yes&contacts=none$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="المؤسسات العميلة")).to_be_visible()
+    active = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(active).to_contain_text(re.compile(r"جهات الاتصال:\s+بلا جهة اتصال نشطة"))
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(1)
+    expect(rows.first.locator(".vr-status")).to_have_text("نشطة")
+
+    page.goto("/clients/")
+    expect(main.get_by_role("link", name="مؤسسة جديدة")).to_be_visible()
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="رمز الحساب")).to_be_visible()
+        expect(main.get_by_role("columnheader", name="الولاية")).to_be_visible()
+    scope.get_by_role("button", name="مزيد من عوامل التصفية").click()
+    kind = "عيادة مختلطة أو للحيوانات الكبيرة"
+    pick(scope.get_by_label("نوع المؤسسة", exact=True).first, label=kind)
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"organization_type=mixed_practice"))
+    expect(rows).to_have_count(2)
+    expect(active).to_contain_text(kind)
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("مؤسسات")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    row = rows.filter(has_text="EXMAC")
+    drawn = row.locator(".vr-id-text").evaluate(READS)
+    assert drawn["text"] == "(555) 010-0111", drawn
+    assert not drawn["back"], f"drawn out of order: {drawn}"
+    if row.get_by_text(kind).is_visible():
+        expect(row).to_contain_text("تابعة لـ Example Valley Veterinary Group")
+    box = row.bounding_box()
+    for part in row.locator(".vr-id-text, bdi, .vr-status").all():
+        drawn = part.bounding_box()
+        if drawn and view.phone:
+            assert drawn["x"] >= box["x"] - 1
+            assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
+
+    page.goto("/clients/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد مؤسسات تطابق عوامل التصفية هذه")).to_be_visible()
+    page.goto("/clients/")
+    main.locator("a.vr-row-link").first.click()
+    expect(page).to_have_url(re.compile(r"/clients/\d+/"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("name", ["English", "Bahasa Indonesia"])
 def test_a_note_under_a_review_row_stays_on_its_card_on_a_phone(page: Page, demo, name):
     """The note on an order the reader entered or changed takes its own lines under the accession
@@ -1287,9 +1352,10 @@ def test_controls_around_an_english_form_name_their_language(page: Page, demo):
     )
     expect(error).to_have_attribute("lang", "ar")
 
-    page.goto("/clients/")
-    state = page.locator("#id_state")
-    expect(state.locator("option").first).to_have_text("Any state")
+    page.goto("/clients/new/")
+    expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+    state = dialog.locator("#id_state")
+    expect(state.locator("option").first).to_have_text("Choose a state")
     wrapper = state.locator("xpath=following-sibling::div[1]")
     expect(wrapper.locator(".vr-ts-clear")).to_have_attribute("aria-label", "Clear state")
     expect(wrapper.locator("input.dropdown-input")).to_have_attribute("lang", "ar")

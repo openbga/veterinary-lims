@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:17-0500\n"
+"POT-Creation-Date: 2026-12-26 11:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1615,6 +1615,15 @@ msgstr "Dengan atau tanpa biaya"
 msgid "Billing charges"
 msgstr "Biaya penagihan"
 
+msgid "With or without ready charges"
+msgstr "Dengan atau tanpa biaya siap"
+
+msgid "Has ready charges"
+msgstr "Memiliki biaya siap"
+
+msgid "Ready charges"
+msgstr "Biaya siap"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "Faktur"
@@ -1753,6 +1762,38 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "Belum lengkap"
 
+msgctxt "organization status"
+msgid "All statuses"
+msgstr "Semua status"
+
+msgctxt "organization status"
+msgid "All"
+msgstr "Semua"
+
+msgctxt "organization type"
+msgid "Any type"
+msgstr "Semua jenis"
+
+msgid "Organization type"
+msgstr "Jenis organisasi"
+
+msgctxt "address"
+msgid "Any state"
+msgstr "Semua negara bagian"
+
+msgctxt "address"
+msgid "State"
+msgstr "Negara bagian"
+
+msgid "Any contacts"
+msgstr "Semua kontak"
+
+msgid "No active contact"
+msgstr "Tanpa kontak aktif"
+
+msgid "Contacts"
+msgstr "Kontak"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "Klinik atau rumah sakit"
@@ -1776,6 +1817,52 @@ msgstr "Lapangan atau lokasi pengambilan sampel"
 msgctxt "site kind"
 msgid "Other"
 msgstr "Lainnya"
+
+msgid "New organization"
+msgstr "Organisasi baru"
+
+msgid "Filter client organizations"
+msgstr "Filter organisasi klien"
+
+msgid "Correct the highlighted filter above. No organizations are hidden by an invalid filter."
+msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan organisasi apa pun."
+
+msgid "No organizations match these filters"
+msgstr "Tidak ada organisasi yang cocok dengan filter ini"
+
+msgid "No client organizations yet"
+msgstr "Belum ada organisasi klien"
+
+msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
+msgstr "Tambahkan organisasi yang dilayani laboratorium Anda, lalu kontak dan akun portalnya."
+
+msgid "Organization"
+msgstr "Organisasi"
+
+msgid "Account code"
+msgstr "Kode akun"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Phone"
+msgstr "Telepon"
+
+msgctxt "address"
+msgid "City"
+msgstr "Kota"
+
+#, python-format
+msgid "Part of <bdi>%(name)s</bdi>"
+msgstr "Bagian dari <bdi>%(name)s</bdi>"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "Aktif"
 
 #, python-format
 msgid "Account <span class=\"vr-id\">%(number)s</span>"
@@ -1802,9 +1889,6 @@ msgstr "Data yang dicatat laboratorium tentang organisasi Anda."
 msgid "Your organization"
 msgstr "Organisasi Anda"
 
-msgid "Organization"
-msgstr "Organisasi"
-
 msgid "General email"
 msgstr "Email umum"
 
@@ -1829,9 +1913,6 @@ msgstr "Lokasi"
 msgid "Kind"
 msgstr "Jenis"
 
-msgid "Phone"
-msgstr "Telepon"
-
 msgid "Contacts on file"
 msgstr "Kontak yang tercatat"
 
@@ -1847,9 +1928,6 @@ msgstr "Nama"
 msgid "Role"
 msgstr "Peran"
 
-msgid "Email"
-msgstr "Email"
-
 msgid "Your laboratory"
 msgstr "Laboratorium Anda"
 
@@ -1862,6 +1940,64 @@ msgstr "Laboratorium"
 
 msgid "Address"
 msgstr "Alamat"
+
+msgid "Client organizations"
+msgstr "Organisasi klien"
+
+msgid "Organization, account code, email, phone or city"
+msgstr "Organisasi, kode akun, email, telepon, atau kota"
+
+msgctxt "organization type"
+msgid "Companion-animal practice"
+msgstr "Klinik hewan kesayangan"
+
+msgctxt "organization type"
+msgid "Mixed or large-animal practice"
+msgstr "Klinik campuran atau hewan besar"
+
+msgctxt "organization type"
+msgid "Equine practice"
+msgstr "Klinik kuda"
+
+msgctxt "organization type"
+msgid "Specialty or referral hospital"
+msgstr "Rumah sakit spesialis atau rujukan"
+
+msgctxt "organization type"
+msgid "Producer, farm or ranch"
+msgstr "Produsen, peternakan, atau ranch"
+
+msgctxt "organization type"
+msgid "Animal owner"
+msgstr "Pemilik hewan"
+
+msgctxt "organization type"
+msgid "Government agency"
+msgstr "Instansi pemerintah"
+
+msgctxt "organization type"
+msgid "Shelter or rescue"
+msgstr "Penampungan atau penyelamatan hewan"
+
+msgctxt "organization type"
+msgid "Zoo, aquarium or wildlife organization"
+msgstr "Kebun binatang, akuarium, atau organisasi satwa liar"
+
+msgctxt "organization type"
+msgid "Research institution"
+msgstr "Lembaga penelitian"
+
+msgctxt "organization type"
+msgid "Referring laboratory"
+msgstr "Laboratorium pengirim"
+
+msgctxt "organization type"
+msgid "Internal department"
+msgstr "Departemen internal"
+
+msgctxt "organization type"
+msgid "Other"
+msgstr "Lainnya"
 
 msgid "Matches without a notification"
 msgstr "Kecocokan tanpa notifikasi"
@@ -2034,9 +2170,6 @@ msgstr "Kesalahan:"
 
 msgid "Dashboard"
 msgstr "Dasbor"
-
-msgid "Client organizations"
-msgstr "Organisasi klien"
 
 msgid "Animals"
 msgstr "Hewan"
@@ -2280,6 +2413,10 @@ msgstr "koneksi"
 msgctxt "list noun"
 msgid "results"
 msgstr "hasil"
+
+msgctxt "list noun"
+msgid "organizations"
+msgstr "organisasi"
 
 msgctxt "counted"
 msgid "record"
@@ -3951,9 +4088,6 @@ msgstr "Tidak ada"
 msgid "Parts of %(figure)s"
 msgstr "Rincian %(figure)s"
 
-msgid "New organization"
-msgstr "Organisasi baru"
-
 msgid "Dashboards"
 msgstr "Dasbor"
 
@@ -3967,9 +4101,6 @@ msgstr "%(group)s: angka"
 msgid "Recently added organizations"
 msgstr "Organisasi yang baru ditambahkan"
 
-msgid "No client organizations yet"
-msgstr "Belum ada organisasi klien"
-
 msgid "Organizations appear here once they are added."
 msgstr "Organisasi muncul di sini setelah ditambahkan."
 
@@ -3981,17 +4112,6 @@ msgstr "Semua organisasi"
 
 msgid "Location"
 msgstr "Lokasi"
-
-msgid "Account code"
-msgstr "Kode akun"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "Aktif"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "Tidak aktif"
 
 msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
 msgstr "Setiap angka membuka daftarnya dengan filter yang sama, dan daftar itu menampilkan jumlah yang sama saat dibuka. Satu catatan dapat dihitung dalam lebih dari satu angka."

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:17-0500\n"
+"POT-Creation-Date: 2026-12-26 11:18-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1627,6 +1627,15 @@ msgstr "शुल्क के साथ या बिना"
 msgid "Billing charges"
 msgstr "बिलिंग शुल्क"
 
+msgid "With or without ready charges"
+msgstr "तैयार शुल्क के साथ या बिना"
+
+msgid "Has ready charges"
+msgstr "तैयार शुल्क मौजूद"
+
+msgid "Ready charges"
+msgstr "तैयार शुल्क"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "इनवॉइस"
@@ -1765,6 +1774,38 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "अधूरा"
 
+msgctxt "organization status"
+msgid "All statuses"
+msgstr "सभी स्थितियाँ"
+
+msgctxt "organization status"
+msgid "All"
+msgstr "सभी"
+
+msgctxt "organization type"
+msgid "Any type"
+msgstr "कोई भी प्रकार"
+
+msgid "Organization type"
+msgstr "संगठन का प्रकार"
+
+msgctxt "address"
+msgid "Any state"
+msgstr "कोई भी राज्य"
+
+msgctxt "address"
+msgid "State"
+msgstr "राज्य"
+
+msgid "Any contacts"
+msgstr "कोई भी संपर्क"
+
+msgid "No active contact"
+msgstr "कोई सक्रिय संपर्क नहीं"
+
+msgid "Contacts"
+msgstr "संपर्क"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "क्लिनिक या अस्पताल"
@@ -1788,6 +1829,52 @@ msgstr "क्षेत्र या नमूना संग्रह स्�
 msgctxt "site kind"
 msgid "Other"
 msgstr "अन्य"
+
+msgid "New organization"
+msgstr "नया संगठन"
+
+msgid "Filter client organizations"
+msgstr "क्लाइंट संगठन फ़िल्टर करें"
+
+msgid "Correct the highlighted filter above. No organizations are hidden by an invalid filter."
+msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। अमान्य फ़िल्टर से कोई संगठन छिपता नहीं है।"
+
+msgid "No organizations match these filters"
+msgstr "इन फ़िल्टरों से कोई संगठन मेल नहीं खाता"
+
+msgid "No client organizations yet"
+msgstr "अभी कोई क्लाइंट संगठन नहीं"
+
+msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
+msgstr "वे संगठन जोड़ें जिन्हें आपकी प्रयोगशाला सेवा देती है, फिर उनके संपर्क और पोर्टल खाते।"
+
+msgid "Organization"
+msgstr "संगठन"
+
+msgid "Account code"
+msgstr "खाता कोड"
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgid "Phone"
+msgstr "फ़ोन"
+
+msgctxt "address"
+msgid "City"
+msgstr "शहर"
+
+#, python-format
+msgid "Part of <bdi>%(name)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> का हिस्सा"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "सक्रिय"
 
 #, python-format
 msgid "Account <span class=\"vr-id\">%(number)s</span>"
@@ -1815,9 +1902,6 @@ msgstr "आपके संगठन के बारे में प्रय�
 msgid "Your organization"
 msgstr "आपका संगठन"
 
-msgid "Organization"
-msgstr "संगठन"
-
 msgid "General email"
 msgstr "सामान्य ईमेल"
 
@@ -1842,9 +1926,6 @@ msgstr "साइट"
 msgid "Kind"
 msgstr "प्रकार"
 
-msgid "Phone"
-msgstr "फ़ोन"
-
 msgid "Contacts on file"
 msgstr "रिकॉर्ड में संपर्क"
 
@@ -1860,9 +1941,6 @@ msgstr "नाम"
 msgid "Role"
 msgstr "भूमिका"
 
-msgid "Email"
-msgstr "ईमेल"
-
 msgid "Your laboratory"
 msgstr "आपकी प्रयोगशाला"
 
@@ -1875,6 +1953,64 @@ msgstr "प्रयोगशाला"
 
 msgid "Address"
 msgstr "पता"
+
+msgid "Client organizations"
+msgstr "क्लाइंट संगठन"
+
+msgid "Organization, account code, email, phone or city"
+msgstr "संगठन, खाता कोड, ईमेल, फ़ोन या शहर"
+
+msgctxt "organization type"
+msgid "Companion-animal practice"
+msgstr "पालतू पशु क्लिनिक"
+
+msgctxt "organization type"
+msgid "Mixed or large-animal practice"
+msgstr "मिश्रित या बड़े पशुओं का क्लिनिक"
+
+msgctxt "organization type"
+msgid "Equine practice"
+msgstr "अश्व क्लिनिक"
+
+msgctxt "organization type"
+msgid "Specialty or referral hospital"
+msgstr "विशेषज्ञता या रेफ़रल अस्पताल"
+
+msgctxt "organization type"
+msgid "Producer, farm or ranch"
+msgstr "उत्पादक, फ़ार्म या रैंच"
+
+msgctxt "organization type"
+msgid "Animal owner"
+msgstr "पशु का मालिक"
+
+msgctxt "organization type"
+msgid "Government agency"
+msgstr "सरकारी एजेंसी"
+
+msgctxt "organization type"
+msgid "Shelter or rescue"
+msgstr "आश्रय या बचाव संस्था"
+
+msgctxt "organization type"
+msgid "Zoo, aquarium or wildlife organization"
+msgstr "चिड़ियाघर, एक्वेरियम या वन्यजीव संगठन"
+
+msgctxt "organization type"
+msgid "Research institution"
+msgstr "अनुसंधान संस्थान"
+
+msgctxt "organization type"
+msgid "Referring laboratory"
+msgstr "नमूने भेजने वाली प्रयोगशाला"
+
+msgctxt "organization type"
+msgid "Internal department"
+msgstr "आंतरिक विभाग"
+
+msgctxt "organization type"
+msgid "Other"
+msgstr "अन्य"
 
 msgid "Matches without a notification"
 msgstr "सूचना के बिना मिलान"
@@ -2053,9 +2189,6 @@ msgstr "त्रुटि:"
 
 msgid "Dashboard"
 msgstr "डैशबोर्ड"
-
-msgid "Client organizations"
-msgstr "क्लाइंट संगठन"
 
 msgid "Animals"
 msgstr "पशु"
@@ -2299,6 +2432,10 @@ msgstr "कनेक्शन"
 msgctxt "list noun"
 msgid "results"
 msgstr "परिणाम"
+
+msgctxt "list noun"
+msgid "organizations"
+msgstr "संगठन"
 
 msgctxt "counted"
 msgid "record"
@@ -3994,9 +4131,6 @@ msgstr "कोई नहीं"
 msgid "Parts of %(figure)s"
 msgstr "%(figure)s के भाग"
 
-msgid "New organization"
-msgstr "नया संगठन"
-
 msgid "Dashboards"
 msgstr "डैशबोर्ड"
 
@@ -4010,9 +4144,6 @@ msgstr "%(group)s: आँकड़े"
 msgid "Recently added organizations"
 msgstr "हाल में जोड़े गए संगठन"
 
-msgid "No client organizations yet"
-msgstr "अभी कोई क्लाइंट संगठन नहीं"
-
 msgid "Organizations appear here once they are added."
 msgstr "जोड़े जाने पर संगठन यहाँ दिखते हैं।"
 
@@ -4024,17 +4155,6 @@ msgstr "सभी संगठन"
 
 msgid "Location"
 msgstr "स्थान"
-
-msgid "Account code"
-msgstr "खाता कोड"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "सक्रिय"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "निष्क्रिय"
 
 msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
 msgstr "हर संख्या अपनी सूची उन्हीं फ़िल्टर के साथ खोलती है, और खुलने पर सूची वही संख्या दिखाती है। एक रिकॉर्ड एक से अधिक आँकड़ों में गिना जा सकता है।"

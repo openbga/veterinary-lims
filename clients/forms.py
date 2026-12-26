@@ -2,6 +2,8 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator
 from django.db import models
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StaffChoiceField, StyledForm
 from core.lists import ScopedFilters
@@ -9,9 +11,10 @@ from core.lookups import RemoteSelect, role_holders
 from core.vocabulary import US_STATES
 from core.widgets import ListOrOtherField, TelInput
 
-from .models import Client, ClientContact, ClientSite, OrganizationType, Responsibility
+from .models import Client, ClientContact, ClientSite, Responsibility
 from .premises import clean_location_identifier, clean_premises_number
 from .services import NUMBERS_NEED_PREMISES
+from .wording import ACTIVE, INACTIVE, TYPE_NAMES
 
 PREMISES_FIELDS = ("premises_number", "location_identifier")
 
@@ -352,20 +355,37 @@ SCOPED_LIST_FILTERS = ScopedFilters()
 
 
 class ClientFilter(ActiveFilter):
+    """The Client organizations list's filters, in the person's language (core.language): so are
+    those an app adds (billing.dashboard_filters). A state is a name and stays as it is."""
+
     def __init__(self, *args, actor=None, requested=None, **kwargs):
         self.base_fields = SCOPED_LIST_FILTERS.form_fields(actor, type(self).base_fields, requested)
         super().__init__(*args, **kwargs)
 
+    active = forms.ChoiceField(
+        required=False,
+        choices=[
+            ("", pgettext_lazy("organization status", "All statuses")),
+            ("all", pgettext_lazy("organization status", "All")),
+            ("yes", ACTIVE),
+            ("no", INACTIVE),
+        ],
+        label=_("Status"),
+    )
     organization_type = forms.ChoiceField(
         required=False,
-        choices=[("", "Any type"), *OrganizationType.choices],
-        label="Organization type",
+        choices=[("", pgettext_lazy("organization type", "Any type")), *TYPE_NAMES.items()],
+        label=_("Organization type"),
     )
-    state = forms.ChoiceField(required=False, choices=[("", "Any state"), *US_STATES])
+    state = forms.ChoiceField(
+        required=False,
+        choices=[("", pgettext_lazy("address", "Any state")), *US_STATES],
+        label=pgettext_lazy("address", "State"),
+    )
     contacts = forms.ChoiceField(
         required=False,
-        choices=[("", "Any contacts"), ("none", "No active contact")],
-        label="Contacts",
+        choices=[("", _("Any contacts")), ("none", _("No active contact"))],
+        label=_("Contacts"),
     )
 
 

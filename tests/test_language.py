@@ -750,19 +750,24 @@ def test_the_signed_in_notice_is_in_the_persons_language(client, client_org, por
 
 
 @pytest.mark.django_db
-def test_a_lists_shared_parts_are_translated_inside_an_english_page(client, staff, client_org):
+def test_a_lists_shared_parts_are_translated_inside_an_english_page(client, staff):
     """The toolbar, chips, footer and pager are the frame's: on a staff list, whose content is
     still English, each says it is in the person's language, and a noun the frame does not have
     stays the page's and says it is English. In English nothing is marked."""
+    from animals.models import Species, TaxonomicGroup
+
+    Species.objects.create(
+        code="EXAMPLE", common_name="Example species", group=TaxonomicGroup.choices[0][0]
+    )
     client.force_login(staff("tech-lists", "technologist"))
-    url = reverse("clients:client-list")
+    url = reverse("animals:species-list")
     english = main_part(client.get(url, {"q": "Example"}).content.decode())
     assert "lang=" not in main_tag(english)
     assert re.search(
         r'<button class="btn btn-outline-secondary" type="submit">Apply</button>', english
     )
-    assert "of <strong>1</strong> organizations matching filters" in english
-    assert 'aria-label="Organizations pages"' not in english  # one page: no pager
+    assert "of <strong>1</strong> species matching filters" in english
+    assert 'aria-label="Species pages"' not in english  # one page: no pager
 
     choose(client, "ar")
     body = main_part(client.get(url, {"q": "Example"}).content.decode())
@@ -783,15 +788,14 @@ def test_a_lists_shared_parts_are_translated_inside_an_english_page(client, staf
         "ar",
         "Showing <strong>%(start)s–%(end)s</strong> of <strong>%(total)s</strong> %(noun)s "
         "matching filters",
-    ) % {"start": 1, "end": 1, "total": 1, "noun": '<span lang="en">organizations</span>'}
+    ) % {"start": 1, "end": 1, "total": 1, "noun": '<span lang="en">species</span>'}
     assert f'<p class="vr-count" lang="ar">\n    {showing}' in body
     assert f'aria-label="{translated("ar", "Active filters")}"' in body
     search = f'<span class="vr-muted">{translated("ar", "Search")}:</span>'
     assert f'{search} <span class="vr-id-text">Example</span>' in body
     # The page's own empty-state title stays English.
-    nothing = main_part(client.get(url, {"q": "no-such-organization"}).content.decode())
-    assert "No organizations match these filters" in nothing
-    assert '<p class="vr-empty-title">No organizations match these filters</p>' in nothing
+    nothing = main_part(client.get(url, {"q": "no-such-species"}).content.decode())
+    assert '<p class="vr-empty-title">No species match these filters</p>' in nothing
     # Its body is the frame's default, so it says it is in the person's language.
     spelling = translated("ar", "Check the spelling or clear the filters.")
     assert f'<p class="vr-empty-body" lang="ar">{spelling}</p>' in nothing
