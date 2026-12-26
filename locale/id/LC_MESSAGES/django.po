@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3490,6 +3490,33 @@ msgstr "Kiriman terlama <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Semua permintaan"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "Cari permintaan portal berdasarkan nomornya, lalu bandingkan dengan kiriman yang tiba."
+
+msgid "Filter requests"
+msgstr "Filter permintaan"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "Perbaiki filter yang disorot untuk melihat permintaan."
+
+msgid "No requests match these filters"
+msgstr "Tidak ada permintaan yang cocok dengan filter ini"
+
+msgid "No requests yet"
+msgstr "Belum ada permintaan"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "Permintaan yang dikirim melalui portal akan muncul di sini."
+
+msgid "Request"
+msgstr "Permintaan"
+
+msgid "Submitted"
+msgstr "Dikirim"
+
+msgid "Submitted by"
+msgstr "Dikirim oleh"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "Hewan %(number)s"
@@ -3510,9 +3537,6 @@ msgstr "(PDF)"
 
 msgid "Request details"
 msgstr "Detail permintaan"
-
-msgid "Submitted by"
-msgstr "Dikirim oleh"
 
 msgid "As submitted"
 msgstr "Seperti yang dikirim"
@@ -3582,27 +3606,6 @@ msgstr "Cari permintaan, cetak formulir permintaannya, atau periksa apakah labor
 
 msgid "No access to send requests"
 msgstr "Tidak ada akses untuk mengirim permintaan"
-
-msgid "Filter requests"
-msgstr "Filter permintaan"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "Perbaiki filter yang disorot untuk melihat permintaan."
-
-msgid "No requests match these filters"
-msgstr "Tidak ada permintaan yang cocok dengan filter ini"
-
-msgid "No requests yet"
-msgstr "Belum ada permintaan"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "Permintaan yang dikirim melalui portal akan muncul di sini."
-
-msgid "Request"
-msgstr "Permintaan"
-
-msgid "Submitted"
-msgstr "Dikirim"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "Nomor permintaan, referensi, organisasi, lokasi, atau pengirim"

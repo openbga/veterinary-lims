@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3685,6 +3685,33 @@ msgstr "أقدم إرسال <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "كل الطلبات"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "ابحث عن طلب من البوابة برقمه وقارنه بما وصل."
+
+msgid "Filter requests"
+msgstr "تصفية الطلبات"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "صحّح عامل التصفية المميَّز لعرض الطلبات."
+
+msgid "No requests match these filters"
+msgstr "لا توجد طلبات تطابق عوامل التصفية هذه"
+
+msgid "No requests yet"
+msgstr "لا طلبات بعد"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "ستظهر هنا الطلبات المرسلة عبر البوابة."
+
+msgid "Request"
+msgstr "الطلب"
+
+msgid "Submitted"
+msgstr "تاريخ الإرسال"
+
+msgid "Submitted by"
+msgstr "المرسِل"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "الحيوان %(number)s"
@@ -3705,9 +3732,6 @@ msgstr "(PDF)"
 
 msgid "Request details"
 msgstr "تفاصيل الطلب"
-
-msgid "Submitted by"
-msgstr "المرسِل"
 
 msgid "As submitted"
 msgstr "كما أُرسل"
@@ -3777,27 +3801,6 @@ msgstr "ابحث عن طلب، أو اطبع استمارته، أو تحقّق 
 
 msgid "No access to send requests"
 msgstr "لا وصول لإرسال الطلبات"
-
-msgid "Filter requests"
-msgstr "تصفية الطلبات"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "صحّح عامل التصفية المميَّز لعرض الطلبات."
-
-msgid "No requests match these filters"
-msgstr "لا توجد طلبات تطابق عوامل التصفية هذه"
-
-msgid "No requests yet"
-msgstr "لا طلبات بعد"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "ستظهر هنا الطلبات المرسلة عبر البوابة."
-
-msgid "Request"
-msgstr "الطلب"
-
-msgid "Submitted"
-msgstr "تاريخ الإرسال"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "رقم الطلب أو المرجع أو المؤسسة أو الموقع أو المرسِل"

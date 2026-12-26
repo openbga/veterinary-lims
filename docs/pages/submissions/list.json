@@ -90,6 +90,10 @@
         {
           "label": "Access",
           "description": "Only Client services, Laboratory supervisors and Administrators can open this page. They can see requests for all submitting organizations."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filter, statuses and messages. Request numbers, references, organizations, sites and names stay as submitted. A request's own page and Receive request are still in English."
         }
       ]
     }
@@ -100,8 +104,9 @@
     "submissions/selectors.py",
     "submissions/models.py",
     "submissions/tests/test_views.py",
+    "submissions/tests/test_request_list_languages.py",
     "submissions/templates/submissions/list.html",
-    "submissions/templates/submissions/_status.html",
+    "submissions/templates/submissions/portal/_status.html",
     "core/lists.py",
     "core/grids.py",
     "core/preferences.py"

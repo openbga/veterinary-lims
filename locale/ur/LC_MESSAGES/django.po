@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3529,6 +3529,33 @@ msgstr "سب سے پرانی جمع <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "تمام درخواستیں"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "پورٹل کی درخواست اس کے نمبر سے تلاش کریں اور اس کا موازنہ موصول ہونے والی چیزوں سے کریں۔"
+
+msgid "Filter requests"
+msgstr "درخواستیں فلٹر کریں"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "درخواستیں دیکھنے کے لیے نمایاں کیا گیا فلٹر درست کریں۔"
+
+msgid "No requests match these filters"
+msgstr "ان فلٹرز سے کوئی درخواست نہیں ملتی"
+
+msgid "No requests yet"
+msgstr "ابھی کوئی درخواست نہیں"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "پورٹل میں جمع کرائی گئی درخواستیں یہاں دکھائی دیں گی۔"
+
+msgid "Request"
+msgstr "درخواست"
+
+msgid "Submitted"
+msgstr "جمع کرائی گئی"
+
+msgid "Submitted by"
+msgstr "بھیجنے والا"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "جانور %(number)s"
@@ -3549,9 +3576,6 @@ msgstr "(PDF)"
 
 msgid "Request details"
 msgstr "درخواست کی تفصیلات"
-
-msgid "Submitted by"
-msgstr "بھیجنے والا"
 
 msgid "As submitted"
 msgstr "جیسا جمع کرایا گیا"
@@ -3621,27 +3645,6 @@ msgstr "کوئی درخواست تلاش کریں، اس کا درخواست ف�
 
 msgid "No access to send requests"
 msgstr "درخواستیں بھیجنے کی رسائی نہیں"
-
-msgid "Filter requests"
-msgstr "درخواستیں فلٹر کریں"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "درخواستیں دیکھنے کے لیے نمایاں کیا گیا فلٹر درست کریں۔"
-
-msgid "No requests match these filters"
-msgstr "ان فلٹرز سے کوئی درخواست نہیں ملتی"
-
-msgid "No requests yet"
-msgstr "ابھی کوئی درخواست نہیں"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "پورٹل میں جمع کرائی گئی درخواستیں یہاں دکھائی دیں گی۔"
-
-msgid "Request"
-msgstr "درخواست"
-
-msgid "Submitted"
-msgstr "جمع کرائی گئی"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "درخواست نمبر، حوالہ، تنظیم، سائٹ یا بھیجنے والا"

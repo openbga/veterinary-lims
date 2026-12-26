@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3529,6 +3529,33 @@ msgstr "সবচেয়ে পুরোনো জমা <time datetime=\"%(is
 msgid "All requests"
 msgstr "সব অনুরোধ"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "নম্বর দিয়ে পোর্টালের অনুরোধ খুঁজুন এবং যা এসে পৌঁছেছে তার সঙ্গে মিলিয়ে দেখুন।"
+
+msgid "Filter requests"
+msgstr "অনুরোধ ফিল্টার করুন"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "অনুরোধ দেখতে চিহ্নিত ফিল্টারটি ঠিক করুন।"
+
+msgid "No requests match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না"
+
+msgid "No requests yet"
+msgstr "এখনও কোনো অনুরোধ নেই"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "পোর্টালে জমা দেওয়া অনুরোধ এখানে দেখা যাবে।"
+
+msgid "Request"
+msgstr "অনুরোধ"
+
+msgid "Submitted"
+msgstr "জমা"
+
+msgid "Submitted by"
+msgstr "জমা দিয়েছেন"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "প্রাণী %(number)s"
@@ -3549,9 +3576,6 @@ msgstr "(PDF)"
 
 msgid "Request details"
 msgstr "অনুরোধের বিবরণ"
-
-msgid "Submitted by"
-msgstr "জমা দিয়েছেন"
 
 msgid "As submitted"
 msgstr "যেভাবে জমা দেওয়া হয়েছে"
@@ -3621,27 +3645,6 @@ msgstr "কোনো অনুরোধ খুঁজুন, এর অনুর�
 
 msgid "No access to send requests"
 msgstr "অনুরোধ পাঠানোর অ্যাক্সেস নেই"
-
-msgid "Filter requests"
-msgstr "অনুরোধ ফিল্টার করুন"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "অনুরোধ দেখতে চিহ্নিত ফিল্টারটি ঠিক করুন।"
-
-msgid "No requests match these filters"
-msgstr "এই ফিল্টারগুলোর সাথে কোনো অনুরোধ মেলে না"
-
-msgid "No requests yet"
-msgstr "এখনও কোনো অনুরোধ নেই"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "পোর্টালে জমা দেওয়া অনুরোধ এখানে দেখা যাবে।"
-
-msgid "Request"
-msgstr "অনুরোধ"
-
-msgid "Submitted"
-msgstr "জমা"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "অনুরোধ নম্বর, রেফারেন্স, প্রতিষ্ঠান, সাইট বা প্রেরক"

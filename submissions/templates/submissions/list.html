@@ -1,31 +1,41 @@
 {% extends "base.html" %}
-{% load ui %}
-{% block page_intro %}<p class="vr-page-intro">Find a portal request by its number and compare it with what arrived.</p>{% endblock %}
+{% load i18n interface_language ui %}
+{% comment %}
+Submission requests, for staff who receive them: every organization's portal requests, newest first
+(core.lists.list_response, submissions.views.request_list): page_obj, filter_form, q, sort,
+active_filters, the toolbar context, grid and detail_route.
+The page is translated (core.language), so <main> says it is in the person's language: records stay
+as entered, each set apart so that it keeps its order right to left.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{% translate "Find a portal request by its number and compare it with what arrived." %}</p>{% endblock %}
 {% block content %}
-{% panel title=list_title table=True hidden_title=True %}
-  {% grid_toolbar label="Filter requests" grid=grid invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="requests" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter to see requests." no_results_title="No requests match these filters" empty_title="No requests yet" empty_body="Requests submitted in the portal will appear here." %}
+{% translate "Filter requests" as filter_label %}
+{% panel title=page_title table=True hidden_title=True %}
+  {% grid_toolbar label=filter_label grid=grid invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter to see requests." as error_body %}{% translate "No requests match these filters" as no_results_title %}{% translate "No requests yet" as empty_title %}{% translate "Requests submitted in the portal will appear here." as empty_body %}
+  {% list_results items=page_obj noun="requests" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="{{ grid }}" data-vr-grid-version="1" aria-label="{{ list_title }}">
+    <table class="table table-hover vr-table" data-vr-grid="{{ grid }}" data-vr-grid-version="1" aria-label="{{ page_title }}">
       <thead><tr>
-        {% sort_header label="Request" asc="number" desc="-number" col="number" locked=True %}
-        {% sort_header label="Submitted" asc="submitted" desc="-submitted" col="submitted" %}
-        <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
-        {% sort_header label="Organization" asc="organization" desc="-organization" col="organization" %}
-        {% sort_header label="Site" asc="site" desc="-site" col="site" %}
-        {% sort_header label="Reference" asc="reference" desc="-reference" col="reference" %}
-        {% sort_header label="Submitted by" asc="sender" desc="-sender" col="sender" priority="low" %}
+        {% translate "Request" as label %}{% sort_header label=label asc="number" desc="-number" col="number" locked=True %}
+        {% translate "Submitted" as label %}{% sort_header label=label asc="submitted" desc="-submitted" col="submitted" %}
+        {% translate "Status" as label %}<th scope="col" data-vr-col="status" data-vr-col-label="{{ label }}">{{ label }}</th>
+        {% translate "Organization" as label %}{% sort_header label=label asc="organization" desc="-organization" col="organization" %}
+        {% translate "Site" as label %}{% sort_header label=label asc="site" desc="-site" col="site" %}
+        {% translate "Reference" as label %}{% sort_header label=label asc="reference" desc="-reference" col="reference" %}
+        {% translate "Submitted by" as label %}{% sort_header label=label asc="sender" desc="-sender" col="sender" priority="low" %}
       </tr></thead>
       {% chosen_query_string as list_query %}<tbody>
       {% for row in page_obj %}
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url detail_route row.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ row.number }}</a></th>
           <td class="vr-nowrap"><time datetime="{{ row.submitted_at|date:'c' }}">{{ row.submitted_at|date:"Y-m-d H:i" }}</time></td>
-          <td>{% include "submissions/_status.html" with receipt=row.receipt plain=True only %}</td>
-          <td>{{ row.organization }}</td>
-          <td>{{ row.site_name|default:"—" }}</td>
+          <td>{% include "submissions/portal/_status.html" with receipt=row.receipt plain=True only %}</td>
+          <td><bdi>{{ row.organization }}</bdi></td>
+          <td>{% if row.site_name %}<bdi>{{ row.site_name }}</bdi>{% else %}—{% endif %}</td>
           <td class="vr-id-text">{{ row.reference|default:"—" }}</td>
-          <td>{{ row.sender }}</td>
+          <td><bdi>{{ row.sender }}</bdi></td>
         </tr>
       {% endfor %}
       </tbody>

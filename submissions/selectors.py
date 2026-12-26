@@ -52,22 +52,16 @@ def staff_requests(user):
     return Submission.objects.all()
 
 
-class RequestFilter(SearchFilter):
-    status = forms.ChoiceField(
-        required=False,
-        choices=(("", "Any status"), ("waiting", "Waiting for receipt"), ("received", "Received")),
-    )
-
-
-# A request's status as the client portal names it in the person's language (core.language), in
-# its filter and in submissions/portal/_status.html. Staff pages keep the English words above.
+# A request's status as both lists and the client portal name it, in the person's language
+# (core.language), in the filter and in submissions/portal/_status.html. A request's staff page is
+# in English (submissions/_status.html).
 STATUS_NAMES = {
     "waiting": pgettext_lazy("request status", "Waiting for receipt"),
     "received": pgettext_lazy("request status", "Received"),
 }
 
 
-class PortalRequestFilter(RequestFilter):
+class RequestFilter(SearchFilter):
     status = forms.ChoiceField(
         required=False,
         choices=(("", _("Any status")), *STATUS_NAMES.items()),
@@ -83,7 +77,7 @@ def _refine(rows, data):
     return rows.filter(receipt__isnull=status == "waiting") if status else rows
 
 
-def _list(scope, roles, form_class=RequestFilter):
+def _list(scope, roles):
     return ListQuery(
         rows=lambda user: (
             scope(user)
@@ -99,7 +93,7 @@ def _list(scope, roles, form_class=RequestFilter):
                 "receipt__id",
             )
         ),
-        form_class=form_class,
+        form_class=RequestFilter,
         roles=roles,
         search_fields=("number", "reference", "organization", "site_name", "sender"),
         refine=_refine,
@@ -107,4 +101,4 @@ def _list(scope, roles, form_class=RequestFilter):
 
 
 STAFF_LIST = _list(staff_requests, RECEIVE_ROLES)
-PORTAL_LIST = _list(portal_requests, (), PortalRequestFilter)
+PORTAL_LIST = _list(portal_requests, ())
