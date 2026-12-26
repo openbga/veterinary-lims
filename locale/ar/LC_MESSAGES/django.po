@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:17-0500\n"
+"POT-Creation-Date: 2026-12-26 11:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1675,6 +1675,15 @@ msgstr "أي حالة للرسوم"
 msgid "Billing charges"
 msgstr "رسوم الفوترة"
 
+msgid "With or without ready charges"
+msgstr "برسوم جاهزة أو بدونها"
+
+msgid "Has ready charges"
+msgstr "لديها رسوم جاهزة"
+
+msgid "Ready charges"
+msgstr "الرسوم الجاهزة"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "فاتورة"
@@ -1813,6 +1822,38 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "غير مكتملة"
 
+msgctxt "organization status"
+msgid "All statuses"
+msgstr "كل الحالات"
+
+msgctxt "organization status"
+msgid "All"
+msgstr "الكل"
+
+msgctxt "organization type"
+msgid "Any type"
+msgstr "أي نوع"
+
+msgid "Organization type"
+msgstr "نوع المؤسسة"
+
+msgctxt "address"
+msgid "Any state"
+msgstr "أي ولاية"
+
+msgctxt "address"
+msgid "State"
+msgstr "الولاية"
+
+msgid "Any contacts"
+msgstr "أي جهة اتصال"
+
+msgid "No active contact"
+msgstr "بلا جهة اتصال نشطة"
+
+msgid "Contacts"
+msgstr "جهات الاتصال"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "عيادة أو مستشفى"
@@ -1836,6 +1877,52 @@ msgstr "موقع ميداني أو موقع جمع العينات"
 msgctxt "site kind"
 msgid "Other"
 msgstr "أخرى"
+
+msgid "New organization"
+msgstr "مؤسسة جديدة"
+
+msgid "Filter client organizations"
+msgstr "تصفية المؤسسات العميلة"
+
+msgid "Correct the highlighted filter above. No organizations are hidden by an invalid filter."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا يُخفي عامل تصفية غير صالح أي مؤسسة."
+
+msgid "No organizations match these filters"
+msgstr "لا توجد مؤسسات تطابق عوامل التصفية هذه"
+
+msgid "No client organizations yet"
+msgstr "لا مؤسسات عميلة بعد"
+
+msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
+msgstr "أضف المؤسسات التي يخدمها مختبرك، ثم جهات الاتصال وحسابات البوابة الخاصة بها."
+
+msgid "Organization"
+msgstr "المؤسسة"
+
+msgid "Account code"
+msgstr "رمز الحساب"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgctxt "address"
+msgid "City"
+msgstr "المدينة"
+
+#, python-format
+msgid "Part of <bdi>%(name)s</bdi>"
+msgstr "تابعة لـ <bdi>%(name)s</bdi>"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "غير نشطة"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "نشطة"
 
 #, python-format
 msgid "Account <span class=\"vr-id\">%(number)s</span>"
@@ -1867,9 +1954,6 @@ msgstr "ما يحفظه المختبر في سجلاته عن مؤسستك."
 msgid "Your organization"
 msgstr "مؤسستك"
 
-msgid "Organization"
-msgstr "المؤسسة"
-
 msgid "General email"
 msgstr "البريد الإلكتروني العام"
 
@@ -1894,9 +1978,6 @@ msgstr "الموقع"
 msgid "Kind"
 msgstr "النوع"
 
-msgid "Phone"
-msgstr "الهاتف"
-
 msgid "Contacts on file"
 msgstr "جهات الاتصال المسجلة"
 
@@ -1912,9 +1993,6 @@ msgstr "الاسم"
 msgid "Role"
 msgstr "الدور"
 
-msgid "Email"
-msgstr "البريد الإلكتروني"
-
 msgid "Your laboratory"
 msgstr "مختبرك"
 
@@ -1927,6 +2005,64 @@ msgstr "المختبر"
 
 msgid "Address"
 msgstr "العنوان"
+
+msgid "Client organizations"
+msgstr "المؤسسات العميلة"
+
+msgid "Organization, account code, email, phone or city"
+msgstr "المؤسسة أو رمز الحساب أو البريد الإلكتروني أو الهاتف أو المدينة"
+
+msgctxt "organization type"
+msgid "Companion-animal practice"
+msgstr "عيادة حيوانات أليفة"
+
+msgctxt "organization type"
+msgid "Mixed or large-animal practice"
+msgstr "عيادة مختلطة أو للحيوانات الكبيرة"
+
+msgctxt "organization type"
+msgid "Equine practice"
+msgstr "عيادة خيول"
+
+msgctxt "organization type"
+msgid "Specialty or referral hospital"
+msgstr "مستشفى تخصصي أو مرجعي"
+
+msgctxt "organization type"
+msgid "Producer, farm or ranch"
+msgstr "منتِج أو مزرعة أو مرعى"
+
+msgctxt "organization type"
+msgid "Animal owner"
+msgstr "مالك حيوانات"
+
+msgctxt "organization type"
+msgid "Government agency"
+msgstr "جهة حكومية"
+
+msgctxt "organization type"
+msgid "Shelter or rescue"
+msgstr "مأوى أو جهة إنقاذ"
+
+msgctxt "organization type"
+msgid "Zoo, aquarium or wildlife organization"
+msgstr "حديقة حيوان أو حوض أحياء مائية أو مؤسسة للحياة البرية"
+
+msgctxt "organization type"
+msgid "Research institution"
+msgstr "مؤسسة بحثية"
+
+msgctxt "organization type"
+msgid "Referring laboratory"
+msgstr "مختبر مُرسِل"
+
+msgctxt "organization type"
+msgid "Internal department"
+msgstr "قسم داخلي"
+
+msgctxt "organization type"
+msgid "Other"
+msgstr "أخرى"
 
 msgid "Matches without a notification"
 msgstr "حالات مطابقة بلا إشعار"
@@ -2129,9 +2265,6 @@ msgstr "خطأ:"
 
 msgid "Dashboard"
 msgstr "لوحة المعلومات"
-
-msgid "Client organizations"
-msgstr "المؤسسات العميلة"
 
 msgid "Animals"
 msgstr "الحيوانات"
@@ -2375,6 +2508,10 @@ msgstr "اتصالات"
 msgctxt "list noun"
 msgid "results"
 msgstr "نتائج"
+
+msgctxt "list noun"
+msgid "organizations"
+msgstr "مؤسسات"
 
 msgctxt "counted"
 msgid "record"
@@ -4166,9 +4303,6 @@ msgstr "لا شيء"
 msgid "Parts of %(figure)s"
 msgstr "أجزاء %(figure)s"
 
-msgid "New organization"
-msgstr "مؤسسة جديدة"
-
 msgid "Dashboards"
 msgstr "لوحات المعلومات"
 
@@ -4182,9 +4316,6 @@ msgstr "%(group)s: الأرقام"
 msgid "Recently added organizations"
 msgstr "مؤسسات أُضيفت حديثًا"
 
-msgid "No client organizations yet"
-msgstr "لا مؤسسات عميلة بعد"
-
 msgid "Organizations appear here once they are added."
 msgstr "تظهر المؤسسات هنا بعد إضافتها."
 
@@ -4196,17 +4327,6 @@ msgstr "كل المؤسسات"
 
 msgid "Location"
 msgstr "الموقع الجغرافي"
-
-msgid "Account code"
-msgstr "رمز الحساب"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "نشطة"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "غير نشطة"
 
 msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
 msgstr "يفتح كل عدد قائمته بعوامل التصفية نفسها، وتعرض القائمة العدد نفسه عند فتحها. وقد يُحسب السجل الواحد في أكثر من رقم."

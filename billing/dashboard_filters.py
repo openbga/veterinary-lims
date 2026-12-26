@@ -57,8 +57,11 @@ def register(app):
         "ready_charges",
         forms.ChoiceField(
             required=False,
-            choices=[("", "With or without ready charges"), ("yes", "Has ready charges")],
-            label="Ready charges",
+            choices=[
+                ("", _("With or without ready charges")),
+                ("yes", _("Has ready charges")),
+            ],
+            label=_("Ready charges"),
         ),
         _ready_payers,
         app=app,

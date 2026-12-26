@@ -1310,6 +1310,17 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** Client organizations in each person's language (2026-12-26, Client organizations)
+
+  The **Client organizations** list is now in the language each person chose: the headings, the search, the filters with
+  the types of organization, **Active** and **Inactive**, **New organization**, and what the list says when it is empty,
+  nothing matches or a filter is not valid. The **Ready charges** filter that billing staff see is translated too.
+
+  Names, account codes, email addresses, phone numbers, cities and states stay as entered, and they keep their order in
+  Arabic and Urdu.
+
+  An organization's own page and the forms that add or change one are still in English.
+
 - **Changed:** Critical results without a call in each person's language (2026-12-26, Critical results without a call)
 
   **Critical results without a call** is now in the language each person chose: the headings, the search, whether a result

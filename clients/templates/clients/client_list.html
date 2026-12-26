@@ -1,41 +1,47 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
-Client organizations. Context (core.lists.list_response): page_obj (Client), filter_form
-(ClientFilter), q, sort, per_page, active_filters and the toolbar context (inline, more, more_open,
-active, placeholder). can_manage_clients comes from the workspace context processor.
+Client organizations. Context (core.lists.list_response): page_obj (Client, each with the type_name
+clients.wording.worded adds), filter_form (ClientFilter), q, sort, per_page, active_filters and the
+toolbar context (inline, more, more_open, active, placeholder). can_manage_clients comes from the
+workspace context processor.
+The page is translated (core.language), so <main> says it is in the person's language: records
+(names, codes, addresses, phone numbers) stay as entered, each set apart so that it keeps its order
+right to left.
 {% endcomment %}
-{% block page_actions %}{% if can_manage_clients %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}New organization</a>{% endif %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_actions %}{% if can_manage_clients %}<a class="btn btn-primary" href="{% url 'clients:client-create' %}">{% icon name="plus-lg" %}{% translate "New organization" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if can_manage_clients %}{% url 'clients:client-create' as create_url %}{% endif %}
-{% panel title="Client organizations" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter client organizations" grid="clients.clients" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="organizations" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No organizations are hidden by an invalid filter." no_results_title="No organizations match these filters" empty_title="No client organizations yet" empty_body="Add the organizations your laboratory serves, then their contacts and portal accounts." action_url=create_url action_label="New organization" %}
+{% panel title=page_title table=True hidden_title=True %}
+  {% translate "Filter client organizations" as filter_label %}{% grid_toolbar label=filter_label grid="clients.clients" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No organizations are hidden by an invalid filter." as error_body %}{% translate "No organizations match these filters" as no_results_title %}{% translate "No client organizations yet" as empty_title %}{% translate "Add the organizations your laboratory serves, then their contacts and portal accounts." as empty_body %}{% translate "New organization" as create_label %}
+  {% list_results items=page_obj noun="organizations" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body action_url=create_url action_label=create_label %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="clients.clients" data-vr-grid-version="2" aria-labelledby="client-organizations-heading">
+    <table class="table table-hover vr-table" data-vr-grid="clients.clients" data-vr-grid-version="2" aria-label="{{ page_title }}">
       <thead>
         <tr>
-          {% sort_header label="Organization" asc="name" desc="-name" col="name" locked=True %}
-          {% sort_header label="Account code" asc="account_number" desc="-account_number" col="account_number" %}
-          {% sort_header label="Type" asc="organization_type" desc="-organization_type" col="organization_type" priority="low" %}
-          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
-          {% sort_header label="Email" asc="email" desc="-email" col="email" %}
-          {% sort_header label="Phone" asc="phone" desc="-phone" col="phone" %}
-          {% sort_header label="City" asc="city" desc="-city" col="city" %}
-          {% sort_header label="State" asc="state" desc="-state" col="state" %}
+          {% translate "Organization" as label %}{% sort_header label=label asc="name" desc="-name" col="name" locked=True %}
+          {% translate "Account code" as label %}{% sort_header label=label asc="account_number" desc="-account_number" col="account_number" %}
+          {% translate "Type" as label %}{% sort_header label=label asc="organization_type" desc="-organization_type" col="organization_type" priority="low" %}
+          {% translate "Status" as label %}{% sort_header label=label asc="is_active" desc="-is_active" col="is_active" %}
+          {% translate "Email" as label %}{% sort_header label=label asc="email" desc="-email" col="email" %}
+          {% translate "Phone" as label %}{% sort_header label=label asc="phone" desc="-phone" col="phone" %}
+          {% translate "City" context "address" as label %}{% sort_header label=label asc="city" desc="-city" col="city" %}
+          {% translate "State" context "address" as label %}{% sort_header label=label asc="state" desc="-state" col="state" %}
         </tr>
       </thead>
       {% chosen_query_string as list_query %}<tbody>
         {% for client in page_obj %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{% url 'clients:client-detail' client.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ client.name }}</a></th>
+          <th scope="row"><a class="vr-row-link" href="{% url 'clients:client-detail' client.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}"><bdi>{{ client.name }}</bdi></a></th>
           <td class="vr-id">{{ client.account_number|default:"—" }}</td>
-          <td>{{ client.get_organization_type_display|default:"—" }}{% if client.parent %}<br><span class="vr-muted small">Part of {{ client.parent.name }}</span>{% endif %}</td>
-          <td>{% if client.is_active == False %}{% status label="Inactive" tone="neutral" plain=True %}{% else %}{% status label="Active" tone="success" plain=True %}{% endif %}</td>
-          <td>{% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% else %}—{% endif %}</td>
-          <td class="vr-nowrap">{{ client.phone|default:"—" }}</td>
-          <td>{{ client.city|default:"—" }}</td>
-          <td>{{ client.state|default:"—" }}</td>
+          <td><div>{{ client.type_name|default:"—" }}{% if client.parent %}<div class="vr-muted small">{% blocktranslate with name=client.parent.name %}Part of <bdi>{{ name }}</bdi>{% endblocktranslate %}</div>{% endif %}</div></td>
+          <td>{% if client.is_active == False %}{% translate "Inactive" context "organization status" as label %}{% status label=label tone="neutral" plain=True %}{% else %}{% translate "Active" context "organization status" as label %}{% status label=label tone="success" plain=True %}{% endif %}</td>
+          <td>{% if client.email %}<a href="mailto:{{ client.email }}"><bdi>{{ client.email }}</bdi></a>{% else %}—{% endif %}</td>
+          <td class="vr-nowrap">{% if client.phone %}<span class="vr-id-text">{{ client.phone }}</span>{% else %}—{% endif %}</td>
+          <td>{% if client.city %}<bdi>{{ client.city }}</bdi>{% else %}—{% endif %}</td>
+          <td>{% if client.state %}<bdi>{{ client.state }}</bdi>{% else %}—{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

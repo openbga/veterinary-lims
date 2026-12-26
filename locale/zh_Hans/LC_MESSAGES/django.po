@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 08:17-0500\n"
+"POT-Creation-Date: 2026-12-26 11:18-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1615,6 +1615,15 @@ msgstr "有或没有费用"
 msgid "Billing charges"
 msgstr "账单费用"
 
+msgid "With or without ready charges"
+msgstr "有或没有待开票费用"
+
+msgid "Has ready charges"
+msgstr "有待开票费用"
+
+msgid "Ready charges"
+msgstr "待开票费用"
+
 msgctxt "billing document"
 msgid "Invoice"
 msgstr "发票"
@@ -1753,6 +1762,38 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "不完整"
 
+msgctxt "organization status"
+msgid "All statuses"
+msgstr "全部状态"
+
+msgctxt "organization status"
+msgid "All"
+msgstr "全部"
+
+msgctxt "organization type"
+msgid "Any type"
+msgstr "任意类型"
+
+msgid "Organization type"
+msgstr "机构类型"
+
+msgctxt "address"
+msgid "Any state"
+msgstr "任意州"
+
+msgctxt "address"
+msgid "State"
+msgstr "州"
+
+msgid "Any contacts"
+msgstr "任意联系人"
+
+msgid "No active contact"
+msgstr "无有效联系人"
+
+msgid "Contacts"
+msgstr "联系人"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "诊所或医院"
@@ -1776,6 +1817,52 @@ msgstr "野外或采样地点"
 msgctxt "site kind"
 msgid "Other"
 msgstr "其他"
+
+msgid "New organization"
+msgstr "新建机构"
+
+msgid "Filter client organizations"
+msgstr "筛选客户机构"
+
+msgid "Correct the highlighted filter above. No organizations are hidden by an invalid filter."
+msgstr "请更正上方突出显示的筛选条件。无效的筛选条件不会隐藏任何机构。"
+
+msgid "No organizations match these filters"
+msgstr "没有符合这些筛选条件的机构"
+
+msgid "No client organizations yet"
+msgstr "尚无客户机构"
+
+msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
+msgstr "添加您的实验室服务的机构，然后添加其联系人和门户账户。"
+
+msgid "Organization"
+msgstr "机构"
+
+msgid "Account code"
+msgstr "账户代码"
+
+msgid "Email"
+msgstr "电子邮件"
+
+msgid "Phone"
+msgstr "电话"
+
+msgctxt "address"
+msgid "City"
+msgstr "城市"
+
+#, python-format
+msgid "Part of <bdi>%(name)s</bdi>"
+msgstr "隶属于 <bdi>%(name)s</bdi>"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "停用"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "启用"
 
 #, python-format
 msgid "Account <span class=\"vr-id\">%(number)s</span>"
@@ -1802,9 +1889,6 @@ msgstr "实验室存档的贵机构信息。"
 msgid "Your organization"
 msgstr "贵机构"
 
-msgid "Organization"
-msgstr "机构"
-
 msgid "General email"
 msgstr "通用电子邮件"
 
@@ -1829,9 +1913,6 @@ msgstr "地点"
 msgid "Kind"
 msgstr "类型"
 
-msgid "Phone"
-msgstr "电话"
-
 msgid "Contacts on file"
 msgstr "存档联系人"
 
@@ -1847,9 +1928,6 @@ msgstr "姓名"
 msgid "Role"
 msgstr "职责"
 
-msgid "Email"
-msgstr "电子邮件"
-
 msgid "Your laboratory"
 msgstr "您的实验室"
 
@@ -1862,6 +1940,64 @@ msgstr "实验室"
 
 msgid "Address"
 msgstr "地址"
+
+msgid "Client organizations"
+msgstr "客户机构"
+
+msgid "Organization, account code, email, phone or city"
+msgstr "机构、账户代码、电子邮件、电话或城市"
+
+msgctxt "organization type"
+msgid "Companion-animal practice"
+msgstr "伴侣动物诊所"
+
+msgctxt "organization type"
+msgid "Mixed or large-animal practice"
+msgstr "混合或大动物诊所"
+
+msgctxt "organization type"
+msgid "Equine practice"
+msgstr "马科诊所"
+
+msgctxt "organization type"
+msgid "Specialty or referral hospital"
+msgstr "专科或转诊医院"
+
+msgctxt "organization type"
+msgid "Producer, farm or ranch"
+msgstr "养殖户、农场或牧场"
+
+msgctxt "organization type"
+msgid "Animal owner"
+msgstr "畜主"
+
+msgctxt "organization type"
+msgid "Government agency"
+msgstr "政府机构"
+
+msgctxt "organization type"
+msgid "Shelter or rescue"
+msgstr "收容或救助机构"
+
+msgctxt "organization type"
+msgid "Zoo, aquarium or wildlife organization"
+msgstr "动物园、水族馆或野生动物机构"
+
+msgctxt "organization type"
+msgid "Research institution"
+msgstr "研究机构"
+
+msgctxt "organization type"
+msgid "Referring laboratory"
+msgstr "送检实验室"
+
+msgctxt "organization type"
+msgid "Internal department"
+msgstr "内部部门"
+
+msgctxt "organization type"
+msgid "Other"
+msgstr "其他"
 
 msgid "Matches without a notification"
 msgstr "没有通知记录的匹配项"
@@ -2034,9 +2170,6 @@ msgstr "错误："
 
 msgid "Dashboard"
 msgstr "仪表板"
-
-msgid "Client organizations"
-msgstr "客户机构"
 
 msgid "Animals"
 msgstr "动物"
@@ -2280,6 +2413,10 @@ msgstr "连接"
 msgctxt "list noun"
 msgid "results"
 msgstr "结果"
+
+msgctxt "list noun"
+msgid "organizations"
+msgstr "机构"
 
 msgctxt "counted"
 msgid "record"
@@ -3951,9 +4088,6 @@ msgstr "无"
 msgid "Parts of %(figure)s"
 msgstr "%(figure)s的组成部分"
 
-msgid "New organization"
-msgstr "新建机构"
-
 msgid "Dashboards"
 msgstr "仪表板"
 
@@ -3967,9 +4101,6 @@ msgstr "%(group)s：数字"
 msgid "Recently added organizations"
 msgstr "最近添加的机构"
 
-msgid "No client organizations yet"
-msgstr "尚无客户机构"
-
 msgid "Organizations appear here once they are added."
 msgstr "机构添加后会显示在这里。"
 
@@ -3981,17 +4112,6 @@ msgstr "所有机构"
 
 msgid "Location"
 msgstr "所在地"
-
-msgid "Account code"
-msgstr "账户代码"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "启用"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "停用"
 
 msgid "Each count opens its list with the same filters, and the list shows the same number when it is opened. A record can be counted in more than one figure."
 msgstr "每个数字都会以相同的筛选条件打开其列表，列表打开时显示相同的数量。一条记录可能计入多个数字。"
