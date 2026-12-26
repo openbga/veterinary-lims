@@ -4679,7 +4679,7 @@ msgstr "{filter}: {count}টি এন্ট্রি"
 
 #, python-brace-format
 msgid "{filter}: 1 entry"
-msgstr "{filter}: ১টি এন্ট্রি"
+msgstr "{filter}: 1টি এন্ট্রি"
 
 #, python-brace-format
 msgid "{filter}: no entries"

@@ -1073,7 +1073,7 @@ def received_request():
             data,
             animals=(
                 replace(hazel, match=match, specimens=(arrived,)),
-                AnimalLine("a2", "Aster", dog, (second,), "ear_tag", "EX 22"),
+                AnimalLine("a2", "Aster", dog, (second,), "microchip", "985 112 000 777 002"),
             ),
         ),
     )
@@ -1126,6 +1126,11 @@ def test_a_received_request_in_arabic(page: Page, demo, view):
     drawn = matched.locator("del").evaluate(READS)
     assert drawn["text"] == chip and not drawn["back"], drawn
     expect(matched.locator("td").last).to_have_text(ar("No match"))
+    # The animal that was added: its microchip follows the scheme's Arabic name in one line.
+    added = changed.filter(has_text="Aster").locator("td").last
+    drawn = added.locator(".vr-id-text").evaluate(READS)
+    assert drawn["text"] == "985 112 000 777 002" and not drawn["back"], drawn
+    expect(added).to_contain_text(ar("Microchip", "identifier scheme"))
     reason = history.locator(".vr-history-reason bdi").evaluate(READS)
     assert reason["text"] == "Second animal in the box; count confirmed."
     assert not reason["back"], f"drawn out of order: {reason}"

@@ -1382,7 +1382,7 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Request numbers, references, organizations, sites and the names of senders stay as submitted, and they keep their order
   in Arabic and Urdu.
 
-  A request's own page and **Receive request** are still in English.
+  **Receive request** is still in English.
 
 - **Changed:** Accessions list in each person's language (2026-12-25, Accessions)
 

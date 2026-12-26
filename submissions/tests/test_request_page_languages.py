@@ -148,6 +148,7 @@ def test_the_differences_in_each_language(received, cs, read_in, code):
             own("No match"),
         ],
     ]
+    assert f'{tag} · <span class="vr-id-text">EX 22</span></td>' in body  # keeps its order
     assert f'<span class="vr-history-label">{own("Reason")}</span> <bdi>{REASON}</bdi>' in body
 
 
@@ -166,6 +167,17 @@ def test_the_words_around_the_records(submit, received, cs, read_in, code):
     assert in_words(code, "Waiting for receipt", "request status") in waiting
     assert in_words(code, "Receive request") in waiting
     assert in_words(code, "At receipt") not in waiting
+
+
+def test_markup_in_a_name_is_escaped_in_the_differences(submit, receive, actual, cs, read_in):
+    animal = replace(actual.animals[0], name="<b>Rex</b>", identifier="A&B <1>")
+    record = submit()
+    receive(record, replace(actual, animals=(animal,)), reason=REASON)
+    ((_what, _before, after),) = Receipt.objects.get().differences
+    assert after == "<b>Rex</b> · Dog (DOG) · Client's own number · A&B <1>"
+    body = main_part(page_of(read_in("fr", cs), record))[1]
+    assert "&lt;b&gt;Rex&lt;/b&gt; · Dog (DOG)" in body and "<b>Rex" not in body
+    assert '<span class="vr-id-text">A&amp;B &lt;1&gt;</span>' in body
 
 
 def test_rows_a_later_comparison_words_otherwise_are_shown_as_stored(

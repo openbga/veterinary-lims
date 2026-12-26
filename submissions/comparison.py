@@ -4,24 +4,24 @@ A receipt stores its differences in English, as a record. The request's staff pa
 rows in the person's language (core.language) from the two copies kept with it (in_words)."""
 
 from django.utils import translation
+from django.utils.html import format_html_join
 from django.utils.translation import gettext as _
 
 from animals.models import identifier_key
+from core.templatetags.interface_language import in_order
 
 from .choices import label, offered_label
 
 
-def _identity(animal):
-    return " · ".join(
-        value
-        for value in (
-            animal["name"],
-            label(animal["species"]),
-            animal["scheme_label"],
-            animal["identifier"],
-        )
-        if value
-    )
+def _identity(animal, drawn):
+    """An animal in one line. Drawn on a page, its identifier is set apart: after a scheme's name
+    in Arabic or Urdu, 985 112 000 would otherwise read 000 112 985."""
+    parts = [animal["name"], label(animal["species"]), animal["scheme_label"]]
+    if identifier := animal["identifier"]:
+        parts.append(in_order(identifier) if drawn else identifier)
+    if drawn:
+        return format_html_join(" · ", "{}", ((part,) for part in parts if part))
+    return " · ".join(part for part in parts if part)
 
 
 def _offering(item):
@@ -36,7 +36,7 @@ def _offering(item):
     )
 
 
-def _facts(copy):
+def _facts(copy, drawn):
     """Compare the structured values independently of their human-readable labels."""
     site = copy["site"]
     facts = {
@@ -48,7 +48,7 @@ def _facts(copy):
         number = animal["key"][1:]
         facts[_("Animal %(number)s") % {"number": number}] = (
             (animal["name"], animal["species"]["id"], animal["scheme"], animal["identifier"]),
-            _identity(animal),
+            _identity(animal, drawn),
         )
         for item in animal["specimens"]:
             keys = {"animal": number, "specimen": item["key"][1:]}
@@ -63,9 +63,9 @@ def _facts(copy):
     return facts
 
 
-def _changes(original, actual):
-    """The rows in the active language: [what, before, after]."""
-    before, after = _facts(original), _facts(actual)
+def _changes(original, actual, drawn=False):
+    """The rows in the active language: [what, before, after]; with `drawn`, for a page."""
+    before, after = _facts(original, drawn), _facts(actual, drawn)
     changes = []
     for field in before | after:
         old, old_label = before.get(field, (None, ""))
@@ -111,4 +111,4 @@ def in_words(stored, original, actual, named):
     shown as stored: the page never states a difference the receipt did not record."""
     if differences(original, actual) != stored:
         return stored
-    return _changes(named(original), named(actual))
+    return _changes(named(original), named(actual), drawn=True)
