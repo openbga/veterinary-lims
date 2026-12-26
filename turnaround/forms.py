@@ -3,12 +3,15 @@
 import calendar
 
 from django import forms
+from django.utils.functional import lazy
+from django.utils.html import format_html
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
 from accounts.kept import drawn_revision
 from catalog.models import Section
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StyledForm
+from core.templatetags.interface_language import in_order
 
 from .models import MAX_BUSINESS_DAYS
 
@@ -45,6 +48,13 @@ class WorkFilter(SearchFilter):
     )
 
 
+def _month_help():
+    """The example is set apart: right to left it would otherwise read month first."""
+    return format_html(
+        gettext("Enter the year and month, for example {month}."), month=in_order("2026-12")
+    )
+
+
 class MonthFilter(StyledForm, forms.Form):
     """The month Monthly turnaround counts, in the person's language like the page."""
 
@@ -52,7 +62,7 @@ class MonthFilter(StyledForm, forms.Form):
         label=_("Receipt month"),
         input_formats=["%Y-%m"],
         widget=forms.TextInput(attrs={"placeholder": "YYYY-MM", "maxlength": "7"}),
-        help_text=_("Enter the year and month, for example 2026-12."),
+        help_text=lazy(_month_help, str)(),
     )
 
 

@@ -558,6 +558,21 @@ def test_a_demonstration_specimen_stays_on_its_card_on_a_phone(page: Page, demo,
         assert right <= card["x"] + card["width"], address
 
 
+# Whether a date's first character is drawn to the left of its last, as on an English page.
+YEAR_FIRST = """
+(element) => {
+  const text = element.firstChild;
+  const left = (at) => {
+    const range = document.createRange();
+    range.setStart(text, at);
+    range.setEnd(text, at + 1);
+    return range.getBoundingClientRect().left;
+  };
+  return left(0) < left(text.length - 1);
+}
+"""
+
+
 def test_turnaround_in_arabic(page: Page, demo, view):
     """A technologist's dashboard opens Turnaround in Arabic for the orders its figure counts; the
     orders without a target are chosen in the phone's sheet or beside the search on a desktop, each
@@ -590,16 +605,7 @@ def test_turnaround_in_arabic(page: Page, demo, view):
     for part in dated.locator(".vr-id, bdi, time, .vr-status").all():
         drawn = part.bounding_box()
         assert drawn["x"] >= box["x"] and drawn["x"] + drawn["width"] <= box["x"] + box["width"]
-    # A date reads year first from the left, as on an English page.
-    first, last = dated.locator("time").evaluate(
-        """(time) => [0, 9].map((at) => {
-          const range = document.createRange();
-          range.setStart(time.firstChild, at);
-          range.setEnd(time.firstChild, at + 1);
-          return range.getBoundingClientRect().left;
-        })"""
-    )
-    assert first < last
+    assert dated.locator("time").evaluate(YEAR_FIRST)
 
     scope = main
     if view.phone:
@@ -618,6 +624,7 @@ def test_turnaround_in_arabic(page: Page, demo, view):
     expect(page).to_have_url(re.compile(r"/turnaround/monthly/$"))
     expect(main).to_have_attribute("lang", "ar")
     received = orders.first().accession.received_at
+    assert main.locator(".form-text .vr-id-text", has_text="2026-12").evaluate(YEAR_FIRST)
     month = main.get_by_label("شهر الاستلام")
     month.fill(f"{received:%Y-%m}")
     main.get_by_role("button", name="عرض الأعداد", exact=True).click()

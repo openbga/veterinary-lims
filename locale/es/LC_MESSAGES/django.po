@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:20-0500\n"
+"POT-Creation-Date: 2026-12-25 20:29-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4382,7 +4382,7 @@ msgid "The calendar includes demonstration holidays."
 msgstr "El calendario incluye días festivos de demostración."
 
 msgid "All open orders"
-msgstr "Todas las órdenes abiertas"
+msgstr "Todas las abiertas"
 
 msgctxt "turnaround"
 msgid "No target"
@@ -4395,11 +4395,12 @@ msgctxt "turnaround"
 msgid "Deadline"
 msgstr "Vencimiento"
 
+#, python-brace-format
+msgid "Enter the year and month, for example {month}."
+msgstr "Escriba el año y el mes, por ejemplo {month}."
+
 msgid "Receipt month"
 msgstr "Mes de recepción"
-
-msgid "Enter the year and month, for example 2026-12."
-msgstr "Escriba el año y el mes, por ejemplo 2026-12."
 
 msgid "Turnaround by section"
 msgstr "Tiempo de respuesta por sección"
