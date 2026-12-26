@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:16-0500\n"
+"POT-Creation-Date: 2026-12-26 17:20-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2131,6 +2131,26 @@ msgstr "搜索"
 msgid "End date must be on or after the start date."
 msgstr "结束日期不得早于开始日期。"
 
+msgid "Corrections"
+msgstr "更正"
+
+msgctxt "history"
+msgid "Decisions"
+msgstr "决定"
+
+msgid "Orders and results"
+msgstr "检测单和结果"
+
+msgid "Newest first"
+msgstr "最新在前"
+
+msgid "Oldest first"
+msgstr "最早在前"
+
+msgctxt "history"
+msgid "Order"
+msgstr "排序"
+
 msgid "Language"
 msgstr "语言"
 
@@ -2496,6 +2516,29 @@ msgstr[0] "个版本"
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s分页"
+
+msgid "What changed"
+msgstr "更改内容"
+
+msgctxt "history"
+msgid "Field"
+msgstr "字段"
+
+msgctxt "history"
+msgid "Was"
+msgstr "原值"
+
+msgctxt "history"
+msgid "Now"
+msgstr "现值"
+
+msgctxt "history"
+msgid "blank"
+msgstr "空白"
+
+#, python-brace-format
+msgid "Show all {count} entries"
+msgstr "显示全部 {count} 个条目"
 
 msgid "No filters"
 msgstr "无筛选条件"
@@ -3298,6 +3341,40 @@ msgstr "此选项已更改或不再可用。请查看当前列表并重新选择
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "请选择您的一个地点。您的访问权限仅限于列出的地点。"
 
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "组合项目 · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "客户参考号"
+
+msgid "Collection date"
+msgstr "采集日期"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "动物 %(number)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s"
+msgstr "动物 %(animal)s，样本 %(specimen)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s, requests"
+msgstr "动物 %(animal)s，样本 %(specimen)s，申请的检测"
+
+#, python-format
+msgid "Animal %(number)s, name on matched record"
+msgstr "动物 %(number)s，匹配记录中的名称"
+
+#, python-format
+msgid "Animal %(number)s, identifier on matched record"
+msgstr "动物 %(number)s，匹配记录中的标识符"
+
+msgid "No match"
+msgstr "无匹配"
+
 msgid "Requests waiting for receipt"
 msgstr "等待接收的申请"
 
@@ -3408,17 +3485,6 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "其他"
 
-#, python-format
-msgctxt "request line"
-msgid "Panel · %(name)s · %(members)s"
-msgstr "组合项目 · %(name)s · %(members)s"
-
-msgid "Reference"
-msgstr "客户参考号"
-
-msgid "Collection date"
-msgstr "采集日期"
-
 msgid "No site"
 msgstr "无地点"
 
@@ -3490,6 +3556,36 @@ msgstr "最早提交 <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "所有申请"
 
+msgid "Print requisition"
+msgstr "打印送检单"
+
+msgid "(PDF)"
+msgstr "（PDF）"
+
+msgid "Receive request"
+msgstr "接收申请"
+
+msgid "Request details"
+msgstr "申请详情"
+
+msgid "Submitted by"
+msgstr "提交人"
+
+msgid "As submitted"
+msgstr "提交时内容"
+
+msgid "At receipt"
+msgstr "接收时内容"
+
+msgid "History"
+msgstr "历史记录"
+
+msgid "Request submitted"
+msgstr "申请已提交"
+
+msgid "Accession opened"
+msgstr "已创建样本登记"
+
 msgid "Find a portal request by its number and compare it with what arrived."
 msgstr "按编号查找门户申请，并与实际送达的物品核对。"
 
@@ -3514,13 +3610,6 @@ msgstr "申请"
 msgid "Submitted"
 msgstr "提交时间"
 
-msgid "Submitted by"
-msgstr "提交人"
-
-#, python-format
-msgid "Animal %(number)s"
-msgstr "动物 %(number)s"
-
 #, python-format
 msgid "Specimen %(number)s"
 msgstr "样本 %(number)s"
@@ -3529,26 +3618,8 @@ msgctxt "request line"
 msgid "Panel"
 msgstr "组合项目"
 
-msgid "Print requisition"
-msgstr "打印送检单"
-
-msgid "(PDF)"
-msgstr "（PDF）"
-
-msgid "Request details"
-msgstr "申请详情"
-
-msgid "As submitted"
-msgstr "提交时内容"
-
-msgid "History"
-msgstr "历史记录"
-
 msgid "Received by the laboratory"
 msgstr "实验室已接收"
-
-msgid "Request submitted"
-msgstr "申请已提交"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -3609,6 +3680,9 @@ msgstr "无权发送申请"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "申请编号、参考号、机构、地点或发送人"
+
+msgid "This request has already been received."
+msgstr "该申请已被接收。"
 
 msgid "Submit request"
 msgstr "提交申请"
@@ -4539,6 +4613,35 @@ msgstr "全部清除"
 
 msgid "Sort by"
 msgstr "排序方式"
+
+msgctxt "history"
+msgid "All"
+msgstr "全部"
+
+msgid "Show entries of one kind"
+msgstr "仅显示一种类型的条目"
+
+msgid "No entries of this kind."
+msgstr "没有此类型的条目。"
+
+msgid "Show every kind"
+msgstr "显示所有类型"
+
+#, python-brace-format
+msgid "{filter}: {count} entries"
+msgstr "{filter}：{count} 个条目"
+
+#, python-brace-format
+msgid "{filter}: 1 entry"
+msgstr "{filter}：1 个条目"
+
+#, python-brace-format
+msgid "{filter}: no entries"
+msgstr "{filter}：没有条目"
+
+#, python-brace-format
+msgid "{filter}: the latest {shown} of {count} entries"
+msgstr "{filter}：共 {count} 个条目，显示最新 {shown} 个"
 
 msgid "Not put back"
 msgstr "未恢复"

@@ -1,7 +1,7 @@
 """The client portal's Requests pages in the person's language (core.language): the list, a
 request's page and the New request form are translated, with the messages the services raise, while
-records stay as entered and a request's staff page and Receive request stay in English. The staff
-list is in test_request_list_languages.py."""
+records stay as entered and Receive request stays in English. The staff list and a request's staff
+page are in test_request_list_languages.py and test_request_page_languages.py."""
 
 import re
 from datetime import timedelta
@@ -86,9 +86,7 @@ def test_the_requests_list_is_in_the_persons_language(client, submit, sender):
     assert record.number in body and "RX-121" in body and "Morgan Example" in body
 
 
-def test_a_requests_page_is_in_the_persons_language_and_the_staff_page_stays_english(
-    client, submit, receive, sender, cs
-):
+def test_a_requests_page_is_in_the_persons_language(client, submit, receive, sender):
     record = submit()
     receive(record)
     client.force_login(sender)
@@ -121,16 +119,6 @@ def test_a_requests_page_is_in_the_persons_language_and_the_staff_page_stays_eng
     viewed = translated("fr", 'Viewed <time datetime="%(iso)s">%(when)s</time> by %(name)s')
     assert viewed.split("<time")[0] in body.split('class="vr-record-foot"')[1]
     assert "Hazel" in body and "RX-121" in body
-
-    client.force_login(cs)
-    choose(client, "fr")
-    tag, body = main_part(
-        client.get(reverse("submissions:detail", args=[record.pk])).content.decode()
-    )
-    assert 'lang="en"' in tag
-    assert ">Request details<" in body and f"Client&#x27;s own number · {identifier}" in body
-    foot = body.split('class="vr-record-foot"')[1]
-    assert 'lang="fr"' in foot  # the frame's words say they are French
 
 
 def test_the_new_request_form_is_in_the_persons_language_and_receipt_stays_english(

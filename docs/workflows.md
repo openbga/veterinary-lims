@@ -88,7 +88,7 @@ Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Indonesian or Urdu
 own language. Saving returns to the dashboard (the portal's home for a client account) in that
 language, at every workstation where they sign in; other people, and the sign-in page, stay in
 English. The top bar, the navigation menu, the account and theme menus, the Help panel's controls,
-the shared parts of forms, lists and notices, what date fields, choice and file pickers and search boxes say (with the calendar's
+the shared parts of forms, lists and notices, the order and filters of a record's History, what date fields, choice and file pickers and search boxes say (with the calendar's
 months and weekdays), the controls and messages of the dialog a form opens in,
 the word before a field's error, standard field error messages, the warning before an automatic
 sign-out, the notice when what you were typing comes back after one, the notices when a display setting is
@@ -96,13 +96,13 @@ not saved or a request fails, the error pages, Change
 password with the rule a new password must meet, the password reset pages for someone signed in, Email addresses, Two-factor authentication with its
 pages, Confirm access, Sign out, Where you are signed in, Sign-in history,
 Single sign-on, the two pages a sign-in can be held at (Choose a new password and Set up a second sign-in factor),
-the pages where an assistant is connected, listed and ended, the staff Dashboard of every role with its Queue definitions, the Accessions and Specimens lists with their filters, Worklists with each section's worklist, Turnaround with Monthly turnaround, Pathology cases, Review results, Returned results, Critical results without a call, and the Client organizations and Submission requests lists are translated, and so are the client portal's home page, Requests with each
+the pages where an assistant is connected, listed and ended, the staff Dashboard of every role with its Queue definitions, the Accessions and Specimens lists with their filters, Worklists with each section's worklist, Turnaround with Monthly turnaround, Pathology cases, Review results, Returned results, Critical results without a call, the Client organizations and Submission requests lists, and a request's own page with what arrived and its History are translated, and so are the client portal's home page, Requests with each
 request's page and New request, Reports with each submission's page, Invoices and Preferences.
 Email notices that a report is ready or amended, and about changes to how the account signs in,
 arrive in that language too, and so do a sign-in code, a password reset link and the confirmation
 of an added email address, although a code and a reset link are usually asked for from the English
 sign-in pages. Choosing a new password from a reset link signs the person out, so the page after it
-is in English. The requisition to print stays in English. The rest of each
+is in English. The requisition to print stays in English, and so does **Receive request**. The rest of each
 page, its help, the laboratory's announcements and every record stay as they are. In Arabic and Urdu
 the page mirrors, with the navigation menu on the right. Choosing English goes back.
 

@@ -21,6 +21,10 @@ Parameters:
             action of no kind, the entry shows only under All
   correction  truthy when the entry corrects an earlier one but reuses its first action (a
             corrected disposition or referral): it then shows under Corrections
+  translated  truthy when the page gives its title in the person's language (a translated page):
+            Reason, Field, Was, Now, "blank" and What changed then follow it. Without it the entry
+            is in English throughout, like its page. The reason, as entered, is then set apart so
+            that it keeps its punctuation right to left. "by" and the interval basis stay in English
   detail    optional extra line of plain text under the actor (e.g. "superseded: the rule changed")
   extra     optional template name for links such as evidence or downloads at the end of the
             item; the {% history_item %} tag renders it in the caller's context (so it sees the
@@ -38,14 +42,14 @@ Usage:
   {% if interval_basis %}<p class="vr-timeline-body">{% status label="Changes the interval basis" tone="warning" plain=None title=None lang=None %}</p>{% endif %}
   {% if changes %}
   <table class="table vr-table vr-history-changes">
-    <caption class="visually-hidden">What changed</caption>
-    <thead><tr><th scope="col">Field</th><th scope="col">Was</th><th scope="col">Now</th></tr></thead>
+    <caption class="visually-hidden">{{ words.changed }}</caption>
+    <thead><tr><th scope="col">{{ words.field }}</th><th scope="col">{{ words.was }}</th><th scope="col">{{ words.now }}</th></tr></thead>
     <tbody>
-      {% for label, before, after in changes %}<tr><th scope="row">{{ label }}</th><td><del class="vr-prior">{{ before|default:"blank" }}</del></td><td>{{ after|default:"blank" }}</td></tr>{% endfor %}
+      {% for label, before, after in changes %}<tr><th scope="row">{{ label }}</th><td><del class="vr-prior">{{ before|default:words.blank }}</del></td><td>{{ after|default:words.blank }}</td></tr>{% endfor %}
     </tbody>
   </table>
   {% endif %}
-  {% if reason %}<p class="vr-timeline-body vr-history-reason"><span class="vr-history-label">Reason</span> {{ reason|linebreaksbr }}</p>{% endif %}
+  {% if reason %}<p class="vr-timeline-body vr-history-reason"><span class="vr-history-label">{{ words.reason }}</span> {% if translated %}<bdi>{{ reason|linebreaksbr }}</bdi>{% else %}{{ reason|linebreaksbr }}{% endif %}</p>{% endif %}
   {% if detail %}<p class="vr-timeline-meta">{{ detail }}</p>{% endif %}
   {% if extra %}<div class="vr-timeline-meta">{{ extra }}</div>{% endif %}
 </li>

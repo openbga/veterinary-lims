@@ -1,6 +1,6 @@
 """The staff Submission requests list in the person's language (core.language): its columns,
 statuses, filter and messages are translated, while records stay as submitted. A request's staff
-page and Receive request are still in English."""
+page is in test_request_page_languages.py."""
 
 import re
 
@@ -139,20 +139,6 @@ def test_right_to_left_sets_each_record_apart(submit, cs, read_in):
         assert text and f"<td><bdi>{text}</bdi></td>" in body, text
     assert '<td class="vr-id-text">RX-121</td>' in body
     assert re.search(rf'<a class="vr-row-link vr-id"[^>]*>{record.number}</a>', body)
-
-
-@pytest.mark.django_db
-def test_the_pages_beside_the_list_are_still_in_english(submit, cs, read_in):
-    """The path back to the list is part of the English page and names it in English."""
-    record = submit()
-    client = read_in("fr", cs)
-    for name, words in (
-        ("detail", {"Submission requests", "Waiting for receipt", "Request details"}),
-        ("receive", {"Submission requests", "Animal name"}),
-    ):
-        tag, body = main_part(client.get(reverse(f"submissions:{name}", args=[record.pk])))
-        assert 'lang="en"' in tag, name
-        assert words <= texts(body), name
 
 
 @pytest.mark.django_db

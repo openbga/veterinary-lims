@@ -13,6 +13,7 @@ from django.contrib.auth.models import Group
 from django.template import Context, RequestContext, Template
 from django.test import RequestFactory
 from django.urls import reverse
+from django.utils import translation
 
 from accessions.models import COLLECTION_BASIS_FIELDS
 from accounts.models import User
@@ -486,6 +487,76 @@ def test_an_entry_leads_with_what_and_who_then_when():
         at=timezone.now(),
     )
     assert ">2026-01-01 09:00:00 -05:00</time>" in custom
+
+
+# --- The person's language (core.language) --------------------------------------------------------
+
+CHOSEN = [code for code, _name in settings.LANGUAGES if code != "en"]
+CHANGE = {
+    "title": "Details corrected",
+    "action": "accession.corrected",
+    "changes": [("Priority", "", "STAT")],
+    "reason": "Misread",
+}
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("code", CHOSEN)
+def test_the_tools_are_in_the_persons_language_and_an_english_entry_stays_english(code):
+    """On a page still in English the tools name their language; the entries keep the page's."""
+    entries = [CHANGE, *({"title": f"Entry {n}", "action": "hold.placed"} for n in range(6))]
+    english = render(LOOP, staff_user(), entries=entries)
+    with translation.override(code):
+        html = render(LOOP, User.objects.get(), entries=entries)
+        same = {"fr": {"Corrections"}}.get(code, set())
+        for context, text in (
+            ("history", "All"),
+            ("history", "Order"),
+            ("history", "Decisions"),
+            (None, "Corrections"),
+            (None, "Orders and results"),
+            (None, "Newest first"),
+            (None, "Oldest first"),
+            (None, "Show"),
+            (None, "Show entries of one kind"),
+            (None, "No entries of this kind."),
+            (None, "Show every kind"),
+            (None, "Show all {count} entries"),
+            (None, "{filter}: {count} entries"),
+            (None, "{filter}: 1 entry"),
+            (None, "{filter}: no entries"),
+            (None, "{filter}: the latest {shown} of {count} entries"),
+        ):
+            own = translation.pgettext(context, text) if context else translation.gettext(text)
+            assert own != text or text in same, text
+            wrapped = re.compile(r'[>"]\s*' + re.escape(own) + r'\s*[<"]')
+            assert wrapped.search(html), (text, own)
+            assert re.search(r'[>"]\s*' + re.escape(text) + r'\s*[<"]', english), text
+        more = translation.gettext("Show all {count} entries").replace("{count}", "7")
+    assert f">{more}</button>" in html and ">Show all 7 entries</button>" in english
+    tools = ("tools", "none", "more", "status")
+    for hook in tools:
+        tag = re.search(rf"<(?:div|button|p)[^>]* data-vr-history-{hook}[ >][^>]*", html).group(0)
+        assert f'lang="{code}"' in tag, hook
+    assert "lang=" not in english
+    listed = re.compile(r'<ol class="vr-timeline".*?</ol>', re.S)
+    entry = listed.search(html).group(0)
+    assert entry == listed.search(english).group(0) and ">blank</del>" in entry
+
+
+@pytest.mark.django_db
+def test_an_entry_on_a_translated_page_words_its_labels_in_the_persons_language():
+    source = (
+        "{% history_panel events=entries title='Historial' %}{% for e in entries %}"
+        "{% history_item title='Datos corregidos' changes=e.changes reason=e.reason "
+        "translated=True %}{% endfor %}{% endhistory_panel %}"
+    )
+    with translation.override("es"):
+        html = render(source, staff_user(), entries=[CHANGE])
+    assert re.findall(r'<th scope="col">([^<]+)</th>', html) == ["Campo", "Antes", "Ahora"]
+    assert '<caption class="visually-hidden">Qué ha cambiado</caption>' in html
+    assert '<del class="vr-prior">en blanco</del>' in html
+    assert '<span class="vr-history-label">Motivo</span> <bdi>Misread</bdi>' in html
 
 
 # --- The view ------------------------------------------------------------------------------------

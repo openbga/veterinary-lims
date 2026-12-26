@@ -1,8 +1,8 @@
 """Pages read one current scope. Saving reauthorizes under the account gate.
 
 The client portal's pages (portal=True) are in the person's language (core.language), with their
-own templates under submissions/portal/, and so is the staff list; a request's staff page and
-Receive request are in English. Records stay as entered.
+own templates under submissions/portal/, and so are the staff list and a request's staff page;
+Receive request is in English. Records stay as entered.
 """
 
 from uuid import UUID
@@ -29,6 +29,7 @@ from core.lists import list_response, return_list_params
 from core.models import AccessKind
 from reports.portal import portal_accessions
 
+from .comparison import in_words
 from .forms import SCHEME_NAMES, RequestForm
 from .selectors import (
     PORTAL_LIST,
@@ -54,7 +55,7 @@ def _reader(request, portal):
 def _context(portal):
     return {
         "portal": portal,
-        "list_title": _("Requests") if portal else "Submission requests",
+        "list_title": _("Requests") if portal else _("Submission requests"),
         "list_route": "portal_submissions:list" if portal else "submissions:list",
         "detail_route": "portal_submissions:detail" if portal else "submissions:detail",
         "pdf_route": "portal_submissions:pdf" if portal else "submissions:pdf",
@@ -81,7 +82,7 @@ def request_list(request, portal=False):
             },
             default_sort="-submitted",
             template="submissions/portal/list.html" if portal else "submissions/list.html",
-            title=context["list_title"] if portal else _("Submission requests"),
+            title=context["list_title"],
             inline=("status",),
             placeholder=_("Request number, reference, organization, site or sender"),
             extra={
@@ -92,6 +93,18 @@ def request_list(request, portal=False):
                 "sends": portal and current_access(reader) is not None,
             },
         )
+
+
+def _named(copy):
+    """A declaration, or the copy of what arrived, with each identifier scheme in the person's
+    language."""
+    return {
+        **copy,
+        "animals": [
+            {**row, "scheme_label": str(SCHEME_NAMES.get(row["scheme"], row["scheme_label"]))}
+            for row in copy["animals"]
+        ],
+    }
 
 
 @transaction.non_atomic_requests
@@ -111,7 +124,7 @@ def detail(request, pk, portal=False):
             )
         found = get_object_or_404(rows, pk=pk)
         receipt = getattr(found, "receipt", None)
-        accession = None
+        accession, received, changes = None, (), ()
         if receipt:
             # Authorship of a declaration grants nothing on its resulting accession.
             accession = (
@@ -119,13 +132,10 @@ def detail(request, pk, portal=False):
                 if portal
                 else receipt.accession
             )
+        if receipt and not portal:  # what arrived, and how it differed, is the laboratory's
+            received = _named(receipt.actual)["animals"]
+            changes = in_words(receipt.differences, found.declaration, receipt.actual, _named)
         context = _context(portal)
-        animals = found.declaration["animals"]
-        if portal:  # an identifier scheme in the person's language
-            animals = [
-                {**row, "scheme_label": SCHEME_NAMES.get(row["scheme"], row["scheme_label"])}
-                for row in animals
-            ]
         return render(
             request,
             "submissions/portal/detail.html" if portal else "submissions/detail.html",
@@ -133,7 +143,9 @@ def detail(request, pk, portal=False):
                 **context,
                 "page_title": found.number,
                 "submission": found,
-                "declared": animals,
+                "declared": _named(found.declaration)["animals"],
+                "received": received,
+                "changes": changes,
                 "receipt": receipt,
                 "accession": accession,
                 "list_url": reverse(
@@ -201,7 +213,7 @@ def _editor(request, pk, portal, error=None):
         else:
             original = get_object_or_404(staff_requests(reader).defer("requisition"), pk=pk)
             if hasattr(original, "receipt"):
-                messages.info(request, "This request has already been received.")
+                messages.info(request, gettext("This request has already been received."))
                 return redirect("submissions:detail", pk=pk)
             key = f"submissions:receive:{pk}"
             cancel = reverse(context["detail_route"], args=[pk])
@@ -221,6 +233,8 @@ def _editor(request, pk, portal, error=None):
             "submissions/portal/form.html" if portal else "submissions/form.html",
             {
                 **context,
+                # Receive request is in English, with its path back to the list.
+                "list_title": context["list_title"] if portal else "Submission requests",
                 "submission": original,
                 "form": form,
                 "kept": kept_marker,

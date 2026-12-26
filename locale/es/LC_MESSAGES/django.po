@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:16-0500\n"
+"POT-Creation-Date: 2026-12-26 17:20-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2169,6 +2169,26 @@ msgstr "Buscar"
 msgid "End date must be on or after the start date."
 msgstr "La fecha final debe ser igual o posterior a la fecha inicial."
 
+msgid "Corrections"
+msgstr "Correcciones"
+
+msgctxt "history"
+msgid "Decisions"
+msgstr "Decisiones"
+
+msgid "Orders and results"
+msgstr "Órdenes y resultados"
+
+msgid "Newest first"
+msgstr "Más recientes primero"
+
+msgid "Oldest first"
+msgstr "Más antiguas primero"
+
+msgctxt "history"
+msgid "Order"
+msgstr "Orden"
+
 msgid "Language"
 msgstr "Idioma"
 
@@ -2564,6 +2584,29 @@ msgstr[2] "versiones"
 #, python-format
 msgid "%(noun)s pages"
 msgstr "Páginas de %(noun)s"
+
+msgid "What changed"
+msgstr "Qué ha cambiado"
+
+msgctxt "history"
+msgid "Field"
+msgstr "Campo"
+
+msgctxt "history"
+msgid "Was"
+msgstr "Antes"
+
+msgctxt "history"
+msgid "Now"
+msgstr "Ahora"
+
+msgctxt "history"
+msgid "blank"
+msgstr "en blanco"
+
+#, python-brace-format
+msgid "Show all {count} entries"
+msgstr "Mostrar las {count} entradas"
 
 msgid "No filters"
 msgstr "Sin filtros"
@@ -3374,6 +3417,40 @@ msgstr "Esta opción cambió o ya no está disponible. Revise la lista actual y 
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "Elija una de sus sedes. Su acceso solo abarca las sedes indicadas."
 
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "Panel · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "Referencia"
+
+msgid "Collection date"
+msgstr "Fecha de recolección"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "Animal %(number)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s"
+msgstr "Animal %(animal)s, muestra %(specimen)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s, requests"
+msgstr "Animal %(animal)s, muestra %(specimen)s, pruebas solicitadas"
+
+#, python-format
+msgid "Animal %(number)s, name on matched record"
+msgstr "Animal %(number)s, nombre en el registro asociado"
+
+#, python-format
+msgid "Animal %(number)s, identifier on matched record"
+msgstr "Animal %(number)s, identificador en el registro asociado"
+
+msgid "No match"
+msgstr "Sin coincidencia"
+
 msgid "Requests waiting for receipt"
 msgstr "Solicitudes pendientes de recepción"
 
@@ -3484,17 +3561,6 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "Otro"
 
-#, python-format
-msgctxt "request line"
-msgid "Panel · %(name)s · %(members)s"
-msgstr "Panel · %(name)s · %(members)s"
-
-msgid "Reference"
-msgstr "Referencia"
-
-msgid "Collection date"
-msgstr "Fecha de recolección"
-
 msgid "No site"
 msgstr "Sin sede"
 
@@ -3568,6 +3634,36 @@ msgstr "Envío más antiguo <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Todas las solicitudes"
 
+msgid "Print requisition"
+msgstr "Imprimir el formulario de solicitud"
+
+msgid "(PDF)"
+msgstr "(PDF)"
+
+msgid "Receive request"
+msgstr "Recibir solicitud"
+
+msgid "Request details"
+msgstr "Detalles de la solicitud"
+
+msgid "Submitted by"
+msgstr "Enviada por"
+
+msgid "As submitted"
+msgstr "Tal como se envió"
+
+msgid "At receipt"
+msgstr "En la recepción"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Request submitted"
+msgstr "Solicitud enviada"
+
+msgid "Accession opened"
+msgstr "Ingreso abierto"
+
 msgid "Find a portal request by its number and compare it with what arrived."
 msgstr "Busque una solicitud del portal por su número y compárela con lo que ha llegado."
 
@@ -3592,13 +3688,6 @@ msgstr "Solicitud"
 msgid "Submitted"
 msgstr "Enviada"
 
-msgid "Submitted by"
-msgstr "Enviada por"
-
-#, python-format
-msgid "Animal %(number)s"
-msgstr "Animal %(number)s"
-
 #, python-format
 msgid "Specimen %(number)s"
 msgstr "Muestra %(number)s"
@@ -3607,26 +3696,8 @@ msgctxt "request line"
 msgid "Panel"
 msgstr "Panel"
 
-msgid "Print requisition"
-msgstr "Imprimir el formulario de solicitud"
-
-msgid "(PDF)"
-msgstr "(PDF)"
-
-msgid "Request details"
-msgstr "Detalles de la solicitud"
-
-msgid "As submitted"
-msgstr "Tal como se envió"
-
-msgid "History"
-msgstr "Historial"
-
 msgid "Received by the laboratory"
 msgstr "Recibida por el laboratorio"
-
-msgid "Request submitted"
-msgstr "Solicitud enviada"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -3687,6 +3758,9 @@ msgstr "Sin acceso para enviar solicitudes"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "Número de solicitud, referencia, organización, sede o remitente"
+
+msgid "This request has already been received."
+msgstr "Esta solicitud ya se ha recibido."
 
 msgid "Submit request"
 msgstr "Enviar solicitud"
@@ -4631,6 +4705,35 @@ msgstr "Borrar todo"
 
 msgid "Sort by"
 msgstr "Ordenar por"
+
+msgctxt "history"
+msgid "All"
+msgstr "Todas"
+
+msgid "Show entries of one kind"
+msgstr "Mostrar entradas de un solo tipo"
+
+msgid "No entries of this kind."
+msgstr "No hay entradas de este tipo."
+
+msgid "Show every kind"
+msgstr "Mostrar todos los tipos"
+
+#, python-brace-format
+msgid "{filter}: {count} entries"
+msgstr "{filter}: {count} entradas"
+
+#, python-brace-format
+msgid "{filter}: 1 entry"
+msgstr "{filter}: 1 entrada"
+
+#, python-brace-format
+msgid "{filter}: no entries"
+msgstr "{filter}: ninguna entrada"
+
+#, python-brace-format
+msgid "{filter}: the latest {shown} of {count} entries"
+msgstr "{filter}: las {shown} más recientes de {count} entradas"
 
 msgid "Not put back"
 msgstr "No restaurado"

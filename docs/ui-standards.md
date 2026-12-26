@@ -425,8 +425,8 @@ respond with a change to their own surface or outline.
 Text of the frame (top bar, navigation, account and theme menus, Help panel, shared form parts,
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
 on typing given back, what the browser says about a request, what date fields, choice and file pickers and search boxes say, the error pages,
-shared list parts and the Columns dialog, notices' default labels and Dismiss) and of the translated
-pages (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Returned results, Critical results without a call, Client organizations, Submission requests; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+shared list parts and the Columns dialog, a History panel's tools, notices' default labels and Dismiss) and of the translated
+pages (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Returned results, Critical results without a call, Client organizations, Submission requests with a request's page; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script
@@ -458,7 +458,7 @@ stays English inside it (the laboratory's announcements). A list of
 field errors written by hand starts each item with `{% error_prefix %}`, which draws "Error:" in the
 person's language without adding it to the message's text. Pass
 a translated label to a component with `{% translate "..." as label %}`, and give a confirmation
-dialog on a translated page `translated=True`. A form drawn with `{% form_page local=True %}` takes
+dialog, or a `{% history_item %}`, on a translated page `translated=True`. A form drawn with `{% form_page local=True %}` takes
 its page's language into the form dialog, with its title, and a form that asks to confirm it is the
 person sets `confirm_translated = True` when its page is translated. The Help panel's article
 also reads left to right in Arabic and Urdu (`{% content_lang ltr=True %}`).

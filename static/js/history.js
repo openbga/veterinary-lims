@@ -89,7 +89,7 @@
     var none = panel.querySelector("[data-vr-history-none]");
     var shown = parseInt(list.getAttribute("data-vr-history-shown"), 10) || 5;
     var kind = "";
-    var label = "All";
+    var label = status ? words(status, "every", {}) : "";
     var everything = false;
 
     function entries() {

@@ -1,4 +1,7 @@
-{% load ui %}
+{% load ui %}{% comment %}
+The original request on Receive request, which is in English: one row per specimen as submitted.
+Other pages use submissions/portal/_animals.html. Parameters: heading, heading_id, animals.
+{% endcomment %}
 {% panel title=heading heading_id=heading_id table=True class="mb-3" %}
   <div class="vr-table-wrap">
     <table class="table vr-table">
@@ -11,10 +14,10 @@
       {% for animal in animals %}
         {% for item in animal.specimens %}
         <tr>
-          <th scope="row">Animal {{ animal.key|slice:"1:" }}{% if animal.name %} · {{ animal.name }}{% endif %}{% if animal.number %}<br><span class="vr-id">{{ animal.number }}</span>{% endif %}</th>
+          <th scope="row">Animal {{ animal.key|slice:"1:" }}{% if animal.name %} · {{ animal.name }}{% endif %}</th>
           <td>{{ animal.species.name }} <span class="vr-id">{{ animal.species.code }}</span></td>
           <td>{% if animal.identifier %}<span>{{ animal.scheme_label }} · <span class="vr-id vr-id-wrap">{{ animal.identifier }}</span></span>{% else %}—{% endif %}</td>
-          <td>{% if item.code %}<a class="vr-id" href="{% url 'accessions:specimen-detail' item.specimen %}">{{ item.code }}</a>{% else %}Specimen {{ item.key|slice:"1:" }}{% endif %} · {{ item.type.name }} <span class="vr-id">{{ item.type.code }}</span></td>
+          <td>Specimen {{ item.key|slice:"1:" }} · {{ item.type.name }} <span class="vr-id">{{ item.type.code }}</span></td>
           <td class="text-end">{{ item.containers }}</td>
           <td><ul class="list-unstyled mb-0">{% for choice in item.requested %}
             <li>{% if choice.members %}Panel · {% endif %}{{ choice.name }} <span class="vr-id">{{ choice.code }}</span> <span class="vr-muted">v{{ choice.version }}</span>

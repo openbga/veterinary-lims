@@ -422,7 +422,7 @@ which loads Bootstrap's right-to-left build; `static/css/app.css` uses logical p
 flipped there. Numbers and dates keep English's formats in every language (`config/formats`,
 `FORMAT_MODULE_PATH`): a decimal keeps its point, so a value typed, shown or read back by a script
 reads the same; only month and weekday names follow the language. Records, identifiers, reports and
-the audit trail are never translated. A page whose own text is translated (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Returned results, Critical results without a call, Client organizations, Submission requests; the client portal's home,
+the audit trail are never translated. A page whose own text is translated (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Returned results, Critical results without a call, Client organizations, Submission requests with a request's page; the client portal's home,
 Requests with a request's page and New request, Reports, a submission's page, Invoices and
 Preferences; for every account, Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English
@@ -438,7 +438,9 @@ saved, a form being sent) is on `<template id="vr-request-error">` in `layouts/d
 with the person's language. What `static/js/controls.js` adds to date fields, pickers and search boxes is on
 `<template id="vr-control-words">` (`includes/control_words.html`), on every page. In a `<main>` that is still English the
 script marks each part with the person's language, but keeps a phrase that quotes the field's label ("Any status") in
-English, like the label. The calendar takes its month and weekday names from the browser for that language, with
+English, like the label. The tools of a History panel (its filters, Order and Show all, `includes/history_panel.html`) are
+the frame's as well; an entry is the page's, and a translated page passes `translated=True` to `{% history_item %}` for its
+Reason, Field, Was and Now. The calendar takes its month and weekday names from the browser for that language, with
 Gregorian years and the digits a date field reads; weeks start on Sunday in every language. A file picker
 carries its own words on its box, so only a form with one has them: `widgets/file.html` for `controls.js`, and
 `widgets/attachment_files.html` for `attachments.js`, where the limit of files takes the language's plural. The box
@@ -483,8 +485,10 @@ application's catalogues too, in every language and in the menu's own terms. A r
 ends every session of the account, so the page after it is in English and `add_message` words its
 notice in English, like the sign-out notice on the sign-in page. An allauth upgrade
 that rewords a marked message, or adds English to a page the tests read, fails
-`accounts/tests/test_account_page_languages.py`. Where a view serves a staff page and a portal page, the portal page has its own templates (`submissions/portal/`) and the staff page stays English: `RequestForm` builds
-a receipt's form under English, and a message a service raises for both is marked with
+`accounts/tests/test_account_page_languages.py`. Where a view serves a staff page and a portal page, the portal page has its own templates (`submissions/portal/`), some of whose parts the translated staff pages share, and Receive request stays English: `RequestForm` builds
+a receipt's form under English. A receipt stores its differences in English; a request's staff page words them again
+from the two copies kept with it, and shows them as stored if they no longer compare the same (`submissions.comparison`).
+A message a service raises for both is marked with
 `gettext_noop` and translated only where the portal shows it (`submissions.views.portal_errors`);
 `accounts.session_list` raises its refusals the same way, and `accounts.session_views` words them.
 The password rule (`accounts.passwords`) is worded in the active language wherever it is stated or

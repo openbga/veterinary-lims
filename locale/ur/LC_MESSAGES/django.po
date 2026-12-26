@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:16-0500\n"
+"POT-Creation-Date: 2026-12-26 17:20-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2150,6 +2150,26 @@ msgstr "تلاش"
 msgid "End date must be on or after the start date."
 msgstr "اختتامی تاریخ آغاز کی تاریخ کے دن یا اس کے بعد کی ہونی چاہیے۔"
 
+msgid "Corrections"
+msgstr "تصحیحات"
+
+msgctxt "history"
+msgid "Decisions"
+msgstr "فیصلے"
+
+msgid "Orders and results"
+msgstr "آرڈرز اور نتائج"
+
+msgid "Newest first"
+msgstr "تازہ ترین پہلے"
+
+msgid "Oldest first"
+msgstr "قدیم ترین پہلے"
+
+msgctxt "history"
+msgid "Order"
+msgstr "ترتیب"
+
 msgid "Language"
 msgstr "زبان"
 
@@ -2530,6 +2550,29 @@ msgstr[1] "ورژنز"
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s کے صفحات"
+
+msgid "What changed"
+msgstr "کیا تبدیل ہوا"
+
+msgctxt "history"
+msgid "Field"
+msgstr "فیلڈ"
+
+msgctxt "history"
+msgid "Was"
+msgstr "پہلے"
+
+msgctxt "history"
+msgid "Now"
+msgstr "اب"
+
+msgctxt "history"
+msgid "blank"
+msgstr "خالی"
+
+#, python-brace-format
+msgid "Show all {count} entries"
+msgstr "تمام {count} اندراجات دکھائیں"
 
 msgid "No filters"
 msgstr "کوئی فلٹر نہیں"
@@ -3336,6 +3379,40 @@ msgstr "یہ انتخاب بدل گیا ہے یا اب دستیاب نہیں۔ �
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "اپنی سائٹوں میں سے ایک منتخب کریں۔ آپ کی رسائی صرف درج شدہ سائٹوں تک ہے۔"
 
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "پینل · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "حوالہ"
+
+msgid "Collection date"
+msgstr "جمع کرنے کی تاریخ"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "جانور %(number)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s"
+msgstr "جانور %(animal)s، نمونہ %(specimen)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s, requests"
+msgstr "جانور %(animal)s، نمونہ %(specimen)s، مطلوبہ ٹیسٹ"
+
+#, python-format
+msgid "Animal %(number)s, name on matched record"
+msgstr "جانور %(number)s، مماثل ریکارڈ میں نام"
+
+#, python-format
+msgid "Animal %(number)s, identifier on matched record"
+msgstr "جانور %(number)s، مماثل ریکارڈ میں شناخت کنندہ"
+
+msgid "No match"
+msgstr "کوئی مماثلت نہیں"
+
 msgid "Requests waiting for receipt"
 msgstr "وصولی کی منتظر درخواستیں"
 
@@ -3446,17 +3523,6 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "دیگر"
 
-#, python-format
-msgctxt "request line"
-msgid "Panel · %(name)s · %(members)s"
-msgstr "پینل · %(name)s · %(members)s"
-
-msgid "Reference"
-msgstr "حوالہ"
-
-msgid "Collection date"
-msgstr "جمع کرنے کی تاریخ"
-
 msgid "No site"
 msgstr "کوئی سائٹ نہیں"
 
@@ -3529,6 +3595,36 @@ msgstr "سب سے پرانی جمع <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "تمام درخواستیں"
 
+msgid "Print requisition"
+msgstr "درخواست فارم پرنٹ کریں"
+
+msgid "(PDF)"
+msgstr "(PDF)"
+
+msgid "Receive request"
+msgstr "درخواست وصول کریں"
+
+msgid "Request details"
+msgstr "درخواست کی تفصیلات"
+
+msgid "Submitted by"
+msgstr "بھیجنے والا"
+
+msgid "As submitted"
+msgstr "جیسا جمع کرایا گیا"
+
+msgid "At receipt"
+msgstr "وصولی کے وقت"
+
+msgid "History"
+msgstr "تاریخچہ"
+
+msgid "Request submitted"
+msgstr "درخواست جمع کرائی گئی"
+
+msgid "Accession opened"
+msgstr "اکسیشن کھولا گیا"
+
 msgid "Find a portal request by its number and compare it with what arrived."
 msgstr "پورٹل کی درخواست اس کے نمبر سے تلاش کریں اور اس کا موازنہ موصول ہونے والی چیزوں سے کریں۔"
 
@@ -3553,13 +3649,6 @@ msgstr "درخواست"
 msgid "Submitted"
 msgstr "جمع کرائی گئی"
 
-msgid "Submitted by"
-msgstr "بھیجنے والا"
-
-#, python-format
-msgid "Animal %(number)s"
-msgstr "جانور %(number)s"
-
 #, python-format
 msgid "Specimen %(number)s"
 msgstr "نمونہ %(number)s"
@@ -3568,26 +3657,8 @@ msgctxt "request line"
 msgid "Panel"
 msgstr "پینل"
 
-msgid "Print requisition"
-msgstr "درخواست فارم پرنٹ کریں"
-
-msgid "(PDF)"
-msgstr "(PDF)"
-
-msgid "Request details"
-msgstr "درخواست کی تفصیلات"
-
-msgid "As submitted"
-msgstr "جیسا جمع کرایا گیا"
-
-msgid "History"
-msgstr "تاریخچہ"
-
 msgid "Received by the laboratory"
 msgstr "لیبارٹری کو موصول ہوئی"
-
-msgid "Request submitted"
-msgstr "درخواست جمع کرائی گئی"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -3648,6 +3719,9 @@ msgstr "درخواستیں بھیجنے کی رسائی نہیں"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "درخواست نمبر، حوالہ، تنظیم، سائٹ یا بھیجنے والا"
+
+msgid "This request has already been received."
+msgstr "یہ درخواست پہلے ہی موصول ہو چکی ہے۔"
 
 msgid "Submit request"
 msgstr "درخواست جمع کرائیں"
@@ -4585,6 +4659,35 @@ msgstr "سب صاف کریں"
 
 msgid "Sort by"
 msgstr "ترتیب بلحاظ"
+
+msgctxt "history"
+msgid "All"
+msgstr "تمام"
+
+msgid "Show entries of one kind"
+msgstr "ایک ہی قسم کے اندراجات دکھائیں"
+
+msgid "No entries of this kind."
+msgstr "اس قسم کا کوئی اندراج نہیں۔"
+
+msgid "Show every kind"
+msgstr "تمام اقسام دکھائیں"
+
+#, python-brace-format
+msgid "{filter}: {count} entries"
+msgstr "{filter}: {count} اندراجات"
+
+#, python-brace-format
+msgid "{filter}: 1 entry"
+msgstr "{filter}: 1 اندراج"
+
+#, python-brace-format
+msgid "{filter}: no entries"
+msgstr "{filter}: کوئی اندراج نہیں"
+
+#, python-brace-format
+msgid "{filter}: the latest {shown} of {count} entries"
+msgstr "{filter}: {count} میں سے تازہ ترین {shown} اندراجات"
 
 msgid "Not put back"
 msgstr "واپس نہیں رکھا گیا"

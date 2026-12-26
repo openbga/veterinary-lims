@@ -1,8 +1,11 @@
 {% load i18n ui %}{% comment %}
-A request's animals and specimens as the client portal shows them, in the person's language
-(core.language): one row per specimen, with its tests and panels. Species, specimen types, tests
-and names stay as the laboratory's catalog and the sender gave them. Parameters: heading,
-heading_id, animals (the declaration's animals, scheme_label in the person's language).
+A request's animals and specimens as the client portal and a request's staff page show them, in the
+person's language (core.language): one row per specimen, with its tests and panels. Species, specimen
+types, tests and names stay as the laboratory's catalog and the sender gave them. Parameters:
+heading, heading_id, animals (the declaration's animals, scheme_label in the person's language).
+Only the copy of what arrived, which staff alone read, carries the laboratory's animal number and
+each specimen's own number, which opens its record. A phone lays out what is directly in a cell in
+columns, so words that belong together are in one <span>.
 {% endcomment %}
 {% panel title=heading heading_id=heading_id table=True class="mb-3" %}
   <div class="vr-table-wrap">
@@ -16,10 +19,10 @@ heading_id, animals (the declaration's animals, scheme_label in the person's lan
       {% for animal in animals %}
         {% for item in animal.specimens %}
         <tr>
-          <th scope="row">{% blocktranslate trimmed with number=animal.key|slice:"1:" %}Animal {{ number }}{% endblocktranslate %}{% if animal.name %} · {{ animal.name }}{% endif %}</th>
+          <th scope="row">{% blocktranslate trimmed with number=animal.key|slice:"1:" %}Animal {{ number }}{% endblocktranslate %}{% if animal.name %} · {{ animal.name }}{% endif %}{% if animal.number %}<br><span class="vr-id">{{ animal.number }}</span>{% endif %}</th>
           <td>{{ animal.species.name }} <span class="vr-id">{{ animal.species.code }}</span></td>
-          <td>{% if animal.identifier %}{{ animal.scheme_label }} · <span class="vr-id vr-id-wrap">{{ animal.identifier }}</span>{% else %}—{% endif %}</td>
-          <td>{% blocktranslate trimmed with number=item.key|slice:"1:" %}Specimen {{ number }}{% endblocktranslate %} · {{ item.type.name }} <span class="vr-id">{{ item.type.code }}</span></td>
+          <td>{% if animal.identifier %}<span>{{ animal.scheme_label }} · <span class="vr-id vr-id-wrap">{{ animal.identifier }}</span></span>{% else %}—{% endif %}</td>
+          <td>{% if item.code %}<a class="vr-id flex-shrink-0" href="{% url 'accessions:specimen-detail' item.specimen %}">{{ item.code }}</a> {% endif %}<span>{% if not item.code %}{% blocktranslate trimmed with number=item.key|slice:"1:" %}Specimen {{ number }}{% endblocktranslate %} {% endif %}· {{ item.type.name }} <span class="vr-id">{{ item.type.code }}</span></span></td>
           <td class="text-end">{{ item.containers }}</td>
           <td><ul class="list-unstyled mb-0">{% for choice in item.requested %}
             <li>{% if choice.members %}{% translate "Panel" context "request line" %} · {% endif %}{{ choice.name }} <span class="vr-id">{{ choice.code }}</span> <span class="vr-muted">v{{ choice.version }}</span>

@@ -15,7 +15,7 @@ from django.core import signing
 from django.core.exceptions import PermissionDenied, SuspiciousOperation, ValidationError
 from django.utils import translation
 from django.utils.translation import gettext as _
-from django.utils.translation import pgettext, pgettext_lazy
+from django.utils.translation import pgettext_lazy
 
 from accessions.forms import quiet
 from accessions.models import Purpose, Route
@@ -23,7 +23,7 @@ from accessions.specimen_models import MAX_CONTAINERS, ContainerProblem, Coolant
 from animals.models import IdentifierScheme
 from core.forms import StyledForm
 
-from .choices import SITE_REQUIRED, STALE, Choices, label, token
+from .choices import SITE_REQUIRED, STALE, Choices, label, offered_label, token
 from .declarations import MAX_ANIMALS, MAX_SPECIMENS, AnimalLine, Declaration, SpecimenLine
 
 SALT = "submissions.rows"
@@ -125,8 +125,8 @@ def _choice(title, rows, empty=None, **kwargs):
     )
 
 
-# An identifier scheme as the portal's form names it in the person's language; staff pages keep the
-# model's English labels (animals.models.IdentifierScheme).
+# An identifier scheme as the portal and a request's pages name it in the person's language; other
+# staff pages keep the model's English labels (animals.models.IdentifierScheme).
 SCHEME_NAMES = {
     IdentifierScheme.AIN: pgettext_lazy(
         "identifier scheme", "Official animal identification number (AIN)"
@@ -140,18 +140,6 @@ SCHEME_NAMES = {
     IdentifierScheme.CLIENT_OWN: pgettext_lazy("identifier scheme", "Client's own number"),
     IdentifierScheme.OTHER: pgettext_lazy("identifier scheme", "Other"),
 }
-
-
-def _offered_label(row):
-    """A test or panel as the form offers it: a panel says so, and lists its members. The receipt's
-    stored differences use choices.offered_label instead, which stays English as a record."""
-    if row["kind"] == "panel":
-        members = ", ".join(label(test) for test in row["members"])
-        return pgettext("request line", "Panel · %(name)s · %(members)s") % {
-            "name": label(row),
-            "members": members,
-        }
-    return label(row)
 
 
 def _animal_label(row):
@@ -339,7 +327,7 @@ class RequestForm(StyledForm, forms.Form):
                 "requested",
                 forms.MultipleChoiceField(
                     label=_("Tests and panels"),
-                    choices=[(k, _offered_label(v)) for k, v in offered.items()],
+                    choices=[(k, offered_label(v)) for k, v in offered.items()],
                     help_text=_("Choose each test once, including panel members."),
                     error_messages={
                         "invalid_choice": _(STALE),
