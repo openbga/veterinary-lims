@@ -88,7 +88,15 @@ def test_the_columns_and_each_rows_status(submit, receive, cs, read_in, code):
         found = texts(row)
         assert [own for own in names.values() if own in found] == [names[name]]
         assert {record.organization, record.site_name, "RX-121", "Morgan Example"} <= found
-    for text in ("Request", "Submitted", "Status", "Organization", "Site", "Submitted by"):
+    for text in (
+        "Request",
+        "Submitted",
+        "Status",
+        "Organization",
+        "Site",
+        "Reference",
+        "Submitted by",
+    ):
         assert f'data-vr-col-label="{own_words(code, text)}"' in body, text
     assert own_words(code, INTRO) in shown(body)
     noun = own_words(code, "requests", "list noun")

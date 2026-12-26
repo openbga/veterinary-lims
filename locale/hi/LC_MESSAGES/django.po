@@ -3530,7 +3530,7 @@ msgid "All requests"
 msgstr "सभी अनुरोध"
 
 msgid "Find a portal request by its number and compare it with what arrived."
-msgstr "पोर्टल का अनुरोध उसके नंबर से खोजें और उसकी तुलना पहुँची हुई सामग्री से करें।"
+msgstr "पोर्टल का अनुरोध उसकी संख्या से खोजें और उसकी तुलना पहुँची हुई सामग्री से करें।"
 
 msgid "Filter requests"
 msgstr "अनुरोध फ़िल्टर करें"
