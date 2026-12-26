@@ -7,11 +7,13 @@ from django.db import OperationalError, transaction
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 
 from accessions.days import laboratory_today
 from accessions.order_selectors import order_for_entry
 from accessions.specimens import is_conflict
+from accessions.wording import worded_cases
 from accounts import kept
 from accounts.roles import has_role, require_role
 from core import access
@@ -112,8 +114,9 @@ def worklist(request):
             columns=COLUMNS,
             default_sort="queue",
             template="results/pathology_cases.html",
-            title=TITLE,
-            placeholder="Accession, specimen, test, submitter or animal",
+            page_rows=worded_cases,
+            title=gettext("Pathology cases"),
+            placeholder=gettext("Accession, specimen, test, submitter or animal"),
             inline=("queue", "priority", "deadline"),
             more=("other_orders",),
             extra={

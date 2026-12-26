@@ -62,7 +62,7 @@
         },
         {
           "label": "Language",
-          "description": "The dashboard is in the language you chose with Language in the account menu. Role names, sections, organizations, codes and announcements stay as they are. The lists a count opens are still in English, apart from Accessions, Specimens, Worklists with each section's worklist, Turnaround, and the shared controls of lists."
+          "description": "The dashboard is in the language you chose with Language in the account menu. Role names, sections, organizations, codes and announcements stay as they are. The lists a count opens are still in English, apart from Accessions, Specimens, Worklists with each section's worklist, Turnaround, Pathology cases, and the shared controls of lists."
         },
         {
           "label": "Counted at",

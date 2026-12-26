@@ -4,9 +4,11 @@ from dataclasses import replace
 from functools import partial
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from accessions.days import laboratory_today
-from accessions.models import Priority
+from accessions.wording import PRIORITY_NAMES
 from accounts.roles import require_role
 from core.forms import REASON_HELP, GroupedForm, SearchFilter, StaffChoiceField, StyledForm
 from core.lists import ListQuery
@@ -41,26 +43,33 @@ register(
 
 
 class PathologyFilter(SearchFilter):
+    """The Pathology cases list's filters, in the person's language like the page."""
+
     queue = forms.ChoiceField(
         required=False,
-        label="Cases",
+        label=pgettext_lazy("pathology", "Cases"),
         choices=(
-            ("", "All open cases"),
-            ("mine", "Your cases"),
-            ("unassigned", "Cases nobody has taken"),
-            ("outside", "Your cases waiting on other sections"),
-            ("preliminary", "Necropsies without a preliminary report"),
+            ("", _("All open cases")),
+            ("mine", _("Your cases")),
+            ("unassigned", _("Cases nobody has taken")),
+            ("outside", _("Your cases waiting on other sections")),
+            ("preliminary", _("Necropsies without a preliminary report")),
         ),
     )
-    priority = forms.ChoiceField(required=False, choices=(("", "Any priority"), *Priority.choices))
-    deadline = forms.ChoiceField(
+    priority = forms.ChoiceField(
+        label=_("Priority"),
         required=False,
-        choices=(("", "Any due date"), ("overdue", "Overdue"), ("today", "Due today")),
+        choices=(("", _("Any priority")), *PRIORITY_NAMES.items()),
+    )
+    deadline = forms.ChoiceField(
+        label=pgettext_lazy("turnaround", "Deadline"),
+        required=False,
+        choices=(("", _("Any due date")), ("overdue", _("Overdue")), ("today", _("Due today"))),
     )
     other_orders = forms.ChoiceField(
         required=False,
-        label="Other-section orders",
-        choices=(("", "Any number"), ("one", "Only one open")),
+        label=_("Other-section orders"),
+        choices=(("", pgettext_lazy("order count", "Any number")), ("one", _("Only one open"))),
     )
 
 

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:29-0500\n"
+"POT-Creation-Date: 2026-12-25 23:19-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -445,6 +445,83 @@ msgstr "已开单"
 msgctxt "order status"
 msgid "In progress"
 msgstr "进行中"
+
+msgctxt "order status"
+msgid "Complete"
+msgstr "已完成"
+
+msgctxt "animal sex"
+msgid "Male"
+msgstr "雄性"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "雌性"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "已去势雄性"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "已绝育雌性"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "性别不详"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "畜群"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "禽群"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "圈栏"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "养殖池"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "批次"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "其他"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d 日龄"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d 周龄"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d 月龄"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d 岁"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "约 %(age)s"
 
 msgid "Change Password"
 msgstr "修改密码"
@@ -2785,6 +2862,83 @@ msgctxt "dashboard status"
 msgid "No report released"
 msgstr "未发布报告"
 
+msgctxt "pathology"
+msgid "Cases"
+msgstr "病例"
+
+msgid "All open cases"
+msgstr "全部未完成病例"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "到期情况"
+
+msgid "Any due date"
+msgstr "任意到期日"
+
+msgid "Other-section orders"
+msgstr "其他专业组的检测单"
+
+msgctxt "order count"
+msgid "Any number"
+msgstr "任意数量"
+
+msgid "Accession, specimen, test, submitter or animal"
+msgstr "样本登记、样本、检测项目、送检机构或动物"
+
+msgid "Preliminary report deadline"
+msgstr "初步报告期限"
+
+msgid "Filter pathology cases"
+msgstr "筛选病理病例"
+
+msgid "Correct the highlighted filters to see matching cases."
+msgstr "请更正突出显示的筛选条件以查看符合的病例。"
+
+msgid "No cases match these filters"
+msgstr "没有符合这些筛选条件的病例"
+
+msgid "No open pathology cases"
+msgstr "没有未完成的病理病例"
+
+msgid "Open narrative and necropsy orders appear here."
+msgstr "未完成的叙述性报告和尸检检测单显示在此处。"
+
+msgid "Assigned pathologist"
+msgstr "负责病理学家"
+
+msgid "Due date"
+msgstr "到期日"
+
+msgid "First gross findings"
+msgstr "首次记录大体所见"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "畜主：<bdi>%(name)s</bdi>"
+
+msgctxt "pathologist"
+msgid "Unassigned"
+msgstr "未分配"
+
+msgctxt "pathologist"
+msgid "(no longer eligible)"
+msgstr "（已不符合资格）"
+
+msgctxt "case status"
+msgid "Summary signed"
+msgstr "摘要已签发"
+
+msgctxt "case status"
+msgid "Gross findings signed"
+msgstr "大体所见已签发"
+
+msgid "Demonstration target"
+msgstr "演示用的期限"
+
+msgid "No due date"
+msgstr "无到期日"
+
 msgid "Specimens due for disposal"
 msgstr "到期待处置的样本"
 
@@ -4200,6 +4354,9 @@ msgstr "保持登录"
 msgid "Close %(title)s"
 msgstr "关闭%(title)s"
 
+msgid "Signalment at collection"
+msgstr "采集时的动物信息"
+
 msgid "Source code"
 msgstr "源代码"
 
@@ -4307,10 +4464,6 @@ msgstr "未设期限"
 msgid "All sections"
 msgstr "全部专业组"
 
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "到期情况"
-
 #, python-brace-format
 msgid "Enter the year and month, for example {month}."
 msgstr "请输入年份和月份，例如 {month}。"
@@ -4376,9 +4529,6 @@ msgctxt "turnaround"
 msgid "Completion unknown"
 msgstr "完成时间未知"
 
-msgid "Demonstration target"
-msgstr "演示用的期限"
-
 msgid "Monthly turnaround"
 msgstr "每月周转时间"
 
@@ -4398,15 +4548,9 @@ msgstr "没有未完成检测单"
 msgid "Orders appear after a test has been ordered on a specimen."
 msgstr "为样本开具检测项目后，检测单会显示在这里。"
 
-msgid "Due date"
-msgstr "到期日"
-
 msgctxt "turnaround"
 msgid "Target"
 msgstr "期限"
-
-msgid "No due date"
-msgstr "无到期日"
 
 #, python-format
 msgid "%(days)s business day"

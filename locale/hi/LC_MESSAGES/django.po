@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:29-0500\n"
+"POT-Creation-Date: 2026-12-25 23:19-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -447,6 +447,87 @@ msgstr "ऑर्डर किया गया"
 msgctxt "order status"
 msgid "In progress"
 msgstr "प्रगति में"
+
+msgctxt "order status"
+msgid "Complete"
+msgstr "पूर्ण"
+
+msgctxt "animal sex"
+msgid "Male"
+msgstr "नर"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "मादा"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "बधिया नर"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "बंध्याकृत मादा"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "लिंग अज्ञात"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "पशु झुंड"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "रेवड़"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "बाड़ा"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "टैंक"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "लॉट"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "अन्य"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d दिन"
+msgstr[1] "%(num)d दिन"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d सप्ताह"
+msgstr[1] "%(num)d सप्ताह"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d महीना"
+msgstr[1] "%(num)d महीने"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d वर्ष"
+msgstr[1] "%(num)d वर्ष"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "लगभग %(age)s"
 
 msgid "Change Password"
 msgstr "पासवर्ड बदलें"
@@ -2818,6 +2899,83 @@ msgctxt "dashboard status"
 msgid "No report released"
 msgstr "कोई रिपोर्ट जारी नहीं हुई"
 
+msgctxt "pathology"
+msgid "Cases"
+msgstr "केस"
+
+msgid "All open cases"
+msgstr "सभी खुले केस"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "देय स्थिति"
+
+msgid "Any due date"
+msgstr "कोई भी देय तिथि"
+
+msgid "Other-section orders"
+msgstr "दूसरे अनुभागों के ऑर्डर"
+
+msgctxt "order count"
+msgid "Any number"
+msgstr "कोई भी संख्या"
+
+msgid "Accession, specimen, test, submitter or animal"
+msgstr "एक्सेशन, नमूना, जाँच, भेजने वाला या पशु"
+
+msgid "Preliminary report deadline"
+msgstr "प्रारंभिक रिपोर्ट की समय-सीमा"
+
+msgid "Filter pathology cases"
+msgstr "पैथोलॉजी केस फ़िल्टर करें"
+
+msgid "Correct the highlighted filters to see matching cases."
+msgstr "मेल खाने वाले केस देखने के लिए हाइलाइट किए गए फ़िल्टर ठीक करें।"
+
+msgid "No cases match these filters"
+msgstr "इन फ़िल्टरों से कोई केस मेल नहीं खाता"
+
+msgid "No open pathology cases"
+msgstr "कोई खुला पैथोलॉजी केस नहीं"
+
+msgid "Open narrative and necropsy orders appear here."
+msgstr "खुले विवरणात्मक रिपोर्ट और नेक्रॉप्सी ऑर्डर यहाँ दिखते हैं।"
+
+msgid "Assigned pathologist"
+msgstr "सौंपे गए पैथोलॉजिस्ट"
+
+msgid "Due date"
+msgstr "देय तिथि"
+
+msgid "First gross findings"
+msgstr "स्थूल निष्कर्ष पहली बार दर्ज"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "मालिक: <bdi>%(name)s</bdi>"
+
+msgctxt "pathologist"
+msgid "Unassigned"
+msgstr "किसी को सौंपा नहीं गया"
+
+msgctxt "pathologist"
+msgid "(no longer eligible)"
+msgstr "(अब पात्र नहीं)"
+
+msgctxt "case status"
+msgid "Summary signed"
+msgstr "सारांश पर हस्ताक्षर हुए"
+
+msgctxt "case status"
+msgid "Gross findings signed"
+msgstr "स्थूल निष्कर्षों पर हस्ताक्षर हुए"
+
+msgid "Demonstration target"
+msgstr "प्रदर्शन वाली समय-सीमा"
+
+msgid "No due date"
+msgstr "कोई देय तिथि नहीं"
+
 msgid "Specimens due for disposal"
 msgstr "निपटान के लिए देय नमूने"
 
@@ -4241,6 +4399,9 @@ msgstr "साइन इन रहें"
 msgid "Close %(title)s"
 msgstr "%(title)s बंद करें"
 
+msgid "Signalment at collection"
+msgstr "संग्रह के समय पशु का विवरण"
+
 msgid "Source code"
 msgstr "सोर्स कोड"
 
@@ -4349,10 +4510,6 @@ msgstr "कोई समय-सीमा नहीं"
 msgid "All sections"
 msgstr "सभी अनुभाग"
 
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "देय स्थिति"
-
 #, python-brace-format
 msgid "Enter the year and month, for example {month}."
 msgstr "वर्ष और महीना दर्ज करें, उदाहरण के लिए {month}।"
@@ -4418,9 +4575,6 @@ msgctxt "turnaround"
 msgid "Completion unknown"
 msgstr "पूरा होने का समय अज्ञात"
 
-msgid "Demonstration target"
-msgstr "प्रदर्शन वाली समय-सीमा"
-
 msgid "Monthly turnaround"
 msgstr "मासिक टर्नअराउंड समय"
 
@@ -4440,15 +4594,9 @@ msgstr "कोई खुला ऑर्डर नहीं"
 msgid "Orders appear after a test has been ordered on a specimen."
 msgstr "किसी नमूने पर जाँच का ऑर्डर दिए जाने के बाद ऑर्डर यहाँ दिखते हैं।"
 
-msgid "Due date"
-msgstr "देय तिथि"
-
 msgctxt "turnaround"
 msgid "Target"
 msgstr "समय-सीमा"
-
-msgid "No due date"
-msgstr "कोई देय तिथि नहीं"
 
 #, python-format
 msgid "%(days)s business day"

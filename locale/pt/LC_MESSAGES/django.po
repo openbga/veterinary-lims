@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:29-0500\n"
+"POT-Creation-Date: 2026-12-25 23:19-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -447,6 +447,87 @@ msgstr "Pedida"
 msgctxt "order status"
 msgid "In progress"
 msgstr "Em curso"
+
+msgctxt "order status"
+msgid "Complete"
+msgstr "Concluída"
+
+msgctxt "animal sex"
+msgid "Male"
+msgstr "Macho"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "Fêmea"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "Macho castrado"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "Fêmea esterilizada"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "Sexo desconhecido"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "Rebanho"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "Bando"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "Cercado"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "Tanque"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "Lote"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "Outro"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d dia"
+msgstr[1] "%(num)d dias"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d semana"
+msgstr[1] "%(num)d semanas"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d mês"
+msgstr[1] "%(num)d meses"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d ano"
+msgstr[1] "%(num)d anos"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "cerca de %(age)s"
 
 msgid "Change Password"
 msgstr "Alterar senha"
@@ -2818,6 +2899,83 @@ msgctxt "dashboard status"
 msgid "No report released"
 msgstr "Nenhum relatório emitido"
 
+msgctxt "pathology"
+msgid "Cases"
+msgstr "Casos"
+
+msgid "All open cases"
+msgstr "Casos abertos"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "Vencimento"
+
+msgid "Any due date"
+msgstr "Qualquer data"
+
+msgid "Other-section orders"
+msgstr "Ordens de outros setores"
+
+msgctxt "order count"
+msgid "Any number"
+msgstr "Qualquer número"
+
+msgid "Accession, specimen, test, submitter or animal"
+msgstr "Entrada, amostra, teste, remetente ou animal"
+
+msgid "Preliminary report deadline"
+msgstr "Prazo do relatório preliminar"
+
+msgid "Filter pathology cases"
+msgstr "Filtrar os casos de patologia"
+
+msgid "Correct the highlighted filters to see matching cases."
+msgstr "Corrija os filtros destacados para ver os casos correspondentes."
+
+msgid "No cases match these filters"
+msgstr "Nenhum caso corresponde a estes filtros"
+
+msgid "No open pathology cases"
+msgstr "Nenhum caso de patologia aberto"
+
+msgid "Open narrative and necropsy orders appear here."
+msgstr "As ordens abertas de relatório narrativo e de necropsia aparecem aqui."
+
+msgid "Assigned pathologist"
+msgstr "Patologista atribuído"
+
+msgid "Due date"
+msgstr "Data de vencimento"
+
+msgid "First gross findings"
+msgstr "Primeiros achados macroscópicos"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "Proprietário: <bdi>%(name)s</bdi>"
+
+msgctxt "pathologist"
+msgid "Unassigned"
+msgstr "Sem atribuição"
+
+msgctxt "pathologist"
+msgid "(no longer eligible)"
+msgstr "(já não está habilitado)"
+
+msgctxt "case status"
+msgid "Summary signed"
+msgstr "Resumo assinado"
+
+msgctxt "case status"
+msgid "Gross findings signed"
+msgstr "Achados macroscópicos assinados"
+
+msgid "Demonstration target"
+msgstr "Prazo de demonstração"
+
+msgid "No due date"
+msgstr "Sem data de vencimento"
+
 msgid "Specimens due for disposal"
 msgstr "Amostras a eliminar"
 
@@ -4241,6 +4399,9 @@ msgstr "Manter sessão iniciada"
 msgid "Close %(title)s"
 msgstr "Fechar %(title)s"
 
+msgid "Signalment at collection"
+msgstr "Resenha na colheita"
+
 msgid "Source code"
 msgstr "Código-fonte"
 
@@ -4349,10 +4510,6 @@ msgstr "Sem prazo"
 msgid "All sections"
 msgstr "Todos os setores"
 
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "Vencimento"
-
 #, python-brace-format
 msgid "Enter the year and month, for example {month}."
 msgstr "Introduza o ano e o mês, por exemplo {month}."
@@ -4418,9 +4575,6 @@ msgctxt "turnaround"
 msgid "Completion unknown"
 msgstr "Conclusão desconhecida"
 
-msgid "Demonstration target"
-msgstr "Prazo de demonstração"
-
 msgid "Monthly turnaround"
 msgstr "Tempo de resposta mensal"
 
@@ -4440,15 +4594,9 @@ msgstr "Nenhuma ordem aberta"
 msgid "Orders appear after a test has been ordered on a specimen."
 msgstr "As ordens aparecem depois de ser pedido um teste para uma amostra."
 
-msgid "Due date"
-msgstr "Data de vencimento"
-
 msgctxt "turnaround"
 msgid "Target"
 msgstr "Prazo"
-
-msgid "No due date"
-msgstr "Sem data de vencimento"
 
 #, python-format
 msgid "%(days)s business day"
