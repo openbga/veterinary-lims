@@ -1969,7 +1969,7 @@ msgstr "养殖户、农场或牧场"
 
 msgctxt "organization type"
 msgid "Animal owner"
-msgstr "动物主人"
+msgstr "畜主"
 
 msgctxt "organization type"
 msgid "Government agency"

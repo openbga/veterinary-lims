@@ -949,7 +949,8 @@ def test_client_organizations_in_arabic(page: Page, demo, view):
     drawn = row.locator(".vr-id-text").evaluate(READS)
     assert drawn["text"] == "(555) 010-0111", drawn
     assert not drawn["back"], f"drawn out of order: {drawn}"
-    if row.get_by_text(kind).is_visible():
+    if not view.phone:
+        expect(row.get_by_text(kind)).to_be_visible()
         expect(row).to_contain_text("تابعة لـ Example Valley Veterinary Group")
     box = row.bounding_box()
     for part in row.locator(".vr-id-text, bdi, .vr-status").all():

@@ -41,7 +41,7 @@ def test_every_filter_is_worded_in_every_language(code):
     for field in ClientFilter.base_fields.values():
         marked += [field.label, field.help_text]
         marked += [label for _value, label in getattr(field, "choices", ())]
-    assert "ready_charges" in ClientFilter.base_fields and len(marked) > 30
+    assert "ready_charges" in ClientFilter.base_fields and len(marked) > len(STATES) + 25
     for word in filter(None, marked):
         with translation.override("en"):
             english = str(word)
