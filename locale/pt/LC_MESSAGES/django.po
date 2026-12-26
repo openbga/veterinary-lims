@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 05:17-0500\n"
+"POT-Creation-Date: 2026-12-26 08:17-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2296,6 +2296,10 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "conexões"
 
+msgctxt "list noun"
+msgid "results"
+msgstr "resultados"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2810,6 +2814,17 @@ msgstr "E-mails de relatórios"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "Isto altera apenas a sua conta do portal. Os e-mails de segurança e os avisos separados aos contactos de Resultados e relatórios não mudam."
 
+msgctxt "critical result"
+msgid "Low"
+msgstr "Baixo"
+
+msgctxt "critical result"
+msgid "High"
+msgstr "Alto"
+
+msgid "Accession, specimen, test or component code"
+msgstr "Entrada, amostra, teste ou código de componente"
+
 msgid "Waiting for your review"
 msgstr "A aguardar a sua revisão"
 
@@ -2962,6 +2977,60 @@ msgstr "O teste {test} da amostra {specimen} foi devolvido a quem introduziu os 
 
 msgid "Returned results"
 msgstr "Resultados devolvidos"
+
+msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
+msgstr "Abra o registo de chamadas de uma entrada para verificar os resultados comunicados. Cada nova versão crítica precisa do seu próprio registo."
+
+msgid "Filter critical results"
+msgstr "Filtrar resultados críticos"
+
+msgid "Correct the highlighted filter above."
+msgstr "Corrija o filtro destacado acima."
+
+msgid "No critical results match this search"
+msgstr "Nenhum resultado crítico corresponde a esta pesquisa"
+
+msgid "No critical results waiting for a call"
+msgstr "Nenhum resultado crítico a aguardar chamada"
+
+msgid "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list."
+msgstr "Um resultado aparece aqui quando fica abaixo ou acima de um limite crítico definido pelo laboratório. Uma chamada registada sobre essa versão retira-o desta lista."
+
+msgctxt "column"
+msgid "Critical"
+msgstr "Crítico"
+
+msgid "Test and line"
+msgstr "Teste e linha"
+
+msgctxt "column"
+msgid "Result"
+msgstr "Resultado"
+
+msgctxt "column"
+msgid "Marked"
+msgstr "Marcado em"
+
+#, python-format
+msgid "call log for %(line)s on %(specimen)s"
+msgstr "registo de chamadas de %(line)s da amostra %(specimen)s"
+
+msgid "Demonstration limits"
+msgstr "Limites de demonstração"
+
+msgid "(demonstration value)"
+msgstr "(valor de demonstração)"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "Versão %(number)s"
+
+msgid "Record call"
+msgstr "Registar chamada"
+
+#, python-format
+msgid "%(line)s on %(specimen)s"
+msgstr "%(line)s da amostra %(specimen)s"
 
 msgid "Preliminary report deadline"
 msgstr "Prazo do relatório preliminar"

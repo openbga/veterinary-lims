@@ -1,33 +1,46 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
+{% comment %}
+Current critical result revisions that no call covers (results.call_selectors.uncalled_results),
+the oldest mark first. The accession opens its call log, the test and line its results; an entrant
+also gets Record call. Context (core.lists.list_response): page_obj (Result, each with
+critical_name), filter_form (core.forms.SearchFilter), q, sort, per_page, active_filters, the
+toolbar context and can_enter.
+The page is translated (core.language), so <main> says it is in the person's language: records
+(values with their units, names, species, codes) stay as entered, each set apart so that it keeps
+its order right to left: <10 U/L never reads as 10> U/L. A demonstration mark follows its value or
+identifier outside the span, as in the review queue.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block content %}
-{% panel title="Critical results without a call" table=True hidden_title=True %}
-  <p class="vr-muted small">Open an accession’s call log to check the results given. Each new critical revision needs its own record.</p>
-  {% grid_toolbar label="Filter critical results" grid="results.critical" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="results" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above." no_results_title="No critical results match this search" empty_title="No critical results waiting for a call" empty_body="A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list." %}
+{% panel title=page_title table=True hidden_title=True %}
+  <p class="vr-muted small">{% translate "Open an accession’s call log to check the results given. Each new critical revision needs its own record." %}</p>
+  {% translate "Filter critical results" as filter_label %}{% grid_toolbar label=filter_label grid="results.critical" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above." as error_body %}{% translate "No critical results match this search" as no_results_title %}{% translate "No critical results waiting for a call" as empty_title %}{% translate "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list." as empty_body %}
+  {% list_results items=page_obj noun="results" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="results.critical" data-vr-grid-version="1" aria-label="Critical results without a call">
+    <table class="table table-hover vr-table" data-vr-grid="results.critical" data-vr-grid-version="1" aria-label="{{ page_title }}">
       <thead>
         <tr>
-          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
-          <th scope="col" data-vr-col="critical" data-vr-col-label="Critical">Critical</th>
-          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
-          <th scope="col" data-vr-col="line" data-vr-col-label="Test and line">Test and line</th>
-          <th scope="col" data-vr-col="result" data-vr-col-label="Result">Result</th>
-          {% sort_header label="Marked" asc="marked" desc="-marked" col="marked" %}
-          {% if can_enter %}<th scope="col" data-vr-col="actions" data-vr-col-label="Actions" data-vr-col-locked><span class="visually-hidden">Actions</span></th>{% endif %}
+          {% translate "Accession" as label %}{% sort_header label=label asc="accession" desc="-accession" col="accession" locked=True %}
+          {% translate "Critical" context "column" as label %}<th scope="col" data-vr-col="critical" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Specimen" as label %}{% sort_header label=label asc="specimen" desc="-specimen" col="specimen" %}
+          {% translate "Test and line" as label %}<th scope="col" data-vr-col="line" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Result" context "column" as label %}<th scope="col" data-vr-col="result" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Marked" context "column" as label %}{% sort_header label=label asc="marked" desc="-marked" col="marked" %}
+          {% if can_enter %}{% translate "Actions" as label %}<th scope="col" data-vr-col="actions" data-vr-col-label="{{ label }}" data-vr-col-locked><span class="visually-hidden">{{ label }}</span></th>{% endif %}
         </tr>
       </thead>
       <tbody>
-        {% for result in page_obj %}{% with order=result.order line=result.ordered_component %}
+        {% for result in page_obj %}{% with order=result.order line=result.ordered_component specimen=result.order.specimen %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'results:call-log' order.accession_id %}">{{ order.accession.number }}<span class="visually-hidden"> call log for {{ line.code }} on {{ order.specimen.display_code }}</span></a></th>
-          <td><div>{% status label=result.get_critical_flag_display tone="danger" plain=True %}{% if result.interval_is_demo %}<div class="vr-muted small">Demonstration limits</div>{% endif %}</div></td>
-          <td><div><span class="vr-id">{{ order.specimen.code }}</span>{% if order.specimen.is_demonstration %} (demonstration){% endif %}<div class="vr-muted small">{% firstof order.specimen.subject.label order.specimen.subject.animal.label %} {{ order.specimen.subject.species.common_name }}</div></div></td>
-          <td><div><a href="{% url 'results:order' order.pk %}">{{ order.test_code }} · {{ line.code }}</a><div class="vr-muted small">{{ line.name }}</div></div></td>
-          <td><div>{{ result.value_text }} {{ result.unit_symbol }}{% if result.is_demo %} (demonstration value){% endif %}<div class="vr-muted small">Revision {{ result.revision }}</div></div></td>
-          <td><time datetime="{{ result.changed_at|date:'c' }}">{{ result.changed_at|date:"Y-m-d H:i" }}</time></td>
-          {% if can_enter %}<td><a class="btn btn-sm btn-outline-secondary" href="{% url 'results:record-call' order.accession_id %}">Record call<span class="visually-hidden"> for {{ line.code }} on {{ order.specimen.display_code }}</span></a></td>{% endif %}
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'results:call-log' order.accession_id %}">{{ order.accession.number }}<span class="visually-hidden">: {% blocktranslate with line=line.code specimen=specimen.code %}call log for {{ line }} on {{ specimen }}{% endblocktranslate %}{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}</span></a></th>
+          <td><div>{% status label=result.critical_name tone="danger" plain=True %}{% if result.interval_is_demo %}<div class="vr-muted small">{% translate "Demonstration limits" %}</div>{% endif %}</div></td>
+          <td><div><span class="vr-id vr-id-wrap">{{ specimen.code }}</span>{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}<div class="vr-muted small"><bdi>{% firstof specimen.subject.label specimen.subject.animal.label %}</bdi> <bdi>{{ specimen.subject.species.common_name }}</bdi></div></div></td>
+          <td><div><a href="{% url 'results:order' order.pk %}"><span class="vr-id-text">{{ order.test_code }} · {{ line.code }}</span></a><div class="vr-muted small"><bdi>{{ line.name }}</bdi></div></div></td>
+          <td><div><span class="vr-id-text">{{ result.value_text }} {{ result.unit_symbol }}</span>{% if result.is_demo %} {% translate "(demonstration value)" %}{% endif %}<div class="vr-muted small">{% blocktranslate with number=result.revision %}Revision {{ number }}{% endblocktranslate %}</div></div></td>
+          <td><time datetime="{{ result.changed_at|date:'c' }}"><span class="vr-nowrap">{{ result.changed_at|date:"Y-m-d" }}</span> {{ result.changed_at|date:"H:i" }}</time></td>
+          {% if can_enter %}<td><a class="btn btn-sm btn-outline-secondary" href="{% url 'results:record-call' order.accession_id %}">{% translate "Record call" %}<span class="visually-hidden">: {% blocktranslate with line=line.code specimen=specimen.code %}{{ line }} on {{ specimen }}{% endblocktranslate %}{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}</span></a></td>{% endif %}
         </tr>
         {% endwith %}{% endfor %}
       </tbody>

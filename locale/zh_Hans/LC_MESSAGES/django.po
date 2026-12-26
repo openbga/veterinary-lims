@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 05:17-0500\n"
+"POT-Creation-Date: 2026-12-26 08:17-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2277,6 +2277,10 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "连接"
 
+msgctxt "list noun"
+msgid "results"
+msgstr "结果"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2773,6 +2777,17 @@ msgstr "报告电子邮件"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "这只会更改您的门户账户。安全电子邮件以及发给结果和报告联系人的单独通知不受影响。"
 
+msgctxt "critical result"
+msgid "Low"
+msgstr "低"
+
+msgctxt "critical result"
+msgid "High"
+msgstr "高"
+
+msgid "Accession, specimen, test or component code"
+msgstr "样本登记、样本、检测项目或组分代码"
+
 msgid "Waiting for your review"
 msgstr "等待您审核"
 
@@ -2925,6 +2940,60 @@ msgstr "样本 {specimen} 的检测项目 {test} 已退回给录入结果的人�
 
 msgid "Returned results"
 msgstr "已退回的结果"
+
+msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
+msgstr "打开样本登记的通话记录，查看已通知的结果。每个新的危急值修订都需要单独记录。"
+
+msgid "Filter critical results"
+msgstr "筛选危急值"
+
+msgid "Correct the highlighted filter above."
+msgstr "请更正上方突出显示的筛选条件。"
+
+msgid "No critical results match this search"
+msgstr "没有符合此搜索的危急值"
+
+msgid "No critical results waiting for a call"
+msgstr "没有等待电话通知的危急值"
+
+msgid "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list."
+msgstr "结果超出实验室设定的危急界限时显示在此处。记录针对该修订的通话后，它会从此清单中移除。"
+
+msgctxt "column"
+msgid "Critical"
+msgstr "危急值"
+
+msgid "Test and line"
+msgstr "检测项目和分项"
+
+msgctxt "column"
+msgid "Result"
+msgstr "结果"
+
+msgctxt "column"
+msgid "Marked"
+msgstr "标记时间"
+
+#, python-format
+msgid "call log for %(line)s on %(specimen)s"
+msgstr "样本 %(specimen)s 的 %(line)s 通话记录"
+
+msgid "Demonstration limits"
+msgstr "演示用的界限"
+
+msgid "(demonstration value)"
+msgstr "（演示用的值）"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "修订 %(number)s"
+
+msgid "Record call"
+msgstr "记录通话"
+
+#, python-format
+msgid "%(line)s on %(specimen)s"
+msgstr "样本 %(specimen)s 的 %(line)s"
 
 msgid "Preliminary report deadline"
 msgstr "初步报告期限"

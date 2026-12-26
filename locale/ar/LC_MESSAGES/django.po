@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 05:17-0500\n"
+"POT-Creation-Date: 2026-12-26 08:17-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2372,6 +2372,10 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "اتصالات"
 
+msgctxt "list noun"
+msgid "results"
+msgstr "نتائج"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2958,6 +2962,17 @@ msgstr "رسائل التقارير"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "هذا يغيّر حساب البوابة الخاص بك فقط. لا تتأثر رسائل الأمان والإشعارات المنفصلة إلى جهات اتصال النتائج والتقارير."
 
+msgctxt "critical result"
+msgid "Low"
+msgstr "منخفضة"
+
+msgctxt "critical result"
+msgid "High"
+msgstr "مرتفعة"
+
+msgid "Accession, specimen, test or component code"
+msgstr "سجل الاستقبال أو العينة أو الفحص أو رمز المكوّن"
+
 msgid "Waiting for your review"
 msgstr "بانتظار مراجعتك"
 
@@ -3110,6 +3125,60 @@ msgstr "أُعيد الفحص {test} للعينة {specimen} إلى من أدخ�
 
 msgid "Returned results"
 msgstr "النتائج المعادة"
+
+msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
+msgstr "افتح سجل الاتصالات الخاص بسجل الاستقبال للتحقق من النتائج التي أُبلغ بها. تحتاج كل نسخة حرجة جديدة إلى تسجيل خاص بها."
+
+msgid "Filter critical results"
+msgstr "تصفية النتائج الحرجة"
+
+msgid "Correct the highlighted filter above."
+msgstr "صحّح عامل التصفية المميَّز أعلاه."
+
+msgid "No critical results match this search"
+msgstr "لا توجد نتائج حرجة تطابق هذا البحث"
+
+msgid "No critical results waiting for a call"
+msgstr "لا توجد نتائج حرجة بانتظار اتصال"
+
+msgid "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list."
+msgstr "تظهر النتيجة هنا عندما تتجاوز حدًّا حرجًا وضعه المختبر. ويزيلها من هذه القائمة تسجيل اتصال بشأن تلك النسخة."
+
+msgctxt "column"
+msgid "Critical"
+msgstr "حرجة"
+
+msgid "Test and line"
+msgstr "الفحص والسطر"
+
+msgctxt "column"
+msgid "Result"
+msgstr "النتيجة"
+
+msgctxt "column"
+msgid "Marked"
+msgstr "وقت التحديد"
+
+#, python-format
+msgid "call log for %(line)s on %(specimen)s"
+msgstr "سجل اتصالات %(line)s للعينة %(specimen)s"
+
+msgid "Demonstration limits"
+msgstr "حدود تجريبية"
+
+msgid "(demonstration value)"
+msgstr "(قيمة تجريبية)"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "النسخة %(number)s"
+
+msgid "Record call"
+msgstr "تسجيل اتصال"
+
+#, python-format
+msgid "%(line)s on %(specimen)s"
+msgstr "%(line)s للعينة %(specimen)s"
 
 msgid "Preliminary report deadline"
 msgstr "مهلة التقرير الأولي"

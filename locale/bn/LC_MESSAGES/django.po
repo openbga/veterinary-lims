@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 05:17-0500\n"
+"POT-Creation-Date: 2026-12-26 08:17-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2296,6 +2296,10 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "সংযোগ"
 
+msgctxt "list noun"
+msgid "results"
+msgstr "ফলাফল"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2810,6 +2814,17 @@ msgstr "রিপোর্ট ইমেল"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "এটি শুধু আপনার পোর্টাল অ্যাকাউন্ট বদলায়। নিরাপত্তা ইমেল এবং ফলাফল ও রিপোর্ট যোগাযোগদের আলাদা বিজ্ঞপ্তি অপরিবর্তিত থাকে।"
 
+msgctxt "critical result"
+msgid "Low"
+msgstr "সীমার নিচে"
+
+msgctxt "critical result"
+msgid "High"
+msgstr "সীমার ওপরে"
+
+msgid "Accession, specimen, test or component code"
+msgstr "অ্যাক্সেশন, নমুনা, পরীক্ষা বা উপাদানের কোড"
+
 msgid "Waiting for your review"
 msgstr "আপনার পর্যালোচনার অপেক্ষায়"
 
@@ -2962,6 +2977,60 @@ msgstr "{specimen} নমুনার {test} পরীক্ষা যিনি 
 
 msgid "Returned results"
 msgstr "ফেরত দেওয়া ফলাফল"
+
+msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
+msgstr "কোন ফলাফল জানানো হয়েছে তা দেখতে অ্যাক্সেশনের কল লগ খুলুন। প্রতিটি নতুন ক্রিটিকাল সংশোধনের জন্য আলাদা নথি প্রয়োজন।"
+
+msgid "Filter critical results"
+msgstr "ক্রিটিকাল ফলাফল ফিল্টার করুন"
+
+msgid "Correct the highlighted filter above."
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন।"
+
+msgid "No critical results match this search"
+msgstr "এই অনুসন্ধানের সঙ্গে কোনো ক্রিটিকাল ফলাফল মেলে না"
+
+msgid "No critical results waiting for a call"
+msgstr "কলের অপেক্ষায় কোনো ক্রিটিকাল ফলাফল নেই"
+
+msgid "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list."
+msgstr "ল্যাবরেটরির নির্ধারিত ক্রিটিকাল সীমা পার হলে ফলাফল এখানে দেখা যায়। সেই সংশোধন সম্পর্কে কল নথিভুক্ত হলে তা এই তালিকা থেকে সরে যায়।"
+
+msgctxt "column"
+msgid "Critical"
+msgstr "ক্রিটিকাল"
+
+msgid "Test and line"
+msgstr "পরীক্ষা ও লাইন"
+
+msgctxt "column"
+msgid "Result"
+msgstr "ফলাফল"
+
+msgctxt "column"
+msgid "Marked"
+msgstr "চিহ্নিত হওয়ার সময়"
+
+#, python-format
+msgid "call log for %(line)s on %(specimen)s"
+msgstr "%(specimen)s নমুনায় %(line)s-এর কল লগ"
+
+msgid "Demonstration limits"
+msgstr "প্রদর্শনের সীমা"
+
+msgid "(demonstration value)"
+msgstr "(প্রদর্শনের মান)"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "সংশোধন %(number)s"
+
+msgid "Record call"
+msgstr "কল নথিভুক্ত করুন"
+
+#, python-format
+msgid "%(line)s on %(specimen)s"
+msgstr "%(specimen)s নমুনায় %(line)s"
 
 msgid "Preliminary report deadline"
 msgstr "প্রাথমিক রিপোর্টের সময়সীমা"

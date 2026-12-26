@@ -422,7 +422,7 @@ which loads Bootstrap's right-to-left build; `static/css/app.css` uses logical p
 flipped there. Numbers and dates keep English's formats in every language (`config/formats`,
 `FORMAT_MODULE_PATH`): a decimal keeps its point, so a value typed, shown or read back by a script
 reads the same; only month and weekday names follow the language. Records, identifiers, reports and
-the audit trail are never translated. A page whose own text is translated (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Returned results; the client portal's home,
+the audit trail are never translated. A page whose own text is translated (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Returned results, Critical results without a call; the client portal's home,
 Requests with a request's page and New request, Reports, a submission's page, Invoices and
 Preferences; for every account, Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English

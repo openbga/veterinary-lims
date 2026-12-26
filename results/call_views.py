@@ -7,7 +7,7 @@ from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext_noop
+from django.utils.translation import gettext, gettext_noop, pgettext_lazy
 from django.views.decorators.cache import never_cache
 
 from accessions.days import laboratory_zone
@@ -22,12 +22,18 @@ from core.lists import ListQuery, list_response
 from . import calls, display
 from .call_forms import CallForm
 from .call_selectors import call_history, component_of, offered_revisions, uncalled_results
-from .models import ResultCall
+from .models import Flag, ResultCall
 from .permissions import can_enter, require_entrant
 from .services import CONFLICT
 
-# The page is in English; the dashboard words it in the reader's language (results.dashboard).
+# Worded in the reader's language by the page and by the dashboard (results.dashboard).
 CRITICAL_TITLE = gettext_noop("Critical results without a call")
+# Which critical limit a result crossed, as the translated page names it (core.language). The call
+# log, still in English, shows the model's own labels.
+CRITICAL_NAMES = {
+    Flag.LOW: pgettext_lazy("critical result", "Low"),
+    Flag.HIGH: pgettext_lazy("critical result", "High"),
+}
 CRITICAL_RESULTS = ListQuery(
     rows=uncalled_results,
     form_class=SearchFilter,
@@ -39,6 +45,13 @@ CRITICAL_RESULTS = ListQuery(
         "component__code",
     ),
 )
+
+
+def _worded(rows):
+    """The critical results `rows`, each with critical_name."""
+    for row in rows:
+        row.critical_name = CRITICAL_NAMES[row.critical_flag]
+    return rows
 
 
 @transaction.non_atomic_requests
@@ -58,8 +71,9 @@ def critical_results(request):
             },
             default_sort="marked",
             template="results/critical_results.html",
-            title=CRITICAL_TITLE,
-            placeholder="Accession, specimen, test or component code",
+            title=gettext(CRITICAL_TITLE),
+            placeholder=gettext("Accession, specimen, test or component code"),
+            page_rows=_worded,
             extra={"can_enter": can_enter(reader), **menu_reading(request, reader)},
         )
 

@@ -48,7 +48,7 @@
         },
         {
           "label": "Critical",
-          "description": "Critical low or Critical high means the number is strictly below or above a critical limit set by the laboratory. The limits are independent of ordinary Low and High flags. The interval and result must share a unit. A < or > must put every possible value past that limit. Demonstration limits are labelled."
+          "description": "Low or High here means the number is strictly below or above a critical limit set by the laboratory. The limits are independent of ordinary Low and High flags. The interval and result must share a unit. A < or > must put every possible value past that limit. Demonstration limits are labelled."
         },
         {
           "label": "Specimen",
@@ -73,6 +73,10 @@
         {
           "label": "Rows per page",
           "description": "Choose 25, 50 or 100. The list starts with 25 rows. Use the page controls to see more matches."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, messages and which critical limit was crossed (Low or High). Values, units, names of animals, groups, species and lines, codes and identifiers stay as entered. The call log and the form that records a call are still in English."
         }
       ]
     },
