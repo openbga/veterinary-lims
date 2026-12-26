@@ -4383,7 +4383,7 @@ msgid "Show counts"
 msgstr "Afficher les totaux"
 
 msgid "Orders by test"
-msgstr "Demandes par analyse"
+msgstr "Analyses par code"
 
 msgid "Monthly turnaround counts"
 msgstr "Totaux mensuels du délai de traitement"

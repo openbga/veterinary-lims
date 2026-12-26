@@ -4374,7 +4374,7 @@ msgstr "Lewat waktu"
 
 msgctxt "turnaround"
 msgid "Completion unknown"
-msgstr "Waktu selesai tidak diketahui"
+msgstr "Tanggal selesai tidak diketahui"
 
 msgid "Demonstration target"
 msgstr "Batas waktu demonstrasi"

@@ -1925,7 +1925,7 @@ msgstr "আর %(days)d দিন বাকি"
 #, python-format
 msgctxt "due pill"
 msgid "Overdue %(days)d d"
-msgstr "%(days)d দিন পেরিয়েছে"
+msgstr "বিলম্ব: %(days)d দিন"
 
 msgid "Search"
 msgstr "খুঁজুন"

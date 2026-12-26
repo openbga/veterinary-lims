@@ -4396,7 +4396,7 @@ msgstr "تعداد دیکھنے کے لیے وصولی کا کوئی اور مہ
 
 #, python-format
 msgid "Orders received in %(month)s %(year)s, by the laboratory's local receipt date. Timing uses the current calendar and target, including for completed orders. Cancelled orders and accessions are excluded."
-msgstr "%(month)s %(year)s میں موصول ہونے والے آرڈرز، لیبارٹری کی مقامی تاریخِ وصولی کے مطابق۔ وقت کا حساب موجودہ کیلنڈر اور مقررہ مدت سے کیا جاتا ہے، مکمل آرڈرز کے لیے بھی۔ منسوخ شدہ آرڈرز اور اکسیشن شامل نہیں ہیں۔"
+msgstr "%(month)s %(year)s میں موصول ہونے والے آرڈرز، لیبارٹری کی مقامی تاریخِ وصولی کے مطابق۔ وقت کا حساب موجودہ کیلنڈر اور مقررہ مدت سے کیا جاتا ہے، مکمل آرڈرز کے لیے بھی۔ منسوخ شدہ آرڈرز اور اکسیشنز شامل نہیں ہیں۔"
 
 msgctxt "turnaround"
 msgid "Total"
@@ -4416,7 +4416,7 @@ msgstr "دیر سے"
 
 msgctxt "turnaround"
 msgid "Completion unknown"
-msgstr "تکمیل کا وقت نامعلوم"
+msgstr "مکمل ہونے کا وقت نامعلوم"
 
 msgid "Demonstration target"
 msgstr "نمائشی مدت"

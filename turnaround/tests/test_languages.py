@@ -26,9 +26,11 @@ from turnaround import services
 from turnaround.forms import DEADLINE_CHOICES, DEADLINE_NAMES, MonthFilter, WorkFilter
 
 from .scheduling.conftest import *  # noqa: F403
-from .scheduling.conftest import __all__ as _lane  # noqa: F401
 
-pytest_plugins = ["accessions.tests.language_fixtures"]
+pytest_plugins = [
+    "accessions.tests.language_fixtures",
+    "accessions.tests.order_fixtures",
+]
 
 LIST = reverse("turnaround:worklist")
 MONTHLY = reverse("turnaround:monthly")
