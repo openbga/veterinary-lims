@@ -23,6 +23,8 @@ from django.db import OperationalError, transaction
 from django.db.models import F, Q
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.translation import gettext, pgettext
 from django.views.decorators.debug import sensitive_post_parameters
 
 from accessions.order_selectors import Row
@@ -35,6 +37,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import ListQuery, list_response
 from core.panels import page_panels
+from core.templatetags.interface_language import in_order
 
 from . import corrections, order_images, reviews, signout, sources
 from . import services as entry
@@ -166,6 +169,21 @@ def _said_now(form, order, reading):
             _add_once(form, None, message)
 
 
+def _saved(done):
+    """What the review queue says after a decision is saved: in the person's language like the
+    queue, which it opens, with the test's code and the specimen's identifier in their own order."""
+    specimen = in_order(done.order.specimen.code)
+    if done.order.specimen.is_demonstration:
+        specimen = format_html("{} {}", specimen, gettext("(demonstration)"))
+    if done.review.sign_off_id:
+        text = pgettext("pathology", "{test} on {specimen} is signed out.")
+    elif done.review.is_accepted:
+        text = gettext("{test} on {specimen} is reviewed.")
+    else:
+        text = gettext("{test} on {specimen} is returned to the entrant.")
+    return format_html(text, test=in_order(done.order.test_code), specimen=specimen)
+
+
 @transaction.non_atomic_requests  # one_reading opens its own transaction
 @login_required
 @sensitive_post_parameters(signout.FIELD, signout.CODE_FIELD)
@@ -195,18 +213,7 @@ def review(request, pk):
                     raise
                 refusal = ValidationError(entry.CONFLICT)
             else:
-                accepted = done.review.is_accepted
-                messages.success(
-                    request,
-                    f"{done.order.test_code} on {done.order.specimen.display_code} "
-                    + (
-                        "is signed out."
-                        if done.review.sign_off_id
-                        else "is reviewed."
-                        if accepted
-                        else "is returned to the entrant."
-                    ),
-                )
+                messages.success(request, _saved(done))
                 return redirect(reverse("results:review-queue"))
     with one_reading():
         reader = reading_account(request)
@@ -349,8 +356,8 @@ def review_queue_page(request):
             columns=QUEUE_COLUMNS,
             default_sort="queue",
             template="results/review_queue.html",
-            title="Review results",
-            placeholder="Accession, specimen, animal, group, pool or test",
+            title=gettext("Review results"),
+            placeholder=gettext("Accession, specimen, animal, group, pool or test"),
             inline=("reviewer", "priority"),
         )
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 The review queue: complete orders on accessions that are not cancelled, STAT first and then the
 longest waiting since they were marked complete, with the accession, animal and species, specimen,
@@ -11,36 +11,44 @@ dashboard's Waiting for your review); Any reviewer shows every complete order. C
 (core.lists.list_response): page_obj (OrderedTest, results.review_selectors.review_queue),
 filter_form (results.forms.ReviewQueueFilter), q, sort, per_page, active_filters and the toolbar
 context.
+The page is translated (core.language), so <main> says it is in the person's language: records
+(names, species, types, tests) stay as entered, each set apart so that it keeps its order right to
+left. The demonstration mark follows the identifier outside its span, which never wraps, so that on
+a phone the mark can take the next line.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block content %}
-{% panel title="Review results" table=True hidden_title=True %}
-  <p class="vr-muted small">Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed.</p>
-  {% grid_toolbar label="Filter the list" grid="results.review" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No orders are hidden by an invalid filter." no_results_title="No complete orders match these filters" empty_title="Nothing to review" empty_body="Orders appear here when an entrant marks them complete, and leave when they are reviewed or returned." %}
+{% panel title=page_title table=True hidden_title=True %}
+  <p class="vr-muted small">{% translate "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed." %}</p>
+  {% translate "Filter the list" as filter_label %}{% grid_toolbar label=filter_label grid="results.review" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No orders are hidden by an invalid filter." as error_body %}{% translate "No complete orders match these filters" as no_results_title %}{% translate "Nothing to review" as empty_title %}{% translate "Orders appear here when an entrant marks them complete, and leave when they are reviewed or returned." as empty_body %}
+  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="results.review" data-vr-grid-version="1" aria-label="Orders waiting for review">
+    <table class="table table-hover vr-table" data-vr-grid="results.review" data-vr-grid-version="1" aria-label="{% translate "Orders waiting for review" %}">
       <thead>
         <tr>
-          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
-          <th scope="col" data-vr-col="animal" data-vr-col-label="Subject">Subject</th>
-          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
-          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
-          {% sort_header label="Priority" asc="priority" desc="-priority" col="priority" %}
-          {% sort_header label="Marked complete" asc="completed" desc="-completed" col="completed" %}
-          <th scope="col" data-vr-col="flags" data-vr-col-label="Flags">Flags</th>
+          {% translate "Accession" as label %}{% sort_header label=label asc="accession" desc="-accession" col="accession" locked=True %}
+          {% translate "Subject" as label %}<th scope="col" data-vr-col="animal" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Specimen" as label %}{% sort_header label=label asc="specimen" desc="-specimen" col="specimen" %}
+          {% translate "Test" as label %}{% sort_header label=label asc="test" desc="-test" col="test" %}
+          {% translate "Priority" as label %}{% sort_header label=label asc="priority" desc="-priority" col="priority" %}
+          {% translate "Marked complete" context "column" as label %}{% sort_header label=label asc="completed" desc="-completed" col="completed" %}
+          {% translate "Flags" context "column" as label %}<th scope="col" data-vr-col="flags" data-vr-col-label="{{ label }}">{{ label }}</th>
         </tr>
       </thead>
       <tbody>
         {% for order in page_obj %}
+        {% with specimen=order.specimen subject=order.specimen.subject %}
         <tr>
-          <th scope="row">{% if order.authored or order.on_hold or order.held_by_source or not order.authorized %}<a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: results of {{ order.test_code }} on {{ order.specimen.display_code }}</span></a>{% if order.on_hold %}<div>{% status label="On hold" tone="warning" plain=True %}</div>{% elif order.authored %}<div class="vr-muted small">You entered or changed a value: someone else reviews it</div>{% elif order.held_by_source %}<div class="vr-muted small">Its run is not accepted yet: reviewed after acceptance</div>{% else %}<div class="vr-muted small">Review authorization required</div>{% endif %}{% else %}<a class="vr-row-link vr-id" href="{% url 'results:review' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: review {{ order.test_code }} on {{ order.specimen.display_code }}</span></a>{% endif %}</th>
-          <td><div>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></div></td>
-          <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
-          <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
-          <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
-          <td class="vr-nowrap">{% if order.completed_at %}<time datetime="{{ order.completed_at|date:'c' }}">{{ order.completed_at|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">Not recorded</span>{% endif %}</td>
-          <td>{% if order.flagged %}{% status label=order.flagged|stringformat:"d"|add:" flagged" tone="warning" plain=True %}{% else %}None{% endif %}</td>
+          <th scope="row">{% if order.authored or order.on_hold or order.held_by_source or not order.authorized %}<a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: {% blocktranslate with test=order.test_code specimen=specimen.code %}results of {{ test }} on {{ specimen }}{% endblocktranslate %}{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}</span></a>{% if order.on_hold %}<div class="vr-row-note">{% translate "On hold" context "order status" as label %}{% status label=label tone="warning" plain=True %}</div>{% elif order.authored %}<div class="vr-row-note vr-muted small">{% translate "You entered or changed a value: someone else reviews it" %}</div>{% elif order.held_by_source %}<div class="vr-row-note vr-muted small">{% translate "Its run is not accepted yet: reviewed after acceptance" %}</div>{% else %}<div class="vr-row-note vr-muted small">{% translate "Review authorization required" %}</div>{% endif %}{% else %}<a class="vr-row-link vr-id" href="{% url 'results:review' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: {% blocktranslate with test=order.test_code specimen=specimen.code %}review {{ test }} on {{ specimen }}{% endblocktranslate %}{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}</span></a>{% endif %}</th>
+          <td><div>{% if subject.is_pool %}{% blocktranslate with number=subject.number|in_order %}Pool {{ number }}{% endblocktranslate %}{% else %}<bdi>{{ subject.label|default:"—" }}</bdi>{% endif %} <bdi class="vr-muted">{{ subject.species_name }}</bdi></div></td>
+          <td><div><span class="vr-id vr-id-wrap">{{ specimen.code }}</span>{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %} <bdi class="vr-muted">{{ specimen.specimen_type.name }}</bdi></div></td>
+          <td><div><bdi>{{ order.test_name }}</bdi> <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
+          <td>{% if order.is_stat %}{% translate "STAT" as label %}{% status label=label tone="warning" plain=True %}{% else %}{% translate "Routine" context "priority" %}{% endif %}</td>
+          <td class="vr-nowrap">{% if order.completed_at %}<time datetime="{{ order.completed_at|date:'c' }}"><span class="vr-nowrap">{{ order.completed_at|date:"Y-m-d" }}</span> {{ order.completed_at|date:"H:i" }}</time>{% else %}<span class="vr-muted">{% translate "Not recorded" %}</span>{% endif %}</td>
+          <td>{% if order.flagged %}{% blocktranslate count number=order.flagged asvar label %}{{ number }} flagged{% plural %}{{ number }} flagged{% endblocktranslate %}{% status label=label tone="warning" plain=True %}{% else %}{% translate "None" context "flagged lines" %}{% endif %}</td>
         </tr>
+        {% endwith %}
         {% endfor %}
       </tbody>
     </table>

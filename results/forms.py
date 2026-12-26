@@ -20,8 +20,12 @@ for another order's component is dropped silently.
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
+from accessions.models import Priority
 from accessions.order_models import OrderedTest
+from accessions.wording import PRIORITY_NAMES
 from authorizations.permissions import covered
 from catalog.models import SUSCEPTIBILITY_UNITS, ResultKind
 from catalog.titres import series_text
@@ -635,18 +639,25 @@ class ReviewForm(StyledForm, forms.Form):
 
 class ReviewQueueFilter(SearchFilter):
     """The review queue: search by accession, specimen, animal or test; whose review (yours, the
-    default: orders whose values you neither entered nor changed; or any reviewer's); STAT only."""
+    default: orders whose values you neither entered nor changed; or any reviewer's); STAT only.
+    In the person's language, like the page (core.language)."""
 
     reviewer = forms.ChoiceField(
-        label="Waiting for",
+        label=pgettext_lazy("review filter", "Waiting for"),
         required=False,
-        choices=[("", "Your review"), ("any", "Any reviewer")],
+        choices=[
+            ("", pgettext_lazy("review filter", "Your review")),
+            ("any", pgettext_lazy("review filter", "Any reviewer")),
+        ],
         widget=forms.Select,
     )
     priority = forms.ChoiceField(
-        label="Priority",
+        label=_("Priority"),
         required=False,
-        choices=[("", "Any priority"), ("stat", "STAT"), ("routine", "Routine")],
+        choices=[
+            ("", _("Any priority")),
+            *((value, PRIORITY_NAMES[value]) for value in (Priority.STAT, Priority.ROUTINE)),
+        ],
         widget=forms.Select,
     )
 

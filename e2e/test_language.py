@@ -705,6 +705,107 @@ def test_pathology_cases_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_review_results_in_arabic(page: Page, demo, view):
+    """A pathologist's dashboard opens Review results in Arabic; every complete order is chosen in
+    the phone's sheet or beside the search on a desktop, each record keeps its order and stays on
+    its card. An order opens on its review page, still in English, and once it is returned the queue
+    says so in Arabic."""
+    from accounts.models import User
+    from results.models import Review
+    from results.review_views import REVIEW_QUEUE
+
+    reader = User.objects.get(username="demo_pathologist")
+    mine = REVIEW_QUEUE.filtered(reader, {}).count()
+    every = REVIEW_QUEUE.filtered(reader, {"reviewer": "any"}).count()
+    assert 0 < mine <= every
+    sign_in(page, reader.username, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+    main.locator('a[href$="/results/review/"]').first.click()
+    expect(page).to_have_url(re.compile(r"/results/review/$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="مراجعة النتائج")).to_be_visible()
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(mine)
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="وقت الاكتمال")).to_be_visible()
+    pick(scope.get_by_label("بانتظار", exact=True).first, label="أي مراجع")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"reviewer=any"))
+    expect(rows).to_have_count(every)
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("أوامر فحص")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    for row in rows.all():
+        box = row.bounding_box()
+        for part in row.locator(".vr-id, bdi, time, .vr-status").all():
+            drawn = part.bounding_box()
+            if drawn:
+                right = drawn["x"] + drawn["width"]
+                assert drawn["x"] >= box["x"] and right <= box["x"] + box["width"]
+    assert rows.first.locator("time .vr-nowrap").first.evaluate(YEAR_FIRST)
+
+    page.goto("/results/review/")
+    order = REVIEW_QUEUE.filtered(reader, {}).get(frozen_code="HW-AG")
+    link = rows.filter(has_text="HW-AG").locator("a.vr-row-link")
+    expect(link).to_have_accessible_name(
+        re.compile(rf"مراجعة HW-AG للعينة {re.escape(order.specimen.code)}")
+    )
+    link.click()
+    expect(page).to_have_url(re.compile(rf"/results/orders/{order.pk}/review/$"))
+    expect(main).to_have_attribute("lang", "en")
+    page.get_by_label("Return them to the entrant", exact=True).check()
+    page.get_by_label("Reason for returning").first.fill("Synthetic reason: read it again.")
+    page.get_by_role("button", name="Save review", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/results/review/$"))
+    said = main.locator(".vr-messages")
+    expect(said).to_contain_text("إلى من أدخل النتائج.")
+    expect(said.locator(".vr-id-text")).to_have_text(["HW-AG", order.specimen.code])
+    expect(rows).to_have_count(mine - 1)
+    if mine == 1:
+        expect(main.get_by_text("لا شيء بانتظار المراجعة", exact=True)).to_be_visible()
+    assert Review.objects.filter(order=order, decision="returned").exists()
+    assert page.console_errors == []
+
+
+@pytest.mark.parametrize("name", ["English", "বাংলা"])
+def test_a_note_under_a_review_row_stays_on_its_card_on_a_phone(page: Page, demo, name):
+    """The note on an order the reader entered or changed takes its own lines under the accession
+    number, in English and in Bengali, one of the longest, instead of widening every card."""
+    from accessions.order_models import OrderedTest
+    from accounts.models import User
+    from results.tests.conftest import enter
+
+    reader = User.objects.get(username="demo_supervisor")
+    order = next(
+        row for row in OrderedTest.objects.filter(status="complete") if row.test_code == "HW-AG"
+    )
+    enter(reader, order, {"HW-AG": ("not done", "Synthetic")}, reason="Synthetic change.")
+    page.set_viewport_size({"width": 390, "height": 844})
+    sign_in(page, reader.username, demo.password)
+    page.goto("/account/language/")
+    page.get_by_role("radio", name=name).check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/results/review/?reviewer=any")
+    row = page.locator("#main tbody tr").filter(has_text="HW-AG")
+    link, note = row.locator("a.vr-row-link"), row.locator(".vr-row-note")
+    expect(note).to_be_visible()
+    wrap = page.locator("#main .vr-table-wrap")
+    assert wrap.evaluate("w => w.scrollWidth <= w.clientWidth")
+    card, link, note = row.bounding_box(), link.bounding_box(), note.bounding_box()
+    assert note["y"] >= link["y"] + link["height"] - 1
+    assert note["x"] >= card["x"] and note["x"] + note["width"] <= card["x"] + card["width"]
+
+
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
     """A portal account's home and Preferences are translated: <main> and the form dialog's title
     are in Arabic, the page mirrors without overflowing, and the saved message is Arabic."""

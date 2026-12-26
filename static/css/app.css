@@ -6329,6 +6329,14 @@ details.card:not([open]) > summary.card-header {
     min-width: 0;
   }
 
+  /* A note on the row under its identifier (.vr-row-note: why it opens somewhere else) takes its
+     own line in the card's title and wraps, so a long sentence never widens the card. */
+  table.vr-table:not(.vr-table-scroll) > tbody > tr > th[scope="row"] > .vr-row-note {
+    flex: 1 0 100%;
+    min-width: 0;
+    white-space: normal;
+  }
+
   /* A link that is a cell's whole value (the card's title, an email address, a count) is a touch
      target, in both dimensions. */
   table.vr-table:not(.vr-table-scroll) > :is(tbody, tfoot) > tr > :is(th, td) > a {

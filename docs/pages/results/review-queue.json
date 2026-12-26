@@ -86,6 +86,10 @@
         {
           "label": "Narrative orders",
           "description": "Only an independent member of the Pathologist role with Can review and release results can approve an order with a narrative line. The administrator role alone does not sign out. Another independent reviewer can return the order with a reason."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, notes, messages and what it confirms after you save a review. Names of animals, groups, species, specimen types and tests, codes, numbers and identifiers stay as entered, and STAT is the same in every language. An order's review page, its results page and Returned results are still in English."
         }
       ]
     },
@@ -113,6 +117,7 @@
     "results/signout.py",
     "results/narrative.py",
     "accessions/group_models.py",
+    "accessions/wording.py",
     "holds/rules.py",
     "results/sources.py",
     "runs/evidence.py"
