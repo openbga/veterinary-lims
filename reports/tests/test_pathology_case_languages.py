@@ -91,6 +91,12 @@ def test_an_age_keeps_its_number_and_estimate_in_every_language(code):
             assert exact != Age(Decimal(days), False).describe()
 
 
+def test_arabic_words_an_age_of_one_or_two_without_a_number():
+    with translation.override("ar"):
+        ages = [worded_age(Age(Decimal(days), False)) for days in (1, 2, 14, 61, 731)]
+    assert ages == ["يوم واحد", "يومان", "أسبوعان", "شهران", "سنتان"]
+
+
 @pytest.mark.parametrize("code", CHOSEN)
 def test_every_filter_and_tag_is_worded_in_every_language(code):
     marked = [*OPEN_CASE_NAMES.values(), *SEX_NAMES.values(), *GROUP_KIND_NAMES.values()]

@@ -2867,7 +2867,7 @@ msgid "Cases"
 msgstr "病例"
 
 msgid "All open cases"
-msgstr "全部未完成病例"
+msgstr "全部未结病例"
 
 msgctxt "turnaround"
 msgid "Deadline"
@@ -2899,10 +2899,10 @@ msgid "No cases match these filters"
 msgstr "没有符合这些筛选条件的病例"
 
 msgid "No open pathology cases"
-msgstr "没有未完成的病理病例"
+msgstr "没有未结的病理病例"
 
 msgid "Open narrative and necropsy orders appear here."
-msgstr "未完成的叙述性报告和尸检检测单显示在此处。"
+msgstr "未结的叙述性报告和尸检检测单显示在此处。"
 
 msgid "Assigned pathologist"
 msgstr "负责病理学家"

@@ -461,6 +461,7 @@ def test_each_case_names_the_submitter_the_owner_and_the_specimens_subject(
     # One line: the submitter (and owner) and the subject; then its signalment tags.
     line = cell[cell.index('<div class="small">') : cell.index("</div>")]
     assert shown(line).strip() == f"{accession.submitter.name} · Rex AN-000901"
+    assert '<span class="vr-id vr-muted">AN-000901</span>' in line
     assert tags(cell) == ["Dog", "Beagle", subject.get_sex_display(), subject.age_text]
     # The owner shows only when the accession names one, and it is never the submitter.
     Accession.objects.filter(pk=accession.pk).update(owner=farm)

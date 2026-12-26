@@ -464,7 +464,7 @@ msgstr "Jantan dikebiri"
 
 msgctxt "animal sex"
 msgid "Spayed female"
-msgstr "Betina disteril"
+msgstr "Betina disterilkan"
 
 msgctxt "animal sex"
 msgid "Sex unknown"

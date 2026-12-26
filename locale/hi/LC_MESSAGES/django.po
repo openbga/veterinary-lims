@@ -478,7 +478,7 @@ msgstr "पशु झुंड"
 
 msgctxt "animal group"
 msgid "Flock"
-msgstr "रेवड़"
+msgstr "झुंड"
 
 msgctxt "animal group"
 msgid "Pen"
@@ -2942,7 +2942,7 @@ msgid "Open narrative and necropsy orders appear here."
 msgstr "खुले विवरणात्मक रिपोर्ट और नेक्रॉप्सी ऑर्डर यहाँ दिखते हैं।"
 
 msgid "Assigned pathologist"
-msgstr "सौंपे गए पैथोलॉजिस्ट"
+msgstr "नियुक्त पैथोलॉजिस्ट"
 
 msgid "Due date"
 msgstr "देय तिथि"
