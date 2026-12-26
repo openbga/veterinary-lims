@@ -9,6 +9,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pytest
+from django.template import Context, Template
 from django.template.loader import render_to_string
 from django.test import override_settings
 from django.urls import reverse
@@ -40,9 +41,9 @@ def test_dateline_and_record_foot_use_the_laboratory_time_zone(zone, staff):
 
 
 def test_history_strikes_through_the_prior_value():
-    html = render_to_string(
-        "includes/history_item.html",
-        {"title": "Corrected", "changes": [("Status", "Active", "Inactive"), ("Note", "", "x")]},
+    changes = [("Status", "Active", "Inactive"), ("Note", "", "x")]
+    html = Template("{% load ui %}{% history_item title='Corrected' changes=changes %}").render(
+        Context({"changes": changes})
     )
     assert '<del class="vr-prior">Active</del>' in html
     assert '<del class="vr-prior">blank</del>' in html

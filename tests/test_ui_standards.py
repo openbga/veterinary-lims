@@ -310,17 +310,10 @@ def test_shared_includes_render_their_documented_parameters(rf, django_user_mode
     toc = render_to_string("includes/page_toc.html", {"items": [("contacts", "Contacts")]})
     assert '<a href="#contacts">Contacts</a>' in toc
 
-    item = render_to_string(
-        "includes/history_item.html",
-        {
-            "title": "Corrected",
-            "at": at,
-            "actor": actor,
-            "by": "Recorded by",
-            "reason": "Typo",
-            "changes": [("Status", "active", "")],
-        },
-    )
+    item = Template(
+        "{% load ui %}{% history_item title='Corrected' at=at actor=actor by='Recorded by' "
+        "reason='Typo' changes=changes %}"
+    ).render(Context({"at": at, "actor": actor, "changes": [("Status", "active", "")]}))
     assert "Recorded by Ada Example" in item and "blank" in item and 'datetime="2026-11-09' in item
 
     toolbar = render_to_string(
