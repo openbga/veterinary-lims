@@ -30,7 +30,7 @@ Block tags end with `{% end<name> %}`. Parts are filled with `{% fill <part> %}â
 | History | `history_panel` (block), `history_item` | Newest last, final panel; item has `title`, `at`, `actor`, `reason`, `changes` |
 | Status of a record | `status` | `label`, `tone`, `plain`; map a record's state to a label and tone once in the domain code (`STATES` in `core/announcements.py`, `CERTIFICATE_STATES` in `core/lab_profile.py`), never in each template |
 | A subject's signalment | `signalment` | `subject` (an accession's Subject, species and breed read along) or `row` (a subject's row of a released version's frozen copy): species first, then an animal's breed, sex and age at collection or a group's kind, as tags; a pool shows its species alone; leaves out what was not given |
-| Time running out | `due_pill` | `due`, `soon_days` (30 by default), `plain` in cells; rule in `core.due` |
+| Time running out | `due_pill` | `due`, `soon_days` (30 by default), `plain` in cells, `translated` on a translated page; rule in `core.due` |
 | Icon | `icon` | `name` = Bootstrap Icons name present in `static/img/icons.svg` |
 | Breadcrumbs | `breadcrumbs` | Records, forms, actions and documents only |
 | On-this-page anchors | `page_toc` | Pages with four or more sections |

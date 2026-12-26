@@ -68,6 +68,10 @@
         {
           "label": "Orders in the queue",
           "description": "Ordered and In progress orders appear on open accessions. Complete, Reviewed and Cancelled orders and orders on cancelled accessions are omitted."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, due dates, targets and messages. Section and test names, codes, numbers and identifiers stay as entered, and STAT is the same in every language. An order's own page and Turnaround settings are still in English."
         }
       ]
     }

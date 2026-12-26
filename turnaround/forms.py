@@ -3,6 +3,8 @@
 import calendar
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from accounts.kept import drawn_revision
 from catalog.models import Section
@@ -13,28 +15,44 @@ from .models import MAX_BUSINESS_DAYS
 WEEKDAYS = tuple(enumerate(calendar.day_name))
 
 # The deadline filter of every list of open orders with a due day (turnaround.selectors.
-# filter_deadline): the Turnaround page and the sections' result entry worklists.
+# filter_deadline): in English for the sections' result entry worklists, which are not translated
+# yet, and in the person's language for the Turnaround page (core.language).
 DEADLINE_CHOICES = [
     ("", "All open orders"),
     ("overdue", "Overdue"),
     ("today", "Due today"),
     ("unscheduled", "No target"),
 ]
+DEADLINE_NAMES = [
+    ("", _("All open orders")),
+    ("overdue", _("Overdue")),
+    ("today", _("Due today")),
+    ("unscheduled", pgettext_lazy("turnaround", "No target")),
+]
 
 
 class WorkFilter(SearchFilter):
+    """The Turnaround page's filters, in the person's language like the page."""
+
     section = forms.ModelChoiceField(
-        queryset=Section.objects.order_by("name", "pk"), required=False, empty_label="All sections"
+        label=_("Section"),
+        queryset=Section.objects.order_by("name", "pk"),
+        required=False,
+        empty_label=_("All sections"),
     )
-    deadline = forms.ChoiceField(required=False, choices=DEADLINE_CHOICES)
+    deadline = forms.ChoiceField(
+        label=pgettext_lazy("turnaround", "Deadline"), required=False, choices=DEADLINE_NAMES
+    )
 
 
 class MonthFilter(StyledForm, forms.Form):
+    """The month Monthly turnaround counts, in the person's language like the page."""
+
     month = forms.DateField(
-        label="Receipt month",
+        label=_("Receipt month"),
         input_formats=["%Y-%m"],
         widget=forms.TextInput(attrs={"placeholder": "YYYY-MM", "maxlength": "7"}),
-        help_text="Enter the year and month, for example 2026-12.",
+        help_text=_("Enter the year and month, for example 2026-12."),
     )
 
 

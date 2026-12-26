@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:19-0500\n"
+"POT-Creation-Date: 2026-12-25 20:20-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1893,6 +1893,24 @@ msgstr "逾期"
 msgctxt "dashboard date"
 msgid "Oldest"
 msgstr "最早："
+
+msgctxt "due pill"
+msgid "Overdue"
+msgstr "逾期"
+
+msgctxt "due pill"
+msgid "Due today"
+msgstr "今天到期"
+
+#, python-format
+msgctxt "due pill"
+msgid "Due in %(days)d d"
+msgstr "%(days)d 天后到期"
+
+#, python-format
+msgctxt "due pill"
+msgid "Overdue %(days)d d"
+msgstr "逾期 %(days)d 天"
 
 msgid "Search"
 msgstr "搜索"
@@ -4279,11 +4297,28 @@ msgstr "部分未完成检测单使用演示用的期限。"
 msgid "The calendar includes demonstration holidays."
 msgstr "日历中包含演示用的节假日。"
 
-msgid "Turnaround by section"
-msgstr "各专业组周转时间"
+msgid "All open orders"
+msgstr "全部未完成检测单"
+
+msgctxt "turnaround"
+msgid "No target"
+msgstr "未设期限"
 
 msgid "All sections"
 msgstr "全部专业组"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "到期情况"
+
+msgid "Receipt month"
+msgstr "接收月份"
+
+msgid "Enter the year and month, for example 2026-12."
+msgstr "请输入年份和月份，例如 2026-12。"
+
+msgid "Turnaround by section"
+msgstr "各专业组周转时间"
 
 #, python-format
 msgid "Overdue orders, all sections: %(count)s"
@@ -4300,6 +4335,88 @@ msgstr "逾期检测单，%(section)s（%(code)s）：%(count)s"
 #, python-format
 msgid "Orders due today, %(section)s (%(code)s): %(count)s"
 msgstr "今天到期的检测单，%(section)s（%(code)s）：%(count)s"
+
+msgid "Show counts"
+msgstr "显示数量"
+
+msgid "Orders by test"
+msgstr "各检测项目的检测单"
+
+msgid "Monthly turnaround counts"
+msgstr "每月周转时间统计"
+
+msgid "No orders for this month"
+msgstr "该月没有检测单"
+
+msgid "Choose another receipt month to see its counts."
+msgstr "请选择其他接收月份以查看其数量。"
+
+#, python-format
+msgid "Orders received in %(month)s %(year)s, by the laboratory's local receipt date. Timing uses the current calendar and target, including for completed orders. Cancelled orders and accessions are excluded."
+msgstr "%(year)s年%(month)s接收的检测单，按实验室当地的接收日期统计。时间按当前的日历和期限计算，已完成的检测单也是如此。不包括已取消的检测单和样本登记。"
+
+msgctxt "turnaround"
+msgid "Total"
+msgstr "总数"
+
+msgctxt "turnaround"
+msgid "Open with target"
+msgstr "未完成（有期限）"
+
+msgctxt "turnaround"
+msgid "On time"
+msgstr "按时"
+
+msgctxt "turnaround"
+msgid "Late"
+msgstr "延迟"
+
+msgctxt "turnaround"
+msgid "Completion unknown"
+msgstr "完成时间未知"
+
+msgid "Demonstration target"
+msgstr "演示用的期限"
+
+msgid "Monthly turnaround"
+msgstr "每月周转时间"
+
+msgid "Turnaround settings"
+msgstr "周转时间设置"
+
+#, python-format
+msgid "Due dates use the current working days, holidays and target for the test ordered. Today is %(day)s in the laboratory."
+msgstr "到期日按当前的工作日、节假日和所开检测项目的期限计算。实验室今天的日期是 %(day)s。"
+
+msgid "Filter open orders"
+msgstr "筛选未完成检测单"
+
+msgid "No open orders"
+msgstr "没有未完成检测单"
+
+msgid "Orders appear after a test has been ordered on a specimen."
+msgstr "为样本开具检测项目后，检测单会显示在这里。"
+
+msgid "Due date"
+msgstr "到期日"
+
+msgctxt "turnaround"
+msgid "Target"
+msgstr "期限"
+
+msgid "No due date"
+msgstr "无到期日"
+
+#, python-format
+msgid "%(days)s business day"
+msgid_plural "%(days)s business days"
+msgstr[0] "%(days)s 个工作日"
+
+msgid "Demonstration value"
+msgstr "演示用的值"
+
+msgid "Accession, specimen or test"
+msgstr "样本登记、样本或检测项目"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "此电子邮件地址已被其他用户注册。"

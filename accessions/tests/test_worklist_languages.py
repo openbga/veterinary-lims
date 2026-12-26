@@ -218,11 +218,11 @@ def test_a_list_of_orders_still_in_english_counts_them_in_the_persons_language(
     make_user, read_in, work
 ):
     page = read_in("fr", make_user("work-count", "technologist")).get(
-        reverse("turnaround:worklist")
+        reverse("results:worklist", args=[work.test.section_id])
     )
     tag, body = main_part(page)
-    assert 'lang="en"' in tag and "No target" in body
-    count = body[body.index("vr-count") :]
+    assert 'lang="en"' in tag and "No due date" in body
+    count = body[re.search(r'class="vr-count[" ]', body).start() :]
     assert "analyses" in count[: count.index("</p>")]
 
 

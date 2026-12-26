@@ -55,6 +55,10 @@
         {
           "label": "Completion unknown",
           "description": "Finished orders with a target whose completion time was not recorded. The count keeps them out of the on-time and late columns."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu. Test codes stay as entered, and the month is typed as digits in every language."
         }
       ]
     }
