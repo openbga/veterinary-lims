@@ -11,7 +11,7 @@ from functools import cached_property
 
 from django.core.exceptions import ValidationError
 from django.utils.crypto import salted_hmac
-from django.utils.translation import gettext_noop
+from django.utils.translation import gettext_noop, pgettext
 
 from accessions.permissions import require_receiver
 from animals.selectors import offered_animals, offered_species, search_animals, with_identifiers
@@ -183,10 +183,12 @@ def label(row):
 
 
 def offered_label(row):
-    """English, for the receipt's stored differences (comparison.py); the form draws its own,
-    translated on the portal (forms._offered_label)."""
-    name = label(row)
+    """A test or panel as the form offers it and a receipt's differences name it, in the active
+    language: a panel says so, and lists its members."""
     if row["kind"] == "panel":
         members = ", ".join(label(test) for test in row["members"])
-        return f"Panel · {name} · {members}"
-    return name
+        return pgettext("request line", "Panel · %(name)s · %(members)s") % {
+            "name": label(row),
+            "members": members,
+        }
+    return label(row)

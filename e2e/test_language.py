@@ -971,7 +971,7 @@ def test_client_organizations_in_arabic(page: Page, demo, view):
 def test_submission_requests_in_arabic(page: Page, demo, view):
     """A dashboard count opens the requests waiting for receipt in Arabic, filtered. The status
     filter narrows the list from the phone's sheet or beside the search, a site keeps its order
-    with its code, and a request opened from the list says that its page is in English."""
+    with its code, and a request opened from the list is in Arabic, with its way to receipt."""
     sign_in(page, "demo_client_services", demo.password)
     open_language(page, re.compile(r"^(Demo |Account)"), "Language")
     page.get_by_role("radio", name="العربية").check()
@@ -1019,7 +1019,170 @@ def test_submission_requests_in_arabic(page: Page, demo, view):
     page.goto("/submissions/")
     main.locator("a.vr-row-link").first.click()
     expect(page).to_have_url(re.compile(r"/submissions/\d+/"))
-    expect(main).to_have_attribute("lang", "en")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=2, name="كما أُرسل")).to_be_visible()
+    # Receive request opens in the dialog, which says that the form is in English.
+    page.get_by_role("link", name="استلام الطلب", exact=True).first.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog.get_by_role("button", name="Receive request")).to_be_visible()
+    expect(dialog.locator(".modal-body [lang='en']").first).to_be_attached()
+    assert page.console_errors == []
+
+
+def received_request():
+    """An invented request from the demonstration's client, received with a second animal, another
+    count and an animal matched to a record that does not carry its microchip."""
+    from dataclasses import replace
+    from uuid import uuid4
+
+    from accessions.days import laboratory_today
+    from accounts.models import User
+    from animals.models import Animal
+    from submissions.choices import Choices
+    from submissions.declarations import AnimalLine, Declaration, SpecimenLine
+    from submissions.services import receive_request, submit_request
+
+    def coded(options, code):
+        return next(key for key, row in options.items() if row["code"] == code)
+
+    sender = User.objects.get(username="demo_client")
+    staff = User.objects.get(username="demo_client_services")
+    offered = Choices(sender)
+    dog, serum = coded(offered.species, "DOG"), coded(offered.types, "SERUM")
+    test = coded(offered.offer(dog, serum), "CHEM")
+    specimen = SpecimenLine("s1", serum, 1, (test,))
+    hazel = AnimalLine("a1", "Hazel", dog, (specimen,), "microchip", "985 112 000 777 001")
+    data = Declaration("2026 114 77", coded(offered.sites, "MAIN"), laboratory_today(), (hazel,))
+    record = submit_request(actor=sender, client_id=sender.client_id, token=uuid4(), data=data)
+    known = Animal.objects.create(
+        client_id=sender.client_id,
+        number="AN-900001",
+        species_id=offered.species[dog]["id"],
+        name="Juniper",
+    )
+    match = next(iter(Choices(staff, record).matches(dog, known.number)))
+    arrived = replace(specimen, containers=3, coolant="none")
+    second = replace(arrived, key="s2", containers=1)
+    receive_request(
+        actor=staff,
+        submission_id=record.pk,
+        route="courier",
+        purpose="other",
+        reason="Second animal in the box; count confirmed.",
+        data=replace(
+            data,
+            animals=(
+                replace(hazel, match=match, specimens=(arrived,)),
+                AnimalLine("a2", "Aster", dog, (second,), "microchip", "985 112 000 777 002"),
+            ),
+        ),
+    )
+    return record
+
+
+def test_a_received_request_in_arabic(page: Page, demo, view):
+    """What arrived and how it differed read in Arabic, with each identifier and the reason in the
+    order they were entered; the History order is chosen in Arabic and keeps the words. On a phone
+    a specimen's number stands clear of its type."""
+    from django.utils import translation
+    from helpers import make_user
+    from test_phone_layout import check
+
+    from core.models import UserPreference
+
+    def ar(text, context=None):
+        with translation.override("ar"):
+            found = translation.pgettext(context, text) if context else translation.gettext(text)
+        assert found != text, text
+        return found
+
+    record = received_request()
+    person = make_user("e2e_received_arabic", demo.password, "client_services")
+    UserPreference.objects.create(user=person, key="language", value="ar")
+    sign_in(page, person.username, demo.password)
+    page.goto(f"/submissions/{record.pk}/")
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=2, name=ar("At receipt"))).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    chip = "985 112 000 777 001"
+    for shown in main.locator("tbody .vr-id", has_text=chip).all():
+        drawn = shown.evaluate(READS)
+        assert drawn["text"] == chip and not drawn["back"], drawn
+    link = main.locator("tbody td a.vr-id").first
+    name = link.bounding_box()
+    kind = link.locator("xpath=following-sibling::span").bounding_box()
+    assert kind["x"] + kind["width"] <= name["x"] + 1, (name, kind)  # beside it, to its left
+
+    history = page.get_by_role("region", name=ar("History"), exact=True)
+    entries = history.locator("li.vr-history-item")
+    expect(entries).to_have_count(2)
+    expect(entries.first).to_contain_text(ar("Accession opened"))
+    changed = history.locator(".vr-history-changes tbody tr")
+    matched = changed.filter(
+        has_text=ar("Animal %(number)s, identifier on matched record") % {"number": 1}
+    )
+    drawn = matched.locator("del").evaluate(READS)
+    assert drawn["text"] == chip and not drawn["back"], drawn
+    expect(matched.locator("td").last).to_have_text(ar("No match"))
+    # The animal that was added: its microchip follows the scheme's Arabic name in one line.
+    added = changed.filter(has_text="Aster").locator("td").last
+    drawn = added.locator(".vr-id-text").evaluate(READS)
+    assert drawn["text"] == "985 112 000 777 002" and not drawn["back"], drawn
+    expect(added).to_contain_text(ar("Microchip", "identifier scheme"))
+    reason = history.locator(".vr-history-reason bdi").evaluate(READS)
+    assert reason["text"] == "Second animal in the box; count confirmed."
+    assert not reason["back"], f"drawn out of order: {reason}"
+
+    order = history.get_by_label(ar("Order", "history"), exact=True)
+    with page.expect_response(re.compile(r"/preferences/history-order/$")) as saved:
+        pick(order, label=ar("Oldest first"))
+    assert saved.value.status == 204
+    expect(entries.first).to_contain_text(ar("Request submitted"))
+    if view.phone:
+        problems = []
+        check(page, page.url, problems)
+        assert not problems, "\n".join(problems)
+    assert page.console_errors == []
+
+
+def test_a_history_filter_speaks_arabic_on_an_english_page(page: Page, demo, view):
+    """The filters, Show all and what a screen reader hears are in Arabic and say so; the entries
+    are the page's, in English."""
+    from django.utils import translation
+    from helpers import make_user
+    from test_history_panel import recorded_animal
+
+    from core.models import UserPreference
+
+    animal = recorded_animal()
+    person = make_user("e2e_history_arabic", demo.password, "client_services")
+    UserPreference.objects.create(user=person, key="language", value="ar")
+    sign_in(page, person.username, demo.password)
+    page.goto(f"/animals/{animal.pk}/")
+    expect(page.locator("#main")).to_have_attribute("lang", "en")
+    history = page.get_by_role("region", name="History", exact=True)
+    expect(history.locator("[data-vr-history-tools]")).to_have_attribute("lang", "ar")
+    status = history.get_by_role("status")
+    with translation.override("ar"):
+        every = translation.pgettext("history", "All")
+        corrections = translation.gettext("Corrections")
+        latest = translation.gettext("{filter}: the latest {shown} of {count} entries")
+        total = translation.gettext("{filter}: {count} entries")
+        more = translation.gettext("Show all {count} entries")
+    # Show all before any filter: the status names All in Arabic too.
+    history.get_by_role("button", name=more.replace("{count}", "8"), exact=True).click()
+    expect(status).to_have_text(total.replace("{filter}", every).replace("{count}", "8"))
+    page.reload()
+    history.get_by_role("button", name=re.compile(rf"^{corrections} 6$")).click()
+    wanted = latest.replace("{filter}", corrections)
+    expect(status).to_have_text(wanted.replace("{shown}", "5").replace("{count}", "6"))
+    expect(history.get_by_role("button", name=more.replace("{count}", "6"))).to_be_visible()
+    entry = history.locator("li.vr-history-item").first
+    expect(entry).to_contain_text("Fixture Name 5")
+    expect(entry).to_contain_text("Reason")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     assert page.console_errors == []
 
 

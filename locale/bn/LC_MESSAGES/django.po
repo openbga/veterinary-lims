@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:16-0500\n"
+"POT-Creation-Date: 2026-12-26 17:20-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2150,6 +2150,26 @@ msgstr "খুঁজুন"
 msgid "End date must be on or after the start date."
 msgstr "শেষের তারিখ শুরুর তারিখের দিন বা তার পরে হতে হবে।"
 
+msgid "Corrections"
+msgstr "সংশোধন"
+
+msgctxt "history"
+msgid "Decisions"
+msgstr "সিদ্ধান্ত"
+
+msgid "Orders and results"
+msgstr "অর্ডার ও ফলাফল"
+
+msgid "Newest first"
+msgstr "সবচেয়ে নতুন আগে"
+
+msgid "Oldest first"
+msgstr "সবচেয়ে পুরোনো আগে"
+
+msgctxt "history"
+msgid "Order"
+msgstr "ক্রম"
+
 msgid "Language"
 msgstr "ভাষা"
 
@@ -2530,6 +2550,29 @@ msgstr[1] "সংস্করণ"
 #, python-format
 msgid "%(noun)s pages"
 msgstr "%(noun)s-এর পৃষ্ঠা"
+
+msgid "What changed"
+msgstr "কী বদলেছে"
+
+msgctxt "history"
+msgid "Field"
+msgstr "ক্ষেত্র"
+
+msgctxt "history"
+msgid "Was"
+msgstr "আগে"
+
+msgctxt "history"
+msgid "Now"
+msgstr "এখন"
+
+msgctxt "history"
+msgid "blank"
+msgstr "ফাঁকা"
+
+#, python-brace-format
+msgid "Show all {count} entries"
+msgstr "সব {count}টি এন্ট্রি দেখান"
 
 msgid "No filters"
 msgstr "কোনো ফিল্টার নেই"
@@ -3336,6 +3379,40 @@ msgstr "এই বিকল্পটি বদলেছে বা আর পা�
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "আপনার সাইটগুলোর একটি বেছে নিন। আপনার অ্যাক্সেস শুধু তালিকাভুক্ত সাইটগুলোর জন্য।"
 
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "প্যানেল · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "ক্লায়েন্ট রেফারেন্স"
+
+msgid "Collection date"
+msgstr "সংগ্রহের তারিখ"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "প্রাণী %(number)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s"
+msgstr "প্রাণী %(animal)s, নমুনা %(specimen)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s, requests"
+msgstr "প্রাণী %(animal)s, নমুনা %(specimen)s, অনুরোধ করা পরীক্ষা"
+
+#, python-format
+msgid "Animal %(number)s, name on matched record"
+msgstr "প্রাণী %(number)s, মেলানো রেকর্ডে নাম"
+
+#, python-format
+msgid "Animal %(number)s, identifier on matched record"
+msgstr "প্রাণী %(number)s, মেলানো রেকর্ডে শনাক্তকারী"
+
+msgid "No match"
+msgstr "কোনো মিল নেই"
+
 msgid "Requests waiting for receipt"
 msgstr "গ্রহণের অপেক্ষায় থাকা অনুরোধ"
 
@@ -3446,17 +3523,6 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "অন্যান্য"
 
-#, python-format
-msgctxt "request line"
-msgid "Panel · %(name)s · %(members)s"
-msgstr "প্যানেল · %(name)s · %(members)s"
-
-msgid "Reference"
-msgstr "ক্লায়েন্ট রেফারেন্স"
-
-msgid "Collection date"
-msgstr "সংগ্রহের তারিখ"
-
 msgid "No site"
 msgstr "কোনো সাইট নেই"
 
@@ -3529,6 +3595,36 @@ msgstr "সবচেয়ে পুরোনো জমা <time datetime=\"%(is
 msgid "All requests"
 msgstr "সব অনুরোধ"
 
+msgid "Print requisition"
+msgstr "অনুরোধপত্র প্রিন্ট করুন"
+
+msgid "(PDF)"
+msgstr "(PDF)"
+
+msgid "Receive request"
+msgstr "অনুরোধ গ্রহণ করুন"
+
+msgid "Request details"
+msgstr "অনুরোধের বিবরণ"
+
+msgid "Submitted by"
+msgstr "জমা দিয়েছেন"
+
+msgid "As submitted"
+msgstr "যেভাবে জমা দেওয়া হয়েছে"
+
+msgid "At receipt"
+msgstr "গ্রহণের সময়"
+
+msgid "History"
+msgstr "ইতিহাস"
+
+msgid "Request submitted"
+msgstr "অনুরোধ জমা দেওয়া হয়েছে"
+
+msgid "Accession opened"
+msgstr "অ্যাক্সেশন খোলা হয়েছে"
+
 msgid "Find a portal request by its number and compare it with what arrived."
 msgstr "নম্বর দিয়ে পোর্টালের অনুরোধ খুঁজুন এবং যা এসে পৌঁছেছে তার সঙ্গে মিলিয়ে দেখুন।"
 
@@ -3553,13 +3649,6 @@ msgstr "অনুরোধ"
 msgid "Submitted"
 msgstr "জমা"
 
-msgid "Submitted by"
-msgstr "জমা দিয়েছেন"
-
-#, python-format
-msgid "Animal %(number)s"
-msgstr "প্রাণী %(number)s"
-
 #, python-format
 msgid "Specimen %(number)s"
 msgstr "নমুনা %(number)s"
@@ -3568,26 +3657,8 @@ msgctxt "request line"
 msgid "Panel"
 msgstr "প্যানেল"
 
-msgid "Print requisition"
-msgstr "অনুরোধপত্র প্রিন্ট করুন"
-
-msgid "(PDF)"
-msgstr "(PDF)"
-
-msgid "Request details"
-msgstr "অনুরোধের বিবরণ"
-
-msgid "As submitted"
-msgstr "যেভাবে জমা দেওয়া হয়েছে"
-
-msgid "History"
-msgstr "ইতিহাস"
-
 msgid "Received by the laboratory"
 msgstr "ল্যাবরেটরি গ্রহণ করেছে"
-
-msgid "Request submitted"
-msgstr "অনুরোধ জমা দেওয়া হয়েছে"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -3648,6 +3719,9 @@ msgstr "অনুরোধ পাঠানোর অ্যাক্সেস ন
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "অনুরোধ নম্বর, রেফারেন্স, প্রতিষ্ঠান, সাইট বা প্রেরক"
+
+msgid "This request has already been received."
+msgstr "এই অনুরোধটি আগেই গ্রহণ করা হয়েছে।"
 
 msgid "Submit request"
 msgstr "অনুরোধ জমা দিন"
@@ -4585,6 +4659,35 @@ msgstr "সব মুছুন"
 
 msgid "Sort by"
 msgstr "সাজানোর ভিত্তি"
+
+msgctxt "history"
+msgid "All"
+msgstr "সব"
+
+msgid "Show entries of one kind"
+msgstr "এক ধরনের এন্ট্রি দেখান"
+
+msgid "No entries of this kind."
+msgstr "এই ধরনের কোনো এন্ট্রি নেই।"
+
+msgid "Show every kind"
+msgstr "সব ধরন দেখান"
+
+#, python-brace-format
+msgid "{filter}: {count} entries"
+msgstr "{filter}: {count}টি এন্ট্রি"
+
+#, python-brace-format
+msgid "{filter}: 1 entry"
+msgstr "{filter}: 1টি এন্ট্রি"
+
+#, python-brace-format
+msgid "{filter}: no entries"
+msgstr "{filter}: কোনো এন্ট্রি নেই"
+
+#, python-brace-format
+msgid "{filter}: the latest {shown} of {count} entries"
+msgstr "{filter}: {count}টির মধ্যে সবচেয়ে নতুন {shown}টি এন্ট্রি"
 
 msgid "Not put back"
 msgstr "ফেরানো হয়নি"

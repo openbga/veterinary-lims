@@ -160,7 +160,7 @@
       "items": [
         {
           "label": "Order",
-          "description": "A record's History panel lists the newest entry first. Choose Oldest first under Order to read every History panel from the earliest entry instead. The choice is saved for your account and applies on every record page, in every tab and on any workstation, until you choose Newest first again. Without JavaScript, choose the order and select Show."
+          "description": "A record's History panel lists the newest entry first. Choose Oldest first under Order to read every History panel from the earliest entry instead. The choice is saved for your account and applies on every record page, in every tab and on any workstation, until you choose Newest first again. Without JavaScript, choose the order and select Show. The order and the filters are in the language you chose with Language, also on a page that is still in English."
         },
         {
           "label": "All, Corrections, Decisions, Orders and results",

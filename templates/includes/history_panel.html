@@ -19,6 +19,8 @@ With more than one entry the panel has its tools (static/js/history.js):
   entries of this kind." with "Show every kind", which returns to All.
   The Order form needs the page's request and csrf_token: an include rendered with `only` passes
   both, or the panel offers no Order.
+The tools are in the person's language (core.language) and say so on a page that is still in
+English; the title and the entries are the page's.
 In the shared form dialog it is not shown: a dialog ends with its form's action row, and the full
 page shows the history below the form. A fetched dialog (form_dialog, a documented read) renders
 nothing; a form URL opened directly becomes the dialog with this panel hidden (.vr-page-only).
@@ -37,12 +39,13 @@ Usage:
     {% for event in schedule_events|dictsort:"occurred_at" %}{% history_item title="Delivery target changed" at=event.occurred_at actor=event.actor reason=event.reason action=event.action %}{% endfor %}
   {% endhistory_panel %}
 {% endcomment %}{% if not form_dialog %}
-{% load ui %}{% panel title=title heading_id=heading_id class=class|add:" vr-page-only" count=slots.count|default:count %}
+{% load i18n interface_language ui %}{% panel title=title heading_id=heading_id class=class|add:" vr-page-only" count=slots.count|default:count %}
 {% if has_entries %}
 {% if controls %}
-<div class="vr-history-tools" data-vr-history-tools>
-  {% if filters %}<div class="vr-history-filters" role="group" aria-label="Show entries of one kind" data-vr-history-filters hidden>
-    <button class="btn btn-sm btn-outline-secondary vr-history-filter" type="button" aria-pressed="true" aria-controls="{{ heading_id }}-entries" data-vr-history-filter="" data-vr-count="{{ total }}" data-vr-label="All">All <span class="vr-count">{{ total }}</span></button>
+{% translate "All" context "history" as all_label %}
+<div class="vr-history-tools" data-vr-history-tools{% frame_lang %}>
+  {% if filters %}<div class="vr-history-filters" role="group" aria-label="{% translate 'Show entries of one kind' %}" data-vr-history-filters hidden>
+    <button class="btn btn-sm btn-outline-secondary vr-history-filter" type="button" aria-pressed="true" aria-controls="{{ heading_id }}-entries" data-vr-history-filter="" data-vr-count="{{ total }}" data-vr-label="{{ all_label }}">{{ all_label }} <span class="vr-count">{{ total }}</span></button>
     {% for filter in filters %}<button class="btn btn-sm btn-outline-secondary vr-history-filter" type="button" aria-pressed="false" aria-controls="{{ heading_id }}-entries" data-vr-history-filter="{{ filter.kind }}" data-vr-count="{{ filter.count }}" data-vr-label="{{ filter.label }}">{{ filter.label }} <span class="vr-count">{{ filter.count }}</span></button>{% endfor %}
   </div>{% endif %}
   {% if order_form %}<form class="vr-history-order" method="post" action="{% url 'history-order' %}" data-vr-history-order>
@@ -50,7 +53,7 @@ Usage:
     <input type="hidden" name="next" value="{{ request.get_full_path }}#{{ heading_id }}">
     <label class="vr-count" for="{{ order_form.order.id_for_label }}">{{ order_form.order.label }}</label>
     {{ order_form.order }}
-    <button class="btn btn-sm btn-outline-secondary" type="submit" data-vr-history-order-submit>Show</button>
+    <button class="btn btn-sm btn-outline-secondary" type="submit" data-vr-history-order-submit>{% translate "Show" %}</button>
   </form>{% endif %}
 </div>
 {% endif %}
@@ -58,12 +61,12 @@ Usage:
   {{ items }}
 </ol>
 {% if controls %}
-{% if filters %}<div class="vr-history-none" data-vr-history-none hidden>
-  <p class="vr-muted">No entries of this kind.</p>
-  <button class="btn btn-sm btn-outline-secondary" type="button" data-vr-history-every>Show every kind</button>
+{% if filters %}<div class="vr-history-none" data-vr-history-none{% frame_lang %} hidden>
+  <p class="vr-muted">{% translate "No entries of this kind." %}</p>
+  <button class="btn btn-sm btn-outline-secondary" type="button" data-vr-history-every>{% translate "Show every kind" %}</button>
 </div>{% endif %}
-{% if limited %}<button class="btn btn-sm btn-outline-secondary vr-history-more" type="button" aria-controls="{{ heading_id }}-entries" data-vr-history-more data-vr-label-more="Show all {count} entries" hidden>Show all {{ total }} entries</button>{% endif %}
-<p class="visually-hidden" role="status" data-vr-history-status data-vr-label-all="{filter}: {count} entries" data-vr-label-one="{filter}: 1 entry" data-vr-label-none="{filter}: no entries" data-vr-label-latest="{filter}: the latest {shown} of {count} entries"></p>
+{% if limited %}<button class="btn btn-sm btn-outline-secondary vr-history-more" type="button" aria-controls="{{ heading_id }}-entries" data-vr-history-more data-vr-label-more="{{ more }}"{% frame_lang %} hidden>{{ more_now }}</button>{% endif %}
+<p class="visually-hidden" role="status" data-vr-history-status data-vr-label-every="{{ all_label }}" data-vr-label-all="{% translate '{filter}: {count} entries' %}" data-vr-label-one="{% translate '{filter}: 1 entry' %}" data-vr-label-none="{% translate '{filter}: no entries' %}" data-vr-label-latest="{% translate '{filter}: the latest {shown} of {count} entries' %}"{% frame_lang %}></p>
 {% endif %}
 {% else %}{% empty_state kind="empty" title=empty_title|default:"No recorded changes yet" body=empty_body action_url=None clear_url=None %}{% endif %}
 {% endpanel %}{% endif %}

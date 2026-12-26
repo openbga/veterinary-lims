@@ -295,10 +295,30 @@ HISTORY_ENTRIES = "_vr_history_entries"
 HISTORY_SHOWN = 5  # entries shown before "Show all N entries" (static/js/history.js)
 
 
+def _history_words():
+    """The words an entry adds around what its caller gives, in the active language."""
+    return {
+        "changed": gettext("What changed"),
+        "field": pgettext("history", "Field"),
+        "was": pgettext("history", "Was"),
+        "now": pgettext("history", "Now"),
+        "blank": pgettext("history", "blank"),
+        "reason": gettext("Reason"),
+    }
+
+
 def history_item_values(values, body, slots, has_body):
     from core import history
 
-    return {"kind": history.kind_of(values["action"], bool(values["correction"]))}
+    if values["translated"]:
+        words = _history_words()
+    else:  # an entry on a page still in English is in English throughout
+        with translation.override("en"):
+            words = _history_words()
+    return {
+        "kind": history.kind_of(values["action"], bool(values["correction"])),
+        "words": words,
+    }
 
 
 def _read(event, name):
@@ -394,6 +414,8 @@ def history_panel_values(values, body, slots, has_body):
         "order_form": order_form,
         "shown": HISTORY_SHOWN,
         "limited": controls and total > HISTORY_SHOWN,
+        "more": gettext("Show all {count} entries"),  # the script fills in the filter's count
+        "more_now": gettext("Show all {count} entries").replace("{count}", str(total)),
     }
 
 
@@ -602,7 +624,7 @@ COMPONENTS = {
     "history_item": Component(
         I + "history_item.html",
         ("title", "at", "actor", "by", "reason", "changes", "detail", "extra", "at_text",
-         "action", "interval_basis", "correction"),
+         "action", "interval_basis", "correction", "translated"),
         caller_templates=("extra",),
         derive=history_item_values,
         collected_by=HISTORY_ENTRIES,

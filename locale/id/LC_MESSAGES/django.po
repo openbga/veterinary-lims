@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 14:16-0500\n"
+"POT-Creation-Date: 2026-12-26 17:20-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2131,6 +2131,26 @@ msgstr "Cari"
 msgid "End date must be on or after the start date."
 msgstr "Tanggal akhir harus sama dengan atau setelah tanggal mulai."
 
+msgid "Corrections"
+msgstr "Koreksi"
+
+msgctxt "history"
+msgid "Decisions"
+msgstr "Keputusan"
+
+msgid "Orders and results"
+msgstr "Order dan hasil"
+
+msgid "Newest first"
+msgstr "Terbaru dahulu"
+
+msgid "Oldest first"
+msgstr "Terlama dahulu"
+
+msgctxt "history"
+msgid "Order"
+msgstr "Urutan"
+
 msgid "Language"
 msgstr "Bahasa"
 
@@ -2496,6 +2516,29 @@ msgstr[0] "versi"
 #, python-format
 msgid "%(noun)s pages"
 msgstr "Halaman %(noun)s"
+
+msgid "What changed"
+msgstr "Yang berubah"
+
+msgctxt "history"
+msgid "Field"
+msgstr "Kolom"
+
+msgctxt "history"
+msgid "Was"
+msgstr "Sebelumnya"
+
+msgctxt "history"
+msgid "Now"
+msgstr "Sekarang"
+
+msgctxt "history"
+msgid "blank"
+msgstr "kosong"
+
+#, python-brace-format
+msgid "Show all {count} entries"
+msgstr "Tampilkan semua {count} entri"
 
 msgid "No filters"
 msgstr "Tanpa filter"
@@ -3298,6 +3341,40 @@ msgstr "Pilihan ini berubah atau tidak lagi tersedia. Periksa daftar saat ini da
 msgid "Choose one of your sites. Your access covers its listed sites only."
 msgstr "Pilih salah satu lokasi Anda. Akses Anda hanya mencakup lokasi yang tercantum."
 
+#, python-format
+msgctxt "request line"
+msgid "Panel · %(name)s · %(members)s"
+msgstr "Panel · %(name)s · %(members)s"
+
+msgid "Reference"
+msgstr "Referensi klien"
+
+msgid "Collection date"
+msgstr "Tanggal pengambilan"
+
+#, python-format
+msgid "Animal %(number)s"
+msgstr "Hewan %(number)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s"
+msgstr "Hewan %(animal)s, spesimen %(specimen)s"
+
+#, python-format
+msgid "Animal %(animal)s, specimen %(specimen)s, requests"
+msgstr "Hewan %(animal)s, spesimen %(specimen)s, tes yang diminta"
+
+#, python-format
+msgid "Animal %(number)s, name on matched record"
+msgstr "Hewan %(number)s, nama pada data yang dicocokkan"
+
+#, python-format
+msgid "Animal %(number)s, identifier on matched record"
+msgstr "Hewan %(number)s, pengenal pada data yang dicocokkan"
+
+msgid "No match"
+msgstr "Tidak ada yang cocok"
+
 msgid "Requests waiting for receipt"
 msgstr "Permintaan yang menunggu penerimaan"
 
@@ -3408,17 +3485,6 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "Lainnya"
 
-#, python-format
-msgctxt "request line"
-msgid "Panel · %(name)s · %(members)s"
-msgstr "Panel · %(name)s · %(members)s"
-
-msgid "Reference"
-msgstr "Referensi klien"
-
-msgid "Collection date"
-msgstr "Tanggal pengambilan"
-
 msgid "No site"
 msgstr "Tanpa lokasi"
 
@@ -3490,6 +3556,36 @@ msgstr "Kiriman terlama <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Semua permintaan"
 
+msgid "Print requisition"
+msgstr "Cetak formulir permintaan"
+
+msgid "(PDF)"
+msgstr "(PDF)"
+
+msgid "Receive request"
+msgstr "Terima permintaan"
+
+msgid "Request details"
+msgstr "Detail permintaan"
+
+msgid "Submitted by"
+msgstr "Dikirim oleh"
+
+msgid "As submitted"
+msgstr "Seperti yang dikirim"
+
+msgid "At receipt"
+msgstr "Saat penerimaan"
+
+msgid "History"
+msgstr "Riwayat"
+
+msgid "Request submitted"
+msgstr "Permintaan dikirim"
+
+msgid "Accession opened"
+msgstr "Aksesi dibuka"
+
 msgid "Find a portal request by its number and compare it with what arrived."
 msgstr "Cari permintaan portal berdasarkan nomornya, lalu bandingkan dengan kiriman yang tiba."
 
@@ -3514,13 +3610,6 @@ msgstr "Permintaan"
 msgid "Submitted"
 msgstr "Dikirim"
 
-msgid "Submitted by"
-msgstr "Dikirim oleh"
-
-#, python-format
-msgid "Animal %(number)s"
-msgstr "Hewan %(number)s"
-
 #, python-format
 msgid "Specimen %(number)s"
 msgstr "Spesimen %(number)s"
@@ -3529,26 +3618,8 @@ msgctxt "request line"
 msgid "Panel"
 msgstr "Panel"
 
-msgid "Print requisition"
-msgstr "Cetak formulir permintaan"
-
-msgid "(PDF)"
-msgstr "(PDF)"
-
-msgid "Request details"
-msgstr "Detail permintaan"
-
-msgid "As submitted"
-msgstr "Seperti yang dikirim"
-
-msgid "History"
-msgstr "Riwayat"
-
 msgid "Received by the laboratory"
 msgstr "Diterima oleh laboratorium"
-
-msgid "Request submitted"
-msgstr "Permintaan dikirim"
 
 #, python-format
 msgid "List the animals and specimens for %(organization)s, then choose from the laboratory’s catalog."
@@ -3609,6 +3680,9 @@ msgstr "Tidak ada akses untuk mengirim permintaan"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "Nomor permintaan, referensi, organisasi, lokasi, atau pengirim"
+
+msgid "This request has already been received."
+msgstr "Permintaan ini sudah diterima."
 
 msgid "Submit request"
 msgstr "Kirim permintaan"
@@ -4539,6 +4613,35 @@ msgstr "Hapus semua"
 
 msgid "Sort by"
 msgstr "Urutkan menurut"
+
+msgctxt "history"
+msgid "All"
+msgstr "Semua"
+
+msgid "Show entries of one kind"
+msgstr "Tampilkan entri satu jenis"
+
+msgid "No entries of this kind."
+msgstr "Tidak ada entri jenis ini."
+
+msgid "Show every kind"
+msgstr "Tampilkan semua jenis"
+
+#, python-brace-format
+msgid "{filter}: {count} entries"
+msgstr "{filter}: {count} entri"
+
+#, python-brace-format
+msgid "{filter}: 1 entry"
+msgstr "{filter}: 1 entri"
+
+#, python-brace-format
+msgid "{filter}: no entries"
+msgstr "{filter}: tidak ada entri"
+
+#, python-brace-format
+msgid "{filter}: the latest {shown} of {count} entries"
+msgstr "{filter}: {shown} terbaru dari {count} entri"
 
 msgid "Not put back"
 msgstr "Tidak dikembalikan"

@@ -53,8 +53,7 @@ def staff_requests(user):
 
 
 # A request's status as both lists and the client portal name it, in the person's language
-# (core.language), in the filter and in submissions/portal/_status.html. A request's staff page is
-# in English (submissions/_status.html).
+# (core.language), in the filter and in submissions/portal/_status.html.
 STATUS_NAMES = {
     "waiting": pgettext_lazy("request status", "Waiting for receipt"),
     "received": pgettext_lazy("request status", "Received"),

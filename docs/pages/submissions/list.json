@@ -93,7 +93,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filter, statuses and messages. Request numbers, references, organizations, sites and names stay as submitted. A request's own page and Receive request are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filter, statuses and messages. Request numbers, references, organizations, sites and names stay as submitted. A request's own page is in that language too. Receive request is still in English."
         }
       ]
     }

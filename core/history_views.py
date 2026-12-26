@@ -15,6 +15,7 @@ from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import pgettext_lazy
 from django.views.decorators.http import require_POST
 
 from core import history, preferences
@@ -24,7 +25,7 @@ NOT_SAVED = "The order of the history could not be saved. Try again."
 
 class HistoryOrderForm(forms.Form):
     order = forms.ChoiceField(
-        label="Order",
+        label=pgettext_lazy("history", "Order"),
         choices=history.ORDERS_SHOWN,
         error_messages={"invalid_choice": "Choose Newest first or Oldest first."},
     )

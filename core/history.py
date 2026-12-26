@@ -23,15 +23,19 @@ Order. Entries show newest first unless the person chose Oldest first, a prefere
 (core.preferences, key history.order; core.history_views saves it).
 """
 
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
+
 CORRECTIONS = "corrections"
 DECISIONS = "decisions"
 ORDERS = "orders"
 
-# Each kind and the words of its filter, in the order the filters show after All.
+# Each kind and the words of its filter, in the order the filters show after All. The panel's tools
+# are in the person's language (core.language) on every page.
 KINDS = {
-    CORRECTIONS: "Corrections",
-    DECISIONS: "Decisions",
-    ORDERS: "Orders and results",
+    CORRECTIONS: _("Corrections"),
+    DECISIONS: pgettext_lazy("history", "Decisions"),
+    ORDERS: _("Orders and results"),
 }
 
 ACTION_KINDS = {
@@ -296,7 +300,7 @@ def changes_basis(before, after, fields):
 ORDER_KEY = "history.order"
 NEWEST = "newest"
 OLDEST = "oldest"
-ORDERS_SHOWN = ((NEWEST, "Newest first"), (OLDEST, "Oldest first"))
+ORDERS_SHOWN = ((NEWEST, _("Newest first")), (OLDEST, _("Oldest first")))
 
 
 def order_for(request):

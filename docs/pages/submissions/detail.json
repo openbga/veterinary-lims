@@ -75,6 +75,10 @@
         {
           "label": "Submission requests",
           "description": "Return to the list with its filters."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu, with the names of identifier schemes and the differences in History. The receipt itself keeps its differences in English. Names, references, organizations, tests, species, specimen types and the reason stay as entered. The requisition and Receive request are in English."
         }
       ]
     }
@@ -85,9 +89,10 @@
     "submissions/selectors.py",
     "submissions/models.py",
     "submissions/tests/test_views.py",
+    "submissions/tests/test_request_page_languages.py",
     "submissions/templates/submissions/detail.html",
-    "submissions/templates/submissions/_status.html",
-    "submissions/templates/submissions/_animals.html",
+    "submissions/templates/submissions/portal/_status.html",
+    "submissions/templates/submissions/portal/_animals.html",
     "submissions/pdf.py",
     "submissions/comparison.py",
     "reports/portal.py",

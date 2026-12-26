@@ -13,4 +13,4 @@ filter is not valid. The words are the ones clients already read in the portal's
 Request numbers, references, organizations, sites and the names of senders stay as submitted, and they keep their order
 in Arabic and Urdu.
 
-A request's own page and **Receive request** are still in English.
+**Receive request** is still in English.
