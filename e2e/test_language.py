@@ -776,6 +776,72 @@ def test_review_results_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_returned_results_in_arabic(page: Page, demo, view):
+    """A technologist's dashboard opens the orders returned to them in Arabic; everyone's are chosen
+    in the phone's sheet or beside the search on a desktop, and the reviewer's reason and each
+    record stay on their card in their own order. An order opens on its results page, still in
+    English; once it is complete again the list says in Arabic that nothing is returned."""
+    from accounts.models import User
+    from results.review_views import RETURNED
+    from results.tests.conftest import complete
+
+    reader = User.objects.get(username="demo_technologist")
+    (order,) = RETURNED.filtered(reader, {"entrant": "me"})
+    every = RETURNED.filtered(reader, {}).count()
+    sign_in(page, reader.username, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+    main.locator('a[href*="/results/returned/"]').first.click()
+    expect(page).to_have_url(re.compile(r"/results/returned/\?entrant=me$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="النتائج المعادة")).to_be_visible()
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(1)
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="وقت الإعادة")).to_be_visible()
+    pick(scope.get_by_label("معادة إلى", exact=True).first, label="أي شخص")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).not_to_have_url(re.compile(r"entrant=me"))
+    expect(rows).to_have_count(every)
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("أوامر فحص")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    row = rows.filter(has_text=order.accession.number)
+    reason = row.locator("bdi", has_text=order.return_reason)
+    expect(reason).to_be_visible()
+    assert reason.evaluate("e => getComputedStyle(e).direction") == "ltr"
+    box = row.bounding_box()
+    for part in row.locator(".vr-id, bdi, time, .vr-status").all():
+        drawn = part.bounding_box()
+        if drawn:
+            right = drawn["x"] + drawn["width"]
+            assert drawn["x"] >= box["x"] and right <= box["x"] + box["width"]
+    assert row.locator("time .vr-nowrap").evaluate(YEAR_FIRST)
+
+    link = row.locator("a.vr-row-link")
+    expect(link).to_have_accessible_name(
+        re.compile(rf"النتائج المعادة للفحص CBC للعينة {re.escape(order.specimen.code)}")
+    )
+    link.click()
+    expect(page).to_have_url(re.compile(rf"/results/orders/{order.pk}/$"))
+    expect(main).to_have_attribute("lang", "en")
+    complete(reader, order)
+    page.goto("/results/returned/?entrant=me")
+    expect(rows).to_have_count(0)
+    page.goto("/results/returned/")
+    if every == 1:
+        expect(main.get_by_text("لا توجد أوامر فحص معادة", exact=True)).to_be_visible()
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("name", ["English", "Bahasa Indonesia"])
 def test_a_note_under_a_review_row_stays_on_its_card_on_a_phone(page: Page, demo, name):
     """The note on an order the reader entered or changed takes its own lines under the accession

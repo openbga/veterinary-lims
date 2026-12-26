@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:18-0500\n"
+"POT-Creation-Date: 2026-12-26 05:17-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2898,6 +2898,18 @@ msgctxt "review filter"
 msgid "Any reviewer"
 msgstr "Cualquier revisor"
 
+msgctxt "returned filter"
+msgid "Returned to"
+msgstr "Devueltas a"
+
+msgctxt "returned filter"
+msgid "Any entrant"
+msgstr "Cualquier persona"
+
+msgctxt "returned filter"
+msgid "You"
+msgstr "Usted"
+
 msgid "Due today"
 msgstr "Vencen hoy"
 
@@ -2985,6 +2997,9 @@ msgstr "La prueba {test} de la muestra {specimen} está revisada."
 msgid "{test} on {specimen} is returned to the entrant."
 msgstr "La prueba {test} de la muestra {specimen} se ha devuelto a quien introdujo los resultados."
 
+msgid "Returned results"
+msgstr "Resultados devueltos"
+
 msgid "Preliminary report deadline"
 msgstr "Plazo del informe preliminar"
 
@@ -3038,11 +3053,34 @@ msgstr "Plazo de demostración"
 msgid "No due date"
 msgstr "Sin fecha de vencimiento"
 
-msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
-msgstr "Las órdenes de esta lista están completas: cada línea tiene un valor o el motivo por el que no se realizó. «Su revisión» incluye las órdenes que usted está autorizado a revisar y cuyos valores no ha introducido ni modificado."
+msgid "A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again."
+msgstr "Un revisor devolvió estas órdenes con un motivo. Cambie los valores que lo necesiten, indicando un motivo, y vuelva a marcar la orden como completa: quedará de nuevo en espera de revisión."
 
 msgid "Filter the list"
 msgstr "Filtrar la lista"
+
+msgid "No returned orders match these filters"
+msgstr "Ninguna orden devuelta coincide con estos filtros"
+
+msgid "Nothing returned"
+msgstr "Nada devuelto"
+
+msgid "Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again."
+msgstr "Las órdenes aparecen aquí cuando un revisor las devuelve a quien introdujo los resultados y salen cuando se vuelven a marcar como completas."
+
+msgid "Orders returned to the entrant"
+msgstr "Órdenes devueltas a quien introdujo los resultados"
+
+msgctxt "column"
+msgid "Returned"
+msgstr "Devuelta el"
+
+#, python-format
+msgid "returned results of %(test)s on %(specimen)s"
+msgstr "resultados devueltos de %(test)s de la muestra %(specimen)s"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "Las órdenes de esta lista están completas: cada línea tiene un valor o el motivo por el que no se realizó. «Su revisión» incluye las órdenes que usted está autorizado a revisar y cuyos valores no ha introducido ni modificado."
 
 msgid "No complete orders match these filters"
 msgstr "Ninguna orden completa coincide con estos filtros"

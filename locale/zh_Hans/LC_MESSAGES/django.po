@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:18-0500\n"
+"POT-Creation-Date: 2026-12-26 05:17-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2824,6 +2824,18 @@ msgctxt "review filter"
 msgid "Any reviewer"
 msgstr "任意审核人员"
 
+msgctxt "returned filter"
+msgid "Returned to"
+msgstr "退回给"
+
+msgctxt "returned filter"
+msgid "Any entrant"
+msgstr "任意录入人员"
+
+msgctxt "returned filter"
+msgid "You"
+msgstr "您"
+
 msgid "Due today"
 msgstr "今天到期"
 
@@ -2911,6 +2923,9 @@ msgstr "样本 {specimen} 的检测项目 {test} 已审核。"
 msgid "{test} on {specimen} is returned to the entrant."
 msgstr "样本 {specimen} 的检测项目 {test} 已退回给录入结果的人员。"
 
+msgid "Returned results"
+msgstr "已退回的结果"
+
 msgid "Preliminary report deadline"
 msgstr "初步报告期限"
 
@@ -2964,11 +2979,34 @@ msgstr "演示用的期限"
 msgid "No due date"
 msgstr "无到期日"
 
-msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
-msgstr "此清单中的检测单均已完成：每一行都有数值或未做的原因。“您的审核”包括您有权审核、且其数值既非您录入也非您修改的检测单。"
+msgid "A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again."
+msgstr "审核人员已退回这些检测单并说明原因。请修改需要更正的数值并填写原因，然后再次将检测单标记为完成：检测单随后重新等待审核。"
 
 msgid "Filter the list"
 msgstr "筛选清单"
+
+msgid "No returned orders match these filters"
+msgstr "没有符合这些筛选条件的已退回检测单"
+
+msgid "Nothing returned"
+msgstr "没有已退回的检测单"
+
+msgid "Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again."
+msgstr "审核人员将检测单退回给录入结果的人员后，检测单显示在此处；再次标记为完成后从清单中移除。"
+
+msgid "Orders returned to the entrant"
+msgstr "已退回给录入结果人员的检测单"
+
+msgctxt "column"
+msgid "Returned"
+msgstr "退回时间"
+
+#, python-format
+msgid "returned results of %(test)s on %(specimen)s"
+msgstr "样本 %(specimen)s 的 %(test)s 已退回结果"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "此清单中的检测单均已完成：每一行都有数值或未做的原因。“您的审核”包括您有权审核、且其数值既非您录入也非您修改的检测单。"
 
 msgid "No complete orders match these filters"
 msgstr "没有符合这些筛选条件的已完成检测单"

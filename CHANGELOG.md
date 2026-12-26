@@ -1310,6 +1310,17 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** Returned results in each person's language (2026-12-26, Returned results)
+
+  **Returned results**, which the dashboard opens from **Returned to you**, is now in the language each person chose: the
+  headings, search and filters, priorities, and what it says when nothing is there, nothing matches or a filter is not
+  valid.
+
+  The reviewer's reason stays as it was written. The names of animals, groups, species, specimen types and tests, codes,
+  accession numbers and specimen identifiers stay as entered too, and keep their order in Arabic and Urdu.
+
+  **Result entry** and an order's results page are still in English.
+
 - **Changed:** Review results in each person's language (2026-12-26, Review results)
 
   **Review results**, which the dashboard opens from **Waiting for your review**, is now in the language each person chose:

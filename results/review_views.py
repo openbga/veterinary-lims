@@ -378,7 +378,7 @@ def returned_page(request):
             columns=RETURNED_COLUMNS,
             default_sort="queue",
             template="results/returned.html",
-            title="Returned results",
-            placeholder="Accession, specimen, animal, group, pool or test",
+            title=gettext("Returned results"),
+            placeholder=gettext("Accession, specimen, animal, group, pool or test"),
             inline=("entrant", "priority"),
         )

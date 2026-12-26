@@ -50,6 +50,10 @@
         {
           "label": "Priority",
           "description": "Any priority, STAT or Routine."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters and messages. The reviewer's reason, names of animals, groups, species, specimen types and tests, codes, numbers and identifiers stay as entered, and STAT is the same in every language. Result entry and an order's results page are still in English."
         }
       ]
     },
@@ -109,6 +113,7 @@
     "results/corrections.py",
     "results/order_images.py",
     "results/dashboard.py",
-    "accessions/group_models.py"
+    "accessions/group_models.py",
+    "accessions/wording.py"
   ]
 }

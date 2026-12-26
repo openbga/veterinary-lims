@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Orders returned to the entrant by a reviewer and not complete again, on accessions that are not
 cancelled, STAT first and then the oldest return, with the accession, animal and species,
@@ -9,37 +9,45 @@ again. Filter Returned to: You keeps the orders whose values the reader entered 
 dashboard's Returned to you). Context (core.lists.list_response): page_obj (OrderedTest,
 results.review_selectors.returned_orders), filter_form (results.forms.ReturnedFilter), q, sort,
 per_page, active_filters and the toolbar context.
+The page is translated (core.language), so <main> says it is in the person's language: records
+(names, species, types, tests, the reviewer's reason) stay as entered, each set apart so that it
+keeps its order right to left. The demonstration mark follows the identifier outside its span, as in
+the review queue.
 {% endcomment %}
-{% block breadcrumbs %}{% url 'results:worklists' as worklists_url %}{% breadcrumbs section="Result entry" section_url=worklists_url current="Returned results" %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block breadcrumbs %}{% url 'results:worklists' as worklists_url %}{% translate "Result entry" as worklists_title %}{% breadcrumbs section=worklists_title section_url=worklists_url current=page_title %}{% endblock %}
 {% block content %}
-{% panel title="Returned results" table=True hidden_title=True %}
-  <p class="vr-muted small">A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again.</p>
-  {% grid_toolbar label="Filter the list" grid="results.returned" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No orders are hidden by an invalid filter." no_results_title="No returned orders match these filters" empty_title="Nothing returned" empty_body="Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again." %}
+{% panel title=page_title table=True hidden_title=True %}
+  <p class="vr-muted small">{% translate "A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again." %}</p>
+  {% translate "Filter the list" as filter_label %}{% grid_toolbar label=filter_label grid="results.returned" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No orders are hidden by an invalid filter." as error_body %}{% translate "No returned orders match these filters" as no_results_title %}{% translate "Nothing returned" as empty_title %}{% translate "Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again." as empty_body %}
+  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="results.returned" data-vr-grid-version="1" aria-label="Orders returned to the entrant">
+    <table class="table table-hover vr-table" data-vr-grid="results.returned" data-vr-grid-version="1" aria-label="{% translate "Orders returned to the entrant" %}">
       <thead>
         <tr>
-          {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
-          <th scope="col" data-vr-col="animal" data-vr-col-label="Subject">Subject</th>
-          {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
-          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
-          {% sort_header label="Priority" asc="priority" desc="-priority" col="priority" %}
-          {% sort_header label="Returned" asc="returned" desc="-returned" col="returned" %}
-          <th scope="col" data-vr-col="reason" data-vr-col-label="Reason">Reason</th>
+          {% translate "Accession" as label %}{% sort_header label=label asc="accession" desc="-accession" col="accession" locked=True %}
+          {% translate "Subject" as label %}<th scope="col" data-vr-col="animal" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Specimen" as label %}{% sort_header label=label asc="specimen" desc="-specimen" col="specimen" %}
+          {% translate "Test" as label %}{% sort_header label=label asc="test" desc="-test" col="test" %}
+          {% translate "Priority" as label %}{% sort_header label=label asc="priority" desc="-priority" col="priority" %}
+          {% translate "Returned" context "column" as label %}{% sort_header label=label asc="returned" desc="-returned" col="returned" %}
+          {% translate "Reason" as label %}<th scope="col" data-vr-col="reason" data-vr-col-label="{{ label }}">{{ label }}</th>
         </tr>
       </thead>
       <tbody>
         {% for order in page_obj %}
+        {% with specimen=order.specimen subject=order.specimen.subject %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: returned results of {{ order.test_code }} on {{ order.specimen.display_code }}</span></a></th>
-          <td><div>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></div></td>
-          <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
-          <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
-          <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
-          <td class="vr-nowrap"><time datetime="{{ order.returned_at|date:'c' }}">{{ order.returned_at|date:"Y-m-d H:i" }}</time></td>
-          <td>{{ order.return_reason }}</td>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}<span class="visually-hidden">: {% blocktranslate with test=order.test_code specimen=specimen.code %}returned results of {{ test }} on {{ specimen }}{% endblocktranslate %}{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}</span></a></th>
+          <td><div>{% if subject.is_pool %}{% blocktranslate with number=subject.number|in_order %}Pool {{ number }}{% endblocktranslate %}{% else %}<bdi>{{ subject.label|default:"—" }}</bdi>{% endif %} <bdi class="vr-muted">{{ subject.species_name }}</bdi></div></td>
+          <td><div><span class="vr-id vr-id-wrap">{{ specimen.code }}</span>{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %} <bdi class="vr-muted">{{ specimen.specimen_type.name }}</bdi></div></td>
+          <td><div><bdi>{{ order.test_name }}</bdi> <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
+          <td>{% if order.is_stat %}{% translate "STAT" as label %}{% status label=label tone="warning" plain=True %}{% else %}{% translate "Routine" context "priority" %}{% endif %}</td>
+          <td class="vr-nowrap"><time datetime="{{ order.returned_at|date:'c' }}"><span class="vr-nowrap">{{ order.returned_at|date:"Y-m-d" }}</span> {{ order.returned_at|date:"H:i" }}</time></td>
+          <td><bdi>{{ order.return_reason }}</bdi></td>
         </tr>
+        {% endwith %}
         {% endfor %}
       </tbody>
     </table>

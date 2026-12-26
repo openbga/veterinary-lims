@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:18-0500\n"
+"POT-Creation-Date: 2026-12-26 05:17-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2861,6 +2861,18 @@ msgctxt "review filter"
 msgid "Any reviewer"
 msgstr "Tout réviseur"
 
+msgctxt "returned filter"
+msgid "Returned to"
+msgstr "Renvoyées à"
+
+msgctxt "returned filter"
+msgid "Any entrant"
+msgstr "Toute personne"
+
+msgctxt "returned filter"
+msgid "You"
+msgstr "Vous"
+
 msgid "Due today"
 msgstr "À rendre aujourd’hui"
 
@@ -2948,6 +2960,9 @@ msgstr "L’analyse {test} de l’échantillon {specimen} est revue."
 msgid "{test} on {specimen} is returned to the entrant."
 msgstr "L’analyse {test} de l’échantillon {specimen} est renvoyée à la personne qui a saisi les résultats."
 
+msgid "Returned results"
+msgstr "Résultats renvoyés"
+
 msgid "Preliminary report deadline"
 msgstr "Délai du rapport préliminaire"
 
@@ -3001,11 +3016,34 @@ msgstr "Délai de démonstration"
 msgid "No due date"
 msgstr "Aucune date d’échéance"
 
-msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
-msgstr "Les analyses de cette liste sont terminées : chaque ligne a une valeur ou le motif pour lequel elle n’a pas été réalisée. « Votre revue » comprend les analyses que vous êtes habilité(e) à revoir et dont vous n’avez ni saisi ni modifié les valeurs."
+msgid "A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again."
+msgstr "La revue a renvoyé ces analyses avec un motif. Modifiez les valeurs qui le nécessitent, en indiquant un motif, puis marquez de nouveau l’analyse comme terminée : elle attend alors une nouvelle revue."
 
 msgid "Filter the list"
 msgstr "Filtrer la liste"
+
+msgid "No returned orders match these filters"
+msgstr "Aucune analyse renvoyée ne correspond à ces filtres"
+
+msgid "Nothing returned"
+msgstr "Aucune analyse renvoyée"
+
+msgid "Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again."
+msgstr "Les analyses apparaissent ici quand la revue les renvoie à la personne qui a saisi les résultats et quittent la liste quand elles sont de nouveau marquées comme terminées."
+
+msgid "Orders returned to the entrant"
+msgstr "Analyses renvoyées à la personne qui a saisi les résultats"
+
+msgctxt "column"
+msgid "Returned"
+msgstr "Renvoyée le"
+
+#, python-format
+msgid "returned results of %(test)s on %(specimen)s"
+msgstr "résultats renvoyés de %(test)s de l’échantillon %(specimen)s"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "Les analyses de cette liste sont terminées : chaque ligne a une valeur ou le motif pour lequel elle n’a pas été réalisée. « Votre revue » comprend les analyses que vous êtes habilité(e) à revoir et dont vous n’avez ni saisi ni modifié les valeurs."
 
 msgid "No complete orders match these filters"
 msgstr "Aucune analyse terminée ne correspond à ces filtres"

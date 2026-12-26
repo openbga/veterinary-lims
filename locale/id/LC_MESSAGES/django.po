@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:18-0500\n"
+"POT-Creation-Date: 2026-12-26 05:17-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2824,6 +2824,18 @@ msgctxt "review filter"
 msgid "Any reviewer"
 msgstr "Semua peninjau"
 
+msgctxt "returned filter"
+msgid "Returned to"
+msgstr "Dikembalikan kepada"
+
+msgctxt "returned filter"
+msgid "Any entrant"
+msgstr "Siapa pun"
+
+msgctxt "returned filter"
+msgid "You"
+msgstr "Anda"
+
 msgid "Due today"
 msgstr "Jatuh tempo hari ini"
 
@@ -2911,6 +2923,9 @@ msgstr "Tes {test} pada spesimen {specimen} telah ditinjau."
 msgid "{test} on {specimen} is returned to the entrant."
 msgstr "Tes {test} pada spesimen {specimen} dikembalikan kepada orang yang memasukkan hasilnya."
 
+msgid "Returned results"
+msgstr "Hasil yang dikembalikan"
+
 msgid "Preliminary report deadline"
 msgstr "Batas waktu laporan pendahuluan"
 
@@ -2964,11 +2979,34 @@ msgstr "Batas waktu demonstrasi"
 msgid "No due date"
 msgstr "Tanpa tanggal jatuh tempo"
 
-msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
-msgstr "Order di daftar ini sudah selesai: setiap baris memiliki nilai atau alasan mengapa tidak dikerjakan. “Tinjauan Anda” mencakup order yang boleh Anda tinjau dan yang nilainya tidak Anda masukkan atau ubah."
+msgid "A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again."
+msgstr "Peninjau mengembalikan order ini disertai alasan. Ubah nilai yang perlu diubah, sertakan alasannya, lalu tandai order selesai lagi: order itu kembali menunggu tinjauan."
 
 msgid "Filter the list"
 msgstr "Filter daftar"
+
+msgid "No returned orders match these filters"
+msgstr "Tidak ada order yang dikembalikan yang cocok dengan filter ini"
+
+msgid "Nothing returned"
+msgstr "Tidak ada yang dikembalikan"
+
+msgid "Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again."
+msgstr "Order muncul di sini saat peninjau mengembalikannya kepada orang yang memasukkan hasilnya, dan keluar dari daftar saat ditandai selesai lagi."
+
+msgid "Orders returned to the entrant"
+msgstr "Order yang dikembalikan kepada orang yang memasukkan hasilnya"
+
+msgctxt "column"
+msgid "Returned"
+msgstr "Dikembalikan pada"
+
+#, python-format
+msgid "returned results of %(test)s on %(specimen)s"
+msgstr "hasil yang dikembalikan untuk %(test)s pada spesimen %(specimen)s"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "Order di daftar ini sudah selesai: setiap baris memiliki nilai atau alasan mengapa tidak dikerjakan. “Tinjauan Anda” mencakup order yang boleh Anda tinjau dan yang nilainya tidak Anda masukkan atau ubah."
 
 msgid "No complete orders match these filters"
 msgstr "Tidak ada order selesai yang cocok dengan filter ini"
