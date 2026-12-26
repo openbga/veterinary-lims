@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3490,6 +3490,33 @@ msgstr "最早提交 <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "所有申请"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "按编号查找门户申请，并与实际送达的物品核对。"
+
+msgid "Filter requests"
+msgstr "筛选申请"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "请更正突出显示的筛选条件以查看申请。"
+
+msgid "No requests match these filters"
+msgstr "没有符合这些筛选条件的申请"
+
+msgid "No requests yet"
+msgstr "尚无申请"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "在门户中提交的申请将显示在此处。"
+
+msgid "Request"
+msgstr "申请"
+
+msgid "Submitted"
+msgstr "提交时间"
+
+msgid "Submitted by"
+msgstr "提交人"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "动物 %(number)s"
@@ -3510,9 +3537,6 @@ msgstr "（PDF）"
 
 msgid "Request details"
 msgstr "申请详情"
-
-msgid "Submitted by"
-msgstr "提交人"
 
 msgid "As submitted"
 msgstr "提交时内容"
@@ -3582,27 +3606,6 @@ msgstr "查找申请、打印其送检单，或查看实验室是否已接收。
 
 msgid "No access to send requests"
 msgstr "无权发送申请"
-
-msgid "Filter requests"
-msgstr "筛选申请"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "请更正突出显示的筛选条件以查看申请。"
-
-msgid "No requests match these filters"
-msgstr "没有符合这些筛选条件的申请"
-
-msgid "No requests yet"
-msgstr "尚无申请"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "在门户中提交的申请将显示在此处。"
-
-msgid "Request"
-msgstr "申请"
-
-msgid "Submitted"
-msgstr "提交时间"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "申请编号、参考号、机构、地点或发送人"

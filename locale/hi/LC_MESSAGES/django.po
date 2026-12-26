@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3529,6 +3529,33 @@ msgstr "सबसे पुरानी प्रविष्टि <time dateti
 msgid "All requests"
 msgstr "सभी अनुरोध"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "पोर्टल का अनुरोध उसकी संख्या से खोजें और उसकी तुलना पहुँची हुई सामग्री से करें।"
+
+msgid "Filter requests"
+msgstr "अनुरोध फ़िल्टर करें"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "अनुरोध देखने के लिए हाइलाइट किया गया फ़िल्टर ठीक करें।"
+
+msgid "No requests match these filters"
+msgstr "इन फ़िल्टरों से कोई अनुरोध मेल नहीं खाता"
+
+msgid "No requests yet"
+msgstr "अभी कोई अनुरोध नहीं"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "पोर्टल में सबमिट किए गए अनुरोध यहाँ दिखेंगे।"
+
+msgid "Request"
+msgstr "अनुरोध"
+
+msgid "Submitted"
+msgstr "सबमिट किया गया"
+
+msgid "Submitted by"
+msgstr "भेजने वाला"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "पशु %(number)s"
@@ -3549,9 +3576,6 @@ msgstr "(PDF)"
 
 msgid "Request details"
 msgstr "अनुरोध का विवरण"
-
-msgid "Submitted by"
-msgstr "भेजने वाला"
 
 msgid "As submitted"
 msgstr "जैसा भेजा गया"
@@ -3621,27 +3645,6 @@ msgstr "कोई अनुरोध खोजें, उसका अनुर�
 
 msgid "No access to send requests"
 msgstr "अनुरोध भेजने की पहुँच नहीं"
-
-msgid "Filter requests"
-msgstr "अनुरोध फ़िल्टर करें"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "अनुरोध देखने के लिए हाइलाइट किया गया फ़िल्टर ठीक करें।"
-
-msgid "No requests match these filters"
-msgstr "इन फ़िल्टरों से कोई अनुरोध मेल नहीं खाता"
-
-msgid "No requests yet"
-msgstr "अभी कोई अनुरोध नहीं"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "पोर्टल में सबमिट किए गए अनुरोध यहाँ दिखेंगे।"
-
-msgid "Request"
-msgstr "अनुरोध"
-
-msgid "Submitted"
-msgstr "सबमिट किया गया"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "अनुरोध संख्या, संदर्भ, संगठन, साइट या भेजने वाला"

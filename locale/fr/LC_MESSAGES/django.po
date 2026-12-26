@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3529,6 +3529,33 @@ msgstr "Envoi le plus ancien <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Toutes les demandes"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "Retrouvez une demande du portail par son numéro et comparez-la avec ce qui est arrivé."
+
+msgid "Filter requests"
+msgstr "Filtrer les demandes"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "Corrigez le filtre mis en évidence pour voir les demandes."
+
+msgid "No requests match these filters"
+msgstr "Aucune demande ne correspond à ces filtres"
+
+msgid "No requests yet"
+msgstr "Aucune demande pour l’instant"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "Les demandes envoyées depuis le portail apparaîtront ici."
+
+msgid "Request"
+msgstr "Demande"
+
+msgid "Submitted"
+msgstr "Envoyée le"
+
+msgid "Submitted by"
+msgstr "Envoyée par"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "Animal %(number)s"
@@ -3549,9 +3576,6 @@ msgstr "(PDF)"
 
 msgid "Request details"
 msgstr "Détails de la demande"
-
-msgid "Submitted by"
-msgstr "Envoyée par"
 
 msgid "As submitted"
 msgstr "Telle qu’envoyée"
@@ -3621,27 +3645,6 @@ msgstr "Retrouvez une demande, imprimez son bon de demande ou vérifiez si le la
 
 msgid "No access to send requests"
 msgstr "Aucun accès pour envoyer des demandes"
-
-msgid "Filter requests"
-msgstr "Filtrer les demandes"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "Corrigez le filtre mis en évidence pour voir les demandes."
-
-msgid "No requests match these filters"
-msgstr "Aucune demande ne correspond à ces filtres"
-
-msgid "No requests yet"
-msgstr "Aucune demande pour l’instant"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "Les demandes envoyées depuis le portail apparaîtront ici."
-
-msgid "Request"
-msgstr "Demande"
-
-msgid "Submitted"
-msgstr "Envoyée le"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "Numéro de demande, référence, organisation, site ou expéditeur"

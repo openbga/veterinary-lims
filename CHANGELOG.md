@@ -1359,6 +1359,17 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   An order's review page, its results page and **Returned results** are still in English.
 
+- **Changed:** Submission requests in each person's language (2026-12-26, Submission requests)
+
+  The staff **Submission requests** list is now in the language each person chose: the headings, the search, the status
+  filter with **Waiting for receipt** and **Received**, and what the list says when it is empty, nothing matches or the
+  filter is not valid. The words are the ones clients already read in the portal's **Requests**.
+
+  Request numbers, references, organizations, sites and the names of senders stay as submitted, and they keep their order
+  in Arabic and Urdu.
+
+  A request's own page and **Receive request** are still in English.
+
 - **Changed:** Accessions list in each person's language (2026-12-25, Accessions)
 
   The staff **Accessions** list, which several dashboard counts open, is now in the language each person chose: its

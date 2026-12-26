@@ -1,7 +1,8 @@
 """Pages read one current scope. Saving reauthorizes under the account gate.
 
 The client portal's pages (portal=True) are in the person's language (core.language), with their
-own templates under submissions/portal/; the staff pages are in English. Records stay as entered.
+own templates under submissions/portal/, and so is the staff list; a request's staff page and
+Receive request are in English. Records stay as entered.
 """
 
 from uuid import UUID
@@ -80,11 +81,9 @@ def request_list(request, portal=False):
             },
             default_sort="-submitted",
             template="submissions/portal/list.html" if portal else "submissions/list.html",
-            title=context["list_title"],
+            title=context["list_title"] if portal else _("Submission requests"),
             inline=("status",),
-            placeholder=_("Request number, reference, organization, site or sender")
-            if portal
-            else "Request number, reference, organization, site or sender",
+            placeholder=_("Request number, reference, organization, site or sender"),
             extra={
                 **context,
                 "grid": "portal.requests" if portal else "submissions.requests",

@@ -968,6 +968,61 @@ def test_client_organizations_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_submission_requests_in_arabic(page: Page, demo, view):
+    """A dashboard count opens the requests waiting for receipt in Arabic, filtered. The status
+    filter narrows the list from the phone's sheet or beside the search, a site keeps its order
+    with its code, and a request opened from the list says that its page is in English."""
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="submissions.waiting"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/submissions/\?status=waiting$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="طلبات تقديم العينات")).to_be_visible()
+    active = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(active).to_contain_text(re.compile(r"الحالة:\s+بانتظار الاستلام"))
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(1)
+    row = rows.first
+    expect(row.locator(".vr-status")).to_have_text("بانتظار الاستلام")
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("طلبات")
+    if not view.phone:
+        expect(main.get_by_role("columnheader", name="المؤسسة")).to_be_visible()
+        expect(main.get_by_role("columnheader", name="المرسِل")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    site = row.locator("bdi", has_text="(MAIN)")
+    drawn = site.evaluate(READS)
+    assert drawn["text"].endswith(" (MAIN)"), drawn
+    assert not drawn["back"], f"drawn out of order: {drawn}"
+    box = row.bounding_box()
+    for part in row.locator(".vr-id, .vr-id-text, bdi, .vr-status").all():
+        drawn = part.bounding_box()
+        if drawn and view.phone:
+            assert drawn["x"] >= box["x"] - 1
+            assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    pick(scope.get_by_label("الحالة", exact=True).first, label="مستلَم")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"status=received"))
+    expect(main.get_by_text("لا توجد طلبات تطابق عوامل التصفية هذه")).to_be_visible()
+    expect(rows).to_have_count(0)
+
+    page.goto("/submissions/")
+    main.locator("a.vr-row-link").first.click()
+    expect(page).to_have_url(re.compile(r"/submissions/\d+/"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("name", ["English", "Bahasa Indonesia"])
 def test_a_note_under_a_review_row_stays_on_its_card_on_a_phone(page: Page, demo, name):
     """The note on an order the reader entered or changed takes its own lines under the accession

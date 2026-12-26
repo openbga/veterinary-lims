@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3529,6 +3529,33 @@ msgstr "Submissão mais antiga <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Todos os pedidos"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "Encontre um pedido do portal pelo número e compare-o com o que chegou."
+
+msgid "Filter requests"
+msgstr "Filtrar pedidos"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "Corrija o filtro destacado para ver os pedidos."
+
+msgid "No requests match these filters"
+msgstr "Nenhum pedido corresponde a estes filtros"
+
+msgid "No requests yet"
+msgstr "Ainda sem pedidos"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "Os pedidos enviados no portal aparecem aqui."
+
+msgid "Request"
+msgstr "Pedido"
+
+msgid "Submitted"
+msgstr "Enviado"
+
+msgid "Submitted by"
+msgstr "Enviado por"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "Animal %(number)s"
@@ -3549,9 +3576,6 @@ msgstr "(PDF)"
 
 msgid "Request details"
 msgstr "Detalhes do pedido"
-
-msgid "Submitted by"
-msgstr "Enviado por"
 
 msgid "As submitted"
 msgstr "Tal como enviado"
@@ -3621,27 +3645,6 @@ msgstr "Encontre um pedido, imprima a sua requisição ou verifique se o laborat
 
 msgid "No access to send requests"
 msgstr "Sem acesso para enviar pedidos"
-
-msgid "Filter requests"
-msgstr "Filtrar pedidos"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "Corrija o filtro destacado para ver os pedidos."
-
-msgid "No requests match these filters"
-msgstr "Nenhum pedido corresponde a estes filtros"
-
-msgid "No requests yet"
-msgstr "Ainda sem pedidos"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "Os pedidos enviados no portal aparecem aqui."
-
-msgid "Request"
-msgstr "Pedido"
-
-msgid "Submitted"
-msgstr "Enviado"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "Número do pedido, referência, organização, local ou remetente"

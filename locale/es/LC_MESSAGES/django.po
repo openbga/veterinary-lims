@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:18-0500\n"
+"POT-Creation-Date: 2026-12-26 14:16-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3568,6 +3568,33 @@ msgstr "Envío más antiguo <time datetime=\"%(iso)s\">%(when)s</time>"
 msgid "All requests"
 msgstr "Todas las solicitudes"
 
+msgid "Find a portal request by its number and compare it with what arrived."
+msgstr "Busque una solicitud del portal por su número y compárela con lo que ha llegado."
+
+msgid "Filter requests"
+msgstr "Filtrar solicitudes"
+
+msgid "Correct the highlighted filter to see requests."
+msgstr "Corrija el filtro resaltado para ver las solicitudes."
+
+msgid "No requests match these filters"
+msgstr "Ninguna solicitud coincide con estos filtros"
+
+msgid "No requests yet"
+msgstr "Aún no hay solicitudes"
+
+msgid "Requests submitted in the portal will appear here."
+msgstr "Aquí aparecerán las solicitudes enviadas desde el portal."
+
+msgid "Request"
+msgstr "Solicitud"
+
+msgid "Submitted"
+msgstr "Enviada"
+
+msgid "Submitted by"
+msgstr "Enviada por"
+
 #, python-format
 msgid "Animal %(number)s"
 msgstr "Animal %(number)s"
@@ -3588,9 +3615,6 @@ msgstr "(PDF)"
 
 msgid "Request details"
 msgstr "Detalles de la solicitud"
-
-msgid "Submitted by"
-msgstr "Enviada por"
 
 msgid "As submitted"
 msgstr "Tal como se envió"
@@ -3660,27 +3684,6 @@ msgstr "Busque una solicitud, imprima su formulario o compruebe si el laboratori
 
 msgid "No access to send requests"
 msgstr "Sin acceso para enviar solicitudes"
-
-msgid "Filter requests"
-msgstr "Filtrar solicitudes"
-
-msgid "Correct the highlighted filter to see requests."
-msgstr "Corrija el filtro resaltado para ver las solicitudes."
-
-msgid "No requests match these filters"
-msgstr "Ninguna solicitud coincide con estos filtros"
-
-msgid "No requests yet"
-msgstr "Aún no hay solicitudes"
-
-msgid "Requests submitted in the portal will appear here."
-msgstr "Aquí aparecerán las solicitudes enviadas desde el portal."
-
-msgid "Request"
-msgstr "Solicitud"
-
-msgid "Submitted"
-msgstr "Enviada"
 
 msgid "Request number, reference, organization, site or sender"
 msgstr "Número de solicitud, referencia, organización, sede o remitente"

@@ -1,4 +1,4 @@
 {% load i18n ui %}{% comment %}
-A request's status as the client portal shows it, in the person's language (core.language): the
-tones of submissions/_status.html, the names of submissions.selectors.STATUS_NAMES.
+A request's status as the client portal and the staff list show it, in the person's language
+(core.language): the tones of submissions/_status.html, the names of submissions.selectors.STATUS_NAMES.
 {% endcomment %}{% if receipt %}{% translate "Received" context "request status" as label %}{% status label=label tone="success" plain=plain %}{% else %}{% translate "Waiting for receipt" context "request status" as label %}{% status label=label tone="info" plain=plain %}{% endif %}
