@@ -539,19 +539,107 @@ def test_a_demonstration_specimen_stays_on_its_card_on_a_phone(page: Page, demo,
     section = Section.objects.get(code="CLINPATH")
     derived = section_worklist(section).filter(specimen__parent__isnull=False).first()
     assert derived.specimen.is_demonstration
-    page.goto(f"/accessions/worklists/{section.pk}/")
-    row = page.locator("#main tbody tr", has_text=derived.specimen.code).first
-    cell = row.locator("td > div", has_text=derived.specimen.code)
-    expect(cell).to_contain_text("(démonstration)" if code == "fr" else "(demonstration)")
-    card = row.bounding_box()
-    right = cell.evaluate(
-        """(cell) => {
-          const range = document.createRange();
-          range.selectNodeContents(cell);
-          return Math.max(...[...range.getClientRects()].map((box) => box.right));
-        }"""
-    )
-    assert right <= card["x"] + card["width"]
+    for address in (
+        f"/accessions/worklists/{section.pk}/",
+        f"/turnaround/?q={derived.specimen.code}",
+    ):
+        page.goto(address)
+        row = page.locator("#main tbody tr", has_text=derived.specimen.code).first
+        cell = row.locator("td > div", has_text=derived.specimen.code)
+        expect(cell).to_contain_text("(démonstration)" if code == "fr" else "(demonstration)")
+        card = row.bounding_box()
+        right = cell.evaluate(
+            """(cell) => {
+              const range = document.createRange();
+              range.selectNodeContents(cell);
+              return Math.max(...[...range.getClientRects()].map((box) => box.right));
+            }"""
+        )
+        assert right <= card["x"] + card["width"], address
+
+
+# Whether a date's first character is drawn to the left of its last, as on an English page.
+YEAR_FIRST = """
+(element) => {
+  const text = element.firstChild;
+  const left = (at) => {
+    const range = document.createRange();
+    range.setStart(text, at);
+    range.setEnd(text, at + 1);
+    return range.getBoundingClientRect().left;
+  };
+  return left(0) < left(text.length - 1);
+}
+"""
+
+
+def test_turnaround_in_arabic(page: Page, demo, view):
+    """A technologist's dashboard opens Turnaround in Arabic for the orders its figure counts; the
+    orders without a target are chosen in the phone's sheet or beside the search on a desktop, each
+    record and date stays on its card in its own order, and Monthly turnaround counts a month."""
+    from accounts.models import User
+    from turnaround.selectors import scheduled_orders
+
+    reader = User.objects.get(username="demo_technologist")
+    orders = scheduled_orders(reader)
+    unscheduled = scheduled_orders(reader, deadline="unscheduled").count()
+    assert 0 < unscheduled < orders.count()
+    sign_in(page, reader.username, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+    main.locator('a[href*="/turnaround/?"][href*="deadline=overdue"]').first.click()
+    expect(page).to_have_url(re.compile(r"/turnaround/\?section=\d+&deadline=overdue$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="زمن الإنجاز")).to_be_visible()
+
+    page.goto("/turnaround/?per_page=100")
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(orders.count())
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("أوامر فحص")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    dated = rows.filter(has=page.locator("time")).first
+    box = dated.bounding_box()
+    for part in dated.locator(".vr-id, bdi, time, .vr-status").all():
+        drawn = part.bounding_box()
+        assert drawn["x"] >= box["x"] and drawn["x"] + drawn["width"] <= box["x"] + box["width"]
+    assert dated.locator("time").evaluate(YEAR_FIRST)
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="تاريخ الاستحقاق")).to_be_visible()
+    pick(scope.get_by_label("الاستحقاق", exact=True).first, label="بلا مهلة")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"deadline=unscheduled"))
+    expect(rows).to_have_count(unscheduled)
+    expect(rows.first).to_contain_text("بلا تاريخ استحقاق")
+
+    main.get_by_role("link", name="زمن الإنجاز الشهري", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/turnaround/monthly/$"))
+    expect(main).to_have_attribute("lang", "ar")
+    received = orders.first().accession.received_at
+    assert main.locator(".form-text .vr-id-text", has_text="2026-12").evaluate(YEAR_FIRST)
+    month = main.get_by_label("شهر الاستلام")
+    month.fill(f"{received:%Y-%m}")
+    main.get_by_role("button", name="عرض الأعداد", exact=True).click()
+    expect(main.get_by_role("table", name="الأعداد الشهرية لزمن الإنجاز")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    month.fill("2020-01")
+    main.get_by_role("button", name="عرض الأعداد", exact=True).click()
+    expect(main.get_by_text("لا أوامر فحص لهذا الشهر")).to_be_visible()
+
+    main.get_by_role("link", name="زمن الإنجاز", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/turnaround/$"))
+    rows.first.locator("a.vr-row-link").click()
+    expect(page).to_have_url(re.compile(r"/accessions/orders/\d+/"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
 
 
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):

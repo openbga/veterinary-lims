@@ -6,6 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from accessions.days import laboratory_today
 from catalog.contention import answer_contention
@@ -46,9 +47,9 @@ def worklist(request):
             filter_fields={"section": "test__section"},
             refine=lambda qs, data: selectors.filter_deadline(qs, data["deadline"], today),
             template="turnaround/worklist.html",
-            title="Turnaround",
+            title=gettext("Turnaround"),
             inline=("section", "deadline"),
-            placeholder="Accession, specimen or test",
+            placeholder=gettext("Accession, specimen or test"),
             extra={"today": today, "can_manage": can_manage(actor)},
         )
 
@@ -71,7 +72,7 @@ def monthly(request):
             request,
             "turnaround/monthly.html",
             {
-                "page_title": "Monthly turnaround",
+                "page_title": gettext("Monthly turnaround"),
                 "rows": rows,
                 "month": month,
                 "form": form,

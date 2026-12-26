@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:19-0500\n"
+"POT-Creation-Date: 2026-12-25 20:29-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1908,6 +1908,24 @@ msgstr "تاخیر شدہ"
 msgctxt "dashboard date"
 msgid "Oldest"
 msgstr "سب سے پرانا:"
+
+msgctxt "due pill"
+msgid "Overdue"
+msgstr "تاخیر شدہ"
+
+msgctxt "due pill"
+msgid "Due today"
+msgstr "آج واجب"
+
+#, python-format
+msgctxt "due pill"
+msgid "Due in %(days)d d"
+msgstr "%(days)d دن میں واجب"
+
+#, python-format
+msgctxt "due pill"
+msgid "Overdue %(days)d d"
+msgstr "تاخیر: %(days)d دن"
 
 msgid "Search"
 msgstr "تلاش"
@@ -4321,11 +4339,29 @@ msgstr "کچھ کھلے آرڈرز نمائشی مدتیں استعمال کرت
 msgid "The calendar includes demonstration holidays."
 msgstr "کیلنڈر میں نمائشی تعطیلات شامل ہیں۔"
 
-msgid "Turnaround by section"
-msgstr "شعبے کے لحاظ سے تکمیل کا وقت"
+msgid "All open orders"
+msgstr "تمام کھلے آرڈرز"
+
+msgctxt "turnaround"
+msgid "No target"
+msgstr "کوئی مدت مقرر نہیں"
 
 msgid "All sections"
 msgstr "تمام شعبے"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "واجب ہونے کی صورتحال"
+
+#, python-brace-format
+msgid "Enter the year and month, for example {month}."
+msgstr "سال اور مہینہ درج کریں، مثلاً {month}۔"
+
+msgid "Receipt month"
+msgstr "وصولی کا مہینہ"
+
+msgid "Turnaround by section"
+msgstr "شعبے کے لحاظ سے تکمیل کا وقت"
 
 #, python-format
 msgid "Overdue orders, all sections: %(count)s"
@@ -4342,6 +4378,89 @@ msgstr "تاخیر شدہ آرڈرز، %(section)s (%(code)s): %(count)s"
 #, python-format
 msgid "Orders due today, %(section)s (%(code)s): %(count)s"
 msgstr "آج واجب آرڈرز، %(section)s (%(code)s): %(count)s"
+
+msgid "Show counts"
+msgstr "تعداد دکھائیں"
+
+msgid "Orders by test"
+msgstr "ٹیسٹ کے لحاظ سے آرڈرز"
+
+msgid "Monthly turnaround counts"
+msgstr "تکمیل کے وقت کی ماہانہ تعداد"
+
+msgid "No orders for this month"
+msgstr "اس مہینے کوئی آرڈر نہیں"
+
+msgid "Choose another receipt month to see its counts."
+msgstr "تعداد دیکھنے کے لیے وصولی کا کوئی اور مہینہ منتخب کریں۔"
+
+#, python-format
+msgid "Orders received in %(month)s %(year)s, by the laboratory's local receipt date. Timing uses the current calendar and target, including for completed orders. Cancelled orders and accessions are excluded."
+msgstr "%(month)s %(year)s میں موصول ہونے والے آرڈرز، لیبارٹری کی مقامی تاریخِ وصولی کے مطابق۔ وقت کا حساب موجودہ کیلنڈر اور مقررہ مدت سے کیا جاتا ہے، مکمل آرڈرز کے لیے بھی۔ منسوخ شدہ آرڈرز اور اکسیشنز شامل نہیں ہیں۔"
+
+msgctxt "turnaround"
+msgid "Total"
+msgstr "کل تعداد"
+
+msgctxt "turnaround"
+msgid "Open with target"
+msgstr "کھلے، مقررہ مدت کے ساتھ"
+
+msgctxt "turnaround"
+msgid "On time"
+msgstr "بروقت"
+
+msgctxt "turnaround"
+msgid "Late"
+msgstr "دیر سے"
+
+msgctxt "turnaround"
+msgid "Completion unknown"
+msgstr "مکمل ہونے کا وقت نامعلوم"
+
+msgid "Demonstration target"
+msgstr "نمائشی مدت"
+
+msgid "Monthly turnaround"
+msgstr "تکمیل کا ماہانہ وقت"
+
+msgid "Turnaround settings"
+msgstr "تکمیل کے وقت کی ترتیبات"
+
+#, python-format
+msgid "Due dates use the current working days, holidays and target for the test ordered. Today is %(day)s in the laboratory."
+msgstr "واجب تاریخیں موجودہ کام کے دنوں، تعطیلات اور آرڈر کیے گئے ٹیسٹ کی مقررہ مدت سے شمار ہوتی ہیں۔ لیبارٹری میں آج کی تاریخ %(day)s ہے۔"
+
+msgid "Filter open orders"
+msgstr "کھلے آرڈرز فلٹر کریں"
+
+msgid "No open orders"
+msgstr "کوئی کھلا آرڈر نہیں"
+
+msgid "Orders appear after a test has been ordered on a specimen."
+msgstr "کسی نمونے پر ٹیسٹ کا آرڈر دیے جانے کے بعد آرڈرز یہاں نظر آتے ہیں۔"
+
+msgid "Due date"
+msgstr "واجب تاریخ"
+
+msgctxt "turnaround"
+msgid "Target"
+msgstr "مقررہ مدت"
+
+msgid "No due date"
+msgstr "کوئی واجب تاریخ نہیں"
+
+#, python-format
+msgid "%(days)s business day"
+msgid_plural "%(days)s business days"
+msgstr[0] "%(days)s کام کا دن"
+msgstr[1] "%(days)s کام کے دن"
+
+msgid "Demonstration value"
+msgstr "نمائشی قدر"
+
+msgid "Accession, specimen or test"
+msgstr "اکسیشن، نمونہ یا ٹیسٹ"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "اس ای میل پتے سے ایک صارف پہلے سے رجسٹرڈ ہے۔"

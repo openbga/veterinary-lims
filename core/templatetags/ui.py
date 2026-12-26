@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from django import template
 from django.http import QueryDict
 from django.template.base import token_kwargs
+from django.utils import translation
 from django.utils.html import format_html, format_html_join, strip_tags
 from django.utils.safestring import mark_safe
 from django.utils.text import slugify
@@ -398,11 +399,12 @@ def due_pill_values(values, body, slots, has_body):
     from core.due import TONES, due_state
 
     soon = values["soon_days"]
-    kind, label = due_state(
-        values["due"] or None,
-        today=values["today"] or None,
-        soon_days=30 if soon == "" else int(soon),
-    )
+    with translation.override(translation.get_language() if values["translated"] else "en"):
+        kind, label = due_state(
+            values["due"] or None,
+            today=values["today"] or None,
+            soon_days=30 if soon == "" else int(soon),
+        )
     return {"kind": kind, "label": label, "tone": TONES[kind]}
 
 
@@ -531,7 +533,9 @@ COMPONENTS = {
     # Single components
     "icon": Component(I + "icon.html", ("name", "class")),
     "due_pill": Component(
-        I + "due_pill.html", ("due", "soon_days", "today", "plain"), derive=due_pill_values
+        I + "due_pill.html",
+        ("due", "soon_days", "today", "plain", "translated"),
+        derive=due_pill_values,
     ),
     "status": Component(I + "status.html", ("label", "tone", "plain", "title", "lang")),
     "progress": Component(I + "progress.html", ("done", "total"), derive=progress_values),

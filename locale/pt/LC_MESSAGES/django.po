@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:19-0500\n"
+"POT-Creation-Date: 2026-12-25 20:29-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1908,6 +1908,24 @@ msgstr "Em atraso"
 msgctxt "dashboard date"
 msgid "Oldest"
 msgstr "Mais antigo:"
+
+msgctxt "due pill"
+msgid "Overdue"
+msgstr "Em atraso"
+
+msgctxt "due pill"
+msgid "Due today"
+msgstr "Vence hoje"
+
+#, python-format
+msgctxt "due pill"
+msgid "Due in %(days)d d"
+msgstr "Vence em %(days)d d"
+
+#, python-format
+msgctxt "due pill"
+msgid "Overdue %(days)d d"
+msgstr "Atraso: %(days)d d"
 
 msgid "Search"
 msgstr "Pesquisar"
@@ -4321,11 +4339,29 @@ msgstr "Algumas ordens abertas usam prazos de demonstração."
 msgid "The calendar includes demonstration holidays."
 msgstr "O calendário inclui feriados de demonstração."
 
-msgid "Turnaround by section"
-msgstr "Tempo de resposta por setor"
+msgid "All open orders"
+msgstr "Todas as abertas"
+
+msgctxt "turnaround"
+msgid "No target"
+msgstr "Sem prazo"
 
 msgid "All sections"
 msgstr "Todos os setores"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "Vencimento"
+
+#, python-brace-format
+msgid "Enter the year and month, for example {month}."
+msgstr "Introduza o ano e o mês, por exemplo {month}."
+
+msgid "Receipt month"
+msgstr "Mês de receção"
+
+msgid "Turnaround by section"
+msgstr "Tempo de resposta por setor"
 
 #, python-format
 msgid "Overdue orders, all sections: %(count)s"
@@ -4342,6 +4378,89 @@ msgstr "Ordens em atraso, %(section)s (%(code)s): %(count)s"
 #, python-format
 msgid "Orders due today, %(section)s (%(code)s): %(count)s"
 msgstr "Ordens que vencem hoje, %(section)s (%(code)s): %(count)s"
+
+msgid "Show counts"
+msgstr "Mostrar contagens"
+
+msgid "Orders by test"
+msgstr "Ordens por teste"
+
+msgid "Monthly turnaround counts"
+msgstr "Contagens mensais do tempo de resposta"
+
+msgid "No orders for this month"
+msgstr "Nenhuma ordem neste mês"
+
+msgid "Choose another receipt month to see its counts."
+msgstr "Escolha outro mês de receção para ver as respetivas contagens."
+
+#, python-format
+msgid "Orders received in %(month)s %(year)s, by the laboratory's local receipt date. Timing uses the current calendar and target, including for completed orders. Cancelled orders and accessions are excluded."
+msgstr "Ordens recebidas em %(month)s de %(year)s, segundo a data local de receção do laboratório. Os tempos são calculados com o calendário e o prazo atuais, também para as ordens concluídas. As ordens e as entradas canceladas são excluídas."
+
+msgctxt "turnaround"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "turnaround"
+msgid "Open with target"
+msgstr "Abertas com prazo"
+
+msgctxt "turnaround"
+msgid "On time"
+msgstr "No prazo"
+
+msgctxt "turnaround"
+msgid "Late"
+msgstr "Fora do prazo"
+
+msgctxt "turnaround"
+msgid "Completion unknown"
+msgstr "Conclusão desconhecida"
+
+msgid "Demonstration target"
+msgstr "Prazo de demonstração"
+
+msgid "Monthly turnaround"
+msgstr "Tempo de resposta mensal"
+
+msgid "Turnaround settings"
+msgstr "Definições do tempo de resposta"
+
+#, python-format
+msgid "Due dates use the current working days, holidays and target for the test ordered. Today is %(day)s in the laboratory."
+msgstr "As datas de vencimento são calculadas com os dias úteis, os feriados e o prazo atuais do teste pedido. Hoje é %(day)s no laboratório."
+
+msgid "Filter open orders"
+msgstr "Filtrar as ordens abertas"
+
+msgid "No open orders"
+msgstr "Nenhuma ordem aberta"
+
+msgid "Orders appear after a test has been ordered on a specimen."
+msgstr "As ordens aparecem depois de ser pedido um teste para uma amostra."
+
+msgid "Due date"
+msgstr "Data de vencimento"
+
+msgctxt "turnaround"
+msgid "Target"
+msgstr "Prazo"
+
+msgid "No due date"
+msgstr "Sem data de vencimento"
+
+#, python-format
+msgid "%(days)s business day"
+msgid_plural "%(days)s business days"
+msgstr[0] "%(days)s dia útil"
+msgstr[1] "%(days)s dias úteis"
+
+msgid "Demonstration value"
+msgstr "Valor de demonstração"
+
+msgid "Accession, specimen or test"
+msgstr "Entrada, amostra ou teste"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "Um usuário já está registrado com este endereço de e-mail."

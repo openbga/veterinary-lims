@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:19-0500\n"
+"POT-Creation-Date: 2026-12-25 20:29-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1908,6 +1908,24 @@ msgstr "En retard"
 msgctxt "dashboard date"
 msgid "Oldest"
 msgstr "Le plus ancien :"
+
+msgctxt "due pill"
+msgid "Overdue"
+msgstr "En retard"
+
+msgctxt "due pill"
+msgid "Due today"
+msgstr "À rendre aujourd’hui"
+
+#, python-format
+msgctxt "due pill"
+msgid "Due in %(days)d d"
+msgstr "À rendre dans %(days)d j"
+
+#, python-format
+msgctxt "due pill"
+msgid "Overdue %(days)d d"
+msgstr "Retard : %(days)d j"
 
 msgid "Search"
 msgstr "Rechercher"
@@ -4321,11 +4339,29 @@ msgstr "Certaines analyses ouvertes utilisent des délais de démonstration."
 msgid "The calendar includes demonstration holidays."
 msgstr "Le calendrier comprend des jours fériés de démonstration."
 
-msgid "Turnaround by section"
-msgstr "Délai de traitement par section"
+msgid "All open orders"
+msgstr "Toutes les ouvertes"
+
+msgctxt "turnaround"
+msgid "No target"
+msgstr "Aucun délai fixé"
 
 msgid "All sections"
 msgstr "Toutes les sections"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "Échéance"
+
+#, python-brace-format
+msgid "Enter the year and month, for example {month}."
+msgstr "Saisissez l’année et le mois, par exemple {month}."
+
+msgid "Receipt month"
+msgstr "Mois de réception"
+
+msgid "Turnaround by section"
+msgstr "Délai de traitement par section"
 
 #, python-format
 msgid "Overdue orders, all sections: %(count)s"
@@ -4342,6 +4378,89 @@ msgstr "Analyses en retard, %(section)s (%(code)s) : %(count)s"
 #, python-format
 msgid "Orders due today, %(section)s (%(code)s): %(count)s"
 msgstr "Analyses à rendre aujourd’hui, %(section)s (%(code)s) : %(count)s"
+
+msgid "Show counts"
+msgstr "Afficher les totaux"
+
+msgid "Orders by test"
+msgstr "Analyses par code"
+
+msgid "Monthly turnaround counts"
+msgstr "Totaux mensuels du délai de traitement"
+
+msgid "No orders for this month"
+msgstr "Aucune analyse pour ce mois"
+
+msgid "Choose another receipt month to see its counts."
+msgstr "Choisissez un autre mois de réception pour voir ses totaux."
+
+#, python-format
+msgid "Orders received in %(month)s %(year)s, by the laboratory's local receipt date. Timing uses the current calendar and target, including for completed orders. Cancelled orders and accessions are excluded."
+msgstr "Analyses reçues en %(month)s %(year)s, selon la date de réception locale du laboratoire. Les délais sont calculés avec le calendrier et le délai fixé actuels, y compris pour les analyses terminées. Les analyses et les enregistrements annulés sont exclus."
+
+msgctxt "turnaround"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "turnaround"
+msgid "Open with target"
+msgstr "Ouvertes avec délai fixé"
+
+msgctxt "turnaround"
+msgid "On time"
+msgstr "Dans les délais"
+
+msgctxt "turnaround"
+msgid "Late"
+msgstr "Hors délai"
+
+msgctxt "turnaround"
+msgid "Completion unknown"
+msgstr "Date de fin inconnue"
+
+msgid "Demonstration target"
+msgstr "Délai de démonstration"
+
+msgid "Monthly turnaround"
+msgstr "Délai de traitement mensuel"
+
+msgid "Turnaround settings"
+msgstr "Réglages du délai de traitement"
+
+#, python-format
+msgid "Due dates use the current working days, holidays and target for the test ordered. Today is %(day)s in the laboratory."
+msgstr "Les dates d’échéance sont calculées avec les jours ouvrés, les jours fériés et le délai fixé actuels de l’analyse demandée. Au laboratoire, nous sommes le %(day)s."
+
+msgid "Filter open orders"
+msgstr "Filtrer les analyses ouvertes"
+
+msgid "No open orders"
+msgstr "Aucune analyse ouverte"
+
+msgid "Orders appear after a test has been ordered on a specimen."
+msgstr "Les analyses apparaissent une fois demandées sur un échantillon."
+
+msgid "Due date"
+msgstr "Date d’échéance"
+
+msgctxt "turnaround"
+msgid "Target"
+msgstr "Délai fixé"
+
+msgid "No due date"
+msgstr "Aucune date d’échéance"
+
+#, python-format
+msgid "%(days)s business day"
+msgid_plural "%(days)s business days"
+msgstr[0] "%(days)s jour ouvré"
+msgstr[1] "%(days)s jours ouvrés"
+
+msgid "Demonstration value"
+msgstr "Valeur de démonstration"
+
+msgid "Accession, specimen or test"
+msgstr "Enregistrement, échantillon ou analyse"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "Un autre utilisateur utilise déjà cette adresse e-mail."

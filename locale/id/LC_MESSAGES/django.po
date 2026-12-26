@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:19-0500\n"
+"POT-Creation-Date: 2026-12-25 20:29-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1893,6 +1893,24 @@ msgstr "Terlambat"
 msgctxt "dashboard date"
 msgid "Oldest"
 msgstr "Terlama:"
+
+msgctxt "due pill"
+msgid "Overdue"
+msgstr "Terlambat"
+
+msgctxt "due pill"
+msgid "Due today"
+msgstr "Jatuh tempo hari ini"
+
+#, python-format
+msgctxt "due pill"
+msgid "Due in %(days)d d"
+msgstr "Jatuh tempo dalam %(days)d hari"
+
+#, python-format
+msgctxt "due pill"
+msgid "Overdue %(days)d d"
+msgstr "Terlambat %(days)d hari"
 
 msgid "Search"
 msgstr "Cari"
@@ -4279,11 +4297,29 @@ msgstr "Beberapa order terbuka memakai batas waktu demonstrasi."
 msgid "The calendar includes demonstration holidays."
 msgstr "Kalender memuat hari libur demonstrasi."
 
-msgid "Turnaround by section"
-msgstr "Waktu penyelesaian per bagian"
+msgid "All open orders"
+msgstr "Semua order terbuka"
+
+msgctxt "turnaround"
+msgid "No target"
+msgstr "Tanpa batas waktu"
 
 msgid "All sections"
 msgstr "Semua bagian"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "Jatuh tempo"
+
+#, python-brace-format
+msgid "Enter the year and month, for example {month}."
+msgstr "Masukkan tahun dan bulan, misalnya {month}."
+
+msgid "Receipt month"
+msgstr "Bulan penerimaan"
+
+msgid "Turnaround by section"
+msgstr "Waktu penyelesaian per bagian"
 
 #, python-format
 msgid "Overdue orders, all sections: %(count)s"
@@ -4300,6 +4336,88 @@ msgstr "Order terlambat, %(section)s (%(code)s): %(count)s"
 #, python-format
 msgid "Orders due today, %(section)s (%(code)s): %(count)s"
 msgstr "Order yang jatuh tempo hari ini, %(section)s (%(code)s): %(count)s"
+
+msgid "Show counts"
+msgstr "Tampilkan jumlah"
+
+msgid "Orders by test"
+msgstr "Order per tes"
+
+msgid "Monthly turnaround counts"
+msgstr "Jumlah bulanan waktu penyelesaian"
+
+msgid "No orders for this month"
+msgstr "Tidak ada order untuk bulan ini"
+
+msgid "Choose another receipt month to see its counts."
+msgstr "Pilih bulan penerimaan lain untuk melihat jumlahnya."
+
+#, python-format
+msgid "Orders received in %(month)s %(year)s, by the laboratory's local receipt date. Timing uses the current calendar and target, including for completed orders. Cancelled orders and accessions are excluded."
+msgstr "Order yang diterima pada %(month)s %(year)s, menurut tanggal penerimaan setempat di laboratorium. Waktu dihitung dengan kalender dan batas waktu saat ini, termasuk untuk order yang sudah selesai. Order dan aksesi yang dibatalkan tidak dihitung."
+
+msgctxt "turnaround"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "turnaround"
+msgid "Open with target"
+msgstr "Terbuka dengan batas waktu"
+
+msgctxt "turnaround"
+msgid "On time"
+msgstr "Tepat waktu"
+
+msgctxt "turnaround"
+msgid "Late"
+msgstr "Lewat waktu"
+
+msgctxt "turnaround"
+msgid "Completion unknown"
+msgstr "Tanggal selesai tidak diketahui"
+
+msgid "Demonstration target"
+msgstr "Batas waktu demonstrasi"
+
+msgid "Monthly turnaround"
+msgstr "Waktu penyelesaian bulanan"
+
+msgid "Turnaround settings"
+msgstr "Pengaturan waktu penyelesaian"
+
+#, python-format
+msgid "Due dates use the current working days, holidays and target for the test ordered. Today is %(day)s in the laboratory."
+msgstr "Tanggal jatuh tempo dihitung dengan hari kerja, hari libur, dan batas waktu saat ini untuk tes yang dipesan. Hari ini tanggal %(day)s di laboratorium."
+
+msgid "Filter open orders"
+msgstr "Filter order terbuka"
+
+msgid "No open orders"
+msgstr "Tidak ada order terbuka"
+
+msgid "Orders appear after a test has been ordered on a specimen."
+msgstr "Order muncul setelah tes dipesan untuk suatu spesimen."
+
+msgid "Due date"
+msgstr "Tanggal jatuh tempo"
+
+msgctxt "turnaround"
+msgid "Target"
+msgstr "Batas waktu"
+
+msgid "No due date"
+msgstr "Tanpa tanggal jatuh tempo"
+
+#, python-format
+msgid "%(days)s business day"
+msgid_plural "%(days)s business days"
+msgstr[0] "%(days)s hari kerja"
+
+msgid "Demonstration value"
+msgstr "Nilai demonstrasi"
+
+msgid "Accession, specimen or test"
+msgstr "Aksesi, spesimen, atau tes"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "Seorang pengguna sudah terdaftar dengan alamat e-mail ini."

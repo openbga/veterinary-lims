@@ -1,32 +1,44 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
+{% comment %}
+Open orders with their due day, STAT first and then the oldest received (core.lists.list_response):
+page_obj (OrderedTest, turnaround.selectors.scheduled_orders), filter_form
+(turnaround.forms.WorkFilter), today (the laboratory's day), can_manage and the toolbar context.
+The page is translated (core.language), so <main> says it is in the person's language: records
+(sections, tests, codes, identifiers) stay as entered, each set apart so that it keeps its order
+right to left. The demonstration mark follows the identifier outside its span, which never wraps, so
+that on a phone the mark can take the next line.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block page_actions %}
-<a class="btn btn-outline-secondary" href="{% url 'turnaround:monthly' %}">Monthly turnaround</a>
-{% if can_manage %}<a class="btn btn-outline-secondary" href="{% url 'turnaround:settings' %}">Turnaround settings</a>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'turnaround:monthly' %}">{% translate "Monthly turnaround" %}</a>
+{% if can_manage %}<a class="btn btn-outline-secondary" href="{% url 'turnaround:settings' %}">{% translate "Turnaround settings" %}</a>{% endif %}
 {% endblock %}
 {% block content %}
-<p class="vr-muted">Due dates use the current working days, holidays and target for the test ordered. Today is {{ today|date:"Y-m-d" }} in the laboratory.{% if page_obj.0.uses_demo_calendar %} The calendar includes demonstration holidays.{% endif %}</p>
-{% panel title="Open orders" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter open orders" grid="turnaround.worklist" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title="No open orders match these filters" empty_title="No open orders" empty_body="Orders appear after a test has been ordered on a specimen." %}
-  <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="turnaround.worklist" data-vr-grid-version="1" aria-label="Open orders">
+<p class="vr-muted">{% blocktranslate trimmed with day=today|date:"Y-m-d"|in_order %}Due dates use the current working days, holidays and target for the test ordered. Today is {{ day }} in the laboratory.{% endblocktranslate %}{% if page_obj.0.uses_demo_calendar %} {% translate "The calendar includes demonstration holidays." %}{% endif %}</p>
+{% translate "Open orders" as orders_title %}{% translate "Filter open orders" as filter_label %}
+{% panel title=orders_title table=True hidden_title=True %}
+  {% grid_toolbar label=filter_label grid="turnaround.worklist" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "No open orders match these filters" as no_results_title %}{% translate "No open orders" as empty_title %}{% translate "Orders appear after a test has been ordered on a specimen." as empty_body %}
+  {% list_results items=page_obj noun="orders" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
+  <div class="vr-table-wrap"><table class="table table-hover vr-table" data-vr-grid="turnaround.worklist" data-vr-grid-version="1" aria-label="{{ orders_title }}">
     <thead><tr>
-      {% sort_header label="Accession" asc="accession" desc="-accession" col="accession" locked=True %}
-      {% sort_header label="Due date" asc="due" desc="-due" col="due" %}
-      {% sort_header label="Test" asc="test" desc="-test" col="test" %}
-      {% sort_header label="Section" asc="section" desc="-section" col="section" %}
-      {% sort_header label="Specimen" asc="specimen" desc="-specimen" col="specimen" %}
-      {% sort_header label="Priority" asc="queue" desc="-queue" col="queue" %}
-      <th scope="col" data-vr-col="target" data-vr-col-label="Target" data-vr-col-priority="low">Target</th>
+      {% translate "Accession" as label %}{% sort_header label=label asc="accession" desc="-accession" col="accession" locked=True %}
+      {% translate "Due date" as label %}{% sort_header label=label asc="due" desc="-due" col="due" %}
+      {% translate "Test" as label %}{% sort_header label=label asc="test" desc="-test" col="test" %}
+      {% translate "Section" as label %}{% sort_header label=label asc="section" desc="-section" col="section" %}
+      {% translate "Specimen" as label %}{% sort_header label=label asc="specimen" desc="-specimen" col="specimen" %}
+      {% translate "Priority" as label %}{% sort_header label=label asc="queue" desc="-queue" col="queue" %}
+      {% translate "Target" context "turnaround" as label %}<th scope="col" data-vr-col="target" data-vr-col-label="{{ label }}" data-vr-col-priority="low">{{ label }}</th>
     </tr></thead>
     <tbody>{% for order in page_obj %}<tr>
       <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:order-detail' order.pk %}">{{ order.accession.number }}</a></th>
-      <td><div>{% if order.due_day %}{{ order.due_day|date:"Y-m-d" }} {% due_pill due=order.due_day today=today soon_days=0 plain=True %}{% if order.is_demo_target %}<div class="vr-muted">Demonstration target</div>{% endif %}{% else %}No due date{% endif %}</div></td>
-      <td><div>{{ order.test_name }} <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
-      <td>{{ order.test.section.name }}</td>
-      <td class="vr-id">{{ order.specimen.display_code }}</td>
-      <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
-      <td>{% if order.target_days is not None %}{{ order.target_days }} business day{{ order.target_days|pluralize }}{% else %}No target{% endif %}{% if order.is_demo_target %} · Demonstration value{% endif %}</td>
+      <td><div>{% if order.due_day %}<time datetime="{{ order.due_day|date:'Y-m-d' }}">{{ order.due_day|date:"Y-m-d" }}</time> {% due_pill due=order.due_day today=today soon_days=0 plain=True translated=True %}{% if order.is_demo_target %}<div class="vr-muted">{% translate "Demonstration target" %}</div>{% endif %}{% else %}{% translate "No due date" %}{% endif %}</div></td>
+      <td><div><bdi>{{ order.test_name }}</bdi> <span class="vr-id vr-muted">{{ order.test_code }}</span></div></td>
+      <td><bdi>{{ order.test.section.name }}</bdi></td>
+      <td><div><span class="vr-id vr-id-wrap">{{ order.specimen.code }}</span>{% if order.specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}</div></td>
+      <td>{% if order.is_stat %}{% translate "STAT" as label %}{% status label=label tone="warning" plain=True %}{% else %}{% translate "Routine" context "priority" %}{% endif %}</td>
+      <td>{% if order.target_days is not None %}{% blocktranslate trimmed count days=order.target_days %}{{ days }} business day{% plural %}{{ days }} business days{% endblocktranslate %}{% else %}{% translate "No target" context "turnaround" %}{% endif %}{% if order.is_demo_target %} · {% translate "Demonstration value" %}{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table></div>
   {% endlist_results %}
