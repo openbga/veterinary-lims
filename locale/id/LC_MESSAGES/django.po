@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 05:17-0500\n"
+"POT-Creation-Date: 2026-12-26 08:17-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2277,6 +2277,10 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "koneksi"
 
+msgctxt "list noun"
+msgid "results"
+msgstr "hasil"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2773,6 +2777,17 @@ msgstr "Email laporan"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "Ini hanya mengubah akun portal Anda. Email keamanan dan pemberitahuan terpisah kepada kontak Hasil dan laporan tidak berubah."
 
+msgctxt "critical result"
+msgid "Low"
+msgstr "Rendah"
+
+msgctxt "critical result"
+msgid "High"
+msgstr "Tinggi"
+
+msgid "Accession, specimen, test or component code"
+msgstr "Aksesi, spesimen, tes, atau kode komponen"
+
 msgid "Waiting for your review"
 msgstr "Menunggu tinjauan Anda"
 
@@ -2925,6 +2940,60 @@ msgstr "Tes {test} pada spesimen {specimen} dikembalikan kepada orang yang memas
 
 msgid "Returned results"
 msgstr "Hasil yang dikembalikan"
+
+msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
+msgstr "Buka log panggilan sebuah aksesi untuk memeriksa hasil yang sudah disampaikan. Setiap revisi kritis baru memerlukan catatannya sendiri."
+
+msgid "Filter critical results"
+msgstr "Filter hasil kritis"
+
+msgid "Correct the highlighted filter above."
+msgstr "Perbaiki filter yang disorot di atas."
+
+msgid "No critical results match this search"
+msgstr "Tidak ada hasil kritis yang cocok dengan pencarian ini"
+
+msgid "No critical results waiting for a call"
+msgstr "Tidak ada hasil kritis yang menunggu panggilan telepon"
+
+msgid "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list."
+msgstr "Hasil muncul di sini saat melewati batas kritis yang ditetapkan laboratorium. Panggilan tentang revisi itu mengeluarkannya dari daftar ini."
+
+msgctxt "column"
+msgid "Critical"
+msgstr "Kritis"
+
+msgid "Test and line"
+msgstr "Tes dan baris"
+
+msgctxt "column"
+msgid "Result"
+msgstr "Hasil"
+
+msgctxt "column"
+msgid "Marked"
+msgstr "Ditandai pada"
+
+#, python-format
+msgid "call log for %(line)s on %(specimen)s"
+msgstr "log panggilan untuk %(line)s pada spesimen %(specimen)s"
+
+msgid "Demonstration limits"
+msgstr "Batas demonstrasi"
+
+msgid "(demonstration value)"
+msgstr "(nilai demonstrasi)"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "Revisi %(number)s"
+
+msgid "Record call"
+msgstr "Catat panggilan"
+
+#, python-format
+msgid "%(line)s on %(specimen)s"
+msgstr "%(line)s pada spesimen %(specimen)s"
 
 msgid "Preliminary report deadline"
 msgstr "Batas waktu laporan pendahuluan"

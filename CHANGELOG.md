@@ -1310,6 +1310,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** Critical results without a call in each person's language (2026-12-26, Critical results without a call)
+
+  **Critical results without a call** is now in the language each person chose: the headings, the search, whether a result
+  is low or high, the demonstration marks, **Record call**, and what the list says when nothing is waiting, nothing matches
+  or a search is not valid.
+
+  Values and their units stay as entered, and so do the names of animals, groups, species and lines, codes, accession
+  numbers and specimen identifiers. They keep their order in Arabic and Urdu, so a value such as `<10 U/L` reads as on an
+  English page.
+
+  An accession's **Call log** and the form that records a call are still in English.
+
 - **Changed:** Returned results in each person's language (2026-12-26, Returned results)
 
   **Returned results**, which the dashboard opens from **Returned to you**, is now in the language each person chose: the

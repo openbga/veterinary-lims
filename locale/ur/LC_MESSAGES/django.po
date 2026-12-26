@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 05:17-0500\n"
+"POT-Creation-Date: 2026-12-26 08:17-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2296,6 +2296,10 @@ msgctxt "list noun"
 msgid "connections"
 msgstr "کنکشنز"
 
+msgctxt "list noun"
+msgid "results"
+msgstr "نتائج"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2810,6 +2814,17 @@ msgstr "رپورٹ ای میلز"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "اس سے صرف آپ کا پورٹل اکاؤنٹ بدلتا ہے۔ سیکیورٹی ای میلز اور نتائج اور رپورٹس کے رابطوں کو الگ اطلاعات متاثر نہیں ہوتیں۔"
 
+msgctxt "critical result"
+msgid "Low"
+msgstr "کم"
+
+msgctxt "critical result"
+msgid "High"
+msgstr "زیادہ"
+
+msgid "Accession, specimen, test or component code"
+msgstr "اکسیشن، نمونہ، ٹیسٹ یا جزو کا کوڈ"
+
 msgid "Waiting for your review"
 msgstr "آپ کے جائزے کے منتظر"
 
@@ -2962,6 +2977,60 @@ msgstr "نمونہ {specimen} کا ٹیسٹ {test} نتائج درج کرنے و
 
 msgid "Returned results"
 msgstr "واپس کیے گئے نتائج"
+
+msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
+msgstr "یہ دیکھنے کے لیے کہ کون سے نتائج بتائے گئے، اکسیشن کا کال لاگ کھولیں۔ ہر نئی نازک نظرثانی کا اپنا الگ اندراج ضروری ہے۔"
+
+msgid "Filter critical results"
+msgstr "نازک نتائج فلٹر کریں"
+
+msgid "Correct the highlighted filter above."
+msgstr "اوپر نمایاں کیا گیا فلٹر درست کریں۔"
+
+msgid "No critical results match this search"
+msgstr "اس تلاش سے کوئی نازک نتیجہ نہیں ملتا"
+
+msgid "No critical results waiting for a call"
+msgstr "کوئی نازک نتیجہ کال کا منتظر نہیں"
+
+msgid "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list."
+msgstr "نتیجہ یہاں اس وقت ظاہر ہوتا ہے جب وہ لیبارٹری کی مقرر کردہ نازک حد پار کرے۔ اس نظرثانی کے بارے میں کال درج ہونے پر وہ اس فہرست سے نکل جاتا ہے۔"
+
+msgctxt "column"
+msgid "Critical"
+msgstr "نازک"
+
+msgid "Test and line"
+msgstr "ٹیسٹ اور لائن"
+
+msgctxt "column"
+msgid "Result"
+msgstr "نتیجہ"
+
+msgctxt "column"
+msgid "Marked"
+msgstr "نشان زد ہونے کا وقت"
+
+#, python-format
+msgid "call log for %(line)s on %(specimen)s"
+msgstr "نمونہ %(specimen)s پر %(line)s کا کال لاگ"
+
+msgid "Demonstration limits"
+msgstr "نمائشی حدود"
+
+msgid "(demonstration value)"
+msgstr "(نمائشی قدر)"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "نظرثانی %(number)s"
+
+msgid "Record call"
+msgstr "کال درج کریں"
+
+#, python-format
+msgid "%(line)s on %(specimen)s"
+msgstr "نمونہ %(specimen)s پر %(line)s"
 
 msgid "Preliminary report deadline"
 msgstr "ابتدائی رپورٹ کی مقررہ مدت"

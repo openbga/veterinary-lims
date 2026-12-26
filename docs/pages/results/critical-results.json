@@ -73,6 +73,10 @@
         {
           "label": "Rows per page",
           "description": "Choose 25, 50 or 100. The list starts with 25 rows. Use the page controls to see more matches."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, messages and whether a result is Low or High. Values, units, names of animals, groups, species and lines, codes and identifiers stay as entered. The call log and the form that records a call are still in English."
         }
       ]
     },

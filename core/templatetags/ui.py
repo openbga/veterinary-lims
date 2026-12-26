@@ -66,6 +66,7 @@ LIST_NOUNS = {
     "requests": pgettext_lazy("list noun", "requests"),
     "animals": pgettext_lazy("list noun", "animals"),
     "connections": pgettext_lazy("list noun", "connections"),
+    "results": pgettext_lazy("list noun", "results"),
 }
 
 # What a dashboard's figure counts (core.dashboards.Figure.unit), read out after its number.
