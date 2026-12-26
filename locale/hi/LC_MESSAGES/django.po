@@ -3025,7 +3025,7 @@ msgstr "पूरा चिह्नित"
 
 msgctxt "column"
 msgid "Flags"
-msgstr "चेतावनियाँ"
+msgstr "चिह्नित पंक्तियाँ"
 
 #, python-format
 msgid "results of %(test)s on %(specimen)s"
@@ -3042,7 +3042,7 @@ msgid "Its run is not accepted yet: reviewed after acceptance"
 msgstr "इसका रन अभी स्वीकार नहीं हुआ: समीक्षा स्वीकृति के बाद होगी"
 
 msgid "Review authorization required"
-msgstr "समीक्षा का अधिकार आवश्यक है"
+msgstr "समीक्षा प्राधिकरण आवश्यक है"
 
 #, python-format
 msgid "review %(test)s on %(specimen)s"
@@ -3051,8 +3051,8 @@ msgstr "नमूना %(specimen)s पर %(test)s की समीक्ष�
 #, python-format
 msgid "%(number)s flagged"
 msgid_plural "%(number)s flagged"
-msgstr[0] "%(number)s चेतावनी"
-msgstr[1] "%(number)s चेतावनियाँ"
+msgstr[0] "%(number)s चिह्नित पंक्ति"
+msgstr[1] "%(number)s चिह्नित पंक्तियाँ"
 
 msgctxt "flagged lines"
 msgid "None"

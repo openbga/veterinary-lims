@@ -2965,7 +2965,7 @@ msgid "No due date"
 msgstr "Tanpa tanggal jatuh tempo"
 
 msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
-msgstr "Order di daftar ini sudah lengkap: setiap baris memiliki nilai atau alasan mengapa tidak dikerjakan. “Tinjauan Anda” mencakup order yang boleh Anda tinjau dan yang nilainya tidak Anda masukkan atau ubah."
+msgstr "Order di daftar ini sudah selesai: setiap baris memiliki nilai atau alasan mengapa tidak dikerjakan. “Tinjauan Anda” mencakup order yang boleh Anda tinjau dan yang nilainya tidak Anda masukkan atau ubah."
 
 msgid "Filter the list"
 msgstr "Filter daftar"
@@ -2988,7 +2988,7 @@ msgstr "Ditandai selesai"
 
 msgctxt "column"
 msgid "Flags"
-msgstr "Peringatan"
+msgstr "Baris ditandai"
 
 #, python-format
 msgid "results of %(test)s on %(specimen)s"
@@ -3014,7 +3014,7 @@ msgstr "tinjau %(test)s pada spesimen %(specimen)s"
 #, python-format
 msgid "%(number)s flagged"
 msgid_plural "%(number)s flagged"
-msgstr[0] "%(number)s peringatan"
+msgstr[0] "%(number)s baris ditandai"
 
 msgctxt "flagged lines"
 msgid "None"

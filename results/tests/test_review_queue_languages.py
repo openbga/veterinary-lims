@@ -158,6 +158,14 @@ def test_each_note_names_why_the_order_opens_its_results(
     results = reverse("results:order", args=[order.pk])
     names = {"test": order.test_code, "specimen": order.specimen.code}
 
+    for text in (
+        without,
+        mine,
+        "review %(test)s on %(specimen)s",
+        "results of %(test)s on %(specimen)s",
+    ):
+        assert (in_words(code, text) == text) is (code == "en"), text
+
     def link(text):
         return ": " + in_words(code, text) % names
 
@@ -193,7 +201,8 @@ def test_an_order_on_a_run_not_accepted_yet_says_so(
     new_run(tech, panel)
     complete_order_of(order)
     row = shown(cells(read_in(code, reviewer).get(QUEUE, EVERY)))
-    assert in_words(code, "Its run is not accepted yet: reviewed after acceptance") in row
+    note = "Its run is not accepted yet: reviewed after acceptance"
+    assert in_words(code, note) in row and (note in row) is (code == "en")
 
 
 @pytest.mark.django_db
@@ -209,7 +218,7 @@ def test_flagged_lines_are_counted(
     complete_order_of(order)
     page = read_in("fr", reviewer).get(QUEUE)
     (row,) = page.context["page_obj"]
-    assert row.flagged == 2 and "2 alertes" in shown(cells(page))
+    assert row.flagged == 2 and "2 lignes signalées" in shown(cells(page))
 
 
 @pytest.mark.django_db

@@ -3184,13 +3184,13 @@ msgid "On hold"
 msgstr "موقوف"
 
 msgid "You entered or changed a value: someone else reviews it"
-msgstr "أدخلتَ قيمة أو غيّرتها: يراجعه شخص آخر"
+msgstr "أدخلت قيمة أو غيّرتها: يراجعه شخص آخر"
 
 msgid "Its run is not accepted yet: reviewed after acceptance"
 msgstr "لم تُقبل دفعة التشغيل بعد: يُراجَع بعد قبولها"
 
 msgid "Review authorization required"
-msgstr "يلزم تصريح بالمراجعة"
+msgstr "تلزم صلاحية المراجعة"
 
 #, python-format
 msgid "review %(test)s on %(specimen)s"

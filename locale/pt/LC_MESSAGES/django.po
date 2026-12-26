@@ -3025,7 +3025,7 @@ msgstr "Marcada como concluída"
 
 msgctxt "column"
 msgid "Flags"
-msgstr "Alertas"
+msgstr "Linhas assinaladas"
 
 #, python-format
 msgid "results of %(test)s on %(specimen)s"
@@ -3051,12 +3051,12 @@ msgstr "rever %(test)s da amostra %(specimen)s"
 #, python-format
 msgid "%(number)s flagged"
 msgid_plural "%(number)s flagged"
-msgstr[0] "%(number)s alerta"
-msgstr[1] "%(number)s alertas"
+msgstr[0] "%(number)s linha assinalada"
+msgstr[1] "%(number)s linhas assinaladas"
 
 msgctxt "flagged lines"
 msgid "None"
-msgstr "Nenhum"
+msgstr "Nenhuma"
 
 msgid "Specimens due for disposal"
 msgstr "Amostras a eliminar"

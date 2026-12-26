@@ -776,10 +776,10 @@ def test_review_results_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
-@pytest.mark.parametrize("name", ["English", "বাংলা"])
+@pytest.mark.parametrize("name", ["English", "Bahasa Indonesia"])
 def test_a_note_under_a_review_row_stays_on_its_card_on_a_phone(page: Page, demo, name):
     """The note on an order the reader entered or changed takes its own lines under the accession
-    number, in English and in Bengali, one of the longest, instead of widening every card."""
+    number, in English and in Indonesian, a longer one, instead of widening every card."""
     from accessions.order_models import OrderedTest
     from accounts.models import User
     from results.tests.conftest import enter
