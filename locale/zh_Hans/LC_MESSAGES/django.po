@@ -3003,7 +3003,7 @@ msgstr "退回时间"
 
 #, python-format
 msgid "returned results of %(test)s on %(specimen)s"
-msgstr "样本 %(specimen)s 的 %(test)s 已退回结果"
+msgstr "样本 %(specimen)s 的 %(test)s 已退回的结果"
 
 msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
 msgstr "此清单中的检测单均已完成：每一行都有数值或未做的原因。“您的审核”包括您有权审核、且其数值既非您录入也非您修改的检测单。"

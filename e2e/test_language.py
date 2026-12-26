@@ -780,7 +780,7 @@ def test_returned_results_in_arabic(page: Page, demo, view):
     """A technologist's dashboard opens the orders returned to them in Arabic; everyone's are chosen
     in the phone's sheet or beside the search on a desktop, and the reviewer's reason and each
     record stay on their card in their own order. An order opens on its results page, still in
-    English; once it is complete again the list says in Arabic that nothing is returned."""
+    English; once it is complete again the list says in Arabic that no returned order matches."""
     from accounts.models import User
     from results.review_views import RETURNED
     from results.tests.conftest import complete
@@ -835,10 +835,9 @@ def test_returned_results_in_arabic(page: Page, demo, view):
     expect(main).to_have_attribute("lang", "en")
     complete(reader, order)
     page.goto("/results/returned/?entrant=me")
+    none_left = "لا توجد أوامر فحص معادة تطابق عوامل التصفية هذه"
+    expect(main.get_by_text(none_left, exact=True)).to_be_visible()
     expect(rows).to_have_count(0)
-    page.goto("/results/returned/")
-    if every == 1:
-        expect(main.get_by_text("لا توجد أوامر فحص معادة", exact=True)).to_be_visible()
     assert page.console_errors == []
 
 
