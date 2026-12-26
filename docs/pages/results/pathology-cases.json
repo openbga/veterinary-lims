@@ -136,6 +136,10 @@
         {
           "label": "First gross findings",
           "description": "When gross findings were first recorded for a necropsy case. Corrections keep that time. A dash means there is no case record."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, statuses, due dates, messages, and the sex, age and kind of group in the tags. Names of people, organizations, animals, species, breeds and tests, codes, numbers and identifiers stay as entered, and STAT is the same in every language. A case's own page, Take case and Preliminary report deadline are still in English."
         }
       ]
     }
@@ -148,6 +152,7 @@
     "results/templates/results/pathology_cases.html",
     "templates/includes/signalment.html",
     "accessions/models.py",
+    "accessions/wording.py",
     "results/urls.py",
     "results/case_selectors.py",
     "core/grids.py",

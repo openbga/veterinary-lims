@@ -10,6 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from accessions.order_models import OrderedTest
+from accessions.tests.language_fixtures import shown
 from accessions.tests.pool_fixtures import sources  # noqa: F401  the pooled specimens
 from accessions.tests.test_order_concurrency import race
 from core.models import AuditEvent
@@ -458,17 +459,16 @@ def test_each_case_names_the_submitter_the_owner_and_the_specimens_subject(
     accession = pathology.accession
     assert accession.number in cell
     # One line: the submitter (and owner) and the subject; then its signalment tags.
-    assert (
-        f'<div class="small"><span class="vr-muted">{accession.submitter.name} · </span>Rex '
-        '<span class="vr-id vr-muted">AN-000901</span></div>'
-    ) in cell
+    line = cell[cell.index('<div class="small">') : cell.index("</div>")]
+    assert shown(line).strip() == f"{accession.submitter.name} · Rex AN-000901"
+    assert '<span class="vr-id vr-muted">AN-000901</span>' in line
     assert tags(cell) == ["Dog", "Beagle", subject.get_sex_display(), subject.age_text]
     # The owner shows only when the accession names one, and it is never the submitter.
     Accession.objects.filter(pk=accession.pk).update(owner=farm)
     cell = first_cell(client.get(list_url))
-    assert f"{accession.submitter.name} · Owner {farm.name} · </span>Rex" in cell
+    assert f"{accession.submitter.name} · Owner {farm.name} · Rex" in shown(cell)
     Accession.objects.filter(pk=accession.pk).update(owner=None, owner_name="Example Owner")
-    assert " · Owner Example Owner · </span>" in first_cell(client.get(list_url))
+    assert " · Owner Example Owner · Rex" in shown(first_cell(client.get(list_url)))
 
 
 def test_search_finds_a_case_by_the_submitter_or_the_animal(
@@ -494,7 +494,7 @@ def test_a_group_case_shows_the_groups_number_name_species_and_kind(
     list_url = reverse("results:pathology-cases")
     client.force_login(pathologist)
     cell = first_cell(client.get(list_url, {"q": GROUP_NAME.lower()}))
-    assert f" · Owner {farm.name} · </span>{number} {GROUP_NAME}</div>" in cell
+    assert f" · Owner {farm.name} · {number} {GROUP_NAME} " in shown(cell)
     assert tags(cell) == ["Dog", "Pen"]
     for search in ("meadow", number):
         assert list(client.get(list_url, {"q": search}).context["page_obj"]) == [order]
@@ -515,5 +515,5 @@ def test_a_pooled_case_shows_the_pool_and_its_species(
     client.force_login(pathologist)
     response = client.get(list_url, {"q": POOL.lower()})
     cell = first_cell(response)
-    assert f" · </span>Pool {POOL}</div>" in cell and tags(cell) == ["Dog"]
+    assert f" · Pool {POOL} " in shown(cell) and tags(cell) == ["Dog"]
     assert list(response.context["page_obj"]) == [order]

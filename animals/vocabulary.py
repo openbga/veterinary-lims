@@ -146,9 +146,10 @@ def age_at(on, *, birth_date=None, estimated_value=None, estimated_unit="", esti
     return Age(days, True) if days >= 0 else None
 
 
-def describe_days(days):
+def age_parts(days):
     """`days` (a Decimal or int, not negative) in the largest unit that reads naturally, rounded
-    down: days under two weeks, weeks under two months, months under two years, else years."""
+    down, as (count, AgeUnit): days under two weeks, weeks under two months, months under two years,
+    else years."""
     days = Decimal(days)
     if days < 14:
         unit = AgeUnit.DAYS
@@ -158,6 +159,11 @@ def describe_days(days):
         unit = AgeUnit.MONTHS
     else:
         unit = AgeUnit.YEARS
-    count = int(days // DAYS_PER_UNIT[unit])
+    return int(days // DAYS_PER_UNIT[unit]), unit
+
+
+def describe_days(days):
+    """`days` in words, by age_parts: "9 days", "1 day", "5 weeks"."""
+    count, unit = age_parts(days)
     label = unit.label.lower()
     return f"{count} {label[:-1] if count == 1 else label}"

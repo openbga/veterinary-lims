@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:29-0500\n"
+"POT-Creation-Date: 2026-12-25 23:19-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -447,6 +447,87 @@ msgstr "آرڈر شدہ"
 msgctxt "order status"
 msgid "In progress"
 msgstr "جاری"
+
+msgctxt "order status"
+msgid "Complete"
+msgstr "مکمل"
+
+msgctxt "animal sex"
+msgid "Male"
+msgstr "نر"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "مادہ"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "خصی نر"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "نس بندی شدہ مادہ"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "جنس نامعلوم"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "ریوڑ"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "جھنڈ"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "باڑہ"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "ٹینک"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "لاٹ"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "دیگر"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d دن"
+msgstr[1] "%(num)d دن"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d ہفتہ"
+msgstr[1] "%(num)d ہفتے"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d مہینہ"
+msgstr[1] "%(num)d مہینے"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d سال"
+msgstr[1] "%(num)d سال"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "تقریباً %(age)s"
 
 msgid "Change Password"
 msgstr "پاس ورڈ تبدیل کریں"
@@ -2818,6 +2899,83 @@ msgctxt "dashboard status"
 msgid "No report released"
 msgstr "کوئی رپورٹ جاری نہیں ہوئی"
 
+msgctxt "pathology"
+msgid "Cases"
+msgstr "کیسز"
+
+msgid "All open cases"
+msgstr "کھلے کیسز"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "واجب ہونے کی صورتحال"
+
+msgid "Any due date"
+msgstr "کوئی بھی تاریخ"
+
+msgid "Other-section orders"
+msgstr "دوسرے شعبوں کے آرڈرز"
+
+msgctxt "order count"
+msgid "Any number"
+msgstr "کوئی بھی تعداد"
+
+msgid "Accession, specimen, test, submitter or animal"
+msgstr "اکسیشن، نمونہ، ٹیسٹ، بھیجنے والی تنظیم یا جانور"
+
+msgid "Preliminary report deadline"
+msgstr "ابتدائی رپورٹ کی مقررہ مدت"
+
+msgid "Filter pathology cases"
+msgstr "پیتھالوجی کیسز فلٹر کریں"
+
+msgid "Correct the highlighted filters to see matching cases."
+msgstr "مطابقت رکھنے والے کیسز دیکھنے کے لیے نمایاں کیے گئے فلٹرز درست کریں۔"
+
+msgid "No cases match these filters"
+msgstr "ان فلٹرز سے کوئی کیس نہیں ملتا"
+
+msgid "No open pathology cases"
+msgstr "کوئی کھلا پیتھالوجی کیس نہیں"
+
+msgid "Open narrative and necropsy orders appear here."
+msgstr "بیانیہ رپورٹ اور نیکروپسی کے کھلے آرڈرز یہاں نظر آتے ہیں۔"
+
+msgid "Assigned pathologist"
+msgstr "مقررہ پیتھالوجسٹ"
+
+msgid "Due date"
+msgstr "واجب تاریخ"
+
+msgid "First gross findings"
+msgstr "ظاہری مشاہدات کا پہلا اندراج"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "مالک: <bdi>%(name)s</bdi>"
+
+msgctxt "pathologist"
+msgid "Unassigned"
+msgstr "کسی کو نہیں سونپا گیا"
+
+msgctxt "pathologist"
+msgid "(no longer eligible)"
+msgstr "(اب اہل نہیں)"
+
+msgctxt "case status"
+msgid "Summary signed"
+msgstr "خلاصے پر دستخط ہو گئے"
+
+msgctxt "case status"
+msgid "Gross findings signed"
+msgstr "ظاہری مشاہدات پر دستخط ہو گئے"
+
+msgid "Demonstration target"
+msgstr "نمائشی مدت"
+
+msgid "No due date"
+msgstr "کوئی واجب تاریخ نہیں"
+
 msgid "Specimens due for disposal"
 msgstr "تلفی کے لیے واجب نمونے"
 
@@ -4241,6 +4399,9 @@ msgstr "سائن ان رہیں"
 msgid "Close %(title)s"
 msgstr "%(title)s بند کریں"
 
+msgid "Signalment at collection"
+msgstr "نمونہ جمع کرتے وقت جانور کے کوائف"
+
 msgid "Source code"
 msgstr "سورس کوڈ"
 
@@ -4349,10 +4510,6 @@ msgstr "کوئی مدت مقرر نہیں"
 msgid "All sections"
 msgstr "تمام شعبے"
 
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "واجب ہونے کی صورتحال"
-
 #, python-brace-format
 msgid "Enter the year and month, for example {month}."
 msgstr "سال اور مہینہ درج کریں، مثلاً {month}۔"
@@ -4418,9 +4575,6 @@ msgctxt "turnaround"
 msgid "Completion unknown"
 msgstr "مکمل ہونے کا وقت نامعلوم"
 
-msgid "Demonstration target"
-msgstr "نمائشی مدت"
-
 msgid "Monthly turnaround"
 msgstr "تکمیل کا ماہانہ وقت"
 
@@ -4440,15 +4594,9 @@ msgstr "کوئی کھلا آرڈر نہیں"
 msgid "Orders appear after a test has been ordered on a specimen."
 msgstr "کسی نمونے پر ٹیسٹ کا آرڈر دیے جانے کے بعد آرڈرز یہاں نظر آتے ہیں۔"
 
-msgid "Due date"
-msgstr "واجب تاریخ"
-
 msgctxt "turnaround"
 msgid "Target"
 msgstr "مقررہ مدت"
-
-msgid "No due date"
-msgstr "کوئی واجب تاریخ نہیں"
 
 #, python-format
 msgid "%(days)s business day"

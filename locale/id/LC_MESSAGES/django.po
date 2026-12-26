@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:29-0500\n"
+"POT-Creation-Date: 2026-12-25 23:19-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -445,6 +445,83 @@ msgstr "Dipesan"
 msgctxt "order status"
 msgid "In progress"
 msgstr "Sedang dikerjakan"
+
+msgctxt "order status"
+msgid "Complete"
+msgstr "Selesai"
+
+msgctxt "animal sex"
+msgid "Male"
+msgstr "Jantan"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "Betina"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "Jantan dikebiri"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "Betina disterilkan"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "Jenis kelamin tidak diketahui"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "Kawanan"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "Flok"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "Kandang"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "Tangki"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "Lot"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "Lainnya"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d hari"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d minggu"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d bulan"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d tahun"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "sekitar %(age)s"
 
 msgid "Change Password"
 msgstr "Ubah kata sandi"
@@ -2785,6 +2862,83 @@ msgctxt "dashboard status"
 msgid "No report released"
 msgstr "Tidak ada laporan yang dirilis"
 
+msgctxt "pathology"
+msgid "Cases"
+msgstr "Kasus"
+
+msgid "All open cases"
+msgstr "Kasus terbuka"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "Jatuh tempo"
+
+msgid "Any due date"
+msgstr "Semua tanggal"
+
+msgid "Other-section orders"
+msgstr "Order di bagian lain"
+
+msgctxt "order count"
+msgid "Any number"
+msgstr "Berapa pun"
+
+msgid "Accession, specimen, test, submitter or animal"
+msgstr "Aksesi, spesimen, tes, pengirim, atau hewan"
+
+msgid "Preliminary report deadline"
+msgstr "Batas waktu laporan pendahuluan"
+
+msgid "Filter pathology cases"
+msgstr "Filter kasus patologi"
+
+msgid "Correct the highlighted filters to see matching cases."
+msgstr "Perbaiki filter yang disorot untuk melihat kasus yang cocok."
+
+msgid "No cases match these filters"
+msgstr "Tidak ada kasus yang cocok dengan filter ini"
+
+msgid "No open pathology cases"
+msgstr "Tidak ada kasus patologi terbuka"
+
+msgid "Open narrative and necropsy orders appear here."
+msgstr "Order naratif dan nekropsi yang terbuka muncul di sini."
+
+msgid "Assigned pathologist"
+msgstr "Patolog yang ditugaskan"
+
+msgid "Due date"
+msgstr "Tanggal jatuh tempo"
+
+msgid "First gross findings"
+msgstr "Temuan makroskopis pertama"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "Pemilik: <bdi>%(name)s</bdi>"
+
+msgctxt "pathologist"
+msgid "Unassigned"
+msgstr "Belum ditugaskan"
+
+msgctxt "pathologist"
+msgid "(no longer eligible)"
+msgstr "(tidak lagi memenuhi syarat)"
+
+msgctxt "case status"
+msgid "Summary signed"
+msgstr "Ringkasan ditandatangani"
+
+msgctxt "case status"
+msgid "Gross findings signed"
+msgstr "Temuan makroskopis ditandatangani"
+
+msgid "Demonstration target"
+msgstr "Batas waktu demonstrasi"
+
+msgid "No due date"
+msgstr "Tanpa tanggal jatuh tempo"
+
 msgid "Specimens due for disposal"
 msgstr "Spesimen yang harus dimusnahkan"
 
@@ -4200,6 +4354,9 @@ msgstr "Tetap masuk"
 msgid "Close %(title)s"
 msgstr "Tutup %(title)s"
 
+msgid "Signalment at collection"
+msgstr "Sinyalemen saat pengambilan"
+
 msgid "Source code"
 msgstr "Kode sumber"
 
@@ -4307,10 +4464,6 @@ msgstr "Tanpa batas waktu"
 msgid "All sections"
 msgstr "Semua bagian"
 
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "Jatuh tempo"
-
 #, python-brace-format
 msgid "Enter the year and month, for example {month}."
 msgstr "Masukkan tahun dan bulan, misalnya {month}."
@@ -4376,9 +4529,6 @@ msgctxt "turnaround"
 msgid "Completion unknown"
 msgstr "Tanggal selesai tidak diketahui"
 
-msgid "Demonstration target"
-msgstr "Batas waktu demonstrasi"
-
 msgid "Monthly turnaround"
 msgstr "Waktu penyelesaian bulanan"
 
@@ -4398,15 +4548,9 @@ msgstr "Tidak ada order terbuka"
 msgid "Orders appear after a test has been ordered on a specimen."
 msgstr "Order muncul setelah tes dipesan untuk suatu spesimen."
 
-msgid "Due date"
-msgstr "Tanggal jatuh tempo"
-
 msgctxt "turnaround"
 msgid "Target"
 msgstr "Batas waktu"
-
-msgid "No due date"
-msgstr "Tanpa tanggal jatuh tempo"
 
 #, python-format
 msgid "%(days)s business day"

@@ -1334,6 +1334,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   still start on Sunday. On a page that is still in English, a choice that repeats the field's name, such as
   **Any status**, stays in English with it. File pickers are still in English.
 
+- **Changed:** Pathology cases in each person's language (2026-12-25, Results)
+
+  **Pathology cases**, which the pathologist's dashboard opens from **Your cases**, **Cases nobody has taken** and its
+  counts of cases at risk, is now in the language each person chose: the headings, search and filters, statuses, due dates,
+  **Unassigned**, and what it says when nothing is there, nothing matches or a filter is not valid.
+
+  Under each accession number, the word **Owner** and the tags for sex, age at collection and kind of group follow that
+  language too. The names of organizations, owners, animals, species, breeds, tests and pathologists, accession numbers and
+  specimen identifiers stay as entered, and keep their order in Arabic and Urdu.
+
+  A case's own page, **Take case**, **Assign pathologist** and **Preliminary report deadline** are still in English.
+
 - **Changed:** Specimens list in each person's language (2026-12-25, Accessions)
 
   The staff **Specimens** list, which the dashboard's counts of undecided specimens and deviations open, is now in the

@@ -642,6 +642,69 @@ def test_turnaround_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_pathology_cases_in_arabic(page: Page, demo, view):
+    """A pathologist's dashboard opens Pathology cases in Arabic for the cases its figure counts;
+    another queue is chosen in the phone's sheet or beside the search on a desktop, each record
+    keeps its order and stays on its card, and a case opens on its own page, still in English."""
+    from accounts.models import User
+    from results.pathology_forms import PATHOLOGY_CASES
+
+    reader = User.objects.get(username="demo_pathologist")
+    cases = PATHOLOGY_CASES.filtered(reader, {})
+    waiting = PATHOLOGY_CASES.filtered(reader, {"queue": "unassigned"})
+    assert 0 < waiting.count() < cases.count()
+    sign_in(page, reader.username, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+    main.locator('a[href*="/results/pathology/?queue=unassigned"]').first.click()
+    expect(page).to_have_url(re.compile(r"/results/pathology/\?queue=unassigned$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="حالات علم الأمراض")).to_be_visible()
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(waiting.count())
+    expect(rows.first).to_contain_text("غير مسندة")
+
+    page.goto("/results/pathology/?per_page=100")
+    expect(rows).to_have_count(cases.count())
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("أوامر فحص")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    for row in rows.all():
+        box = row.bounding_box()
+        for part in row.locator(".vr-id, bdi, time, .vr-status, .vr-signalment li").all():
+            drawn = part.bounding_box()
+            if drawn:  # a phone's card leaves out the columns of low priority
+                right = drawn["x"] + drawn["width"]
+                assert drawn["x"] >= box["x"] and right <= box["x"] + box["width"]
+    # From the right: the species, then what follows it.
+    species, breed = (rows.first.locator(".vr-signalment li").nth(n).bounding_box() for n in (0, 1))
+    assert species["x"] > breed["x"]
+    expect(rows.first.locator(".vr-signalment")).to_have_attribute(
+        "aria-label", "أوصاف الحيوان عند الجمع"
+    )
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="أوامر الأقسام الأخرى")).to_be_visible()
+        received = rows.first.locator("time .vr-nowrap").first
+        assert received.evaluate(YEAR_FIRST)
+    pick(scope.get_by_label("الحالات", exact=True).first, label="حالاتك")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"queue=mine"))
+    mine = PATHOLOGY_CASES.filtered(reader, {"queue": "mine"})
+    expect(rows).to_have_count(mine.count())
+    rows.first.locator("a.vr-row-link").click()
+    expect(page).to_have_url(re.compile(r"/results/orders/\d+/"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
+
+
 def test_the_portal_home_and_preferences_in_arabic(page: Page, demo, view):
     """A portal account's home and Preferences are translated: <main> and the form dialog's title
     are in Arabic, the page mirrors without overflowing, and the saved message is Arabic."""

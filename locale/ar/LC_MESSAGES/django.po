@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:29-0500\n"
+"POT-Creation-Date: 2026-12-25 23:19-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -455,6 +455,103 @@ msgstr "مطلوب"
 msgctxt "order status"
 msgid "In progress"
 msgstr "قيد التنفيذ"
+
+msgctxt "order status"
+msgid "Complete"
+msgstr "مكتمل"
+
+msgctxt "animal sex"
+msgid "Male"
+msgstr "ذكر"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "أنثى"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "ذكر مخصي"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "أنثى معقّمة"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "الجنس غير معروف"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "قطيع"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "سرب"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "حظيرة"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "حوض"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "دفعة"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "نوع آخر"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d يوم"
+msgstr[1] "يوم واحد"
+msgstr[2] "يومان"
+msgstr[3] "%(num)d أيام"
+msgstr[4] "%(num)d يومًا"
+msgstr[5] "%(num)d يوم"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d أسبوع"
+msgstr[1] "أسبوع واحد"
+msgstr[2] "أسبوعان"
+msgstr[3] "%(num)d أسابيع"
+msgstr[4] "%(num)d أسبوعًا"
+msgstr[5] "%(num)d أسبوع"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d شهر"
+msgstr[1] "شهر واحد"
+msgstr[2] "شهران"
+msgstr[3] "%(num)d أشهر"
+msgstr[4] "%(num)d شهرًا"
+msgstr[5] "%(num)d شهر"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d سنة"
+msgstr[1] "سنة واحدة"
+msgstr[2] "سنتان"
+msgstr[3] "%(num)d سنوات"
+msgstr[4] "%(num)d سنة"
+msgstr[5] "%(num)d سنة"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "%(age)s تقريبًا"
 
 msgid "Change Password"
 msgstr "تغيير كلمة المرور"
@@ -2950,6 +3047,83 @@ msgctxt "dashboard status"
 msgid "No report released"
 msgstr "لم يصدر أي تقرير"
 
+msgctxt "pathology"
+msgid "Cases"
+msgstr "الحالات"
+
+msgid "All open cases"
+msgstr "الحالات المفتوحة"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "الاستحقاق"
+
+msgid "Any due date"
+msgstr "أي تاريخ"
+
+msgid "Other-section orders"
+msgstr "أوامر الأقسام الأخرى"
+
+msgctxt "order count"
+msgid "Any number"
+msgstr "أي عدد"
+
+msgid "Accession, specimen, test, submitter or animal"
+msgstr "سجل الاستقبال أو العينة أو الفحص أو المؤسسة المرسِلة أو الحيوان"
+
+msgid "Preliminary report deadline"
+msgstr "مهلة التقرير الأولي"
+
+msgid "Filter pathology cases"
+msgstr "تصفية حالات علم الأمراض"
+
+msgid "Correct the highlighted filters to see matching cases."
+msgstr "صحّح عوامل التصفية المميَّزة لعرض الحالات المطابقة."
+
+msgid "No cases match these filters"
+msgstr "لا توجد حالات تطابق عوامل التصفية هذه"
+
+msgid "No open pathology cases"
+msgstr "لا حالات مفتوحة لعلم الأمراض"
+
+msgid "Open narrative and necropsy orders appear here."
+msgstr "تظهر هنا أوامر الفحص المفتوحة للتقارير السردية والتشريح."
+
+msgid "Assigned pathologist"
+msgstr "اختصاصي علم الأمراض المكلَّف"
+
+msgid "Due date"
+msgstr "تاريخ الاستحقاق"
+
+msgid "First gross findings"
+msgstr "أول تسجيل للنتائج العيانية"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "المالك: <bdi>%(name)s</bdi>"
+
+msgctxt "pathologist"
+msgid "Unassigned"
+msgstr "غير مسندة"
+
+msgctxt "pathologist"
+msgid "(no longer eligible)"
+msgstr "(لم يعد مؤهلًا)"
+
+msgctxt "case status"
+msgid "Summary signed"
+msgstr "الملخص موقَّع"
+
+msgctxt "case status"
+msgid "Gross findings signed"
+msgstr "النتائج العيانية موقَّعة"
+
+msgid "Demonstration target"
+msgstr "مهلة تجريبية"
+
+msgid "No due date"
+msgstr "بلا تاريخ استحقاق"
+
 msgid "Specimens due for disposal"
 msgstr "عينات حان التخلص منها"
 
@@ -4405,6 +4579,9 @@ msgstr "البقاء مسجّل الدخول"
 msgid "Close %(title)s"
 msgstr "إغلاق %(title)s"
 
+msgid "Signalment at collection"
+msgstr "أوصاف الحيوان عند الجمع"
+
 msgid "Source code"
 msgstr "الشيفرة المصدرية"
 
@@ -4517,10 +4694,6 @@ msgstr "بلا مهلة"
 msgid "All sections"
 msgstr "كل الأقسام"
 
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "الاستحقاق"
-
 #, python-brace-format
 msgid "Enter the year and month, for example {month}."
 msgstr "أدخل السنة والشهر، مثل {month}."
@@ -4586,9 +4759,6 @@ msgctxt "turnaround"
 msgid "Completion unknown"
 msgstr "وقت الإكمال غير معروف"
 
-msgid "Demonstration target"
-msgstr "مهلة تجريبية"
-
 msgid "Monthly turnaround"
 msgstr "زمن الإنجاز الشهري"
 
@@ -4608,15 +4778,9 @@ msgstr "لا أوامر فحص مفتوحة"
 msgid "Orders appear after a test has been ordered on a specimen."
 msgstr "تظهر أوامر الفحص هنا بعد طلب فحص على عينة."
 
-msgid "Due date"
-msgstr "تاريخ الاستحقاق"
-
 msgctxt "turnaround"
 msgid "Target"
 msgstr "المهلة"
-
-msgid "No due date"
-msgstr "بلا تاريخ استحقاق"
 
 #, python-format
 msgid "%(days)s business day"

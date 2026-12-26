@@ -22,7 +22,7 @@
     }
   ],
   "good_to_know": [
-    "Translated: menus, form and list controls, notices, errors, sign-out warning, Dashboard, Accessions, Specimens, Worklists, Turnaround, portal, account, assistant pages. The rest is English.",
+    "Translated: menus, controls, notices, errors, sign-out warning, Dashboard, Accessions, Specimens, Worklists, Turnaround, Pathology cases, portal, account, assistant pages. The rest is English.",
     "Records are not translated: names, identifiers, results and text people typed stay as entered. Numbers keep their decimal point and dates their order; month names follow the language.",
     "Arabic and Urdu pages mirror: the navigation menu moves to the right and arrows point the other way. Results, intervals, microchips and report numbers read in the same order as in English.",
     "Changing your language changes nothing that you may open or do.",
