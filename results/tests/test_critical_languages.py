@@ -108,7 +108,6 @@ def test_a_row_is_worded_and_leaves_once_a_call_is_recorded(
     specimen = order.specimen.code
     for text, names in (
         ("call log for %(line)s on %(specimen)s", {"line": "RATIO", "specimen": specimen}),
-        ("%(line)s on %(specimen)s", {"line": "RATIO", "specimen": specimen}),
         ("Revision %(number)s", {"number": 1}),
         ("Demonstration limits", {}),
         ("Record call", {}),
@@ -128,9 +127,12 @@ def test_a_row_is_worded_and_leaves_once_a_call_is_recorded(
         ("Actions", None),
     ):
         assert f'data-vr-col-label="{in_words(code, text, context)}"' in main_part(page)[1]
-    assert in_words(code, "results", "list noun") in shown(main_part(page)[1])
+    body = main_part(page)[1]
+    assert in_words(code, "results", "list noun") in shown(body[body.index("vr-pagination") :])
     record = reverse("results:record-call", args=[order.accession_id])
-    assert record in row
+    button = row[row.index(f'href="{record}"') :]
+    named = in_words(code, "%(line)s on %(specimen)s") % {"line": "RATIO", "specimen": specimen}
+    assert f": {named}" in shown(button[: button.index("</a>")])
 
     row = cells(read_in(code, cs).get(QUEUE))
     assert high in texts(row) and record not in row

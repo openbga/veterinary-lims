@@ -2816,11 +2816,11 @@ msgstr "इससे केवल आपका पोर्टल खाता �
 
 msgctxt "critical result"
 msgid "Low"
-msgstr "कम"
+msgstr "सीमा से नीचे"
 
 msgctxt "critical result"
 msgid "High"
-msgstr "अधिक"
+msgstr "सीमा से ऊपर"
 
 msgid "Accession, specimen, test or component code"
 msgstr "एक्सेशन, नमूना, जाँच या घटक कोड"

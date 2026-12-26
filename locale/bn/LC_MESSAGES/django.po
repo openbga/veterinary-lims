@@ -2816,11 +2816,11 @@ msgstr "এটি শুধু আপনার পোর্টাল অ্য�
 
 msgctxt "critical result"
 msgid "Low"
-msgstr "কম"
+msgstr "সীমার নিচে"
 
 msgctxt "critical result"
 msgid "High"
-msgstr "বেশি"
+msgstr "সীমার ওপরে"
 
 msgid "Accession, specimen, test or component code"
 msgstr "অ্যাক্সেশন, নমুনা, পরীক্ষা বা উপাদানের কোড"

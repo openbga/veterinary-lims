@@ -2816,11 +2816,11 @@ msgstr "اس سے صرف آپ کا پورٹل اکاؤنٹ بدلتا ہے۔ س�
 
 msgctxt "critical result"
 msgid "Low"
-msgstr "کم"
+msgstr "حد سے نیچے"
 
 msgctxt "critical result"
 msgid "High"
-msgstr "زیادہ"
+msgstr "حد سے اوپر"
 
 msgid "Accession, specimen, test or component code"
 msgstr "اکسیشن، نمونہ، ٹیسٹ یا جزو کا کوڈ"

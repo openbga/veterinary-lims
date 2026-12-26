@@ -2994,7 +2994,7 @@ msgid "No critical results waiting for a call"
 msgstr "Nenhum resultado crítico a aguardar chamada"
 
 msgid "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list."
-msgstr "Um resultado aparece aqui quando ultrapassa um limite crítico definido pelo laboratório. Uma chamada sobre essa versão retira-o desta lista."
+msgstr "Um resultado aparece aqui quando fica abaixo ou acima de um limite crítico definido pelo laboratório. Uma chamada registada sobre essa versão retira-o desta lista."
 
 msgctxt "column"
 msgid "Critical"

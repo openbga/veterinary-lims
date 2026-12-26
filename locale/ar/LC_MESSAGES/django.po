@@ -3142,14 +3142,14 @@ msgid "No critical results waiting for a call"
 msgstr "لا توجد نتائج حرجة بانتظار اتصال"
 
 msgid "A result appears here when it crosses a critical limit set by the laboratory. A call about that revision removes it from this list."
-msgstr "تظهر النتيجة هنا عندما تتجاوز حدًّا حرجًا وضعه المختبر. ويزيلها من هذه القائمة اتصال بشأن تلك النسخة."
+msgstr "تظهر النتيجة هنا عندما تتجاوز حدًّا حرجًا وضعه المختبر. ويزيلها من هذه القائمة تسجيل اتصال بشأن تلك النسخة."
 
 msgctxt "column"
 msgid "Critical"
 msgstr "حرجة"
 
 msgid "Test and line"
-msgstr "الفحص والبند"
+msgstr "الفحص والسطر"
 
 msgctxt "column"
 msgid "Result"
