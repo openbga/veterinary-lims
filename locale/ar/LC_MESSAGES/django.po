@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:18-0500\n"
+"POT-Creation-Date: 2026-12-26 05:17-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3009,6 +3009,18 @@ msgctxt "review filter"
 msgid "Any reviewer"
 msgstr "أي مراجع"
 
+msgctxt "returned filter"
+msgid "Returned to"
+msgstr "معادة إلى"
+
+msgctxt "returned filter"
+msgid "Any entrant"
+msgstr "أي شخص"
+
+msgctxt "returned filter"
+msgid "You"
+msgstr "أنت"
+
 msgid "Due today"
 msgstr "تستحق اليوم"
 
@@ -3096,6 +3108,9 @@ msgstr "تمت مراجعة الفحص {test} للعينة {specimen}."
 msgid "{test} on {specimen} is returned to the entrant."
 msgstr "أُعيد الفحص {test} للعينة {specimen} إلى من أدخل النتائج."
 
+msgid "Returned results"
+msgstr "النتائج المعادة"
+
 msgid "Preliminary report deadline"
 msgstr "مهلة التقرير الأولي"
 
@@ -3149,11 +3164,34 @@ msgstr "مهلة تجريبية"
 msgid "No due date"
 msgstr "بلا تاريخ استحقاق"
 
-msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
-msgstr "أوامر الفحص في هذه القائمة مكتملة: لكل سطر قيمة أو سبب لعدم إجرائه. تشمل «مراجعتك» أوامر الفحص التي لديك صلاحية مراجعتها ولم تُدخل قيمها ولم تغيّرها."
+msgid "A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again."
+msgstr "أعادت المراجعة أوامر الفحص هذه مع ذكر السبب. غيّر القيم التي تحتاج إلى تغيير مع ذكر السبب، ثم حدّد أمر الفحص مكتملاً من جديد: عندها ينتظر المراجعة مرة أخرى."
 
 msgid "Filter the list"
 msgstr "تصفية القائمة"
+
+msgid "No returned orders match these filters"
+msgstr "لا توجد أوامر فحص معادة تطابق عوامل التصفية هذه"
+
+msgid "Nothing returned"
+msgstr "لا توجد أوامر فحص معادة"
+
+msgid "Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again."
+msgstr "تظهر أوامر الفحص هنا عندما تعيدها المراجعة إلى من أدخل النتائج، وتغادر القائمة عندما تُحدَّد مكتملة من جديد."
+
+msgid "Orders returned to the entrant"
+msgstr "أوامر فحص معادة إلى من أدخل النتائج"
+
+msgctxt "column"
+msgid "Returned"
+msgstr "وقت الإعادة"
+
+#, python-format
+msgid "returned results of %(test)s on %(specimen)s"
+msgstr "النتائج المعادة للفحص %(test)s للعينة %(specimen)s"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "أوامر الفحص في هذه القائمة مكتملة: لكل سطر قيمة أو سبب لعدم إجرائه. تشمل «مراجعتك» أوامر الفحص التي لديك صلاحية مراجعتها ولم تُدخل قيمها ولم تغيّرها."
 
 msgid "No complete orders match these filters"
 msgstr "لا توجد أوامر فحص مكتملة تطابق عوامل التصفية هذه"

@@ -637,6 +637,13 @@ class ReviewForm(StyledForm, forms.Form):
         }
 
 
+# Of the Priority filter on the two lists below.
+PRIORITY_CHOICES = [
+    ("", _("Any priority")),
+    *((value, PRIORITY_NAMES[value]) for value in (Priority.STAT, Priority.ROUTINE)),
+]
+
+
 class ReviewQueueFilter(SearchFilter):
     """The review queue: search by accession, specimen, animal or test; whose review (yours, the
     default: orders whose values you neither entered nor changed; or any reviewer's); STAT only.
@@ -654,27 +661,27 @@ class ReviewQueueFilter(SearchFilter):
     priority = forms.ChoiceField(
         label=_("Priority"),
         required=False,
-        choices=[
-            ("", _("Any priority")),
-            *((value, PRIORITY_NAMES[value]) for value in (Priority.STAT, Priority.ROUTINE)),
-        ],
+        choices=PRIORITY_CHOICES,
         widget=forms.Select,
     )
 
 
 class ReturnedFilter(SearchFilter):
     """Orders returned to the entrant: search by accession, specimen, animal or test; whose
-    values; STAT only."""
+    values; STAT only. In the person's language, like the page (core.language)."""
 
     entrant = forms.ChoiceField(
-        label="Returned to",
+        label=pgettext_lazy("returned filter", "Returned to"),
         required=False,
-        choices=[("", "Any entrant"), ("me", "You")],
+        choices=[
+            ("", pgettext_lazy("returned filter", "Any entrant")),
+            ("me", pgettext_lazy("returned filter", "You")),
+        ],
         widget=forms.Select,
     )
     priority = forms.ChoiceField(
-        label="Priority",
+        label=_("Priority"),
         required=False,
-        choices=[("", "Any priority"), ("stat", "STAT"), ("routine", "Routine")],
+        choices=PRIORITY_CHOICES,
         widget=forms.Select,
     )

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 02:18-0500\n"
+"POT-Creation-Date: 2026-12-26 05:17-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2861,6 +2861,18 @@ msgctxt "review filter"
 msgid "Any reviewer"
 msgstr "যেকোনো পর্যালোচক"
 
+msgctxt "returned filter"
+msgid "Returned to"
+msgstr "কার কাছে ফেরত"
+
+msgctxt "returned filter"
+msgid "Any entrant"
+msgstr "যে কারও কাছে"
+
+msgctxt "returned filter"
+msgid "You"
+msgstr "আপনার কাছে"
+
 msgid "Due today"
 msgstr "আজ শেষ দিন"
 
@@ -2948,6 +2960,9 @@ msgstr "{specimen} নমুনার {test} পরীক্ষার পর্�
 msgid "{test} on {specimen} is returned to the entrant."
 msgstr "{specimen} নমুনার {test} পরীক্ষা যিনি ফলাফল লিখেছেন তাঁর কাছে ফেরত দেওয়া হয়েছে।"
 
+msgid "Returned results"
+msgstr "ফেরত দেওয়া ফলাফল"
+
 msgid "Preliminary report deadline"
 msgstr "প্রাথমিক রিপোর্টের সময়সীমা"
 
@@ -3001,11 +3016,34 @@ msgstr "প্রদর্শনের সময়সীমা"
 msgid "No due date"
 msgstr "কোনো শেষ তারিখ নেই"
 
-msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
-msgstr "এই তালিকার অর্ডারগুলো সম্পূর্ণ: প্রতিটি লাইনে মান আছে, অথবা কেন করা হয়নি তার কারণ আছে। “আপনার পর্যালোচনা”-তে সেসব অর্ডার থাকে যেগুলো পর্যালোচনার অনুমোদন আপনার আছে এবং যেগুলোর মান আপনি লেখেননি বা বদলাননি।"
+msgid "A reviewer returned these orders with a reason. Change the values that need it, with a reason, and mark the order complete again: it then waits for review again."
+msgstr "পর্যালোচক কারণ জানিয়ে এই অর্ডারগুলো ফেরত দিয়েছেন। যেসব মান বদলানো দরকার সেগুলো কারণসহ বদলান এবং অর্ডারটি আবার সম্পূর্ণ চিহ্নিত করুন: তখন এটি আবার পর্যালোচনার অপেক্ষায় থাকবে।"
 
 msgid "Filter the list"
 msgstr "তালিকা ফিল্টার করুন"
+
+msgid "No returned orders match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে ফেরত দেওয়া কোনো অর্ডার মেলে না"
+
+msgid "Nothing returned"
+msgstr "কিছু ফেরত দেওয়া হয়নি"
+
+msgid "Orders appear here when a reviewer returns them to the entrant, and leave when they are marked complete again."
+msgstr "পর্যালোচক কোনো অর্ডার যিনি ফলাফল লিখেছেন তাঁর কাছে ফেরত দিলে তা এখানে দেখা যায়, আর আবার সম্পূর্ণ চিহ্নিত হলে তালিকা থেকে সরে যায়।"
+
+msgid "Orders returned to the entrant"
+msgstr "যিনি ফলাফল লিখেছেন তাঁর কাছে ফেরত দেওয়া অর্ডার"
+
+msgctxt "column"
+msgid "Returned"
+msgstr "ফেরতের সময়"
+
+#, python-format
+msgid "returned results of %(test)s on %(specimen)s"
+msgstr "%(specimen)s নমুনায় %(test)s-এর ফেরত দেওয়া ফলাফল"
+
+msgid "Orders here are complete: every line has a value or the reason it was not done. Your review includes orders you are authorized to review and whose values you neither entered nor changed."
+msgstr "এই তালিকার অর্ডারগুলো সম্পূর্ণ: প্রতিটি লাইনে মান আছে, অথবা কেন করা হয়নি তার কারণ আছে। “আপনার পর্যালোচনা”-তে সেসব অর্ডার থাকে যেগুলো পর্যালোচনার অনুমোদন আপনার আছে এবং যেগুলোর মান আপনি লেখেননি বা বদলাননি।"
 
 msgid "No complete orders match these filters"
 msgstr "এই ফিল্টারগুলোর সাথে কোনো সম্পূর্ণ অর্ডার মেলে না"

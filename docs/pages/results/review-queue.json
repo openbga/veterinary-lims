@@ -89,7 +89,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, notes, messages and what it confirms after you save a review. Names of animals, groups, species, specimen types and tests, codes, numbers and identifiers stay as entered, and STAT is the same in every language. An order's review page, its results page and Returned results are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, notes, messages and what it confirms after you save a review. Names of animals, groups, species, specimen types and tests, codes, numbers and identifiers stay as entered, and STAT is the same in every language. An order's review page and its results page are still in English."
         }
       ]
     },

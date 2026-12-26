@@ -1,6 +1,6 @@
 """Review results in the person's language (core.language): the queue's columns, filters, notes and
 messages, and what it confirms after a decision, are translated, while names, tests and identifiers
-stay as entered. An order's review page and Returned results are still in English."""
+stay as entered. An order's review page and results page are still in English."""
 
 import html
 import re
@@ -316,7 +316,6 @@ def test_the_pages_beside_the_queue_are_still_in_english(
     for url, words in (
         (reverse("results:review", args=[order.pk]), {"Results to review", "Marked complete"}),
         (reverse("results:order", args=[order.pk]), {"Review results"}),
-        (reverse("results:returned"), {"Returned results"}),
     ):
         tag, body = main_part(client.get(url))
         assert 'lang="en"' in tag and words <= texts(body), url
