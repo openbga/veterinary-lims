@@ -15,6 +15,7 @@ from accessions.models import Accession
 from accessions.services import cancel_accession
 from accessions.specimen_models import DerivedKind
 from accessions.tests.conftest import *  # noqa: F403  the accessions fixtures
+from accessions.tests.language_fixtures import shown as words_of
 from accessions.tests.order_fixtures import *  # noqa: F403  their order fixtures
 from accessions.tests.order_fixtures import cancel, place
 from turnaround.models import Target, WorkingWeek
@@ -159,7 +160,7 @@ def test_the_worklist_shows_the_demonstration_label_of_a_derived_specimen(client
     child, leaf = orders[1].specimen, orders[2].specimen
     assert child.is_demonstration and leaf.is_demonstration
     client.force_login(cs)
-    page = client.get(reverse("turnaround:worklist")).content.decode()
+    page = words_of(client.get(reverse("turnaround:worklist")).content.decode())
     for specimen in (child, leaf):
         assert specimen.display_code in page, specimen.code
     # The search takes the plain identifier that is printed on the specimen's label.

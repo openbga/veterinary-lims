@@ -36,6 +36,7 @@ from accessions.derived import add_derived_specimen
 from accessions.order_models import OrderedTest
 from accessions.specimen_models import DerivedKind, Specimen
 from accessions.tests.conftest import *  # noqa: F403  the accessions fixtures
+from accessions.tests.language_fixtures import shown as words_of
 from accessions.tests.order_fixtures import *  # noqa: F403  their order fixtures
 from accessions.tests.order_fixtures import place
 from authorizations.tests.helpers import authorize
@@ -217,7 +218,7 @@ def test_a_page_opens_only_for_the_accounts_the_table_allows(client, world, name
         if account in EXPECTED[name]:
             if got.status_code != 200:
                 problems[(account, "GET")] = f"expected 200, got {got.status_code}"
-            elif name in SHOWS_CODE and child.display_code not in got.content.decode():
+            elif name in SHOWS_CODE and child.display_code not in words_of(got.content.decode()):
                 problems[(account, "GET")] = "200 without the identifier's demonstration label"
         elif got.status_code != 403:
             problems[(account, "GET")] = f"expected 403, got {got.status_code}"
