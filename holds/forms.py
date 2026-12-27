@@ -1,6 +1,8 @@
 """Supervisor-only choices, including retired tests that still have results."""
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from accessions.days import laboratory_today
 from accessions.models import Status
@@ -183,15 +185,17 @@ class LiftForm(StyledForm, forms.Form):
 
 
 class RegisterFilter(SearchFilter):
+    """The hold register's, in the person's language like the list."""
+
     state = forms.ChoiceField(
-        label="Status",
+        label=_("Status"),
         required=False,
         choices=[
-            ("", "All statuses"),
-            ("active", "In force"),
-            ("scheduled", "Scheduled"),
-            ("expired", "Expired"),
-            ("lifted", "Lifted"),
+            ("", pgettext_lazy("hold", "All statuses")),
+            ("active", pgettext_lazy("hold", "In force")),
+            ("scheduled", pgettext_lazy("hold", "Scheduled")),
+            ("expired", pgettext_lazy("hold", "Expired")),
+            ("lifted", pgettext_lazy("hold", "Lifted")),
         ],
     )
 

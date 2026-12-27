@@ -1053,6 +1053,95 @@ def test_send_outs_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_holds_in_arabic(page: Page, demo, view):
+    """The dashboard's count opens the holds in force in Arabic with how many orders wait. What a
+    hold applies to and its reference keep their order, another status is chosen in the phone's
+    sheet or beside the search on a desktop, and the form and the hold that the list opens say that
+    they are in English."""
+    from datetime import timedelta
+
+    from accessions.days import laboratory_today
+    from accessions.order_models import OrderedTest
+    from accounts.models import User
+    from holds.tests.examples import place
+    from runs.models import Run
+
+    supervisor = User.objects.get(username=STAFF)
+    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    run = Run.objects.filter(positions__order__isnull=False).order_by("pk").first()
+    tomorrow = laboratory_today() + timedelta(days=1)
+    on_order = place(supervisor, order, reference="NC-2026-0042 (2)")
+    on_run = place(supervisor, run_id=run.pk, starts_on=tomorrow, ends_on=tomorrow)
+    sign_in(page, STAFF, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="holds.active"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/holds/\?state=active$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="الإيقافات")).to_be_visible()
+    expect(main.locator(".vr-page-intro")).to_contain_text("أوامر الفحص الموقوفة: 1.")
+    expect(main.get_by_role("link", name="التقارير المتأثرة")).to_be_visible()
+    active = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(active).to_contain_text(re.compile(r"الحالة:\s+سارٍ"))
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(1)
+
+    def inspect(row, hold, status, scope):
+        expect(row.get_by_role("link", name=f"إيقاف {hold.pk}", exact=True)).to_be_visible()
+        expect(row.locator(".vr-status")).to_have_text(status)
+        expect(row).to_contain_text(scope)
+        for code in row.locator("td .vr-id, td bdi").all():
+            drawn = code.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+        for day in row.locator("time .vr-nowrap").all():
+            if day.is_visible():
+                assert day.evaluate(YEAR_FIRST)
+        box = row.bounding_box()
+        for part in row.locator(".vr-id, bdi, time, .vr-status").all():
+            drawn = part.bounding_box()
+            if drawn:
+                assert drawn["x"] >= box["x"] - 1
+                assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    inspect(rows.first, on_order, "سارٍ", f"{order.accession.number} · 1 أمر فحص")
+    expect(rows.first.locator("td bdi")).to_have_text(on_order.reference)
+    if not view.phone:
+        expect(main.get_by_role("columnheader", name="ينطبق على")).to_be_visible()
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("إيقافات")
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    pick(scope.get_by_label("الحالة", exact=True).first, label="مجدول")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"state=scheduled"))
+    expect(rows).to_have_count(1)
+    inspect(rows.first, on_run, "مجدول", f"دفعة التشغيل {run.number}")
+
+    page.goto("/holds/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد إيقافات تطابق عوامل التصفية هذه")).to_be_visible()
+    new = main.get_by_role("link", name="إيقاف جديد لأوامر فحص", exact=True)
+    new.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("button", name="Create hold", exact=True)).to_be_visible()
+    expect(dialog.locator(":focus")).to_have_count(1)  # a key pressed sooner is lost
+    page.keyboard.press("Escape")
+    expect(new).to_be_focused()
+    page.goto("/holds/?state=active")
+    rows.first.locator("a.vr-row-link").click()
+    expect(page).to_have_url(re.compile(rf"/holds/{on_order.pk}/"))
+    expect(main).to_have_attribute("lang", "en")
+    expect(main.locator(".vr-page-meta, .vr-status").first).to_contain_text("In force")
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("name", ["English", "Français"], ids=["en", "fr"])
 def test_a_long_column_name_wraps_on_its_card_on_a_phone(page: Page, demo, name):
     """The name of a count's column wraps between words beside the count, from the card's start, in
