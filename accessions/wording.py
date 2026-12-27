@@ -1,15 +1,19 @@
-"""An accession's status, purpose and priority, a specimen's receipt decision, an order's status
-and a subject's signalment as a translated page names them, in the person's language
-(core.language): the staff Accessions and Specimens lists, section worklists, Pathology cases and
-the filters of Review results and Returned results, and the status in the client portal
-(reports.portal). Pages that are still in English show the model's own labels, and so do history
-and the audit trail. In English the two are the same words."""
+"""An accession's status, purpose and priority, a specimen's receipt decision, an order's status and
+a subject's signalment as a translated page names them, in the person's language (core.language):
+the staff Accessions and Specimens lists, section worklists, Pathology cases, Report deliveries
+(from a released copy, worded_copy) and the filters of Review results and Returned results, and
+the status in the client portal (reports.portal). Pages that are still in English show the
+model's own labels, and so do history and the audit trail. In English the two are the same words."""
 
+import re
+
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import npgettext, pgettext, pgettext_lazy
 
 from animals.models import GroupKind
 from animals.vocabulary import AgeUnit, Sex, age_parts
+from core.templatetags.interface_language import frame_code
 
 from .models import Priority, Purpose, Status
 from .order_models import OrderStatus
@@ -94,16 +98,50 @@ def worded_open_orders(rows):
     return rows
 
 
-def worded_age(age):
-    """An animals.vocabulary.Age as Age.describe words it, in the active language."""
-    count, unit = age_parts(age.days)
+def _worded_count(count, unit, estimated):
     text = {
         AgeUnit.DAYS: npgettext("animal age", "%(num)d day", "%(num)d days", count),
         AgeUnit.WEEKS: npgettext("animal age", "%(num)d week", "%(num)d weeks", count),
         AgeUnit.MONTHS: npgettext("animal age", "%(num)d month", "%(num)d months", count),
         AgeUnit.YEARS: npgettext("animal age", "%(num)d year", "%(num)d years", count),
     }[unit] % {"num": count}
-    return pgettext("animal age", "about %(age)s") % {"age": text} if age.estimated else text
+    return pgettext("animal age", "about %(age)s") % {"age": text} if estimated else text
+
+
+def worded_age(age):
+    """An animals.vocabulary.Age as Age.describe words it, in the active language."""
+    return _worded_count(*age_parts(age.days), age.estimated)
+
+
+# The English words a released report's copy keeps (reports.content), back to what they name.
+_COPIED_SEXES = {sex.label: name for sex, name in SEX_NAMES.items()}
+_COPIED_GROUP_KINDS = {kind.label: name for kind, name in GROUP_KIND_NAMES.items()}
+_COPIED_UNITS = {unit.label.lower().removesuffix("s"): unit for unit in AgeUnit}
+_COPIED_AGE = re.compile(rf"(about )?([0-9]+) ({'|'.join(_COPIED_UNITS)})s?")
+
+
+def _as_copied(text):
+    """A copy's own words, marked English while another language is active."""
+    return format_html('<span lang="en">{}</span>', text) if text and frame_code() else text
+
+
+def worded_copy(row):
+    """A subject's row of a released report's frozen copy, with the names of its signalment tags in
+    the active language: sex_name and age_name for an animal, group_kind_name for a group. The copy
+    keeps those words in English; one that is not among the words above stays as it was released.
+    The species and the breed are records and stay as entered."""
+    if "sex" in row:
+        row["sex_name"] = _COPIED_SEXES.get(row["sex"]) or _as_copied(row["sex"])
+        age = row.get("age", "")
+        found = _COPIED_AGE.fullmatch(age)
+        row["age_name"] = (
+            _worded_count(int(found[2]), _COPIED_UNITS[found[3]], bool(found[1]))
+            if found
+            else _as_copied(age)
+        )
+    elif "kind" in row:
+        row["group_kind_name"] = _COPIED_GROUP_KINDS.get(row["kind"]) or _as_copied(row["kind"])
+    return row
 
 
 def worded_cases(rows):

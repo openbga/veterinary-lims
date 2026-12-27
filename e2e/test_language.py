@@ -4,6 +4,7 @@ language, mirrored right to left for Arabic, and back to English. Desktop and ph
 import re
 
 import pytest
+from django.utils import translation
 from helpers import pick, sign_in
 from playwright.sync_api import Page, expect
 
@@ -900,6 +901,127 @@ def test_critical_results_in_arabic(page: Page, demo, view):
     expect(main.get_by_text("لا توجد نتائج حرجة بانتظار اتصال", exact=True)).to_be_visible()
     expect(rows).to_have_count(0)
     assert page.console_errors == []
+
+
+def test_report_deliveries_in_arabic(page: Page, demo, view):
+    """A dashboard count opens the versions with a copy still to mail in Arabic. Whom a version is
+    about stays as it was released, on its card and in order, with its tags in Arabic. Another
+    filter is chosen in the phone's sheet or beside the search on a desktop, and the delivery
+    record that a row opens says that its page is in English."""
+    from accessions.wording import SEX_NAMES
+    from reports.tests.delivery_examples import pending_delivery
+
+    version = pending_delivery().version
+    subject = version.accession.subjects.order_by("sequence").first()
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="reports.pending_deliveries"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/reports/deliveries/\?show=pending$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="تسليم التقارير")).to_be_visible()
+    active = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(active).to_contain_text(re.compile(r"عرض:\s+بريد وفاكس لم يُسجَّلا"))
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(1)
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("إصدارات")
+    row = rows.first
+    expect(row.locator("bdi").first).to_have_text(version.accession.submitter.name)
+    tags = row.locator(".vr-signalment")
+    expect(tags).to_have_attribute("aria-label", "أوصاف الحيوان عند الجمع")
+    with translation.override("ar"):
+        expect(tags).to_contain_text(str(SEX_NAMES[subject.sex]))
+    if not view.phone:
+        expect(main.get_by_role("columnheader", name="مستلمون إضافيون")).to_be_visible()
+
+    # The report number and the time keep their order; from the right, the species comes first.
+    code = row.locator("a.vr-row-link").evaluate(READS)
+    assert code["text"] == version.code and not code["back"], f"drawn out of order: {code}"
+    assert row.locator("time").evaluate(YEAR_FIRST)
+    species, breed = (tags.locator("li").nth(n).bounding_box() for n in (0, 1))
+    assert species["x"] > breed["x"]
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    box = row.bounding_box()
+    for part in row.locator(".vr-id, bdi, time, .btn, .vr-signalment li").all():
+        drawn = part.bounding_box()
+        if drawn:
+            right = drawn["x"] + drawn["width"]
+            assert drawn["x"] >= box["x"] - 1 and right <= box["x"] + box["width"] + 1
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    pick(scope.get_by_label("عرض", exact=True).first, label="كل عمليات التسليم")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).not_to_have_url(re.compile(r"show=pending"))
+    expect(rows).to_have_count(1)
+    page.goto("/reports/deliveries/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد عمليات تسليم تطابق عوامل التصفية هذه")).to_be_visible()
+
+    page.goto("/reports/deliveries/")
+    record = row.locator("a.btn")
+    expect(record).to_have_accessible_name(
+        re.compile(rf"^سجل التسليم للتقرير {re.escape(version.code)}")
+    )
+    record.click()
+    expect(page).to_have_url(re.compile(rf"#version-{version.pk}$"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
+
+
+@pytest.mark.parametrize("name", ["English", "Français"], ids=["en", "fr"])
+def test_a_long_column_name_wraps_on_its_card_on_a_phone(page: Page, demo, name):
+    """The name of a count's column wraps between words beside the count, from the card's start, in
+    English and in French, a longer one, instead of pushing the count off the card."""
+    from reports.tests.delivery_examples import pending_delivery
+
+    pending_delivery()
+    page.set_viewport_size({"width": 390, "height": 844})
+    sign_in(page, "demo_client_services", demo.password)
+    page.goto("/account/language/")
+    page.get_by_role("radio", name=name).check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/reports/deliveries/")
+    counts = page.locator("#main tbody td.text-end")
+    expect(counts).to_have_count(2)
+    for width in (390, 320):
+        page.set_viewport_size({"width": width, "height": 844})
+        wrap = page.locator("#main .vr-table-wrap")
+        assert wrap.evaluate("w => w.scrollWidth <= w.clientWidth"), width
+        for count in counts.all():
+            drawn = count.evaluate(
+                """cell => {
+                    const label = getComputedStyle(cell, "::before");
+                    const value = document.createRange();
+                    value.selectNodeContents(cell);
+                    const box = value.getBoundingClientRect();
+                    const card = cell.closest("tr").getBoundingClientRect();
+                    // The longest word of the name, in the name's own font.
+                    const probe = document.createElement("span");
+                    const look = ["fontFamily", "fontSize", "fontWeight", "letterSpacing"];
+                    for (const key of [...look, "textTransform"]) probe.style[key] = label[key];
+                    probe.style.position = "absolute";
+                    const words = cell.dataset.vrLabel.split(" ").map((word) => {
+                        probe.textContent = word;
+                        document.body.append(probe);
+                        return probe.getBoundingClientRect().width;
+                    });
+                    probe.remove();
+                    return {
+                        inside: box.width > 0 && box.left > card.left && box.right < card.right,
+                        align: label.textAlign,
+                        room: parseFloat(label.width) + 1 - Math.max(...words),
+                    };
+                }"""
+            )
+            assert drawn["inside"] and drawn["align"] == "start", (width, drawn)
+            assert drawn["room"] >= 0, (width, drawn)
 
 
 def test_client_organizations_in_arabic(page: Page, demo, view):

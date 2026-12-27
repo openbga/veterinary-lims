@@ -91,6 +91,10 @@
         {
           "label": "Delivery record",
           "description": "Opens the recipient list for that accession at the selected version. Check the method and destination there before sending."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filter, kinds and messages, with the sex, age and kind of group under each report number. The names of organizations, animals and groups, the species, breeds and report numbers stay as the version was released. The version, its delivery record and the forms there are still in English."
         }
       ]
     },
@@ -114,6 +118,8 @@
     "reports/delivery_forms.py",
     "core/lists.py",
     "templates/includes/signalment.html",
-    "reports/display.py"
+    "reports/display.py",
+    "accessions/wording.py",
+    "reports/tests/test_delivery_list_languages.py"
   ]
 }

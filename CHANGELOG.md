@@ -1347,6 +1347,20 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   An accession's **Call log** and the form that records a call are still in English.
 
+- **Changed:** Report deliveries in each person's language (2026-12-26, Report deliveries)
+
+  The **Report deliveries** list is now in the language each person chose: the headings, the search, the **Show** filter,
+  whether a version is preliminary, final or amended, and what the list says when it is empty, nothing matches or the
+  filter is not valid. The sex, age and kind of group under each report number are in that language too.
+
+  Organizations, animals, groups, species, breeds and report numbers stay as the version was released, and they keep
+  their order in Arabic and Urdu.
+
+  On a phone, the name of a column of counts now wraps beside its count in every list. In some languages a long name
+  pushed the count off the card.
+
+  A report version's own page, **Report recipients** and **Record delivery** are still in English.
+
 - **Changed:** Returned results in each person's language (2026-12-26, Returned results)
 
   **Returned results**, which the dashboard opens from **Returned to you**, is now in the language each person chose: the

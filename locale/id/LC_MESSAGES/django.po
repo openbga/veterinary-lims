@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:20-0500\n"
+"POT-Creation-Date: 2026-12-26 23:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2438,6 +2438,10 @@ msgctxt "list noun"
 msgid "organizations"
 msgstr "organisasi"
 
+msgctxt "list noun"
+msgid "versions"
+msgstr "versi"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2663,6 +2667,26 @@ msgctxt "dashboard status"
 msgid "To record"
 msgstr "Perlu dicatat"
 
+msgid "All deliveries"
+msgstr "Semua pengiriman"
+
+msgid "Report or accession number, submitter or animal"
+msgstr "Nomor laporan atau aksesi, pengirim, atau hewan"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "Pendahuluan"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "Final"
+
+msgid "Amended (preliminary)"
+msgstr "Diubah (pendahuluan)"
+
+msgid "Amended (final)"
+msgstr "Diubah (final)"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Muat ulang Preferensi dan periksa pilihan Anda sebelum menyimpan."
 
@@ -2752,6 +2776,39 @@ msgstr "Laporan final"
 msgid "Whether the accession has a final report version released."
 msgstr "Apakah versi final laporan aksesi sudah dirilis."
 
+msgid "Filter deliveries"
+msgstr "Filter pengiriman"
+
+msgid "Correct the highlighted filter. No versions are shown until it is valid."
+msgstr "Perbaiki filter yang disorot. Tidak ada versi yang ditampilkan sampai filter itu valid."
+
+msgid "No deliveries match these filters"
+msgstr "Tidak ada pengiriman yang cocok dengan filter ini"
+
+msgid "No deliveries yet"
+msgstr "Belum ada pengiriman"
+
+msgid "Add recipients to an accession before release. Each report version for those recipients appears here."
+msgstr "Tambahkan penerima ke aksesi sebelum laporan dirilis. Setiap versi laporan untuk penerima tersebut muncul di sini."
+
+msgid "Released"
+msgstr "Dirilis"
+
+msgid "Additional recipients"
+msgstr "Penerima tambahan"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "Pemilik: <bdi>%(name)s</bdi>"
+
+#, python-format
+msgid "and %(more)s more"
+msgstr "dan %(more)s lainnya"
+
+#, python-format
+msgid "Delivery record<span class=\"visually-hidden\"> for %(code)s</span>"
+msgstr "Catatan pengiriman<span class=\"visually-hidden\"> untuk %(code)s</span>"
+
 msgid "Your work at the laboratory"
 msgstr "Pekerjaan Anda di laboratorium"
 
@@ -2818,25 +2875,8 @@ msgstr "Laboratorium merilis laporan setelah uji ditinjau. Laporan akan tercantu
 msgid "Report versions"
 msgstr "Versi laporan"
 
-msgid "Released"
-msgstr "Dirilis"
-
 msgid "Downloads"
 msgstr "Unduhan"
-
-msgid "Amended (final)"
-msgstr "Diubah (final)"
-
-msgctxt "report kind"
-msgid "Final"
-msgstr "Final"
-
-msgid "Amended (preliminary)"
-msgstr "Diubah (pendahuluan)"
-
-msgctxt "report kind"
-msgid "Preliminary"
-msgstr "Pendahuluan"
 
 msgctxt "report version"
 msgid "Current"
@@ -3201,10 +3241,6 @@ msgstr "Tanggal jatuh tempo"
 
 msgid "First gross findings"
 msgstr "Temuan makroskopis pertama"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "Pemilik: <bdi>%(name)s</bdi>"
 
 msgctxt "pathologist"
 msgid "Unassigned"

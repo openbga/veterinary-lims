@@ -4,6 +4,7 @@ import json
 
 from django.db.models import Count, Exists, OuterRef, Q
 
+from accessions.wording import worded_copy
 from clients.permissions import MANAGE_ROLES, require_client_manager
 from core.lists import ListQuery
 
@@ -37,7 +38,9 @@ def as_released(rows):
     submitting organization and owner (when it names one), its first subject's row and kind
     ("animal", "group" or "pool") and how many other subjects it reports on
     (reports.display.subjects: a pool's members are the pool, as the report's own header counts
-    them). The copies are read in one query for the page; the rows themselves leave them unread."""
+    them), the subject with its signalment in the person's language (accessions.wording
+    .worded_copy); and `kind_name`, the version's kind in that language. The copies are read in one
+    query for the page; the rows themselves leave them unread."""
     copies = dict(
         ReportVersion.objects.filter(pk__in=[row.pk for row in rows]).values_list("pk", "content")
     )
@@ -49,9 +52,10 @@ def as_released(rows):
             "submitter": (content.get("submitter") or {}).get("organization", ""),
             "owner": content.get("owner", ""),
             "kind": kind,
-            "subject": subject,
+            "subject": worded_copy(subject) if subject else None,
             "more": max(len(found) - 1, 0),
         }
+        row.kind_name = display.KIND_NAMES[row.kind, bool(row.amendment_id)]
     return rows
 
 

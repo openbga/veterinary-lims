@@ -6299,6 +6299,9 @@ details.card:not([open]) > summary.card-header {
   table.vr-table:not(.vr-table-scroll) > :is(tbody, tfoot) > tr > [data-vr-label]::before {
     content: attr(data-vr-label);
     flex: 0 0 38%;
+    text-align: start; /* with the next two, also in a number's cell, whose value keeps to one line */
+    white-space: normal;
+    overflow-wrap: break-word; /* a word wider than the column widens it instead of breaking */
     color: var(--vr-text-muted);
     font-size: var(--vr-font-size-1);
     font-weight: var(--vr-font-weight-semibold);

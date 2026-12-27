@@ -4,12 +4,23 @@ The PDF (reports.pdf) prints the same copy with the same wording of times."""
 
 import datetime
 
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
+
 from results.display import NO_INTERVAL_NOTES
 
 from .bulk import by_animal
 from .models import Kind
 
 KIND_TITLES = {Kind.PRELIMINARY: "Preliminary report", Kind.FINAL: "Final report"}
+# A version's kind as a translated page names it, by its kind and whether it is an amendment: in
+# English, the words of ReportVersion.kind_label.
+KIND_NAMES = {
+    (Kind.PRELIMINARY, False): pgettext_lazy("report kind", "Preliminary"),
+    (Kind.FINAL, False): pgettext_lazy("report kind", "Final"),
+    (Kind.PRELIMINARY, True): _("Amended (preliminary)"),
+    (Kind.FINAL, True): _("Amended (final)"),
+}
 VALUE_DEMO = "demonstration value"
 NUMBERS_DEMO = "demonstration values"
 PENDING_NAMED = 3  # how many pending tests a preliminary version's release line names

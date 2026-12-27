@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:20-0500\n"
+"POT-Creation-Date: 2026-12-26 23:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2533,6 +2533,10 @@ msgctxt "list noun"
 msgid "organizations"
 msgstr "مؤسسات"
 
+msgctxt "list noun"
+msgid "versions"
+msgstr "إصدارات"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2833,6 +2837,26 @@ msgctxt "dashboard status"
 msgid "To record"
 msgstr "للتسجيل"
 
+msgid "All deliveries"
+msgstr "كل عمليات التسليم"
+
+msgid "Report or accession number, submitter or animal"
+msgstr "رقم التقرير أو سجل الاستقبال أو المؤسسة المرسِلة أو الحيوان"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "أولي"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "نهائي"
+
+msgid "Amended (preliminary)"
+msgstr "معدَّل (أولي)"
+
+msgid "Amended (final)"
+msgstr "معدَّل (نهائي)"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "أعد تحميل التفضيلات وتحقق من اختيارك قبل الحفظ."
 
@@ -2922,6 +2946,39 @@ msgstr "التقرير النهائي"
 msgid "Whether the accession has a final report version released."
 msgstr "هل صدرت نسخة نهائية من تقرير سجل الاستقبال."
 
+msgid "Filter deliveries"
+msgstr "تصفية عمليات التسليم"
+
+msgid "Correct the highlighted filter. No versions are shown until it is valid."
+msgstr "صحّح عامل التصفية المميَّز. لا تُعرض أي إصدارات حتى يصبح صالحًا."
+
+msgid "No deliveries match these filters"
+msgstr "لا توجد عمليات تسليم تطابق عوامل التصفية هذه"
+
+msgid "No deliveries yet"
+msgstr "لا عمليات تسليم بعد"
+
+msgid "Add recipients to an accession before release. Each report version for those recipients appears here."
+msgstr "أضف مستلمين إلى سجل الاستقبال قبل إصدار التقرير. يظهر هنا كل إصدار من التقرير موجَّه إلى هؤلاء المستلمين."
+
+msgid "Released"
+msgstr "صدر في"
+
+msgid "Additional recipients"
+msgstr "مستلمون إضافيون"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "المالك: <bdi>%(name)s</bdi>"
+
+#, python-format
+msgid "and %(more)s more"
+msgstr "بالإضافة إلى %(more)s"
+
+#, python-format
+msgid "Delivery record<span class=\"visually-hidden\"> for %(code)s</span>"
+msgstr "سجل التسليم<span class=\"visually-hidden\"> للتقرير %(code)s</span>"
+
 msgid "Your work at the laboratory"
 msgstr "أعمالك في المختبر"
 
@@ -3003,25 +3060,8 @@ msgstr "يصدر المختبر التقرير بعد مراجعة الفحوص.
 msgid "Report versions"
 msgstr "إصدارات التقرير"
 
-msgid "Released"
-msgstr "صدر في"
-
 msgid "Downloads"
 msgstr "التنزيلات"
-
-msgid "Amended (final)"
-msgstr "معدَّل (نهائي)"
-
-msgctxt "report kind"
-msgid "Final"
-msgstr "نهائي"
-
-msgid "Amended (preliminary)"
-msgstr "معدَّل (أولي)"
-
-msgctxt "report kind"
-msgid "Preliminary"
-msgstr "أولي"
 
 msgctxt "report version"
 msgid "Current"
@@ -3386,10 +3426,6 @@ msgstr "تاريخ الاستحقاق"
 
 msgid "First gross findings"
 msgstr "أول تسجيل للنتائج العيانية"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "المالك: <bdi>%(name)s</bdi>"
 
 msgctxt "pathologist"
 msgid "Unassigned"
