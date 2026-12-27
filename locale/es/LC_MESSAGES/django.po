@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:20-0500\n"
+"POT-Creation-Date: 2026-12-26 23:18-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2476,6 +2476,10 @@ msgctxt "list noun"
 msgid "organizations"
 msgstr "organizaciones"
 
+msgctxt "list noun"
+msgid "versions"
+msgstr "versiones"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2731,6 +2735,26 @@ msgctxt "dashboard status"
 msgid "To record"
 msgstr "Por registrar"
 
+msgid "All deliveries"
+msgstr "Todas las entregas"
+
+msgid "Report or accession number, submitter or animal"
+msgstr "Número de informe o de ingreso, remitente o animal"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "Preliminar"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "Final"
+
+msgid "Amended (preliminary)"
+msgstr "Modificado (preliminar)"
+
+msgid "Amended (final)"
+msgstr "Modificado (final)"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Vuelva a cargar Preferencias y revise su elección antes de guardar."
 
@@ -2820,6 +2844,39 @@ msgstr "Informe final"
 msgid "Whether the accession has a final report version released."
 msgstr "Si el ingreso tiene publicada una versión final del informe."
 
+msgid "Filter deliveries"
+msgstr "Filtrar entregas"
+
+msgid "Correct the highlighted filter. No versions are shown until it is valid."
+msgstr "Corrija el filtro resaltado. No se muestra ninguna versión hasta que sea válido."
+
+msgid "No deliveries match these filters"
+msgstr "Ninguna entrega coincide con estos filtros"
+
+msgid "No deliveries yet"
+msgstr "Aún no hay entregas"
+
+msgid "Add recipients to an accession before release. Each report version for those recipients appears here."
+msgstr "Añada destinatarios a un ingreso antes de publicar el informe. Aquí aparece cada versión del informe para esos destinatarios."
+
+msgid "Released"
+msgstr "Publicado"
+
+msgid "Additional recipients"
+msgstr "Destinatarios adicionales"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "Propietario: <bdi>%(name)s</bdi>"
+
+#, python-format
+msgid "and %(more)s more"
+msgstr "y %(more)s más"
+
+#, python-format
+msgid "Delivery record<span class=\"visually-hidden\"> for %(code)s</span>"
+msgstr "Registro de entregas<span class=\"visually-hidden\"> de %(code)s</span>"
+
 msgid "Your work at the laboratory"
 msgstr "Su trabajo en el laboratorio"
 
@@ -2892,25 +2949,8 @@ msgstr "El laboratorio publica el informe una vez revisadas las pruebas. Entonce
 msgid "Report versions"
 msgstr "Versiones del informe"
 
-msgid "Released"
-msgstr "Publicado"
-
 msgid "Downloads"
 msgstr "Descargas"
-
-msgid "Amended (final)"
-msgstr "Modificado (final)"
-
-msgctxt "report kind"
-msgid "Final"
-msgstr "Final"
-
-msgid "Amended (preliminary)"
-msgstr "Modificado (preliminar)"
-
-msgctxt "report kind"
-msgid "Preliminary"
-msgstr "Preliminar"
 
 msgctxt "report version"
 msgid "Current"
@@ -3275,10 +3315,6 @@ msgstr "Fecha de vencimiento"
 
 msgid "First gross findings"
 msgstr "Primeros hallazgos macroscópicos"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "Propietario: <bdi>%(name)s</bdi>"
 
 msgctxt "pathologist"
 msgid "Unassigned"

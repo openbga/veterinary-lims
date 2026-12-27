@@ -1,6 +1,7 @@
 """Django controls for an additional recipient, revocation and a manual dispatch."""
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from clients.models import Client, ClientContact, ClientSite
 from clients.permissions import require_client_manager
@@ -205,8 +206,10 @@ class DispatchForm(ChangeForm):
 
 
 class DeliveryFilter(SearchFilter):
+    """The Report deliveries list's, in the person's language like the list."""
+
     show = forms.ChoiceField(
         required=False,
-        label="Show",
-        choices=(("", "All deliveries"), ("pending", "Mail and fax not recorded")),
+        label=_("Show"),
+        choices=(("", _("All deliveries")), ("pending", _("Mail and fax not recorded"))),
     )

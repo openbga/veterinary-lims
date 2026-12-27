@@ -1,4 +1,7 @@
-"""Staff-only recipient directions, released copies and records of manual dispatch."""
+"""Staff-only recipient directions, released copies and records of manual dispatch.
+
+Report deliveries is in the person's language (core.language); the pages it opens are in English.
+"""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -7,6 +10,7 @@ from django.db import OperationalError, transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -200,8 +204,8 @@ def delivery_list(request):
             },
             default_sort="released",
             template="reports/deliveries.html",
-            title="Report deliveries",
-            placeholder="Report or accession number, submitter or animal",
+            title=_("Report deliveries"),
+            placeholder=_("Report or accession number, submitter or animal"),
             inline=("show",),
             extra=menu_reading(request, reader),
             page_rows=as_released,

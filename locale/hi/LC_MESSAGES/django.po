@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:20-0500\n"
+"POT-Creation-Date: 2026-12-26 23:18-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2457,6 +2457,10 @@ msgctxt "list noun"
 msgid "organizations"
 msgstr "संगठन"
 
+msgctxt "list noun"
+msgid "versions"
+msgstr "संस्करण"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2697,6 +2701,26 @@ msgctxt "dashboard status"
 msgid "To record"
 msgstr "दर्ज करना बाकी"
 
+msgid "All deliveries"
+msgstr "सभी डिलीवरी"
+
+msgid "Report or accession number, submitter or animal"
+msgstr "रिपोर्ट या एक्सेशन संख्या, भेजने वाला या पशु"
+
+msgctxt "report kind"
+msgid "Preliminary"
+msgstr "प्रारंभिक"
+
+msgctxt "report kind"
+msgid "Final"
+msgstr "अंतिम"
+
+msgid "Amended (preliminary)"
+msgstr "संशोधित (प्रारंभिक)"
+
+msgid "Amended (final)"
+msgstr "संशोधित (अंतिम)"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "सहेजने से पहले प्राथमिकताएँ फिर से लोड करें और अपना चुनाव जाँचें।"
 
@@ -2786,6 +2810,39 @@ msgstr "अंतिम रिपोर्ट"
 msgid "Whether the accession has a final report version released."
 msgstr "क्या एक्सेशन की रिपोर्ट का कोई अंतिम संस्करण जारी हुआ है।"
 
+msgid "Filter deliveries"
+msgstr "डिलीवरी फ़िल्टर करें"
+
+msgid "Correct the highlighted filter. No versions are shown until it is valid."
+msgstr "हाइलाइट किया गया फ़िल्टर ठीक करें। उसके मान्य होने तक कोई संस्करण नहीं दिखाया जाता।"
+
+msgid "No deliveries match these filters"
+msgstr "इन फ़िल्टरों से कोई डिलीवरी मेल नहीं खाती"
+
+msgid "No deliveries yet"
+msgstr "अभी कोई डिलीवरी नहीं"
+
+msgid "Add recipients to an accession before release. Each report version for those recipients appears here."
+msgstr "रिपोर्ट जारी होने से पहले एक्सेशन में प्राप्तकर्ता जोड़ें। उन प्राप्तकर्ताओं के लिए रिपोर्ट का हर संस्करण यहाँ दिखाई देता है।"
+
+msgid "Released"
+msgstr "जारी"
+
+msgid "Additional recipients"
+msgstr "अतिरिक्त प्राप्तकर्ता"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "मालिक: <bdi>%(name)s</bdi>"
+
+#, python-format
+msgid "and %(more)s more"
+msgstr "और %(more)s अन्य"
+
+#, python-format
+msgid "Delivery record<span class=\"visually-hidden\"> for %(code)s</span>"
+msgstr "डिलीवरी रिकॉर्ड<span class=\"visually-hidden\">: %(code)s</span>"
+
 msgid "Your work at the laboratory"
 msgstr "प्रयोगशाला में आपका काम"
 
@@ -2855,25 +2912,8 @@ msgstr "परीक्षणों की समीक्षा के बा�
 msgid "Report versions"
 msgstr "रिपोर्ट संस्करण"
 
-msgid "Released"
-msgstr "जारी"
-
 msgid "Downloads"
 msgstr "डाउनलोड"
-
-msgid "Amended (final)"
-msgstr "संशोधित (अंतिम)"
-
-msgctxt "report kind"
-msgid "Final"
-msgstr "अंतिम"
-
-msgid "Amended (preliminary)"
-msgstr "संशोधित (प्रारंभिक)"
-
-msgctxt "report kind"
-msgid "Preliminary"
-msgstr "प्रारंभिक"
 
 msgctxt "report version"
 msgid "Current"
@@ -3238,10 +3278,6 @@ msgstr "देय तिथि"
 
 msgid "First gross findings"
 msgstr "स्थूल निष्कर्ष पहली बार दर्ज"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "मालिक: <bdi>%(name)s</bdi>"
 
 msgctxt "pathologist"
 msgid "Unassigned"

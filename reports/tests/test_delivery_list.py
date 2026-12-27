@@ -73,7 +73,8 @@ def test_a_version_names_the_submitter_and_the_first_animal_and_counts_the_other
     assert version.code in cell
     # One line: the submitter, the first animal and how many more; then its signalment tags.
     assert (
-        f'<div class="small"><span class="vr-muted">{clinic.name} · </span>Rex '
+        f'<div class="small"><span class="vr-muted"><bdi>{clinic.name}</bdi> · </span>'
+        "<bdi>Rex</bdi> "
         '<span class="vr-id vr-muted">AN-000901</span> <span class="vr-muted">and 1 more</span>'
         "</div>"
     ) in cell
@@ -94,7 +95,7 @@ def test_a_released_name_stays_while_search_finds_the_corrected_one(
     amend(sup, accession, animals={subject.pk: {"amended_name": "Bruno"}})
     client.force_login(cs)
     cell = first_cell(listed(client))
-    assert "Rex <span" in cell and "Bruno" not in cell
+    assert "<bdi>Rex</bdi> <span" in cell and "Bruno" not in cell
     assert found(client, "bruno") == found(client, "Rex") == [version.pk]
 
 
@@ -121,8 +122,8 @@ def test_a_group_shows_its_number_name_species_and_kind_and_its_owner(
     client.force_login(cs)
     cell = first_cell(listed(client))
     assert (
-        f'<span class="vr-muted">{clinic.name} · Owner {farm.name} · </span>'
-        f'<span class="vr-id">{number}</span> {GROUP_NAME}</div>'
+        f'<span class="vr-muted"><bdi>{clinic.name}</bdi> · Owner <bdi>{farm.name}</bdi> · </span>'
+        f'<span class="vr-id">{number}</span> <bdi>{GROUP_NAME}</bdi></div>'
     ) in cell
     assert tags(cell) == ["Dog", "Pen"] and "more" not in cell
     assert found(client, "meadow") == found(client, number) == [version.pk]
@@ -143,7 +144,7 @@ def test_a_pool_is_the_subject_its_members_are_not_counted(
     version = released_with_a_copy(cs, other, releaser, order.accession)
     client.force_login(cs)
     cell = first_cell(listed(client))
-    assert f'</span>Pool <span class="vr-id">{POOL}</span></div>' in cell
+    assert f'</span>Pool <span class="vr-id vr-id-wrap">{POOL}</span></div>' in cell
     assert tags(cell) == ["Dog"] and "more" not in cell
     assert found(client, POOL.lower()) == [version.pk]
 
