@@ -649,6 +649,8 @@ Design every staff and client page for one-handed use at 360 to 430 px.
 - No horizontal page scrolling. A table turns into readable stacked rows or cards at narrow
   widths. Entry grids and genuinely wide data tables are the exception that section 5 names, and
   need a phone layout of their own.
+- One identifier (`vr-id`) never breaks. Several in one element, such as a list of codes, also take
+  `vr-id-wrap`.
 - Navigation and the page's primary action are within thumb reach.
 - Touch targets are at least 44 px high and wide.
 - Forms use the right input types (email, telephone, numeric) and keep the on-screen keyboard
