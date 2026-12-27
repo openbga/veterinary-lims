@@ -1,7 +1,10 @@
-{% load ui %}
-{% comment %}Current referral stage. Context: row with withdrawal flag and its order.{% endcomment %}
-{% if order.is_cancelled or order.accession.is_cancelled %}{% status label="Cancelled" tone="neutral" plain=True %}
-{% elif row.withdrawn %}{% status label="Report withdrawn" tone="danger" plain=True %}
-{% elif row.received_on %}{% status label="Report received" tone="success" plain=True %}
-{% elif row.shipped_on %}{% status label="Waiting for a report" tone="neutral" plain=True %}
-{% else %}{% status label="Not shipped" tone="warning" plain=True %}{% endif %}
+{% load i18n ui %}
+{% comment %}
+Current referral stage. Context: row with withdrawal flag, its order and language, the person's
+language code on a page that is translated (core.language); English otherwise.
+{% endcomment %}
+{% language language|default:"en" %}{% if order.is_cancelled or order.accession.is_cancelled %}{% translate "Cancelled" context "send-out" as label %}{% status label=label tone="neutral" plain=True %}
+{% elif row.withdrawn %}{% translate "Report withdrawn" as label %}{% status label=label tone="danger" plain=True %}
+{% elif row.received_on %}{% translate "Report received" as label %}{% status label=label tone="success" plain=True %}
+{% elif row.shipped_on %}{% translate "Waiting for a report" as label %}{% status label=label tone="neutral" plain=True %}
+{% else %}{% translate "Not shipped" context "send-out" as label %}{% status label=label tone="warning" plain=True %}{% endif %}{% endlanguage %}

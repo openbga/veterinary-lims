@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-26)
+## December 2026 (2026-12-08 to 2026-12-27)
 
 ### High impact
 
@@ -1309,6 +1309,20 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** Send-outs in each person's language (2026-12-27, Send-outs)
+
+  The **Send-outs** list is now in the language each person chose: the headings, the search, the **Show** and
+  **Laboratory** filters, each order's stage, how overdue a report is, and what the list says when it is empty, nothing
+  matches or a filter is not valid. The sex, age and kind of group under each accession number are in that language too.
+
+  Organizations, laboratories, animals, groups, species, breeds, tests, codes and numbers stay as entered, and they keep
+  their order in Arabic and Urdu.
+
+  In Chinese, **Referral laboratories** no longer has the same name as a referring laboratory, the kind of client that sends
+  specimens in.
+
+  An order's referral, its forms and **Referral laboratories** are still in English.
 
 - **Changed:** A submission request's page in each person's language (2026-12-26, Submission requests)
 

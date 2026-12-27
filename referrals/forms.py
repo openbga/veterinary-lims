@@ -1,6 +1,8 @@
 """Referral and shipment are administrative entries. Receipt requires one inspected file."""
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from animals.models import CODE_MAX
 from attachments.forms import AttachmentsField, FilesInput
@@ -35,20 +37,25 @@ class LaboratoryFilter(ActiveFilter):
 
 
 class SendOutFilter(SearchFilter):
+    """The Send-outs list's, in the person's language like the list."""
+
     state = forms.ChoiceField(
         required=False,
-        label="Show",
+        label=_("Show"),
         choices=(
-            ("", "All except cancelled"),
-            ("unshipped", "Referred, not shipped"),
-            ("waiting", "Waiting for a report"),
-            ("overdue", "Referrals without results"),
-            ("received", "Report received"),
-            ("cancelled", "Cancelled"),
+            ("", _("All except cancelled")),
+            ("unshipped", _("Referred, not shipped")),
+            ("waiting", _("Waiting for a report")),
+            ("overdue", _("Referrals without results")),
+            ("received", _("Report received")),
+            ("cancelled", pgettext_lazy("send-out", "Cancelled")),
         ),
     )
     laboratory = forms.ModelChoiceField(
-        required=False, queryset=Laboratory.objects.all(), empty_label="All laboratories"
+        required=False,
+        label=_("Laboratory"),
+        queryset=Laboratory.objects.all(),
+        empty_label=_("All laboratories"),
     )
 
 

@@ -115,6 +115,10 @@
         {
           "label": "Report received",
           "description": "The date of the current returned report. Earlier versions remain in the history."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, stages, due dates and messages, with the sex, age and kind of group under each accession number. The names of organizations, laboratories, animals, groups and tests, the species, breeds, codes and numbers stay as entered. An order’s referral, the forms there and Referral laboratories are still in English, so a message that names the Refer order button gives its English name."
         }
       ]
     },
@@ -139,6 +143,8 @@
     "referrals/templates/referrals/_due.html",
     "core/lists.py",
     "templates/includes/signalment.html",
-    "accessions/models.py"
+    "accessions/models.py",
+    "accessions/wording.py",
+    "referrals/tests/test_send_out_languages.py"
   ]
 }

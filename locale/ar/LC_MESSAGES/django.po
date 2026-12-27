@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:18-0500\n"
+"POT-Creation-Date: 2026-12-27 02:17-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2814,6 +2814,72 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "أطول تأخر:"
 
+msgid "All except cancelled"
+msgstr "الكل ما عدا الملغاة"
+
+msgid "Waiting for a report"
+msgstr "في انتظار تقرير"
+
+msgid "Report received"
+msgstr "استُلم التقرير"
+
+msgctxt "send-out"
+msgid "Cancelled"
+msgstr "ملغاة"
+
+msgid "All laboratories"
+msgstr "كل المختبرات"
+
+msgid "No deadline"
+msgstr "بلا مهلة"
+
+msgid "Report withdrawn"
+msgstr "سُحب التقرير"
+
+msgctxt "send-out"
+msgid "Not shipped"
+msgstr "لم تُشحن"
+
+msgid "Filter send-outs"
+msgstr "تصفية الإحالات الخارجية"
+
+msgid "Correct the highlighted filter above. No orders are shown until it is valid."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا تُعرض أي أوامر فحص حتى يصبح صالحًا."
+
+msgid "No send-outs match these filters"
+msgstr "لا توجد إحالات خارجية تطابق عوامل التصفية هذه"
+
+msgid "No send-outs yet"
+msgstr "لا إحالات خارجية بعد"
+
+msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
+msgstr "لإحالة فحص قبل إدخال النتائج، افتح أمر الفحص واختر «Refer order». تجد أوامر الفحص الملغاة ضمن «عرض»."
+
+msgid "Referral recorded"
+msgstr "تاريخ تسجيل الإحالة"
+
+msgctxt "column"
+msgid "Shipped"
+msgstr "تاريخ الشحن"
+
+msgctxt "column"
+msgid "Due"
+msgstr "الاستحقاق"
+
+#, python-format
+msgid "%(test)s on %(specimen)s"
+msgstr "%(test)s للعينة %(specimen)s"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "المالك: <bdi>%(name)s</bdi>"
+
+msgid "Demonstration"
+msgstr "تجريبية"
+
+msgid "Accession, submitter, animal, test, laboratory or tracking number"
+msgstr "سجل الاستقبال أو المؤسسة المرسِلة أو الحيوان أو الفحص أو المختبر أو رقم التتبع"
+
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "عينات قُبلت مع انحراف، في سجلات استقبال غير ملغاة وليس لها تقرير نهائي، ولم يُسجَّل أن العميل استُشير بشأنها."
 
@@ -2966,10 +3032,6 @@ msgstr "صدر في"
 
 msgid "Additional recipients"
 msgstr "مستلمون إضافيون"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "المالك: <bdi>%(name)s</bdi>"
 
 #, python-format
 msgid "and %(more)s more"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:18-0500\n"
+"POT-Creation-Date: 2026-12-27 02:17-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2288,7 +2288,7 @@ msgid "Rejection reasons"
 msgstr "拒收原因"
 
 msgid "Referral laboratories"
-msgstr "送检实验室"
+msgstr "外送实验室"
 
 msgid "External systems"
 msgstr "外部系统"
@@ -2638,11 +2638,77 @@ msgid "Referrals without results"
 msgstr "没有结果的外送检测"
 
 msgid "Shipped orders without a current returned report after the referral laboratory’s deadline in calendar days. Excludes cancelled orders and accessions."
-msgstr "已寄出、但超过送检实验室期限（按日历日计算）仍没有当前返回报告的检测单。不包括已取消的检测单和样本登记。"
+msgstr "已寄出、但超过外送实验室期限（按日历日计算）仍没有当前返回报告的检测单。不包括已取消的检测单和样本登记。"
 
 msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "逾期最久："
+
+msgid "All except cancelled"
+msgstr "除已取消外的全部"
+
+msgid "Waiting for a report"
+msgstr "等待报告"
+
+msgid "Report received"
+msgstr "已收到报告"
+
+msgctxt "send-out"
+msgid "Cancelled"
+msgstr "已取消"
+
+msgid "All laboratories"
+msgstr "全部实验室"
+
+msgid "No deadline"
+msgstr "无期限"
+
+msgid "Report withdrawn"
+msgstr "报告已撤回"
+
+msgctxt "send-out"
+msgid "Not shipped"
+msgstr "未寄出"
+
+msgid "Filter send-outs"
+msgstr "筛选外送检测"
+
+msgid "Correct the highlighted filter above. No orders are shown until it is valid."
+msgstr "请更正上方突出显示的筛选条件。在其有效之前不显示任何检测单。"
+
+msgid "No send-outs match these filters"
+msgstr "没有符合这些筛选条件的外送检测"
+
+msgid "No send-outs yet"
+msgstr "尚无外送检测"
+
+msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
+msgstr "如需在录入结果前外送某项检测，请打开其检测单并选择“Refer order”。已取消的检测单可在“显示”中查看。"
+
+msgid "Referral recorded"
+msgstr "外送登记时间"
+
+msgctxt "column"
+msgid "Shipped"
+msgstr "寄出日期"
+
+msgctxt "column"
+msgid "Due"
+msgstr "到期日"
+
+#, python-format
+msgid "%(test)s on %(specimen)s"
+msgstr "样本 %(specimen)s 的 %(test)s"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "畜主：<bdi>%(name)s</bdi>"
+
+msgid "Demonstration"
+msgstr "演示"
+
+msgid "Accession, submitter, animal, test, laboratory or tracking number"
+msgstr "样本登记、送检机构、动物、检测项目、实验室或物流单号"
 
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "在有偏差的情况下接受的样本，所属样本登记未取消且没有最终报告，且没有咨询客户的记录。"
@@ -2796,10 +2862,6 @@ msgstr "发布时间"
 
 msgid "Additional recipients"
 msgstr "额外收件人"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "畜主：<bdi>%(name)s</bdi>"
 
 #, python-format
 msgid "and %(more)s more"
