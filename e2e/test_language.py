@@ -1131,6 +1131,7 @@ def test_holds_in_arabic(page: Page, demo, view):
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
     expect(dialog.get_by_role("button", name="Create hold", exact=True)).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
     expect(dialog.locator(":focus")).to_have_count(1)  # a key pressed sooner is lost
     page.keyboard.press("Escape")
     expect(new).to_be_focused()

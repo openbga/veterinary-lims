@@ -2613,13 +2613,13 @@ msgid "A hold pauses review and release for selected orders, for every order of 
 msgstr "Penahanan menjeda peninjauan dan perilisan untuk order yang dipilih, untuk semua order suatu tes, atau untuk order dalam suatu run."
 
 msgid "New test hold"
-msgstr "Penahanan tes baru"
+msgstr "Penahanan baru untuk tes"
 
 msgid "New run hold"
-msgstr "Penahanan run baru"
+msgstr "Penahanan baru untuk run"
 
 msgid "New order hold"
-msgstr "Penahanan order baru"
+msgstr "Penahanan baru untuk order"
 
 msgid "Filter holds"
 msgstr "Filter penahanan"

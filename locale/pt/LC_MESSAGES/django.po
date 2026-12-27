@@ -2379,7 +2379,7 @@ msgid "Targets"
 msgstr "Destinos"
 
 msgid "Hold register"
-msgstr "Registro de bloqueios"
+msgstr "Registo de bloqueios"
 
 msgid "Affected reports"
 msgstr "Relatórios afetados"
@@ -2648,13 +2648,13 @@ msgid "A hold pauses review and release for selected orders, for every order of 
 msgstr "Um bloqueio suspende a revisão e a emissão para as ordens selecionadas, para todas as ordens de um teste ou para as ordens de uma série analítica."
 
 msgid "New test hold"
-msgstr "Novo bloqueio de teste"
+msgstr "Novo bloqueio para um teste"
 
 msgid "New run hold"
-msgstr "Novo bloqueio de série"
+msgstr "Novo bloqueio para uma série"
 
 msgid "New order hold"
-msgstr "Novo bloqueio de ordens"
+msgstr "Novo bloqueio para ordens"
 
 msgid "Filter holds"
 msgstr "Filtrar bloqueios"

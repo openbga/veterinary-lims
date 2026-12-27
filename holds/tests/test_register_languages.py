@@ -235,6 +235,13 @@ def test_right_to_left_sets_each_record_apart(sup, order, read_in):
 
 
 @pytest.mark.django_db
+def test_markup_in_a_reference_is_shown_as_typed(sup, order, read_in):
+    place(sup, order, reference="<b>NC-7</b>")
+    body = main_part(read_in("ar", sup).get(URL))[1]
+    assert "<td><bdi>&lt;b&gt;NC-7&lt;/b&gt;</bdi></td>" in body
+
+
+@pytest.mark.django_db
 def test_the_run_panel_the_forms_and_affected_reports_stay_in_english(
     sup, tech, order, panel, read_in
 ):

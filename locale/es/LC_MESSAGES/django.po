@@ -2666,7 +2666,7 @@ msgstr "Programada"
 
 msgctxt "hold"
 msgid "Expired"
-msgstr "Expirada"
+msgstr "Caducada"
 
 msgctxt "hold"
 msgid "Lifted"
@@ -2683,13 +2683,13 @@ msgid "A hold pauses review and release for selected orders, for every order of 
 msgstr "Una retención pausa la revisión y la publicación de las órdenes seleccionadas, de todas las órdenes de una prueba o de las órdenes de una serie analítica."
 
 msgid "New test hold"
-msgstr "Nueva retención de prueba"
+msgstr "Nueva retención para una prueba"
 
 msgid "New run hold"
-msgstr "Nueva retención de serie"
+msgstr "Nueva retención para una serie"
 
 msgid "New order hold"
-msgstr "Nueva retención de órdenes"
+msgstr "Nueva retención para órdenes"
 
 msgid "Filter holds"
 msgstr "Filtrar retenciones"

@@ -2628,7 +2628,7 @@ msgstr "En vigueur"
 
 msgctxt "hold"
 msgid "Scheduled"
-msgstr "Programmé"
+msgstr "Planifié"
 
 msgctxt "hold"
 msgid "Expired"
@@ -2645,7 +2645,7 @@ msgstr[0] "%(number)s analyse bloquée. Chaque analyse compte une seule fois, m�
 msgstr[1] "%(number)s analyses bloquées. Chaque analyse compte une seule fois, même si des blocages se chevauchent."
 
 msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
-msgstr "Un blocage suspend la revue et la publication pour des analyses demandées choisies, pour toutes les demandes d’une analyse du catalogue ou pour les analyses d’une série analytique."
+msgstr "Un blocage suspend la revue et la publication pour les analyses demandées sélectionnées, pour toutes les demandes d’une analyse du catalogue ou pour les analyses d’une série analytique."
 
 msgid "New test hold"
 msgstr "Bloquer une analyse du catalogue"

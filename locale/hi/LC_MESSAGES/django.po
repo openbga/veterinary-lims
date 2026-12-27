@@ -2645,7 +2645,7 @@ msgstr[0] "%(number)s ऑर्डर होल्ड पर है। होल
 msgstr[1] "%(number)s ऑर्डर होल्ड पर हैं। होल्ड एक-दूसरे से मिलते हों तब भी हर ऑर्डर एक बार गिना जाता है।"
 
 msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
-msgstr "होल्ड चुने हुए ऑर्डर, किसी जाँच के सभी ऑर्डर या किसी रन के ऑर्डर की समीक्षा और जारी करना रोक देता है।"
+msgstr "होल्ड चुने हुए ऑर्डर, किसी जाँच के सभी ऑर्डर या किसी रन के ऑर्डर की समीक्षा और उनका जारी होना रोक देता है।"
 
 msgid "New test hold"
 msgstr "जाँच का नया होल्ड"

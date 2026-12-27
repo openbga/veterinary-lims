@@ -2644,10 +2644,10 @@ msgid "Applies to"
 msgstr "适用于"
 
 msgid "First day"
-msgstr "首日"
+msgstr "第一天"
 
 msgid "Last day"
-msgstr "末日"
+msgstr "最后一天"
 
 msgid "External reference"
 msgstr "外部参考号"

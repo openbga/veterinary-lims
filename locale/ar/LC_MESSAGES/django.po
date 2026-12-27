@@ -2809,7 +2809,7 @@ msgid "No holds yet"
 msgstr "لا إيقافات بعد"
 
 msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
-msgstr "أوقف أوامر فحص محددة من سجل استقبال واحد، أو فحصًا بأكمله، أو دفعة تشغيل."
+msgstr "ضع إيقافًا على أوامر فحص محددة من سجل استقبال واحد، أو على فحص بأكمله، أو على دفعة تشغيل."
 
 msgctxt "column"
 msgid "Hold"
@@ -2825,7 +2825,7 @@ msgid "Last day"
 msgstr "اليوم الأخير"
 
 msgid "External reference"
-msgstr "مرجع خارجي"
+msgstr "المرجع الخارجي"
 
 msgctxt "hold"
 msgid "Placed"
