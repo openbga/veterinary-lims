@@ -9,6 +9,9 @@ from django.urls import include, path, reverse
 from django.views import defaults
 from helpers import field, sign_in
 from playwright.sync_api import Page, expect
+from portal_invoice_examples import READER, invoice_reader
+from test_amended_reports import reopened_report
+from test_export_outbox import HANDOFF_PAGES
 from test_form_dialog import assert_direct_form_dialog, form_surface_paths, surface_account
 
 from accessions.models import Accession
@@ -143,6 +146,174 @@ def workspace(review, demo):
     review.visit("portal_reports:accession", Accession.objects.get(client_reference="CAH-8904").pk)
     review.visit("portal_submissions:new", path=forms["portal_submissions:new"])
     review.visit("portal_submissions:detail", request.pk)
+
+
+def registers(review, demo):
+    """The registers and records of the other apps, on the examples form_surface_paths added."""
+    from accessions.days import laboratory_today
+    from animals.models import AnimalGroup
+    from authorizations.models import Authorization
+    from billing.models import Invoice, PriceList
+    from catalog.breakpoint_models import Breakpoint, OrganismGroup
+    from conditions.models import Condition, Match
+    from custody.models import LegalCase
+    from exports.models import Target
+    from holds.models import Hold
+    from imports.models import Mapping
+    from indicators.models import MonthlyRevision
+    from indicators.presentation import Period
+    from reports.models import ReportDelivery
+    from results.models import NarrativeSnippet, NecropsyCase, ResultCall
+    from runs.models import Run
+
+    page = review.page
+    result_file = imported_file()
+    withdrawable = reopened_report()
+    delivery = ReportDelivery.objects.latest("pk")
+    invoice = Invoice.objects.latest("pk")
+    referred = OrderedTest.objects.filter(referral_history__isnull=False).first()
+    laboratory = referred.referral_history.first().laboratory_id
+    saved = MonthlyRevision.objects.latest("month")
+    today = laboratory_today()
+
+    page.context.clear_cookies()
+    sign_in(page, "demo_admin", demo.password)
+    for name in (
+        "animal:group-list",
+        "assistants:activity",
+        "assistants:all-connections",
+        "assistants:connections",
+        "assistants:settings",
+        "authorizations:register",
+        "billing:charges",
+        "billing:invoices",
+        "billing:prices",
+        "catalog:breakpoint-list",
+        "catalog:csv",
+        "catalog:organism-group-list",
+        "conditions:component-list",
+        "conditions:condition-list",
+        "conditions:match-list",
+        "exports:outbox",
+        "exports:targets",
+        "holds:affected",
+        "holds:register",
+        "imports:mappings",
+        "indicators:history",
+        "indicators:overview",
+        "referrals:laboratory-list",
+        "referrals:list",
+        "reports:deliveries",
+        "results:critical-results",
+        "results:pathology-cases",
+        "results:snippets",
+        "retention:classes",
+        "retention:queue",
+        "runs:list",
+        "runs:material-create",
+        "runs:materials",
+    ):
+        review.visit(name)
+    for kind in ("breeds", "intervals", "panels", "specimen-types", "tests", "units"):
+        review.visit("catalog:csv-import", kind)
+    for name, pk in (
+        ("accessions:detail", withdrawable),
+        ("accessions:specimen-receipt", delivery.version.accession_id),
+        ("animal:group-detail", AnimalGroup.objects.get(name="Willow herd").pk),
+        ("authorizations:detail", Authorization.objects.first().pk),
+        ("billing:accession", invoice.lines.first().charge.accession_id),
+        ("billing:invoice", invoice.pk),
+        ("billing:price", PriceList.objects.first().pk),
+        ("catalog:breakpoint-detail", Breakpoint.objects.first().pk),
+        ("catalog:organism-group-detail", OrganismGroup.objects.first().pk),
+        ("conditions:condition-detail", Condition.objects.get(code="DEMO-A").pk),
+        ("conditions:match-detail", Match.objects.get(code="DEMO-B").pk),
+        ("custody:detail", LegalCase.objects.get().pk),
+        ("exports:target", Target.objects.get(code="DEMO-LOCAL", enabled=False).pk),
+        ("holds:detail", Hold.objects.latest("pk").pk),
+        ("holds:recipients", delivery.version_id),
+        ("imports:file", result_file.pk),
+        ("imports:mapping", Mapping.objects.first().test_id),
+        ("indicators:revision", saved.pk),
+        ("referrals:detail", referred.pk),
+        ("referrals:laboratory-detail", laboratory),
+        ("reports:amend-withdraw", withdrawable),
+        ("reports:recipients", delivery.version.accession_id),
+        ("results:call-log", ResultCall.objects.latest("pk").accession_id),
+        ("results:case", NecropsyCase.objects.get(order__test__code="DEMO-CASE").order_id),
+        ("results:snippet", NarrativeSnippet.objects.latest("pk").pk),
+        ("retention:class-detail", CatalogTest.objects.get(code="CBC").pk),
+        ("retention:detail", referred.specimen_id),
+        ("runs:detail", Run.objects.first().pk),
+    ):
+        review.visit(name, pk)
+    review.visit("billing:invoice-preview", invoice.payer_id, today, today)
+    review.visit("indicators:records", path=Period.saved(saved).link("finished"))
+    case_sign_out(review, demo)
+
+    page.context.clear_cookies()
+    sign_in(page, "demo_client", demo.password)
+    review.visit("portal_reports:preferences")
+    invoice_reader(invoice.payer, demo.password)
+    page.context.clear_cookies()
+    sign_in(page, READER, demo.password)
+    review.visit("portal_billing:invoices")
+
+
+def imported_file():
+    """One plate reader's file on the run whose test the demonstration's mapping reads."""
+    from accounts.models import User
+    from imports.models import Mapping
+    from imports.services import import_file, preview
+    from runs.models import Run
+
+    values = {
+        "actor": User.objects.get(username="demo_technologist"),
+        "run_id": Run.objects.get(test__in=Mapping.objects.values("test")).pk,
+        "data": b"Well,BVDV,BVDV-NOTE\r\nA1,Not detected,Synthetic note.\r\n",
+        "name": "plate.csv",
+    }
+    return import_file(**values, token=preview(**values).token)
+
+
+def case_sign_out(review, demo):
+    """A case can be signed once its findings are approved and it has a summary."""
+    from accounts.models import User
+    from results.case_selectors import case_reading
+    from results.cases import save_summary
+    from results.models import NecropsyCase
+    from results.services import complete_order
+
+    page = review.page
+    actor = User.objects.get(username="demo_admin")
+    order = NecropsyCase.objects.get(order__test__code="CASE-EX").order
+    save_summary(
+        actor=actor,
+        order_id=order.pk,
+        shown=case_reading(order).claim(actor, "summary"),
+        text="Synthetic summary for the case.",
+    )
+    order.refresh_from_db()
+    complete_order(actor=actor, order_id=order.pk, expected_revision=order.revision)
+    page.context.clear_cookies()
+    sign_in(page, "demo_pathologist", demo.password)
+    page.goto(reverse("results:review", args=[order.pk]))
+    page.get_by_label("Sign out and approve", exact=True).check()
+    field(page.get_by_role("main"), "Your password").fill(demo.password)
+    page.get_by_role("button", name="Save review", exact=True).press("Enter")
+    expect(page).to_have_url(reverse("results:review-queue"))
+    review.visit("results:case-sign", order.pk)
+
+
+def assistant_approval(review, demo, settings, live_server):
+    """Connect an assistant, as the assistant itself sends the browser there."""
+    from test_assistant_access import open_request
+
+    page = review.page
+    page.context.clear_cookies()
+    sign_in(page, "demo_technologist", demo.password)
+    open_request(page, settings, live_server)
+    review.current("assistants:authorize")
 
 
 def administration(review, demo, settings):
@@ -305,14 +476,20 @@ def identity_settings(settings):
     settings.ACCOUNT_LOGIN_BY_CODE_ENABLED = True
 
 
-def test_all_documented_pages(page: Page, demo, view, settings):
+def test_all_documented_pages(page: Page, demo, view, settings, live_server):
     review = Review(page, view)
     workspace(review, demo)
+    registers(review, demo)
     identity_settings(settings)
     owner = administration(review, demo, settings)
     accounts(review, demo, owner)
+    assistant_approval(review, demo, settings, live_server)
     review.finish()
-    assert review.visited == page_inventory()
+    expected = page_inventory()
+    assert HANDOFF_PAGES < expected
+    missed, extra = expected - HANDOFF_PAGES - review.visited, review.visited - expected
+    assert not missed and not extra, f"Not checked: {sorted(missed)}. Unknown: {sorted(extra)}."
+    assert not HANDOFF_PAGES & review.visited
 
 
 def test_method_register_pages(page: Page, demo, view):

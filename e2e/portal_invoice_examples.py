@@ -11,6 +11,12 @@ READER = "demo_client_invoices"
 
 def portal_invoice_examples(password):
     example = invoice_examples()
+    invoice_reader(example.payer, password)
+    return example
+
+
+def invoice_reader(payer, password):
+    """A portal account that may read the payer's invoices, linked to its Billing contact."""
     actor = User.objects.get(username="demo_client_services")
     account = User.objects.create_user(
         READER,
@@ -18,15 +24,15 @@ def portal_invoice_examples(password):
         password,
         first_name="Demo",
         last_name="Billing contact",
-        client=example.payer,
+        client=payer,
     )
-    contact = example.payer.contacts.filter(
+    contact = payer.contacts.filter(
         is_active=True, responsibilities__contains=[Responsibility.BILLING]
     ).first()
     if contact is None:
         contact = add_contact(
             actor=actor,
-            client_id=example.payer.pk,
+            client_id=payer.pk,
             name="Example Billing contact",
             email=account.email,
             responsibilities=[Responsibility.BILLING],
@@ -35,7 +41,6 @@ def portal_invoice_examples(password):
         actor=actor,
         user_id=account.pk,
         contact=contact,
-        expected_client_id=example.payer.pk,
+        expected_client_id=payer.pk,
         whole_organization=True,
     )
-    return example

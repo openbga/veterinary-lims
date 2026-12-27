@@ -21,7 +21,7 @@ accession, orders, crumbs, cancel_url.
     <p>{{ instruction.reason|linebreaksbr }}</p>
     {% if orders %}
     <p class="vr-muted mb-1">Reopened orders</p>
-    <ul>{% for order, codes in orders %}<li><span class="vr-id">{{ order.specimen.display_code }} · {{ order.test_code }} / {{ codes }}</span></li>{% endfor %}</ul>
+    <ul>{% for order, codes in orders %}<li><span class="vr-id vr-id-wrap">{{ order.specimen.display_code }} · {{ order.test_code }} / {{ codes }}</span></li>{% endfor %}</ul>
     {% endif %}
     {{ form.reason.as_field_group }}
   </fieldset>

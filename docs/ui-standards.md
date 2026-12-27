@@ -387,7 +387,7 @@ respond with a change to their own surface or outline.
 | Text link inside running text (a paragraph, a notice, a field hint) | Chestnut and underlined, so colour is never the only cue | The deeper chestnut |
 | Button: primary, secondary, destructive, top bar | Its fill | The fill one step stronger |
 | Quiet button (`btn-link`) | Chestnut text, no fill | The secondary button's fill |
-| Tile, navigation item, tab, menu item, pager number, chip, station, file drop zone | Its surface | The surface one step stronger; the current item does not change |
+| Tile, navigation item, tab, menu item, pager number, chip, station, file drop zone | Its surface | The surface one step stronger; the current item, and the pressed filter of a History panel, does not change |
 | Field, select, checkbox, radio | Its outline | The outline one step stronger; a checked box the deeper chestnut |
 | Sort header | The label | The strong text colour and the sort arrow |
 | Disclosure (`<summary>`), a collapsible panel's header included | The label and its chevron | Both in chestnut |
@@ -491,7 +491,9 @@ its editable example to `form_surface_paths()` in [the dialog tests](../e2e/test
 and open it as a user with the right access. Use the normal sign-in and form steps for pages
 that need a particular state. Cover each named route even when pages share a guide, and each
 guide selected by a route’s arguments. Show the actual page and check its Help before counting
-it. A redirect to a different page does not count.
+it. A redirect to a different page does not count. The two pages of an export's handoff need an
+ordinary release, which a demonstration cannot hand off, so
+[`e2e/test_export_outbox.py`](../e2e/test_export_outbox.py) checks them.
 
 After collecting static assets, run the review in an isolated browser test database.
 

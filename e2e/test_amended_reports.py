@@ -214,3 +214,43 @@ def test_a_corrected_collection_date_is_marked_as_changing_the_interval_basis(
             assert box["x"] + box["width"] <= width
     assert not contrast_failures(theme_samples(page))
     assert page.console_errors == []
+
+
+def reopened_report():
+    """The accession of a released report whose amendment reopened every result it can and has no
+    correction yet, so it can still be withdrawn."""
+    from accounts.models import User
+    from reports.amendments import open_amendment, proposal
+
+    accession = accession_named("CAH-8904")
+    shown = proposal(accession.pk)
+    open_amendment(
+        actor=User.objects.get(username="demo_supervisor"),
+        accession_id=accession.pk,
+        shown=shown.claim,
+        reason="Synthetic request to check the readings again.",
+        results=list(shown.candidates),
+    )
+    return accession.pk
+
+
+@pytest.mark.parametrize("width", [360, 1366])
+def test_reopened_orders_are_readable_to_the_last_code(page: Page, demo, width):
+    """The specimen, test and codes of a reopened order wrap inside their box, on the accession,
+    where the card would cut off what runs past its edge, and on Withdraw amendment."""
+    pk = reopened_report()
+    page.set_viewport_size({"width": width, "height": 860})
+    sign_in(page, "demo_supervisor", demo.password)
+    for address in (f"/accessions/{pk}/", f"/reports/accessions/{pk}/amend/withdraw/"):
+        page.goto(address)
+        line = page.get_by_role("main").get_by_role("listitem").filter(has_text="BILE-ACIDS / ")
+        expect(line).to_be_visible()
+        # The range's own boxes: every line of the text, whatever clips or scrolls around it.
+        assert line.evaluate("""item => {
+            const range = document.createRange();
+            range.selectNodeContents(item);
+            const box = item.getBoundingClientRect();
+            return [...range.getClientRects()].every(r => r.right <= box.right + 1);
+        }"""), address
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), address
+    assert page.console_errors == []

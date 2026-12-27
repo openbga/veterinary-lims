@@ -26,7 +26,7 @@ report_withdrawals, amendment_orders.
     {% if amendment_orders %}
       {% if report_amendment.target_count %}<p>Each selected order needs a correction, completion and independent review before release.</p>{% endif %}
       {% if report_amendment.case_summaries %}<p>Correct each selected case summary and have an independent pathologist sign it before release.</p>{% endif %}
-      <ul class="mb-0">{% for order, codes in amendment_orders %}<li><a href="{% if codes == 'Case summary' %}{% url 'results:case' order.pk %}{% else %}{% url 'results:order' order.pk %}{% endif %}"><span class="vr-id">{{ order.specimen.display_code }} · {{ order.test_code }} / {{ codes }}</span></a> · {{ order.get_status_display }}</li>{% endfor %}</ul>
+      <ul class="mb-0">{% for order, codes in amendment_orders %}<li><a href="{% if codes == 'Case summary' %}{% url 'results:case' order.pk %}{% else %}{% url 'results:order' order.pk %}{% endif %}"><span class="vr-id vr-id-wrap">{{ order.specimen.display_code }} · {{ order.test_code }} / {{ codes }}</span></a> · {{ order.get_status_display }}</li>{% endfor %}</ul>
     {% else %}
       <p class="mb-0">Only report details changed. Check the preview before release.</p>
     {% endif %}
