@@ -1,6 +1,7 @@
 """An administrator hands off two synthetic versions and requests the earlier files again."""
 
 import pytest
+from accessibility import Review
 from conftest import View
 from django.urls import reverse
 from helpers import field, sign_in
@@ -18,6 +19,10 @@ from jobs.runner import run
 from reports.tests.conftest import finish, release
 
 pytestmark = pytest.mark.django_db(transaction=True)
+
+# A sealed demonstration cannot have a handoff, so test_accessibility leaves these pages to
+# test_handoff_pages_are_accessible, which checks them on an ordinary synthetic release.
+HANDOFF_PAGES = {("exports:detail", "exports-detail"), (EXPORT_RESEND, "exports-resend")}
 
 
 def layout(page: Page, view: View, where: str):
@@ -151,3 +156,15 @@ def test_resend_dialog_opens_directly_and_cancel_returns_to_receipt(
     expect(page.get_by_text("Local receipt", exact=True)).to_be_visible()
     assert not Dispatch.objects.filter(previous=local_handoff).exists()
     assert page.console_errors == []
+
+
+def test_handoff_pages_are_accessible(page: Page, view: View, administrator, local_handoff):
+    review = Review(page, view)
+    sign_in(page, administrator.username, PASSWORD)
+    for name, _guide in sorted(HANDOFF_PAGES):
+        review.visit(name, local_handoff.pk)
+    # The outbox is empty in the demonstration; here it lists the handoff.
+    review.visit("exports:outbox")
+    expect(page.get_by_role("link", name=str(local_handoff), exact=True)).to_be_visible()
+    review.finish()
+    assert review.visited > HANDOFF_PAGES

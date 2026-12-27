@@ -385,7 +385,7 @@ respond with a change to their own surface or outline.
 | --- | --- | --- |
 | Text link: a link that is only text (the identifier in a table, a value in a fact, a breadcrumb, an "On this page" anchor, the footer) | Chestnut text, no underline | Underlined, in the deeper chestnut |
 | Text link inside running text (a paragraph, a notice, a field hint) | Chestnut and underlined, so colour is never the only cue | The deeper chestnut |
-| Button: primary, secondary, destructive, top bar | Its fill | The fill one step stronger |
+| Button: primary, secondary, destructive, top bar | Its fill | The fill one step stronger; the pressed filter of a History panel is drawn as a current item and does not change |
 | Quiet button (`btn-link`) | Chestnut text, no fill | The secondary button's fill |
 | Tile, navigation item, tab, menu item, pager number, chip, station, file drop zone | Its surface | The surface one step stronger; the current item does not change |
 | Field, select, checkbox, radio | Its outline | The outline one step stronger; a checked box the deeper chestnut |
@@ -491,12 +491,14 @@ its editable example to `form_surface_paths()` in [the dialog tests](../e2e/test
 and open it as a user with the right access. Use the normal sign-in and form steps for pages
 that need a particular state. Cover each named route even when pages share a guide, and each
 guide selected by a route’s arguments. Show the actual page and check its Help before counting
-it. A redirect to a different page does not count.
+it. A redirect to a different page does not count. The two pages of an export's handoff need an
+ordinary release, which a demonstration cannot hand off, so
+[`e2e/test_export_outbox.py`](../e2e/test_export_outbox.py) checks them.
 
 After collecting static assets, run the review in an isolated browser test database.
 
 ```sh
-uv run --group e2e pytest -c e2e/pytest.ini e2e/test_accessibility*.py
+uv run --group e2e pytest -c e2e/pytest.ini e2e/test_accessibility*.py e2e/test_export_outbox.py
 ```
 
 The checks use Chromium’s accessibility tree, keyboard focus, form errors and reflow in both
@@ -647,6 +649,8 @@ Design every staff and client page for one-handed use at 360 to 430 px.
 - No horizontal page scrolling. A table turns into readable stacked rows or cards at narrow
   widths. Entry grids and genuinely wide data tables are the exception that section 5 names, and
   need a phone layout of their own.
+- One identifier (`vr-id`) never breaks. Several in one element, such as a list of codes, also take
+  `vr-id-wrap`.
 - Navigation and the page's primary action are within thumb reach.
 - Touch targets are at least 44 px high and wide.
 - Forms use the right input types (email, telephone, numeric) and keep the on-screen keyboard

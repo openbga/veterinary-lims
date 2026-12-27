@@ -159,6 +159,17 @@ RULES = {
         re.compile(r"Fields marked"),
         {"templates/includes/required_note.html"},
     ),
+    # The common forms: a joined list, or two values side by side. A loop or a condition inside the
+    # identifier is not seen.
+    "identifier-list": (
+        "Several identifiers in one .vr-id wrap (add .vr-id-wrap): one alone never breaks, and a "
+        "line of them runs past a phone's edge",
+        re.compile(
+            r"""class="(?![^"]*\bvr-id-wrap\b)[^"]*(?<![\w-])vr-id(?![\w-])"""
+            r"""[^"]*"[^>]*>[^<%]*(?:\|join:|\}\}[^<%]*\{\{)"""
+        ),
+        set(),
+    ),
     "form-actions": (
         "Form action rows only through includes/form_actions.html",
         re.compile(r"\bvr-form-actions\b"),

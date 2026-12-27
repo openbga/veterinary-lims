@@ -1963,6 +1963,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Low impact
 
+- **Fixed:** Lists of codes are readable on a phone (2026-12-26, Accessions)
+
+  On a phone, a long list of codes ran past the edge of its box, where its end was cut off or the page scrolled sideways.
+  These lists now wrap:
+
+  - the reopened orders in the accession's **Reports** panel and on **Withdraw amendment**
+  - the lines still to enter on an order's results and on **Mark complete**
+  - the tests already ordered on the specimen, on **Order tests**
+
 - **Changed:** File pickers in each person's language (2026-12-25, Accounts)
 
   Where a form takes a file, such as the laboratory's logo, a method's evidence or a referral laboratory's report, the

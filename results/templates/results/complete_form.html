@@ -19,7 +19,7 @@ with it: a collection day corrected after it was saved changes the age of later 
     <p>{{ subject.label }} · Membership {{ pool_revision.number }}</p>
     {% include "accessions/_pool_members.html" with revision=pool_revision only %}
     {% endif %}
-    {% if missing %}<p>Still to enter: <span class="vr-id">{{ missing|join:", " }}</span>.</p>{% endif %}
+    {% if missing %}<p>Still to enter: <span class="vr-id vr-id-wrap">{{ missing|join:", " }}</span>.</p>{% endif %}
     <ul class="list-unstyled mb-0">
       {% for row in rows %}<li><strong>{{ row.line.name }}</strong> {% include "results/_value.html" %}{% if row.age %} <span class="vr-muted">· judged at {{ row.age }} old</span>{% endif %}</li>{% endfor %}
     </ul>

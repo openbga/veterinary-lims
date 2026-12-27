@@ -21,6 +21,8 @@ COLLECT = """
   const CONTEXTS = ['.dropdown-menu', '.vr-topbar', '.vr-sidenav', '.vr-portal-nav', '.breadcrumb',
     '.pagination', '.vr-chips', '.vr-page-toc', '.vr-table thead', '.vr-table tbody',
     '.card-header', '.vr-form-actions', '.vr-facts', '.alert', '.modal', 'footer', 'p', 'main'];
+  // The item already chosen does not change. History's pressed filter is drawn as one.
+  const CURRENT = '[aria-current], .active, .vr-history-filter[aria-pressed="true"]';
   const STATE = /^(active|show|collapsed|disabled)$/;
   const found = [];
   let n = 0;
@@ -31,7 +33,7 @@ COLLECT = """
     if (style.visibility === 'hidden' || style.pointerEvents === 'none') continue;
     const classes = [...el.classList].filter(name => !STATE.test(name)).sort().join('.');
     const context = CONTEXTS.find(selector => el.parentElement.closest(selector)) || '';
-    const current = el.matches('[aria-current], .active') ? ' (current)' : '';
+    const current = el.matches(CURRENT) ? ' (current)' : '';
     const checked = el.matches(':checked') ? ' (checked)' : '';
     el.dataset.hoverProbe = String(n++);
     for (let node = el, i = 0; node && i < 3; node = node.parentElement, i++) {
@@ -42,7 +44,7 @@ COLLECT = """
       id: el.dataset.hoverProbe,
       kind: tag + current + checked + ' in ' + context,
       label: (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 40),
-      exempt: el.matches('.vr-brand, .vr-entrance-brand, [aria-current], .active, :focus'),
+      exempt: el.matches('.vr-brand, .vr-entrance-brand, :focus, ' + CURRENT),
     });
   }
   return found;
@@ -145,6 +147,8 @@ def test_every_control_answers_the_pointer_with_one_cue(page: Page, demo, theme)
             page.locator("a.vr-row-link").first.click()
             page.wait_for_load_state("networkidle")
             sweep(page, f"{record}<record>", seen, problems)
+            for state in ("", " (current)"):  # History's filters: one to press, and the pressed one
+                assert any(f".vr-history-filter{state} in " in kind for kind in seen), state
         # A menu: its items are links and buttons side by side.
         page.locator(".vr-topbar [data-bs-toggle=dropdown]").last.click()
         page.locator(".vr-topbar .dropdown-menu.show").wait_for()
