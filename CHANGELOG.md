@@ -1319,6 +1319,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Organizations, laboratories, animals, groups, species, breeds, tests, codes and numbers stay as entered, and they keep
   their order in Arabic and Urdu.
 
+  In Chinese, **Referral laboratories** no longer has the same name as a referring laboratory, the kind of client that sends
+  specimens in.
+
   An order's referral, its forms and **Referral laboratories** are still in English.
 
 - **Changed:** A submission request's page in each person's language (2026-12-26, Submission requests)

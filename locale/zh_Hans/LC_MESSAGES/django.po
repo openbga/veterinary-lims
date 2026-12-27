@@ -2288,7 +2288,7 @@ msgid "Rejection reasons"
 msgstr "拒收原因"
 
 msgid "Referral laboratories"
-msgstr "送检实验室"
+msgstr "外送实验室"
 
 msgid "External systems"
 msgstr "外部系统"
@@ -2638,7 +2638,7 @@ msgid "Referrals without results"
 msgstr "没有结果的外送检测"
 
 msgid "Shipped orders without a current returned report after the referral laboratory’s deadline in calendar days. Excludes cancelled orders and accessions."
-msgstr "已寄出、但超过送检实验室期限（按日历日计算）仍没有当前返回报告的检测单。不包括已取消的检测单和样本登记。"
+msgstr "已寄出、但超过外送实验室期限（按日历日计算）仍没有当前返回报告的检测单。不包括已取消的检测单和样本登记。"
 
 msgctxt "dashboard date"
 msgid "Longest overdue"

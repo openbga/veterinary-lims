@@ -2717,7 +2717,7 @@ msgid "No send-outs yet"
 msgstr "ابھی کوئی بیرونی ریفرل نہیں"
 
 msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
-msgstr "نتائج درج کرنے سے پہلے کوئی ٹیسٹ ریفر کرنے کے لیے اس کا آرڈر کھولیں اور “Refer order” منتخب کریں۔ منسوخ آرڈرز “دکھائیں” کے تحت دستیاب ہیں۔"
+msgstr "نتائج درج کرنے سے پہلے کوئی ٹیسٹ ریفر کرنے کے لیے اس کا آرڈر کھولیں اور ”Refer order“ منتخب کریں۔ منسوخ آرڈرز ”دکھائیں“ کے تحت دستیاب ہیں۔"
 
 msgid "Referral recorded"
 msgstr "ریفرل درج ہوا"

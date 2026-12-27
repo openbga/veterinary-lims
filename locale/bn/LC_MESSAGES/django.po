@@ -2708,7 +2708,7 @@ msgid "Filter send-outs"
 msgstr "সেন্ড-আউট ফিল্টার করুন"
 
 msgid "Correct the highlighted filter above. No orders are shown until it is valid."
-msgstr "উপরে চিহ্নিত ফিল্টারটি ঠিক করুন। এটি বৈধ না হওয়া পর্যন্ত কোনো অর্ডার দেখানো হয় না।"
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। এটি বৈধ না হওয়া পর্যন্ত কোনো অর্ডার দেখানো হয় না।"
 
 msgid "No send-outs match these filters"
 msgstr "এই ফিল্টারগুলোর সাথে কোনো সেন্ড-আউট মেলে না"
