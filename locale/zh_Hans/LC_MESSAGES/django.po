@@ -2795,7 +2795,7 @@ msgid "Released"
 msgstr "发布时间"
 
 msgid "Additional recipients"
-msgstr "其他收件人"
+msgstr "额外收件人"
 
 #, python-format
 msgid "Owner <bdi>%(name)s</bdi>"
