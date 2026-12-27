@@ -163,5 +163,8 @@ def test_handoff_pages_are_accessible(page: Page, view: View, administrator, loc
     sign_in(page, administrator.username, PASSWORD)
     for name, _guide in sorted(HANDOFF_PAGES):
         review.visit(name, local_handoff.pk)
+    # The outbox is empty in the demonstration; here it lists the handoff.
+    review.visit("exports:outbox")
+    expect(page.get_by_role("link", name=str(local_handoff), exact=True)).to_be_visible()
     review.finish()
-    assert review.visited == HANDOFF_PAGES
+    assert review.visited > HANDOFF_PAGES

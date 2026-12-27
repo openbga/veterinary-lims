@@ -84,7 +84,7 @@ results/_clinical_history.html).
       </tbody>
     </table></div>
   {% endlist_results %}
-  {% if missing and takes_results %}<p class="vr-muted small mb-0">Still to enter before the order is complete: <span class="vr-id">{{ missing|join:", " }}</span>.</p>{% endif %}
+  {% if missing and takes_results %}<p class="vr-muted small mb-0">Still to enter before the order is complete: <span class="vr-id vr-id-wrap">{{ missing|join:", " }}</span>.</p>{% endif %}
 {% endpanel %}
 
 {% panel title="Comment" heading_id="comment-heading" class="mb-3" %}

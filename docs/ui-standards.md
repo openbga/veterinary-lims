@@ -385,9 +385,9 @@ respond with a change to their own surface or outline.
 | --- | --- | --- |
 | Text link: a link that is only text (the identifier in a table, a value in a fact, a breadcrumb, an "On this page" anchor, the footer) | Chestnut text, no underline | Underlined, in the deeper chestnut |
 | Text link inside running text (a paragraph, a notice, a field hint) | Chestnut and underlined, so colour is never the only cue | The deeper chestnut |
-| Button: primary, secondary, destructive, top bar | Its fill | The fill one step stronger |
+| Button: primary, secondary, destructive, top bar | Its fill | The fill one step stronger; the pressed filter of a History panel is drawn as a current item and does not change |
 | Quiet button (`btn-link`) | Chestnut text, no fill | The secondary button's fill |
-| Tile, navigation item, tab, menu item, pager number, chip, station, file drop zone | Its surface | The surface one step stronger; the current item, and the pressed filter of a History panel, does not change |
+| Tile, navigation item, tab, menu item, pager number, chip, station, file drop zone | Its surface | The surface one step stronger; the current item does not change |
 | Field, select, checkbox, radio | Its outline | The outline one step stronger; a checked box the deeper chestnut |
 | Sort header | The label | The strong text colour and the sort arrow |
 | Disclosure (`<summary>`), a collapsible panel's header included | The label and its chevron | Both in chestnut |
@@ -498,7 +498,7 @@ ordinary release, which a demonstration cannot hand off, so
 After collecting static assets, run the review in an isolated browser test database.
 
 ```sh
-uv run --group e2e pytest -c e2e/pytest.ini e2e/test_accessibility*.py
+uv run --group e2e pytest -c e2e/pytest.ini e2e/test_accessibility*.py e2e/test_export_outbox.py
 ```
 
 The checks use Chromium’s accessibility tree, keyboard focus, form errors and reflow in both

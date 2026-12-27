@@ -5,6 +5,7 @@ import secrets
 
 import pytest
 from accessibility import Review, page_inventory
+from django.db import transaction
 from django.urls import include, path, reverse
 from django.views import defaults
 from helpers import field, sign_in
@@ -151,9 +152,12 @@ def workspace(review, demo):
 def registers(review, demo):
     """The registers and records of the other apps, on the examples form_surface_paths added."""
     from accessions.days import laboratory_today
+    from accounts.models import User
     from animals.models import AnimalGroup
+    from assistants import base as assistants
+    from assistants.models import Connection
     from authorizations.models import Authorization
-    from billing.models import Invoice, PriceList
+    from billing.models import Invoice, InvoiceKind, PriceList
     from catalog.breakpoint_models import Breakpoint, OrganismGroup
     from conditions.models import Condition, Match
     from custody.models import LegalCase
@@ -170,19 +174,21 @@ def registers(review, demo):
     result_file = imported_file()
     withdrawable = reopened_report()
     delivery = ReportDelivery.objects.latest("pk")
-    invoice = Invoice.objects.latest("pk")
+    invoice = Invoice.objects.filter(kind=InvoiceKind.INVOICE).latest("pk")
     referred = OrderedTest.objects.filter(referral_history__isnull=False).first()
     laboratory = referred.referral_history.first().laboratory_id
     saved = MonthlyRevision.objects.latest("month")
     today = laboratory_today()
+    connection = Connection.objects.get()
 
+    page.context.clear_cookies()
+    sign_in(page, connection.user.username, demo.password)
+    review.visit("assistants:connections")
     page.context.clear_cookies()
     sign_in(page, "demo_admin", demo.password)
     for name in (
         "animal:group-list",
-        "assistants:activity",
         "assistants:all-connections",
-        "assistants:connections",
         "assistants:settings",
         "authorizations:register",
         "billing:charges",
@@ -248,6 +254,11 @@ def registers(review, demo):
     ):
         review.visit(name, pk)
     review.visit("billing:invoice-preview", invoice.payer_id, today, today)
+    review.visit("billing:invoice", invoice.credits.first().pk)  # a credit note's own page
+    with transaction.atomic():
+        actor = User.objects.get(username="demo_admin")
+        assistants.end(connection, actor=actor, reason="Synthetic end of the trial.")
+    review.visit("assistants:activity")
     review.visit("indicators:records", path=Period.saved(saved).link("finished"))
     case_sign_out(review, demo)
 
@@ -313,6 +324,7 @@ def assistant_approval(review, demo, settings, live_server):
     page.context.clear_cookies()
     sign_in(page, "demo_technologist", demo.password)
     open_request(page, settings, live_server)
+    expect(page.get_by_role("button", name="Approve connection", exact=True)).to_be_visible()
     review.current("assistants:authorize")
 
 

@@ -147,6 +147,8 @@ def test_every_control_answers_the_pointer_with_one_cue(page: Page, demo, theme)
             page.locator("a.vr-row-link").first.click()
             page.wait_for_load_state("networkidle")
             sweep(page, f"{record}<record>", seen, problems)
+            for state in ("", " (current)"):  # History's filters: one to press, and the pressed one
+                assert any(f".vr-history-filter{state} in " in kind for kind in seen), state
         # A menu: its items are links and buttons side by side.
         page.locator(".vr-topbar [data-bs-toggle=dropdown]").last.click()
         page.locator(".vr-topbar .dropdown-menu.show").wait_for()

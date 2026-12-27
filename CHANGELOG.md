@@ -1963,11 +1963,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Low impact
 
-- **Fixed:** Reopened orders are readable on a phone (2026-12-26, Reports)
+- **Fixed:** Lists of codes are readable on a phone (2026-12-26, Accessions)
 
-  While an amendment is open, the accession's **Reports** panel and **Withdraw amendment** list each reopened order with
-  its specimen, test and result codes. On a phone, a long line ran past the edge: the panel cut off its last codes and
-  **Withdraw amendment** scrolled sideways. The line now wraps.
+  On a phone, a long list of codes ran past the edge of its box, where its end was cut off or the page scrolled sideways.
+  These lists now wrap:
+
+  - the reopened orders in the accession's **Reports** panel and on **Withdraw amendment**
+  - the lines still to enter on an order's results and on **Mark complete**
+  - the tests already ordered on the specimen, on **Order tests**
 
 - **Changed:** File pickers in each person's language (2026-12-25, Accounts)
 
