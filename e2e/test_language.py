@@ -975,8 +975,8 @@ def test_report_deliveries_in_arabic(page: Page, demo, view):
 
 
 def test_send_outs_in_arabic(page: Page, demo, view):
-    """A dashboard count opens the send-outs not shipped yet in Arabic. Whom an order is about stays as
-    entered, on its card and in order, with its stage, how late its report is and its tags in
+    """A dashboard count opens the send-outs not shipped yet in Arabic. Whom an order is about stays
+    as entered, on its card and in order, with its stage, how late its report is and its tags in
     Arabic. Another stage is chosen in the phone's sheet or beside the search on a desktop, and the
     referral that a row opens says that its page is in English."""
     from referrals.selectors import current
