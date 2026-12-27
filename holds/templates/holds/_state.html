@@ -1,3 +1,6 @@
-{% load ui %}
-{% comment %}The period and any lift determine the hold's current state. Context: hold.{% endcomment %}
-{% if hold.state == "active" %}{% status label="In force" tone="warning" plain=True %}{% elif hold.state == "scheduled" %}{% status label="Scheduled" tone="info" plain=True %}{% elif hold.state == "lifted" %}{% status label="Lifted" tone="success" plain=True %}{% else %}{% status label="Expired" tone="neutral" plain=True %}{% endif %}
+{% load i18n ui %}
+{% comment %}
+The period and any lift determine the hold's current state. Context: hold and language, the person's
+language code on a page that is translated (core.language); English otherwise.
+{% endcomment %}
+{% language language|default:"en" %}{% if hold.state == "active" %}{% translate "In force" context "hold" as label %}{% status label=label tone="warning" plain=True %}{% elif hold.state == "scheduled" %}{% translate "Scheduled" context "hold" as label %}{% status label=label tone="info" plain=True %}{% elif hold.state == "lifted" %}{% translate "Lifted" context "hold" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Expired" context "hold" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}{% endlanguage %}

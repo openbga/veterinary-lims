@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:17-0500\n"
+"POT-Creation-Date: 2026-12-27 05:20-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2480,6 +2480,10 @@ msgctxt "list noun"
 msgid "versions"
 msgstr "versiones"
 
+msgctxt "list noun"
+msgid "holds"
+msgstr "retenciones"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2647,6 +2651,104 @@ msgstr "Órdenes retenidas"
 msgctxt "dashboard status"
 msgid "In force"
 msgstr "Vigentes"
+
+msgctxt "hold"
+msgid "All statuses"
+msgstr "Todos los estados"
+
+msgctxt "hold"
+msgid "In force"
+msgstr "Vigente"
+
+msgctxt "hold"
+msgid "Scheduled"
+msgstr "Programada"
+
+msgctxt "hold"
+msgid "Expired"
+msgstr "Caducada"
+
+msgctxt "hold"
+msgid "Lifted"
+msgstr "Levantada"
+
+#, python-format
+msgid "%(number)s order on hold. Each order counts once across overlapping holds."
+msgid_plural "%(number)s orders on hold. Each order counts once across overlapping holds."
+msgstr[0] "%(number)s orden retenida. Cada orden cuenta una vez aunque se superpongan retenciones."
+msgstr[1] "%(number)s órdenes retenidas. Cada orden cuenta una vez aunque se superpongan retenciones."
+msgstr[2] "%(number)s órdenes retenidas. Cada orden cuenta una vez aunque se superpongan retenciones."
+
+msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
+msgstr "Una retención pausa la revisión y la publicación de las órdenes seleccionadas, de todas las órdenes de una prueba o de las órdenes de una serie analítica."
+
+msgid "New test hold"
+msgstr "Nueva retención para una prueba"
+
+msgid "New run hold"
+msgstr "Nueva retención para una serie"
+
+msgid "New order hold"
+msgstr "Nueva retención para órdenes"
+
+msgid "Filter holds"
+msgstr "Filtrar retenciones"
+
+msgid "Choose a valid status or shorten the search."
+msgstr "Elija un estado válido o acorte la búsqueda."
+
+msgid "No holds match these filters"
+msgstr "Ninguna retención coincide con estos filtros"
+
+msgid "No holds yet"
+msgstr "Aún no hay retenciones"
+
+msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
+msgstr "Retenga órdenes seleccionadas de un ingreso, una prueba completa o una serie analítica."
+
+msgctxt "column"
+msgid "Hold"
+msgstr "Retención"
+
+msgid "Applies to"
+msgstr "Se aplica a"
+
+msgid "First day"
+msgstr "Primer día"
+
+msgid "Last day"
+msgstr "Último día"
+
+msgid "External reference"
+msgstr "Referencia externa"
+
+msgctxt "hold"
+msgid "Placed"
+msgstr "Registrada"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "Retención %(number)s"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "Prueba <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "Serie <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(number)s order"
+msgid_plural "%(number)s orders"
+msgstr[0] "%(number)s orden"
+msgstr[1] "%(number)s órdenes"
+msgstr[2] "%(number)s órdenes"
+
+msgid "Test, accession or external reference"
+msgstr "Prueba, ingreso o referencia externa"
 
 msgid "Scheduled jobs that failed"
 msgstr "Tareas programadas con error"

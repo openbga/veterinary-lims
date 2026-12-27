@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:17-0500\n"
+"POT-Creation-Date: 2026-12-27 05:20-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2442,6 +2442,10 @@ msgctxt "list noun"
 msgid "versions"
 msgstr "versi"
 
+msgctxt "list noun"
+msgid "holds"
+msgstr "penahanan"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2579,6 +2583,100 @@ msgstr "Order yang ditahan"
 msgctxt "dashboard status"
 msgid "In force"
 msgstr "Berlaku"
+
+msgctxt "hold"
+msgid "All statuses"
+msgstr "Semua status"
+
+msgctxt "hold"
+msgid "In force"
+msgstr "Berlaku"
+
+msgctxt "hold"
+msgid "Scheduled"
+msgstr "Terjadwal"
+
+msgctxt "hold"
+msgid "Expired"
+msgstr "Kedaluwarsa"
+
+msgctxt "hold"
+msgid "Lifted"
+msgstr "Dicabut"
+
+#, python-format
+msgid "%(number)s order on hold. Each order counts once across overlapping holds."
+msgid_plural "%(number)s orders on hold. Each order counts once across overlapping holds."
+msgstr[0] "%(number)s order ditahan. Setiap order dihitung sekali meskipun penahanan saling tumpang tindih."
+
+msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
+msgstr "Penahanan menjeda peninjauan dan perilisan untuk order yang dipilih, untuk semua order suatu tes, atau untuk order dalam suatu run."
+
+msgid "New test hold"
+msgstr "Penahanan baru untuk tes"
+
+msgid "New run hold"
+msgstr "Penahanan baru untuk run"
+
+msgid "New order hold"
+msgstr "Penahanan baru untuk order"
+
+msgid "Filter holds"
+msgstr "Filter penahanan"
+
+msgid "Choose a valid status or shorten the search."
+msgstr "Pilih status yang valid atau persingkat pencarian."
+
+msgid "No holds match these filters"
+msgstr "Tidak ada penahanan yang cocok dengan filter ini"
+
+msgid "No holds yet"
+msgstr "Belum ada penahanan"
+
+msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
+msgstr "Tahan order pilihan dari satu aksesi, seluruh order suatu tes, atau suatu run."
+
+msgctxt "column"
+msgid "Hold"
+msgstr "Penahanan"
+
+msgid "Applies to"
+msgstr "Berlaku untuk"
+
+msgid "First day"
+msgstr "Hari pertama"
+
+msgid "Last day"
+msgstr "Hari terakhir"
+
+msgid "External reference"
+msgstr "Referensi eksternal"
+
+msgctxt "hold"
+msgid "Placed"
+msgstr "Dicatat"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "Penahanan %(number)s"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "Tes <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "Run <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(number)s order"
+msgid_plural "%(number)s orders"
+msgstr[0] "%(number)s order"
+
+msgid "Test, accession or external reference"
+msgstr "Tes, aksesi, atau referensi eksternal"
 
 msgid "Scheduled jobs that failed"
 msgstr "Tugas terjadwal yang gagal"

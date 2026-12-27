@@ -1,4 +1,8 @@
-"""The hold register, supervisor actions and earlier report recipients."""
+"""The hold register, supervisor actions and earlier report recipients.
+
+The register is in the person's language (core.language); the other pages and the forms are in
+English.
+"""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -7,6 +11,7 @@ from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods
 
 from accessions.days import laboratory_zone
@@ -60,8 +65,8 @@ def register(request):
             },
             default_sort="-placed",
             template="holds/register.html",
-            title="Holds",
-            placeholder="Test, accession or external reference",
+            title=_("Holds"),
+            placeholder=_("Test, accession or external reference"),
             inline=("state",),
             extra={"orders_on_hold": orders, **menu_reading(request, user)},
         )

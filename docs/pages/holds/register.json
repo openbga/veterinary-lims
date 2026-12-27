@@ -71,6 +71,10 @@
         {
           "label": "External reference",
           "description": "An optional identifier for a separate record. A dash means none was given."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filter, statuses, what each hold applies to and messages. Test codes, accession and run numbers, and external references stay as entered. A hold’s own page, the forms for a new hold and Affected reports are still in English."
         }
       ]
     },
@@ -96,6 +100,7 @@
     "templates/includes/grid_toolbar.html",
     "holds/dashboard.py",
     "holds/rules.py",
-    "holds/templates/holds/_state.html"
+    "holds/templates/holds/_state.html",
+    "holds/tests/test_register_languages.py"
   ]
 }

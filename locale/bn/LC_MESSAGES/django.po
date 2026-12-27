@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:17-0500\n"
+"POT-Creation-Date: 2026-12-27 05:20-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2461,6 +2461,10 @@ msgctxt "list noun"
 msgid "versions"
 msgstr "সংস্করণ"
 
+msgctxt "list noun"
+msgid "holds"
+msgstr "হোল্ড"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2613,6 +2617,102 @@ msgstr "হোল্ডে থাকা অর্ডার"
 msgctxt "dashboard status"
 msgid "In force"
 msgstr "কার্যকর"
+
+msgctxt "hold"
+msgid "All statuses"
+msgstr "সব অবস্থা"
+
+msgctxt "hold"
+msgid "In force"
+msgstr "কার্যকর"
+
+msgctxt "hold"
+msgid "Scheduled"
+msgstr "নির্ধারিত"
+
+msgctxt "hold"
+msgid "Expired"
+msgstr "মেয়াদ শেষ"
+
+msgctxt "hold"
+msgid "Lifted"
+msgstr "তুলে নেওয়া হয়েছে"
+
+#, python-format
+msgid "%(number)s order on hold. Each order counts once across overlapping holds."
+msgid_plural "%(number)s orders on hold. Each order counts once across overlapping holds."
+msgstr[0] "%(number)sটি অর্ডার হোল্ডে আছে। একাধিক হোল্ড মিলে গেলেও প্রতিটি অর্ডার একবার গোনা হয়।"
+msgstr[1] "%(number)sটি অর্ডার হোল্ডে আছে। একাধিক হোল্ড মিলে গেলেও প্রতিটি অর্ডার একবার গোনা হয়।"
+
+msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
+msgstr "হোল্ড নির্বাচিত অর্ডার, কোনো পরীক্ষার সব অর্ডার বা কোনো রানের অর্ডারের পর্যালোচনা ও প্রকাশ থামিয়ে রাখে।"
+
+msgid "New test hold"
+msgstr "পরীক্ষার নতুন হোল্ড"
+
+msgid "New run hold"
+msgstr "রানের নতুন হোল্ড"
+
+msgid "New order hold"
+msgstr "অর্ডারের নতুন হোল্ড"
+
+msgid "Filter holds"
+msgstr "হোল্ড ফিল্টার করুন"
+
+msgid "Choose a valid status or shorten the search."
+msgstr "একটি বৈধ অবস্থা বেছে নিন বা অনুসন্ধান ছোট করুন।"
+
+msgid "No holds match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো হোল্ড মেলে না"
+
+msgid "No holds yet"
+msgstr "এখনও কোনো হোল্ড নেই"
+
+msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
+msgstr "একটি অ্যাক্সেশনের নির্বাচিত অর্ডার, পুরো একটি পরীক্ষা বা একটি রান হোল্ডে রাখুন।"
+
+msgctxt "column"
+msgid "Hold"
+msgstr "হোল্ড"
+
+msgid "Applies to"
+msgstr "যার ওপর প্রযোজ্য"
+
+msgid "First day"
+msgstr "প্রথম দিন"
+
+msgid "Last day"
+msgstr "শেষ দিন"
+
+msgid "External reference"
+msgstr "বাহ্যিক রেফারেন্স"
+
+msgctxt "hold"
+msgid "Placed"
+msgstr "নথিভুক্ত"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "হোল্ড %(number)s"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "পরীক্ষা <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "রান <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(number)s order"
+msgid_plural "%(number)s orders"
+msgstr[0] "%(number)sটি অর্ডার"
+msgstr[1] "%(number)sটি অর্ডার"
+
+msgid "Test, accession or external reference"
+msgstr "পরীক্ষা, অ্যাক্সেশন বা বাহ্যিক রেফারেন্স"
 
 msgid "Scheduled jobs that failed"
 msgstr "ব্যর্থ নির্ধারিত কাজ"

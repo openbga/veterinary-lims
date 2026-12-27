@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:17-0500\n"
+"POT-Creation-Date: 2026-12-27 05:20-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2461,6 +2461,10 @@ msgctxt "list noun"
 msgid "versions"
 msgstr "versions"
 
+msgctxt "list noun"
+msgid "holds"
+msgstr "blocages"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2613,6 +2617,102 @@ msgstr "Analyses bloquées"
 msgctxt "dashboard status"
 msgid "In force"
 msgstr "En vigueur"
+
+msgctxt "hold"
+msgid "All statuses"
+msgstr "Tous les statuts"
+
+msgctxt "hold"
+msgid "In force"
+msgstr "En vigueur"
+
+msgctxt "hold"
+msgid "Scheduled"
+msgstr "Planifié"
+
+msgctxt "hold"
+msgid "Expired"
+msgstr "Expiré"
+
+msgctxt "hold"
+msgid "Lifted"
+msgstr "Levé"
+
+#, python-format
+msgid "%(number)s order on hold. Each order counts once across overlapping holds."
+msgid_plural "%(number)s orders on hold. Each order counts once across overlapping holds."
+msgstr[0] "%(number)s analyse bloquée. Chaque analyse compte une seule fois, même si des blocages se chevauchent."
+msgstr[1] "%(number)s analyses bloquées. Chaque analyse compte une seule fois, même si des blocages se chevauchent."
+
+msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
+msgstr "Un blocage suspend la revue et la publication pour les analyses demandées sélectionnées, pour toutes les demandes d’une analyse du catalogue ou pour les analyses d’une série analytique."
+
+msgid "New test hold"
+msgstr "Bloquer une analyse du catalogue"
+
+msgid "New run hold"
+msgstr "Bloquer une série"
+
+msgid "New order hold"
+msgstr "Bloquer des analyses demandées"
+
+msgid "Filter holds"
+msgstr "Filtrer les blocages"
+
+msgid "Choose a valid status or shorten the search."
+msgstr "Choisissez un statut valide ou raccourcissez la recherche."
+
+msgid "No holds match these filters"
+msgstr "Aucun blocage ne correspond à ces filtres"
+
+msgid "No holds yet"
+msgstr "Aucun blocage pour l’instant"
+
+msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
+msgstr "Bloquez des analyses demandées d’un même enregistrement, une analyse du catalogue entière ou une série analytique."
+
+msgctxt "column"
+msgid "Hold"
+msgstr "Blocage"
+
+msgid "Applies to"
+msgstr "S’applique à"
+
+msgid "First day"
+msgstr "Premier jour"
+
+msgid "Last day"
+msgstr "Dernier jour"
+
+msgid "External reference"
+msgstr "Référence externe"
+
+msgctxt "hold"
+msgid "Placed"
+msgstr "Saisi le"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "Blocage %(number)s"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "Analyse <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "Série <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(number)s order"
+msgid_plural "%(number)s orders"
+msgstr[0] "%(number)s analyse"
+msgstr[1] "%(number)s analyses"
+
+msgid "Test, accession or external reference"
+msgstr "Analyse, enregistrement ou référence externe"
 
 msgid "Scheduled jobs that failed"
 msgstr "Tâches planifiées en échec"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:17-0500\n"
+"POT-Creation-Date: 2026-12-27 05:20-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2537,6 +2537,10 @@ msgctxt "list noun"
 msgid "versions"
 msgstr "إصدارات"
 
+msgctxt "list noun"
+msgid "holds"
+msgstr "إيقافات"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2749,6 +2753,110 @@ msgstr "أوامر فحص موقوفة"
 msgctxt "dashboard status"
 msgid "In force"
 msgstr "سارية"
+
+msgctxt "hold"
+msgid "All statuses"
+msgstr "كل الحالات"
+
+msgctxt "hold"
+msgid "In force"
+msgstr "سارٍ"
+
+msgctxt "hold"
+msgid "Scheduled"
+msgstr "مجدول"
+
+msgctxt "hold"
+msgid "Expired"
+msgstr "منتهٍ"
+
+msgctxt "hold"
+msgid "Lifted"
+msgstr "مرفوع"
+
+#, python-format
+msgid "%(number)s order on hold. Each order counts once across overlapping holds."
+msgid_plural "%(number)s orders on hold. Each order counts once across overlapping holds."
+msgstr[0] "أوامر الفحص الموقوفة: %(number)s. يُحسب كل أمر فحص مرة واحدة وإن تداخلت الإيقافات."
+msgstr[1] "أوامر الفحص الموقوفة: %(number)s. يُحسب كل أمر فحص مرة واحدة وإن تداخلت الإيقافات."
+msgstr[2] "أوامر الفحص الموقوفة: %(number)s. يُحسب كل أمر فحص مرة واحدة وإن تداخلت الإيقافات."
+msgstr[3] "أوامر الفحص الموقوفة: %(number)s. يُحسب كل أمر فحص مرة واحدة وإن تداخلت الإيقافات."
+msgstr[4] "أوامر الفحص الموقوفة: %(number)s. يُحسب كل أمر فحص مرة واحدة وإن تداخلت الإيقافات."
+msgstr[5] "أوامر الفحص الموقوفة: %(number)s. يُحسب كل أمر فحص مرة واحدة وإن تداخلت الإيقافات."
+
+msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
+msgstr "يعلّق الإيقاف المراجعة والإصدار لأوامر فحص محددة، أو لكل أوامر فحص معيّن، أو لأوامر الفحص في دفعة تشغيل."
+
+msgid "New test hold"
+msgstr "إيقاف جديد لفحص"
+
+msgid "New run hold"
+msgstr "إيقاف جديد لدفعة تشغيل"
+
+msgid "New order hold"
+msgstr "إيقاف جديد لأوامر فحص"
+
+msgid "Filter holds"
+msgstr "تصفية الإيقافات"
+
+msgid "Choose a valid status or shorten the search."
+msgstr "اختر حالة صالحة أو اختصر البحث."
+
+msgid "No holds match these filters"
+msgstr "لا توجد إيقافات تطابق عوامل التصفية هذه"
+
+msgid "No holds yet"
+msgstr "لا إيقافات بعد"
+
+msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
+msgstr "ضع إيقافًا على أوامر فحص محددة من سجل استقبال واحد، أو على فحص بأكمله، أو على دفعة تشغيل."
+
+msgctxt "column"
+msgid "Hold"
+msgstr "الإيقاف"
+
+msgid "Applies to"
+msgstr "ينطبق على"
+
+msgid "First day"
+msgstr "اليوم الأول"
+
+msgid "Last day"
+msgstr "اليوم الأخير"
+
+msgid "External reference"
+msgstr "المرجع الخارجي"
+
+msgctxt "hold"
+msgid "Placed"
+msgstr "تاريخ التسجيل"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "إيقاف %(number)s"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "الفحص <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "دفعة التشغيل <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(number)s order"
+msgid_plural "%(number)s orders"
+msgstr[0] "%(number)s أمر فحص"
+msgstr[1] "%(number)s أمر فحص"
+msgstr[2] "%(number)s أمرا فحص"
+msgstr[3] "%(number)s أوامر فحص"
+msgstr[4] "%(number)s أمر فحص"
+msgstr[5] "%(number)s أمر فحص"
+
+msgid "Test, accession or external reference"
+msgstr "الفحص أو سجل الاستقبال أو المرجع الخارجي"
 
 msgid "Scheduled jobs that failed"
 msgstr "مهام مجدولة فشلت"

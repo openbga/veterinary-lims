@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:17-0500\n"
+"POT-Creation-Date: 2026-12-27 05:20-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2442,6 +2442,10 @@ msgctxt "list noun"
 msgid "versions"
 msgstr "版本"
 
+msgctxt "list noun"
+msgid "holds"
+msgstr "暂扣"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2579,6 +2583,100 @@ msgstr "被暂扣的检测单"
 msgctxt "dashboard status"
 msgid "In force"
 msgstr "生效中"
+
+msgctxt "hold"
+msgid "All statuses"
+msgstr "全部状态"
+
+msgctxt "hold"
+msgid "In force"
+msgstr "生效中"
+
+msgctxt "hold"
+msgid "Scheduled"
+msgstr "待生效"
+
+msgctxt "hold"
+msgid "Expired"
+msgstr "已过期"
+
+msgctxt "hold"
+msgid "Lifted"
+msgstr "已解除"
+
+#, python-format
+msgid "%(number)s order on hold. Each order counts once across overlapping holds."
+msgid_plural "%(number)s orders on hold. Each order counts once across overlapping holds."
+msgstr[0] "%(number)s 个检测单被暂扣。即使多项暂扣重叠，每个检测单也只计一次。"
+
+msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
+msgstr "暂扣会暂停所选检测单、某检测项目的所有检测单或某检测批次中检测单的审核和发布。"
+
+msgid "New test hold"
+msgstr "新建检测项目暂扣"
+
+msgid "New run hold"
+msgstr "新建检测批次暂扣"
+
+msgid "New order hold"
+msgstr "新建检测单暂扣"
+
+msgid "Filter holds"
+msgstr "筛选暂扣"
+
+msgid "Choose a valid status or shorten the search."
+msgstr "请选择有效的状态或缩短搜索内容。"
+
+msgid "No holds match these filters"
+msgstr "没有符合这些筛选条件的暂扣"
+
+msgid "No holds yet"
+msgstr "尚无暂扣"
+
+msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
+msgstr "可暂扣一份样本登记中的所选检测单、整个检测项目或一个检测批次。"
+
+msgctxt "column"
+msgid "Hold"
+msgstr "暂扣"
+
+msgid "Applies to"
+msgstr "适用于"
+
+msgid "First day"
+msgstr "第一天"
+
+msgid "Last day"
+msgstr "最后一天"
+
+msgid "External reference"
+msgstr "外部参考号"
+
+msgctxt "hold"
+msgid "Placed"
+msgstr "登记时间"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "暂扣 %(number)s"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "检测项目 <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "检测批次 <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(number)s order"
+msgid_plural "%(number)s orders"
+msgstr[0] "%(number)s 个检测单"
+
+msgid "Test, accession or external reference"
+msgstr "检测项目、样本登记或外部参考号"
 
 msgid "Scheduled jobs that failed"
 msgstr "失败的计划任务"

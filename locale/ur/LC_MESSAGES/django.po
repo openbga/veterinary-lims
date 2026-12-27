@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:17-0500\n"
+"POT-Creation-Date: 2026-12-27 05:20-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2461,6 +2461,10 @@ msgctxt "list noun"
 msgid "versions"
 msgstr "ورژنز"
 
+msgctxt "list noun"
+msgid "holds"
+msgstr "ہولڈز"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2613,6 +2617,102 @@ msgstr "ہولڈ پر آرڈرز"
 msgctxt "dashboard status"
 msgid "In force"
 msgstr "نافذ"
+
+msgctxt "hold"
+msgid "All statuses"
+msgstr "تمام حالتیں"
+
+msgctxt "hold"
+msgid "In force"
+msgstr "نافذ"
+
+msgctxt "hold"
+msgid "Scheduled"
+msgstr "طے شدہ"
+
+msgctxt "hold"
+msgid "Expired"
+msgstr "میعاد ختم"
+
+msgctxt "hold"
+msgid "Lifted"
+msgstr "ہٹا دیا گیا"
+
+#, python-format
+msgid "%(number)s order on hold. Each order counts once across overlapping holds."
+msgid_plural "%(number)s orders on hold. Each order counts once across overlapping holds."
+msgstr[0] "%(number)s آرڈر ہولڈ پر ہے۔ ہولڈز ایک دوسرے پر آئیں تب بھی ہر آرڈر ایک بار گنا جاتا ہے۔"
+msgstr[1] "%(number)s آرڈرز ہولڈ پر ہیں۔ ہولڈز ایک دوسرے پر آئیں تب بھی ہر آرڈر ایک بار گنا جاتا ہے۔"
+
+msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
+msgstr "ہولڈ منتخب آرڈرز، کسی ٹیسٹ کے تمام آرڈرز یا کسی رن کے آرڈرز کا جائزہ اور اجرا روک دیتا ہے۔"
+
+msgid "New test hold"
+msgstr "ٹیسٹ کا نیا ہولڈ"
+
+msgid "New run hold"
+msgstr "رن کا نیا ہولڈ"
+
+msgid "New order hold"
+msgstr "آرڈرز کا نیا ہولڈ"
+
+msgid "Filter holds"
+msgstr "ہولڈز فلٹر کریں"
+
+msgid "Choose a valid status or shorten the search."
+msgstr "درست حالت منتخب کریں یا تلاش مختصر کریں۔"
+
+msgid "No holds match these filters"
+msgstr "ان فلٹرز سے کوئی ہولڈ نہیں ملتا"
+
+msgid "No holds yet"
+msgstr "ابھی کوئی ہولڈ نہیں"
+
+msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
+msgstr "ایک اکسیشن کے منتخب آرڈرز، پورے ٹیسٹ یا کسی رن پر ہولڈ لگائیں۔"
+
+msgctxt "column"
+msgid "Hold"
+msgstr "ہولڈ"
+
+msgid "Applies to"
+msgstr "کس پر لاگو"
+
+msgid "First day"
+msgstr "پہلا دن"
+
+msgid "Last day"
+msgstr "آخری دن"
+
+msgid "External reference"
+msgstr "بیرونی حوالہ"
+
+msgctxt "hold"
+msgid "Placed"
+msgstr "درج ہوا"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "ہولڈ %(number)s"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "ٹیسٹ <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "رن <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(number)s order"
+msgid_plural "%(number)s orders"
+msgstr[0] "%(number)s آرڈر"
+msgstr[1] "%(number)s آرڈرز"
+
+msgid "Test, accession or external reference"
+msgstr "ٹیسٹ، اکسیشن یا بیرونی حوالہ"
 
 msgid "Scheduled jobs that failed"
 msgstr "ناکام طے شدہ کام"

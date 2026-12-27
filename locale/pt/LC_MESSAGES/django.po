@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 02:17-0500\n"
+"POT-Creation-Date: 2026-12-27 05:20-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2379,7 +2379,7 @@ msgid "Targets"
 msgstr "Destinos"
 
 msgid "Hold register"
-msgstr "Registro de bloqueios"
+msgstr "Registo de bloqueios"
 
 msgid "Affected reports"
 msgstr "Relatórios afetados"
@@ -2460,6 +2460,10 @@ msgstr "organizações"
 msgctxt "list noun"
 msgid "versions"
 msgstr "versões"
+
+msgctxt "list noun"
+msgid "holds"
+msgstr "bloqueios"
 
 msgctxt "counted"
 msgid "record"
@@ -2613,6 +2617,102 @@ msgstr "Ordens bloqueadas"
 msgctxt "dashboard status"
 msgid "In force"
 msgstr "Em vigor"
+
+msgctxt "hold"
+msgid "All statuses"
+msgstr "Todos os estados"
+
+msgctxt "hold"
+msgid "In force"
+msgstr "Em vigor"
+
+msgctxt "hold"
+msgid "Scheduled"
+msgstr "Agendado"
+
+msgctxt "hold"
+msgid "Expired"
+msgstr "Expirado"
+
+msgctxt "hold"
+msgid "Lifted"
+msgstr "Levantado"
+
+#, python-format
+msgid "%(number)s order on hold. Each order counts once across overlapping holds."
+msgid_plural "%(number)s orders on hold. Each order counts once across overlapping holds."
+msgstr[0] "%(number)s ordem bloqueada. Cada ordem conta uma vez, mesmo com bloqueios sobrepostos."
+msgstr[1] "%(number)s ordens bloqueadas. Cada ordem conta uma vez, mesmo com bloqueios sobrepostos."
+
+msgid "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run."
+msgstr "Um bloqueio suspende a revisão e a emissão para as ordens selecionadas, para todas as ordens de um teste ou para as ordens de uma série analítica."
+
+msgid "New test hold"
+msgstr "Novo bloqueio para um teste"
+
+msgid "New run hold"
+msgstr "Novo bloqueio para uma série"
+
+msgid "New order hold"
+msgstr "Novo bloqueio para ordens"
+
+msgid "Filter holds"
+msgstr "Filtrar bloqueios"
+
+msgid "Choose a valid status or shorten the search."
+msgstr "Escolha um estado válido ou encurte a pesquisa."
+
+msgid "No holds match these filters"
+msgstr "Nenhum bloqueio corresponde a estes filtros"
+
+msgid "No holds yet"
+msgstr "Ainda sem bloqueios"
+
+msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
+msgstr "Bloqueie ordens selecionadas de uma entrada, um teste inteiro ou uma série analítica."
+
+msgctxt "column"
+msgid "Hold"
+msgstr "Bloqueio"
+
+msgid "Applies to"
+msgstr "Aplica-se a"
+
+msgid "First day"
+msgstr "Primeiro dia"
+
+msgid "Last day"
+msgstr "Último dia"
+
+msgid "External reference"
+msgstr "Referência externa"
+
+msgctxt "hold"
+msgid "Placed"
+msgstr "Registado"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "Bloqueio %(number)s"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "Teste <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "Série <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(number)s order"
+msgid_plural "%(number)s orders"
+msgstr[0] "%(number)s ordem"
+msgstr[1] "%(number)s ordens"
+
+msgid "Test, accession or external reference"
+msgstr "Teste, entrada ou referência externa"
 
 msgid "Scheduled jobs that failed"
 msgstr "Tarefas agendadas que falharam"
