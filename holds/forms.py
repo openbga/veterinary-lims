@@ -2,7 +2,7 @@
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
+from django.utils.translation import pgettext, pgettext_lazy
 
 from accessions.days import laboratory_today
 from accessions.models import Status
@@ -33,9 +33,13 @@ def _runs(request):
     return Run.objects.select_related("test")
 
 
-def _test_label(test):
-    retired = "" if test.is_active else " · Retired"
-    return f"{test.code} · {test.name}{retired}"
+def _test_label(test, retired="Retired"):
+    return f"{test.code} · {test.name}" + ("" if test.is_active else f" · {retired}")
+
+
+def _worded_test_label(test):
+    """The option in the filter of Affected reports, which is in the person's language."""
+    return _test_label(test, pgettext("test", "Retired"))
 
 
 def _order_label(order):
@@ -47,6 +51,9 @@ def _run_label(run):
 
 
 register(Lookup("hold-tests", _tests, ("code", "name"), ("code", "pk"), label=_test_label))
+register(
+    Lookup("affected-tests", _tests, ("code", "name"), ("code", "pk"), label=_worded_test_label)
+)
 register(
     Lookup(
         "hold-orders",
@@ -70,21 +77,26 @@ register(
 
 
 class TestField(forms.ModelChoiceField):
-    def __init__(self, **kwargs):
+    def __init__(self, *, lookup="hold-tests", label="Test", **kwargs):
         super().__init__(
-            queryset=Test.objects.all(), widget=RemoteSelect("hold-tests"), label="Test", **kwargs
+            queryset=Test.objects.all(), widget=RemoteSelect(lookup), label=label, **kwargs
         )
 
     def label_from_instance(self, obj):
         return _test_label(obj)
 
 
+class WordedTestField(TestField):
+    def label_from_instance(self, obj):
+        return _worded_test_label(obj)
+
+
 class RunField(forms.ModelChoiceField):
-    def __init__(self, **kwargs):
+    def __init__(self, *, label="Run", **kwargs):
         super().__init__(
             queryset=Run.objects.select_related("test"),
             widget=RemoteSelect("hold-runs"),
-            label="Run",
+            label=label,
             **kwargs,
         )
 
@@ -201,8 +213,14 @@ class RegisterFilter(SearchFilter):
 
 
 class ReportFilter(SearchFilter):
+    """The Affected reports list's, in the person's language like the list."""
+
     date_ranges = ("released",)
-    test = TestField(required=False, empty_label="All tests")
-    run = RunField(required=False, empty_label="All runs")
-    released_from = forms.DateField(label="Released from", widget=DATE, required=False)
-    released_to = forms.DateField(label="Released to", widget=DATE, required=False)
+    test = WordedTestField(
+        lookup="affected-tests", label=_("Test"), required=False, empty_label=_("All tests")
+    )
+    run = RunField(
+        label=pgettext_lazy("laboratory run", "Run"), required=False, empty_label=_("All runs")
+    )
+    released_from = forms.DateField(label=_("Released from"), widget=DATE, required=False)
+    released_to = forms.DateField(label=_("Released to"), widget=DATE, required=False)

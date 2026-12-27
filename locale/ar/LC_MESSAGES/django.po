@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 05:20-0500\n"
+"POT-Creation-Date: 2026-12-27 08:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2754,6 +2754,10 @@ msgctxt "dashboard status"
 msgid "In force"
 msgstr "سارية"
 
+msgctxt "test"
+msgid "Retired"
+msgstr "متوقف"
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "كل الحالات"
@@ -2773,6 +2777,109 @@ msgstr "منتهٍ"
 msgctxt "hold"
 msgid "Lifted"
 msgstr "مرفوع"
+
+msgid "All tests"
+msgstr "كل الفحوص"
+
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "دفعة التشغيل"
+
+msgid "All runs"
+msgstr "كل دفعات التشغيل"
+
+msgid "Released from"
+msgstr "تاريخ الإصدار من"
+
+msgid "Released to"
+msgstr "تاريخ الإصدار إلى"
+
+msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
+msgstr "ابحث عن إصدارات التقارير التي تتضمن نتائج مُراجَعة حسب الفحص ودفعة التشغيل وتاريخ الإصدار، بما فيها الإصدارات التي استُبدلت لاحقًا."
+
+msgid "Filter reports"
+msgstr "تصفية التقارير"
+
+msgid "Correct the highlighted filters to see report versions."
+msgstr "صحّح عوامل التصفية المميَّزة لعرض إصدارات التقارير."
+
+msgid "No versions match these filters"
+msgstr "لا توجد إصدارات تطابق عوامل التصفية هذه"
+
+msgid "No reports with reviewed results"
+msgstr "لا توجد تقارير بنتائج مُراجَعة"
+
+msgid "Each released version with reviewed results appears here."
+msgstr "يظهر هنا كل إصدار صادر يتضمن نتائج مُراجَعة."
+
+msgid "Report"
+msgstr "التقرير"
+
+msgid "Released"
+msgstr "صدر في"
+
+msgid "Submitter"
+msgstr "المؤسسة المرسِلة"
+
+msgid "Additional recipients"
+msgstr "مستلمون إضافيون"
+
+#, python-format
+msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
+msgstr "المستلمون<span class=\"visually-hidden\"> للتقرير %(code)s</span>"
+
+#, python-format
+msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "صدر في <time datetime=\"%(iso)s\">%(when)s</time>"
+
+msgid "At release"
+msgstr "عند الإصدار"
+
+msgid "These instructions show who was listed to receive the report. They do not confirm receipt or a download."
+msgstr "توضح هذه التعليمات من كان مدرجًا لاستلام التقرير، ولا تؤكد استلامه أو تنزيله."
+
+msgid "No additional recipients recorded"
+msgstr "لا يوجد مستلمون إضافيون مسجَّلون"
+
+msgid "This version has no recorded delivery instructions beyond the submitter."
+msgstr "لا توجد لهذا الإصدار تعليمات تسليم مسجَّلة غير المؤسسة المرسِلة."
+
+msgid "Recipient"
+msgstr "المستلم"
+
+msgctxt "delivery"
+msgid "Method"
+msgstr "الطريقة"
+
+msgctxt "delivery"
+msgid "Destination"
+msgstr "الوجهة"
+
+msgctxt "delivery"
+msgid "Dispatch"
+msgstr "الإرسال"
+
+#, python-format
+msgid "Site <bdi>%(name)s</bdi>"
+msgstr "الموقع <bdi>%(name)s</bdi>"
+
+#, python-format
+msgid "Contact <bdi>%(name)s</bdi>"
+msgstr "جهة الاتصال <bdi>%(name)s</bdi>"
+
+msgid "Revoked later"
+msgstr "أُلغي لاحقًا"
+
+#, python-format
+msgid "Sent by <bdi>%(name)s</bdi>"
+msgstr "أُرسل بواسطة <bdi>%(name)s</bdi>"
+
+msgid "Portal access only"
+msgstr "الوصول عبر البوابة فقط"
+
+msgctxt "dispatch"
+msgid "Not recorded"
+msgstr "غير مسجَّل"
 
 #, python-format
 msgid "%(number)s order on hold. Each order counts once across overlapping holds."
@@ -2857,6 +2964,13 @@ msgstr[5] "%(number)s أمر فحص"
 
 msgid "Test, accession or external reference"
 msgstr "الفحص أو سجل الاستقبال أو المرجع الخارجي"
+
+msgid "Report number or submitter"
+msgstr "رقم التقرير أو المؤسسة المرسِلة"
+
+#, python-format
+msgid "Recipients of %(code)s"
+msgstr "مستلمو التقرير %(code)s"
 
 msgid "Scheduled jobs that failed"
 msgstr "مهام مجدولة فشلت"
@@ -3031,6 +3145,17 @@ msgstr "معدَّل (أولي)"
 msgid "Amended (final)"
 msgstr "معدَّل (نهائي)"
 
+msgid "Portal"
+msgstr "البوابة"
+
+msgctxt "delivery method"
+msgid "Mail"
+msgstr "البريد"
+
+msgctxt "delivery method"
+msgid "Fax"
+msgstr "الفاكس"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "أعد تحميل التفضيلات وتحقق من اختيارك قبل الحفظ."
 
@@ -3099,9 +3224,6 @@ msgstr "الحيوان أو المالك أو مرجع العميل"
 msgid "Any report"
 msgstr "أي تقرير"
 
-msgid "Report"
-msgstr "التقرير"
-
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "رُوجعت ولم تصدر بعد: فحص لم يُدرج آخر قبول له في تقرير بعد."
 
@@ -3134,12 +3256,6 @@ msgstr "لا عمليات تسليم بعد"
 
 msgid "Add recipients to an accession before release. Each report version for those recipients appears here."
 msgstr "أضف مستلمين إلى سجل الاستقبال قبل إصدار التقرير. يظهر هنا كل إصدار من التقرير موجَّه إلى هؤلاء المستلمين."
-
-msgid "Released"
-msgstr "صدر في"
-
-msgid "Additional recipients"
-msgstr "مستلمون إضافيون"
 
 #, python-format
 msgid "and %(more)s more"
@@ -3278,9 +3394,6 @@ msgstr "لم يمنح المختبر هذا الحساب حق الوصول إل�
 
 msgid "Ask the laboratory to give this account access to your organization's submissions."
 msgstr "اطلب من المختبر منح هذا الحساب حق الوصول إلى إرساليات مؤسستك."
-
-msgid "Filter reports"
-msgstr "تصفية التقارير"
 
 msgid "No submissions yet"
 msgstr "لا إرساليات بعد"
@@ -5299,9 +5412,6 @@ msgstr "تعذّر حفظ ترتيب السجل، وهو ينطبق على هذ�
 
 msgid "Accounts are issued by the laboratory."
 msgstr "يُصدر المختبر الحسابات."
-
-msgid "Portal"
-msgstr "البوابة"
 
 msgid "Some open orders use demonstration targets."
 msgstr "تستخدم بعض أوامر الفحص المفتوحة مُهلًا تجريبية."

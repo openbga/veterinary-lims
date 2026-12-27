@@ -10,6 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accessions.days import day_start, laboratory_date
+from accessions.tests.language_fixtures import shown as words
 from accessions.tests.order_fixtures import cancel
 from catalog.lab_tests import update_test
 from clients.models import Client
@@ -46,6 +47,7 @@ def urls(hold, version):
     yield reverse("holds:affected")
     yield reverse("holds:recipients", args=[version.pk])
     yield reverse("lookup", args=["hold-tests"])
+    yield reverse("lookup", args=["affected-tests"])
     yield reverse("lookup", args=["hold-orders"])
     yield reverse("lookup", args=["hold-runs"])
 
@@ -388,7 +390,7 @@ def test_release_day_uses_the_laboratory_midnight_and_retired_test(
                 {"test": test.pk, "released_from": day, "released_to": day},
             )
             assert list(shown.context["page_obj"]) == [expected]
-            stamp = f"{day} {'23:59' if expected == first else '00:00'}".encode()
-            assert stamp in main(shown)
+            stamp = f"{day} {'23:59' if expected == first else '00:00'}"
+            assert stamp in words(main(shown).decode())
             detail = client.get(reverse("holds:recipients", args=[expected.pk]))
-            assert stamp in main(detail)
+            assert stamp in words(main(detail).decode())

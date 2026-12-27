@@ -10,7 +10,7 @@ from django.utils.translation import pgettext_lazy
 from results.display import NO_INTERVAL_NOTES
 
 from .bulk import by_animal
-from .models import Kind
+from .models import DeliveryMethod, Kind
 
 KIND_TITLES = {Kind.PRELIMINARY: "Preliminary report", Kind.FINAL: "Final report"}
 # A version's kind as a translated page names it, by its kind and whether it is an amendment: in
@@ -21,9 +21,20 @@ KIND_NAMES = {
     (Kind.PRELIMINARY, True): _("Amended (preliminary)"),
     (Kind.FINAL, True): _("Amended (final)"),
 }
+# How a copy goes to a recipient, as a translated page names it (in English, its own label).
+METHOD_NAMES = {
+    DeliveryMethod.PORTAL: _("Portal"),
+    DeliveryMethod.MAIL: pgettext_lazy("delivery method", "Mail"),
+    DeliveryMethod.FAX: pgettext_lazy("delivery method", "Fax"),
+}
 VALUE_DEMO = "demonstration value"
 NUMBERS_DEMO = "demonstration values"
 PENDING_NAMED = 3  # how many pending tests a preliminary version's release line names
+
+
+def kind_name(version):
+    """A version's kind as a translated page names it (KIND_NAMES)."""
+    return KIND_NAMES[version.kind, bool(version.amendment_id)]
 
 
 def moment(value):

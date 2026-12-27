@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 05:20-0500\n"
+"POT-Creation-Date: 2026-12-27 08:18-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2618,6 +2618,10 @@ msgctxt "dashboard status"
 msgid "In force"
 msgstr "কার্যকর"
 
+msgctxt "test"
+msgid "Retired"
+msgstr "আর ব্যবহৃত নয়"
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "সব অবস্থা"
@@ -2637,6 +2641,109 @@ msgstr "মেয়াদ শেষ"
 msgctxt "hold"
 msgid "Lifted"
 msgstr "তুলে নেওয়া হয়েছে"
+
+msgid "All tests"
+msgstr "সব পরীক্ষা"
+
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "রান"
+
+msgid "All runs"
+msgstr "সব রান"
+
+msgid "Released from"
+msgstr "প্রকাশের তারিখ থেকে"
+
+msgid "Released to"
+msgstr "প্রকাশের তারিখ পর্যন্ত"
+
+msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
+msgstr "পরীক্ষা, রান ও প্রকাশের তারিখ দিয়ে পর্যালোচিত ফলাফল থাকা রিপোর্টের সংস্করণ খুঁজুন, পরে প্রতিস্থাপিত সংস্করণসহ।"
+
+msgid "Filter reports"
+msgstr "রিপোর্ট ফিল্টার করুন"
+
+msgid "Correct the highlighted filters to see report versions."
+msgstr "রিপোর্টের সংস্করণ দেখতে চিহ্নিত ফিল্টারগুলো ঠিক করুন।"
+
+msgid "No versions match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো সংস্করণ মেলে না"
+
+msgid "No reports with reviewed results"
+msgstr "পর্যালোচিত ফলাফলসহ কোনো রিপোর্ট নেই"
+
+msgid "Each released version with reviewed results appears here."
+msgstr "পর্যালোচিত ফলাফলসহ প্রতিটি প্রকাশিত সংস্করণ এখানে দেখা যায়।"
+
+msgid "Report"
+msgstr "রিপোর্ট"
+
+msgid "Released"
+msgstr "প্রকাশিত"
+
+msgid "Submitter"
+msgstr "প্রেরণকারী"
+
+msgid "Additional recipients"
+msgstr "অতিরিক্ত প্রাপক"
+
+#, python-format
+msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
+msgstr "প্রাপক<span class=\"visually-hidden\">: %(code)s</span>"
+
+#, python-format
+msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "<time datetime=\"%(iso)s\">%(when)s</time>-এ প্রকাশিত"
+
+msgid "At release"
+msgstr "প্রকাশের সময়"
+
+msgid "These instructions show who was listed to receive the report. They do not confirm receipt or a download."
+msgstr "এই নির্দেশনাগুলো দেখায় রিপোর্টের প্রাপক হিসেবে কারা তালিকাভুক্ত ছিলেন। রিপোর্ট পাওয়া বা ডাউনলোড হওয়া এগুলো নিশ্চিত করে না।"
+
+msgid "No additional recipients recorded"
+msgstr "কোনো অতিরিক্ত প্রাপক নথিভুক্ত নেই"
+
+msgid "This version has no recorded delivery instructions beyond the submitter."
+msgstr "এই সংস্করণে প্রেরণকারী ছাড়া আর কোনো সরবরাহের নির্দেশনা নথিভুক্ত নেই।"
+
+msgid "Recipient"
+msgstr "প্রাপক"
+
+msgctxt "delivery"
+msgid "Method"
+msgstr "পদ্ধতি"
+
+msgctxt "delivery"
+msgid "Destination"
+msgstr "গন্তব্য"
+
+msgctxt "delivery"
+msgid "Dispatch"
+msgstr "ডিসপ্যাচ"
+
+#, python-format
+msgid "Site <bdi>%(name)s</bdi>"
+msgstr "সাইট <bdi>%(name)s</bdi>"
+
+#, python-format
+msgid "Contact <bdi>%(name)s</bdi>"
+msgstr "যোগাযোগ <bdi>%(name)s</bdi>"
+
+msgid "Revoked later"
+msgstr "পরে প্রত্যাহার করা হয়েছে"
+
+#, python-format
+msgid "Sent by <bdi>%(name)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> পাঠিয়েছেন"
+
+msgid "Portal access only"
+msgstr "শুধু পোর্টালে দেখার সুযোগ"
+
+msgctxt "dispatch"
+msgid "Not recorded"
+msgstr "নথিভুক্ত হয়নি"
 
 #, python-format
 msgid "%(number)s order on hold. Each order counts once across overlapping holds."
@@ -2713,6 +2820,13 @@ msgstr[1] "%(number)sটি অর্ডার"
 
 msgid "Test, accession or external reference"
 msgstr "পরীক্ষা, অ্যাক্সেশন বা বাহ্যিক রেফারেন্স"
+
+msgid "Report number or submitter"
+msgstr "রিপোর্ট নম্বর বা প্রেরণকারী"
+
+#, python-format
+msgid "Recipients of %(code)s"
+msgstr "%(code)s-এর প্রাপক"
 
 msgid "Scheduled jobs that failed"
 msgstr "ব্যর্থ নির্ধারিত কাজ"
@@ -2887,6 +3001,17 @@ msgstr "সংশোধিত (প্রাথমিক)"
 msgid "Amended (final)"
 msgstr "সংশোধিত (চূড়ান্ত)"
 
+msgid "Portal"
+msgstr "পোর্টাল"
+
+msgctxt "delivery method"
+msgid "Mail"
+msgstr "ডাক"
+
+msgctxt "delivery method"
+msgid "Fax"
+msgstr "ফ্যাক্স"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "সংরক্ষণের আগে পছন্দসমূহ আবার লোড করুন এবং আপনার বাছাই যাচাই করুন।"
 
@@ -2955,9 +3080,6 @@ msgstr "প্রাণী, মালিক বা ক্লায়েন্�
 msgid "Any report"
 msgstr "যেকোনো রিপোর্ট"
 
-msgid "Report"
-msgstr "রিপোর্ট"
-
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "পর্যালোচিত, এখনও প্রকাশিত নয়: এমন পরীক্ষা যার সর্বশেষ গৃহীত ফলাফল এখনও রিপোর্টে আসেনি।"
 
@@ -2990,12 +3112,6 @@ msgstr "এখনও কোনো সরবরাহ নেই"
 
 msgid "Add recipients to an accession before release. Each report version for those recipients appears here."
 msgstr "রিপোর্ট প্রকাশের আগে অ্যাক্সেশনে প্রাপক যোগ করুন। সেই প্রাপকদের জন্য রিপোর্টের প্রতিটি সংস্করণ এখানে দেখা যায়।"
-
-msgid "Released"
-msgstr "প্রকাশিত"
-
-msgid "Additional recipients"
-msgstr "অতিরিক্ত প্রাপক"
 
 #, python-format
 msgid "and %(more)s more"
@@ -3122,9 +3238,6 @@ msgstr "ল্যাবরেটরি এই অ্যাকাউন্টক�
 
 msgid "Ask the laboratory to give this account access to your organization's submissions."
 msgstr "ল্যাবরেটরিকে এই অ্যাকাউন্টকে আপনার প্রতিষ্ঠানের জমার অ্যাক্সেস দিতে বলুন।"
-
-msgid "Filter reports"
-msgstr "রিপোর্ট ফিল্টার করুন"
 
 msgid "No submissions yet"
 msgstr "এখনও কোনো জমা নেই"
@@ -5103,9 +5216,6 @@ msgstr "ইতিহাসের ক্রম সংরক্ষণ করা �
 
 msgid "Accounts are issued by the laboratory."
 msgstr "অ্যাকাউন্ট ল্যাবরেটরি থেকে দেওয়া হয়।"
-
-msgid "Portal"
-msgstr "পোর্টাল"
 
 msgid "Some open orders use demonstration targets."
 msgstr "কিছু খোলা অর্ডারে প্রদর্শনের সময়সীমা ব্যবহৃত হয়েছে।"

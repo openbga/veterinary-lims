@@ -75,6 +75,10 @@
         {
           "label": "Recipients",
           "description": "Opens the instructions for this version, with any recorded dispatches. Select Hold register to return to the holds list."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, kinds of report and messages. Report and run numbers, test codes and names, submitters and sites stay as recorded. The report version a number opens is still in English."
         }
       ]
     },
@@ -100,6 +104,8 @@
     "templates/includes/grid_toolbar.html",
     "reports/models.py",
     "accessions/days.py",
-    "runs/models.py"
+    "runs/models.py",
+    "reports/display.py",
+    "holds/tests/test_affected_languages.py"
   ]
 }

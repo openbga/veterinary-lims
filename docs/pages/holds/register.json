@@ -74,7 +74,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filter, statuses, what each hold applies to and messages. Test codes, accession and run numbers, and external references stay as entered. A hold’s own page, the forms for a new hold and Affected reports are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filter, statuses, what each hold applies to and messages. Test codes, accession and run numbers, and external references stay as entered. Affected reports is in your language too. A hold’s own page and the forms for a new hold are still in English."
         }
       ]
     },
