@@ -2666,13 +2666,13 @@ msgid "At release"
 msgstr "发布时"
 
 msgid "These instructions show who was listed to receive the report. They do not confirm receipt or a download."
-msgstr "这些说明显示谁被列为报告的收件人，但不能确认报告已收到或已下载。"
+msgstr "这些发送指示显示谁被列为报告的收件人，但不能确认报告已收到或已下载。"
 
 msgid "No additional recipients recorded"
 msgstr "未记录额外收件人"
 
 msgid "This version has no recorded delivery instructions beyond the submitter."
-msgstr "除送检机构外，此版本没有记录其他发送说明。"
+msgstr "除送检机构外，此版本没有记录其他发送指示。"
 
 msgid "Recipient"
 msgstr "收件人"
@@ -2687,7 +2687,7 @@ msgstr "目的地"
 
 msgctxt "delivery"
 msgid "Dispatch"
-msgstr "寄发"
+msgstr "发送"
 
 #, python-format
 msgid "Site <bdi>%(name)s</bdi>"

@@ -2717,7 +2717,7 @@ msgid "Released"
 msgstr "Publicado"
 
 msgid "Submitter"
-msgstr "Remitente"
+msgstr "Organización remitente"
 
 msgid "Additional recipients"
 msgstr "Destinatarios adicionales"
@@ -2731,7 +2731,7 @@ msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
 msgstr "Publicado el <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "At release"
-msgstr "En la publicación"
+msgstr "Al publicarse el informe"
 
 msgid "These instructions show who was listed to receive the report. They do not confirm receipt or a download."
 msgstr "Estas instrucciones muestran quién figuraba como destinatario del informe. No confirman que se haya recibido ni descargado."
@@ -2740,7 +2740,7 @@ msgid "No additional recipients recorded"
 msgstr "Sin destinatarios adicionales registrados"
 
 msgid "This version has no recorded delivery instructions beyond the submitter."
-msgstr "Esta versión no tiene instrucciones de entrega registradas aparte del remitente."
+msgstr "Esta versión no tiene instrucciones de entrega registradas aparte de la organización remitente."
 
 msgid "Recipient"
 msgstr "Destinatario"

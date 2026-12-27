@@ -2683,7 +2683,7 @@ msgid "Released"
 msgstr "जारी"
 
 msgid "Submitter"
-msgstr "भेजने वाला"
+msgstr "भेजने वाला संगठन"
 
 msgid "Additional recipients"
 msgstr "अतिरिक्त प्राप्तकर्ता"
@@ -2706,7 +2706,7 @@ msgid "No additional recipients recorded"
 msgstr "कोई अतिरिक्त प्राप्तकर्ता दर्ज नहीं"
 
 msgid "This version has no recorded delivery instructions beyond the submitter."
-msgstr "इस संस्करण के लिए भेजने वाले के अलावा डिलीवरी का कोई निर्देश दर्ज नहीं है।"
+msgstr "इस संस्करण के लिए भेजने वाले संगठन के अलावा डिलीवरी का कोई निर्देश दर्ज नहीं है।"
 
 msgid "Recipient"
 msgstr "प्राप्तकर्ता"

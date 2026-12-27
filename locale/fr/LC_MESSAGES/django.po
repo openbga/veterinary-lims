@@ -2683,7 +2683,7 @@ msgid "Released"
 msgstr "Publié le"
 
 msgid "Submitter"
-msgstr "Expéditeur"
+msgstr "Organisation expéditrice"
 
 msgid "Additional recipients"
 msgstr "Destinataires supplémentaires"
@@ -2706,7 +2706,7 @@ msgid "No additional recipients recorded"
 msgstr "Aucun destinataire supplémentaire enregistré"
 
 msgid "This version has no recorded delivery instructions beyond the submitter."
-msgstr "Cette version n’a aucune instruction d’envoi enregistrée en dehors de l’expéditeur."
+msgstr "Cette version n’a aucune instruction d’envoi enregistrée en dehors de l’organisation expéditrice."
 
 msgid "Recipient"
 msgstr "Destinataire"

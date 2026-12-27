@@ -36,7 +36,7 @@ to left. On a phone a cell is a flex box, so words that belong together share on
           <tr>
             <th scope="row" class="vr-wrap"><span><bdi>{{ copy.organization_label }}</bdi>{% if copy.site_label %} · {% blocktranslate with name=copy.site_label %}Site <bdi>{{ name }}</bdi>{% endblocktranslate %}{% endif %}{% if copy.contact_label %} · {% blocktranslate with name=copy.contact_label %}Contact <bdi>{{ name }}</bdi>{% endblocktranslate %}{% endif %}</span>{% if copy.recipient.revocation %}<div>{% translate "Revoked later" as label %}{% status label=label tone="neutral" plain=True %}</div>{% endif %}</th>
             <td>{{ copy.method_name }}</td>
-            <td>{% if copy.recipient.destination %}<bdi>{{ copy.recipient.destination|linebreaksbr }}</bdi>{% else %}—{% endif %}</td>
+            <td>{% if copy.recipient.destination %}<span class="vr-id-text">{{ copy.recipient.destination|linebreaksbr }}</span>{% else %}—{% endif %}</td>
             <td>
               {% if copy.dispatch %}
                 <div>{% blocktranslate with name=copy.dispatch.sent_by.get_full_name|default:copy.dispatch.sent_by.username %}Sent by <bdi>{{ name }}</bdi>{% endblocktranslate %}

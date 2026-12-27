@@ -205,8 +205,8 @@ def test_the_recipients_of_a_version(released, sup, cs, other, farm, barn, read_
     assert own_words(code, "Portal access only") in portal
     sender = cs.get_full_name() or cs.username
     assert own_words(code, "Sent by <bdi>%(name)s</bdi>") % {"name": sender} in mail
-    assert f"<bdi>{MAIL.replace(chr(10), '<br>')}</bdi>" in mail
-    assert own_words(code, "Not recorded", "dispatch") in fax and f"<bdi>{FAX}</bdi>" in fax
+    assert f'<span class="vr-id-text">{MAIL.replace(chr(10), "<br>")}</span>' in mail
+    assert own_words(code, "Not recorded", "dispatch") in fax and f">{FAX}</span>" in fax
     later = own_words(code, "Revoked later")
     assert [later in shown(row) for row in (portal, mail, fax)] == [False, False, True]
 
@@ -300,7 +300,7 @@ def test_markup_in_a_destination_and_a_name_is_shown_as_typed(
     grant(cs, accession, other, "mail", destination="<b>18</b>\nExample Lane")
     version = publish(releaser, accession)
     body = main_part(read_in("ar", sup).get(page_of(version)))[1]
-    assert "<bdi>&lt;b&gt;18&lt;/b&gt;<br>Example Lane</bdi>" in body
+    assert '<span class="vr-id-text">&lt;b&gt;18&lt;/b&gt;<br>Example Lane</span>' in body
     assert f"<bdi>&lt;b&gt;Other&lt;/b&gt; (#{other.pk})</bdi>" in body
 
 

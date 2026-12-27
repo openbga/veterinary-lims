@@ -2683,7 +2683,7 @@ msgid "Released"
 msgstr "Emitido"
 
 msgid "Submitter"
-msgstr "Remetente"
+msgstr "Organização remetente"
 
 msgid "Additional recipients"
 msgstr "Destinatários adicionais"
@@ -2706,7 +2706,7 @@ msgid "No additional recipients recorded"
 msgstr "Sem destinatários adicionais registados"
 
 msgid "This version has no recorded delivery instructions beyond the submitter."
-msgstr "Esta versão não tem instruções de entrega registadas além do remetente."
+msgstr "Esta versão não tem instruções de entrega registadas além da organização remetente."
 
 msgid "Recipient"
 msgstr "Destinatário"

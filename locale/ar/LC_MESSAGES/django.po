@@ -2779,7 +2779,7 @@ msgid "Lifted"
 msgstr "مرفوع"
 
 msgid "All tests"
-msgstr "كل الفحوص"
+msgstr "كل الفحوصات"
 
 msgctxt "laboratory run"
 msgid "Run"
@@ -2833,7 +2833,7 @@ msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
 msgstr "صدر في <time datetime=\"%(iso)s\">%(when)s</time>"
 
 msgid "At release"
-msgstr "عند الإصدار"
+msgstr "عند إصدار التقرير"
 
 msgid "These instructions show who was listed to receive the report. They do not confirm receipt or a download."
 msgstr "توضح هذه التعليمات من كان مدرجًا لاستلام التقرير، ولا تؤكد استلامه أو تنزيله."

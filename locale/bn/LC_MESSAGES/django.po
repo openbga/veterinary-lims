@@ -2683,7 +2683,7 @@ msgid "Released"
 msgstr "প্রকাশিত"
 
 msgid "Submitter"
-msgstr "প্রেরণকারী"
+msgstr "প্রেরণকারী প্রতিষ্ঠান"
 
 msgid "Additional recipients"
 msgstr "অতিরিক্ত প্রাপক"
@@ -2706,7 +2706,7 @@ msgid "No additional recipients recorded"
 msgstr "কোনো অতিরিক্ত প্রাপক নথিভুক্ত নেই"
 
 msgid "This version has no recorded delivery instructions beyond the submitter."
-msgstr "এই সংস্করণে প্রেরণকারী ছাড়া আর কোনো সরবরাহের নির্দেশনা নথিভুক্ত নেই।"
+msgstr "এই সংস্করণে প্রেরণকারী প্রতিষ্ঠান ছাড়া আর কোনো সরবরাহের নির্দেশনা নথিভুক্ত নেই।"
 
 msgid "Recipient"
 msgstr "প্রাপক"

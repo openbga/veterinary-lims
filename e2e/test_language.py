@@ -1239,11 +1239,11 @@ def test_affected_reports_in_arabic(page: Page, demo, view):
     expect(copies.first).to_contain_text("البريد")
     expect(copies.first).to_contain_text("أُرسل بواسطة")
     expect(copies.last).to_contain_text("غير مسجَّل")
-    expect(copies.last.locator("td bdi")).to_have_text(fax)
+    expect(copies.last.locator("td .vr-id-text")).to_have_text(fax)
     for copy in copies.all():
-        inspect(copy, "bdi, time")
+        inspect(copy, "bdi, time, .vr-id-text")
     main.locator("dl a.vr-id").click()
-    expect(page).to_have_url(re.compile(rf"/versions/{version.pk}/|/reports/"))
+    expect(page).to_have_url(re.compile(rf"/reports/versions/{version.pk}/$"))
     expect(main).to_have_attribute("lang", "en")
     assert page.console_errors == []
 

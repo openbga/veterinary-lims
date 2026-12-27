@@ -2649,14 +2649,14 @@ msgid "Released"
 msgstr "Dirilis"
 
 msgid "Submitter"
-msgstr "Pengirim"
+msgstr "Organisasi pengirim"
 
 msgid "Additional recipients"
 msgstr "Penerima tambahan"
 
 #, python-format
 msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
-msgstr "Penerima<span class=\"visually-hidden\"> %(code)s</span>"
+msgstr "Penerima<span class=\"visually-hidden\"> laporan %(code)s</span>"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -2672,7 +2672,7 @@ msgid "No additional recipients recorded"
 msgstr "Tidak ada penerima tambahan yang dicatat"
 
 msgid "This version has no recorded delivery instructions beyond the submitter."
-msgstr "Versi ini tidak memiliki instruksi pengiriman yang dicatat selain kepada pengirim."
+msgstr "Versi ini tidak memiliki instruksi pengiriman yang dicatat selain kepada organisasi pengirim."
 
 msgid "Recipient"
 msgstr "Penerima"
@@ -2790,7 +2790,7 @@ msgstr "Nomor laporan atau pengirim"
 
 #, python-format
 msgid "Recipients of %(code)s"
-msgstr "Penerima %(code)s"
+msgstr "Penerima laporan %(code)s"
 
 msgid "Scheduled jobs that failed"
 msgstr "Tugas terjadwal yang gagal"
