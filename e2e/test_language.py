@@ -1143,6 +1143,111 @@ def test_holds_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_affected_reports_in_arabic(page: Page, demo, view):
+    """The Holds tab opens the list in Arabic. A version's number, submitter and site keep their
+    order and stay on its card, a day is chosen in the phone's sheet or beside the search on a
+    desktop, and the recipients it opens read in Arabic with the number, the names and the
+    destinations as recorded. The version itself says that it is in English."""
+    from accessions.days import laboratory_date
+    from accessions.models import Accession
+    from accounts.models import User
+    from reports import recipients
+    from reports.tests.delivery_examples import grant, publish
+
+    accession = Accession.objects.get(client_reference="CAH-8821")
+    sender = User.objects.get(username="demo_client_services")
+    farm = User.objects.get(username="demo_client_farm").client
+    barn = farm.sites.filter(is_active=True).order_by("pk").first()
+    lane, fax = "18 Example Lane\nSample, IL 62704", "+1 555 0100 (ext. 7)"
+    grant(sender, accession, farm, "mail", destination=lane, site_id=barn.pk)
+    grant(sender, accession, farm, "fax", destination=fax)
+    version = publish(User.objects.get(username="demo_pathologist"), accession)
+    mailed = version.deliveries.get(recipient__method="mail")
+    recipients.record_dispatch(
+        actor=sender, delivery_id=mailed.pk, shown=recipients.dispatch_token(sender, mailed)
+    )
+    sign_in(page, STAFF, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/holds/")
+    main = page.locator("#main")
+    main.get_by_role("link", name="التقارير المتأثرة").click()
+    expect(page).to_have_url(re.compile(r"/holds/affected/$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="التقارير المتأثرة")).to_be_visible()
+
+    def inspect(box, parts):
+        """Each part inside `box` is drawn in order and within its edges."""
+        edge = box.bounding_box()
+        for part in box.locator(parts).all():
+            drawn = part.bounding_box()
+            if not drawn or drawn["width"] <= 1:  # read out only
+                continue
+            order = part.evaluate(READS)
+            assert not order["back"], f"drawn out of order: {order}"
+            assert drawn["x"] >= edge["x"] - 1
+            assert drawn["x"] + drawn["width"] <= edge["x"] + edge["width"] + 1
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    day = laboratory_date(version.released_at).isoformat()
+    scope.get_by_label("تاريخ الإصدار من", exact=True).first.fill(day)
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(rf"released_from={day}"))
+    active = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(active).to_contain_text("تاريخ الإصدار من")
+    row = main.locator("tbody tr").filter(has=page.get_by_role("link", name=version.code))
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text("أولي")
+    inspect(row, ".vr-id, bdi, time")
+    name, site = row.locator("bdi").all()
+    if view.phone:  # the site is under the submitter's name, not squeezed beside it
+        assert site.bounding_box()["y"] > name.bounding_box()["y"]
+
+    row.get_by_role("link", name=re.compile("^المستلمون")).click()
+    expect(page).to_have_url(re.compile(rf"/holds/affected/{version.pk}/$"))
+    expect(main).to_have_attribute("lang", "ar")
+    heading = main.get_by_role("heading", level=1)
+    expect(heading).to_contain_text("مستلمو التقرير")
+    # The number's first group is drawn left of its last, although the words run right to left.
+    assert heading.evaluate(
+        """(element, code) => {
+          const node = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          while (node.nextNode()) {
+            const at = node.currentNode.data.indexOf(code);
+            if (at < 0) continue;
+            const left = (from) => {
+              const range = document.createRange();
+              range.setStart(node.currentNode, from);
+              range.setEnd(node.currentNode, from + 1);
+              return range.getBoundingClientRect().left;
+            };
+            return left(at) < left(at + code.length - 1);
+          }
+          return false;
+        }""",
+        version.code,
+    )
+    copies = main.locator("table tbody tr")
+    expect(copies).to_have_count(2)
+    expect(copies.first).to_contain_text("البريد")
+    expect(copies.first).to_contain_text("أُرسل بواسطة")
+    expect(copies.last).to_contain_text("غير مسجَّل")
+    expect(copies.last.locator("td .vr-id-text")).to_have_text(fax)
+    for copy in copies.all():
+        inspect(copy, "bdi, time, .vr-id-text")
+    main.locator("dl a.vr-id").click()
+    expect(page).to_have_url(re.compile(rf"/reports/versions/{version.pk}/$"))
+    expect(main).to_have_attribute("lang", "en")
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("name", ["English", "Français"], ids=["en", "fr"])
 def test_a_long_column_name_wraps_on_its_card_on_a_phone(page: Page, demo, name):
     """The name of a count's column wraps between words beside the count, from the card's start, in

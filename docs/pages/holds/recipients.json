@@ -56,6 +56,10 @@
         {
           "label": "Dispatch",
           "description": "Sent by gives the sender and recorded time. Not recorded means no dispatch was logged. Portal access only identifies the original method and does not confirm present access or a download."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, methods and messages. The report number, names, sites and destinations stay as recorded. The report version it links to is still in English."
         }
       ]
     },
@@ -75,6 +79,8 @@
     "holds/templates/holds/recipients.html",
     "holds/selectors.py",
     "reports/models.py",
-    "core/access.py"
+    "core/access.py",
+    "reports/display.py",
+    "holds/tests/test_affected_languages.py"
   ]
 }

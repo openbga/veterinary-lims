@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 05:20-0500\n"
+"POT-Creation-Date: 2026-12-27 08:18-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2652,6 +2652,10 @@ msgctxt "dashboard status"
 msgid "In force"
 msgstr "Vigentes"
 
+msgctxt "test"
+msgid "Retired"
+msgstr "Retirada"
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "Todos los estados"
@@ -2671,6 +2675,109 @@ msgstr "Caducada"
 msgctxt "hold"
 msgid "Lifted"
 msgstr "Levantada"
+
+msgid "All tests"
+msgstr "Todas las pruebas"
+
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "Serie analítica"
+
+msgid "All runs"
+msgstr "Todas las series"
+
+msgid "Released from"
+msgstr "Publicados desde"
+
+msgid "Released to"
+msgstr "Publicados hasta"
+
+msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
+msgstr "Busque las versiones de informes con resultados revisados por prueba, serie analítica y fecha de publicación, incluidas las versiones reemplazadas después."
+
+msgid "Filter reports"
+msgstr "Filtrar informes"
+
+msgid "Correct the highlighted filters to see report versions."
+msgstr "Corrija los filtros resaltados para ver las versiones de los informes."
+
+msgid "No versions match these filters"
+msgstr "Ninguna versión coincide con estos filtros"
+
+msgid "No reports with reviewed results"
+msgstr "No hay informes con resultados revisados"
+
+msgid "Each released version with reviewed results appears here."
+msgstr "Aquí aparece cada versión publicada con resultados revisados."
+
+msgid "Report"
+msgstr "Informe"
+
+msgid "Released"
+msgstr "Publicado"
+
+msgid "Submitter"
+msgstr "Organización remitente"
+
+msgid "Additional recipients"
+msgstr "Destinatarios adicionales"
+
+#, python-format
+msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
+msgstr "Destinatarios<span class=\"visually-hidden\"> de %(code)s</span>"
+
+#, python-format
+msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "Publicado el <time datetime=\"%(iso)s\">%(when)s</time>"
+
+msgid "At release"
+msgstr "Al publicarse el informe"
+
+msgid "These instructions show who was listed to receive the report. They do not confirm receipt or a download."
+msgstr "Estas instrucciones muestran quién figuraba como destinatario del informe. No confirman que se haya recibido ni descargado."
+
+msgid "No additional recipients recorded"
+msgstr "Sin destinatarios adicionales registrados"
+
+msgid "This version has no recorded delivery instructions beyond the submitter."
+msgstr "Esta versión no tiene instrucciones de entrega registradas aparte de la organización remitente."
+
+msgid "Recipient"
+msgstr "Destinatario"
+
+msgctxt "delivery"
+msgid "Method"
+msgstr "Método"
+
+msgctxt "delivery"
+msgid "Destination"
+msgstr "Destino"
+
+msgctxt "delivery"
+msgid "Dispatch"
+msgstr "Envío"
+
+#, python-format
+msgid "Site <bdi>%(name)s</bdi>"
+msgstr "Sede <bdi>%(name)s</bdi>"
+
+#, python-format
+msgid "Contact <bdi>%(name)s</bdi>"
+msgstr "Contacto <bdi>%(name)s</bdi>"
+
+msgid "Revoked later"
+msgstr "Revocado después"
+
+#, python-format
+msgid "Sent by <bdi>%(name)s</bdi>"
+msgstr "Enviado por <bdi>%(name)s</bdi>"
+
+msgid "Portal access only"
+msgstr "Solo acceso al portal"
+
+msgctxt "dispatch"
+msgid "Not recorded"
+msgstr "Sin registrar"
 
 #, python-format
 msgid "%(number)s order on hold. Each order counts once across overlapping holds."
@@ -2749,6 +2856,13 @@ msgstr[2] "%(number)s órdenes"
 
 msgid "Test, accession or external reference"
 msgstr "Prueba, ingreso o referencia externa"
+
+msgid "Report number or submitter"
+msgstr "Número de informe o remitente"
+
+#, python-format
+msgid "Recipients of %(code)s"
+msgstr "Destinatarios de %(code)s"
 
 msgid "Scheduled jobs that failed"
 msgstr "Tareas programadas con error"
@@ -2923,6 +3037,17 @@ msgstr "Modificado (preliminar)"
 msgid "Amended (final)"
 msgstr "Modificado (final)"
 
+msgid "Portal"
+msgstr "Portal"
+
+msgctxt "delivery method"
+msgid "Mail"
+msgstr "Correo postal"
+
+msgctxt "delivery method"
+msgid "Fax"
+msgstr "Fax"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Vuelva a cargar Preferencias y revise su elección antes de guardar."
 
@@ -2991,9 +3116,6 @@ msgstr "Animal, propietario o referencia del cliente"
 msgid "Any report"
 msgstr "Cualquier informe"
 
-msgid "Report"
-msgstr "Informe"
-
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "Revisados, aún sin publicar: una prueba cuya última aceptación todavía no figura en un informe."
 
@@ -3026,12 +3148,6 @@ msgstr "Aún no hay entregas"
 
 msgid "Add recipients to an accession before release. Each report version for those recipients appears here."
 msgstr "Añada destinatarios a un ingreso antes de publicar el informe. Aquí aparece cada versión del informe para esos destinatarios."
-
-msgid "Released"
-msgstr "Publicado"
-
-msgid "Additional recipients"
-msgstr "Destinatarios adicionales"
 
 #, python-format
 msgid "and %(more)s more"
@@ -3161,9 +3277,6 @@ msgstr "El laboratorio no ha dado a esta cuenta acceso a ningún trabajo"
 
 msgid "Ask the laboratory to give this account access to your organization's submissions."
 msgstr "Pida al laboratorio que dé a esta cuenta acceso a los envíos de su organización."
-
-msgid "Filter reports"
-msgstr "Filtrar informes"
 
 msgid "No submissions yet"
 msgstr "Aún no hay envíos"
@@ -5152,9 +5265,6 @@ msgstr "No se pudo guardar el orden del historial y se aplica solo a esta págin
 
 msgid "Accounts are issued by the laboratory."
 msgstr "Las cuentas las emite el laboratorio."
-
-msgid "Portal"
-msgstr "Portal"
 
 msgid "Some open orders use demonstration targets."
 msgstr "Algunas órdenes abiertas usan plazos de demostración."

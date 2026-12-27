@@ -55,7 +55,7 @@ def as_released(rows):
             "subject": worded_copy(subject) if subject else None,
             "more": max(len(found) - 1, 0),
         }
-        row.kind_name = display.KIND_NAMES[row.kind, bool(row.amendment_id)]
+        row.kind_name = display.kind_name(row)
     return rows
 
 

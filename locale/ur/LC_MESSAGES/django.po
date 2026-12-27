@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 05:20-0500\n"
+"POT-Creation-Date: 2026-12-27 08:18-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2618,6 +2618,10 @@ msgctxt "dashboard status"
 msgid "In force"
 msgstr "نافذ"
 
+msgctxt "test"
+msgid "Retired"
+msgstr "اب استعمال میں نہیں"
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "تمام حالتیں"
@@ -2637,6 +2641,109 @@ msgstr "میعاد ختم"
 msgctxt "hold"
 msgid "Lifted"
 msgstr "ہٹا دیا گیا"
+
+msgid "All tests"
+msgstr "تمام ٹیسٹ"
+
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "رن"
+
+msgid "All runs"
+msgstr "تمام رنز"
+
+msgid "Released from"
+msgstr "اجرا کی تاریخ سے"
+
+msgid "Released to"
+msgstr "اجرا کی تاریخ تک"
+
+msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
+msgstr "ٹیسٹ، رن اور اجرا کی تاریخ سے رپورٹ کے وہ ورژن تلاش کریں جن میں جائزہ شدہ نتائج ہیں، بشمول وہ ورژن جو بعد میں بدل دیے گئے۔"
+
+msgid "Filter reports"
+msgstr "رپورٹیں فلٹر کریں"
+
+msgid "Correct the highlighted filters to see report versions."
+msgstr "رپورٹ کے ورژن دیکھنے کے لیے نمایاں کیے گئے فلٹرز درست کریں۔"
+
+msgid "No versions match these filters"
+msgstr "ان فلٹرز سے کوئی ورژن نہیں ملتا"
+
+msgid "No reports with reviewed results"
+msgstr "جائزہ شدہ نتائج والی کوئی رپورٹ نہیں"
+
+msgid "Each released version with reviewed results appears here."
+msgstr "جائزہ شدہ نتائج والا ہر جاری شدہ ورژن یہاں ظاہر ہوتا ہے۔"
+
+msgid "Report"
+msgstr "رپورٹ"
+
+msgid "Released"
+msgstr "جاری ہوئی"
+
+msgid "Submitter"
+msgstr "بھیجنے والی تنظیم"
+
+msgid "Additional recipients"
+msgstr "اضافی وصول کنندگان"
+
+#, python-format
+msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
+msgstr "وصول کنندگان<span class=\"visually-hidden\"> برائے %(code)s</span>"
+
+#, python-format
+msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
+msgstr "<time datetime=\"%(iso)s\">%(when)s</time> کو جاری ہوئی"
+
+msgid "At release"
+msgstr "اجرا کے وقت"
+
+msgid "These instructions show who was listed to receive the report. They do not confirm receipt or a download."
+msgstr "یہ ہدایات بتاتی ہیں کہ رپورٹ کے وصول کنندگان میں کون درج تھا۔ یہ رپورٹ کے موصول یا ڈاؤن لوڈ ہونے کی تصدیق نہیں کرتیں۔"
+
+msgid "No additional recipients recorded"
+msgstr "کوئی اضافی وصول کنندہ درج نہیں"
+
+msgid "This version has no recorded delivery instructions beyond the submitter."
+msgstr "اس ورژن کے لیے بھیجنے والی تنظیم کے علاوہ ترسیل کی کوئی ہدایت درج نہیں۔"
+
+msgid "Recipient"
+msgstr "وصول کنندہ"
+
+msgctxt "delivery"
+msgid "Method"
+msgstr "طریقہ"
+
+msgctxt "delivery"
+msgid "Destination"
+msgstr "منزل"
+
+msgctxt "delivery"
+msgid "Dispatch"
+msgstr "ترسیل"
+
+#, python-format
+msgid "Site <bdi>%(name)s</bdi>"
+msgstr "سائٹ <bdi>%(name)s</bdi>"
+
+#, python-format
+msgid "Contact <bdi>%(name)s</bdi>"
+msgstr "رابطہ <bdi>%(name)s</bdi>"
+
+msgid "Revoked later"
+msgstr "بعد میں منسوخ"
+
+#, python-format
+msgid "Sent by <bdi>%(name)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> نے بھیجا"
+
+msgid "Portal access only"
+msgstr "صرف پورٹل سے رسائی"
+
+msgctxt "dispatch"
+msgid "Not recorded"
+msgstr "درج نہیں"
 
 #, python-format
 msgid "%(number)s order on hold. Each order counts once across overlapping holds."
@@ -2713,6 +2820,13 @@ msgstr[1] "%(number)s آرڈرز"
 
 msgid "Test, accession or external reference"
 msgstr "ٹیسٹ، اکسیشن یا بیرونی حوالہ"
+
+msgid "Report number or submitter"
+msgstr "رپورٹ نمبر یا بھیجنے والی تنظیم"
+
+#, python-format
+msgid "Recipients of %(code)s"
+msgstr "%(code)s کے وصول کنندگان"
 
 msgid "Scheduled jobs that failed"
 msgstr "ناکام طے شدہ کام"
@@ -2887,6 +3001,17 @@ msgstr "ترمیم شدہ (ابتدائی)"
 msgid "Amended (final)"
 msgstr "ترمیم شدہ (حتمی)"
 
+msgid "Portal"
+msgstr "پورٹل"
+
+msgctxt "delivery method"
+msgid "Mail"
+msgstr "ڈاک"
+
+msgctxt "delivery method"
+msgid "Fax"
+msgstr "فیکس"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "محفوظ کرنے سے پہلے ترجیحات دوبارہ لوڈ کریں اور اپنا انتخاب جانچیں۔"
 
@@ -2955,9 +3080,6 @@ msgstr "جانور، مالک یا کلائنٹ حوالہ"
 msgid "Any report"
 msgstr "کوئی بھی رپورٹ"
 
-msgid "Report"
-msgstr "رپورٹ"
-
 msgid "Reviewed, not yet released: a test whose latest acceptance is still to report."
 msgstr "جائزہ شدہ، ابھی جاری نہیں: ایسا ٹیسٹ جس کی تازہ ترین منظوری ابھی کسی رپورٹ میں نہیں آئی۔"
 
@@ -2990,12 +3112,6 @@ msgstr "ابھی کوئی ترسیل نہیں"
 
 msgid "Add recipients to an accession before release. Each report version for those recipients appears here."
 msgstr "رپورٹ جاری ہونے سے پہلے اکسیشن میں وصول کنندگان شامل کریں۔ ان وصول کنندگان کے لیے رپورٹ کا ہر ورژن یہاں ظاہر ہوتا ہے۔"
-
-msgid "Released"
-msgstr "جاری ہوئی"
-
-msgid "Additional recipients"
-msgstr "اضافی وصول کنندگان"
 
 #, python-format
 msgid "and %(more)s more"
@@ -3122,9 +3238,6 @@ msgstr "لیبارٹری نے اس اکاؤنٹ کو کسی کام تک رسائ
 
 msgid "Ask the laboratory to give this account access to your organization's submissions."
 msgstr "لیبارٹری سے کہیں کہ اس اکاؤنٹ کو آپ کی تنظیم کے جمع کرائے گئے نمونوں تک رسائی دے۔"
-
-msgid "Filter reports"
-msgstr "رپورٹیں فلٹر کریں"
 
 msgid "No submissions yet"
 msgstr "ابھی کچھ جمع نہیں کرایا گیا"
@@ -5103,9 +5216,6 @@ msgstr "تاریخچے کی ترتیب محفوظ نہیں ہو سکی اور ص
 
 msgid "Accounts are issued by the laboratory."
 msgstr "اکاؤنٹس لیبارٹری کی طرف سے جاری کیے جاتے ہیں۔"
-
-msgid "Portal"
-msgstr "پورٹل"
 
 msgid "Some open orders use demonstration targets."
 msgstr "کچھ کھلے آرڈرز نمائشی مدتیں استعمال کرتے ہیں۔"

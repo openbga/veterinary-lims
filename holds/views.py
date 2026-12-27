@@ -1,7 +1,7 @@
 """The hold register, supervisor actions and earlier report recipients.
 
-The register is in the person's language (core.language); the other pages and the forms are in
-English.
+The register, Affected reports and a version's recipients are in the person's language
+(core.language); a hold's own page and the forms are in English.
 """
 
 from django.contrib import messages
@@ -11,6 +11,7 @@ from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import get_language_bidi
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -23,6 +24,7 @@ from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.lists import list_response
 from core.models import AccessKind
+from reports.display import METHOD_NAMES, kind_name
 from reports.models import ReportDelivery
 from reports.permissions import require_supervisor
 
@@ -209,6 +211,12 @@ def change(request, pk=None, scope="test"):
         )
 
 
+def _with_kinds(versions):
+    for version in versions:
+        version.kind_name = kind_name(version)
+    return versions
+
+
 @transaction.non_atomic_requests
 @login_required
 @require_GET
@@ -221,10 +229,11 @@ def affected(request):
             columns={"code": "code", "released": "released_at", "additional": "additional"},
             default_sort="-released",
             template="holds/affected.html",
-            title="Affected reports",
-            placeholder="Report number or submitter",
+            title=_("Affected reports"),
+            placeholder=_("Report number or submitter"),
             inline=("test", "run", "released_from", "released_to"),
             extra=menu_reading(request, user),
+            page_rows=_with_kinds,
         )
 
 
@@ -235,13 +244,19 @@ def recipients(request, pk):
     with one_reading(), timezone.override(laboratory_zone()):
         user = _reader(request)
         version = get_object_or_404(selectors.report_rows(user), pk=pk)
+        version.kind_name = kind_name(version)
         deliveries = (
             ReportDelivery.objects.filter(version=version)
             .select_related("recipient__revocation", "dispatch__sent_by")
             .order_by("pk")
         )
+        for delivery in deliveries:
+            delivery.method_name = METHOD_NAMES[delivery.recipient.method]
         access.note(request, AccessKind.HISTORY, target=version)
-        title = f"Recipients of {version.code}"
+        # The tab, the heading and the breadcrumb show plain text: right to left, an isolate keeps
+        # the number's groups in order after the translated words.
+        code = f"\u2066{version.code}\u2069" if get_language_bidi() else version.code
+        title = _("Recipients of %(code)s") % {"code": code}
         return render(
             request,
             "holds/recipients.html",
@@ -250,8 +265,8 @@ def recipients(request, pk):
                 "version": version,
                 "deliveries": deliveries,
                 "crumbs": [
-                    ("Holds", None),
-                    ("Affected reports", reverse("holds:affected")),
+                    (_("Holds"), None),
+                    (_("Affected reports"), reverse("holds:affected")),
                     (title, None),
                 ],
                 **menu_reading(request, user),

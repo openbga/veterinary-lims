@@ -122,14 +122,22 @@ class ReportDelivery(models.Model):
     contact_name = models.CharField(max_length=160, blank=True)
     site_name = models.CharField(max_length=160, blank=True)
 
+    # Directory codes may have changed since release. The original keys remain stable.
+    @property
+    def organization_label(self):
+        return f"{self.organization_name} (#{self.recipient.organization_id})"
+
+    @property
+    def site_label(self):
+        return f"{self.site_name} (#{self.recipient.site_id})" if self.site_name else ""
+
+    @property
+    def contact_label(self):
+        return f"{self.contact_name} (#{self.recipient.contact_id})" if self.contact_name else ""
+
     @property
     def label(self):
-        # Directory codes may have changed since release. The original keys remain stable.
-        return _recipient_label(
-            f"{self.organization_name} (#{self.recipient.organization_id})",
-            f"{self.site_name} (#{self.recipient.site_id})" if self.site_name else "",
-            f"{self.contact_name} (#{self.recipient.contact_id})" if self.contact_name else "",
-        )
+        return _recipient_label(self.organization_label, self.site_label, self.contact_label)
 
     class Meta:
         constraints = [

@@ -1,32 +1,38 @@
 {% extends "base.html" %}
-{% load ui navigation %}
+{% load i18n interface_language ui navigation %}
 {% comment %}
-Versions containing reviewed results. Context: list_response, ReportFilter and page_obj.
+Versions containing reviewed results. Context: list_response, ReportFilter and page_obj (report
+versions with submitter_name, submitter_site, additional and kind_name).
+The page is translated (core.language), so <main> says it is in the person's language: the submitter
+and its site stay as released and the numbers as issued, each set apart so that it keeps its order
+right to left. On a phone a cell is a flex box, so the submitter and its site share one element.
 {% endcomment %}
-{% block page_intro %}<p class="vr-page-intro">Find report versions containing reviewed results by test, run and release date, including versions later replaced.</p>{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_intro %}<p class="vr-page-intro">{% translate "Find report versions containing reviewed results by test, run and release date, including versions later replaced." %}</p>{% endblock %}
 {% block content %}
 {% section_tabs "holds" %}
-{% panel title="Affected reports" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter reports" grid="holds.affected" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="versions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filters to see report versions." no_results_title="No versions match these filters" empty_title="No reports with reviewed results" empty_body="Each released version with reviewed results appears here." %}
+{% panel title=page_title table=True hidden_title=True %}
+  {% translate "Filter reports" as filter_label %}{% grid_toolbar label=filter_label grid="holds.affected" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filters to see report versions." as error_body %}{% translate "No versions match these filters" as no_results_title %}{% translate "No reports with reviewed results" as empty_title %}{% translate "Each released version with reviewed results appears here." as empty_body %}
+  {% list_results items=page_obj noun="versions" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap">
-      <table class="table table-hover vr-table" data-vr-grid="holds.affected" data-vr-grid-version="1" aria-label="Affected reports">
+      <table class="table table-hover vr-table" data-vr-grid="holds.affected" data-vr-grid-version="1" aria-label="{{ page_title }}">
         <thead><tr>
-          {% sort_header label="Report" asc="code" desc="-code" col="code" locked=True %}
-          <th scope="col" data-vr-col="kind" data-vr-col-label="Kind">Kind</th>
-          {% sort_header label="Released" asc="released" desc="-released" col="released" %}
-          <th scope="col" data-vr-col="submitter" data-vr-col-label="Submitter">Submitter</th>
-          {% sort_header label="Additional recipients" asc="additional" desc="-additional" col="additional" %}
-          <th scope="col" data-vr-col="actions" data-vr-col-label="Actions" data-vr-col-locked><span class="visually-hidden">Actions</span></th>
+          {% translate "Report" as label %}{% sort_header label=label asc="code" desc="-code" col="code" locked=True %}
+          {% translate "Kind" as label %}<th scope="col" data-vr-col="kind" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Released" as label %}{% sort_header label=label asc="released" desc="-released" col="released" %}
+          {% translate "Submitter" as label %}<th scope="col" data-vr-col="submitter" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Additional recipients" as label %}{% sort_header label=label asc="additional" desc="-additional" col="additional" %}
+          {% translate "Actions" as label %}<th scope="col" data-vr-col="actions" data-vr-col-label="{{ label }}" data-vr-col-locked><span class="visually-hidden">{{ label }}</span></th>
         </tr></thead>
         <tbody>{% for version in page_obj %}
           <tr>
             <th scope="row"><a class="vr-row-link vr-id" href="{% url 'reports:version' version.pk %}">{{ version.code }}</a></th>
-            <td>{{ version.kind_label }}</td>
-            <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}">{{ version.released_at|date:"Y-m-d H:i" }}</time></td>
-            <td>{{ version.submitter_name }}{% if version.submitter_site %}<div class="vr-muted small">{{ version.submitter_site }}</div>{% endif %}</td>
+            <td>{{ version.kind_name }}</td>
+            <td class="vr-nowrap"><time datetime="{{ version.released_at|date:'c' }}"><span class="vr-nowrap">{{ version.released_at|date:"Y-m-d" }}</span> {{ version.released_at|date:"H:i" }}</time></td>
+            <td><div><bdi>{{ version.submitter_name }}</bdi>{% if version.submitter_site %}<div class="vr-muted small"><bdi>{{ version.submitter_site }}</bdi></div>{% endif %}</div></td>
             <td class="text-end">{{ version.additional }}</td>
-            <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'holds:recipients' version.pk %}">Recipients<span class="visually-hidden"> of {{ version.code }}</span></a></td>
+            <td><a class="btn btn-sm btn-outline-secondary" href="{% url 'holds:recipients' version.pk %}">{% blocktranslate with code=version.code|in_order %}Recipients<span class="visually-hidden"> of {{ code }}</span>{% endblocktranslate %}</a></td>
           </tr>
         {% endfor %}</tbody>
       </table>
