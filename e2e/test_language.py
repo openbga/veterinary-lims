@@ -974,6 +974,85 @@ def test_report_deliveries_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_send_outs_in_arabic(page: Page, demo, view):
+    """A dashboard count opens the overdue send-outs in Arabic. Whom an order is about stays as
+    entered, on its card and in order, with its stage, how late its report is and its tags in
+    Arabic. Another stage is chosen in the phone's sheet or beside the search on a desktop, and the
+    referral that a row opens says that its page is in English."""
+    from referrals.selectors import current
+
+    row_shipped = current().get(shipped_on__isnull=False)
+    order = row_shipped.order
+    subject = order.specimen.subject
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="referrals.unshipped"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/referrals/\?state=unshipped"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="الإحالات الخارجية")).to_be_visible()
+    active = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(active).to_contain_text(re.compile(r"عرض:\s+محالة ولم تُشحن"))
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(1)
+    expect(rows.locator(".vr-status").first).to_have_text("لم تُشحن")
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    pick(scope.get_by_label("عرض", exact=True).first, label="في انتظار تقرير")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"state=waiting"))
+    expect(rows).to_have_count(1)
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("أوامر فحص")
+    row = rows.first
+    expect(row.locator("bdi").first).to_have_text(order.accession.submitter.name)
+    expect(row.locator("td bdi", has_text=row_shipped.laboratory_name)).to_be_visible()
+    stage, late = (row.locator(".vr-status").nth(n) for n in (0, 1))
+    expect(stage).to_have_text("في انتظار تقرير")
+    expect(late).to_have_text(re.compile("التأخر"))
+    tags = row.locator(".vr-signalment")
+    expect(tags).to_have_attribute("aria-label", "أوصاف الحيوان عند الجمع")
+    expect(tags.locator(".vr-signalment-species")).to_have_text(subject.species_name)
+    if not view.phone:
+        expect(main.get_by_role("columnheader", name="تاريخ الشحن")).to_be_visible()
+
+    # Numbers and dates keep their order; from the right, the species comes first.
+    for code in row.locator("a.vr-row-link, td .vr-id").all():
+        drawn = code.evaluate(READS)
+        assert not drawn["back"], f"drawn out of order: {drawn}"
+    for day in row.locator("time .vr-nowrap").all():
+        if day.is_visible():
+            assert day.evaluate(YEAR_FIRST)
+    species, kind = (tags.locator("li").nth(n).bounding_box() for n in (0, 1))
+    assert species["x"] > kind["x"]
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    box = row.bounding_box()
+    for part in row.locator(".vr-id, bdi, time, .vr-status, .vr-signalment li").all():
+        drawn = part.bounding_box()
+        if drawn:
+            right = drawn["x"] + drawn["width"]
+            assert drawn["x"] >= box["x"] - 1 and right <= box["x"] + box["width"] + 1
+
+    page.goto("/referrals/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد إحالات خارجية تطابق عوامل التصفية هذه")).to_be_visible()
+    page.goto("/referrals/?state=waiting")
+    link = row.locator("a.vr-row-link")
+    expect(link).to_have_accessible_name(
+        re.compile(rf"{re.escape(order.test_code)} للعينة {re.escape(order.specimen.code)}")
+    )
+    link.click()
+    expect(page).to_have_url(re.compile(rf"/referrals/{order.pk}/"))
+    expect(main).to_have_attribute("lang", "en")
+    expect(main.locator(".vr-page-meta, .vr-status").first).to_contain_text("Waiting for a report")
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("name", ["English", "Français"], ids=["en", "fr"])
 def test_a_long_column_name_wraps_on_its_card_on_a_phone(page: Page, demo, name):
     """The name of a count's column wraps between words beside the count, from the card's start, in

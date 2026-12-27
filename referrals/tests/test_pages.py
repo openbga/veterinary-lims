@@ -316,16 +316,20 @@ def test_each_send_out_names_the_submitter_the_owner_and_the_specimens_subject(
     assert accession.number in cell
     # One line: the submitter (and owner) and the subject; then its signalment tags.
     assert (
-        f'<div class="small"><span class="vr-muted">{accession.submitter.name} · </span>Rex '
+        f'<div class="small"><span class="vr-muted"><bdi>{accession.submitter.name}</bdi> · </span>'
+        "<bdi>Rex</bdi> "
         '<span class="vr-id vr-muted">AN-000901</span></div>'
     ) in cell
     assert tags(cell) == ["Dog", "Beagle", subject.get_sex_display(), subject.age_text]
     # The owner shows only when the accession names one, and it is never the submitter.
     Accession.objects.filter(pk=accession.pk).update(owner=farm)
     cell = first_cell(client.get(url("list")))
-    assert f"{accession.submitter.name} · Owner {farm.name} · </span>Rex" in cell
+    assert (
+        f"<bdi>{accession.submitter.name}</bdi> · Owner <bdi>{farm.name}</bdi> · </span>"
+        "<bdi>Rex</bdi>"
+    ) in cell
     Accession.objects.filter(pk=accession.pk).update(owner=None, owner_name="Example Owner")
-    assert " · Owner Example Owner · </span>" in first_cell(client.get(url("list")))
+    assert " · Owner <bdi>Example Owner</bdi> · </span>" in first_cell(client.get(url("list")))
 
 
 def test_search_finds_a_send_out_by_the_submitter_or_the_animal(
@@ -346,7 +350,9 @@ def test_a_group_send_out_shows_the_groups_number_name_species_and_kind(
     number = specimen.subject.number
     client.force_login(cs)
     cell = first_cell(client.get(url("list")))
-    assert f" · Owner {farm.name} · </span>{number} {GROUP_NAME}</div>" in cell
+    assert (
+        f" · Owner <bdi>{farm.name}</bdi> · </span><bdi>{number} {GROUP_NAME}</bdi></div>" in cell
+    )
     assert tags(cell) == ["Dog", "Pen"]
     for search in ("meadow", number):
         assert list(client.get(url("list"), {"q": search}).context["page_obj"]) == [row]
@@ -363,7 +369,8 @@ def test_a_pooled_send_out_shows_the_pool_and_its_species(
     row = assign(cs, pooled_order(cs, sup, sources, titre), outside)
     client.force_login(cs)
     cell = first_cell(client.get(url("list")))
-    assert f" · </span>Pool {POOL}</div>" in cell and tags(cell) == ["Dog"]
+    assert f' · </span>Pool <span class="vr-id-text">{POOL}</span></div>' in cell
+    assert tags(cell) == ["Dog"]
     assert list(client.get(url("list"), {"q": POOL.lower()}).context["page_obj"]) == [row]
 
 

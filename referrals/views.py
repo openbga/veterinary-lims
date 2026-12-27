@@ -1,4 +1,7 @@
-"""Staff views. Read the order and its source together. Services recheck on save."""
+"""Staff views. Read the order and its source together. Services recheck on save.
+
+Send-outs is in the person's language (core.language); the pages it opens are in English.
+"""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -7,6 +10,7 @@ from django.db import OperationalError, transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods
 
 from accessions.days import laboratory_today
@@ -14,6 +18,7 @@ from accessions.order_models import OrderedTest, OrderStatus
 from accessions.order_selectors import with_order_details
 from accessions.permissions import require_receiver
 from accessions.specimens import CONFLICT, is_conflict
+from accessions.wording import worded_subject
 from accounts.roles import require_role, require_staff
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
@@ -152,6 +157,13 @@ def laboratory_form(request, pk=None):
     )
 
 
+def _worded(rows):
+    """The page's send-outs, each specimen's subject worded (accessions.wording.worded_subject)."""
+    for row in rows:
+        worded_subject(row.order.specimen.subject)
+    return rows
+
+
 @transaction.non_atomic_requests
 @login_required
 @require_GET
@@ -166,9 +178,10 @@ def send_out_list(request):
             columns=COLUMNS,
             default_sort="due" if request.GET.get("state") == "overdue" else "referred",
             template="referrals/list.html",
-            title="Send-outs",
-            placeholder="Accession, submitter, animal, test, laboratory or tracking number",
+            title=_("Send-outs"),
+            placeholder=_("Accession, submitter, animal, test, laboratory or tracking number"),
             inline=("state", "laboratory"),
+            page_rows=_worded,
             extra={"today": laboratory_today(), **roles},
         )
 

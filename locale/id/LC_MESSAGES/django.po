@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:18-0500\n"
+"POT-Creation-Date: 2026-12-27 02:17-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2644,6 +2644,72 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "Paling lama terlambat:"
 
+msgid "All except cancelled"
+msgstr "Semua kecuali yang dibatalkan"
+
+msgid "Waiting for a report"
+msgstr "Menunggu laporan"
+
+msgid "Report received"
+msgstr "Laporan diterima"
+
+msgctxt "send-out"
+msgid "Cancelled"
+msgstr "Dibatalkan"
+
+msgid "All laboratories"
+msgstr "Semua laboratorium"
+
+msgid "No deadline"
+msgstr "Tanpa batas waktu"
+
+msgid "Report withdrawn"
+msgstr "Laporan ditarik"
+
+msgctxt "send-out"
+msgid "Not shipped"
+msgstr "Belum dikirim"
+
+msgid "Filter send-outs"
+msgstr "Filter rujukan keluar"
+
+msgid "Correct the highlighted filter above. No orders are shown until it is valid."
+msgstr "Perbaiki filter yang disorot di atas. Tidak ada order yang ditampilkan sampai filter itu valid."
+
+msgid "No send-outs match these filters"
+msgstr "Tidak ada rujukan keluar yang cocok dengan filter ini"
+
+msgid "No send-outs yet"
+msgstr "Belum ada rujukan keluar"
+
+msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
+msgstr "Untuk merujuk tes sebelum hasil dimasukkan, buka ordernya dan pilih “Refer order”. Order yang dibatalkan tersedia di “Tampilkan”."
+
+msgid "Referral recorded"
+msgstr "Rujukan dicatat"
+
+msgctxt "column"
+msgid "Shipped"
+msgstr "Tanggal kirim"
+
+msgctxt "column"
+msgid "Due"
+msgstr "Jatuh tempo"
+
+#, python-format
+msgid "%(test)s on %(specimen)s"
+msgstr "%(test)s pada spesimen %(specimen)s"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "Pemilik: <bdi>%(name)s</bdi>"
+
+msgid "Demonstration"
+msgstr "Demonstrasi"
+
+msgid "Accession, submitter, animal, test, laboratory or tracking number"
+msgstr "Aksesi, pengirim, hewan, tes, laboratorium, atau nomor pelacakan"
+
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "Spesimen yang diterima dengan penyimpangan, pada aksesi yang tidak dibatalkan dan belum memiliki laporan final, tanpa catatan bahwa klien telah dimintai pendapat."
 
@@ -2796,10 +2862,6 @@ msgstr "Dirilis"
 
 msgid "Additional recipients"
 msgstr "Penerima tambahan"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "Pemilik: <bdi>%(name)s</bdi>"
 
 #, python-format
 msgid "and %(more)s more"

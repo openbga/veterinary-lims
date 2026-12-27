@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:18-0500\n"
+"POT-Creation-Date: 2026-12-27 02:17-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2678,6 +2678,72 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "सबसे लंबी देरी:"
 
+msgid "All except cancelled"
+msgstr "रद्द को छोड़कर सभी"
+
+msgid "Waiting for a report"
+msgstr "रिपोर्ट की प्रतीक्षा"
+
+msgid "Report received"
+msgstr "रिपोर्ट प्राप्त"
+
+msgctxt "send-out"
+msgid "Cancelled"
+msgstr "रद्द"
+
+msgid "All laboratories"
+msgstr "सभी प्रयोगशालाएँ"
+
+msgid "No deadline"
+msgstr "कोई समय-सीमा नहीं"
+
+msgid "Report withdrawn"
+msgstr "रिपोर्ट वापस ली गई"
+
+msgctxt "send-out"
+msgid "Not shipped"
+msgstr "भेजा नहीं गया"
+
+msgid "Filter send-outs"
+msgstr "सेंड-आउट फ़िल्टर करें"
+
+msgid "Correct the highlighted filter above. No orders are shown until it is valid."
+msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। उसके मान्य होने तक कोई ऑर्डर नहीं दिखाया जाता।"
+
+msgid "No send-outs match these filters"
+msgstr "इन फ़िल्टरों से कोई सेंड-आउट मेल नहीं खाता"
+
+msgid "No send-outs yet"
+msgstr "अभी कोई सेंड-आउट नहीं"
+
+msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
+msgstr "परिणाम दर्ज करने से पहले किसी जाँच को रेफ़र करने के लिए उसका ऑर्डर खोलें और “Refer order” चुनें। रद्द ऑर्डर “दिखाएँ” में उपलब्ध हैं।"
+
+msgid "Referral recorded"
+msgstr "रेफ़रल दर्ज"
+
+msgctxt "column"
+msgid "Shipped"
+msgstr "भेजने की तिथि"
+
+msgctxt "column"
+msgid "Due"
+msgstr "देय तिथि"
+
+#, python-format
+msgid "%(test)s on %(specimen)s"
+msgstr "नमूना %(specimen)s पर %(test)s"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "मालिक: <bdi>%(name)s</bdi>"
+
+msgid "Demonstration"
+msgstr "डेमो"
+
+msgid "Accession, submitter, animal, test, laboratory or tracking number"
+msgstr "एक्सेशन, भेजने वाला, पशु, जाँच, प्रयोगशाला या ट्रैकिंग नंबर"
+
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "विचलन के साथ स्वीकार किए गए नमूने, ऐसे एक्सेशन पर जो रद्द नहीं हैं और जिनकी अंतिम रिपोर्ट नहीं है, जिनमें क्लाइंट से परामर्श दर्ज नहीं है।"
 
@@ -2830,10 +2896,6 @@ msgstr "जारी"
 
 msgid "Additional recipients"
 msgstr "अतिरिक्त प्राप्तकर्ता"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "मालिक: <bdi>%(name)s</bdi>"
 
 #, python-format
 msgid "and %(more)s more"

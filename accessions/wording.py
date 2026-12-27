@@ -1,9 +1,10 @@
 """An accession's status, purpose and priority, a specimen's receipt decision, an order's status and
 a subject's signalment as a translated page names them, in the person's language (core.language):
-the staff Accessions and Specimens lists, section worklists, Pathology cases, Report deliveries
-(from a released copy, worded_copy) and the filters of Review results and Returned results, and
-the status in the client portal (reports.portal). Pages that are still in English show the
-model's own labels, and so do history and the audit trail. In English the two are the same words."""
+the staff Accessions and Specimens lists, section worklists, Pathology cases, Send-outs
+(worded_subject), Report deliveries (from a released copy, worded_copy) and the filters of Review
+results and Returned results, and the status in the client portal (reports.portal). Pages that are
+still in English show the model's own labels, and so do history and the audit trail. In English the
+two are the same words."""
 
 import re
 
@@ -144,17 +145,22 @@ def worded_copy(row):
     return row
 
 
+def worded_subject(subject):
+    """A specimen's subject with the names of its signalment tags: sex_name and age_name for an
+    animal, group_kind_name for a group. The species and the breed are records and stay as
+    entered."""
+    if subject.is_group:
+        subject.group_kind_name = GROUP_KIND_NAMES[subject.group_snapshot["kind"]]
+    elif not subject.is_pool:
+        subject.sex_name = SEX_NAMES[subject.sex]
+        subject.age_name = worded_age(subject.age) if subject.age else ""
+    return subject
+
+
 def worded_cases(rows):
     """The case orders `rows` (results.pathology_selectors.worklist_rows), each with status_name
-    while it is not reviewed, and its specimen's subject with the names of its signalment tags:
-    sex_name and age_name for an animal, group_kind_name for a group. The species and the breed are
-    records and stay as entered."""
+    while it is not reviewed, and its specimen's subject worded (worded_subject)."""
     for row in rows:
         row.status_name = OPEN_CASE_NAMES.get(row.status, "")
-        subject = row.specimen.subject
-        if subject.is_group:
-            subject.group_kind_name = GROUP_KIND_NAMES[subject.group_snapshot["kind"]]
-        elif not subject.is_pool:
-            subject.sex_name = SEX_NAMES[subject.sex]
-            subject.age_name = worded_age(subject.age) if subject.age else ""
+        worded_subject(row.specimen.subject)
     return rows

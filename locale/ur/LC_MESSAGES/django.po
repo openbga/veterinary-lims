@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 23:18-0500\n"
+"POT-Creation-Date: 2026-12-27 02:17-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2678,6 +2678,72 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "سب سے طویل تاخیر:"
 
+msgid "All except cancelled"
+msgstr "منسوخ کے علاوہ تمام"
+
+msgid "Waiting for a report"
+msgstr "رپورٹ کا انتظار"
+
+msgid "Report received"
+msgstr "رپورٹ موصول"
+
+msgctxt "send-out"
+msgid "Cancelled"
+msgstr "منسوخ"
+
+msgid "All laboratories"
+msgstr "تمام لیبارٹریاں"
+
+msgid "No deadline"
+msgstr "کوئی مدت مقرر نہیں"
+
+msgid "Report withdrawn"
+msgstr "رپورٹ واپس لی گئی"
+
+msgctxt "send-out"
+msgid "Not shipped"
+msgstr "ارسال نہیں ہوا"
+
+msgid "Filter send-outs"
+msgstr "بیرونی ریفرل فلٹر کریں"
+
+msgid "Correct the highlighted filter above. No orders are shown until it is valid."
+msgstr "اوپر نمایاں کیا گیا فلٹر درست کریں۔ اس کے درست ہونے تک کوئی آرڈر نہیں دکھایا جاتا۔"
+
+msgid "No send-outs match these filters"
+msgstr "ان فلٹرز سے کوئی بیرونی ریفرل نہیں ملتا"
+
+msgid "No send-outs yet"
+msgstr "ابھی کوئی بیرونی ریفرل نہیں"
+
+msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
+msgstr "نتائج درج کرنے سے پہلے کوئی ٹیسٹ ریفر کرنے کے لیے اس کا آرڈر کھولیں اور “Refer order” منتخب کریں۔ منسوخ آرڈرز “دکھائیں” کے تحت دستیاب ہیں۔"
+
+msgid "Referral recorded"
+msgstr "ریفرل درج ہوا"
+
+msgctxt "column"
+msgid "Shipped"
+msgstr "ارسال کی تاریخ"
+
+msgctxt "column"
+msgid "Due"
+msgstr "واجب تاریخ"
+
+#, python-format
+msgid "%(test)s on %(specimen)s"
+msgstr "نمونہ %(specimen)s پر %(test)s"
+
+#, python-format
+msgid "Owner <bdi>%(name)s</bdi>"
+msgstr "مالک: <bdi>%(name)s</bdi>"
+
+msgid "Demonstration"
+msgstr "ڈیمو"
+
+msgid "Accession, submitter, animal, test, laboratory or tracking number"
+msgstr "اکسیشن، بھیجنے والی تنظیم، جانور، ٹیسٹ، لیبارٹری یا ٹریکنگ نمبر"
+
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "انحراف کے ساتھ قبول کیے گئے نمونے، ان اکسیشنز پر جو منسوخ نہیں اور جن کی حتمی رپورٹ نہیں، جن میں کلائنٹ سے مشورہ درج نہیں۔"
 
@@ -2830,10 +2896,6 @@ msgstr "جاری ہوئی"
 
 msgid "Additional recipients"
 msgstr "اضافی وصول کنندگان"
-
-#, python-format
-msgid "Owner <bdi>%(name)s</bdi>"
-msgstr "مالک: <bdi>%(name)s</bdi>"
 
 #, python-format
 msgid "and %(more)s more"
