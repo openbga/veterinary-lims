@@ -1,4 +1,4 @@
-{% load ui %}{% comment %}
+{% load i18n ui %}{% comment %}
 One entry of a record's history (docs/ui-standards.md section 6, rule 4): what happened and who did
 it, then when; what a change did, field by field; and the reason where one was required, set apart
 under its label. Items sit in <ol class="vr-timeline"> in the record page's final panel (a card
@@ -22,9 +22,10 @@ Parameters:
   correction  truthy when the entry corrects an earlier one but reuses its first action (a
             corrected disposition or referral): it then shows under Corrections
   translated  truthy when the page gives its title in the person's language (a translated page):
-            Reason, Field, Was, Now, "blank" and What changed then follow it. Without it the entry
-            is in English throughout, like its page. The reason, as entered, is then set apart so
-            that it keeps its punctuation right to left. "by" and the interval basis stay in English
+            Reason, Field, Was, Now, "blank", What changed and the default "by" then follow it.
+            Without it the entry is in English throughout, like its page. The actor's name and the
+            reason, as entered, are then set apart so that they keep their punctuation right to
+            left. The interval basis stays in English
   detail    optional extra line of plain text under the actor (e.g. "superseded: the rule changed")
   extra     optional template name for links such as evidence or downloads at the end of the
             item; the {% history_item %} tag renders it in the caller's context (so it sees the
@@ -37,7 +38,7 @@ Usage:
 {% endcomment %}
 <li class="vr-history-item"{% if kind %} data-vr-history-kind="{{ kind }}"{% endif %}>
   <div class="vr-timeline-head"><span class="vr-timeline-title">{{ title }}</span>{% if actor %}
-    <span class="vr-timeline-actor">{{ by|default:"by" }} {{ actor.get_full_name|default:actor.get_username }}</span>{% endif %}{% if at %}
+    <span class="vr-timeline-actor">{% if translated and not by %}{% blocktranslate with name=actor.get_full_name|default:actor.get_username context "history" %}by <bdi>{{ name }}</bdi>{% endblocktranslate %}{% else %}{{ by|default:"by" }} {{ actor.get_full_name|default:actor.get_username }}{% endif %}</span>{% endif %}{% if at %}
     <time class="vr-timeline-meta" datetime="{{ at|date:'c' }}">{% if at_text %}{{ at_text }}{% else %}{{ at|date:"Y-m-d H:i T" }}{% endif %}</time>{% endif %}</div>
   {% if interval_basis %}<p class="vr-timeline-body">{% status label="Changes the interval basis" tone="warning" plain=None title=None lang=None %}</p>{% endif %}
   {% if changes %}

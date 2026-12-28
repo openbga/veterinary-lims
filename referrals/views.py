@@ -1,6 +1,7 @@
 """Staff views. Read the order and its source together. Services recheck on save.
 
-Send-outs is in the person's language (core.language); the pages it opens are in English.
+Send-outs, Referral laboratories and a laboratory's own page are in the person's language
+(core.language); a referral and every form are in English.
 """
 
 from django.contrib import messages
@@ -10,6 +11,8 @@ from django.db import OperationalError, transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -82,8 +85,8 @@ def laboratory_list(request):
             search_fields=("name", "code"),
             filter_fields={},
             template="referrals/laboratory_list.html",
-            title="Referral laboratories",
-            placeholder="Name or code",
+            title=_("Referral laboratories"),
+            placeholder=_("Name or code"),
             inline=("active",),
             extra={"supervisor": "supervisor" in roles["user_roles"], **roles},
         )
@@ -133,8 +136,15 @@ def laboratory_form(request, pk=None):
             **form.cleaned_data,
         )
         if row:
+            # The laboratory's own page shows it, in the person's language.
             messages.success(
-                request, "Changes recorded with their reason." if pk else f"{row.name} added."
+                request,
+                gettext("Changes recorded with their reason.")
+                if pk
+                else format_html(
+                    gettext("{laboratory} added."),
+                    laboratory=format_html("<bdi>{}</bdi>", row.name),
+                ),
             )
             return redirect("referrals:laboratory-detail", pk=row.pk)
     title = f"Edit {laboratory.name}" if laboratory else "New referral laboratory"

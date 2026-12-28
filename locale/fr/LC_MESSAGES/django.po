@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:20-0500\n"
+"POT-Creation-Date: 2026-12-28 08:18-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2473,6 +2473,10 @@ msgctxt "list noun"
 msgid "control materials"
 msgstr "matériaux de contrôle"
 
+msgctxt "list noun"
+msgid "laboratories"
+msgstr "laboratoires"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2900,6 +2904,18 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "Retard le plus long :"
 
+msgctxt "referral laboratory"
+msgid "All statuses"
+msgstr "Tous les statuts"
+
+msgctxt "referral laboratory"
+msgid "Active"
+msgstr "Actif"
+
+msgctxt "referral laboratory"
+msgid "Retired"
+msgstr "Retiré"
+
 msgid "All except cancelled"
 msgstr "Tous sauf annulés"
 
@@ -2919,12 +2935,68 @@ msgstr "Tous les laboratoires"
 msgid "No deadline"
 msgstr "Aucun délai"
 
+msgctxt "referral laboratory"
+msgid "Name"
+msgstr "Nom"
+
+msgid "Calendar days after shipment"
+msgstr "Jours calendaires après l’expédition"
+
+msgid "Laboratory changed"
+msgstr "Laboratoire modifié"
+
+msgid "Laboratory added"
+msgstr "Laboratoire ajouté"
+
 msgid "Report withdrawn"
 msgstr "Rapport retiré"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "Non expédié"
+
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "Code"
+
+msgid "Edit laboratory"
+msgstr "Modifier le laboratoire"
+
+msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
+msgstr "Ce laboratoire n’est pas disponible pour de nouveaux envois externes. Ses envois externes et délais existants restent en vigueur."
+
+msgid "Referral laboratory"
+msgstr "Laboratoire de référence"
+
+msgid "Laboratory send-outs"
+msgstr "Envois externes vers ce laboratoire"
+
+msgid "History"
+msgstr "Historique"
+
+msgid "No recorded changes"
+msgstr "Aucune modification enregistrée"
+
+msgid "Changes to this laboratory appear here with their reasons."
+msgstr "Les modifications de ce laboratoire apparaissent ici avec leurs motifs."
+
+msgid "New referral laboratory"
+msgstr "Nouveau laboratoire"
+
+msgid "Filter referral laboratories"
+msgstr "Filtrer les laboratoires de référence"
+
+msgid "Correct the highlighted filter above. No laboratories are shown until it is valid."
+msgstr "Corrigez le filtre mis en évidence ci-dessus. Aucun laboratoire n’est affiché tant qu’il n’est pas valide."
+
+msgid "No laboratories match these filters"
+msgstr "Aucun laboratoire ne correspond à ces filtres"
+
+msgid "No referral laboratories yet"
+msgstr "Aucun laboratoire de référence pour l’instant"
+
+msgid "A supervisor can add the laboratories that perform tests for you. Active laboratories appear when you refer an order."
+msgstr "Un superviseur peut ajouter les laboratoires qui réalisent des analyses pour vous. Les laboratoires actifs apparaissent lorsque vous envoyez une analyse à un laboratoire de référence."
 
 msgid "Filter send-outs"
 msgstr "Filtrer les envois externes"
@@ -2962,6 +3034,16 @@ msgstr "Propriétaire : <bdi>%(name)s</bdi>"
 
 msgid "Demonstration"
 msgstr "Démonstration"
+
+msgid "Name or code"
+msgstr "Nom ou code"
+
+msgid "Changes recorded with their reason."
+msgstr "Modifications enregistrées avec leur motif."
+
+#, python-brace-format
+msgid "{laboratory} added."
+msgstr "Laboratoire {laboratory} ajouté."
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "Enregistrement, expéditeur, animal, analyse, laboratoire ou numéro de suivi"
@@ -4142,9 +4224,6 @@ msgstr "Telle qu’envoyée"
 msgid "At receipt"
 msgstr "À la réception"
 
-msgid "History"
-msgstr "Historique"
-
 msgid "Request submitted"
 msgstr "Demande envoyée"
 
@@ -5185,6 +5264,11 @@ msgstr "Tout effacer"
 
 msgid "Sort by"
 msgstr "Trier par"
+
+#, python-format
+msgctxt "history"
+msgid "by <bdi>%(name)s</bdi>"
+msgstr "par <bdi>%(name)s</bdi>"
 
 msgctxt "history"
 msgid "All"

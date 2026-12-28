@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:20-0500\n"
+"POT-Creation-Date: 2026-12-28 08:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2549,6 +2549,10 @@ msgctxt "list noun"
 msgid "control materials"
 msgstr "مواد ضبط"
 
+msgctxt "list noun"
+msgid "laboratories"
+msgstr "مختبرات"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3044,6 +3048,18 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "أطول تأخر:"
 
+msgctxt "referral laboratory"
+msgid "All statuses"
+msgstr "كل الحالات"
+
+msgctxt "referral laboratory"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "referral laboratory"
+msgid "Retired"
+msgstr "متوقف"
+
 msgid "All except cancelled"
 msgstr "الكل ما عدا الملغاة"
 
@@ -3063,12 +3079,68 @@ msgstr "كل المختبرات"
 msgid "No deadline"
 msgstr "بلا مهلة"
 
+msgctxt "referral laboratory"
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Calendar days after shipment"
+msgstr "الأيام التقويمية بعد الشحن"
+
+msgid "Laboratory changed"
+msgstr "تعديل المختبر"
+
+msgid "Laboratory added"
+msgstr "إضافة المختبر"
+
 msgid "Report withdrawn"
 msgstr "سُحب التقرير"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "لم تُشحن"
+
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Edit laboratory"
+msgstr "تعديل بيانات المختبر"
+
+msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
+msgstr "هذا المختبر غير متاح لإحالات جديدة. تبقى إحالاته ومهله الحالية سارية."
+
+msgid "Referral laboratory"
+msgstr "مختبر الإحالة"
+
+msgid "Laboratory send-outs"
+msgstr "الإحالات الخارجية إلى هذا المختبر"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "No recorded changes"
+msgstr "لا تغييرات مسجَّلة"
+
+msgid "Changes to this laboratory appear here with their reasons."
+msgstr "تظهر هنا التغييرات على هذا المختبر مع أسبابها."
+
+msgid "New referral laboratory"
+msgstr "مختبر إحالة جديد"
+
+msgid "Filter referral laboratories"
+msgstr "تصفية مختبرات الإحالة"
+
+msgid "Correct the highlighted filter above. No laboratories are shown until it is valid."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا تُعرض أي مختبرات حتى يصبح صالحًا."
+
+msgid "No laboratories match these filters"
+msgstr "لا توجد مختبرات تطابق عوامل التصفية هذه"
+
+msgid "No referral laboratories yet"
+msgstr "لا مختبرات إحالة بعد"
+
+msgid "A supervisor can add the laboratories that perform tests for you. Active laboratories appear when you refer an order."
+msgstr "يمكن لأحد المشرفين إضافة المختبرات التي تجري الفحوص لكم. تظهر المختبرات النشطة عند إحالة أمر فحص."
 
 msgid "Filter send-outs"
 msgstr "تصفية الإحالات الخارجية"
@@ -3106,6 +3178,16 @@ msgstr "المالك: <bdi>%(name)s</bdi>"
 
 msgid "Demonstration"
 msgstr "تجريبية"
+
+msgid "Name or code"
+msgstr "الاسم أو الرمز"
+
+msgid "Changes recorded with their reason."
+msgstr "سُجّلت التغييرات مع سببها."
+
+#, python-brace-format
+msgid "{laboratory} added."
+msgstr "أُضيف المختبر {laboratory}."
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "سجل الاستقبال أو المؤسسة المرسِلة أو الحيوان أو الفحص أو المختبر أو رقم التتبع"
@@ -4314,9 +4396,6 @@ msgstr "كما أُرسل"
 msgid "At receipt"
 msgstr "عند الاستلام"
 
-msgid "History"
-msgstr "السجل"
-
 msgid "Request submitted"
 msgstr "أُرسل الطلب"
 
@@ -5385,6 +5464,11 @@ msgstr "مسح الكل"
 
 msgid "Sort by"
 msgstr "الترتيب حسب"
+
+#, python-format
+msgctxt "history"
+msgid "by <bdi>%(name)s</bdi>"
+msgstr "بواسطة <bdi>%(name)s</bdi>"
 
 msgctxt "history"
 msgid "All"

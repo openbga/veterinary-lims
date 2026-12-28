@@ -1,8 +1,11 @@
-"""Order history includes each report, its confirmation and the revisions that used it."""
+"""Order history includes each report, its confirmation and the revisions that used it. It is in
+English, like the referral's page; a laboratory's own history is in the reader's language."""
 
 from collections import defaultdict
 
 from django.templatetags.tz import do_timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 
 from accessions.days import laboratory_zone
 from attachments.models import Attachment
@@ -14,8 +17,8 @@ from .models import Referral, ResultSource, ReviewSource
 
 def _shown(value):
     if isinstance(value, bool):
-        return "Yes" if value else "No"
-    return "No deadline" if value is None else str(value)
+        return _("Yes") if value else _("No")
+    return _("No deadline") if value is None else str(value)
 
 
 def laboratory_history(laboratory):
@@ -28,15 +31,15 @@ def laboratory_history(laboratory):
         .order_by("occurred_at", "pk")
     )
     labels = {
-        "name": "Name",
-        "deadline_days": "Calendar days after shipment",
-        "is_active": "Active",
+        "name": pgettext("referral laboratory", "Name"),
+        "deadline_days": _("Calendar days after shipment"),
+        "is_active": pgettext("referral laboratory", "Active"),
     }
     for event in events:
         before, after = event.before or {}, event.after or {}
         entries.append(
             {
-                "title": "Laboratory changed" if before else "Laboratory added",
+                "title": _("Laboratory changed") if before else _("Laboratory added"),
                 "action": event.action,
                 "at": do_timezone(event.occurred_at, laboratory_zone()),
                 "actor": event.actor,

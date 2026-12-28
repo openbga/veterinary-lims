@@ -29,10 +29,16 @@ def day_field(label):
 
 
 class LaboratoryFilter(ActiveFilter):
+    """The Referral laboratories list's, in the person's language like the list."""
+
     active = forms.ChoiceField(
         required=False,
-        label="Status",
-        choices=(("", "All statuses"), ("yes", "Active"), ("no", "Retired")),
+        label=_("Status"),
+        choices=(
+            ("", pgettext_lazy("referral laboratory", "All statuses")),
+            ("yes", pgettext_lazy("referral laboratory", "Active")),
+            ("no", pgettext_lazy("referral laboratory", "Retired")),
+        ),
     )
 
 

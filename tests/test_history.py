@@ -559,6 +559,30 @@ def test_an_entry_on_a_translated_page_words_its_labels_in_the_persons_language(
     assert '<span class="vr-history-label">Motivo</span> <bdi>Misread</bdi>' in html
 
 
+@pytest.mark.django_db
+def test_an_entry_on_a_translated_page_says_who_in_the_persons_language():
+    """The person's name is set apart in a phrase of the language's own order; a caller's words
+    before the name, and an entry on a page still in English, stay as they were."""
+    person = staff_user()
+    name = person.get_full_name() or person.get_username()
+    source = (
+        "{% history_panel events=entries title='H' fixed=True %}"
+        "{% history_item title='T' actor=person translated=True %}"
+        "{% history_item title='T' actor=person by='Released by' translated=True %}"
+        "{% history_item title='T' actor=person %}{% endhistory_panel %}"
+    )
+
+    def actors(code):
+        with translation.override(code):
+            html = render(source, person, entries=[1], person=person)
+        return re.findall(r'<span class="vr-timeline-actor">(.*?)</span>', html)
+
+    others = [f"Released by {name}", f"by {name}"]
+    assert actors("en") == [f"by <bdi>{name}</bdi>", *others]
+    assert actors("es") == [f"por <bdi>{name}</bdi>", *others]
+    assert actors("hi") == [f"<bdi>{name}</bdi> द्वारा", *others]
+
+
 # --- The view ------------------------------------------------------------------------------------
 
 

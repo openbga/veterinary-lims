@@ -1,7 +1,7 @@
 """Send-outs in the person's language (core.language): its columns, filters, stages, due dates,
 messages and each row's signalment tags are translated, while organizations, laboratories, animals,
-species, breeds, tests and identifiers stay as entered. The referral that a row opens, the order's
-own page and the register are still in English."""
+species, breeds, tests and identifiers stay as entered. The referral that a row opens and the
+order's own page are still in English."""
 
 from datetime import timedelta
 from unittest.mock import patch
@@ -259,9 +259,7 @@ def test_a_group_and_a_pool_in_arabic(
 
 
 @pytest.mark.django_db
-def test_readers_and_the_register_are_unchanged(cs, tech, clinic, outside, make_user, read_in):
-    """Every staff role reads the list, a portal account does not, and the register is English."""
+def test_who_reads_the_list_is_unchanged(tech, clinic, make_user, read_in):
+    """Every staff role reads the list, and a portal account does not."""
     assert read_in("fr", make_user("viewer", client=clinic)).get(URL).status_code == 403
     assert read_in("fr", tech).get(URL).status_code == 200
-    tag, body = main_part(read_in("fr", cs).get(reverse("referrals:laboratory-list")))
-    assert 'lang="en"' in tag and {"All statuses", NAME} <= texts(body)

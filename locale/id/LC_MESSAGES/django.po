@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:20-0500\n"
+"POT-Creation-Date: 2026-12-28 08:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2454,6 +2454,10 @@ msgctxt "list noun"
 msgid "control materials"
 msgstr "bahan kontrol"
 
+msgctxt "list noun"
+msgid "laboratories"
+msgstr "laboratorium"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2864,6 +2868,18 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "Paling lama terlambat:"
 
+msgctxt "referral laboratory"
+msgid "All statuses"
+msgstr "Semua status"
+
+msgctxt "referral laboratory"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "referral laboratory"
+msgid "Retired"
+msgstr "Tidak dipakai lagi"
+
 msgid "All except cancelled"
 msgstr "Semua kecuali yang dibatalkan"
 
@@ -2883,12 +2899,68 @@ msgstr "Semua laboratorium"
 msgid "No deadline"
 msgstr "Tanpa batas waktu"
 
+msgctxt "referral laboratory"
+msgid "Name"
+msgstr "Nama"
+
+msgid "Calendar days after shipment"
+msgstr "Hari kalender setelah pengiriman"
+
+msgid "Laboratory changed"
+msgstr "Laboratorium diubah"
+
+msgid "Laboratory added"
+msgstr "Laboratorium ditambahkan"
+
 msgid "Report withdrawn"
 msgstr "Laporan ditarik"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "Belum dikirim"
+
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "Kode"
+
+msgid "Edit laboratory"
+msgstr "Ubah laboratorium"
+
+msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
+msgstr "Laboratorium ini tidak tersedia untuk rujukan baru. Rujukan dan batas waktunya yang sudah ada tetap berlaku."
+
+msgid "Referral laboratory"
+msgstr "Laboratorium rujukan"
+
+msgid "Laboratory send-outs"
+msgstr "Rujukan keluar ke laboratorium ini"
+
+msgid "History"
+msgstr "Riwayat"
+
+msgid "No recorded changes"
+msgstr "Tidak ada perubahan yang dicatat"
+
+msgid "Changes to this laboratory appear here with their reasons."
+msgstr "Perubahan pada laboratorium ini muncul di sini beserta alasannya."
+
+msgid "New referral laboratory"
+msgstr "Laboratorium baru"
+
+msgid "Filter referral laboratories"
+msgstr "Filter laboratorium rujukan"
+
+msgid "Correct the highlighted filter above. No laboratories are shown until it is valid."
+msgstr "Perbaiki filter yang disorot di atas. Tidak ada laboratorium yang ditampilkan sampai filter itu valid."
+
+msgid "No laboratories match these filters"
+msgstr "Tidak ada laboratorium yang cocok dengan filter ini"
+
+msgid "No referral laboratories yet"
+msgstr "Belum ada laboratorium rujukan"
+
+msgid "A supervisor can add the laboratories that perform tests for you. Active laboratories appear when you refer an order."
+msgstr "Seorang supervisor dapat menambahkan laboratorium yang mengerjakan tes untuk Anda. Laboratorium aktif muncul saat Anda merujuk order."
 
 msgid "Filter send-outs"
 msgstr "Filter rujukan keluar"
@@ -2926,6 +2998,16 @@ msgstr "Pemilik: <bdi>%(name)s</bdi>"
 
 msgid "Demonstration"
 msgstr "Demonstrasi"
+
+msgid "Name or code"
+msgstr "Nama atau kode"
+
+msgid "Changes recorded with their reason."
+msgstr "Perubahan dicatat beserta alasannya."
+
+#, python-brace-format
+msgid "{laboratory} added."
+msgstr "Laboratorium {laboratory} ditambahkan."
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "Aksesi, pengirim, hewan, tes, laboratorium, atau nomor pelacakan"
@@ -4099,9 +4181,6 @@ msgstr "Seperti yang dikirim"
 msgid "At receipt"
 msgstr "Saat penerimaan"
 
-msgid "History"
-msgstr "Riwayat"
-
 msgid "Request submitted"
 msgstr "Permintaan dikirim"
 
@@ -5135,6 +5214,11 @@ msgstr "Hapus semua"
 
 msgid "Sort by"
 msgstr "Urutkan menurut"
+
+#, python-format
+msgctxt "history"
+msgid "by <bdi>%(name)s</bdi>"
+msgstr "oleh <bdi>%(name)s</bdi>"
 
 msgctxt "history"
 msgid "All"

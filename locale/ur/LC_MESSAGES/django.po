@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:20-0500\n"
+"POT-Creation-Date: 2026-12-28 08:18-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2473,6 +2473,10 @@ msgctxt "list noun"
 msgid "control materials"
 msgstr "کنٹرول مواد"
 
+msgctxt "list noun"
+msgid "laboratories"
+msgstr "لیبارٹریاں"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2900,6 +2904,18 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "سب سے طویل تاخیر:"
 
+msgctxt "referral laboratory"
+msgid "All statuses"
+msgstr "تمام حالتیں"
+
+msgctxt "referral laboratory"
+msgid "Active"
+msgstr "فعال"
+
+msgctxt "referral laboratory"
+msgid "Retired"
+msgstr "اب استعمال میں نہیں"
+
 msgid "All except cancelled"
 msgstr "منسوخ کے علاوہ تمام"
 
@@ -2919,12 +2935,68 @@ msgstr "تمام لیبارٹریاں"
 msgid "No deadline"
 msgstr "کوئی مدت مقرر نہیں"
 
+msgctxt "referral laboratory"
+msgid "Name"
+msgstr "نام"
+
+msgid "Calendar days after shipment"
+msgstr "ارسال کے بعد کیلنڈر کے دن"
+
+msgid "Laboratory changed"
+msgstr "لیبارٹری میں تبدیلی"
+
+msgid "Laboratory added"
+msgstr "لیبارٹری کا اضافہ"
+
 msgid "Report withdrawn"
 msgstr "رپورٹ واپس لی گئی"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "ارسال نہیں ہوا"
+
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "کوڈ"
+
+msgid "Edit laboratory"
+msgstr "لیبارٹری میں ترمیم کریں"
+
+msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
+msgstr "یہ لیبارٹری نئے ریفرل کے لیے دستیاب نہیں۔ اس کے موجودہ ریفرل اور مدتیں برقرار ہیں۔"
+
+msgid "Referral laboratory"
+msgstr "ریفرل لیبارٹری"
+
+msgid "Laboratory send-outs"
+msgstr "اس لیبارٹری کو بھیجے گئے بیرونی ریفرل"
+
+msgid "History"
+msgstr "تاریخچہ"
+
+msgid "No recorded changes"
+msgstr "کوئی تبدیلی درج نہیں"
+
+msgid "Changes to this laboratory appear here with their reasons."
+msgstr "اس لیبارٹری کی تبدیلیاں اپنی وجوہات کے ساتھ یہاں نظر آتی ہیں۔"
+
+msgid "New referral laboratory"
+msgstr "نئی ریفرل لیبارٹری"
+
+msgid "Filter referral laboratories"
+msgstr "ریفرل لیبارٹریاں فلٹر کریں"
+
+msgid "Correct the highlighted filter above. No laboratories are shown until it is valid."
+msgstr "اوپر نمایاں کیا گیا فلٹر درست کریں۔ اس کے درست ہونے تک کوئی لیبارٹری نہیں دکھائی جاتی۔"
+
+msgid "No laboratories match these filters"
+msgstr "ان فلٹرز سے کوئی لیبارٹری نہیں ملتی"
+
+msgid "No referral laboratories yet"
+msgstr "ابھی کوئی ریفرل لیبارٹری نہیں"
+
+msgid "A supervisor can add the laboratories that perform tests for you. Active laboratories appear when you refer an order."
+msgstr "سپروائزر وہ لیبارٹریاں شامل کر سکتے ہیں جو آپ کے لیے ٹیسٹ کرتی ہیں۔ آرڈر ریفر کرتے وقت فعال لیبارٹریاں نظر آتی ہیں۔"
 
 msgid "Filter send-outs"
 msgstr "بیرونی ریفرل فلٹر کریں"
@@ -2962,6 +3034,16 @@ msgstr "مالک: <bdi>%(name)s</bdi>"
 
 msgid "Demonstration"
 msgstr "ڈیمو"
+
+msgid "Name or code"
+msgstr "نام یا کوڈ"
+
+msgid "Changes recorded with their reason."
+msgstr "تبدیلیاں اپنی وجہ کے ساتھ محفوظ ہو گئیں۔"
+
+#, python-brace-format
+msgid "{laboratory} added."
+msgstr "لیبارٹری {laboratory} شامل کر دی گئی۔"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "اکسیشن، بھیجنے والی تنظیم، جانور، ٹیسٹ، لیبارٹری یا ٹریکنگ نمبر"
@@ -4142,9 +4224,6 @@ msgstr "جیسا جمع کرایا گیا"
 msgid "At receipt"
 msgstr "وصولی کے وقت"
 
-msgid "History"
-msgstr "تاریخچہ"
-
 msgid "Request submitted"
 msgstr "درخواست جمع کرائی گئی"
 
@@ -5185,6 +5264,11 @@ msgstr "سب صاف کریں"
 
 msgid "Sort by"
 msgstr "ترتیب بلحاظ"
+
+#, python-format
+msgctxt "history"
+msgid "by <bdi>%(name)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> کی جانب سے"
 
 msgctxt "history"
 msgid "All"

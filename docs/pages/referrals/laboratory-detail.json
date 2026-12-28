@@ -59,6 +59,10 @@
         {
           "label": "History",
           "description": "The person and time for each change, with the reason and earlier values for edits. Staff can read the history. Portal accounts cannot open this page."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, status, buttons, messages and what its history says changed. The name, the code, people’s names and the reasons in the history stay as entered. The form that changes a laboratory is still in English."
         }
       ]
     }
@@ -71,6 +75,8 @@
     "referrals/models.py",
     "referrals/history.py",
     "referrals/templates/referrals/laboratory_detail.html",
-    "referrals/selectors.py"
+    "referrals/templates/referrals/_laboratory_status.html",
+    "referrals/selectors.py",
+    "referrals/tests/test_laboratory_languages.py"
   ]
 }
