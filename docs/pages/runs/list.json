@@ -53,7 +53,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, decisions and messages. Run numbers, tests, instruments and names stay as recorded. A run's own page, New run and Control materials are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, decisions and messages. Run numbers, tests, instruments and names stay as recorded. The Control materials list is also in your language. A run's own page and New run are still in English."
         }
       ]
     },

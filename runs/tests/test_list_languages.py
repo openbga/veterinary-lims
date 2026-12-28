@@ -1,6 +1,6 @@
 """The Runs list in the person's language (core.language): its columns, filters, decisions and
 messages are translated, while run numbers, tests, instruments and names stay as recorded. A run's
-own page, New run and Control materials are still in English."""
+own page and New run are still in English."""
 
 import pytest
 from django.urls import reverse
@@ -200,12 +200,8 @@ def test_the_pages_it_opens_stay_in_english(every_state, tech, read_in):
         tag, body = main_part(client.get(reverse("runs:detail", args=[run.pk])))
         assert 'lang="en"' in tag and words in texts(body), words
         assert in_words("fr", words, STANDS) not in texts(body), words
-    for name, wanted in (
-        ("runs:create", {"Set-up day", "Set up run"}),
-        ("runs:materials", {"Material", "Ranges"}),
-    ):
-        tag, body = main_part(client.get(reverse(name)))
-        assert 'lang="en"' in tag and wanted <= texts(body), name
+    tag, body = main_part(client.get(reverse("runs:create")))
+    assert 'lang="en"' in tag and {"Set-up day", "Set up run"} <= texts(body)
 
 
 @pytest.mark.django_db

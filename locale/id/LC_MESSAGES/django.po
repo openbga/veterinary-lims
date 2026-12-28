@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:17-0500\n"
+"POT-Creation-Date: 2026-12-28 02:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2450,6 +2450,10 @@ msgctxt "list noun"
 msgid "runs"
 msgstr "run"
 
+msgctxt "list noun"
+msgid "control materials"
+msgstr "bahan kontrol"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3666,6 +3670,22 @@ msgctxt "run decision"
 msgid "Rejected"
 msgstr "Ditolak"
 
+msgctxt "control material"
+msgid "All statuses"
+msgstr "Semua status"
+
+msgctxt "control material"
+msgid "All"
+msgstr "Semua"
+
+msgctxt "control material"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "control material"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "Menunggu persetujuan"
@@ -3712,8 +3732,61 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "Kontrol"
 
+msgid "New control material"
+msgstr "Bahan kontrol baru"
+
+msgid "Filter control materials"
+msgstr "Filter bahan kontrol"
+
+msgid "Correct the highlighted filter above. No control materials are shown until it is valid."
+msgstr "Perbaiki filter yang disorot di atas. Tidak ada bahan kontrol yang ditampilkan sampai filter itu valid."
+
+msgid "No control materials match these filters"
+msgstr "Tidak ada bahan kontrol yang cocok dengan filter ini"
+
+msgid "No control materials yet"
+msgstr "Belum ada bahan kontrol"
+
+msgid "A supervisor adds a control material of a test with the range of each numeric line."
+msgstr "Seorang supervisor menambahkan bahan kontrol untuk sebuah tes dengan rentang setiap baris numerik."
+
+msgctxt "control material"
+msgid "Material"
+msgstr "Bahan"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "Rentang"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
+msgstr "<bdi>%(line)s</bdi>: %(low)s hingga %(high)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at least %(low)s"
+msgstr "<bdi>%(line)s</bdi>: minimal %(low)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at most %(high)s"
+msgstr "<bdi>%(line)s</bdi>: maksimal %(high)s"
+
+msgctxt "control material"
+msgid "No ranges"
+msgstr "Tidak ada rentang"
+
 msgid "Run, test, instrument or operator"
 msgstr "Run, tes, instrumen, atau operator"
+
+msgid "Material or test"
+msgstr "Bahan atau tes"
+
+#, python-brace-format
+msgid "Control material {material} added."
+msgstr "Bahan kontrol {material} ditambahkan."
+
+#, python-brace-format
+msgid "Control material {material} changed."
+msgstr "Bahan kontrol {material} diubah."
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "Pilihan ini berubah atau tidak lagi tersedia. Periksa daftar saat ini dan pilih lagi."

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:17-0500\n"
+"POT-Creation-Date: 2026-12-28 02:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2545,6 +2545,10 @@ msgctxt "list noun"
 msgid "runs"
 msgstr "دفعات تشغيل"
 
+msgctxt "list noun"
+msgid "control materials"
+msgstr "مواد ضبط"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3866,6 +3870,22 @@ msgctxt "run decision"
 msgid "Rejected"
 msgstr "مرفوضة"
 
+msgctxt "control material"
+msgid "All statuses"
+msgstr "كل الحالات"
+
+msgctxt "control material"
+msgid "All"
+msgstr "الكل"
+
+msgctxt "control material"
+msgid "Active"
+msgstr "نشطة"
+
+msgctxt "control material"
+msgid "Inactive"
+msgstr "غير نشطة"
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "بانتظار القبول"
@@ -3912,8 +3932,61 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "عينات الضبط"
 
+msgid "New control material"
+msgstr "مادة ضبط جديدة"
+
+msgid "Filter control materials"
+msgstr "تصفية مواد الضبط"
+
+msgid "Correct the highlighted filter above. No control materials are shown until it is valid."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا تُعرض أي مواد ضبط حتى يصبح صالحًا."
+
+msgid "No control materials match these filters"
+msgstr "لا توجد مواد ضبط تطابق عوامل التصفية هذه"
+
+msgid "No control materials yet"
+msgstr "لا مواد ضبط بعد"
+
+msgid "A supervisor adds a control material of a test with the range of each numeric line."
+msgstr "يضيف أحد المشرفين مادة ضبط لفحص مع نطاق كل سطر رقمي."
+
+msgctxt "control material"
+msgid "Material"
+msgstr "المادة"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "النطاقات"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
+msgstr "<bdi>%(line)s</bdi>: من %(low)s إلى %(high)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at least %(low)s"
+msgstr "<bdi>%(line)s</bdi>: لا يقل عن %(low)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at most %(high)s"
+msgstr "<bdi>%(line)s</bdi>: لا يزيد على %(high)s"
+
+msgctxt "control material"
+msgid "No ranges"
+msgstr "لا نطاقات"
+
 msgid "Run, test, instrument or operator"
 msgstr "دفعة التشغيل أو الفحص أو الجهاز أو المشغّل"
+
+msgid "Material or test"
+msgstr "المادة أو الفحص"
+
+#, python-brace-format
+msgid "Control material {material} added."
+msgstr "أُضيفت مادة الضبط {material}."
+
+#, python-brace-format
+msgid "Control material {material} changed."
+msgstr "عُدّلت مادة الضبط {material}."
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "تغيّر هذا الخيار أو لم يعد متاحًا. راجع القائمة الحالية واختر مرة أخرى."

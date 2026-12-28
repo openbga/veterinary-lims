@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:17-0500\n"
+"POT-Creation-Date: 2026-12-28 02:18-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2488,6 +2488,10 @@ msgctxt "list noun"
 msgid "runs"
 msgstr "series analíticas"
 
+msgctxt "list noun"
+msgid "control materials"
+msgstr "materiales de control"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3746,6 +3750,22 @@ msgctxt "run decision"
 msgid "Rejected"
 msgstr "Rechazada"
 
+msgctxt "control material"
+msgid "All statuses"
+msgstr "Todos los estados"
+
+msgctxt "control material"
+msgid "All"
+msgstr "Todos"
+
+msgctxt "control material"
+msgid "Active"
+msgstr "Activo"
+
+msgctxt "control material"
+msgid "Inactive"
+msgstr "Inactivo"
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "Pendiente de aceptación"
@@ -3792,8 +3812,61 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "Controles"
 
+msgid "New control material"
+msgstr "Nuevo material de control"
+
+msgid "Filter control materials"
+msgstr "Filtrar materiales de control"
+
+msgid "Correct the highlighted filter above. No control materials are shown until it is valid."
+msgstr "Corrija el filtro resaltado arriba. No se muestra ningún material de control hasta que sea válido."
+
+msgid "No control materials match these filters"
+msgstr "Ningún material de control coincide con estos filtros"
+
+msgid "No control materials yet"
+msgstr "Aún no hay materiales de control"
+
+msgid "A supervisor adds a control material of a test with the range of each numeric line."
+msgstr "Un supervisor añade un material de control de una prueba con el intervalo de cada línea numérica."
+
+msgctxt "control material"
+msgid "Material"
+msgstr "Material"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "Intervalos"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
+msgstr "<bdi>%(line)s</bdi>: %(low)s a %(high)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at least %(low)s"
+msgstr "<bdi>%(line)s</bdi>: al menos %(low)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at most %(high)s"
+msgstr "<bdi>%(line)s</bdi>: como máximo %(high)s"
+
+msgctxt "control material"
+msgid "No ranges"
+msgstr "Sin intervalos"
+
 msgid "Run, test, instrument or operator"
 msgstr "Serie analítica, prueba, instrumento u operador"
+
+msgid "Material or test"
+msgstr "Material o prueba"
+
+#, python-brace-format
+msgid "Control material {material} added."
+msgstr "Material de control {material} añadido."
+
+#, python-brace-format
+msgid "Control material {material} changed."
+msgstr "Material de control {material} modificado."
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "Esta opción cambió o ya no está disponible. Revise la lista actual y vuelva a elegir."

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:17-0500\n"
+"POT-Creation-Date: 2026-12-28 02:18-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2450,6 +2450,10 @@ msgctxt "list noun"
 msgid "runs"
 msgstr "检测批次"
 
+msgctxt "list noun"
+msgid "control materials"
+msgstr "质控品"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3666,6 +3670,22 @@ msgctxt "run decision"
 msgid "Rejected"
 msgstr "已拒绝"
 
+msgctxt "control material"
+msgid "All statuses"
+msgstr "全部状态"
+
+msgctxt "control material"
+msgid "All"
+msgstr "全部"
+
+msgctxt "control material"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "control material"
+msgid "Inactive"
+msgstr "停用"
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "等待接受"
@@ -3712,8 +3732,61 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "质控"
 
+msgid "New control material"
+msgstr "新建质控品"
+
+msgid "Filter control materials"
+msgstr "筛选质控品"
+
+msgid "Correct the highlighted filter above. No control materials are shown until it is valid."
+msgstr "请更正上方突出显示的筛选条件。在其有效之前不显示任何质控品。"
+
+msgid "No control materials match these filters"
+msgstr "没有符合这些筛选条件的质控品"
+
+msgid "No control materials yet"
+msgstr "尚无质控品"
+
+msgid "A supervisor adds a control material of a test with the range of each numeric line."
+msgstr "主管为检测项目添加质控品，并设定每个数值分项的范围。"
+
+msgctxt "control material"
+msgid "Material"
+msgstr "质控品"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "范围"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
+msgstr "<bdi>%(line)s</bdi>：%(low)s 至 %(high)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at least %(low)s"
+msgstr "<bdi>%(line)s</bdi>：不低于 %(low)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at most %(high)s"
+msgstr "<bdi>%(line)s</bdi>：不高于 %(high)s"
+
+msgctxt "control material"
+msgid "No ranges"
+msgstr "无范围"
+
 msgid "Run, test, instrument or operator"
 msgstr "检测批次、检测项目、仪器或操作人员"
+
+msgid "Material or test"
+msgstr "质控品或检测项目"
+
+#, python-brace-format
+msgid "Control material {material} added."
+msgstr "已添加质控品 {material}。"
+
+#, python-brace-format
+msgid "Control material {material} changed."
+msgstr "已更改质控品 {material}。"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "此选项已更改或不再可用。请查看当前列表并重新选择。"

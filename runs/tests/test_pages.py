@@ -2,6 +2,7 @@
 
 import csv
 import io
+import re
 
 import pytest
 from django.urls import reverse
@@ -258,7 +259,8 @@ def test_supervisors_keep_control_materials_and_everyone_reads_them(
     assert response.status_code == 302
     assert ControlRange.objects.get().low == 29
     listed = client.get(reverse("runs:materials"))
-    assert "29 to 35" in listed.content.decode()
+    drawn = re.sub(r"<[^>]+>", "", listed.content.decode())
+    assert ": 29 to 35" in drawn
     client.force_login(make_user("desk", "client_services"))
     assert client.get(edit).status_code == 403
 
