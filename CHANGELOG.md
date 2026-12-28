@@ -1310,6 +1310,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Medium impact
 
+- **Changed:** A hold's own page in each person's language (2026-12-28, Holds)
+
+  The page a hold opens is now in the language each person chose, like the **Holds** list: its status and dates, what it applies
+  to, the orders it covers with each order's status, the notice on a hold in force or ended, the buttons, and what the page
+  confirms after a hold is created or lifted.
+
+  The hold's **History** follows the language too: that it was placed or lifted, and by whom.
+
+  Test codes and names, accession, run and specimen numbers, reasons and external references stay as entered, and they keep
+  their order in Arabic and Urdu.
+
+  The forms that place and lift a hold, and the **Holds** panel on a run's page, are still in English.
+
 - **Changed:** Control materials in each person's language (2026-12-28, Runs)
 
   The **Control materials** list is now in the language each person chose: the headings, the search, the filters, how each

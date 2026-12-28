@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:18-0500\n"
+"POT-Creation-Date: 2026-12-28 11:17-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -451,6 +451,14 @@ msgstr "प्रगति में"
 msgctxt "order status"
 msgid "Complete"
 msgstr "पूर्ण"
+
+msgctxt "order status"
+msgid "Reviewed"
+msgstr "समीक्षित"
+
+msgctxt "order status"
+msgid "Cancelled"
+msgstr "रद्द"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -2670,6 +2678,9 @@ msgstr "जारी होने की तारीख से"
 msgid "Released to"
 msgstr "जारी होने की तारीख तक"
 
+msgid "Order status"
+msgstr "ऑर्डर की स्थिति"
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "जाँच, रन और जारी होने की तारीख से रिपोर्ट के वे संस्करण खोजें जिनमें समीक्षित परिणाम हैं, बाद में बदले गए संस्करणों सहित।"
 
@@ -2703,6 +2714,67 @@ msgstr "अतिरिक्त प्राप्तकर्ता"
 #, python-format
 msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
 msgstr "प्राप्तकर्ता<span class=\"visually-hidden\">: %(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "जाँच <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "रन <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Lift hold"
+msgstr "होल्ड हटाएँ"
+
+msgid "Review and release are paused for these results. Earlier reports remain available."
+msgstr "इन परिणामों की समीक्षा और उनका जारी होना रुका हुआ है। पहले की रिपोर्ट उपलब्ध रहती हैं।"
+
+msgid "Hold ended"
+msgstr "होल्ड समाप्त"
+
+msgid "This hold has ended. Other holds on the same orders may still apply."
+msgstr "यह होल्ड समाप्त हो गया है। इन्हीं ऑर्डर पर दूसरे होल्ड अब भी लागू हो सकते हैं।"
+
+msgid "Hold details"
+msgstr "होल्ड का विवरण"
+
+msgid "Applies to"
+msgstr "किस पर लागू"
+
+msgid "All revisions, including later orders"
+msgstr "जाँच के सभी संशोधन, बाद के ऑर्डर सहित"
+
+msgid "Each order while it stays on the run"
+msgstr "हर ऑर्डर, जब तक वह रन में है"
+
+msgid "Selected orders"
+msgstr "चुने हुए ऑर्डर"
+
+msgid "Time zone"
+msgstr "समय क्षेत्र"
+
+msgid "External reference"
+msgstr "बाहरी संदर्भ"
+
+msgid "Reports for this test"
+msgstr "इस जाँच की रिपोर्ट"
+
+msgid "Reports for this run"
+msgstr "इस रन की रिपोर्ट"
+
+msgid "Reports for this accession"
+msgstr "इस एक्सेशन की रिपोर्ट"
+
+msgid "Orders on the run now"
+msgstr "रन में अभी मौजूद ऑर्डर"
+
+msgid "No orders are on this run now."
+msgstr "इस रन में अभी कोई ऑर्डर नहीं है।"
+
+msgid "History"
+msgstr "इतिहास"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -2794,17 +2866,11 @@ msgctxt "column"
 msgid "Hold"
 msgstr "होल्ड"
 
-msgid "Applies to"
-msgstr "किस पर लागू"
-
 msgid "First day"
 msgstr "पहला दिन"
 
 msgid "Last day"
 msgstr "अंतिम दिन"
-
-msgid "External reference"
-msgstr "बाहरी संदर्भ"
 
 msgctxt "hold"
 msgid "Placed"
@@ -2815,16 +2881,6 @@ msgid "Hold %(number)s"
 msgstr "होल्ड %(number)s"
 
 #, python-format
-msgctxt "hold scope"
-msgid "Test <span class=\"vr-id\">%(code)s</span>"
-msgstr "जाँच <span class=\"vr-id\">%(code)s</span>"
-
-#, python-format
-msgctxt "hold scope"
-msgid "Run <span class=\"vr-id\">%(number)s</span>"
-msgstr "रन <span class=\"vr-id\">%(number)s</span>"
-
-#, python-format
 msgid "%(number)s order"
 msgid_plural "%(number)s orders"
 msgstr[0] "%(number)s ऑर्डर"
@@ -2832,6 +2888,18 @@ msgstr[1] "%(number)s ऑर्डर"
 
 msgid "Test, accession or external reference"
 msgstr "जाँच, एक्सेशन या बाहरी संदर्भ"
+
+msgid "Hold placed"
+msgstr "होल्ड दर्ज किया गया"
+
+msgid "Hold lifted"
+msgstr "होल्ड हटाया गया"
+
+msgid "Hold lifted."
+msgstr "होल्ड हटाया गया।"
+
+msgid "Hold created."
+msgstr "होल्ड बनाया गया।"
 
 msgid "Report number or submitter"
 msgstr "रिपोर्ट संख्या या भेजने वाला"
@@ -2970,9 +3038,6 @@ msgstr "रेफ़रल प्रयोगशाला"
 
 msgid "Laboratory send-outs"
 msgstr "इस प्रयोगशाला को भेजे गए सेंड-आउट"
-
-msgid "History"
-msgstr "इतिहास"
 
 msgid "No recorded changes"
 msgstr "कोई बदलाव दर्ज नहीं"

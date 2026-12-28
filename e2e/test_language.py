@@ -1240,8 +1240,8 @@ def test_referral_laboratories_in_arabic(page: Page, demo, view):
 def test_holds_in_arabic(page: Page, demo, view):
     """The dashboard's count opens the holds in force in Arabic with how many orders wait. What a
     hold applies to and its reference keep their order, another status is chosen in the phone's
-    sheet or beside the search on a desktop, and the form and the hold that the list opens say that
-    they are in English."""
+    sheet or beside the search on a desktop, and the form that the list opens says that it is in
+    English."""
     from datetime import timedelta
 
     from accessions.days import laboratory_today
@@ -1319,11 +1319,99 @@ def test_holds_in_arabic(page: Page, demo, view):
     expect(dialog.locator(":focus")).to_have_count(1)  # a key pressed sooner is lost
     page.keyboard.press("Escape")
     expect(new).to_be_focused()
-    page.goto("/holds/?state=active")
-    rows.first.locator("a.vr-row-link").click()
-    expect(page).to_have_url(re.compile(rf"/holds/{on_order.pk}/"))
-    expect(main).to_have_attribute("lang", "en")
-    expect(main.locator(".vr-page-meta, .vr-status").first).to_contain_text("In force")
+    assert page.console_errors == []
+
+
+def test_a_hold_in_arabic(page: Page, demo, view):
+    """The register opens a hold in Arabic: its dates, facts and orders read in Arabic, and each
+    number, test, specimen and reference keeps its order and stays on its card. The form that lifts
+    it says that it is in English; the page then confirms it in Arabic, its history names both
+    decisions, and the breadcrumb goes back to the register. A run's hold names its orders."""
+    from accessions.days import laboratory_today
+    from accessions.order_models import OrderedTest
+    from accounts.models import User
+    from holds.tests.examples import place
+    from runs.models import Run
+
+    supervisor = User.objects.get(username=STAFF)
+    order = OrderedTest.objects.filter(status="ordered").order_by("pk").first()
+    others = order.accession.orders.exclude(status="cancelled").exclude(pk=order.pk)
+    chosen = [order, *others[:2]]
+    run = Run.objects.filter(positions__order__isnull=False).order_by("pk").first()
+    hold = place(supervisor, *chosen, reference="NC-2026-0042 (2)")
+    on_run = place(supervisor, run_id=run.pk)
+    sign_in(page, STAFF, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+
+    def in_order():
+        # The foot repeats the page's Arabic title, which reads right to left.
+        records = ".vr-id:not(.vr-record-foot *), .vr-id-text, bdi, .vr-page-meta time"
+        for record in main.locator(records).all():
+            if record.is_visible():
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+        for day in main.locator(".vr-page-meta time").all():
+            assert day.evaluate(YEAR_FIRST)
+        for row in main.locator("tbody tr, dl.vr-facts > div").all():
+            box = row.bounding_box()
+            for part in row.locator(".vr-id, .vr-id-text, bdi").all():
+                drawn = part.bounding_box()
+                if drawn:
+                    assert drawn["x"] >= box["x"] - 1
+                    assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    page.goto("/holds/")
+    main.get_by_role("link", name=f"إيقاف {hold.pk}", exact=True).click()
+    expect(page).to_have_url(re.compile(rf"/holds/{hold.pk}/"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name=f"إيقاف {hold.pk}")).to_be_visible()
+    meta = main.locator(".vr-page-meta")
+    expect(meta).to_contain_text("سارٍ")
+    expect(meta).to_contain_text(order.accession.number)
+    expect(meta.locator("time")).to_have_text([laboratory_today().isoformat()] * 2)
+    expect(main.get_by_text("المراجعة والإصدار معلّقان لهذه النتائج.")).to_be_visible()
+    expect(main.locator("dl.vr-facts bdi", has_text=hold.reference)).to_be_visible()
+    covered = main.get_by_role("region", name="أوامر الفحص المحددة")
+    expect(covered.locator("tbody tr")).to_have_count(len(chosen))
+    row = covered.locator("tbody tr", has_text=order.test_code).filter(has_text=order.specimen.code)
+    expect(row).to_have_count(1)
+    expect(row).to_contain_text("مطلوب")
+    named = f"{order.test_code} · {order.test_name}"
+    assert row.locator("a.vr-row-link").inner_text() == named  # with its spaces, on a card too
+    in_order()
+
+    main.get_by_role("link", name="رفع الإيقاف", exact=True).click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    dialog.get_by_label("Reason").fill("The number matches (tube 2).")
+    dialog.get_by_role("button", name="Lift hold", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("رُفع الإيقاف.")
+    expect(meta).to_contain_text("مرفوع")
+    expect(main.get_by_role("button", name="رفع الإيقاف", exact=True)).to_be_disabled()
+    expect(main.get_by_text("انتهى هذا الإيقاف.")).to_be_visible()
+    history = page.get_by_role("region", name="السجل", exact=True)
+    expect(history.locator("li.vr-history-item")).to_have_count(2)
+    ended = history.locator("li.vr-history-item", has_text="رُفع الإيقاف")
+    expect(ended.locator(".vr-timeline-actor")).to_contain_text("بواسطة")
+    expect(ended.locator(".vr-history-reason bdi")).to_have_text("The number matches (tube 2).")
+    in_order()
+
+    main.get_by_role("link", name="سجل الإيقافات", exact=True).first.click()
+    expect(page).to_have_url(re.compile(r"/holds/$"))
+    main.get_by_role("link", name=f"إيقاف {on_run.pk}", exact=True).click()
+    expect(meta).to_contain_text(f"دفعة التشغيل {run.number}")
+    now = main.get_by_role("region", name="أوامر الفحص الموجودة الآن في دفعة التشغيل")
+    expect(now.locator("tbody tr").first).to_be_visible()
+    in_order()
+    main.get_by_role("link", name="تقارير دفعة التشغيل هذه", exact=True).click()
+    expect(page).to_have_url(re.compile(rf"/holds/affected/\?run={run.pk}$"))
     assert page.console_errors == []
 
 

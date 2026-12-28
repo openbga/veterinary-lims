@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:18-0500\n"
+"POT-Creation-Date: 2026-12-28 11:17-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -449,6 +449,14 @@ msgstr "Sedang dikerjakan"
 msgctxt "order status"
 msgid "Complete"
 msgstr "Selesai"
+
+msgctxt "order status"
+msgid "Reviewed"
+msgstr "Sudah ditinjau"
+
+msgctxt "order status"
+msgid "Cancelled"
+msgstr "Dibatalkan"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -2636,6 +2644,9 @@ msgstr "Tanggal perilisan dari"
 msgid "Released to"
 msgstr "Tanggal perilisan sampai"
 
+msgid "Order status"
+msgstr "Status order"
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "Temukan versi laporan yang berisi hasil yang sudah ditinjau menurut tes, run, dan tanggal perilisan, termasuk versi yang kemudian digantikan."
 
@@ -2669,6 +2680,67 @@ msgstr "Penerima tambahan"
 #, python-format
 msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
 msgstr "Penerima<span class=\"visually-hidden\"> laporan %(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "Tes <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "Run <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Lift hold"
+msgstr "Cabut penahanan"
+
+msgid "Review and release are paused for these results. Earlier reports remain available."
+msgstr "Peninjauan dan perilisan hasil ini dijeda. Laporan sebelumnya tetap tersedia."
+
+msgid "Hold ended"
+msgstr "Penahanan berakhir"
+
+msgid "This hold has ended. Other holds on the same orders may still apply."
+msgstr "Penahanan ini telah berakhir. Penahanan lain pada order yang sama mungkin masih berlaku."
+
+msgid "Hold details"
+msgstr "Detail penahanan"
+
+msgid "Applies to"
+msgstr "Berlaku untuk"
+
+msgid "All revisions, including later orders"
+msgstr "Semua revisi tes, termasuk order berikutnya"
+
+msgid "Each order while it stays on the run"
+msgstr "Setiap order selama masih berada dalam run"
+
+msgid "Selected orders"
+msgstr "Order yang dipilih"
+
+msgid "Time zone"
+msgstr "Zona waktu"
+
+msgid "External reference"
+msgstr "Referensi eksternal"
+
+msgid "Reports for this test"
+msgstr "Laporan untuk tes ini"
+
+msgid "Reports for this run"
+msgstr "Laporan untuk run ini"
+
+msgid "Reports for this accession"
+msgstr "Laporan untuk aksesi ini"
+
+msgid "Orders on the run now"
+msgstr "Order yang kini ada dalam run"
+
+msgid "No orders are on this run now."
+msgstr "Saat ini tidak ada order dalam run ini."
+
+msgid "History"
+msgstr "Riwayat"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -2759,17 +2831,11 @@ msgctxt "column"
 msgid "Hold"
 msgstr "Penahanan"
 
-msgid "Applies to"
-msgstr "Berlaku untuk"
-
 msgid "First day"
 msgstr "Hari pertama"
 
 msgid "Last day"
 msgstr "Hari terakhir"
-
-msgid "External reference"
-msgstr "Referensi eksternal"
 
 msgctxt "hold"
 msgid "Placed"
@@ -2780,22 +2846,24 @@ msgid "Hold %(number)s"
 msgstr "Penahanan %(number)s"
 
 #, python-format
-msgctxt "hold scope"
-msgid "Test <span class=\"vr-id\">%(code)s</span>"
-msgstr "Tes <span class=\"vr-id\">%(code)s</span>"
-
-#, python-format
-msgctxt "hold scope"
-msgid "Run <span class=\"vr-id\">%(number)s</span>"
-msgstr "Run <span class=\"vr-id\">%(number)s</span>"
-
-#, python-format
 msgid "%(number)s order"
 msgid_plural "%(number)s orders"
 msgstr[0] "%(number)s order"
 
 msgid "Test, accession or external reference"
 msgstr "Tes, aksesi, atau referensi eksternal"
+
+msgid "Hold placed"
+msgstr "Penahanan dicatat"
+
+msgid "Hold lifted"
+msgstr "Penahanan dicabut"
+
+msgid "Hold lifted."
+msgstr "Penahanan dicabut."
+
+msgid "Hold created."
+msgstr "Penahanan dibuat."
 
 msgid "Report number or submitter"
 msgstr "Nomor laporan atau pengirim"
@@ -2934,9 +3002,6 @@ msgstr "Laboratorium rujukan"
 
 msgid "Laboratory send-outs"
 msgstr "Rujukan keluar ke laboratorium ini"
-
-msgid "History"
-msgstr "Riwayat"
 
 msgid "No recorded changes"
 msgstr "Tidak ada perubahan yang dicatat"

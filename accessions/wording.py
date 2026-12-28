@@ -1,10 +1,10 @@
 """An accession's status, purpose and priority, a specimen's receipt decision, an order's status and
 a subject's signalment as a translated page names them, in the person's language (core.language):
-the staff Accessions and Specimens lists, section worklists, a section's result entry list,
-Pathology cases, Send-outs (worded_subject), Report deliveries (from a released copy, worded_copy)
-and the filters of Review results and Returned results, and the status in the client portal
-(reports.portal). Pages that are still in English show the model's own labels, and so do history and
-the audit trail. In English the two are the same words."""
+the staff Accessions and Specimens lists, section worklists, a section's result entry list, a hold's
+orders, Pathology cases, Send-outs (worded_subject), Report deliveries (from a released copy,
+worded_copy) and the filters of Review results and Returned results, and the status in the client
+portal (reports.portal). Pages that are still in English show the model's own labels, and so do
+history and the audit trail. In English the two are the same words."""
 
 import re
 
@@ -57,6 +57,11 @@ OPEN_CASE_NAMES = {
     **OPEN_ORDER_NAMES,
     OrderStatus.COMPLETE: pgettext_lazy("order status", "Complete"),
 }
+ORDER_NAMES = {
+    **OPEN_CASE_NAMES,
+    OrderStatus.REVIEWED: pgettext_lazy("order status", "Reviewed"),
+    OrderStatus.CANCELLED: pgettext_lazy("order status", "Cancelled"),
+}
 # A subject's signalment tags ({% signalment translated=True %}).
 SEX_NAMES = {
     Sex.MALE: pgettext_lazy("animal sex", "Male"),
@@ -96,6 +101,14 @@ def worded_open_orders(rows):
     """The open orders `rows`, each with status_name, the name a translated worklist shows."""
     for row in rows:
         row.status_name = OPEN_ORDER_NAMES[row.status]
+    return rows
+
+
+def worded_orders(rows):
+    """The orders `rows`, whatever their status, each with status_name, the name a translated page
+    shows."""
+    for row in rows:
+        row.status_name = ORDER_NAMES[row.status]
     return rows
 
 

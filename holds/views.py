@@ -1,7 +1,7 @@
 """The hold register, supervisor actions and earlier report recipients.
 
-The register, Affected reports and a version's recipients are in the person's language
-(core.language); a hold's own page and the forms are in English.
+The register, a hold's own page, Affected reports and a version's recipients are in the person's
+language (core.language); the forms are in English.
 """
 
 from django.contrib import messages
@@ -11,13 +11,14 @@ from django.db import OperationalError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import get_language_bidi
+from django.utils.translation import get_language_bidi, gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods
 
 from accessions.days import laboratory_zone
 from accessions.order_models import OrderedTest
 from accessions.specimens import CONFLICT, is_conflict
+from accessions.wording import worded_orders
 from accounts import kept
 from core import access
 from core.concurrency import one_reading, reading_account
@@ -44,8 +45,9 @@ def _reader(request):
     return reader
 
 
-def _crumbs(*extra):
-    return [("Holds", None), ("Hold register", reverse("holds:register")), *extra]
+def _crumbs():
+    """Those of the forms, which are in English."""
+    return [("Holds", None), ("Hold register", reverse("holds:register"))]
 
 
 @transaction.non_atomic_requests
@@ -88,7 +90,7 @@ def detail(request, pk):
         hold = _hold(user, pk)
         history = [
             {
-                "title": "Hold placed",
+                "title": _("Hold placed"),
                 "action": "hold.placed",
                 "actor": hold.placed_by,
                 "at": hold.placed_at,
@@ -99,7 +101,7 @@ def detail(request, pk):
             lift = hold.lift
             history.append(
                 {
-                    "title": "Hold lifted",
+                    "title": _("Hold lifted"),
                     "action": "hold.lifted",
                     "actor": lift.lifted_by,
                     "at": lift.lifted_at,
@@ -122,15 +124,20 @@ def detail(request, pk):
                 .order_by("specimen__code", "pk")
             )
         access.note(request, AccessKind.HISTORY, target=hold)
+        title = _("Hold %(number)s") % {"number": hold.pk}
         return render(
             request,
             "holds/detail.html",
             {
-                "page_title": str(hold),
+                "page_title": title,
                 "hold": hold,
-                "orders": orders,
+                "orders": worded_orders(orders),
                 "history": history,
-                "crumbs": _crumbs((str(hold), None)),
+                "crumbs": [
+                    (_("Holds"), None),
+                    (_("Hold register"), reverse("holds:register")),
+                    (title, None),
+                ],
                 **menu_reading(request, user),
             },
         )
@@ -174,12 +181,13 @@ def change(request, pk=None, scope="test"):
                     form, services.lift_hold, actor=user, hold_id=pk, **form.cleaned_data
                 )
                 if lifted:
-                    messages.success(request, "Hold lifted.")
+                    # The hold's own page shows it, in the person's language.
+                    messages.success(request, gettext("Hold lifted."))
                     return redirect("holds:detail", pk=pk)
             else:
                 created = _save(form, services.place_hold, actor=user, **form.arguments())
                 if created:
-                    messages.success(request, "Hold created.")
+                    messages.success(request, gettext("Hold created."))
                     return redirect("holds:detail", pk=created.pk)
     with one_reading(), timezone.override(laboratory_zone()):
         user = _reader(request)

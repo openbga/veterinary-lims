@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:18-0500\n"
+"POT-Creation-Date: 2026-12-28 11:17-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -459,6 +459,14 @@ msgstr "قيد التنفيذ"
 msgctxt "order status"
 msgid "Complete"
 msgstr "مكتمل"
+
+msgctxt "order status"
+msgid "Reviewed"
+msgstr "مُراجَع"
+
+msgctxt "order status"
+msgid "Cancelled"
+msgstr "ملغى"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -2806,6 +2814,9 @@ msgstr "تاريخ الإصدار من"
 msgid "Released to"
 msgstr "تاريخ الإصدار إلى"
 
+msgid "Order status"
+msgstr "حالة أمر الفحص"
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "ابحث عن إصدارات التقارير التي تتضمن نتائج مُراجَعة حسب الفحص ودفعة التشغيل وتاريخ الإصدار، بما فيها الإصدارات التي استُبدلت لاحقًا."
 
@@ -2839,6 +2850,67 @@ msgstr "مستلمون إضافيون"
 #, python-format
 msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
 msgstr "المستلمون<span class=\"visually-hidden\"> للتقرير %(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "الفحص <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "دفعة التشغيل <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Lift hold"
+msgstr "رفع الإيقاف"
+
+msgid "Review and release are paused for these results. Earlier reports remain available."
+msgstr "المراجعة والإصدار معلّقان لهذه النتائج. تبقى التقارير السابقة متاحة."
+
+msgid "Hold ended"
+msgstr "انتهى الإيقاف"
+
+msgid "This hold has ended. Other holds on the same orders may still apply."
+msgstr "انتهى هذا الإيقاف. قد تظل إيقافات أخرى سارية على أوامر الفحص نفسها."
+
+msgid "Hold details"
+msgstr "تفاصيل الإيقاف"
+
+msgid "Applies to"
+msgstr "ينطبق على"
+
+msgid "All revisions, including later orders"
+msgstr "كل نسخ الفحص، بما فيها أوامر الفحص اللاحقة"
+
+msgid "Each order while it stays on the run"
+msgstr "كل أمر فحص ما دام في دفعة التشغيل"
+
+msgid "Selected orders"
+msgstr "أوامر الفحص المحددة"
+
+msgid "Time zone"
+msgstr "المنطقة الزمنية"
+
+msgid "External reference"
+msgstr "المرجع الخارجي"
+
+msgid "Reports for this test"
+msgstr "تقارير هذا الفحص"
+
+msgid "Reports for this run"
+msgstr "تقارير دفعة التشغيل هذه"
+
+msgid "Reports for this accession"
+msgstr "تقارير سجل الاستقبال هذا"
+
+msgid "Orders on the run now"
+msgstr "أوامر الفحص الموجودة الآن في دفعة التشغيل"
+
+msgid "No orders are on this run now."
+msgstr "لا توجد أوامر فحص في دفعة التشغيل هذه الآن."
+
+msgid "History"
+msgstr "السجل"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -2934,17 +3006,11 @@ msgctxt "column"
 msgid "Hold"
 msgstr "الإيقاف"
 
-msgid "Applies to"
-msgstr "ينطبق على"
-
 msgid "First day"
 msgstr "اليوم الأول"
 
 msgid "Last day"
 msgstr "اليوم الأخير"
-
-msgid "External reference"
-msgstr "المرجع الخارجي"
 
 msgctxt "hold"
 msgid "Placed"
@@ -2953,16 +3019,6 @@ msgstr "تاريخ التسجيل"
 #, python-format
 msgid "Hold %(number)s"
 msgstr "إيقاف %(number)s"
-
-#, python-format
-msgctxt "hold scope"
-msgid "Test <span class=\"vr-id\">%(code)s</span>"
-msgstr "الفحص <span class=\"vr-id\">%(code)s</span>"
-
-#, python-format
-msgctxt "hold scope"
-msgid "Run <span class=\"vr-id\">%(number)s</span>"
-msgstr "دفعة التشغيل <span class=\"vr-id\">%(number)s</span>"
 
 #, python-format
 msgid "%(number)s order"
@@ -2976,6 +3032,18 @@ msgstr[5] "%(number)s أمر فحص"
 
 msgid "Test, accession or external reference"
 msgstr "الفحص أو سجل الاستقبال أو المرجع الخارجي"
+
+msgid "Hold placed"
+msgstr "سُجّل الإيقاف"
+
+msgid "Hold lifted"
+msgstr "رُفع الإيقاف"
+
+msgid "Hold lifted."
+msgstr "رُفع الإيقاف."
+
+msgid "Hold created."
+msgstr "أُنشئ الإيقاف."
 
 msgid "Report number or submitter"
 msgstr "رقم التقرير أو المؤسسة المرسِلة"
@@ -3114,9 +3182,6 @@ msgstr "مختبر الإحالة"
 
 msgid "Laboratory send-outs"
 msgstr "الإحالات الخارجية إلى هذا المختبر"
-
-msgid "History"
-msgstr "السجل"
 
 msgid "No recorded changes"
 msgstr "لا تغييرات مسجَّلة"
