@@ -9,6 +9,7 @@ import datetime
 
 import pytest
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from accessions.days import laboratory_today
 from accessions.derived import add_derived_specimen
@@ -251,6 +252,6 @@ def test_a_demonstration_derived_specimen_shows_its_label_on_every_results_page(
         response = client.get(url)
         if response.status_code != 200:
             problems[name] = response.status_code
-        elif leaf.display_code not in response.content.decode():
+        elif leaf.display_code not in strip_tags(response.content.decode()):
             problems[name] = "identifier without its demonstration label"
     assert not problems
