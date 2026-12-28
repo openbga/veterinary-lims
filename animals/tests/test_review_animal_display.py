@@ -157,7 +157,7 @@ def test_client_panel_counts_only_its_animals_and_links_from_the_first_ten_to_al
 
     all_url = reverse("animal:list", query={"client": clinic.pk})
     assertContains(panel, f'href="{all_url}"')
-    assertContains(panel, "All 12 animals of Example Clinic")
+    assertContains(panel, "All 12 animals of <bdi>Example Clinic</bdi>")
     listing = client.get(all_url)
     assert listing.status_code == 200
     assert listing.context["page_obj"].paginator.count == 12
