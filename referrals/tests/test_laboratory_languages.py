@@ -21,7 +21,7 @@ from referrals.forms import LaboratoryFilter
 from referrals.models import Laboratory
 from referrals.services import save_laboratory
 
-from .conftest import NAME
+from .conftest import NAME, assign
 from .test_referrals import edit
 
 pytest_plugins = ["accessions.tests.language_fixtures"]
@@ -270,6 +270,17 @@ def test_the_form_stays_in_english_and_says_so(sup, outside, read_in):
     ):
         tag, body = main_part(client.get(url))
         assert 'lang="en"' in tag and wanted <= texts(body), url
+
+
+@pytest.mark.django_db
+def test_an_orders_referral_and_its_history_stay_in_english(cs, second, outside, read_in):
+    assign(cs, second, outside)
+    page = read_in("fr", cs).get(reverse("referrals:detail", args=[second.pk]))
+    tag, body = main_part(page)
+    history = body[body.index('id="history-heading"') :]
+    who = f"by {cs.get_full_name() or cs.username}"
+    assert 'lang="en"' in tag and "Order referred · revision 1" in texts(history)
+    assert f'<span class="vr-timeline-actor">{who}</span>' in history
 
 
 @pytest.mark.django_db

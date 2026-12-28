@@ -2969,7 +2969,7 @@ msgid "Referral laboratory"
 msgstr "ریفرل لیبارٹری"
 
 msgid "Laboratory send-outs"
-msgstr "اس لیبارٹری کے بیرونی ریفرل"
+msgstr "اس لیبارٹری کو بھیجے گئے بیرونی ریفرل"
 
 msgid "History"
 msgstr "تاریخچہ"

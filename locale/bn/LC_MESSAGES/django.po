@@ -2969,7 +2969,7 @@ msgid "Referral laboratory"
 msgstr "রেফারেল ল্যাবরেটরি"
 
 msgid "Laboratory send-outs"
-msgstr "এই ল্যাবরেটরির সেন্ড-আউট"
+msgstr "এই ল্যাবরেটরিতে পাঠানো সেন্ড-আউট"
 
 msgid "History"
 msgstr "ইতিহাস"

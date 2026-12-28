@@ -2907,7 +2907,7 @@ msgid "Calendar days after shipment"
 msgstr "寄出后的日历天数"
 
 msgid "Laboratory changed"
-msgstr "实验室信息已修改"
+msgstr "实验室信息已更改"
 
 msgid "Laboratory added"
 msgstr "已添加实验室"

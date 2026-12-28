@@ -2963,7 +2963,7 @@ msgid "Edit laboratory"
 msgstr "Modifier le laboratoire"
 
 msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
-msgstr "Ce laboratoire n’est pas disponible pour de nouveaux envois. Ses envois et délais existants restent en vigueur."
+msgstr "Ce laboratoire n’est pas disponible pour de nouveaux envois externes. Ses envois externes et délais existants restent en vigueur."
 
 msgid "Referral laboratory"
 msgstr "Laboratoire de référence"
