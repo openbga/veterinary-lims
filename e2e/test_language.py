@@ -777,6 +777,109 @@ def test_review_results_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_result_entry_in_arabic(page: Page, demo, view):
+    """A technologist opens Result entry from the menu in Arabic and a section's list from it. The
+    count above the list and the filter in the phone's sheet or beside the search on a desktop keep
+    the orders ready to complete, each record stays on its card in its own order, and the form a
+    row opens says it is in English. The breadcrumb goes back to Result entry."""
+    from accounts.models import User
+    from catalog.models import Section
+    from results.selectors import entry_progress, filter_progress
+    from turnaround.selectors import scheduled_orders
+
+    reader = User.objects.get(username="demo_technologist")
+    section = Section.objects.get(code="CLINPATH")
+    orders = entry_progress(scheduled_orders(reader, section=section))
+    ready, partly = (filter_progress(orders, state).count() for state in ("ready", "some"))
+    assert 0 < ready < orders.count() and partly
+    sign_in(page, reader.username, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    if view.phone:
+        page.get_by_role("button", name="القائمة", exact=True).click()
+    page.locator("#vr-nav").get_by_role("link", name="إدخال النتائج", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/results/worklists/$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="إدخال النتائج", exact=True)).to_be_visible()
+    expect(main.get_by_role("heading", level=2, name="الأقسام")).to_be_visible()
+    returned = main.get_by_role("link", name=re.compile("^النتائج المعادة"))
+    expect(returned).to_have_attribute("href", "/results/returned/")
+    expect(main.get_by_role("link", name=re.compile("^والمعادة إليك: 1$"))).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    main.get_by_role("link", name=section.name, exact=True).click()
+    address = f"/results/worklists/{section.pk}/"
+    expect(page).to_have_url(re.compile(re.escape(address) + "$"))
+    expect(main).to_have_attribute("lang", "ar")
+    title = f"إدخال النتائج: {section.name}"
+    expect(main.get_by_role("heading", level=1, name=title, exact=True)).to_be_visible()
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(orders.count())
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("أوامر فحص")
+
+    def inspect():
+        for row in rows.all():
+            box = row.bounding_box()
+            for part in row.locator(
+                ".vr-id, bdi, time, .vr-status, .vr-signalment li, .vr-progress, .btn"
+            ).all():
+                drawn = part.bounding_box()
+                if drawn:
+                    assert drawn["x"] >= box["x"] - 1
+                    assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
+            for record in row.locator(".vr-id, bdi").all():
+                if record.is_visible():
+                    drawn = record.evaluate(READS)
+                    assert not drawn["back"], f"drawn out of order: {drawn}"
+            for day in row.locator("time .vr-nowrap").all():
+                if day.is_visible():
+                    assert day.evaluate(YEAR_FIRST)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    inspect()
+    if view.phone:
+        # On a narrow phone the bar takes its own line, under its figures, instead of running off.
+        wide = page.viewport_size
+        page.set_viewport_size({"width": 320, "height": wide["height"]})
+        inspect()
+        page.set_viewport_size(wide)
+
+    counts = main.get_by_role("navigation", name="أوامر الفحص المفتوحة حسب الاستحقاق والتقدم")
+    counts.get_by_role("link", name=re.compile("^جاهزة للإكمال")).click()
+    expect(page).to_have_url(re.compile(r"\?progress=ready$"))
+    expect(rows).to_have_count(ready)
+    expect(main.get_by_text("جاهز للإكمال", exact=True)).to_have_count(ready)
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    else:
+        expect(main.get_by_role("columnheader", name="الأسطر المُدخلة")).to_be_visible()
+    pick(scope.get_by_label("الأسطر المُدخلة", exact=True).first, label="مُدخلة جزئيًا")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"progress=some"))
+    expect(rows).to_have_count(partly)
+    enter = rows.first.get_by_role("link", name=re.compile("^إدخال النتائج"))
+    enter.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("button", name="Save results", exact=True)).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    expect(dialog.locator(":focus")).to_have_count(1)  # a key pressed sooner is lost
+    page.keyboard.press("Escape")
+    expect(enter).to_be_focused()
+
+    page.goto(f"{address}?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد أوامر فحص مفتوحة تطابق عوامل التصفية هذه")).to_be_visible()
+    main.get_by_role("link", name="إدخال النتائج", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/results/worklists/$"))
+    assert page.console_errors == []
+
+
 def test_returned_results_in_arabic(page: Page, demo, view):
     """A technologist's dashboard opens the orders returned to them in Arabic; everyone's are chosen
     in the phone's sheet or beside the search on a desktop, and the reviewer's reason and each

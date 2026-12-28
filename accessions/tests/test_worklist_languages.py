@@ -214,16 +214,14 @@ def test_the_demonstration_mark_follows_the_identifier(make_user, sup, read_in, 
 
 
 @pytest.mark.django_db
-def test_a_list_of_orders_still_in_english_counts_them_in_the_persons_language(
+def test_a_list_still_in_english_counts_its_records_in_the_persons_language(
     make_user, read_in, work
 ):
-    page = read_in("fr", make_user("work-count", "technologist")).get(
-        reverse("results:worklist", args=[work.test.section_id])
-    )
+    page = read_in("fr", make_user("work-count", "technologist")).get(reverse("animal:list"))
     tag, body = main_part(page)
-    assert 'lang="en"' in tag and "No due date" in body
+    assert 'lang="en"' in tag and "Species" in texts(body)
     count = body[re.search(r'class="vr-count[" ]', body).start() :]
-    assert "analyses" in count[: count.index("</p>")]
+    assert "animaux" in count[: count.index("</p>")]
 
 
 @pytest.mark.django_db

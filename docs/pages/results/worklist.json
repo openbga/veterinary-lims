@@ -142,6 +142,10 @@
         {
           "label": "Awaiting report",
           "description": "On a referred order without a current outside report, this link opens the referral instead of offering result entry. If a report was replaced, the order only becomes ready after staff check and save all lines against the new report."
+        },
+        {
+          "label": "Language",
+          "description": "The list is in the language you chose with Language in the account menu: its counts, headings, filters, due dates, messages, each row's next step, and the sex, age and kind of group in the tags. Names of sections, animals, groups, species, breeds, specimen types and tests, codes, numbers and identifiers stay as entered, and STAT is the same in every language. Enter results, Mark complete and an order's results page are still in English."
         }
       ]
     },
@@ -177,6 +181,8 @@
     "referrals/templates/referrals/_source.html",
     "results/services.py",
     "accessions/group_models.py",
-    "templates/includes/signalment.html"
+    "templates/includes/signalment.html",
+    "accessions/wording.py",
+    "results/tests/test_entry_list_languages.py"
   ]
 }

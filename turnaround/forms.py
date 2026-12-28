@@ -18,14 +18,8 @@ from .models import MAX_BUSINESS_DAYS
 WEEKDAYS = tuple(enumerate(calendar.day_name))
 
 # The deadline filter of every list of open orders with a due day (turnaround.selectors.
-# filter_deadline): in English for the sections' result entry worklists, which are not translated
-# yet, and in the person's language for the Turnaround page (core.language).
-DEADLINE_CHOICES = [
-    ("", "All open orders"),
-    ("overdue", "Overdue"),
-    ("today", "Due today"),
-    ("unscheduled", "No target"),
-]
+# filter_deadline): the Turnaround page and the sections' result entry lists, each in the person's
+# language (core.language).
 DEADLINE_NAMES = [
     ("", _("All open orders")),
     ("overdue", _("Overdue")),

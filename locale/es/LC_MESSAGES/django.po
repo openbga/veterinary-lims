@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 02:18-0500\n"
+"POT-Creation-Date: 2026-12-28 05:20-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3406,6 +3406,29 @@ msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "Sin llamada registrada"
 
+msgctxt "entry progress"
+msgid "Any progress"
+msgstr "Cualquier avance"
+
+msgctxt "entry progress"
+msgid "Not started"
+msgstr "Sin empezar"
+
+msgctxt "entry progress"
+msgid "Partly entered"
+msgstr "Introducidas en parte"
+
+msgctxt "entry progress"
+msgid "Ready to complete"
+msgstr "Pueden completarse"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "Vencimiento"
+
+msgid "Lines entered"
+msgstr "Líneas introducidas"
+
 msgctxt "review filter"
 msgid "Waiting for"
 msgstr "En espera de"
@@ -3486,10 +3509,6 @@ msgstr "Casos"
 
 msgid "All open cases"
 msgstr "Casos abiertos"
-
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "Vencimiento"
 
 msgid "Any due date"
 msgstr "Cualquier fecha"
@@ -3703,6 +3722,60 @@ msgstr[2] "%(number)s líneas señaladas"
 msgctxt "flagged lines"
 msgid "None"
 msgstr "Ninguna"
+
+#, python-format
+msgid "%(section)s: result entry"
+msgstr "Entrada de resultados: %(section)s"
+
+msgid "Open orders by deadline and progress"
+msgstr "Órdenes abiertas por vencimiento y avance"
+
+msgid "Nothing to enter"
+msgstr "Nada por introducir"
+
+#, python-format
+msgctxt "since receipt"
+msgid "(%(days)s d)"
+msgstr "(%(days)s d)"
+
+msgid "Ready to complete"
+msgstr "Puede completarse"
+
+msgid "Awaiting report"
+msgstr "Esperando informe"
+
+msgid "Not authorized"
+msgstr "Sin autorización"
+
+msgid "Mark complete"
+msgstr "Completar"
+
+msgid "Enter results"
+msgstr "Introducir resultados"
+
+#, python-format
+msgid "<a href=\"%(url)s\">Returned results: %(number)s order</a> a reviewer returned to the entrant, <a href=\"%(mine_url)s\">%(mine)s returned to you</a>."
+msgid_plural "<a href=\"%(url)s\">Returned results: %(number)s orders</a> a reviewer returned to the entrant, <a href=\"%(mine_url)s\">%(mine)s returned to you</a>."
+msgstr[0] "<a href=\"%(url)s\">Resultados devueltos: %(number)s orden</a> que un revisor devolvió a quien introdujo los resultados; <a href=\"%(mine_url)s\">devueltas a usted: %(mine)s</a>."
+msgstr[1] "<a href=\"%(url)s\">Resultados devueltos: %(number)s órdenes</a> que un revisor devolvió a quien introdujo los resultados; <a href=\"%(mine_url)s\">devueltas a usted: %(mine)s</a>."
+msgstr[2] "<a href=\"%(url)s\">Resultados devueltos: %(number)s órdenes</a> que un revisor devolvió a quien introdujo los resultados; <a href=\"%(mine_url)s\">devueltas a usted: %(mine)s</a>."
+
+#, python-format
+msgid "<a href=\"%(url)s\">Returned results: %(number)s order</a> a reviewer returned to the entrant."
+msgid_plural "<a href=\"%(url)s\">Returned results: %(number)s orders</a> a reviewer returned to the entrant."
+msgstr[0] "<a href=\"%(url)s\">Resultados devueltos: %(number)s orden</a> que un revisor devolvió a quien introdujo los resultados."
+msgstr[1] "<a href=\"%(url)s\">Resultados devueltos: %(number)s órdenes</a> que un revisor devolvió a quien introdujo los resultados."
+msgstr[2] "<a href=\"%(url)s\">Resultados devueltos: %(number)s órdenes</a> que un revisor devolvió a quien introdujo los resultados."
+
+#, python-format
+msgid "No results are returned to an entrant: <a href=\"%(url)s\">Returned results</a>."
+msgstr "No hay resultados devueltos a quien los introdujo: <a href=\"%(url)s\">Resultados devueltos</a>."
+
+msgid "Each section's list holds the orders whose results are still to enter or complete, STAT first and then the oldest received."
+msgstr "La lista de cada sección contiene las órdenes cuyos resultados faltan por introducir o completar: primero las STAT y después las recibidas hace más tiempo."
+
+msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a list here."
+msgstr "Un supervisor añade las secciones del laboratorio en el catálogo; cada sección recibe aquí una lista."
 
 msgid "Specimens due for disposal"
 msgstr "Muestras por eliminar"
@@ -5277,6 +5350,11 @@ msgstr "Página siguiente"
 
 msgid "Last page"
 msgstr "Última página"
+
+#, python-format
+msgctxt "progress"
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s de %(total)s"
 
 #, python-format
 msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"

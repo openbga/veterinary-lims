@@ -13,8 +13,9 @@ shared form and list parts and notices, a History panel's tools, the warning bef
 sign-out, the notice on typing given back, what the browser says about a request, and the words of
 date fields, choice and file pickers and search boxes), the error pages, this page, the staff
 Dashboard (core.dashboards), Accessions list, Specimens list, Worklists and section worklists and
-Pathology cases (accessions.wording), Turnaround and Monthly turnaround, Review results, Returned
-results, Critical results without a call, Client organizations (clients.wording), Submission
+Pathology cases (accessions.wording), Turnaround and Monthly turnaround, Result entry with each
+section's list, Review results, Returned results, Critical results without a call, Client
+organizations (clients.wording), Submission
 requests (submissions.selectors) with a request's page (submissions.comparison), Report deliveries
 (reports.deliveries), Send-outs (accessions.wording), Holds, Affected reports with a version's
 recipients (reports.display), Runs, Control materials, the client portal's home, Requests (with a

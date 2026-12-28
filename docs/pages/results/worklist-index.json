@@ -48,6 +48,10 @@
         {
           "label": "STAT",
           "description": "How many of those orders are STAT."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu, and so is each section's list. The names of sections stay as entered, and STAT is the same in every language."
         }
       ]
     },
@@ -77,6 +81,7 @@
     "results/templates/results/worklist_index.html",
     "accessions/order_selectors.py",
     "results/review_selectors.py",
-    "results/corrections.py"
+    "results/corrections.py",
+    "results/tests/test_entry_list_languages.py"
   ]
 }

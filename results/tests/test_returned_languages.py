@@ -1,6 +1,6 @@
 """Returned results in the person's language (core.language): the list's columns, filters and
 messages are translated, while the reviewer's reason, names, tests and identifiers stay as entered.
-Result entry and an order's results page are still in English."""
+An order's results page is still in English."""
 
 import html
 
@@ -173,12 +173,7 @@ def test_right_to_left_sets_each_record_apart(
 
 
 @pytest.mark.django_db
-def test_the_pages_beside_the_list_are_still_in_english(order, send_back, tech, read_in):
+def test_the_page_a_row_opens_is_still_in_english(order, send_back, tech, read_in):
     send_back(order)
-    client = read_in("fr", tech)
-    for url, words in (
-        (reverse("results:worklists"), {"Sections", "Open orders"}),
-        (reverse("results:order", args=[order.pk]), {"Enter results"}),
-    ):
-        tag, body = main_part(client.get(url))
-        assert 'lang="en"' in tag and words <= texts(body), url
+    tag, body = main_part(read_in("fr", tech).get(reverse("results:order", args=[order.pk])))
+    assert 'lang="en"' in tag and "Enter results" in texts(body)

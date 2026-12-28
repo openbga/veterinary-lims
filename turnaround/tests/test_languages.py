@@ -1,11 +1,12 @@
 """Turnaround and Monthly turnaround in the person's language (core.language): their columns,
 filters, due dates and messages are translated, while sections, tests and identifiers stay as the
-laboratory entered them. The settings pages and the other lists with a due date are still in
-English."""
+laboratory entered them. The settings pages are still in English, as is a due
+date's pill on a page that is not translated."""
 
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
+from django.template import Context, Template
 from django.urls import reverse
 from django.utils import translation
 
@@ -23,7 +24,7 @@ from accessions.tests.order_fixtures import place
 from catalog.models import Section
 from core.due import due_state
 from turnaround import services
-from turnaround.forms import DEADLINE_CHOICES, DEADLINE_NAMES, MonthFilter, WorkFilter
+from turnaround.forms import MonthFilter, WorkFilter
 
 from .scheduling.conftest import *  # noqa: F403
 
@@ -39,12 +40,6 @@ T = "turnaround"
 
 def cells(body):
     return body[body.index("<tbody>") : body.index("</tbody>")]
-
-
-def test_the_translated_deadlines_are_the_shared_ones():
-    """Enter results, still in English, offers the same choices in the same words."""
-    with translation.override("en"):
-        assert [(value, str(name)) for value, name in DEADLINE_NAMES] == DEADLINE_CHOICES
 
 
 @pytest.mark.parametrize("code", CHOSEN)
@@ -214,15 +209,16 @@ def test_the_demonstration_mark_follows_the_identifier(make_user, sup, read_in, 
 
 
 @pytest.mark.django_db
-def test_pages_still_in_english_keep_their_due_dates_and_deadlines_in_english(
+def test_pages_still_in_english_keep_their_due_dates_and_targets_in_english(
     make_user, read_in, due
 ):
+    today = date(2026, 12, 10)
+    pill = "{% load ui %}{% due_pill due=due today=today soon_days=0 %}"
+    with translation.override("fr"):
+        drawn = Template(pill).render(Context({"due": today - timedelta(days=2), "today": today}))
+        assert "Overdue 2 d" in drawn
+        drawn = Template(pill).render(Context({"due": today, "today": today}))
+        assert "Due today" in drawn
     client = read_in("fr", make_user("due-english", "supervisor"))
-    entry = client.get(reverse("results:worklist", args=[due.test.section_id]))
-    tag, body = main_part(entry)
-    assert 'lang="en"' in tag
-    words = texts(body)
-    assert {"Overdue 2 d", "Due today", "All open orders", "No target"} <= words
-    assert not {"Retard : 2 j", "À rendre aujourd’hui", "Aucun délai fixé"} & words
     tag, body = main_part(client.get(reverse("turnaround:settings")))
     assert 'lang="en"' in tag and "No target" in texts(body)

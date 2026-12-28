@@ -31,7 +31,7 @@ from catalog.models import SUSCEPTIBILITY_UNITS, ResultKind
 from catalog.titres import series_text
 from core.forms import SearchFilter, StyledForm
 from core.ids import whole_number
-from turnaround.forms import DEADLINE_CHOICES
+from turnaround.forms import DEADLINE_NAMES
 
 from . import findings, narrative_forms, susceptibility
 from .case_models import NecropsyCase
@@ -524,30 +524,40 @@ class CompleteForm(StyledForm, forms.Form):
 
 
 # How far result entry has gone on an order (results.selectors.filter_progress).
-PROGRESS_CHOICES = [
-    ("", "Any progress"),
-    ("none", "Not started"),
-    ("some", "Partly entered"),
-    ("ready", "Ready to complete"),
-]
+PROGRESS_NAMES = {
+    "": pgettext_lazy("entry progress", "Any progress"),
+    "none": pgettext_lazy("entry progress", "Not started"),
+    "some": pgettext_lazy("entry progress", "Partly entered"),
+    "ready": pgettext_lazy("entry progress", "Ready to complete"),
+}
 
 
 class EntryWorklistFilter(SearchFilter):
     """A section's entry worklist: search by accession, specimen, animal or test; STAT or routine;
     overdue, due today or without a target (the Turnaround page's deadline filter); how many lines
-    are entered."""
+    are entered. In the person's language, like the page (core.language)."""
 
     priority = forms.ChoiceField(
-        label="Priority",
+        label=_("Priority"),
         required=False,
-        choices=[("", "Any priority"), ("stat", "STAT"), ("routine", "Routine")],
+        choices=[
+            ("", _("Any priority")),
+            (Priority.STAT, PRIORITY_NAMES[Priority.STAT]),
+            (Priority.ROUTINE, PRIORITY_NAMES[Priority.ROUTINE]),
+        ],
         widget=forms.Select,
     )
     deadline = forms.ChoiceField(
-        label="Deadline", required=False, choices=DEADLINE_CHOICES, widget=forms.Select
+        label=pgettext_lazy("turnaround", "Deadline"),
+        required=False,
+        choices=DEADLINE_NAMES,
+        widget=forms.Select,
     )
     progress = forms.ChoiceField(
-        label="Lines entered", required=False, choices=PROGRESS_CHOICES, widget=forms.Select
+        label=_("Lines entered"),
+        required=False,
+        choices=list(PROGRESS_NAMES.items()),
+        widget=forms.Select,
     )
 
 

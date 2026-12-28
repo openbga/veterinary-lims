@@ -53,7 +53,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, filters and messages. The reviewer's reason, names of animals, groups, species, specimen types and tests, codes, numbers and identifiers stay as entered, and STAT is the same in every language. Result entry and an order's results page are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters and messages. The reviewer's reason, names of animals, groups, species, specimen types and tests, codes, numbers and identifiers stay as entered, and STAT is the same in every language. An order's results page is still in English."
         }
       ]
     },

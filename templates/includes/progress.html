@@ -7,5 +7,7 @@ says so in words (a status pill). Rendered by the {% progress %} tag ({% load ui
 Parameters:
   done   how many are done (a whole number)
   total  how many there are (a whole number)
+  translated  truthy on a page in the person's language (core.language): the figures' words are too.
+         English otherwise
 Usage: {% progress done=order.entered_count total=order.line_count %}
-{% endcomment %}<span class="vr-progress" data-vr-progress="{{ state }}"><span class="vr-progress-text">{{ done }} of {{ total }}</span><progress class="vr-progress-bar" value="{{ shown }}" max="{{ bar_max }}" aria-hidden="true"></progress></span>
+{% endcomment %}{% load i18n %}<span class="vr-progress" data-vr-progress="{{ state }}"><span class="vr-progress-text">{% if translated %}{% blocktranslate context "progress" %}{{ done }} of {{ total }}{% endblocktranslate %}{% else %}{{ done }} of {{ total }}{% endif %}</span><progress class="vr-progress-bar" value="{{ shown }}" max="{{ bar_max }}" aria-hidden="true"></progress></span>
