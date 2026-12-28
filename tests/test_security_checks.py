@@ -1288,12 +1288,9 @@ def test_nothing_uses_the_pillow_module_whose_advisory_is_excused():
     assert "GHSA-rr9w-vmjp-9cg9" in excused, "the entry is gone: remove this test too"
     pillow = Path(PIL.__file__).parent
     assert names_imagemath(pillow / "ImageMath.py"), "the search must find the module itself"
-    folders = [
-        folder
-        for folder in ROOT.iterdir()
-        if folder.is_dir() and folder.name[0] != "." and folder.name not in {"tests", "e2e"}
-    ]
-    application = [*ROOT.glob("*.py"), *(path for f in folders for path in f.rglob("*.py"))]
+    # The application's packages: not build/, where a local scan keeps a copy of this file.
+    packages = [path.parent for path in ROOT.glob("*/__init__.py")]
+    application = [*ROOT.glob("*.py"), *(path for p in packages for path in p.rglob("*.py"))]
     assert ROOT / "attachments/inspection.py" in application
     installed = [p for p in pillow.parent.rglob("*.py") if p != pillow / "ImageMath.py"]
     assert pillow / "Image.py" in installed
