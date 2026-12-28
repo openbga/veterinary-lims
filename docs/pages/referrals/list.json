@@ -118,7 +118,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, stages, due dates and messages, with the sex, age and kind of group under each accession number. The names of organizations, laboratories, animals, groups and tests, the species, breeds, codes and numbers stay as entered. An order’s referral, the forms there and Referral laboratories are still in English, so a message that names the Refer order button gives its English name."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, stages, due dates and messages, with the sex, age and kind of group under each accession number. The names of organizations, laboratories, animals, groups and tests, the species, breeds, codes and numbers stay as entered. An order’s referral and the forms there are still in English, so a message that names the Refer order button gives its English name."
         }
       ]
     },

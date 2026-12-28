@@ -1,32 +1,37 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Register of referral laboratories. Context: core.lists.list_response with supervisor and
 LaboratoryFilter, sorted by name.
+The page is translated (core.language), so <main> says it is in the person's language: names and
+codes stay as entered, each set apart so that it keeps its order right to left. The form that adds
+a laboratory is in English.
 {% endcomment %}
-{% block page_actions %}{% if supervisor %}<a class="btn btn-primary" href="{% url 'referrals:laboratory-create' %}">{% icon name="plus-lg" %}New referral laboratory</a>{% endif %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_actions %}{% if supervisor %}<a class="btn btn-primary" href="{% url 'referrals:laboratory-create' %}">{% icon name="plus-lg" %}{% translate "New referral laboratory" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if supervisor %}{% url 'referrals:laboratory-create' as create_url %}{% endif %}
-{% panel title="Referral laboratories" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter referral laboratories" grid="referrals.laboratories" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="laboratories" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No laboratories are shown until it is valid." no_results_title="No laboratories match these filters" empty_title="No referral laboratories yet" empty_body="A supervisor can add the laboratories that perform tests for you. Active laboratories appear when you refer an order." action_url=create_url action_label="New referral laboratory" %}
+{% panel title=page_title table=True hidden_title=True %}
+  {% translate "Filter referral laboratories" as filter_label %}{% grid_toolbar label=filter_label grid="referrals.laboratories" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No laboratories are shown until it is valid." as error_body %}{% translate "No laboratories match these filters" as no_results_title %}{% translate "No referral laboratories yet" as empty_title %}{% translate "A supervisor can add the laboratories that perform tests for you. Active laboratories appear when you refer an order." as empty_body %}{% translate "New referral laboratory" as action_label %}
+  {% list_results items=page_obj noun="laboratories" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body action_url=create_url action_label=action_label %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="referrals.laboratories" data-vr-grid-version="1" aria-label="Referral laboratories">
+    <table class="table table-hover vr-table" data-vr-grid="referrals.laboratories" data-vr-grid-version="1" aria-label="{{ page_title }}">
       <thead>
         <tr>
-          {% sort_header label="Name" asc="name" desc="-name" col="name" locked=True %}
-          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
-          {% sort_header label="Calendar days after shipment" asc="deadline_days" desc="-deadline_days" col="deadline_days" %}
-          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+          {% translate "Name" context "referral laboratory" as label %}{% sort_header label=label asc="name" desc="-name" col="name" locked=True %}
+          {% translate "Code" context "referral laboratory" as label %}{% sort_header label=label asc="code" desc="-code" col="code" %}
+          {% translate "Calendar days after shipment" as label %}{% sort_header label=label asc="deadline_days" desc="-deadline_days" col="deadline_days" %}
+          {% translate "Status" as label %}{% sort_header label=label asc="is_active" desc="-is_active" col="is_active" %}
         </tr>
       </thead>
       {% chosen_query_string as list_query %}<tbody>
         {% for laboratory in page_obj %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{% url 'referrals:laboratory-detail' laboratory.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ laboratory.name }}</a></th>
+          <th scope="row"><a class="vr-row-link" href="{% url 'referrals:laboratory-detail' laboratory.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}"><bdi>{{ laboratory.name }}</bdi></a></th>
           <td class="vr-id">{{ laboratory.code }}</td>
-          <td>{{ laboratory.deadline_days|default_if_none:"No deadline" }}</td>
-          <td>{% if laboratory.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+          <td>{% if laboratory.deadline_days is None %}{% translate "No deadline" %}{% else %}{{ laboratory.deadline_days }}{% endif %}</td>
+          <td>{% include "referrals/_laboratory_status.html" with laboratory=laboratory only %}</td>
         </tr>
         {% endfor %}
       </tbody>

@@ -1156,6 +1156,87 @@ def test_send_outs_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_referral_laboratories_in_arabic(page: Page, demo, view):
+    """A supervisor opens the register from Send-outs in Arabic, and a laboratory from it. Names and
+    codes stay as entered, on the card and in order. The form that retires a laboratory says it is
+    in English; the page confirms the change in Arabic, its history says what changed, and the
+    breadcrumb goes back to the register, where a status is chosen in the phone's sheet or beside
+    the search on a desktop."""
+    from referrals.models import Laboratory
+
+    laboratory = Laboratory.objects.get()
+    Laboratory.objects.create(code="DEMO-N2", name="Example North Laboratory (2)")
+    sign_in(page, "demo_supervisor", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/referrals/")
+    main = page.locator("#main")
+    main.get_by_role("link", name="مختبرات الإحالة", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/referrals/laboratories/$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="مختبرات الإحالة")).to_be_visible()
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(2)
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("مختبرات")
+    expect(rows.last).to_contain_text("بلا مهلة")
+
+    def in_order(scope):
+        for record in scope.locator(".vr-id, .vr-id-text, bdi").all():
+            if record.is_visible():
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    in_order(main)
+    for row in rows.all():
+        box = row.bounding_box()
+        for part in row.locator(".vr-id, bdi, .vr-status").all():
+            drawn = part.bounding_box()
+            assert drawn["x"] >= box["x"] - 1
+            assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
+
+    rows.first.get_by_role("link", name=laboratory.name, exact=True).click()
+    expect(page).to_have_url(re.compile(rf"/referrals/laboratories/{laboratory.pk}/"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name=laboratory.name, exact=True)).to_be_visible()
+    expect(main.locator(".vr-page-meta")).to_contain_text("نشط")
+    main.get_by_role("link", name="تعديل بيانات المختبر", exact=True).click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    dialog.get_by_label("Active").uncheck()
+    dialog.get_by_label("Reason for change").fill("Contract ended (July).")
+    dialog.get_by_role("button", name="Save changes", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("سُجّلت التغييرات مع سببها.")
+    expect(main.locator(".vr-page-meta")).to_contain_text("متوقف")
+    history = page.get_by_role("region", name="السجل", exact=True)
+    entry = history.locator("li.vr-history-item", has_text="تعديل المختبر")
+    expect(entry.locator(".vr-timeline-actor")).to_contain_text("بواسطة")
+    expect(entry.locator(".vr-history-changes tbody th")).to_have_text("نشط")
+    expect(entry.locator(".vr-history-changes tbody td")).to_have_text(["نعم", "لا"])
+    expect(entry.locator(".vr-history-reason bdi")).to_have_text("Contract ended (July).")
+    in_order(main)
+
+    main.get_by_role("link", name="مختبرات الإحالة", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/referrals/laboratories/$"))
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    pick(scope.get_by_label("الحالة", exact=True).first, label="متوقف")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"active=no"))
+    expect(rows).to_have_count(1)
+    expect(rows.first).to_contain_text(laboratory.code)
+    page.goto("/referrals/laboratories/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد مختبرات تطابق عوامل التصفية هذه")).to_be_visible()
+    assert page.console_errors == []
+
+
 def test_holds_in_arabic(page: Page, demo, view):
     """The dashboard's count opens the holds in force in Arabic with how many orders wait. What a
     hold applies to and its reference keep their order, another status is chosen in the phone's

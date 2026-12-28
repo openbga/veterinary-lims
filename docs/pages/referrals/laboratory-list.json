@@ -70,6 +70,10 @@
         {
           "label": "Status",
           "description": "Active entries are available for new referrals. Retired entries remain available for earlier ones."
+        },
+        {
+          "label": "Language",
+          "description": "The list is in the language you chose with Language in the account menu, and so is each laboratory’s own page. Names and codes stay as entered. The form that adds or changes a laboratory is still in English."
         }
       ]
     },
@@ -87,6 +91,8 @@
     "referrals/services.py",
     "referrals/models.py",
     "referrals/templates/referrals/laboratory_list.html",
-    "core/lists.py"
+    "referrals/templates/referrals/_laboratory_status.html",
+    "core/lists.py",
+    "referrals/tests/test_laboratory_languages.py"
   ]
 }

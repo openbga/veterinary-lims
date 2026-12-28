@@ -1,29 +1,34 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 One laboratory. Context: laboratory, list_url, send_outs_url, supervisor, history.
+The page is translated (core.language), so <main> says it is in the person's language: the name, the
+code and the reasons in its history stay as entered. The form that changes it is in English.
 {% endcomment %}
-{% block breadcrumbs %}{% breadcrumbs section="Referral laboratories" section_url=list_url current=laboratory.name %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ laboratory.name|in_order }}{% endblock %}
+{% block breadcrumbs %}{% translate "Referral laboratories" as list_title %}{% breadcrumbs section=list_title section_url=list_url current=laboratory.name|in_order %}{% endblock %}
 {% block page_meta %}{% page_meta %}
-  <li>{% if laboratory.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
-  <li>Code <span class="vr-id">{{ laboratory.code }}</span></li>
+  <li>{% include "referrals/_laboratory_status.html" with laboratory=laboratory only %}</li>
+  <li>{% translate "Code" context "referral laboratory" %} <span class="vr-id">{{ laboratory.code }}</span></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if supervisor %}<a class="btn btn-outline-secondary" href="{% url 'referrals:laboratory-edit' laboratory.pk %}">Edit laboratory</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if supervisor %}<a class="btn btn-outline-secondary" href="{% url 'referrals:laboratory-edit' laboratory.pk %}">{% translate "Edit laboratory" %}</a>{% endif %}{% endblock %}
 {% block content %}
-{% if not laboratory.is_active %}{% notice tone="neutral" label="Retired" %}This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use.{% endnotice %}{% endif %}
+{% if not laboratory.is_active %}{% translate "Retired" context "referral laboratory" as label %}{% notice tone="neutral" label=label %}{% translate "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use." %}{% endnotice %}{% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Referral laboratory" heading_id="laboratory-heading" class="h-100" %}
+  {% translate "Referral laboratory" as panel_title %}{% panel title=panel_title heading_id="laboratory-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Name" value=laboratory.name %}
-      {% fact label="Code" class="vr-id" value=laboratory.code %}
-      {% fact label="Calendar days after shipment" %}{{ laboratory.deadline_days|default_if_none:"No deadline" }}{% endfact %}
+      {% translate "Name" context "referral laboratory" as label %}{% fact label=label %}<bdi>{{ laboratory.name }}</bdi>{% endfact %}
+      {% translate "Code" context "referral laboratory" as label %}{% fact label=label class="vr-id" value=laboratory.code %}
+      {% translate "Calendar days after shipment" as label %}{% fact label=label %}{% if laboratory.deadline_days is None %}{% translate "No deadline" %}{% else %}{{ laboratory.deadline_days }}{% endif %}{% endfact %}
     </dl>
-    <a class="btn btn-outline-secondary" href="{{ send_outs_url }}">Laboratory send-outs</a>
+    <a class="btn btn-outline-secondary" href="{{ send_outs_url }}">{% translate "Laboratory send-outs" %}</a>
   {% endpanel %}
   {% endfill %}
-  {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this laboratory appear here with their reasons." %}
-    {% for entry in history %}{% history_item action=entry.action correction=entry.correction title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+  {% translate "History" as history_title %}{% translate "No recorded changes" as empty_title %}{% translate "Changes to this laboratory appear here with their reasons." as empty_body %}
+  {% history_panel events=history title=history_title heading_id="history-heading" empty_title=empty_title empty_body=empty_body %}
+    {% for entry in history %}{% history_item action=entry.action correction=entry.correction title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None translated=True %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

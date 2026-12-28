@@ -1,0 +1,5 @@
+{% load i18n ui %}{% comment %}
+Whether a laboratory can be chosen for a new referral, in the active language (core.language): both
+pages that show it are translated.
+Parameters: laboratory.
+{% endcomment %}{% if laboratory.is_active %}{% translate "Active" context "referral laboratory" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Retired" context "referral laboratory" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}

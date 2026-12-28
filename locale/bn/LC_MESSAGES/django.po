@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:20-0500\n"
+"POT-Creation-Date: 2026-12-28 08:18-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2473,6 +2473,10 @@ msgctxt "list noun"
 msgid "control materials"
 msgstr "কন্ট্রোল উপকরণ"
 
+msgctxt "list noun"
+msgid "laboratories"
+msgstr "ল্যাবরেটরি"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -2900,6 +2904,18 @@ msgctxt "dashboard date"
 msgid "Longest overdue"
 msgstr "সবচেয়ে দীর্ঘ বিলম্ব:"
 
+msgctxt "referral laboratory"
+msgid "All statuses"
+msgstr "সব অবস্থা"
+
+msgctxt "referral laboratory"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "referral laboratory"
+msgid "Retired"
+msgstr "আর ব্যবহৃত নয়"
+
 msgid "All except cancelled"
 msgstr "বাতিল ছাড়া সব"
 
@@ -2919,12 +2935,68 @@ msgstr "সব ল্যাবরেটরি"
 msgid "No deadline"
 msgstr "কোনো সময়সীমা নেই"
 
+msgctxt "referral laboratory"
+msgid "Name"
+msgstr "নাম"
+
+msgid "Calendar days after shipment"
+msgstr "পাঠানোর পর ক্যালেন্ডার দিন"
+
+msgid "Laboratory changed"
+msgstr "ল্যাবরেটরিতে পরিবর্তন"
+
+msgid "Laboratory added"
+msgstr "ল্যাবরেটরি যোগ করা হয়েছে"
+
 msgid "Report withdrawn"
 msgstr "রিপোর্ট প্রত্যাহার করা হয়েছে"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "পাঠানো হয়নি"
+
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "কোড"
+
+msgid "Edit laboratory"
+msgstr "ল্যাবরেটরি সম্পাদনা করুন"
+
+msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
+msgstr "নতুন রেফারেলের জন্য এই ল্যাবরেটরি পাওয়া যায় না। এর বিদ্যমান রেফারেল ও সময়সীমা বহাল থাকে।"
+
+msgid "Referral laboratory"
+msgstr "রেফারেল ল্যাবরেটরি"
+
+msgid "Laboratory send-outs"
+msgstr "এই ল্যাবরেটরির সেন্ড-আউট"
+
+msgid "History"
+msgstr "ইতিহাস"
+
+msgid "No recorded changes"
+msgstr "কোনো পরিবর্তন নথিভুক্ত নেই"
+
+msgid "Changes to this laboratory appear here with their reasons."
+msgstr "এই ল্যাবরেটরির পরিবর্তনগুলো কারণসহ এখানে দেখা যায়।"
+
+msgid "New referral laboratory"
+msgstr "নতুন রেফারেল ল্যাবরেটরি"
+
+msgid "Filter referral laboratories"
+msgstr "রেফারেল ল্যাবরেটরি ফিল্টার করুন"
+
+msgid "Correct the highlighted filter above. No laboratories are shown until it is valid."
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। এটি বৈধ না হওয়া পর্যন্ত কোনো ল্যাবরেটরি দেখানো হয় না।"
+
+msgid "No laboratories match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো ল্যাবরেটরি মেলে না"
+
+msgid "No referral laboratories yet"
+msgstr "এখনও কোনো রেফারেল ল্যাবরেটরি নেই"
+
+msgid "A supervisor can add the laboratories that perform tests for you. Active laboratories appear when you refer an order."
+msgstr "যেসব ল্যাবরেটরি আপনার জন্য পরীক্ষা করে, একজন সুপারভাইজার সেগুলো যোগ করতে পারেন। অর্ডার রেফার করার সময় সক্রিয় ল্যাবরেটরিগুলো দেখা যায়।"
 
 msgid "Filter send-outs"
 msgstr "সেন্ড-আউট ফিল্টার করুন"
@@ -2962,6 +3034,16 @@ msgstr "মালিক: <bdi>%(name)s</bdi>"
 
 msgid "Demonstration"
 msgstr "ডেমো"
+
+msgid "Name or code"
+msgstr "নাম বা কোড"
+
+msgid "Changes recorded with their reason."
+msgstr "পরিবর্তনগুলো কারণসহ নথিভুক্ত হয়েছে।"
+
+#, python-brace-format
+msgid "{laboratory} added."
+msgstr "ল্যাবরেটরি {laboratory} যোগ করা হয়েছে।"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "অ্যাক্সেশন, প্রেরণকারী, প্রাণী, পরীক্ষা, ল্যাবরেটরি বা ট্র্যাকিং নম্বর"
@@ -4142,9 +4224,6 @@ msgstr "যেভাবে জমা দেওয়া হয়েছে"
 msgid "At receipt"
 msgstr "গ্রহণের সময়"
 
-msgid "History"
-msgstr "ইতিহাস"
-
 msgid "Request submitted"
 msgstr "অনুরোধ জমা দেওয়া হয়েছে"
 
@@ -5185,6 +5264,11 @@ msgstr "সব মুছুন"
 
 msgid "Sort by"
 msgstr "সাজানোর ভিত্তি"
+
+#, python-format
+msgctxt "history"
+msgid "by <bdi>%(name)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> দ্বারা"
 
 msgctxt "history"
 msgid "All"
