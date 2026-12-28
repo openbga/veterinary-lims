@@ -17,9 +17,9 @@ Pathology cases (accessions.wording), Turnaround and Monthly turnaround, Review 
 results, Critical results without a call, Client organizations (clients.wording), Submission
 requests (submissions.selectors) with a request's page (submissions.comparison), Report deliveries
 (reports.deliveries), Send-outs (accessions.wording), Holds, Affected reports with a version's
-recipients (reports.display), the client portal's home, Requests (with a request's page and New
-request), Reports, submission, Invoices and Preferences pages, each account's own session, sign-in
-history, Single sign-on and held sign-in pages
+recipients (reports.display), Runs, the client portal's home, Requests (with a request's page and
+New request), Reports, submission, Invoices and Preferences pages, each account's own session,
+sign-in history, Single sign-on and held sign-in pages
 (accounts.single_sign_on_views, accounts.compromised, accounts.enrolment) with the password rule,
 django-allauth's pages for a signed-in person (accounts.allauth_messages), the pages where an
 assistant is approved, listed and ended (assistants.consent, assistants.connection_views), and the

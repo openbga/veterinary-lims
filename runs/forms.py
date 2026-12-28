@@ -1,6 +1,8 @@
 """The run list's filter and the forms that set up a run and change what is on it."""
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from accessions.days import laboratory_today
 from catalog.models import Test
@@ -24,19 +26,24 @@ UNDECIDED = "undecided"
 
 
 class RunFilter(SearchFilter):
+    """The Runs list's, in the person's language like the list (core.language). Accepted and
+    Rejected are worded as in runs/_decision.html: in English, Decision's labels."""
+
     test = forms.ModelChoiceField(
         required=False,
+        label=_("Test"),
         queryset=Test.objects.order_by("name", "pk"),
-        empty_label="All tests",
+        empty_label=_("All tests"),
     )
     decision = forms.ChoiceField(
         required=False,
-        label="Decision",
+        label=_("Decision"),
         choices=[
-            ("", "All decisions"),
-            (AWAITING, "Waiting for your acceptance"),
-            (UNDECIDED, "Not decided"),
-            *Decision.choices,
+            ("", _("All decisions")),
+            (AWAITING, _("Waiting for your acceptance")),
+            (UNDECIDED, pgettext_lazy("run decision", "Not decided")),
+            (Decision.ACCEPTED, pgettext_lazy("run decision", "Accepted")),
+            (Decision.REJECTED, pgettext_lazy("run decision", "Rejected")),
         ],
     )
 

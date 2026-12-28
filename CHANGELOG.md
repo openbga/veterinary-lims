@@ -1334,6 +1334,17 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   A hold's own page, the forms for a new hold and **Affected reports** are still in English.
 
+- **Changed:** Runs in each person's language (2026-12-27, Runs)
+
+  The **Runs** list is now in the language each person chose: the headings, the search, the filters, where each run
+  stands, and what the list says when it is empty, nothing matches or a filter is not valid.
+
+  Run numbers, tests, instruments and names stay as recorded, and they keep their order in Arabic and Urdu.
+
+  On a phone, a test's name and its code now stay together instead of breaking into two columns.
+
+  A run's own page, **New run** and **Control materials** are still in English.
+
 - **Changed:** Send-outs in each person's language (2026-12-27, Send-outs)
 
   The **Send-outs** list is now in the language each person chose: the headings, the search, the **Show** and

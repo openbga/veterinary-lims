@@ -1248,6 +1248,91 @@ def test_affected_reports_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_runs_in_arabic(page: Page, demo, view):
+    """The dashboard's count opens the runs someone else operates in Arabic. A run's number, test
+    and instrument keep their order and stay on its card, a decision is chosen in the phone's sheet
+    or beside the search on a desktop, and the form and the run that the list opens say that they
+    are in English."""
+    from runs.models import Run
+    from runs.seed import CHEMISTRY_INSTRUMENT, INSTRUMENT
+
+    waiting = Run.objects.select_related("test").get(instrument=CHEMISTRY_INSTRUMENT)
+    plate = Run.objects.select_related("test").get(instrument=INSTRUMENT)
+    sign_in(page, "demo_technologist", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.locator('[data-figure="runs.awaiting_acceptance"] a.vr-queue-link').click()
+    expect(page).to_have_url(re.compile(r"/runs/\?decision=awaiting$"))
+    main = page.locator("#main")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="دفعات التشغيل")).to_be_visible()
+    active = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(active).to_contain_text(re.compile(r"القرار:\s+بانتظار قبولك"))
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(1)
+
+    def inspect(run, stands):
+        row = rows.filter(has=page.get_by_role("link", name=run.number, exact=True))
+        expect(row).to_have_count(1)
+        expect(row).to_contain_text(stands)
+        name, instrument = row.locator("bdi").all()[:2]
+        expect(name).to_have_text(run.test.name)
+        expect(instrument).to_have_text(run.instrument)
+        box = row.bounding_box()
+        for part in row.locator(".vr-id, bdi, time, .vr-status").all():
+            drawn = part.bounding_box()
+            if not drawn:  # a column the screen leaves out
+                continue
+            if "vr-status" not in (part.get_attribute("class") or "").split():  # Arabic words
+                order = part.evaluate(READS)
+                assert not order["back"], f"drawn out of order: {order}"
+            assert drawn["x"] >= box["x"] - 1
+            assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
+        # The test's code follows its name's last line, not in a column beside a name that wraps.
+        ends = [
+            drawn["y"] + drawn["height"]
+            for drawn in (name.bounding_box(), row.locator("td .vr-id").first.bounding_box())
+        ]
+        assert ends[1] >= ends[0] - 4
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    inspect(waiting, "بانتظار القبول")
+    if not view.phone:
+        expect(main.get_by_role("columnheader", name="يوم الإعداد")).to_be_visible()
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("دفعات تشغيل")
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    pick(scope.get_by_label("القرار", exact=True).first, label="دون قرار")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"decision=undecided"))
+    expect(rows).to_have_count(2)
+    inspect(plate, "لم يُسجَّل شيء")
+
+    page.goto("/runs/?q=nothing-like-this")
+    expect(main.get_by_text("لا توجد دفعات تشغيل تطابق عوامل التصفية هذه")).to_be_visible()
+    new = main.get_by_role("link", name="دفعة تشغيل جديدة", exact=True)
+    new.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_role("button", name="Set up run", exact=True)).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    expect(dialog.locator(":focus")).to_have_count(1)  # a key pressed sooner is lost
+    page.keyboard.press("Escape")
+    expect(new).to_be_focused()
+    page.goto("/runs/?decision=awaiting")
+    rows.first.locator("a.vr-row-link").click()
+    expect(page).to_have_url(re.compile(rf"/runs/{waiting.pk}/"))
+    expect(main).to_have_attribute("lang", "en")
+    expect(main.locator(".vr-page-meta")).to_contain_text("Waiting for acceptance")
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("name", ["English", "Français"], ids=["en", "fr"])
 def test_a_long_column_name_wraps_on_its_card_on_a_phone(page: Page, demo, name):
     """The name of a count's column wraps between words beside the count, from the card's start, in

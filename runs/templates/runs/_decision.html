@@ -1,4 +1,5 @@
-{% load ui %}{% comment %}
+{% load i18n ui %}{% comment %}
 Where a run stands: accepted, rejected or, not decided, waiting for acceptance once something is
-recorded on it. Context: run (with has_records, runs.selectors.runs).
-{% endcomment %}{% if run.decision == "accepted" %}{% status label="Accepted" tone="success" plain=True %}{% elif run.decision == "rejected" %}{% status label="Rejected" tone="danger" plain=True %}{% elif run.has_records %}{% status label="Waiting for acceptance" tone="hold" plain=True %}{% else %}<span class="vr-muted">Nothing recorded</span>{% endif %}
+recorded on it. Context: run (with has_records, runs.selectors.runs) and language, the person's
+language code on a page that is translated (core.language); English otherwise.
+{% endcomment %}{% language language|default:"en" %}{% if run.decision == "accepted" %}{% translate "Accepted" context "run decision" as label %}{% status label=label tone="success" plain=True %}{% elif run.decision == "rejected" %}{% translate "Rejected" context "run decision" as label %}{% status label=label tone="danger" plain=True %}{% elif run.has_records %}{% translate "Waiting for acceptance" context "run decision" as label %}{% status label=label tone="hold" plain=True %}{% else %}<span class="vr-muted">{% translate "Nothing recorded" context "run decision" %}</span>{% endif %}{% endlanguage %}
