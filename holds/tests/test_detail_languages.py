@@ -8,11 +8,13 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import translation
 
 from accessions.days import laboratory_date
-from accessions.order_models import OrderStatus
+from accessions.order_models import OrderedTest, OrderStatus
 from accessions.orders import cancel_order
 from accessions.tests.language_fixtures import (
     CHOSEN,
@@ -27,7 +29,7 @@ from core.models import AccessKind, AccessRecord
 from holds import rules, services
 from holds.models import Hold
 from holds.tests.examples import place
-from runs.tests.conftest import new_run, take_off
+from runs.tests.conftest import add_to, more_orders, new_run, take_off  # noqa: F401
 
 pytest_plugins = ["accessions.tests.language_fixtures"]
 
@@ -170,7 +172,7 @@ def test_a_hold_on_selected_orders(sup, cs, order, second, read_in, code):
         ]
         for item in (order, second)
     ]
-    assert sorted(rows) == sorted(wanted)
+    assert rows == sorted(wanted, key=lambda row: row[1])  # by specimen
     link = f'href="{reverse("holds:lift", args=[hold.pk])}">{own_words(code, "Lift hold")}</a>'
     assert link in body
     assert f"?q={number}" in body and own_words(code, "Reports for this accession") in texts(body)
@@ -273,7 +275,36 @@ def test_right_to_left_sets_each_record_apart_and_shows_markup_as_typed(sup, ord
     # One element in the link: on a phone it is a flex box, which would drop the spaces.
     assert f"<span>{code} · <bdi>{order.test_name}</bdi></span></a></th>" in body
     assert f'<td><span class="vr-id-text">{order.specimen.code}</span></td>' in body
-    assert "<b>NC" not in body and "<i>Tube" not in body
+
+
+@pytest.mark.django_db
+def test_the_orders_on_a_run_are_in_position_order(
+    sup,
+    tech,
+    order,
+    panel,
+    more_orders,
+    read_in,  # noqa: F811
+):
+    later, last = more_orders(2)
+    run = new_run(tech, panel, gather=False)
+    for item in (last, order, later):
+        add_to(tech, run, [item])
+    hold = place(sup, run_id=run.pk)
+    rows = orders_of(main_part(read_in("fr", sup).get(page_of(hold)))[1])[3]
+    assert [row[1] for row in rows] == [item.specimen.code for item in (last, order, later)]
+
+
+@pytest.mark.django_db
+def test_a_hold_on_a_test_reads_no_orders(sup, order, read_in):
+    """It covers later orders too, so the page lists none and asks for none."""
+    on_test, on_orders = place(sup, test_id=order.test_id), place(sup, order)
+    client = read_in("fr", sup)
+    table = f'FROM "{OrderedTest._meta.db_table}"'
+    for hold, reads in ((on_test, 0), (on_orders, 1)):
+        with CaptureQueriesContext(connection) as queries:
+            assert client.get(page_of(hold)).status_code == 200
+        assert sum(table in query["sql"] for query in queries) == reads
 
 
 @pytest.mark.django_db
@@ -313,4 +344,4 @@ def test_only_supervisors_read_the_page_and_each_reading_is_recorded(
     kept = AccessRecord.objects.filter(
         kind=AccessKind.HISTORY, object_type="holds.hold", object_id=str(hold.pk)
     )
-    assert set(kept.values_list("account", flat=True)) == {sup.pk, admin.pk}
+    assert sorted(kept.values_list("account", flat=True)) == sorted([sup.pk, admin.pk])

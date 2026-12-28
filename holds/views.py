@@ -117,12 +117,14 @@ def detail(request, pk):
                 .select_related("test_revision", "specimen")
                 .order_by("run_positions__number", "pk")
             )
-        else:
+        elif hold.accession_id:
             orders = (
                 OrderedTest.objects.filter(pk__in=hold.selection.values("order_id"))
                 .select_related("test_revision", "specimen")
                 .order_by("specimen__code", "pk")
             )
+        else:  # a hold on a test lists none: it covers later orders too
+            orders = []
         access.note(request, AccessKind.HISTORY, target=hold)
         title = _("Hold %(number)s") % {"number": hold.pk}
         return render(

@@ -2729,7 +2729,7 @@ msgid "Lift hold"
 msgstr "হোল্ড তুলে নিন"
 
 msgid "Review and release are paused for these results. Earlier reports remain available."
-msgstr "এসব ফলাফলের পর্যালোচনা ও প্রকাশ থামানো আছে। আগের রিপোর্টগুলো পাওয়া যাবে।"
+msgstr "এসব ফলাফলের পর্যালোচনা ও প্রকাশ থামানো আছে। আগের রিপোর্টগুলো এখনও পাওয়া যায়।"
 
 msgid "Hold ended"
 msgstr "হোল্ড শেষ হয়েছে"

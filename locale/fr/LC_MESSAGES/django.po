@@ -2768,7 +2768,7 @@ msgid "Reports for this accession"
 msgstr "Rapports pour cet enregistrement"
 
 msgid "Orders on the run now"
-msgstr "Analyses actuellement dans la série"
+msgstr "Analyses demandées présentes dans la série"
 
 msgid "No orders are on this run now."
 msgstr "Aucune analyse demandée n’est actuellement dans cette série."

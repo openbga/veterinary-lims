@@ -1318,8 +1318,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   The hold's **History** follows the language too: that it was placed or lifted, and by whom.
 
-  Test codes and names, accession, run and specimen numbers, reasons and external references stay as entered, and they keep
-  their order in Arabic and Urdu.
+  Test codes and names, accession, run and specimen numbers, people's names, reasons and external references stay as
+  entered, and they keep their order in Arabic and Urdu.
 
   The forms that place and lift a hold, and the **Holds** panel on a run's page, are still in English.
 
