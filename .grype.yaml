@@ -22,5 +22,6 @@ ignore:
     reason: >-
       CVE-2026-137940: dividing by -1 in Pillow's ImageMath module can crash the process. Neither
       the application nor any package it installs uses ImageMath, which a test in
-      tests/test_security_checks.py checks. Pillow had no fixed release when this was checked
-      (2026-12-28). Remove this entry and that test when Pillow is updated to one.
+      tests/test_security_checks.py checks. The fix is announced for Pillow 13.1.0, which had no
+      release when this was checked (2026-12-28). Remove this entry and that test when Pillow is
+      updated to 13.1.0.
