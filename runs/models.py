@@ -307,6 +307,23 @@ class ControlRange(models.Model):
     def text(self):
         return range_text(self.low, self.high)
 
+    @property
+    def lowest(self):
+        """The lowest value as the Control materials list words it, "" without one: the unit
+        follows the last value of a range, so here only when there is no highest."""
+        if self.low is None:
+            return ""
+        return plain(self.low) if self.high is not None else self._with_unit(self.low)
+
+    @property
+    def highest(self):
+        """The highest value with the line's unit, "" without one."""
+        return "" if self.high is None else self._with_unit(self.high)
+
+    def _with_unit(self, value):
+        unit = self.component.unit
+        return f"{plain(value)} {unit.symbol}" if unit else plain(value)
+
 
 class Position(models.Model):
     run = models.ForeignKey(Run, on_delete=models.PROTECT, related_name="positions")

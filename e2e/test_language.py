@@ -1333,6 +1333,73 @@ def test_runs_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_control_materials_in_arabic(page: Page, demo, view):
+    """Runs opens the control materials in Arabic. Names, codes, values and units keep their order
+    and stay on the card, each range on a line of its own; a status is chosen in the phone's sheet
+    or beside the search on a desktop. The form that changes a material says it is in English, and
+    the list confirms the change in Arabic."""
+    from runs.models import ControlMaterial
+    from runs.seed import MATERIAL
+
+    material = ControlMaterial.objects.select_related("test").get(name=MATERIAL)
+    limits = list(material.ranges.select_related("component__unit"))
+    sign_in(page, "demo_supervisor", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/runs/")
+    main = page.locator("#main")
+    main.get_by_role("link", name="مواد الضبط", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/runs/control-materials/$"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name="مواد الضبط")).to_be_visible()
+    rows = main.locator("tbody tr")
+    expect(rows).to_have_count(1)
+    row = rows.first
+    expect(row).to_contain_text("نشطة")
+    lines = row.locator("td > div > div")
+    expect(lines).to_have_count(len(limits))
+    for line, limit in zip(lines.all(), limits, strict=True):
+        expect(line).to_have_text(f"{limit.component.name}: من {limit.lowest} إلى {limit.highest}")
+    box = row.bounding_box()
+    for part in row.locator(".vr-id, .vr-id-text, bdi").all():
+        order, drawn = part.evaluate(READS), part.bounding_box()
+        assert not order["back"], f"drawn out of order: {order}"
+        assert drawn["x"] >= box["x"] - 1
+        assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
+    drawn = [line.bounding_box() for line in lines.all()]
+    for above, below in zip(drawn, drawn[1:], strict=False):
+        assert below["y"] >= above["y"] + above["height"] - 1
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+    scope = main
+    if view.phone:
+        main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()
+        scope = page.get_by_role("dialog", name="التصفية والترتيب")
+        expect(scope).to_be_visible()
+    pick(scope.get_by_label("الحالة", exact=True).first, label="غير نشطة")
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(r"active=no"))
+    expect(main.get_by_text("لا توجد مواد ضبط تطابق عوامل التصفية هذه")).to_be_visible()
+
+    page.goto("/runs/control-materials/")
+    rows.first.get_by_role("link", name=MATERIAL, exact=True).click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    dialog.locator(f"[name=low_{limits[0].component_id}]").fill("-3")
+    dialog.locator(f"[name=high_{limits[0].component_id}]").fill("131.5")
+    dialog.get_by_label("Reason").fill("Insert of the new lot.")
+    dialog.get_by_role("button", name="Save changes", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text(f"عُدّلت مادة الضبط {MATERIAL}.")
+    expect(lines.first).to_contain_text("من -3 إلى 131.5")
+    for value in lines.first.locator(".vr-id-text").all():  # a minus sign stays before its number
+        assert not value.evaluate(READS)["back"]
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("name", ["English", "Français"], ids=["en", "fr"])
 def test_a_long_column_name_wraps_on_its_card_on_a_phone(page: Page, demo, name):
     """The name of a count's column wraps between words beside the count, from the card's start, in

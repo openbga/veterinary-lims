@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:17-0500\n"
+"POT-Creation-Date: 2026-12-28 02:18-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2469,6 +2469,10 @@ msgctxt "list noun"
 msgid "runs"
 msgstr "রান"
 
+msgctxt "list noun"
+msgid "control materials"
+msgstr "কন্ট্রোল উপকরণ"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3706,6 +3710,22 @@ msgctxt "run decision"
 msgid "Rejected"
 msgstr "প্রত্যাখ্যাত"
 
+msgctxt "control material"
+msgid "All statuses"
+msgstr "সব অবস্থা"
+
+msgctxt "control material"
+msgid "All"
+msgstr "সব"
+
+msgctxt "control material"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "control material"
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "গৃহীত হওয়ার অপেক্ষায়"
@@ -3752,8 +3772,61 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "কন্ট্রোল"
 
+msgid "New control material"
+msgstr "নতুন কন্ট্রোল উপকরণ"
+
+msgid "Filter control materials"
+msgstr "কন্ট্রোল উপকরণ ফিল্টার করুন"
+
+msgid "Correct the highlighted filter above. No control materials are shown until it is valid."
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। এটি বৈধ না হওয়া পর্যন্ত কোনো কন্ট্রোল উপকরণ দেখানো হয় না।"
+
+msgid "No control materials match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো কন্ট্রোল উপকরণ মেলে না"
+
+msgid "No control materials yet"
+msgstr "এখনও কোনো কন্ট্রোল উপকরণ নেই"
+
+msgid "A supervisor adds a control material of a test with the range of each numeric line."
+msgstr "একজন সুপারভাইজার কোনো পরীক্ষার কন্ট্রোল উপকরণ প্রতিটি সংখ্যাভিত্তিক লাইনের পরিসরসহ যোগ করেন।"
+
+msgctxt "control material"
+msgid "Material"
+msgstr "উপকরণ"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "পরিসর"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
+msgstr "<bdi>%(line)s</bdi>: %(low)s থেকে %(high)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at least %(low)s"
+msgstr "<bdi>%(line)s</bdi>: কমপক্ষে %(low)s"
+
+#, python-format
+msgid "<bdi>%(line)s</bdi>: at most %(high)s"
+msgstr "<bdi>%(line)s</bdi>: সর্বোচ্চ %(high)s"
+
+msgctxt "control material"
+msgid "No ranges"
+msgstr "কোনো পরিসর নেই"
+
 msgid "Run, test, instrument or operator"
 msgstr "রান, পরীক্ষা, যন্ত্র বা অপারেটর"
+
+msgid "Material or test"
+msgstr "উপকরণ বা পরীক্ষা"
+
+#, python-brace-format
+msgid "Control material {material} added."
+msgstr "কন্ট্রোল উপকরণ {material} যোগ করা হয়েছে।"
+
+#, python-brace-format
+msgid "Control material {material} changed."
+msgstr "কন্ট্রোল উপকরণ {material} পরিবর্তন করা হয়েছে।"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "এই বিকল্পটি বদলেছে বা আর পাওয়া যায় না। বর্তমান তালিকা দেখে আবার বেছে নিন।"

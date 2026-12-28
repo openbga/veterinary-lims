@@ -49,15 +49,23 @@ class RunFilter(SearchFilter):
 
 
 class MaterialFilter(SearchFilter):
+    """The Control materials list's, in the person's language like the list (core.language)."""
+
     test = forms.ModelChoiceField(
         required=False,
+        label=_("Test"),
         queryset=Test.objects.order_by("name", "pk"),
-        empty_label="All tests",
+        empty_label=_("All tests"),
     )
     active = forms.ChoiceField(
         required=False,
-        choices=[("", "All statuses"), ("all", "All"), ("yes", "Active"), ("no", "Inactive")],
-        label="Status",
+        choices=[
+            ("", pgettext_lazy("control material", "All statuses")),
+            ("all", pgettext_lazy("control material", "All")),
+            ("yes", pgettext_lazy("control material", "Active")),
+            ("no", pgettext_lazy("control material", "Inactive")),
+        ],
+        label=_("Status"),
     )
 
 

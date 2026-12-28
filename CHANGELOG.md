@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-27)
+## December 2026 (2026-12-08 to 2026-12-28)
 
 ### High impact
 
@@ -1309,6 +1309,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** Control materials in each person's language (2026-12-28, Runs)
+
+  The **Control materials** list is now in the language each person chose: the headings, the search, the filters, how each
+  range is worded, whether a material is active, what the list says when it is empty, nothing matches or a filter is not
+  valid, and what it confirms after a material is added or changed.
+
+  Names, test codes, values and units stay as recorded, and they keep their order in Arabic and Urdu.
+
+  On a phone, the ranges of a material are now one under the other, and a test's name and its code stay together.
+
+  The forms that add and change a control material, and a run's own page, are still in English.
 
 - **Changed:** Affected reports in each person's language (2026-12-27, Holds)
 

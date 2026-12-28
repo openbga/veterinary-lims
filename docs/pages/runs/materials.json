@@ -51,6 +51,10 @@
         {
           "label": "New control material",
           "description": "Opens the form to add one. Shown to Laboratory supervisors and Administrators."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, ranges, statuses and messages. Names, codes, values and units stay as recorded. The forms that add and change a material are still in English."
         }
       ]
     },
@@ -83,6 +87,7 @@
     "runs/selectors.py",
     "runs/models.py",
     "runs/materials.py",
-    "runs/templates/runs/materials.html"
+    "runs/templates/runs/materials.html",
+    "runs/tests/test_material_languages.py"
   ]
 }

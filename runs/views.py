@@ -1,7 +1,7 @@
 """Staff pages for runs. Every staff role reads them; the roles that enter results change them
-(results.permissions.ENTRY_ROLES). The services decide again under lock. The Runs list is in the
-person's language (core.language); a run's own page, the forms and the control materials are in
-English."""
+(results.permissions.ENTRY_ROLES). The services decide again under lock. The Runs and Control
+materials lists are in the person's language (core.language), with what the second confirms after a
+material is saved; a run's own page and the forms are in English."""
 
 from copy import deepcopy
 
@@ -13,6 +13,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.tz import do_timezone
 from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
@@ -564,8 +566,8 @@ def material_list(request):
             columns=MATERIAL_COLUMNS,
             default_sort="name",
             template="runs/materials.html",
-            title="Control materials",
-            placeholder="Material or test",
+            title=gettext("Control materials"),
+            placeholder=gettext("Material or test"),
             inline=("test", "active"),
             noun="control materials",
             extra={
@@ -574,6 +576,13 @@ def material_list(request):
                 **roles,
             },
         )
+
+
+def _material_saved(request, text, material):
+    """What the list says after `material` is saved, in the person's language like the list."""
+    messages.success(
+        request, format_html(text, material=format_html("<bdi>{}</bdi>", material.name))
+    )
 
 
 def _material_page(request, form, *, title, submit, material=None):
@@ -610,7 +619,7 @@ def material_create(request):
     if request.method == "POST" and form.is_valid():
         material = _save(form, materials.create_material, actor=request.user, **form.values())
         if material:
-            messages.success(request, f"Control material {material.name} added.")
+            _material_saved(request, gettext("Control material {material} added."), material)
             return redirect("runs:materials")
     return _material_page(request, form, title="New control material", submit="Add material")
 
@@ -630,7 +639,7 @@ def material_edit(request, pk):
     )
     if request.method == "POST" and form.is_valid():
         if _save(form, materials.change_material, actor=request.user, **form.values()):
-            messages.success(request, f"Control material {material.name} changed.")
+            _material_saved(request, gettext("Control material {material} changed."), material)
             return redirect("runs:materials")
     return _material_page(
         request, form, title=f"Change {material.name}", submit="Save changes", material=material

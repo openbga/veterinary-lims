@@ -1,34 +1,40 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Every control material: its name, test, whether it is active and the range of each numeric line it
 has one for. A supervisor adds and changes them. Context (core.lists.list_response): page_obj
 (ControlMaterial, runs.selectors.materials: test_code, test_name, ranges), filter_form
 (runs.forms.MaterialFilter), q, sort and the toolbar context; can_keep.
+The page is translated (core.language), so <main> says it is in the person's language: names, codes,
+values and units stay as recorded, each set apart so that it keeps its order right to left. On a
+phone a cell is a flex box, so a test's name and code, and a material's ranges, share one element.
+The forms that add and change a material are in English.
 {% endcomment %}
-{% block breadcrumbs %}{% breadcrumbs section="Runs" section_url=runs_url current="Control materials" %}{% endblock %}
-{% block page_actions %}{% if can_keep %}<a class="btn btn-primary" href="{% url 'runs:material-create' %}">{% icon name="plus-lg" %}New control material</a>{% endif %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block breadcrumbs %}{% translate "Runs" as runs_title %}{% breadcrumbs section=runs_title section_url=runs_url current=page_title %}{% endblock %}
+{% block page_actions %}{% if can_keep %}<a class="btn btn-primary" href="{% url 'runs:material-create' %}">{% icon name="plus-lg" %}{% translate "New control material" %}</a>{% endif %}{% endblock %}
 {% block content %}
-{% panel title="Control materials" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter control materials" grid="runs.materials" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="control materials" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No control materials are shown until it is valid." no_results_title="No control materials match these filters" empty_title="No control materials yet" empty_body="A supervisor adds a control material of a test with the range of each numeric line." %}
+{% panel title=page_title table=True hidden_title=True %}
+  {% translate "Filter control materials" as filter_label %}{% grid_toolbar label=filter_label grid="runs.materials" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No control materials are shown until it is valid." as error_body %}{% translate "No control materials match these filters" as no_results_title %}{% translate "No control materials yet" as empty_title %}{% translate "A supervisor adds a control material of a test with the range of each numeric line." as empty_body %}
+  {% list_results items=page_obj noun="control materials" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="runs.materials" data-vr-grid-version="1" aria-label="Control materials">
+    <table class="table table-hover vr-table" data-vr-grid="runs.materials" data-vr-grid-version="1" aria-label="{{ page_title }}">
       <thead>
         <tr>
-          {% sort_header label="Material" asc="name" desc="-name" col="name" locked=True %}
-          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
-          <th scope="col" data-vr-col="ranges" data-vr-col-label="Ranges">Ranges</th>
-          <th scope="col" data-vr-col="status" data-vr-col-label="Status">Status</th>
+          {% translate "Material" context "control material" as label %}{% sort_header label=label asc="name" desc="-name" col="name" locked=True %}
+          {% translate "Test" as label %}{% sort_header label=label asc="test" desc="-test" col="test" %}
+          {% translate "Ranges" context "control material" as label %}<th scope="col" data-vr-col="ranges" data-vr-col-label="{{ label }}">{{ label }}</th>
+          {% translate "Status" as label %}<th scope="col" data-vr-col="status" data-vr-col-label="{{ label }}">{{ label }}</th>
         </tr>
       </thead>
       <tbody>
         {% for material in page_obj %}
         <tr>
-          <th scope="row">{% if can_keep %}<a class="vr-row-link" href="{% url 'runs:material-edit' material.pk %}">{{ material.name }}</a>{% else %}{{ material.name }}{% endif %}</th>
-          <td>{{ material.test_name }} <span class="vr-id vr-muted">{{ material.test_code }}</span></td>
-          <td>{% for limit in material.ranges.all %}<div>{{ limit.component.name }}: {{ limit.text }}{% if limit.component.unit %} {{ limit.component.unit.symbol }}{% endif %}</div>{% empty %}<span class="vr-muted">No ranges</span>{% endfor %}</td>
-          <td>{% if material.is_active %}Active{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</td>
+          <th scope="row">{% if can_keep %}<a class="vr-row-link" href="{% url 'runs:material-edit' material.pk %}"><bdi>{{ material.name }}</bdi></a>{% else %}<bdi>{{ material.name }}</bdi>{% endif %}</th>
+          <td><div><bdi>{{ material.test_name }}</bdi> <span class="vr-id vr-muted">{{ material.test_code }}</span></div></td>
+          <td><div>{% for limit in material.ranges.all %}<div>{% if limit.lowest and limit.highest %}{% blocktranslate with line=limit.component.name low=limit.lowest|in_order high=limit.highest|in_order %}<bdi>{{ line }}</bdi>: {{ low }} to {{ high }}{% endblocktranslate %}{% elif limit.lowest %}{% blocktranslate with line=limit.component.name low=limit.lowest|in_order %}<bdi>{{ line }}</bdi>: at least {{ low }}{% endblocktranslate %}{% else %}{% blocktranslate with line=limit.component.name high=limit.highest|in_order %}<bdi>{{ line }}</bdi>: at most {{ high }}{% endblocktranslate %}{% endif %}</div>{% empty %}<span class="vr-muted">{% translate "No ranges" context "control material" %}</span>{% endfor %}</div></td>
+          <td>{% if material.is_active %}{% translate "Active" context "control material" %}{% else %}{% translate "Inactive" context "control material" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
