@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 08:18-0500\n"
+"POT-Creation-Date: 2026-12-27 23:17-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2465,6 +2465,10 @@ msgctxt "list noun"
 msgid "holds"
 msgstr "হোল্ড"
 
+msgctxt "list noun"
+msgid "runs"
+msgstr "রান"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3683,6 +3687,73 @@ msgstr "সবচেয়ে আগে তৈরি:"
 msgctxt "dashboard status"
 msgid "Waiting for acceptance"
 msgstr "গৃহীত হওয়ার অপেক্ষায়"
+
+msgid "All decisions"
+msgstr "সব সিদ্ধান্ত"
+
+msgid "Waiting for your acceptance"
+msgstr "আপনার গ্রহণের অপেক্ষায়"
+
+msgctxt "run decision"
+msgid "Not decided"
+msgstr "সিদ্ধান্ত হয়নি"
+
+msgctxt "run decision"
+msgid "Accepted"
+msgstr "গৃহীত"
+
+msgctxt "run decision"
+msgid "Rejected"
+msgstr "প্রত্যাখ্যাত"
+
+msgctxt "run decision"
+msgid "Waiting for acceptance"
+msgstr "গৃহীত হওয়ার অপেক্ষায়"
+
+msgctxt "run decision"
+msgid "Nothing recorded"
+msgstr "কিছু রেকর্ড করা হয়নি"
+
+msgid "Control materials"
+msgstr "কন্ট্রোল উপকরণ"
+
+msgid "New run"
+msgstr "নতুন রান"
+
+msgid "Filter runs"
+msgstr "রান ফিল্টার করুন"
+
+msgid "Correct the highlighted filter above. No runs are shown until it is valid."
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। এটি বৈধ না হওয়া পর্যন্ত কোনো রান দেখানো হয় না।"
+
+msgid "No runs match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো রান মেলে না"
+
+msgid "No runs yet"
+msgstr "এখনও কোনো রান নেই"
+
+msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
+msgstr "একটি রান কোনো একটি পরীক্ষার খোলা অর্ডারগুলো একটি প্রস্তুতির দিনের জন্য একত্র করে। রান তৈরি করতে “নতুন রান” বেছে নিন।"
+
+msgid "Set-up day"
+msgstr "প্রস্তুতির দিন"
+
+msgid "Instrument"
+msgstr "যন্ত্র"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "অপারেটর"
+
+msgid "Orders"
+msgstr "অর্ডার"
+
+msgctxt "laboratory run"
+msgid "Controls"
+msgstr "কন্ট্রোল"
+
+msgid "Run, test, instrument or operator"
+msgstr "রান, পরীক্ষা, যন্ত্র বা অপারেটর"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "এই বিকল্পটি বদলেছে বা আর পাওয়া যায় না। বর্তমান তালিকা দেখে আবার বেছে নিন।"

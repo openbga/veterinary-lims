@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 08:18-0500\n"
+"POT-Creation-Date: 2026-12-27 23:17-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2465,6 +2465,10 @@ msgctxt "list noun"
 msgid "holds"
 msgstr "blocages"
 
+msgctxt "list noun"
+msgid "runs"
+msgstr "séries analytiques"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3683,6 +3687,73 @@ msgstr "Préparation la plus ancienne :"
 msgctxt "dashboard status"
 msgid "Waiting for acceptance"
 msgstr "En attente d’acceptation"
+
+msgid "All decisions"
+msgstr "Toutes les décisions"
+
+msgid "Waiting for your acceptance"
+msgstr "En attente de votre acceptation"
+
+msgctxt "run decision"
+msgid "Not decided"
+msgstr "Sans décision"
+
+msgctxt "run decision"
+msgid "Accepted"
+msgstr "Acceptée"
+
+msgctxt "run decision"
+msgid "Rejected"
+msgstr "Rejetée"
+
+msgctxt "run decision"
+msgid "Waiting for acceptance"
+msgstr "En attente d’acceptation"
+
+msgctxt "run decision"
+msgid "Nothing recorded"
+msgstr "Rien d’enregistré"
+
+msgid "Control materials"
+msgstr "Matériaux de contrôle"
+
+msgid "New run"
+msgstr "Nouvelle série analytique"
+
+msgid "Filter runs"
+msgstr "Filtrer les séries analytiques"
+
+msgid "Correct the highlighted filter above. No runs are shown until it is valid."
+msgstr "Corrigez le filtre mis en évidence ci-dessus. Aucune série analytique n’est affichée tant qu’il n’est pas valide."
+
+msgid "No runs match these filters"
+msgstr "Aucune série analytique ne correspond à ces filtres"
+
+msgid "No runs yet"
+msgstr "Aucune série analytique pour l’instant"
+
+msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
+msgstr "Une série analytique regroupe, pour un jour de préparation, les analyses ouvertes correspondant à une même analyse du catalogue. Choisissez « Nouvelle série analytique » pour en préparer une."
+
+msgid "Set-up day"
+msgstr "Jour de préparation"
+
+msgid "Instrument"
+msgstr "Instrument"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "Opérateur"
+
+msgid "Orders"
+msgstr "Analyses demandées"
+
+msgctxt "laboratory run"
+msgid "Controls"
+msgstr "Contrôles"
+
+msgid "Run, test, instrument or operator"
+msgstr "Série analytique, analyse, instrument ou opérateur"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "Ce choix a changé ou n’est plus disponible. Vérifiez la liste actuelle et choisissez de nouveau."

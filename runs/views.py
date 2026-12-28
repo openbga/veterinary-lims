@@ -1,5 +1,7 @@
 """Staff pages for runs. Every staff role reads them; the roles that enter results change them
-(results.permissions.ENTRY_ROLES). The services decide again under lock."""
+(results.permissions.ENTRY_ROLES). The services decide again under lock. The Runs list is in the
+person's language (core.language); a run's own page, the forms and the control materials are in
+English."""
 
 from copy import deepcopy
 
@@ -11,6 +13,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.tz import do_timezone
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
 from accessions.days import laboratory_zone
@@ -133,8 +136,8 @@ def run_list(request):
             columns=COLUMNS,
             default_sort="-set_up_on",
             template="runs/list.html",
-            title="Runs",
-            placeholder="Run, test, instrument or operator",
+            title=_("Runs"),
+            placeholder=_("Run, test, instrument or operator"),
             inline=("test", "decision"),
             noun="runs",
             extra={

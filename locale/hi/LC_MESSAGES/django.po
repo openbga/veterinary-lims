@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 08:18-0500\n"
+"POT-Creation-Date: 2026-12-27 23:17-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2465,6 +2465,10 @@ msgctxt "list noun"
 msgid "holds"
 msgstr "होल्ड"
 
+msgctxt "list noun"
+msgid "runs"
+msgstr "रन"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -3683,6 +3687,73 @@ msgstr "सबसे पहले तैयार:"
 msgctxt "dashboard status"
 msgid "Waiting for acceptance"
 msgstr "स्वीकृति की प्रतीक्षा में"
+
+msgid "All decisions"
+msgstr "सभी निर्णय"
+
+msgid "Waiting for your acceptance"
+msgstr "आपकी स्वीकृति की प्रतीक्षा में"
+
+msgctxt "run decision"
+msgid "Not decided"
+msgstr "निर्णय नहीं हुआ"
+
+msgctxt "run decision"
+msgid "Accepted"
+msgstr "स्वीकृत"
+
+msgctxt "run decision"
+msgid "Rejected"
+msgstr "अस्वीकृत"
+
+msgctxt "run decision"
+msgid "Waiting for acceptance"
+msgstr "स्वीकृति की प्रतीक्षा में"
+
+msgctxt "run decision"
+msgid "Nothing recorded"
+msgstr "कुछ दर्ज नहीं हुआ"
+
+msgid "Control materials"
+msgstr "कंट्रोल सामग्री"
+
+msgid "New run"
+msgstr "नया रन"
+
+msgid "Filter runs"
+msgstr "रन फ़िल्टर करें"
+
+msgid "Correct the highlighted filter above. No runs are shown until it is valid."
+msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। उसके मान्य होने तक कोई रन नहीं दिखाया जाता।"
+
+msgid "No runs match these filters"
+msgstr "इन फ़िल्टरों से कोई रन मेल नहीं खाता"
+
+msgid "No runs yet"
+msgstr "अभी कोई रन नहीं"
+
+msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
+msgstr "रन किसी एक जाँच के खुले ऑर्डर को तैयारी के एक दिन के लिए इकट्ठा करता है। रन तैयार करने के लिए “नया रन” चुनें।"
+
+msgid "Set-up day"
+msgstr "तैयारी का दिन"
+
+msgid "Instrument"
+msgstr "उपकरण"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "ऑपरेटर"
+
+msgid "Orders"
+msgstr "ऑर्डर"
+
+msgctxt "laboratory run"
+msgid "Controls"
+msgstr "कंट्रोल"
+
+msgid "Run, test, instrument or operator"
+msgstr "रन, जाँच, उपकरण या ऑपरेटर"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "यह विकल्प बदल गया है या अब उपलब्ध नहीं है। मौजूदा सूची देखें और फिर से चुनें।"

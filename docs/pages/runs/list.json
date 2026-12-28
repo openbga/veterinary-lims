@@ -50,6 +50,10 @@
         {
           "label": "Control materials",
           "description": "Opens the control materials and their ranges."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, decisions and messages. Run numbers, tests, instruments and names stay as recorded. A run's own page, New run and Control materials are still in English."
         }
       ]
     },
@@ -100,6 +104,7 @@
     "runs/templates/runs/_decision.html",
     "runs/templates/runs/list.html",
     "runs/urls.py",
-    "runs/views.py"
+    "runs/views.py",
+    "runs/tests/test_list_languages.py"
   ]
 }

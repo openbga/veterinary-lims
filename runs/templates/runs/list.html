@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Every run, the latest set-up day first: its number, test, set-up day, instrument, operator and how
 many orders and controls it holds now, and whether it is accepted, rejected or waiting. A role that
@@ -7,37 +7,44 @@ enters results starts a new run here; everyone opens the control materials.
 Context (core.lists.list_response): page_obj (Run, runs.selectors.runs: test_code, test_name,
 order_count, control_count, has_records), filter_form (runs.forms.RunFilter), q, sort and the toolbar context;
 can_enter.
+The page is translated (core.language), so <main> says it is in the person's language: run numbers,
+tests, instruments and names stay as recorded, each set apart so that it keeps its order right to
+left. On a phone a cell is a flex box, so a test's name and code share one element. A run's own page,
+New run and Control materials are in English.
 {% endcomment %}
-{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'runs:materials' %}">Control materials</a>{% if can_enter %}<a class="btn btn-primary" href="{% url 'runs:create' %}">{% icon name="plus-lg" %}New run</a>{% endif %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'runs:materials' %}">{% translate "Control materials" %}</a>{% if can_enter %}<a class="btn btn-primary" href="{% url 'runs:create' %}">{% icon name="plus-lg" %}{% translate "New run" %}</a>{% endif %}{% endblock %}
 {% block content %}
-{% panel title="Runs" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter runs" grid="runs.runs" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="runs" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No runs are shown until it is valid." no_results_title="No runs match these filters" empty_title="No runs yet" empty_body="A run gathers the open orders of one test for a set-up day. Choose New run to set one up." %}
+{% get_current_language as language %}
+{% panel title=page_title table=True hidden_title=True %}
+  {% translate "Filter runs" as filter_label %}{% grid_toolbar label=filter_label grid="runs.runs" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No runs are shown until it is valid." as error_body %}{% translate "No runs match these filters" as no_results_title %}{% translate "No runs yet" as empty_title %}{% translate "A run gathers the open orders of one test for a set-up day. Choose New run to set one up." as empty_body %}
+  {% list_results items=page_obj noun="runs" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="runs.runs" data-vr-grid-version="1" aria-label="Runs">
+    <table class="table table-hover vr-table" data-vr-grid="runs.runs" data-vr-grid-version="1" aria-label="{{ page_title }}">
       <thead>
         <tr>
-          {% sort_header label="Run" asc="number" desc="-number" col="number" locked=True %}
-          {% sort_header label="Test" asc="test" desc="-test" col="test" %}
-          {% sort_header label="Set-up day" asc="set_up_on" desc="-set_up_on" col="set_up_on" %}
-          {% sort_header label="Instrument" asc="instrument" desc="-instrument" col="instrument" %}
-          {% sort_header label="Operator" asc="operator" desc="-operator" col="operator" priority="low" %}
-          {% sort_header label="Orders" asc="orders" desc="-orders" col="orders" %}
-          <th scope="col" data-vr-col="controls" data-vr-col-label="Controls" class="text-end">Controls</th>
-          {% sort_header label="Decision" asc="decision" desc="-decision" col="decision" %}
+          {% translate "Run" context "laboratory run" as label %}{% sort_header label=label asc="number" desc="-number" col="number" locked=True %}
+          {% translate "Test" as label %}{% sort_header label=label asc="test" desc="-test" col="test" %}
+          {% translate "Set-up day" as label %}{% sort_header label=label asc="set_up_on" desc="-set_up_on" col="set_up_on" %}
+          {% translate "Instrument" as label %}{% sort_header label=label asc="instrument" desc="-instrument" col="instrument" %}
+          {% translate "Operator" context "laboratory run" as label %}{% sort_header label=label asc="operator" desc="-operator" col="operator" priority="low" %}
+          {% translate "Orders" as label %}{% sort_header label=label asc="orders" desc="-orders" col="orders" %}
+          {% translate "Controls" context "laboratory run" as label %}<th scope="col" data-vr-col="controls" data-vr-col-label="{{ label }}" class="text-end">{{ label }}</th>
+          {% translate "Decision" as label %}{% sort_header label=label asc="decision" desc="-decision" col="decision" %}
         </tr>
       </thead>
       {% chosen_query_string as list_query %}<tbody>
         {% for run in page_obj %}
         <tr>
           <th scope="row"><a class="vr-row-link vr-id" href="{% url 'runs:detail' run.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ run.number }}</a></th>
-          <td>{{ run.test_name }} <span class="vr-id vr-muted">{{ run.test_code }}</span></td>
-          <td class="vr-nowrap"><time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time></td>
-          <td>{{ run.instrument }}</td>
-          <td>{{ run.operator.get_full_name|default:run.operator.username }}</td>
+          <td><div><bdi>{{ run.test_name }}</bdi> <span class="vr-id vr-muted">{{ run.test_code }}</span></div></td>
+          <td class="vr-nowrap"><time datetime="{{ run.set_up_on|date:'Y-m-d' }}"><span class="vr-nowrap">{{ run.set_up_on|date:"Y-m-d" }}</span></time></td>
+          <td><bdi>{{ run.instrument }}</bdi></td>
+          <td><bdi>{{ run.operator.get_full_name|default:run.operator.username }}</bdi></td>
           <td class="text-end">{{ run.order_count }}</td>
           <td class="text-end">{{ run.control_count }}</td>
-          <td>{% include "runs/_decision.html" with run=run only %}</td>
+          <td>{% include "runs/_decision.html" with run=run language=language only %}</td>
         </tr>
         {% endfor %}
       </tbody>
