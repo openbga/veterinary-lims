@@ -1322,6 +1322,30 @@ def test_holds_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def records_in_order(page: Page) -> None:
+    """Each record on a right-to-left page is drawn as entered and stays in its row or fact, and the
+    page does not scroll sideways."""
+    main = page.locator("#main")
+    # The foot repeats the page's title, which can be Arabic and then reads right to left.
+    records = ".vr-id:not(.vr-record-foot *), .vr-id-text, bdi, .vr-page-meta time"
+    for record in main.locator(records).all():
+        if record.is_visible():
+            drawn = record.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+    for day in main.locator(".vr-page-meta time").all():
+        assert day.evaluate(YEAR_FIRST)
+    for row in main.locator("tbody tr, dl.vr-facts > div").all():
+        box = row.bounding_box()
+        shown = ":is(.vr-id, .vr-id-text, bdi):not(.visually-hidden *)"
+        for part in row.locator(shown).all():
+            drawn = part.bounding_box()
+            if drawn:
+                name = part.inner_text()
+                assert drawn["x"] >= box["x"] - 1, name
+                assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1, name
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+
+
 def test_a_hold_in_arabic(page: Page, demo, view):
     """The register opens a hold in Arabic: its dates, facts and orders read in Arabic, and each
     number, test, specimen and reference keeps its order and stays on its card. The form that lifts
@@ -1347,24 +1371,6 @@ def test_a_hold_in_arabic(page: Page, demo, view):
     expect(page).to_have_url(re.compile(r"/$"))
     main = page.locator("#main")
 
-    def in_order():
-        # The foot repeats the page's Arabic title, which reads right to left.
-        records = ".vr-id:not(.vr-record-foot *), .vr-id-text, bdi, .vr-page-meta time"
-        for record in main.locator(records).all():
-            if record.is_visible():
-                drawn = record.evaluate(READS)
-                assert not drawn["back"], f"drawn out of order: {drawn}"
-        for day in main.locator(".vr-page-meta time").all():
-            assert day.evaluate(YEAR_FIRST)
-        for row in main.locator("tbody tr, dl.vr-facts > div").all():
-            box = row.bounding_box()
-            for part in row.locator(".vr-id, .vr-id-text, bdi").all():
-                drawn = part.bounding_box()
-                if drawn:
-                    assert drawn["x"] >= box["x"] - 1
-                    assert drawn["x"] + drawn["width"] <= box["x"] + box["width"] + 1
-        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
-
     page.goto("/holds/")
     main.get_by_role("link", name=f"إيقاف {hold.pk}", exact=True).click()
     expect(page).to_have_url(re.compile(rf"/holds/{hold.pk}/"))
@@ -1383,7 +1389,7 @@ def test_a_hold_in_arabic(page: Page, demo, view):
     expect(row).to_contain_text("مطلوب")
     named = f"{order.test_code} · {order.test_name}"
     assert row.locator("a.vr-row-link").inner_text() == named  # with its spaces, on a card too
-    in_order()
+    records_in_order(page)
 
     main.get_by_role("link", name="رفع الإيقاف", exact=True).click()
     dialog = page.locator("#vr-form-dialog")
@@ -1401,7 +1407,7 @@ def test_a_hold_in_arabic(page: Page, demo, view):
     ended = history.locator("li.vr-history-item", has_text="رُفع الإيقاف")
     expect(ended.locator(".vr-timeline-actor")).to_contain_text("بواسطة")
     expect(ended.locator(".vr-history-reason bdi")).to_have_text("The number matches (tube 2).")
-    in_order()
+    records_in_order(page)
 
     main.get_by_role("link", name="سجل الإيقافات", exact=True).first.click()
     expect(page).to_have_url(re.compile(r"/holds/$"))
@@ -1409,7 +1415,7 @@ def test_a_hold_in_arabic(page: Page, demo, view):
     expect(meta).to_contain_text(f"دفعة التشغيل {run.number}")
     now = main.get_by_role("region", name="أوامر الفحص الموجودة الآن في دفعة التشغيل")
     expect(now.locator("tbody tr").first).to_be_visible()
-    in_order()
+    records_in_order(page)
     main.get_by_role("link", name="تقارير دفعة التشغيل هذه", exact=True).click()
     expect(page).to_have_url(re.compile(rf"/holds/affected/\?run={run.pk}$"))
     assert page.console_errors == []
@@ -1725,7 +1731,7 @@ def test_a_long_column_name_wraps_on_its_card_on_a_phone(page: Page, demo, name)
 def test_client_organizations_in_arabic(page: Page, demo, view):
     """A dashboard count opens the organizations without an active contact in Arabic, filtered. A
     type chosen in the phone's sheet or beside the search on a desktop narrows the list, a phone
-    number keeps its order, and an organization opened from it says that its page is in English."""
+    number keeps its order, and an organization opened from it is in Arabic too."""
     from clients.models import Client
 
     Client.objects.filter(account_number="EXMAC").update(phone="(555) 010-0111")
@@ -1784,8 +1790,103 @@ def test_client_organizations_in_arabic(page: Page, demo, view):
     page.goto("/clients/")
     main.locator("a.vr-row-link").first.click()
     expect(page).to_have_url(re.compile(r"/clients/\d+/"))
+    expect(main).to_have_attribute("lang", "ar")
+    assert page.console_errors == []
+
+
+def test_an_organization_in_arabic(page: Page, demo, view):
+    """An organization's page reads in Arabic, with each number, name and address as entered and on
+    its card; on a phone a microchip goes to the next line whole. The form a contact opens in says
+    that it is in English; the page then confirms the change in Arabic. Its history names what was
+    done in Arabic with the reason as typed, and its timeline is in English."""
+    from accounts.models import User
+    from animals.models import AnimalIdentifier
+    from clients.models import Client
+    from clients.services import update_client
+
+    chip = AnimalIdentifier.objects.get(value="985 112 004 271 336")
+    hospital = Client.objects.get(account_number="EXCAH")
+    update_client(
+        actor=User.objects.get(username="demo_client_services"),
+        client_id=hospital.pk,
+        expected_revision=hospital.revision,
+        reason="New number (front desk).",
+        phone="(555) 010-0100",
+    )
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+
+    page.goto(f"/clients/{hospital.pk}/")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.get_by_role("heading", level=1, name=hospital.name)).to_be_visible()
+    meta = main.locator(".vr-page-meta")
+    expect(meta).to_contain_text("نشطة")
+    expect(meta).to_contain_text("EXCAH")
+    expect(main.locator("dl.vr-facts")).to_contain_text("(555) 010-0100")
+    animals = main.get_by_role("region", name=re.compile("^الحيوانات"))
+    number = animals.locator("tbody .vr-id", has_text=chip.value)
+    expect(number).to_be_visible()
+    assert number.evaluate("(e) => e.getClientRects().length") == 1
+    line = number.evaluate("(e) => parseFloat(getComputedStyle(e).lineHeight)")
+    assert number.bounding_box()["height"] < line * 1.5, "the microchip broke between its groups"
+    row = animals.locator("tbody tr", has_text=chip.value)
+    expect(row).to_contain_text("أنثى معقّمة")
+    expect(row).to_contain_text("شريحة إلكترونية")
+    records_in_order(page)
+
+    contacts = main.get_by_role("region", name=re.compile("^جهات الاتصال"))
+    contacts.locator("a.vr-row-link").first.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    dialog.get_by_label("Phone").fill("(555) 010-0106")
+    dialog.get_by_label("Reason for change").fill("New number.")
+    dialog.get_by_role("button", name="Save changes", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("حُفظت جهة الاتصال.")
+    expect(contacts).to_contain_text("(555) 010-0106")
+    records_in_order(page)
+
+    history = page.get_by_role("region", name="السجل", exact=True)
+    expect(history.locator("li.vr-history-item")).to_have_count(2)
+    changed = history.locator("li.vr-history-item").first
+    expect(changed.locator(".vr-timeline-actor")).to_contain_text("بواسطة")
+    expect(changed.locator(".vr-history-reason bdi")).to_have_text("New number (front desk).")
+
+    main.get_by_role("link", name="الجدول الزمني", exact=True).click()
+    expect(page).to_have_url(re.compile(rf"/clients/{hospital.pk}/timeline/"))
     expect(main).to_have_attribute("lang", "en")
     assert page.console_errors == []
+
+
+def test_an_identifier_stays_on_its_card_on_the_narrowest_phone(page: Page, demo):
+    """In Spanish the column's name leaves a 320 px card less room than a microchip needs: the
+    number then breaks between its groups and the list does not scroll sideways."""
+    from clients.models import Client
+
+    hospital = Client.objects.get(account_number="EXCAH")
+    sign_in(page, STAFF, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="Español").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.set_viewport_size({"width": 320, "height": 844})
+    page.goto(f"/clients/{hospital.pk}/")
+    number = page.locator("#main tbody .vr-id", has_text="985 112 004 271 336")
+    expect(number).to_be_visible()
+    drawn = number.evaluate(
+        """(e) => {
+          const card = e.closest("tr").getBoundingClientRect();
+          const wrap = e.closest(".vr-table-wrap");
+          const box = e.getBoundingClientRect();
+          return { room: card.right - box.right, scroll: wrap.scrollWidth - wrap.clientWidth };
+        }"""
+    )
+    assert drawn["room"] >= 0 and drawn["scroll"] <= 0, drawn
 
 
 def test_submission_requests_in_arabic(page: Page, demo, view):

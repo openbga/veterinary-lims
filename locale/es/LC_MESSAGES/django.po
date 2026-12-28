@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:17-0500\n"
+"POT-Creation-Date: 2026-12-28 14:19-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -461,50 +461,6 @@ msgstr "Revisada"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "Cancelada"
-
-msgctxt "animal sex"
-msgid "Male"
-msgstr "Macho"
-
-msgctxt "animal sex"
-msgid "Female"
-msgstr "Hembra"
-
-msgctxt "animal sex"
-msgid "Castrated male"
-msgstr "Macho castrado"
-
-msgctxt "animal sex"
-msgid "Spayed female"
-msgstr "Hembra esterilizada"
-
-msgctxt "animal sex"
-msgid "Sex unknown"
-msgstr "Sexo desconocido"
-
-msgctxt "animal group"
-msgid "Herd"
-msgstr "Rebaño"
-
-msgctxt "animal group"
-msgid "Flock"
-msgstr "Parvada"
-
-msgctxt "animal group"
-msgid "Pen"
-msgstr "Corral"
-
-msgctxt "animal group"
-msgid "Tank"
-msgstr "Tanque"
-
-msgctxt "animal group"
-msgid "Lot"
-msgstr "Lote"
-
-msgctxt "animal group"
-msgid "Other"
-msgstr "Otro"
 
 #, python-format
 msgctxt "animal age"
@@ -1315,6 +1271,90 @@ msgstr "Un número oficial de identificación animal tiene 15 dígitos, por ejem
 msgid "A microchip number is 9 to 15 digits."
 msgstr "Un número de microchip tiene de 9 a 15 dígitos."
 
+msgctxt "animal sex"
+msgid "Male"
+msgstr "Macho"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "Hembra"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "Macho castrado"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "Hembra esterilizada"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "Sexo desconocido"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "Rebaño"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "Parvada"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "Corral"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "Tanque"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "Lote"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "Otro"
+
+msgctxt "animal sex"
+msgid "Unknown"
+msgstr "Desconocido"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "Número oficial de identificación animal (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "Microchip"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "Arete NUES"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "Arete"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "Tatuaje"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "Marca a fuego"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "Número de registro"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "Número propio del cliente"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "Otro"
+
 msgid "Reason"
 msgstr "Motivo"
 
@@ -1826,29 +1866,285 @@ msgstr "Sin contacto activo"
 msgid "Contacts"
 msgstr "Contactos"
 
-msgctxt "site kind"
-msgid "Clinic or hospital"
-msgstr "Clínica u hospital"
+msgid "Only what it sent itself (access not set)"
+msgstr "Solo lo que envió la propia cuenta (acceso sin definir)"
 
-msgctxt "site kind"
-msgid "Farm, ranch or premises"
-msgstr "Granja, rancho o explotación"
+#, python-format
+msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
+msgstr "Solo lo que envió la propia cuenta (el acceso terminó después del <time datetime=\"%(day)s\">%(day)s</time>)"
 
-msgctxt "site kind"
-msgid "Office"
-msgstr "Oficina"
+msgid "The whole organization"
+msgstr "Toda la organización"
 
-msgctxt "site kind"
-msgid "Facility or department"
-msgstr "Instalación o departamento"
+msgid "Only what it sent itself"
+msgstr "Solo lo que envió la propia cuenta"
 
-msgctxt "site kind"
-msgid "Field or collection site"
-msgstr "Campo o lugar de recolección"
+#, python-format
+msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Último día: <time datetime=\"%(day)s\">%(day)s</time>"
 
-msgctxt "site kind"
-msgid "Other"
-msgstr "Otro"
+msgid "Client organizations"
+msgstr "Organizaciones cliente"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "Activa"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "Inactiva"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "Cuenta <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(count)s contact"
+msgid_plural "%(count)s contacts"
+msgstr[0] "%(count)s contacto"
+msgstr[1] "%(count)s contactos"
+msgstr[2] "%(count)s contactos"
+
+msgid "Timeline"
+msgstr "Cronología"
+
+msgid "Edit organization"
+msgstr "Editar organización"
+
+msgid "On this page"
+msgstr "En esta página"
+
+msgid "Organization"
+msgstr "Organización"
+
+msgid "Parent organization"
+msgstr "Organización matriz"
+
+msgctxt "client organization"
+msgid "None"
+msgstr "Ninguna"
+
+msgid "Member organizations"
+msgstr "Organizaciones miembro"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "(inactiva)"
+
+msgid "Account owner"
+msgstr "Responsable de la cuenta"
+
+msgctxt "account owner"
+msgid "Not assigned"
+msgstr "Sin asignar"
+
+msgid "General email"
+msgstr "Correo electrónico general"
+
+msgid "Main phone"
+msgstr "Teléfono principal"
+
+msgid "Mailing address"
+msgstr "Dirección postal"
+
+msgid "Internal notes"
+msgstr "Notas internas"
+
+msgctxt "internal notes"
+msgid "None recorded"
+msgstr "Ninguna registrada"
+
+msgid "Animals"
+msgstr "Animales"
+
+msgid "Add animal"
+msgstr "Añadir animal"
+
+msgid "No animals"
+msgstr "Sin animales"
+
+msgid "Animals recorded under this organization, its patients or its stock, are listed here."
+msgstr "Aquí aparecen los animales registrados en esta organización, sean sus pacientes o su ganado."
+
+msgctxt "animal"
+msgid "Name"
+msgstr "Nombre"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "Especie"
+
+msgid "Breed"
+msgstr "Raza"
+
+msgid "Sex"
+msgstr "Sexo"
+
+msgid "Identifiers"
+msgstr "Identificadores"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "Inactivo"
+
+#, python-format
+msgid "%(count)s animal of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
+msgstr[0] "%(count)s animal de <bdi>%(name)s</bdi>"
+msgstr[1] "Los %(count)s animales de <bdi>%(name)s</bdi>"
+msgstr[2] "Los %(count)s animales de <bdi>%(name)s</bdi>"
+
+msgid "Groups"
+msgstr "Grupos"
+
+msgid "Add group"
+msgstr "Añadir grupo"
+
+msgid "An active premises is required to add a group."
+msgstr "Para añadir un grupo se necesita una explotación activa."
+
+msgid "No groups"
+msgstr "Sin grupos"
+
+msgid "Groups at this organization’s premises appear here."
+msgstr "Aquí aparecen los grupos de las explotaciones de esta organización."
+
+msgctxt "animal group"
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Kind"
+msgstr "Tipo"
+
+msgid "Premises"
+msgstr "Explotación"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "Inactivo"
+
+#, python-format
+msgid "%(count)s group of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s groups of <bdi>%(name)s</bdi>"
+msgstr[0] "%(count)s grupo de <bdi>%(name)s</bdi>"
+msgstr[1] "Los %(count)s grupos de <bdi>%(name)s</bdi>"
+msgstr[2] "Los %(count)s grupos de <bdi>%(name)s</bdi>"
+
+msgid "Sites"
+msgstr "Sedes"
+
+msgid "Add site"
+msgstr "Añadir sede"
+
+msgid "No sites"
+msgstr "Sin sedes"
+
+msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
+msgstr "Añada las clínicas, granjas o explotaciones, oficinas y lugares de recolección de esta organización cuando haya que limitar a ellos el acceso al portal."
+
+msgid "Site"
+msgstr "Sede"
+
+msgctxt "client site"
+msgid "Code"
+msgstr "Código"
+
+msgid "Premises numbers"
+msgstr "Números de explotación"
+
+msgid "Phone"
+msgstr "Teléfono"
+
+msgid "Address"
+msgstr "Dirección"
+
+msgctxt "client site status"
+msgid "Inactive"
+msgstr "Inactiva"
+
+msgid "Demonstration values"
+msgstr "Valores de demostración"
+
+msgid "Add contact"
+msgstr "Añadir contacto"
+
+msgid "No contacts yet"
+msgstr "Aún no hay contactos"
+
+msgid "Add the people at this organization the laboratory deals with."
+msgstr "Añada a las personas de esta organización con las que trata el laboratorio."
+
+msgid "Name"
+msgstr "Nombre"
+
+msgid "Responsibilities"
+msgstr "Responsabilidades"
+
+msgid "Sites served"
+msgstr "Sedes que atiende"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgctxt "contact status"
+msgid "Inactive"
+msgstr "Inactivo"
+
+msgid "Whole organization"
+msgstr "Toda la organización"
+
+msgid "Portal accounts"
+msgstr "Cuentas del portal"
+
+msgid "Add portal account"
+msgstr "Añadir cuenta del portal"
+
+msgid "No portal accounts"
+msgstr "Sin cuentas del portal"
+
+msgid "Nobody at this organization can sign in yet."
+msgstr "Nadie de esta organización puede iniciar sesión todavía."
+
+msgctxt "portal account"
+msgid "Sees"
+msgstr "Ve"
+
+msgid "Linked contact"
+msgstr "Contacto vinculado"
+
+msgid "Last sign-in"
+msgstr "Último inicio de sesión"
+
+msgctxt "portal account"
+msgid "Access"
+msgstr "Acceso"
+
+msgctxt "portal account status"
+msgid "Active"
+msgstr "Activa"
+
+msgctxt "portal account status"
+msgid "Inactive"
+msgstr "Inactiva"
+
+msgid "Never signed in"
+msgstr "Nunca ha iniciado sesión"
+
+#, python-format
+msgid "Set access<span class=\"visually-hidden\"> for <bdi>%(name)s</bdi></span>"
+msgstr "Definir acceso<span class=\"visually-hidden\"> de <bdi>%(name)s</bdi></span>"
+
+msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
+msgstr "Las cuentas del portal las abre un administrador. El acceso vigente abarca los envíos de esta organización o los de las sedes indicadas. Para los informes compartidos por el laboratorio, compruebe la sede destinataria y el contacto vinculado."
+
+msgid "History"
+msgstr "Historial"
+
+msgid "No recorded changes"
+msgstr "Sin cambios registrados"
+
+msgid "Changes to this organization are listed here with their reasons."
+msgstr "Aquí aparecen los cambios de esta organización con sus motivos."
 
 msgid "New organization"
 msgstr "Nueva organización"
@@ -1868,17 +2164,8 @@ msgstr "Aún no hay organizaciones cliente"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "Añada las organizaciones a las que presta servicio su laboratorio y luego sus contactos y cuentas del portal."
 
-msgid "Organization"
-msgstr "Organización"
-
 msgid "Account code"
 msgstr "Código de cuenta"
-
-msgid "Email"
-msgstr "Correo electrónico"
-
-msgid "Phone"
-msgstr "Teléfono"
 
 msgctxt "address"
 msgid "City"
@@ -1887,21 +2174,6 @@ msgstr "Ciudad"
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "Parte de <bdi>%(name)s</bdi>"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "Inactiva"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "Activa"
-
-#, python-format
-msgid "Account <span class=\"vr-id\">%(number)s</span>"
-msgstr "Cuenta <span class=\"vr-id\">%(number)s</span>"
-
-msgid "Whole organization"
-msgstr "Toda la organización"
 
 #, python-format
 msgid "%(count)s site"
@@ -1923,29 +2195,11 @@ msgstr "Lo que el laboratorio tiene registrado sobre su organización."
 msgid "Your organization"
 msgstr "Su organización"
 
-msgid "General email"
-msgstr "Correo electrónico general"
-
-msgid "Main phone"
-msgstr "Teléfono principal"
-
-msgid "Mailing address"
-msgstr "Dirección postal"
-
-msgid "Sites"
-msgstr "Sedes"
-
 msgid "No sites to show"
 msgstr "No hay sedes que mostrar"
 
 msgid "The laboratory has not given this account access to any of your organization's sites."
 msgstr "El laboratorio no ha dado a esta cuenta acceso a ninguna sede de su organización."
-
-msgid "Site"
-msgstr "Sede"
-
-msgid "Kind"
-msgstr "Tipo"
 
 msgid "Contacts on file"
 msgstr "Contactos registrados"
@@ -1955,9 +2209,6 @@ msgstr "No hay contactos registrados"
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "Pida al laboratorio que añada a las personas con quienes debe comunicarse en su organización."
-
-msgid "Name"
-msgstr "Nombre"
 
 msgid "Role"
 msgstr "Función"
@@ -1972,14 +2223,27 @@ msgstr "Logotipo de %(lab)s"
 msgid "Laboratory"
 msgstr "Laboratorio"
 
-msgid "Address"
-msgstr "Dirección"
-
-msgid "Client organizations"
-msgstr "Organizaciones cliente"
+msgid "This organization is inactive. Its records and history stay readable."
+msgstr "Esta organización está inactiva. Sus registros y su historial se pueden seguir consultando."
 
 msgid "Organization, account code, email, phone or city"
 msgstr "Nombre, código de cuenta, correo, teléfono o ciudad"
+
+#, python-brace-format
+msgid "{organization} added."
+msgstr "Organización {organization} añadida."
+
+msgid "Changes recorded with their reason."
+msgstr "Cambios registrados con su motivo."
+
+msgid "Portal access saved."
+msgstr "Acceso al portal guardado."
+
+msgid "Contact saved."
+msgstr "Contacto guardado."
+
+msgid "Site saved."
+msgstr "Sede guardada."
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2032,6 +2296,64 @@ msgstr "Departamento interno"
 msgctxt "organization type"
 msgid "Other"
 msgstr "Otro"
+
+msgctxt "site kind"
+msgid "Clinic or hospital"
+msgstr "Clínica u hospital"
+
+msgctxt "site kind"
+msgid "Farm, ranch or premises"
+msgstr "Granja, rancho o explotación"
+
+msgctxt "site kind"
+msgid "Office"
+msgstr "Oficina"
+
+msgctxt "site kind"
+msgid "Facility or department"
+msgstr "Instalación o departamento"
+
+msgctxt "site kind"
+msgid "Field or collection site"
+msgstr "Campo o lugar de recolección"
+
+msgctxt "site kind"
+msgid "Other"
+msgstr "Otro"
+
+msgctxt "contact responsibility"
+msgid "Ordering and submissions"
+msgstr "Órdenes y envíos"
+
+msgctxt "contact responsibility"
+msgid "Results and reports"
+msgstr "Resultados e informes"
+
+msgctxt "contact responsibility"
+msgid "Billing"
+msgstr "Facturación"
+
+msgctxt "contact responsibility"
+msgid "Supplies and shipping"
+msgstr "Suministros y transporte"
+
+msgctxt "contact responsibility"
+msgid "Quality"
+msgstr "Calidad"
+
+msgctxt "contact responsibility"
+msgid "Technical"
+msgstr "Asuntos técnicos"
+
+msgctxt "contact responsibility"
+msgid "General"
+msgstr "General"
+
+msgid "Client created"
+msgstr "Cliente creado"
+
+msgid "Client updated"
+msgstr "Cliente actualizado"
 
 msgid "Matches without a notification"
 msgstr "Coincidencias sin notificación"
@@ -2236,12 +2558,6 @@ msgstr "Error:"
 
 msgid "Dashboard"
 msgstr "Panel"
-
-msgid "Animals"
-msgstr "Animales"
-
-msgid "Groups"
-msgstr "Grupos"
 
 msgid "Submission requests"
 msgstr "Solicitudes de envío"
@@ -2807,9 +3123,6 @@ msgstr "Órdenes que están ahora en la serie"
 msgid "No orders are on this run now."
 msgstr "Ahora no hay órdenes en esta serie."
 
-msgid "History"
-msgstr "Historial"
-
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
 msgstr "Publicado el <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3075,9 +3388,6 @@ msgstr "Laboratorio de referencia"
 msgid "Laboratory send-outs"
 msgstr "Derivaciones a este laboratorio"
 
-msgid "No recorded changes"
-msgstr "Sin cambios registrados"
-
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "Los cambios de este laboratorio aparecen aquí con sus motivos."
 
@@ -3138,9 +3448,6 @@ msgstr "Demostración"
 
 msgid "Name or code"
 msgstr "Nombre o código"
-
-msgid "Changes recorded with their reason."
-msgstr "Cambios registrados con su motivo."
 
 #, python-brace-format
 msgid "{laboratory} added."
@@ -4202,42 +4509,6 @@ msgstr "Una solicitud puede tener hasta %(count)s animales."
 msgid "Choose one"
 msgstr "Elija una opción"
 
-msgctxt "identifier scheme"
-msgid "Official animal identification number (AIN)"
-msgstr "Número oficial de identificación animal (AIN)"
-
-msgctxt "identifier scheme"
-msgid "Microchip"
-msgstr "Microchip"
-
-msgctxt "identifier scheme"
-msgid "NUES ear tag"
-msgstr "Arete NUES"
-
-msgctxt "identifier scheme"
-msgid "Ear tag"
-msgstr "Arete"
-
-msgctxt "identifier scheme"
-msgid "Tattoo"
-msgstr "Tatuaje"
-
-msgctxt "identifier scheme"
-msgid "Brand"
-msgstr "Marca a fuego"
-
-msgctxt "identifier scheme"
-msgid "Registration number"
-msgstr "Número de registro"
-
-msgctxt "identifier scheme"
-msgid "Client's own number"
-msgstr "Número propio del cliente"
-
-msgctxt "identifier scheme"
-msgid "Other"
-msgstr "Otro"
-
 msgid "No site"
 msgstr "Sin sede"
 
@@ -4417,9 +4688,6 @@ msgstr "Quitar la muestra %(specimen)s"
 #, python-format
 msgid "Add specimen for animal %(number)s"
 msgstr "Añadir una muestra para el animal %(number)s"
-
-msgid "Add animal"
-msgstr "Añadir animal"
 
 msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
 msgstr "El laboratorio recibirá esta solicitud por separado. No podrá editar el original después de enviarla."

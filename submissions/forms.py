@@ -15,12 +15,11 @@ from django.core import signing
 from django.core.exceptions import PermissionDenied, SuspiciousOperation, ValidationError
 from django.utils import translation
 from django.utils.translation import gettext as _
-from django.utils.translation import pgettext_lazy
 
 from accessions.forms import quiet
 from accessions.models import Purpose, Route
 from accessions.specimen_models import MAX_CONTAINERS, ContainerProblem, CoolantState
-from animals.models import IdentifierScheme
+from animals.wording import SCHEME_NAMES
 from core.forms import StyledForm
 
 from .choices import SITE_REQUIRED, STALE, Choices, label, offered_label, token
@@ -123,23 +122,6 @@ def _choice(title, rows, empty=None, **kwargs):
         error_messages={"invalid_choice": _(STALE)},
         **kwargs,
     )
-
-
-# An identifier scheme as the portal and a request's pages name it in the person's language; other
-# staff pages keep the model's English labels (animals.models.IdentifierScheme).
-SCHEME_NAMES = {
-    IdentifierScheme.AIN: pgettext_lazy(
-        "identifier scheme", "Official animal identification number (AIN)"
-    ),
-    IdentifierScheme.MICROCHIP: pgettext_lazy("identifier scheme", "Microchip"),
-    IdentifierScheme.NUES_TAG: pgettext_lazy("identifier scheme", "NUES ear tag"),
-    IdentifierScheme.EAR_TAG: pgettext_lazy("identifier scheme", "Ear tag"),
-    IdentifierScheme.TATTOO: pgettext_lazy("identifier scheme", "Tattoo"),
-    IdentifierScheme.BRAND: pgettext_lazy("identifier scheme", "Brand"),
-    IdentifierScheme.REGISTRATION: pgettext_lazy("identifier scheme", "Registration number"),
-    IdentifierScheme.CLIENT_OWN: pgettext_lazy("identifier scheme", "Client's own number"),
-    IdentifierScheme.OTHER: pgettext_lazy("identifier scheme", "Other"),
-}
 
 
 def _animal_label(row):

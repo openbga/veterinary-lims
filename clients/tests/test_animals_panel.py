@@ -148,7 +148,7 @@ def test_up_to_ten_animals_are_all_shown_without_a_link_to_the_list(
     animals_for(clinic, dog, count)
     response, body = open_page(client, staff, clinic)
     assert len(response.context["animals"]) == count == response.context["animal_count"]
-    assert all_link(clinic) not in body and "animals of Example Clinic" not in body
+    assert all_link(clinic) not in body and "animals of <bdi>Example Clinic" not in body
 
 
 @pytest.mark.parametrize("count", [ANIMALS_SHOWN + 1, ANIMALS_SHOWN + 5, 25])
@@ -159,7 +159,7 @@ def test_more_than_ten_animals_show_ten_and_a_link_to_all_of_them(
     response, body = open_page(client, staff, clinic)
     assert len(response.context["animals"]) == ANIMALS_SHOWN
     assert response.context["animal_count"] == count
-    assert f"All {count} animals of Example Clinic" in body
+    assert f"All {count} animals of <bdi>Example Clinic</bdi>" in body
     assert all_link(clinic) in body
     assert ("animals-heading", f"Animals ({count})") in response.context["toc"]
 

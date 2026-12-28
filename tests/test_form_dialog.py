@@ -54,7 +54,7 @@ def test_form_fragment_retains_validation_and_success_message(client, staff):
     assert saved.status_code == 204
     assert saved["HX-Redirect"] == reverse("clients:client-detail", args=[record.pk])
     destination = client.get(saved["HX-Redirect"])
-    assert "Synthetic dialog client added." in [
+    assert "<bdi>Synthetic dialog client</bdi> added." in [
         str(message) for message in get_messages(destination.wsgi_request)
     ]
 

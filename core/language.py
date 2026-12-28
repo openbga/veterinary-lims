@@ -15,7 +15,7 @@ date fields, choice and file pickers and search boxes), the error pages, this pa
 Dashboard (core.dashboards), Accessions list, Specimens list, Worklists and section worklists and
 Pathology cases (accessions.wording), Turnaround and Monthly turnaround, Result entry with each
 section's list, Review results, Returned results, Critical results without a call, Client
-organizations (clients.wording), Submission
+organizations with an organization's page (clients.wording, animals.wording), Submission
 requests (submissions.selectors) with a request's page (submissions.comparison), Report deliveries
 (reports.deliveries), Send-outs (accessions.wording), Referral laboratories with a laboratory's
 page (referrals.history), Holds with a hold's page, Affected reports with a version's

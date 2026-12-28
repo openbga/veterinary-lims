@@ -1,107 +1,118 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 One client organization: who it is and how it fits in its group, how to reach it, its sites, its
 contacts with tap-to-call and tap-to-email, its portal accounts with their access, and its history.
-Context: client (with parent and account_owner), children (organizations whose parent it is),
-sites, contacts (with sites), portal_users (each with current_access: its portal access for this
-organization, or None), can_invite (a superuser, who opens accounts in the admin console),
-inactive_notice, history (AuditEvent, newest first; shown newest first unless the
-person chose Oldest first), toc (on-this-page
-anchors), animals (the first ANIMALS_SHOWN, active first, with species, breed and
-active_identifiers), animal_count, animal_groups, group_count, has_premises, can_keep_animals (and the organization is active). can_manage_clients comes from the workspace context processor. Contacts have no page of
-their own: the name links to the edit form for those who may change it. Feature work adds its
-panels for the organization's records (submissions, reports) after the lead panel.
+Context: client (with parent, account_owner and type_name), children (organizations whose parent it
+is), sites (with kind_name), contacts (with sites and responsibility_names), portal_users (each with
+current_access: its portal access for this organization, or None), can_invite (a superuser, who opens
+accounts in the admin console), inactive_notice, history (AuditEvent with title, newest first; shown
+newest first unless the person chose Oldest first), toc (on-this-page anchors), animals (the first
+ANIMALS_SHOWN, active first, with species, breed, sex_name and active_identifiers with scheme_name),
+animal_count, animal_groups (with kind_name), group_count, has_premises, can_keep_animals (and the
+organization is active). can_manage_clients comes from the workspace context processor. Contacts have
+no page of their own: the name links to the edit form for those who may change it. Feature work adds
+its panels for the organization's records (submissions, reports) after the lead panel.
+The page is translated (core.language), so <main> says it is in the person's language: records
+(names, codes, numbers, addresses, notes, species and breeds) stay as entered, each set apart so that
+it keeps its order right to left. The names of kinds, sexes and responsibilities come from
+clients.wording and animals.wording. The timeline and the forms it opens are in English.
 {% endcomment %}
-{% block title %}{{ client.name }} · Client organizations · OpenBGA Veterinary LIMS{% endblock %}
-{% block breadcrumbs %}{% breadcrumbs section="Client organizations" section_url=list_url current=client.name %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}<bdi>{{ client.name }}</bdi>{% endblock %}
+{% block title %}{{ client.name }} · {% translate "Client organizations" %} · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% translate "Client organizations" as list_title %}{% breadcrumbs section=list_title section_url=list_url current=client.name|in_order %}{% endblock %}
 {% block page_meta %}{% page_meta %}
-  <li>{% if client.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</li>
-  {% if client.account_number %}<li>Account <span class="vr-id">{{ client.account_number }}</span></li>{% endif %}
-  {% if client.organization_type %}<li>{{ client.get_organization_type_display }}</li>{% endif %}
-  <li>{{ contacts|length }} contact{{ contacts|length|pluralize }}</li>
+  <li>{% if client.is_active %}{% translate "Active" context "organization status" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Inactive" context "organization status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</li>
+  {% if client.account_number %}<li>{% blocktranslate trimmed with number=client.account_number %}Account <span class="vr-id">{{ number }}</span>{% endblocktranslate %}</li>{% endif %}
+  {% if client.organization_type %}<li>{{ client.type_name }}</li>{% endif %}
+  <li>{% blocktranslate trimmed count count=contacts|length %}{{ count }} contact{% plural %}{{ count }} contacts{% endblocktranslate %}</li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'clients:client-timeline' client.pk %}">Timeline</a>{% if can_manage_clients %}<a class="btn btn-outline-secondary" href="{% url 'clients:client-edit' client.pk %}">Edit organization</a>{% endif %}{% endblock %}
+{% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'clients:client-timeline' client.pk %}">{% translate "Timeline" %}</a>{% if can_manage_clients %}<a class="btn btn-outline-secondary" href="{% url 'clients:client-edit' client.pk %}">{% translate "Edit organization" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if not client.is_active %}
-{% notice tone="neutral" label="Inactive" %}{{ inactive_notice }}{% endnotice %}
+{% translate "Inactive" context "organization status" as label %}{% notice tone="neutral" label=label %}{{ inactive_notice }}{% endnotice %}
 {% endif %}
-{% page_toc items=toc %}
+{% translate "On this page" as toc_label %}{% page_toc items=toc label=toc_label %}
+{% translate "Not recorded" as not_recorded %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Organization" heading_id="organization-heading" class="h-100" %}
+  {% translate "Organization" as panel_title %}{% panel title=panel_title heading_id="organization-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Organization type" value=client.get_organization_type_display empty="Not recorded" %}
-      {% fact label="Parent organization" empty="None" %}{% if client.parent %}<a href="{% url 'clients:client-detail' client.parent.pk %}">{{ client.parent.name }}</a>{% endif %}{% endfact %}
-      {% fact label="Member organizations" empty="None" %}{% for child in children %}<a href="{% url 'clients:client-detail' child.pk %}">{{ child.name }}</a>{% if not child.is_active %} <span class="vr-muted">(inactive)</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
-      {% fact label="Account owner" empty="Not assigned" %}{% if client.account_owner %}{{ client.account_owner.get_full_name|default:client.account_owner.get_username }}{% endif %}{% endfact %}
-      {% fact label="General email" %}{% if client.email %}<a href="mailto:{{ client.email }}">{{ client.email }}</a>{% endif %}{% endfact %}
-      {% fact label="Main phone" class="vr-nowrap" %}{% if client.phone %}<a href="tel:{{ client.phone|cut:' ' }}">{{ client.phone }}</a>{% endif %}{% endfact %}
-      {% fact label="Mailing address" wide=True empty="Not recorded" %}{% for line in client.address_lines %}{{ line }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
-      {% fact label="Internal notes" wide=True value=client.notes|linebreaksbr empty="None recorded" %}
+      {% translate "Organization type" as label %}{% fact label=label value=client.type_name empty=not_recorded %}
+      {% translate "Parent organization" as label %}{% translate "None" context "client organization" as none %}{% fact label=label empty=none %}{% if client.parent %}<a href="{% url 'clients:client-detail' client.parent.pk %}"><bdi>{{ client.parent.name }}</bdi></a>{% endif %}{% endfact %}
+      {% translate "Member organizations" as label %}{% fact label=label empty=none %}{% for child in children %}<a href="{% url 'clients:client-detail' child.pk %}"><bdi>{{ child.name }}</bdi></a>{% if not child.is_active %} <span class="vr-muted">{% translate "(inactive)" context "organization status" %}</span>{% endif %}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
+      {% translate "Account owner" as label %}{% translate "Not assigned" context "account owner" as unassigned %}{% fact label=label empty=unassigned %}{% if client.account_owner %}<bdi>{{ client.account_owner.get_full_name|default:client.account_owner.get_username }}</bdi>{% endif %}{% endfact %}
+      {% translate "General email" as label %}{% fact label=label %}{% if client.email %}<a href="mailto:{{ client.email }}"><bdi>{{ client.email }}</bdi></a>{% endif %}{% endfact %}
+      {% translate "Main phone" as label %}{% fact label=label class="vr-nowrap" %}{% if client.phone %}<a href="tel:{{ client.phone|cut:' ' }}">{{ client.phone|in_order }}</a>{% endif %}{% endfact %}
+      {% translate "Mailing address" as label %}{% fact label=label wide=True empty=not_recorded %}{% for line in client.address_lines %}{{ line|in_order }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% endfact %}
+      {% translate "Internal notes" as label %}{% translate "None recorded" context "internal notes" as no_notes %}{% fact label=label wide=True empty=no_notes %}{% if client.notes %}<bdi>{{ client.notes|linebreaksbr }}</bdi>{% endif %}{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}
 
-{% panel title="Animals" heading_id="animals-heading" count=animal_count table=True class="mb-3" %}
-  {% fill actions %}{% if can_keep_animals %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animal:create' %}?client={{ client.pk }}">Add animal</a>{% endif %}{% endfill %}
-  {% list_results items=animals empty_title="No animals" empty_body="Animals recorded under this organization, its patients or its stock, are listed here." %}
+{% translate "Animals" as panel_title %}{% panel title=panel_title heading_id="animals-heading" count=animal_count table=True class="mb-3" %}
+  {% fill actions %}{% if can_keep_animals %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animal:create' %}?client={{ client.pk }}">{% translate "Add animal" %}</a>{% endif %}{% endfill %}
+  {% translate "No animals" as empty_title %}{% translate "Animals recorded under this organization, its patients or its stock, are listed here." as empty_body %}
+  {% list_results items=animals empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
-      <thead><tr><th scope="col">Number</th><th scope="col">Name</th><th scope="col">Species</th><th scope="col">Breed</th><th scope="col">Sex</th><th scope="col">Identifiers</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Number" %}</th><th scope="col">{% translate "Name" context "animal" %}</th><th scope="col">{% translate "Species" context "one animal" %}</th><th scope="col">{% translate "Breed" %}</th><th scope="col">{% translate "Sex" %}</th><th scope="col">{% translate "Identifiers" %}</th></tr></thead>
       <tbody>
         {% for animal in animals %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' animal.pk %}">{{ animal.number }}</a>{% if not animal.is_active %} {% status label="Inactive" tone="neutral" plain=True %}{% endif %}</th>
-          <td>{{ animal.name|default:"—" }}</td>
-          <td>{{ animal.species.common_name }}</td>
-          <td>{{ animal.breed_shown|default:"—" }}</td>
-          <td>{{ animal.get_sex_display }}</td>
-          <td>{% for identifier in animal.active_identifiers %}<span class="vr-nowrap">{{ identifier.scheme_short }} <span class="vr-id">{{ identifier.value }}</span></span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:detail' animal.pk %}">{{ animal.number }}</a>{% if not animal.is_active %} {% translate "Inactive" context "animal status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</th>
+          <td>{% if animal.name %}<bdi>{{ animal.name }}</bdi>{% else %}—{% endif %}</td>
+          <td><bdi>{{ animal.species.common_name }}</bdi></td>
+          <td>{% if animal.breed_shown %}<bdi>{{ animal.breed_shown }}</bdi>{% else %}—{% endif %}</td>
+          <td>{{ animal.sex_name }}</td>
+          <td><div>{% for identifier in animal.active_identifiers %}{{ identifier.scheme_name }} <span class="vr-id vr-id-whole">{{ identifier.value }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</div></td>
         </tr>
         {% endfor %}
       </tbody>
     </table></div>
-    {% if animal_count > animals|length %}<p class="small mb-0"><a href="{% url 'animal:list' %}?client={{ client.pk }}">All {{ animal_count }} animals of {{ client.name }}</a></p>{% endif %}
+    {% if animal_count > animals|length %}<p class="small mb-0"><a href="{% url 'animal:list' %}?client={{ client.pk }}">{% blocktranslate trimmed count count=animal_count with name=client.name %}{{ count }} animal of <bdi>{{ name }}</bdi>{% plural %}All {{ count }} animals of <bdi>{{ name }}</bdi>{% endblocktranslate %}</a></p>{% endif %}
   {% endlist_results %}
 {% endpanel %}
 
 
-{% panel title="Groups" heading_id="groups-heading" count=group_count table=True class="mb-3" %}
-  {% fill actions %}{% if can_keep_animals %}{% if has_premises %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animal:group-create' %}?client={{ client.pk }}">Add group</a>{% else %}<button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="group-needs-premises">Add group</button>{% endif %}{% endif %}{% endfill %}
-  {% if can_keep_animals and not has_premises %}<p class="vr-muted small" id="group-needs-premises">An active premises is required to add a group.</p>{% endif %}
-  {% list_results items=animal_groups empty_title="No groups" empty_body="Groups at this organization’s premises appear here." %}
+{% translate "Groups" as panel_title %}{% panel title=panel_title heading_id="groups-heading" count=group_count table=True class="mb-3" %}
+  {% fill actions %}{% if can_keep_animals %}{% if has_premises %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animal:group-create' %}?client={{ client.pk }}">{% translate "Add group" %}</a>{% else %}<button class="btn btn-sm btn-outline-secondary" disabled aria-describedby="group-needs-premises">{% translate "Add group" %}</button>{% endif %}{% endif %}{% endfill %}
+  {% if can_keep_animals and not has_premises %}<p class="vr-muted small" id="group-needs-premises">{% translate "An active premises is required to add a group." %}</p>{% endif %}
+  {% translate "No groups" as empty_title %}{% translate "Groups at this organization’s premises appear here." as empty_body %}
+  {% list_results items=animal_groups empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
-      <thead><tr><th scope="col">Number</th><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Species</th><th scope="col">Premises</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Number" %}</th><th scope="col">{% translate "Name" context "animal group" %}</th><th scope="col">{% translate "Kind" %}</th><th scope="col">{% translate "Species" context "one animal" %}</th><th scope="col">{% translate "Premises" %}</th></tr></thead>
       <tbody>
         {% for group in animal_groups %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:group-detail' group.pk %}">{{ group.number }}</a>{% if not group.is_active %} {% status label="Inactive" tone="neutral" plain=True %}{% endif %}</th>
-          <td>{{ group.name }}</td>
-          <td>{{ group.get_kind_display }}</td>
-          <td>{{ group.species.common_name }}</td>
-          <td>{{ group.premises.name }}</td>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'animal:group-detail' group.pk %}">{{ group.number }}</a>{% if not group.is_active %} {% translate "Inactive" context "animal group status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</th>
+          <td><bdi>{{ group.name }}</bdi></td>
+          <td>{{ group.kind_name }}</td>
+          <td><bdi>{{ group.species.common_name }}</bdi></td>
+          <td><bdi>{{ group.premises.name }}</bdi></td>
         </tr>
         {% endfor %}
       </tbody>
     </table></div>
-    {% if group_count > animal_groups|length %}<p class="small mb-0"><a href="{% url 'animal:group-list' %}?client={{ client.pk }}">All {{ group_count }} groups of {{ client.name }}</a></p>{% endif %}
+    {% if group_count > animal_groups|length %}<p class="small mb-0"><a href="{% url 'animal:group-list' %}?client={{ client.pk }}">{% blocktranslate trimmed count count=group_count with name=client.name %}{{ count }} group of <bdi>{{ name }}</bdi>{% plural %}All {{ count }} groups of <bdi>{{ name }}</bdi>{% endblocktranslate %}</a></p>{% endif %}
   {% endlist_results %}
 {% endpanel %}
 
-{% panel title="Sites" heading_id="sites-heading" count=sites|length table=True class="mb-3" %}
-  {% fill actions %}{% if can_manage_clients %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'clients:site-create' client.pk %}">Add site</a>{% endif %}{% endfill %}
-  {% list_results items=sites empty_title="No sites" empty_body="Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them." %}
+{% translate "Sites" as panel_title %}{% panel title=panel_title heading_id="sites-heading" count=sites|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_manage_clients %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'clients:site-create' client.pk %}">{% translate "Add site" %}</a>{% endif %}{% endfill %}
+  {% translate "No sites" as empty_title %}{% translate "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them." as empty_body %}
+  {% list_results items=sites empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
-      <thead><tr><th scope="col">Site</th><th scope="col">Code</th><th scope="col">Kind</th><th scope="col">Premises numbers</th><th scope="col">Phone</th><th scope="col">Address</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Site" %}</th><th scope="col">{% translate "Code" context "client site" %}</th><th scope="col">{% translate "Kind" %}</th><th scope="col">{% translate "Premises numbers" %}</th><th scope="col">{% translate "Phone" %}</th><th scope="col">{% translate "Address" %}</th></tr></thead>
       <tbody>
         {% for site in sites %}
         <tr>
-          <th scope="row">{% if can_manage_clients %}<a class="vr-row-link" href="{% url 'clients:site-edit' client.pk site.pk %}">{{ site.name }}</a>{% else %}{{ site.name }}{% endif %}{% if not site.is_active %} {% status label="Inactive" tone="neutral" plain=True %}{% endif %}</th>
+          <th scope="row">{% if can_manage_clients %}<a class="vr-row-link" href="{% url 'clients:site-edit' client.pk site.pk %}"><bdi>{{ site.name }}</bdi></a>{% else %}<bdi>{{ site.name }}</bdi>{% endif %}{% if not site.is_active %} {% translate "Inactive" context "client site status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</th>
           <td class="vr-id">{{ site.code|default:"—" }}</td>
-          <td>{{ site.get_kind_display }}</td>
-          <td>{% if site.premises_number or site.location_identifier %}<ul class="list-unstyled mb-0">{% if site.premises_number %}<li>PIN <span class="vr-id">{{ site.premises_number }}</span></li>{% endif %}{% if site.location_identifier %}<li>LID <span class="vr-id">{{ site.location_identifier }}</span></li>{% endif %}</ul>{% if site.premises_demo %}{% status label="Demonstration values" tone="warning" plain=True %}{% endif %}{% else %}—{% endif %}</td>
-          <td class="vr-nowrap">{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone }}</a>{% else %}—{% endif %}</td>
-          <td>{{ site.address_line1|default:"—" }}{% if site.city %}, {{ site.city }}{% endif %}</td>
+          <td>{{ site.kind_name }}</td>
+          <td><div>{% if site.premises_number or site.location_identifier %}<ul class="list-unstyled mb-0">{% if site.premises_number %}<li>PIN <span class="vr-id">{{ site.premises_number }}</span></li>{% endif %}{% if site.location_identifier %}<li>LID <span class="vr-id">{{ site.location_identifier }}</span></li>{% endif %}</ul>{% if site.premises_demo %}{% translate "Demonstration values" as label %}{% status label=label tone="warning" plain=True %}{% endif %}{% else %}—{% endif %}</div></td>
+          <td class="vr-nowrap">{% if site.phone %}<a href="tel:{{ site.phone|cut:' ' }}">{{ site.phone|in_order }}</a>{% else %}—{% endif %}</td>
+          <td><bdi>{{ site.address_line1|default:"—" }}{% if site.city %}, {{ site.city }}{% endif %}</bdi></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -109,19 +120,20 @@ panels for the organization's records (submissions, reports) after the lead pane
   {% endlist_results %}
 {% endpanel %}
 
-{% panel title="Contacts" heading_id="contacts-heading" count=contacts|length table=True class="mb-3" %}
-  {% fill actions %}{% if can_manage_clients %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'clients:contact-create' client.pk %}">Add contact</a>{% endif %}{% endfill %}
-  {% list_results items=contacts empty_title="No contacts yet" empty_body="Add the people at this organization the laboratory deals with." %}
+{% translate "Contacts" as panel_title %}{% panel title=panel_title heading_id="contacts-heading" count=contacts|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_manage_clients %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'clients:contact-create' client.pk %}">{% translate "Add contact" %}</a>{% endif %}{% endfill %}
+  {% translate "No contacts yet" as empty_title %}{% translate "Add the people at this organization the laboratory deals with." as empty_body %}
+  {% list_results items=contacts empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
-      <thead><tr><th scope="col">Name</th><th scope="col">Responsibilities</th><th scope="col">Sites served</th><th scope="col">Email</th><th scope="col">Phone</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Responsibilities" %}</th><th scope="col">{% translate "Sites served" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "Phone" %}</th></tr></thead>
       <tbody>
         {% for contact in contacts %}
         <tr>
-          <th scope="row">{% if can_manage_clients %}<a class="vr-row-link" href="{% url 'clients:contact-edit' client.pk contact.pk %}">{{ contact.name }}</a>{% else %}{{ contact.name }}{% endif %}{% if not contact.is_active %} {% status label="Inactive" tone="neutral" plain=True %}{% endif %}{% if contact.role %}<br><span class="vr-muted small">{{ contact.role }}</span>{% endif %}</th>
-          <td>{{ contact.get_responsibilities_display|join:", "|default:"—" }}</td>
-          <td>{% for site in contact.sites.all %}{{ site.name }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="vr-muted">Whole organization</span>{% endfor %}</td>
-          <td>{% if contact.email %}<a href="mailto:{{ contact.email }}">{{ contact.email }}</a>{% else %}—{% endif %}</td>
-          <td class="vr-nowrap">{% if contact.phone %}<a href="tel:{{ contact.phone|cut:' ' }}">{{ contact.phone }}</a>{% else %}—{% endif %}</td>
+          <th scope="row">{% if can_manage_clients %}<a class="vr-row-link" href="{% url 'clients:contact-edit' client.pk contact.pk %}"><bdi>{{ contact.name }}</bdi></a>{% else %}<bdi>{{ contact.name }}</bdi>{% endif %}{% if not contact.is_active %} {% translate "Inactive" context "contact status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}{% if contact.role %}<br><span class="vr-muted small"><bdi>{{ contact.role }}</bdi></span>{% endif %}</th>
+          <td class="vr-wrap">{{ contact.responsibility_names|join:", "|default:"—" }}</td>
+          <td><div>{% for site in contact.sites.all %}<bdi>{{ site.name }}</bdi>{% if not forloop.last %}, {% endif %}{% empty %}<span class="vr-muted">{% translate "Whole organization" %}</span>{% endfor %}</div></td>
+          <td>{% if contact.email %}<a href="mailto:{{ contact.email }}"><bdi>{{ contact.email }}</bdi></a>{% else %}—{% endif %}</td>
+          <td class="vr-nowrap">{% if contact.phone %}<a href="tel:{{ contact.phone|cut:' ' }}">{{ contact.phone|in_order }}</a>{% else %}—{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -129,30 +141,34 @@ panels for the organization's records (submissions, reports) after the lead pane
   {% endlist_results %}
 {% endpanel %}
 
-{% panel title="Portal accounts" heading_id="portal-heading" count=portal_users|length table=True class="mb-3" %}
-  {% fill actions %}{% if can_invite %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'admin:accounts_user_add' %}?client={{ client.pk }}">Add portal account</a>{% endif %}{% endfill %}
-  {% list_results items=portal_users empty_title="No portal accounts" empty_body="Nobody at this organization can sign in yet." %}
+{% translate "Portal accounts" as panel_title %}{% panel title=panel_title heading_id="portal-heading" count=portal_users|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_invite %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'admin:accounts_user_add' %}?client={{ client.pk }}">{% translate "Add portal account" %}</a>{% endif %}{% endfill %}
+  {% translate "No portal accounts" as empty_title %}{% translate "Nobody at this organization can sign in yet." as empty_body %}
+  {% list_results items=portal_users empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table vr-table">
-      <thead><tr><th scope="col">Name</th><th scope="col">Sees</th><th scope="col">Linked contact</th><th scope="col">Status</th><th scope="col">Last sign-in</th>{% if can_manage_clients %}<th scope="col">Access</th>{% endif %}</tr></thead>
+      <thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Sees" context "portal account" %}</th><th scope="col">{% translate "Linked contact" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Last sign-in" %}</th>{% if can_manage_clients %}<th scope="col">{% translate "Access" context "portal account" %}</th>{% endif %}</tr></thead>
       <tbody>
         {% for account in portal_users %}{% with access=account.current_access %}
         <tr>
-          <th scope="row">{{ account.get_full_name|default:account.get_username }}{% if account.email %}<br><span class="vr-muted small">{{ account.email }}</span>{% endif %}</th>
+          <th scope="row"><bdi>{{ account.get_full_name|default:account.get_username }}</bdi>{% if account.email %}<br><span class="vr-muted small"><bdi>{{ account.email }}</bdi></span>{% endif %}</th>
           <td><div>{% include "clients/_portal_scope.html" with access=access %}</div></td>
-          <td>{% if access.contact %}{{ access.contact.name }}{% else %}—{% endif %}</td>
-          <td>{% if account.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</td>
-          <td class="vr-nowrap">{% if account.last_login %}<time datetime="{{ account.last_login|date:'c' }}" title="{{ account.last_login|date:'Y-m-d H:i T' }}">{{ account.last_login|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">Never signed in</span>{% endif %}</td>
-          {% if can_manage_clients %}<td><a href="{% url 'clients:portal-access-edit' client.pk account.pk %}">Set access<span class="visually-hidden"> for {{ account.get_full_name|default:account.get_username }}</span></a></td>{% endif %}
+          <td>{% if access.contact %}<bdi>{{ access.contact.name }}</bdi>{% else %}—{% endif %}</td>
+          <td>{% if account.is_active %}{% translate "Active" context "portal account status" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Inactive" context "portal account status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</td>
+          <td class="vr-nowrap">{% if account.last_login %}<time datetime="{{ account.last_login|date:'c' }}" title="{{ account.last_login|date:'Y-m-d H:i T' }}">{{ account.last_login|date:"Y-m-d H:i" }}</time>{% else %}<span class="vr-muted">{% translate "Never signed in" %}</span>{% endif %}</td>
+          {% if can_manage_clients %}<td><a href="{% url 'clients:portal-access-edit' client.pk account.pk %}">{% blocktranslate trimmed with name=account.get_full_name|default:account.get_username %}Set access<span class="visually-hidden"> for <bdi>{{ name }}</bdi></span>{% endblocktranslate %}</a></td>{% endif %}
         </tr>
         {% endwith %}{% endfor %}
       </tbody>
     </table></div>
   {% endlist_results %}
-    <p class="vr-muted small">An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact.</p>
+    <p class="vr-muted small">{% translate "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact." %}</p>
 {% endpanel %}
 
 
-{% history_panel events=history|dictsort:"occurred_at" empty_title="No recorded changes" empty_body="Changes to this organization are listed here with their reasons." %}{% endhistory_panel %}
+{% translate "History" as history_title %}{% translate "No recorded changes" as empty_title %}{% translate "Changes to this organization are listed here with their reasons." as empty_body %}
+{% history_panel events=history newest_first=True title=history_title heading_id="history-heading" empty_title=empty_title empty_body=empty_body %}
+  {% for event in history %}{% history_item action=event.action title=event.title actor=event.actor at=event.occurred_at reason=event.reason by=None detail=None changes=None extra=None translated=True %}{% endfor %}
+{% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}
 {% block record_foot %}{% record_foot identifier=client.name %}{% endblock %}

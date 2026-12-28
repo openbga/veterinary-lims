@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:17-0500\n"
+"POT-Creation-Date: 2026-12-28 14:19-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -457,50 +457,6 @@ msgstr "Sudah ditinjau"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "Dibatalkan"
-
-msgctxt "animal sex"
-msgid "Male"
-msgstr "Jantan"
-
-msgctxt "animal sex"
-msgid "Female"
-msgstr "Betina"
-
-msgctxt "animal sex"
-msgid "Castrated male"
-msgstr "Jantan dikebiri"
-
-msgctxt "animal sex"
-msgid "Spayed female"
-msgstr "Betina disterilkan"
-
-msgctxt "animal sex"
-msgid "Sex unknown"
-msgstr "Jenis kelamin tidak diketahui"
-
-msgctxt "animal group"
-msgid "Herd"
-msgstr "Kawanan"
-
-msgctxt "animal group"
-msgid "Flock"
-msgstr "Flok"
-
-msgctxt "animal group"
-msgid "Pen"
-msgstr "Kandang"
-
-msgctxt "animal group"
-msgid "Tank"
-msgstr "Tangki"
-
-msgctxt "animal group"
-msgid "Lot"
-msgstr "Lot"
-
-msgctxt "animal group"
-msgid "Other"
-msgstr "Lainnya"
 
 #, python-format
 msgctxt "animal age"
@@ -1293,6 +1249,90 @@ msgstr "Nomor identifikasi hewan resmi terdiri dari 15 digit, misalnya 840 003 4
 msgid "A microchip number is 9 to 15 digits."
 msgstr "Nomor mikrocip terdiri dari 9 hingga 15 digit."
 
+msgctxt "animal sex"
+msgid "Male"
+msgstr "Jantan"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "Betina"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "Jantan dikebiri"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "Betina disterilkan"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "Jenis kelamin tidak diketahui"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "Kawanan"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "Flok"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "Kandang"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "Tangki"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "Lot"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "Lainnya"
+
+msgctxt "animal sex"
+msgid "Unknown"
+msgstr "Tidak diketahui"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "Nomor identifikasi hewan resmi (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "Mikrocip"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "Tanda telinga NUES"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "Tanda telinga"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "Tato"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "Cap bakar"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "Nomor registrasi"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "Nomor milik klien"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "Lainnya"
+
 msgid "Reason"
 msgstr "Alasan"
 
@@ -1802,29 +1842,279 @@ msgstr "Tanpa kontak aktif"
 msgid "Contacts"
 msgstr "Kontak"
 
-msgctxt "site kind"
-msgid "Clinic or hospital"
-msgstr "Klinik atau rumah sakit"
+msgid "Only what it sent itself (access not set)"
+msgstr "Hanya yang dikirim akun itu sendiri (akses belum diatur)"
 
-msgctxt "site kind"
-msgid "Farm, ranch or premises"
-msgstr "Peternakan, ranch, atau lokasi usaha"
+#, python-format
+msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
+msgstr "Hanya yang dikirim akun itu sendiri (akses berakhir setelah <time datetime=\"%(day)s\">%(day)s</time>)"
 
-msgctxt "site kind"
-msgid "Office"
-msgstr "Kantor"
+msgid "The whole organization"
+msgstr "Seluruh organisasi"
 
-msgctxt "site kind"
-msgid "Facility or department"
-msgstr "Fasilitas atau departemen"
+msgid "Only what it sent itself"
+msgstr "Hanya yang dikirim akun itu sendiri"
 
-msgctxt "site kind"
-msgid "Field or collection site"
-msgstr "Lapangan atau lokasi pengambilan sampel"
+#, python-format
+msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Hari terakhir <time datetime=\"%(day)s\">%(day)s</time>"
 
-msgctxt "site kind"
-msgid "Other"
-msgstr "Lainnya"
+msgid "Client organizations"
+msgstr "Organisasi klien"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "Akun <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(count)s contact"
+msgid_plural "%(count)s contacts"
+msgstr[0] "%(count)s kontak"
+
+msgid "Timeline"
+msgstr "Linimasa"
+
+msgid "Edit organization"
+msgstr "Ubah organisasi"
+
+msgid "On this page"
+msgstr "Di halaman ini"
+
+msgid "Organization"
+msgstr "Organisasi"
+
+msgid "Parent organization"
+msgstr "Organisasi induk"
+
+msgctxt "client organization"
+msgid "None"
+msgstr "Tidak ada"
+
+msgid "Member organizations"
+msgstr "Organisasi anggota"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "(tidak aktif)"
+
+msgid "Account owner"
+msgstr "Penanggung jawab akun"
+
+msgctxt "account owner"
+msgid "Not assigned"
+msgstr "Belum ditugaskan"
+
+msgid "General email"
+msgstr "Email umum"
+
+msgid "Main phone"
+msgstr "Telepon utama"
+
+msgid "Mailing address"
+msgstr "Alamat surat"
+
+msgid "Internal notes"
+msgstr "Catatan internal"
+
+msgctxt "internal notes"
+msgid "None recorded"
+msgstr "Tidak ada catatan"
+
+msgid "Animals"
+msgstr "Hewan"
+
+msgid "Add animal"
+msgstr "Tambahkan hewan"
+
+msgid "No animals"
+msgstr "Tidak ada hewan"
+
+msgid "Animals recorded under this organization, its patients or its stock, are listed here."
+msgstr "Hewan yang dicatat pada organisasi ini, baik pasien maupun ternaknya, tercantum di sini."
+
+msgctxt "animal"
+msgid "Name"
+msgstr "Nama"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "Spesies"
+
+msgid "Breed"
+msgstr "Ras"
+
+msgid "Sex"
+msgstr "Jenis kelamin"
+
+msgid "Identifiers"
+msgstr "Pengenal"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+#, python-format
+msgid "%(count)s animal of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
+msgstr[0] "Semua %(count)s hewan milik <bdi>%(name)s</bdi>"
+
+msgid "Groups"
+msgstr "Kelompok"
+
+msgid "Add group"
+msgstr "Tambahkan kelompok"
+
+msgid "An active premises is required to add a group."
+msgstr "Diperlukan tempat usaha yang aktif untuk menambahkan kelompok."
+
+msgid "No groups"
+msgstr "Tidak ada kelompok"
+
+msgid "Groups at this organization’s premises appear here."
+msgstr "Kelompok di tempat usaha organisasi ini muncul di sini."
+
+msgctxt "animal group"
+msgid "Name"
+msgstr "Nama"
+
+msgid "Kind"
+msgstr "Jenis"
+
+msgid "Premises"
+msgstr "Tempat usaha"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+#, python-format
+msgid "%(count)s group of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s groups of <bdi>%(name)s</bdi>"
+msgstr[0] "Semua %(count)s kelompok milik <bdi>%(name)s</bdi>"
+
+msgid "Sites"
+msgstr "Lokasi"
+
+msgid "Add site"
+msgstr "Tambahkan lokasi"
+
+msgid "No sites"
+msgstr "Tidak ada lokasi"
+
+msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
+msgstr "Tambahkan klinik, peternakan atau tempat usaha, kantor, dan tempat pengambilan sampel organisasi ini bila akses portal perlu dibatasi pada lokasi tersebut."
+
+msgid "Site"
+msgstr "Lokasi"
+
+msgctxt "client site"
+msgid "Code"
+msgstr "Kode"
+
+msgid "Premises numbers"
+msgstr "Nomor tempat usaha"
+
+msgid "Phone"
+msgstr "Telepon"
+
+msgid "Address"
+msgstr "Alamat"
+
+msgctxt "client site status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgid "Demonstration values"
+msgstr "Nilai demonstrasi"
+
+msgid "Add contact"
+msgstr "Tambahkan kontak"
+
+msgid "No contacts yet"
+msgstr "Belum ada kontak"
+
+msgid "Add the people at this organization the laboratory deals with."
+msgstr "Tambahkan orang di organisasi ini yang berhubungan dengan laboratorium."
+
+msgid "Name"
+msgstr "Nama"
+
+msgid "Responsibilities"
+msgstr "Tanggung jawab"
+
+msgid "Sites served"
+msgstr "Lokasi yang dilayani"
+
+msgid "Email"
+msgstr "Email"
+
+msgctxt "contact status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgid "Whole organization"
+msgstr "Seluruh organisasi"
+
+msgid "Portal accounts"
+msgstr "Akun portal"
+
+msgid "Add portal account"
+msgstr "Tambahkan akun portal"
+
+msgid "No portal accounts"
+msgstr "Tidak ada akun portal"
+
+msgid "Nobody at this organization can sign in yet."
+msgstr "Belum ada orang di organisasi ini yang dapat masuk."
+
+msgctxt "portal account"
+msgid "Sees"
+msgstr "Dapat melihat"
+
+msgid "Linked contact"
+msgstr "Kontak tertaut"
+
+msgid "Last sign-in"
+msgstr "Terakhir masuk"
+
+msgctxt "portal account"
+msgid "Access"
+msgstr "Akses"
+
+msgctxt "portal account status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "portal account status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgid "Never signed in"
+msgstr "Belum pernah masuk"
+
+#, python-format
+msgid "Set access<span class=\"visually-hidden\"> for <bdi>%(name)s</bdi></span>"
+msgstr "Atur akses<span class=\"visually-hidden\"> untuk <bdi>%(name)s</bdi></span>"
+
+msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
+msgstr "Administrator membuka akun portal. Akses yang berlaku mencakup kiriman organisasi ini atau kiriman dari lokasi yang tercantum. Untuk laporan yang dibagikan laboratorium, periksa lokasi penerima dan kontak tertaut."
+
+msgid "History"
+msgstr "Riwayat"
+
+msgid "No recorded changes"
+msgstr "Tidak ada perubahan yang dicatat"
+
+msgid "Changes to this organization are listed here with their reasons."
+msgstr "Perubahan pada organisasi ini tercantum di sini beserta alasannya."
 
 msgid "New organization"
 msgstr "Organisasi baru"
@@ -1844,17 +2134,8 @@ msgstr "Belum ada organisasi klien"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "Tambahkan organisasi yang dilayani laboratorium Anda, lalu kontak dan akun portalnya."
 
-msgid "Organization"
-msgstr "Organisasi"
-
 msgid "Account code"
 msgstr "Kode akun"
-
-msgid "Email"
-msgstr "Email"
-
-msgid "Phone"
-msgstr "Telepon"
 
 msgctxt "address"
 msgid "City"
@@ -1863,21 +2144,6 @@ msgstr "Kota"
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "Bagian dari <bdi>%(name)s</bdi>"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "Tidak aktif"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "Aktif"
-
-#, python-format
-msgid "Account <span class=\"vr-id\">%(number)s</span>"
-msgstr "Akun <span class=\"vr-id\">%(number)s</span>"
-
-msgid "Whole organization"
-msgstr "Seluruh organisasi"
 
 #, python-format
 msgid "%(count)s site"
@@ -1897,29 +2163,11 @@ msgstr "Data yang dicatat laboratorium tentang organisasi Anda."
 msgid "Your organization"
 msgstr "Organisasi Anda"
 
-msgid "General email"
-msgstr "Email umum"
-
-msgid "Main phone"
-msgstr "Telepon utama"
-
-msgid "Mailing address"
-msgstr "Alamat surat"
-
-msgid "Sites"
-msgstr "Lokasi"
-
 msgid "No sites to show"
 msgstr "Tidak ada lokasi untuk ditampilkan"
 
 msgid "The laboratory has not given this account access to any of your organization's sites."
 msgstr "Laboratorium belum memberi akun ini akses ke lokasi mana pun di organisasi Anda."
-
-msgid "Site"
-msgstr "Lokasi"
-
-msgid "Kind"
-msgstr "Jenis"
 
 msgid "Contacts on file"
 msgstr "Kontak yang tercatat"
@@ -1929,9 +2177,6 @@ msgstr "Tidak ada kontak yang tercatat"
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "Minta laboratorium menambahkan orang yang perlu dihubungi di organisasi Anda."
-
-msgid "Name"
-msgstr "Nama"
 
 msgid "Role"
 msgstr "Peran"
@@ -1946,14 +2191,27 @@ msgstr "Logo %(lab)s"
 msgid "Laboratory"
 msgstr "Laboratorium"
 
-msgid "Address"
-msgstr "Alamat"
-
-msgid "Client organizations"
-msgstr "Organisasi klien"
+msgid "This organization is inactive. Its records and history stay readable."
+msgstr "Organisasi ini tidak aktif. Catatan dan riwayatnya tetap dapat dibaca."
 
 msgid "Organization, account code, email, phone or city"
 msgstr "Organisasi, kode akun, email, telepon, atau kota"
+
+#, python-brace-format
+msgid "{organization} added."
+msgstr "Organisasi {organization} ditambahkan."
+
+msgid "Changes recorded with their reason."
+msgstr "Perubahan dicatat beserta alasannya."
+
+msgid "Portal access saved."
+msgstr "Akses portal disimpan."
+
+msgid "Contact saved."
+msgstr "Kontak disimpan."
+
+msgid "Site saved."
+msgstr "Lokasi disimpan."
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2006,6 +2264,64 @@ msgstr "Departemen internal"
 msgctxt "organization type"
 msgid "Other"
 msgstr "Lainnya"
+
+msgctxt "site kind"
+msgid "Clinic or hospital"
+msgstr "Klinik atau rumah sakit"
+
+msgctxt "site kind"
+msgid "Farm, ranch or premises"
+msgstr "Peternakan, ranch, atau lokasi usaha"
+
+msgctxt "site kind"
+msgid "Office"
+msgstr "Kantor"
+
+msgctxt "site kind"
+msgid "Facility or department"
+msgstr "Fasilitas atau departemen"
+
+msgctxt "site kind"
+msgid "Field or collection site"
+msgstr "Lapangan atau lokasi pengambilan sampel"
+
+msgctxt "site kind"
+msgid "Other"
+msgstr "Lainnya"
+
+msgctxt "contact responsibility"
+msgid "Ordering and submissions"
+msgstr "Permintaan pemeriksaan dan kiriman"
+
+msgctxt "contact responsibility"
+msgid "Results and reports"
+msgstr "Hasil dan laporan"
+
+msgctxt "contact responsibility"
+msgid "Billing"
+msgstr "Penagihan"
+
+msgctxt "contact responsibility"
+msgid "Supplies and shipping"
+msgstr "Perlengkapan dan pengiriman"
+
+msgctxt "contact responsibility"
+msgid "Quality"
+msgstr "Mutu"
+
+msgctxt "contact responsibility"
+msgid "Technical"
+msgstr "Teknis"
+
+msgctxt "contact responsibility"
+msgid "General"
+msgstr "Umum"
+
+msgid "Client created"
+msgstr "Klien dibuat"
+
+msgid "Client updated"
+msgstr "Klien diperbarui"
 
 msgid "Matches without a notification"
 msgstr "Kecocokan tanpa notifikasi"
@@ -2198,12 +2514,6 @@ msgstr "Kesalahan:"
 
 msgid "Dashboard"
 msgstr "Dasbor"
-
-msgid "Animals"
-msgstr "Hewan"
-
-msgid "Groups"
-msgstr "Kelompok"
 
 msgid "Submission requests"
 msgstr "Permintaan pengiriman"
@@ -2739,9 +3049,6 @@ msgstr "Order yang kini ada dalam run"
 msgid "No orders are on this run now."
 msgstr "Saat ini tidak ada order dalam run ini."
 
-msgid "History"
-msgstr "Riwayat"
-
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
 msgstr "Dirilis <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3003,9 +3310,6 @@ msgstr "Laboratorium rujukan"
 msgid "Laboratory send-outs"
 msgstr "Rujukan keluar ke laboratorium ini"
 
-msgid "No recorded changes"
-msgstr "Tidak ada perubahan yang dicatat"
-
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "Perubahan pada laboratorium ini muncul di sini beserta alasannya."
 
@@ -3066,9 +3370,6 @@ msgstr "Demonstrasi"
 
 msgid "Name or code"
 msgstr "Nama atau kode"
-
-msgid "Changes recorded with their reason."
-msgstr "Perubahan dicatat beserta alasannya."
 
 #, python-brace-format
 msgid "{laboratory} added."
@@ -4118,42 +4419,6 @@ msgstr "Satu permintaan dapat memuat paling banyak %(count)s hewan."
 msgid "Choose one"
 msgstr "Pilih salah satu"
 
-msgctxt "identifier scheme"
-msgid "Official animal identification number (AIN)"
-msgstr "Nomor identifikasi hewan resmi (AIN)"
-
-msgctxt "identifier scheme"
-msgid "Microchip"
-msgstr "Mikrocip"
-
-msgctxt "identifier scheme"
-msgid "NUES ear tag"
-msgstr "Tanda telinga NUES"
-
-msgctxt "identifier scheme"
-msgid "Ear tag"
-msgstr "Tanda telinga"
-
-msgctxt "identifier scheme"
-msgid "Tattoo"
-msgstr "Tato"
-
-msgctxt "identifier scheme"
-msgid "Brand"
-msgstr "Cap bakar"
-
-msgctxt "identifier scheme"
-msgid "Registration number"
-msgstr "Nomor registrasi"
-
-msgctxt "identifier scheme"
-msgid "Client's own number"
-msgstr "Nomor milik klien"
-
-msgctxt "identifier scheme"
-msgid "Other"
-msgstr "Lainnya"
-
 msgid "No site"
 msgstr "Tanpa lokasi"
 
@@ -4331,9 +4596,6 @@ msgstr "Hapus spesimen %(specimen)s"
 #, python-format
 msgid "Add specimen for animal %(number)s"
 msgstr "Tambahkan spesimen untuk hewan %(number)s"
-
-msgid "Add animal"
-msgstr "Tambahkan hewan"
 
 msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
 msgstr "Laboratorium akan menerima permintaan ini secara terpisah. Anda tidak dapat mengedit aslinya setelah mengirim."

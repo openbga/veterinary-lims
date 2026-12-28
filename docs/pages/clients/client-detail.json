@@ -80,11 +80,15 @@
         },
         {
           "label": "On this page",
-          "description": "Links that jump to Organization, Animals, Sites, Contacts, Portal accounts and History, with the count of each list in brackets."
+          "description": "Links that jump to Organization, Animals, Groups, Sites, Contacts, Portal accounts and History, with the count of each list in brackets."
         },
         {
           "label": "Client organizations",
           "description": "The breadcrumb returns to the list. When you opened this record from the list, it restores the search, filters, sort and page."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, buttons, organization type, statuses, kinds of site and group, sexes, identifier schemes, responsibilities, what each portal account sees, messages and what its history says happened. Names, account and site codes, numbers, email and postal addresses, notes, contact roles, species, breeds and reasons stay as entered. The timeline and the forms opened from here are still in English."
         }
       ]
     },
@@ -287,6 +291,8 @@
     "clients/services.py",
     "clients/templates/clients/client_detail.html",
     "clients/templates/clients/_portal_scope.html",
+    "clients/wording.py",
+    "animals/wording.py",
     "templates/includes/history_panel.html",
     "templates/includes/record_foot.html",
     "clients/portal.py",
@@ -299,6 +305,7 @@
     "reports/notices.py",
     "reports/portal.py",
     "reports/recipients.py",
-    "billing/portal.py"
+    "billing/portal.py",
+    "clients/tests/test_client_page_languages.py"
   ]
 }

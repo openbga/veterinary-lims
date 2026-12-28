@@ -427,7 +427,7 @@ Text of the frame (top bar, navigation, account and theme menus, Help panel, sha
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
 on typing given back, what the browser says about a request, what date fields, choice and file pickers and search boxes say, the error pages,
 shared list parts and the Columns dialog, a History panel's tools, notices' default labels and Dismiss) and of the translated
-pages (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Result entry with each section's list, Returned results, Critical results without a call, Client organizations, Submission requests with a request's page, Report deliveries, Send-outs, Referral laboratories with a laboratory's page, Holds with a hold's page, Affected reports with a version's recipients, Runs, Control materials; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+pages (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Result entry with each section's list, Returned results, Critical results without a call, Client organizations with an organization's page, Submission requests with a request's page, Report deliveries, Send-outs, Referral laboratories with a laboratory's page, Holds with a hold's page, Affected reports with a version's recipients, Runs, Control materials; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script
@@ -651,7 +651,9 @@ Design every staff and client page for one-handed use at 360 to 430 px.
   widths. Entry grids and genuinely wide data tables are the exception that section 5 names, and
   need a phone layout of their own.
 - One identifier (`vr-id`) never breaks. Several in one element, such as a list of codes, also take
-  `vr-id-wrap`.
+  `vr-id-wrap`. One that follows its scheme in a table cell (Microchip 985 112 000 777 001) takes
+  `vr-id-whole`: in a phone's card it goes to the next line whole, and breaks between its groups only
+  where the card is narrower than it.
 - Navigation and the page's primary action are within thumb reach.
 - Touch targets are at least 44 px high and wide.
 - Forms use the right input types (email, telephone, numeric) and keep the on-screen keyboard

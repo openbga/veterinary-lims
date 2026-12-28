@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:17-0500\n"
+"POT-Creation-Date: 2026-12-28 14:19-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -459,50 +459,6 @@ msgstr "समीक्षित"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "रद्द"
-
-msgctxt "animal sex"
-msgid "Male"
-msgstr "नर"
-
-msgctxt "animal sex"
-msgid "Female"
-msgstr "मादा"
-
-msgctxt "animal sex"
-msgid "Castrated male"
-msgstr "बधिया नर"
-
-msgctxt "animal sex"
-msgid "Spayed female"
-msgstr "बंध्याकृत मादा"
-
-msgctxt "animal sex"
-msgid "Sex unknown"
-msgstr "लिंग अज्ञात"
-
-msgctxt "animal group"
-msgid "Herd"
-msgstr "पशु झुंड"
-
-msgctxt "animal group"
-msgid "Flock"
-msgstr "झुंड"
-
-msgctxt "animal group"
-msgid "Pen"
-msgstr "बाड़ा"
-
-msgctxt "animal group"
-msgid "Tank"
-msgstr "टैंक"
-
-msgctxt "animal group"
-msgid "Lot"
-msgstr "लॉट"
-
-msgctxt "animal group"
-msgid "Other"
-msgstr "अन्य"
 
 #, python-format
 msgctxt "animal age"
@@ -1304,6 +1260,90 @@ msgstr "आधिकारिक पशु पहचान संख्या 15
 msgid "A microchip number is 9 to 15 digits."
 msgstr "माइक्रोचिप संख्या 9 से 15 अंकों की होती है।"
 
+msgctxt "animal sex"
+msgid "Male"
+msgstr "नर"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "मादा"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "बधिया नर"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "बंध्याकृत मादा"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "लिंग अज्ञात"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "पशु झुंड"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "झुंड"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "बाड़ा"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "टैंक"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "लॉट"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "अन्य"
+
+msgctxt "animal sex"
+msgid "Unknown"
+msgstr "अज्ञात"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "आधिकारिक पशु पहचान संख्या (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "माइक्रोचिप"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "NUES कान टैग"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "कान टैग"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "टैटू"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "दाग का निशान"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "पंजीकरण संख्या"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "क्लाइंट की अपनी संख्या"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "अन्य"
+
 msgid "Reason"
 msgstr "कारण"
 
@@ -1814,29 +1854,282 @@ msgstr "कोई सक्रिय संपर्क नहीं"
 msgid "Contacts"
 msgstr "संपर्क"
 
-msgctxt "site kind"
-msgid "Clinic or hospital"
-msgstr "क्लिनिक या अस्पताल"
+msgid "Only what it sent itself (access not set)"
+msgstr "केवल वही जो इस खाते ने खुद भेजा (पहुँच तय नहीं)"
 
-msgctxt "site kind"
-msgid "Farm, ranch or premises"
-msgstr "फ़ार्म, रैंच या परिसर"
+#, python-format
+msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
+msgstr "केवल वही जो इस खाते ने खुद भेजा (पहुँच <time datetime=\"%(day)s\">%(day)s</time> के बाद समाप्त हुई)"
 
-msgctxt "site kind"
-msgid "Office"
-msgstr "कार्यालय"
+msgid "The whole organization"
+msgstr "पूरा संगठन"
 
-msgctxt "site kind"
-msgid "Facility or department"
-msgstr "सुविधा या विभाग"
+msgid "Only what it sent itself"
+msgstr "केवल वही जो इस खाते ने खुद भेजा"
 
-msgctxt "site kind"
-msgid "Field or collection site"
-msgstr "क्षेत्र या नमूना संग्रह स्थल"
+#, python-format
+msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "अंतिम दिन <time datetime=\"%(day)s\">%(day)s</time>"
 
-msgctxt "site kind"
-msgid "Other"
-msgstr "अन्य"
+msgid "Client organizations"
+msgstr "क्लाइंट संगठन"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "सक्रिय"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "खाता <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(count)s contact"
+msgid_plural "%(count)s contacts"
+msgstr[0] "%(count)s संपर्क"
+msgstr[1] "%(count)s संपर्क"
+
+msgid "Timeline"
+msgstr "समयरेखा"
+
+msgid "Edit organization"
+msgstr "संगठन संपादित करें"
+
+msgid "On this page"
+msgstr "इस पृष्ठ पर"
+
+msgid "Organization"
+msgstr "संगठन"
+
+msgid "Parent organization"
+msgstr "मूल संगठन"
+
+msgctxt "client organization"
+msgid "None"
+msgstr "कोई नहीं"
+
+msgid "Member organizations"
+msgstr "सदस्य संगठन"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "(निष्क्रिय)"
+
+msgid "Account owner"
+msgstr "खाते के प्रभारी"
+
+msgctxt "account owner"
+msgid "Not assigned"
+msgstr "किसी को सौंपा नहीं गया"
+
+msgid "General email"
+msgstr "सामान्य ईमेल"
+
+msgid "Main phone"
+msgstr "मुख्य फ़ोन"
+
+msgid "Mailing address"
+msgstr "डाक पता"
+
+msgid "Internal notes"
+msgstr "आंतरिक टिप्पणियाँ"
+
+msgctxt "internal notes"
+msgid "None recorded"
+msgstr "कोई टिप्पणी दर्ज नहीं"
+
+msgid "Animals"
+msgstr "पशु"
+
+msgid "Add animal"
+msgstr "पशु जोड़ें"
+
+msgid "No animals"
+msgstr "कोई पशु नहीं"
+
+msgid "Animals recorded under this organization, its patients or its stock, are listed here."
+msgstr "इस संगठन के तहत दर्ज पशु, चाहे उसके मरीज़ हों या उसका पशुधन, यहाँ सूचीबद्ध होते हैं।"
+
+msgctxt "animal"
+msgid "Name"
+msgstr "नाम"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "प्रजाति"
+
+msgid "Breed"
+msgstr "नस्ल"
+
+msgid "Sex"
+msgstr "लिंग"
+
+msgid "Identifiers"
+msgstr "पहचानकर्ता"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+#, python-format
+msgid "%(count)s animal of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
+msgstr[0] "<bdi>%(name)s</bdi> का %(count)s पशु"
+msgstr[1] "<bdi>%(name)s</bdi> के सभी %(count)s पशु"
+
+msgid "Groups"
+msgstr "समूह"
+
+msgid "Add group"
+msgstr "समूह जोड़ें"
+
+msgid "An active premises is required to add a group."
+msgstr "समूह जोड़ने के लिए एक सक्रिय परिसर ज़रूरी है।"
+
+msgid "No groups"
+msgstr "कोई समूह नहीं"
+
+msgid "Groups at this organization’s premises appear here."
+msgstr "इस संगठन के परिसरों के समूह यहाँ दिखते हैं।"
+
+msgctxt "animal group"
+msgid "Name"
+msgstr "नाम"
+
+msgid "Kind"
+msgstr "प्रकार"
+
+msgid "Premises"
+msgstr "परिसर"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+#, python-format
+msgid "%(count)s group of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s groups of <bdi>%(name)s</bdi>"
+msgstr[0] "<bdi>%(name)s</bdi> का %(count)s समूह"
+msgstr[1] "<bdi>%(name)s</bdi> के सभी %(count)s समूह"
+
+msgid "Sites"
+msgstr "साइटें"
+
+msgid "Add site"
+msgstr "साइट जोड़ें"
+
+msgid "No sites"
+msgstr "कोई साइट नहीं"
+
+msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
+msgstr "जब पोर्टल की पहुँच सीमित करनी हो, तो इस संगठन के क्लिनिक, फ़ार्म या परिसर, कार्यालय और नमूना संग्रह स्थल जोड़ें।"
+
+msgid "Site"
+msgstr "साइट"
+
+msgctxt "client site"
+msgid "Code"
+msgstr "कोड"
+
+msgid "Premises numbers"
+msgstr "परिसर संख्याएँ"
+
+msgid "Phone"
+msgstr "फ़ोन"
+
+msgid "Address"
+msgstr "पता"
+
+msgctxt "client site status"
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+msgid "Demonstration values"
+msgstr "प्रदर्शन वाले मान"
+
+msgid "Add contact"
+msgstr "संपर्क जोड़ें"
+
+msgid "No contacts yet"
+msgstr "अभी कोई संपर्क नहीं"
+
+msgid "Add the people at this organization the laboratory deals with."
+msgstr "इस संगठन के उन लोगों को जोड़ें जिनसे प्रयोगशाला का काम पड़ता है।"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Responsibilities"
+msgstr "ज़िम्मेदारियाँ"
+
+msgid "Sites served"
+msgstr "संबंधित साइटें"
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgctxt "contact status"
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+msgid "Whole organization"
+msgstr "पूरा संगठन"
+
+msgid "Portal accounts"
+msgstr "पोर्टल खाते"
+
+msgid "Add portal account"
+msgstr "पोर्टल खाता जोड़ें"
+
+msgid "No portal accounts"
+msgstr "कोई पोर्टल खाता नहीं"
+
+msgid "Nobody at this organization can sign in yet."
+msgstr "इस संगठन का कोई व्यक्ति अभी साइन इन नहीं कर सकता।"
+
+msgctxt "portal account"
+msgid "Sees"
+msgstr "क्या देख सकता है"
+
+msgid "Linked contact"
+msgstr "लिंक किया गया संपर्क"
+
+msgid "Last sign-in"
+msgstr "अंतिम साइन-इन"
+
+msgctxt "portal account"
+msgid "Access"
+msgstr "पहुँच"
+
+msgctxt "portal account status"
+msgid "Active"
+msgstr "सक्रिय"
+
+msgctxt "portal account status"
+msgid "Inactive"
+msgstr "निष्क्रिय"
+
+msgid "Never signed in"
+msgstr "कभी साइन इन नहीं किया"
+
+#, python-format
+msgid "Set access<span class=\"visually-hidden\"> for <bdi>%(name)s</bdi></span>"
+msgstr "<span class=\"visually-hidden\"><bdi>%(name)s</bdi> के लिए </span>पहुँच तय करें"
+
+msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
+msgstr "पोर्टल खाते व्यवस्थापक खोलता है। मौजूदा पहुँच में इस संगठन के सबमिशन या सूचीबद्ध साइटों के सबमिशन आते हैं। प्रयोगशाला की साझा की गई रिपोर्टों के लिए प्राप्तकर्ता साइट और लिंक किया गया संपर्क जाँचें।"
+
+msgid "History"
+msgstr "इतिहास"
+
+msgid "No recorded changes"
+msgstr "कोई बदलाव दर्ज नहीं"
+
+msgid "Changes to this organization are listed here with their reasons."
+msgstr "इस संगठन के बदलाव अपने कारणों के साथ यहाँ सूचीबद्ध होते हैं।"
 
 msgid "New organization"
 msgstr "नया संगठन"
@@ -1856,17 +2149,8 @@ msgstr "अभी कोई क्लाइंट संगठन नहीं"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "वे संगठन जोड़ें जिन्हें आपकी प्रयोगशाला सेवा देती है, फिर उनके संपर्क और पोर्टल खाते।"
 
-msgid "Organization"
-msgstr "संगठन"
-
 msgid "Account code"
 msgstr "खाता कोड"
-
-msgid "Email"
-msgstr "ईमेल"
-
-msgid "Phone"
-msgstr "फ़ोन"
 
 msgctxt "address"
 msgid "City"
@@ -1875,21 +2159,6 @@ msgstr "शहर"
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "<bdi>%(name)s</bdi> का हिस्सा"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "निष्क्रिय"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "सक्रिय"
-
-#, python-format
-msgid "Account <span class=\"vr-id\">%(number)s</span>"
-msgstr "खाता <span class=\"vr-id\">%(number)s</span>"
-
-msgid "Whole organization"
-msgstr "पूरा संगठन"
 
 #, python-format
 msgid "%(count)s site"
@@ -1910,29 +2179,11 @@ msgstr "आपके संगठन के बारे में प्रय�
 msgid "Your organization"
 msgstr "आपका संगठन"
 
-msgid "General email"
-msgstr "सामान्य ईमेल"
-
-msgid "Main phone"
-msgstr "मुख्य फ़ोन"
-
-msgid "Mailing address"
-msgstr "डाक पता"
-
-msgid "Sites"
-msgstr "साइटें"
-
 msgid "No sites to show"
 msgstr "दिखाने के लिए कोई साइट नहीं"
 
 msgid "The laboratory has not given this account access to any of your organization's sites."
 msgstr "प्रयोगशाला ने इस खाते को आपके संगठन की किसी भी साइट तक पहुँच नहीं दी है।"
-
-msgid "Site"
-msgstr "साइट"
-
-msgid "Kind"
-msgstr "प्रकार"
 
 msgid "Contacts on file"
 msgstr "रिकॉर्ड में संपर्क"
@@ -1942,9 +2193,6 @@ msgstr "रिकॉर्ड में कोई संपर्क नही�
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "प्रयोगशाला से कहें कि वह आपके संगठन के उन लोगों को जोड़े जिनसे उसे संपर्क करना चाहिए।"
-
-msgid "Name"
-msgstr "नाम"
 
 msgid "Role"
 msgstr "भूमिका"
@@ -1959,14 +2207,27 @@ msgstr "%(lab)s का लोगो"
 msgid "Laboratory"
 msgstr "प्रयोगशाला"
 
-msgid "Address"
-msgstr "पता"
-
-msgid "Client organizations"
-msgstr "क्लाइंट संगठन"
+msgid "This organization is inactive. Its records and history stay readable."
+msgstr "यह संगठन निष्क्रिय है। इसके रिकॉर्ड और इतिहास पढ़े जा सकते हैं।"
 
 msgid "Organization, account code, email, phone or city"
 msgstr "संगठन, खाता कोड, ईमेल, फ़ोन या शहर"
+
+#, python-brace-format
+msgid "{organization} added."
+msgstr "संगठन {organization} जोड़ा गया।"
+
+msgid "Changes recorded with their reason."
+msgstr "बदलाव अपने कारण के साथ दर्ज किए गए।"
+
+msgid "Portal access saved."
+msgstr "पोर्टल की पहुँच सहेजी गई।"
+
+msgid "Contact saved."
+msgstr "संपर्क सहेजा गया।"
+
+msgid "Site saved."
+msgstr "साइट सहेजी गई।"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2019,6 +2280,64 @@ msgstr "आंतरिक विभाग"
 msgctxt "organization type"
 msgid "Other"
 msgstr "अन्य"
+
+msgctxt "site kind"
+msgid "Clinic or hospital"
+msgstr "क्लिनिक या अस्पताल"
+
+msgctxt "site kind"
+msgid "Farm, ranch or premises"
+msgstr "फ़ार्म, रैंच या परिसर"
+
+msgctxt "site kind"
+msgid "Office"
+msgstr "कार्यालय"
+
+msgctxt "site kind"
+msgid "Facility or department"
+msgstr "सुविधा या विभाग"
+
+msgctxt "site kind"
+msgid "Field or collection site"
+msgstr "क्षेत्र या नमूना संग्रह स्थल"
+
+msgctxt "site kind"
+msgid "Other"
+msgstr "अन्य"
+
+msgctxt "contact responsibility"
+msgid "Ordering and submissions"
+msgstr "जाँच के अनुरोध और सबमिशन"
+
+msgctxt "contact responsibility"
+msgid "Results and reports"
+msgstr "परिणाम और रिपोर्ट"
+
+msgctxt "contact responsibility"
+msgid "Billing"
+msgstr "बिलिंग"
+
+msgctxt "contact responsibility"
+msgid "Supplies and shipping"
+msgstr "सामग्री और शिपिंग"
+
+msgctxt "contact responsibility"
+msgid "Quality"
+msgstr "गुणवत्ता"
+
+msgctxt "contact responsibility"
+msgid "Technical"
+msgstr "तकनीकी"
+
+msgctxt "contact responsibility"
+msgid "General"
+msgstr "सामान्य"
+
+msgid "Client created"
+msgstr "क्लाइंट बनाया गया"
+
+msgid "Client updated"
+msgstr "क्लाइंट की जानकारी अपडेट की गई"
 
 msgid "Matches without a notification"
 msgstr "सूचना के बिना मिलान"
@@ -2217,12 +2536,6 @@ msgstr "त्रुटि:"
 
 msgid "Dashboard"
 msgstr "डैशबोर्ड"
-
-msgid "Animals"
-msgstr "पशु"
-
-msgid "Groups"
-msgstr "समूह"
 
 msgid "Submission requests"
 msgstr "सबमिशन अनुरोध"
@@ -2773,9 +3086,6 @@ msgstr "रन में अभी मौजूद ऑर्डर"
 msgid "No orders are on this run now."
 msgstr "इस रन में अभी कोई ऑर्डर नहीं है।"
 
-msgid "History"
-msgstr "इतिहास"
-
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
 msgstr "<time datetime=\"%(iso)s\">%(when)s</time> को जारी"
@@ -3039,9 +3349,6 @@ msgstr "रेफ़रल प्रयोगशाला"
 msgid "Laboratory send-outs"
 msgstr "इस प्रयोगशाला को भेजे गए सेंड-आउट"
 
-msgid "No recorded changes"
-msgstr "कोई बदलाव दर्ज नहीं"
-
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "इस प्रयोगशाला के बदलाव अपने कारणों के साथ यहाँ दिखते हैं।"
 
@@ -3102,9 +3409,6 @@ msgstr "डेमो"
 
 msgid "Name or code"
 msgstr "नाम या कोड"
-
-msgid "Changes recorded with their reason."
-msgstr "बदलाव अपने कारण के साथ दर्ज किए गए।"
 
 #, python-brace-format
 msgid "{laboratory} added."
@@ -4160,42 +4464,6 @@ msgstr "एक अनुरोध में अधिकतम %(count)s पश�
 msgid "Choose one"
 msgstr "एक चुनें"
 
-msgctxt "identifier scheme"
-msgid "Official animal identification number (AIN)"
-msgstr "आधिकारिक पशु पहचान संख्या (AIN)"
-
-msgctxt "identifier scheme"
-msgid "Microchip"
-msgstr "माइक्रोचिप"
-
-msgctxt "identifier scheme"
-msgid "NUES ear tag"
-msgstr "NUES कान टैग"
-
-msgctxt "identifier scheme"
-msgid "Ear tag"
-msgstr "कान टैग"
-
-msgctxt "identifier scheme"
-msgid "Tattoo"
-msgstr "टैटू"
-
-msgctxt "identifier scheme"
-msgid "Brand"
-msgstr "दाग का निशान"
-
-msgctxt "identifier scheme"
-msgid "Registration number"
-msgstr "पंजीकरण संख्या"
-
-msgctxt "identifier scheme"
-msgid "Client's own number"
-msgstr "क्लाइंट की अपनी संख्या"
-
-msgctxt "identifier scheme"
-msgid "Other"
-msgstr "अन्य"
-
 msgid "No site"
 msgstr "कोई साइट नहीं"
 
@@ -4374,9 +4642,6 @@ msgstr "नमूना %(specimen)s हटाएँ"
 #, python-format
 msgid "Add specimen for animal %(number)s"
 msgstr "पशु %(number)s के लिए नमूना जोड़ें"
-
-msgid "Add animal"
-msgstr "पशु जोड़ें"
 
 msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
 msgstr "प्रयोगशाला यह अनुरोध अलग से प्राप्त करेगी। सबमिट करने के बाद आप मूल में बदलाव नहीं कर सकते।"
