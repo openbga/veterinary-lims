@@ -169,7 +169,9 @@ def full(clinic, dairy, manager, make_user):
         address_line1="2 Example Road",
         city="Exampleville",
     )
-    ClientSite.objects.create(client=clinic, name="Old office", kind="office", is_active=False)
+    office = ClientSite.objects.create(
+        client=clinic, name="Old office", kind="office", is_active=False
+    )
     AnimalGroup.objects.create(
         number="GR-000001",
         client=clinic,
@@ -199,7 +201,7 @@ def full(clinic, dairy, manager, make_user):
     lee = ClientContact.objects.create(
         client=clinic, name="Lee Example", phone="555-0104", is_active=False
     )
-    lee.sites.add(farm)
+    lee.sites.add(farm, office)
     account = make_user("clinic-whole", client=clinic)
     PortalAccess.objects.create(user=account, client=clinic, contact=pat, whole_organization=True)
     return clinic
@@ -354,7 +356,7 @@ def test_each_panel_names_its_columns_and_what_each_row_is(full, manager, read_i
     email = "pat@clinic.example.invalid"
     assert pat == ["Pat ExampleFront desk", ", ".join(deals), whole, email, "—"]
     inactive = in_words(code, "Inactive", "contact status")
-    assert lee == [f"Lee Example {inactive}", "—", "North barn", "—", "555-0104"]
+    assert lee == [f"Lee Example {inactive}", "—", "North barn, Old office", "—", "555-0104"]
 
     [account] = rows["portal"]
     allow = own_words(
@@ -583,19 +585,46 @@ def test_right_to_left_sets_each_record_apart_and_shows_markup_as_typed(full, ma
     assert '<span class="vr-id vr-id-whole">985 112 000 777 001</span>' in body
     assert "<td><bdi>2 Example Road, Exampleville</bdi></td>" in body
     assert '<small"><bdi>Front desk</bdi></span>'.replace("<small", "small") in body
+    # In one element, so that a phone's card keeps the names and the comma in one line of text.
+    sites = "<bdi>North barn</bdi>, <bdi>Old office</bdi>"
+    assert f"<td><div>{sites}</div></td>" in body
     assert "<td><bdi>Beagle cross</bdi></td>" in body and "<td><bdi>Dog</bdi></td>" in body
 
 
 @pytest.mark.django_db
 def test_the_words_add_no_queries(full, manager, read_in):
-    counts = {}
-    for code in ("en", "ar"):
+    """Neither in another language nor for each animal, group, site and contact."""
+
+    def asked(code):
         client = read_in(code, manager)
         client.get(page_of(full))
         with CaptureQueriesContext(connection) as queries:
             assert client.get(page_of(full)).status_code == 200
-        counts[code] = len(queries)
-    assert counts["ar"] == counts["en"]
+        return len(queries)
+
+    few = asked("en")
+    assert asked("ar") == few
+    dog, farm = AnimalSpecies.objects.get(code="DOG"), full.sites.get(code="NORTH")
+    for number in range(3, 7):
+        animal = Animal.objects.create(
+            number=f"AN-{number:06d}", client=full, species=dog, name="More"
+        )
+        AnimalIdentifier.objects.create(animal=animal, scheme="tattoo", value=f"T{number}")
+        AnimalGroup.objects.create(
+            number=f"GR-{number:06d}",
+            client=full,
+            premises=farm,
+            species=dog,
+            name=f"More {number}",
+            kind="lot",
+            created_by=manager,
+        )
+        ClientSite.objects.create(client=full, name=f"Barn {number}", kind="premises")
+        contact = ClientContact.objects.create(
+            client=full, name=f"Kim {number}", phone="555-0105", responsibilities=["billing"]
+        )
+        contact.sites.add(farm)
+    assert asked("ar") == few
 
 
 @pytest.mark.django_db

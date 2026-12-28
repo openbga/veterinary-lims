@@ -1905,7 +1905,7 @@ msgid "Organization"
 msgstr "Organização"
 
 msgid "Parent organization"
-msgstr "Organização principal"
+msgstr "Organização-mãe"
 
 msgctxt "client organization"
 msgid "None"

@@ -1918,7 +1918,7 @@ msgid "Organization"
 msgstr "Organización"
 
 msgid "Parent organization"
-msgstr "Organización principal"
+msgstr "Organización matriz"
 
 msgctxt "client organization"
 msgid "None"

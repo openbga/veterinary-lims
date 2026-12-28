@@ -17,4 +17,5 @@ and Urdu.
 
 The **Timeline** and the forms opened from the page are still in English.
 
-On a phone, an animal's microchip or other identifier no longer runs off its card on this page, in English too.
+On a phone, an animal's microchip or other identifier no longer runs off its card on this page, in English too. On a wider
+screen a contact's list of responsibilities can take a second line, so the table fits its card.

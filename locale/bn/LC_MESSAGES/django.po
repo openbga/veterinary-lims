@@ -2120,7 +2120,7 @@ msgid "Set access<span class=\"visually-hidden\"> for <bdi>%(name)s</bdi></span>
 msgstr "<span class=\"visually-hidden\"><bdi>%(name)s</bdi>-এর </span>অ্যাক্সেস নির্ধারণ করুন"
 
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
-msgstr "প্রশাসক পোর্টাল অ্যাকাউন্ট খোলেন। বর্তমান অ্যাক্সেসে এই প্রতিষ্ঠানের জমা বা তালিকাভুক্ত সাইটের জমা অন্তর্ভুক্ত। ল্যাবরেটরির শেয়ার করা রিপোর্টের জন্য প্রাপক সাইট ও লিঙ্ক করা যোগাযোগ যাচাই করুন।"
+msgstr "একজন অ্যাডমিনিস্ট্রেটর পোর্টাল অ্যাকাউন্ট খোলেন। বর্তমান অ্যাক্সেসে এই প্রতিষ্ঠানের জমা বা তালিকাভুক্ত সাইটের জমা অন্তর্ভুক্ত। ল্যাবরেটরির শেয়ার করা রিপোর্টের জন্য প্রাপক সাইট ও লিঙ্ক করা যোগাযোগ যাচাই করুন।"
 
 msgid "History"
 msgstr "ইতিহাস"

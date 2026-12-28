@@ -1938,7 +1938,7 @@ msgid "No animals"
 msgstr "没有动物"
 
 msgid "Animals recorded under this organization, its patients or its stock, are listed here."
-msgstr "在此机构名下登记的动物（其患病动物或其饲养的动物）列于此处。"
+msgstr "在此机构名下登记的动物（其就诊动物或其饲养的动物）列于此处。"
 
 msgctxt "animal"
 msgid "Name"

@@ -131,7 +131,7 @@ clients.wording and animals.wording. The timeline and the forms it opens are in 
         <tr>
           <th scope="row">{% if can_manage_clients %}<a class="vr-row-link" href="{% url 'clients:contact-edit' client.pk contact.pk %}"><bdi>{{ contact.name }}</bdi></a>{% else %}<bdi>{{ contact.name }}</bdi>{% endif %}{% if not contact.is_active %} {% translate "Inactive" context "contact status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}{% if contact.role %}<br><span class="vr-muted small"><bdi>{{ contact.role }}</bdi></span>{% endif %}</th>
           <td class="vr-wrap">{{ contact.responsibility_names|join:", "|default:"—" }}</td>
-          <td>{% for site in contact.sites.all %}<bdi>{{ site.name }}</bdi>{% if not forloop.last %}, {% endif %}{% empty %}<span class="vr-muted">{% translate "Whole organization" %}</span>{% endfor %}</td>
+          <td><div>{% for site in contact.sites.all %}<bdi>{{ site.name }}</bdi>{% if not forloop.last %}, {% endif %}{% empty %}<span class="vr-muted">{% translate "Whole organization" %}</span>{% endfor %}</div></td>
           <td>{% if contact.email %}<a href="mailto:{{ contact.email }}"><bdi>{{ contact.email }}</bdi></a>{% else %}—{% endif %}</td>
           <td class="vr-nowrap">{% if contact.phone %}<a href="tel:{{ contact.phone|cut:' ' }}">{{ contact.phone|in_order }}</a>{% else %}—{% endif %}</td>
         </tr>
