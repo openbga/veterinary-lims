@@ -3708,7 +3708,7 @@ msgid "Not authorized"
 msgstr "Sans habilitation"
 
 msgid "Mark complete"
-msgstr "Terminer"
+msgstr "Marquer terminée"
 
 msgid "Enter results"
 msgstr "Saisir les résultats"

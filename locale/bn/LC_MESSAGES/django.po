@@ -3716,14 +3716,14 @@ msgstr "ফলাফল এন্ট্রি করুন"
 #, python-format
 msgid "<a href=\"%(url)s\">Returned results: %(number)s order</a> a reviewer returned to the entrant, <a href=\"%(mine_url)s\">%(mine)s returned to you</a>."
 msgid_plural "<a href=\"%(url)s\">Returned results: %(number)s orders</a> a reviewer returned to the entrant, <a href=\"%(mine_url)s\">%(mine)s returned to you</a>."
-msgstr[0] "<a href=\"%(url)s\">ফেরত দেওয়া ফলাফল: %(number)sটি অর্ডার</a>, যা পর্যালোচক ফলাফল যিনি লিখেছেন তাঁর কাছে ফেরত দিয়েছেন; <a href=\"%(mine_url)s\">আপনার কাছে ফেরত: %(mine)s</a>।"
-msgstr[1] "<a href=\"%(url)s\">ফেরত দেওয়া ফলাফল: %(number)sটি অর্ডার</a>, যা পর্যালোচক ফলাফল যিনি লিখেছেন তাঁর কাছে ফেরত দিয়েছেন; <a href=\"%(mine_url)s\">আপনার কাছে ফেরত: %(mine)s</a>।"
+msgstr[0] "<a href=\"%(url)s\">ফেরত দেওয়া ফলাফল: %(number)sটি অর্ডার</a>, যা যিনি ফলাফল লিখেছেন তাঁর কাছে পর্যালোচক ফেরত দিয়েছেন; <a href=\"%(mine_url)s\">আপনার কাছে ফেরত: %(mine)s</a>।"
+msgstr[1] "<a href=\"%(url)s\">ফেরত দেওয়া ফলাফল: %(number)sটি অর্ডার</a>, যেগুলো যিনি ফলাফল লিখেছেন তাঁর কাছে পর্যালোচক ফেরত দিয়েছেন; <a href=\"%(mine_url)s\">আপনার কাছে ফেরত: %(mine)s</a>।"
 
 #, python-format
 msgid "<a href=\"%(url)s\">Returned results: %(number)s order</a> a reviewer returned to the entrant."
 msgid_plural "<a href=\"%(url)s\">Returned results: %(number)s orders</a> a reviewer returned to the entrant."
-msgstr[0] "<a href=\"%(url)s\">ফেরত দেওয়া ফলাফল: %(number)sটি অর্ডার</a>, যা পর্যালোচক ফলাফল যিনি লিখেছেন তাঁর কাছে ফেরত দিয়েছেন।"
-msgstr[1] "<a href=\"%(url)s\">ফেরত দেওয়া ফলাফল: %(number)sটি অর্ডার</a>, যা পর্যালোচক ফলাফল যিনি লিখেছেন তাঁর কাছে ফেরত দিয়েছেন।"
+msgstr[0] "<a href=\"%(url)s\">ফেরত দেওয়া ফলাফল: %(number)sটি অর্ডার</a>, যা যিনি ফলাফল লিখেছেন তাঁর কাছে পর্যালোচক ফেরত দিয়েছেন।"
+msgstr[1] "<a href=\"%(url)s\">ফেরত দেওয়া ফলাফল: %(number)sটি অর্ডার</a>, যেগুলো যিনি ফলাফল লিখেছেন তাঁর কাছে পর্যালোচক ফেরত দিয়েছেন।"
 
 #, python-format
 msgid "No results are returned to an entrant: <a href=\"%(url)s\">Returned results</a>."

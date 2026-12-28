@@ -85,10 +85,12 @@ def work(sup, tech, order, panel, add):
 
 @pytest.fixture
 def send_back(complete_order_of, reviewer):
-    """`order` completed and returned to the technologist who entered it."""
+    """`order` completed by `actor` (the technologist by default) and returned to them."""
 
-    def run(order):
-        review(reviewer, complete_order_of(order), "returned", "Synthetic reason: check ALB.")
+    def run(order, actor=None):
+        review(
+            reviewer, complete_order_of(order, actor), "returned", "Synthetic reason: check ALB."
+        )
         return order
 
     return run
@@ -270,9 +272,10 @@ def test_result_entry_before_the_first_section(make_user, read_in, code):
 @pytest.mark.django_db
 @pytest.mark.parametrize("code", EVERY)
 def test_the_line_about_returned_orders(
-    order, send_back, tech, panel, add, make_user, read_in, code
+    order, send_back, tech, panel, add, make_user, make_result_user, read_in, code
 ):
-    """None returned, one and then two, for the entrant and for someone who entered nothing."""
+    """None returned, one and then two, for the entrant and for someone who entered nothing; then
+    a third, returned to another entrant, which tells the two counts apart."""
 
     def line(user):
         body = main_part(read_in(code, user).get(INDEX))[1]
@@ -300,6 +303,11 @@ def test_the_line_about_returned_orders(
             said == f"Returned results: {count} order{s} a reviewer returned to the entrant, "
             f"{count} returned to you."
         ) is (code == "en")
+    entrant = make_result_user("another-entrant", "technologist")
+    send_back(place(tech, add(decision="accepted"), panel)[0], entrant)
+    for user, own in ((tech, 2), (entrant, 1)):
+        links = line(user)[1]
+        assert [re.findall(r"\d+", text) for _url, text in links] == [["3"], [str(own)]], links
 
 
 @pytest.mark.django_db
