@@ -3893,7 +3893,7 @@ msgid "No runs yet"
 msgstr "لا دفعات تشغيل بعد"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
-msgstr "تجمع دفعة التشغيل أوامر الفحص المفتوحة لفحص واحد في يوم إعداد. اختر «دفعة تشغيل جديدة» لإعداد واحدة."
+msgstr "تجمع دفعة التشغيل أوامر الفحص المفتوحة لفحص واحد ليوم إعداد معيّن. اختر «دفعة تشغيل جديدة» لإعداد واحدة."
 
 msgid "Set-up day"
 msgstr "يوم الإعداد"

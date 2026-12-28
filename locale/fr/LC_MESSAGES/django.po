@@ -3733,7 +3733,7 @@ msgid "No runs yet"
 msgstr "Aucune série analytique pour l’instant"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
-msgstr "Une série analytique regroupe les demandes ouvertes d’une même analyse pour un jour de préparation. Choisissez « Nouvelle série analytique » pour en préparer une."
+msgstr "Une série analytique regroupe, pour un jour de préparation, les analyses ouvertes correspondant à une même analyse du catalogue. Choisissez « Nouvelle série analytique » pour en préparer une."
 
 msgid "Set-up day"
 msgstr "Jour de préparation"

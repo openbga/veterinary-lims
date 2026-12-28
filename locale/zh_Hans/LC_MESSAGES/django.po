@@ -3693,7 +3693,7 @@ msgid "No runs yet"
 msgstr "尚无检测批次"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
-msgstr "检测批次将同一检测项目的未完成检测单汇集到一个设置日。选择“新建检测批次”即可设置一个。"
+msgstr "检测批次为某个设置日汇集同一检测项目的未完成检测单。选择“新建检测批次”即可设置一个。"
 
 msgid "Set-up day"
 msgstr "设置日"
