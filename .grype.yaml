@@ -15,3 +15,13 @@ ignore:
       Affects only Python running OpenSSL in FIPS mode, which the image does not use. The fix is
       announced for CPython 3.14.11, which had no release or base image when this was checked
       (2026-11-19). Remove this entry when the Dockerfile moves to 3.14.11.
+  - vulnerability: GHSA-rr9w-vmjp-9cg9
+    package:
+      name: pillow
+      version: 13.0.0
+    reason: >-
+      CVE-2026-137940: dividing by -1 in Pillow's ImageMath module can crash the process. Neither
+      the application nor any package it installs uses ImageMath, which a test in
+      tests/test_security_checks.py checks. The fix is announced for Pillow 13.1.0, which had no
+      release when this was checked (2026-12-28). Remove this entry and that test when Pillow is
+      updated to 13.1.0.

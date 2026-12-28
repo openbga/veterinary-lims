@@ -18,9 +18,11 @@ import importlib.util
 import json
 import re
 import shutil
+import tokenize
 import tomllib
 from pathlib import Path
 
+import PIL
 import pytest
 import yaml
 from django.conf import settings
@@ -1265,6 +1267,35 @@ def test_grype_config_holds_only_exact_ignore_entries():
     problems = grype_problems(read(".grype.yaml"))
     assert not problems, ".grype.yaml:\n" + "\n".join(problems)
     assert parse_yaml(read(".grype.yaml"))["ignore"], "the shipped entry is the positive control"
+
+
+def names_imagemath(path):
+    """Whether a Python file names Pillow's ImageMath or its C module anywhere but in a comment."""
+    if b"imagemath" not in (data := path.read_bytes().lower()) and b"_imagingmath" not in data:
+        return False
+    with path.open("rb") as source:
+        return any(
+            token.type != tokenize.COMMENT
+            and ("imagemath" in token.string.lower() or "_imagingmath" in token.string)
+            for token in tokenize.tokenize(source.readline)
+        )
+
+
+def test_nothing_uses_the_pillow_module_whose_advisory_is_excused():
+    """.grype.yaml excuses GHSA-rr9w-vmjp-9cg9 because nothing here uses ImageMath. Remove this
+    test with that entry."""
+    excused = {entry["vulnerability"] for entry in parse_yaml(read(".grype.yaml"))["ignore"]}
+    assert "GHSA-rr9w-vmjp-9cg9" in excused, "the entry is gone: remove this test too"
+    pillow = Path(PIL.__file__).parent
+    assert names_imagemath(pillow / "ImageMath.py"), "the search must find the module itself"
+    # The application's packages: not build/, where a local scan keeps a copy of this file.
+    packages = [path.parent for path in ROOT.glob("*/__init__.py")]
+    application = [*ROOT.glob("*.py"), *(path for p in packages for path in p.rglob("*.py"))]
+    assert ROOT / "attachments/inspection.py" in application
+    installed = [p for p in pillow.parent.rglob("*.py") if p != pillow / "ImageMath.py"]
+    assert pillow / "Image.py" in installed
+    users = [str(path) for path in (*application, *installed) if names_imagemath(path)]
+    assert not users, f"These use ImageMath, so the advisory may apply: {users}"
 
 
 def test_syft_config_only_adds_the_lockfile_cataloger():
