@@ -4,8 +4,11 @@ values and units stay as recorded. The forms that add and change a material are 
 
 import html
 import re
+from decimal import Decimal
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import translation
 
@@ -163,6 +166,25 @@ def test_the_unit_follows_the_last_value_of_a_range(sup, panel, material):
     assert (limit.lowest, limit.highest, limit.text) == ("", "34 g/L", "at most 34")
     line.unit = None
     assert limit.highest == "34"
+    limit.low, limit.high = Decimal(0), Decimal("0.000")  # zero is a limit, not a missing one
+    assert (limit.lowest, limit.highest, limit.text) == ("0", "0", "0 to 0")
+    limit.high = None
+    assert (limit.lowest, limit.highest, limit.text) == ("0", "", "at least 0")
+
+
+@pytest.mark.django_db
+def test_more_materials_take_no_more_queries(sup, tech, panel, material, read_in):
+    client = read_in("ar", tech)
+    client.get(URL)
+    with CaptureQueriesContext(connection) as one:
+        assert len(client.get(URL).context["page_obj"]) == 1
+    ranges = {line_id(panel, "ALB"): ("30", "34"), line_id(panel, "GLU"): ("0", "")}
+    for number in range(4):
+        create_material(actor=sup, test_id=panel.pk, name=f"Level {number}", ranges=ranges)
+    with CaptureQueriesContext(connection) as several:
+        page = client.get(URL)
+    assert len(page.context["page_obj"]) == 5
+    assert len(several) == len(one)
 
 
 @pytest.mark.django_db

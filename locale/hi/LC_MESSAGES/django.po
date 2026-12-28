@@ -3826,7 +3826,7 @@ msgstr "कंट्रोल सामग्री {material} जोड़ द�
 
 #, python-brace-format
 msgid "Control material {material} changed."
-msgstr "कंट्रोल सामग्री {material} बदल दी गई।"
+msgstr "कंट्रोल सामग्री {material} में बदलाव सहेज दिए गए।"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "यह विकल्प बदल गया है या अब उपलब्ध नहीं है। मौजूदा सूची देखें और फिर से चुनें।"
