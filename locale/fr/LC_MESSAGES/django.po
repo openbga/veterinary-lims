@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:18-0500\n"
+"POT-Creation-Date: 2026-12-28 11:17-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -451,6 +451,14 @@ msgstr "En cours"
 msgctxt "order status"
 msgid "Complete"
 msgstr "Terminée"
+
+msgctxt "order status"
+msgid "Reviewed"
+msgstr "Revue"
+
+msgctxt "order status"
+msgid "Cancelled"
+msgstr "Annulée"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -2670,6 +2678,9 @@ msgstr "Publiés à partir du"
 msgid "Released to"
 msgstr "Publiés jusqu’au"
 
+msgid "Order status"
+msgstr "Statut de l’analyse demandée"
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "Trouvez les versions de rapports contenant des résultats revus, par analyse, série analytique et date de publication, y compris les versions remplacées par la suite."
 
@@ -2703,6 +2714,67 @@ msgstr "Destinataires supplémentaires"
 #, python-format
 msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
 msgstr "Destinataires<span class=\"visually-hidden\"> de %(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "Analyse <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "Série <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Lift hold"
+msgstr "Lever le blocage"
+
+msgid "Review and release are paused for these results. Earlier reports remain available."
+msgstr "La revue et la publication de ces résultats sont suspendues. Les rapports antérieurs restent disponibles."
+
+msgid "Hold ended"
+msgstr "Blocage terminé"
+
+msgid "This hold has ended. Other holds on the same orders may still apply."
+msgstr "Ce blocage est terminé. D’autres blocages peuvent encore s’appliquer aux mêmes analyses demandées."
+
+msgid "Hold details"
+msgstr "Détails du blocage"
+
+msgid "Applies to"
+msgstr "S’applique à"
+
+msgid "All revisions, including later orders"
+msgstr "Toutes les révisions de l’analyse, y compris les demandes ultérieures"
+
+msgid "Each order while it stays on the run"
+msgstr "Chaque analyse demandée tant qu’elle reste dans la série"
+
+msgid "Selected orders"
+msgstr "Analyses demandées sélectionnées"
+
+msgid "Time zone"
+msgstr "Fuseau horaire"
+
+msgid "External reference"
+msgstr "Référence externe"
+
+msgid "Reports for this test"
+msgstr "Rapports pour cette analyse"
+
+msgid "Reports for this run"
+msgstr "Rapports pour cette série"
+
+msgid "Reports for this accession"
+msgstr "Rapports pour cet enregistrement"
+
+msgid "Orders on the run now"
+msgstr "Analyses demandées présentes dans la série"
+
+msgid "No orders are on this run now."
+msgstr "Aucune analyse demandée n’est actuellement dans cette série."
+
+msgid "History"
+msgstr "Historique"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -2794,17 +2866,11 @@ msgctxt "column"
 msgid "Hold"
 msgstr "Blocage"
 
-msgid "Applies to"
-msgstr "S’applique à"
-
 msgid "First day"
 msgstr "Premier jour"
 
 msgid "Last day"
 msgstr "Dernier jour"
-
-msgid "External reference"
-msgstr "Référence externe"
 
 msgctxt "hold"
 msgid "Placed"
@@ -2815,16 +2881,6 @@ msgid "Hold %(number)s"
 msgstr "Blocage %(number)s"
 
 #, python-format
-msgctxt "hold scope"
-msgid "Test <span class=\"vr-id\">%(code)s</span>"
-msgstr "Analyse <span class=\"vr-id\">%(code)s</span>"
-
-#, python-format
-msgctxt "hold scope"
-msgid "Run <span class=\"vr-id\">%(number)s</span>"
-msgstr "Série <span class=\"vr-id\">%(number)s</span>"
-
-#, python-format
 msgid "%(number)s order"
 msgid_plural "%(number)s orders"
 msgstr[0] "%(number)s analyse"
@@ -2832,6 +2888,18 @@ msgstr[1] "%(number)s analyses"
 
 msgid "Test, accession or external reference"
 msgstr "Analyse, enregistrement ou référence externe"
+
+msgid "Hold placed"
+msgstr "Blocage enregistré"
+
+msgid "Hold lifted"
+msgstr "Blocage levé"
+
+msgid "Hold lifted."
+msgstr "Blocage levé."
+
+msgid "Hold created."
+msgstr "Blocage créé."
 
 msgid "Report number or submitter"
 msgstr "Numéro de rapport ou expéditeur"
@@ -2970,9 +3038,6 @@ msgstr "Laboratoire de référence"
 
 msgid "Laboratory send-outs"
 msgstr "Envois externes vers ce laboratoire"
-
-msgid "History"
-msgstr "Historique"
 
 msgid "No recorded changes"
 msgstr "Aucune modification enregistrée"

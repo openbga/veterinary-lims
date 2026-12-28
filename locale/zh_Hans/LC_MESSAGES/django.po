@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:18-0500\n"
+"POT-Creation-Date: 2026-12-28 11:17-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -449,6 +449,14 @@ msgstr "进行中"
 msgctxt "order status"
 msgid "Complete"
 msgstr "已完成"
+
+msgctxt "order status"
+msgid "Reviewed"
+msgstr "已审核"
+
+msgctxt "order status"
+msgid "Cancelled"
+msgstr "已取消"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -2636,6 +2644,9 @@ msgstr "发布日期从"
 msgid "Released to"
 msgstr "发布日期至"
 
+msgid "Order status"
+msgstr "检测单状态"
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "按检测项目、检测批次和发布日期查找包含已审核结果的报告版本，包括后来被替换的版本。"
 
@@ -2669,6 +2680,67 @@ msgstr "额外收件人"
 #, python-format
 msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
 msgstr "收件人<span class=\"visually-hidden\">：%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "检测项目 <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "检测批次 <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Lift hold"
+msgstr "解除暂扣"
+
+msgid "Review and release are paused for these results. Earlier reports remain available."
+msgstr "这些结果的审核和发布已暂停。之前的报告仍可查看。"
+
+msgid "Hold ended"
+msgstr "暂扣已结束"
+
+msgid "This hold has ended. Other holds on the same orders may still apply."
+msgstr "此暂扣已结束。相同检测单上的其他暂扣可能仍然生效。"
+
+msgid "Hold details"
+msgstr "暂扣详情"
+
+msgid "Applies to"
+msgstr "适用于"
+
+msgid "All revisions, including later orders"
+msgstr "该检测项目的所有修订，包括之后的检测单"
+
+msgid "Each order while it stays on the run"
+msgstr "检测批次中的每个检测单，直至其移出该批次"
+
+msgid "Selected orders"
+msgstr "所选检测单"
+
+msgid "Time zone"
+msgstr "时区"
+
+msgid "External reference"
+msgstr "外部参考号"
+
+msgid "Reports for this test"
+msgstr "此检测项目的报告"
+
+msgid "Reports for this run"
+msgstr "此检测批次的报告"
+
+msgid "Reports for this accession"
+msgstr "此样本登记的报告"
+
+msgid "Orders on the run now"
+msgstr "检测批次中当前的检测单"
+
+msgid "No orders are on this run now."
+msgstr "此检测批次中目前没有检测单。"
+
+msgid "History"
+msgstr "历史记录"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -2759,17 +2831,11 @@ msgctxt "column"
 msgid "Hold"
 msgstr "暂扣"
 
-msgid "Applies to"
-msgstr "适用于"
-
 msgid "First day"
 msgstr "第一天"
 
 msgid "Last day"
 msgstr "最后一天"
-
-msgid "External reference"
-msgstr "外部参考号"
 
 msgctxt "hold"
 msgid "Placed"
@@ -2780,22 +2846,24 @@ msgid "Hold %(number)s"
 msgstr "暂扣 %(number)s"
 
 #, python-format
-msgctxt "hold scope"
-msgid "Test <span class=\"vr-id\">%(code)s</span>"
-msgstr "检测项目 <span class=\"vr-id\">%(code)s</span>"
-
-#, python-format
-msgctxt "hold scope"
-msgid "Run <span class=\"vr-id\">%(number)s</span>"
-msgstr "检测批次 <span class=\"vr-id\">%(number)s</span>"
-
-#, python-format
 msgid "%(number)s order"
 msgid_plural "%(number)s orders"
 msgstr[0] "%(number)s 个检测单"
 
 msgid "Test, accession or external reference"
 msgstr "检测项目、样本登记或外部参考号"
+
+msgid "Hold placed"
+msgstr "已登记暂扣"
+
+msgid "Hold lifted"
+msgstr "已解除暂扣"
+
+msgid "Hold lifted."
+msgstr "暂扣已解除。"
+
+msgid "Hold created."
+msgstr "暂扣已创建。"
 
 msgid "Report number or submitter"
 msgstr "报告编号或送检机构"
@@ -2934,9 +3002,6 @@ msgstr "外送实验室"
 
 msgid "Laboratory send-outs"
 msgstr "送往此实验室的外送检测"
-
-msgid "History"
-msgstr "历史记录"
 
 msgid "No recorded changes"
 msgstr "无更改记录"

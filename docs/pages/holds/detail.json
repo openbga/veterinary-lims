@@ -70,6 +70,10 @@
         {
           "label": "History",
           "description": "Shows who placed the hold, when and why, then the same details for any early lift. The original selection and dates are kept. History shows times in the laboratory’s current time zone."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, status, order statuses, buttons, messages and what its history says happened. Test codes and names, accession, run and specimen numbers, the time zone, people’s names, reasons and the external reference stay as entered. The form that lifts a hold is still in English."
         }
       ]
     },
@@ -90,7 +94,10 @@
     "holds/rules.py",
     "holds/selectors.py",
     "holds/templates/holds/_state.html",
+    "holds/templates/holds/_orders.html",
+    "accessions/wording.py",
     "core/access.py",
-    "runs/models.py"
+    "runs/models.py",
+    "holds/tests/test_detail_languages.py"
   ]
 }

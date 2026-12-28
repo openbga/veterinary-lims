@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:18-0500\n"
+"POT-Creation-Date: 2026-12-28 11:17-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -453,6 +453,14 @@ msgstr "En curso"
 msgctxt "order status"
 msgid "Complete"
 msgstr "Completada"
+
+msgctxt "order status"
+msgid "Reviewed"
+msgstr "Revisada"
+
+msgctxt "order status"
+msgid "Cancelled"
+msgstr "Cancelada"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -2704,6 +2712,9 @@ msgstr "Publicados desde"
 msgid "Released to"
 msgstr "Publicados hasta"
 
+msgid "Order status"
+msgstr "Estado de la orden"
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "Busque las versiones de informes con resultados revisados por prueba, serie analítica y fecha de publicación, incluidas las versiones reemplazadas después."
 
@@ -2737,6 +2748,67 @@ msgstr "Destinatarios adicionales"
 #, python-format
 msgid "Recipients<span class=\"visually-hidden\"> of %(code)s</span>"
 msgstr "Destinatarios<span class=\"visually-hidden\"> de %(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Test <span class=\"vr-id\">%(code)s</span>"
+msgstr "Prueba <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgctxt "hold scope"
+msgid "Run <span class=\"vr-id\">%(number)s</span>"
+msgstr "Serie <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Lift hold"
+msgstr "Levantar retención"
+
+msgid "Review and release are paused for these results. Earlier reports remain available."
+msgstr "La revisión y la publicación de estos resultados están en pausa. Los informes anteriores siguen disponibles."
+
+msgid "Hold ended"
+msgstr "Retención finalizada"
+
+msgid "This hold has ended. Other holds on the same orders may still apply."
+msgstr "Esta retención ha finalizado. Es posible que otras retenciones de las mismas órdenes sigan vigentes."
+
+msgid "Hold details"
+msgstr "Detalles de la retención"
+
+msgid "Applies to"
+msgstr "Se aplica a"
+
+msgid "All revisions, including later orders"
+msgstr "Todas las versiones de la prueba, incluidas las órdenes posteriores"
+
+msgid "Each order while it stays on the run"
+msgstr "Cada orden mientras siga en la serie"
+
+msgid "Selected orders"
+msgstr "Órdenes seleccionadas"
+
+msgid "Time zone"
+msgstr "Zona horaria"
+
+msgid "External reference"
+msgstr "Referencia externa"
+
+msgid "Reports for this test"
+msgstr "Informes de esta prueba"
+
+msgid "Reports for this run"
+msgstr "Informes de esta serie"
+
+msgid "Reports for this accession"
+msgstr "Informes de este ingreso"
+
+msgid "Orders on the run now"
+msgstr "Órdenes que están ahora en la serie"
+
+msgid "No orders are on this run now."
+msgstr "Ahora no hay órdenes en esta serie."
+
+msgid "History"
+msgstr "Historial"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -2829,17 +2901,11 @@ msgctxt "column"
 msgid "Hold"
 msgstr "Retención"
 
-msgid "Applies to"
-msgstr "Se aplica a"
-
 msgid "First day"
 msgstr "Primer día"
 
 msgid "Last day"
 msgstr "Último día"
-
-msgid "External reference"
-msgstr "Referencia externa"
 
 msgctxt "hold"
 msgid "Placed"
@@ -2850,16 +2916,6 @@ msgid "Hold %(number)s"
 msgstr "Retención %(number)s"
 
 #, python-format
-msgctxt "hold scope"
-msgid "Test <span class=\"vr-id\">%(code)s</span>"
-msgstr "Prueba <span class=\"vr-id\">%(code)s</span>"
-
-#, python-format
-msgctxt "hold scope"
-msgid "Run <span class=\"vr-id\">%(number)s</span>"
-msgstr "Serie <span class=\"vr-id\">%(number)s</span>"
-
-#, python-format
 msgid "%(number)s order"
 msgid_plural "%(number)s orders"
 msgstr[0] "%(number)s orden"
@@ -2868,6 +2924,18 @@ msgstr[2] "%(number)s órdenes"
 
 msgid "Test, accession or external reference"
 msgstr "Prueba, ingreso o referencia externa"
+
+msgid "Hold placed"
+msgstr "Retención registrada"
+
+msgid "Hold lifted"
+msgstr "Retención levantada"
+
+msgid "Hold lifted."
+msgstr "Retención levantada."
+
+msgid "Hold created."
+msgstr "Retención creada."
 
 msgid "Report number or submitter"
 msgstr "Número de informe o remitente"
@@ -3006,9 +3074,6 @@ msgstr "Laboratorio de referencia"
 
 msgid "Laboratory send-outs"
 msgstr "Derivaciones a este laboratorio"
-
-msgid "History"
-msgstr "Historial"
 
 msgid "No recorded changes"
 msgstr "Sin cambios registrados"

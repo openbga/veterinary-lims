@@ -1,78 +1,66 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 The hold as placed, any early lift and the original selection or, for a run, the orders on
-it now. Context: hold, orders, history, page_title and crumbs.
+it now. Context: hold, orders (with the status_name accessions.wording.worded_orders adds), history,
+page_title and crumbs.
+The page is translated (core.language), so <main> says it is in the person's language: records
+(accession and run numbers, tests, specimens, the time zone, the reasons and the external reference)
+stay as entered, each set apart so that it keeps its order right to left. The form that lifts the
+hold is in English.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
-{% block page_meta %}{% page_meta %}
-  <li>{% include "holds/_state.html" with hold=hold only %}</li>
-  <li>{% if hold.test_id %}Test{% elif hold.run_id %}Run{% else %}Accession{% endif %} <span class="vr-id">{{ hold.scope }}</span></li>
-  <li><time datetime="{{ hold.starts_on|date:'Y-m-d' }}">{{ hold.starts_on|date:"Y-m-d" }}</time> to <time datetime="{{ hold.ends_on|date:'Y-m-d' }}">{{ hold.ends_on|date:"Y-m-d" }}</time></li>
+{% block page_meta %}{% get_current_language as language %}{% page_meta %}
+  <li>{% include "holds/_state.html" with hold=hold language=language only %}</li>
+  <li>{% if hold.test_id %}{% blocktranslate with code=hold.scope context "hold scope" %}Test <span class="vr-id">{{ code }}</span>{% endblocktranslate %}{% elif hold.run_id %}{% blocktranslate with number=hold.scope context "hold scope" %}Run <span class="vr-id">{{ number }}</span>{% endblocktranslate %}{% else %}{% translate "Accession" %} <span class="vr-id">{{ hold.scope }}</span>{% endif %}</li>
+  <li>{% blocktranslate trimmed with first_day=hold.starts_on|date:"Y-m-d" first=hold.starts_on|date:"Y-m-d" last_day=hold.ends_on|date:"Y-m-d" last=hold.ends_on|date:"Y-m-d" %}<time datetime="{{ first_day }}">{{ first }}</time> to <time datetime="{{ last_day }}">{{ last }}</time>{% endblocktranslate %}</li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}
   {% if hold.state == "active" or hold.state == "scheduled" %}
-    <a class="btn btn-outline-danger" href="{% url 'holds:lift' hold.pk %}">Lift hold</a>
+    <a class="btn btn-outline-danger" href="{% url 'holds:lift' hold.pk %}">{% translate "Lift hold" %}</a>
   {% else %}
-    <button class="btn btn-outline-danger" type="button" aria-describedby="ended" disabled>Lift hold</button>
+    <button class="btn btn-outline-danger" type="button" aria-describedby="ended" disabled>{% translate "Lift hold" %}</button>
   {% endif %}
 {% endblock %}
 {% block content %}
-{% if hold.state == "active" %}{% notice tone="warning" label="In force" %}Review and release are paused for these results. Earlier reports remain available.{% endnotice %}
-{% elif hold.state != "scheduled" %}{% notice tone="neutral" label="Hold ended" %}<span id="ended">This hold has ended. Other holds on the same orders may still apply.</span>{% endnotice %}{% endif %}
+{% if hold.state == "active" %}{% translate "In force" context "hold" as label %}{% notice tone="warning" label=label %}{% translate "Review and release are paused for these results. Earlier reports remain available." %}{% endnotice %}
+{% elif hold.state != "scheduled" %}{% translate "Hold ended" as label %}{% notice tone="neutral" label=label %}<span id="ended">{% translate "This hold has ended. Other holds on the same orders may still apply." %}</span>{% endnotice %}{% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Hold details" heading_id="hold-heading" class="mb-3" %}
+  {% translate "Hold details" as details_title %}{% panel title=details_title heading_id="hold-heading" class="mb-3" %}
     <dl class="vr-facts">
+      {% translate "Applies to" as applies_to %}
       {% if hold.test_id %}
-        {% fact label="Test" %}<a href="{% url 'catalog:test-detail' hold.test_id %}">{{ hold.test.code }} · {{ hold.test.name }}</a>{% endfact %}
-        {% fact label="Applies to" value="All revisions, including later orders" %}
+        {% translate "Test" as label %}{% fact label=label %}<a href="{% url 'catalog:test-detail' hold.test_id %}">{{ hold.test.code|in_order }} · <bdi>{{ hold.test.name }}</bdi></a>{% endfact %}
+        {% translate "All revisions, including later orders" as covered %}{% fact label=applies_to value=covered %}
       {% elif hold.run_id %}
-        {% fact label="Run" %}<a class="vr-id" href="{% url 'runs:detail' hold.run_id %}">{{ hold.run.number }}</a> · {{ hold.run.test.code }} · {{ hold.run.test.name }}{% endfact %}
-        {% fact label="Applies to" value="Each order while it stays on the run" %}
+        {% translate "Run" context "laboratory run" as label %}{% fact label=label %}<a class="vr-id" href="{% url 'runs:detail' hold.run_id %}">{{ hold.run.number }}</a> · {{ hold.run.test.code|in_order }} · <bdi>{{ hold.run.test.name }}</bdi>{% endfact %}
+        {% translate "Each order while it stays on the run" as covered %}{% fact label=applies_to value=covered %}
       {% else %}
-        {% fact label="Accession" %}<a class="vr-id" href="{% url 'accessions:detail' hold.accession_id %}">{{ hold.accession.number }}</a>{% endfact %}
-        {% fact label="Selected orders" value=hold.order_count %}
+        {% translate "Accession" as label %}{% fact label=label %}<a class="vr-id" href="{% url 'accessions:detail' hold.accession_id %}">{{ hold.accession.number }}</a>{% endfact %}
+        {% translate "Selected orders" as label %}{% fact label=label value=hold.order_count %}
       {% endif %}
-      {% fact label="Time zone" value=hold.zone %}
-      {% fact label="Reason" %}{{ hold.reason|linebreaksbr }}{% endfact %}
-      {% fact label="External reference" value=hold.reference %}
+      {% translate "Time zone" as label %}{% fact label=label %}<bdi>{{ hold.zone }}</bdi>{% endfact %}
+      {% translate "Reason" as label %}{% fact label=label %}<bdi>{{ hold.reason|linebreaksbr }}</bdi>{% endfact %}
+      {% translate "External reference" as label %}{% fact label=label %}{% if hold.reference %}<bdi>{{ hold.reference }}</bdi>{% endif %}{% endfact %}
     </dl>
-    <a class="btn btn-outline-secondary" href="{% url 'holds:affected' %}?{% if hold.test_id %}test={{ hold.test_id }}{% elif hold.run_id %}run={{ hold.run_id }}{% else %}q={{ hold.accession.number|urlencode }}{% endif %}">{% if hold.test_id %}Reports for this test{% elif hold.run_id %}Reports for this run{% else %}Reports for this accession{% endif %}</a>
+    <a class="btn btn-outline-secondary" href="{% url 'holds:affected' %}?{% if hold.test_id %}test={{ hold.test_id }}{% elif hold.run_id %}run={{ hold.run_id }}{% else %}q={{ hold.accession.number|urlencode }}{% endif %}">{% if hold.test_id %}{% translate "Reports for this test" %}{% elif hold.run_id %}{% translate "Reports for this run" %}{% else %}{% translate "Reports for this accession" %}{% endif %}</a>
   {% endpanel %}
   {% endfill %}
   {% if hold.accession_id %}
-    {% panel title="Selected orders" heading_id="selection-heading" count=hold.order_count table=True class="mb-3" %}
-      <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="selection-heading">
-        <thead><tr><th scope="col">Test</th><th scope="col">Specimen</th><th scope="col">Order status</th></tr></thead>
-        <tbody>{% for order in orders %}
-          <tr>
-            <th scope="row"><a class="vr-row-link" href="{% url 'results:order' order.pk %}">{{ order.test_code }} · {{ order.test_name }}</a></th>
-            <td>{{ order.specimen.code }}</td>
-            <td>{{ order.get_status_display }}</td>
-          </tr>
-        {% endfor %}</tbody>
-      </table></div>
+    {% translate "Selected orders" as orders_title %}{% panel title=orders_title heading_id="selection-heading" count=hold.order_count table=True class="mb-3" %}
+      {% include "holds/_orders.html" with orders=orders only %}
     {% endpanel %}
   {% elif hold.run_id %}
-    {% panel title="Orders on the run now" heading_id="selection-heading" count=orders|length table=True class="mb-3" %}
-      {% if orders %}
-      <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="selection-heading">
-        <thead><tr><th scope="col">Test</th><th scope="col">Specimen</th><th scope="col">Order status</th></tr></thead>
-        <tbody>{% for order in orders %}
-          <tr>
-            <th scope="row"><a class="vr-row-link" href="{% url 'results:order' order.pk %}">{{ order.test_code }} · {{ order.test_name }}</a></th>
-            <td>{{ order.specimen.code }}</td>
-            <td>{{ order.get_status_display }}</td>
-          </tr>
-        {% endfor %}</tbody>
-      </table></div>
-      {% else %}<p class="vr-muted mb-0">No orders are on this run now.</p>{% endif %}
+    {% translate "Orders on the run now" as orders_title %}{% panel title=orders_title heading_id="selection-heading" count=orders|length table=True class="mb-3" %}
+      {% if orders %}{% include "holds/_orders.html" with orders=orders only %}{% else %}<p class="vr-muted mb-0">{% translate "No orders are on this run now." %}</p>{% endif %}
     {% endpanel %}
   {% endif %}
-  {% history_panel events=history %}
-    {% for event in history %}{% history_item action=event.action title=event.title actor=event.actor at=event.at reason=event.reason by=None detail=None changes=None extra=None %}{% endfor %}
+  {% translate "History" as history_title %}
+  {% history_panel events=history title=history_title heading_id="history-heading" %}
+    {% for event in history %}{% history_item action=event.action title=event.title actor=event.actor at=event.at reason=event.reason by=None detail=None changes=None extra=None translated=True %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}
-{% block record_foot %}{% record_foot identifier=hold %}{% endblock %}
+{% block record_foot %}{% record_foot identifier=page_title %}{% endblock %}

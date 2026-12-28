@@ -1,0 +1,16 @@
+{% load i18n interface_language ui %}
+{% comment %}
+The orders a hold covers, under the page's heading selection-heading, in the active language
+(core.language). Context: orders, with the status_name accessions.wording.worded_orders adds.
+On a phone the link lays out its parts as boxes: one <span> keeps the spaces around the dot.
+{% endcomment %}
+<div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="selection-heading">
+  <thead><tr><th scope="col">{% translate "Test" %}</th><th scope="col">{% translate "Specimen" %}</th><th scope="col">{% translate "Order status" %}</th></tr></thead>
+  <tbody>{% for order in orders %}
+    <tr>
+      <th scope="row"><a class="vr-row-link" href="{% url 'results:order' order.pk %}"><span>{{ order.test_code|in_order }} · <bdi>{{ order.test_name }}</bdi></span></a></th>
+      <td>{{ order.specimen.code|in_order }}</td>
+      <td>{{ order.status_name }}</td>
+    </tr>
+  {% endfor %}</tbody>
+</table></div>

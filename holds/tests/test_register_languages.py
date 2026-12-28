@@ -1,6 +1,6 @@
 """The hold register in the person's language (core.language): its intro, columns, filter, statuses,
 scopes and messages are translated, while codes, numbers and external references stay as entered. A
-hold's own page, a run's Holds panel and the forms are still in English."""
+run's Holds panel and the forms are still in English."""
 
 from datetime import timedelta
 from unittest.mock import patch
@@ -159,7 +159,7 @@ def test_the_columns_actions_and_scopes(sup, tech, order, second, panel, read_in
 
 @pytest.mark.django_db
 def test_each_status_is_worded_in_every_language(sup, every_state, read_in):
-    """The list and only the list: a hold's own page names its status in English."""
+    """The list names the status as a hold's own page does (test_detail_languages)."""
     for code in ("en", *CHOSEN):
         for state, hold in every_state.items():
             page = read_in(code, sup).get(URL, {"state": state})
@@ -169,11 +169,6 @@ def test_each_status_is_worded_in_every_language(sup, every_state, read_in):
             assert pill.split("</span>", 1)[0].strip() == word, (code, state)
             chips = shown(main_part(page)[1].split('class="vr-chips"')[1].split("</table>")[0])
             assert f"{in_words(code, 'Status')}: {word}" in chips
-    client = read_in("ar", sup)
-    for state, hold in every_state.items():
-        tag, body = main_part(client.get(reverse("holds:detail", args=[hold.pk])))
-        assert 'lang="en"' in tag and {STATES[state], str(hold)} <= texts(body), state
-        assert in_words("ar", STATES[state], "hold") not in texts(body), state
 
 
 @pytest.mark.django_db
