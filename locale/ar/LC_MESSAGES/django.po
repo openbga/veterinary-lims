@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:17-0500\n"
+"POT-Creation-Date: 2026-12-28 14:19-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -467,50 +467,6 @@ msgstr "مُراجَع"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "ملغى"
-
-msgctxt "animal sex"
-msgid "Male"
-msgstr "ذكر"
-
-msgctxt "animal sex"
-msgid "Female"
-msgstr "أنثى"
-
-msgctxt "animal sex"
-msgid "Castrated male"
-msgstr "ذكر مخصي"
-
-msgctxt "animal sex"
-msgid "Spayed female"
-msgstr "أنثى معقّمة"
-
-msgctxt "animal sex"
-msgid "Sex unknown"
-msgstr "الجنس غير معروف"
-
-msgctxt "animal group"
-msgid "Herd"
-msgstr "قطيع"
-
-msgctxt "animal group"
-msgid "Flock"
-msgstr "سرب"
-
-msgctxt "animal group"
-msgid "Pen"
-msgstr "حظيرة"
-
-msgctxt "animal group"
-msgid "Tank"
-msgstr "حوض"
-
-msgctxt "animal group"
-msgid "Lot"
-msgstr "دفعة"
-
-msgctxt "animal group"
-msgid "Other"
-msgstr "نوع آخر"
 
 #, python-format
 msgctxt "animal age"
@@ -1348,6 +1304,90 @@ msgstr "يتكوّن رقم التعريف الرسمي للحيوان من 15 �
 msgid "A microchip number is 9 to 15 digits."
 msgstr "يتكوّن رقم الشريحة الإلكترونية من 9 إلى 15 رقمًا."
 
+msgctxt "animal sex"
+msgid "Male"
+msgstr "ذكر"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "أنثى"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "ذكر مخصي"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "أنثى معقّمة"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "الجنس غير معروف"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "قطيع"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "سرب"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "حظيرة"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "حوض"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "دفعة"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "نوع آخر"
+
+msgctxt "animal sex"
+msgid "Unknown"
+msgstr "غير معروف"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "رقم التعريف الرسمي للحيوان (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "شريحة إلكترونية"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "علامة أذن NUES"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "علامة أذن"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "وشم"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "وسم"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "رقم التسجيل"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "رقم العميل الخاص"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "أخرى"
+
 msgid "Reason"
 msgstr "السبب"
 
@@ -1862,29 +1902,294 @@ msgstr "بلا جهة اتصال نشطة"
 msgid "Contacts"
 msgstr "جهات الاتصال"
 
-msgctxt "site kind"
-msgid "Clinic or hospital"
-msgstr "عيادة أو مستشفى"
+msgid "Only what it sent itself (access not set)"
+msgstr "ما أرسله الحساب نفسه فقط (الوصول غير محدد)"
 
-msgctxt "site kind"
-msgid "Farm, ranch or premises"
-msgstr "مزرعة أو مرعى أو منشأة"
+#, python-format
+msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
+msgstr "ما أرسله الحساب نفسه فقط (انتهى الوصول بعد <time datetime=\"%(day)s\">%(day)s</time>)"
 
-msgctxt "site kind"
-msgid "Office"
-msgstr "مكتب"
+msgid "The whole organization"
+msgstr "المؤسسة كلها"
 
-msgctxt "site kind"
-msgid "Facility or department"
-msgstr "منشأة أو قسم"
+msgid "Only what it sent itself"
+msgstr "ما أرسله الحساب نفسه فقط"
 
-msgctxt "site kind"
-msgid "Field or collection site"
-msgstr "موقع ميداني أو موقع جمع العينات"
+#, python-format
+msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "اليوم الأخير <time datetime=\"%(day)s\">%(day)s</time>"
 
-msgctxt "site kind"
-msgid "Other"
-msgstr "أخرى"
+msgid "Client organizations"
+msgstr "المؤسسات العميلة"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "نشطة"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "غير نشطة"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "الحساب <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(count)s contact"
+msgid_plural "%(count)s contacts"
+msgstr[0] "%(count)s جهة اتصال"
+msgstr[1] "%(count)s جهة اتصال"
+msgstr[2] "%(count)s جهتا اتصال"
+msgstr[3] "%(count)s جهات اتصال"
+msgstr[4] "%(count)s جهة اتصال"
+msgstr[5] "%(count)s جهة اتصال"
+
+msgid "Timeline"
+msgstr "الجدول الزمني"
+
+msgid "Edit organization"
+msgstr "تعديل بيانات المؤسسة"
+
+msgid "On this page"
+msgstr "في هذه الصفحة"
+
+msgid "Organization"
+msgstr "المؤسسة"
+
+msgid "Parent organization"
+msgstr "المؤسسة الأم"
+
+msgctxt "client organization"
+msgid "None"
+msgstr "لا شيء"
+
+msgid "Member organizations"
+msgstr "المؤسسات الأعضاء"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "(غير نشطة)"
+
+msgid "Account owner"
+msgstr "المسؤول عن الحساب"
+
+msgctxt "account owner"
+msgid "Not assigned"
+msgstr "غير معيَّن"
+
+msgid "General email"
+msgstr "البريد الإلكتروني العام"
+
+msgid "Main phone"
+msgstr "الهاتف الرئيسي"
+
+msgid "Mailing address"
+msgstr "العنوان البريدي"
+
+msgid "Internal notes"
+msgstr "ملاحظات داخلية"
+
+msgctxt "internal notes"
+msgid "None recorded"
+msgstr "لا ملاحظات مسجلة"
+
+msgid "Animals"
+msgstr "الحيوانات"
+
+msgid "Add animal"
+msgstr "إضافة حيوان"
+
+msgid "No animals"
+msgstr "لا حيوانات"
+
+msgid "Animals recorded under this organization, its patients or its stock, are listed here."
+msgstr "تُدرج هنا الحيوانات المسجلة لدى هذه المؤسسة، من مرضاها أو من ماشيتها."
+
+msgctxt "animal"
+msgid "Name"
+msgstr "الاسم"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "النوع الحيواني"
+
+msgid "Breed"
+msgstr "السلالة"
+
+msgid "Sex"
+msgstr "الجنس"
+
+msgid "Identifiers"
+msgstr "المعرّفات"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "غير نشط"
+
+#, python-format
+msgid "%(count)s animal of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
+msgstr[0] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[1] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[2] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[3] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[4] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[5] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid "Add group"
+msgstr "إضافة مجموعة"
+
+msgid "An active premises is required to add a group."
+msgstr "يلزم وجود منشأة نشطة لإضافة مجموعة."
+
+msgid "No groups"
+msgstr "لا مجموعات"
+
+msgid "Groups at this organization’s premises appear here."
+msgstr "تظهر هنا المجموعات الموجودة في منشآت هذه المؤسسة."
+
+msgctxt "animal group"
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Kind"
+msgstr "النوع"
+
+msgid "Premises"
+msgstr "المنشأة"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "غير نشطة"
+
+#, python-format
+msgid "%(count)s group of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s groups of <bdi>%(name)s</bdi>"
+msgstr[0] "كل مجموعات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[1] "كل مجموعات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[2] "كل مجموعات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[3] "كل مجموعات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[4] "كل مجموعات <bdi>%(name)s</bdi> (%(count)s)"
+msgstr[5] "كل مجموعات <bdi>%(name)s</bdi> (%(count)s)"
+
+msgid "Sites"
+msgstr "المواقع"
+
+msgid "Add site"
+msgstr "إضافة موقع"
+
+msgid "No sites"
+msgstr "لا مواقع"
+
+msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
+msgstr "أضف العيادات والمزارع أو المنشآت والمكاتب ومواقع جمع العينات التابعة لهذه المؤسسة عندما يلزم قصر الوصول إلى البوابة عليها."
+
+msgid "Site"
+msgstr "الموقع"
+
+msgctxt "client site"
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Premises numbers"
+msgstr "أرقام المنشأة"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgctxt "client site status"
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "Demonstration values"
+msgstr "قيم تجريبية"
+
+msgid "Add contact"
+msgstr "إضافة جهة اتصال"
+
+msgid "No contacts yet"
+msgstr "لا جهات اتصال بعد"
+
+msgid "Add the people at this organization the laboratory deals with."
+msgstr "أضف الأشخاص الذين يتعامل معهم المختبر في هذه المؤسسة."
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Responsibilities"
+msgstr "المسؤوليات"
+
+msgid "Sites served"
+msgstr "المواقع التي تخدمها"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgctxt "contact status"
+msgid "Inactive"
+msgstr "غير نشطة"
+
+msgid "Whole organization"
+msgstr "المؤسسة كلها"
+
+msgid "Portal accounts"
+msgstr "حسابات البوابة"
+
+msgid "Add portal account"
+msgstr "إضافة حساب للبوابة"
+
+msgid "No portal accounts"
+msgstr "لا حسابات للبوابة"
+
+msgid "Nobody at this organization can sign in yet."
+msgstr "لا يستطيع أحد في هذه المؤسسة تسجيل الدخول بعد."
+
+msgctxt "portal account"
+msgid "Sees"
+msgstr "ما يراه"
+
+msgid "Linked contact"
+msgstr "جهة الاتصال المرتبطة"
+
+msgid "Last sign-in"
+msgstr "آخر تسجيل دخول"
+
+msgctxt "portal account"
+msgid "Access"
+msgstr "الوصول"
+
+msgctxt "portal account status"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "portal account status"
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "Never signed in"
+msgstr "لم يسجّل الدخول قط"
+
+#, python-format
+msgid "Set access<span class=\"visually-hidden\"> for <bdi>%(name)s</bdi></span>"
+msgstr "تحديد الوصول<span class=\"visually-hidden\"> للحساب <bdi>%(name)s</bdi></span>"
+
+msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
+msgstr "يفتح المسؤول الإداري حسابات البوابة. يشمل الوصول الحالي إرساليات هذه المؤسسة أو إرساليات المواقع المدرجة. وللتقارير التي يشاركها المختبر، تحقق من الموقع المستلِم ومن جهة الاتصال المرتبطة."
+
+msgid "History"
+msgstr "السجل"
+
+msgid "No recorded changes"
+msgstr "لا تغييرات مسجَّلة"
+
+msgid "Changes to this organization are listed here with their reasons."
+msgstr "تُدرج هنا التغييرات على هذه المؤسسة مع أسبابها."
 
 msgid "New organization"
 msgstr "مؤسسة جديدة"
@@ -1904,17 +2209,8 @@ msgstr "لا مؤسسات عميلة بعد"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "أضف المؤسسات التي يخدمها مختبرك، ثم جهات الاتصال وحسابات البوابة الخاصة بها."
 
-msgid "Organization"
-msgstr "المؤسسة"
-
 msgid "Account code"
 msgstr "رمز الحساب"
-
-msgid "Email"
-msgstr "البريد الإلكتروني"
-
-msgid "Phone"
-msgstr "الهاتف"
 
 msgctxt "address"
 msgid "City"
@@ -1923,21 +2219,6 @@ msgstr "المدينة"
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "تابعة لـ <bdi>%(name)s</bdi>"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "غير نشطة"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "نشطة"
-
-#, python-format
-msgid "Account <span class=\"vr-id\">%(number)s</span>"
-msgstr "الحساب <span class=\"vr-id\">%(number)s</span>"
-
-msgid "Whole organization"
-msgstr "المؤسسة كلها"
 
 #, python-format
 msgid "%(count)s site"
@@ -1962,29 +2243,11 @@ msgstr "ما يحفظه المختبر في سجلاته عن مؤسستك."
 msgid "Your organization"
 msgstr "مؤسستك"
 
-msgid "General email"
-msgstr "البريد الإلكتروني العام"
-
-msgid "Main phone"
-msgstr "الهاتف الرئيسي"
-
-msgid "Mailing address"
-msgstr "العنوان البريدي"
-
-msgid "Sites"
-msgstr "المواقع"
-
 msgid "No sites to show"
 msgstr "لا مواقع لعرضها"
 
 msgid "The laboratory has not given this account access to any of your organization's sites."
 msgstr "لم يمنح المختبر هذا الحساب الوصول إلى أي موقع من مواقع مؤسستك."
-
-msgid "Site"
-msgstr "الموقع"
-
-msgid "Kind"
-msgstr "النوع"
 
 msgid "Contacts on file"
 msgstr "جهات الاتصال المسجلة"
@@ -1994,9 +2257,6 @@ msgstr "لا جهات اتصال مسجلة"
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "اطلب من المختبر إضافة الأشخاص الذين ينبغي أن يتصل بهم في مؤسستك."
-
-msgid "Name"
-msgstr "الاسم"
 
 msgid "Role"
 msgstr "الدور"
@@ -2011,14 +2271,27 @@ msgstr "شعار %(lab)s"
 msgid "Laboratory"
 msgstr "المختبر"
 
-msgid "Address"
-msgstr "العنوان"
-
-msgid "Client organizations"
-msgstr "المؤسسات العميلة"
+msgid "This organization is inactive. Its records and history stay readable."
+msgstr "هذه المؤسسة غير نشطة. تبقى سجلاتها وتاريخها متاحة للقراءة."
 
 msgid "Organization, account code, email, phone or city"
 msgstr "المؤسسة أو رمز الحساب أو البريد الإلكتروني أو الهاتف أو المدينة"
+
+#, python-brace-format
+msgid "{organization} added."
+msgstr "أُضيفت المؤسسة {organization}."
+
+msgid "Changes recorded with their reason."
+msgstr "سُجّلت التغييرات مع سببها."
+
+msgid "Portal access saved."
+msgstr "حُفظ الوصول إلى البوابة."
+
+msgid "Contact saved."
+msgstr "حُفظت جهة الاتصال."
+
+msgid "Site saved."
+msgstr "حُفظ الموقع."
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2071,6 +2344,64 @@ msgstr "قسم داخلي"
 msgctxt "organization type"
 msgid "Other"
 msgstr "أخرى"
+
+msgctxt "site kind"
+msgid "Clinic or hospital"
+msgstr "عيادة أو مستشفى"
+
+msgctxt "site kind"
+msgid "Farm, ranch or premises"
+msgstr "مزرعة أو مرعى أو منشأة"
+
+msgctxt "site kind"
+msgid "Office"
+msgstr "مكتب"
+
+msgctxt "site kind"
+msgid "Facility or department"
+msgstr "منشأة أو قسم"
+
+msgctxt "site kind"
+msgid "Field or collection site"
+msgstr "موقع ميداني أو موقع جمع العينات"
+
+msgctxt "site kind"
+msgid "Other"
+msgstr "أخرى"
+
+msgctxt "contact responsibility"
+msgid "Ordering and submissions"
+msgstr "طلبات الفحص والإرساليات"
+
+msgctxt "contact responsibility"
+msgid "Results and reports"
+msgstr "النتائج والتقارير"
+
+msgctxt "contact responsibility"
+msgid "Billing"
+msgstr "الفوترة"
+
+msgctxt "contact responsibility"
+msgid "Supplies and shipping"
+msgstr "المستلزمات والشحن"
+
+msgctxt "contact responsibility"
+msgid "Quality"
+msgstr "الجودة"
+
+msgctxt "contact responsibility"
+msgid "Technical"
+msgstr "الشؤون الفنية"
+
+msgctxt "contact responsibility"
+msgid "General"
+msgstr "عام"
+
+msgid "Client created"
+msgstr "أُنشئ العميل"
+
+msgid "Client updated"
+msgstr "حُدّثت بيانات العميل"
 
 msgid "Matches without a notification"
 msgstr "حالات مطابقة بلا إشعار"
@@ -2293,12 +2624,6 @@ msgstr "خطأ:"
 
 msgid "Dashboard"
 msgstr "لوحة المعلومات"
-
-msgid "Animals"
-msgstr "الحيوانات"
-
-msgid "Groups"
-msgstr "المجموعات"
 
 msgid "Submission requests"
 msgstr "طلبات تقديم العينات"
@@ -2909,9 +3234,6 @@ msgstr "أوامر الفحص الموجودة الآن في دفعة التشغ
 msgid "No orders are on this run now."
 msgstr "لا توجد أوامر فحص في دفعة التشغيل هذه الآن."
 
-msgid "History"
-msgstr "السجل"
-
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
 msgstr "صدر في <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3183,9 +3505,6 @@ msgstr "مختبر الإحالة"
 msgid "Laboratory send-outs"
 msgstr "الإحالات الخارجية إلى هذا المختبر"
 
-msgid "No recorded changes"
-msgstr "لا تغييرات مسجَّلة"
-
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "تظهر هنا التغييرات على هذا المختبر مع أسبابها."
 
@@ -3246,9 +3565,6 @@ msgstr "تجريبية"
 
 msgid "Name or code"
 msgstr "الاسم أو الرمز"
-
-msgid "Changes recorded with their reason."
-msgstr "سُجّلت التغييرات مع سببها."
 
 #, python-brace-format
 msgid "{laboratory} added."
@@ -4328,42 +4644,6 @@ msgstr "يمكن أن يتضمن الطلب ما يصل إلى %(count)s من ا
 msgid "Choose one"
 msgstr "اختر واحدًا"
 
-msgctxt "identifier scheme"
-msgid "Official animal identification number (AIN)"
-msgstr "رقم التعريف الرسمي للحيوان (AIN)"
-
-msgctxt "identifier scheme"
-msgid "Microchip"
-msgstr "شريحة إلكترونية"
-
-msgctxt "identifier scheme"
-msgid "NUES ear tag"
-msgstr "علامة أذن NUES"
-
-msgctxt "identifier scheme"
-msgid "Ear tag"
-msgstr "علامة أذن"
-
-msgctxt "identifier scheme"
-msgid "Tattoo"
-msgstr "وشم"
-
-msgctxt "identifier scheme"
-msgid "Brand"
-msgstr "وسم"
-
-msgctxt "identifier scheme"
-msgid "Registration number"
-msgstr "رقم التسجيل"
-
-msgctxt "identifier scheme"
-msgid "Client's own number"
-msgstr "رقم العميل الخاص"
-
-msgctxt "identifier scheme"
-msgid "Other"
-msgstr "أخرى"
-
 msgid "No site"
 msgstr "دون موقع"
 
@@ -4546,9 +4826,6 @@ msgstr "إزالة العينة %(specimen)s"
 #, python-format
 msgid "Add specimen for animal %(number)s"
 msgstr "إضافة عينة للحيوان %(number)s"
-
-msgid "Add animal"
-msgstr "إضافة حيوان"
 
 msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
 msgstr "سيستلم المختبر هذا الطلب بشكل منفصل. لا يمكنك تعديل الأصل بعد الإرسال."

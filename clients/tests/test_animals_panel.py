@@ -159,7 +159,7 @@ def test_more_than_ten_animals_show_ten_and_a_link_to_all_of_them(
     response, body = open_page(client, staff, clinic)
     assert len(response.context["animals"]) == ANIMALS_SHOWN
     assert response.context["animal_count"] == count
-    assert f"All {count} animals of Example Clinic" in body
+    assert f"All {count} animals of <bdi>Example Clinic</bdi>" in body
     assert all_link(clinic) in body
     assert ("animals-heading", f"Animals ({count})") in response.context["toc"]
 

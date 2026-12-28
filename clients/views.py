@@ -10,7 +10,8 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import gettext
+from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_noop
 
 from accounts import kept
 from accounts.grant_ends import has_ended, last_day_of
@@ -46,7 +47,7 @@ from .services import (
     update_site,
 )
 from .timeline import timeline_page
-from .wording import worded
+from .wording import worded, worded_contacts, worded_history, worded_sites
 
 CLIENT_COLUMNS = {
     name: name
@@ -61,7 +62,10 @@ CLIENT_COLUMNS = {
         "is_active",
     )
 }
-INACTIVE_NOTICE = "This organization is inactive. Its records and history stay readable."
+# In English on the edit form, in the person's language on the organization's page.
+INACTIVE_NOTICE = gettext_noop(
+    "This organization is inactive. Its records and history stay readable."
+)
 RECENT = 8
 ANIMALS_SHOWN = 10  # on the organization's page; the Animals list shows them all
 
@@ -132,7 +136,13 @@ def client_create(request):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, f"{client.name} added.")
+            messages.success(
+                request,
+                format_html(
+                    gettext("{organization} added."),
+                    organization=format_html("<bdi>{}</bdi>", client.name),
+                ),
+            )
             return redirect("clients:client-detail", pk=client.pk)
     return render(
         request,
@@ -166,7 +176,7 @@ def client_edit(request, pk):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Changes recorded with their reason.")
+            messages.success(request, gettext("Changes recorded with their reason."))
             return redirect(record_url)
     elif form.is_bound and _posted_revision(form) not in (
         None,
@@ -229,37 +239,42 @@ def _portal_accounts(client):
 
 
 def _toc(**counts):
-    """On-this-page anchors of the organization page, in page order, with counts."""
-    items = [("organization-heading", "Organization")]
+    """On-this-page anchors of the organization page, in page order, with counts, in the person's
+    language."""
+    items = [("organization-heading", gettext("Organization"))]
     for anchor, label, count in (
-        ("animals-heading", "Animals", counts["animals"]),
-        ("groups-heading", "Groups", counts["groups"]),
-        ("sites-heading", "Sites", counts["sites"]),
-        ("contacts-heading", "Contacts", counts["contacts"]),
-        ("portal-heading", "Portal accounts", counts["portal"]),
+        ("animals-heading", gettext("Animals"), counts["animals"]),
+        ("groups-heading", gettext("Groups"), counts["groups"]),
+        ("sites-heading", gettext("Sites"), counts["sites"]),
+        ("contacts-heading", gettext("Contacts"), counts["contacts"]),
+        ("portal-heading", gettext("Portal accounts"), counts["portal"]),
     ):
         items.append((anchor, f"{label} ({count})"))
-    items.append(("history-heading", "History"))
+    items.append(("history-heading", gettext("History")))
     return items
 
 
 @login_required
 def client_detail(request, pk):
+    """The organization's own page, in the person's language (core.language): what each row names
+    comes from clients.wording and animals.wording."""
     require_staff(request.user)
     client = get_object_or_404(Client.objects.select_related("parent", "account_owner"), pk=pk)
-    contacts = list(client.contacts.prefetch_related("sites"))
+    contacts = worded_contacts(list(client.contacts.prefetch_related("sites")))
     portal_users = list(_portal_accounts(client))
-    sites = list(client.sites.order_by("-is_active", "name", "pk"))
+    sites = worded_sites(list(client.sites.order_by("-is_active", "name", "pk")))
     # The organization's animals (animals.selectors): the first few on this page, all in the
     # Animals list filtered to it.
     from animals.group_selectors import client_groups
     from animals.permissions import can_keep_animals
     from animals.selectors import client_animals
+    from animals.wording import worded_animals, worded_groups
 
     animals = client_animals(client)
     animal_count = animals.count()
     groups = client_groups(client)
     group_count = groups.count()
+    worded([client])
     return render(
         request,
         "clients/client_detail.html",
@@ -273,15 +288,15 @@ def client_detail(request, pk):
             "contacts": contacts,
             "sites": sites,
             "portal_users": portal_users,
-            "animals": list(animals[:ANIMALS_SHOWN]),
+            "animals": worded_animals(list(animals[:ANIMALS_SHOWN])),
             "animal_count": animal_count,
-            "animal_groups": list(groups[:ANIMALS_SHOWN]),
+            "animal_groups": worded_groups(list(groups[:ANIMALS_SHOWN])),
             "group_count": group_count,
             "has_premises": any(site.is_active and site.is_premises for site in sites),
             "can_keep_animals": can_keep_animals(request.user) and client.is_active,
             "can_invite": request.user.is_active and request.user.is_superuser,
-            "inactive_notice": INACTIVE_NOTICE,
-            "history": _history("clients.client", client.pk, RECENT),
+            "inactive_notice": gettext(INACTIVE_NOTICE),
+            "history": worded_history(list(_history("clients.client", client.pk, RECENT))),
             "toc": _toc(
                 animals=animal_count,
                 groups=group_count,
@@ -347,7 +362,7 @@ def portal_access_edit(request, pk, user_pk):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Portal access saved.")
+            messages.success(request, gettext("Portal access saved."))
             return redirect(record_url)
     name = account.get_full_name() or account.get_username()
     return render(
@@ -389,7 +404,7 @@ def contact_edit(request, pk, contact_pk=None):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Contact saved.")
+            messages.success(request, gettext("Contact saved."))
             return redirect("clients:client-detail", pk=client.pk)
     return render(
         request,
@@ -433,7 +448,7 @@ def site_edit(request, pk, site_pk=None):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Site saved.")
+            messages.success(request, gettext("Site saved."))
             return redirect(record_url)
     # What was typed in a site's edit form is kept when a session limit signs the person out
     # (accounts.kept), with the revision it was typed against (SiteEditForm.kept_revision); a

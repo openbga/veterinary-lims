@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:17-0500\n"
+"POT-Creation-Date: 2026-12-28 14:19-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -457,50 +457,6 @@ msgstr "已审核"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "已取消"
-
-msgctxt "animal sex"
-msgid "Male"
-msgstr "雄性"
-
-msgctxt "animal sex"
-msgid "Female"
-msgstr "雌性"
-
-msgctxt "animal sex"
-msgid "Castrated male"
-msgstr "已去势雄性"
-
-msgctxt "animal sex"
-msgid "Spayed female"
-msgstr "已绝育雌性"
-
-msgctxt "animal sex"
-msgid "Sex unknown"
-msgstr "性别不详"
-
-msgctxt "animal group"
-msgid "Herd"
-msgstr "畜群"
-
-msgctxt "animal group"
-msgid "Flock"
-msgstr "禽群"
-
-msgctxt "animal group"
-msgid "Pen"
-msgstr "圈栏"
-
-msgctxt "animal group"
-msgid "Tank"
-msgstr "养殖池"
-
-msgctxt "animal group"
-msgid "Lot"
-msgstr "批次"
-
-msgctxt "animal group"
-msgid "Other"
-msgstr "其他"
 
 #, python-format
 msgctxt "animal age"
@@ -1293,6 +1249,90 @@ msgstr "官方动物识别号为 15 位数字，例如 840 003 456 789 012。"
 msgid "A microchip number is 9 to 15 digits."
 msgstr "微芯片编号为 9 至 15 位数字。"
 
+msgctxt "animal sex"
+msgid "Male"
+msgstr "雄性"
+
+msgctxt "animal sex"
+msgid "Female"
+msgstr "雌性"
+
+msgctxt "animal sex"
+msgid "Castrated male"
+msgstr "已去势雄性"
+
+msgctxt "animal sex"
+msgid "Spayed female"
+msgstr "已绝育雌性"
+
+msgctxt "animal sex"
+msgid "Sex unknown"
+msgstr "性别不详"
+
+msgctxt "animal group"
+msgid "Herd"
+msgstr "畜群"
+
+msgctxt "animal group"
+msgid "Flock"
+msgstr "禽群"
+
+msgctxt "animal group"
+msgid "Pen"
+msgstr "圈栏"
+
+msgctxt "animal group"
+msgid "Tank"
+msgstr "养殖池"
+
+msgctxt "animal group"
+msgid "Lot"
+msgstr "批次"
+
+msgctxt "animal group"
+msgid "Other"
+msgstr "其他"
+
+msgctxt "animal sex"
+msgid "Unknown"
+msgstr "不详"
+
+msgctxt "identifier scheme"
+msgid "Official animal identification number (AIN)"
+msgstr "官方动物识别号 (AIN)"
+
+msgctxt "identifier scheme"
+msgid "Microchip"
+msgstr "微芯片"
+
+msgctxt "identifier scheme"
+msgid "NUES ear tag"
+msgstr "NUES 耳标"
+
+msgctxt "identifier scheme"
+msgid "Ear tag"
+msgstr "耳标"
+
+msgctxt "identifier scheme"
+msgid "Tattoo"
+msgstr "纹身"
+
+msgctxt "identifier scheme"
+msgid "Brand"
+msgstr "烙印"
+
+msgctxt "identifier scheme"
+msgid "Registration number"
+msgstr "注册号"
+
+msgctxt "identifier scheme"
+msgid "Client's own number"
+msgstr "客户自编号"
+
+msgctxt "identifier scheme"
+msgid "Other"
+msgstr "其他"
+
 msgid "Reason"
 msgstr "原因"
 
@@ -1802,29 +1842,279 @@ msgstr "无有效联系人"
 msgid "Contacts"
 msgstr "联系人"
 
-msgctxt "site kind"
-msgid "Clinic or hospital"
-msgstr "诊所或医院"
+msgid "Only what it sent itself (access not set)"
+msgstr "仅限该账户自己提交的内容（未设置访问权限）"
 
-msgctxt "site kind"
-msgid "Farm, ranch or premises"
-msgstr "农场、牧场或养殖场所"
+#, python-format
+msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
+msgstr "仅限该账户自己提交的内容（访问权限已于 <time datetime=\"%(day)s\">%(day)s</time> 之后结束）"
 
-msgctxt "site kind"
-msgid "Office"
-msgstr "办公室"
+msgid "The whole organization"
+msgstr "整个机构"
 
-msgctxt "site kind"
-msgid "Facility or department"
-msgstr "设施或部门"
+msgid "Only what it sent itself"
+msgstr "仅限该账户自己提交的内容"
 
-msgctxt "site kind"
-msgid "Field or collection site"
-msgstr "野外或采样地点"
+#, python-format
+msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "最后一天 <time datetime=\"%(day)s\">%(day)s</time>"
 
-msgctxt "site kind"
-msgid "Other"
-msgstr "其他"
+msgid "Client organizations"
+msgstr "客户机构"
+
+msgctxt "organization status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "organization status"
+msgid "Inactive"
+msgstr "停用"
+
+#, python-format
+msgid "Account <span class=\"vr-id\">%(number)s</span>"
+msgstr "账号 <span class=\"vr-id\">%(number)s</span>"
+
+#, python-format
+msgid "%(count)s contact"
+msgid_plural "%(count)s contacts"
+msgstr[0] "%(count)s 位联系人"
+
+msgid "Timeline"
+msgstr "时间线"
+
+msgid "Edit organization"
+msgstr "编辑机构"
+
+msgid "On this page"
+msgstr "本页内容"
+
+msgid "Organization"
+msgstr "机构"
+
+msgid "Parent organization"
+msgstr "上级机构"
+
+msgctxt "client organization"
+msgid "None"
+msgstr "无"
+
+msgid "Member organizations"
+msgstr "成员机构"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "（停用）"
+
+msgid "Account owner"
+msgstr "客户负责人"
+
+msgctxt "account owner"
+msgid "Not assigned"
+msgstr "未分配"
+
+msgid "General email"
+msgstr "通用电子邮件"
+
+msgid "Main phone"
+msgstr "总机电话"
+
+msgid "Mailing address"
+msgstr "通信地址"
+
+msgid "Internal notes"
+msgstr "内部备注"
+
+msgctxt "internal notes"
+msgid "None recorded"
+msgstr "无备注"
+
+msgid "Animals"
+msgstr "动物"
+
+msgid "Add animal"
+msgstr "添加动物"
+
+msgid "No animals"
+msgstr "没有动物"
+
+msgid "Animals recorded under this organization, its patients or its stock, are listed here."
+msgstr "在此机构名下登记的动物（其患病动物或其饲养的动物）列于此处。"
+
+msgctxt "animal"
+msgid "Name"
+msgstr "名字"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "物种"
+
+msgid "Breed"
+msgstr "品种"
+
+msgid "Sex"
+msgstr "性别"
+
+msgid "Identifiers"
+msgstr "标识符"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "停用"
+
+#, python-format
+msgid "%(count)s animal of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
+msgstr[0] "<bdi>%(name)s</bdi> 的全部 %(count)s 只动物"
+
+msgid "Groups"
+msgstr "畜群"
+
+msgid "Add group"
+msgstr "添加畜群"
+
+msgid "An active premises is required to add a group."
+msgstr "添加畜群需要有启用的养殖场所。"
+
+msgid "No groups"
+msgstr "没有畜群"
+
+msgid "Groups at this organization’s premises appear here."
+msgstr "此机构养殖场所中的畜群显示在此处。"
+
+msgctxt "animal group"
+msgid "Name"
+msgstr "名称"
+
+msgid "Kind"
+msgstr "类型"
+
+msgid "Premises"
+msgstr "养殖场所"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "停用"
+
+#, python-format
+msgid "%(count)s group of <bdi>%(name)s</bdi>"
+msgid_plural "All %(count)s groups of <bdi>%(name)s</bdi>"
+msgstr[0] "<bdi>%(name)s</bdi> 的全部 %(count)s 个畜群"
+
+msgid "Sites"
+msgstr "地点"
+
+msgid "Add site"
+msgstr "添加地点"
+
+msgid "No sites"
+msgstr "没有地点"
+
+msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
+msgstr "需要将门户访问权限限定到具体地点时，请添加此机构的诊所、农场或养殖场所、办公室和采样地点。"
+
+msgid "Site"
+msgstr "地点"
+
+msgctxt "client site"
+msgid "Code"
+msgstr "代码"
+
+msgid "Premises numbers"
+msgstr "养殖场所编号"
+
+msgid "Phone"
+msgstr "电话"
+
+msgid "Address"
+msgstr "地址"
+
+msgctxt "client site status"
+msgid "Inactive"
+msgstr "停用"
+
+msgid "Demonstration values"
+msgstr "演示用的值"
+
+msgid "Add contact"
+msgstr "添加联系人"
+
+msgid "No contacts yet"
+msgstr "尚无联系人"
+
+msgid "Add the people at this organization the laboratory deals with."
+msgstr "添加此机构中与实验室往来的人员。"
+
+msgid "Name"
+msgstr "姓名"
+
+msgid "Responsibilities"
+msgstr "职责"
+
+msgid "Sites served"
+msgstr "负责的地点"
+
+msgid "Email"
+msgstr "电子邮件"
+
+msgctxt "contact status"
+msgid "Inactive"
+msgstr "停用"
+
+msgid "Whole organization"
+msgstr "整个机构"
+
+msgid "Portal accounts"
+msgstr "门户账户"
+
+msgid "Add portal account"
+msgstr "添加门户账户"
+
+msgid "No portal accounts"
+msgstr "没有门户账户"
+
+msgid "Nobody at this organization can sign in yet."
+msgstr "此机构尚无人可以登录。"
+
+msgctxt "portal account"
+msgid "Sees"
+msgstr "可查看"
+
+msgid "Linked contact"
+msgstr "关联的联系人"
+
+msgid "Last sign-in"
+msgstr "上次登录"
+
+msgctxt "portal account"
+msgid "Access"
+msgstr "访问权限"
+
+msgctxt "portal account status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "portal account status"
+msgid "Inactive"
+msgstr "停用"
+
+msgid "Never signed in"
+msgstr "从未登录"
+
+#, python-format
+msgid "Set access<span class=\"visually-hidden\"> for <bdi>%(name)s</bdi></span>"
+msgstr "<span class=\"visually-hidden\">为 <bdi>%(name)s</bdi> </span>设置访问权限"
+
+msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
+msgstr "门户账户由管理员开通。当前访问权限涵盖此机构的送检或所列地点的送检。对于实验室共享的报告，请核对接收地点和关联的联系人。"
+
+msgid "History"
+msgstr "历史记录"
+
+msgid "No recorded changes"
+msgstr "无更改记录"
+
+msgid "Changes to this organization are listed here with their reasons."
+msgstr "对此机构的更改及其原因列于此处。"
 
 msgid "New organization"
 msgstr "新建机构"
@@ -1844,17 +2134,8 @@ msgstr "尚无客户机构"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "添加您的实验室服务的机构，然后添加其联系人和门户账户。"
 
-msgid "Organization"
-msgstr "机构"
-
 msgid "Account code"
 msgstr "账户代码"
-
-msgid "Email"
-msgstr "电子邮件"
-
-msgid "Phone"
-msgstr "电话"
 
 msgctxt "address"
 msgid "City"
@@ -1863,21 +2144,6 @@ msgstr "城市"
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "隶属于 <bdi>%(name)s</bdi>"
-
-msgctxt "organization status"
-msgid "Inactive"
-msgstr "停用"
-
-msgctxt "organization status"
-msgid "Active"
-msgstr "启用"
-
-#, python-format
-msgid "Account <span class=\"vr-id\">%(number)s</span>"
-msgstr "账号 <span class=\"vr-id\">%(number)s</span>"
-
-msgid "Whole organization"
-msgstr "整个机构"
 
 #, python-format
 msgid "%(count)s site"
@@ -1897,29 +2163,11 @@ msgstr "实验室存档的贵机构信息。"
 msgid "Your organization"
 msgstr "贵机构"
 
-msgid "General email"
-msgstr "通用电子邮件"
-
-msgid "Main phone"
-msgstr "总机电话"
-
-msgid "Mailing address"
-msgstr "通信地址"
-
-msgid "Sites"
-msgstr "地点"
-
 msgid "No sites to show"
 msgstr "没有可显示的地点"
 
 msgid "The laboratory has not given this account access to any of your organization's sites."
 msgstr "实验室尚未授予此账户访问贵机构任何地点的权限。"
-
-msgid "Site"
-msgstr "地点"
-
-msgid "Kind"
-msgstr "类型"
 
 msgid "Contacts on file"
 msgstr "存档联系人"
@@ -1929,9 +2177,6 @@ msgstr "没有存档联系人"
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "请让实验室添加需要联系的贵机构人员。"
-
-msgid "Name"
-msgstr "姓名"
 
 msgid "Role"
 msgstr "职责"
@@ -1946,14 +2191,27 @@ msgstr "%(lab)s 标志"
 msgid "Laboratory"
 msgstr "实验室"
 
-msgid "Address"
-msgstr "地址"
-
-msgid "Client organizations"
-msgstr "客户机构"
+msgid "This organization is inactive. Its records and history stay readable."
+msgstr "此机构已停用。其记录和历史仍可查看。"
 
 msgid "Organization, account code, email, phone or city"
 msgstr "机构、账户代码、电子邮件、电话或城市"
+
+#, python-brace-format
+msgid "{organization} added."
+msgstr "已添加机构 {organization}。"
+
+msgid "Changes recorded with their reason."
+msgstr "更改及其原因已记录。"
+
+msgid "Portal access saved."
+msgstr "门户访问权限已保存。"
+
+msgid "Contact saved."
+msgstr "联系人已保存。"
+
+msgid "Site saved."
+msgstr "地点已保存。"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2006,6 +2264,64 @@ msgstr "内部部门"
 msgctxt "organization type"
 msgid "Other"
 msgstr "其他"
+
+msgctxt "site kind"
+msgid "Clinic or hospital"
+msgstr "诊所或医院"
+
+msgctxt "site kind"
+msgid "Farm, ranch or premises"
+msgstr "农场、牧场或养殖场所"
+
+msgctxt "site kind"
+msgid "Office"
+msgstr "办公室"
+
+msgctxt "site kind"
+msgid "Facility or department"
+msgstr "设施或部门"
+
+msgctxt "site kind"
+msgid "Field or collection site"
+msgstr "野外或采样地点"
+
+msgctxt "site kind"
+msgid "Other"
+msgstr "其他"
+
+msgctxt "contact responsibility"
+msgid "Ordering and submissions"
+msgstr "检测申请与送检"
+
+msgctxt "contact responsibility"
+msgid "Results and reports"
+msgstr "结果和报告"
+
+msgctxt "contact responsibility"
+msgid "Billing"
+msgstr "账单"
+
+msgctxt "contact responsibility"
+msgid "Supplies and shipping"
+msgstr "耗材与运输"
+
+msgctxt "contact responsibility"
+msgid "Quality"
+msgstr "质量"
+
+msgctxt "contact responsibility"
+msgid "Technical"
+msgstr "技术"
+
+msgctxt "contact responsibility"
+msgid "General"
+msgstr "一般事务"
+
+msgid "Client created"
+msgstr "已创建客户"
+
+msgid "Client updated"
+msgstr "客户信息已更新"
 
 msgid "Matches without a notification"
 msgstr "没有通知记录的匹配项"
@@ -2198,12 +2514,6 @@ msgstr "错误："
 
 msgid "Dashboard"
 msgstr "仪表板"
-
-msgid "Animals"
-msgstr "动物"
-
-msgid "Groups"
-msgstr "畜群"
 
 msgid "Submission requests"
 msgstr "送检申请"
@@ -2739,9 +3049,6 @@ msgstr "检测批次中当前的检测单"
 msgid "No orders are on this run now."
 msgstr "此检测批次中目前没有检测单。"
 
-msgid "History"
-msgstr "历史记录"
-
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
 msgstr "发布于 <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3003,9 +3310,6 @@ msgstr "外送实验室"
 msgid "Laboratory send-outs"
 msgstr "送往此实验室的外送检测"
 
-msgid "No recorded changes"
-msgstr "无更改记录"
-
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "对此实验室的更改及其原因显示在此处。"
 
@@ -3066,9 +3370,6 @@ msgstr "演示"
 
 msgid "Name or code"
 msgstr "名称或代码"
-
-msgid "Changes recorded with their reason."
-msgstr "更改及其原因已记录。"
 
 #, python-brace-format
 msgid "{laboratory} added."
@@ -4118,42 +4419,6 @@ msgstr "一份申请最多可包含 %(count)s 只动物。"
 msgid "Choose one"
 msgstr "请选择"
 
-msgctxt "identifier scheme"
-msgid "Official animal identification number (AIN)"
-msgstr "官方动物识别号 (AIN)"
-
-msgctxt "identifier scheme"
-msgid "Microchip"
-msgstr "微芯片"
-
-msgctxt "identifier scheme"
-msgid "NUES ear tag"
-msgstr "NUES 耳标"
-
-msgctxt "identifier scheme"
-msgid "Ear tag"
-msgstr "耳标"
-
-msgctxt "identifier scheme"
-msgid "Tattoo"
-msgstr "纹身"
-
-msgctxt "identifier scheme"
-msgid "Brand"
-msgstr "烙印"
-
-msgctxt "identifier scheme"
-msgid "Registration number"
-msgstr "注册号"
-
-msgctxt "identifier scheme"
-msgid "Client's own number"
-msgstr "客户自编号"
-
-msgctxt "identifier scheme"
-msgid "Other"
-msgstr "其他"
-
 msgid "No site"
 msgstr "无地点"
 
@@ -4331,9 +4596,6 @@ msgstr "移除样本 %(specimen)s"
 #, python-format
 msgid "Add specimen for animal %(number)s"
 msgstr "为动物 %(number)s 添加样本"
-
-msgid "Add animal"
-msgstr "添加动物"
 
 msgid "The laboratory will receive this request separately. You cannot edit the original after submitting."
 msgstr "实验室将另行接收此申请。提交后无法编辑原始内容。"

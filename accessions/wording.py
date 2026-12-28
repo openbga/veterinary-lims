@@ -12,8 +12,8 @@ from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import npgettext, pgettext, pgettext_lazy
 
-from animals.models import GroupKind
-from animals.vocabulary import AgeUnit, Sex, age_parts
+from animals.vocabulary import AgeUnit, age_parts
+from animals.wording import GROUP_KIND_NAMES, SEX_NAMES
 from core.templatetags.interface_language import frame_code
 
 from .models import Priority, Purpose, Status
@@ -61,22 +61,6 @@ ORDER_NAMES = {
     **OPEN_CASE_NAMES,
     OrderStatus.REVIEWED: pgettext_lazy("order status", "Reviewed"),
     OrderStatus.CANCELLED: pgettext_lazy("order status", "Cancelled"),
-}
-# A subject's signalment tags ({% signalment translated=True %}).
-SEX_NAMES = {
-    Sex.MALE: pgettext_lazy("animal sex", "Male"),
-    Sex.FEMALE: pgettext_lazy("animal sex", "Female"),
-    Sex.MALE_CASTRATED: pgettext_lazy("animal sex", "Castrated male"),
-    Sex.FEMALE_SPAYED: pgettext_lazy("animal sex", "Spayed female"),
-    Sex.UNKNOWN: pgettext_lazy("animal sex", "Sex unknown"),
-}
-GROUP_KIND_NAMES = {
-    GroupKind.HERD: pgettext_lazy("animal group", "Herd"),
-    GroupKind.FLOCK: pgettext_lazy("animal group", "Flock"),
-    GroupKind.PEN: pgettext_lazy("animal group", "Pen"),
-    GroupKind.TANK: pgettext_lazy("animal group", "Tank"),
-    GroupKind.LOT: pgettext_lazy("animal group", "Lot"),
-    GroupKind.OTHER: pgettext_lazy("animal group", "Other"),
 }
 
 

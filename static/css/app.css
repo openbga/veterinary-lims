@@ -750,6 +750,16 @@ time,
   overflow-wrap: anywhere;
 }
 
+/* An identifier after its scheme (Microchip 985 112 000 777 001) in a phone's card: it goes to the
+   next line whole, and breaks between its groups only where the card is narrower than it. */
+@media (max-width: 575.98px) {
+  .vr-id.vr-id-whole {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
 .breadcrumb-item {
   min-width: 0;
   overflow-wrap: anywhere;
