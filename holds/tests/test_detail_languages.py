@@ -24,6 +24,7 @@ from accessions.tests.language_fixtures import (
     shown,
     texts,
 )
+from accessions.tests.order_fixtures import place as order_tests_on
 from accessions.wording import ORDER_NAMES
 from core.models import AccessKind, AccessRecord
 from holds import rules, services
@@ -172,7 +173,7 @@ def test_a_hold_on_selected_orders(sup, cs, order, second, read_in, code):
         ]
         for item in (order, second)
     ]
-    assert rows == sorted(wanted, key=lambda row: row[1])  # by specimen
+    assert rows == sorted(wanted, key=lambda row: row[1])
     link = f'href="{reverse("holds:lift", args=[hold.pk])}">{own_words(code, "Lift hold")}</a>'
     assert link in body
     assert f"?q={number}" in body and own_words(code, "Reports for this accession") in texts(body)
@@ -278,13 +279,23 @@ def test_right_to_left_sets_each_record_apart_and_shows_markup_as_typed(sup, ord
 
 
 @pytest.mark.django_db
+def test_the_selected_orders_are_in_specimen_order(sup, tech, add, panel, read_in):
+    first, last = add(decision="accepted"), add(decision="accepted")
+    assert first.code < last.code
+    orders = [order_tests_on(tech, specimen, panel)[0] for specimen in (last, first)]
+    hold = place(sup, *orders)
+    rows = orders_of(main_part(read_in("fr", sup).get(page_of(hold)))[1])[3]
+    assert [row[1] for row in rows] == [first.code, last.code]
+
+
+@pytest.mark.django_db
 def test_the_orders_on_a_run_are_in_position_order(
     sup,
     tech,
     order,
     panel,
-    more_orders,
-    read_in,  # noqa: F811
+    more_orders,  # noqa: F811
+    read_in,
 ):
     later, last = more_orders(2)
     run = new_run(tech, panel, gather=False)
