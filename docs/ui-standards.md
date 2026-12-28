@@ -230,7 +230,8 @@ hides and reorders columns. One list is one `section.card.vr-table-card`.
     that repeats them, a `<progress>` element whose `value` and `max` carry the share, drawn by
     `app.css` (no browser UI, no inline `style`) and hidden from assistive technology because the
     text says it. The bar takes the done colour when the amount is complete; a page that acts on
-    completion also says so in words (a status pill such as "Ready to complete").
+    completion also says so in words (a status pill such as "Ready to complete"). On a page
+    in the person's language give it `translated=True`, as the due pill.
 
 ## 6. Record pages
 
@@ -426,7 +427,7 @@ Text of the frame (top bar, navigation, account and theme menus, Help panel, sha
 the form dialog's own controls and messages, the warning before an automatic sign-out, the notice
 on typing given back, what the browser says about a request, what date fields, choice and file pickers and search boxes say, the error pages,
 shared list parts and the Columns dialog, a History panel's tools, notices' default labels and Dismiss) and of the translated
-pages (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Returned results, Critical results without a call, Client organizations, Submission requests with a request's page, Report deliveries, Send-outs, Holds, Affected reports with a version's recipients, Runs, Control materials; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
+pages (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Result entry with each section's list, Returned results, Critical results without a call, Client organizations, Submission requests with a request's page, Report deliveries, Send-outs, Holds, Affected reports with a version's recipients, Runs, Control materials; the client portal's home, Requests with a request's page and New request, Reports, a submission's page, Invoices and Preferences;
 Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) is marked for translation and kept in every catalogue under `locale/`
 ([architecture](architecture.md#interface-language)). A translated string must keep its
 placeholders and markup and carry no ASCII double quote: it may land in an attribute. A script

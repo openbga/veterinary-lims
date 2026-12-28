@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 02:18-0500\n"
+"POT-Creation-Date: 2026-12-28 05:20-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3367,6 +3367,29 @@ msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "कोई कॉल दर्ज नहीं"
 
+msgctxt "entry progress"
+msgid "Any progress"
+msgstr "कोई भी प्रगति"
+
+msgctxt "entry progress"
+msgid "Not started"
+msgstr "शुरू नहीं हुए"
+
+msgctxt "entry progress"
+msgid "Partly entered"
+msgstr "आंशिक रूप से दर्ज"
+
+msgctxt "entry progress"
+msgid "Ready to complete"
+msgstr "पूरा करने के लिए तैयार"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "देय स्थिति"
+
+msgid "Lines entered"
+msgstr "दर्ज पंक्तियाँ"
+
 msgctxt "review filter"
 msgid "Waiting for"
 msgstr "किसकी प्रतीक्षा में"
@@ -3447,10 +3470,6 @@ msgstr "केस"
 
 msgid "All open cases"
 msgstr "सभी खुले केस"
-
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "देय स्थिति"
 
 msgid "Any due date"
 msgstr "कोई भी देय तिथि"
@@ -3663,6 +3682,58 @@ msgstr[1] "%(number)s चिह्नित पंक्तियाँ"
 msgctxt "flagged lines"
 msgid "None"
 msgstr "कोई नहीं"
+
+#, python-format
+msgid "%(section)s: result entry"
+msgstr "%(section)s: परिणाम दर्ज करना"
+
+msgid "Open orders by deadline and progress"
+msgstr "देय तिथि और प्रगति के अनुसार खुले ऑर्डर"
+
+msgid "Nothing to enter"
+msgstr "दर्ज करने के लिए कुछ नहीं"
+
+#, python-format
+msgctxt "since receipt"
+msgid "(%(days)s d)"
+msgstr "(%(days)s दिन)"
+
+msgid "Ready to complete"
+msgstr "पूरा करने के लिए तैयार"
+
+msgid "Awaiting report"
+msgstr "रिपोर्ट की प्रतीक्षा"
+
+msgid "Not authorized"
+msgstr "प्राधिकरण नहीं"
+
+msgid "Mark complete"
+msgstr "पूरा चिह्नित करें"
+
+msgid "Enter results"
+msgstr "परिणाम दर्ज करें"
+
+#, python-format
+msgid "<a href=\"%(url)s\">Returned results: %(number)s order</a> a reviewer returned to the entrant, <a href=\"%(mine_url)s\">%(mine)s returned to you</a>."
+msgid_plural "<a href=\"%(url)s\">Returned results: %(number)s orders</a> a reviewer returned to the entrant, <a href=\"%(mine_url)s\">%(mine)s returned to you</a>."
+msgstr[0] "<a href=\"%(url)s\">लौटाए गए परिणाम: %(number)s ऑर्डर</a>, जो समीक्षक ने परिणाम दर्ज करने वाले व्यक्ति को लौटाया; <a href=\"%(mine_url)s\">आपको लौटाए गए: %(mine)s</a>।"
+msgstr[1] "<a href=\"%(url)s\">लौटाए गए परिणाम: %(number)s ऑर्डर</a>, जो समीक्षक ने परिणाम दर्ज करने वाले व्यक्ति को लौटाए; <a href=\"%(mine_url)s\">आपको लौटाए गए: %(mine)s</a>।"
+
+#, python-format
+msgid "<a href=\"%(url)s\">Returned results: %(number)s order</a> a reviewer returned to the entrant."
+msgid_plural "<a href=\"%(url)s\">Returned results: %(number)s orders</a> a reviewer returned to the entrant."
+msgstr[0] "<a href=\"%(url)s\">लौटाए गए परिणाम: %(number)s ऑर्डर</a>, जो समीक्षक ने परिणाम दर्ज करने वाले व्यक्ति को लौटाया।"
+msgstr[1] "<a href=\"%(url)s\">लौटाए गए परिणाम: %(number)s ऑर्डर</a>, जो समीक्षक ने परिणाम दर्ज करने वाले व्यक्ति को लौटाए।"
+
+#, python-format
+msgid "No results are returned to an entrant: <a href=\"%(url)s\">Returned results</a>."
+msgstr "परिणाम दर्ज करने वाले व्यक्ति को कोई परिणाम लौटाया नहीं गया: <a href=\"%(url)s\">लौटाए गए परिणाम</a>।"
+
+msgid "Each section's list holds the orders whose results are still to enter or complete, STAT first and then the oldest received."
+msgstr "हर अनुभाग की सूची में वे ऑर्डर होते हैं जिनके परिणाम दर्ज करना या पूरा करना अभी बाकी है: पहले STAT, फिर वे जो सबसे पहले प्राप्त हुए।"
+
+msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a list here."
+msgstr "सुपरवाइज़र कैटलॉग में प्रयोगशाला के अनुभाग जोड़ते हैं; हर अनुभाग को यहाँ एक सूची मिलती है।"
 
 msgid "Specimens due for disposal"
 msgstr "निपटान के लिए देय नमूने"
@@ -5229,6 +5300,11 @@ msgstr "अगला पृष्ठ"
 
 msgid "Last page"
 msgstr "अंतिम पृष्ठ"
+
+#, python-format
+msgctxt "progress"
+msgid "%(done)s of %(total)s"
+msgstr "%(total)s में से %(done)s"
 
 #, python-format
 msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"

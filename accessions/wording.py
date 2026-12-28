@@ -1,10 +1,10 @@
 """An accession's status, purpose and priority, a specimen's receipt decision, an order's status and
 a subject's signalment as a translated page names them, in the person's language (core.language):
-the staff Accessions and Specimens lists, section worklists, Pathology cases, Send-outs
-(worded_subject), Report deliveries (from a released copy, worded_copy) and the filters of Review
-results and Returned results, and the status in the client portal (reports.portal). Pages that are
-still in English show the model's own labels, and so do history and the audit trail. In English the
-two are the same words."""
+the staff Accessions and Specimens lists, section worklists, a section's result entry list,
+Pathology cases, Send-outs (worded_subject), Report deliveries (from a released copy, worded_copy)
+and the filters of Review results and Returned results, and the status in the client portal
+(reports.portal). Pages that are still in English show the model's own labels, and so do history and
+the audit trail. In English the two are the same words."""
 
 import re
 

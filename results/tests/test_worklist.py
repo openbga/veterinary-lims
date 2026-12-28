@@ -237,7 +237,7 @@ def test_each_row_shows_the_animal_and_its_signalment_at_collection(
         "Castrated male",
         subject.age_text,
     ]
-    assert '<li class="vr-signalment-species">' in html
+    assert '<li class="vr-signalment-species" dir="auto">' in html
 
 
 def test_the_signalment_is_the_copy_made_at_receipt(client, tech, order, subject, rex, clinpath):

@@ -1,6 +1,7 @@
 """Staff pages for results: an order's results with their history, entering them, writing the
 order's comment, marking the order complete, the sections' entry worklists, and the Results
-panels on the accession's and the order's pages (results.panels).
+panels on the accession's and the order's pages (results.panels). Result entry and a section's
+list are in the person's language (core.language); an order's pages are in English.
 
 Every staff role reads; ENTRY_ROLES enter (results.services checks again, on the account as it
 holds it). A client portal account is refused every page here.
@@ -27,11 +28,14 @@ from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.template.defaultfilters import linebreaksbr
 from django.urls import reverse
+from django.utils.translation import gettext, pgettext_lazy
+from django.utils.translation import gettext_lazy as _
 
 from accessions.days import laboratory_today
 from accessions.order_models import OrderStatus
 from accessions.order_selectors import order_for_entry, worklist_sections
 from accessions.specimens import is_conflict
+from accessions.wording import worded_subject
 from accounts.roles import require_staff
 from authorizations.permissions import covered, evidence, require_evidence
 from catalog.intervals import limits_label as interval_limits
@@ -48,6 +52,7 @@ from turnaround.selectors import filter_deadline, scheduled_orders
 from . import corrections, display, findings, narrative, order_images, sources, susceptibility
 from .clinical_history import clinical_history
 from .forms import (
+    PROGRESS_NAMES,
     CommentForm,
     CompleteForm,
     EntryForm,
@@ -912,7 +917,7 @@ def worklist_index(request):
             request,
             "results/worklist_index.html",
             {
-                "page_title": "Result entry",
+                "page_title": gettext("Result entry"),
                 "sections": worklist_sections(),
                 "returned_count": returned_orders().count(),
                 "returned_to_you": returned.count,
@@ -969,10 +974,17 @@ def worklist(request, pk):
 # The counts above the worklist, each the list with that one filter (docs/ui-standards.md
 # section 5, rule 10).
 WORKLIST_COUNTS = (
-    CountChip("deadline", "overdue", "Overdue", "danger"),
-    CountChip("deadline", "today", "Due today", "warning"),
-    CountChip("progress", "ready", "Ready to complete", "success"),
+    CountChip("deadline", "overdue", _("Overdue"), "danger"),
+    CountChip("deadline", "today", _("Due today"), "warning"),
+    CountChip("progress", "ready", PROGRESS_NAMES["ready"], "success"),
 )
+
+
+def _worded_rows(rows):
+    """The page's orders, each with its subject's signalment tags named in the person's language."""
+    for row in rows:
+        worded_subject(row.specimen.subject)
+    return rows
 
 
 def _worklist_page(request, reader, roles, section):
@@ -993,11 +1005,12 @@ def _worklist_page(request, reader, roles, section):
         search_fields=(),  # _refine_worklist: accession, specimen, animal and test
         filter_fields={"priority": "priority"},
         template="results/worklist.html",
-        title=f"{section.name}: result entry",
-        placeholder="Accession, specimen, animal, group, pool or test",
+        title=gettext("%(section)s: result entry") % {"section": section.name},
+        placeholder=gettext("Accession, specimen, animal, group, pool or test"),
         inline=("priority", "deadline", "progress"),
         count_chips=WORKLIST_COUNTS,
-        noun="orders",
+        noun=pgettext_lazy("list noun", "orders"),
+        page_rows=_worded_rows,
         extra={
             "section": section,
             "today": today,

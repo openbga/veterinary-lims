@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 02:18-0500\n"
+"POT-Creation-Date: 2026-12-28 05:20-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3328,6 +3328,29 @@ msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "Tidak ada panggilan tercatat"
 
+msgctxt "entry progress"
+msgid "Any progress"
+msgstr "Semua kemajuan"
+
+msgctxt "entry progress"
+msgid "Not started"
+msgstr "Belum dimulai"
+
+msgctxt "entry progress"
+msgid "Partly entered"
+msgstr "Terisi sebagian"
+
+msgctxt "entry progress"
+msgid "Ready to complete"
+msgstr "Siap diselesaikan"
+
+msgctxt "turnaround"
+msgid "Deadline"
+msgstr "Jatuh tempo"
+
+msgid "Lines entered"
+msgstr "Baris terisi"
+
 msgctxt "review filter"
 msgid "Waiting for"
 msgstr "Menunggu"
@@ -3408,10 +3431,6 @@ msgstr "Kasus"
 
 msgid "All open cases"
 msgstr "Kasus terbuka"
-
-msgctxt "turnaround"
-msgid "Deadline"
-msgstr "Jatuh tempo"
 
 msgid "Any due date"
 msgstr "Semua tanggal"
@@ -3623,6 +3642,56 @@ msgstr[0] "%(number)s baris ditandai"
 msgctxt "flagged lines"
 msgid "None"
 msgstr "Tidak ada"
+
+#, python-format
+msgid "%(section)s: result entry"
+msgstr "Entri hasil: %(section)s"
+
+msgid "Open orders by deadline and progress"
+msgstr "Order terbuka menurut jatuh tempo dan kemajuan"
+
+msgid "Nothing to enter"
+msgstr "Tidak ada yang perlu dimasukkan"
+
+#, python-format
+msgctxt "since receipt"
+msgid "(%(days)s d)"
+msgstr "(%(days)s hari)"
+
+msgid "Ready to complete"
+msgstr "Siap diselesaikan"
+
+msgid "Awaiting report"
+msgstr "Menunggu laporan"
+
+msgid "Not authorized"
+msgstr "Tanpa otorisasi"
+
+msgid "Mark complete"
+msgstr "Tandai selesai"
+
+msgid "Enter results"
+msgstr "Masukkan hasil"
+
+#, python-format
+msgid "<a href=\"%(url)s\">Returned results: %(number)s order</a> a reviewer returned to the entrant, <a href=\"%(mine_url)s\">%(mine)s returned to you</a>."
+msgid_plural "<a href=\"%(url)s\">Returned results: %(number)s orders</a> a reviewer returned to the entrant, <a href=\"%(mine_url)s\">%(mine)s returned to you</a>."
+msgstr[0] "<a href=\"%(url)s\">Hasil yang dikembalikan: %(number)s order</a> yang dikembalikan peninjau kepada orang yang memasukkan hasilnya; <a href=\"%(mine_url)s\">dikembalikan kepada Anda: %(mine)s</a>."
+
+#, python-format
+msgid "<a href=\"%(url)s\">Returned results: %(number)s order</a> a reviewer returned to the entrant."
+msgid_plural "<a href=\"%(url)s\">Returned results: %(number)s orders</a> a reviewer returned to the entrant."
+msgstr[0] "<a href=\"%(url)s\">Hasil yang dikembalikan: %(number)s order</a> yang dikembalikan peninjau kepada orang yang memasukkan hasilnya."
+
+#, python-format
+msgid "No results are returned to an entrant: <a href=\"%(url)s\">Returned results</a>."
+msgstr "Tidak ada hasil yang dikembalikan kepada orang yang memasukkannya: <a href=\"%(url)s\">Hasil yang dikembalikan</a>."
+
+msgid "Each section's list holds the orders whose results are still to enter or complete, STAT first and then the oldest received."
+msgstr "Daftar setiap bagian memuat order yang hasilnya masih harus dimasukkan atau diselesaikan, STAT lebih dahulu, lalu yang paling lama diterima."
+
+msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a list here."
+msgstr "Seorang supervisor menambahkan bagian laboratorium di katalog; setiap bagian mendapat daftar di sini."
 
 msgid "Specimens due for disposal"
 msgstr "Spesimen yang harus dimusnahkan"
@@ -5181,6 +5250,11 @@ msgstr "Halaman berikutnya"
 
 msgid "Last page"
 msgstr "Halaman terakhir"
+
+#, python-format
+msgctxt "progress"
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s dari %(total)s"
 
 #, python-format
 msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"

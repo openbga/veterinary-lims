@@ -1322,6 +1322,17 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   The forms that add and change a control material, and a run's own page, are still in English.
 
+- **Changed:** Result entry in each person's language (2026-12-28, Results)
+
+  **Result entry** and each section's list are now in the language each person chose: the counts above the list, the headings,
+  the search, the filters, the due dates, how many lines are entered, the sex, age and kind of group under each subject, each
+  row's next step, and what the list says when it is empty, nothing matches or a filter is not valid.
+
+  Names of sections, animals, species, specimen types and tests, codes, numbers and identifiers stay as entered, and they keep
+  their order in Arabic and Urdu.
+
+  The pages a row opens, **Enter results**, **Mark complete** and an order's results, are still in English.
+
 - **Changed:** Affected reports in each person's language (2026-12-27, Holds)
 
   The **Affected reports** list is now in the language each person chose: the headings, the search, the filters, each

@@ -266,16 +266,14 @@ def test_the_demonstration_mark_follows_the_identifier(seeded, make_user, read_i
 def test_the_pages_a_case_opens_are_still_in_english(approved, pathology, sup, read_in):
     client = read_in("fr", sup)
     assert UserPreference.objects.filter(user=sup, value="fr").exists()
-    subject = pathology.specimen.subject
+    subject = approved.order.specimen.subject
     for url, words in (
-        (reverse("results:case", args=[approved.order_id]), {"Gross findings signed"}),
+        (  # the tags under its title too, as on every page that is not translated
+            reverse("results:case", args=[approved.order_id]),
+            {"Gross findings signed", subject.get_sex_display(), subject.age_text},
+        ),
         (reverse("results:case-assign", args=[pathology.pk]), {"Pathology cases"}),
         (reverse("results:preliminary-deadline"), {"Preliminary report deadline"}),
-        # The tags of a list that is not translated.
-        (
-            reverse("results:worklist", args=[pathology.test.section_id]),
-            {subject.get_sex_display(), subject.age_text},
-        ),
     ):
         tag, body = main_part(client.get(url))
         assert 'lang="en"' in tag and words <= texts(body), url
