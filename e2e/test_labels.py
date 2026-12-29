@@ -300,11 +300,15 @@ def test_typing_an_identifier_shows_the_specimen_and_anything_else_is_not_found(
     expect(page.locator("[data-scan-start]")).to_be_hidden()
     expect(page.get_by_role("button", name="Use the camera")).to_have_count(0)
 
-    # An identifier nobody has, and an address: the same answer, on our own page.
-    for text in ("ZZZ-9999-9", "https://example.invalid/x"):
+    # An identifier nobody has, and an address: the same answer, on our own page. Each answer is a
+    # card of its own on top of the earlier ones, so wait for that card.
+    cards = page.locator("[data-scan-card]")
+    for answers, text in enumerate(("ZZZ-9999-9", "https://example.invalid/x"), start=1):
         field(page, "Specimen identifier").fill(text)
         field(page, "Specimen identifier").press("Enter")
-        expect(page.get_by_text(NOT_FOUND)).to_be_visible()
+        expect(cards).to_have_count(answers)
+        expect(cards.first).to_contain_text(text)
+        expect(cards.first).to_contain_text(NOT_FOUND)
         now = urlsplit(page.url)
         assert (now.scheme, now.netloc, now.path) == (origin.scheme, origin.netloc, scan_path)
         expect(page.get_by_role("heading", level=1, name="Scan a specimen")).to_be_visible()
@@ -315,7 +319,6 @@ def test_typing_an_identifier_shows_the_specimen_and_anything_else_is_not_found(
     # specimen shows as a card on top of the recent scans, and the box is ready for the next one.
     field(page, "Specimen identifier").fill(f"   {specimen.code}  ")
     field(page, "Specimen identifier").press("Enter")
-    cards = page.locator("[data-scan-card]")
     expect(cards.first).to_contain_text(specimen.code)
     expect(cards.first.get_by_role("link", name="Open specimen")).to_be_visible()
     expect(field(page, "Specimen identifier")).to_have_value("")
