@@ -4535,7 +4535,7 @@ msgid "An order you chose is already on a run or is no longer open. Check the li
 msgstr "您选择的某个检测单已在检测批次中，或已不再处于未完成状态。请重新查看列表。"
 
 msgid "Choose an active person who enters results."
-msgstr "请选择一位可录入结果的在用人员。"
+msgstr "请选择一位账户已启用且可录入结果的人员。"
 
 msgid "Choose an active test."
 msgstr "请选择启用的检测项目。"
@@ -4560,7 +4560,7 @@ msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "此检测批次已作出决定，不再更改。请设置新的检测批次。"
 
 msgid "Choose an active control material of the run's test."
-msgstr "请选择该批次检测项目的启用质控品。"
+msgstr "请为该批次的检测项目选择启用的质控品。"
 
 msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
 msgstr "此检测单已审核，因此保留在检测批次中。其结果只能通过修订报告更改。"

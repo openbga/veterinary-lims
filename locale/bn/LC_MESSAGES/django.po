@@ -4441,7 +4441,7 @@ msgid "Choose a test"
 msgstr "একটি পরীক্ষা বেছে নিন"
 
 msgid "A run holds the orders of one test."
-msgstr "একটি রানে একটি পরীক্ষার অর্ডার থাকে।"
+msgstr "একটি রানে একটিমাত্র পরীক্ষার অর্ডারগুলো থাকে।"
 
 msgid "Set-up day"
 msgstr "প্রস্তুতির দিন"
@@ -4587,7 +4587,7 @@ msgid "Choose an active test."
 msgstr "একটি সক্রিয় পরীক্ষা বেছে নিন।"
 
 msgid "Use a day within a year of today."
-msgstr "আজ থেকে এক বছরের মধ্যে একটি দিন দিন।"
+msgstr "আজকের আগে বা পরে এক বছরের মধ্যে কোনো তারিখ দিন।"
 
 msgid "Enter a well on this plate, such as A1."
 msgstr "এই প্লেটের একটি ওয়েল লিখুন, যেমন A1।"
@@ -5010,7 +5010,7 @@ msgstr "{control} সরান"
 
 #, python-brace-format
 msgid "Remove {test} on {specimen}"
-msgstr "{specimen} থেকে {test} সরান"
+msgstr "{specimen} নমুনার {test} পরীক্ষা সরান"
 
 #, python-brace-format
 msgid "received {day} ({days} d)"

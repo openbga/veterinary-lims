@@ -4587,7 +4587,7 @@ msgid "Choose an active test."
 msgstr "कोई सक्रिय जाँच चुनें।"
 
 msgid "Use a day within a year of today."
-msgstr "ऐसा दिन दर्ज करें जो आज से एक साल के भीतर हो।"
+msgstr "ऐसा दिन दर्ज करें जो आज से एक साल से ज़्यादा पहले या बाद का न हो।"
 
 msgid "Enter a well on this plate, such as A1."
 msgstr "इस प्लेट का कोई वेल दर्ज करें, जैसे A1।"
@@ -4597,7 +4597,7 @@ msgid "Enter a position from 1 to %(last)s."
 msgstr "1 से %(last)s तक का कोई स्थान दर्ज करें।"
 
 msgid "Another order or control already uses this place."
-msgstr "यह स्थान पहले से किसी दूसरे ऑर्डर या कंट्रोल के पास है।"
+msgstr "इस स्थान पर पहले से कोई दूसरा ऑर्डर या कंट्रोल है।"
 
 msgid "Enter a reason."
 msgstr "कारण दर्ज करें।"
@@ -5010,7 +5010,7 @@ msgstr "{control} हटाएँ"
 
 #, python-brace-format
 msgid "Remove {test} on {specimen}"
-msgstr "{specimen} से {test} हटाएँ"
+msgstr "नमूना {specimen} की जाँच {test} हटाएँ"
 
 #, python-brace-format
 msgid "received {day} ({days} d)"

@@ -4523,7 +4523,7 @@ msgid "Value"
 msgstr "Valeur"
 
 msgid "Accept the run: its results go on to review"
-msgstr "Accepter la série : ses résultats passent en revue"
+msgstr "Accepter la série : ses résultats passent à la revue"
 
 msgid "Reject the run: its orders come off it to be run again"
 msgstr "Rejeter la série : ses analyses en sont retirées pour être refaites"

@@ -4470,7 +4470,7 @@ msgid "Gather the open orders of this test"
 msgstr "Reunir as ordens abertas deste teste"
 
 msgid "STAT first, then the oldest received, up to the layout's places. Orders already on a run or sent out are left out."
-msgstr "Primeiro as STAT e depois as recebidas há mais tempo, até ao número de posições da disposição. As ordens que já estão numa série ou foram enviadas para o exterior ficam de fora."
+msgstr "Primeiro as STAT e depois as recebidas há mais tempo, até ao número de posições da disposição. As ordens que já estão numa série ou foram enviadas a um laboratório de referência ficam de fora."
 
 msgid "STAT first, then the oldest received. Each takes the next free place."
 msgstr "Primeiro as STAT e depois as recebidas há mais tempo. Cada uma ocupa a posição livre seguinte."
@@ -4815,7 +4815,7 @@ msgid "No orders to add"
 msgstr "Não há ordens para adicionar"
 
 msgid "Every open order of this test is on a run or sent out."
-msgstr "Todas as ordens abertas deste teste estão numa série ou foram enviadas para o exterior."
+msgstr "Todas as ordens abertas deste teste estão numa série ou foram enviadas a um laboratório de referência."
 
 msgid "Control materials"
 msgstr "Materiais de controlo"
@@ -5010,7 +5010,7 @@ msgstr "Retirar {control}"
 
 #, python-brace-format
 msgid "Remove {test} on {specimen}"
-msgstr "Retirar {test} de {specimen}"
+msgstr "Retirar {test}, amostra {specimen}"
 
 #, python-brace-format
 msgid "received {day} ({days} d)"

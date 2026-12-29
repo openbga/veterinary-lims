@@ -1914,7 +1914,7 @@ def test_the_forms_of_a_run_in_arabic(page: Page, demo, view):
     inspect()
 
     opened(f"/runs/{judged.pk}/decision/")
-    dialog.get_by_label("رفض دفعة التشغيل: تُزال أوامر الفحص منها ليُعاد تشغيلها").check()
+    dialog.get_by_label("رفض دفعة التشغيل: تُزال أوامر الفحص منها لتُجرى من جديد").check()
     send("تسجيل القرار")
     expect(field(dialog, "السبب")).to_have_attribute("aria-invalid", "true")
     inspect()

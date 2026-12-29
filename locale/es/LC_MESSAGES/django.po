@@ -4516,7 +4516,7 @@ msgid "Gather the open orders of this test"
 msgstr "Reunir las órdenes abiertas de esta prueba"
 
 msgid "STAT first, then the oldest received, up to the layout's places. Orders already on a run or sent out are left out."
-msgstr "Primero las STAT y después las recibidas hace más tiempo, hasta ocupar las posiciones de la disposición. No se incluyen las órdenes que ya están en una serie o derivadas."
+msgstr "Primero las STAT y después las recibidas hace más tiempo, hasta ocupar las posiciones de la disposición. No se incluyen las órdenes que ya están en una serie o se han derivado."
 
 msgid "STAT first, then the oldest received. Each takes the next free place."
 msgstr "Primero las STAT y después las recibidas hace más tiempo. Cada una ocupa la siguiente posición libre."
@@ -5057,7 +5057,7 @@ msgstr "Quitar {control}"
 
 #, python-brace-format
 msgid "Remove {test} on {specimen}"
-msgstr "Quitar {test} de {specimen}"
+msgstr "Quitar {test}, muestra {specimen}"
 
 #, python-brace-format
 msgid "received {day} ({days} d)"

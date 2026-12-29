@@ -4587,7 +4587,7 @@ msgid "Choose an active test."
 msgstr "فعال ٹیسٹ منتخب کریں۔"
 
 msgid "Use a day within a year of today."
-msgstr "ایسا دن درج کریں جو آج سے ایک سال کے اندر ہو۔"
+msgstr "ایسا دن درج کریں جو آج سے ایک سال سے زیادہ پہلے یا بعد کا نہ ہو۔"
 
 msgid "Enter a well on this plate, such as A1."
 msgstr "اس پلیٹ کا کوئی ویل درج کریں، مثلاً A1۔"
@@ -4597,7 +4597,7 @@ msgid "Enter a position from 1 to %(last)s."
 msgstr "1 سے %(last)s تک کی کوئی پوزیشن درج کریں۔"
 
 msgid "Another order or control already uses this place."
-msgstr "یہ جگہ پہلے سے کسی اور آرڈر یا کنٹرول کے پاس ہے۔"
+msgstr "اس پوزیشن پر پہلے سے کوئی اور آرڈر یا کنٹرول ہے۔"
 
 msgid "Enter a reason."
 msgstr "وجہ درج کریں۔"
@@ -5010,7 +5010,7 @@ msgstr "{control} ہٹائیں"
 
 #, python-brace-format
 msgid "Remove {test} on {specimen}"
-msgstr "{specimen} سے {test} ہٹائیں"
+msgstr "نمونہ {specimen} کا ٹیسٹ {test} ہٹائیں"
 
 #, python-brace-format
 msgid "received {day} ({days} d)"
@@ -6024,7 +6024,7 @@ msgstr "اختیارات فلٹر کریں"
 
 #, python-format
 msgid "%(shown)s of %(total)s shown; selections are kept."
-msgstr "%(total)s میں سے %(shown)s دکھائے گئے؛ منتخب کردہ آرڈرز برقرار رہتے ہیں۔"
+msgstr "%(total)s میں سے %(shown)s دکھائے گئے؛ انتخاب برقرار رہتا ہے۔"
 
 #, python-format
 msgid "No matches for “%(text)s”."

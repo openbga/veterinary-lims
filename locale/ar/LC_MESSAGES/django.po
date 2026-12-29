@@ -4625,7 +4625,7 @@ msgid "Choose a test"
 msgstr "اختر فحصًا"
 
 msgid "A run holds the orders of one test."
-msgstr "تضم دفعة التشغيل أوامر فحص واحد."
+msgstr "تضم دفعة التشغيل أوامر الفحص الخاصة بفحص واحد."
 
 msgid "Set-up day"
 msgstr "يوم الإعداد"
@@ -4654,7 +4654,7 @@ msgid "Gather the open orders of this test"
 msgstr "جمع الأوامر المفتوحة لهذا الفحص"
 
 msgid "STAT first, then the oldest received, up to the layout's places. Orders already on a run or sent out are left out."
-msgstr "أوامر STAT أولًا ثم الأقدم استلامًا، حتى امتلاء مواضع التخطيط. تُستثنى الأوامر الموجودة في دفعة تشغيل أو المُحالة إلى الخارج."
+msgstr "أوامر STAT أولًا ثم الأقدم استلامًا، حتى امتلاء مواضع التخطيط. تُستثنى الأوامر الموجودة في دفعة تشغيل أو المُحالة إلى مختبر إحالة."
 
 msgid "STAT first, then the oldest received. Each takes the next free place."
 msgstr "أوامر STAT أولًا ثم الأقدم استلامًا. يأخذ كل منها الموضع الشاغر التالي."
@@ -4676,7 +4676,7 @@ msgid "Control"
 msgstr "عينة الضبط"
 
 msgid "As staff name it on the bench, such as Positive control or Blank. Leave blank to use the material's name."
-msgstr "كما يسميها الموظفون على منضدة العمل، مثل «ضبط إيجابي» أو «عينة فارغة». اتركه فارغًا لاستخدام اسم المادة."
+msgstr "كما يسميها الموظفون على منضدة العمل، مثل «عينة ضبط إيجابية» أو «عينة فارغة». اتركه فارغًا لاستخدام اسم المادة."
 
 msgctxt "laboratory run"
 msgid "Position"
@@ -4710,7 +4710,7 @@ msgid "Accept the run: its results go on to review"
 msgstr "قبول دفعة التشغيل: تنتقل نتائجها إلى المراجعة"
 
 msgid "Reject the run: its orders come off it to be run again"
-msgstr "رفض دفعة التشغيل: تُزال أوامر الفحص منها ليُعاد تشغيلها"
+msgstr "رفض دفعة التشغيل: تُزال أوامر الفحص منها لتُجرى من جديد"
 
 msgid "Needed to reject the run. Kept with the change in the record's history."
 msgstr "مطلوب لرفض دفعة التشغيل. يُحفظ مع التغيير في سجل التغييرات."
@@ -4999,7 +4999,7 @@ msgid "No orders to add"
 msgstr "لا توجد أوامر فحص لإضافتها"
 
 msgid "Every open order of this test is on a run or sent out."
-msgstr "كل الأوامر المفتوحة لهذا الفحص موجودة في دفعة تشغيل أو مُحالة إلى الخارج."
+msgstr "كل الأوامر المفتوحة لهذا الفحص موجودة في دفعة تشغيل أو مُحالة إلى مختبر إحالة."
 
 msgid "Control materials"
 msgstr "مواد الضبط"
@@ -5198,7 +5198,7 @@ msgstr "إزالة {control}"
 
 #, python-brace-format
 msgid "Remove {test} on {specimen}"
-msgstr "إزالة {test} من {specimen}"
+msgstr "إزالة الفحص {test} للعينة {specimen}"
 
 #, python-brace-format
 msgid "received {day} ({days} d)"
