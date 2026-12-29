@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:19-0500\n"
+"POT-Creation-Date: 2026-12-29 05:17-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4416,6 +4416,52 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "Inativo"
 
+msgctxt "control material"
+msgid "Name"
+msgstr "Nome"
+
+msgid "As staff name it on the bench, such as Chemistry control level 1."
+msgstr "Tal como o pessoal lhe chama na bancada, por exemplo Chemistry control level 1."
+
+msgid "Only active materials can be added to a run."
+msgstr "Só os materiais ativos podem ser adicionados a uma série."
+
+#, python-brace-format
+msgid "Lowest {line}"
+msgstr "Valor mínimo de {line}"
+
+#, python-brace-format
+msgid "Highest {line}"
+msgstr "Valor máximo de {line}"
+
+msgid "Choose a test"
+msgstr "Escolha um teste"
+
+msgid "The material's ranges are for this test's numeric lines."
+msgstr "Os intervalos do material são para as linhas numéricas deste teste."
+
+msgid "This control material changed. Nothing was saved. Check it before trying again."
+msgstr "Este material de controlo foi alterado. Nada foi guardado. Verifique-o antes de tentar novamente."
+
+msgid "Another control material of this test has this name."
+msgstr "Outro material de controlo deste teste já tem este nome."
+
+msgid "Nothing changed."
+msgstr "Nada foi alterado."
+
+msgid "Choose an active test."
+msgstr "Escolha um teste ativo."
+
+msgid "Enter a number, such as 4.2."
+msgstr "Introduza um número, por exemplo 4.2."
+
+#, python-format
+msgid "Use at most %(whole)d digits before the point and %(places)d after it."
+msgstr "Use no máximo %(whole)d algarismos antes do ponto e %(places)d depois."
+
+msgid "The highest value cannot be below the lowest."
+msgstr "O valor máximo não pode ser inferior ao mínimo."
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "Esta série já tem uma decisão e não admite alterações. Prepare uma nova série."
 
@@ -4652,6 +4698,27 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "Controlos"
 
+msgid "No numeric lines"
+msgstr "Sem linhas numéricas"
+
+msgid "This test has no active numeric line, so the material takes no values or ranges. It can still be named on a run."
+msgstr "Este teste não tem nenhuma linha numérica ativa, por isso o material não aceita valores nem intervalos. Mesmo assim, pode ser nomeado numa série."
+
+msgctxt "control material"
+msgid "Material"
+msgstr "Material"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "Intervalos"
+
+msgid "A value from the lowest to the highest, both included, is within range. Leave both blank for a line without a range: its values are recorded and not judged."
+msgstr "Um valor entre o mínimo e o máximo, ambos incluídos, está dentro do intervalo. Deixe os dois em branco se a linha não tiver intervalo: os seus valores são registados e não são avaliados."
+
+msgctxt "control material"
+msgid "Why"
+msgstr "Motivo da alteração"
+
 msgid "New control material"
 msgstr "Novo material de controlo"
 
@@ -4669,14 +4736,6 @@ msgstr "Ainda sem materiais de controlo"
 
 msgid "A supervisor adds a control material of a test with the range of each numeric line."
 msgstr "Um supervisor adiciona um material de controlo de um teste com o intervalo de cada linha numérica."
-
-msgctxt "control material"
-msgid "Material"
-msgstr "Material"
-
-msgctxt "control material"
-msgid "Ranges"
-msgstr "Intervalos"
 
 #, python-format
 msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
@@ -4735,8 +4794,15 @@ msgid "Material or test"
 msgstr "Material ou teste"
 
 #, python-brace-format
+msgid "Change {material}"
+msgstr "Alterar {material}"
+
+#, python-brace-format
 msgid "Control material {material} added."
 msgstr "Material de controlo {material} adicionado."
+
+msgid "Add material"
+msgstr "Adicionar material"
 
 #, python-brace-format
 msgid "Control material {material} changed."

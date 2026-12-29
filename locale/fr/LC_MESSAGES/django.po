@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:19-0500\n"
+"POT-Creation-Date: 2026-12-29 05:17-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4416,6 +4416,52 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "Inactif"
 
+msgctxt "control material"
+msgid "Name"
+msgstr "Nom"
+
+msgid "As staff name it on the bench, such as Chemistry control level 1."
+msgstr "Tel que le personnel le nomme à la paillasse, par exemple Chemistry control level 1."
+
+msgid "Only active materials can be added to a run."
+msgstr "Seuls les matériaux actifs peuvent être ajoutés à une série."
+
+#, python-brace-format
+msgid "Lowest {line}"
+msgstr "Valeur minimale de {line}"
+
+#, python-brace-format
+msgid "Highest {line}"
+msgstr "Valeur maximale de {line}"
+
+msgid "Choose a test"
+msgstr "Choisissez une analyse"
+
+msgid "The material's ranges are for this test's numeric lines."
+msgstr "Les intervalles du matériau portent sur les lignes numériques de cette analyse."
+
+msgid "This control material changed. Nothing was saved. Check it before trying again."
+msgstr "Ce matériau de contrôle a été modifié. Rien n’a été enregistré. Vérifiez-le avant de réessayer."
+
+msgid "Another control material of this test has this name."
+msgstr "Un autre matériau de contrôle de cette analyse porte déjà ce nom."
+
+msgid "Nothing changed."
+msgstr "Rien n’a changé."
+
+msgid "Choose an active test."
+msgstr "Choisissez une analyse active."
+
+msgid "Enter a number, such as 4.2."
+msgstr "Saisissez un nombre, par exemple 4.2."
+
+#, python-format
+msgid "Use at most %(whole)d digits before the point and %(places)d after it."
+msgstr "Utilisez au plus %(whole)d chiffres avant le point et %(places)d après."
+
+msgid "The highest value cannot be below the lowest."
+msgstr "La valeur maximale ne peut pas être inférieure à la valeur minimale."
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "Cette série a fait l’objet d’une décision et ne change plus. Préparez une nouvelle série."
 
@@ -4652,6 +4698,27 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "Contrôles"
 
+msgid "No numeric lines"
+msgstr "Aucune ligne numérique"
+
+msgid "This test has no active numeric line, so the material takes no values or ranges. It can still be named on a run."
+msgstr "Cette analyse n’a aucune ligne numérique active : le matériau ne prend donc ni valeurs ni intervalles. Il peut tout de même être nommé dans une série."
+
+msgctxt "control material"
+msgid "Material"
+msgstr "Matériau"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "Intervalles"
+
+msgid "A value from the lowest to the highest, both included, is within range. Leave both blank for a line without a range: its values are recorded and not judged."
+msgstr "Une valeur comprise entre le minimum et le maximum, tous deux inclus, est dans l’intervalle. Laissez les deux champs vides pour une ligne sans intervalle : ses valeurs sont enregistrées sans être évaluées."
+
+msgctxt "control material"
+msgid "Why"
+msgstr "Motif de la modification"
+
 msgid "New control material"
 msgstr "Nouveau matériau de contrôle"
 
@@ -4669,14 +4736,6 @@ msgstr "Aucun matériau de contrôle pour l’instant"
 
 msgid "A supervisor adds a control material of a test with the range of each numeric line."
 msgstr "Un superviseur ajoute un matériau de contrôle d’une analyse avec l’intervalle de chaque ligne numérique."
-
-msgctxt "control material"
-msgid "Material"
-msgstr "Matériau"
-
-msgctxt "control material"
-msgid "Ranges"
-msgstr "Intervalles"
 
 #, python-format
 msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
@@ -4735,8 +4794,15 @@ msgid "Material or test"
 msgstr "Matériau ou analyse"
 
 #, python-brace-format
+msgid "Change {material}"
+msgstr "Modifier {material}"
+
+#, python-brace-format
 msgid "Control material {material} added."
 msgstr "Matériau de contrôle {material} ajouté."
+
+msgid "Add material"
+msgstr "Ajouter le matériau"
 
 #, python-brace-format
 msgid "Control material {material} changed."

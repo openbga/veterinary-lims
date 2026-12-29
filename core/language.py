@@ -15,20 +15,20 @@ date fields, choice and file pickers and search boxes), the error pages, this pa
 Dashboard (core.dashboards), Accessions list, Specimens list, Worklists and section worklists and
 Pathology cases (accessions.wording), Turnaround and Monthly turnaround, Result entry with each
 section's list, Review results, Returned results, Critical results without a call, Client
-organizations with an organization's page (clients.wording, animals.wording), Submission
-requests (submissions.selectors) with a request's page (submissions.comparison), Report deliveries
+organizations with an organization's page (clients.wording, animals.wording), Submission requests
+(submissions.selectors) with a request's page (submissions.comparison), Report deliveries
 (reports.deliveries), Send-outs (accessions.wording), Referral laboratories with a laboratory's
 page (referrals.history) and form, Holds with a hold's page and forms, Affected reports with a
-version's recipients (reports.display), Runs with a run's page (runs.wording), Control materials,
-the client portal's home, Requests (with a request's page and New request), Reports, submission,
-Invoices and Preferences pages, each account's own session, sign-in history, Single sign-on and
-held sign-in pages (accounts.single_sign_on_views, accounts.compromised, accounts.enrolment) with
-the password rule, django-allauth's pages for a signed-in person (accounts.allauth_messages), the
-pages where an assistant is approved, listed and ended (assistants.consent,
-assistants.connection_views), and the email notices and django-allauth's emails (a sign-in code, a
-password reset link), which are worded in the receiving account's language (of_account,
-accounts.adapter); text a catalogue leaves out is shown in English. Arabic and Urdu are written
-right to left, and the frame mirrors for them
+version's recipients (reports.display), Runs with a run's page (runs.wording), Control materials
+with their forms, the client portal's home, Requests (with a request's page and New request),
+Reports, submission, Invoices and Preferences pages, each account's own session, sign-in history,
+Single sign-on and held sign-in pages (accounts.single_sign_on_views, accounts.compromised,
+accounts.enrolment) with the password rule, django-allauth's pages for a signed-in person
+(accounts.allauth_messages), the pages where an assistant is approved, listed and ended
+(assistants.consent, assistants.connection_views), and the email notices and django-allauth's
+emails (a sign-in code, a password reset link), which are worded in the receiving account's
+language (of_account, accounts.adapter); text a catalogue leaves out is shown in English. Arabic
+and Urdu are written right to left, and the frame mirrors for them
 (templates/layouts/document.html).
 """
 

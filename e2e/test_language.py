@@ -1797,8 +1797,9 @@ def test_a_run_in_arabic(page: Page, demo, view):
 def test_control_materials_in_arabic(page: Page, demo, view):
     """Runs opens the control materials in Arabic. Names, codes, values and units keep their order
     and stay on the card, each range on a line of its own; a status is chosen in the phone's sheet
-    or beside the search on a desktop. The form that changes a material says it is in English, and
-    the list confirms the change in Arabic."""
+    or beside the search on a desktop. The form that changes a material asks in Arabic for the
+    reason, refuses a highest value below the lowest and keeps the rest, and the list confirms the
+    change. A new material's test is chosen first, then its name and ranges."""
     from runs.models import ControlMaterial
     from runs.seed import MATERIAL
 
@@ -1848,16 +1849,50 @@ def test_control_materials_in_arabic(page: Page, demo, view):
     rows.first.get_by_role("link", name=MATERIAL, exact=True).click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
-    dialog.locator(f"[name=low_{limits[0].component_id}]").fill("-3")
-    dialog.locator(f"[name=high_{limits[0].component_id}]").fill("131.5")
-    dialog.get_by_label("Reason").fill("Insert of the new lot.")
-    dialog.get_by_role("button", name="Save changes", exact=True).click()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+    title = dialog.locator("#vr-form-title")
+    expect(title).to_have_text(f"تعديل {MATERIAL}")
+    line = limits[0].component
+    named = f"{line.name} ({line.unit.symbol})"
+    lowest, highest = field(dialog, f"أدنى قيمة لـ {named}"), field(dialog, f"أعلى قيمة لـ {named}")
+    for part in dialog.locator(":is(.vr-id, .vr-id-text, bdi):visible").all():
+        assert not part.evaluate(READS)["back"], part.inner_text()
+    lowest.fill("-3")
+    highest.fill("-4")
+    save = dialog.get_by_role("button", name="حفظ التغييرات", exact=True)
+    save.click()
+    refused = page.locator("#vr-form-dialog .vr-field-errors, #main .vr-field-errors")
+    expect(refused).to_have_text(re.compile("هذا الحقل مطلوب"))
+    field(dialog, "السبب").fill("Insert of the new lot.")
+    save.click()
+    expect(refused).to_have_text(re.compile("لا يمكن أن تكون أعلى قيمة أقل من أدنى قيمة"))
+    expect(field(dialog, "السبب")).to_have_value("Insert of the new lot.")
+    assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+    highest.fill("131.5")
+    save.click()
     expect(dialog).to_be_hidden()
     expect(main.locator(".vr-messages")).to_contain_text(f"عُدّلت مادة الضبط {MATERIAL}.")
     expect(lines.first).to_contain_text("من -3 إلى 131.5")
     for value in lines.first.locator(".vr-id-text").all():  # a minus sign stays before its number
         assert not value.evaluate(READS)["back"]
+
+    main.get_by_role("link", name="مادة ضبط جديدة", exact=True).click()
+    expect(main).to_have_attribute("lang", "ar")
+    pick(field(main, "الفحص"), str(material.test_id))
+    main.get_by_role("button", name="متابعة", exact=True).click()
+    expect(main.get_by_role("group", name="النطاقات")).to_be_visible()
+    field(main, "الاسم").fill(MATERIAL.upper())
+    highest = field(main, f"أعلى قيمة لـ {named}")
+    highest.fill("61.5")
+    add = main.get_by_role("button", name="إضافة المادة", exact=True)
+    add.click()
+    expect(refused).to_have_text(re.compile("توجد مادة ضبط أخرى لهذا الفحص بهذا الاسم"))
+    expect(highest).to_have_value("61.5")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    field(main, "الاسم").fill("Level 2 (C)")
+    add.click()
+    expect(main.locator(".vr-messages")).to_contain_text("أُضيفت مادة الضبط Level 2 (C).")
+    expect(rows).to_have_count(2)
     assert page.console_errors == []
 
 

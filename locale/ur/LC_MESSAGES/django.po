@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:19-0500\n"
+"POT-Creation-Date: 2026-12-29 05:17-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4416,6 +4416,52 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "غیر فعال"
 
+msgctxt "control material"
+msgid "Name"
+msgstr "نام"
+
+msgid "As staff name it on the bench, such as Chemistry control level 1."
+msgstr "جیسا عملہ کام کی میز پر اسے کہتا ہے، مثلاً Chemistry control level 1۔"
+
+msgid "Only active materials can be added to a run."
+msgstr "رن میں صرف فعال مواد شامل کیا جا سکتا ہے۔"
+
+#, python-brace-format
+msgid "Lowest {line}"
+msgstr "{line} کی کم سے کم قدر"
+
+#, python-brace-format
+msgid "Highest {line}"
+msgstr "{line} کی زیادہ سے زیادہ قدر"
+
+msgid "Choose a test"
+msgstr "ٹیسٹ منتخب کریں"
+
+msgid "The material's ranges are for this test's numeric lines."
+msgstr "مواد کی رینجز اس ٹیسٹ کی عددی لائنوں کے لیے ہیں۔"
+
+msgid "This control material changed. Nothing was saved. Check it before trying again."
+msgstr "اس کنٹرول مواد میں تبدیلی ہو چکی ہے۔ کچھ بھی محفوظ نہیں ہوا۔ دوبارہ کوشش کرنے سے پہلے اسے دیکھ لیں۔"
+
+msgid "Another control material of this test has this name."
+msgstr "اس ٹیسٹ کے ایک اور کنٹرول مواد کا نام یہی ہے۔"
+
+msgid "Nothing changed."
+msgstr "کوئی تبدیلی نہیں ہوئی۔"
+
+msgid "Choose an active test."
+msgstr "فعال ٹیسٹ منتخب کریں۔"
+
+msgid "Enter a number, such as 4.2."
+msgstr "کوئی عدد درج کریں، مثلاً 4.2۔"
+
+#, python-format
+msgid "Use at most %(whole)d digits before the point and %(places)d after it."
+msgstr "اعشاریے سے پہلے زیادہ سے زیادہ %(whole)d اور اس کے بعد %(places)d ہندسے استعمال کریں۔"
+
+msgid "The highest value cannot be below the lowest."
+msgstr "زیادہ سے زیادہ قدر کم سے کم قدر سے کم نہیں ہو سکتی۔"
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "اس رن کا فیصلہ ہو چکا ہے اور اب اس میں تبدیلی نہیں ہوتی۔ نیا رن تیار کریں۔"
 
@@ -4652,6 +4698,27 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "کنٹرولز"
 
+msgid "No numeric lines"
+msgstr "کوئی عددی لائن نہیں"
+
+msgid "This test has no active numeric line, so the material takes no values or ranges. It can still be named on a run."
+msgstr "اس ٹیسٹ میں کوئی فعال عددی لائن نہیں، اس لیے اس مواد کی قدریں یا رینجز نہیں ہوتیں۔ پھر بھی رن میں اس کا نام دیا جا سکتا ہے۔"
+
+msgctxt "control material"
+msgid "Material"
+msgstr "مواد"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "رینجز"
+
+msgid "A value from the lowest to the highest, both included, is within range. Leave both blank for a line without a range: its values are recorded and not judged."
+msgstr "کم سے کم سے زیادہ سے زیادہ تک کی قدر، دونوں سمیت، رینج کے اندر ہے۔ جس لائن کی رینج نہ ہو اس کے دونوں خانے خالی چھوڑیں: اس کی قدریں درج ہوتی ہیں مگر جانچی نہیں جاتیں۔"
+
+msgctxt "control material"
+msgid "Why"
+msgstr "تبدیلی کی وجہ"
+
 msgid "New control material"
 msgstr "نیا کنٹرول مواد"
 
@@ -4669,14 +4736,6 @@ msgstr "ابھی کوئی کنٹرول مواد نہیں"
 
 msgid "A supervisor adds a control material of a test with the range of each numeric line."
 msgstr "سپروائزر کسی ٹیسٹ کا کنٹرول مواد ہر عددی لائن کی رینج کے ساتھ شامل کرتے ہیں۔"
-
-msgctxt "control material"
-msgid "Material"
-msgstr "مواد"
-
-msgctxt "control material"
-msgid "Ranges"
-msgstr "رینجز"
 
 #, python-format
 msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
@@ -4735,8 +4794,15 @@ msgid "Material or test"
 msgstr "مواد یا ٹیسٹ"
 
 #, python-brace-format
+msgid "Change {material}"
+msgstr "{material} میں تبدیلی کریں"
+
+#, python-brace-format
 msgid "Control material {material} added."
 msgstr "کنٹرول مواد {material} شامل کر دیا گیا۔"
+
+msgid "Add material"
+msgstr "مواد شامل کریں"
 
 #, python-brace-format
 msgid "Control material {material} changed."

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:19-0500\n"
+"POT-Creation-Date: 2026-12-29 05:17-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4370,6 +4370,52 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "停用"
 
+msgctxt "control material"
+msgid "Name"
+msgstr "名称"
+
+msgid "As staff name it on the bench, such as Chemistry control level 1."
+msgstr "工作人员在实验台上使用的名称，例如 Chemistry control level 1。"
+
+msgid "Only active materials can be added to a run."
+msgstr "只有启用的质控品可以添加到检测批次。"
+
+#, python-brace-format
+msgid "Lowest {line}"
+msgstr "{line} 最低值"
+
+#, python-brace-format
+msgid "Highest {line}"
+msgstr "{line} 最高值"
+
+msgid "Choose a test"
+msgstr "选择检测项目"
+
+msgid "The material's ranges are for this test's numeric lines."
+msgstr "质控品的范围用于此检测项目的数值分项。"
+
+msgid "This control material changed. Nothing was saved. Check it before trying again."
+msgstr "此质控品已被更改。未保存任何内容。请先核对，再重试。"
+
+msgid "Another control material of this test has this name."
+msgstr "此检测项目的另一个质控品已使用该名称。"
+
+msgid "Nothing changed."
+msgstr "没有任何更改。"
+
+msgid "Choose an active test."
+msgstr "请选择启用的检测项目。"
+
+msgid "Enter a number, such as 4.2."
+msgstr "请输入数字，例如 4.2。"
+
+#, python-format
+msgid "Use at most %(whole)d digits before the point and %(places)d after it."
+msgstr "小数点前最多 %(whole)d 位，小数点后最多 %(places)d 位。"
+
+msgid "The highest value cannot be below the lowest."
+msgstr "最高值不能低于最低值。"
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "此检测批次已作出决定，不再更改。请设置新的检测批次。"
 
@@ -4606,6 +4652,27 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "质控"
 
+msgid "No numeric lines"
+msgstr "没有数值分项"
+
+msgid "This test has no active numeric line, so the material takes no values or ranges. It can still be named on a run."
+msgstr "此检测项目没有启用的数值分项，因此该质控品没有数值或范围。仍可在检测批次中列出其名称。"
+
+msgctxt "control material"
+msgid "Material"
+msgstr "质控品"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "范围"
+
+msgid "A value from the lowest to the highest, both included, is within range. Leave both blank for a line without a range: its values are recorded and not judged."
+msgstr "从最低值到最高值（含两端）的数值在范围内。没有范围的分项请将两者留空：其数值会被记录，但不作判定。"
+
+msgctxt "control material"
+msgid "Why"
+msgstr "更改原因"
+
 msgid "New control material"
 msgstr "新建质控品"
 
@@ -4623,14 +4690,6 @@ msgstr "尚无质控品"
 
 msgid "A supervisor adds a control material of a test with the range of each numeric line."
 msgstr "主管为检测项目添加质控品，并设定每个数值分项的范围。"
-
-msgctxt "control material"
-msgid "Material"
-msgstr "质控品"
-
-msgctxt "control material"
-msgid "Ranges"
-msgstr "范围"
 
 #, python-format
 msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
@@ -4688,8 +4747,15 @@ msgid "Material or test"
 msgstr "质控品或检测项目"
 
 #, python-brace-format
+msgid "Change {material}"
+msgstr "更改 {material}"
+
+#, python-brace-format
 msgid "Control material {material} added."
 msgstr "已添加质控品 {material}。"
+
+msgid "Add material"
+msgstr "添加质控品"
 
 #, python-brace-format
 msgid "Control material {material} changed."

@@ -5,6 +5,9 @@ role reads materials. A change after creation names the revision the person saw,
 one and records why; the audit event keeps the ranges before and after. A reading already taken
 keeps the range it was judged against (runs.models.ControlReading).
 
+What the form of a material can be refused for is worded there in the person's language
+(runs.views); the other refusals guard callers that skip the form and are in English.
+
 Locks: the acting account, the test FOR SHARE, then the material FOR UPDATE.
 """
 
@@ -12,6 +15,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, transaction
+from django.utils.translation import gettext_noop
 
 from accounts.acting import hold_actors
 from accounts.roles import has_role
@@ -30,9 +34,18 @@ from .models import (
 )
 from .services import _key, _require, _text
 
-STALE = "This control material changed. Nothing was saved. Check it before trying again."
-NAME_TAKEN = "Another control material of this test has this name."
-NOTHING_CHANGED = "Nothing changed."
+STALE = gettext_noop(
+    "This control material changed. Nothing was saved. Check it before trying again."
+)
+NAME_TAKEN = gettext_noop("Another control material of this test has this name.")
+NOTHING_CHANGED = gettext_noop("Nothing changed.")
+TEST_RETIRED = gettext_noop("Choose an active test.")
+# The form that records control values shows these two as well, in English.
+NOT_A_NUMBER = gettext_noop("Enter a number, such as 4.2.")
+TOO_MANY_DIGITS = gettext_noop(
+    "Use at most %(whole)d digits before the point and %(places)d after it."
+)
+HIGHEST_BELOW = gettext_noop("The highest value cannot be below the lowest.")
 
 
 def numeric_lines(test_id):
@@ -56,16 +69,12 @@ def number(text, field):
     except InvalidOperation:
         value = None
     if value is None or not value.is_finite() or text.lower().count("e"):
-        raise ValidationError({field: "Enter a number, such as 4.2."})
+        raise ValidationError({field: NOT_A_NUMBER})
     places = max(-value.as_tuple().exponent, 0)
     whole = len(str(abs(value)).split(".")[0].lstrip("0"))
     if places > VALUE_PLACES or whole > VALUE_DIGITS - VALUE_PLACES:
-        raise ValidationError(
-            {
-                field: f"Use at most {VALUE_DIGITS - VALUE_PLACES} digits before the point "
-                f"and {VALUE_PLACES} after it."
-            }
-        )
+        most = {"whole": VALUE_DIGITS - VALUE_PLACES, "places": VALUE_PLACES}
+        raise ValidationError({field: ValidationError(TOO_MANY_DIGITS, params=most)})
     return value
 
 
@@ -91,10 +100,10 @@ def _ranges(test_id, ranges):
             low = number(low_text, f"low_{pk}")
             high = number(high_text, f"high_{pk}")
         except ValidationError as exc:
-            errors.update(exc.message_dict)
+            errors.update(exc.error_dict)
             continue
         if low is not None and high is not None and low > high:
-            errors[f"high_{pk}"] = ["The highest value cannot be below the lowest."]
+            errors[f"high_{pk}"] = HIGHEST_BELOW
         elif low is not None or high is not None:
             found[pk] = (low, high)
     if errors:
@@ -121,7 +130,7 @@ def create_material(*, actor, test_id, name, ranges):
     share_lock(Test, [_key(test_id, "test")])
     test = Test.objects.filter(pk=test_id, is_active=True).first()
     if test is None:
-        raise ValidationError({"test": "Choose an active test."})
+        raise ValidationError({"test": TEST_RETIRED})
     name = _text(name, "name", CONTROL_MAX, label="the control material's name")
     limits = _ranges(test.pk, ranges)
     material = ControlMaterial(test=test, name=name, created_by=current)

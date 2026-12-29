@@ -1,8 +1,11 @@
-"""The run list's filter and the forms that set up a run and change what is on it."""
+"""The filters of the lists, the forms that set up a run and change what is on it, and those of a
+control material. The filters and a material's forms are in the person's language (core.language);
+the forms of a run are in English."""
 
 from django import forms
+from django.utils.html import format_html
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
 from accessions.days import laboratory_today
 from catalog.models import Test
@@ -308,37 +311,44 @@ class DecisionForm(RunChangeForm):
 
 class MaterialForm(StyledForm, forms.Form):
     """A control material: its name, whether it is active and a lowest and highest value for each
-    numeric line of its test (`low_<line>`, `high_<line>`). Changing one needs a reason."""
+    numeric line of its test (`low_<line>`, `high_<line>`). Changing one needs a reason. In the
+    person's language: names and units stay as recorded."""
 
     expected_revision = forms.IntegerField(widget=forms.HiddenInput, required=False)
     kept_revision = "expected_revision"
     name = forms.CharField(
+        label=pgettext_lazy("control material", "Name"),
         max_length=CONTROL_MAX,
-        help_text="As staff name it on the bench, such as Chemistry control level 1.",
+        help_text=_("As staff name it on the bench, such as Chemistry control level 1."),
     )
     is_active = forms.BooleanField(
-        label="Active",
+        label=pgettext_lazy("control material", "Active"),
         required=False,
         initial=True,
-        help_text="Only active materials can be added to a run.",
+        help_text=_("Only active materials can be added to a run."),
     )
     reason = forms.CharField(
-        max_length=REASON_MAX, help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+        label=_("Reason"),
+        max_length=REASON_MAX,
+        help_text=_(REASON_HELP),
+        widget=forms.Textarea(attrs={"rows": 2}),
     )
 
     def __init__(self, *args, test, lines, material=None, ranges=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.test, self.material, self.lines = test, material, []
         ranges = ranges or {}
+        ends = (("low", gettext("Lowest {line}")), ("high", gettext("Highest {line}")))
         for line in lines:
             unit = f" ({line.unit.symbol})" if line.unit_id else ""
+            named = format_html("<bdi>{}{}</bdi>", line.name, unit)
             limit = ranges.get(line.pk)
-            for end, label in (("low", "Lowest"), ("high", "Highest")):
+            for end, label in ends:
                 name = f"{end}_{line.pk}"
                 self.fields[name] = forms.CharField(
                     required=False,
                     max_length=40,
-                    label=f"{label} {line.name}{unit}",
+                    label=format_html(label, line=named),
                     widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
                 )
                 value = getattr(limit, end) if limit else None
@@ -376,8 +386,11 @@ class MaterialForm(StyledForm, forms.Form):
 
 
 class MaterialTestForm(StyledForm, forms.Form):
+    """The step before a new material's form, in the person's language like it."""
+
     test = forms.ModelChoiceField(
+        label=_("Test"),
         queryset=Test.objects.filter(is_active=True).order_by("name", "pk"),
-        empty_label="Choose a test",
-        help_text="The material's ranges are for this test's numeric lines.",
+        empty_label=_("Choose a test"),
+        help_text=_("The material's ranges are for this test's numeric lines."),
     )

@@ -1,8 +1,8 @@
 """Staff pages for runs. Every staff role reads them; the roles that enter results change them
 (results.permissions.ENTRY_ROLES). The services decide again under lock. The Runs and Control
-materials lists and a run's own page (runs.wording) are in the person's language (core.language),
-with what a list or the page says after a save or when a form cannot be opened; the forms are in
-English."""
+materials lists, a run's own page (runs.wording) and the forms of a control material are in the
+person's language (core.language), with what a list or the page says after a save or when a form
+cannot be opened; the forms of a run are in English."""
 
 from copy import deepcopy
 
@@ -58,19 +58,20 @@ def _id(pk):
     return pk
 
 
-def _save(form, service, **values):
+def _save(form, service, *, words=str, **values):
+    """What `service` returns, or None with each refusal on the form; `words` puts a refusal in the
+    page's language (gettext on a translated page)."""
     try:
         return service(**values)
     except ValidationError as exc:
-        if hasattr(exc, "message_dict"):
-            for field, errors in exc.message_dict.items():
-                form.add_error(field if field in form.fields else None, errors)
-        else:
-            form.add_error(None, exc)
+        found = exc.error_dict if hasattr(exc, "error_dict") else {None: exc.error_list}
+        for field, errors in found.items():
+            texts = [words(e.message) % e.params if e.params else words(e.message) for e in errors]
+            form.add_error(field if field in form.fields else None, texts)
     except OperationalError as exc:
         if not is_conflict(exc):
             raise
-        form.add_error(None, CONFLICT)
+        form.add_error(None, words(CONFLICT))
     return None
 
 
@@ -571,14 +572,23 @@ def _material_saved(request, text, material):
     )
 
 
-def _material_page(request, form, *, title, submit, material=None):
+def _material_page(request, form, *, submit, material=None):
+    """The form that adds a material or changes `material`, in the person's language."""
     back = reverse("runs:materials")
-    crumbs = [("Runs", reverse("runs:list")), ("Control materials", back), (title, None)]
+    if material:
+        # A name in a sentence is set apart, so that both keep their order right to left.
+        text = gettext("Change {material}")
+        title = text.format(material=material.name)
+        heading = format_html(text, material=in_order(material.name))
+    else:
+        title = heading = gettext("New control material")
+    crumbs = [(_("Runs"), reverse("runs:list")), (_("Control materials"), back), (heading, None)]
     return render(
         request,
         "runs/material_form.html",
         {
             "page_title": title,
+            "heading": heading,
             "form": form,
             "material": material,
             "cancel_url": back,
@@ -596,18 +606,20 @@ def material_create(request):
     require_catalog_keeper(request.user)
     chooser = forms.MaterialTestForm(request.GET or None)
     if not chooser.is_valid():
-        return _material_page(request, chooser, title="New control material", submit="Continue")
+        return _material_page(request, chooser, submit=_("Continue"))
     test = chooser.cleaned_data["test"]
     lines = list(materials.numeric_lines(test.pk).select_related("unit"))
     form = forms.MaterialForm(
         request.POST if request.method == "POST" else None, test=test, lines=lines
     )
     if request.method == "POST" and form.is_valid():
-        material = _save(form, materials.create_material, actor=request.user, **form.values())
+        material = _save(
+            form, materials.create_material, words=gettext, actor=request.user, **form.values()
+        )
         if material:
             _material_saved(request, gettext("Control material {material} added."), material)
             return redirect("runs:materials")
-    return _material_page(request, form, title="New control material", submit="Add material")
+    return _material_page(request, form, submit=_("Add material"))
 
 
 @login_required
@@ -624,9 +636,9 @@ def material_edit(request, pk):
         ranges=materials.ranges_of([material.pk]).get(material.pk, {}),
     )
     if request.method == "POST" and form.is_valid():
-        if _save(form, materials.change_material, actor=request.user, **form.values()):
+        if _save(
+            form, materials.change_material, words=gettext, actor=request.user, **form.values()
+        ):
             _material_saved(request, gettext("Control material {material} changed."), material)
             return redirect("runs:materials")
-    return _material_page(
-        request, form, title=f"Change {material.name}", submit="Save changes", material=material
-    )
+    return _material_page(request, form, submit=_("Save changes"), material=material)

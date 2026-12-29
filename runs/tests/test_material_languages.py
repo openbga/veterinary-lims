@@ -1,6 +1,6 @@
 """The Control materials list in the person's language (core.language): its columns, filters, range
 wording, messages and what it confirms after a material is saved are translated, while names, codes,
-values and units stay as recorded. The forms that add and change a material are still in English."""
+values and units stay as recorded (the forms: test_material_form_languages.py)."""
 
 import html
 import re
@@ -286,15 +286,9 @@ def notices_of(page):
 
 
 @pytest.mark.django_db
-def test_the_forms_stay_in_english(sup, tech, order, panel, material, read_in):
-    """The material's, and the one that records its values on a run, which shows the same range."""
-    client = read_in("fr", sup)
-    for url, wanted in (
-        (reverse("runs:material-create"), {"New control material", "Continue"}),
-        (reverse("runs:material-edit", args=[material.pk]), {"Active", "Save changes"}),
-    ):
-        tag, body = main_part(client.get(url))
-        assert 'lang="en"' in tag and wanted <= texts(body), url
+def test_the_form_that_records_control_values_stays_in_english(tech, panel, material, read_in):
+    """It shows the same range, on a run, and says that it is in English."""
+    client = read_in("fr", tech)
     run = new_run(tech, panel, gather=False)
     control = add_material(tech, run, material)
     given = {(control.pk, line_id(panel, line)): "31" for line in ("ALB", "GLU")}
