@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}
+The run a form changes, above its fields, in the active language: its number, test and set-up day.
+Context: run.
+{% endcomment %}<p>{% translate "Run" context "laboratory run" %} <span class="vr-id">{{ run.number }}</span> · <bdi>{{ run.test.name }}</bdi> (<span class="vr-id">{{ run.test.code }}</span>) · {% blocktranslate trimmed with iso=run.set_up_on|date:"Y-m-d" day=run.set_up_on|date:"Y-m-d" %}Set-up day <time datetime="{{ iso }}">{{ day }}</time>{% endblocktranslate %}</p>

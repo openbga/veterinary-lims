@@ -1,7 +1,6 @@
 """The forms that add and change a control material in the person's language (core.language): their
 title, fields, help, buttons and every refusal a supervisor can meet are translated, while names,
-codes, values, units and the reason stay as entered. The form that records control values shares two
-of the refusals and stays in English."""
+codes, values, units and the reason stay as entered."""
 
 import re
 from unittest.mock import patch
@@ -29,7 +28,7 @@ from runs.forms import MaterialForm, MaterialTestForm
 from runs.materials import change_material, create_material
 from runs.models import ControlMaterial
 
-from .conftest import add_material, line_id, new_run
+from .conftest import line_id
 
 pytest_plugins = ["accessions.tests.language_fixtures"]
 pytestmark = pytest.mark.django_db
@@ -346,20 +345,3 @@ def test_a_label_reads_in_the_language_active_when_the_form_is_drawn(sup, materi
         assert own_words(code, "Name", KEPT) in texts(body)
     assert MaterialForm.base_fields["name"].label == "Name"
     assert MaterialTestForm.base_fields["test"].empty_label == "Choose a test"
-
-
-def test_control_values_are_refused_in_english(sup, tech, panel, material, read_in):
-    """That form is not translated yet: it says so and shows the shared refusals as they are."""
-    run = new_run(tech, panel, gather=False)
-    control = add_material(tech, run, material)
-    run.refresh_from_db()
-    url = reverse("runs:record-controls", args=[run.pk])
-    field = f"value_{control.pk}_{line_id(panel, 'ALB')}"
-    client = read_in("fr", tech)
-    for typed, message in (
-        ("high", "Enter a number, such as 4.2."),
-        ("1" * 13, "Use at most 12 digits before the point and 6 after it."),
-    ):
-        page = client.post(url, {"expected_revision": run.revision, field: typed})
-        assert 'lang="en"' in main_part(page)[0]
-        assert errors_of(page, field, "fr") == [message]

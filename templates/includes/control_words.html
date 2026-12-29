@@ -1,6 +1,7 @@
 {% load i18n %}{% comment %}
-What static/js/controls.js adds to date fields, choice pickers and search boxes, in the person's
-language (core.language), a data-vr-label-* attribute each. Included once by layouts/document.html.
+What static/js/controls.js adds to date fields, choice pickers and search boxes, and static/js/app.js
+to a long list of checkboxes (filter-options and choices-shown), in the person's language
+(core.language), a data-vr-label-* attribute each. Included once by layouts/document.html.
 The controls are the frame's, so their words follow the language also in a <main> that is still in
 English, where the script marks each with its language. Three quote the field's own label (any, choose
 and clear-label): where the label is English the script words them in English itself.
@@ -13,6 +14,7 @@ and clear-label): where the label is English the script words them in English it
   data-vr-label-type-to-search="{% translate 'Type to search' %}"
   data-vr-label-type-to-filter="{% translate 'Type to filter' %}"
   data-vr-label-filter-options="{% translate 'Filter options' %}"
+  data-vr-label-choices-shown="{% blocktranslate with shown='{shown}' total='{total}' %}{{ shown }} of {{ total }} shown; selections are kept.{% endblocktranslate %}"
   data-vr-label-no-matches="{% blocktranslate with text='{text}' %}No matches for “{{ text }}”.{% endblocktranslate %}"
   data-vr-label-loading-more="{% translate 'Loading more…' %}"
   data-vr-label-use="{% blocktranslate with text='{text}' %}Use “{{ text }}”{% endblocktranslate %}"

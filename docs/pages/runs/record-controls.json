@@ -69,6 +69,10 @@
         {
           "label": "Who",
           "description": "Technologists, Pathologists, Laboratory supervisors and Administrators, while the run is not decided. The operator may record them."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its columns, ranges, outcomes, help, buttons and messages. The names of lines, controls and materials, units, values and your reason stay as entered. A number keeps its decimal point, such as 4.2, in every language."
         }
       ]
     }
@@ -80,6 +84,9 @@
     "runs/acceptance.py",
     "runs/materials.py",
     "runs/models.py",
-    "runs/templates/runs/controls.html"
+    "runs/templates/runs/controls.html",
+    "runs/wording.py",
+    "runs/templates/runs/_run.html",
+    "runs/tests/test_form_languages.py"
   ]
 }

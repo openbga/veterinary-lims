@@ -58,6 +58,10 @@
         {
           "label": "Set up run",
           "description": "Creates the run with its next number, places the orders gathered and records the set-up in the run's history."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its fields, help, layouts, buttons and messages. The names of tests, instruments and people stay as entered."
         }
       ]
     }
@@ -69,6 +73,8 @@
     "runs/services.py",
     "runs/models.py",
     "runs/selectors.py",
-    "runs/templates/runs/form.html"
+    "runs/templates/runs/form.html",
+    "runs/wording.py",
+    "runs/tests/test_form_languages.py"
   ]
 }

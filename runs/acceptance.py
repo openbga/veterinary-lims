@@ -44,12 +44,12 @@ from results.services import _move_status
 from .evidence import reentry
 from .materials import number, numeric_lines, ranges_of
 from .models import REASON_MAX, ControlReading, Decision, Outcome, Position, judge
-from .services import _bump, _held, _locked_run, _text
+from .services import NO_REASON, _bump, _held, _locked_run, _text
 
-# Marked for the catalogues: the run's page translates what it shows of these (runs.views); the
-# forms, still in English, show them as they are.
+# Marked for the catalogues: the run's page and its forms word them in the person's language
+# (runs.views).
 OPERATOR_DECIDES = gettext_noop("Someone other than the run's operator accepts or rejects it.")
-NOTHING_RECORDED = "Nothing on this run has a result or a control value yet."
+NOTHING_RECORDED = gettext_noop("Nothing on this run has a result or a control value yet.")
 CONTROL_MISSING = gettext_noop(
     "Record every control value that has a range before accepting the run."
 )
@@ -68,13 +68,17 @@ REENTRY_OPEN = gettext_noop(
     "An order on this run has results to enter again from a run it was taken off without "
     "acceptance. Enter them on this run, or take the order off the run, before accepting."
 )
-REVIEWED_ON_RUN = (
+REVIEWED_ON_RUN = gettext_noop(
     "An order on this run is reviewed already. Its results change only through an amendment."
 )
-NO_VALUES = "Enter at least one control value."
+NO_VALUES = gettext_noop("Enter at least one control value.")
 DECISION_NEEDED = "Choose whether to accept or reject the run."
-REASON_UNUSED = "A reason is only for rejecting the run: leave it empty to accept."
-CORRECTION_REASON = "Say why the recorded control values are changed."
+REASON_UNUSED = gettext_noop("A reason is only for rejecting the run: leave it empty to accept.")
+REJECTION_REASON = gettext_noop("Enter why the run is rejected.")
+VALUES_UNCHANGED = gettext_noop("A reason is only for changing a recorded value.")
+STALE_VALUES = gettext_noop(
+    "This run's controls changed. Nothing was saved. Check the run before trying again."
+)
 
 
 def controls(run):
@@ -185,7 +189,7 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
         try:
             value = number(text, field)
         except ValidationError as exc:
-            errors.update(exc.message_dict)
+            errors.update(exc.error_dict)
             continue
         if value is None:
             continue
@@ -202,9 +206,9 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
         raise ValidationError(NO_VALUES)
     correcting = any(earlier is not None for _value, _text, earlier, _limit in given.values())
     if correcting:
-        reason = _text(reason, "reason", REASON_MAX, label="a reason")
+        reason = _text(reason, "reason", REASON_MAX, blank=NO_REASON)
     elif reason:
-        raise ValidationError({"reason": "A reason is only for changing a recorded value."})
+        raise ValidationError({"reason": VALUES_UNCHANGED})
     now = timezone.now()
     saved = []
     for (position_id, component_id), (value, text, earlier, limit) in sorted(given.items()):
@@ -246,9 +250,6 @@ def record_controls(*, actor, run_id, expected_revision, values, reason=""):
     return saved
 
 
-STALE_VALUES = "This run's controls changed. Nothing was saved. Check the run before trying again."
-
-
 @transaction.atomic
 def decide_run(*, actor, run_id, expected_revision, decision, reason=""):
     """Accept or reject the run (`decision`: a Decision value), with a reason when rejecting."""
@@ -269,7 +270,7 @@ def decide_run(*, actor, run_id, expected_revision, decision, reason=""):
         reason = ""
         orders = []
     else:
-        reason = _text(reason, "reason", REASON_MAX, label="why the run is rejected")
+        reason = _text(reason, "reason", REASON_MAX, blank=REJECTION_REASON)
         orders = _take_off(run)
     # The application's clock, as results and positions are timed (runs.evidence compares them).
     now = timezone.now()

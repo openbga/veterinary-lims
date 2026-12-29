@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 05:17-0500\n"
+"POT-Creation-Date: 2026-12-29 08:20-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4399,6 +4399,9 @@ msgstr "Por eliminar"
 msgid "Someone other than the run's operator accepts or rejects it."
 msgstr "La serie la acepta o la rechaza una persona distinta de su operador."
 
+msgid "Nothing on this run has a result or a control value yet."
+msgstr "Esta serie aún no tiene ningún resultado ni valor de control."
+
 msgid "Record every control value that has a range before accepting the run."
 msgstr "Registre todos los valores de control que tienen un intervalo antes de aceptar la serie."
 
@@ -4413,6 +4416,24 @@ msgstr "Una orden de esta serie tiene una línea sin resultado. Antes de aceptar
 
 msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
 msgstr "Una orden de esta serie tiene resultados que hay que volver a introducir, porque se quitó de una serie que no se aceptó. Antes de aceptar, introdúzcalos en esta serie o quite la orden de ella."
+
+msgid "An order on this run is reviewed already. Its results change only through an amendment."
+msgstr "Una orden de esta serie ya está revisada. Sus resultados solo cambian mediante una modificación del informe."
+
+msgid "Enter at least one control value."
+msgstr "Introduzca al menos un valor de control."
+
+msgid "A reason is only for rejecting the run: leave it empty to accept."
+msgstr "El motivo es solo para rechazar la serie: déjelo vacío para aceptarla."
+
+msgid "Enter why the run is rejected."
+msgstr "Indique por qué se rechaza la serie."
+
+msgid "A reason is only for changing a recorded value."
+msgstr "El motivo es solo para cambiar un valor registrado."
+
+msgid "This run's controls changed. Nothing was saved. Check the run before trying again."
+msgstr "Los controles de esta serie han cambiado. No se guardó nada. Compruebe la serie antes de volver a intentarlo."
 
 msgid "Runs waiting for acceptance"
 msgstr "Series pendientes de aceptación"
@@ -4462,6 +4483,100 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "Inactivo"
 
+msgid "Choose a test"
+msgstr "Elija una prueba"
+
+msgid "A run holds the orders of one test."
+msgstr "Una serie contiene las órdenes de una sola prueba."
+
+msgid "Set-up day"
+msgstr "Día de preparación"
+
+msgid "Instrument"
+msgstr "Instrumento"
+
+msgid "The instrument or bench as staff name it, such as its asset tag."
+msgstr "El instrumento o la mesa de trabajo tal como lo llama el personal, por ejemplo su etiqueta de inventario."
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "Operador"
+
+msgid "Choose the operator"
+msgstr "Elija el operador"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "Disposición"
+
+msgid "Plate wells are filled down each column: A1, B1, C1 and on."
+msgstr "Los pocillos de la placa se llenan hacia abajo en cada columna: A1, B1, C1, etc."
+
+msgid "Gather the open orders of this test"
+msgstr "Reunir las órdenes abiertas de esta prueba"
+
+msgid "STAT first, then the oldest received, up to the layout's places. Orders already on a run or sent out are left out."
+msgstr "Primero las STAT y después las recibidas hace más tiempo, hasta ocupar las posiciones de la disposición. No se incluyen las órdenes que ya están en una serie o se han derivado."
+
+msgid "STAT first, then the oldest received. Each takes the next free place."
+msgstr "Primero las STAT y después las recibidas hace más tiempo. Cada una ocupa la siguiente posición libre."
+
+msgid "An order you chose is no longer available."
+msgstr "Una orden que eligió ya no está disponible."
+
+msgid "Control material"
+msgstr "Material de control"
+
+msgid "None: a named control without values"
+msgstr "Ninguno: un control con nombre y sin valores"
+
+msgid "Its values are recorded on the run and judged against the material's ranges."
+msgstr "Sus valores se registran en la serie y se evalúan con los intervalos del material."
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "Control"
+
+msgid "As staff name it on the bench, such as Positive control or Blank. Leave blank to use the material's name."
+msgstr "Tal como lo llama el personal en la mesa de trabajo, por ejemplo Control positivo o Blanco. Déjelo en blanco para usar el nombre del material."
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "Posición"
+
+msgid "Leave blank for the first free place."
+msgstr "Déjelo en blanco para usar la primera posición libre."
+
+msgctxt "plate"
+msgid "Well"
+msgstr "Pocillo"
+
+msgid "Such as H12. Leave blank for the first free well."
+msgstr "Por ejemplo H12. Déjelo en blanco para usar el primer pocillo libre."
+
+msgid "Name the control or choose a control material."
+msgstr "Indique el nombre del control o elija un material de control."
+
+msgid "Needed only when a recorded value is changed, or recorded again after its range changed. Kept with the change in the record's history."
+msgstr "Solo es necesario si se cambia un valor registrado o si se vuelve a registrar después de cambiar su intervalo. Se conserva con el cambio en el historial del registro."
+
+#, python-brace-format
+msgid "{line} on {control}"
+msgstr "{line} en {control}"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "Valor"
+
+msgid "Accept the run: its results go on to review"
+msgstr "Aceptar la serie: sus resultados pasan a revisión"
+
+msgid "Reject the run: its orders come off it to be run again"
+msgstr "Rechazar la serie: sus órdenes salen de ella para repetirse"
+
+msgid "Needed to reject the run. Kept with the change in the record's history."
+msgstr "Necesario para rechazar la serie. Se conserva con el cambio en el historial del registro."
+
 msgctxt "control material"
 msgid "Name"
 msgstr "Nombre"
@@ -4480,9 +4595,6 @@ msgstr "Valor mínimo de {line}"
 msgid "Highest {line}"
 msgstr "Valor máximo de {line}"
 
-msgid "Choose a test"
-msgstr "Elija una prueba"
-
 msgid "The material's ranges are for this test's numeric lines."
 msgstr "Los intervalos del material son para las líneas numéricas de esta prueba."
 
@@ -4495,9 +4607,6 @@ msgstr "Otro material de control de esta prueba ya tiene este nombre."
 msgid "Nothing changed."
 msgstr "No ha cambiado nada."
 
-msgid "Choose an active test."
-msgstr "Elija una prueba activa."
-
 msgid "Enter a number, such as 4.2."
 msgstr "Introduzca un número, por ejemplo 4.2."
 
@@ -4508,8 +4617,42 @@ msgstr "Use como máximo %(whole)d dígitos antes del punto y %(places)d despué
 msgid "The highest value cannot be below the lowest."
 msgstr "El valor máximo no puede ser menor que el mínimo."
 
+msgid "This run changed. Nothing was saved. Check the current run before trying again."
+msgstr "Esta serie ha cambiado. No se guardó nada. Compruebe la serie actual antes de volver a intentarlo."
+
+msgid "The run has no free position for these. Choose fewer or start another run."
+msgstr "La serie no tiene posiciones libres suficientes. Elija menos órdenes o inicie otra serie."
+
+msgid "An order you chose is already on a run or is no longer open. Check the list again."
+msgstr "Una orden que eligió ya está en una serie o ya no está abierta. Vuelva a comprobar la lista."
+
+msgid "Choose an active person who enters results."
+msgstr "Elija una persona activa que introduzca resultados."
+
+msgid "Choose an active test."
+msgstr "Elija una prueba activa."
+
+msgid "Use a day within a year of today."
+msgstr "Use un día que no diste más de un año de hoy."
+
+msgid "Enter a well on this plate, such as A1."
+msgstr "Introduzca un pocillo de esta placa, por ejemplo A1."
+
+#, python-format
+msgid "Enter a position from 1 to %(last)s."
+msgstr "Introduzca una posición del 1 al %(last)s."
+
+msgid "Another order or control already uses this place."
+msgstr "Otra orden u otro control ya ocupa esta posición."
+
+msgid "Enter a reason."
+msgstr "Introduzca un motivo."
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "Esta serie ya tiene una decisión y no admite cambios. Prepare una serie nueva."
+
+msgid "Choose an active control material of the run's test."
+msgstr "Elija un material de control activo de la prueba de la serie."
 
 msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
 msgstr "Esta orden ya está revisada, así que permanece en la serie. Sus resultados solo cambian mediante una modificación del informe."
@@ -4525,6 +4668,44 @@ msgstr "Nada registrado"
 #, python-format
 msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
 msgstr "Día de preparación: <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Save control values"
+msgstr "Guardar valores de control"
+
+#, python-format
+msgid "Values of %(control)s"
+msgstr "Valores de %(control)s"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "Línea"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "Intervalo"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "Registro"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "Sin intervalo"
+
+#, python-format
+msgid "Judged against %(range)s. Type the value again to judge it against the range now."
+msgstr "Evaluado con este intervalo: %(range)s. Vuelva a escribir el valor para evaluarlo con el intervalo actual."
+
+msgid "Judged against no range. Type the value again to judge it against the range now."
+msgstr "Registrado sin intervalo con el que evaluarlo. Vuelva a escribir el valor para evaluarlo con el intervalo actual."
+
+msgctxt "control value"
+msgid "None"
+msgstr "Ninguno"
+
+msgctxt "control value"
+msgid "Why"
+msgstr "Motivo del cambio"
 
 msgid "Run sheet"
 msgstr "Hoja de la serie"
@@ -4580,20 +4761,6 @@ msgstr "Nada en esta serie"
 msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
 msgstr "Añada las órdenes abiertas de <bdi>%(test)s</bdi> y los controles que correspondan antes de preparar el instrumento."
 
-msgid "Set-up day"
-msgstr "Día de preparación"
-
-msgid "Instrument"
-msgstr "Instrumento"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "Operador"
-
-msgctxt "laboratory run"
-msgid "Layout"
-msgstr "Disposición"
-
 msgid "Places in use"
 msgstr "Posiciones ocupadas"
 
@@ -4604,30 +4771,6 @@ msgstr "%(done)s de %(total)s"
 
 msgid "Control values"
 msgstr "Valores de control"
-
-msgctxt "test line"
-msgid "Line"
-msgstr "Línea"
-
-msgctxt "laboratory run"
-msgid "Control"
-msgstr "Control"
-
-msgctxt "control range"
-msgid "Range"
-msgstr "Intervalo"
-
-msgctxt "control value"
-msgid "Value"
-msgstr "Valor"
-
-msgctxt "control value"
-msgid "Recorded"
-msgstr "Registro"
-
-msgctxt "control range"
-msgid "No range"
-msgstr "Sin intervalo"
 
 #, python-format
 msgid "Range now: %(range)s"
@@ -4680,19 +4823,8 @@ msgstr "Posiciones"
 msgid "Positions on the run"
 msgstr "Posiciones de la serie"
 
-msgctxt "plate"
-msgid "Well"
-msgstr "Pocillo"
-
-msgctxt "laboratory run"
-msgid "Position"
-msgstr "Posición"
-
 msgid "Accession or control"
 msgstr "Ingreso o control"
-
-msgid "Control material"
-msgstr "Material de control"
 
 #, python-format
 msgctxt "laboratory run"
@@ -4718,6 +4850,18 @@ msgstr "Retirada"
 #, python-format
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "Control: <bdi>%(control)s</bdi>"
+
+msgid "Remove from run"
+msgstr "Quitar de la serie"
+
+msgid "The position becomes free. Results already entered stay with the order, and an open order can go on another run."
+msgstr "La posición queda libre. Los resultados ya introducidos se conservan en la orden, y una orden abierta puede pasar a otra serie."
+
+msgid "No orders to add"
+msgstr "No hay órdenes que añadir"
+
+msgid "Every open order of this test is on a run or sent out."
+msgstr "Todas las órdenes abiertas de esta prueba están en una serie o derivadas."
 
 msgid "Control materials"
 msgstr "Materiales de control"
@@ -4806,6 +4950,9 @@ msgstr "Serie analítica, prueba, instrumento u operador"
 msgid "Run {run} set up."
 msgstr "Serie analítica {run} preparada."
 
+msgid "Set up run"
+msgstr "Preparar serie"
+
 msgid "Orders added to the run."
 msgstr "Órdenes añadidas a la serie."
 
@@ -4833,6 +4980,9 @@ msgstr "Ningún control de esta serie indica un material."
 
 msgid "Control values recorded."
 msgstr "Valores de control registrados."
+
+msgid "Record decision"
+msgstr "Registrar decisión"
 
 msgid "Decision recorded."
 msgstr "Decisión registrada."
@@ -4900,6 +5050,18 @@ msgstr "al menos {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "como máximo {high}"
+
+#, python-brace-format
+msgid "Remove {control}"
+msgstr "Quitar {control}"
+
+#, python-brace-format
+msgid "Remove {test} on {specimen}"
+msgstr "Quitar {test}, muestra {specimen}"
+
+#, python-brace-format
+msgid "received {day} ({days} d)"
+msgstr "recibida el {day} ({days} d)"
 
 #, python-brace-format
 msgid "Run {run} was rejected: {reason}"
@@ -5917,6 +6079,10 @@ msgstr "Escriba para filtrar"
 
 msgid "Filter options"
 msgstr "Filtrar las opciones"
+
+#, python-format
+msgid "%(shown)s of %(total)s shown; selections are kept."
+msgstr "Se muestran %(shown)s de %(total)s; se conserva lo seleccionado."
 
 #, python-format
 msgid "No matches for “%(text)s”."

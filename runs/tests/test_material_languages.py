@@ -23,9 +23,9 @@ from accessions.tests.language_fixtures import (
 from catalog.models import Unit
 from runs.forms import MaterialFilter
 from runs.materials import change_material, create_material
-from runs.models import ControlMaterial, ControlReading
+from runs.models import ControlMaterial
 
-from .conftest import add_material, line_id, new_run, record
+from .conftest import line_id
 
 pytest_plugins = ["accessions.tests.language_fixtures"]
 
@@ -283,19 +283,6 @@ def notices_of(page):
     return html.unescape(
         read(main_part(page)[1].split('class="vr-messages"')[1].split("<table")[0])
     )
-
-
-@pytest.mark.django_db
-def test_the_form_that_records_control_values_stays_in_english(tech, panel, material, read_in):
-    """It shows the same range, on a run, and says that it is in English."""
-    client = read_in("fr", tech)
-    run = new_run(tech, panel, gather=False)
-    control = add_material(tech, run, material)
-    given = {(control.pk, line_id(panel, line)): "31" for line in ("ALB", "GLU")}
-    record(tech, run, given)
-    assert ControlReading.objects.count() == 2
-    tag, body = main_part(client.get(reverse("runs:record-controls", args=[run.pk])))
-    assert 'lang="en"' in tag and "30 to 34" in shown(body) and "at least 4.5" in shown(body)
 
 
 @pytest.mark.django_db

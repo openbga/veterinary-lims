@@ -1,8 +1,8 @@
 """Staff pages for runs. Every staff role reads them; the roles that enter results change them
 (results.permissions.ENTRY_ROLES). The services decide again under lock. The Runs and Control
-materials lists, a run's own page (runs.wording) and the forms of a control material are in the
-person's language (core.language), with what a list or the page says after a save or when a form
-cannot be opened; the forms of a run are in English."""
+materials lists, a run's own page and its forms (runs.wording) and those of a control material are
+in the person's language (core.language), with what a list or the page says after a save or when a
+form cannot be opened; entering results by line and the run sheet are in English."""
 
 from copy import deepcopy
 
@@ -59,29 +59,28 @@ def _id(pk):
     return pk
 
 
-def _refusal(error, words):
-    """One leaf ValidationError as text. A lazy message (Django's own) is in the active language
+def _refusal(error):
+    """One leaf ValidationError in the person's language. A lazy message (Django's own) is in it
     already, and a plural one has no words before its number is filled in."""
     if isinstance(error.message, Promise):
         return error.messages[0]
-    text = words(error.message)
+    text = gettext(error.message)
     return text % error.params if error.params else text
 
 
-def _save(form, service, *, words=str, **values):
-    """What `service` returns, or None with each refusal on the form; `words` puts a refusal in the
-    page's language (gettext on a translated page)."""
+def _save(form, service, **values):
+    """What `service` returns, or None with each refusal on the form, in the person's language."""
     try:
         return service(**values)
     except ValidationError as exc:
         found = exc.error_dict if hasattr(exc, "error_dict") else {None: exc.error_list}
         for field, errors in found.items():
-            texts = [_refusal(error, words) for error in errors]
+            texts = [_refusal(error) for error in errors]
             form.add_error(field if field in form.fields else None, texts)
     except OperationalError as exc:
         if not is_conflict(exc):
             raise
-        form.add_error(None, words(CONFLICT))
+        form.add_error(None, gettext(CONFLICT))
     return None
 
 
@@ -224,22 +223,27 @@ def create(request):
             text = gettext("Run {run} set up.")
             messages.success(request, format_html(text, run=in_order(run.number)))
             return redirect("runs:detail", pk=run.pk)
-    title = "New run"
+    title = gettext("New run")
     return render(
         request,
         "runs/form.html",
         {
             "page_title": title,
+            "heading": title,
             "form": form,
             "cancel_url": reverse("runs:list"),
-            "submit_label": "Set up run",
+            "submit_label": gettext("Set up run"),
             "keep": "run-new",
-            "crumbs": [("Runs", reverse("runs:list")), (title, None)],
+            "crumbs": [(_("Runs"), reverse("runs:list")), (title, None)],
         },
     )
 
 
-def _change(request, pk, *, form_class, service, title, submit, done, extra_form=None, **kw):
+def _change(
+    request, pk, *, form_class, service, title, submit, done, heading=None, extra_form=None, **kw
+):
+    """A form that changes a run. `heading` is `title` with the records in it set apart."""
+    heading = heading or title
     require_entrant(request.user)
     run = get_object_or_404(Run.objects.select_related("test"), pk=_id(pk))
     posted = request.POST if request.method == "POST" else None
@@ -254,6 +258,7 @@ def _change(request, pk, *, form_class, service, title, submit, done, extra_form
         "runs/form.html",
         {
             "page_title": title,
+            "heading": heading,
             "form": form,
             "run": run,
             "cancel_url": back,
@@ -261,7 +266,7 @@ def _change(request, pk, *, form_class, service, title, submit, done, extra_form
             "destructive": kw.get("position_id") is not None,
             "keep": f"run-{form_class.__name__}",
             "keep_id": run.pk,
-            "crumbs": [("Runs", reverse("runs:list")), (run.number, back), (title, None)],
+            "crumbs": [(_("Runs"), reverse("runs:list")), (run.number, back), (heading, None)],
         },
     )
 
@@ -277,8 +282,8 @@ def add_orders(request, pk):
         pk,
         form_class=forms.AddOrdersForm,
         service=services.add_orders,
-        title="Add orders",
-        submit="Add orders",
+        title=gettext("Add orders"),
+        submit=gettext("Add orders"),
         done=gettext("Orders added to the run."),
         extra_form={"orders": eligible},
     )
@@ -292,8 +297,8 @@ def add_control(request, pk):
         pk,
         form_class=forms.ControlForm,
         service=services.add_control,
-        title="Add control",
-        submit="Add control",
+        title=gettext("Add control"),
+        submit=gettext("Add control"),
         done=gettext("Control added to the run."),
     )
 
@@ -311,14 +316,15 @@ def remove(request, pk, position):
     if row.order_id and row.order.status == OrderStatus.REVIEWED:
         messages.error(request, gettext(services.REVIEWED_STAYS))
         return redirect("runs:detail", pk=row.run_id)
-    what = row.control or f"{row.order.test_code} on {row.order.specimen.display_code}"
+    title, heading = wording.removal_titles(row)
     return _change(
         request,
         pk,
         form_class=forms.RemoveForm,
         service=services.remove_position,
-        title=f"Remove {what}",
-        submit="Remove from run",
+        title=title,
+        heading=heading,
+        submit=gettext("Remove from run"),
         done=gettext("Removed from the run."),
         position_id=row.pk,
     )
@@ -508,7 +514,7 @@ def record_controls(request, pk):
             messages.success(request, gettext("Control values recorded."))
             return redirect("runs:detail", pk=run.pk)
     back = reverse("runs:detail", args=[run.pk])
-    title = "Record control values"
+    title = gettext("Record control values")
     return render(
         request,
         "runs/controls.html",
@@ -519,7 +525,7 @@ def record_controls(request, pk):
             "cancel_url": back,
             "keep": "run-controls",
             "keep_id": run.pk,
-            "crumbs": [("Runs", reverse("runs:list")), (run.number, back), (title, None)],
+            "crumbs": [(_("Runs"), reverse("runs:list")), (run.number, back), (title, None)],
         },
     )
 
@@ -540,8 +546,8 @@ def decide(request, pk):
         pk,
         form_class=forms.DecisionForm,
         service=acceptance.decide_run,
-        title="Accept or reject run",
-        submit="Record decision",
+        title=gettext("Accept or reject run"),
+        submit=gettext("Record decision"),
         done=gettext("Decision recorded."),
     )
 
@@ -623,9 +629,7 @@ def material_create(request):
         request.POST if request.method == "POST" else None, test=test, lines=lines
     )
     if request.method == "POST" and form.is_valid():
-        material = _save(
-            form, materials.create_material, words=gettext, actor=request.user, **form.values()
-        )
+        material = _save(form, materials.create_material, actor=request.user, **form.values())
         if material:
             _material_saved(request, gettext("Control material {material} added."), material)
             return redirect("runs:materials")
@@ -646,9 +650,7 @@ def material_edit(request, pk):
         ranges=materials.ranges_of([material.pk]).get(material.pk, {}),
     )
     if request.method == "POST" and form.is_valid():
-        if _save(
-            form, materials.change_material, words=gettext, actor=request.user, **form.values()
-        ):
+        if _save(form, materials.change_material, actor=request.user, **form.values()):
             _material_saved(request, gettext("Control material {material} changed."), material)
             return redirect("runs:materials")
     return _material_page(request, form, submit=_("Save changes"), material=material)

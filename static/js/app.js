@@ -181,7 +181,8 @@
   });
 
   // Long checkbox/radio lists (more than ten options) get a filter box. Presentation only: hidden
-  // options keep their checked state and are still submitted.
+  // options keep their checked state and are still submitted. In a form that is translated its words
+  // come from <template id="vr-control-words">; an English one keeps English, like its label.
   function addChoiceFilter(list) {
     var options = Array.prototype.slice.call(list.querySelectorAll(".form-check"));
     if (options.length <= 10 || list.previousElementSibling && list.previousElementSibling.matches(".vr-choice-filter")) {
@@ -189,13 +190,17 @@
     }
     var legend = list.closest("fieldset") && list.closest("fieldset").querySelector("legend");
     var name = legend ? legend.textContent.replace(/\*/g, "").trim().toLowerCase() : "options";
+    var named = list.closest("[lang]");
+    var translated = named && !/^en\b/i.test(named.lang) && document.getElementById("vr-control-words");
+    var filterLabel = translated ? words(translated, "filter-options", "") : "Filter " + name;
+    var shownText = translated ? words(translated, "choices-shown", "") : "{shown} of {total} shown; selections are kept.";
     var wrap = document.createElement("div");
     wrap.className = "vr-choice-filter";
     var input = document.createElement("input");
     input.type = "search";
     input.className = "form-control form-control-sm";
-    input.placeholder = "Filter " + name;
-    input.setAttribute("aria-label", "Filter " + name);
+    input.placeholder = filterLabel;
+    input.setAttribute("aria-label", filterLabel);
     input.autocomplete = "off";
     var status = document.createElement("span");
     status.className = "form-text";
@@ -211,7 +216,7 @@
         option.hidden = !match;
         shown += match ? 1 : 0;
       });
-      status.textContent = terms.length ? shown + " of " + options.length + " shown; selections are kept." : "";
+      status.textContent = terms.length ? shownText.replace("{shown}", shown).replace("{total}", options.length) : "";
     });
   }
 

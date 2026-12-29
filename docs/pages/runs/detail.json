@@ -87,7 +87,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, buttons, notices, decisions, ranges, outcomes, messages and what its history says happened. Run numbers, tests, lines, instruments, controls, values, units, file names, people's names and reasons stay as recorded. The form that puts the run on hold is in your language too. The other forms opened from the page and the run sheet are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, buttons, notices, decisions, ranges, outcomes, messages and what its history says happened. Run numbers, tests, lines, instruments, controls, values, units, file names, people's names and reasons stay as recorded. The forms that change the run and the one that puts it on hold are in your language too. Importing a result file, entering results, marking an order complete and the run sheet are still in English."
         }
       ]
     },

@@ -422,7 +422,7 @@ which loads Bootstrap's right-to-left build; `static/css/app.css` uses logical p
 flipped there. Numbers and dates keep English's formats in every language (`config/formats`,
 `FORMAT_MODULE_PATH`): a decimal keeps its point, so a value typed, shown or read back by a script
 reads the same; only month and weekday names follow the language. Records, identifiers, reports and
-the audit trail are never translated. A page whose own text is translated (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Result entry with each section's list, Returned results, Critical results without a call, Client organizations with an organization's page, Submission requests with a request's page, Report deliveries, Send-outs, Referral laboratories with a laboratory's page and form, Holds with a hold's page and forms, Affected reports with a version's recipients, Runs with a run's page, Control materials with their forms; the client portal's home,
+the audit trail are never translated. A page whose own text is translated (the staff Dashboard, Accessions list, Specimens list, Worklists and section worklists, Turnaround and Monthly turnaround, Pathology cases, Review results, Result entry with each section's list, Returned results, Critical results without a call, Client organizations with an organization's page, Submission requests with a request's page, Report deliveries, Send-outs, Referral laboratories with a laboratory's page and form, Holds with a hold's page and forms, Affected reports with a version's recipients, Runs with a run's page and forms, Control materials with their forms; the client portal's home,
 Requests with a request's page and New request, Reports, a submission's page, Invoices and
 Preferences; for every account, Where you are signed in, Sign-in history, Single sign-on, Choose a new password and Set up a second sign-in factor; Connect an assistant, Assistant connections, All assistant connections and End connection) puts `{% frame_lang %}` in the layout's `main_lang` block, which the form dialog's
 fragment shares; elsewhere `<main>` says it is English
@@ -436,7 +436,8 @@ English. What the scripts say about a request (one that failed, a display settin
 saved, a form being sent) is on `<template id="vr-request-error">` in `layouts/document.html`, a
 `data-vr-label-*` attribute each: `static/js/app.js` shows the one a `vr:request-error` event names, marked
 with the person's language. What `static/js/controls.js` adds to date fields, pickers and search boxes is on
-`<template id="vr-control-words">` (`includes/control_words.html`), on every page. In a `<main>` that is still English the
+`<template id="vr-control-words">` (`includes/control_words.html`), on every page; `static/js/app.js` takes the words
+of the filter over a long checkbox list from there on a translated form. In a `<main>` that is still English the
 script marks each part with the person's language, but keeps a phrase that quotes the field's label ("Any status") in
 English, like the label. The tools of a History panel (its filters, Order and Show all, `includes/history_panel.html`) are
 the frame's as well; an entry is the page's, and a translated page passes `translated=True` to `{% history_item %}` for its

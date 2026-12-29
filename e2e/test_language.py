@@ -1677,8 +1677,8 @@ def test_runs_in_arabic(page: Page, demo, view):
     new.click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    expect(dialog.get_by_role("button", name="Set up run", exact=True)).to_be_visible()
-    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    expect(dialog.get_by_role("button", name="إعداد دفعة التشغيل", exact=True)).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
     expect(dialog.locator(":focus")).to_have_count(1)  # a key pressed sooner is lost
     page.keyboard.press("Escape")
     expect(new).to_be_focused()
@@ -1692,8 +1692,8 @@ def test_runs_in_arabic(page: Page, demo, view):
 
 def test_a_run_in_arabic(page: Page, demo, view):
     """A run's page in Arabic: the plate keeps A1 at its top left as on the bench, records keep
-    their order and stay on their card, and the form that adds a control is in English while the run
-    confirms it in Arabic. In Spanish, on the narrowest phone, nothing runs off a card."""
+    their order and stay on their card, and the run confirms in Arabic a control its form adds. In
+    Spanish, on the narrowest phone, nothing runs off a card."""
     from runs.models import Run
     from runs.seed import CHEMISTRY_INSTRUMENT, INSTRUMENT
 
@@ -1767,9 +1767,9 @@ def test_a_run_in_arabic(page: Page, demo, view):
     add.click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
-    dialog.get_by_label("Control", exact=True).last.fill("Calibrator (2)")
-    dialog.get_by_role("button", name="Add control", exact=True).click()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+    field(dialog, "عينة الضبط").fill("Calibrator (2)")
+    dialog.get_by_role("button", name="إضافة عينة ضبط", exact=True).click()
     expect(dialog).to_be_hidden()
     expect(main.locator(".vr-messages")).to_contain_text("أُضيفت")
     expect(wells).to_contain_text("Calibrator (2)")
@@ -1791,6 +1791,159 @@ def test_a_run_in_arabic(page: Page, demo, view):
             )
             assert off == []
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    assert page.console_errors == []
+
+
+def more_open_orders(test) -> None:
+    """Order `test` on the accepted specimens without it: a list this long gets a filter."""
+    from django.core.exceptions import ValidationError
+
+    from accessions.orders import order_tests
+    from accessions.specimen_models import TESTABLE, Specimen
+    from accounts.models import User
+
+    admin = User.objects.get(username="demo_admin")
+    without = Specimen.objects.exclude(orders__test=test)
+    for number, specimen in enumerate(without.filter(decision__in=TESTABLE)):
+        try:
+            order_tests(
+                actor=admin,
+                specimen_id=specimen.pk,
+                expected_revision=specimen.revision,
+                tests=[test.pk],
+                revisions_shown={test.pk: test.current_revision.number},
+                priority="routine" if number % 4 else "stat",
+                outside_reason="Synthetic demonstration order.",
+            )
+        except ValidationError:  # a cancelled accession takes no order
+            continue
+
+
+def test_the_forms_of_a_run_in_arabic(page: Page, demo, view):
+    """The forms that change a run, in Arabic: records keep their order in options, headings and
+    ranges, an order reads as one line of text, the filter of a long list says what it shows, and a
+    refusal keeps what was typed. In Spanish, on the narrowest phone, nothing runs off a form."""
+    from runs.models import Run
+    from runs.seed import CHEMISTRY_INSTRUMENT, INSTRUMENT
+    from runs.services import eligible_orders
+
+    judged = Run.objects.get(instrument=CHEMISTRY_INSTRUMENT)
+    plate = Run.objects.get(instrument=INSTRUMENT)
+    more_open_orders(plate.test)
+    waiting = len(eligible_orders(plate.test_id))
+    assert waiting > 10
+    sign_in(page, "demo_admin", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    dialog = page.locator("#vr-form-dialog")
+    refused = dialog.locator(".vr-field-errors")
+
+    def opened(address):
+        page.goto(address)
+        expect(dialog.locator('#vr-form-content[aria-busy="false"] form.vr-form')).to_be_visible()
+
+    def inspect():
+        """Every record reads in order, and the form does not scroll sideways."""
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        wrong = dialog.evaluate(
+            """(dialog, reads) => {
+              const back = eval(reads);
+              return [...dialog.querySelectorAll("bdi, .vr-id, .vr-id-text")]
+                .filter((part) => part.getClientRects().length && !part.closest(".vr-status"))
+                .filter((part) => back(part).back).map((part) => part.textContent);
+            }""",
+            READS,
+        )
+        assert wrong == []
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+
+    def send(name):
+        dialog.get_by_role("button", name=name, exact=True).click()
+
+    opened("/runs/new/")
+    inspect()
+    layouts = dialog.locator('select[name="layout"] option').all_text_contents()
+    assert any("\u20668 × 12\u2069" in text for text in layouts), layouts
+
+    opened(f"/runs/{plate.pk}/orders/")
+    inspect()
+    orders = dialog.locator(".vr-choices .form-check")
+    expect(orders).to_have_count(waiting)
+    # On a phone the label is a flex box: its words and records stay one piece of text.
+    assert orders.locator("label").evaluate_all(
+        "(all) => all.every((e) => e.children.length === 1)"
+    )
+    dialog.get_by_role("searchbox", name="تصفية الخيارات", exact=True).fill("stat")
+    urgent = orders.filter(has_text="STAT")
+    expect(orders.locator("visible=true").locator("label")).to_have_count(urgent.count())
+    expect(dialog.locator(".vr-choice-filter [role=status]")).to_have_text(
+        f"المعروض {urgent.count()} من {waiting}؛ تبقى التحديدات محفوظة."
+    )
+    orders.first.get_by_role("checkbox").check()
+    send("إضافة أوامر فحص")
+    expect(dialog).to_be_hidden()
+    expect(page.locator("#main .vr-messages")).to_contain_text("أُضيفت أوامر الفحص")
+
+    opened(f"/runs/{plate.pk}/controls/")
+    field(dialog, "عينة الضبط").fill("Calibrator (2)")
+    field(dialog, "الحفرة").fill("Z1")
+    send("إضافة عينة ضبط")
+    expect(refused).to_contain_text("أدخل حفرة في هذا الطبق، مثل A1.")
+    expect(field(dialog, "عينة الضبط")).to_have_value("Calibrator (2)")
+    inspect()
+
+    order = plate.positions.filter(order__isnull=False, removed_at=None).first()
+    opened(f"/runs/{plate.pk}/positions/{order.pk}/remove/")
+    expect(dialog.locator("#vr-form-title .vr-id-text").last).to_have_text(
+        order.order.specimen.code
+    )
+    inspect()
+    field(dialog, "السبب").fill("Tube broke (rack 2).")
+    send("إزالة من دفعة التشغيل")
+    expect(dialog).to_be_hidden()
+
+    opened(f"/runs/{judged.pk}/control-values/")
+    inspect()
+    values = dialog.get_by_role("textbox", name=re.compile("Glucose"))
+    values.first.fill("4,2")
+    send("حفظ قيم الضبط")
+    expect(refused).to_contain_text("4.2")
+    expect(values.first).to_have_value("4,2")
+    inspect()
+
+    opened(f"/runs/{judged.pk}/decision/")
+    dialog.get_by_label("رفض دفعة التشغيل: تُزال أوامر الفحص منها لتُجرى من جديد").check()
+    send("تسجيل القرار")
+    expect(field(dialog, "السبب")).to_have_attribute("aria-invalid", "true")
+    inspect()
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        remaining = plate.positions.filter(removed_at=None).first()
+        for address in (
+            "/runs/new/",
+            *(f"/runs/{plate.pk}/{end}/" for end in ("orders", "controls")),
+            f"/runs/{plate.pk}/positions/{remaining.pk}/remove/",
+            *(f"/runs/{judged.pk}/{end}/" for end in ("control-values", "decision")),
+        ):
+            opened(address)
+            off = dialog.evaluate(
+                """(dialog) => {
+                  const box = dialog.getBoundingClientRect();
+                  return [...dialog.querySelectorAll("[data-vr-form-page] *")]
+                    .filter((part) => part.checkVisibility())
+                    .filter((part) => !part.closest(".visually-hidden, thead, select"))
+                    .filter((part) => part.getBoundingClientRect().right > box.right + 1)
+                    .map((part) => part.outerHTML.slice(0, 80));
+                }"""
+            )
+            assert off == [], address
     assert page.console_errors == []
 
 
