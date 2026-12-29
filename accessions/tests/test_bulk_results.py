@@ -311,3 +311,27 @@ def test_signed_and_qualified_readings_have_a_text_keyboard(received, client, te
     assert client.post(path, filled(client, path, *values)).status_code == 302
     orders = received.orders.order_by("specimen__sequence")
     assert tuple(order.results.get().value_text for order in orders) == values
+
+
+def test_the_column_of_an_accession_stays_in_english(received, client, tech):
+    """It shares its form with a run's column, which is in the person's language (core.language)."""
+    from core.language import LANGUAGE_KEY
+    from core.models import UserPreference
+    from results.bulk import NOTHING_ENTERED
+
+    UserPreference.objects.create(user=tech, key=LANGUAGE_KEY, value="ar")
+    client.force_login(tech)
+    path = route(received, "ALB")
+    data = filled(client, path, "1,5", "<", "")
+    form = client.post(path, data).context["form"]
+    assert form.hint == (
+        "g/L, up to 1 decimal place. Include a minus sign, < or > when shown on the reading."
+    )
+    assert [form.errors[name] for name in list(form.names)[:2]] == [
+        ["Use a point for decimal places and no thousands separator: 1.5 or 1500."],
+        ["Give the number after <."],
+    ]
+    empty = client.post(path, filled(client, path, "", "", "")).context["form"]
+    assert empty.non_field_errors() == [NOTHING_ENTERED]
+    choice = client.get(route(received, "HW")).context["form"]
+    assert choice.fields[next(iter(choice.names))].choices[0] == ("", "Not entered")

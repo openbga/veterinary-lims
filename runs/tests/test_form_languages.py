@@ -1,7 +1,7 @@
 """The forms that set up a run and change what is on it, record its control values and decide it, in
 the person's language (core.language): titles, fields, help, choices, buttons and every refusal a
 person can meet are translated, while numbers, tests, lines, animals, controls, materials, values,
-units and names stay as recorded. Entering results by line and the run sheet are in English."""
+units and names stay as recorded. Entering results by line is in test_entry_languages."""
 
 import html
 import re

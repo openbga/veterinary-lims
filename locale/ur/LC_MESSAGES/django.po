@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 08:20-0500\n"
+"POT-Creation-Date: 2026-12-29 11:21-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3918,6 +3918,18 @@ msgstr "رپورٹ ای میلز"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "اس سے صرف آپ کا پورٹل اکاؤنٹ بدلتا ہے۔ سیکیورٹی ای میلز اور نتائج اور رپورٹس کے رابطوں کو الگ اطلاعات متاثر نہیں ہوتیں۔"
 
+msgid "This column changed. Nothing was saved. Check the animals, open orders, units and choices against the current column before saving again."
+msgstr "اس کالم میں تبدیلی ہو چکی ہے۔ کچھ بھی محفوظ نہیں ہوا۔ دوبارہ محفوظ کرنے سے پہلے جانوروں، کھلے آرڈرز، اکائیوں اور انتخابات کا موجودہ کالم سے موازنہ کریں۔"
+
+msgid "Enter at least one result."
+msgstr "کم از کم ایک نتیجہ درج کریں۔"
+
+msgid "This choice was retired. Choose an active value or leave the cell blank."
+msgstr "یہ انتخاب اب استعمال میں نہیں۔ کوئی فعال قدر منتخب کریں یا خانہ خالی چھوڑیں۔"
+
+msgid "Choice unavailable"
+msgstr "انتخاب دستیاب نہیں"
+
 msgctxt "critical result"
 msgid "Low"
 msgstr "حد سے نیچے"
@@ -3967,6 +3979,9 @@ msgstr "سب سے پہلے نازک نشان زد:"
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "کوئی کال درج نہیں"
+
+msgid "Not entered"
+msgstr "درج نہیں کیا گیا"
 
 msgctxt "entry progress"
 msgid "Any progress"
@@ -4100,6 +4115,17 @@ msgstr "نمونہ {specimen} کا ٹیسٹ {test} نتائج درج کرنے و
 
 msgid "Returned results"
 msgstr "واپس کیے گئے نتائج"
+
+msgid "Choose a value from this line's list."
+msgstr "اس لائن کی فہرست سے کوئی قدر منتخب کریں۔"
+
+#, python-format
+msgid "This line's unit was corrected in the catalog since the page was shown; it is now %(symbol)s. Check the value and save again; nothing was saved."
+msgstr "صفحہ دکھائے جانے کے بعد کیٹلاگ میں اس لائن کی اکائی درست کی گئی؛ اب یہ ⁨%(symbol)s⁩ ہے۔ قدر جانچیں اور دوبارہ محفوظ کریں؛ کچھ بھی محفوظ نہیں ہوا۔"
+
+#, python-format
+msgid "This value was corrected in its list since the page was shown; it is now %(label)s. Check the choice and save again; nothing was saved."
+msgstr "صفحہ دکھائے جانے کے بعد یہ قدر اپنی فہرست میں درست کی گئی؛ اب یہ ⁨%(label)s⁩ ہے۔ انتخاب جانچیں اور دوبارہ محفوظ کریں؛ کچھ بھی محفوظ نہیں ہوا۔"
 
 msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
 msgstr "یہ دیکھنے کے لیے کہ کون سے نتائج بتائے گئے، اکسیشن کا کال لاگ کھولیں۔ ہر نئی نازک نظرثانی کا اپنا الگ اندراج ضروری ہے۔"
@@ -4335,6 +4361,75 @@ msgstr "ہر شعبے کی فہرست میں وہ آرڈرز ہوتے ہیں ج�
 
 msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a list here."
 msgstr "سپروائزر کیٹلاگ میں لیبارٹری کے شعبے شامل کرتے ہیں؛ ہر شعبے کو یہاں ایک فہرست ملتی ہے۔"
+
+msgid "Enter a value."
+msgstr "کوئی قدر درج کریں۔"
+
+#, python-format
+msgid "Keep the value to %(most)d characters."
+msgstr "قدر زیادہ سے زیادہ %(most)d حروف کی رکھیں۔"
+
+#, python-format
+msgid "Give the number after %(qualifier)s."
+msgstr "⁦%(qualifier)s⁩ کے بعد عدد لکھیں۔"
+
+msgid "Use one < or >, then the number."
+msgstr "ایک ہی ⁦<⁩ یا ⁦>⁩ لگائیں، پھر عدد لکھیں۔"
+
+msgid "Use < or > before the number; ≤ and ≥ are not used."
+msgstr "عدد سے پہلے ⁦<⁩ یا ⁦>⁩ لگائیں؛ ⁦≤⁩ اور ⁦≥⁩ استعمال نہیں ہوتے۔"
+
+msgid "Leave out the plus sign."
+msgstr "جمع کا نشان نہ لکھیں۔"
+
+msgid "Use a point for decimal places and no thousands separator: 1.5 or 1500."
+msgstr "اعشاریہ کے لیے نقطہ لگائیں اور ہزاروں کا کوئی نشان نہ لگائیں: ⁦1.5⁩ یا ⁦1500⁩۔"
+
+msgid "Write the number in full, without an exponent: 1000, not 1e3."
+msgstr "عدد پورا لکھیں، قوت نما کے بغیر: ⁦1000⁩، نہ کہ ⁦1e3⁩۔"
+
+msgid "Use the digits 0 to 9."
+msgstr "0 سے 9 تک کے ہندسے استعمال کریں۔"
+
+msgid "Write the number without spaces inside it."
+msgstr "عدد کے اندر خالی جگہ نہ چھوڑیں۔"
+
+#, python-format
+msgid "Put at most one space between %(qualifier)s and the number."
+msgstr "⁦%(qualifier)s⁩ اور عدد کے درمیان زیادہ سے زیادہ ایک خالی جگہ چھوڑیں۔"
+
+msgid "Remove the NUL character: it cannot be stored."
+msgstr "NUL حرف ہٹا دیں: یہ محفوظ نہیں ہو سکتا۔"
+
+msgid "Remove the character that cannot be stored (an unpaired surrogate)."
+msgstr "وہ حرف ہٹا دیں جو محفوظ نہیں ہو سکتا (بغیر جوڑے کا سروگیٹ)۔"
+
+msgid "Write a zero before the point: 0.5, not .5."
+msgstr "نقطے سے پہلے صفر لکھیں: ⁦0.5⁩، نہ کہ ⁦.5⁩۔"
+
+msgid "Enter a number such as 12 or 0.5, with < or > first when it lies beyond what is measured."
+msgstr "کوئی عدد درج کریں، مثلاً ⁦12⁩ یا ⁦0.5⁩، اور اگر وہ پیمائش کی حد سے باہر ہو تو پہلے ⁦<⁩ یا ⁦>⁩ لگائیں۔"
+
+#, python-format
+msgid "Use %(most)d digits or fewer before the point."
+msgstr "نقطے سے پہلے زیادہ سے زیادہ %(most)d ہندسے استعمال کریں۔"
+
+msgid "This line reports whole numbers: enter no decimal places."
+msgstr "اس لائن کا نتیجہ پورے عدد میں دیا جاتا ہے: اعشاری ہندسے درج نہ کریں۔"
+
+#, python-format
+msgid "This line reports %(places)d decimal places: enter at most %(places)d."
+msgstr "اس لائن کا نتیجہ %(places)d اعشاری ہندسوں تک دیا جاتا ہے: زیادہ سے زیادہ %(places)d درج کریں۔"
+
+msgid "This line reports 1 decimal place: enter at most 1."
+msgstr "اس لائن کا نتیجہ 1 اعشاری ہندسے تک دیا جاتا ہے: زیادہ سے زیادہ 1 درج کریں۔"
+
+msgid "Enter the result."
+msgstr "نتیجہ درج کریں۔"
+
+#, python-format
+msgid "Keep the text to %(most)d characters."
+msgstr "متن زیادہ سے زیادہ %(most)d حروف کا رکھیں۔"
 
 msgid "Specimens due for disposal"
 msgstr "تلفی کے لیے واجب نمونے"
@@ -4805,6 +4900,33 @@ msgstr "ہٹانا"
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "کنٹرول: <bdi>%(control)s</bdi>"
 
+msgid "Save results"
+msgstr "نتائج محفوظ کریں"
+
+msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
+msgstr "مکمل نتائج رن کی ترتیب سے کالم میں اوپر سے نیچے درج کریں۔ خالی چھوڑے گئے خانے خالی رہتے ہیں۔ جو قدر ایسے رن پر محفوظ ہوئی تھی جس کے قبول ہوئے بغیر آرڈر اس سے نکل گیا، وہ یہاں دوبارہ درج کی جاتی ہے اور اس کی سرگزشت وجہ بتاتی ہے۔ محفوظ قدر بدلنے، کسی غائب نتیجے کی وجہ درج کرنے یا آرڈر کو مکمل نشان زد کرنے کے لیے متعلقہ آرڈر استعمال کریں۔"
+
+msgid "No empty cells"
+msgstr "کوئی خالی خانہ نہیں"
+
+msgid "Use the individual orders for corrections and completion."
+msgstr "تصحیح کرنے اور مکمل نشان زد کرنے کے لیے الگ الگ آرڈر استعمال کریں۔"
+
+msgid "Results by position"
+msgstr "پوزیشن کے لحاظ سے نتائج"
+
+#, python-format
+msgid "Enter again: saved on a run not accepted as %(value)s"
+msgstr "دوبارہ درج کریں: قبول نہ ہونے والے رن پر %(value)s محفوظ ہوا تھا"
+
+msgctxt "result"
+msgid "Unavailable"
+msgstr "دستیاب نہیں"
+
+#, python-format
+msgid "Not saved here · <bdi>%(value)s</bdi>"
+msgstr "یہاں محفوظ نہیں ہوا · <bdi>%(value)s</bdi>"
+
 msgid "Remove from run"
 msgstr "رن سے ہٹائیں"
 
@@ -4925,6 +5047,9 @@ msgid_plural "Saved %(count)d results."
 msgstr[0] "%(count)d نتیجہ محفوظ ہوا۔"
 msgstr[1] "%(count)d نتائج محفوظ ہوئے۔"
 
+msgid "Enter results by line"
+msgstr "لائن کے لحاظ سے نتائج درج کریں"
+
 msgid "The run sheet PDF could not be drawn. Download the CSV."
 msgstr "رن شیٹ کی PDF نہیں بن سکی۔ CSV ڈاؤن لوڈ کریں۔"
 
@@ -5003,6 +5128,35 @@ msgstr "کم از کم {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "زیادہ سے زیادہ {high}"
+
+#, python-format
+msgid "up to %(count)d decimal place"
+msgid_plural "up to %(count)d decimal places"
+msgstr[0] "%(count)d اعشاری ہندسے تک"
+msgstr[1] "%(count)d اعشاری ہندسوں تک"
+
+msgid "whole number"
+msgstr "پورا عدد"
+
+#, python-brace-format
+msgid "{unit}, {number}"
+msgstr "{unit}، {number}"
+
+#, python-brace-format
+msgid "Include a minus sign, {below} or {above} when shown on the reading."
+msgstr "اگر ریڈنگ پر منفی کا نشان، {below} یا {above} ہو تو اسے بھی لکھیں۔"
+
+#, python-brace-format
+msgid "{help}. {signs}"
+msgstr "{help}۔ {signs}"
+
+#, python-brace-format
+msgid "{line} for {place}, {specimen}"
+msgstr "{line}، {place}، {specimen}"
+
+#, python-brace-format
+msgid "Not done: {reason}"
+msgstr "نہیں کیا گیا: {reason}"
 
 #, python-brace-format
 msgid "Remove {control}"

@@ -87,7 +87,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, buttons, notices, decisions, ranges, outcomes, messages and what its history says happened. Run numbers, tests, lines, instruments, controls, values, units, file names, people's names and reasons stay as recorded. The forms that change the run and the one that puts it on hold are in your language too. Importing a result file, entering results, marking an order complete and the run sheet are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, buttons, notices, decisions, ranges, outcomes, messages and what its history says happened. Run numbers, tests, lines, instruments, controls, values, units, file names, people's names and reasons stay as recorded. The forms that change the run, the one that enters its results by line and the one that puts it on hold are in your language too. Importing a result file, an order's own Enter results and Mark complete, and the run sheet are still in English."
         }
       ]
     },
@@ -262,6 +262,7 @@
     "runs/sheet.py",
     "runs/templates/runs/_decision.html",
     "runs/templates/runs/_specimen.html",
+    "runs/templates/runs/_subject.html",
     "runs/templates/runs/detail.html",
     "runs/urls.py",
     "runs/views.py",

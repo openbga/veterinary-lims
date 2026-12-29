@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 08:20-0500\n"
+"POT-Creation-Date: 2026-12-29 11:21-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3875,6 +3875,18 @@ msgstr "报告电子邮件"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "这只会更改您的门户账户。安全电子邮件以及发给结果和报告联系人的单独通知不受影响。"
 
+msgid "This column changed. Nothing was saved. Check the animals, open orders, units and choices against the current column before saving again."
+msgstr "此列已被更改。未保存任何内容。请先将动物、未完成的检测单、单位和选项与当前的列核对，再重新保存。"
+
+msgid "Enter at least one result."
+msgstr "请至少输入一个结果。"
+
+msgid "This choice was retired. Choose an active value or leave the cell blank."
+msgstr "此选项已停用。请选择一个有效的值，或将单元格留空。"
+
+msgid "Choice unavailable"
+msgstr "选项不可用"
+
 msgctxt "critical result"
 msgid "Low"
 msgstr "低"
@@ -3924,6 +3936,9 @@ msgstr "最早标记为危急："
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "没有电话记录"
+
+msgid "Not entered"
+msgstr "未录入"
 
 msgctxt "entry progress"
 msgid "Any progress"
@@ -4057,6 +4072,17 @@ msgstr "样本 {specimen} 的检测项目 {test} 已退回给录入结果的人�
 
 msgid "Returned results"
 msgstr "已退回的结果"
+
+msgid "Choose a value from this line's list."
+msgstr "请从此分项的列表中选择一个值。"
+
+#, python-format
+msgid "This line's unit was corrected in the catalog since the page was shown; it is now %(symbol)s. Check the value and save again; nothing was saved."
+msgstr "页面显示之后，此分项的单位已在目录中更正；现在为 %(symbol)s。请核对数值并重新保存；未保存任何内容。"
+
+#, python-format
+msgid "This value was corrected in its list since the page was shown; it is now %(label)s. Check the choice and save again; nothing was saved."
+msgstr "页面显示之后，此值已在其列表中更正；现在为 %(label)s。请核对选项并重新保存；未保存任何内容。"
 
 msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
 msgstr "打开样本登记的通话记录，查看已通知的结果。每个新的危急值修订都需要单独记录。"
@@ -4289,6 +4315,75 @@ msgstr "每个专业组的清单列出结果尚待录入或完成的检测单，
 
 msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a list here."
 msgstr "主管在目录中添加实验室的专业组；每个专业组在此都有一份清单。"
+
+msgid "Enter a value."
+msgstr "请输入一个值。"
+
+#, python-format
+msgid "Keep the value to %(most)d characters."
+msgstr "数值不得超过 %(most)d 个字符。"
+
+#, python-format
+msgid "Give the number after %(qualifier)s."
+msgstr "请在 %(qualifier)s 之后填写数字。"
+
+msgid "Use one < or >, then the number."
+msgstr "请只用一个 < 或 >，然后填写数字。"
+
+msgid "Use < or > before the number; ≤ and ≥ are not used."
+msgstr "请在数字前使用 < 或 >；不使用 ≤ 和 ≥。"
+
+msgid "Leave out the plus sign."
+msgstr "请不要写加号。"
+
+msgid "Use a point for decimal places and no thousands separator: 1.5 or 1500."
+msgstr "请用小数点表示小数，不要使用千位分隔符：1.5 或 1500。"
+
+msgid "Write the number in full, without an exponent: 1000, not 1e3."
+msgstr "请写出完整的数字，不要使用指数：写 1000，不写 1e3。"
+
+msgid "Use the digits 0 to 9."
+msgstr "请使用数字 0 到 9。"
+
+msgid "Write the number without spaces inside it."
+msgstr "数字中间请不要留空格。"
+
+#, python-format
+msgid "Put at most one space between %(qualifier)s and the number."
+msgstr "%(qualifier)s 与数字之间最多留一个空格。"
+
+msgid "Remove the NUL character: it cannot be stored."
+msgstr "请删除 NUL 字符：该字符无法保存。"
+
+msgid "Remove the character that cannot be stored (an unpaired surrogate)."
+msgstr "请删除无法保存的字符（不成对的代理字符）。"
+
+msgid "Write a zero before the point: 0.5, not .5."
+msgstr "请在小数点前写零：写 0.5，不写 .5。"
+
+msgid "Enter a number such as 12 or 0.5, with < or > first when it lies beyond what is measured."
+msgstr "请输入数字，例如 12 或 0.5；超出测量范围时，请在前面加 < 或 >。"
+
+#, python-format
+msgid "Use %(most)d digits or fewer before the point."
+msgstr "小数点前最多使用 %(most)d 位数字。"
+
+msgid "This line reports whole numbers: enter no decimal places."
+msgstr "此分项报告整数：请不要输入小数。"
+
+#, python-format
+msgid "This line reports %(places)d decimal places: enter at most %(places)d."
+msgstr "此分项报告 %(places)d 位小数：最多输入 %(places)d 位。"
+
+msgid "This line reports 1 decimal place: enter at most 1."
+msgstr "此分项报告 1 位小数：最多输入 1 位。"
+
+msgid "Enter the result."
+msgstr "请输入结果。"
+
+#, python-format
+msgid "Keep the text to %(most)d characters."
+msgstr "文字不得超过 %(most)d 个字符。"
 
 msgid "Specimens due for disposal"
 msgstr "到期待处置的样本"
@@ -4759,6 +4854,33 @@ msgstr "移出"
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "质控：<bdi>%(control)s</bdi>"
 
+msgid "Save results"
+msgstr "保存结果"
+
+msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
+msgstr "请按检测批次的顺序，沿此列向下录入已完成的结果。留空的单元格保持为空。如果某个值保存在一个未被接受的检测批次中，而检测单已移出该批次，则须在此重新录入该值，其历史记录会说明原因。如需更改已保存的值、记录缺少结果的原因或将检测单标记为完成，请使用相应的检测单。"
+
+msgid "No empty cells"
+msgstr "没有空单元格"
+
+msgid "Use the individual orders for corrections and completion."
+msgstr "如需更正或标记为完成，请使用各个检测单。"
+
+msgid "Results by position"
+msgstr "按位置显示的结果"
+
+#, python-format
+msgid "Enter again: saved on a run not accepted as %(value)s"
+msgstr "请重新录入：未被接受的检测批次中保存的值为 %(value)s"
+
+msgctxt "result"
+msgid "Unavailable"
+msgstr "不可用"
+
+#, python-format
+msgid "Not saved here · <bdi>%(value)s</bdi>"
+msgstr "未在此保存 · <bdi>%(value)s</bdi>"
+
 msgid "Remove from run"
 msgstr "移出检测批次"
 
@@ -4878,6 +5000,9 @@ msgid "Saved %(count)d result."
 msgid_plural "Saved %(count)d results."
 msgstr[0] "已保存 %(count)d 个结果。"
 
+msgid "Enter results by line"
+msgstr "按分项录入结果"
+
 msgid "The run sheet PDF could not be drawn. Download the CSV."
 msgstr "无法生成批次工作单 PDF。请下载 CSV。"
 
@@ -4956,6 +5081,34 @@ msgstr "不低于 {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "不高于 {high}"
+
+#, python-format
+msgid "up to %(count)d decimal place"
+msgid_plural "up to %(count)d decimal places"
+msgstr[0] "最多 %(count)d 位小数"
+
+msgid "whole number"
+msgstr "整数"
+
+#, python-brace-format
+msgid "{unit}, {number}"
+msgstr "{unit}，{number}"
+
+#, python-brace-format
+msgid "Include a minus sign, {below} or {above} when shown on the reading."
+msgstr "如果读数带有负号、{below} 或 {above}，请一并录入。"
+
+#, python-brace-format
+msgid "{help}. {signs}"
+msgstr "{help}。{signs}"
+
+#, python-brace-format
+msgid "{line} for {place}, {specimen}"
+msgstr "{line}：{place}，{specimen}"
+
+#, python-brace-format
+msgid "Not done: {reason}"
+msgstr "未做：{reason}"
 
 #, python-brace-format
 msgid "Remove {control}"

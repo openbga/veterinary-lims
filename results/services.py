@@ -54,6 +54,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import NON_FIELD_ERRORS, PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from accessions.models import Accession, Status
 from accessions.order_models import OrderedTest, OrderStatus
@@ -94,6 +95,7 @@ ORDER_CHANGED = (
     "This order's results changed since the page was shown. Check them and save again; nothing "
     "was saved."
 )
+# Refusals marked for translation are worded where a run's entry page shows them (runs.views).
 UNKNOWN_LINE = "Enter results only on the lines of this order."
 CALCULATED = "A calculated result changes when you save its inputs. Enter only the inputs."
 BOTH = "Give a value or say why the line was not done, not both."
@@ -101,13 +103,13 @@ KEEP_LINE = (
     "A saved line keeps a value or the reason it was not done: change it rather than empty it."
 )
 NOT_DONE_EMPTY = "Say why the line was not done."
-CHOICE_NOT_OFFERED = "Choose a value from this line's list."
-UNIT_CHANGED = (
-    "This line's unit was corrected in the catalog since the page was shown; it is now {symbol}. "
+CHOICE_NOT_OFFERED = gettext_noop("Choose a value from this line's list.")
+UNIT_CHANGED = gettext_noop(
+    "This line's unit was corrected in the catalog since the page was shown; it is now %(symbol)s. "
     "Check the value and save again; nothing was saved."
 )
-CHOICE_CHANGED = (
-    "This value was corrected in its list since the page was shown; it is now {label}. Check the "
+CHOICE_CHANGED = gettext_noop(
+    "This value was corrected in its list since the page was shown; it is now %(label)s. Check the "
     "choice and save again; nothing was saved."
 )
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this line."
@@ -134,9 +136,9 @@ CONFLICT = (
 
 
 def _shape(template):
-    """A pattern matching every message `template` formats (one {field} in it)."""
-    head, _, rest = template.partition("{")
-    return re.compile(re.escape(head) + ".*" + re.escape(rest.partition("}")[2]), re.DOTALL)
+    """A pattern matching every message `template` formats (one {field} or %(field)s in it)."""
+    parts = re.split(r"\{\w+\}|%\(\w+\)s", template)
+    return re.compile(".*".join(re.escape(part) for part in parts), re.DOTALL)
 
 
 # What a refusal says from reading other records: the order's state and revision, a unit, a value
@@ -251,7 +253,7 @@ def _optional_text(value, name, errors):
     try:
         storable(value)
     except ValidationError as exc:
-        _add(errors, name, exc.messages)
+        _add(errors, name, exc)
     value = value.strip()
     if len(value) > TEXT_MAX:
         _add(errors, name, f"Keep this to {TEXT_MAX} characters.")
@@ -404,7 +406,7 @@ def _read_line(line, given, errors, *, gross=False):
     try:
         not_done = storable(not_done or "").strip()
     except ValidationError as exc:
-        _add(errors, key, exc.messages)
+        _add(errors, key, exc)
         return None
     empty_value = (
         value is None or (isinstance(value, str) and not value.strip())
@@ -449,7 +451,7 @@ def _read_line(line, given, errors, *, gross=False):
             return _Wanted(line, None, read_text(value), None, "")
         return _Wanted(line, None, "", _key(value, key, ChoiceValue), "")
     except ValidationError as exc:
-        _add(errors, key, exc.messages)
+        _add(errors, key, exc)
         return None
 
 
@@ -706,7 +708,7 @@ def _interpreted(order, wanted, choices, saved, errors, recheck=frozenset()):
     except ValidationError as exc:
         for w in wanted:
             if w.measured is not None:
-                _add(errors, f"line-{w.line.component_id}", exc.messages)
+                _add(errors, f"line-{w.line.component_id}", exc)
         return wanted
     kept = []
     for w in wanted:
@@ -747,8 +749,17 @@ def _typed(given):
     return isinstance(given.value, str) and bool(given.value.strip())
 
 
-def _add(errors, key, messages):
-    errors.setdefault(key, []).extend([messages] if isinstance(messages, str) else messages)
+def refusals(error):
+    """The errors of a ValidationError, those of its fields together, each with its message and
+    params apart, so that a translated page can word it (core.language)."""
+    if hasattr(error, "error_dict"):
+        return [each for errors in error.error_dict.values() for each in errors]
+    return error.error_list
+
+
+def _add(errors, key, found):
+    """Put `found`, a message or a ValidationError, under `key`."""
+    errors.setdefault(key, []).extend([found] if isinstance(found, str) else refusals(found))
 
 
 def _chosen(line, given):
@@ -834,7 +845,8 @@ def _compare_claims(
             _add(errors, f"line-{pk}", SHOWN_MISSING)
         elif unit is None or unit.revision != claimed:
             symbol = unit.symbol if unit else "removed"
-            _add(errors, f"line-{pk}", UNIT_CHANGED.format(symbol=symbol))
+            error = ValidationError(UNIT_CHANGED, params={"symbol": symbol})
+            _add(errors, f"line-{pk}", error)
     for pk, (line, value_id) in chosen.items():
         key, value, held = f"line-{pk}", choices.get(value_id), saved.get(pk)
         if value is None or value.choice_list_id != line.choice_list_id:
@@ -846,7 +858,7 @@ def _compare_claims(
         if claimed is None:
             _add(errors, key, SHOWN_MISSING)
         elif claimed != value.revision:
-            _add(errors, key, CHOICE_CHANGED.format(label=value.label))
+            _add(errors, key, ValidationError(CHOICE_CHANGED, params={"label": value.label}))
     if by_line:
         for line in given_lines:
             pk = line.component_id

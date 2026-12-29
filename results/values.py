@@ -39,6 +39,7 @@ from decimal import Decimal
 from typing import NamedTuple
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_noop
 
 from catalog.titres import DILUTION, FORMAT, reciprocal
 
@@ -56,29 +57,31 @@ from .models import (
 # places after a point. ASCII digits only: Python's \d and Decimal() also accept other scripts'.
 NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
 
-EMPTY = "Enter a value."
-TOO_LONG = f"Keep the value to {NUMBER_TEXT_MAX} characters."
-QUALIFIER_ALONE = "Give the number after {qualifier}."
-ONE_QUALIFIER = "Use one < or >, then the number."
-NOT_LESS_EQUAL = "Use < or > before the number; ≤ and ≥ are not used."
-NO_PLUS = "Leave out the plus sign."
-COMMA = "Use a point for decimal places and no thousands separator: 1.5 or 1500."
-EXPONENT = "Write the number in full, without an exponent: 1000, not 1e3."
-DIGITS = "Use the digits 0 to 9."
-SPACES = "Write the number without spaces inside it."
-AFTER_QUALIFIER = "Put at most one space between {qualifier} and the number."
-NUL = "Remove the NUL character: it cannot be stored."
-UNENCODABLE = "Remove the character that cannot be stored (an unpaired surrogate)."
-LEADING_POINT = "Write a zero before the point: 0.5, not .5."
-NOT_A_NUMBER = (
+# Refusals are marked for translation and worded where a translated page shows them (core.language:
+# runs.views); their values go beside them as the error's params.
+EMPTY = gettext_noop("Enter a value.")
+TOO_LONG = gettext_noop("Keep the value to %(most)d characters.")
+QUALIFIER_ALONE = gettext_noop("Give the number after %(qualifier)s.")
+ONE_QUALIFIER = gettext_noop("Use one < or >, then the number.")
+NOT_LESS_EQUAL = gettext_noop("Use < or > before the number; ≤ and ≥ are not used.")
+NO_PLUS = gettext_noop("Leave out the plus sign.")
+COMMA = gettext_noop("Use a point for decimal places and no thousands separator: 1.5 or 1500.")
+EXPONENT = gettext_noop("Write the number in full, without an exponent: 1000, not 1e3.")
+DIGITS = gettext_noop("Use the digits 0 to 9.")
+SPACES = gettext_noop("Write the number without spaces inside it.")
+AFTER_QUALIFIER = gettext_noop("Put at most one space between %(qualifier)s and the number.")
+NUL = gettext_noop("Remove the NUL character: it cannot be stored.")
+UNENCODABLE = gettext_noop("Remove the character that cannot be stored (an unpaired surrogate).")
+LEADING_POINT = gettext_noop("Write a zero before the point: 0.5, not .5.")
+NOT_A_NUMBER = gettext_noop(
     "Enter a number such as 12 or 0.5, with < or > first when it lies beyond what is measured."
 )
-TOO_LARGE = f"Use {WHOLE_DIGITS} digits or fewer before the point."
-WHOLE_ONLY = "This line reports whole numbers: enter no decimal places."
-PLACES = "This line reports {places} decimal places: enter at most {places}."
-ONE_PLACE = "This line reports 1 decimal place: enter at most 1."
-TEXT_EMPTY = "Enter the result."
-TEXT_TOO_LONG = f"Keep the text to {TEXT_MAX} characters."
+TOO_LARGE = gettext_noop("Use %(most)d digits or fewer before the point.")
+WHOLE_ONLY = gettext_noop("This line reports whole numbers: enter no decimal places.")
+PLACES = gettext_noop("This line reports %(places)d decimal places: enter at most %(places)d.")
+ONE_PLACE = gettext_noop("This line reports 1 decimal place: enter at most 1.")
+TEXT_EMPTY = gettext_noop("Enter the result.")
+TEXT_TOO_LONG = gettext_noop("Keep the text to %(most)d characters.")
 
 
 class Reading(NamedTuple):
@@ -121,7 +124,7 @@ def read_number(text, *, decimals):
     if not text:
         raise ValidationError(EMPTY)
     if len(text) > NUMBER_TEXT_MAX:
-        raise ValidationError(TOO_LONG)
+        raise ValidationError(TOO_LONG, params={"most": NUMBER_TEXT_MAX})
     qualifier, rest = Qualifier.NONE, text
     if text[0] in "≤≥":
         raise ValidationError(NOT_LESS_EQUAL)
@@ -129,22 +132,24 @@ def read_number(text, *, decimals):
         qualifier, rest = text[0], text[1:]
         rest = rest[1:] if rest.startswith(" ") else rest
         if not rest.strip():
-            raise ValidationError(QUALIFIER_ALONE.format(qualifier=qualifier))
+            raise ValidationError(QUALIFIER_ALONE, params={"qualifier": qualifier})
         if rest[0] in "<>=≤≥":
             raise ValidationError(ONE_QUALIFIER)
         if rest[0].isspace() or not rest[0].isprintable():
-            raise ValidationError(AFTER_QUALIFIER.format(qualifier=qualifier))
+            raise ValidationError(AFTER_QUALIFIER, params={"qualifier": qualifier})
     if not NUMBER.fullmatch(rest):
         raise ValidationError(_why_not(rest))
     number = Decimal(rest)
     whole = rest.lstrip("-").split(".")[0]
     if len(whole.lstrip("0")) > WHOLE_DIGITS:
-        raise ValidationError(TOO_LARGE)
+        raise ValidationError(TOO_LARGE, params={"most": WHOLE_DIGITS})
     places = len(rest.split(".")[1]) if "." in rest else 0
     if places > decimals:
         if decimals == 0:
             raise ValidationError(WHOLE_ONLY)
-        raise ValidationError(ONE_PLACE if decimals == 1 else PLACES.format(places=decimals))
+        if decimals == 1:
+            raise ValidationError(ONE_PLACE)
+        raise ValidationError(PLACES, params={"places": decimals})
     if number.is_zero():
         number = number.copy_abs()  # -0 is 0 (PostgreSQL keeps no negative zero either)
     return Reading(text, qualifier, number)
@@ -188,7 +193,7 @@ def read_text(text, *, empty=TEXT_EMPTY, name="text"):
     if not text:
         raise ValidationError(empty)
     if len(text) > TEXT_MAX:
-        raise ValidationError(TEXT_TOO_LONG)
+        raise ValidationError(TEXT_TOO_LONG, params={"most": TEXT_MAX})
     return text
 
 

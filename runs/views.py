@@ -2,9 +2,7 @@
 (results.permissions.ENTRY_ROLES). The services decide again under lock. The Runs and Control
 materials lists, a run's own page and its forms (runs.wording) and those of a control material are
 in the person's language (core.language), with what a list or the page says after a save or when a
-form cannot be opened; entering results by line and the run sheet are in English."""
-
-from copy import deepcopy
+form cannot be opened; the run sheet is in English."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -16,7 +14,7 @@ from django.templatetags.tz import do_timezone
 from django.urls import reverse
 from django.utils.functional import Promise
 from django.utils.html import format_html
-from django.utils.translation import gettext, gettext_noop, ngettext
+from django.utils.translation import gettext, gettext_noop, ngettext, pgettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
@@ -26,6 +24,7 @@ from accessions.specimens import CONFLICT, is_conflict
 from accounts.roles import require_staff
 from attachments.downloads import file_response
 from authorizations.permissions import evidence
+from catalog.models import ResultKind
 from catalog.permissions import KEEPER_ROLES, require_catalog_keeper
 from core import access
 from core.concurrency import one_reading, reading_account
@@ -68,15 +67,19 @@ def _refusal(error):
     return text % error.params if error.params else text
 
 
+def _refuse(form, error):
+    """Put each refusal of a service's ValidationError on `form`, in the person's language."""
+    found = error.error_dict if hasattr(error, "error_dict") else {None: error.error_list}
+    for field, errors in found.items():
+        form.add_error(field if field in form.fields else None, [_refusal(e) for e in errors])
+
+
 def _save(form, service, **values):
     """What `service` returns, or None with each refusal on the form, in the person's language."""
     try:
         return service(**values)
     except ValidationError as exc:
-        found = exc.error_dict if hasattr(exc, "error_dict") else {None: exc.error_list}
-        for field, errors in found.items():
-            texts = [_refusal(error) for error in errors]
-            form.add_error(field if field in form.fields else None, texts)
+        _refuse(form, exc)
     except OperationalError as exc:
         if not is_conflict(exc):
             raise
@@ -331,8 +334,23 @@ def remove(request, pk, position):
 
 
 class RunColumnForm(ColumnForm):
+    """A run's column, with its words in the person's language."""
+
     salt = entry.SALT
     read_claim = staticmethod(entry.read_claim)
+    word = staticmethod(gettext)
+
+    def hint_text(self, help_text):
+        numeric = self.component.kind == ResultKind.NUMERIC
+        return wording.line_help(self.component) if numeric else help_text
+
+    def spoken_name(self, cell):
+        return wording.cell_name(self.component, cell)
+
+    def saved_text(self, cell):
+        if cell.withdrawn:
+            return pgettext("order status", "Cancelled")
+        return wording.value_name(cell.result) if cell.result else ""
 
 
 class _RunDecided(Exception):
@@ -417,12 +435,8 @@ def _enter(request, pk, revision, component):
         page, form = _column_page(request, pk, revision, component)
         if error is not None:
             form.is_valid()
-            if hasattr(error, "message_dict"):
-                for name, problems in error.message_dict.items():
-                    form.add_error(name if name in form.fields else None, problems)
-            else:
-                form.add_error(None, deepcopy(error))
-        title = "Enter results by line"
+            _refuse(form, error)
+        title = gettext("Enter results by line")
         return render(
             request,
             "runs/entry.html",
@@ -434,7 +448,7 @@ def _enter(request, pk, revision, component):
                 "not_editable": not form.names,
                 "keep": f"run-column-{pk}-{revision}-{component}",
                 "crumbs": [
-                    ("Runs", reverse("runs:list")),
+                    (_("Runs"), reverse("runs:list")),
                     (page.run.number, back),
                     (title, None),
                 ],

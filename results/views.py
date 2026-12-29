@@ -499,7 +499,7 @@ def _read_now(form, order, reading):
         if component.unit_id and component.unit_id in reading["units"]:
             unit = reading["units"][component.unit_id]
             if claim.units.get(unit.pk) not in (None, unit.revision):
-                message = UNIT_CHANGED.format(symbol=unit.symbol)
+                message = UNIT_CHANGED % {"symbol": unit.symbol}
                 if component.calculation:
                     _add_once(form, None, f"{component.code}. {message}")
                 else:
@@ -528,7 +528,7 @@ def _read_now(form, order, reading):
             _add_once(form, name, CHOICE_NOT_OFFERED)
         for value in reading["offered"].get(component.component_id, []):
             if claim.values.get(value.pk) not in (None, value.revision):
-                _add_once(form, name, CHOICE_CHANGED.format(label=value.label))
+                _add_once(form, name, CHOICE_CHANGED % {"label": value.label})
                 break
 
 

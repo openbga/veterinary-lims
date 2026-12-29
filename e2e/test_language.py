@@ -1947,6 +1947,130 @@ def test_the_forms_of_a_run_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_results_by_line_in_arabic(page: Page, demo, view):
+    """Entering a run's results by line in Arabic: every record, reason and saved value keeps its
+    order, with its sign before the number; a refusal keeps what was typed and says so in Arabic.
+    In Spanish, on the narrowest phone, nothing runs off the form."""
+    from accessions.days import laboratory_today
+    from accessions.order_models import OrderedTest
+    from accounts.models import User
+    from catalog.models import Test as CatalogTest
+    from catalog.revisions import revision_components
+    from core.models import UserPreference
+    from results.models import Result
+    from results.tests.conftest import enter
+    from runs.acceptance import decide_run
+    from runs.models import Decision, Layout, Run
+    from runs.services import create_run
+
+    test = CatalogTest.objects.get(code="UA")
+    more_open_orders(test)
+    person = User.objects.get(username="demo_technologist")
+
+    def new_run():
+        run = create_run(
+            actor=person,
+            test_id=test.pk,
+            set_up_on=laboratory_today(),
+            instrument="Dipstick reader 2 (B)",
+            operator_id=person.pk,
+            layout=Layout.PLATE_24,
+        )
+        placed = run.positions.filter(order__isnull=False).order_by("number")
+        return run, [OrderedTest.objects.get(pk=position.order_id) for position in placed]
+
+    # The first order was read on a run that was then rejected; two others have what is saved.
+    left, orders = new_run()
+    enter(person, orders[0], {"USG": "> 1.050"})
+    decide_run(
+        actor=User.objects.get(username="demo_supervisor"),
+        run_id=left.pk,
+        expected_revision=Run.objects.get(pk=left.pk).revision,
+        decision=Decision.REJECTED,
+        reason="Control failed (level 2).",
+    )
+    run, orders = new_run()
+    enter(person, orders[1], {"USG": "1.015"})
+    enter(person, orders[2], {"USG": ("not done", "Sample too small (0.2 mL).")})
+    revision = orders[0].test_revision
+    line = next(c for c in revision_components(revision) if c.code == "USG")
+    address = f"/runs/{run.pk}/column/{revision.pk}/{line.component_id}/"
+
+    def speak(code):
+        UserPreference.objects.update_or_create(
+            user=person, key="language", defaults={"value": code}
+        )
+
+    speak("ar")
+    sign_in(page, "demo_technologist", demo.password)
+    dialog = page.locator("#vr-form-dialog")
+    cells = dialog.locator("[name^=result-]")
+
+    def opened():
+        page.goto(address)
+        expect(dialog.locator('#vr-form-content[aria-busy="false"] form.vr-form')).to_be_visible()
+
+    def inspect():
+        """Every record reads in order, and the form does not scroll sideways."""
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        wrong = dialog.evaluate(
+            """(dialog, reads) => {
+              const back = eval(reads);
+              return [...dialog.querySelectorAll("bdi, .vr-id, .vr-id-text")]
+                .filter((part) => part.getClientRects().length)
+                .filter((part) => back(part).back).map((part) => part.textContent);
+            }""",
+            READS,
+        )
+        assert wrong == []
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+
+    opened()
+    expect(dialog.locator("#vr-form-title")).to_have_text("إدخال النتائج حسب السطر")
+    records = dialog.locator("tbody bdi").all_text_contents()
+    assert {"> 1.050", "1.015", "Sample too small (0.2 mL)."} <= set(records), records
+    inspect()
+
+    cells.nth(0).fill("<")
+    cells.nth(1).fill("1,5")
+    dialog.get_by_role("button", name="حفظ النتائج", exact=True).click()
+    refused = dialog.locator("tbody .vr-field-errors, tbody .invalid-feedback")
+    expect(refused).to_have_count(2)
+    expect(refused.nth(0)).to_contain_text("اكتب الرقم بعد \u2066<\u2069.")
+    expect(refused.nth(1)).to_contain_text("1.5")
+    expect(cells.nth(0)).to_have_value("<")
+    expect(cells.nth(1)).to_have_value("1,5")
+    # The sign a person types is drawn as it is typed, not mirrored with the page.
+    assert cells.nth(0).evaluate("(e) => getComputedStyle(e).unicodeBidi") == "plaintext"
+    inspect()
+
+    before = Result.objects.count()
+    cells.nth(0).fill("> 1.045")
+    cells.nth(1).fill("1.020")
+    dialog.get_by_role("button", name="حفظ النتائج", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(page.locator("#main .vr-messages")).to_contain_text("حُفظت")
+    assert Result.objects.count() == before + 1  # one was entered again, one is new
+
+    if view.phone:
+        speak("es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        opened()
+        expect(dialog.locator("#vr-form-title")).to_have_text("Introducir resultados por línea")
+        off = dialog.evaluate(
+            """(dialog) => {
+              const box = dialog.getBoundingClientRect();
+              return [...dialog.querySelectorAll("[data-vr-form-page] *")]
+                .filter((part) => part.checkVisibility())
+                .filter((part) => !part.closest(".visually-hidden, thead, select"))
+                .filter((part) => part.getBoundingClientRect().right > box.right + 1)
+                .map((part) => part.outerHTML.slice(0, 80));
+            }"""
+        )
+        assert off == []
+    assert page.console_errors == []
+
+
 def test_control_materials_in_arabic(page: Page, demo, view):
     """Runs opens the control materials in Arabic. Names, codes, values and units keep their order
     and stay on the card, each range on a line of its own; a status is chosen in the phone's sheet

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 08:20-0500\n"
+"POT-Creation-Date: 2026-12-29 11:21-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4090,6 +4090,18 @@ msgstr "رسائل التقارير"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "هذا يغيّر حساب البوابة الخاص بك فقط. لا تتأثر رسائل الأمان والإشعارات المنفصلة إلى جهات اتصال النتائج والتقارير."
 
+msgid "This column changed. Nothing was saved. Check the animals, open orders, units and choices against the current column before saving again."
+msgstr "تغيّر هذا العمود. لم يُحفظ شيء. قارن الحيوانات وأوامر الفحص المفتوحة والوحدات والخيارات بالعمود الحالي قبل الحفظ مرة أخرى."
+
+msgid "Enter at least one result."
+msgstr "أدخل نتيجة واحدة على الأقل."
+
+msgid "This choice was retired. Choose an active value or leave the cell blank."
+msgstr "أُوقف استخدام هذا الخيار. اختر قيمة نشطة أو اترك الخلية فارغة."
+
+msgid "Choice unavailable"
+msgstr "الخيار غير متاح"
+
 msgctxt "critical result"
 msgid "Low"
 msgstr "منخفضة"
@@ -4139,6 +4151,9 @@ msgstr "أقدم تحديد كنتيجة حرجة:"
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "لا اتصال مسجَّل"
+
+msgid "Not entered"
+msgstr "لم تُدخل"
 
 msgctxt "entry progress"
 msgid "Any progress"
@@ -4272,6 +4287,17 @@ msgstr "أُعيد الفحص {test} للعينة {specimen} إلى من أدخ�
 
 msgid "Returned results"
 msgstr "النتائج المعادة"
+
+msgid "Choose a value from this line's list."
+msgstr "اختر قيمة من قائمة هذا السطر."
+
+#, python-format
+msgid "This line's unit was corrected in the catalog since the page was shown; it is now %(symbol)s. Check the value and save again; nothing was saved."
+msgstr "صُحّحت وحدة هذا السطر في الفهرس بعد عرض الصفحة، وهي الآن ⁨%(symbol)s⁩. تحقق من القيمة واحفظ مرة أخرى؛ لم يُحفظ شيء."
+
+#, python-format
+msgid "This value was corrected in its list since the page was shown; it is now %(label)s. Check the choice and save again; nothing was saved."
+msgstr "صُحّحت هذه القيمة في قائمتها بعد عرض الصفحة، وهي الآن ⁨%(label)s⁩. تحقق من الخيار واحفظ مرة أخرى؛ لم يُحفظ شيء."
 
 msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
 msgstr "افتح سجل الاتصالات الخاص بسجل الاستقبال للتحقق من النتائج التي أُبلغ بها. تحتاج كل نسخة حرجة جديدة إلى تسجيل خاص بها."
@@ -4519,6 +4545,75 @@ msgstr "تضم قائمة كل قسم أوامر الفحص التي ما زال
 
 msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a list here."
 msgstr "يضيف أحد المشرفين أقسام المختبر في الفهرس، ويحصل كل قسم على قائمة هنا."
+
+msgid "Enter a value."
+msgstr "أدخل قيمة."
+
+#, python-format
+msgid "Keep the value to %(most)d characters."
+msgstr "يجب ألا يزيد عدد أحرف القيمة على %(most)d."
+
+#, python-format
+msgid "Give the number after %(qualifier)s."
+msgstr "اكتب الرقم بعد ⁦%(qualifier)s⁩."
+
+msgid "Use one < or >, then the number."
+msgstr "استخدم ⁦<⁩ أو ⁦>⁩ مرة واحدة، ثم الرقم."
+
+msgid "Use < or > before the number; ≤ and ≥ are not used."
+msgstr "استخدم ⁦<⁩ أو ⁦>⁩ قبل الرقم؛ لا يُستخدم ⁦≤⁩ ولا ⁦≥⁩."
+
+msgid "Leave out the plus sign."
+msgstr "لا تكتب علامة الزائد."
+
+msgid "Use a point for decimal places and no thousands separator: 1.5 or 1500."
+msgstr "استخدم النقطة للمنازل العشرية ولا تستخدم فاصلًا للآلاف: ⁦1.5⁩ أو ⁦1500⁩."
+
+msgid "Write the number in full, without an exponent: 1000, not 1e3."
+msgstr "اكتب الرقم كاملًا من دون أُس: ⁦1000⁩ وليس ⁦1e3⁩."
+
+msgid "Use the digits 0 to 9."
+msgstr "استخدم الأرقام من 0 إلى 9."
+
+msgid "Write the number without spaces inside it."
+msgstr "اكتب الرقم من دون مسافات بداخله."
+
+#, python-format
+msgid "Put at most one space between %(qualifier)s and the number."
+msgstr "ضع مسافة واحدة على الأكثر بين ⁦%(qualifier)s⁩ والرقم."
+
+msgid "Remove the NUL character: it cannot be stored."
+msgstr "احذف المحرف NUL: لا يمكن حفظه."
+
+msgid "Remove the character that cannot be stored (an unpaired surrogate)."
+msgstr "احذف المحرف الذي لا يمكن حفظه (محرف بديل بلا قرين)."
+
+msgid "Write a zero before the point: 0.5, not .5."
+msgstr "اكتب صفرًا قبل النقطة: ⁦0.5⁩ وليس ⁦.5⁩."
+
+msgid "Enter a number such as 12 or 0.5, with < or > first when it lies beyond what is measured."
+msgstr "أدخل رقمًا، مثل ⁦12⁩ أو ⁦0.5⁩، مسبوقًا بـ ⁦<⁩ أو ⁦>⁩ عندما يقع خارج ما يمكن قياسه."
+
+#, python-format
+msgid "Use %(most)d digits or fewer before the point."
+msgstr "يجب ألا يزيد عدد الأرقام قبل النقطة على %(most)d."
+
+msgid "This line reports whole numbers: enter no decimal places."
+msgstr "تُعرض نتيجة هذا السطر بأعداد صحيحة: لا تُدخل منازل عشرية."
+
+#, python-format
+msgid "This line reports %(places)d decimal places: enter at most %(places)d."
+msgstr "عدد المنازل العشرية لهذا السطر هو %(places)d: لا تُدخل أكثر من %(places)d."
+
+msgid "This line reports 1 decimal place: enter at most 1."
+msgstr "تُعرض نتيجة هذا السطر بمنزلة عشرية واحدة: لا تُدخل أكثر من 1."
+
+msgid "Enter the result."
+msgstr "أدخل النتيجة."
+
+#, python-format
+msgid "Keep the text to %(most)d characters."
+msgstr "يجب ألا يزيد عدد أحرف النص على %(most)d."
 
 msgid "Specimens due for disposal"
 msgstr "عينات حان التخلص منها"
@@ -4989,6 +5084,33 @@ msgstr "الإزالة"
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "عينة الضبط: <bdi>%(control)s</bdi>"
 
+msgid "Save results"
+msgstr "حفظ النتائج"
+
+msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
+msgstr "أدخل النتائج المكتملة نزولًا في العمود بترتيب دفعة التشغيل. تبقى الخلايا المتروكة فارغة. القيمة المحفوظة في دفعة تشغيل خرج منها أمر الفحص من دون قبولها تُدخل هنا من جديد، ويذكر سجلها السبب. استخدم كل أمر فحص على حدة لتغيير قيمة محفوظة أو تسجيل سبب نتيجة ناقصة أو تحديد أمر الفحص كمكتمل."
+
+msgid "No empty cells"
+msgstr "لا توجد خلايا فارغة"
+
+msgid "Use the individual orders for corrections and completion."
+msgstr "استخدم كل أمر فحص على حدة لتصحيحه أو تحديده كمكتمل."
+
+msgid "Results by position"
+msgstr "النتائج حسب الموضع"
+
+#, python-format
+msgid "Enter again: saved on a run not accepted as %(value)s"
+msgstr "أدخلها من جديد: حُفظت %(value)s في دفعة تشغيل لم تُقبل"
+
+msgctxt "result"
+msgid "Unavailable"
+msgstr "غير متاحة"
+
+#, python-format
+msgid "Not saved here · <bdi>%(value)s</bdi>"
+msgstr "لم تُحفظ هنا · <bdi>%(value)s</bdi>"
+
 msgid "Remove from run"
 msgstr "إزالة من دفعة التشغيل"
 
@@ -5113,6 +5235,9 @@ msgstr[3] "حُفظت %(count)d نتائج."
 msgstr[4] "حُفظت %(count)d نتيجة."
 msgstr[5] "حُفظت %(count)d نتيجة."
 
+msgid "Enter results by line"
+msgstr "إدخال النتائج حسب السطر"
+
 msgid "The run sheet PDF could not be drawn. Download the CSV."
 msgstr "تعذّر إنشاء ملف PDF لورقة دفعة التشغيل. نزّل ملف CSV."
 
@@ -5191,6 +5316,39 @@ msgstr "لا يقل عن {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "لا يزيد على {high}"
+
+#, python-format
+msgid "up to %(count)d decimal place"
+msgid_plural "up to %(count)d decimal places"
+msgstr[0] "من دون منازل عشرية (%(count)d)"
+msgstr[1] "حتى منزلة عشرية واحدة (%(count)d)"
+msgstr[2] "حتى منزلتين عشريتين (%(count)d)"
+msgstr[3] "حتى %(count)d منازل عشرية"
+msgstr[4] "حتى %(count)d منزلة عشرية"
+msgstr[5] "حتى %(count)d منزلة عشرية"
+
+msgid "whole number"
+msgstr "عدد صحيح"
+
+#, python-brace-format
+msgid "{unit}, {number}"
+msgstr "{unit}، {number}"
+
+#, python-brace-format
+msgid "Include a minus sign, {below} or {above} when shown on the reading."
+msgstr "أضف علامة الناقص أو {below} أو {above} إذا ظهرت في القراءة."
+
+#, python-brace-format
+msgid "{help}. {signs}"
+msgstr "{help}. {signs}"
+
+#, python-brace-format
+msgid "{line} for {place}, {specimen}"
+msgstr "{line} في {place}، {specimen}"
+
+#, python-brace-format
+msgid "Not done: {reason}"
+msgstr "لم يُجرَ: {reason}"
 
 #, python-brace-format
 msgid "Remove {control}"

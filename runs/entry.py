@@ -30,10 +30,10 @@ from catalog.models import ResultKind, Unit
 from catalog.revisions import revision_components
 from catalog.selectors import offered_choice_values
 from jobs.locks import share_lock
-from results.bulk import KINDS, STALE
+from results.bulk import KINDS, NOTHING_ENTERED, STALE
 from results.models import Result
 from results.permissions import require_entrant
-from results.services import Line, ShownClaim, closure, save_results
+from results.services import Line, ShownClaim, closure, refusals, save_results
 
 from .evidence import left_with, reentry
 from .models import Run
@@ -259,7 +259,7 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
         editable = {cell.order.pk: cell.order for cell in page.cells if cell.editable}
         again = {cell.order.pk: cell.result for cell in page.cells if cell.editable and cell.again}
         if not isinstance(values, dict) or not values:
-            raise ValidationError("Enter at least one result.")
+            raise ValidationError(NOTHING_ENTERED)
         if any(type(pk) is not int or pk not in editable for pk in values):
             raise ValidationError(STALE)
         # The run each value entered again was saved on, for the reason its history keeps.
@@ -280,7 +280,7 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
                     ),
                 )
             except ValidationError as exc:
-                errors[f"result-{pk}-{component_id}"] = exc.messages
+                errors[f"result-{pk}-{component_id}"] = refusals(exc)
         if errors:
             raise ValidationError(errors)
         return len(values)

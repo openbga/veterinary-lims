@@ -77,8 +77,8 @@ def test_service_compares_each_claim_when_another_input_is_invalid(
     errors = refusal.value.message_dict
     required = {
         NON_FIELD_ERRORS: services.ORDER_CHANGED,
-        field(order, "ALB"): services.UNIT_CHANGED.format(symbol="g/dL"),
-        field(order, "HW"): services.CHOICE_CHANGED.format(label="Reactive"),
+        field(order, "ALB"): services.UNIT_CHANGED % {"symbol": "g/dL"},
+        field(order, "HW"): services.CHOICE_CHANGED % {"label": "Reactive"},
     }
     missing = {
         key: message for key, message in required.items() if message not in errors.get(key, [])
@@ -118,8 +118,8 @@ def test_stale_claims_on_a_form_field_error_are_checked_under_lock(
     # colleague's comment stands, and the page shows it as it reads now.
     assert "comment" not in form.fields
     assert OrderComment.objects.get(order=order).text == "Sample B."
-    assert services.UNIT_CHANGED.format(symbol="g/dL") in form.errors[alb]
-    assert services.CHOICE_CHANGED.format(label="Reactive") in form.errors[hw]
+    assert services.UNIT_CHANGED % {"symbol": "g/dL"} in form.errors[alb]
+    assert services.CHOICE_CHANGED % {"label": "Reactive"} in form.errors[hw]
     assert "Sample B." in strip_tags(response.content.decode())
     # Ruled (ER-05): results entry never writes the comment, so it no longer locks it.
     expected = {

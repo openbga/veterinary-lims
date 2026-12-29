@@ -2,6 +2,7 @@
 title, fields, help, buttons and every refusal a supervisor can meet are translated, while names,
 codes, values, units and the reason stay as entered."""
 
+import html
 import re
 from unittest.mock import patch
 
@@ -111,7 +112,7 @@ def errors_of(page, field, code):
     form = page.context["form"]
     with translation.override(code):  # the form is read again here, after the answer
         errors = [
-            shown(str(error))
+            shown(html.escape(str(error)))  # a sign is not a tag
             for error in (form.errors[field] if field else form.non_field_errors())
         ]
     body = shown(main_part(page)[1])

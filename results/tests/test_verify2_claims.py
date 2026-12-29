@@ -265,8 +265,8 @@ def test_a_separate_error_does_not_mask_a_changed_choice_label(
     assert unrelated in caught.value.messages
     expected = {
         NON_FIELD_ERRORS: services.ORDER_CHANGED,
-        field(order, "ALB"): services.UNIT_CHANGED.format(symbol="g/dL"),
-        field(order, "HW"): services.CHOICE_CHANGED.format(label="Reactive"),
+        field(order, "ALB"): services.UNIT_CHANGED % {"symbol": "g/dL"},
+        field(order, "HW"): services.CHOICE_CHANGED % {"label": "Reactive"},
     }
     missing = [message for key, message in expected.items() if message not in errors.get(key, [])]
     assert not missing, {"missing": missing, "reported": errors}
@@ -331,7 +331,7 @@ def test_refusal_only_names_the_current_unit_that_the_redraw_shows(
 
     def compare_then_correct(**kwargs):
         errors = compare(**kwargs)
-        assert services.UNIT_CHANGED.format(symbol="g/dL") in errors[alb]
+        assert services.UNIT_CHANGED % {"symbol": "g/dL"} in ValidationError(errors[alb]).messages
         # The comparison's transaction has released its locks; the redraw has not yet read.
         with ThreadPoolExecutor(max_workers=1) as executor:
             executor.submit(correct_again).result(timeout=30)
@@ -345,8 +345,8 @@ def test_refusal_only_names_the_current_unit_that_the_redraw_shows(
     assert parse_claim(drawn.inputs["shown"]).units[grams.pk] == grams.revision
     errors = refused.context["form"].errors
     assert note in errors
-    assert services.UNIT_CHANGED.format(symbol="mg/L") in errors[alb]
-    assert services.UNIT_CHANGED.format(symbol="g/dL") not in errors[alb], errors[alb]
+    assert services.UNIT_CHANGED % {"symbol": "mg/L"} in errors[alb]
+    assert services.UNIT_CHANGED % {"symbol": "g/dL"} not in errors[alb], errors[alb]
 
 
 @pytest.mark.django_db(transaction=True)

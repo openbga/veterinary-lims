@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.utils.translation import gettext_noop
 
 from accessions.bulk_models import BulkRow, has_bulk_register
 from accessions.models import Accession
@@ -21,13 +22,15 @@ from jobs.locks import share_lock
 
 from .models import Result
 from .permissions import require_entrant
-from .services import Line, ShownClaim, closure, save_results
+from .services import Line, ShownClaim, closure, refusals, save_results
 
 SALT = "results.animal-column"
-STALE = (
+# Shared with a run's column, which words them in the person's language (runs.views).
+STALE = gettext_noop(
     "This column changed. Nothing was saved. Check the animals, open orders, units and "
     "choices against the current column before saving again."
 )
+NOTHING_ENTERED = gettext_noop("Enter at least one result.")
 KINDS = (ResultKind.NUMERIC, ResultKind.CHOICE, ResultKind.TEXT)
 
 
@@ -210,7 +213,7 @@ def save_column(*, actor, accession_id, revision_id, component_id, token, values
             raise ValidationError(STALE)
         editable = {cell.order.pk: cell.order for cell in page.cells if cell.editable}
         if not isinstance(values, dict) or not values:
-            raise ValidationError("Enter at least one result.")
+            raise ValidationError(NOTHING_ENTERED)
         if any(type(pk) is not int or pk not in editable for pk in values):
             raise ValidationError(STALE)
         errors = {}
@@ -224,7 +227,7 @@ def save_column(*, actor, accession_id, revision_id, component_id, token, values
                     shown=page.shown,
                 )
             except ValidationError as exc:
-                errors[f"result-{pk}-{component_id}"] = exc.messages
+                errors[f"result-{pk}-{component_id}"] = refusals(exc)
         if errors:
             raise ValidationError(errors)
         return len(values)
