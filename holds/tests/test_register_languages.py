@@ -237,16 +237,37 @@ def test_markup_in_a_reference_is_shown_as_typed(sup, order, read_in):
 
 
 @pytest.mark.django_db
-def test_the_run_panel_and_the_forms_stay_in_english(sup, tech, order, panel, read_in):
+def test_the_forms_stay_in_english(sup, read_in):
+    tag, body = main_part(read_in("fr", sup).get(reverse("holds:place-run")))
+    assert 'lang="en"' in tag and {"First day", "Create hold"} <= texts(body)
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("code", ["en", *CHOSEN])
+def test_the_panel_on_a_runs_page(sup, tech, order, panel, read_in, code):
     run = new_run(tech, panel)
-    hold = place(sup, run_id=run.pk)
-    client = read_in("fr", sup)
-    for url, wanted in (
-        (reverse("runs:detail", args=[run.pk]), {"In force", str(hold), "Put run on hold"}),
-        (reverse("holds:place-run"), {"First day", "Create hold"}),
+    client, url = read_in(code, sup), reverse("runs:detail", args=[run.pk])
+
+    def holds_panel(page):
+        body = main_part(page)[1]
+        return body.split('aria-labelledby="run-holds-heading"', 1)[1].split("</section>")[0]
+
+    empty = texts(holds_panel(client.get(url)))
+    for text in (
+        "Holds",
+        "Affected reports",
+        "Put run on hold",
+        "No holds on this run",
+        "A run hold pauses review and release for the orders on the run.",
     ):
-        tag, body = main_part(client.get(url))
-        assert 'lang="en"' in tag and wanted <= texts(body), url
+        own = in_words(code, text)
+        assert own in empty and (own == text) is (code == "en"), text
+    hold = place(sup, run_id=run.pk)
+    listed = texts(holds_panel(client.get(url)))
+    assert in_words(code, "Hold %(number)s") % {"number": hold.pk} in listed
+    assert in_words(code, "In force", "hold") in listed
+    columns = {in_words(code, text) for text in ("Status", "First day", "Last day")}
+    assert {in_words(code, "Hold", "column"), *columns} <= listed
 
 
 @pytest.mark.django_db

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 One run: where it stands (accepted, rejected or waiting), its test, set-up day, instrument, operator
 and layout; its controls naming a material with the current value of each numeric line beside the
@@ -11,145 +11,152 @@ results adds orders and controls, removes them with a reason, enters results and
 values until the run is decided; someone with that role other than the operator accepts or rejects
 it. Everyone with a staff role downloads the run sheet. Context: run (runs.selectors.runs:
 has_records), layout (its label), controls (runs.views._control_table), can_change, can_decide,
-refusal (why it cannot be accepted yet, or None),
+refusal (why it cannot be accepted yet, in words, or None),
 places (runs.selectors.Place, each order with results.selectors.entry_progress), plate (rows of
-letter and cells), removed (Position), columns (runs.entry.available_columns), free, can_enter,
+letter and cells), removed (Position with reason_shown, why in words), columns (runs.entry.available_columns), free, can_enter,
 history, list_url; extra_panels (core.panels: later apps' panels, such as its result files).
+The page and those panels are translated (core.language, runs.wording), so <main> says it is in the
+person's language: numbers, tests, lines, instruments, controls, values, units, names and reasons stay
+as recorded, each set apart so that it keeps its order right to left. The plate is drawn as it stands
+on the bench, A1 at the top left, in every language. On a phone a cell is a flex box, so what belongs
+together in one shares one element. The forms and the run sheet are in English.
 {% endcomment %}
-{% block breadcrumbs %}{% breadcrumbs section="Runs" section_url=list_url current=run.number %}{% endblock %}
-{% block page_meta %}{% page_meta %}
-  <li>{% include "runs/_decision.html" with run=run only %}</li>
-  <li>{{ run.test_name }} <span class="vr-id">{{ run.test_code }}</span></li>
-  <li>Set-up day <time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time></li>
-  <li>{{ run.instrument }}</li>
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block breadcrumbs %}{% translate "Runs" as runs_title %}{% breadcrumbs section=runs_title section_url=list_url current=run.number %}{% endblock %}
+{% block page_meta %}{% get_current_language as language %}{% page_meta %}
+  <li>{% include "runs/_decision.html" with run=run language=language only %}</li>
+  <li><bdi>{{ run.test_name }}</bdi> <span class="vr-id">{{ run.test_code }}</span></li>
+  <li>{% blocktranslate trimmed with iso=run.set_up_on|date:"Y-m-d" day=run.set_up_on|date:"Y-m-d" %}Set-up day <time datetime="{{ iso }}">{{ day }}</time>{% endblocktranslate %}</li>
+  <li><bdi>{{ run.instrument }}</bdi></li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}
-{% more_actions label="Run sheet" %}
-<li><a class="dropdown-item" href="{% url 'runs:sheet-csv' run.pk %}">{% icon name="download" %}Run sheet CSV</a></li>
-<li><a class="dropdown-item" href="{% url 'runs:sheet-pdf' run.pk %}">{% icon name="download" %}Run sheet PDF</a></li>
+{% translate "Run sheet" as sheet_label %}{% more_actions label=sheet_label %}
+<li><a class="dropdown-item" href="{% url 'runs:sheet-csv' run.pk %}">{% icon name="download" %}{% translate "Run sheet CSV" %}</a></li>
+<li><a class="dropdown-item" href="{% url 'runs:sheet-pdf' run.pk %}">{% icon name="download" %}{% translate "Run sheet PDF" %}</a></li>
 {% endmore_actions %}
 {% if can_change %}
-<a class="btn btn-outline-secondary" href="{% url 'runs:add-control' run.pk %}">{% icon name="plus-lg" %}Add control</a>
-{% if controls %}<a class="btn btn-outline-secondary" href="{% url 'runs:record-controls' run.pk %}">{% icon name="pencil-square" %}Record control values</a>{% endif %}
-<a class="btn btn-outline-secondary" href="{% url 'runs:add-orders' run.pk %}">{% icon name="plus-lg" %}Add orders</a>
-{% if can_decide and run.has_records %}<a class="btn btn-primary" href="{% url 'runs:decide' run.pk %}">{% icon name="check2" %}Accept or reject run</a>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'runs:add-control' run.pk %}">{% icon name="plus-lg" %}{% translate "Add control" %}</a>
+{% if controls %}<a class="btn btn-outline-secondary" href="{% url 'runs:record-controls' run.pk %}">{% icon name="pencil-square" %}{% translate "Record control values" %}</a>{% endif %}
+<a class="btn btn-outline-secondary" href="{% url 'runs:add-orders' run.pk %}">{% icon name="plus-lg" %}{% translate "Add orders" %}</a>
+{% if can_decide and run.has_records %}<a class="btn btn-primary" href="{% url 'runs:decide' run.pk %}">{% icon name="check2" %}{% translate "Accept or reject run" %}</a>{% endif %}
 {% endif %}
 {% endblock %}
 {% block content %}
-{% if run.decision == "rejected" %}{% notice tone="danger" label="Run rejected" %}Rejected by {{ run.decided_by.get_full_name|default:run.decided_by.username }} on <time datetime="{{ run.decided_at|date:'c' }}">{{ run.decided_at|date:"Y-m-d H:i" }}</time>: {{ run.decision_reason }} Its orders came off the run; their results are entered again on a new run before review.{% endnotice %}
-{% elif run.decision == "accepted" %}{% notice tone="success" label="Run accepted" %}Accepted by {{ run.decided_by.get_full_name|default:run.decided_by.username }} on <time datetime="{{ run.decided_at|date:'c' }}">{{ run.decided_at|date:"Y-m-d H:i" }}</time>. Its orders' results go on to review. The run no longer changes.{% endnotice %}
-{% elif run.has_records %}{% notice tone="hold" label="Waiting for acceptance" %}Someone other than the operator accepts or rejects the run. Its orders' results are reviewed after acceptance.{% if refusal %} Before it can be accepted: {{ refusal }}{% endif %}{% endnotice %}
+{% get_current_language as language %}
+{% if run.decision == "rejected" %}{% translate "Run rejected" as label %}{% notice tone="danger" label=label %}{% blocktranslate trimmed with name=run.decided_by.get_full_name|default:run.decided_by.username iso=run.decided_at|date:"c" at=run.decided_at|date:"Y-m-d H:i" reason=run.decision_reason %}Rejected by <bdi>{{ name }}</bdi> on <time datetime="{{ iso }}">{{ at }}</time>: <bdi>{{ reason }}</bdi>{% endblocktranslate %} {% translate "Its orders came off the run; their results are entered again on a new run before review." %}{% endnotice %}
+{% elif run.decision == "accepted" %}{% translate "Run accepted" as label %}{% notice tone="success" label=label %}{% blocktranslate trimmed with name=run.decided_by.get_full_name|default:run.decided_by.username iso=run.decided_at|date:"c" at=run.decided_at|date:"Y-m-d H:i" %}Accepted by <bdi>{{ name }}</bdi> on <time datetime="{{ iso }}">{{ at }}</time>.{% endblocktranslate %} {% translate "Its orders' results go on to review. The run no longer changes." %}{% endnotice %}
+{% elif run.has_records %}{% translate "Waiting for acceptance" context "run decision" as label %}{% notice tone="hold" label=label %}{% translate "Someone other than the operator accepts or rejects the run. Its orders' results are reviewed after acceptance." %}{% if refusal %} {% translate "Before it can be accepted:" %} {{ refusal }}{% endif %}{% endnotice %}
 {% endif %}
-{% if not places %}{% notice tone="neutral" label="Nothing on this run" %}Add the open orders of {{ run.test_name }} and any controls before setting up the instrument.{% endnotice %}{% endif %}
+{% if not places %}{% translate "Nothing on this run" as label %}{% notice tone="neutral" label=label %}{% blocktranslate trimmed with test=run.test_name %}Add the open orders of <bdi>{{ test }}</bdi> and any controls before setting up the instrument.{% endblocktranslate %}{% endnotice %}{% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Run" heading_id="run-heading" class="h-100" %}
+  {% translate "Run" context "laboratory run" as run_title %}{% panel title=run_title heading_id="run-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Test" %}{{ run.test_name }} <span class="vr-id vr-muted">{{ run.test_code }}</span>{% endfact %}
-      {% fact label="Set-up day" %}<time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time>{% endfact %}
-      {% fact label="Instrument" value=run.instrument %}
-      {% fact label="Operator" value=run.operator.get_full_name|default:run.operator.username %}
-      {% fact label="Decision" %}{% include "runs/_decision.html" with run=run only %}{% if run.decided_by %} <span class="vr-muted">{{ run.decided_by.get_full_name|default:run.decided_by.username }}</span>{% endif %}{% endfact %}
-      {% fact label="Layout" value=layout %}
-      {% fact label="Places in use" %}{{ places|length }} of {{ run.capacity }}{% endfact %}
+      {% translate "Test" as label %}{% fact label=label %}<bdi>{{ run.test_name }}</bdi> <span class="vr-id vr-muted">{{ run.test_code }}</span>{% endfact %}
+      {% translate "Set-up day" as label %}{% fact label=label %}<time datetime="{{ run.set_up_on|date:'Y-m-d' }}">{{ run.set_up_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% translate "Instrument" as label %}{% fact label=label %}<bdi>{{ run.instrument }}</bdi>{% endfact %}
+      {% translate "Operator" context "laboratory run" as label %}{% fact label=label %}<bdi>{{ run.operator.get_full_name|default:run.operator.username }}</bdi>{% endfact %}
+      {% translate "Decision" as label %}{% fact label=label %}{% include "runs/_decision.html" with run=run language=language only %}{% if run.decided_by %} <bdi class="vr-muted">{{ run.decided_by.get_full_name|default:run.decided_by.username }}</bdi>{% endif %}{% endfact %}
+      {% translate "Layout" context "laboratory run" as label %}{% fact label=label value=layout %}
+      {% translate "Places in use" as label %}{% fact label=label %}{% blocktranslate with done=places|length total=run.capacity context "progress" %}{{ done }} of {{ total }}{% endblocktranslate %}{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}
   {% if controls %}
-  {% panel title="Control values" heading_id="controls-heading" count=controls|length table=True class="mb-3" %}
-    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Control values">
-      <thead><tr><th scope="col">Line</th><th scope="col">Control</th><th scope="col">Range</th><th scope="col">Value</th><th scope="col">Recorded</th></tr></thead>
+  {% translate "Control values" as title %}{% panel title=title heading_id="controls-heading" count=controls|length table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="{{ title }}">
+      <thead><tr><th scope="col">{% translate "Line" context "test line" %}</th><th scope="col">{% translate "Control" context "laboratory run" %}</th><th scope="col">{% translate "Range" context "control range" %}</th><th scope="col">{% translate "Value" context "control value" %}</th><th scope="col">{% translate "Recorded" context "control value" %}</th></tr></thead>
       <tbody>{% for row in controls %}{% for cell in row.cells %}
         <tr>
-          <th scope="row"><div>{{ cell.line.name }} <span class="vr-id vr-muted">{{ cell.line.code }}</span></div></th>
-          <td><div>{{ row.control.control }} <span class="vr-muted">{{ row.control.place }}</span></div></td>
-          <td>{% if cell.reading %}<div>{{ cell.reading.range_text|default:"No range" }}{% if cell.line.unit and cell.reading.range_text %} {{ cell.line.unit.symbol }}{% endif %}</div>{% if cell.changed %}<div class="vr-muted small">Range now: {{ cell.limit.text|default:"none" }}{% if cell.line.unit and cell.limit %} {{ cell.line.unit.symbol }}{% endif %}</div>{% endif %}{% else %}{{ cell.limit.text|default:"No range" }}{% if cell.line.unit and cell.limit %} {{ cell.line.unit.symbol }}{% endif %}{% endif %}</td>
-          <td><div>{% if cell.reading %}{{ cell.reading.shown_value }} {% status label=cell.reading.get_outcome_display tone=cell.reading.tone plain=True %}{% else %}<span class="vr-muted">Not recorded</span>{% endif %}</div></td>
-          <td>{% if cell.reading %}<div><time class="vr-nowrap" datetime="{{ cell.reading.recorded_at|date:'c' }}">{{ cell.reading.recorded_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">· {{ cell.reading.recorded_by.get_full_name|default:cell.reading.recorded_by.username }}{% if cell.reading.number > 1 %} · corrected: {{ cell.reading.reason }}{% endif %}</span></div>{% else %}—{% endif %}</td>
+          <th scope="row"><div><bdi>{{ cell.line.name }}</bdi> <span class="vr-id vr-muted">{{ cell.line.code }}</span></div></th>
+          <td><div><bdi>{{ row.control.control }}</bdi> <span class="vr-muted">{{ row.control.place|in_order }}</span></div></td>
+          <td><div><div>{% if cell.range %}{{ cell.range }}{% else %}{% translate "No range" context "control range" %}{% endif %}</div>{% if cell.changed %}<div class="vr-muted small">{% if cell.range_now %}{% blocktranslate with range=cell.range_now %}Range now: {{ range }}{% endblocktranslate %}{% else %}{% translate "Range now: none" %}{% endif %}</div>{% endif %}</div></td>
+          <td><div>{% if cell.reading %}{{ cell.reading.shown_value|in_order }} {% status label=cell.outcome tone=cell.reading.tone plain=True %}{% else %}<span class="vr-muted">{% translate "Not recorded" context "control value" %}</span>{% endif %}</div></td>
+          <td>{% if cell.reading %}<div><time class="vr-nowrap" datetime="{{ cell.reading.recorded_at|date:'c' }}">{{ cell.reading.recorded_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">· <bdi>{{ cell.reading.recorded_by.get_full_name|default:cell.reading.recorded_by.username }}</bdi>{% if cell.reading.number > 1 %} · {% blocktranslate with reason=cell.reading.reason context "control value" %}corrected: <bdi>{{ reason }}</bdi>{% endblocktranslate %}{% endif %}</span></div>{% else %}—{% endif %}</td>
         </tr>{% endfor %}{% endfor %}
       </tbody>
     </table></div>
   {% endpanel %}
   {% endif %}
   {% if can_enter and columns %}
-  {% panel title="Enter results" heading_id="enter-heading" count=columns|length table=True class="mb-3" %}
-    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Lines with empty cells">
-      <thead><tr><th scope="col">Line</th><th scope="col">Test revision</th><th scope="col" class="text-end">Empty cells</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+  {% translate "Enter results" as title %}{% panel title=title heading_id="enter-heading" count=columns|length table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="{% translate "Lines with empty cells" %}">
+      <thead><tr><th scope="col">{% translate "Line" context "test line" %}</th><th scope="col">{% translate "Test revision" %}</th><th scope="col" class="text-end">{% translate "Empty cells" %}</th><th scope="col" class="text-end"><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
       <tbody>{% for revision, line, count in columns %}
         <tr>
-          <th scope="row">{{ line.name }} <span class="vr-id vr-muted">{{ line.code }}</span></th>
+          <th scope="row"><div><bdi>{{ line.name }}</bdi> <span class="vr-id vr-muted">{{ line.code }}</span></div></th>
           <td>{{ revision.number }}</td>
           <td class="text-end">{{ count }}</td>
-          <td class="text-end vr-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'runs:enter' run.pk revision.pk line.component_id %}">{% icon name="pencil-square" %}Enter results<span class="visually-hidden">: {{ line.name }}, revision {{ revision.number }}</span></a></td>
+          <td class="text-end vr-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'runs:enter' run.pk revision.pk line.component_id %}">{% icon name="pencil-square" %}{% translate "Enter results" %}<span class="visually-hidden">: {% blocktranslate with line=line.name number=revision.number %}{{ line }}, revision {{ number }}{% endblocktranslate %}</span></a></td>
         </tr>{% endfor %}
       </tbody>
     </table></div>
   {% endpanel %}
   {% endif %}
   {% if plate %}
-  {% panel title="Plate" heading_id="plate-heading" table=True class="mb-3" %}
-    <div class="vr-table-wrap"><table class="table table-sm vr-table vr-table-scroll" aria-label="Plate wells, filled down each column">
-      <thead><tr><th scope="col"><span class="visually-hidden">Row</span></th>{% for cell in plate.0.1 %}<th scope="col" class="text-center">{{ forloop.counter }}</th>{% endfor %}</tr></thead>
+  {% translate "Plate" context "laboratory run" as title %}{% panel title=title heading_id="plate-heading" table=True class="mb-3" %}
+    <div class="vr-table-wrap" dir="ltr"><table class="table table-sm vr-table vr-table-scroll" aria-label="{% translate "Plate wells, filled down each column" %}">
+      <thead><tr><th scope="col"><span class="visually-hidden">{% translate "Row" context "plate" %}</span></th>{% for cell in plate.0.1 %}<th scope="col" class="text-center">{{ forloop.counter }}</th>{% endfor %}</tr></thead>
       <tbody>{% for letter, cells in plate %}
-        <tr><th scope="row">{{ letter }}</th>{% for cell in cells %}<td>{% if cell.order %}<span class="vr-id">{{ cell.order.specimen.display_code }}</span>{% elif cell %}<span class="vr-muted">{{ cell.control }}</span>{% else %}<span class="visually-hidden">Empty</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+        <tr><th scope="row">{{ letter }}</th>{% for cell in cells %}<td>{% if cell.order %}{% include "runs/_specimen.html" with specimen=cell.order.specimen only %}{% elif cell %}<bdi class="vr-muted">{{ cell.control }}</bdi>{% else %}<span class="visually-hidden">{% translate "Empty" context "well" %}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
       </tbody>
     </table></div>
   {% endpanel %}
   {% endif %}
-  {% panel title="Positions" heading_id="positions-heading" count=places|length table=True class="mb-3" %}
+  {% translate "Positions" context "laboratory run" as title %}{% panel title=title heading_id="positions-heading" count=places|length table=True class="mb-3" %}
     {% if places %}
-    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Positions on the run">
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="{% translate "Positions on the run" %}">
       <thead><tr>
-        <th scope="col">{% if run.is_plate %}Well{% else %}Position{% endif %}</th>
-        <th scope="col">Accession or control</th>
-        <th scope="col">Subject</th>
-        <th scope="col">Specimen</th>
-        <th scope="col">Priority</th>
-        <th scope="col">Lines entered</th>
-        {% if can_enter %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}
+        <th scope="col">{% if run.is_plate %}{% translate "Well" context "plate" %}{% else %}{% translate "Position" context "laboratory run" %}{% endif %}</th>
+        <th scope="col">{% translate "Accession or control" %}</th>
+        <th scope="col">{% translate "Subject" %}</th>
+        <th scope="col">{% translate "Specimen" %}</th>
+        <th scope="col">{% translate "Priority" %}</th>
+        <th scope="col">{% translate "Lines entered" %}</th>
+        {% if can_enter %}<th scope="col" class="text-end"><span class="visually-hidden">{% translate "Actions" %}</span></th>{% endif %}
       </tr></thead>
       <tbody>{% for place in places %}{% with order=place.order %}
         <tr>
-          <th scope="row" class="vr-nowrap">{{ place.place }}{% if run.is_plate %} <span class="vr-muted">({{ place.number }})</span>{% endif %}</th>
+          <th scope="row" class="vr-nowrap"><span class="vr-id-text">{{ place.place }}{% if run.is_plate %} <span class="vr-muted">({{ place.number }})</span>{% endif %}</span></th>
           {% if order %}
-          <td><div><a class="vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}</a>{% if order.is_cancelled or order.accession.is_cancelled %} {% status label="Cancelled" tone="neutral" plain=True %}{% endif %}</div></td>
-          <td><div>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></div></td>
-          <td><div><span class="vr-id">{{ order.specimen.display_code }}</span> <span class="vr-muted">{{ order.specimen.specimen_type.name }}</span></div></td>
-          <td>{% if order.is_stat %}{% status label="STAT" tone="warning" plain=True %}{% else %}Routine{% endif %}</td>
-          <td><div>{% progress done=order.entered_count total=order.line_count %}{% if order.is_ready %} {% status label="Ready to complete" tone="success" plain=True %}{% endif %}</div></td>
+          <td><div><a class="vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}</a>{% if order.is_cancelled or order.accession.is_cancelled %} {% translate "Cancelled" context "order status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</div></td>
+          <td><div>{% with subject=order.specimen.subject %}{% if subject.is_pool %}{% blocktranslate with number=subject.number|in_order %}Pool {{ number }}{% endblocktranslate %}{% else %}<bdi>{{ subject.label|default:"—" }}</bdi>{% endif %} <bdi class="vr-muted">{{ subject.species_name }}</bdi>{% endwith %}</div></td>
+          <td><div>{% include "runs/_specimen.html" with specimen=order.specimen only %} <bdi class="vr-muted">{{ order.specimen.specimen_type.name }}</bdi></div></td>
+          <td>{% if order.is_stat %}{% translate "STAT" as label %}{% status label=label tone="warning" plain=True %}{% else %}{% translate "Routine" context "priority" %}{% endif %}</td>
+          <td><div>{% progress done=order.entered_count total=order.line_count translated=True %}{% if order.is_ready %} {% translate "Ready to complete" as label %}{% status label=label tone="success" plain=True %}{% endif %}</div></td>
           {% else %}
-          <td><div>{{ place.control }} <span class="vr-muted">{% if place.row.material_id %}Control material{% else %}Control{% endif %}</span></div></td>
+          <td><div><bdi>{{ place.control }}</bdi> <span class="vr-muted">{% if place.row.material_id %}{% translate "Control material" %}{% else %}{% translate "Control" context "laboratory run" %}{% endif %}</span></div></td>
           <td>—</td><td>—</td><td>—</td><td>—</td>
           {% endif %}
-          {% if can_enter %}<td class="text-end vr-nowrap">
-            {% if order and order.is_open and not order.accession.is_cancelled %}{% if order.is_ready %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:complete' order.pk %}">Mark complete<span class="visually-hidden">: {{ order.specimen.display_code }}</span></a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:enter' order.pk %}">Enter results<span class="visually-hidden">: {{ order.specimen.display_code }}</span></a>{% endif %}{% endif %}
-            {% if can_change and order.status != "reviewed" %}<a class="btn btn-sm btn-outline-danger" href="{% url 'runs:remove' run.pk place.row.pk %}">Remove<span class="visually-hidden"> {{ place.place }}</span></a>{% endif %}
-          </td>{% endif %}
+          {% if can_enter %}<td class="text-end vr-nowrap"><div class="text-start text-sm-end">
+            {% if order and order.is_open and not order.accession.is_cancelled %}{% if order.is_ready %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:complete' order.pk %}">{% translate "Mark complete" %}<span class="visually-hidden">: {{ order.specimen.code }}</span></a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'results:enter' order.pk %}">{% translate "Enter results" %}<span class="visually-hidden">: {{ order.specimen.code }}</span></a>{% endif %}{% endif %}
+            {% if can_change and order.status != "reviewed" %}<a class="btn btn-sm btn-outline-danger" href="{% url 'runs:remove' run.pk place.row.pk %}">{% blocktranslate with place=place.place context "laboratory run" %}Remove<span class="visually-hidden"> {{ place }}</span>{% endblocktranslate %}</a>{% endif %}
+          </div></td>{% endif %}
         </tr>{% endwith %}{% endfor %}
       </tbody>
     </table></div>
     {% else %}
-    {% empty_state title="No positions" body="Orders and controls added to the run appear here in order." %}
+    {% translate "No positions" as empty_title %}{% translate "Orders and controls added to the run appear here in order." as empty_body %}{% empty_state title=empty_title body=empty_body %}
     {% endif %}
   {% endpanel %}
   {% for panel in extra_panels %}{% include panel %}{% endfor %}
   {% if removed %}
-  {% panel title="Removed from the run" heading_id="removed-heading" count=removed|length table=True class="mb-3" %}
-    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Removed from the run">
-      <thead><tr><th scope="col">Position</th><th scope="col">What</th><th scope="col">Removed</th><th scope="col">Reason</th></tr></thead>
+  {% translate "Removed from the run" as title %}{% panel title=title heading_id="removed-heading" count=removed|length table=True class="mb-3" %}
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="{{ title }}">
+      <thead><tr><th scope="col">{% translate "Position" context "laboratory run" %}</th><th scope="col">{% translate "Order or control" %}</th><th scope="col">{% translate "Removed" context "laboratory run" %}</th><th scope="col">{% translate "Reason" %}</th></tr></thead>
       <tbody>{% for row in removed %}
         <tr>
           <th scope="row">{{ row.number }}</th>
-          <td>{% if row.order %}<span class="vr-id">{{ row.order.specimen.display_code }}</span> <span class="vr-muted">{{ row.order.accession.number }}</span>{% else %}Control: {{ row.control }}{% endif %}</td>
-          <td class="vr-nowrap"><time datetime="{{ row.removed_at|date:'c' }}">{{ row.removed_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ row.removed_by.get_full_name|default:row.removed_by.username }}</span></td>
-          <td>{{ row.removed_reason|linebreaksbr }}</td>
+          <td><div>{% if row.order %}{% include "runs/_specimen.html" with specimen=row.order.specimen only %} <span class="vr-muted">{{ row.order.accession.number|in_order }}</span>{% else %}{% blocktranslate with control=row.control %}Control: <bdi>{{ control }}</bdi>{% endblocktranslate %}{% endif %}</div></td>
+          <td class="vr-nowrap"><div><time datetime="{{ row.removed_at|date:'c' }}">{{ row.removed_at|date:"Y-m-d H:i" }}</time> <bdi class="vr-muted">{{ row.removed_by.get_full_name|default:row.removed_by.username }}</bdi></div></td>
+          <td><div>{{ row.reason_shown|linebreaksbr }}</div></td>
         </tr>{% endfor %}
       </tbody>
     </table></div>
   {% endpanel %}
   {% endif %}
-  {% history_panel events=history empty_title="No history" empty_body="Setting up the run and each change to it appear here." %}
-    {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=entry.detail extra=None %}{% endfor %}
+  {% translate "History" as title %}{% history_panel events=history title=title heading_id="history-heading" %}
+    {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=entry.detail extra=None translated=True %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

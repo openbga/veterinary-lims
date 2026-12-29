@@ -6319,6 +6319,14 @@ details.card:not([open]) > summary.card-header {
     text-transform: uppercase;
   }
 
+  table.vr-table:not(.vr-table-scroll) .vr-progress {
+    flex-wrap: wrap; /* the bar goes under a count too long to share its line */
+  }
+
+  table.vr-table:not(.vr-table-scroll) td .btn {
+    white-space: normal; /* words wider than the card's column wrap inside the button */
+  }
+
   table.vr-table:not(.vr-table-scroll) > :is(tbody, tfoot) > tr > th[scope="row"] {
     flex-wrap: wrap;
     padding-bottom: var(--vr-space-2);

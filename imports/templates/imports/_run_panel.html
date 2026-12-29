@@ -1,24 +1,25 @@
-{% load ui %}
+{% load i18n ui %}
 {% comment %}
 The files imported onto a run, newest first, and for a role that enters results the way to import
 one while the run is undecided (imports.panels.run_panel). Context: run, result_files, can_import, has_mapping,
-can_keep_mapping.
+can_keep_mapping. In the person's language like the run's page (core.language); file, test and people's
+names stay as recorded.
 {% endcomment %}
-{% panel title="Result files" heading_id="result-files-heading" count=result_files|length table=True class="mb-3" %}
-  {% fill actions %}{% if can_import and has_mapping and not run.decision %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'imports:import' run.pk %}">{% icon name="file-earmark-arrow-up" %}Import result file</a>{% endif %}{% endfill %}
-  {% if can_import and run.decision %}<p class="vr-muted small">The run is decided, so no more files are imported onto it.</p>{% elif can_import and not has_mapping %}<p class="vr-muted small">{{ run.test_name }} has no result file mapping.{% if can_keep_mapping %} <a href="{% url 'imports:mapping-edit' run.test_id %}">Set up the mapping</a> to import its files.{% else %} A supervisor sets one up before files can be imported.{% endif %}</p>{% endif %}
+{% translate "Result files" as title %}{% panel title=title heading_id="result-files-heading" count=result_files|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_import and has_mapping and not run.decision %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'imports:import' run.pk %}">{% icon name="file-earmark-arrow-up" %}{% translate "Import result file" %}</a>{% endif %}{% endfill %}
+  {% if can_import and run.decision %}<p class="vr-muted small">{% translate "The run is decided, so no more files are imported onto it." %}</p>{% elif can_import and not has_mapping %}<p class="vr-muted small">{% blocktranslate with test=run.test_name %}<bdi>{{ test }}</bdi> has no result file mapping.{% endblocktranslate %} {% if can_keep_mapping %}{% url 'imports:mapping-edit' run.test_id as mapping_url %}{% blocktranslate %}<a href="{{ mapping_url }}">Set up the mapping</a> to import its files.{% endblocktranslate %}{% else %}{% translate "A supervisor sets one up before files can be imported." %}{% endif %}</p>{% endif %}
   {% if result_files %}
   <div class="vr-table-wrap"><table class="table vr-table" aria-labelledby="result-files-heading">
-    <thead><tr><th scope="col">File</th><th scope="col">Imported</th><th scope="col" class="text-end">Values set</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "File" context "result file" %}</th><th scope="col">{% translate "Imported" context "result file" %}</th><th scope="col" class="text-end">{% translate "Values set" context "result file" %}</th></tr></thead>
     <tbody>{% for file in result_files %}
       <tr>
-        <th scope="row"><a href="{% url 'imports:file' file.pk %}">{{ file.original_name }}</a></th>
-        <td class="vr-nowrap"><time datetime="{{ file.imported_at|date:'c' }}">{{ file.imported_at|date:"Y-m-d H:i" }}</time> <span class="vr-muted">{{ file.imported_by.get_full_name|default:file.imported_by.username }}</span></td>
+        <th scope="row"><a href="{% url 'imports:file' file.pk %}"><bdi>{{ file.original_name }}</bdi></a></th>
+        <td class="vr-nowrap"><div><time datetime="{{ file.imported_at|date:'c' }}">{{ file.imported_at|date:"Y-m-d H:i" }}</time> <bdi class="vr-muted">{{ file.imported_by.get_full_name|default:file.imported_by.username }}</bdi></div></td>
         <td class="text-end">{{ file.value_count }}</td>
       </tr>{% endfor %}
     </tbody>
   </table></div>
   {% else %}
-  {% empty_state title="No result files" body="Files imported onto this run appear here, each with the values it set." %}
+  {% translate "No result files" as empty_title %}{% translate "Files imported onto this run appear here, each with the values it set." as empty_body %}{% empty_state title=empty_title body=empty_body %}
   {% endif %}
 {% endpanel %}

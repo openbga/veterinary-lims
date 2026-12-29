@@ -9,8 +9,8 @@ order_count, control_count, has_records), filter_form (runs.forms.RunFilter), q,
 can_enter.
 The page is translated (core.language), so <main> says it is in the person's language: run numbers,
 tests, instruments and names stay as recorded, each set apart so that it keeps its order right to
-left. On a phone a cell is a flex box, so a test's name and code share one element. A run's own page
-and New run are in English.
+left. On a phone a cell is a flex box, so a test's name and code share one element. New run is in
+English.
 {% endcomment %}
 {% block main_lang %}{% frame_lang %}{% endblock %}
 {% block page_actions %}<a class="btn btn-outline-secondary" href="{% url 'runs:materials' %}">{% translate "Control materials" %}</a>{% if can_enter %}<a class="btn btn-primary" href="{% url 'runs:create' %}">{% icon name="plus-lg" %}{% translate "New run" %}</a>{% endif %}{% endblock %}

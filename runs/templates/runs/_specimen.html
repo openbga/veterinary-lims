@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}
+A specimen's code on a run's page and, for a demonstration one, that it is, in the active language
+(core.language). The code breaks on a narrow card instead of running past it. Context: specimen.
+{% endcomment %}<span class="vr-id vr-id-wrap">{{ specimen.code }}</span>{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}

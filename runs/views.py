@@ -1,7 +1,8 @@
 """Staff pages for runs. Every staff role reads them; the roles that enter results change them
 (results.permissions.ENTRY_ROLES). The services decide again under lock. The Runs and Control
-materials lists are in the person's language (core.language), with what the second confirms after a
-material is saved; a run's own page and the forms are in English."""
+materials lists and a run's own page (runs.wording) are in the person's language (core.language),
+with what a list or the page says after a save or when a form cannot be opened; the forms are in
+English."""
 
 from copy import deepcopy
 
@@ -14,7 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.tz import do_timezone
 from django.urls import reverse
 from django.utils.html import format_html
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop, ngettext
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
@@ -31,12 +32,13 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AccessKind, AuditEvent
 from core.panels import page_panels
+from core.templatetags.interface_language import in_order
 from results.bulk import STALE as COLUMN_STALE
 from results.bulk_views import ColumnForm
 from results.permissions import ENTRY_ROLES, require_entrant
 
-from . import acceptance, entry, forms, materials, services, sheet
-from .models import ControlMaterial, Layout, Position, Run
+from . import acceptance, entry, forms, materials, services, sheet, wording
+from .models import ControlMaterial, Position, Run
 from .selectors import MATERIALS, RUNS, places, plate, removed, runs
 
 COLUMNS = {
@@ -47,16 +49,6 @@ COLUMNS = {
     "operator": "operator__username",
     "orders": "order_count",
     "decision": "decision",
-}
-
-EVENT_TITLES = {
-    "run.created": "Run set up",
-    "run.orders_added": "Orders added",
-    "run.control_added": "Control added",
-    "run.position_removed": "Removed from the run",
-    "run.controls_recorded": "Control values recorded",
-    "run.accepted": "Run accepted",
-    "run.rejected": "Run rejected",
 }
 
 
@@ -82,11 +74,6 @@ def _save(form, service, **values):
     return None
 
 
-def _orders(after, verb):
-    count = len(after.get("orders") or [])
-    return f"{count} order{'' if count == 1 else 's'} {verb}"
-
-
 def _history(run):
     events = (
         AuditEvent.objects.filter(object_type=run._meta.label_lower, object_id=str(run.pk))
@@ -95,30 +82,14 @@ def _history(run):
     )
     entries = []
     for event in events:
-        after = event.after or {}
-        detail = ""
-        if event.action == "run.created":
-            detail = _orders(after, "gathered")
-        elif event.action == "run.orders_added":
-            detail = _orders(after, "added")
-        elif event.action == "run.control_added":
-            detail = f"{after.get('control', '')} at position {after.get('position')}"
-        elif event.action == "run.position_removed":
-            what = after.get("control") or "Order"
-            detail = f"{what} at position {after.get('position')}"
-        elif event.action == "run.controls_recorded":
-            count = len(after.get("readings") or [])
-            detail = f"{count} value{'' if count == 1 else 's'}"
-        elif event.action == "run.rejected":
-            detail = _orders(after, "taken off the run")
         entries.append(
             {
-                "title": EVENT_TITLES.get(event.action, event.action),
+                "title": wording.EVENT_NAMES.get(event.action, event.action),
                 "action": event.action,
                 "at": do_timezone(event.occurred_at, laboratory_zone()),
                 "actor": event.actor,
                 "reason": event.reason,
-                "detail": detail,
+                "detail": wording.event_detail(event.action, event.after or {}),
             }
         )
     return entries
@@ -171,17 +142,17 @@ def detail(request, pk):
             {
                 "page_title": run.number,
                 "run": run,
-                "layout": Layout(run.layout).label,
+                "layout": wording.layout_name(run.layout),
                 "places": current,
                 "plate": plate(run, current),
-                "removed": removed(run),
+                "removed": wording.worded_removals(run, removed(run)),
                 "columns": (
                     entry.available_columns(current) if can_enter and not run.decision else []
                 ),
                 "controls": _control_table(run, rows, readings, ranges),
                 "can_change": can_enter and not run.decision,
                 "can_decide": can_enter and not run.decision and run.operator_id != reader.pk,
-                "refusal": refusal,
+                "refusal": gettext(refusal) if refusal else None,
                 "free": run.capacity - len(current),
                 "can_enter": can_enter,
                 "history": _history(run),
@@ -197,7 +168,8 @@ def detail(request, pk):
 def _control_table(run, rows, readings, ranges):
     """Each control naming a material with its lines that have a range or a value: (line, the
     material's range now, current reading, and whether that reading kept another range than the
-    one now: `changed`). The page shows a reading beside the range it was judged against."""
+    one now: `changed`). The page shows a reading beside the range it was judged against: `range`,
+    in words, or without a reading the range now; `range_now` and `outcome` are in words too."""
     if not rows:
         return []
     lines = acceptance.value_lines(run, readings)
@@ -210,11 +182,19 @@ def _control_table(run, rows, readings, ranges):
             # A line shows once it has a value, or a range while it is active; the form offers
             # every active line.
             if reading or (limit and line.is_active):
+                now = wording.range_name(limit.low, limit.high, line.unit) if limit else ""
                 cells.append(
                     {
                         "line": line,
                         "limit": limit,
                         "reading": reading,
+                        "range": (
+                            wording.range_name(reading.low, reading.high, line.unit)
+                            if reading
+                            else now
+                        ),
+                        "range_now": now,
+                        "outcome": wording.OUTCOME_NAMES[reading.outcome] if reading else "",
                         "changed": reading is not None and not reading.judged_against(limit),
                     }
                 )
@@ -230,7 +210,8 @@ def create(request):
     if form.is_valid():
         run = _save(form, services.create_run, actor=request.user, **form.values())
         if run:
-            messages.success(request, f"Run {run.number} set up.")
+            text = gettext("Run {run} set up.")
+            messages.success(request, format_html(text, run=in_order(run.number)))
             return redirect("runs:detail", pk=run.pk)
     title = "New run"
     return render(
@@ -287,7 +268,7 @@ def add_orders(request, pk):
         service=services.add_orders,
         title="Add orders",
         submit="Add orders",
-        done="Orders added to the run.",
+        done=gettext("Orders added to the run."),
         extra_form={"orders": eligible},
     )
 
@@ -302,7 +283,7 @@ def add_control(request, pk):
         service=services.add_control,
         title="Add control",
         submit="Add control",
-        done="Control added to the run.",
+        done=gettext("Control added to the run."),
     )
 
 
@@ -317,7 +298,7 @@ def remove(request, pk, position):
         removed_at__isnull=True,
     )
     if row.order_id and row.order.status == OrderStatus.REVIEWED:
-        messages.error(request, services.REVIEWED_STAYS)
+        messages.error(request, gettext(services.REVIEWED_STAYS))
         return redirect("runs:detail", pk=row.run_id)
     what = row.control or f"{row.order.test_code} on {row.order.specimen.display_code}"
     return _change(
@@ -327,7 +308,7 @@ def remove(request, pk, position):
         service=services.remove_position,
         title=f"Remove {what}",
         submit="Remove from run",
-        done="Removed from the run.",
+        done=gettext("Removed from the run."),
         position_id=row.pk,
     )
 
@@ -346,7 +327,8 @@ class _NotAuthorized(Exception):
     be saved (results.services.save_results): the run says so instead of drawing the column."""
 
 
-NOT_AUTHORIZED = (
+# Shown on the run's page, which translates it (gettext).
+NOT_AUTHORIZED = gettext_noop(
     "The orders on this line need your current personal authorization to enter results and, for "
     "an official test, your current certification for that test. Nothing was saved."
 )
@@ -378,12 +360,12 @@ def enter(request, pk, revision, component):
     except _RunDecided:
         # Decided before the page was asked for, while it was open or while it was being saved:
         # the run says so, as it has no column to draw again.
-        messages.error(request, services.DECIDED)
+        messages.error(request, gettext(services.DECIDED))
         return redirect("runs:detail", pk=pk)
     except _NotAuthorized:
         # Before the page is drawn, and again before a save: nobody types into a column the
         # service would refuse, and a grant ended while the page was open is said on the run.
-        messages.error(request, NOT_AUTHORIZED)
+        messages.error(request, gettext(NOT_AUTHORIZED))
         return redirect("runs:detail", pk=pk)
 
 
@@ -411,7 +393,8 @@ def _enter(request, pk, revision, component):
                     raise
                 error = ValidationError(COLUMN_STALE)
             else:
-                messages.success(request, f"Saved {count} result{'s' if count != 1 else ''}.")
+                text = ngettext("Saved %(count)d result.", "Saved %(count)d results.", count)
+                messages.success(request, text % {"count": count})
                 return redirect("runs:detail", pk=pk)
     with one_reading():
         page, form = _column_page(request, pk, revision, component)
@@ -474,7 +457,8 @@ def sheet_pdf(request, pk):
         try:
             data = sheet.pdf_bytes(run, current, plate(run, current))
         except sheet.Unavailable:
-            messages.error(request, "The run sheet PDF could not be drawn. Download the CSV.")
+            text = gettext("The run sheet PDF could not be drawn. Download the CSV.")
+            messages.error(request, text)
             return redirect("runs:detail", pk=run.pk)
         access.note(request, AccessKind.FILE, target=run)
         return file_response(
@@ -489,10 +473,12 @@ def record_controls(request, pk):
     run = get_object_or_404(Run.objects.select_related("test"), pk=_id(pk))
     rows = acceptance.controls(run)
     if run.decision or not rows:
-        messages.error(
-            request,
-            services.DECIDED if run.decision else "No control on this run names a material.",
+        text = (
+            gettext(services.DECIDED)
+            if run.decision
+            else gettext("No control on this run names a material.")
         )
+        messages.error(request, text)
         return redirect("runs:detail", pk=run.pk)
     readings = acceptance.current_readings([row.pk for row in rows])
     lines = acceptance.value_lines(run, readings)
@@ -508,7 +494,7 @@ def record_controls(request, pk):
         if _save(
             form, acceptance.record_controls, actor=request.user, run_id=run.pk, **form.values()
         ):
-            messages.success(request, "Control values recorded.")
+            messages.success(request, gettext("Control values recorded."))
             return redirect("runs:detail", pk=run.pk)
     back = reverse("runs:detail", args=[run.pk])
     title = "Record control values"
@@ -533,10 +519,10 @@ def decide(request, pk):
     require_entrant(request.user)
     run = get_object_or_404(Run, pk=_id(pk))
     if run.decision:
-        messages.error(request, services.DECIDED)
+        messages.error(request, gettext(services.DECIDED))
         return redirect("runs:detail", pk=run.pk)
     if run.operator_id == request.user.pk:
-        messages.error(request, acceptance.OPERATOR_DECIDES)
+        messages.error(request, gettext(acceptance.OPERATOR_DECIDES))
         return redirect("runs:detail", pk=run.pk)
     return _change(
         request,
@@ -545,7 +531,7 @@ def decide(request, pk):
         service=acceptance.decide_run,
         title="Accept or reject run",
         submit="Record decision",
-        done="Decision recorded.",
+        done=gettext("Decision recorded."),
     )
 
 

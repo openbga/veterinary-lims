@@ -2,6 +2,7 @@
 that means for the results of its orders: review waits for acceptance, and results saved on a
 rejected run are entered again."""
 
+import re
 from decimal import Decimal
 
 import pytest
@@ -754,7 +755,7 @@ def test_a_value_within_the_range_it_was_judged_against_stands_when_the_range_ch
     page = client.get(reverse("runs:detail", args=[run.pk]))
     cells = {cell["line"].pk: cell for cell in page.context["controls"][0]["cells"]}
     assert cells[alb]["changed"] and not cells[glu]["changed"]
-    html = page.content.decode()
+    html = re.sub(r"<[^>]+>", "", page.content.decode())
     assert "30 to 34" in html and "Range now: 40 to 44" in html
     assert html.count("Range now:") == 1
     # The form leaves that value's box empty and says which range judged it; typing the value

@@ -1,6 +1,6 @@
 """The Runs list in the person's language (core.language): its columns, filters, decisions and
-messages are translated, while run numbers, tests, instruments and names stay as recorded. A run's
-own page and New run are still in English."""
+messages are translated, while run numbers, tests, instruments and names stay as recorded. New run
+is still in English."""
 
 import pytest
 from django.urls import reverse
@@ -194,12 +194,12 @@ def test_right_to_left_sets_each_record_apart(tech, order, panel, read_in):
 
 
 @pytest.mark.django_db
-def test_the_pages_it_opens_stay_in_english(every_state, tech, read_in):
+def test_the_run_it_opens_is_translated_and_new_run_stays_in_english(every_state, tech, read_in):
     client = read_in("fr", tech)
     for words, run in every_state.items():
         tag, body = main_part(client.get(reverse("runs:detail", args=[run.pk])))
-        assert 'lang="en"' in tag and words in texts(body), words
-        assert in_words("fr", words, STANDS) not in texts(body), words
+        assert 'lang="fr"' in tag and words not in texts(body), words
+        assert in_words("fr", words, STANDS) in texts(body), words
     tag, body = main_part(client.get(reverse("runs:create")))
     assert 'lang="en"' in tag and {"Set-up day", "Set up run"} <= texts(body)
 

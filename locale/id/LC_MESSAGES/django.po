@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:19-0500\n"
+"POT-Creation-Date: 2026-12-28 20:19-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2957,6 +2957,29 @@ msgstr "Tanggal perilisan sampai"
 msgid "Order status"
 msgstr "Status order"
 
+msgid "Put run on hold"
+msgstr "Tahan run"
+
+msgctxt "column"
+msgid "Hold"
+msgstr "Penahanan"
+
+msgid "First day"
+msgstr "Hari pertama"
+
+msgid "Last day"
+msgstr "Hari terakhir"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "Penahanan %(number)s"
+
+msgid "No holds on this run"
+msgstr "Tidak ada penahanan pada run ini"
+
+msgid "A run hold pauses review and release for the orders on the run."
+msgstr "Penahanan run menjeda peninjauan dan perilisan order di dalam run tersebut."
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "Temukan versi laporan yang berisi hasil yang sudah ditinjau menurut tes, run, dan tanggal perilisan, termasuk versi yang kemudian digantikan."
 
@@ -3134,23 +3157,9 @@ msgstr "Belum ada penahanan"
 msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
 msgstr "Tahan order pilihan dari satu aksesi, seluruh order suatu tes, atau suatu run."
 
-msgctxt "column"
-msgid "Hold"
-msgstr "Penahanan"
-
-msgid "First day"
-msgstr "Hari pertama"
-
-msgid "Last day"
-msgstr "Hari terakhir"
-
 msgctxt "hold"
 msgid "Placed"
 msgstr "Dicatat"
-
-#, python-format
-msgid "Hold %(number)s"
-msgstr "Penahanan %(number)s"
 
 #, python-format
 msgid "%(number)s order"
@@ -3178,6 +3187,44 @@ msgstr "Nomor laporan atau pengirim"
 #, python-format
 msgid "Recipients of %(code)s"
 msgstr "Penerima laporan %(code)s"
+
+msgid "Result files"
+msgstr "File hasil"
+
+msgid "Import result file"
+msgstr "Impor file hasil"
+
+msgid "The run is decided, so no more files are imported onto it."
+msgstr "Keputusan atas run ini sudah dibuat, sehingga tidak ada lagi file yang diimpor ke dalamnya."
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> has no result file mapping."
+msgstr "<bdi>%(test)s</bdi> belum memiliki pemetaan file hasil."
+
+#, python-format
+msgid "<a href=\"%(mapping_url)s\">Set up the mapping</a> to import its files."
+msgstr "<a href=\"%(mapping_url)s\">Siapkan pemetaan</a> untuk mengimpor filenya."
+
+msgid "A supervisor sets one up before files can be imported."
+msgstr "Seorang supervisor perlu menyiapkannya sebelum file dapat diimpor."
+
+msgctxt "result file"
+msgid "File"
+msgstr "File"
+
+msgctxt "result file"
+msgid "Imported"
+msgstr "Diimpor"
+
+msgctxt "result file"
+msgid "Values set"
+msgstr "Nilai yang diisi"
+
+msgid "No result files"
+msgstr "Tidak ada file hasil"
+
+msgid "Files imported onto this run appear here, each with the values it set."
+msgstr "File yang diimpor ke run ini muncul di sini, masing-masing dengan nilai yang diisinya."
 
 msgid "Scheduled jobs that failed"
 msgstr "Tugas terjadwal yang gagal"
@@ -4155,6 +4202,24 @@ msgctxt "dashboard status"
 msgid "Due"
 msgstr "Jatuh tempo"
 
+msgid "Someone other than the run's operator accepts or rejects it."
+msgstr "Run disetujui atau ditolak oleh orang selain operatornya."
+
+msgid "Record every control value that has a range before accepting the run."
+msgstr "Catat setiap nilai kontrol yang memiliki rentang sebelum menyetujui run."
+
+msgid "A control value is outside its range. Reject the run, or correct the value."
+msgstr "Ada nilai kontrol di luar rentangnya. Tolak run, atau koreksi nilainya."
+
+msgid "A control value was recorded before its line had a range. Record the value again, so that it is judged against the range, before accepting the run."
+msgstr "Ada nilai kontrol yang dicatat sebelum barisnya memiliki rentang. Catat lagi nilai itu, agar dinilai terhadap rentangnya, sebelum menyetujui run."
+
+msgid "An order on this run has a line without a result. Enter it, say why it was not done or take the order off the run before accepting."
+msgstr "Ada order dalam run ini dengan baris tanpa hasil. Sebelum menyetujui, isi hasilnya, sebutkan mengapa tidak dikerjakan, atau keluarkan order dari run."
+
+msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
+msgstr "Ada order dalam run ini dengan hasil yang harus diisi ulang karena dikeluarkan dari run yang tidak disetujui. Sebelum menyetujui, isi hasilnya di run ini atau keluarkan order dari run."
+
 msgid "Runs waiting for acceptance"
 msgstr "Run yang menunggu persetujuan"
 
@@ -4203,6 +4268,12 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "Tidak aktif"
 
+msgid "This run is decided and no longer changes. Set up a new run."
+msgstr "Keputusan atas run ini sudah dibuat dan run tidak lagi berubah. Siapkan run baru."
+
+msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
+msgstr "Order ini sudah ditinjau, sehingga tetap berada dalam run. Hasilnya hanya berubah melalui perubahan laporan."
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "Menunggu persetujuan"
@@ -4210,6 +4281,203 @@ msgstr "Menunggu persetujuan"
 msgctxt "run decision"
 msgid "Nothing recorded"
 msgstr "Belum ada yang dicatat"
+
+#, python-format
+msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "Hari penyiapan <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Run sheet"
+msgstr "Lembar run"
+
+msgid "Run sheet CSV"
+msgstr "Lembar run CSV"
+
+msgid "Run sheet PDF"
+msgstr "Lembar run PDF"
+
+msgid "Add control"
+msgstr "Tambahkan kontrol"
+
+msgid "Record control values"
+msgstr "Catat nilai kontrol"
+
+msgid "Add orders"
+msgstr "Tambahkan order"
+
+msgid "Accept or reject run"
+msgstr "Setujui atau tolak run"
+
+msgid "Run rejected"
+msgstr "Run ditolak"
+
+#, python-format
+msgid "Rejected by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>: <bdi>%(reason)s</bdi>"
+msgstr "Ditolak oleh <bdi>%(name)s</bdi> pada <time datetime=\"%(iso)s\">%(at)s</time>: <bdi>%(reason)s</bdi>"
+
+msgid "Its orders came off the run; their results are entered again on a new run before review."
+msgstr "Ordernya dikeluarkan dari run; hasilnya diisi ulang dalam run baru sebelum peninjauan."
+
+msgid "Run accepted"
+msgstr "Run disetujui"
+
+#, python-format
+msgid "Accepted by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>."
+msgstr "Disetujui oleh <bdi>%(name)s</bdi> pada <time datetime=\"%(iso)s\">%(at)s</time>."
+
+msgid "Its orders' results go on to review. The run no longer changes."
+msgstr "Hasil ordernya berlanjut ke peninjauan. Run tidak lagi berubah."
+
+msgid "Someone other than the operator accepts or rejects the run. Its orders' results are reviewed after acceptance."
+msgstr "Run disetujui atau ditolak oleh orang selain operator. Hasil ordernya ditinjau setelah disetujui."
+
+msgid "Before it can be accepted:"
+msgstr "Sebelum dapat disetujui:"
+
+msgid "Nothing on this run"
+msgstr "Run ini kosong"
+
+#, python-format
+msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
+msgstr "Tambahkan order terbuka untuk <bdi>%(test)s</bdi> dan kontrol bila ada sebelum menyiapkan instrumen."
+
+msgid "Set-up day"
+msgstr "Hari penyiapan"
+
+msgid "Instrument"
+msgstr "Instrumen"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "Operator"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "Tata letak"
+
+msgid "Places in use"
+msgstr "Posisi terpakai"
+
+#, python-format
+msgctxt "progress"
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s dari %(total)s"
+
+msgid "Control values"
+msgstr "Nilai kontrol"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "Baris"
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "Kontrol"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "Rentang"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "Nilai"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "Dicatat"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "Tidak ada rentang"
+
+#, python-format
+msgid "Range now: %(range)s"
+msgstr "Rentang sekarang: %(range)s"
+
+msgid "Range now: none"
+msgstr "Rentang sekarang: tidak ada"
+
+msgctxt "control value"
+msgid "Not recorded"
+msgstr "Belum dicatat"
+
+#, python-format
+msgctxt "control value"
+msgid "corrected: <bdi>%(reason)s</bdi>"
+msgstr "dikoreksi: <bdi>%(reason)s</bdi>"
+
+msgid "Lines with empty cells"
+msgstr "Baris dengan sel kosong"
+
+msgid "Test revision"
+msgstr "Revisi tes"
+
+msgid "Empty cells"
+msgstr "Sel kosong"
+
+#, python-format
+msgid "%(line)s, revision %(number)s"
+msgstr "%(line)s, revisi %(number)s"
+
+msgctxt "laboratory run"
+msgid "Plate"
+msgstr "Pelat"
+
+msgid "Plate wells, filled down each column"
+msgstr "Sumur pelat, diisi ke bawah pada setiap kolom"
+
+msgctxt "plate"
+msgid "Row"
+msgstr "Baris"
+
+msgctxt "well"
+msgid "Empty"
+msgstr "Kosong"
+
+msgctxt "laboratory run"
+msgid "Positions"
+msgstr "Posisi"
+
+msgid "Positions on the run"
+msgstr "Posisi dalam run"
+
+msgctxt "plate"
+msgid "Well"
+msgstr "Sumur"
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "Posisi"
+
+msgid "Accession or control"
+msgstr "Aksesi atau kontrol"
+
+msgid "Control material"
+msgstr "Bahan kontrol"
+
+#, python-format
+msgctxt "laboratory run"
+msgid "Remove<span class=\"visually-hidden\"> %(place)s</span>"
+msgstr "Keluarkan<span class=\"visually-hidden\"> %(place)s</span>"
+
+msgid "No positions"
+msgstr "Tidak ada posisi"
+
+msgid "Orders and controls added to the run appear here in order."
+msgstr "Order dan kontrol yang ditambahkan ke run muncul di sini menurut urutan posisi."
+
+msgid "Removed from the run"
+msgstr "Dikeluarkan dari run"
+
+msgid "Order or control"
+msgstr "Order atau kontrol"
+
+msgctxt "laboratory run"
+msgid "Removed"
+msgstr "Dikeluarkan"
+
+#, python-format
+msgid "Control: <bdi>%(control)s</bdi>"
+msgstr "Kontrol: <bdi>%(control)s</bdi>"
 
 msgid "Control materials"
 msgstr "Bahan kontrol"
@@ -4231,16 +4499,6 @@ msgstr "Belum ada run"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "Sebuah run mengumpulkan order terbuka dari satu tes untuk satu hari penyiapan. Pilih “Run baru” untuk menyiapkannya."
-
-msgid "Set-up day"
-msgstr "Hari penyiapan"
-
-msgid "Instrument"
-msgstr "Instrumen"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "Operator"
 
 msgid "Orders"
 msgstr "Order"
@@ -4294,6 +4552,39 @@ msgstr "Tidak ada rentang"
 msgid "Run, test, instrument or operator"
 msgstr "Run, tes, instrumen, atau operator"
 
+#, python-brace-format
+msgid "Run {run} set up."
+msgstr "Run {run} disiapkan."
+
+msgid "Orders added to the run."
+msgstr "Order ditambahkan ke run."
+
+msgid "Control added to the run."
+msgstr "Kontrol ditambahkan ke run."
+
+msgid "Removed from the run."
+msgstr "Dikeluarkan dari run."
+
+msgid "The orders on this line need your current personal authorization to enter results and, for an official test, your current certification for that test. Nothing was saved."
+msgstr "Order pada baris ini memerlukan otorisasi pribadi Anda yang masih berlaku untuk memasukkan hasil dan, untuk tes resmi, sertifikasi Anda yang masih berlaku untuk tes itu. Tidak ada yang disimpan."
+
+#, python-format
+msgid "Saved %(count)d result."
+msgid_plural "Saved %(count)d results."
+msgstr[0] "%(count)d hasil disimpan."
+
+msgid "The run sheet PDF could not be drawn. Download the CSV."
+msgstr "PDF lembar run tidak dapat dibuat. Unduh CSV."
+
+msgid "No control on this run names a material."
+msgstr "Tidak ada kontrol dalam run ini yang menyebutkan bahan kontrol."
+
+msgid "Control values recorded."
+msgstr "Nilai kontrol dicatat."
+
+msgid "Decision recorded."
+msgstr "Keputusan dicatat."
+
 msgid "Material or test"
 msgstr "Bahan atau tes"
 
@@ -4304,6 +4595,84 @@ msgstr "Bahan kontrol {material} ditambahkan."
 #, python-brace-format
 msgid "Control material {material} changed."
 msgstr "Bahan kontrol {material} diubah."
+
+msgctxt "control value"
+msgid "Within range"
+msgstr "Dalam rentang"
+
+msgctxt "control value"
+msgid "Outside range"
+msgstr "Di luar rentang"
+
+msgctxt "control value"
+msgid "No range set"
+msgstr "Rentang belum ditetapkan"
+
+msgid "Run set up"
+msgstr "Run disiapkan"
+
+msgid "Orders added"
+msgstr "Order ditambahkan"
+
+msgid "Control added"
+msgstr "Kontrol ditambahkan"
+
+msgid "Control values recorded"
+msgstr "Nilai kontrol dicatat"
+
+msgid "No plate: numbered positions"
+msgstr "Tanpa pelat: posisi bernomor"
+
+#, python-brace-format
+msgid "{wells}-well plate ({size})"
+msgstr "Pelat {wells} sumur ({size})"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "{low} to {high}"
+msgstr "{low} hingga {high}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at least {low}"
+msgstr "minimal {low}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at most {high}"
+msgstr "maksimal {high}"
+
+#, python-brace-format
+msgid "Run {run} was rejected: {reason}"
+msgstr "Run {run} ditolak: {reason}"
+
+#, python-format
+msgid "%(count)d order gathered"
+msgid_plural "%(count)d orders gathered"
+msgstr[0] "%(count)d order dikumpulkan"
+
+#, python-format
+msgid "%(count)d order added"
+msgid_plural "%(count)d orders added"
+msgstr[0] "%(count)d order ditambahkan"
+
+#, python-format
+msgid "%(count)d order taken off the run"
+msgid_plural "%(count)d orders taken off the run"
+msgstr[0] "%(count)d order dikeluarkan dari run"
+
+#, python-format
+msgid "%(count)d value"
+msgid_plural "%(count)d values"
+msgstr[0] "%(count)d nilai"
+
+#, python-format
+msgid "Order at position %(position)s"
+msgstr "Order di posisi %(position)s"
+
+#, python-brace-format
+msgid "{control} at position {position}"
+msgstr "{control} di posisi {position}"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "Pilihan ini berubah atau tidak lagi tersedia. Periksa daftar saat ini dan pilih lagi."
@@ -5661,11 +6030,6 @@ msgstr "Halaman berikutnya"
 
 msgid "Last page"
 msgstr "Halaman terakhir"
-
-#, python-format
-msgctxt "progress"
-msgid "%(done)s of %(total)s"
-msgstr "%(done)s dari %(total)s"
 
 #, python-format
 msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"

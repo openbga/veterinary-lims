@@ -13,6 +13,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.tz import do_timezone
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.views.decorators.http import require_GET, require_http_methods, require_safe
 
 from accessions.days import laboratory_zone
@@ -253,8 +254,9 @@ def _report(request, exc):
 
 
 def _decided(request, run):
-    """The run was decided before the page was asked for or while it was open: it says so."""
-    messages.error(request, DECIDED)
+    """The run was decided before the page was asked for or while it was open: its page says so, in
+    the person's language."""
+    messages.error(request, gettext(DECIDED))
     return redirect("runs:detail", pk=run.pk)
 
 

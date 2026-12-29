@@ -286,8 +286,8 @@ def notices_of(page):
 
 
 @pytest.mark.django_db
-def test_the_pages_around_it_stay_in_english(sup, tech, order, panel, material, read_in):
-    """The forms, and a run's own page, which shows the same range in English."""
+def test_the_forms_stay_in_english(sup, tech, order, panel, material, read_in):
+    """The material's, and the one that records its values on a run, which shows the same range."""
     client = read_in("fr", sup)
     for url, wanted in (
         (reverse("runs:material-create"), {"New control material", "Continue"}),
@@ -300,7 +300,7 @@ def test_the_pages_around_it_stay_in_english(sup, tech, order, panel, material, 
     given = {(control.pk, line_id(panel, line)): "31" for line in ("ALB", "GLU")}
     record(tech, run, given)
     assert ControlReading.objects.count() == 2
-    tag, body = main_part(client.get(reverse("runs:detail", args=[run.pk])))
+    tag, body = main_part(client.get(reverse("runs:record-controls", args=[run.pk])))
     assert 'lang="en"' in tag and "30 to 34" in shown(body) and "at least 4.5" in shown(body)
 
 

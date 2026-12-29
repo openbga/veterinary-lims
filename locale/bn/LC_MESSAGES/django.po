@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:19-0500\n"
+"POT-Creation-Date: 2026-12-28 20:19-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2994,6 +2994,29 @@ msgstr "প্রকাশের তারিখ পর্যন্ত"
 msgid "Order status"
 msgstr "অর্ডারের অবস্থা"
 
+msgid "Put run on hold"
+msgstr "রান হোল্ডে রাখুন"
+
+msgctxt "column"
+msgid "Hold"
+msgstr "হোল্ড"
+
+msgid "First day"
+msgstr "প্রথম দিন"
+
+msgid "Last day"
+msgstr "শেষ দিন"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "হোল্ড %(number)s"
+
+msgid "No holds on this run"
+msgstr "এই রানে কোনো হোল্ড নেই"
+
+msgid "A run hold pauses review and release for the orders on the run."
+msgstr "রানের হোল্ড সেই রানে থাকা অর্ডারের পর্যালোচনা ও প্রকাশ থামিয়ে রাখে।"
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "পরীক্ষা, রান ও প্রকাশের তারিখ দিয়ে পর্যালোচিত ফলাফল থাকা রিপোর্টের সংস্করণ খুঁজুন, পরে প্রতিস্থাপিত সংস্করণসহ।"
 
@@ -3172,23 +3195,9 @@ msgstr "এখনও কোনো হোল্ড নেই"
 msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
 msgstr "একটি অ্যাক্সেশনের নির্বাচিত অর্ডার, পুরো একটি পরীক্ষা বা একটি রান হোল্ডে রাখুন।"
 
-msgctxt "column"
-msgid "Hold"
-msgstr "হোল্ড"
-
-msgid "First day"
-msgstr "প্রথম দিন"
-
-msgid "Last day"
-msgstr "শেষ দিন"
-
 msgctxt "hold"
 msgid "Placed"
 msgstr "নথিভুক্ত"
-
-#, python-format
-msgid "Hold %(number)s"
-msgstr "হোল্ড %(number)s"
 
 #, python-format
 msgid "%(number)s order"
@@ -3217,6 +3226,44 @@ msgstr "রিপোর্ট নম্বর বা প্রেরণকার
 #, python-format
 msgid "Recipients of %(code)s"
 msgstr "%(code)s-এর প্রাপক"
+
+msgid "Result files"
+msgstr "ফলাফল ফাইল"
+
+msgid "Import result file"
+msgstr "ফলাফল ফাইল আমদানি করুন"
+
+msgid "The run is decided, so no more files are imported onto it."
+msgstr "এই রানের সিদ্ধান্ত হয়ে গেছে, তাই এতে আর কোনো ফাইল আমদানি করা হয় না।"
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> has no result file mapping."
+msgstr "<bdi>%(test)s</bdi>-এর জন্য কোনো ফলাফল ফাইল ম্যাপিং নেই।"
+
+#, python-format
+msgid "<a href=\"%(mapping_url)s\">Set up the mapping</a> to import its files."
+msgstr "এর ফাইল আমদানি করতে <a href=\"%(mapping_url)s\">ম্যাপিং ঠিক করুন</a>।"
+
+msgid "A supervisor sets one up before files can be imported."
+msgstr "ফাইল আমদানি করার আগে একজন সুপারভাইজারকে এটি ঠিক করতে হবে।"
+
+msgctxt "result file"
+msgid "File"
+msgstr "ফাইল"
+
+msgctxt "result file"
+msgid "Imported"
+msgstr "আমদানি"
+
+msgctxt "result file"
+msgid "Values set"
+msgstr "এন্ট্রি করা মান"
+
+msgid "No result files"
+msgstr "কোনো ফলাফল ফাইল নেই"
+
+msgid "Files imported onto this run appear here, each with the values it set."
+msgstr "এই রানে আমদানি করা ফাইল এখানে দেখা যায়, প্রতিটির সঙ্গে সেটি যে মান এন্ট্রি করেছে।"
 
 msgid "Scheduled jobs that failed"
 msgstr "ব্যর্থ নির্ধারিত কাজ"
@@ -4200,6 +4247,24 @@ msgctxt "dashboard status"
 msgid "Due"
 msgstr "সময় হয়েছে"
 
+msgid "Someone other than the run's operator accepts or rejects it."
+msgstr "রানটি তার অপারেটর ছাড়া অন্য কেউ গ্রহণ বা প্রত্যাখ্যান করেন।"
+
+msgid "Record every control value that has a range before accepting the run."
+msgstr "রান গ্রহণ করার আগে যেসব কন্ট্রোল মানের পরিসর আছে, সেগুলোর প্রতিটি রেকর্ড করুন।"
+
+msgid "A control value is outside its range. Reject the run, or correct the value."
+msgstr "একটি কন্ট্রোল মান তার পরিসরের বাইরে। রানটি প্রত্যাখ্যান করুন, অথবা মানটি সংশোধন করুন।"
+
+msgid "A control value was recorded before its line had a range. Record the value again, so that it is judged against the range, before accepting the run."
+msgstr "একটি কন্ট্রোল মান তার লাইনের পরিসর ঠিক হওয়ার আগে রেকর্ড করা হয়েছিল। রান গ্রহণ করার আগে মানটি আবার রেকর্ড করুন, যাতে পরিসরের সঙ্গে মিলিয়ে সেটি যাচাই হয়।"
+
+msgid "An order on this run has a line without a result. Enter it, say why it was not done or take the order off the run before accepting."
+msgstr "এই রানের একটি অর্ডারের কোনো লাইনে ফলাফল নেই। গ্রহণ করার আগে ফলাফল এন্ট্রি করুন, কেন করা হয়নি তা জানান, অথবা অর্ডারটি রান থেকে সরিয়ে নিন।"
+
+msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
+msgstr "এই রানের একটি অর্ডারের ফলাফল আবার এন্ট্রি করতে হবে, কারণ সেটি এমন একটি রান থেকে সরানো হয়েছিল যা গৃহীত হয়নি। গ্রহণ করার আগে সেগুলো এই রানে এন্ট্রি করুন, অথবা অর্ডারটি রান থেকে সরিয়ে নিন।"
+
 msgid "Runs waiting for acceptance"
 msgstr "গৃহীত হওয়ার অপেক্ষায় থাকা রান"
 
@@ -4248,6 +4313,12 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "নিষ্ক্রিয়"
 
+msgid "This run is decided and no longer changes. Set up a new run."
+msgstr "এই রানের সিদ্ধান্ত হয়ে গেছে, এটি আর বদলায় না। নতুন রান তৈরি করুন।"
+
+msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
+msgstr "এই অর্ডারের পর্যালোচনা হয়ে গেছে, তাই এটি রানেই থাকে। এর ফলাফল শুধু রিপোর্ট সংশোধনের মাধ্যমে বদলায়।"
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "গৃহীত হওয়ার অপেক্ষায়"
@@ -4255,6 +4326,203 @@ msgstr "গৃহীত হওয়ার অপেক্ষায়"
 msgctxt "run decision"
 msgid "Nothing recorded"
 msgstr "কিছু রেকর্ড করা হয়নি"
+
+#, python-format
+msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "প্রস্তুতির দিন <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Run sheet"
+msgstr "রান শিট"
+
+msgid "Run sheet CSV"
+msgstr "রান শিট CSV"
+
+msgid "Run sheet PDF"
+msgstr "রান শিট PDF"
+
+msgid "Add control"
+msgstr "কন্ট্রোল যোগ করুন"
+
+msgid "Record control values"
+msgstr "কন্ট্রোল মান রেকর্ড করুন"
+
+msgid "Add orders"
+msgstr "অর্ডার যোগ করুন"
+
+msgid "Accept or reject run"
+msgstr "রান গ্রহণ বা প্রত্যাখ্যান করুন"
+
+msgid "Run rejected"
+msgstr "রান প্রত্যাখ্যাত হয়েছে"
+
+#, python-format
+msgid "Rejected by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>: <bdi>%(reason)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> <time datetime=\"%(iso)s\">%(at)s</time>-এ প্রত্যাখ্যান করেছেন: <bdi>%(reason)s</bdi>"
+
+msgid "Its orders came off the run; their results are entered again on a new run before review."
+msgstr "এর অর্ডারগুলো রান থেকে সরে গেছে; পর্যালোচনার আগে সেগুলোর ফলাফল নতুন রানে আবার এন্ট্রি করা হয়।"
+
+msgid "Run accepted"
+msgstr "রান গৃহীত হয়েছে"
+
+#, python-format
+msgid "Accepted by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>."
+msgstr "<bdi>%(name)s</bdi> <time datetime=\"%(iso)s\">%(at)s</time>-এ গ্রহণ করেছেন।"
+
+msgid "Its orders' results go on to review. The run no longer changes."
+msgstr "এর অর্ডারগুলোর ফলাফল এখন পর্যালোচনায় যায়। রানটি আর বদলায় না।"
+
+msgid "Someone other than the operator accepts or rejects the run. Its orders' results are reviewed after acceptance."
+msgstr "রানটি অপারেটর ছাড়া অন্য কেউ গ্রহণ বা প্রত্যাখ্যান করেন। এর অর্ডারগুলোর ফলাফল গৃহীত হওয়ার পর পর্যালোচনা করা হয়।"
+
+msgid "Before it can be accepted:"
+msgstr "গ্রহণ করার আগে:"
+
+msgid "Nothing on this run"
+msgstr "এই রানে কিছু নেই"
+
+#, python-format
+msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
+msgstr "যন্ত্র প্রস্তুত করার আগে <bdi>%(test)s</bdi>-এর খোলা অর্ডার ও প্রয়োজনীয় কন্ট্রোল যোগ করুন।"
+
+msgid "Set-up day"
+msgstr "প্রস্তুতির দিন"
+
+msgid "Instrument"
+msgstr "যন্ত্র"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "অপারেটর"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "বিন্যাস"
+
+msgid "Places in use"
+msgstr "ব্যবহৃত স্থান"
+
+#, python-format
+msgctxt "progress"
+msgid "%(done)s of %(total)s"
+msgstr "%(total)s-এর মধ্যে %(done)s"
+
+msgid "Control values"
+msgstr "কন্ট্রোল মান"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "লাইন"
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "কন্ট্রোল"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "পরিসর"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "মান"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "রেকর্ড"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "কোনো পরিসর নেই"
+
+#, python-format
+msgid "Range now: %(range)s"
+msgstr "এখনকার পরিসর: %(range)s"
+
+msgid "Range now: none"
+msgstr "এখনকার পরিসর: নেই"
+
+msgctxt "control value"
+msgid "Not recorded"
+msgstr "রেকর্ড করা হয়নি"
+
+#, python-format
+msgctxt "control value"
+msgid "corrected: <bdi>%(reason)s</bdi>"
+msgstr "সংশোধিত: <bdi>%(reason)s</bdi>"
+
+msgid "Lines with empty cells"
+msgstr "খালি ঘরসহ লাইন"
+
+msgid "Test revision"
+msgstr "পরীক্ষার সংশোধন"
+
+msgid "Empty cells"
+msgstr "খালি ঘর"
+
+#, python-format
+msgid "%(line)s, revision %(number)s"
+msgstr "%(line)s, সংশোধন %(number)s"
+
+msgctxt "laboratory run"
+msgid "Plate"
+msgstr "প্লেট"
+
+msgid "Plate wells, filled down each column"
+msgstr "প্লেটের ওয়েল, প্রতিটি কলামে উপর থেকে নিচে পূর্ণ"
+
+msgctxt "plate"
+msgid "Row"
+msgstr "সারি"
+
+msgctxt "well"
+msgid "Empty"
+msgstr "খালি"
+
+msgctxt "laboratory run"
+msgid "Positions"
+msgstr "অবস্থান"
+
+msgid "Positions on the run"
+msgstr "রানের অবস্থান"
+
+msgctxt "plate"
+msgid "Well"
+msgstr "ওয়েল"
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "অবস্থান"
+
+msgid "Accession or control"
+msgstr "অ্যাক্সেশন বা কন্ট্রোল"
+
+msgid "Control material"
+msgstr "কন্ট্রোল উপকরণ"
+
+#, python-format
+msgctxt "laboratory run"
+msgid "Remove<span class=\"visually-hidden\"> %(place)s</span>"
+msgstr "সরান<span class=\"visually-hidden\"> %(place)s</span>"
+
+msgid "No positions"
+msgstr "কোনো অবস্থান নেই"
+
+msgid "Orders and controls added to the run appear here in order."
+msgstr "রানে যোগ করা অর্ডার ও কন্ট্রোল এখানে অবস্থানের ক্রমে দেখা যায়।"
+
+msgid "Removed from the run"
+msgstr "রান থেকে সরানো হয়েছে"
+
+msgid "Order or control"
+msgstr "অর্ডার বা কন্ট্রোল"
+
+msgctxt "laboratory run"
+msgid "Removed"
+msgstr "সরানো"
+
+#, python-format
+msgid "Control: <bdi>%(control)s</bdi>"
+msgstr "কন্ট্রোল: <bdi>%(control)s</bdi>"
 
 msgid "Control materials"
 msgstr "কন্ট্রোল উপকরণ"
@@ -4276,16 +4544,6 @@ msgstr "এখনও কোনো রান নেই"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "একটি রান কোনো একটি পরীক্ষার খোলা অর্ডারগুলো একটি প্রস্তুতির দিনের জন্য একত্র করে। রান তৈরি করতে “নতুন রান” বেছে নিন।"
-
-msgid "Set-up day"
-msgstr "প্রস্তুতির দিন"
-
-msgid "Instrument"
-msgstr "যন্ত্র"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "অপারেটর"
 
 msgid "Orders"
 msgstr "অর্ডার"
@@ -4339,6 +4597,40 @@ msgstr "কোনো পরিসর নেই"
 msgid "Run, test, instrument or operator"
 msgstr "রান, পরীক্ষা, যন্ত্র বা অপারেটর"
 
+#, python-brace-format
+msgid "Run {run} set up."
+msgstr "রান {run} তৈরি হয়েছে।"
+
+msgid "Orders added to the run."
+msgstr "অর্ডার রানে যোগ করা হয়েছে।"
+
+msgid "Control added to the run."
+msgstr "কন্ট্রোল রানে যোগ করা হয়েছে।"
+
+msgid "Removed from the run."
+msgstr "রান থেকে সরানো হয়েছে।"
+
+msgid "The orders on this line need your current personal authorization to enter results and, for an official test, your current certification for that test. Nothing was saved."
+msgstr "এই লাইনের অর্ডারগুলোর জন্য ফলাফল এন্ট্রি করার আপনার বর্তমান ব্যক্তিগত অনুমোদন দরকার, আর সরকারি পরীক্ষার ক্ষেত্রে সেই পরীক্ষার জন্য আপনার বর্তমান সনদও দরকার। কিছুই সংরক্ষণ করা হয়নি।"
+
+#, python-format
+msgid "Saved %(count)d result."
+msgid_plural "Saved %(count)d results."
+msgstr[0] "%(count)dটি ফলাফল সংরক্ষণ করা হয়েছে।"
+msgstr[1] "%(count)dটি ফলাফল সংরক্ষণ করা হয়েছে।"
+
+msgid "The run sheet PDF could not be drawn. Download the CSV."
+msgstr "রান শিটের PDF তৈরি করা যায়নি। CSV ডাউনলোড করুন।"
+
+msgid "No control on this run names a material."
+msgstr "এই রানের কোনো কন্ট্রোলে কন্ট্রোল উপকরণ উল্লেখ নেই।"
+
+msgid "Control values recorded."
+msgstr "কন্ট্রোল মান রেকর্ড করা হয়েছে।"
+
+msgid "Decision recorded."
+msgstr "সিদ্ধান্ত রেকর্ড করা হয়েছে।"
+
 msgid "Material or test"
 msgstr "উপকরণ বা পরীক্ষা"
 
@@ -4349,6 +4641,88 @@ msgstr "কন্ট্রোল উপকরণ {material} যোগ করা 
 #, python-brace-format
 msgid "Control material {material} changed."
 msgstr "কন্ট্রোল উপকরণ {material} পরিবর্তন করা হয়েছে।"
+
+msgctxt "control value"
+msgid "Within range"
+msgstr "পরিসরের মধ্যে"
+
+msgctxt "control value"
+msgid "Outside range"
+msgstr "পরিসরের বাইরে"
+
+msgctxt "control value"
+msgid "No range set"
+msgstr "পরিসর ঠিক করা নেই"
+
+msgid "Run set up"
+msgstr "রান তৈরি করা হয়েছে"
+
+msgid "Orders added"
+msgstr "অর্ডার যোগ করা হয়েছে"
+
+msgid "Control added"
+msgstr "কন্ট্রোল যোগ করা হয়েছে"
+
+msgid "Control values recorded"
+msgstr "কন্ট্রোল মান রেকর্ড করা হয়েছে"
+
+msgid "No plate: numbered positions"
+msgstr "প্লেট ছাড়া: নম্বর দেওয়া অবস্থান"
+
+#, python-brace-format
+msgid "{wells}-well plate ({size})"
+msgstr "{wells} ওয়েলের প্লেট ({size})"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "{low} to {high}"
+msgstr "{low} থেকে {high}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at least {low}"
+msgstr "কমপক্ষে {low}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at most {high}"
+msgstr "সর্বোচ্চ {high}"
+
+#, python-brace-format
+msgid "Run {run} was rejected: {reason}"
+msgstr "রান {run} প্রত্যাখ্যাত হয়েছে: {reason}"
+
+#, python-format
+msgid "%(count)d order gathered"
+msgid_plural "%(count)d orders gathered"
+msgstr[0] "%(count)dটি অর্ডার একত্র করা হয়েছে"
+msgstr[1] "%(count)dটি অর্ডার একত্র করা হয়েছে"
+
+#, python-format
+msgid "%(count)d order added"
+msgid_plural "%(count)d orders added"
+msgstr[0] "%(count)dটি অর্ডার যোগ করা হয়েছে"
+msgstr[1] "%(count)dটি অর্ডার যোগ করা হয়েছে"
+
+#, python-format
+msgid "%(count)d order taken off the run"
+msgid_plural "%(count)d orders taken off the run"
+msgstr[0] "%(count)dটি অর্ডার রান থেকে সরানো হয়েছে"
+msgstr[1] "%(count)dটি অর্ডার রান থেকে সরানো হয়েছে"
+
+#, python-format
+msgid "%(count)d value"
+msgid_plural "%(count)d values"
+msgstr[0] "%(count)dটি মান"
+msgstr[1] "%(count)dটি মান"
+
+#, python-format
+msgid "Order at position %(position)s"
+msgstr "অবস্থান %(position)s-এ অর্ডার"
+
+#, python-brace-format
+msgid "{control} at position {position}"
+msgstr "{control}, অবস্থান {position}-এ"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "এই বিকল্পটি বদলেছে বা আর পাওয়া যায় না। বর্তমান তালিকা দেখে আবার বেছে নিন।"
@@ -5714,11 +6088,6 @@ msgstr "পরের পৃষ্ঠা"
 
 msgid "Last page"
 msgstr "শেষ পৃষ্ঠা"
-
-#, python-format
-msgctxt "progress"
-msgid "%(done)s of %(total)s"
-msgstr "%(total)s-এর মধ্যে %(done)s"
 
 #, python-format
 msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"

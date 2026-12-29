@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:19-0500\n"
+"POT-Creation-Date: 2026-12-28 20:19-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2957,6 +2957,29 @@ msgstr "发布日期至"
 msgid "Order status"
 msgstr "检测单状态"
 
+msgid "Put run on hold"
+msgstr "暂扣检测批次"
+
+msgctxt "column"
+msgid "Hold"
+msgstr "暂扣"
+
+msgid "First day"
+msgstr "第一天"
+
+msgid "Last day"
+msgstr "最后一天"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "暂扣 %(number)s"
+
+msgid "No holds on this run"
+msgstr "此检测批次没有暂扣"
+
+msgid "A run hold pauses review and release for the orders on the run."
+msgstr "检测批次暂扣会暂停该批次中检测单的审核和发布。"
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "按检测项目、检测批次和发布日期查找包含已审核结果的报告版本，包括后来被替换的版本。"
 
@@ -3134,23 +3157,9 @@ msgstr "尚无暂扣"
 msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
 msgstr "可暂扣一份样本登记中的所选检测单、整个检测项目或一个检测批次。"
 
-msgctxt "column"
-msgid "Hold"
-msgstr "暂扣"
-
-msgid "First day"
-msgstr "第一天"
-
-msgid "Last day"
-msgstr "最后一天"
-
 msgctxt "hold"
 msgid "Placed"
 msgstr "登记时间"
-
-#, python-format
-msgid "Hold %(number)s"
-msgstr "暂扣 %(number)s"
 
 #, python-format
 msgid "%(number)s order"
@@ -3178,6 +3187,44 @@ msgstr "报告编号或送检机构"
 #, python-format
 msgid "Recipients of %(code)s"
 msgstr "%(code)s 的收件人"
+
+msgid "Result files"
+msgstr "结果文件"
+
+msgid "Import result file"
+msgstr "导入结果文件"
+
+msgid "The run is decided, so no more files are imported onto it."
+msgstr "该检测批次已作出决定，不再导入文件。"
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> has no result file mapping."
+msgstr "<bdi>%(test)s</bdi> 没有结果文件映射。"
+
+#, python-format
+msgid "<a href=\"%(mapping_url)s\">Set up the mapping</a> to import its files."
+msgstr "<a href=\"%(mapping_url)s\">设置映射</a>后即可导入其文件。"
+
+msgid "A supervisor sets one up before files can be imported."
+msgstr "须先由主管设置映射，才能导入文件。"
+
+msgctxt "result file"
+msgid "File"
+msgstr "文件"
+
+msgctxt "result file"
+msgid "Imported"
+msgstr "导入"
+
+msgctxt "result file"
+msgid "Values set"
+msgstr "已录入数值"
+
+msgid "No result files"
+msgstr "没有结果文件"
+
+msgid "Files imported onto this run appear here, each with the values it set."
+msgstr "导入到此检测批次的文件会显示在此处，并列出每个文件录入的数值。"
 
 msgid "Scheduled jobs that failed"
 msgstr "失败的计划任务"
@@ -4155,6 +4202,24 @@ msgctxt "dashboard status"
 msgid "Due"
 msgstr "到期"
 
+msgid "Someone other than the run's operator accepts or rejects it."
+msgstr "检测批次须由操作人员以外的人接受或拒绝。"
+
+msgid "Record every control value that has a range before accepting the run."
+msgstr "接受检测批次之前，请记录每个设有范围的质控值。"
+
+msgid "A control value is outside its range. Reject the run, or correct the value."
+msgstr "有质控值超出其范围。请拒绝该检测批次，或更正该值。"
+
+msgid "A control value was recorded before its line had a range. Record the value again, so that it is judged against the range, before accepting the run."
+msgstr "有质控值是在其分项设定范围之前记录的。接受检测批次之前，请重新记录该值，以便按范围判定。"
+
+msgid "An order on this run has a line without a result. Enter it, say why it was not done or take the order off the run before accepting."
+msgstr "此检测批次中有检测单的某一行没有结果。接受之前，请录入结果、说明未做的原因，或将该检测单移出批次。"
+
+msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
+msgstr "此检测批次中有检测单曾从未被接受的批次中移出，其结果需要重新录入。接受之前，请在本批次中重新录入，或将该检测单移出批次。"
+
 msgid "Runs waiting for acceptance"
 msgstr "等待接受的检测批次"
 
@@ -4203,6 +4268,12 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "停用"
 
+msgid "This run is decided and no longer changes. Set up a new run."
+msgstr "此检测批次已作出决定，不再更改。请设置新的检测批次。"
+
+msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
+msgstr "此检测单已审核，因此保留在检测批次中。其结果只能通过修订报告更改。"
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "等待接受"
@@ -4210,6 +4281,203 @@ msgstr "等待接受"
 msgctxt "run decision"
 msgid "Nothing recorded"
 msgstr "无记录"
+
+#, python-format
+msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "设置日 <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Run sheet"
+msgstr "批次工作单"
+
+msgid "Run sheet CSV"
+msgstr "批次工作单 CSV"
+
+msgid "Run sheet PDF"
+msgstr "批次工作单 PDF"
+
+msgid "Add control"
+msgstr "添加质控"
+
+msgid "Record control values"
+msgstr "记录质控值"
+
+msgid "Add orders"
+msgstr "添加检测单"
+
+msgid "Accept or reject run"
+msgstr "接受或拒绝检测批次"
+
+msgid "Run rejected"
+msgstr "检测批次已拒绝"
+
+#, python-format
+msgid "Rejected by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>: <bdi>%(reason)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> 于 <time datetime=\"%(iso)s\">%(at)s</time> 拒绝：<bdi>%(reason)s</bdi>"
+
+msgid "Its orders came off the run; their results are entered again on a new run before review."
+msgstr "其检测单已移出批次；审核之前，须在新的检测批次中重新录入结果。"
+
+msgid "Run accepted"
+msgstr "检测批次已接受"
+
+#, python-format
+msgid "Accepted by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>."
+msgstr "<bdi>%(name)s</bdi> 于 <time datetime=\"%(iso)s\">%(at)s</time> 接受。"
+
+msgid "Its orders' results go on to review. The run no longer changes."
+msgstr "其检测单的结果进入审核。该检测批次不再更改。"
+
+msgid "Someone other than the operator accepts or rejects the run. Its orders' results are reviewed after acceptance."
+msgstr "检测批次由操作人员以外的人接受或拒绝。接受后才审核其检测单的结果。"
+
+msgid "Before it can be accepted:"
+msgstr "接受之前："
+
+msgid "Nothing on this run"
+msgstr "此检测批次为空"
+
+#, python-format
+msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
+msgstr "准备仪器之前，请添加 <bdi>%(test)s</bdi> 的未完成检测单以及所需的质控。"
+
+msgid "Set-up day"
+msgstr "设置日"
+
+msgid "Instrument"
+msgstr "仪器"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "操作人员"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "布局"
+
+msgid "Places in use"
+msgstr "已用位置"
+
+#, python-format
+msgctxt "progress"
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s/%(total)s"
+
+msgid "Control values"
+msgstr "质控值"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "分项"
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "质控"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "范围"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "数值"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "记录"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "无范围"
+
+#, python-format
+msgid "Range now: %(range)s"
+msgstr "当前范围：%(range)s"
+
+msgid "Range now: none"
+msgstr "当前范围：无"
+
+msgctxt "control value"
+msgid "Not recorded"
+msgstr "未记录"
+
+#, python-format
+msgctxt "control value"
+msgid "corrected: <bdi>%(reason)s</bdi>"
+msgstr "已更正：<bdi>%(reason)s</bdi>"
+
+msgid "Lines with empty cells"
+msgstr "有空单元格的分项"
+
+msgid "Test revision"
+msgstr "检测项目修订"
+
+msgid "Empty cells"
+msgstr "空单元格"
+
+#, python-format
+msgid "%(line)s, revision %(number)s"
+msgstr "%(line)s，修订 %(number)s"
+
+msgctxt "laboratory run"
+msgid "Plate"
+msgstr "孔板"
+
+msgid "Plate wells, filled down each column"
+msgstr "孔板各孔，按列自上而下排列"
+
+msgctxt "plate"
+msgid "Row"
+msgstr "行"
+
+msgctxt "well"
+msgid "Empty"
+msgstr "空"
+
+msgctxt "laboratory run"
+msgid "Positions"
+msgstr "位置"
+
+msgid "Positions on the run"
+msgstr "检测批次中的位置"
+
+msgctxt "plate"
+msgid "Well"
+msgstr "孔"
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "位置"
+
+msgid "Accession or control"
+msgstr "样本登记或质控"
+
+msgid "Control material"
+msgstr "质控品"
+
+#, python-format
+msgctxt "laboratory run"
+msgid "Remove<span class=\"visually-hidden\"> %(place)s</span>"
+msgstr "移出<span class=\"visually-hidden\"> %(place)s</span>"
+
+msgid "No positions"
+msgstr "没有位置"
+
+msgid "Orders and controls added to the run appear here in order."
+msgstr "添加到检测批次的检测单和质控按位置顺序显示在此处。"
+
+msgid "Removed from the run"
+msgstr "已移出检测批次"
+
+msgid "Order or control"
+msgstr "检测单或质控"
+
+msgctxt "laboratory run"
+msgid "Removed"
+msgstr "移出"
+
+#, python-format
+msgid "Control: <bdi>%(control)s</bdi>"
+msgstr "质控：<bdi>%(control)s</bdi>"
 
 msgid "Control materials"
 msgstr "质控品"
@@ -4231,16 +4499,6 @@ msgstr "尚无检测批次"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "检测批次为某个设置日汇集同一检测项目的未完成检测单。选择“新建检测批次”即可设置一个。"
-
-msgid "Set-up day"
-msgstr "设置日"
-
-msgid "Instrument"
-msgstr "仪器"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "操作人员"
 
 msgid "Orders"
 msgstr "检测单"
@@ -4294,6 +4552,39 @@ msgstr "无范围"
 msgid "Run, test, instrument or operator"
 msgstr "检测批次、检测项目、仪器或操作人员"
 
+#, python-brace-format
+msgid "Run {run} set up."
+msgstr "检测批次 {run} 已设置。"
+
+msgid "Orders added to the run."
+msgstr "检测单已添加到检测批次。"
+
+msgid "Control added to the run."
+msgstr "质控已添加到检测批次。"
+
+msgid "Removed from the run."
+msgstr "已移出检测批次。"
+
+msgid "The orders on this line need your current personal authorization to enter results and, for an official test, your current certification for that test. Nothing was saved."
+msgstr "此分项的检测单要求您具有当前有效的结果录入个人授权；若为官方检测项目，还须具有该项目当前有效的认证。未保存任何内容。"
+
+#, python-format
+msgid "Saved %(count)d result."
+msgid_plural "Saved %(count)d results."
+msgstr[0] "已保存 %(count)d 个结果。"
+
+msgid "The run sheet PDF could not be drawn. Download the CSV."
+msgstr "无法生成批次工作单 PDF。请下载 CSV。"
+
+msgid "No control on this run names a material."
+msgstr "此检测批次中没有指定质控品的质控。"
+
+msgid "Control values recorded."
+msgstr "质控值已记录。"
+
+msgid "Decision recorded."
+msgstr "决定已记录。"
+
 msgid "Material or test"
 msgstr "质控品或检测项目"
 
@@ -4304,6 +4595,84 @@ msgstr "已添加质控品 {material}。"
 #, python-brace-format
 msgid "Control material {material} changed."
 msgstr "已更改质控品 {material}。"
+
+msgctxt "control value"
+msgid "Within range"
+msgstr "在范围内"
+
+msgctxt "control value"
+msgid "Outside range"
+msgstr "超出范围"
+
+msgctxt "control value"
+msgid "No range set"
+msgstr "未设定范围"
+
+msgid "Run set up"
+msgstr "检测批次已设置"
+
+msgid "Orders added"
+msgstr "已添加检测单"
+
+msgid "Control added"
+msgstr "已添加质控"
+
+msgid "Control values recorded"
+msgstr "已记录质控值"
+
+msgid "No plate: numbered positions"
+msgstr "无孔板：编号位置"
+
+#, python-brace-format
+msgid "{wells}-well plate ({size})"
+msgstr "{wells} 孔板（{size}）"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "{low} to {high}"
+msgstr "{low} 至 {high}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at least {low}"
+msgstr "不低于 {low}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at most {high}"
+msgstr "不高于 {high}"
+
+#, python-brace-format
+msgid "Run {run} was rejected: {reason}"
+msgstr "检测批次 {run} 已被拒绝：{reason}"
+
+#, python-format
+msgid "%(count)d order gathered"
+msgid_plural "%(count)d orders gathered"
+msgstr[0] "汇集了 %(count)d 个检测单"
+
+#, python-format
+msgid "%(count)d order added"
+msgid_plural "%(count)d orders added"
+msgstr[0] "添加了 %(count)d 个检测单"
+
+#, python-format
+msgid "%(count)d order taken off the run"
+msgid_plural "%(count)d orders taken off the run"
+msgstr[0] "从检测批次移出了 %(count)d 个检测单"
+
+#, python-format
+msgid "%(count)d value"
+msgid_plural "%(count)d values"
+msgstr[0] "%(count)d 个数值"
+
+#, python-format
+msgid "Order at position %(position)s"
+msgstr "位置 %(position)s 的检测单"
+
+#, python-brace-format
+msgid "{control} at position {position}"
+msgstr "{control}，位置 {position}"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "此选项已更改或不再可用。请查看当前列表并重新选择。"
@@ -5661,11 +6030,6 @@ msgstr "下一页"
 
 msgid "Last page"
 msgstr "最后一页"
-
-#, python-format
-msgctxt "progress"
-msgid "%(done)s of %(total)s"
-msgstr "%(done)s/%(total)s"
 
 #, python-format
 msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"
