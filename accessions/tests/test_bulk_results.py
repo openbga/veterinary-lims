@@ -371,6 +371,10 @@ def test_the_column_saves_the_input_of_a_calculated_line_with_another_unit(
     data = replace(submission, tests=shown(panel))
     accession = commit(actor=cs, submission=data, token=preview(actor=cs, submission=data).token)
     client.force_login(tech)
+    # A calculated line takes no typing: the accession offers no column for it, nor opens one.
+    body = client.get(reverse("accessions:detail", args=[accession.pk])).content.decode()
+    assert route(accession, "GLU") in body and route(accession, "PRODUCT") not in body
+    assert client.get(route(accession, "PRODUCT")).status_code == 404
     for code, typed in (("GLU", "1.50"), ("RATIO", "2")):
         path = route(accession, code)
         assert client.post(path, filled(client, path, typed, "", "")).status_code == 302

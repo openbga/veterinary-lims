@@ -30,7 +30,7 @@ from catalog.models import ResultKind
 from catalog.revisions import revision_components
 from catalog.selectors import offered_choice_values
 from jobs.locks import share_lock
-from results.bulk import KINDS, NOTHING_ENTERED, STALE, drawn_units
+from results.bulk import NOTHING_ENTERED, STALE, drawn_units, enterable
 from results.models import Result
 from results.permissions import require_entrant
 from results.services import Line, ShownClaim, closure, refusals, save_results
@@ -47,11 +47,6 @@ AGAIN = (
     "Entered again on run {run}: it was saved on run {left}, which was not accepted when the "
     "order came off it."
 )
-
-
-def enterable(component):
-    """A line typed by hand: a number, a choice or text, not one a formula works out."""
-    return component.kind in KINDS and not component.calculation
 
 
 def _open(order):

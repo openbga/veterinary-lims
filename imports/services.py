@@ -45,11 +45,12 @@ from catalog.revisions import revision_components
 from catalog.selectors import offered_choice_values
 from core.audit import record_event
 from jobs.locks import share_lock
+from results.bulk import enterable
 from results.models import Result, ResultRevision
 from results.permissions import require_entrant
 from results.services import Line, ShownClaim, closure, save_results
 from results.values import storable
-from runs.entry import AGAIN, enterable
+from runs.entry import AGAIN
 from runs.evidence import left_with, reentry
 from runs.models import Run, position_of
 from runs.selectors import places

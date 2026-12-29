@@ -106,6 +106,11 @@ class Column:
         return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
 
 
+def enterable(component):
+    """A line typed by hand: a number, a choice or text, not one a formula works out."""
+    return component.kind in KINDS and not component.calculation
+
+
 def available_columns(accession, readings):
     """Missing lines on the original specimens only. Called by the authorized Results panel."""
     if not has_bulk_register():
@@ -123,7 +128,7 @@ def available_columns(accession, readings):
             continue
         for line in lines:
             component = line.component
-            if line.result is None and component.kind in KINDS:
+            if line.result is None and enterable(component):
                 key = (order.test_revision_id, component.component_id)
                 found.setdefault(key, (order, component))
     return list(found.values())
@@ -162,7 +167,7 @@ def column(actor, accession, revision_id, component_id, *, redisplay=False):
         return None
     components = revision_components(orders[0].test_revision)
     component = next(
-        (c for c in components if c.component_id == component_id and c.kind in KINDS),
+        (c for c in components if c.component_id == component_id and enterable(c)),
         None,
     )
     if component is None:
