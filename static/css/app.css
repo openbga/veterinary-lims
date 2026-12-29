@@ -7336,7 +7336,8 @@ details:not([open]) > summary:dir(rtl)::before {
   background-position: right top;
 }
 
-/* By the table's own direction: a plate and a page still in English are written left to right. */
+/* By the table's own direction: a plate is written left to right in every language, and a page still
+   in English keeps the direction of the frame around it. */
 .vr-table-wrap.is-scrolled-x:dir(rtl) .vr-table > tbody > tr > th[scope="row"]:first-child:not(.vr-wrap) {
   box-shadow: var(--vr-space-3) 0 0 var(--vr-row-fill), var(--vr-shadow-scroll-side-rtl);
 }
