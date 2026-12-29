@@ -40,7 +40,8 @@ def test_authorizations(page: Page, sign_in_as, view: View):
     withdrawal = page.get_by_role("dialog", name="Withdraw authorization")
     field(withdrawal, "Reason").fill("Demo assignment ended")
     withdrawal.get_by_role("button", name="Withdraw authorization").click()
-    expect(page.get_by_text("Demo assignment ended", exact=True)).to_be_visible()
+    # The reason stands under its label in the History.
+    expect(page.locator(".vr-history-reason")).to_have_text("Reason Demo assignment ended")
     expect(page.get_by_role("link", name="Withdraw authorization")).to_have_count(0)
     page.goto("/authorizations/")
     page.get_by_role("link", name="Edit notice period").click()
