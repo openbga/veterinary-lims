@@ -1,28 +1,34 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Record the values measured on the run's controls: one row per control naming a material, one cell
 per numeric line of the test, each with the material's range and the value recorded so far. A value
 judged against another range than the material's now says so (stale): its box starts empty, and
 typing the value again judges it against the range now. Changing a recorded value, or recording it
 again, needs a reason. Context: form (runs.forms.ControlValuesForm: rows of control and cells of
-field, line, limit, reading, stale), run, cancel_url, keep, keep_id, crumbs.
+field, line, range, reading, outcome, judged, stale), run, page_title, cancel_url, keep, keep_id,
+crumbs.
+The page is translated (core.language, runs.wording), so <main> says it is in the person's language:
+tests, lines, controls, materials, values and units stay as recorded, each set apart so that it keeps
+its order right to left. On a phone a cell is a flex box, so what belongs together in one shares one
+element.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
-<p>Run <span class="vr-id">{{ run.number }}</span> · {{ run.test.name }} (<span class="vr-id">{{ run.test.code }}</span>) · Set-up day {{ run.set_up_on|date:"Y-m-d" }}</p>
-{% form_page form=form cancel_url=cancel_url submit_label="Save control values" no_required_note=True keep=keep keep_id=keep_id %}
+{% include "runs/_run.html" with run=run only %}
+{% translate "Save control values" as submit_label %}{% form_page form=form cancel_url=cancel_url submit_label=submit_label no_required_note=True keep=keep keep_id=keep_id %}
   {{ form.expected_revision }}
   {% for row in form.rows %}
   <fieldset class="vr-form-section">
-    <legend>{{ row.control.control }} <span class="vr-muted">{% if row.control.control != row.control.material.name %}· {{ row.control.material.name }} {% endif %}· {% if run.is_plate %}Well{% else %}Position{% endif %} {{ row.control.place }}</span></legend>
-    <div class="vr-table-wrap"><table class="table vr-table" aria-label="Values of {{ row.control.control }}">
-      <thead><tr><th scope="col">Line</th><th scope="col">Range</th><th scope="col">Recorded</th><th scope="col">Value</th></tr></thead>
+    <legend><bdi>{{ row.control.control }}</bdi> <span class="vr-muted">{% if row.control.control != row.control.material.name %}· <bdi>{{ row.control.material.name }}</bdi> {% endif %}· {% if run.is_plate %}{% translate "Well" context "plate" %}{% else %}{% translate "Position" context "laboratory run" %}{% endif %} {{ row.control.place|in_order }}</span></legend>
+    <div class="vr-table-wrap"><table class="table vr-table" aria-label="{% blocktranslate with control=row.control.control %}Values of {{ control }}{% endblocktranslate %}">
+      <thead><tr><th scope="col">{% translate "Line" context "test line" %}</th><th scope="col">{% translate "Range" context "control range" %}</th><th scope="col">{% translate "Recorded" context "control value" %}</th><th scope="col">{% translate "Value" context "control value" %}</th></tr></thead>
       <tbody>{% for cell in row.cells %}
         <tr>
-          <th scope="row">{{ cell.line.name }} <span class="vr-id vr-muted">{{ cell.line.code }}</span>{% if cell.line.unit %} <span class="vr-muted">({{ cell.line.unit.symbol }})</span>{% endif %}</th>
-          <td>{{ cell.limit.text|default:"No range" }}</td>
-          <td>{% if cell.reading %}<div>{{ cell.reading.shown_value }} {% status label=cell.reading.get_outcome_display tone=cell.reading.tone plain=True %}</div>{% if cell.stale %}<div class="vr-muted small">Judged against {{ cell.reading.range_text|default:"no range" }}. Type the value again to judge it against the range now.</div>{% endif %}{% else %}<span class="vr-muted">None</span>{% endif %}</td>
+          <th scope="row"><div><bdi>{{ cell.line.name }}</bdi> <span class="vr-id vr-muted">{{ cell.line.code }}</span>{% if cell.line.unit %} <span class="vr-muted">(<bdi>{{ cell.line.unit.symbol }}</bdi>)</span>{% endif %}</div></th>
+          <td><div>{% if cell.range %}{{ cell.range }}{% else %}{% translate "No range" context "control range" %}{% endif %}</div></td>
+          <td class="vr-wrap">{% if cell.reading %}<div><div>{{ cell.reading.shown_value|in_order }} {% status label=cell.outcome tone=cell.reading.tone plain=True %}</div>{% if cell.stale %}<div class="vr-muted small">{% if cell.judged %}{% blocktranslate with range=cell.judged %}Judged against {{ range }}. Type the value again to judge it against the range now.{% endblocktranslate %}{% else %}{% translate "Judged against no range. Type the value again to judge it against the range now." %}{% endif %}</div>{% endif %}</div>{% else %}<span class="vr-muted">{% translate "None" context "control value" %}</span>{% endif %}</td>
           <td>{{ cell.field.as_field_group }}</td>
         </tr>{% endfor %}
       </tbody>
@@ -30,7 +36,7 @@ field, line, limit, reading, stale), run, cancel_url, keep, keep_id, crumbs.
   </fieldset>
   {% endfor %}
   <fieldset class="vr-form-section">
-    <legend>Why</legend>
+    <legend>{% translate "Why" context "control value" %}</legend>
     {{ form.reason.as_field_group }}
   </fieldset>
 {% endform_page %}

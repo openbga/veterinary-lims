@@ -1,6 +1,6 @@
 """The filters of the lists, the forms that set up a run and change what is on it, and those of a
-control material. The filters and a material's forms are in the person's language (core.language);
-the forms of a run are in English."""
+control material, all in the person's language (core.language): names, codes, values and units stay
+as recorded."""
 
 from django import forms
 from django.utils.html import format_html
@@ -11,6 +11,7 @@ from accessions.days import laboratory_today
 from catalog.models import Test
 from core.forms import REASON_HELP, SearchFilter, StyledForm
 
+from . import wording
 from .models import (
     CONTROL_MAX,
     INSTRUMENT_MAX,
@@ -79,30 +80,39 @@ class OperatorField(forms.ModelChoiceField):
 
 class RunForm(StyledForm, forms.Form):
     test = forms.ModelChoiceField(
+        label=_("Test"),
         queryset=Test.objects.filter(is_active=True).order_by("name", "pk"),
-        empty_label="Choose a test",
-        help_text="A run holds the orders of one test.",
+        empty_label=_("Choose a test"),
+        help_text=_("A run holds the orders of one test."),
     )
     set_up_on = forms.DateField(
-        label="Set-up day",
+        label=_("Set-up day"),
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
     )
     instrument = forms.CharField(
+        label=_("Instrument"),
         max_length=INSTRUMENT_MAX,
-        help_text="The instrument or bench as staff name it, such as its asset tag.",
+        help_text=_("The instrument or bench as staff name it, such as its asset tag."),
     )
-    operator = OperatorField(queryset=None, empty_label="Choose the operator")
+    operator = OperatorField(
+        label=pgettext_lazy("laboratory run", "Operator"),
+        queryset=None,
+        empty_label=_("Choose the operator"),
+    )
     layout = forms.ChoiceField(
-        choices=Layout.choices,
+        label=pgettext_lazy("laboratory run", "Layout"),
+        choices=wording.layout_choices,
         initial=Layout.LIST,
-        help_text="Plate wells are filled down each column: A1, B1, C1 and on.",
+        help_text=_("Plate wells are filled down each column: A1, B1, C1 and on."),
     )
     gather = forms.BooleanField(
-        label="Gather the open orders of this test",
+        label=_("Gather the open orders of this test"),
         required=False,
         initial=True,
-        help_text="STAT first, then the oldest received, up to the layout's places. "
-        "Orders already on a run or sent out are left out.",
+        help_text=_(
+            "STAT first, then the oldest received, up to the layout's places. Orders already on a "
+            "run or sent out are left out."
+        ),
     )
 
     def __init__(self, *args, actor, **kwargs):
@@ -138,28 +148,18 @@ class RunChangeForm(StyledForm, forms.Form):
         self.initial["expected_revision"] = run.revision
 
 
-def order_label(order):
-    subject = order.specimen.subject
-    parts = [
-        order.specimen.display_code,
-        f"{subject.label} ({subject.species_name})" if subject.label else subject.species_name,
-        "STAT" if order.is_stat else "Routine",
-        f"received {order.accession.received_at:%Y-%m-%d} ({order.days_waiting} d)",
-    ]
-    return " · ".join(str(part) for part in parts if part)
-
-
 class AddOrdersForm(RunChangeForm):
     orders = forms.TypedMultipleChoiceField(
+        label=_("Orders"),
         coerce=int,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        help_text="STAT first, then the oldest received. Each takes the next free place.",
-        error_messages={"invalid_choice": "An order you chose is no longer available."},
+        help_text=_("STAT first, then the oldest received. Each takes the next free place."),
+        error_messages={"invalid_choice": _("An order you chose is no longer available.")},
     )
 
     def __init__(self, *args, run, orders, **kwargs):
         super().__init__(*args, run=run, **kwargs)
-        self.fields["orders"].choices = [(order.pk, order_label(order)) for order in orders]
+        self.fields["orders"].choices = [(order.pk, wording.order_name(order)) for order in orders]
 
     def values(self):
         return {
@@ -175,23 +175,26 @@ class MaterialChoice(forms.ModelChoiceField):
 
 class ControlForm(RunChangeForm):
     material = MaterialChoice(
-        label="Control material",
+        label=_("Control material"),
         required=False,
         queryset=ControlMaterial.objects.none(),
-        empty_label="None: a named control without values",
-        help_text="Its values are recorded on the run and judged against the material's ranges.",
+        empty_label=_("None: a named control without values"),
+        help_text=_("Its values are recorded on the run and judged against the material's ranges."),
     )
     label = forms.CharField(
-        label="Control",
+        label=pgettext_lazy("laboratory run", "Control"),
         required=False,
         max_length=CONTROL_MAX,
-        help_text="As staff name it on the bench, such as Positive control or Blank. Leave blank "
-        "to use the material's name.",
+        help_text=_(
+            "As staff name it on the bench, such as Positive control or Blank. Leave blank to use "
+            "the material's name."
+        ),
     )
     place = forms.CharField(
+        label=pgettext_lazy("laboratory run", "Position"),
         required=False,
         max_length=4,
-        help_text="Leave blank for the first free place.",
+        help_text=_("Leave blank for the first free place."),
     )
 
     def __init__(self, *args, run, **kwargs):
@@ -199,14 +202,14 @@ class ControlForm(RunChangeForm):
         self.fields["material"].queryset = ControlMaterial.objects.filter(
             test_id=run.test_id, is_active=True
         ).order_by("name", "pk")
-        self.fields["place"].label = "Well" if run.is_plate else "Position"
         if run.is_plate:
-            self.fields["place"].help_text = "Such as H12. Leave blank for the first free well."
+            self.fields["place"].label = pgettext_lazy("plate", "Well")
+            self.fields["place"].help_text = _("Such as H12. Leave blank for the first free well.")
 
     def clean(self):
         data = super().clean()
         if not data.get("material") and not (data.get("label") or "").strip():
-            self.add_error("label", "Name the control or choose a control material.")
+            self.add_error("label", _("Name the control or choose a control material."))
         return data
 
     def values(self):
@@ -217,7 +220,10 @@ class ControlForm(RunChangeForm):
 
 class RemoveForm(RunChangeForm):
     reason = forms.CharField(
-        max_length=REASON_MAX, help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+        label=_("Reason"),
+        max_length=REASON_MAX,
+        help_text=_(REASON_HELP),
+        widget=forms.Textarea(attrs={"rows": 2}),
     )
 
     def values(self):
@@ -227,19 +233,25 @@ class RemoveForm(RunChangeForm):
 class ControlValuesForm(RunChangeForm):
     """A field per numeric line of each control naming a material: `value_<position>_<line>`. A
     field starts with the value recorded, unless the material's range for the line changed since
-    (`stale`): that one starts empty, and typing the value again judges it against the range now."""
+    (`stale`): that one starts empty, and typing the value again judges it against the range now.
+    Each cell words the material's range now (`range`), the reading's outcome and the range it was
+    judged against (`judged`)."""
 
     reason = forms.CharField(
+        label=_("Reason"),
         required=False,
         max_length=REASON_MAX,
-        help_text="Needed only when a recorded value is changed, or recorded again after its "
-        "range changed. " + REASON_HELP,
+        help_text=_(
+            "Needed only when a recorded value is changed, or recorded again after its range "
+            "changed. Kept with the change in the record's history."
+        ),
         widget=forms.Textarea(attrs={"rows": 2}),
     )
 
     def __init__(self, *args, run, controls, lines, ranges, readings, **kwargs):
         super().__init__(*args, run=run, **kwargs)
         self.rows = []
+        spoken = gettext("{line} on {control}")
         for control in controls:
             cells = []
             for line in lines:
@@ -251,12 +263,15 @@ class ControlValuesForm(RunChangeForm):
                 self.fields[name] = forms.CharField(
                     required=False,
                     max_length=40,
-                    label="Value",
+                    label=pgettext_lazy("control value", "Value"),
                     widget=forms.TextInput(
                         attrs={
                             "inputmode": "decimal",
                             "autocomplete": "off",
-                            "aria-label": f"{line.name} on {control.control}",
+                            "aria-label": spoken.format(
+                                line=wording.isolated(line.name),
+                                control=wording.isolated(control.control),
+                            ),
                         }
                     ),
                 )
@@ -267,8 +282,12 @@ class ControlValuesForm(RunChangeForm):
                     {
                         "field": self[name],
                         "line": line,
-                        "limit": limit,
+                        "range": wording.range_name(limit.low, limit.high, None) if limit else "",
                         "reading": reading,
+                        "outcome": wording.OUTCOME_NAMES[reading.outcome] if reading else "",
+                        "judged": (
+                            wording.range_name(reading.low, reading.high, None) if stale else ""
+                        ),
                         "stale": stale,
                     }
                 )
@@ -292,16 +311,18 @@ class ControlValuesForm(RunChangeForm):
 
 class DecisionForm(RunChangeForm):
     decision = forms.ChoiceField(
+        label=_("Decision"),
         choices=[
-            (Decision.ACCEPTED, "Accept the run: its results go on to review"),
-            (Decision.REJECTED, "Reject the run: its orders come off it to be run again"),
+            (Decision.ACCEPTED, _("Accept the run: its results go on to review")),
+            (Decision.REJECTED, _("Reject the run: its orders come off it to be run again")),
         ],
         widget=forms.RadioSelect,
     )
     reason = forms.CharField(
+        label=_("Reason"),
         required=False,
         max_length=REASON_MAX,
-        help_text="Needed to reject the run. " + REASON_HELP,
+        help_text=_("Needed to reject the run. Kept with the change in the record's history."),
         widget=forms.Textarea(attrs={"rows": 3}),
     )
 

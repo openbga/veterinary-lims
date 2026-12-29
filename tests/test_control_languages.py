@@ -1,4 +1,5 @@
-"""What the shared form controls say (static/js/controls.js: dates, choice pickers, search boxes) is
+"""What the shared form controls say (static/js/controls.js: dates, choice pickers, search boxes;
+static/js/app.js: the filter of a long list of checkboxes) is
 in the person's language (core.language), on translated pages and around English ones alike."""
 
 import re
@@ -37,6 +38,11 @@ WORDS = {
     "choose-date": "Choose a date",
     "choose-datetime": "Choose a date and time",
 }
+# The filter of a long list of checkboxes, by static/js/app.js.
+CHOICES = {
+    "filter-options": "Filter options",
+    "choices-shown": "%(shown)s of %(total)s shown; selections are kept.",
+}
 CALENDAR = {
     "time": "Time",
     "now": "Now",
@@ -73,10 +79,10 @@ def carried(page):
 
 def expected(code):
     with translation.override(code):
-        texts = {name: translation.gettext(text) for name, text in WORDS.items()}
+        texts = {name: translation.gettext(text) for name, text in (WORDS | CHOICES).items()}
         texts |= {name: translation.pgettext("calendar", text) for name, text in CALENDAR.items()}
     if code != "en":
-        for name, text in (WORDS | CALENDAR).items():
+        for name, text in (WORDS | CHOICES | CALENDAR).items():
             assert texts[name] != text, f"{code}: {text!r} is not translated"
     return {name: re.sub(r"%\((\w+)\)s", r"{\1}", text) for name, text in texts.items()}
 
@@ -115,3 +121,8 @@ def test_the_script_names_every_word_and_keeps_none_of_its_own():
             part = part.strip(" .:,“”")
             if " " in part:
                 assert part not in code, f"controls.js words {part!r} itself"
+
+
+def test_the_filter_of_a_long_list_takes_its_words_from_the_page():
+    script = (settings.BASE_DIR / "static/js/app.js").read_text()
+    assert set(re.findall(r'words\(translated, "([a-z-]+)"', script)) == set(CHOICES)

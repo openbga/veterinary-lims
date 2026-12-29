@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 05:17-0500\n"
+"POT-Creation-Date: 2026-12-29 08:20-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4307,6 +4307,9 @@ msgstr "Jatuh tempo"
 msgid "Someone other than the run's operator accepts or rejects it."
 msgstr "Run disetujui atau ditolak oleh orang selain operatornya."
 
+msgid "Nothing on this run has a result or a control value yet."
+msgstr "Run ini belum memiliki hasil atau nilai kontrol."
+
 msgid "Record every control value that has a range before accepting the run."
 msgstr "Catat setiap nilai kontrol yang memiliki rentang sebelum menyetujui run."
 
@@ -4321,6 +4324,24 @@ msgstr "Ada order dalam run ini dengan baris tanpa hasil. Sebelum menyetujui, is
 
 msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
 msgstr "Ada order dalam run ini dengan hasil yang harus diisi ulang karena dikeluarkan dari run yang tidak disetujui. Sebelum menyetujui, isi hasilnya di run ini atau keluarkan order dari run."
+
+msgid "An order on this run is reviewed already. Its results change only through an amendment."
+msgstr "Ada order dalam run ini yang sudah ditinjau. Hasilnya hanya berubah melalui perubahan laporan."
+
+msgid "Enter at least one control value."
+msgstr "Masukkan sedikitnya satu nilai kontrol."
+
+msgid "A reason is only for rejecting the run: leave it empty to accept."
+msgstr "Alasan hanya untuk menolak run: kosongkan untuk menyetujui."
+
+msgid "Enter why the run is rejected."
+msgstr "Sebutkan mengapa run ditolak."
+
+msgid "A reason is only for changing a recorded value."
+msgstr "Alasan hanya untuk mengubah nilai yang sudah dicatat."
+
+msgid "This run's controls changed. Nothing was saved. Check the run before trying again."
+msgstr "Kontrol dalam run ini telah berubah. Tidak ada yang disimpan. Periksa run sebelum mencoba lagi."
 
 msgid "Runs waiting for acceptance"
 msgstr "Run yang menunggu persetujuan"
@@ -4370,6 +4391,100 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "Tidak aktif"
 
+msgid "Choose a test"
+msgstr "Pilih tes"
+
+msgid "A run holds the orders of one test."
+msgstr "Satu run memuat order dari satu tes."
+
+msgid "Set-up day"
+msgstr "Hari penyiapan"
+
+msgid "Instrument"
+msgstr "Instrumen"
+
+msgid "The instrument or bench as staff name it, such as its asset tag."
+msgstr "Instrumen atau meja kerja sesuai sebutan staf, misalnya label asetnya."
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "Operator"
+
+msgid "Choose the operator"
+msgstr "Pilih operator"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "Tata letak"
+
+msgid "Plate wells are filled down each column: A1, B1, C1 and on."
+msgstr "Sumur pelat diisi ke bawah pada setiap kolom: A1, B1, C1, dan seterusnya."
+
+msgid "Gather the open orders of this test"
+msgstr "Kumpulkan order terbuka dari tes ini"
+
+msgid "STAT first, then the oldest received, up to the layout's places. Orders already on a run or sent out are left out."
+msgstr "STAT lebih dahulu, lalu yang paling lama diterima, sampai semua posisi pada tata letak terisi. Order yang sudah ada dalam run atau dirujuk keluar tidak disertakan."
+
+msgid "STAT first, then the oldest received. Each takes the next free place."
+msgstr "STAT lebih dahulu, lalu yang paling lama diterima. Masing-masing menempati posisi kosong berikutnya."
+
+msgid "An order you chose is no longer available."
+msgstr "Order yang Anda pilih tidak lagi tersedia."
+
+msgid "Control material"
+msgstr "Bahan kontrol"
+
+msgid "None: a named control without values"
+msgstr "Tidak ada: kontrol bernama tanpa nilai"
+
+msgid "Its values are recorded on the run and judged against the material's ranges."
+msgstr "Nilainya dicatat dalam run dan dinilai terhadap rentang bahan."
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "Kontrol"
+
+msgid "As staff name it on the bench, such as Positive control or Blank. Leave blank to use the material's name."
+msgstr "Seperti sebutan staf di meja kerja, misalnya Kontrol positif atau Blanko. Kosongkan untuk memakai nama bahan."
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "Posisi"
+
+msgid "Leave blank for the first free place."
+msgstr "Kosongkan untuk memakai posisi kosong pertama."
+
+msgctxt "plate"
+msgid "Well"
+msgstr "Sumur"
+
+msgid "Such as H12. Leave blank for the first free well."
+msgstr "Misalnya H12. Kosongkan untuk memakai sumur kosong pertama."
+
+msgid "Name the control or choose a control material."
+msgstr "Beri nama kontrol atau pilih bahan kontrol."
+
+msgid "Needed only when a recorded value is changed, or recorded again after its range changed. Kept with the change in the record's history."
+msgstr "Hanya diperlukan jika nilai yang sudah dicatat diubah, atau dicatat lagi setelah rentangnya berubah. Disimpan bersama perubahannya dalam riwayat catatan ini."
+
+#, python-brace-format
+msgid "{line} on {control}"
+msgstr "{line} pada {control}"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "Nilai"
+
+msgid "Accept the run: its results go on to review"
+msgstr "Setujui run: hasilnya lanjut ke peninjauan"
+
+msgid "Reject the run: its orders come off it to be run again"
+msgstr "Tolak run: ordernya dikeluarkan untuk dikerjakan ulang"
+
+msgid "Needed to reject the run. Kept with the change in the record's history."
+msgstr "Diperlukan untuk menolak run. Disimpan bersama perubahannya dalam riwayat catatan ini."
+
 msgctxt "control material"
 msgid "Name"
 msgstr "Nama"
@@ -4388,9 +4503,6 @@ msgstr "Nilai terendah {line}"
 msgid "Highest {line}"
 msgstr "Nilai tertinggi {line}"
 
-msgid "Choose a test"
-msgstr "Pilih tes"
-
 msgid "The material's ranges are for this test's numeric lines."
 msgstr "Rentang bahan ini berlaku untuk baris numerik tes ini."
 
@@ -4403,9 +4515,6 @@ msgstr "Bahan kontrol lain untuk tes ini sudah memakai nama ini."
 msgid "Nothing changed."
 msgstr "Tidak ada yang berubah."
 
-msgid "Choose an active test."
-msgstr "Pilih tes yang aktif."
-
 msgid "Enter a number, such as 4.2."
 msgstr "Masukkan angka, misalnya 4.2."
 
@@ -4416,8 +4525,42 @@ msgstr "Gunakan paling banyak %(whole)d digit sebelum titik dan %(places)d digit
 msgid "The highest value cannot be below the lowest."
 msgstr "Nilai tertinggi tidak boleh lebih rendah daripada nilai terendah."
 
+msgid "This run changed. Nothing was saved. Check the current run before trying again."
+msgstr "Run ini telah berubah. Tidak ada yang disimpan. Periksa run saat ini sebelum mencoba lagi."
+
+msgid "The run has no free position for these. Choose fewer or start another run."
+msgstr "Posisi kosong dalam run tidak cukup. Pilih lebih sedikit order atau mulai run lain."
+
+msgid "An order you chose is already on a run or is no longer open. Check the list again."
+msgstr "Order yang Anda pilih sudah ada dalam run atau tidak lagi terbuka. Periksa lagi daftarnya."
+
+msgid "Choose an active person who enters results."
+msgstr "Pilih orang aktif yang memasukkan hasil."
+
+msgid "Choose an active test."
+msgstr "Pilih tes yang aktif."
+
+msgid "Use a day within a year of today."
+msgstr "Gunakan hari dalam rentang satu tahun dari hari ini."
+
+msgid "Enter a well on this plate, such as A1."
+msgstr "Masukkan sumur pada pelat ini, misalnya A1."
+
+#, python-format
+msgid "Enter a position from 1 to %(last)s."
+msgstr "Masukkan posisi dari 1 sampai %(last)s."
+
+msgid "Another order or control already uses this place."
+msgstr "Order atau kontrol lain sudah menempati posisi ini."
+
+msgid "Enter a reason."
+msgstr "Masukkan alasan."
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "Keputusan atas run ini sudah dibuat dan run tidak lagi berubah. Siapkan run baru."
+
+msgid "Choose an active control material of the run's test."
+msgstr "Pilih bahan kontrol aktif untuk tes run ini."
 
 msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
 msgstr "Order ini sudah ditinjau, sehingga tetap berada dalam run. Hasilnya hanya berubah melalui perubahan laporan."
@@ -4433,6 +4576,44 @@ msgstr "Belum ada yang dicatat"
 #, python-format
 msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
 msgstr "Hari penyiapan <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Save control values"
+msgstr "Simpan nilai kontrol"
+
+#, python-format
+msgid "Values of %(control)s"
+msgstr "Nilai %(control)s"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "Baris"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "Rentang"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "Dicatat"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "Tidak ada rentang"
+
+#, python-format
+msgid "Judged against %(range)s. Type the value again to judge it against the range now."
+msgstr "Dinilai terhadap rentang ini: %(range)s. Ketik lagi nilainya untuk menilainya terhadap rentang sekarang."
+
+msgid "Judged against no range. Type the value again to judge it against the range now."
+msgstr "Dicatat tanpa rentang untuk menilainya. Ketik lagi nilainya untuk menilainya terhadap rentang sekarang."
+
+msgctxt "control value"
+msgid "None"
+msgstr "Tidak ada"
+
+msgctxt "control value"
+msgid "Why"
+msgstr "Alasan perubahan"
 
 msgid "Run sheet"
 msgstr "Lembar run"
@@ -4488,20 +4669,6 @@ msgstr "Run ini kosong"
 msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
 msgstr "Tambahkan order terbuka untuk <bdi>%(test)s</bdi> dan kontrol bila ada sebelum menyiapkan instrumen."
 
-msgid "Set-up day"
-msgstr "Hari penyiapan"
-
-msgid "Instrument"
-msgstr "Instrumen"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "Operator"
-
-msgctxt "laboratory run"
-msgid "Layout"
-msgstr "Tata letak"
-
 msgid "Places in use"
 msgstr "Posisi terpakai"
 
@@ -4512,30 +4679,6 @@ msgstr "%(done)s dari %(total)s"
 
 msgid "Control values"
 msgstr "Nilai kontrol"
-
-msgctxt "test line"
-msgid "Line"
-msgstr "Baris"
-
-msgctxt "laboratory run"
-msgid "Control"
-msgstr "Kontrol"
-
-msgctxt "control range"
-msgid "Range"
-msgstr "Rentang"
-
-msgctxt "control value"
-msgid "Value"
-msgstr "Nilai"
-
-msgctxt "control value"
-msgid "Recorded"
-msgstr "Dicatat"
-
-msgctxt "control range"
-msgid "No range"
-msgstr "Tidak ada rentang"
 
 #, python-format
 msgid "Range now: %(range)s"
@@ -4588,19 +4731,8 @@ msgstr "Posisi"
 msgid "Positions on the run"
 msgstr "Posisi dalam run"
 
-msgctxt "plate"
-msgid "Well"
-msgstr "Sumur"
-
-msgctxt "laboratory run"
-msgid "Position"
-msgstr "Posisi"
-
 msgid "Accession or control"
 msgstr "Aksesi atau kontrol"
-
-msgid "Control material"
-msgstr "Bahan kontrol"
 
 #, python-format
 msgctxt "laboratory run"
@@ -4626,6 +4758,18 @@ msgstr "Dikeluarkan"
 #, python-format
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "Kontrol: <bdi>%(control)s</bdi>"
+
+msgid "Remove from run"
+msgstr "Keluarkan dari run"
+
+msgid "The position becomes free. Results already entered stay with the order, and an open order can go on another run."
+msgstr "Posisinya menjadi kosong. Hasil yang sudah dimasukkan tetap pada order, dan order yang masih terbuka dapat masuk ke run lain."
+
+msgid "No orders to add"
+msgstr "Tidak ada order untuk ditambahkan"
+
+msgid "Every open order of this test is on a run or sent out."
+msgstr "Semua order terbuka dari tes ini sudah ada dalam run atau dirujuk keluar."
 
 msgid "Control materials"
 msgstr "Bahan kontrol"
@@ -4714,6 +4858,9 @@ msgstr "Run, tes, instrumen, atau operator"
 msgid "Run {run} set up."
 msgstr "Run {run} disiapkan."
 
+msgid "Set up run"
+msgstr "Siapkan run"
+
 msgid "Orders added to the run."
 msgstr "Order ditambahkan ke run."
 
@@ -4739,6 +4886,9 @@ msgstr "Tidak ada kontrol dalam run ini yang menyebutkan bahan kontrol."
 
 msgid "Control values recorded."
 msgstr "Nilai kontrol dicatat."
+
+msgid "Record decision"
+msgstr "Catat keputusan"
 
 msgid "Decision recorded."
 msgstr "Keputusan dicatat."
@@ -4806,6 +4956,18 @@ msgstr "minimal {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "maksimal {high}"
+
+#, python-brace-format
+msgid "Remove {control}"
+msgstr "Keluarkan {control}"
+
+#, python-brace-format
+msgid "Remove {test} on {specimen}"
+msgstr "Keluarkan {test} pada {specimen}"
+
+#, python-brace-format
+msgid "received {day} ({days} d)"
+msgstr "diterima {day} ({days} hari)"
 
 #, python-brace-format
 msgid "Run {run} was rejected: {reason}"
@@ -5801,6 +5963,10 @@ msgstr "Ketik untuk memfilter"
 
 msgid "Filter options"
 msgstr "Filter opsi"
+
+#, python-format
+msgid "%(shown)s of %(total)s shown; selections are kept."
+msgstr "%(shown)s dari %(total)s ditampilkan; pilihan tetap tersimpan."
 
 #, python-format
 msgid "No matches for “%(text)s”."

@@ -55,6 +55,10 @@
         {
           "label": "Who",
           "description": "Technologists, Pathologists, Laboratory supervisors and Administrators, except the run's operator, who is turned back to the run."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its choices, help, buttons and messages. Run numbers, tests, controls, lines and your reason stay as entered."
         }
       ]
     }
@@ -65,6 +69,9 @@
     "runs/forms.py",
     "runs/acceptance.py",
     "runs/evidence.py",
-    "runs/templates/runs/form.html"
+    "runs/templates/runs/form.html",
+    "runs/wording.py",
+    "runs/templates/runs/_run.html",
+    "runs/tests/test_form_languages.py"
   ]
 }

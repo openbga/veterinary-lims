@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 05:17-0500\n"
+"POT-Creation-Date: 2026-12-29 08:20-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4307,6 +4307,9 @@ msgstr "到期"
 msgid "Someone other than the run's operator accepts or rejects it."
 msgstr "检测批次须由操作人员以外的人接受或拒绝。"
 
+msgid "Nothing on this run has a result or a control value yet."
+msgstr "此检测批次尚无任何结果或质控值。"
+
 msgid "Record every control value that has a range before accepting the run."
 msgstr "接受检测批次之前，请记录每个设有范围的质控值。"
 
@@ -4321,6 +4324,24 @@ msgstr "此检测批次中有检测单的某个分项没有结果。接受之前
 
 msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
 msgstr "此检测批次中有检测单曾从未被接受的批次中移出，其结果需要重新录入。接受之前，请在本批次中重新录入，或将该检测单移出批次。"
+
+msgid "An order on this run is reviewed already. Its results change only through an amendment."
+msgstr "此检测批次中有检测单已审核。其结果只能通过修订报告更改。"
+
+msgid "Enter at least one control value."
+msgstr "请至少输入一个质控值。"
+
+msgid "A reason is only for rejecting the run: leave it empty to accept."
+msgstr "原因仅用于拒绝检测批次：如要接受，请留空。"
+
+msgid "Enter why the run is rejected."
+msgstr "请输入拒绝该检测批次的原因。"
+
+msgid "A reason is only for changing a recorded value."
+msgstr "原因仅用于更改已记录的数值。"
+
+msgid "This run's controls changed. Nothing was saved. Check the run before trying again."
+msgstr "此检测批次的质控已被更改。未保存任何内容。请先核对该批次，再重试。"
 
 msgid "Runs waiting for acceptance"
 msgstr "等待接受的检测批次"
@@ -4370,6 +4391,100 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "停用"
 
+msgid "Choose a test"
+msgstr "选择检测项目"
+
+msgid "A run holds the orders of one test."
+msgstr "一个检测批次包含同一检测项目的检测单。"
+
+msgid "Set-up day"
+msgstr "设置日"
+
+msgid "Instrument"
+msgstr "仪器"
+
+msgid "The instrument or bench as staff name it, such as its asset tag."
+msgstr "工作人员对仪器或检测台的称呼，例如其资产标签。"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "操作人员"
+
+msgid "Choose the operator"
+msgstr "选择操作人员"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "布局"
+
+msgid "Plate wells are filled down each column: A1, B1, C1 and on."
+msgstr "孔板各孔按列自上而下排列：A1、B1、C1，依此类推。"
+
+msgid "Gather the open orders of this test"
+msgstr "汇集此检测项目的未完成检测单"
+
+msgid "STAT first, then the oldest received, up to the layout's places. Orders already on a run or sent out are left out."
+msgstr "STAT 在前，然后按接收时间从早到晚排列，直至占满布局中的位置。已在检测批次中或已外送的检测单不包括在内。"
+
+msgid "STAT first, then the oldest received. Each takes the next free place."
+msgstr "STAT 在前，然后按接收时间从早到晚排列。每个检测单占用下一个空位。"
+
+msgid "An order you chose is no longer available."
+msgstr "您选择的某个检测单已不可用。"
+
+msgid "Control material"
+msgstr "质控品"
+
+msgid "None: a named control without values"
+msgstr "无：仅有名称、不记录数值的质控"
+
+msgid "Its values are recorded on the run and judged against the material's ranges."
+msgstr "其数值记录在检测批次中，并按该质控品的范围判定。"
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "质控"
+
+msgid "As staff name it on the bench, such as Positive control or Blank. Leave blank to use the material's name."
+msgstr "工作人员在检测台上使用的名称，例如阳性质控或空白。留空则使用质控品的名称。"
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "位置"
+
+msgid "Leave blank for the first free place."
+msgstr "留空则使用第一个空位。"
+
+msgctxt "plate"
+msgid "Well"
+msgstr "孔"
+
+msgid "Such as H12. Leave blank for the first free well."
+msgstr "例如 H12。留空则使用第一个空孔。"
+
+msgid "Name the control or choose a control material."
+msgstr "请输入质控名称或选择质控品。"
+
+msgid "Needed only when a recorded value is changed, or recorded again after its range changed. Kept with the change in the record's history."
+msgstr "仅在更改已记录的数值，或在其范围更改后重新记录时需要填写。与更改一起保留在该记录的历史记录中。"
+
+#, python-brace-format
+msgid "{line} on {control}"
+msgstr "{control} 的 {line}"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "数值"
+
+msgid "Accept the run: its results go on to review"
+msgstr "接受检测批次：其结果进入审核"
+
+msgid "Reject the run: its orders come off it to be run again"
+msgstr "拒绝检测批次：其检测单移出批次，以便重新检测"
+
+msgid "Needed to reject the run. Kept with the change in the record's history."
+msgstr "拒绝检测批次时必填。与更改一起保留在该记录的历史记录中。"
+
 msgctxt "control material"
 msgid "Name"
 msgstr "名称"
@@ -4388,9 +4503,6 @@ msgstr "{line} 最低值"
 msgid "Highest {line}"
 msgstr "{line} 最高值"
 
-msgid "Choose a test"
-msgstr "选择检测项目"
-
 msgid "The material's ranges are for this test's numeric lines."
 msgstr "质控品的范围用于此检测项目的数值分项。"
 
@@ -4403,9 +4515,6 @@ msgstr "此检测项目的另一个质控品已使用该名称。"
 msgid "Nothing changed."
 msgstr "没有任何更改。"
 
-msgid "Choose an active test."
-msgstr "请选择启用的检测项目。"
-
 msgid "Enter a number, such as 4.2."
 msgstr "请输入数字，例如 4.2。"
 
@@ -4416,8 +4525,42 @@ msgstr "小数点前最多 %(whole)d 位，小数点后最多 %(places)d 位。"
 msgid "The highest value cannot be below the lowest."
 msgstr "最高值不能低于最低值。"
 
+msgid "This run changed. Nothing was saved. Check the current run before trying again."
+msgstr "此检测批次已被更改。未保存任何内容。请先核对当前批次，再重试。"
+
+msgid "The run has no free position for these. Choose fewer or start another run."
+msgstr "检测批次的空位不足。请少选一些，或新建另一个检测批次。"
+
+msgid "An order you chose is already on a run or is no longer open. Check the list again."
+msgstr "您选择的某个检测单已在检测批次中，或已不再处于未完成状态。请重新查看列表。"
+
+msgid "Choose an active person who enters results."
+msgstr "请选择一位可录入结果的在用人员。"
+
+msgid "Choose an active test."
+msgstr "请选择启用的检测项目。"
+
+msgid "Use a day within a year of today."
+msgstr "请使用距今天一年以内的日期。"
+
+msgid "Enter a well on this plate, such as A1."
+msgstr "请输入此孔板上的孔，例如 A1。"
+
+#, python-format
+msgid "Enter a position from 1 to %(last)s."
+msgstr "请输入 1 至 %(last)s 之间的位置。"
+
+msgid "Another order or control already uses this place."
+msgstr "此位置已被其他检测单或质控占用。"
+
+msgid "Enter a reason."
+msgstr "请输入原因。"
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "此检测批次已作出决定，不再更改。请设置新的检测批次。"
+
+msgid "Choose an active control material of the run's test."
+msgstr "请选择该批次检测项目的启用质控品。"
 
 msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
 msgstr "此检测单已审核，因此保留在检测批次中。其结果只能通过修订报告更改。"
@@ -4433,6 +4576,44 @@ msgstr "无记录"
 #, python-format
 msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
 msgstr "设置日 <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Save control values"
+msgstr "保存质控值"
+
+#, python-format
+msgid "Values of %(control)s"
+msgstr "%(control)s 的数值"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "分项"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "范围"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "记录"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "无范围"
+
+#, python-format
+msgid "Judged against %(range)s. Type the value again to judge it against the range now."
+msgstr "判定所依据的范围：%(range)s。重新输入该值即可按当前范围判定。"
+
+msgid "Judged against no range. Type the value again to judge it against the range now."
+msgstr "记录时没有可依据的范围。重新输入该值即可按当前范围判定。"
+
+msgctxt "control value"
+msgid "None"
+msgstr "无"
+
+msgctxt "control value"
+msgid "Why"
+msgstr "更改原因"
 
 msgid "Run sheet"
 msgstr "批次工作单"
@@ -4488,20 +4669,6 @@ msgstr "此检测批次为空"
 msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
 msgstr "准备仪器之前，请添加 <bdi>%(test)s</bdi> 的未完成检测单以及所需的质控。"
 
-msgid "Set-up day"
-msgstr "设置日"
-
-msgid "Instrument"
-msgstr "仪器"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "操作人员"
-
-msgctxt "laboratory run"
-msgid "Layout"
-msgstr "布局"
-
 msgid "Places in use"
 msgstr "已用位置"
 
@@ -4512,30 +4679,6 @@ msgstr "%(done)s/%(total)s"
 
 msgid "Control values"
 msgstr "质控值"
-
-msgctxt "test line"
-msgid "Line"
-msgstr "分项"
-
-msgctxt "laboratory run"
-msgid "Control"
-msgstr "质控"
-
-msgctxt "control range"
-msgid "Range"
-msgstr "范围"
-
-msgctxt "control value"
-msgid "Value"
-msgstr "数值"
-
-msgctxt "control value"
-msgid "Recorded"
-msgstr "记录"
-
-msgctxt "control range"
-msgid "No range"
-msgstr "无范围"
 
 #, python-format
 msgid "Range now: %(range)s"
@@ -4588,19 +4731,8 @@ msgstr "位置"
 msgid "Positions on the run"
 msgstr "检测批次中的位置"
 
-msgctxt "plate"
-msgid "Well"
-msgstr "孔"
-
-msgctxt "laboratory run"
-msgid "Position"
-msgstr "位置"
-
 msgid "Accession or control"
 msgstr "样本登记或质控"
-
-msgid "Control material"
-msgstr "质控品"
 
 #, python-format
 msgctxt "laboratory run"
@@ -4626,6 +4758,18 @@ msgstr "移出"
 #, python-format
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "质控：<bdi>%(control)s</bdi>"
+
+msgid "Remove from run"
+msgstr "移出检测批次"
+
+msgid "The position becomes free. Results already entered stay with the order, and an open order can go on another run."
+msgstr "该位置将空出。已录入的结果仍保留在检测单中，未完成的检测单可以加入其他检测批次。"
+
+msgid "No orders to add"
+msgstr "没有可添加的检测单"
+
+msgid "Every open order of this test is on a run or sent out."
+msgstr "此检测项目的所有未完成检测单均已在检测批次中或已外送。"
 
 msgid "Control materials"
 msgstr "质控品"
@@ -4714,6 +4858,9 @@ msgstr "检测批次、检测项目、仪器或操作人员"
 msgid "Run {run} set up."
 msgstr "检测批次 {run} 已设置。"
 
+msgid "Set up run"
+msgstr "设置检测批次"
+
 msgid "Orders added to the run."
 msgstr "检测单已添加到检测批次。"
 
@@ -4739,6 +4886,9 @@ msgstr "此检测批次中没有指定质控品的质控。"
 
 msgid "Control values recorded."
 msgstr "质控值已记录。"
+
+msgid "Record decision"
+msgstr "记录决定"
 
 msgid "Decision recorded."
 msgstr "决定已记录。"
@@ -4806,6 +4956,18 @@ msgstr "不低于 {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "不高于 {high}"
+
+#, python-brace-format
+msgid "Remove {control}"
+msgstr "移出 {control}"
+
+#, python-brace-format
+msgid "Remove {test} on {specimen}"
+msgstr "移出 {specimen} 的 {test}"
+
+#, python-brace-format
+msgid "received {day} ({days} d)"
+msgstr "接收于 {day}（{days} 天）"
 
 #, python-brace-format
 msgid "Run {run} was rejected: {reason}"
@@ -5801,6 +5963,10 @@ msgstr "输入以筛选"
 
 msgid "Filter options"
 msgstr "筛选选项"
+
+#, python-format
+msgid "%(shown)s of %(total)s shown; selections are kept."
+msgstr "显示 %(shown)s 项，共 %(total)s 项；已选内容保持不变。"
 
 #, python-format
 msgid "No matches for “%(text)s”."

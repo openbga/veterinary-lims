@@ -1,7 +1,7 @@
 """A run's own page in the person's language (core.language): where it stands, its controls, lines,
 plate, positions, removals, history and what is confirmed after a change are translated, while
-numbers, tests, lines, instruments, controls, values, units, names and reasons stay as recorded. The
-forms and the run sheet are in English."""
+numbers, tests, lines, instruments, controls, values, units, names and reasons stay as recorded (its
+forms: test_form_languages.py). The run sheet is in English."""
 
 import html
 import re
@@ -508,7 +508,7 @@ def test_right_to_left_sets_each_record_apart_and_shows_markup_as_typed(
 def test_each_change_is_confirmed_in_the_persons_language(
     tech, second, order, panel, material, more_orders, read_in
 ):
-    """The forms are in English; the page they return to says what was done in its language."""
+    """The page a form returns to says what was done in the person's language, like the form."""
     for code in ("en", "es", "ar", "zh-hans"):
         before = set(Run.objects.values_list("pk", flat=True))
         client = read_in(code, tech)

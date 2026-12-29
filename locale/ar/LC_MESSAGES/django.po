@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 05:17-0500\n"
+"POT-Creation-Date: 2026-12-29 08:20-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4537,6 +4537,9 @@ msgstr "مستحقة"
 msgid "Someone other than the run's operator accepts or rejects it."
 msgstr "يقبل دفعة التشغيل أو يرفضها شخص غير مشغّلها."
 
+msgid "Nothing on this run has a result or a control value yet."
+msgstr "لا توجد في دفعة التشغيل هذه أي نتيجة أو قيمة ضبط بعد."
+
 msgid "Record every control value that has a range before accepting the run."
 msgstr "سجّل كل قيمة ضبط لها نطاق قبل قبول دفعة التشغيل."
 
@@ -4551,6 +4554,24 @@ msgstr "في دفعة التشغيل هذه أمر فحص فيه سطر بلا �
 
 msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
 msgstr "في دفعة التشغيل هذه أمر فحص له نتائج يجب إدخالها من جديد، لأنه أُزيل من دفعة تشغيل لم تُقبل. قبل القبول، أدخلها في هذه الدفعة أو أزِل أمر الفحص منها."
+
+msgid "An order on this run is reviewed already. Its results change only through an amendment."
+msgstr "في دفعة التشغيل هذه أمر فحص رُوجع بالفعل. لا تتغيّر نتائجه إلا بتعديل التقرير."
+
+msgid "Enter at least one control value."
+msgstr "أدخل قيمة ضبط واحدة على الأقل."
+
+msgid "A reason is only for rejecting the run: leave it empty to accept."
+msgstr "السبب مخصص لرفض دفعة التشغيل فقط: اتركه فارغًا لقبولها."
+
+msgid "Enter why the run is rejected."
+msgstr "أدخل سبب رفض دفعة التشغيل."
+
+msgid "A reason is only for changing a recorded value."
+msgstr "السبب مخصص لتغيير قيمة مسجّلة فقط."
+
+msgid "This run's controls changed. Nothing was saved. Check the run before trying again."
+msgstr "تغيّرت عينات الضبط في دفعة التشغيل هذه. لم يُحفظ شيء. تحقق من دفعة التشغيل قبل المحاولة مرة أخرى."
 
 msgid "Runs waiting for acceptance"
 msgstr "دفعات تشغيل بانتظار القبول"
@@ -4600,6 +4621,100 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "غير نشطة"
 
+msgid "Choose a test"
+msgstr "اختر فحصًا"
+
+msgid "A run holds the orders of one test."
+msgstr "تضم دفعة التشغيل أوامر فحص واحد."
+
+msgid "Set-up day"
+msgstr "يوم الإعداد"
+
+msgid "Instrument"
+msgstr "الجهاز"
+
+msgid "The instrument or bench as staff name it, such as its asset tag."
+msgstr "الجهاز أو منضدة العمل كما يسميها الموظفون، مثل رقم بطاقة الأصل."
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "المشغّل"
+
+msgid "Choose the operator"
+msgstr "اختر المشغّل"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "التخطيط"
+
+msgid "Plate wells are filled down each column: A1, B1, C1 and on."
+msgstr "تُملأ حفر الطبق نزولًا في كل عمود: A1 ثم B1 ثم C1 وهكذا."
+
+msgid "Gather the open orders of this test"
+msgstr "جمع الأوامر المفتوحة لهذا الفحص"
+
+msgid "STAT first, then the oldest received, up to the layout's places. Orders already on a run or sent out are left out."
+msgstr "أوامر STAT أولًا ثم الأقدم استلامًا، حتى امتلاء مواضع التخطيط. تُستثنى الأوامر الموجودة في دفعة تشغيل أو المُحالة إلى الخارج."
+
+msgid "STAT first, then the oldest received. Each takes the next free place."
+msgstr "أوامر STAT أولًا ثم الأقدم استلامًا. يأخذ كل منها الموضع الشاغر التالي."
+
+msgid "An order you chose is no longer available."
+msgstr "أحد أوامر الفحص التي اخترتها لم يعد متاحًا."
+
+msgid "Control material"
+msgstr "مادة ضبط"
+
+msgid "None: a named control without values"
+msgstr "بلا مادة: عينة ضبط مسمّاة من دون قيم"
+
+msgid "Its values are recorded on the run and judged against the material's ranges."
+msgstr "تُسجَّل قيمها في دفعة التشغيل وتُقيَّم وفق نطاقات المادة."
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "عينة الضبط"
+
+msgid "As staff name it on the bench, such as Positive control or Blank. Leave blank to use the material's name."
+msgstr "كما يسميها الموظفون على منضدة العمل، مثل «ضبط إيجابي» أو «عينة فارغة». اتركه فارغًا لاستخدام اسم المادة."
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "الموضع"
+
+msgid "Leave blank for the first free place."
+msgstr "اتركه فارغًا لاستخدام أول موضع شاغر."
+
+msgctxt "plate"
+msgid "Well"
+msgstr "الحفرة"
+
+msgid "Such as H12. Leave blank for the first free well."
+msgstr "مثل H12. اتركه فارغًا لاستخدام أول حفرة شاغرة."
+
+msgid "Name the control or choose a control material."
+msgstr "أدخل اسم عينة الضبط أو اختر مادة ضبط."
+
+msgid "Needed only when a recorded value is changed, or recorded again after its range changed. Kept with the change in the record's history."
+msgstr "مطلوب فقط عند تغيير قيمة مسجّلة، أو عند تسجيلها من جديد بعد تغيّر نطاقها. يُحفظ مع التغيير في سجل التغييرات."
+
+#, python-brace-format
+msgid "{line} on {control}"
+msgstr "{line} في {control}"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "القيمة"
+
+msgid "Accept the run: its results go on to review"
+msgstr "قبول دفعة التشغيل: تنتقل نتائجها إلى المراجعة"
+
+msgid "Reject the run: its orders come off it to be run again"
+msgstr "رفض دفعة التشغيل: تُزال أوامر الفحص منها ليُعاد تشغيلها"
+
+msgid "Needed to reject the run. Kept with the change in the record's history."
+msgstr "مطلوب لرفض دفعة التشغيل. يُحفظ مع التغيير في سجل التغييرات."
+
 msgctxt "control material"
 msgid "Name"
 msgstr "الاسم"
@@ -4618,9 +4733,6 @@ msgstr "أدنى قيمة لـ {line}"
 msgid "Highest {line}"
 msgstr "أعلى قيمة لـ {line}"
 
-msgid "Choose a test"
-msgstr "اختر فحصًا"
-
 msgid "The material's ranges are for this test's numeric lines."
 msgstr "نطاقات المادة هي للأسطر الرقمية في هذا الفحص."
 
@@ -4633,9 +4745,6 @@ msgstr "توجد مادة ضبط أخرى لهذا الفحص بهذا الاس�
 msgid "Nothing changed."
 msgstr "لم يتغير شيء."
 
-msgid "Choose an active test."
-msgstr "اختر فحصًا نشطًا."
-
 msgid "Enter a number, such as 4.2."
 msgstr "أدخل رقمًا، مثل 4.2."
 
@@ -4646,8 +4755,42 @@ msgstr "استخدم %(whole)d رقمًا على الأكثر قبل النقط�
 msgid "The highest value cannot be below the lowest."
 msgstr "لا يمكن أن تكون أعلى قيمة أقل من أدنى قيمة."
 
+msgid "This run changed. Nothing was saved. Check the current run before trying again."
+msgstr "تغيّرت دفعة التشغيل هذه. لم يُحفظ شيء. تحقق من وضعها الحالي قبل المحاولة مرة أخرى."
+
+msgid "The run has no free position for these. Choose fewer or start another run."
+msgstr "لا توجد في دفعة التشغيل مواضع شاغرة كافية. اختر عددًا أقل أو ابدأ دفعة تشغيل أخرى."
+
+msgid "An order you chose is already on a run or is no longer open. Check the list again."
+msgstr "أحد أوامر الفحص التي اخترتها موجود في دفعة تشغيل أو لم يعد مفتوحًا. تحقق من القائمة مرة أخرى."
+
+msgid "Choose an active person who enters results."
+msgstr "اختر شخصًا نشطًا يُدخل النتائج."
+
+msgid "Choose an active test."
+msgstr "اختر فحصًا نشطًا."
+
+msgid "Use a day within a year of today."
+msgstr "استخدم يومًا لا يبعد عن اليوم أكثر من سنة."
+
+msgid "Enter a well on this plate, such as A1."
+msgstr "أدخل حفرة في هذا الطبق، مثل A1."
+
+#, python-format
+msgid "Enter a position from 1 to %(last)s."
+msgstr "أدخل موضعًا من 1 إلى %(last)s."
+
+msgid "Another order or control already uses this place."
+msgstr "يشغل هذا الموضع أمر فحص آخر أو عينة ضبط أخرى."
+
+msgid "Enter a reason."
+msgstr "أدخل سببًا."
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "صدر القرار بشأن دفعة التشغيل هذه ولم تعد تتغيّر. أعِدّ دفعة تشغيل جديدة."
+
+msgid "Choose an active control material of the run's test."
+msgstr "اختر مادة ضبط نشطة لفحص دفعة التشغيل."
 
 msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
 msgstr "رُوجع أمر الفحص هذا بالفعل، فيبقى في دفعة التشغيل. لا تتغيّر نتائجه إلا بتعديل التقرير."
@@ -4663,6 +4806,44 @@ msgstr "لم يُسجَّل شيء"
 #, python-format
 msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
 msgstr "يوم الإعداد <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Save control values"
+msgstr "حفظ قيم الضبط"
+
+#, python-format
+msgid "Values of %(control)s"
+msgstr "قيم %(control)s"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "السطر"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "النطاق"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "التسجيل"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "لا نطاق"
+
+#, python-format
+msgid "Judged against %(range)s. Type the value again to judge it against the range now."
+msgstr "قُيّمت وفق هذا النطاق: %(range)s. اكتب القيمة من جديد لتقييمها وفق النطاق الحالي."
+
+msgid "Judged against no range. Type the value again to judge it against the range now."
+msgstr "سُجّلت من دون نطاق تُقيَّم وفقه. اكتب القيمة من جديد لتقييمها وفق النطاق الحالي."
+
+msgctxt "control value"
+msgid "None"
+msgstr "لا يوجد"
+
+msgctxt "control value"
+msgid "Why"
+msgstr "سبب التغيير"
 
 msgid "Run sheet"
 msgstr "ورقة دفعة التشغيل"
@@ -4718,20 +4899,6 @@ msgstr "لا شيء في دفعة التشغيل هذه"
 msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
 msgstr "أضف أوامر الفحص المفتوحة لفحص <bdi>%(test)s</bdi> وعينات الضبط إن وُجدت قبل إعداد الجهاز."
 
-msgid "Set-up day"
-msgstr "يوم الإعداد"
-
-msgid "Instrument"
-msgstr "الجهاز"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "المشغّل"
-
-msgctxt "laboratory run"
-msgid "Layout"
-msgstr "التخطيط"
-
 msgid "Places in use"
 msgstr "المواضع المستخدمة"
 
@@ -4742,30 +4909,6 @@ msgstr "%(done)s من %(total)s"
 
 msgid "Control values"
 msgstr "قيم الضبط"
-
-msgctxt "test line"
-msgid "Line"
-msgstr "السطر"
-
-msgctxt "laboratory run"
-msgid "Control"
-msgstr "عينة الضبط"
-
-msgctxt "control range"
-msgid "Range"
-msgstr "النطاق"
-
-msgctxt "control value"
-msgid "Value"
-msgstr "القيمة"
-
-msgctxt "control value"
-msgid "Recorded"
-msgstr "التسجيل"
-
-msgctxt "control range"
-msgid "No range"
-msgstr "لا نطاق"
 
 #, python-format
 msgid "Range now: %(range)s"
@@ -4818,19 +4961,8 @@ msgstr "المواضع"
 msgid "Positions on the run"
 msgstr "المواضع في دفعة التشغيل"
 
-msgctxt "plate"
-msgid "Well"
-msgstr "الحفرة"
-
-msgctxt "laboratory run"
-msgid "Position"
-msgstr "الموضع"
-
 msgid "Accession or control"
 msgstr "سجل الاستقبال أو عينة الضبط"
-
-msgid "Control material"
-msgstr "مادة ضبط"
 
 #, python-format
 msgctxt "laboratory run"
@@ -4856,6 +4988,18 @@ msgstr "الإزالة"
 #, python-format
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "عينة الضبط: <bdi>%(control)s</bdi>"
+
+msgid "Remove from run"
+msgstr "إزالة من دفعة التشغيل"
+
+msgid "The position becomes free. Results already entered stay with the order, and an open order can go on another run."
+msgstr "يصبح الموضع شاغرًا. تبقى النتائج المُدخلة مع أمر الفحص، ويمكن وضع أمر الفحص المفتوح في دفعة تشغيل أخرى."
+
+msgid "No orders to add"
+msgstr "لا توجد أوامر فحص لإضافتها"
+
+msgid "Every open order of this test is on a run or sent out."
+msgstr "كل الأوامر المفتوحة لهذا الفحص موجودة في دفعة تشغيل أو مُحالة إلى الخارج."
 
 msgid "Control materials"
 msgstr "مواد الضبط"
@@ -4944,6 +5088,9 @@ msgstr "دفعة التشغيل أو الفحص أو الجهاز أو المش�
 msgid "Run {run} set up."
 msgstr "أُعدّت دفعة التشغيل {run}."
 
+msgid "Set up run"
+msgstr "إعداد دفعة التشغيل"
+
 msgid "Orders added to the run."
 msgstr "أُضيفت أوامر الفحص إلى دفعة التشغيل."
 
@@ -4974,6 +5121,9 @@ msgstr "لا توجد في دفعة التشغيل هذه عينة ضبط مرت
 
 msgid "Control values recorded."
 msgstr "سُجّلت قيم الضبط."
+
+msgid "Record decision"
+msgstr "تسجيل القرار"
 
 msgid "Decision recorded."
 msgstr "سُجّل القرار."
@@ -5041,6 +5191,18 @@ msgstr "لا يقل عن {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "لا يزيد على {high}"
+
+#, python-brace-format
+msgid "Remove {control}"
+msgstr "إزالة {control}"
+
+#, python-brace-format
+msgid "Remove {test} on {specimen}"
+msgstr "إزالة {test} من {specimen}"
+
+#, python-brace-format
+msgid "received {day} ({days} d)"
+msgstr "استُلم في {day} (الأيام: {days})"
 
 #, python-brace-format
 msgid "Run {run} was rejected: {reason}"
@@ -6091,6 +6253,10 @@ msgstr "اكتب للتصفية"
 
 msgid "Filter options"
 msgstr "تصفية الخيارات"
+
+#, python-format
+msgid "%(shown)s of %(total)s shown; selections are kept."
+msgstr "المعروض %(shown)s من %(total)s؛ تبقى التحديدات محفوظة."
 
 #, python-format
 msgid "No matches for “%(text)s”."

@@ -32,15 +32,14 @@ from .models import (
     ControlMaterial,
     ControlRange,
 )
-from .services import _key, _require, _text
+from .services import NO_REASON, TEST_RETIRED, _key, _require, _text
 
 STALE = gettext_noop(
     "This control material changed. Nothing was saved. Check it before trying again."
 )
 NAME_TAKEN = gettext_noop("Another control material of this test has this name.")
 NOTHING_CHANGED = gettext_noop("Nothing changed.")
-TEST_RETIRED = gettext_noop("Choose an active test.")
-# The form that records control values shows these two as well, in English.
+# The form that records control values shows these two as well.
 NOT_A_NUMBER = gettext_noop("Enter a number, such as 4.2.")
 TOO_MANY_DIGITS = gettext_noop(
     "Use at most %(whole)d digits before the point and %(places)d after it."
@@ -131,7 +130,7 @@ def create_material(*, actor, test_id, name, ranges):
     test = Test.objects.filter(pk=test_id, is_active=True).first()
     if test is None:
         raise ValidationError({"test": TEST_RETIRED})
-    name = _text(name, "name", CONTROL_MAX, label="the control material's name")
+    name = _text(name, "name", CONTROL_MAX, blank="Enter the control material's name.")
     limits = _ranges(test.pk, ranges)
     material = ControlMaterial(test=test, name=name, created_by=current)
     try:
@@ -171,9 +170,9 @@ def change_material(*, actor, material_id, expected_revision, name, is_active, r
         raise ValidationError(STALE)
     if type(is_active) is not bool:
         raise ValidationError({"is_active": "Say yes or no."})
-    name = _text(name, "name", CONTROL_MAX, label="the control material's name")
+    name = _text(name, "name", CONTROL_MAX, blank="Enter the control material's name.")
     limits = _ranges(material.test_id, ranges)
-    reason = _text(reason, "reason", REASON_MAX, label="a reason")
+    reason = _text(reason, "reason", REASON_MAX, blank=NO_REASON)
     before = {"name": material.name, "is_active": material.is_active}
     kept = {row.component_id: row for row in material.ranges.select_for_update().order_by("pk")}
     earlier = {pk: (row.low, row.high) for pk, row in kept.items()}

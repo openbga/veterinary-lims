@@ -12,6 +12,10 @@ test, a closed order or a position outside the layout (migration 0001).
 
 Each change after creation names the run revision the person saw and adds one to it. A decided
 run no longer changes (runs.acceptance).
+
+What a form of a run can be refused for is marked for the catalogues (gettext_noop) and worded there
+in the person's language (runs.views); the other refusals guard callers that skip the forms and are
+in English.
 """
 
 import datetime
@@ -53,14 +57,22 @@ from .models import (
     position_of,
 )
 
-STALE = "This run changed. Nothing was saved. Check the current run before trying again."
-FULL = "The run has no free position for these. Choose fewer or start another run."
-TAKEN = "An order you chose is already on a run or is no longer open. Check the list again."
-OPERATOR = "Choose an active person who enters results."
-# Marked for the catalogues: the run's page translates them (runs.views); the forms, still in
-# English, show them as they are.
+STALE = gettext_noop(
+    "This run changed. Nothing was saved. Check the current run before trying again."
+)
+FULL = gettext_noop("The run has no free position for these. Choose fewer or start another run.")
+TAKEN = gettext_noop(
+    "An order you chose is already on a run or is no longer open. Check the list again."
+)
+OPERATOR = gettext_noop("Choose an active person who enters results.")
+TEST_RETIRED = gettext_noop("Choose an active test.")
+FAR_DAY = gettext_noop("Use a day within a year of today.")
+NO_WELL = gettext_noop("Enter a well on this plate, such as A1.")
+NO_POSITION = gettext_noop("Enter a position from 1 to %(last)s.")
+PLACE_TAKEN = gettext_noop("Another order or control already uses this place.")
+NO_REASON = gettext_noop("Enter a reason.")
 DECIDED = gettext_noop("This run is decided and no longer changes. Set up a new run.")
-MATERIAL = "Choose an active control material of the run's test."
+MATERIAL = gettext_noop("Choose an active control material of the run's test.")
 REVIEWED_STAYS = gettext_noop(
     "This order is reviewed already, so it stays on the run. Its results change only through an "
     "amendment."
@@ -120,12 +132,13 @@ def _key(value, field="__all__"):
     return value
 
 
-def _text(value, field, limit, *, label):
+def _text(value, field, limit, *, blank):
+    """`value` without the spaces around it; `blank` is the refusal when nothing is left."""
     if not isinstance(value, str):
         raise ValidationError({field: "Enter text."})
     value = storable(value).strip()
     if not value:
-        raise ValidationError({field: f"Enter {label}."})
+        raise ValidationError({field: blank})
     if len(value) > limit:
         raise ValidationError({field: f"Use at most {limit} characters."})
     return value
@@ -201,15 +214,15 @@ def create_run(
     share_lock(Test, [_key(test_id, "test")])
     test = Test.objects.filter(pk=test_id, is_active=True).first()
     if test is None:
-        raise ValidationError({"test": "Choose an active test."})
+        raise ValidationError({"test": TEST_RETIRED})
     today = laboratory_today()
     if type(set_up_on) is not datetime.date or abs((set_up_on - today).days) > DAYS_AROUND:
-        raise ValidationError({"set_up_on": "Use a day within a year of today."})
+        raise ValidationError({"set_up_on": FAR_DAY})
     if layout not in Layout.values:
         raise ValidationError({"layout": "Choose a layout from the list."})
     if type(gather) is not bool:
         raise ValidationError({"gather": "Say yes or no."})
-    instrument = _text(instrument, "instrument", INSTRUMENT_MAX, label="the instrument")
+    instrument = _text(instrument, "instrument", INSTRUMENT_MAX, blank="Enter the instrument.")
     if gather:
         if order_ids:
             raise ValidationError("Gather the open orders or choose them, not both.")
@@ -284,20 +297,19 @@ def add_control(*, actor, run_id, expected_revision, label="", place="", materia
             raise ValidationError({"material": MATERIAL})
         if isinstance(label, str) and not label.strip():
             label = material.name
-    label = _text(label, "label", CONTROL_MAX, label="the control's name")
+    label = _text(label, "label", CONTROL_MAX, blank="Enter the control's name.")
     if not isinstance(place, str):
         raise ValidationError({"place": "Enter a position."})
     free = _free_numbers(run)
     if place.strip():
         number = position_of(run.layout, place)
         if number is None:
+            last = {"last": run.capacity}
             raise ValidationError(
-                {"place": "Enter a well on this plate, such as A1."}
-                if run.is_plate
-                else {"place": f"Enter a position from 1 to {run.capacity}."}
+                {"place": NO_WELL if run.is_plate else ValidationError(NO_POSITION, params=last)}
             )
         if number not in free:
-            raise ValidationError({"place": "Another order or control already uses this place."})
+            raise ValidationError({"place": PLACE_TAKEN})
     elif free:
         number = free[0]
     else:
@@ -342,7 +354,7 @@ def remove_position(*, actor, run_id, expected_revision, position_id, reason):
     )
     if row is None:
         raise ValidationError(STALE)
-    reason = _text(reason, "reason", REASON_MAX, label="a reason")
+    reason = _text(reason, "reason", REASON_MAX, blank=NO_REASON)
     order = None
     if row.order_id:
         accession = (

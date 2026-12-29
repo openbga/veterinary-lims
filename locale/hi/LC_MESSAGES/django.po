@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 05:17-0500\n"
+"POT-Creation-Date: 2026-12-29 08:20-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4353,6 +4353,9 @@ msgstr "देय"
 msgid "Someone other than the run's operator accepts or rejects it."
 msgstr "रन को उसके ऑपरेटर के अलावा कोई और व्यक्ति स्वीकार या अस्वीकार करता है।"
 
+msgid "Nothing on this run has a result or a control value yet."
+msgstr "इस रन में अभी कोई परिणाम या कंट्रोल मान नहीं है।"
+
 msgid "Record every control value that has a range before accepting the run."
 msgstr "रन स्वीकार करने से पहले हर वह कंट्रोल मान दर्ज करें जिसकी रेंज तय है।"
 
@@ -4367,6 +4370,24 @@ msgstr "इस रन के एक ऑर्डर की किसी पं�
 
 msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
 msgstr "इस रन के एक ऑर्डर के परिणाम फिर से दर्ज करने हैं, क्योंकि उसे ऐसे रन से हटाया गया था जो स्वीकार नहीं हुआ। स्वीकार करने से पहले उन्हें इस रन में दर्ज करें या ऑर्डर को रन से हटाएँ।"
+
+msgid "An order on this run is reviewed already. Its results change only through an amendment."
+msgstr "इस रन के एक ऑर्डर की समीक्षा हो चुकी है। उसके परिणाम केवल रिपोर्ट के संशोधन से बदलते हैं।"
+
+msgid "Enter at least one control value."
+msgstr "कम से कम एक कंट्रोल मान दर्ज करें।"
+
+msgid "A reason is only for rejecting the run: leave it empty to accept."
+msgstr "कारण केवल रन अस्वीकार करने के लिए है: स्वीकार करने के लिए इसे खाली छोड़ें।"
+
+msgid "Enter why the run is rejected."
+msgstr "दर्ज करें कि रन क्यों अस्वीकार किया जा रहा है।"
+
+msgid "A reason is only for changing a recorded value."
+msgstr "कारण केवल दर्ज मान बदलने के लिए है।"
+
+msgid "This run's controls changed. Nothing was saved. Check the run before trying again."
+msgstr "इस रन के कंट्रोल में बदलाव हो चुका है। कुछ भी सहेजा नहीं गया। फिर से कोशिश करने से पहले रन जाँच लें।"
 
 msgid "Runs waiting for acceptance"
 msgstr "स्वीकृति की प्रतीक्षा में रन"
@@ -4416,6 +4437,100 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "निष्क्रिय"
 
+msgid "Choose a test"
+msgstr "जाँच चुनें"
+
+msgid "A run holds the orders of one test."
+msgstr "एक रन में एक ही जाँच के ऑर्डर होते हैं।"
+
+msgid "Set-up day"
+msgstr "तैयारी का दिन"
+
+msgid "Instrument"
+msgstr "उपकरण"
+
+msgid "The instrument or bench as staff name it, such as its asset tag."
+msgstr "उपकरण या बेंच, कर्मचारी इसे जिस नाम से बुलाते हैं, जैसे इसका एसेट टैग।"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "ऑपरेटर"
+
+msgid "Choose the operator"
+msgstr "ऑपरेटर चुनें"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "लेआउट"
+
+msgid "Plate wells are filled down each column: A1, B1, C1 and on."
+msgstr "प्लेट के वेल हर कॉलम में ऊपर से नीचे भरे जाते हैं: A1, B1, C1 और इसी तरह आगे।"
+
+msgid "Gather the open orders of this test"
+msgstr "इस जाँच के खुले ऑर्डर इकट्ठा करें"
+
+msgid "STAT first, then the oldest received, up to the layout's places. Orders already on a run or sent out are left out."
+msgstr "पहले STAT, फिर वे जो सबसे पहले प्राप्त हुए, लेआउट के स्थान भरने तक। जो ऑर्डर पहले से किसी रन में हैं या बाहर भेजे जा चुके हैं, वे शामिल नहीं होते।"
+
+msgid "STAT first, then the oldest received. Each takes the next free place."
+msgstr "पहले STAT, फिर वे जो सबसे पहले प्राप्त हुए। हर ऑर्डर अगला खाली स्थान लेता है।"
+
+msgid "An order you chose is no longer available."
+msgstr "आपका चुना हुआ एक ऑर्डर अब उपलब्ध नहीं है।"
+
+msgid "Control material"
+msgstr "कंट्रोल सामग्री"
+
+msgid "None: a named control without values"
+msgstr "कोई नहीं: बिना मान का, केवल नाम वाला कंट्रोल"
+
+msgid "Its values are recorded on the run and judged against the material's ranges."
+msgstr "इसके मान रन में दर्ज होते हैं और सामग्री की रेंज के अनुसार परखे जाते हैं।"
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "कंट्रोल"
+
+msgid "As staff name it on the bench, such as Positive control or Blank. Leave blank to use the material's name."
+msgstr "कर्मचारी बेंच पर इसे जिस नाम से बुलाते हैं, जैसे पॉज़िटिव कंट्रोल या ब्लैंक। सामग्री का नाम इस्तेमाल करने के लिए खाली छोड़ें।"
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "स्थान"
+
+msgid "Leave blank for the first free place."
+msgstr "पहले खाली स्थान के लिए इसे खाली छोड़ें।"
+
+msgctxt "plate"
+msgid "Well"
+msgstr "वेल"
+
+msgid "Such as H12. Leave blank for the first free well."
+msgstr "जैसे H12। पहले खाली वेल के लिए इसे खाली छोड़ें।"
+
+msgid "Name the control or choose a control material."
+msgstr "कंट्रोल का नाम दर्ज करें या कंट्रोल सामग्री चुनें।"
+
+msgid "Needed only when a recorded value is changed, or recorded again after its range changed. Kept with the change in the record's history."
+msgstr "केवल तब ज़रूरी है जब दर्ज मान बदला जाए, या उसकी रेंज बदलने के बाद उसे फिर से दर्ज किया जाए। बदलाव के साथ रिकॉर्ड के इतिहास में रखा जाता है।"
+
+#, python-brace-format
+msgid "{line} on {control}"
+msgstr "{control} पर {line}"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "मान"
+
+msgid "Accept the run: its results go on to review"
+msgstr "रन स्वीकार करें: इसके परिणाम समीक्षा के लिए आगे जाते हैं"
+
+msgid "Reject the run: its orders come off it to be run again"
+msgstr "रन अस्वीकार करें: इसके ऑर्डर फिर से चलाने के लिए इससे हटाए जाते हैं"
+
+msgid "Needed to reject the run. Kept with the change in the record's history."
+msgstr "रन अस्वीकार करने के लिए ज़रूरी है। बदलाव के साथ रिकॉर्ड के इतिहास में रखा जाता है।"
+
 msgctxt "control material"
 msgid "Name"
 msgstr "नाम"
@@ -4434,9 +4549,6 @@ msgstr "{line} का न्यूनतम मान"
 msgid "Highest {line}"
 msgstr "{line} का अधिकतम मान"
 
-msgid "Choose a test"
-msgstr "जाँच चुनें"
-
 msgid "The material's ranges are for this test's numeric lines."
 msgstr "सामग्री की रेंज इस जाँच की संख्यात्मक पंक्तियों के लिए हैं।"
 
@@ -4449,9 +4561,6 @@ msgstr "इस जाँच की किसी और कंट्रोल स
 msgid "Nothing changed."
 msgstr "कुछ नहीं बदला।"
 
-msgid "Choose an active test."
-msgstr "कोई सक्रिय जाँच चुनें।"
-
 msgid "Enter a number, such as 4.2."
 msgstr "कोई संख्या दर्ज करें, जैसे 4.2।"
 
@@ -4462,8 +4571,42 @@ msgstr "दशमलव बिंदु से पहले अधिकतम %
 msgid "The highest value cannot be below the lowest."
 msgstr "अधिकतम मान न्यूनतम मान से कम नहीं हो सकता।"
 
+msgid "This run changed. Nothing was saved. Check the current run before trying again."
+msgstr "इस रन में बदलाव हो चुका है। कुछ भी सहेजा नहीं गया। फिर से कोशिश करने से पहले रन की मौजूदा स्थिति जाँच लें।"
+
+msgid "The run has no free position for these. Choose fewer or start another run."
+msgstr "रन में इनके लिए पर्याप्त खाली स्थान नहीं हैं। कम ऑर्डर चुनें या दूसरा रन शुरू करें।"
+
+msgid "An order you chose is already on a run or is no longer open. Check the list again."
+msgstr "आपका चुना हुआ एक ऑर्डर पहले से किसी रन में है या अब खुला नहीं है। सूची फिर से जाँचें।"
+
+msgid "Choose an active person who enters results."
+msgstr "परिणाम दर्ज करने वाला कोई सक्रिय व्यक्ति चुनें।"
+
+msgid "Choose an active test."
+msgstr "कोई सक्रिय जाँच चुनें।"
+
+msgid "Use a day within a year of today."
+msgstr "ऐसा दिन दर्ज करें जो आज से एक साल के भीतर हो।"
+
+msgid "Enter a well on this plate, such as A1."
+msgstr "इस प्लेट का कोई वेल दर्ज करें, जैसे A1।"
+
+#, python-format
+msgid "Enter a position from 1 to %(last)s."
+msgstr "1 से %(last)s तक का कोई स्थान दर्ज करें।"
+
+msgid "Another order or control already uses this place."
+msgstr "यह स्थान पहले से किसी दूसरे ऑर्डर या कंट्रोल के पास है।"
+
+msgid "Enter a reason."
+msgstr "कारण दर्ज करें।"
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "इस रन पर निर्णय हो चुका है और अब इसमें बदलाव नहीं होता। नया रन तैयार करें।"
+
+msgid "Choose an active control material of the run's test."
+msgstr "रन की जाँच की कोई सक्रिय कंट्रोल सामग्री चुनें।"
 
 msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
 msgstr "इस ऑर्डर की समीक्षा हो चुकी है, इसलिए यह रन में ही रहता है। इसके परिणाम केवल रिपोर्ट के संशोधन से बदलते हैं।"
@@ -4479,6 +4622,44 @@ msgstr "कुछ दर्ज नहीं हुआ"
 #, python-format
 msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
 msgstr "तैयारी का दिन <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Save control values"
+msgstr "कंट्रोल मान सहेजें"
+
+#, python-format
+msgid "Values of %(control)s"
+msgstr "%(control)s के मान"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "पंक्ति"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "रेंज"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "दर्ज"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "कोई रेंज नहीं"
+
+#, python-format
+msgid "Judged against %(range)s. Type the value again to judge it against the range now."
+msgstr "इस रेंज के अनुसार परखा गया: %(range)s। मौजूदा रेंज के अनुसार परखने के लिए मान फिर से लिखें।"
+
+msgid "Judged against no range. Type the value again to judge it against the range now."
+msgstr "यह मान बिना रेंज के दर्ज हुआ था। मौजूदा रेंज के अनुसार परखने के लिए मान फिर से लिखें।"
+
+msgctxt "control value"
+msgid "None"
+msgstr "कोई नहीं"
+
+msgctxt "control value"
+msgid "Why"
+msgstr "बदलाव का कारण"
 
 msgid "Run sheet"
 msgstr "रन शीट"
@@ -4534,20 +4715,6 @@ msgstr "इस रन में कुछ नहीं"
 msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
 msgstr "उपकरण तैयार करने से पहले <bdi>%(test)s</bdi> के खुले ऑर्डर और ज़रूरी कंट्रोल जोड़ें।"
 
-msgid "Set-up day"
-msgstr "तैयारी का दिन"
-
-msgid "Instrument"
-msgstr "उपकरण"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "ऑपरेटर"
-
-msgctxt "laboratory run"
-msgid "Layout"
-msgstr "लेआउट"
-
 msgid "Places in use"
 msgstr "इस्तेमाल हो रहे स्थान"
 
@@ -4558,30 +4725,6 @@ msgstr "%(total)s में से %(done)s"
 
 msgid "Control values"
 msgstr "कंट्रोल मान"
-
-msgctxt "test line"
-msgid "Line"
-msgstr "पंक्ति"
-
-msgctxt "laboratory run"
-msgid "Control"
-msgstr "कंट्रोल"
-
-msgctxt "control range"
-msgid "Range"
-msgstr "रेंज"
-
-msgctxt "control value"
-msgid "Value"
-msgstr "मान"
-
-msgctxt "control value"
-msgid "Recorded"
-msgstr "दर्ज"
-
-msgctxt "control range"
-msgid "No range"
-msgstr "कोई रेंज नहीं"
 
 #, python-format
 msgid "Range now: %(range)s"
@@ -4634,19 +4777,8 @@ msgstr "स्थान"
 msgid "Positions on the run"
 msgstr "रन के स्थान"
 
-msgctxt "plate"
-msgid "Well"
-msgstr "वेल"
-
-msgctxt "laboratory run"
-msgid "Position"
-msgstr "स्थान"
-
 msgid "Accession or control"
 msgstr "एक्सेशन या कंट्रोल"
-
-msgid "Control material"
-msgstr "कंट्रोल सामग्री"
 
 #, python-format
 msgctxt "laboratory run"
@@ -4672,6 +4804,18 @@ msgstr "हटाना"
 #, python-format
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "कंट्रोल: <bdi>%(control)s</bdi>"
+
+msgid "Remove from run"
+msgstr "रन से हटाएँ"
+
+msgid "The position becomes free. Results already entered stay with the order, and an open order can go on another run."
+msgstr "स्थान खाली हो जाता है। पहले से दर्ज परिणाम ऑर्डर के साथ रहते हैं, और खुला ऑर्डर किसी दूसरे रन में जा सकता है।"
+
+msgid "No orders to add"
+msgstr "जोड़ने के लिए कोई ऑर्डर नहीं"
+
+msgid "Every open order of this test is on a run or sent out."
+msgstr "इस जाँच का हर खुला ऑर्डर किसी रन में है या बाहर भेजा जा चुका है।"
 
 msgid "Control materials"
 msgstr "कंट्रोल सामग्री"
@@ -4760,6 +4904,9 @@ msgstr "रन, जाँच, उपकरण या ऑपरेटर"
 msgid "Run {run} set up."
 msgstr "रन {run} तैयार हो गया।"
 
+msgid "Set up run"
+msgstr "रन तैयार करें"
+
 msgid "Orders added to the run."
 msgstr "ऑर्डर रन में जोड़े गए।"
 
@@ -4786,6 +4933,9 @@ msgstr "इस रन के किसी कंट्रोल में कं
 
 msgid "Control values recorded."
 msgstr "कंट्रोल मान दर्ज हो गए।"
+
+msgid "Record decision"
+msgstr "निर्णय दर्ज करें"
 
 msgid "Decision recorded."
 msgstr "निर्णय दर्ज हो गया।"
@@ -4853,6 +5003,18 @@ msgstr "कम से कम {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "अधिक से अधिक {high}"
+
+#, python-brace-format
+msgid "Remove {control}"
+msgstr "{control} हटाएँ"
+
+#, python-brace-format
+msgid "Remove {test} on {specimen}"
+msgstr "{specimen} से {test} हटाएँ"
+
+#, python-brace-format
+msgid "received {day} ({days} d)"
+msgstr "{day} को प्राप्त ({days} दिन)"
 
 #, python-brace-format
 msgid "Run {run} was rejected: {reason}"
@@ -5859,6 +6021,10 @@ msgstr "फ़िल्टर करने के लिए टाइप कर�
 
 msgid "Filter options"
 msgstr "विकल्प फ़िल्टर करें"
+
+#, python-format
+msgid "%(shown)s of %(total)s shown; selections are kept."
+msgstr "%(total)s में से %(shown)s दिखाए गए; चुने हुए विकल्प बने रहते हैं।"
 
 #, python-format
 msgid "No matches for “%(text)s”."

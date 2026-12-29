@@ -766,7 +766,8 @@ def test_a_value_within_the_range_it_was_judged_against_stands_when_the_range_ch
     assert stale[alb] and not stale[glu]
     name, kept = f"value_{control.pk}_{alb}", f"value_{control.pk}_{glu}"
     assert name not in form.initial and form.initial[kept] == "5.0"
-    assert "Judged against 30 to 34" in client.get(url).content.decode()
+    drawn = re.sub(r"<[^>]+>", "", client.get(url).content.decode())
+    assert "Judged against 30 to 34. Type the value again" in drawn
     data = {"expected_revision": revision(run), name: "31.0", kept: "5.0"}
     refused = client.post(url, data)
     assert refused.status_code == 200 and "reason" in refused.context["form"].errors

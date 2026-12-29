@@ -50,6 +50,10 @@
         {
           "label": "Add control",
           "description": "Places the control and records it in the run's history."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its fields, help, buttons and messages. The names of tests, materials and controls stay as entered."
         }
       ]
     }
@@ -62,6 +66,9 @@
     "runs/services.py",
     "runs/templates/runs/form.html",
     "runs/urls.py",
-    "runs/views.py"
+    "runs/views.py",
+    "runs/wording.py",
+    "runs/templates/runs/_run.html",
+    "runs/tests/test_form_languages.py"
   ]
 }

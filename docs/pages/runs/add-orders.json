@@ -36,6 +36,10 @@
         {
           "label": "Add orders",
           "description": "Places the chosen orders in the free positions, lowest first, and records them in the run's history. Refused when there are not enough free places."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its filter, priorities, days of receipt, buttons and messages. Run and specimen numbers and the names of tests, animals, groups and species stay as entered."
         }
       ]
     }
@@ -47,6 +51,9 @@
     "runs/services.py",
     "runs/models.py",
     "runs/selectors.py",
-    "runs/templates/runs/form.html"
+    "runs/templates/runs/form.html",
+    "runs/wording.py",
+    "runs/templates/runs/_run.html",
+    "runs/tests/test_form_languages.py"
   ]
 }

@@ -38,6 +38,10 @@
         {
           "label": "Remove from run",
           "description": "Records the removal. It cannot be undone; add the order or control again if needed."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its title, notice, help, buttons and messages. Run and specimen numbers, tests, controls and your reason stay as entered."
         }
       ]
     }
@@ -50,6 +54,9 @@
     "runs/evidence.py",
     "runs/models.py",
     "runs/selectors.py",
-    "runs/templates/runs/form.html"
+    "runs/templates/runs/form.html",
+    "runs/wording.py",
+    "runs/templates/runs/_run.html",
+    "runs/tests/test_form_languages.py"
   ]
 }

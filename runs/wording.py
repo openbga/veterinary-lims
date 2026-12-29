@@ -1,16 +1,18 @@
-"""What a run's own page says of a run, in the person's language (core.language): its layout, the
-range and outcome of a control value, why it cannot be accepted yet, why an order came off it and
-its history. In English these are the words of runs.models, which the forms and the run sheet,
-still in English, show. Names, codes, values, units and reasons stay as recorded, each set apart so
-that it keeps its order right to left."""
+"""What a run's own page and its forms say of a run, in the person's language (core.language): its
+layout, the range and outcome of a control value, an order that can be added, why it cannot be
+accepted yet, why an order came off it and its history. In English these are the words of
+runs.models, which the run sheet, still in English, shows. Names, codes, values, units and reasons
+stay as recorded, each set apart so that it keeps its order right to left."""
 
-from django.utils.html import format_html
-from django.utils.translation import gettext, ngettext, pgettext, pgettext_lazy
+from django.utils.html import format_html, format_html_join
+from django.utils.translation import get_language_bidi, gettext, ngettext, pgettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
+from accessions.days import laboratory_date
+from accessions.wording import PRIORITY_NAMES
 from core.templatetags.interface_language import in_order
 
-from .models import SHAPES, Decision, Outcome, plain
+from .models import SHAPES, Decision, Layout, Outcome, plain
 
 OUTCOME_NAMES = {
     Outcome.WITHIN: pgettext_lazy("control value", "Within range"),
@@ -33,7 +35,13 @@ def apart(text):
     return format_html("<bdi>{}</bdi>", text)
 
 
-def layout_name(layout):
+def isolated(text):
+    """`text` set apart where markup cannot do it: an option of a list, a tab's title or a field's
+    spoken name. Left to right it needs nothing."""
+    return f"\u2066{text}\u2069" if get_language_bidi() else text
+
+
+def layout_name(layout, *, mark=in_order):
     """A Layout as its label words it; a plate's rows × columns keep their order."""
     if layout not in SHAPES:
         return gettext("No plate: numbered positions")
@@ -41,7 +49,7 @@ def layout_name(layout):
     return format_html(
         gettext("{wells}-well plate ({size})"),
         wells=rows * columns,
-        size=in_order(f"{rows} × {columns}"),
+        size=mark(f"{rows} × {columns}"),
     )
 
 
@@ -60,6 +68,63 @@ def range_name(low, high, unit):
     if high is not None:
         return format_html(pgettext("control range", "at most {high}"), high=value(high))
     return ""
+
+
+def layout_choices():
+    return [(layout, layout_name(layout, mark=isolated)) for layout in Layout]
+
+
+def specimen_name(specimen):
+    """A specimen's code as Specimen.display_code words it."""
+    code = in_order(specimen.code)
+    if not specimen.is_demonstration:
+        return code
+    return format_html("{} {}", code, gettext("(demonstration)"))
+
+
+def removal_titles(row):
+    """The title of the form that takes the Position `row` off its run, as plain text for the tab,
+    and the same as a heading, each with the records in it set apart."""
+    if row.control:
+        text = gettext("Remove {control}")
+        plain_title = text.format(control=isolated(row.control))
+        return plain_title, format_html(text, control=apart(row.control))
+    text = gettext("Remove {test} on {specimen}")
+    test, specimen = row.order.test_code, row.order.specimen
+    shown_as = f" {gettext('(demonstration)')}" if specimen.is_demonstration else ""
+    return (
+        text.format(test=isolated(test), specimen=f"{isolated(specimen.code)}{shown_as}"),
+        format_html(text, test=in_order(test), specimen=specimen_name(specimen)),
+    )
+
+
+def order_name(order):
+    """An open order (accessions.order_selectors.open_orders) as the form that adds orders to a run
+    lists it: its specimen, animal, group or pool with the species, priority and receipt. One
+    element holds it all, because a checkbox's label is a flex box on a phone."""
+    subject = order.specimen.subject
+    species = apart(subject.species_name)
+    if subject.is_pool:
+        label = gettext("Pool %(number)s") % {"number": isolated(subject.number)}
+    else:
+        label = subject.label
+    subject_name = format_html("{} ({})", apart(label), species) if label else species
+    received = format_html(
+        gettext("received {day} ({days} d)"),
+        day=format_html(
+            '<span class="vr-id-text text-nowrap">{}</span>',
+            laboratory_date(order.accession.received_at).isoformat(),
+        ),
+        days=order.days_waiting,
+    )
+    parts = (
+        specimen_name(order.specimen),
+        subject_name,
+        PRIORITY_NAMES[order.priority],
+        received,
+    )
+    joined = format_html_join(" · ", "{}", ((part,) for part in parts))
+    return format_html("<span>{}</span>", joined)
 
 
 def worded_removals(run, rows):
