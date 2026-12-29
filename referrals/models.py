@@ -4,13 +4,18 @@ the name on a result comes from its source and survives a rename or retirement.
 """
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from animals.models import CODE_MAX, CODE_PATTERN, code_format
 from core.blank_text import NOT_BLANK_PATTERN
+
+# Worded where the form shows it (referrals.views.laboratory_form).
+CODE_TAKEN = gettext_noop("A referral laboratory already has that code.")
 
 
 class Laboratory(models.Model):
@@ -32,12 +37,21 @@ class Laboratory(models.Model):
                 Lower("name"),
                 condition=Q(is_active=True),
                 name="referral_active_name",
-                violation_error_message="An active referral laboratory already has that name.",
+                violation_error_message=gettext_noop(
+                    "An active referral laboratory already has that name."
+                ),
             ),
         ]
 
     def __str__(self):
         return f"{self.name} ({self.code})"
+
+    def unique_error_message(self, model_class, unique_check):
+        """One whole sentence: Django's own would put this model's English name into another
+        language."""
+        if unique_check == ("code",):
+            return ValidationError(CODE_TAKEN, code="unique")
+        return super().unique_error_message(model_class, unique_check)
 
 
 class Referral(models.Model):

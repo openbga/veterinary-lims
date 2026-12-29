@@ -52,6 +52,10 @@
         {
           "label": "Reason for change",
           "description": "Required on edit, up to 2000 characters. The history keeps the reason and earlier values."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its fields, help, buttons and messages. The code, the name and your reason stay as you type them, except that the code is stored in capitals."
         }
       ]
     },
@@ -68,7 +72,8 @@
     "referrals/forms.py",
     "referrals/services.py",
     "referrals/models.py",
-    "referrals/templates/referrals/form.html",
+    "referrals/templates/referrals/laboratory_form.html",
+    "referrals/tests/test_laboratory_form_languages.py",
     "animals/models.py",
     "referrals/selectors.py"
   ]

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:33-0500\n"
+"POT-Creation-Date: 2026-12-29 02:19-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1240,6 +1240,9 @@ msgstr "Anda sudah masuk."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "Akun Anda tidak lagi ditautkan: Anda tidak dapat lagi masuk melalui %(provider)s. Masuk dengan kata sandi Anda."
 
+msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
+msgstr "Gunakan huruf kapital, angka, tanda hubung, dan garis bawah, diawali huruf atau angka."
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "Pengenal memerlukan setidaknya satu huruf atau angka."
 
@@ -2457,6 +2460,9 @@ msgid "Ensure this value has at most %(limit_value)d character (it has %(show_va
 msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
 msgstr[0] "Pastikan nilai ini mengandung paling banyak %(limit_value)d karakter (sekarang %(show_value)d karakter)."
 
+msgid "Kept with the change in the record's history."
+msgstr "Disimpan bersama perubahannya dalam riwayat catatan ini."
+
 msgid "Search"
 msgstr "Cari"
 
@@ -3371,15 +3377,34 @@ msgstr "Dibatalkan"
 msgid "All laboratories"
 msgstr "Semua laboratorium"
 
-msgid "No deadline"
-msgstr "Tanpa batas waktu"
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "Kode"
+
+msgid "Letters, numbers, hyphens or underscores. The code stays fixed."
+msgstr "Huruf, angka, tanda hubung, atau garis bawah. Kode tidak berubah setelahnya."
 
 msgctxt "referral laboratory"
 msgid "Name"
 msgstr "Nama"
 
+msgid "Use the name to print on reports for this laboratory."
+msgstr "Gunakan nama yang akan dicetak pada laporan untuk laboratorium ini."
+
 msgid "Calendar days after shipment"
 msgstr "Hari kalender setelah pengiriman"
+
+msgid "Leave blank for no deadline. Zero means due on the shipping day."
+msgstr "Kosongkan jika tanpa batas waktu. Nol berarti jatuh tempo pada hari pengiriman."
+
+msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
+msgstr "Hapus centang ini jika laboratorium tidak dipakai lagi. Rujukan sebelumnya tetap memakai batas waktunya."
+
+msgid "Reason for change"
+msgstr "Alasan perubahan"
+
+msgid "No deadline"
+msgstr "Tanpa batas waktu"
 
 msgid "Laboratory changed"
 msgstr "Laboratorium diubah"
@@ -3387,16 +3412,27 @@ msgstr "Laboratorium diubah"
 msgid "Laboratory added"
 msgstr "Laboratorium ditambahkan"
 
+msgid "A referral laboratory already has that code."
+msgstr "Sudah ada laboratorium rujukan dengan kode itu."
+
+msgid "An active referral laboratory already has that name."
+msgstr "Sudah ada laboratorium rujukan aktif dengan nama itu."
+
+msgid "This laboratory changed. Check its current name, status and deadline."
+msgstr "Laboratorium ini telah berubah. Periksa nama, status, dan batas waktunya saat ini."
+
+msgid "The laboratory details have not changed."
+msgstr "Data laboratorium tidak berubah."
+
+msgid "Another laboratory already uses this code or active name."
+msgstr "Laboratorium lain sudah memakai kode ini, atau laboratorium aktif sudah memakai nama ini."
+
 msgid "Report withdrawn"
 msgstr "Laporan ditarik"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "Belum dikirim"
-
-msgctxt "referral laboratory"
-msgid "Code"
-msgstr "Kode"
 
 msgid "Edit laboratory"
 msgstr "Ubah laboratorium"
@@ -3412,6 +3448,9 @@ msgstr "Rujukan keluar ke laboratorium ini"
 
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "Perubahan pada laboratorium ini muncul di sini beserta alasannya."
+
+msgid "A new deadline applies to outstanding referrals. Earlier referrals keep the name recorded with them."
+msgstr "Batas waktu baru berlaku untuk rujukan yang belum selesai. Rujukan sebelumnya tetap memakai nama yang tercatat padanya."
 
 msgid "New referral laboratory"
 msgstr "Laboratorium baru"
@@ -3474,6 +3513,16 @@ msgstr "Nama atau kode"
 #, python-brace-format
 msgid "{laboratory} added."
 msgstr "Laboratorium {laboratory} ditambahkan."
+
+#, python-brace-format
+msgid "Edit {laboratory}"
+msgstr "Ubah {laboratory}"
+
+msgid "Save changes"
+msgstr "Simpan perubahan"
+
+msgid "Create laboratory"
+msgstr "Buat laboratorium"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "Aksesi, pengirim, hewan, tes, laboratorium, atau nomor pelacakan"
@@ -5830,9 +5879,6 @@ msgstr "Filter aktif"
 #, python-format
 msgid "Remove filter %(label)s: %(value)s"
 msgstr "Hapus filter %(label)s: %(value)s"
-
-msgid "Save changes"
-msgstr "Simpan perubahan"
 
 msgid "Loading form…"
 msgstr "Memuat formulir…"

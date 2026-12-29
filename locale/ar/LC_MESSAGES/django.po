@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:33-0500\n"
+"POT-Creation-Date: 2026-12-29 02:19-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1295,6 +1295,9 @@ msgstr "لقد سجّلت الدخول بالفعل."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "لم يعد حسابك مرتبطًا: لم يعد بإمكانك تسجيل الدخول عبر %(provider)s. سجّل الدخول بكلمة مرورك."
 
+msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
+msgstr "استخدم حروفًا إنجليزية كبيرة وأرقامًا وشرطات وشرطات سفلية، وابدأ بحرف أو رقم."
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "يجب أن يحتوي المعرّف على حرف أو رقم واحد على الأقل."
 
@@ -2572,6 +2575,9 @@ msgstr[3] "تأكد أن هذه القيمة تحتوي على %(limit_value)d �
 msgstr[4] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرفًا أو رمزًا على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
 msgstr[5] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرف أو رمز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
 
+msgid "Kept with the change in the record's history."
+msgstr "يُحفظ مع التغيير في سجل التغييرات."
+
 msgid "Search"
 msgstr "بحث"
 
@@ -3571,15 +3577,34 @@ msgstr "ملغاة"
 msgid "All laboratories"
 msgstr "كل المختبرات"
 
-msgid "No deadline"
-msgstr "بلا مهلة"
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Letters, numbers, hyphens or underscores. The code stays fixed."
+msgstr "حروف إنجليزية أو أرقام أو شرطات أو شرطات سفلية. لا يتغير الرمز بعد ذلك."
 
 msgctxt "referral laboratory"
 msgid "Name"
 msgstr "الاسم"
 
+msgid "Use the name to print on reports for this laboratory."
+msgstr "استخدم الاسم الذي يُطبع في التقارير لهذا المختبر."
+
 msgid "Calendar days after shipment"
 msgstr "الأيام التقويمية بعد الشحن"
+
+msgid "Leave blank for no deadline. Zero means due on the shipping day."
+msgstr "اتركه فارغًا إذا لم تكن هناك مهلة. الصفر يعني أن المهلة تنتهي في يوم الشحن نفسه."
+
+msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
+msgstr "ألغِ التحديد لإيقاف التعامل مع المختبر. تحتفظ الإحالات السابقة بمهلها."
+
+msgid "Reason for change"
+msgstr "سبب التغيير"
+
+msgid "No deadline"
+msgstr "بلا مهلة"
 
 msgid "Laboratory changed"
 msgstr "تعديل المختبر"
@@ -3587,16 +3612,27 @@ msgstr "تعديل المختبر"
 msgid "Laboratory added"
 msgstr "إضافة المختبر"
 
+msgid "A referral laboratory already has that code."
+msgstr "يوجد بالفعل مختبر إحالة بهذا الرمز."
+
+msgid "An active referral laboratory already has that name."
+msgstr "يوجد بالفعل مختبر إحالة نشط بهذا الاسم."
+
+msgid "This laboratory changed. Check its current name, status and deadline."
+msgstr "تغيّرت بيانات هذا المختبر. تحقق من اسمه وحالته ومهلته الحالية."
+
+msgid "The laboratory details have not changed."
+msgstr "لم تتغير بيانات المختبر."
+
+msgid "Another laboratory already uses this code or active name."
+msgstr "يستخدم مختبر آخر هذا الرمز بالفعل، أو يحمل مختبر نشط هذا الاسم."
+
 msgid "Report withdrawn"
 msgstr "سُحب التقرير"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "لم تُشحن"
-
-msgctxt "referral laboratory"
-msgid "Code"
-msgstr "الرمز"
 
 msgid "Edit laboratory"
 msgstr "تعديل بيانات المختبر"
@@ -3612,6 +3648,9 @@ msgstr "الإحالات الخارجية إلى هذا المختبر"
 
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "تظهر هنا التغييرات على هذا المختبر مع أسبابها."
+
+msgid "A new deadline applies to outstanding referrals. Earlier referrals keep the name recorded with them."
+msgstr "تسري المهلة الجديدة على الإحالات التي ما زالت تنتظر تقريرًا. تحتفظ الإحالات السابقة بالاسم المسجّل معها."
 
 msgid "New referral laboratory"
 msgstr "مختبر إحالة جديد"
@@ -3674,6 +3713,16 @@ msgstr "الاسم أو الرمز"
 #, python-brace-format
 msgid "{laboratory} added."
 msgstr "أُضيف المختبر {laboratory}."
+
+#, python-brace-format
+msgid "Edit {laboratory}"
+msgstr "تعديل بيانات {laboratory}"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Create laboratory"
+msgstr "إنشاء المختبر"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "سجل الاستقبال أو المؤسسة المرسِلة أو الحيوان أو الفحص أو المختبر أو رقم التتبع"
@@ -6120,9 +6169,6 @@ msgstr "عوامل التصفية النشطة"
 #, python-format
 msgid "Remove filter %(label)s: %(value)s"
 msgstr "إزالة عامل التصفية %(label)s: %(value)s"
-
-msgid "Save changes"
-msgstr "حفظ التغييرات"
 
 msgid "Loading form…"
 msgstr "جارٍ تحميل النموذج…"

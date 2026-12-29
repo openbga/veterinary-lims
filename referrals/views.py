@@ -1,7 +1,7 @@
 """Staff views. Read the order and its source together. Services recheck on save.
 
-Send-outs, Referral laboratories and a laboratory's own page are in the person's language
-(core.language); a referral and every form are in English.
+Send-outs, Referral laboratories, a laboratory's own page and its form are in the person's language
+(core.language); a referral and its forms are in English.
 """
 
 from django.contrib import messages
@@ -26,6 +26,7 @@ from accounts.roles import require_role, require_staff
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
+from core.templatetags.interface_language import in_order
 
 from . import forms, services
 from .history import laboratory_history, referral_history
@@ -52,19 +53,23 @@ def _id(pk):
     return pk
 
 
-def _save(form, service, **values):
+def _save(form, service, *, words=str, **values):
+    """What `service` returns, or None with each refusal on the form; `words` puts a refusal in the
+    page's language (gettext on a translated page)."""
     try:
         return service(**values)
     except ValidationError as exc:
         if hasattr(exc, "message_dict"):
             for field, errors in exc.message_dict.items():
-                form.add_error(field if field in form.fields else None, errors)
+                form.add_error(
+                    field if field in form.fields else None, [words(error) for error in errors]
+                )
         else:
-            form.add_error(None, exc)
+            form.add_error(None, [words(error) for error in exc.messages])
     except OperationalError as exc:
         if not is_conflict(exc):
             raise
-        form.add_error(None, CONFLICT)
+        form.add_error(None, words(CONFLICT))
     return None
 
 
@@ -131,6 +136,7 @@ def laboratory_form(request, pk=None):
         row = _save(
             form,
             services.save_laboratory,
+            words=gettext,
             actor=request.user,
             laboratory_id=pk,
             **form.cleaned_data,
@@ -147,19 +153,26 @@ def laboratory_form(request, pk=None):
                 ),
             )
             return redirect("referrals:laboratory-detail", pk=row.pk)
-    title = f"Edit {laboratory.name}" if laboratory else "New referral laboratory"
-    crumbs = [("Referral laboratories", reverse("referrals:laboratory-list"))]
+    crumbs = [(_("Referral laboratories"), reverse("referrals:laboratory-list"))]
     if laboratory:
-        crumbs.append((laboratory.name, reverse("referrals:laboratory-detail", args=[pk])))
+        # A name in a sentence is set apart, so that both keep their order right to left.
+        name, page = in_order(laboratory.name), reverse("referrals:laboratory-detail", args=[pk])
+        text = gettext("Edit {laboratory}")
+        title = text.format(laboratory=laboratory.name)
+        heading = format_html(text, laboratory=name)
+        crumbs.append((name, page))
+    else:
+        title = heading = gettext("New referral laboratory")
     return render(
         request,
-        "referrals/form.html",
+        "referrals/laboratory_form.html",
         {
             "page_title": title,
-            "crumbs": [*crumbs, (title, None)],
+            "heading": heading,
+            "crumbs": [*crumbs, (heading, None)],
             "cancel_url": crumbs[-1][1],
             "form": form,
-            "submit_label": "Save changes" if laboratory else "Create laboratory",
+            "submit_label": _("Save changes") if laboratory else _("Create laboratory"),
             "laboratory": laboratory,
             "keep": "referral-laboratory",
             "keep_id": pk,

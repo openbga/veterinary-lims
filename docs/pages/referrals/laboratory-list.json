@@ -73,7 +73,7 @@
         },
         {
           "label": "Language",
-          "description": "The list is in the language you chose with Language in the account menu, and so is each laboratory’s own page. Names and codes stay as entered. The form that adds or changes a laboratory is still in English."
+          "description": "The list is in the language you chose with Language in the account menu, and so are each laboratory’s own page and the form that adds or changes one. Names and codes stay as entered."
         }
       ]
     },

@@ -1,4 +1,8 @@
-"""Referral and shipment are administrative entries. Receipt requires one inspected file."""
+"""Referral and shipment are administrative entries. Receipt requires one inspected file.
+
+The filters and the form of a laboratory are in the person's language (core.language); the forms of
+a referral are in English.
+"""
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
@@ -13,11 +17,11 @@ from .models import Laboratory
 from .services import order_state
 
 
-def reason_field(label):
+def reason_field(label, help_text=REASON_HELP):
     return forms.CharField(
         label=label,
         max_length=2000,
-        help_text=REASON_HELP,
+        help_text=help_text,
         widget=forms.Textarea(attrs={"rows": 2}),
     )
 
@@ -66,26 +70,31 @@ class SendOutFilter(SearchFilter):
 
 
 class LaboratoryForm(StyledForm, forms.Form):
+    """A laboratory's, in the person's language like its page."""
+
     code = forms.CharField(
+        label=pgettext_lazy("referral laboratory", "Code"),
         max_length=CODE_MAX,
-        help_text="Letters, numbers, hyphens or underscores. The code stays fixed.",
+        help_text=_("Letters, numbers, hyphens or underscores. The code stays fixed."),
     )
     name = forms.CharField(
-        max_length=160, help_text="Use the name to print on reports for this laboratory."
+        label=pgettext_lazy("referral laboratory", "Name"),
+        max_length=160,
+        help_text=_("Use the name to print on reports for this laboratory."),
     )
     deadline_days = forms.IntegerField(
-        label="Calendar days after shipment",
+        label=_("Calendar days after shipment"),
         min_value=0,
         max_value=32767,
         required=False,
-        help_text="Leave blank for no deadline. Zero means due on the shipping day.",
+        help_text=_("Leave blank for no deadline. Zero means due on the shipping day."),
     )
     is_active = forms.BooleanField(
-        label="Active",
+        label=pgettext_lazy("referral laboratory", "Active"),
         required=False,
-        help_text="Clear this to retire the laboratory. Earlier referrals keep their deadlines.",
+        help_text=_("Clear this to retire the laboratory. Earlier referrals keep their deadlines."),
     )
-    reason = reason_field("Reason for change")
+    reason = reason_field(_("Reason for change"), _(REASON_HELP))
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
 
     def __init__(self, *args, laboratory, **kwargs):

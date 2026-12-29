@@ -4,8 +4,7 @@
 Register of referral laboratories. Context: core.lists.list_response with supervisor and
 LaboratoryFilter, sorted by name.
 The page is translated (core.language), so <main> says it is in the person's language: names and
-codes stay as entered, each set apart so that it keeps its order right to left. The form that adds
-a laboratory is in English.
+codes stay as entered, each set apart so that it keeps its order right to left.
 {% endcomment %}
 {% block main_lang %}{% frame_lang %}{% endblock %}
 {% block page_actions %}{% if supervisor %}<a class="btn btn-primary" href="{% url 'referrals:laboratory-create' %}">{% icon name="plus-lg" %}{% translate "New referral laboratory" %}</a>{% endif %}{% endblock %}

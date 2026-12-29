@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:33-0500\n"
+"POT-Creation-Date: 2026-12-29 02:19-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1251,6 +1251,9 @@ msgstr "आप पहले से साइन इन हैं।"
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "आपका खाता अब लिंक नहीं है: अब %(provider)s से साइन इन नहीं होता। अपने पासवर्ड से साइन इन करें।"
 
+msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
+msgstr "अंग्रेज़ी के बड़े अक्षर, अंक, हाइफ़न और अंडरस्कोर इस्तेमाल करें, और अक्षर या अंक से शुरू करें।"
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "पहचानकर्ता में कम से कम एक अक्षर या अंक होना चाहिए।"
 
@@ -2480,6 +2483,9 @@ msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %
 msgstr[0] "सुनिश्चित करें कि इसमें अधिकतम %(limit_value)d वर्ण हो (अभी %(show_value)d हैं)।"
 msgstr[1] "सुनिश्चित करें कि इसमें अधिकतम %(limit_value)d वर्ण हों (अभी %(show_value)d हैं)।"
 
+msgid "Kept with the change in the record's history."
+msgstr "बदलाव के साथ रिकॉर्ड के इतिहास में रखा जाता है।"
+
 msgid "Search"
 msgstr "खोजें"
 
@@ -3411,15 +3417,34 @@ msgstr "रद्द"
 msgid "All laboratories"
 msgstr "सभी प्रयोगशालाएँ"
 
-msgid "No deadline"
-msgstr "कोई समय-सीमा नहीं"
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "कोड"
+
+msgid "Letters, numbers, hyphens or underscores. The code stays fixed."
+msgstr "अंग्रेज़ी अक्षर, अंक, हाइफ़न या अंडरस्कोर। कोड बाद में नहीं बदलता।"
 
 msgctxt "referral laboratory"
 msgid "Name"
 msgstr "नाम"
 
+msgid "Use the name to print on reports for this laboratory."
+msgstr "वह नाम लिखें जो इस प्रयोगशाला के लिए रिपोर्ट पर छपना है।"
+
 msgid "Calendar days after shipment"
 msgstr "भेजने के बाद कैलेंडर दिन"
+
+msgid "Leave blank for no deadline. Zero means due on the shipping day."
+msgstr "समय-सीमा न हो तो खाली छोड़ें। शून्य का अर्थ है कि समय-सीमा भेजने के दिन ही समाप्त होती है।"
+
+msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
+msgstr "प्रयोगशाला का उपयोग बंद करने के लिए यह चिह्न हटाएँ। पहले के रेफ़रल की समय-सीमाएँ बनी रहती हैं।"
+
+msgid "Reason for change"
+msgstr "बदलाव का कारण"
+
+msgid "No deadline"
+msgstr "कोई समय-सीमा नहीं"
 
 msgid "Laboratory changed"
 msgstr "प्रयोगशाला में बदलाव"
@@ -3427,16 +3452,27 @@ msgstr "प्रयोगशाला में बदलाव"
 msgid "Laboratory added"
 msgstr "प्रयोगशाला जोड़ी गई"
 
+msgid "A referral laboratory already has that code."
+msgstr "इस कोड की एक रेफ़रल प्रयोगशाला पहले से मौजूद है।"
+
+msgid "An active referral laboratory already has that name."
+msgstr "इस नाम की एक सक्रिय रेफ़रल प्रयोगशाला पहले से मौजूद है।"
+
+msgid "This laboratory changed. Check its current name, status and deadline."
+msgstr "इस प्रयोगशाला में बदलाव हो चुका है। इसका मौजूदा नाम, स्थिति और समय-सीमा जाँचें।"
+
+msgid "The laboratory details have not changed."
+msgstr "प्रयोगशाला के विवरण में कोई बदलाव नहीं हुआ है।"
+
+msgid "Another laboratory already uses this code or active name."
+msgstr "कोई दूसरी प्रयोगशाला पहले से यह कोड इस्तेमाल कर रही है, या किसी सक्रिय प्रयोगशाला का यही नाम है।"
+
 msgid "Report withdrawn"
 msgstr "रिपोर्ट वापस ली गई"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "भेजा नहीं गया"
-
-msgctxt "referral laboratory"
-msgid "Code"
-msgstr "कोड"
 
 msgid "Edit laboratory"
 msgstr "प्रयोगशाला संपादित करें"
@@ -3452,6 +3488,9 @@ msgstr "इस प्रयोगशाला को भेजे गए से�
 
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "इस प्रयोगशाला के बदलाव अपने कारणों के साथ यहाँ दिखते हैं।"
+
+msgid "A new deadline applies to outstanding referrals. Earlier referrals keep the name recorded with them."
+msgstr "नई समय-सीमा उन रेफ़रल पर लागू होती है जिनकी रिपोर्ट अभी बाकी है। पहले के रेफ़रल में दर्ज नाम बना रहता है।"
 
 msgid "New referral laboratory"
 msgstr "नई रेफ़रल प्रयोगशाला"
@@ -3514,6 +3553,16 @@ msgstr "नाम या कोड"
 #, python-brace-format
 msgid "{laboratory} added."
 msgstr "प्रयोगशाला {laboratory} जोड़ी गई।"
+
+#, python-brace-format
+msgid "Edit {laboratory}"
+msgstr "{laboratory} संपादित करें"
+
+msgid "Save changes"
+msgstr "बदलाव सहेजें"
+
+msgid "Create laboratory"
+msgstr "प्रयोगशाला बनाएँ"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "एक्सेशन, भेजने वाला, पशु, जाँच, प्रयोगशाला या ट्रैकिंग नंबर"
@@ -5888,9 +5937,6 @@ msgstr "सक्रिय फ़िल्टर"
 #, python-format
 msgid "Remove filter %(label)s: %(value)s"
 msgstr "फ़िल्टर हटाएँ %(label)s: %(value)s"
-
-msgid "Save changes"
-msgstr "बदलाव सहेजें"
 
 msgid "Loading form…"
 msgstr "फ़ॉर्म लोड हो रहा है…"

@@ -12,6 +12,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare, salted_hmac
+from django.utils.translation import gettext_noop
 
 from accessions.days import laboratory_date, laboratory_today
 from accessions.models import Accession
@@ -35,7 +36,11 @@ from .models import Laboratory, Referral
 
 _CHANGE = object()
 STALE = "The order or referral changed. Reopen it and check the current record before saving."
-LAB_CHANGED = "This laboratory changed. Check its current name, status and deadline."
+# What the form that adds or changes a laboratory can refuse, worded there in the person's language
+# (referrals.views.laboratory_form). The referral forms show LAB_CHANGED too, in English.
+LAB_CHANGED = gettext_noop("This laboratory changed. Check its current name, status and deadline.")
+LAB_UNCHANGED = gettext_noop("The laboratory details have not changed.")
+LAB_TAKEN = gettext_noop("Another laboratory already uses this code or active name.")
 NOT_OPEN = "A cancelled order or accession cannot take a referral or a report."
 REVIEWED = "A reviewed source is locked. Reopen its results in an amendment to correct it."
 ALL_LINES = "Select every result of this order in the amendment to replace its report."
@@ -112,16 +117,14 @@ def save_laboratory(
     laboratory.is_active = is_active
     laboratory.full_clean()
     if before == snapshot(laboratory):
-        raise ValidationError("The laboratory details have not changed.")
+        raise ValidationError(LAB_UNCHANGED)
     try:
         with transaction.atomic():
             laboratory.save()
     except IntegrityError as error:
         if getattr(error.__cause__, "sqlstate", None) != "23505":
             raise
-        raise ValidationError(
-            "Another laboratory already uses this code or active name."
-        ) from error
+        raise ValidationError(LAB_TAKEN) from error
     record_event(
         actor=current,
         action="laboratory.created" if creating else "laboratory.changed",

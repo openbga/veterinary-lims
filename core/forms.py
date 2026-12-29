@@ -5,7 +5,7 @@ GroupedForm; core/record_form.html is the create and edit page around one."""
 from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext_lazy
+from django.utils.translation import gettext_noop, ngettext_lazy
 
 from core.lookups import RemoteSelect
 
@@ -16,7 +16,8 @@ TOO_LONG = ngettext_lazy(
     "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d).",
     "limit_value",
 )
-REASON_HELP = "Kept with the change in the record's history."
+# Worded where the form is translated (core.language); most forms still show it in English.
+REASON_HELP = gettext_noop("Kept with the change in the record's history.")
 
 
 class StyledForm:

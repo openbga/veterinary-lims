@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:33-0500\n"
+"POT-Creation-Date: 2026-12-29 02:19-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1251,6 +1251,9 @@ msgstr "Vous êtes déjà connecté."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "Votre compte n’est plus lié : %(provider)s ne vous connecte plus. Connectez-vous avec votre mot de passe."
 
+msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
+msgstr "Utilisez des lettres majuscules, des chiffres, des traits d’union et des tirets bas, en commençant par une lettre ou un chiffre."
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "Un identifiant doit contenir au moins une lettre ou un chiffre."
 
@@ -2480,6 +2483,9 @@ msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %
 msgstr[0] "Assurez-vous que cette valeur comporte au plus %(limit_value)d caractère (actuellement %(show_value)d)."
 msgstr[1] "Assurez-vous que cette valeur comporte au plus %(limit_value)d caractères (actuellement %(show_value)d)."
 
+msgid "Kept with the change in the record's history."
+msgstr "Conservé avec la modification dans l’historique du dossier."
+
 msgid "Search"
 msgstr "Rechercher"
 
@@ -3411,15 +3417,34 @@ msgstr "Annulé"
 msgid "All laboratories"
 msgstr "Tous les laboratoires"
 
-msgid "No deadline"
-msgstr "Aucun délai"
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "Code"
+
+msgid "Letters, numbers, hyphens or underscores. The code stays fixed."
+msgstr "Lettres, chiffres, traits d’union ou tirets bas. Le code ne change plus ensuite."
 
 msgctxt "referral laboratory"
 msgid "Name"
 msgstr "Nom"
 
+msgid "Use the name to print on reports for this laboratory."
+msgstr "Indiquez le nom à imprimer sur les rapports pour ce laboratoire."
+
 msgid "Calendar days after shipment"
 msgstr "Jours calendaires après l’expédition"
+
+msgid "Leave blank for no deadline. Zero means due on the shipping day."
+msgstr "Laissez vide s’il n’y a pas de délai. Zéro signifie que le délai expire le jour même de l’expédition."
+
+msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
+msgstr "Décochez cette case pour retirer le laboratoire. Les envois externes antérieurs conservent leurs délais."
+
+msgid "Reason for change"
+msgstr "Motif de la modification"
+
+msgid "No deadline"
+msgstr "Aucun délai"
 
 msgid "Laboratory changed"
 msgstr "Laboratoire modifié"
@@ -3427,16 +3452,27 @@ msgstr "Laboratoire modifié"
 msgid "Laboratory added"
 msgstr "Laboratoire ajouté"
 
+msgid "A referral laboratory already has that code."
+msgstr "Un laboratoire de référence a déjà ce code."
+
+msgid "An active referral laboratory already has that name."
+msgstr "Un laboratoire de référence actif porte déjà ce nom."
+
+msgid "This laboratory changed. Check its current name, status and deadline."
+msgstr "Ce laboratoire a été modifié. Vérifiez son nom, son statut et son délai actuels."
+
+msgid "The laboratory details have not changed."
+msgstr "Les informations du laboratoire n’ont pas changé."
+
+msgid "Another laboratory already uses this code or active name."
+msgstr "Un autre laboratoire utilise déjà ce code, ou un laboratoire actif porte déjà ce nom."
+
 msgid "Report withdrawn"
 msgstr "Rapport retiré"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "Non expédié"
-
-msgctxt "referral laboratory"
-msgid "Code"
-msgstr "Code"
 
 msgid "Edit laboratory"
 msgstr "Modifier le laboratoire"
@@ -3452,6 +3488,9 @@ msgstr "Envois externes vers ce laboratoire"
 
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "Les modifications de ce laboratoire apparaissent ici avec leurs motifs."
+
+msgid "A new deadline applies to outstanding referrals. Earlier referrals keep the name recorded with them."
+msgstr "Un nouveau délai s’applique aux envois externes en attente. Les envois externes antérieurs conservent le nom enregistré avec eux."
 
 msgid "New referral laboratory"
 msgstr "Nouveau laboratoire"
@@ -3514,6 +3553,16 @@ msgstr "Nom ou code"
 #, python-brace-format
 msgid "{laboratory} added."
 msgstr "Laboratoire {laboratory} ajouté."
+
+#, python-brace-format
+msgid "Edit {laboratory}"
+msgstr "Modifier {laboratory}"
+
+msgid "Save changes"
+msgstr "Enregistrer les modifications"
+
+msgid "Create laboratory"
+msgstr "Créer le laboratoire"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "Enregistrement, expéditeur, animal, analyse, laboratoire ou numéro de suivi"
@@ -5888,9 +5937,6 @@ msgstr "Filtres actifs"
 #, python-format
 msgid "Remove filter %(label)s: %(value)s"
 msgstr "Retirer le filtre %(label)s : %(value)s"
-
-msgid "Save changes"
-msgstr "Enregistrer les modifications"
 
 msgid "Loading form…"
 msgstr "Chargement du formulaire…"

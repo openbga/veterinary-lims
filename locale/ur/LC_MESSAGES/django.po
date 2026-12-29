@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:33-0500\n"
+"POT-Creation-Date: 2026-12-29 02:19-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1251,6 +1251,9 @@ msgstr "آپ پہلے سے سائن ان ہیں۔"
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "آپ کا اکاؤنٹ اب منسلک نہیں ہے: اب %(provider)s سے سائن ان نہیں ہوتا۔ اپنے پاس ورڈ سے سائن ان کریں۔"
 
+msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
+msgstr "بڑے انگریزی حروف، ہندسے، ہائفن اور انڈر اسکور استعمال کریں، اور حرف یا ہندسے سے شروع کریں۔"
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "شناخت کنندہ میں کم از کم ایک حرف یا ہندسہ ہونا ضروری ہے۔"
 
@@ -2480,6 +2483,9 @@ msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %
 msgstr[0] "یقینی بنائیں کہ اس میں زیادہ سے زیادہ %(limit_value)d حرف ہو (ابھی %(show_value)d ہیں)۔"
 msgstr[1] "یقینی بنائیں کہ اس میں زیادہ سے زیادہ %(limit_value)d حروف ہوں (ابھی %(show_value)d ہیں)۔"
 
+msgid "Kept with the change in the record's history."
+msgstr "تبدیلی کے ساتھ ریکارڈ کے تاریخچے میں محفوظ رہتی ہے۔"
+
 msgid "Search"
 msgstr "تلاش"
 
@@ -3411,15 +3417,34 @@ msgstr "منسوخ"
 msgid "All laboratories"
 msgstr "تمام لیبارٹریاں"
 
-msgid "No deadline"
-msgstr "کوئی مدت مقرر نہیں"
+msgctxt "referral laboratory"
+msgid "Code"
+msgstr "کوڈ"
+
+msgid "Letters, numbers, hyphens or underscores. The code stays fixed."
+msgstr "انگریزی حروف، ہندسے، ہائفن یا انڈر اسکور۔ کوڈ بعد میں تبدیل نہیں ہوتا۔"
 
 msgctxt "referral laboratory"
 msgid "Name"
 msgstr "نام"
 
+msgid "Use the name to print on reports for this laboratory."
+msgstr "وہ نام لکھیں جو اس لیبارٹری کے لیے رپورٹوں پر چھپنا ہے۔"
+
 msgid "Calendar days after shipment"
 msgstr "ارسال کے بعد کیلنڈر کے دن"
+
+msgid "Leave blank for no deadline. Zero means due on the shipping day."
+msgstr "مدت مقرر نہ ہو تو خالی چھوڑیں۔ صفر کا مطلب ہے کہ مدت ارسال کے دن ہی ختم ہوتی ہے۔"
+
+msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
+msgstr "لیبارٹری کا استعمال ختم کرنے کے لیے یہ نشان ہٹائیں۔ پچھلے ریفرل کی مدتیں برقرار رہتی ہیں۔"
+
+msgid "Reason for change"
+msgstr "تبدیلی کی وجہ"
+
+msgid "No deadline"
+msgstr "کوئی مدت مقرر نہیں"
 
 msgid "Laboratory changed"
 msgstr "لیبارٹری میں تبدیلی"
@@ -3427,16 +3452,27 @@ msgstr "لیبارٹری میں تبدیلی"
 msgid "Laboratory added"
 msgstr "لیبارٹری کا اضافہ"
 
+msgid "A referral laboratory already has that code."
+msgstr "اس کوڈ کی ایک ریفرل لیبارٹری پہلے سے موجود ہے۔"
+
+msgid "An active referral laboratory already has that name."
+msgstr "اس نام کی ایک فعال ریفرل لیبارٹری پہلے سے موجود ہے۔"
+
+msgid "This laboratory changed. Check its current name, status and deadline."
+msgstr "اس لیبارٹری میں تبدیلی ہو چکی ہے۔ اس کا موجودہ نام، حالت اور مدت دیکھ لیں۔"
+
+msgid "The laboratory details have not changed."
+msgstr "لیبارٹری کی تفصیلات میں کوئی تبدیلی نہیں ہوئی۔"
+
+msgid "Another laboratory already uses this code or active name."
+msgstr "کوئی اور لیبارٹری پہلے سے یہ کوڈ استعمال کر رہی ہے، یا کسی فعال لیبارٹری کا یہی نام ہے۔"
+
 msgid "Report withdrawn"
 msgstr "رپورٹ واپس لی گئی"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "ارسال نہیں ہوا"
-
-msgctxt "referral laboratory"
-msgid "Code"
-msgstr "کوڈ"
 
 msgid "Edit laboratory"
 msgstr "لیبارٹری میں ترمیم کریں"
@@ -3452,6 +3488,9 @@ msgstr "اس لیبارٹری کو بھیجے گئے بیرونی ریفرل"
 
 msgid "Changes to this laboratory appear here with their reasons."
 msgstr "اس لیبارٹری کی تبدیلیاں اپنی وجوہات کے ساتھ یہاں نظر آتی ہیں۔"
+
+msgid "A new deadline applies to outstanding referrals. Earlier referrals keep the name recorded with them."
+msgstr "نئی مدت ان ریفرل پر لاگو ہوتی ہے جن کی رپورٹ ابھی باقی ہے۔ پچھلے ریفرل میں درج نام برقرار رہتا ہے۔"
 
 msgid "New referral laboratory"
 msgstr "نئی ریفرل لیبارٹری"
@@ -3514,6 +3553,16 @@ msgstr "نام یا کوڈ"
 #, python-brace-format
 msgid "{laboratory} added."
 msgstr "لیبارٹری {laboratory} شامل کر دی گئی۔"
+
+#, python-brace-format
+msgid "Edit {laboratory}"
+msgstr "{laboratory} میں ترمیم کریں"
+
+msgid "Save changes"
+msgstr "تبدیلیاں محفوظ کریں"
+
+msgid "Create laboratory"
+msgstr "لیبارٹری بنائیں"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "اکسیشن، بھیجنے والی تنظیم، جانور، ٹیسٹ، لیبارٹری یا ٹریکنگ نمبر"
@@ -5888,9 +5937,6 @@ msgstr "فعال فلٹر"
 #, python-format
 msgid "Remove filter %(label)s: %(value)s"
 msgstr "فلٹر ہٹائیں %(label)s: %(value)s"
-
-msgid "Save changes"
-msgstr "تبدیلیاں محفوظ کریں"
 
 msgid "Loading form…"
 msgstr "فارم لوڈ ہو رہا ہے…"
