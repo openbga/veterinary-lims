@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:19-0500\n"
+"POT-Creation-Date: 2026-12-28 20:19-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3142,6 +3142,29 @@ msgstr "تاريخ الإصدار إلى"
 msgid "Order status"
 msgstr "حالة أمر الفحص"
 
+msgid "Put run on hold"
+msgstr "وضع إيقاف على دفعة التشغيل"
+
+msgctxt "column"
+msgid "Hold"
+msgstr "الإيقاف"
+
+msgid "First day"
+msgstr "اليوم الأول"
+
+msgid "Last day"
+msgstr "اليوم الأخير"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "إيقاف %(number)s"
+
+msgid "No holds on this run"
+msgstr "لا إيقافات على دفعة التشغيل هذه"
+
+msgid "A run hold pauses review and release for the orders on the run."
+msgstr "يعلّق إيقاف دفعة التشغيل المراجعة والإصدار لأوامر الفحص الموجودة فيها."
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "ابحث عن إصدارات التقارير التي تتضمن نتائج مُراجَعة حسب الفحص ودفعة التشغيل وتاريخ الإصدار، بما فيها الإصدارات التي استُبدلت لاحقًا."
 
@@ -3324,23 +3347,9 @@ msgstr "لا إيقافات بعد"
 msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
 msgstr "ضع إيقافًا على أوامر فحص محددة من سجل استقبال واحد، أو على فحص بأكمله، أو على دفعة تشغيل."
 
-msgctxt "column"
-msgid "Hold"
-msgstr "الإيقاف"
-
-msgid "First day"
-msgstr "اليوم الأول"
-
-msgid "Last day"
-msgstr "اليوم الأخير"
-
 msgctxt "hold"
 msgid "Placed"
 msgstr "تاريخ التسجيل"
-
-#, python-format
-msgid "Hold %(number)s"
-msgstr "إيقاف %(number)s"
 
 #, python-format
 msgid "%(number)s order"
@@ -3373,6 +3382,44 @@ msgstr "رقم التقرير أو المؤسسة المرسِلة"
 #, python-format
 msgid "Recipients of %(code)s"
 msgstr "مستلمو التقرير %(code)s"
+
+msgid "Result files"
+msgstr "ملفات النتائج"
+
+msgid "Import result file"
+msgstr "استيراد ملف نتائج"
+
+msgid "The run is decided, so no more files are imported onto it."
+msgstr "صدر القرار بشأن دفعة التشغيل، فلا تُستورد إليها ملفات أخرى."
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> has no result file mapping."
+msgstr "لا يوجد ربط لملفات نتائج <bdi>%(test)s</bdi>."
+
+#, python-format
+msgid "<a href=\"%(mapping_url)s\">Set up the mapping</a> to import its files."
+msgstr "<a href=\"%(mapping_url)s\">أعِدّ الربط</a> لاستيراد ملفاته."
+
+msgid "A supervisor sets one up before files can be imported."
+msgstr "يجب أن يُعِدّه أحد المشرفين قبل استيراد الملفات."
+
+msgctxt "result file"
+msgid "File"
+msgstr "الملف"
+
+msgctxt "result file"
+msgid "Imported"
+msgstr "الاستيراد"
+
+msgctxt "result file"
+msgid "Values set"
+msgstr "القيم المُدخلة"
+
+msgid "No result files"
+msgstr "لا توجد ملفات نتائج"
+
+msgid "Files imported onto this run appear here, each with the values it set."
+msgstr "تظهر هنا الملفات المستوردة إلى دفعة التشغيل هذه، ومع كل ملف القيم التي أدخلها."
 
 msgid "Scheduled jobs that failed"
 msgstr "مهام مجدولة فشلت"
@@ -4380,6 +4427,24 @@ msgctxt "dashboard status"
 msgid "Due"
 msgstr "مستحقة"
 
+msgid "Someone other than the run's operator accepts or rejects it."
+msgstr "يقبل دفعة التشغيل أو يرفضها شخص غير مشغّلها."
+
+msgid "Record every control value that has a range before accepting the run."
+msgstr "سجّل كل قيمة ضبط لها نطاق قبل قبول دفعة التشغيل."
+
+msgid "A control value is outside its range. Reject the run, or correct the value."
+msgstr "إحدى قيم الضبط خارج نطاقها. ارفض دفعة التشغيل أو صحّح القيمة."
+
+msgid "A control value was recorded before its line had a range. Record the value again, so that it is judged against the range, before accepting the run."
+msgstr "سُجّلت قيمة ضبط قبل أن يكون لسطرها نطاق. سجّل القيمة من جديد لتُقيَّم وفق النطاق، قبل قبول دفعة التشغيل."
+
+msgid "An order on this run has a line without a result. Enter it, say why it was not done or take the order off the run before accepting."
+msgstr "في دفعة التشغيل هذه أمر فحص فيه سطر بلا نتيجة. قبل القبول، أدخل النتيجة أو اذكر سبب عدم إجرائها أو أزِل أمر الفحص من دفعة التشغيل."
+
+msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
+msgstr "في دفعة التشغيل هذه أمر فحص له نتائج يجب إدخالها من جديد، لأنه أُزيل من دفعة تشغيل لم تُقبل. قبل القبول، أدخلها في هذه الدفعة أو أزِل أمر الفحص منها."
+
 msgid "Runs waiting for acceptance"
 msgstr "دفعات تشغيل بانتظار القبول"
 
@@ -4428,6 +4493,12 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "غير نشطة"
 
+msgid "This run is decided and no longer changes. Set up a new run."
+msgstr "صدر القرار بشأن دفعة التشغيل هذه ولم تعد تتغيّر. أعِدّ دفعة تشغيل جديدة."
+
+msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
+msgstr "رُوجع أمر الفحص هذا بالفعل، فيبقى في دفعة التشغيل. لا تتغيّر نتائجه إلا بتعديل التقرير."
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "بانتظار القبول"
@@ -4435,6 +4506,203 @@ msgstr "بانتظار القبول"
 msgctxt "run decision"
 msgid "Nothing recorded"
 msgstr "لم يُسجَّل شيء"
+
+#, python-format
+msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "يوم الإعداد <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Run sheet"
+msgstr "ورقة دفعة التشغيل"
+
+msgid "Run sheet CSV"
+msgstr "ورقة دفعة التشغيل بصيغة CSV"
+
+msgid "Run sheet PDF"
+msgstr "ورقة دفعة التشغيل بصيغة PDF"
+
+msgid "Add control"
+msgstr "إضافة عينة ضبط"
+
+msgid "Record control values"
+msgstr "تسجيل قيم الضبط"
+
+msgid "Add orders"
+msgstr "إضافة أوامر فحص"
+
+msgid "Accept or reject run"
+msgstr "قبول دفعة التشغيل أو رفضها"
+
+msgid "Run rejected"
+msgstr "رُفضت دفعة التشغيل"
+
+#, python-format
+msgid "Rejected by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>: <bdi>%(reason)s</bdi>"
+msgstr "رفضها <bdi>%(name)s</bdi> في <time datetime=\"%(iso)s\">%(at)s</time>: <bdi>%(reason)s</bdi>"
+
+msgid "Its orders came off the run; their results are entered again on a new run before review."
+msgstr "أُزيلت أوامر الفحص من دفعة التشغيل، وتُدخل نتائجها من جديد في دفعة تشغيل جديدة قبل المراجعة."
+
+msgid "Run accepted"
+msgstr "قُبلت دفعة التشغيل"
+
+#, python-format
+msgid "Accepted by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>."
+msgstr "قبلها <bdi>%(name)s</bdi> في <time datetime=\"%(iso)s\">%(at)s</time>."
+
+msgid "Its orders' results go on to review. The run no longer changes."
+msgstr "تنتقل نتائج أوامر الفحص فيها إلى المراجعة. لم تعد دفعة التشغيل تتغيّر."
+
+msgid "Someone other than the operator accepts or rejects the run. Its orders' results are reviewed after acceptance."
+msgstr "يقبل دفعة التشغيل أو يرفضها شخص غير المشغّل. تُراجَع نتائج أوامر الفحص فيها بعد القبول."
+
+msgid "Before it can be accepted:"
+msgstr "قبل أن يمكن قبولها:"
+
+msgid "Nothing on this run"
+msgstr "لا شيء في دفعة التشغيل هذه"
+
+#, python-format
+msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
+msgstr "أضف أوامر الفحص المفتوحة لفحص <bdi>%(test)s</bdi> وعينات الضبط إن وُجدت قبل إعداد الجهاز."
+
+msgid "Set-up day"
+msgstr "يوم الإعداد"
+
+msgid "Instrument"
+msgstr "الجهاز"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "المشغّل"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "التخطيط"
+
+msgid "Places in use"
+msgstr "المواضع المستخدمة"
+
+#, python-format
+msgctxt "progress"
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s من %(total)s"
+
+msgid "Control values"
+msgstr "قيم الضبط"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "السطر"
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "عينة الضبط"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "النطاق"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "القيمة"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "التسجيل"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "لا نطاق"
+
+#, python-format
+msgid "Range now: %(range)s"
+msgstr "النطاق الآن: %(range)s"
+
+msgid "Range now: none"
+msgstr "النطاق الآن: لا يوجد"
+
+msgctxt "control value"
+msgid "Not recorded"
+msgstr "لم تُسجَّل"
+
+#, python-format
+msgctxt "control value"
+msgid "corrected: <bdi>%(reason)s</bdi>"
+msgstr "صُحّحت: <bdi>%(reason)s</bdi>"
+
+msgid "Lines with empty cells"
+msgstr "أسطر فيها خلايا فارغة"
+
+msgid "Test revision"
+msgstr "نسخة الفحص"
+
+msgid "Empty cells"
+msgstr "خلايا فارغة"
+
+#, python-format
+msgid "%(line)s, revision %(number)s"
+msgstr "%(line)s، النسخة %(number)s"
+
+msgctxt "laboratory run"
+msgid "Plate"
+msgstr "الطبق"
+
+msgid "Plate wells, filled down each column"
+msgstr "حفر الطبق، تُملأ نزولًا في كل عمود"
+
+msgctxt "plate"
+msgid "Row"
+msgstr "الصف"
+
+msgctxt "well"
+msgid "Empty"
+msgstr "فارغة"
+
+msgctxt "laboratory run"
+msgid "Positions"
+msgstr "المواضع"
+
+msgid "Positions on the run"
+msgstr "المواضع في دفعة التشغيل"
+
+msgctxt "plate"
+msgid "Well"
+msgstr "الحفرة"
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "الموضع"
+
+msgid "Accession or control"
+msgstr "سجل الاستقبال أو عينة الضبط"
+
+msgid "Control material"
+msgstr "مادة ضبط"
+
+#, python-format
+msgctxt "laboratory run"
+msgid "Remove<span class=\"visually-hidden\"> %(place)s</span>"
+msgstr "إزالة<span class=\"visually-hidden\"> %(place)s</span>"
+
+msgid "No positions"
+msgstr "لا مواضع"
+
+msgid "Orders and controls added to the run appear here in order."
+msgstr "تظهر هنا أوامر الفحص وعينات الضبط المضافة إلى دفعة التشغيل بترتيب مواضعها."
+
+msgid "Removed from the run"
+msgstr "أُزيل من دفعة التشغيل"
+
+msgid "Order or control"
+msgstr "أمر الفحص أو عينة الضبط"
+
+msgctxt "laboratory run"
+msgid "Removed"
+msgstr "الإزالة"
+
+#, python-format
+msgid "Control: <bdi>%(control)s</bdi>"
+msgstr "عينة الضبط: <bdi>%(control)s</bdi>"
 
 msgid "Control materials"
 msgstr "مواد الضبط"
@@ -4456,16 +4724,6 @@ msgstr "لا دفعات تشغيل بعد"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "تجمع دفعة التشغيل أوامر الفحص المفتوحة لفحص واحد ليوم إعداد معيّن. اختر «دفعة تشغيل جديدة» لإعداد واحدة."
-
-msgid "Set-up day"
-msgstr "يوم الإعداد"
-
-msgid "Instrument"
-msgstr "الجهاز"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "المشغّل"
 
 msgid "Orders"
 msgstr "أوامر الفحص"
@@ -4519,6 +4777,44 @@ msgstr "لا نطاقات"
 msgid "Run, test, instrument or operator"
 msgstr "دفعة التشغيل أو الفحص أو الجهاز أو المشغّل"
 
+#, python-brace-format
+msgid "Run {run} set up."
+msgstr "أُعدّت دفعة التشغيل {run}."
+
+msgid "Orders added to the run."
+msgstr "أُضيفت أوامر الفحص إلى دفعة التشغيل."
+
+msgid "Control added to the run."
+msgstr "أُضيفت عينة الضبط إلى دفعة التشغيل."
+
+msgid "Removed from the run."
+msgstr "تمت الإزالة من دفعة التشغيل."
+
+msgid "The orders on this line need your current personal authorization to enter results and, for an official test, your current certification for that test. Nothing was saved."
+msgstr "تتطلب أوامر الفحص في هذا السطر صلاحيتك الشخصية السارية لإدخال النتائج، وللفحص الرسمي شهادتك السارية لذلك الفحص. لم يُحفظ شيء."
+
+#, python-format
+msgid "Saved %(count)d result."
+msgid_plural "Saved %(count)d results."
+msgstr[0] "لم تُحفظ أي نتيجة (%(count)d)."
+msgstr[1] "حُفظت %(count)d نتيجة."
+msgstr[2] "حُفظت %(count)d نتيجتان."
+msgstr[3] "حُفظت %(count)d نتائج."
+msgstr[4] "حُفظت %(count)d نتيجة."
+msgstr[5] "حُفظت %(count)d نتيجة."
+
+msgid "The run sheet PDF could not be drawn. Download the CSV."
+msgstr "تعذّر إنشاء ملف PDF لورقة دفعة التشغيل. نزّل ملف CSV."
+
+msgid "No control on this run names a material."
+msgstr "لا توجد في دفعة التشغيل هذه عينة ضبط مرتبطة بمادة ضبط."
+
+msgid "Control values recorded."
+msgstr "سُجّلت قيم الضبط."
+
+msgid "Decision recorded."
+msgstr "سُجّل القرار."
+
 msgid "Material or test"
 msgstr "المادة أو الفحص"
 
@@ -4529,6 +4825,104 @@ msgstr "أُضيفت مادة الضبط {material}."
 #, python-brace-format
 msgid "Control material {material} changed."
 msgstr "عُدّلت مادة الضبط {material}."
+
+msgctxt "control value"
+msgid "Within range"
+msgstr "ضمن النطاق"
+
+msgctxt "control value"
+msgid "Outside range"
+msgstr "خارج النطاق"
+
+msgctxt "control value"
+msgid "No range set"
+msgstr "لم يُحدَّد نطاق"
+
+msgid "Run set up"
+msgstr "أُعدّت دفعة التشغيل"
+
+msgid "Orders added"
+msgstr "أُضيفت أوامر فحص"
+
+msgid "Control added"
+msgstr "أُضيفت عينة ضبط"
+
+msgid "Control values recorded"
+msgstr "سُجّلت قيم الضبط"
+
+msgid "No plate: numbered positions"
+msgstr "بلا طبق: مواضع مرقّمة"
+
+#, python-brace-format
+msgid "{wells}-well plate ({size})"
+msgstr "طبق من {wells} حفرة ({size})"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "{low} to {high}"
+msgstr "من {low} إلى {high}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at least {low}"
+msgstr "لا يقل عن {low}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at most {high}"
+msgstr "لا يزيد على {high}"
+
+#, python-brace-format
+msgid "Run {run} was rejected: {reason}"
+msgstr "رُفضت دفعة التشغيل {run}: {reason}"
+
+#, python-format
+msgid "%(count)d order gathered"
+msgid_plural "%(count)d orders gathered"
+msgstr[0] "جُمع %(count)d أمر فحص"
+msgstr[1] "جُمع %(count)d أمر فحص"
+msgstr[2] "جُمع %(count)d أمرا فحص"
+msgstr[3] "جُمعت %(count)d أوامر فحص"
+msgstr[4] "جُمع %(count)d أمر فحص"
+msgstr[5] "جُمع %(count)d أمر فحص"
+
+#, python-format
+msgid "%(count)d order added"
+msgid_plural "%(count)d orders added"
+msgstr[0] "أُضيف %(count)d أمر فحص"
+msgstr[1] "أُضيف %(count)d أمر فحص"
+msgstr[2] "أُضيف %(count)d أمرا فحص"
+msgstr[3] "أُضيفت %(count)d أوامر فحص"
+msgstr[4] "أُضيف %(count)d أمر فحص"
+msgstr[5] "أُضيف %(count)d أمر فحص"
+
+#, python-format
+msgid "%(count)d order taken off the run"
+msgid_plural "%(count)d orders taken off the run"
+msgstr[0] "أُزيل %(count)d أمر فحص من دفعة التشغيل"
+msgstr[1] "أُزيل %(count)d أمر فحص من دفعة التشغيل"
+msgstr[2] "أُزيل %(count)d أمرا فحص من دفعة التشغيل"
+msgstr[3] "أُزيلت %(count)d أوامر فحص من دفعة التشغيل"
+msgstr[4] "أُزيل %(count)d أمر فحص من دفعة التشغيل"
+msgstr[5] "أُزيل %(count)d أمر فحص من دفعة التشغيل"
+
+#, python-format
+msgid "%(count)d value"
+msgid_plural "%(count)d values"
+msgstr[0] "%(count)d قيمة"
+msgstr[1] "%(count)d قيمة"
+msgstr[2] "%(count)d قيمتان"
+msgstr[3] "%(count)d قيم"
+msgstr[4] "%(count)d قيمة"
+msgstr[5] "%(count)d قيمة"
+
+#, python-format
+msgid "Order at position %(position)s"
+msgstr "أمر فحص في الموضع %(position)s"
+
+#, python-brace-format
+msgid "{control} at position {position}"
+msgstr "{control} في الموضع {position}"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "تغيّر هذا الخيار أو لم يعد متاحًا. راجع القائمة الحالية واختر مرة أخرى."
@@ -5926,11 +6320,6 @@ msgstr "الصفحة التالية"
 
 msgid "Last page"
 msgstr "الصفحة الأخيرة"
-
-#, python-format
-msgctxt "progress"
-msgid "%(done)s of %(total)s"
-msgstr "%(done)s من %(total)s"
 
 #, python-format
 msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"

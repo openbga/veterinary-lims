@@ -1529,8 +1529,8 @@ def test_affected_reports_in_arabic(page: Page, demo, view):
 def test_runs_in_arabic(page: Page, demo, view):
     """The dashboard's count opens the runs someone else operates in Arabic. A run's number, test
     and instrument keep their order and stay on its card, a decision is chosen in the phone's sheet
-    or beside the search on a desktop, and the form and the run that the list opens say that they
-    are in English."""
+    or beside the search on a desktop. The run that the list opens is in Arabic; the form that sets
+    one up says it is in English."""
     from runs.models import Run
     from runs.seed import CHEMISTRY_INSTRUMENT, INSTRUMENT
 
@@ -1606,8 +1606,112 @@ def test_runs_in_arabic(page: Page, demo, view):
     page.goto("/runs/?decision=awaiting")
     rows.first.locator("a.vr-row-link").click()
     expect(page).to_have_url(re.compile(rf"/runs/{waiting.pk}/"))
-    expect(main).to_have_attribute("lang", "en")
-    expect(main.locator(".vr-page-meta")).to_contain_text("Waiting for acceptance")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.locator(".vr-page-meta")).to_contain_text("بانتظار القبول")
+    assert page.console_errors == []
+
+
+def test_a_run_in_arabic(page: Page, demo, view):
+    """A run's page in Arabic: the plate keeps A1 at its top left as on the bench, records keep
+    their order and stay on their card, and the form that adds a control is in English while the run
+    confirms it in Arabic. In Spanish, on the narrowest phone, nothing runs off a card."""
+    from runs.models import Run
+    from runs.seed import CHEMISTRY_INSTRUMENT, INSTRUMENT
+
+    judged = Run.objects.get(instrument=CHEMISTRY_INSTRUMENT)
+    plate = Run.objects.get(instrument=INSTRUMENT)
+    sign_in(page, "demo_technologist", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+
+    def inspect():
+        """Each record in the facts and the tables reads in order inside its card or row."""
+        expect(main).to_have_attribute("lang", "ar")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        wrong = main.evaluate(
+            """(main, reads) => {
+              const back = eval(reads), wrong = [];
+              const parts = ".vr-facts dd bdi, .vr-facts dd .vr-id-text, tbody .vr-id,"
+                + "tbody .vr-id-text, tbody bdi, tbody time";
+              for (const part of main.querySelectorAll(parts)) {
+                const drawn = part.getBoundingClientRect();
+                if (!drawn.width || part.closest(".visually-hidden")) continue;
+                const row = part.closest("tr");
+                if (back(part).back) wrong.push(["out of order", part.textContent]);
+                if (!row || !window.matchMedia("(max-width: 575.98px)").matches) continue;
+                if (part.closest('[dir="ltr"]')) continue;  // the plate scrolls in its own box
+                const box = row.getBoundingClientRect();
+                if (drawn.left < box.left - 1 || drawn.right > box.right + 1)
+                  wrong.push(["off its card", part.textContent]);
+              }
+              return wrong;
+            }""",
+            READS,
+        )
+        assert wrong == []
+
+    page.goto(f"/runs/{judged.pk}/")
+    expect(main.get_by_role("table", name="قيم الضبط", exact=True)).to_be_visible()
+    inspect()
+
+    page.goto(f"/runs/{plate.pk}/")
+    wells = main.get_by_role("table", name=re.compile("^حفر الطبق"))
+    expect(wells).to_be_visible()
+    first, below, beside = (
+        wells.locator("tbody tr").nth(row).locator("td").nth(column).bounding_box()
+        for row, column in ((0, 0), (1, 0), (0, 1))
+    )
+    assert beside["x"] > first["x"] and below["y"] > first["y"]
+    codes = wells.locator(".vr-id")
+    expect(codes).not_to_have_count(0)
+    for code in codes.all():  # the plate scrolls; a code never breaks inside itself
+        assert code.evaluate("(e) => e.getClientRects().length") == 1
+    if view.phone:  # its first column is in sight, and the letters stay at its left
+        assert 0 <= first["x"] < page.viewport_size["width"]
+        shadow = wells.evaluate(
+            """async (table) => {
+              const wrap = table.closest(".vr-table-wrap");
+              wrap.scrollLeft = 60;
+              await new Promise((done) => setTimeout(done, 200));
+              const edge = getComputedStyle(table.querySelector("tbody th")).boxShadow;
+              wrap.scrollLeft = 0;
+              return edge;
+            }"""
+        )
+        assert re.search(r"(^|\) )-12px 0px", shadow), shadow
+    inspect()
+
+    add = main.get_by_role("link", name="إضافة عينة ضبط", exact=True)
+    add.click()
+    dialog = page.locator("#vr-form-dialog")
+    expect(dialog).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    dialog.get_by_label("Control", exact=True).last.fill("Calibrator (2)")
+    dialog.get_by_role("button", name="Add control", exact=True).click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("أُضيفت")
+    expect(wells).to_contain_text("Calibrator (2)")
+    inspect()
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        for run in (judged, plate):
+            page.goto(f"/runs/{run.pk}/")
+            expect(main).to_have_attribute("lang", "es")
+            off = main.evaluate(
+                """(main) => [...main.querySelectorAll('.vr-table-wrap:not([dir="ltr"])')]
+                  .filter((wrap) => wrap.scrollWidth > wrap.clientWidth + 1)
+                  .map((wrap) => wrap.querySelector("table").getAttribute("aria-label"))"""
+            )
+            assert off == []
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     assert page.console_errors == []
 
 

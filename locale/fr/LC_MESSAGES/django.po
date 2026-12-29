@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 14:19-0500\n"
+"POT-Creation-Date: 2026-12-28 20:19-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2994,6 +2994,29 @@ msgstr "Publiés jusqu’au"
 msgid "Order status"
 msgstr "Statut de l’analyse demandée"
 
+msgid "Put run on hold"
+msgstr "Bloquer la série"
+
+msgctxt "column"
+msgid "Hold"
+msgstr "Blocage"
+
+msgid "First day"
+msgstr "Premier jour"
+
+msgid "Last day"
+msgstr "Dernier jour"
+
+#, python-format
+msgid "Hold %(number)s"
+msgstr "Blocage %(number)s"
+
+msgid "No holds on this run"
+msgstr "Aucun blocage sur cette série"
+
+msgid "A run hold pauses review and release for the orders on the run."
+msgstr "Le blocage d’une série suspend la revue et la publication des analyses qu’elle contient."
+
 msgid "Find report versions containing reviewed results by test, run and release date, including versions later replaced."
 msgstr "Trouvez les versions de rapports contenant des résultats revus, par analyse, série analytique et date de publication, y compris les versions remplacées par la suite."
 
@@ -3172,23 +3195,9 @@ msgstr "Aucun blocage pour l’instant"
 msgid "Place a hold on selected orders of one accession, on a whole test or on a run."
 msgstr "Bloquez des analyses demandées d’un même enregistrement, une analyse du catalogue entière ou une série analytique."
 
-msgctxt "column"
-msgid "Hold"
-msgstr "Blocage"
-
-msgid "First day"
-msgstr "Premier jour"
-
-msgid "Last day"
-msgstr "Dernier jour"
-
 msgctxt "hold"
 msgid "Placed"
 msgstr "Saisi le"
-
-#, python-format
-msgid "Hold %(number)s"
-msgstr "Blocage %(number)s"
 
 #, python-format
 msgid "%(number)s order"
@@ -3217,6 +3226,44 @@ msgstr "Numéro de rapport ou expéditeur"
 #, python-format
 msgid "Recipients of %(code)s"
 msgstr "Destinataires de %(code)s"
+
+msgid "Result files"
+msgstr "Fichiers de résultats"
+
+msgid "Import result file"
+msgstr "Importer un fichier de résultats"
+
+msgid "The run is decided, so no more files are imported onto it."
+msgstr "La série a fait l’objet d’une décision : aucun autre fichier n’y est importé."
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> has no result file mapping."
+msgstr "<bdi>%(test)s</bdi> n’a pas de correspondance de fichiers de résultats."
+
+#, python-format
+msgid "<a href=\"%(mapping_url)s\">Set up the mapping</a> to import its files."
+msgstr "<a href=\"%(mapping_url)s\">Configurez la correspondance</a> pour importer ses fichiers."
+
+msgid "A supervisor sets one up before files can be imported."
+msgstr "Un superviseur doit en configurer une avant que des fichiers puissent être importés."
+
+msgctxt "result file"
+msgid "File"
+msgstr "Fichier"
+
+msgctxt "result file"
+msgid "Imported"
+msgstr "Importation"
+
+msgctxt "result file"
+msgid "Values set"
+msgstr "Valeurs saisies"
+
+msgid "No result files"
+msgstr "Aucun fichier de résultats"
+
+msgid "Files imported onto this run appear here, each with the values it set."
+msgstr "Les fichiers importés dans cette série apparaissent ici, chacun avec les valeurs qu’il a saisies."
 
 msgid "Scheduled jobs that failed"
 msgstr "Tâches planifiées en échec"
@@ -4200,6 +4247,24 @@ msgctxt "dashboard status"
 msgid "Due"
 msgstr "À éliminer"
 
+msgid "Someone other than the run's operator accepts or rejects it."
+msgstr "La série est acceptée ou rejetée par une autre personne que son opérateur."
+
+msgid "Record every control value that has a range before accepting the run."
+msgstr "Enregistrez toutes les valeurs de contrôle qui ont un intervalle avant d’accepter la série."
+
+msgid "A control value is outside its range. Reject the run, or correct the value."
+msgstr "Une valeur de contrôle est hors de son intervalle. Rejetez la série ou corrigez la valeur."
+
+msgid "A control value was recorded before its line had a range. Record the value again, so that it is judged against the range, before accepting the run."
+msgstr "Une valeur de contrôle a été enregistrée avant que sa ligne ait un intervalle. Enregistrez-la de nouveau, pour qu’elle soit évaluée par rapport à l’intervalle, avant d’accepter la série."
+
+msgid "An order on this run has a line without a result. Enter it, say why it was not done or take the order off the run before accepting."
+msgstr "Une analyse de cette série a une ligne sans résultat. Avant d’accepter la série, saisissez-le, indiquez pourquoi l’analyse n’a pas été faite ou retirez-la de la série."
+
+msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
+msgstr "Une analyse de cette série a des résultats à saisir de nouveau, car elle a été retirée d’une série non acceptée. Avant d’accepter, saisissez-les dans cette série ou retirez-en l’analyse."
+
 msgid "Runs waiting for acceptance"
 msgstr "Séries en attente d’acceptation"
 
@@ -4248,6 +4313,12 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "Inactif"
 
+msgid "This run is decided and no longer changes. Set up a new run."
+msgstr "Cette série a fait l’objet d’une décision et ne change plus. Préparez une nouvelle série."
+
+msgid "This order is reviewed already, so it stays on the run. Its results change only through an amendment."
+msgstr "Cette analyse est déjà revue : elle reste donc dans la série. Ses résultats ne changent que par une modification du rapport."
+
 msgctxt "run decision"
 msgid "Waiting for acceptance"
 msgstr "En attente d’acceptation"
@@ -4255,6 +4326,203 @@ msgstr "En attente d’acceptation"
 msgctxt "run decision"
 msgid "Nothing recorded"
 msgstr "Rien d’enregistré"
+
+#, python-format
+msgid "Set-up day <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "Jour de préparation : <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "Run sheet"
+msgstr "Feuille de série"
+
+msgid "Run sheet CSV"
+msgstr "Feuille de série CSV"
+
+msgid "Run sheet PDF"
+msgstr "Feuille de série PDF"
+
+msgid "Add control"
+msgstr "Ajouter un contrôle"
+
+msgid "Record control values"
+msgstr "Enregistrer les valeurs de contrôle"
+
+msgid "Add orders"
+msgstr "Ajouter des analyses"
+
+msgid "Accept or reject run"
+msgstr "Accepter ou rejeter la série"
+
+msgid "Run rejected"
+msgstr "Série rejetée"
+
+#, python-format
+msgid "Rejected by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>: <bdi>%(reason)s</bdi>"
+msgstr "Rejetée par <bdi>%(name)s</bdi> le <time datetime=\"%(iso)s\">%(at)s</time> : <bdi>%(reason)s</bdi>"
+
+msgid "Its orders came off the run; their results are entered again on a new run before review."
+msgstr "Ses analyses ont été retirées de la série ; leurs résultats sont saisis de nouveau dans une nouvelle série avant la revue."
+
+msgid "Run accepted"
+msgstr "Série acceptée"
+
+#, python-format
+msgid "Accepted by <bdi>%(name)s</bdi> on <time datetime=\"%(iso)s\">%(at)s</time>."
+msgstr "Acceptée par <bdi>%(name)s</bdi> le <time datetime=\"%(iso)s\">%(at)s</time>."
+
+msgid "Its orders' results go on to review. The run no longer changes."
+msgstr "Les résultats de ses analyses passent à la revue. La série ne change plus."
+
+msgid "Someone other than the operator accepts or rejects the run. Its orders' results are reviewed after acceptance."
+msgstr "La série est acceptée ou rejetée par une autre personne que l’opérateur. Les résultats de ses analyses sont revus après l’acceptation."
+
+msgid "Before it can be accepted:"
+msgstr "Avant de pouvoir l’accepter :"
+
+msgid "Nothing on this run"
+msgstr "Rien dans cette série"
+
+#, python-format
+msgid "Add the open orders of <bdi>%(test)s</bdi> and any controls before setting up the instrument."
+msgstr "Ajoutez les analyses ouvertes de <bdi>%(test)s</bdi> et les contrôles éventuels avant de préparer l’instrument."
+
+msgid "Set-up day"
+msgstr "Jour de préparation"
+
+msgid "Instrument"
+msgstr "Instrument"
+
+msgctxt "laboratory run"
+msgid "Operator"
+msgstr "Opérateur"
+
+msgctxt "laboratory run"
+msgid "Layout"
+msgstr "Disposition"
+
+msgid "Places in use"
+msgstr "Positions occupées"
+
+#, python-format
+msgctxt "progress"
+msgid "%(done)s of %(total)s"
+msgstr "%(done)s sur %(total)s"
+
+msgid "Control values"
+msgstr "Valeurs de contrôle"
+
+msgctxt "test line"
+msgid "Line"
+msgstr "Ligne"
+
+msgctxt "laboratory run"
+msgid "Control"
+msgstr "Contrôle"
+
+msgctxt "control range"
+msgid "Range"
+msgstr "Intervalle"
+
+msgctxt "control value"
+msgid "Value"
+msgstr "Valeur"
+
+msgctxt "control value"
+msgid "Recorded"
+msgstr "Enregistrée"
+
+msgctxt "control range"
+msgid "No range"
+msgstr "Aucun intervalle"
+
+#, python-format
+msgid "Range now: %(range)s"
+msgstr "Intervalle actuel : %(range)s"
+
+msgid "Range now: none"
+msgstr "Intervalle actuel : aucun"
+
+msgctxt "control value"
+msgid "Not recorded"
+msgstr "Non enregistrée"
+
+#, python-format
+msgctxt "control value"
+msgid "corrected: <bdi>%(reason)s</bdi>"
+msgstr "corrigée : <bdi>%(reason)s</bdi>"
+
+msgid "Lines with empty cells"
+msgstr "Lignes avec des cellules vides"
+
+msgid "Test revision"
+msgstr "Révision de l’analyse"
+
+msgid "Empty cells"
+msgstr "Cellules vides"
+
+#, python-format
+msgid "%(line)s, revision %(number)s"
+msgstr "%(line)s, révision %(number)s"
+
+msgctxt "laboratory run"
+msgid "Plate"
+msgstr "Plaque"
+
+msgid "Plate wells, filled down each column"
+msgstr "Puits de la plaque, remplis de haut en bas dans chaque colonne"
+
+msgctxt "plate"
+msgid "Row"
+msgstr "Rangée"
+
+msgctxt "well"
+msgid "Empty"
+msgstr "Vide"
+
+msgctxt "laboratory run"
+msgid "Positions"
+msgstr "Positions"
+
+msgid "Positions on the run"
+msgstr "Positions de la série"
+
+msgctxt "plate"
+msgid "Well"
+msgstr "Puits"
+
+msgctxt "laboratory run"
+msgid "Position"
+msgstr "Position"
+
+msgid "Accession or control"
+msgstr "Enregistrement ou contrôle"
+
+msgid "Control material"
+msgstr "Matériau de contrôle"
+
+#, python-format
+msgctxt "laboratory run"
+msgid "Remove<span class=\"visually-hidden\"> %(place)s</span>"
+msgstr "Retirer<span class=\"visually-hidden\"> %(place)s</span>"
+
+msgid "No positions"
+msgstr "Aucune position"
+
+msgid "Orders and controls added to the run appear here in order."
+msgstr "Les analyses et les contrôles ajoutés à la série apparaissent ici dans l’ordre des positions."
+
+msgid "Removed from the run"
+msgstr "Retiré de la série"
+
+msgid "Order or control"
+msgstr "Analyse ou contrôle"
+
+msgctxt "laboratory run"
+msgid "Removed"
+msgstr "Retrait"
+
+#, python-format
+msgid "Control: <bdi>%(control)s</bdi>"
+msgstr "Contrôle : <bdi>%(control)s</bdi>"
 
 msgid "Control materials"
 msgstr "Matériaux de contrôle"
@@ -4276,16 +4544,6 @@ msgstr "Aucune série analytique pour l’instant"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "Une série analytique regroupe, pour un jour de préparation, les analyses ouvertes correspondant à une même analyse du catalogue. Choisissez « Nouvelle série analytique » pour en préparer une."
-
-msgid "Set-up day"
-msgstr "Jour de préparation"
-
-msgid "Instrument"
-msgstr "Instrument"
-
-msgctxt "laboratory run"
-msgid "Operator"
-msgstr "Opérateur"
 
 msgid "Orders"
 msgstr "Analyses demandées"
@@ -4339,6 +4597,40 @@ msgstr "Aucun intervalle"
 msgid "Run, test, instrument or operator"
 msgstr "Série analytique, analyse, instrument ou opérateur"
 
+#, python-brace-format
+msgid "Run {run} set up."
+msgstr "Série analytique {run} préparée."
+
+msgid "Orders added to the run."
+msgstr "Analyses ajoutées à la série."
+
+msgid "Control added to the run."
+msgstr "Contrôle ajouté à la série."
+
+msgid "Removed from the run."
+msgstr "Retiré de la série."
+
+msgid "The orders on this line need your current personal authorization to enter results and, for an official test, your current certification for that test. Nothing was saved."
+msgstr "Les analyses de cette ligne exigent votre habilitation personnelle en cours de validité pour saisir des résultats et, pour une analyse officielle, votre certification en cours de validité pour cette analyse. Rien n’a été enregistré."
+
+#, python-format
+msgid "Saved %(count)d result."
+msgid_plural "Saved %(count)d results."
+msgstr[0] "%(count)d résultat enregistré."
+msgstr[1] "%(count)d résultats enregistrés."
+
+msgid "The run sheet PDF could not be drawn. Download the CSV."
+msgstr "Le PDF de la feuille de série n’a pas pu être produit. Téléchargez le CSV."
+
+msgid "No control on this run names a material."
+msgstr "Aucun contrôle de cette série n’indique un matériau."
+
+msgid "Control values recorded."
+msgstr "Valeurs de contrôle enregistrées."
+
+msgid "Decision recorded."
+msgstr "Décision enregistrée."
+
 msgid "Material or test"
 msgstr "Matériau ou analyse"
 
@@ -4349,6 +4641,88 @@ msgstr "Matériau de contrôle {material} ajouté."
 #, python-brace-format
 msgid "Control material {material} changed."
 msgstr "Matériau de contrôle {material} modifié."
+
+msgctxt "control value"
+msgid "Within range"
+msgstr "Dans l’intervalle"
+
+msgctxt "control value"
+msgid "Outside range"
+msgstr "Hors de l’intervalle"
+
+msgctxt "control value"
+msgid "No range set"
+msgstr "Intervalle non défini"
+
+msgid "Run set up"
+msgstr "Série préparée"
+
+msgid "Orders added"
+msgstr "Analyses ajoutées"
+
+msgid "Control added"
+msgstr "Contrôle ajouté"
+
+msgid "Control values recorded"
+msgstr "Valeurs de contrôle enregistrées"
+
+msgid "No plate: numbered positions"
+msgstr "Sans plaque : positions numérotées"
+
+#, python-brace-format
+msgid "{wells}-well plate ({size})"
+msgstr "Plaque de {wells} puits ({size})"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "{low} to {high}"
+msgstr "{low} à {high}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at least {low}"
+msgstr "au moins {low}"
+
+#, python-brace-format
+msgctxt "control range"
+msgid "at most {high}"
+msgstr "au plus {high}"
+
+#, python-brace-format
+msgid "Run {run} was rejected: {reason}"
+msgstr "La série {run} a été rejetée : {reason}"
+
+#, python-format
+msgid "%(count)d order gathered"
+msgid_plural "%(count)d orders gathered"
+msgstr[0] "%(count)d analyse regroupée"
+msgstr[1] "%(count)d analyses regroupées"
+
+#, python-format
+msgid "%(count)d order added"
+msgid_plural "%(count)d orders added"
+msgstr[0] "%(count)d analyse ajoutée"
+msgstr[1] "%(count)d analyses ajoutées"
+
+#, python-format
+msgid "%(count)d order taken off the run"
+msgid_plural "%(count)d orders taken off the run"
+msgstr[0] "%(count)d analyse retirée de la série"
+msgstr[1] "%(count)d analyses retirées de la série"
+
+#, python-format
+msgid "%(count)d value"
+msgid_plural "%(count)d values"
+msgstr[0] "%(count)d valeur"
+msgstr[1] "%(count)d valeurs"
+
+#, python-format
+msgid "Order at position %(position)s"
+msgstr "Analyse en position %(position)s"
+
+#, python-brace-format
+msgid "{control} at position {position}"
+msgstr "{control} en position {position}"
 
 msgid "This choice changed or is no longer available. Check the current list and choose again."
 msgstr "Ce choix a changé ou n’est plus disponible. Vérifiez la liste actuelle et choisissez de nouveau."
@@ -5714,11 +6088,6 @@ msgstr "Page suivante"
 
 msgid "Last page"
 msgstr "Dernière page"
-
-#, python-format
-msgctxt "progress"
-msgid "%(done)s of %(total)s"
-msgstr "%(done)s sur %(total)s"
 
 #, python-format
 msgid "Viewed <time datetime=\"%(iso)s\">%(when)s</time> by %(name)s"

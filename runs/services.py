@@ -20,6 +20,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError, connection, transaction
 from django.db.models import Exists, OuterRef, Q
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from accessions.days import laboratory_today
 from accessions.models import Accession
@@ -56,9 +57,11 @@ STALE = "This run changed. Nothing was saved. Check the current run before tryin
 FULL = "The run has no free position for these. Choose fewer or start another run."
 TAKEN = "An order you chose is already on a run or is no longer open. Check the list again."
 OPERATOR = "Choose an active person who enters results."
-DECIDED = "This run is decided and no longer changes. Set up a new run."
+# Marked for the catalogues: the run's page translates them (runs.views); the forms, still in
+# English, show them as they are.
+DECIDED = gettext_noop("This run is decided and no longer changes. Set up a new run.")
 MATERIAL = "Choose an active control material of the run's test."
-REVIEWED_STAYS = (
+REVIEWED_STAYS = gettext_noop(
     "This order is reviewed already, so it stays on the run. Its results change only through an "
     "amendment."
 )

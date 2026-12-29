@@ -31,6 +31,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from accessions.models import Accession
 from accessions.order_models import OrderedTest, OrderStatus
@@ -45,19 +46,25 @@ from .materials import number, numeric_lines, ranges_of
 from .models import REASON_MAX, ControlReading, Decision, Outcome, Position, judge
 from .services import _bump, _held, _locked_run, _text
 
-OPERATOR_DECIDES = "Someone other than the run's operator accepts or rejects it."
+# Marked for the catalogues: the run's page translates what it shows of these (runs.views); the
+# forms, still in English, show them as they are.
+OPERATOR_DECIDES = gettext_noop("Someone other than the run's operator accepts or rejects it.")
 NOTHING_RECORDED = "Nothing on this run has a result or a control value yet."
-CONTROL_MISSING = "Record every control value that has a range before accepting the run."
-CONTROL_OUTSIDE = "A control value is outside its range. Reject the run, or correct the value."
-CONTROL_UNJUDGED = (
+CONTROL_MISSING = gettext_noop(
+    "Record every control value that has a range before accepting the run."
+)
+CONTROL_OUTSIDE = gettext_noop(
+    "A control value is outside its range. Reject the run, or correct the value."
+)
+CONTROL_UNJUDGED = gettext_noop(
     "A control value was recorded before its line had a range. Record the value again, so that it "
     "is judged against the range, before accepting the run."
 )
-ORDERS_OPEN = (
+ORDERS_OPEN = gettext_noop(
     "An order on this run has a line without a result. Enter it, say why it was not done or take "
     "the order off the run before accepting."
 )
-REENTRY_OPEN = (
+REENTRY_OPEN = gettext_noop(
     "An order on this run has results to enter again from a run it was taken off without "
     "acceptance. Enter them on this run, or take the order off the run, before accepting."
 )

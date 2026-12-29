@@ -1,0 +1,5 @@
+{% load i18n %}{% comment %}
+A specimen's code on a run's page and, for a demonstration one, that it is, in the active language
+(core.language). The code stays on one line in a table and in a plate, which scrolls; on a phone,
+in a list's row narrower than it, it breaks (narrow). Context: specimen, narrow.
+{% endcomment %}<span class="vr-id{% if narrow %} vr-id-whole{% endif %}">{{ specimen.code }}</span>{% if specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}
