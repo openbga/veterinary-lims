@@ -1863,7 +1863,7 @@ msgid "General email"
 msgstr "通用电子邮件"
 
 msgid "Main phone"
-msgstr "总机电话"
+msgstr "主要电话"
 
 msgid "Street address"
 msgstr "街道地址"
@@ -1886,7 +1886,7 @@ msgid "Internal notes"
 msgstr "内部备注"
 
 msgid "The laboratory's short code for this client. Unique when given."
-msgstr "实验室为此客户设定的简短代码。填写时不得重复。"
+msgstr "实验室为此客户设定的简短代码。如填写，则不得重复。"
 
 msgid "The organization's shared address, if any."
 msgstr "机构的公用电子邮件地址（如有）。"
@@ -1937,7 +1937,7 @@ msgid "Choose an active laboratory staff account as the account owner."
 msgstr "请选择一个启用的实验室员工账户作为客户负责人。"
 
 msgid "This parent would make the organization part of its own group."
-msgstr "选择此上级机构会使该机构成为其自身集团的一部分。"
+msgstr "选择此上级机构会使当前机构成为其自身集团的一部分。"
 
 msgid "The chosen parent's group is not consistent."
 msgstr "所选上级机构的集团关系不一致。"

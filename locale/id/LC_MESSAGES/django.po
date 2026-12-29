@@ -1946,7 +1946,7 @@ msgid "Change at least one detail before saving."
 msgstr "Ubah setidaknya satu data sebelum menyimpan."
 
 msgid "This client organization changed. Reload and review the current record."
-msgstr "Organisasi klien ini telah berubah. Muat ulang halaman dan tinjau catatan saat ini."
+msgstr "Organisasi klien ini telah berubah. Muat ulang halaman dan tinjau data organisasi saat ini."
 
 msgid "Only what it sent itself (access not set)"
 msgstr "Hanya yang dikirim akun itu sendiri (akses belum diatur)"

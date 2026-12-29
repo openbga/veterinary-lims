@@ -1915,7 +1915,7 @@ msgid "{name}, inactive"
 msgstr "{name}، غیر فعال اکاؤنٹ"
 
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
-msgstr "اس تنظیم کے ساتھ کام ختم کرنے کے لیے یہ نشان ہٹائیں۔ اس کے ریکارڈ اور تاریخچہ پڑھے جا سکتے ہیں، اور اس کے ہر پورٹل اکاؤنٹ کی اپنی حالت، فعال یا غیر فعال، برقرار رہتی ہے۔"
+msgstr "اس تنظیم کے ساتھ کام ختم کرنے کے لیے یہ نشان ہٹائیں۔ اس کے ریکارڈ اور تاریخچہ بعد میں بھی پڑھے جا سکیں گے، اور اس کے ہر پورٹل اکاؤنٹ کی اپنی حالت، فعال یا غیر فعال، برقرار رہتی ہے۔"
 
 msgctxt "organization status"
 msgid "All statuses"
@@ -1949,7 +1949,7 @@ msgid "Choose an active laboratory staff account as the account owner."
 msgstr "اکاؤنٹ کے ذمہ دار کے طور پر لیبارٹری کے عملے کا کوئی فعال اکاؤنٹ منتخب کریں۔"
 
 msgid "This parent would make the organization part of its own group."
-msgstr "اس بالائی تنظیم سے یہ تنظیم اپنے ہی گروپ کا حصہ بن جائے گی۔"
+msgstr "یہ بالائی تنظیم منتخب کرنے پر یہ تنظیم اپنے ہی گروپ کا حصہ بن جائے گی۔"
 
 msgid "The chosen parent's group is not consistent."
 msgstr "منتخب کردہ بالائی تنظیم کے گروپ کی ترتیب درست نہیں ہے۔"

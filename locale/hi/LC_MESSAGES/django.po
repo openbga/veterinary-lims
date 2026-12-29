@@ -1838,13 +1838,13 @@ msgid "The practice group, owner, cooperative or agency this organization belong
 msgstr "क्लिनिकों का समूह, मालिक, सहकारी संस्था या सरकारी एजेंसी जिससे यह संगठन जुड़ा है, अगर कोई हो।"
 
 msgid "No account owner"
-msgstr "खाते के कोई प्रभारी नहीं"
+msgstr "खाते का कोई प्रभारी नहीं"
 
 msgid "Account owner"
 msgstr "खाते के प्रभारी"
 
 msgid "The laboratory staff member who looks after the relationship."
-msgstr "प्रयोगशाला के वे कर्मचारी जो क्लाइंट के साथ संबंध सँभालते हैं।"
+msgstr "प्रयोगशाला का वह कर्मचारी जो क्लाइंट के साथ संबंध सँभालता है।"
 
 msgid "Organization"
 msgstr "संगठन"
@@ -1915,7 +1915,7 @@ msgid "{name}, inactive"
 msgstr "{name}, निष्क्रिय खाता"
 
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
-msgstr "इस संगठन के साथ काम बंद करने के लिए यह चिह्न हटाएँ। इसके रिकॉर्ड और इतिहास पढ़े जा सकते हैं, और इसके हर पोर्टल खाते की अपनी स्थिति, सक्रिय या निष्क्रिय, बनी रहती है।"
+msgstr "इस संगठन के साथ काम बंद करने के लिए यह चिह्न हटाएँ। इसके रिकॉर्ड और इतिहास बाद में भी पढ़े जा सकेंगे, और इसके हर पोर्टल खाते की अपनी स्थिति, सक्रिय या निष्क्रिय, बनी रहती है।"
 
 msgctxt "organization status"
 msgid "All statuses"
@@ -1949,7 +1949,7 @@ msgid "Choose an active laboratory staff account as the account owner."
 msgstr "खाते के प्रभारी के रूप में प्रयोगशाला के कर्मचारी का कोई सक्रिय खाता चुनें।"
 
 msgid "This parent would make the organization part of its own group."
-msgstr "इस मूल संगठन से यह संगठन अपने ही समूह का हिस्सा बन जाएगा।"
+msgstr "इस मूल संगठन को चुनने पर यह संगठन अपने ही समूह का हिस्सा बन जाएगा।"
 
 msgid "The chosen parent's group is not consistent."
 msgstr "चुने गए मूल संगठन के समूह की संरचना सही नहीं है।"

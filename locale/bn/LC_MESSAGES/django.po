@@ -1835,7 +1835,7 @@ msgid "Parent organization"
 msgstr "মূল প্রতিষ্ঠান"
 
 msgid "The practice group, owner, cooperative or agency this organization belongs to, if any."
-msgstr "ক্লিনিকের গ্রুপ, মালিক, সমবায় বা সরকারি সংস্থা, এই প্রতিষ্ঠান যার অন্তর্ভুক্ত, যদি থাকে।"
+msgstr "এই প্রতিষ্ঠান যে ক্লিনিক গ্রুপ, মালিক, সমবায় বা সরকারি সংস্থার অন্তর্ভুক্ত, যদি থাকে।"
 
 msgid "No account owner"
 msgstr "অ্যাকাউন্টের কোনো দায়িত্বপ্রাপ্ত নেই"
@@ -1901,7 +1901,7 @@ msgid "The laboratory's short code for this client. Unique when given."
 msgstr "এই ক্লায়েন্টের জন্য ল্যাবরেটরির সংক্ষিপ্ত কোড। দিলে তা অনন্য হতে হবে।"
 
 msgid "The organization's shared address, if any."
-msgstr "প্রতিষ্ঠানের সাধারণ ব্যবহারের ইমেল ঠিকানা, যদি থাকে।"
+msgstr "প্রতিষ্ঠানের ভাগ করা ইমেল ঠিকানা, যদি থাকে।"
 
 msgid "Internal notes. Not shown to the client."
 msgstr "অভ্যন্তরীণ নোট। ক্লায়েন্টকে দেখানো হয় না।"
@@ -1915,7 +1915,7 @@ msgid "{name}, inactive"
 msgstr "{name}, নিষ্ক্রিয় অ্যাকাউন্ট"
 
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
-msgstr "এই প্রতিষ্ঠানের সঙ্গে কাজ বন্ধ করতে এই টিক তুলে দিন। এর রেকর্ড ও ইতিহাস পড়া যায়, এবং এর প্রতিটি পোর্টাল অ্যাকাউন্টের নিজস্ব অবস্থা, সক্রিয় বা নিষ্ক্রিয়, বহাল থাকে।"
+msgstr "এই প্রতিষ্ঠানের সঙ্গে কাজ বন্ধ করতে এই টিক তুলে দিন। এর রেকর্ড ও ইতিহাস এরপরও পড়া যাবে, এবং এর প্রতিটি পোর্টাল অ্যাকাউন্টের নিজস্ব অবস্থা, সক্রিয় বা নিষ্ক্রিয়, বহাল থাকে।"
 
 msgctxt "organization status"
 msgid "All statuses"
@@ -1958,7 +1958,7 @@ msgid "Change at least one detail before saving."
 msgstr "সংরক্ষণের আগে অন্তত একটি তথ্য পরিবর্তন করুন।"
 
 msgid "This client organization changed. Reload and review the current record."
-msgstr "এই ক্লায়েন্ট প্রতিষ্ঠানে পরিবর্তন হয়েছে। পৃষ্ঠাটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
+msgstr "এই ক্লায়েন্ট প্রতিষ্ঠানে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
 
 msgid "Only what it sent itself (access not set)"
 msgstr "শুধু এই অ্যাকাউন্ট নিজে যা পাঠিয়েছে (অ্যাক্সেস নির্ধারিত নয়)"

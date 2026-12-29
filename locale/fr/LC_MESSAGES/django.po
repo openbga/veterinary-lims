@@ -1835,7 +1835,7 @@ msgid "Parent organization"
 msgstr "Organisation mère"
 
 msgid "The practice group, owner, cooperative or agency this organization belongs to, if any."
-msgstr "Le groupe de cliniques, le propriétaire, la coopérative ou l’organisme public dont cette organisation fait partie, le cas échéant."
+msgstr "Le groupe de cliniques, le propriétaire, la coopérative ou l’organisme public auquel cette organisation appartient, le cas échéant."
 
 msgid "No account owner"
 msgstr "Aucun responsable du compte"
@@ -1850,7 +1850,7 @@ msgid "Organization"
 msgstr "Organisation"
 
 msgid "Reaching the organization"
-msgstr "Joindre l’organisation"
+msgstr "Contacter l’organisation"
 
 msgid "Mailing address"
 msgstr "Adresse postale"
