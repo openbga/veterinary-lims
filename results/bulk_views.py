@@ -11,6 +11,7 @@ from django.db import OperationalError, transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_http_methods
 
 from accessions.models import Accession
@@ -43,14 +44,36 @@ def _retired_choices(page, data):
     }
 
 
+RETIRED = gettext_noop("(retired)")
+CHOICE_RETIRED = gettext_noop(
+    "This choice was retired. Choose an active value or leave the cell blank."
+)
+CHOICE_UNAVAILABLE = gettext_noop("Choice unavailable")
+
+
 class ColumnForm(forms.Form):
     """One line down the rows of a page (bulk.Column, or a run's column in runs.entry): its
-    fingerprint signed with `salt` and read back with `read_claim`."""
+    fingerprint signed with `salt` and read back with `read_claim`. Its words are in English; the
+    form of a translated page gives its own (`word` and the methods after it)."""
 
     shown = forms.CharField(widget=forms.HiddenInput, required=False)
     kept_claim = "shown"
     salt = bulk.SALT
     read_claim = staticmethod(bulk.read_claim)
+    word = staticmethod(str)
+
+    def hint_text(self, help_text):
+        """The help over the column, from the help of the line's own field."""
+        if self.component.kind != ResultKind.NUMERIC:
+            return help_text
+        return f"{help_text}. Include a minus sign, < or > when shown on the reading."
+
+    def spoken_name(self, cell):
+        return f"{self.component.name} for {cell.reference}, {cell.order.specimen.display_code}"
+
+    def saved_text(self, cell):
+        """What a cell that takes no value says, or the value entered again below its box."""
+        return cell.withdrawn or (display.value_label(cell.result) if cell.result else "")
 
     def __init__(self, data, actor, page):
         super().__init__(data)
@@ -61,12 +84,15 @@ class ColumnForm(forms.Form):
         prototype = EntryForm(
             lines=[ResultLine(self.component, None)], offered={key: page.offered}
         ).fields[f"line-{key}"]
-        self.hint = prototype.help_text
+        self.hint = self.hint_text(prototype.help_text)
         if self.component.kind == ResultKind.NUMERIC:
             # This single field takes the sign and qualifier as well as the digits.
             # Decimal keyboards on phones can omit all three characters.
             prototype.widget.attrs.pop("inputmode", None)
-            self.hint += ". Include a minus sign, < or > when shown on the reading."
+        elif self.component.kind == ResultKind.CHOICE:
+            prototype.choices = [
+                (value, label if value else self.word(label)) for value, label in prototype.choices
+            ]
         self.names = {}
         self.rows = []
         retired = _retired_choices(page, data)
@@ -81,27 +107,22 @@ class ColumnForm(forms.Form):
                 self.names[name] = order.pk
                 field = self.fields[name] = deepcopy(prototype)
                 field.label = field.help_text = ""
-                field.widget.attrs["aria-label"] = (
-                    f"{self.component.name} for {cell.reference}, {order.specimen.display_code}"
-                )
+                field.widget.attrs["aria-label"] = self.spoken_name(cell)
                 if posted in retired:
                     # Only the drawing of this control includes the retired value. The
                     # ChoiceField and the service still accept only active choices.
                     field.widget.choices = [
                         *field.widget.choices,
-                        (posted, f"{retired[posted]} (retired)"),
+                        (posted, f"{retired[posted]} {self.word(RETIRED)}"),
                     ]
-                    field.error_messages["invalid_choice"] = (
-                        "This choice was retired. Choose an active value or leave the cell blank."
-                    )
+                    field.error_messages["invalid_choice"] = self.word(CHOICE_RETIRED)
             elif posted and self.component.kind == ResultKind.CHOICE:
-                posted = labels.get(posted, "Choice unavailable")
+                posted = labels.get(posted, self.word(CHOICE_UNAVAILABLE))
             self.rows.append(
                 {
                     "cell": cell,
                     "field": self[name] if cell.editable else None,
-                    "saved": cell.withdrawn
-                    or (display.value_label(cell.result) if cell.result else ""),
+                    "saved": self.saved_text(cell),
                     "posted": posted if not cell.editable else "",
                 }
             )
@@ -118,15 +139,19 @@ class ColumnForm(forms.Form):
         data = super().clean()
         # Even a malformed cell must not silently refresh an outdated unit or animal.
         # The service compares this claim again while holding the live records.
-        if self.read_claim(self.posted_token) != self.expected:
-            raise ValidationError(bulk.STALE)
+        try:
+            shown = self.read_claim(self.posted_token)
+        except ValidationError:  # not a claim of this page
+            shown = None
+        if shown != self.expected:
+            raise ValidationError(self.word(bulk.STALE))
         for key in self.data:
             if key.startswith("result-") and (
                 key not in self.names or len(self.data.getlist(key)) != 1
             ):
-                raise ValidationError(bulk.STALE)
+                raise ValidationError(self.word(bulk.STALE))
         if not self.errors and not any(data.get(name) for name in self.names):
-            raise ValidationError("Enter at least one result.")
+            raise ValidationError(self.word(bulk.NOTHING_ENTERED))
         return data
 
     def values(self):

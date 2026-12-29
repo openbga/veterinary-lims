@@ -1,8 +1,9 @@
 """What a run's own page and its forms say of a run, in the person's language (core.language): its
-layout, the range and outcome of a control value, an order that can be added, why it cannot be
-accepted yet, why an order came off it and its history. In English these are the words of
-runs.models, which the run sheet, still in English, shows. Names, codes, values, units and reasons
-stay as recorded, each set apart so that it keeps its order right to left."""
+layout, the range and outcome of a control value, an order that can be added, a result line and the
+value saved on it, why it cannot be accepted yet, why an order came off it and its history. In
+English these are the words of runs.models, which the run sheet, still in English, shows, and of
+results.forms and results.display. Names, codes, values, units and reasons stay as recorded, each
+set apart so that it keeps its order right to left."""
 
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import get_language_bidi, gettext, ngettext, pgettext, pgettext_lazy
@@ -82,6 +83,51 @@ def specimen_name(specimen):
     return format_html("{} {}", code, gettext("(demonstration)"))
 
 
+def specimen_text(specimen):
+    """The same as plain text, set apart where markup cannot do it."""
+    code = isolated(specimen.code)
+    return f"{code} {gettext('(demonstration)')}" if specimen.is_demonstration else code
+
+
+def line_help(component):
+    """What a numeric result line takes, as results.forms.places_help words it: its unit and how
+    many decimal places it reports; and that the reading's own signs belong to it."""
+    places = component.decimals or 0
+    if places:
+        text = ngettext("up to %(count)d decimal place", "up to %(count)d decimal places", places)
+        reported = text % {"count": places}
+    else:
+        reported = gettext("whole number")
+    if component.unit_symbol:
+        text = gettext("{unit}, {number}")
+        reported = format_html(text, unit=in_order(component.unit_symbol), number=reported)
+    signs = gettext("Include a minus sign, {below} or {above} when shown on the reading.")
+    signs = format_html(signs, below=in_order("<"), above=in_order(">"))
+    return format_html(gettext("{help}. {signs}"), help=reported, signs=signs)
+
+
+def cell_name(line, cell):
+    """The spoken name of a cell of runs.entry.Column: its line, place and specimen."""
+    return gettext("{line} for {place}, {specimen}").format(
+        line=isolated(line.name),
+        place=isolated(cell.reference),
+        specimen=specimen_text(cell.order.specimen),
+    )
+
+
+def value_name(result):
+    """A saved result as results.display.value_label words it."""
+    if result.not_done_reason:
+        text = format_html(gettext("Not done: {reason}"), reason=apart(result.not_done_reason))
+    elif result.unit_symbol:
+        text = in_order(f"{result.value_text} {result.unit_symbol}")
+    else:
+        text = apart(result.value_text)
+    if not result.is_demo:
+        return text
+    return format_html("{} {}", text, gettext("(demonstration value)"))
+
+
 def removal_titles(row):
     """The title of the form that takes the Position `row` off its run, as plain text for the tab,
     and the same as a heading, each with the records in it set apart."""
@@ -91,9 +137,8 @@ def removal_titles(row):
         return plain_title, format_html(text, control=apart(row.control))
     text = gettext("Remove {test} on {specimen}")
     test, specimen = row.order.test_code, row.order.specimen
-    shown_as = f" {gettext('(demonstration)')}" if specimen.is_demonstration else ""
     return (
-        text.format(test=isolated(test), specimen=f"{isolated(specimen.code)}{shown_as}"),
+        text.format(test=isolated(test), specimen=specimen_text(specimen)),
         format_html(text, test=in_order(test), specimen=specimen_name(specimen)),
     )
 

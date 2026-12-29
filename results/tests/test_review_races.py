@@ -62,7 +62,7 @@ def test_pending_catalog_change_is_observed_after_entry_waits(
             reason="Update the units catalog.",
             **({"symbol": "G/L"} if rename else {"is_active": False}),
         )
-        expected = services.UNIT_CHANGED.format(symbol="G/L" if rename else grams.symbol)
+        expected = services.UNIT_CHANGED % {"symbol": "G/L" if rename else grams.symbol}
 
     _, outcome = race(change, save)
     assert isinstance(outcome, ValidationError), outcome

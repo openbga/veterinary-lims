@@ -292,6 +292,9 @@ def test_the_catalogues_hold_every_message_marked_in_the_source(tmp_path, monkey
         assert fresh == kept, f"{code}: update the catalogues (CONTRIBUTING.md, Translations)"
 
 
+TAG = re.compile(r"</?[a-z][^>]*>")
+
+
 @pytest.mark.parametrize("code", CHOSEN)
 def test_translations_keep_placeholders_and_markup_and_fit_in_attributes(code):
     source = read_po(catalogue_dir(code) / "django.po")
@@ -299,18 +302,23 @@ def test_translations_keep_placeholders_and_markup_and_fit_in_attributes(code):
         if key == "":
             continue
         msgid = key[0] if isinstance(key, tuple) else key
-        text = re.sub(r"<[^>]+>", "", value)  # the markup is the msgid's own, checked below
+        text = TAG.sub("", value)  # the markup is the msgid's own, checked below
+        if "< or >" in msgid:
+            # The signs of a reading, in a refusal. It is escaped where it is drawn, so a
+            # translation may have the same signs as the message, and no others.
+            signs = re.compile("[<>]")
+            assert sorted(signs.findall(text)) == sorted(signs.findall(TAG.sub("", msgid))), (
+                f"{code}: {msgid!r} changes its signs"
+            )
+            text = signs.sub("", text)
         # Literal translations are drawn unescaped, some inside attributes.
         assert not re.search(r'["<>]|&(?!\w+;)', text), f"{code}: {msgid!r} has markup characters"
         # Each placeholder of the text once; those inside the markup are checked with it.
-        kept, own = (
-            sorted(re.findall(r"%\(\w+\)s", re.sub(r"<[^>]+>", "", part)))
-            for part in (value, msgid)
-        )
+        kept, own = (sorted(re.findall(r"%\(\w+\)s", TAG.sub("", part))) for part in (value, msgid))
         assert kept == sorted(set(own)) or (isinstance(key, tuple) and not kept), (
             f"{code}: {msgid!r} changes its placeholders"
         )
-        assert sorted(re.findall(r"<[^>]+>", value)) == sorted(re.findall(r"<[^>]+>", msgid)), (
+        assert sorted(TAG.findall(value)) == sorted(TAG.findall(msgid)), (
             f"{code}: {msgid!r} changes its markup"
         )
 

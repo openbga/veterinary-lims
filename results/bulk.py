@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.utils.translation import gettext_noop
 
 from accessions.bulk_models import BulkRow, has_bulk_register
 from accessions.models import Accession
@@ -19,15 +20,18 @@ from catalog.revisions import revision_components
 from catalog.selectors import offered_choice_values
 from jobs.locks import share_lock
 
+from . import calculations
 from .models import Result
 from .permissions import require_entrant
-from .services import Line, ShownClaim, closure, save_results
+from .services import Line, ShownClaim, closure, refusals, save_results
 
 SALT = "results.animal-column"
-STALE = (
+# Shared with a run's column, which words them in the person's language (runs.views).
+STALE = gettext_noop(
     "This column changed. Nothing was saved. Check the animals, open orders, units and "
     "choices against the current column before saving again."
 )
+NOTHING_ENTERED = gettext_noop("Enter at least one result.")
 KINDS = (ResultKind.NUMERIC, ResultKind.CHOICE, ResultKind.TEXT)
 
 
@@ -102,6 +106,11 @@ class Column:
         return hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()
 
 
+def enterable(component):
+    """A line typed by hand: a number, a choice or text, not one a formula works out."""
+    return component.kind in KINDS and not component.calculation
+
+
 def available_columns(accession, readings):
     """Missing lines on the original specimens only. Called by the authorized Results panel."""
     if not has_bulk_register():
@@ -119,10 +128,19 @@ def available_columns(accession, readings):
             continue
         for line in lines:
             component = line.component
-            if line.result is None and component.kind in KINDS:
+            if line.result is None and enterable(component):
                 key = (order.test_revision_id, component.component_id)
                 found.setdefault(key, (order, component))
     return list(found.values())
+
+
+def drawn_units(components, component):
+    """The unit of `component` and the revisions a column claims: its own unit's, and those of the
+    lines calculated from it, which saving a value here also writes. `components` are those of the
+    order's revision."""
+    lines = [component, *calculations.descendants(components, [component.component_id])]
+    units = Unit.objects.in_bulk({line.unit_id for line in lines if line.unit_id})
+    return units.get(component.unit_id), {pk: unit.revision for pk, unit in units.items()}
 
 
 def column(actor, accession, revision_id, component_id, *, redisplay=False):
@@ -147,12 +165,9 @@ def column(actor, accession, revision_id, component_id, *, redisplay=False):
     ]
     if not orders:
         return None
+    components = revision_components(orders[0].test_revision)
     component = next(
-        (
-            c
-            for c in revision_components(orders[0].test_revision)
-            if c.component_id == component_id and c.kind in KINDS
-        ),
+        (c for c in components if c.component_id == component_id and enterable(c)),
         None,
     )
     if component is None:
@@ -165,12 +180,10 @@ def column(actor, accession, revision_id, component_id, *, redisplay=False):
     }
     cells = [Cell(o, rows[o.specimen_id], results.get(o.pk)) for o in orders]
     offered = []
-    units = {}
     if component.kind == ResultKind.CHOICE:
         offered = list(offered_choice_values(component.choice_list_id))
-    if component.unit_id:
-        unit = Unit.objects.get(pk=component.unit_id)
-        units[unit.pk] = unit.revision
+    unit, units = drawn_units(components, component)
+    if unit:
         component = replace(component, unit_symbol=unit.symbol)
     return Column(
         accession, component, cells, offered, ShownClaim(units, {v.pk: v.revision for v in offered})
@@ -210,7 +223,7 @@ def save_column(*, actor, accession_id, revision_id, component_id, token, values
             raise ValidationError(STALE)
         editable = {cell.order.pk: cell.order for cell in page.cells if cell.editable}
         if not isinstance(values, dict) or not values:
-            raise ValidationError("Enter at least one result.")
+            raise ValidationError(NOTHING_ENTERED)
         if any(type(pk) is not int or pk not in editable for pk in values):
             raise ValidationError(STALE)
         errors = {}
@@ -224,7 +237,7 @@ def save_column(*, actor, accession_id, revision_id, component_id, token, values
                     shown=page.shown,
                 )
             except ValidationError as exc:
-                errors[f"result-{pk}-{component_id}"] = exc.messages
+                errors[f"result-{pk}-{component_id}"] = refusals(exc)
         if errors:
             raise ValidationError(errors)
         return len(values)

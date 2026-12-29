@@ -130,8 +130,8 @@ def test_rendered_options_unit_and_claim_share_one_snapshot(
 
     retry = client.post(url, {**controls.claim(), hw: pos.pk, alb: "2.1"})
     assert retry.status_code == 200
-    assert services.CHOICE_CHANGED.format(label="Reactive") in retry.context["form"].errors[hw]
-    assert services.UNIT_CHANGED.format(symbol="g/dL") in retry.context["form"].errors[alb]
+    assert services.CHOICE_CHANGED % {"label": "Reactive"} in retry.context["form"].errors[hw]
+    assert services.UNIT_CHANGED % {"symbol": "g/dL"} in retry.context["form"].errors[alb]
     assert not Result.objects.filter(order=order).exists()
 
 
@@ -186,7 +186,7 @@ def test_service_reports_stale_unit_when_a_different_line_is_invalid(tech, sup, 
         enter(tech, order, {"ALB": "3.1", "RATIO": "2.5"}, shown=shown)
     assert not Result.objects.filter(order=order).exists()
     assert error.value.message_dict == {
-        field(order, "ALB"): [services.UNIT_CHANGED.format(symbol="g/dL")],
+        field(order, "ALB"): [services.UNIT_CHANGED % {"symbol": "g/dL"}],
         field(order, "RATIO"): ["This line reports whole numbers: enter no decimal places."],
     }
 
@@ -207,7 +207,7 @@ def test_submitted_number_rechecks_its_unit_even_if_decimal_is_unchanged(
         )
     )
     assert (response.status_code, committed) == (200, [])
-    assert services.UNIT_CHANGED.format(symbol="g/dL") in response.context["form"].errors[alb]
+    assert services.UNIT_CHANGED % {"symbol": "g/dL"} in response.context["form"].errors[alb]
 
 
 def test_form_refuses_a_component_from_another_test_alongside_a_valid_result(

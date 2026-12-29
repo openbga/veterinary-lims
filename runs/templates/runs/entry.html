@@ -1,35 +1,40 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 One frozen line of the run's test down its positions. The column posts first values for open
 orders, and values entered again after a run left without acceptance (each shows what was saved). Other saved
 entries stay readable. Changes, completion and review stay with each order.
-Context: form (runs.views.RunColumnForm), column (runs.entry.Column), cancel_url, not_editable,
-keep, crumbs.
+Context: page_title, form (runs.views.RunColumnForm), column (runs.entry.Column), cancel_url,
+not_editable, keep, crumbs.
+The page is translated (core.language, runs.wording), so <main> says it is in the person's language:
+numbers, tests, lines, units, choices, values, animals and reasons stay as recorded, each set apart so
+that it keeps its order right to left. On a phone a cell is a flex box, so what belongs together in
+one shares one element.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
-{% form_page form=form submit_label="Save results" cancel_url=cancel_url no_required_note=True no_submit=not_editable keep=keep %}
+{% translate "Save results" as submit_label %}{% form_page form=form submit_label=submit_label cancel_url=cancel_url no_required_note=True no_submit=not_editable keep=keep %}
   <fieldset class="vr-form-section">
-    <legend>{{ column.run.number }} · {{ column.run.test.name }} ({{ column.run.test.code }})</legend>
-    <p><strong>{{ column.component.name }} ({{ column.component.code }})</strong> · Revision {{ column.revision.number }}{% if form.hint %} · {{ form.hint }}{% endif %}</p>
+    <legend>{{ column.run.number|in_order }} · <bdi>{{ column.run.test.name }}</bdi> ({{ column.run.test.code|in_order }})</legend>
+    <p><strong><bdi>{{ column.component.name }}</bdi> ({{ column.component.code|in_order }})</strong> · {% blocktranslate with number=column.revision.number %}Revision {{ number }}{% endblocktranslate %}{% if form.hint %} · {{ form.hint }}{% endif %}</p>
     {% if form.names %}
-    <p>Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete.</p>
+    <p>{% translate "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete." %}</p>
     {% else %}
-      {% notice tone="neutral" label="No empty cells" %}Use the individual orders for corrections and completion.{% endnotice %}
+      {% translate "No empty cells" as label %}{% notice tone="neutral" label=label %}{% translate "Use the individual orders for corrections and completion." %}{% endnotice %}
     {% endif %}
     <div class="vr-table-wrap">
-      <table class="table vr-table" aria-label="Results by position">
-        <thead><tr><th scope="col">{% if column.run.is_plate %}Well{% else %}Position{% endif %}</th><th scope="col">Accession</th><th scope="col">Subject</th><th scope="col">Specimen</th><th scope="col">{{ column.component.name }}{% if column.component.unit_symbol %} ({{ column.component.unit_symbol }}){% endif %}</th></tr></thead>
+      <table class="table vr-table" aria-label="{% translate "Results by position" %}">
+        <thead><tr><th scope="col">{% if column.run.is_plate %}{% translate "Well" context "plate" %}{% else %}{% translate "Position" context "laboratory run" %}{% endif %}</th><th scope="col">{% translate "Accession" %}</th><th scope="col">{% translate "Subject" %}</th><th scope="col">{% translate "Specimen" %}</th><th scope="col"><bdi>{{ column.component.name }}</bdi>{% if column.component.unit_symbol %} ({{ column.component.unit_symbol|in_order }}){% endif %}</th></tr></thead>
         <tbody>
         {% for row in form.rows %}
           {% with order=row.cell.order %}
           <tr>
-            <th scope="row" class="vr-id-text">{{ row.cell.reference }}</th>
-            <td class="vr-id">{{ order.accession.number }}</td>
-            <td>{{ order.specimen.subject.label|default:"—" }} <span class="vr-muted">{{ order.specimen.subject.species_name }}</span></td>
-            <td class="vr-id">{{ order.specimen.display_code }}</td>
-            <td>{% if row.field %}{{ row.field.as_field_group }}{% if row.cell.again %}<div class="vr-muted">Enter again: saved on a run not accepted as {{ row.saved }}</div>{% endif %}{% else %}<div>{{ row.saved|default:"Unavailable" }}{% if row.posted %}<div class="vr-muted">Not saved here · {{ row.posted|linebreaksbr }}</div>{% endif %}</div>{% endif %}</td>
+            <th scope="row"><span class="vr-id-text">{{ row.cell.reference }}</span></th>
+            <td><span class="vr-id">{{ order.accession.number }}</span></td>
+            <td><div>{% include "runs/_subject.html" with subject=order.specimen.subject only %}</div></td>
+            <td><div>{% include "runs/_specimen.html" with specimen=order.specimen narrow=True only %}</div></td>
+            <td class="vr-wrap">{% if row.field %}<div>{{ row.field.as_field_group }}{% if row.cell.again %}<div class="vr-muted">{% blocktranslate with value=row.saved %}Enter again: saved on a run not accepted as {{ value }}{% endblocktranslate %}</div>{% endif %}</div>{% else %}<div>{% if row.saved %}{{ row.saved }}{% else %}{% translate "Unavailable" context "result" %}{% endif %}{% if row.posted %}<div class="vr-muted">{% blocktranslate with value=row.posted|linebreaksbr %}Not saved here · <bdi>{{ value }}</bdi>{% endblocktranslate %}</div>{% endif %}</div>{% endif %}</td>
           </tr>
           {% endwith %}
         {% endfor %}

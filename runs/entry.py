@@ -26,14 +26,14 @@ from accessions.models import Accession
 from accessions.order_models import OPEN_STATUSES, OrderStatus
 from accounts.acting import holding
 from animals.models import Animal
-from catalog.models import ResultKind, Unit
+from catalog.models import ResultKind
 from catalog.revisions import revision_components
 from catalog.selectors import offered_choice_values
 from jobs.locks import share_lock
-from results.bulk import KINDS, STALE
+from results.bulk import NOTHING_ENTERED, STALE, drawn_units, enterable
 from results.models import Result
 from results.permissions import require_entrant
-from results.services import Line, ShownClaim, closure, save_results
+from results.services import Line, ShownClaim, closure, refusals, save_results
 
 from .evidence import left_with, reentry
 from .models import Run
@@ -47,11 +47,6 @@ AGAIN = (
     "Entered again on run {run}: it was saved on run {left}, which was not accepted when the "
     "order came off it."
 )
-
-
-def enterable(component):
-    """A line typed by hand: a number, a choice or text, not one a formula works out."""
-    return component.kind in KINDS and not component.calculation
 
 
 def _open(order):
@@ -163,12 +158,9 @@ def column(actor, run, revision_id, component_id, *, redisplay=False):
     if not cells_of:
         return None
     revision = cells_of[0].order.test_revision
+    components = revision_components(revision)
     component = next(
-        (
-            c
-            for c in revision_components(revision)
-            if c.component_id == component_id and enterable(c)
-        ),
+        (c for c in components if c.component_id == component_id and enterable(c)),
         None,
     )
     if component is None:
@@ -190,12 +182,10 @@ def column(actor, run, revision_id, component_id, *, redisplay=False):
         for place in cells_of
     ]
     offered = []
-    units = {}
     if component.kind == ResultKind.CHOICE:
         offered = list(offered_choice_values(component.choice_list_id))
-    if component.unit_id:
-        unit = Unit.objects.get(pk=component.unit_id)
-        units[unit.pk] = unit.revision
+    unit, units = drawn_units(components, component)
+    if unit:
         component = replace(component, unit_symbol=unit.symbol)
     return Column(
         run,
@@ -259,7 +249,7 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
         editable = {cell.order.pk: cell.order for cell in page.cells if cell.editable}
         again = {cell.order.pk: cell.result for cell in page.cells if cell.editable and cell.again}
         if not isinstance(values, dict) or not values:
-            raise ValidationError("Enter at least one result.")
+            raise ValidationError(NOTHING_ENTERED)
         if any(type(pk) is not int or pk not in editable for pk in values):
             raise ValidationError(STALE)
         # The run each value entered again was saved on, for the reason its history keeps.
@@ -280,7 +270,7 @@ def save_column(*, actor, run_id, revision_id, component_id, token, values):
                     ),
                 )
             except ValidationError as exc:
-                errors[f"result-{pk}-{component_id}"] = exc.messages
+                errors[f"result-{pk}-{component_id}"] = refusals(exc)
         if errors:
             raise ValidationError(errors)
         return len(values)

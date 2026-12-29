@@ -59,6 +59,15 @@
       ]
     },
     {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its columns, help, buttons, messages and why a value is refused. Tests, lines, units, choices, values and reasons stay as recorded. Type numbers with the digits 0 to 9 and a decimal point, such as 4.2, in every language. The history's note on a value entered again is in English."
+        }
+      ]
+    },
+    {
       "title": "Who may use it",
       "paragraphs": [
         "Technologists, pathologists, supervisors and administrators need a current entry grant for the run's test or the section on these orders when ordered. An official order also requires current proficiency certification for this person and test. Without them the grid is not drawn: the run opens with the reason. The same happens, with nothing saved, when a grant ends while the grid is open."
@@ -76,6 +85,13 @@
     "runs/templates/runs/entry.html",
     "runs/urls.py",
     "runs/views.py",
-    "authorizations/permissions.py"
+    "authorizations/permissions.py",
+    "results/bulk.py",
+    "results/services.py",
+    "results/values.py",
+    "runs/wording.py",
+    "runs/templates/runs/_subject.html",
+    "runs/templates/runs/_specimen.html",
+    "runs/tests/test_entry_languages.py"
   ]
 }

@@ -19,8 +19,9 @@ The page and those panels are translated (core.language, runs.wording), so <main
 person's language: numbers, tests, lines, instruments, controls, values, units, names and reasons stay
 as recorded, each set apart so that it keeps its order right to left. The plate is drawn as it stands
 on the bench, A1 at the top left, in every language. On a phone a cell is a flex box, so what belongs
-together in one shares one element. The forms that change the run and put it on hold are translated
-too; the result file, result entry and Mark complete forms and the run sheet are in English.
+together in one shares one element. The forms that change the run, enter its results by line and put
+it on hold are translated too; the result file forms, an order's own Enter results and Mark complete
+and the run sheet are in English.
 {% endcomment %}
 {% block main_lang %}{% frame_lang %}{% endblock %}
 {% block breadcrumbs %}{% translate "Runs" as runs_title %}{% breadcrumbs section=runs_title section_url=list_url current=run.number %}{% endblock %}
@@ -121,7 +122,7 @@ too; the result file, result entry and Mark complete forms and the run sheet are
           <th scope="row" class="vr-nowrap"><span class="vr-id-text">{{ place.place }}{% if run.is_plate %} <span class="vr-muted">({{ place.number }})</span>{% endif %}</span></th>
           {% if order %}
           <td><div><a class="vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}</a>{% if order.is_cancelled or order.accession.is_cancelled %} {% translate "Cancelled" context "order status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</div></td>
-          <td><div>{% with subject=order.specimen.subject %}{% if subject.is_pool %}{% blocktranslate with number=subject.number|in_order %}Pool {{ number }}{% endblocktranslate %}{% else %}<bdi>{{ subject.label|default:"—" }}</bdi>{% endif %} <bdi class="vr-muted">{{ subject.species_name }}</bdi>{% endwith %}</div></td>
+          <td><div>{% include "runs/_subject.html" with subject=order.specimen.subject only %}</div></td>
           <td><div>{% include "runs/_specimen.html" with specimen=order.specimen narrow=True only %} <bdi class="vr-muted">{{ order.specimen.specimen_type.name }}</bdi></div></td>
           <td>{% if order.is_stat %}{% translate "STAT" as label %}{% status label=label tone="warning" plain=True %}{% else %}{% translate "Routine" context "priority" %}{% endif %}</td>
           <td><div>{% progress done=order.entered_count total=order.line_count translated=True %}{% if order.is_ready %} {% translate "Ready to complete" as label %}{% status label=label tone="success" plain=True %}{% endif %}</div></td>

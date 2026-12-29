@@ -21,7 +21,7 @@ for another order's component is dropped silently.
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
+from django.utils.translation import gettext_noop, pgettext_lazy
 
 from accessions.models import Priority
 from accessions.order_models import OrderedTest
@@ -41,6 +41,8 @@ from .permissions import can_enter
 from .services import CALCULATED, UNKNOWN_LINE, Line, ShownClaim, closure, comment_text
 from .values import read_number
 
+# An empty choice line; a run's entry page words it (runs.views.RunColumnForm).
+NOT_ENTERED = gettext_noop("Not entered")
 NOT_DONE_HELP = f"Fill in only when the line was not done, instead of a value. {PERSON_NOTE}"
 REASON_HELP = (
     "Required when a saved value changes; kept with the change in the order's history. "
@@ -222,7 +224,7 @@ class EntryForm(StyledForm, forms.Form):
                 )
                 findings_rows = self._finding_fields(name, result, offered[component.component_id])
             elif component.kind == ResultKind.CHOICE:
-                choices = [("", "Not entered")] + [
+                choices = [("", NOT_ENTERED)] + [
                     (str(value.pk), value.label)
                     for value in offered.get(component.component_id, [])
                 ]

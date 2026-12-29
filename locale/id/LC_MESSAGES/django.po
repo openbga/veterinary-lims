@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 08:20-0500\n"
+"POT-Creation-Date: 2026-12-29 11:21-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3875,6 +3875,18 @@ msgstr "Email laporan"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "Ini hanya mengubah akun portal Anda. Email keamanan dan pemberitahuan terpisah kepada kontak Hasil dan laporan tidak berubah."
 
+msgid "This column changed. Nothing was saved. Check the animals, open orders, units and choices against the current column before saving again."
+msgstr "Kolom ini telah berubah. Tidak ada yang disimpan. Bandingkan hewan, order terbuka, satuan, dan pilihan dengan kolom saat ini sebelum menyimpan lagi."
+
+msgid "Enter at least one result."
+msgstr "Masukkan sedikitnya satu hasil."
+
+msgid "This choice was retired. Choose an active value or leave the cell blank."
+msgstr "Pilihan ini sudah tidak dipakai. Pilih nilai yang aktif atau kosongkan sel."
+
+msgid "Choice unavailable"
+msgstr "Pilihan tidak tersedia"
+
 msgctxt "critical result"
 msgid "Low"
 msgstr "Rendah"
@@ -3924,6 +3936,9 @@ msgstr "Terlama ditandai kritis:"
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "Tidak ada panggilan tercatat"
+
+msgid "Not entered"
+msgstr "Belum dimasukkan"
 
 msgctxt "entry progress"
 msgid "Any progress"
@@ -4057,6 +4072,17 @@ msgstr "Tes {test} pada spesimen {specimen} dikembalikan kepada orang yang memas
 
 msgid "Returned results"
 msgstr "Hasil yang dikembalikan"
+
+msgid "Choose a value from this line's list."
+msgstr "Pilih nilai dari daftar baris ini."
+
+#, python-format
+msgid "This line's unit was corrected in the catalog since the page was shown; it is now %(symbol)s. Check the value and save again; nothing was saved."
+msgstr "Satuan baris ini dikoreksi di katalog setelah halaman ditampilkan; sekarang %(symbol)s. Periksa nilainya dan simpan lagi; tidak ada yang disimpan."
+
+#, python-format
+msgid "This value was corrected in its list since the page was shown; it is now %(label)s. Check the choice and save again; nothing was saved."
+msgstr "Nilai ini dikoreksi dalam daftarnya setelah halaman ditampilkan; sekarang %(label)s. Periksa pilihan dan simpan lagi; tidak ada yang disimpan."
 
 msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
 msgstr "Buka log panggilan sebuah aksesi untuk memeriksa hasil yang sudah disampaikan. Setiap revisi kritis baru memerlukan catatannya sendiri."
@@ -4289,6 +4315,75 @@ msgstr "Daftar setiap bagian memuat order yang hasilnya masih harus dimasukkan a
 
 msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a list here."
 msgstr "Seorang supervisor menambahkan bagian laboratorium di katalog; setiap bagian mendapat daftar di sini."
+
+msgid "Enter a value."
+msgstr "Masukkan nilai."
+
+#, python-format
+msgid "Keep the value to %(most)d characters."
+msgstr "Batasi nilai hingga %(most)d karakter."
+
+#, python-format
+msgid "Give the number after %(qualifier)s."
+msgstr "Tulis angkanya setelah %(qualifier)s."
+
+msgid "Use one < or >, then the number."
+msgstr "Gunakan satu < atau >, lalu angkanya."
+
+msgid "Use < or > before the number; ≤ and ≥ are not used."
+msgstr "Gunakan < atau > sebelum angka; ≤ dan ≥ tidak digunakan."
+
+msgid "Leave out the plus sign."
+msgstr "Jangan tulis tanda plus."
+
+msgid "Use a point for decimal places and no thousands separator: 1.5 or 1500."
+msgstr "Gunakan titik untuk desimal dan jangan pakai pemisah ribuan: 1.5 atau 1500."
+
+msgid "Write the number in full, without an exponent: 1000, not 1e3."
+msgstr "Tulis angka secara lengkap, tanpa eksponen: 1000, bukan 1e3."
+
+msgid "Use the digits 0 to 9."
+msgstr "Gunakan angka 0 sampai 9."
+
+msgid "Write the number without spaces inside it."
+msgstr "Tulis angka tanpa spasi di dalamnya."
+
+#, python-format
+msgid "Put at most one space between %(qualifier)s and the number."
+msgstr "Beri paling banyak satu spasi antara %(qualifier)s dan angkanya."
+
+msgid "Remove the NUL character: it cannot be stored."
+msgstr "Hapus karakter NUL: karakter itu tidak dapat disimpan."
+
+msgid "Remove the character that cannot be stored (an unpaired surrogate)."
+msgstr "Hapus karakter yang tidak dapat disimpan (surrogate tanpa pasangan)."
+
+msgid "Write a zero before the point: 0.5, not .5."
+msgstr "Tulis nol sebelum titik: 0.5, bukan .5."
+
+msgid "Enter a number such as 12 or 0.5, with < or > first when it lies beyond what is measured."
+msgstr "Masukkan angka, misalnya 12 atau 0.5, didahului < atau > bila berada di luar yang dapat diukur."
+
+#, python-format
+msgid "Use %(most)d digits or fewer before the point."
+msgstr "Gunakan paling banyak %(most)d digit sebelum titik."
+
+msgid "This line reports whole numbers: enter no decimal places."
+msgstr "Baris ini dilaporkan dalam bilangan bulat: jangan masukkan desimal."
+
+#, python-format
+msgid "This line reports %(places)d decimal places: enter at most %(places)d."
+msgstr "Baris ini dilaporkan dengan %(places)d angka desimal: masukkan paling banyak %(places)d."
+
+msgid "This line reports 1 decimal place: enter at most 1."
+msgstr "Baris ini dilaporkan dengan 1 angka desimal: masukkan paling banyak 1."
+
+msgid "Enter the result."
+msgstr "Masukkan hasilnya."
+
+#, python-format
+msgid "Keep the text to %(most)d characters."
+msgstr "Batasi teks hingga %(most)d karakter."
 
 msgid "Specimens due for disposal"
 msgstr "Spesimen yang harus dimusnahkan"
@@ -4759,6 +4854,33 @@ msgstr "Dikeluarkan"
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "Kontrol: <bdi>%(control)s</bdi>"
 
+msgid "Save results"
+msgstr "Simpan hasil"
+
+msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
+msgstr "Masukkan hasil yang sudah selesai ke bawah pada kolom sesuai urutan run. Sel yang dikosongkan tetap kosong. Jika order dikeluarkan dari run yang belum disetujui, nilai yang disimpan dalam run itu dimasukkan lagi di sini, dan riwayatnya menyebutkan alasannya. Gunakan masing-masing order untuk mengubah nilai yang tersimpan, mencatat alasan hasil yang tidak ada, atau menandai order selesai."
+
+msgid "No empty cells"
+msgstr "Tidak ada sel kosong"
+
+msgid "Use the individual orders for corrections and completion."
+msgstr "Gunakan masing-masing order untuk koreksi dan untuk menandainya selesai."
+
+msgid "Results by position"
+msgstr "Hasil menurut posisi"
+
+#, python-format
+msgid "Enter again: saved on a run not accepted as %(value)s"
+msgstr "Masukkan lagi. Nilai yang disimpan dalam run yang tidak disetujui: %(value)s"
+
+msgctxt "result"
+msgid "Unavailable"
+msgstr "Tidak tersedia"
+
+#, python-format
+msgid "Not saved here · <bdi>%(value)s</bdi>"
+msgstr "Tidak disimpan di sini · <bdi>%(value)s</bdi>"
+
 msgid "Remove from run"
 msgstr "Keluarkan dari run"
 
@@ -4878,6 +5000,9 @@ msgid "Saved %(count)d result."
 msgid_plural "Saved %(count)d results."
 msgstr[0] "%(count)d hasil disimpan."
 
+msgid "Enter results by line"
+msgstr "Masukkan hasil per baris"
+
 msgid "The run sheet PDF could not be drawn. Download the CSV."
 msgstr "PDF lembar run tidak dapat dibuat. Unduh CSV."
 
@@ -4956,6 +5081,34 @@ msgstr "minimal {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "maksimal {high}"
+
+#, python-format
+msgid "up to %(count)d decimal place"
+msgid_plural "up to %(count)d decimal places"
+msgstr[0] "hingga %(count)d angka desimal"
+
+msgid "whole number"
+msgstr "bilangan bulat"
+
+#, python-brace-format
+msgid "{unit}, {number}"
+msgstr "{unit}, {number}"
+
+#, python-brace-format
+msgid "Include a minus sign, {below} or {above} when shown on the reading."
+msgstr "Sertakan tanda minus, {below} atau {above} bila tertera pada pembacaan."
+
+#, python-brace-format
+msgid "{help}. {signs}"
+msgstr "{help}. {signs}"
+
+#, python-brace-format
+msgid "{line} for {place}, {specimen}"
+msgstr "{line} di {place}, {specimen}"
+
+#, python-brace-format
+msgid "Not done: {reason}"
+msgstr "Tidak dikerjakan: {reason}"
 
 #, python-brace-format
 msgid "Remove {control}"

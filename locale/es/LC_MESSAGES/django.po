@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 08:20-0500\n"
+"POT-Creation-Date: 2026-12-29 11:21-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -3961,6 +3961,18 @@ msgstr "Correos de informes"
 msgid "This changes only your portal account. Security emails and separate notices to Results and reports contacts are unaffected."
 msgstr "Esto solo cambia su cuenta del portal. Los correos de seguridad y los avisos aparte a los contactos de Resultados e informes no cambian."
 
+msgid "This column changed. Nothing was saved. Check the animals, open orders, units and choices against the current column before saving again."
+msgstr "Esta columna ha cambiado. No se guardó nada. Compare los animales, las órdenes abiertas, las unidades y las opciones con la columna actual antes de volver a guardar."
+
+msgid "Enter at least one result."
+msgstr "Introduzca al menos un resultado."
+
+msgid "This choice was retired. Choose an active value or leave the cell blank."
+msgstr "Esta opción se retiró. Elija un valor activo o deje la celda en blanco."
+
+msgid "Choice unavailable"
+msgstr "Opción no disponible"
+
 msgctxt "critical result"
 msgid "Low"
 msgstr "Bajo"
@@ -4010,6 +4022,9 @@ msgstr "Marca crítica más antigua:"
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "Sin llamada registrada"
+
+msgid "Not entered"
+msgstr "Sin introducir"
 
 msgctxt "entry progress"
 msgid "Any progress"
@@ -4143,6 +4158,17 @@ msgstr "La prueba {test} de la muestra {specimen} se ha devuelto a quien introdu
 
 msgid "Returned results"
 msgstr "Resultados devueltos"
+
+msgid "Choose a value from this line's list."
+msgstr "Elija un valor de la lista de esta línea."
+
+#, python-format
+msgid "This line's unit was corrected in the catalog since the page was shown; it is now %(symbol)s. Check the value and save again; nothing was saved."
+msgstr "La unidad de esta línea se corrigió en el catálogo después de mostrarse la página; ahora es %(symbol)s. Compruebe el valor y vuelva a guardar; no se guardó nada."
+
+#, python-format
+msgid "This value was corrected in its list since the page was shown; it is now %(label)s. Check the choice and save again; nothing was saved."
+msgstr "Este valor se corrigió en su lista después de mostrarse la página; ahora es %(label)s. Compruebe la opción y vuelva a guardar; no se guardó nada."
 
 msgid "Open an accession’s call log to check the results given. Each new critical revision needs its own record."
 msgstr "Abra el registro de llamadas de un ingreso para comprobar qué resultados se comunicaron. Cada nueva versión crítica necesita su propio registro."
@@ -4381,6 +4407,75 @@ msgstr "La lista de cada sección contiene las órdenes cuyos resultados faltan 
 
 msgid "A supervisor adds the laboratory's sections in the catalog; each section gets a list here."
 msgstr "Un supervisor añade las secciones del laboratorio en el catálogo; cada sección recibe aquí una lista."
+
+msgid "Enter a value."
+msgstr "Introduzca un valor."
+
+#, python-format
+msgid "Keep the value to %(most)d characters."
+msgstr "Limite el valor a %(most)d caracteres."
+
+#, python-format
+msgid "Give the number after %(qualifier)s."
+msgstr "Indique el número después de %(qualifier)s."
+
+msgid "Use one < or >, then the number."
+msgstr "Use un solo < o > y después el número."
+
+msgid "Use < or > before the number; ≤ and ≥ are not used."
+msgstr "Use < o > antes del número; ≤ y ≥ no se usan."
+
+msgid "Leave out the plus sign."
+msgstr "No escriba el signo más."
+
+msgid "Use a point for decimal places and no thousands separator: 1.5 or 1500."
+msgstr "Use un punto para los decimales y ningún separador de miles: 1.5 o 1500."
+
+msgid "Write the number in full, without an exponent: 1000, not 1e3."
+msgstr "Escriba el número completo, sin exponente: 1000, no 1e3."
+
+msgid "Use the digits 0 to 9."
+msgstr "Use los dígitos del 0 al 9."
+
+msgid "Write the number without spaces inside it."
+msgstr "Escriba el número sin espacios en su interior."
+
+#, python-format
+msgid "Put at most one space between %(qualifier)s and the number."
+msgstr "Ponga como máximo un espacio entre %(qualifier)s y el número."
+
+msgid "Remove the NUL character: it cannot be stored."
+msgstr "Quite el carácter NUL: no se puede guardar."
+
+msgid "Remove the character that cannot be stored (an unpaired surrogate)."
+msgstr "Quite el carácter que no se puede guardar (un sustituto sin pareja)."
+
+msgid "Write a zero before the point: 0.5, not .5."
+msgstr "Escriba un cero antes del punto: 0.5, no .5."
+
+msgid "Enter a number such as 12 or 0.5, with < or > first when it lies beyond what is measured."
+msgstr "Introduzca un número, por ejemplo 12 o 0.5, precedido de < o > cuando quede fuera de lo que se mide."
+
+#, python-format
+msgid "Use %(most)d digits or fewer before the point."
+msgstr "Use como máximo %(most)d dígitos antes del punto."
+
+msgid "This line reports whole numbers: enter no decimal places."
+msgstr "Esta línea se informa con números enteros: no introduzca decimales."
+
+#, python-format
+msgid "This line reports %(places)d decimal places: enter at most %(places)d."
+msgstr "Esta línea se informa con %(places)d decimales: introduzca como máximo %(places)d."
+
+msgid "This line reports 1 decimal place: enter at most 1."
+msgstr "Esta línea se informa con 1 decimal: introduzca como máximo 1."
+
+msgid "Enter the result."
+msgstr "Introduzca el resultado."
+
+#, python-format
+msgid "Keep the text to %(most)d characters."
+msgstr "Limite el texto a %(most)d caracteres."
 
 msgid "Specimens due for disposal"
 msgstr "Muestras por eliminar"
@@ -4851,6 +4946,33 @@ msgstr "Retirada"
 msgid "Control: <bdi>%(control)s</bdi>"
 msgstr "Control: <bdi>%(control)s</bdi>"
 
+msgid "Save results"
+msgstr "Guardar resultados"
+
+msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
+msgstr "Introduzca los resultados terminados hacia abajo en la columna, en el orden de la serie. Las celdas en blanco quedan vacías. Un valor guardado en una serie de la que la orden salió sin que la serie se aceptara se vuelve a introducir aquí, y su historial indica el motivo. Use cada orden para cambiar un valor guardado, registrar el motivo de un resultado que falta o marcar la orden como completa."
+
+msgid "No empty cells"
+msgstr "No hay celdas vacías"
+
+msgid "Use the individual orders for corrections and completion."
+msgstr "Use cada orden por separado para corregirla o marcarla como completa."
+
+msgid "Results by position"
+msgstr "Resultados por posición"
+
+#, python-format
+msgid "Enter again: saved on a run not accepted as %(value)s"
+msgstr "Introducir de nuevo: en una serie no aceptada se guardó %(value)s"
+
+msgctxt "result"
+msgid "Unavailable"
+msgstr "No disponible"
+
+#, python-format
+msgid "Not saved here · <bdi>%(value)s</bdi>"
+msgstr "No se guardó aquí · <bdi>%(value)s</bdi>"
+
 msgid "Remove from run"
 msgstr "Quitar de la serie"
 
@@ -4972,6 +5094,9 @@ msgstr[0] "Se guardó %(count)d resultado."
 msgstr[1] "Se guardaron %(count)d resultados."
 msgstr[2] "Se guardaron %(count)d resultados."
 
+msgid "Enter results by line"
+msgstr "Introducir resultados por línea"
+
 msgid "The run sheet PDF could not be drawn. Download the CSV."
 msgstr "No se pudo generar el PDF de la hoja de la serie. Descargue el CSV."
 
@@ -5050,6 +5175,36 @@ msgstr "al menos {low}"
 msgctxt "control range"
 msgid "at most {high}"
 msgstr "como máximo {high}"
+
+#, python-format
+msgid "up to %(count)d decimal place"
+msgid_plural "up to %(count)d decimal places"
+msgstr[0] "hasta %(count)d decimal"
+msgstr[1] "hasta %(count)d decimales"
+msgstr[2] "hasta %(count)d decimales"
+
+msgid "whole number"
+msgstr "número entero"
+
+#, python-brace-format
+msgid "{unit}, {number}"
+msgstr "{unit}, {number}"
+
+#, python-brace-format
+msgid "Include a minus sign, {below} or {above} when shown on the reading."
+msgstr "Incluya el signo menos, {below} o {above} cuando aparezca en la lectura."
+
+#, python-brace-format
+msgid "{help}. {signs}"
+msgstr "{help}. {signs}"
+
+#, python-brace-format
+msgid "{line} for {place}, {specimen}"
+msgstr "{line} en {place}, {specimen}"
+
+#, python-brace-format
+msgid "Not done: {reason}"
+msgstr "No realizado: {reason}"
 
 #, python-brace-format
 msgid "Remove {control}"
