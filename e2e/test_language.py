@@ -3033,6 +3033,8 @@ def test_controls_around_an_english_form_name_their_language(page: Page, demo):
     from django.utils import translation
     from helpers import field
 
+    from clients.models import Client
+
     def ar(text, context=None, /, **values):
         with translation.override("ar"):
             found = translation.pgettext(context, text) if context else translation.gettext(text)
@@ -3067,7 +3069,7 @@ def test_controls_around_an_english_form_name_their_language(page: Page, demo):
     )
     expect(error).to_have_attribute("lang", "ar")
 
-    page.goto("/clients/new/")
+    page.goto(f"/clients/{Client.objects.order_by('pk').first().pk}/sites/new/")
     expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
     state = dialog.locator("#id_state")
     expect(state.locator("option").first).to_have_text("Choose a state")

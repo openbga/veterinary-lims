@@ -20,7 +20,7 @@ from core.widgets import ListOrOtherField, TelInput
 
 from .models import Client, ClientContact, ClientSite, Responsibility
 from .premises import clean_location_identifier, clean_premises_number
-from .services import NUMBERS_NEED_PREMISES
+from .services import CHANGED, NUMBERS_NEED_PREMISES
 from .wording import ACTIVE, INACTIVE, TYPE_NAMES
 
 PREMISES_FIELDS = ("premises_number", "location_identifier")
@@ -172,6 +172,13 @@ class ClientEditForm(ClientForm):
                 if user.is_active
                 else pgettext("account owner", "{name}, inactive").format(name=name(user))
             )
+
+    def add_error(self, field, error):
+        """Without a readable revision the form cannot show that it is current. The field is
+        hidden, so the refusal is the one a person can act on."""
+        if field == "expected_revision":
+            field, error = None, CHANGED
+        super().add_error(field, error)
 
     class Meta(ClientForm.Meta):
         fields = [*ClientForm.Meta.fields, "is_active"]

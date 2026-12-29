@@ -23,7 +23,7 @@ from clients import services
 from clients.forms import ClientEditForm, ClientForm
 from clients.models import Client
 from clients.wording import TYPE_NAMES
-from core.forms import REASON_HELP, TOO_LONG
+from core.forms import NULL_CHARACTERS, REASON_HELP, TOO_LONG
 from core.models import AuditEvent
 from core.vocabulary import US_STATES
 
@@ -207,6 +207,7 @@ def test_what_a_new_organization_is_refused_for(clinic, dairy, manager, make_use
     type(former).objects.filter(pk=former.pk).update(is_active=False)
     for given, field, message in (
         ({"name": " "}, "name", "This field is required."),
+        ({"name": "Example\0North"}, "name", NULL_CHARACTERS),
         ({"email": "front desk"}, "email", "Enter a valid email address."),
         ({"parent": 999999}, "parent", NOT_OFFERED),
         ({"account_owner": former.pk}, "account_owner", NOT_OFFERED),
@@ -254,6 +255,11 @@ def test_what_a_change_is_refused_for(clinic, dairy, manager, read_in, code):
         page = client.post(url, changes(clinic, **given))
         assert errors_of(page, None, code) == [own_words(code, services.CHANGED)]
         assert REASON in main_part(page)[1]
+    # The hidden revision, gone or unreadable: nothing shows that the form is current.
+    for revision in ("", "five"):
+        page = client.post(url, changes(clinic, city="Sampletown", expected_revision=revision))
+        assert errors_of(page, None, code) == [own_words(code, services.CHANGED)]
+        assert list(page.context["form"].errors) == ["__all__"]
     clinic.refresh_from_db()
     assert (clinic.city, clinic.parent, clinic.revision) == ("Exampleville", None, 5)
     assert not AuditEvent.objects.exists()

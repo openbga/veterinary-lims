@@ -16,6 +16,8 @@ TOO_LONG = ngettext_lazy(
     "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d).",
     "limit_value",
 )
+# Django's own refusal, which it has not translated into every language offered here.
+NULL_CHARACTERS = gettext_noop("Null characters are not allowed.")
 # Worded where the form is translated (core.language); most forms still show it in English.
 REASON_HELP = gettext_noop("Kept with the change in the record's history.")
 
