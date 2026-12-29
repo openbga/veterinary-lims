@@ -7,6 +7,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 import pytest
+from django.core.validators import MaxLengthValidator
 from django.db import OperationalError
 from django.urls import reverse
 from django.utils import translation
@@ -23,6 +24,7 @@ from accessions.tests.language_fixtures import (
 )
 from accessions.tests.order_fixtures import cancel
 from catalog.lab_tests import update_test
+from core.forms import TOO_LONG
 from holds import rules, services
 from holds.forms import LiftForm, OrderHoldForm, RunHoldForm, TestHoldForm
 from holds.models import Hold, Lift
@@ -47,6 +49,10 @@ PERIOD = (
     "Kept in the hold history. Leave out personal information.",
     "External reference",
     "Optional reference to a nonconformance record kept elsewhere.",
+)
+TOO_LONG_TEXTS = (
+    "Ensure this value has at most %(limit_value)d character (it has %(show_value)d).",
+    "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d).",
 )
 # route: the title, the field that names the scope with its context, and that field's help.
 PLACES = {
@@ -180,6 +186,28 @@ def test_the_days_are_refused_in_the_persons_language(sup, order, read_in, code)
         body = main_part(page)[1]
         assert f'value="{before}"' in body and 'value="NC-7 (2)"' in body and REASON in body
     assert not Hold.objects.exists()
+
+
+@pytest.mark.parametrize("code", EVERY)
+def test_a_reason_that_is_too_long_is_refused_in_the_persons_language(sup, order, read_in, code):
+    """A browser counts a line break as one character and sends two, so a reason it lets through
+    can still be too long."""
+    hold = place(sup, order)
+    page = read_in(code, sup).post(
+        reverse("holds:lift", args=[hold.pk]), {"reason": "\r\n".join(["x" * 99] * 10)}
+    )
+    values = {"limit_value": 1000, "show_value": 1008}
+    with translation.override(code):
+        wanted = translation.ngettext(*TOO_LONG_TEXTS, 1000) % values
+    assert ("Ensure" in wanted) is (code == "en")
+    assert error_of(page, "reason", code) == [shown(wanted)]
+    assert not Lift.objects.exists()
+
+
+def test_the_length_message_is_the_one_django_gives():
+    text = str(MaxLengthValidator(1).message % {"limit_value": 1, "show_value": 2})
+    assert text == TOO_LONG_TEXTS[0] % {"limit_value": 1, "show_value": 2}
+    assert str(TOO_LONG % {"limit_value": 1, "show_value": 2}) == text
 
 
 @pytest.mark.parametrize("code", EVERY)

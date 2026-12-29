@@ -1328,8 +1328,21 @@ def test_holds_in_arabic(page: Page, demo, view):
     expect(dialog.locator(".vr-field-errors", has_text="هذا الحقل مطلوب")).to_have_count(3)
     expect(field(dialog, "المرجع الخارجي")).to_have_value("NC-2026-0043 (3)")
     named = f"{order.specimen.code} · {order.test_code} · {order.test_name}"
-    pick(field(dialog, "أوامر الفحص"), label=named)
-    expect(dialog).to_contain_text(named)
+    choice = field(dialog, "أوامر الفحص")
+    pick(choice, label=named)
+    chosen = dialog.locator(".ts-wrapper .item", has_text=named)
+    expect(chosen).to_be_visible()
+    # A code that starts with digits stays first, in the choice and in the menu it comes from.
+    drawn = chosen.evaluate(READS)
+    assert not drawn["back"], f"drawn out of order: {drawn}"
+    another = OrderedTest.objects.filter(status="ordered").exclude(pk=order.pk).first()
+    choice.press_sequentially(another.specimen.code)
+    offered = dialog.locator(".ts-dropdown .vr-ts-text", has_text=another.specimen.code).first
+    expect(offered).to_be_visible()
+    drawn = offered.evaluate(READS)
+    assert not drawn["back"], f"drawn out of order: {drawn}"
+    for _typed in another.specimen.code:
+        page.keyboard.press("Backspace")
     today = laboratory_today()
     field(dialog, "اليوم الأخير").fill((today - timedelta(days=1)).isoformat())
     field(dialog, "السبب").fill("Check the tube (rack 2).")

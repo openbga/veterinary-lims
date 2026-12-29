@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:17-0500\n"
+"POT-Creation-Date: 2026-12-28 23:33-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2474,6 +2474,12 @@ msgctxt "due pill"
 msgid "Overdue %(days)d d"
 msgstr "تاخیر: %(days)d دن"
 
+#, python-format
+msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
+msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
+msgstr[0] "یقینی بنائیں کہ اس میں زیادہ سے زیادہ %(limit_value)d حرف ہو (ابھی %(show_value)d ہیں)۔"
+msgstr[1] "یقینی بنائیں کہ اس میں زیادہ سے زیادہ %(limit_value)d حروف ہوں (ابھی %(show_value)d ہیں)۔"
+
 msgid "Search"
 msgstr "تلاش"
 
@@ -3034,7 +3040,7 @@ msgid "This hold has already ended. No change was made."
 msgstr "یہ ہولڈ پہلے ہی ختم ہو چکا ہے۔ کوئی تبدیلی نہیں کی گئی۔"
 
 msgid "Select one or more orders of the same accession. Leave out cancelled work."
-msgstr "ایک ہی اکسیشن کے ایک یا زیادہ آرڈرز منتخب کریں۔ منسوخ شدہ آرڈرز یا اکسیشن شامل نہ کریں۔"
+msgstr "ایک ہی اکسیشن کے ایک یا زیادہ آرڈرز منتخب کریں۔ منسوخ شدہ آرڈرز یا اکسیشنز شامل نہ کریں۔"
 
 msgid "This run is decided and has no orders left to hold. Select another run."
 msgstr "اس رن کا فیصلہ ہو چکا ہے اور اس میں ہولڈ کرنے کے لیے کوئی آرڈر باقی نہیں۔ کوئی دوسرا رن منتخب کریں۔"

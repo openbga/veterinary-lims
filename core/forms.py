@@ -5,9 +5,17 @@ GroupedForm; core/record_form.html is the create and edit page around one."""
 from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 
 from core.lookups import RemoteSelect
 
+# Django's own refusal of a text that is too long, character for character: its catalogues have no
+# Hindi, Bengali or Urdu for it. Marked here, it is in locale/, which Django reads first.
+TOO_LONG = ngettext_lazy(
+    "Ensure this value has at most %(limit_value)d character (it has %(show_value)d).",
+    "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d).",
+    "limit_value",
+)
 REASON_HELP = "Kept with the change in the record's history."
 
 

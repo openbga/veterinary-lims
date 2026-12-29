@@ -1323,6 +1323,9 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   On a phone, a date in the hold shown above **Lift hold** no longer breaks across two lines, in English too.
 
+  In Arabic and Urdu, a choice that starts with digits, such as a specimen code, now keeps its order in every choice list.
+  In Hindi, Bengali and Urdu, translated forms now say in that language that a text is too long.
+
 - **Changed:** A hold's own page in each person's language (2026-12-28, Holds)
 
   The page a hold opens is now in the language each person chose, like the **Holds** list: its status and dates, what it applies
