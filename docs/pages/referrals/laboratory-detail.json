@@ -62,7 +62,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, status, buttons, messages and what its history says changed. The name, the code, people’s names and the reasons in the history stay as entered. The form that changes a laboratory is still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, status, buttons, messages and what its history says changed. The form that changes a laboratory is in that language too. The name, the code, people’s names and the reasons in the history stay as entered."
         }
       ]
     }

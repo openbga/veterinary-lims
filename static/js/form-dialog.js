@@ -374,7 +374,12 @@
         });
       }
       var heading = page.querySelector(".vr-page-header h1, h1");
-      title.textContent = heading ? heading.textContent.trim() : label("untitled");
+      if (heading) {
+        // With its markup: a record's name in it stays set apart, so it keeps its order right to left.
+        title.replaceChildren.apply(title, heading.cloneNode(true).childNodes);
+      } else {
+        title.textContent = label("untitled");
+      }
       // The dialog's own words are in the person's language; the page's title is in the page's.
       if (heading && page.hasAttribute("lang")) {
         title.setAttribute("lang", page.getAttribute("lang"));

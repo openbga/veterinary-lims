@@ -1,6 +1,6 @@
 """Referral laboratories and a laboratory's own page in the person's language (core.language): the
 columns, filter, statuses, messages, history and what is confirmed after a save are translated,
-while names, codes and reasons stay as entered. The form that adds or changes one is in English."""
+while names, codes and reasons stay as entered (the form: test_laboratory_form_languages.py)."""
 
 import html
 import re
@@ -259,17 +259,6 @@ def test_a_saved_laboratory_is_confirmed_in_the_persons_language(sup, read_in):
         change = reverse("referrals:laboratory-edit", args=[made.pk])
         page = client.post(change, {**given, "reason": "No agreed time."}, follow=True)
         assert own_words(code, "Changes recorded with their reason.") in notices_of(page), code
-
-
-@pytest.mark.django_db
-def test_the_form_stays_in_english_and_says_so(sup, outside, read_in):
-    client = read_in("fr", sup)
-    for url, wanted in (
-        (reverse("referrals:laboratory-create"), {"New referral laboratory", "Create laboratory"}),
-        (reverse("referrals:laboratory-edit", args=[outside.pk]), {"Active", "Save changes"}),
-    ):
-        tag, body = main_part(client.get(url))
-        assert 'lang="en"' in tag and wanted <= texts(body), url
 
 
 @pytest.mark.django_db

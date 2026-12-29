@@ -1158,10 +1158,10 @@ def test_send_outs_in_arabic(page: Page, demo, view):
 
 def test_referral_laboratories_in_arabic(page: Page, demo, view):
     """A supervisor opens the register from Send-outs in Arabic, and a laboratory from it. Names and
-    codes stay as entered, on the card and in order. The form that retires a laboratory says it is
-    in English; the page confirms the change in Arabic, its history says what changed, and the
-    breadcrumb goes back to the register, where a status is chosen in the phone's sheet or beside
-    the search on a desktop."""
+    codes stay as entered, on the card and in order. The form that retires a laboratory asks in
+    Arabic for the reason and keeps the rest; the page confirms the change, its history says what
+    changed, and the breadcrumb goes back to the register, whose form refuses a code that is taken.
+    A status is chosen in the phone's sheet or beside the search on a desktop."""
     from referrals.models import Laboratory
 
     laboratory = Laboratory.objects.get()
@@ -1205,10 +1205,18 @@ def test_referral_laboratories_in_arabic(page: Page, demo, view):
     main.get_by_role("link", name="تعديل بيانات المختبر", exact=True).click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
-    dialog.get_by_label("Active").uncheck()
-    dialog.get_by_label("Reason for change").fill("Contract ended (July).")
-    dialog.get_by_role("button", name="Save changes", exact=True).click()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+    title = dialog.locator("#vr-form-title")
+    expect(title).to_have_text(f"تعديل بيانات {laboratory.name}")
+    in_order(dialog)
+    dialog.get_by_label("نشط", exact=True).uncheck()
+    save = dialog.get_by_role("button", name="حفظ التغييرات", exact=True)
+    save.click()
+    expect(dialog.locator(".vr-field-errors", has_text="هذا الحقل مطلوب")).to_have_count(1)
+    expect(dialog.get_by_label("نشط", exact=True)).not_to_be_checked()
+    field(dialog, "سبب التغيير").fill("Contract ended (July).")
+    assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+    save.click()
     expect(dialog).to_be_hidden()
     expect(main.locator(".vr-messages")).to_contain_text("سُجّلت التغييرات مع سببها.")
     expect(main.locator(".vr-page-meta")).to_contain_text("متوقف")
@@ -1222,6 +1230,29 @@ def test_referral_laboratories_in_arabic(page: Page, demo, view):
 
     main.get_by_role("link", name="مختبرات الإحالة", exact=True).click()
     expect(page).to_have_url(re.compile(r"/referrals/laboratories/$"))
+    main.get_by_role("link", name="مختبر إحالة جديد", exact=True).click()
+    expect(dialog).to_be_visible()
+    field(dialog, "الرمز").fill("demo-n2")
+    field(dialog, "الاسم").fill("Example South Laboratory Inc.")
+    dialog.get_by_role("button", name="إنشاء المختبر", exact=True).click()
+    taken = dialog.locator(".vr-field-errors", has_text="يوجد بالفعل مختبر إحالة بهذا الرمز.")
+    expect(taken).to_be_visible()
+    expect(field(dialog, "الاسم")).to_have_value("Example South Laboratory Inc.")
+    field(dialog, "الرمز").fill("demo-s1")
+    dialog.get_by_role("button", name="إنشاء المختبر", exact=True).click()
+    expect(dialog).to_be_hidden()
+    added = "Example South Laboratory Inc."
+    expect(main.locator(".vr-messages")).to_contain_text(f"أُضيف المختبر {added}.")
+    main.get_by_role("link", name="تعديل بيانات المختبر", exact=True).click()
+    expect(title).to_have_text(f"تعديل بيانات {added}")
+    expect(title.locator(".vr-id-text")).to_have_text(added)
+    in_order(title)  # the full stop stays at the end of the name
+    expect(dialog.locator(":focus")).to_have_count(1)  # a key pressed sooner is lost
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+    main.get_by_role("link", name="مختبرات الإحالة", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/referrals/laboratories/$"))
+    expect(rows).to_have_count(3)
     scope = main
     if view.phone:
         main.get_by_role("button", name=re.compile("^التصفية والترتيب")).click()

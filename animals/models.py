@@ -33,7 +33,9 @@ CODE_PATTERN = r"^[A-Z0-9][A-Z0-9_-]*$"
 CODE_MAX = 20
 code_format = RegexValidator(
     CODE_PATTERN,
-    "Use capital letters, digits, hyphens and underscores, starting with a letter or digit.",
+    gettext_noop(  # worded where the form is translated (core.language)
+        "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
+    ),
 )
 
 
