@@ -54,7 +54,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, ranges, statuses and messages. Names, codes, values and units stay as recorded. The forms that add and change a material are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, ranges, statuses and messages. So are the forms that add and change a material. Names, codes, values and units stay as recorded."
         }
       ]
     },

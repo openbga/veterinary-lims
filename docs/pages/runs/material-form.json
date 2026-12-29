@@ -52,6 +52,10 @@
         {
           "label": "Reason",
           "description": "Required when changing. Kept in the history with the ranges before and after."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its fields, help, buttons and messages. The names of the test, its lines and the material, units, values and your reason stay as entered. A number keeps its decimal point, such as 4.2, in every language."
         }
       ]
     },
@@ -84,6 +88,7 @@
     "runs/materials.py",
     "runs/models.py",
     "runs/migrations/_acceptance_rules.py",
-    "runs/templates/runs/material_form.html"
+    "runs/templates/runs/material_form.html",
+    "runs/tests/test_material_form_languages.py"
   ]
 }

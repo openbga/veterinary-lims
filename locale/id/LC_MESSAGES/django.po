@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:19-0500\n"
+"POT-Creation-Date: 2026-12-29 05:17-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4370,6 +4370,52 @@ msgctxt "control material"
 msgid "Inactive"
 msgstr "Tidak aktif"
 
+msgctxt "control material"
+msgid "Name"
+msgstr "Nama"
+
+msgid "As staff name it on the bench, such as Chemistry control level 1."
+msgstr "Seperti sebutan staf di meja kerja, misalnya Chemistry control level 1."
+
+msgid "Only active materials can be added to a run."
+msgstr "Hanya bahan aktif yang dapat ditambahkan ke run."
+
+#, python-brace-format
+msgid "Lowest {line}"
+msgstr "Nilai terendah {line}"
+
+#, python-brace-format
+msgid "Highest {line}"
+msgstr "Nilai tertinggi {line}"
+
+msgid "Choose a test"
+msgstr "Pilih tes"
+
+msgid "The material's ranges are for this test's numeric lines."
+msgstr "Rentang bahan ini berlaku untuk baris numerik tes ini."
+
+msgid "This control material changed. Nothing was saved. Check it before trying again."
+msgstr "Bahan kontrol ini telah berubah. Tidak ada yang disimpan. Periksa dahulu sebelum mencoba lagi."
+
+msgid "Another control material of this test has this name."
+msgstr "Bahan kontrol lain untuk tes ini sudah memakai nama ini."
+
+msgid "Nothing changed."
+msgstr "Tidak ada yang berubah."
+
+msgid "Choose an active test."
+msgstr "Pilih tes yang aktif."
+
+msgid "Enter a number, such as 4.2."
+msgstr "Masukkan angka, misalnya 4.2."
+
+#, python-format
+msgid "Use at most %(whole)d digits before the point and %(places)d after it."
+msgstr "Gunakan paling banyak %(whole)d digit sebelum titik dan %(places)d digit sesudahnya."
+
+msgid "The highest value cannot be below the lowest."
+msgstr "Nilai tertinggi tidak boleh lebih rendah daripada nilai terendah."
+
 msgid "This run is decided and no longer changes. Set up a new run."
 msgstr "Keputusan atas run ini sudah dibuat dan run tidak lagi berubah. Siapkan run baru."
 
@@ -4606,6 +4652,27 @@ msgctxt "laboratory run"
 msgid "Controls"
 msgstr "Kontrol"
 
+msgid "No numeric lines"
+msgstr "Tidak ada baris numerik"
+
+msgid "This test has no active numeric line, so the material takes no values or ranges. It can still be named on a run."
+msgstr "Tes ini tidak memiliki baris numerik yang aktif, jadi bahan ini tidak memiliki nilai atau rentang. Namanya tetap dapat dicantumkan pada run."
+
+msgctxt "control material"
+msgid "Material"
+msgstr "Bahan"
+
+msgctxt "control material"
+msgid "Ranges"
+msgstr "Rentang"
+
+msgid "A value from the lowest to the highest, both included, is within range. Leave both blank for a line without a range: its values are recorded and not judged."
+msgstr "Nilai dari yang terendah sampai yang tertinggi, termasuk keduanya, berada dalam rentang. Kosongkan keduanya untuk baris tanpa rentang: nilainya dicatat dan tidak dinilai."
+
+msgctxt "control material"
+msgid "Why"
+msgstr "Alasan perubahan"
+
 msgid "New control material"
 msgstr "Bahan kontrol baru"
 
@@ -4623,14 +4690,6 @@ msgstr "Belum ada bahan kontrol"
 
 msgid "A supervisor adds a control material of a test with the range of each numeric line."
 msgstr "Seorang supervisor menambahkan bahan kontrol untuk sebuah tes dengan rentang setiap baris numerik."
-
-msgctxt "control material"
-msgid "Material"
-msgstr "Bahan"
-
-msgctxt "control material"
-msgid "Ranges"
-msgstr "Rentang"
 
 #, python-format
 msgid "<bdi>%(line)s</bdi>: %(low)s to %(high)s"
@@ -4688,8 +4747,15 @@ msgid "Material or test"
 msgstr "Bahan atau tes"
 
 #, python-brace-format
+msgid "Change {material}"
+msgstr "Ubah {material}"
+
+#, python-brace-format
 msgid "Control material {material} added."
 msgstr "Bahan kontrol {material} ditambahkan."
+
+msgid "Add material"
+msgstr "Tambahkan bahan"
 
 #, python-brace-format
 msgid "Control material {material} changed."

@@ -2135,6 +2135,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Names, codes and reasons stay as entered, and they keep their order in Arabic and Urdu. The title of
   the dialog a form opens in keeps such a name in order too.
 
+- **Changed:** The forms for a control material in each person's language (2026-12-29, Runs)
+
+  **New control material** and the form that changes a control material are now in the language each person chose, like the
+  list they open from: their fields, help and buttons, and what the form says when a material cannot be saved, such as a
+  name that another material of the test already has, a value that is not a number, or a change someone else saved first.
+
+  The names of tests, lines and materials, units, values and reasons stay as entered, and they keep their order in Arabic
+  and Urdu.
+
 - **Fixed:** Lists of codes are readable on a phone (2026-12-26, Accessions)
 
   On a phone, a long list of codes ran past the edge of its box, where its end was cut off or the page scrolled sideways.
