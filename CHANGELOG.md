@@ -2126,6 +2126,10 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Low impact
 
+- **Changed:** Accessibility statement covers every current page (2026-12-29)
+
+  The public accessibility statement now gives the date and result of the automated checks on all 361 pages with Help. The keyboard walkthrough keeps its own date, December 12.
+
 - **Changed:** Enter results by line in each person's language (2026-12-29, Runs)
 
   **Enter results by line**, which opens from a run, is now in the language each person chose, like the run's page. Its
