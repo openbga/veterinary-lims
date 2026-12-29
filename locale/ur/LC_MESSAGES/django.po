@@ -1321,7 +1321,7 @@ msgstr "مائیکروچپ"
 
 msgctxt "identifier scheme"
 msgid "NUES ear tag"
-msgstr "NUES کان کا ٹیگ"
+msgstr "کان کا ٹیگ (NUES)"
 
 msgctxt "identifier scheme"
 msgid "Ear tag"
