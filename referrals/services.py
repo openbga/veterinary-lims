@@ -103,7 +103,12 @@ def save_laboratory(
         before = {}
     else:
         laboratory = Laboratory.objects.select_for_update().filter(pk=_key(laboratory_id)).first()
-        if laboratory is None or laboratory.revision != _key(expected_revision):
+        # A revision that cannot be one (0, on typing kept without it: accounts.kept) is stale too.
+        if (
+            laboratory is None
+            or type(expected_revision) is not int
+            or laboratory.revision != expected_revision
+        ):
             raise ValidationError(LAB_CHANGED)
         if code is not None:
             raise ValidationError("A laboratory’s code cannot change.")

@@ -22,7 +22,7 @@ from accessions.tests.language_fixtures import (
     texts,
 )
 from animals.models import code_format
-from core.forms import REASON_HELP
+from core.forms import REASON_HELP, TOO_LONG
 from referrals import services
 from referrals.forms import LaboratoryForm
 from referrals.models import CODE_TAKEN, Laboratory
@@ -196,11 +196,30 @@ def test_what_a_change_is_refused_for(sup, outside, read_in, code):
 
     seen = outside.revision
     edit(sup, outside, deadline_days=8)
-    page = client.post(url, changes(outside, expected_revision=seen, name="Example South"))
-    assert errors_of(page, None, code) == [own_words(code, services.LAB_CHANGED)]
-    assert 'value="Example South"' in main_part(page)[1] and REASON in main_part(page)[1]
+    for revision in (seen, 0):  # 0 stands for a revision that typing given back came without
+        page = client.post(url, changes(outside, expected_revision=revision, name="Example South"))
+        assert errors_of(page, None, code) == [own_words(code, services.LAB_CHANGED)]
+        assert 'value="Example South"' in main_part(page)[1] and REASON in main_part(page)[1]
     outside.refresh_from_db()
     assert (outside.name, outside.deadline_days) == (NAME, 8)
+
+
+@pytest.mark.parametrize("code", EVERY)
+def test_a_text_that_is_too_long_is_refused(sup, outside, read_in, code):
+    """A browser counts a line break as one character and sends two, and a code can grow in
+    capitals, so what it lets through can still be too long."""
+    client = read_in(code, sup)
+    reason = "\r\n".join(["x" * 199] * 10)
+    for url, given, field, limit, length in (
+        (NEW, {"code": "ß" * 11, "name": "Example North"}, "code", 20, 22),
+        (edit_url(outside), changes(outside, name="N", reason=reason), "reason", 2000, 2008),
+    ):
+        with translation.override(code):
+            wanted = shown(str(TOO_LONG % {"limit_value": limit, "show_value": length}))
+        assert ("Ensure" in wanted) is (code == "en")
+        assert wanted in errors_of(client.post(url, given), field, code)
+    outside.refresh_from_db()
+    assert Laboratory.objects.get() == outside and outside.name == NAME
 
 
 @pytest.mark.parametrize("code", EVERY)
