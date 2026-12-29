@@ -4917,7 +4917,7 @@ msgstr "অবস্থান অনুযায়ী ফলাফল"
 
 #, python-format
 msgid "Enter again: saved on a run not accepted as %(value)s"
-msgstr "আবার এন্ট্রি করুন: গৃহীত না হওয়া রানে %(value)s সংরক্ষিত হয়েছিল"
+msgstr "আবার এন্ট্রি করুন। গৃহীত না হওয়া রানে সংরক্ষিত মান: %(value)s"
 
 msgctxt "result"
 msgid "Unavailable"

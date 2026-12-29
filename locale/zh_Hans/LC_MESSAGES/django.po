@@ -3882,7 +3882,7 @@ msgid "Enter at least one result."
 msgstr "请至少输入一个结果。"
 
 msgid "This choice was retired. Choose an active value or leave the cell blank."
-msgstr "此选项已停用。请选择一个有效的值，或将单元格留空。"
+msgstr "此选项已停用。请选择一个启用的值，或将单元格留空。"
 
 msgid "Choice unavailable"
 msgstr "选项不可用"

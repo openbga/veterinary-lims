@@ -5088,7 +5088,7 @@ msgid "Save results"
 msgstr "حفظ النتائج"
 
 msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
-msgstr "أدخل النتائج المكتملة نزولًا في العمود بترتيب دفعة التشغيل. تبقى الخلايا المتروكة فارغة. القيمة المحفوظة في دفعة تشغيل خرج منها أمر الفحص من دون قبولها تُدخل هنا من جديد، ويذكر سجلها السبب. استخدم كل أمر فحص على حدة لتغيير قيمة محفوظة أو تسجيل سبب نتيجة ناقصة أو تحديد أمر الفحص كمكتمل."
+msgstr "أدخل النتائج المكتملة نزولًا في العمود بترتيب دفعة التشغيل. تبقى الخلايا المتروكة فارغة. القيمة المحفوظة في دفعة تشغيل خرج منها أمر الفحص من دون قبولها تُدخل هنا من جديد، ويذكر سجلها السبب. استخدم كل أمر فحص على حدة لتغيير قيمة محفوظة أو تسجيل سبب غياب نتيجة أو تحديد أمر الفحص كمكتمل."
 
 msgid "No empty cells"
 msgstr "لا توجد خلايا فارغة"
@@ -5101,7 +5101,7 @@ msgstr "النتائج حسب الموضع"
 
 #, python-format
 msgid "Enter again: saved on a run not accepted as %(value)s"
-msgstr "أدخلها من جديد: حُفظت %(value)s في دفعة تشغيل لم تُقبل"
+msgstr "أدخلها من جديد. القيمة المحفوظة في دفعة تشغيل لم تُقبل: %(value)s"
 
 msgctxt "result"
 msgid "Unavailable"

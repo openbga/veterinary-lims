@@ -4917,7 +4917,7 @@ msgstr "Résultats par position"
 
 #, python-format
 msgid "Enter again: saved on a run not accepted as %(value)s"
-msgstr "À saisir de nouveau : %(value)s a été enregistré dans une série non acceptée"
+msgstr "À saisir de nouveau. Valeur enregistrée dans une série non acceptée : %(value)s"
 
 msgctxt "result"
 msgid "Unavailable"

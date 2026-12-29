@@ -4366,7 +4366,7 @@ msgstr "Masukkan angka, misalnya 12 atau 0.5, didahului < atau > bila berada di 
 
 #, python-format
 msgid "Use %(most)d digits or fewer before the point."
-msgstr "Gunakan paling banyak %(most)d angka sebelum titik."
+msgstr "Gunakan paling banyak %(most)d digit sebelum titik."
 
 msgid "This line reports whole numbers: enter no decimal places."
 msgstr "Baris ini dilaporkan dalam bilangan bulat: jangan masukkan desimal."
@@ -4858,7 +4858,7 @@ msgid "Save results"
 msgstr "Simpan hasil"
 
 msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
-msgstr "Masukkan hasil yang sudah selesai ke bawah kolom sesuai urutan run. Sel yang dikosongkan tetap kosong. Nilai yang disimpan dalam run yang ditinggalkan order tanpa penerimaan run itu dimasukkan lagi di sini, dan riwayatnya menyebutkan alasannya. Gunakan masing-masing order untuk mengubah nilai yang tersimpan, mencatat alasan hasil yang tidak ada, atau menandai order selesai."
+msgstr "Masukkan hasil yang sudah selesai ke bawah pada kolom sesuai urutan run. Sel yang dikosongkan tetap kosong. Jika order dikeluarkan dari run yang belum disetujui, nilai yang disimpan dalam run itu dimasukkan lagi di sini, dan riwayatnya menyebutkan alasannya. Gunakan masing-masing order untuk mengubah nilai yang tersimpan, mencatat alasan hasil yang tidak ada, atau menandai order selesai."
 
 msgid "No empty cells"
 msgstr "Tidak ada sel kosong"
@@ -4871,7 +4871,7 @@ msgstr "Hasil menurut posisi"
 
 #, python-format
 msgid "Enter again: saved on a run not accepted as %(value)s"
-msgstr "Masukkan lagi: %(value)s disimpan dalam run yang tidak diterima"
+msgstr "Masukkan lagi. Nilai yang disimpan dalam run yang tidak disetujui: %(value)s"
 
 msgctxt "result"
 msgid "Unavailable"

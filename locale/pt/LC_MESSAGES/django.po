@@ -4386,7 +4386,7 @@ msgid "Use a point for decimal places and no thousands separator: 1.5 or 1500."
 msgstr "Use um ponto para as casas decimais e nenhum separador de milhares: 1.5 ou 1500."
 
 msgid "Write the number in full, without an exponent: 1000, not 1e3."
-msgstr "Escreva o número por extenso em algarismos, sem expoente: 1000, não 1e3."
+msgstr "Escreva o número completo, sem expoente: 1000, não 1e3."
 
 msgid "Use the digits 0 to 9."
 msgstr "Use os algarismos de 0 a 9."
@@ -4904,7 +4904,7 @@ msgid "Save results"
 msgstr "Guardar resultados"
 
 msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
-msgstr "Introduza os resultados terminados descendo a coluna, pela ordem da série. As células em branco ficam vazias. Um valor guardado numa série de que a ordem saiu sem que esta fosse aceite é introduzido novamente aqui, e o seu histórico indica o motivo. Use cada ordem para alterar um valor guardado, registar o motivo de um resultado em falta ou marcar a ordem como concluída."
+msgstr "Introduza os resultados terminados descendo a coluna, pela ordem da série. As células em branco ficam vazias. Um valor guardado numa série de que a ordem saiu sem que a série fosse aceite é introduzido novamente aqui, e o seu histórico indica o motivo. Use cada ordem para alterar um valor guardado, registar o motivo de um resultado em falta ou marcar a ordem como concluída."
 
 msgid "No empty cells"
 msgstr "Não há células vazias"

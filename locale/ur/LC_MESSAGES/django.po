@@ -3919,7 +3919,7 @@ msgid "This changes only your portal account. Security emails and separate notic
 msgstr "اس سے صرف آپ کا پورٹل اکاؤنٹ بدلتا ہے۔ سیکیورٹی ای میلز اور نتائج اور رپورٹس کے رابطوں کو الگ اطلاعات متاثر نہیں ہوتیں۔"
 
 msgid "This column changed. Nothing was saved. Check the animals, open orders, units and choices against the current column before saving again."
-msgstr "اس کالم میں تبدیلی ہو چکی ہے۔ کچھ بھی محفوظ نہیں ہوا۔ دوبارہ محفوظ کرنے سے پہلے جانوروں، کھلے آرڈرز، اکائیوں اور انتخابات کا موجودہ کالم سے موازنہ کریں۔"
+msgstr "اس کالم میں تبدیلی ہو چکی ہے۔ کچھ بھی محفوظ نہیں ہوا۔ دوبارہ محفوظ کرنے سے پہلے جانوروں، کھلے آرڈرز، اکائیوں اور قابلِ انتخاب قدروں کا موجودہ کالم سے موازنہ کریں۔"
 
 msgid "Enter at least one result."
 msgstr "کم از کم ایک نتیجہ درج کریں۔"
@@ -4383,7 +4383,7 @@ msgid "Leave out the plus sign."
 msgstr "جمع کا نشان نہ لکھیں۔"
 
 msgid "Use a point for decimal places and no thousands separator: 1.5 or 1500."
-msgstr "اعشاریہ کے لیے نقطہ لگائیں اور ہزاروں کا کوئی نشان نہ لگائیں: ⁦1.5⁩ یا ⁦1500⁩۔"
+msgstr "اعشاریے کے لیے نقطہ لگائیں اور ہزاروں کا کوئی نشان نہ لگائیں: ⁦1.5⁩ یا ⁦1500⁩۔"
 
 msgid "Write the number in full, without an exponent: 1000, not 1e3."
 msgstr "عدد پورا لکھیں، قوت نما کے بغیر: ⁦1000⁩، نہ کہ ⁦1e3⁩۔"
@@ -4904,7 +4904,7 @@ msgid "Save results"
 msgstr "نتائج محفوظ کریں"
 
 msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
-msgstr "مکمل نتائج رن کی ترتیب سے کالم میں اوپر سے نیچے درج کریں۔ خالی چھوڑے گئے خانے خالی رہتے ہیں۔ جو قدر ایسے رن پر محفوظ ہوئی تھی جس کے قبول ہوئے بغیر آرڈر اس سے نکل گیا، وہ یہاں دوبارہ درج کی جاتی ہے اور اس کی سرگزشت وجہ بتاتی ہے۔ محفوظ قدر بدلنے، کسی غائب نتیجے کی وجہ درج کرنے یا آرڈر کو مکمل نشان زد کرنے کے لیے متعلقہ آرڈر استعمال کریں۔"
+msgstr "مکمل نتائج رن کی ترتیب سے کالم میں اوپر سے نیچے درج کریں۔ خالی چھوڑے گئے خانے خالی رہتے ہیں۔ جو قدر ایسے رن میں محفوظ ہوئی تھی جس کے منظور ہوئے بغیر آرڈر اس سے ہٹا دیا گیا، وہ یہاں دوبارہ درج کی جاتی ہے اور اس کا تاریخچہ وجہ بتاتا ہے۔ محفوظ قدر بدلنے، کسی غائب نتیجے کی وجہ درج کرنے یا آرڈر کو مکمل نشان زد کرنے کے لیے متعلقہ آرڈر استعمال کریں۔"
 
 msgid "No empty cells"
 msgstr "کوئی خالی خانہ نہیں"
@@ -4917,7 +4917,7 @@ msgstr "پوزیشن کے لحاظ سے نتائج"
 
 #, python-format
 msgid "Enter again: saved on a run not accepted as %(value)s"
-msgstr "دوبارہ درج کریں: قبول نہ ہونے والے رن پر %(value)s محفوظ ہوا تھا"
+msgstr "دوبارہ درج کریں۔ منظور نہ ہونے والے رن میں محفوظ قدر: %(value)s"
 
 msgctxt "result"
 msgid "Unavailable"

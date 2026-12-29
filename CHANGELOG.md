@@ -2170,6 +2170,12 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   **Add orders** now lists the day the laboratory received each order in the laboratory's own time zone, like the days
   counted beside it. It could be one day off before.
 
+- **Fixed:** Values used in a calculated line save from a column (2026-12-29, Results)
+
+  Entering results by line, from a run or from an accession received as a batch, now saves a value that a calculated line
+  uses when the calculated line has a different unit. It was refused before, and reloading the page did not help; the
+  order's own **Enter results** could save it.
+
 - **Fixed:** Lists of codes are readable on a phone (2026-12-26, Accessions)
 
   On a phone, a long list of codes ran past the edge of its box, where its end was cut off or the page scrolled sideways.

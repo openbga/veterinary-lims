@@ -20,6 +20,7 @@ from catalog.revisions import revision_components
 from catalog.selectors import offered_choice_values
 from jobs.locks import share_lock
 
+from . import calculations
 from .models import Result
 from .permissions import require_entrant
 from .services import Line, ShownClaim, closure, refusals, save_results
@@ -128,6 +129,15 @@ def available_columns(accession, readings):
     return list(found.values())
 
 
+def drawn_units(components, component):
+    """The unit of `component` and the revisions a column claims: its own unit's, and those of the
+    lines calculated from it, which saving a value here also writes. `components` are those of the
+    order's revision."""
+    lines = [component, *calculations.descendants(components, [component.component_id])]
+    units = Unit.objects.in_bulk({line.unit_id for line in lines if line.unit_id})
+    return units.get(component.unit_id), {pk: unit.revision for pk, unit in units.items()}
+
+
 def column(actor, accession, revision_id, component_id, *, redisplay=False):
     """New entries address original, still-assigned specimens on open orders. A stale POST
     may need a read-only row for a withdrawn order of this same receipt and revision."""
@@ -150,12 +160,9 @@ def column(actor, accession, revision_id, component_id, *, redisplay=False):
     ]
     if not orders:
         return None
+    components = revision_components(orders[0].test_revision)
     component = next(
-        (
-            c
-            for c in revision_components(orders[0].test_revision)
-            if c.component_id == component_id and c.kind in KINDS
-        ),
+        (c for c in components if c.component_id == component_id and c.kind in KINDS),
         None,
     )
     if component is None:
@@ -168,12 +175,10 @@ def column(actor, accession, revision_id, component_id, *, redisplay=False):
     }
     cells = [Cell(o, rows[o.specimen_id], results.get(o.pk)) for o in orders]
     offered = []
-    units = {}
     if component.kind == ResultKind.CHOICE:
         offered = list(offered_choice_values(component.choice_list_id))
-    if component.unit_id:
-        unit = Unit.objects.get(pk=component.unit_id)
-        units[unit.pk] = unit.revision
+    unit, units = drawn_units(components, component)
+    if unit:
         component = replace(component, unit_symbol=unit.symbol)
     return Column(
         accession, component, cells, offered, ShownClaim(units, {v.pk: v.revision for v in offered})

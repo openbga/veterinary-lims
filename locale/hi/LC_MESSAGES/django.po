@@ -4389,7 +4389,7 @@ msgid "Write the number in full, without an exponent: 1000, not 1e3."
 msgstr "संख्या पूरी लिखें, घातांक के बिना: 1000, न कि 1e3।"
 
 msgid "Use the digits 0 to 9."
-msgstr "0 से 9 तक के अंक उपयोग करें।"
+msgstr "0 से 9 तक के अंक इस्तेमाल करें।"
 
 msgid "Write the number without spaces inside it."
 msgstr "संख्या के बीच में खाली जगह न छोड़ें।"
@@ -4412,7 +4412,7 @@ msgstr "कोई संख्या दर्ज करें, जैसे 12 
 
 #, python-format
 msgid "Use %(most)d digits or fewer before the point."
-msgstr "बिंदु से पहले अधिकतम %(most)d अंक उपयोग करें।"
+msgstr "बिंदु से पहले अधिकतम %(most)d अंक इस्तेमाल करें।"
 
 msgid "This line reports whole numbers: enter no decimal places."
 msgstr "इस पंक्ति का परिणाम पूर्ण संख्या में दिया जाता है: दशमलव अंक दर्ज न करें।"
@@ -4917,7 +4917,7 @@ msgstr "स्थान के अनुसार परिणाम"
 
 #, python-format
 msgid "Enter again: saved on a run not accepted as %(value)s"
-msgstr "फिर से दर्ज करें: स्वीकार न हुए रन पर %(value)s सहेजा गया था"
+msgstr "फिर से दर्ज करें। स्वीकार न हुए रन में सहेजा गया मान: %(value)s"
 
 msgctxt "result"
 msgid "Unavailable"

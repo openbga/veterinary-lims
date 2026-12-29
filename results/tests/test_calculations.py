@@ -19,7 +19,7 @@ from catalog.services import update_unit
 from core.models import AuditEvent
 from reports.content import read_accession
 from reports.tests.conftest import laboratory, pdf_text, release  # noqa: F401
-from results import calculations, services
+from results import bulk, calculations, services
 from results.models import Result, ResultRevision
 from results.tests.conftest import claim_now, complete, enter, grant_review, review
 from results.tests.test_concurrency import entering
@@ -414,3 +414,40 @@ def _revise_input(source, actor):
     source.revision += 1
     source.save()
     record_revision(source, actor=actor, reason="Independent synthetic check.")
+
+
+def test_a_runs_column_saves_the_input_of_a_line_with_another_unit(
+    calculated, tech, sup, grams, client
+):
+    """The product has a unit its inputs do not: the column says which one it was drawn with, and
+    a change to that unit since is refused like a change to the line's own."""
+    from accessions.tests.test_views import drawn_value
+    from runs.tests.conftest import new_run
+
+    revision, ids = calculated.test_revision, lines_of(calculated)
+    run = new_run(tech, calculated.test)
+    client.force_login(tech)
+
+    def drawn(code, typed):
+        path = reverse("runs:enter", args=[run.pk, revision.pk, ids[code]])
+        page = client.get(path)
+        (box,) = page.context["form"].names
+        return path, {"shown": drawn_value(page, "shown"), box: typed}
+
+    path, data = drawn("A", "1")
+    assert client.post(path, data).status_code == 302
+    path, data = drawn("B", "4")
+    update_unit(
+        actor=sup,
+        unit_id=grams.pk,
+        expected_revision=grams.revision,
+        reason="Correct the synthetic unit label.",
+        symbol="g/dL",
+    )
+    refused = client.post(path, data)
+    assert refused.context["form"].non_field_errors() == [bulk.STALE]
+    assert "B" not in by_code(calculated)
+    path, data = drawn("B", "4")
+    assert client.post(path, data).status_code == 302
+    rows = by_code(calculated)
+    assert (rows["R"].value_text, rows["P"].value_text) == ("0.25", "1.00")

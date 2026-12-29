@@ -4950,7 +4950,7 @@ msgid "Save results"
 msgstr "Guardar resultados"
 
 msgid "Enter completed results down the column in the order of the run. Blank cells stay empty. A value saved on a run the order left without acceptance is entered again here, and its history says why. Use each order to change a saved value, record a reason for a missing result or mark the order complete."
-msgstr "Introduzca los resultados terminados hacia abajo en la columna, en el orden de la serie. Las celdas en blanco quedan vacías. Un valor guardado en una serie de la que la orden salió sin que se aceptara se vuelve a introducir aquí, y su historial indica el motivo. Use cada orden para cambiar un valor guardado, registrar el motivo de un resultado que falta o marcar la orden como completa."
+msgstr "Introduzca los resultados terminados hacia abajo en la columna, en el orden de la serie. Las celdas en blanco quedan vacías. Un valor guardado en una serie de la que la orden salió sin que la serie se aceptara se vuelve a introducir aquí, y su historial indica el motivo. Use cada orden para cambiar un valor guardado, registrar el motivo de un resultado que falta o marcar la orden como completa."
 
 msgid "No empty cells"
 msgstr "No hay celdas vacías"

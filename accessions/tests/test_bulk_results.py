@@ -13,6 +13,7 @@ from accessions.tests.order_fixtures import shown
 from accessions.tests.test_bulk_receipt import submission  # noqa: F401
 from accessions.tests.test_views import drawn_value
 from authorizations.tests.helpers import authorize
+from catalog.lab_tests import add_component
 from core.models import AuditEvent
 from reports.tests.conftest import releaser  # noqa: F401
 from results.bulk import save_column
@@ -334,4 +335,44 @@ def test_the_column_of_an_accession_stays_in_english(received, client, tech):
     empty = client.post(path, filled(client, path, "", "", "")).context["form"]
     assert empty.non_field_errors() == [NOTHING_ENTERED]
     choice = client.get(route(received, "HW")).context["form"]
-    assert choice.fields[next(iter(choice.names))].choices[0] == ("", "Not entered")
+    name = next(iter(choice.names))
+    assert choice.fields[name].choices[0] == ("", "Not entered")
+    code = received.orders.order_by("specimen__sequence").first().specimen.display_code
+    spoken = choice.fields[name].widget.attrs["aria-label"]
+    assert spoken.startswith("Hw line for ") and spoken.endswith(f", {code}")
+
+
+def test_the_column_saves_the_input_of_a_calculated_line_with_another_unit(
+    cs,
+    submission,  # noqa: F811
+    panel,  # noqa: F811
+    grams,  # noqa: F811
+    sup,
+    tech,
+    client,
+):
+    """The column claims the unit of the line calculated from it too, which saving also writes."""
+    inputs = {line.code: line for line in panel.components.all()}
+    add_component(
+        actor=sup,
+        test_id=panel.pk,
+        name="Example product",
+        code="PRODUCT",
+        order=9,
+        kind="numeric",
+        decimals=1,
+        operation="product",
+        first_input=inputs["GLU"],
+        second_input=inputs["RATIO"],
+        rounding="half_up",
+        unit=grams,
+    )
+    panel.refresh_from_db()
+    data = replace(submission, tests=shown(panel))
+    accession = commit(actor=cs, submission=data, token=preview(actor=cs, submission=data).token)
+    client.force_login(tech)
+    for code, typed in (("GLU", "1.50"), ("RATIO", "2")):
+        path = route(accession, code)
+        assert client.post(path, filled(client, path, typed, "", "")).status_code == 302
+    order = accession.orders.order_by("specimen__sequence").first()
+    assert order.results.get(component__code="PRODUCT").value_text == "3.0"
