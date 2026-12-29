@@ -91,7 +91,7 @@ def test_pool_membership(page: Page, view: View, sign_in_as):
     # The reason stands with the membership it made and, under its label, in the History.
     panel = page.get_by_role("region", name="Pool membership")
     expect(panel.get_by_text("Restored supplied order", exact=True)).to_have_count(1)
-    expect(page.locator(".vr-history-reason", has_text="Restored supplied order")).to_have_count(1)
+    expect(page.locator(".vr-history-reason")).to_have_text("Reason Restored supplied order")
     assert roster() == [first.pk, second.pk]
     expect(page.locator("#pool-heading")).to_contain_text("Pool membership")
     page.locator("#pool-heading").scroll_into_view_if_needed()
