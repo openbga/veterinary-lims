@@ -6324,7 +6324,8 @@ details.card:not([open]) > summary.card-header {
   }
 
   table.vr-table:not(.vr-table-scroll) td .btn {
-    white-space: normal; /* words wider than the card's column wrap inside the button */
+    white-space: normal; /* words wider than the card's column wrap inside the button, */
+    overflow-wrap: break-word; /* between words */
   }
 
   table.vr-table:not(.vr-table-scroll) > :is(tbody, tfoot) > tr > th[scope="row"] {
@@ -7335,16 +7336,13 @@ details:not([open]) > summary:dir(rtl)::before {
   background-position: right top;
 }
 
-[dir="rtl"] {
-  --vr-shadow-scroll-side: var(--vr-shadow-scroll-side-rtl);
+/* By the table's own direction: a plate and a page still in English are written left to right. */
+.vr-table-wrap.is-scrolled-x:dir(rtl) .vr-table > tbody > tr > th[scope="row"]:first-child:not(.vr-wrap) {
+  box-shadow: var(--vr-space-3) 0 0 var(--vr-row-fill), var(--vr-shadow-scroll-side-rtl);
 }
 
-[dir="rtl"] .vr-table-wrap.is-scrolled-x .vr-table > tbody > tr > th[scope="row"]:first-child:not(.vr-wrap) {
-  box-shadow: var(--vr-space-3) 0 0 var(--vr-row-fill), var(--vr-shadow-scroll-side);
-}
-
-[dir="rtl"] .vr-table-wrap.is-scrolled-x .vr-table:not(:has(> tbody > tr > th.vr-wrap:first-child)) > thead > tr > th:first-child {
-  box-shadow: var(--vr-space-3) 0 0 var(--vr-th-bg), var(--vr-shadow-scroll-side);
+.vr-table-wrap.is-scrolled-x:dir(rtl) .vr-table:not(:has(> tbody > tr > th.vr-wrap:first-child)) > thead > tr > th:first-child {
+  box-shadow: var(--vr-space-3) 0 0 var(--vr-th-bg), var(--vr-shadow-scroll-side-rtl);
 }
 
 [dir="rtl"] .vr-figure-tiles > .vr-figure {

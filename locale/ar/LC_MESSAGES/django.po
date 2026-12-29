@@ -3143,7 +3143,7 @@ msgid "Order status"
 msgstr "حالة أمر الفحص"
 
 msgid "Put run on hold"
-msgstr "إيقاف دفعة التشغيل"
+msgstr "وضع إيقاف على دفعة التشغيل"
 
 msgctxt "column"
 msgid "Hold"

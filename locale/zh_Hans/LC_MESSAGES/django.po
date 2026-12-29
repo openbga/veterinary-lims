@@ -4215,7 +4215,7 @@ msgid "A control value was recorded before its line had a range. Record the valu
 msgstr "有质控值是在其分项设定范围之前记录的。接受检测批次之前，请重新记录该值，以便按范围判定。"
 
 msgid "An order on this run has a line without a result. Enter it, say why it was not done or take the order off the run before accepting."
-msgstr "此检测批次中有检测单的某一行没有结果。接受之前，请录入结果、说明未做的原因，或将该检测单移出批次。"
+msgstr "此检测批次中有检测单的某个分项没有结果。接受之前，请录入结果、说明未做的原因，或将该检测单移出批次。"
 
 msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
 msgstr "此检测批次中有检测单曾从未被接受的批次中移出，其结果需要重新录入。接受之前，请在本批次中重新录入，或将该检测单移出批次。"

@@ -98,7 +98,7 @@ together in one shares one element. The forms and the run sheet are in English.
     <div class="vr-table-wrap" dir="ltr"><table class="table table-sm vr-table vr-table-scroll" aria-label="{% translate "Plate wells, filled down each column" %}">
       <thead><tr><th scope="col"><span class="visually-hidden">{% translate "Row" context "plate" %}</span></th>{% for cell in plate.0.1 %}<th scope="col" class="text-center">{{ forloop.counter }}</th>{% endfor %}</tr></thead>
       <tbody>{% for letter, cells in plate %}
-        <tr><th scope="row">{{ letter }}</th>{% for cell in cells %}<td>{% if cell.order %}{% include "runs/_specimen.html" with specimen=cell.order.specimen only %}{% elif cell %}<bdi class="vr-muted">{{ cell.control }}</bdi>{% else %}<span class="visually-hidden">{% translate "Empty" context "well" %}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+        <tr><th scope="row">{{ letter }}</th>{% for cell in cells %}<td>{% if cell.order %}{% include "runs/_specimen.html" with specimen=cell.order.specimen narrow=False only %}{% elif cell %}<bdi class="vr-muted">{{ cell.control }}</bdi>{% else %}<span class="visually-hidden">{% translate "Empty" context "well" %}</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
       </tbody>
     </table></div>
   {% endpanel %}
@@ -121,7 +121,7 @@ together in one shares one element. The forms and the run sheet are in English.
           {% if order %}
           <td><div><a class="vr-id" href="{% url 'results:order' order.pk %}">{{ order.accession.number }}</a>{% if order.is_cancelled or order.accession.is_cancelled %} {% translate "Cancelled" context "order status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</div></td>
           <td><div>{% with subject=order.specimen.subject %}{% if subject.is_pool %}{% blocktranslate with number=subject.number|in_order %}Pool {{ number }}{% endblocktranslate %}{% else %}<bdi>{{ subject.label|default:"—" }}</bdi>{% endif %} <bdi class="vr-muted">{{ subject.species_name }}</bdi>{% endwith %}</div></td>
-          <td><div>{% include "runs/_specimen.html" with specimen=order.specimen only %} <bdi class="vr-muted">{{ order.specimen.specimen_type.name }}</bdi></div></td>
+          <td><div>{% include "runs/_specimen.html" with specimen=order.specimen narrow=True only %} <bdi class="vr-muted">{{ order.specimen.specimen_type.name }}</bdi></div></td>
           <td>{% if order.is_stat %}{% translate "STAT" as label %}{% status label=label tone="warning" plain=True %}{% else %}{% translate "Routine" context "priority" %}{% endif %}</td>
           <td><div>{% progress done=order.entered_count total=order.line_count translated=True %}{% if order.is_ready %} {% translate "Ready to complete" as label %}{% status label=label tone="success" plain=True %}{% endif %}</div></td>
           {% else %}
@@ -147,7 +147,7 @@ together in one shares one element. The forms and the run sheet are in English.
       <tbody>{% for row in removed %}
         <tr>
           <th scope="row">{{ row.number }}</th>
-          <td><div>{% if row.order %}{% include "runs/_specimen.html" with specimen=row.order.specimen only %} <span class="vr-muted">{{ row.order.accession.number|in_order }}</span>{% else %}{% blocktranslate with control=row.control %}Control: <bdi>{{ control }}</bdi>{% endblocktranslate %}{% endif %}</div></td>
+          <td><div>{% if row.order %}{% include "runs/_specimen.html" with specimen=row.order.specimen narrow=True only %} <span class="vr-muted">{{ row.order.accession.number|in_order }}</span>{% else %}{% blocktranslate with control=row.control %}Control: <bdi>{{ control }}</bdi>{% endblocktranslate %}{% endif %}</div></td>
           <td class="vr-nowrap"><div><time datetime="{{ row.removed_at|date:'c' }}">{{ row.removed_at|date:"Y-m-d H:i" }}</time> <bdi class="vr-muted">{{ row.removed_by.get_full_name|default:row.removed_by.username }}</bdi></div></td>
           <td><div>{{ row.reason_shown|linebreaksbr }}</div></td>
         </tr>{% endfor %}

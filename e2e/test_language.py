@@ -1665,8 +1665,23 @@ def test_a_run_in_arabic(page: Page, demo, view):
         for row, column in ((0, 0), (1, 0), (0, 1))
     )
     assert beside["x"] > first["x"] and below["y"] > first["y"]
-    if view.phone:  # its first column is in sight without scrolling
+    codes = wells.locator(".vr-id")
+    expect(codes).not_to_have_count(0)
+    for code in codes.all():  # the plate scrolls; a code never breaks inside itself
+        assert code.evaluate("(e) => e.getClientRects().length") == 1
+    if view.phone:  # its first column is in sight, and the letters stay at its left
         assert 0 <= first["x"] < page.viewport_size["width"]
+        shadow = wells.evaluate(
+            """async (table) => {
+              const wrap = table.closest(".vr-table-wrap");
+              wrap.scrollLeft = 60;
+              await new Promise((done) => setTimeout(done, 200));
+              const edge = getComputedStyle(table.querySelector("tbody th")).boxShadow;
+              wrap.scrollLeft = 0;
+              return edge;
+            }"""
+        )
+        assert re.search(r"(^|\) )-12px 0px", shadow), shadow
     inspect()
 
     add = main.get_by_role("link", name="إضافة عينة ضبط", exact=True)

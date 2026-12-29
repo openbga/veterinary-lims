@@ -430,7 +430,7 @@ def test_the_removals_say_why_as_written_or_that_the_run_was_rejected(
             own_words(code, "Run {run} was rejected: {reason}").format(run=run.number, reason=WHY),
         ]
         control = read(own_words(code, "Control: <bdi>%(control)s</bdi>") % {"control": "X"})
-        assert rows[1][1] == control.replace("X", "Blank (B)") if code not in SAME["Control"] else 1
+        assert rows[1][1] == control.replace("X", "Blank (B)")
         assert "<b>note</b>" not in body
     # In English, exactly what the position keeps.
     kept = run.positions.filter(removed_at__isnull=False).order_by("removed_at", "pk")
@@ -582,16 +582,25 @@ def test_a_form_that_cannot_open_says_why_in_the_persons_language(
 
 
 @pytest.mark.django_db
-def test_the_words_read_nothing_more(full, tech, read_in):
-    """A translated page asks the database what the English one asks."""
+def test_more_rows_read_nothing_more(tech, order, panel, material, more_orders, read_in):
+    """Removed orders, controls and history entries are worded without a query for each. (Whether
+    an order still on the run can be accepted has queries of its own.)"""
     counts = {}
     for code in ("en", "fr"):
         client = read_in(code, tech)
-        client.get(page_of(full))
-        with CaptureQueriesContext(connection) as queries:
-            assert client.get(page_of(full)).status_code == 200
-        counts[code] = sum("runs_" in query["sql"] for query in queries)
-    assert counts["en"] == counts["fr"]
+        for size in (1, 4):
+            run = new_run(tech, panel, layout=Layout.PLATE_24, gather=False)
+            orders = more_orders(size + 1)
+            add_to(tech, run, orders)
+            for left in orders[:size]:
+                take_off(tech, run, run.positions.get(order=left))
+            for number in range(size):
+                add_ctrl(tech, run, f"Blank {number}")
+            client.get(page_of(run))
+            with CaptureQueriesContext(connection) as queries:
+                assert client.get(page_of(run)).status_code == 200
+            counts[code, size] = len(queries)
+    assert len(set(counts.values())) == 1, counts
 
 
 @pytest.mark.django_db

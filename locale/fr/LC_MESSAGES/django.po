@@ -4260,7 +4260,7 @@ msgid "A control value was recorded before its line had a range. Record the valu
 msgstr "Une valeur de contrôle a été enregistrée avant que sa ligne ait un intervalle. Enregistrez-la de nouveau, pour qu’elle soit évaluée par rapport à l’intervalle, avant d’accepter la série."
 
 msgid "An order on this run has a line without a result. Enter it, say why it was not done or take the order off the run before accepting."
-msgstr "Une analyse de cette série a une ligne sans résultat. Avant d’accepter la série, saisissez-le, indiquez pourquoi il n’a pas été réalisé ou retirez l’analyse de la série."
+msgstr "Une analyse de cette série a une ligne sans résultat. Avant d’accepter la série, saisissez-le, indiquez pourquoi l’analyse n’a pas été faite ou retirez-la de la série."
 
 msgid "An order on this run has results to enter again from a run it was taken off without acceptance. Enter them on this run, or take the order off the run, before accepting."
 msgstr "Une analyse de cette série a des résultats à saisir de nouveau, car elle a été retirée d’une série non acceptée. Avant d’accepter, saisissez-les dans cette série ou retirez-en l’analyse."

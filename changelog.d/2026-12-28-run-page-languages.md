@@ -20,4 +20,6 @@ In Arabic and Urdu the plate is no longer mirrored: well A1 is at the top left, 
 On a phone, the code of a demonstration specimen no longer runs off its card on this page, in English too. In the cards every
 list becomes on a phone, a button's text wraps when it is wider than the card, and so does the bar beside a count.
 
+Under **Removed from the run**, the column **What** is now **Order or control**, in English too.
+
 The forms opened from the page and the run sheet are still in English.
