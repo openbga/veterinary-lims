@@ -5,7 +5,7 @@ Supervisor hold register. Context: list_response with RegisterFilter, page_obj a
 orders_on_hold (distinct live orders for the In force filter without a search).
 The page is translated (core.language), so <main> says it is in the person's language: records
 (accession and run numbers, test codes, external references) stay as entered, each set apart so that
-it keeps its order right to left. The forms its actions open are in English.
+it keeps its order right to left. The forms its actions open are translated too.
 {% endcomment %}
 {% block main_lang %}{% frame_lang %}{% endblock %}
 {% block page_intro %}<p class="vr-page-intro">{% if orders_on_hold != None %}{% blocktranslate count number=orders_on_hold %}{{ number }} order on hold. Each order counts once across overlapping holds.{% plural %}{{ number }} orders on hold. Each order counts once across overlapping holds.{% endblocktranslate %}{% else %}{% translate "A hold pauses review and release for selected orders, for every order of a test or for the orders on a run." %}{% endif %}</p>{% endblock %}

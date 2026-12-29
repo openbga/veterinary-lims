@@ -1,4 +1,7 @@
-"""Supervisors place an immutable hold or record its one early lift."""
+"""Supervisors place an immutable hold or record its one early lift.
+
+The refusals a supervisor can meet on the forms are in the person's language (core.language); the
+others guard callers that skip the forms and are in English."""
 
 from contextlib import contextmanager
 from datetime import date
@@ -8,6 +11,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
+from django.utils.translation import gettext_lazy as _
 
 from accessions.days import laboratory_date
 from accessions.models import Accession
@@ -24,12 +28,12 @@ from runs.models import Position, Run
 from . import rules
 from .models import REASON_MAX, REFERENCE_MAX, HeldOrder, Hold, Lift
 
-INVALID_PERIOD = "The last day must be on or after the first day."
-EXPIRED = "The last day has passed. Choose today or a later day."
-CLOSED = "This hold has already ended. No change was made."
-ORDERS = "Select one or more orders of the same accession. Leave out cancelled work."
+INVALID_PERIOD = _("The last day must be on or after the first day.")
+EXPIRED = _("The last day has passed. Choose today or a later day.")
+CLOSED = _("This hold has already ended. No change was made.")
+ORDERS = _("Select one or more orders of the same accession. Leave out cancelled work.")
 ONE_SCOPE = "Select a test, specific orders or a run."
-RUN_EMPTY = "This run is decided and has no orders left to hold. Select another run."
+RUN_EMPTY = _("This run is decided and has no orders left to hold. Select another run.")
 
 
 def _require(actor):

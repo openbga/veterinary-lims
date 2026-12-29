@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:19-0500\n"
+"POT-Creation-Date: 2026-12-28 23:33-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -219,6 +219,9 @@ msgstr "Decididas hasta"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "Muestra, ingreso, animal, grupo o pool"
+
+msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
+msgstr "En ese mismo momento se estaba guardando otro cambio en estos registros. No se guardó nada; se conserva lo que escribió. Guarde de nuevo."
 
 msgid "Laboratory indicators"
 msgstr "Indicadores del laboratorio"
@@ -2493,6 +2496,13 @@ msgctxt "due pill"
 msgid "Overdue %(days)d d"
 msgstr "Retraso: %(days)d d"
 
+#, python-format
+msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
+msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
+msgstr[0] "Asegúrese de que este valor tenga como máximo %(limit_value)d carácter (tiene %(show_value)d)."
+msgstr[1] "Asegúrese de que este valor tenga como máximo %(limit_value)d caracteres (tiene %(show_value)d)."
+msgstr[2] "Asegúrese de que este valor tenga como máximo %(limit_value)d caracteres (tiene %(show_value)d)."
+
 msgid "Search"
 msgstr "Buscar"
 
@@ -2992,6 +3002,40 @@ msgctxt "test"
 msgid "Retired"
 msgstr "Retirada"
 
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "Serie analítica"
+
+msgid "Kept in the hold history. Leave out personal information."
+msgstr "Se conserva en el historial de la retención. No incluya datos personales."
+
+msgid "First day"
+msgstr "Primer día"
+
+msgid "Last day"
+msgstr "Último día"
+
+msgid "Both days count in the laboratory’s time zone."
+msgstr "Ambos días cuentan, según la zona horaria del laboratorio."
+
+msgid "External reference"
+msgstr "Referencia externa"
+
+msgid "Optional reference to a nonconformance record kept elsewhere."
+msgstr "Referencia opcional a un registro de no conformidad que se guarda en otro lugar."
+
+msgid "Covers every revision, including orders placed later. Search by code or name."
+msgstr "Abarca todas las versiones de la prueba, incluidas las órdenes posteriores. Busque por código o nombre."
+
+msgid "Orders"
+msgstr "Órdenes"
+
+msgid "Search by accession number, specimen or test. Select orders of one accession."
+msgstr "Busque por número de ingreso, muestra o prueba. Seleccione órdenes de un solo ingreso."
+
+msgid "Covers each order while it stays on the run. Search by run number, test or instrument."
+msgstr "Abarca cada orden mientras siga en la serie. Busque por número de la serie analítica, prueba o instrumento."
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "Todos los estados"
@@ -3015,10 +3059,6 @@ msgstr "Levantada"
 msgid "All tests"
 msgstr "Todas las pruebas"
 
-msgctxt "laboratory run"
-msgid "Run"
-msgstr "Serie analítica"
-
 msgid "All runs"
 msgstr "Todas las series"
 
@@ -3027,6 +3067,21 @@ msgstr "Publicados desde"
 
 msgid "Released to"
 msgstr "Publicados hasta"
+
+msgid "The last day must be on or after the first day."
+msgstr "El último día debe ser igual o posterior al primer día."
+
+msgid "The last day has passed. Choose today or a later day."
+msgstr "El último día ya pasó. Elija hoy o un día posterior."
+
+msgid "This hold has already ended. No change was made."
+msgstr "Esta retención ya había finalizado. No se hizo ningún cambio."
+
+msgid "Select one or more orders of the same accession. Leave out cancelled work."
+msgstr "Seleccione una o más órdenes del mismo ingreso. No incluya órdenes ni ingresos cancelados."
+
+msgid "This run is decided and has no orders left to hold. Select another run."
+msgstr "Esta serie ya tiene una decisión y no le quedan órdenes que retener. Seleccione otra serie."
 
 msgid "Order status"
 msgstr "Estado de la orden"
@@ -3037,12 +3092,6 @@ msgstr "Retener la serie"
 msgctxt "column"
 msgid "Hold"
 msgstr "Retención"
-
-msgid "First day"
-msgstr "Primer día"
-
-msgid "Last day"
-msgstr "Último día"
 
 #, python-format
 msgid "Hold %(number)s"
@@ -3128,9 +3177,6 @@ msgstr "Órdenes seleccionadas"
 msgid "Time zone"
 msgstr "Zona horaria"
 
-msgid "External reference"
-msgstr "Referencia externa"
-
 msgid "Reports for this test"
 msgstr "Informes de esta prueba"
 
@@ -3145,6 +3191,12 @@ msgstr "Órdenes que están ahora en la serie"
 
 msgid "No orders are on this run now."
 msgstr "Ahora no hay órdenes en esta serie."
+
+msgid "Lifting this hold ends it immediately. Other holds still apply."
+msgstr "Al levantar esta retención, finaliza de inmediato. Las demás retenciones siguen vigentes."
+
+msgid "Review and release pause during the hold. Earlier reports remain available."
+msgstr "La revisión y la publicación quedan en pausa durante la retención. Los informes anteriores siguen disponibles."
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3258,6 +3310,9 @@ msgstr "Retención levantada."
 
 msgid "Hold created."
 msgstr "Retención creada."
+
+msgid "Create hold"
+msgstr "Crear retención"
 
 msgid "Report number or submitter"
 msgstr "Número de informe o remitente"
@@ -4589,9 +4644,6 @@ msgstr "Aún no hay series analíticas"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "Una serie analítica reúne las órdenes abiertas de una prueba para un día de preparación. Elija «Nueva serie analítica» para preparar una."
-
-msgid "Orders"
-msgstr "Órdenes"
 
 msgctxt "laboratory run"
 msgid "Controls"

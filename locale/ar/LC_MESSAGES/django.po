@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:19-0500\n"
+"POT-Creation-Date: 2026-12-28 23:33-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -225,6 +225,9 @@ msgstr "تاريخ القرار إلى"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "العينة أو سجل الاستقبال أو الحيوان أو المجموعة أو العينة المجمَّعة"
+
+msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
+msgstr "كان تغيير آخر على هذه السجلات قيد الحفظ في اللحظة نفسها. لم يُحفظ شيء؛ تم الاحتفاظ بما كتبته. احفظ مرة أخرى."
 
 msgid "Laboratory indicators"
 msgstr "مؤشرات المختبر"
@@ -2559,6 +2562,16 @@ msgctxt "due pill"
 msgid "Overdue %(days)d d"
 msgstr "أيام التأخر: %(days)d"
 
+#, python-format
+msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
+msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
+msgstr[0] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرف أو رمز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
+msgstr[1] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرف أو رمز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
+msgstr[2] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرف أو رمز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
+msgstr[3] "تأكد أن هذه القيمة تحتوي على %(limit_value)d أحرف أو رموز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
+msgstr[4] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرفًا أو رمزًا على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
+msgstr[5] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرف أو رمز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
+
 msgid "Search"
 msgstr "بحث"
 
@@ -3103,6 +3116,40 @@ msgctxt "test"
 msgid "Retired"
 msgstr "متوقف"
 
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "دفعة التشغيل"
+
+msgid "Kept in the hold history. Leave out personal information."
+msgstr "يُحفظ في سجل هذا الإيقاف. لا تُدرج معلومات شخصية."
+
+msgid "First day"
+msgstr "اليوم الأول"
+
+msgid "Last day"
+msgstr "اليوم الأخير"
+
+msgid "Both days count in the laboratory’s time zone."
+msgstr "يُحتسب اليومان كلاهما، بحسب المنطقة الزمنية للمختبر."
+
+msgid "External reference"
+msgstr "المرجع الخارجي"
+
+msgid "Optional reference to a nonconformance record kept elsewhere."
+msgstr "مرجع اختياري لسجل عدم مطابقة محفوظ في مكان آخر."
+
+msgid "Covers every revision, including orders placed later. Search by code or name."
+msgstr "يشمل كل نسخ الفحص، بما فيها أوامر الفحص اللاحقة. ابحث بالرمز أو الاسم."
+
+msgid "Orders"
+msgstr "أوامر الفحص"
+
+msgid "Search by accession number, specimen or test. Select orders of one accession."
+msgstr "ابحث برقم سجل الاستقبال أو العينة أو الفحص. اختر أوامر فحص من سجل استقبال واحد."
+
+msgid "Covers each order while it stays on the run. Search by run number, test or instrument."
+msgstr "يشمل كل أمر فحص ما دام في دفعة التشغيل. ابحث برقم دفعة التشغيل أو الفحص أو الجهاز."
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "كل الحالات"
@@ -3126,10 +3173,6 @@ msgstr "مرفوع"
 msgid "All tests"
 msgstr "كل الفحوصات"
 
-msgctxt "laboratory run"
-msgid "Run"
-msgstr "دفعة التشغيل"
-
 msgid "All runs"
 msgstr "كل دفعات التشغيل"
 
@@ -3138,6 +3181,21 @@ msgstr "تاريخ الإصدار من"
 
 msgid "Released to"
 msgstr "تاريخ الإصدار إلى"
+
+msgid "The last day must be on or after the first day."
+msgstr "يجب أن يكون اليوم الأخير هو اليوم الأول نفسه أو بعده."
+
+msgid "The last day has passed. Choose today or a later day."
+msgstr "انقضى اليوم الأخير. اختر اليوم أو يومًا لاحقًا."
+
+msgid "This hold has already ended. No change was made."
+msgstr "انتهى هذا الإيقاف من قبل. لم يُجرَ أي تغيير."
+
+msgid "Select one or more orders of the same accession. Leave out cancelled work."
+msgstr "اختر أمر فحص واحدًا أو أكثر من سجل الاستقبال نفسه. لا تُدرج أوامر الفحص أو سجلات الاستقبال الملغاة."
+
+msgid "This run is decided and has no orders left to hold. Select another run."
+msgstr "صدر القرار بشأن دفعة التشغيل هذه ولم تبقَ فيها أوامر فحص يمكن إيقافها. اختر دفعة تشغيل أخرى."
 
 msgid "Order status"
 msgstr "حالة أمر الفحص"
@@ -3148,12 +3206,6 @@ msgstr "وضع إيقاف على دفعة التشغيل"
 msgctxt "column"
 msgid "Hold"
 msgstr "الإيقاف"
-
-msgid "First day"
-msgstr "اليوم الأول"
-
-msgid "Last day"
-msgstr "اليوم الأخير"
 
 #, python-format
 msgid "Hold %(number)s"
@@ -3239,9 +3291,6 @@ msgstr "أوامر الفحص المحددة"
 msgid "Time zone"
 msgstr "المنطقة الزمنية"
 
-msgid "External reference"
-msgstr "المرجع الخارجي"
-
 msgid "Reports for this test"
 msgstr "تقارير هذا الفحص"
 
@@ -3256,6 +3305,12 @@ msgstr "أوامر الفحص الموجودة الآن في دفعة التشغ
 
 msgid "No orders are on this run now."
 msgstr "لا توجد أوامر فحص في دفعة التشغيل هذه الآن."
+
+msgid "Lifting this hold ends it immediately. Other holds still apply."
+msgstr "رفع هذا الإيقاف ينهيه فورًا. تظل الإيقافات الأخرى سارية."
+
+msgid "Review and release pause during the hold. Earlier reports remain available."
+msgstr "تُعلَّق المراجعة والإصدار طوال مدة الإيقاف. تبقى التقارير السابقة متاحة."
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3375,6 +3430,9 @@ msgstr "رُفع الإيقاف."
 
 msgid "Hold created."
 msgstr "أُنشئ الإيقاف."
+
+msgid "Create hold"
+msgstr "إنشاء الإيقاف"
 
 msgid "Report number or submitter"
 msgstr "رقم التقرير أو المؤسسة المرسِلة"
@@ -4724,9 +4782,6 @@ msgstr "لا دفعات تشغيل بعد"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "تجمع دفعة التشغيل أوامر الفحص المفتوحة لفحص واحد ليوم إعداد معيّن. اختر «دفعة تشغيل جديدة» لإعداد واحدة."
-
-msgid "Orders"
-msgstr "أوامر الفحص"
 
 msgctxt "laboratory run"
 msgid "Controls"

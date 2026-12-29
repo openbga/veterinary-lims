@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:19-0500\n"
+"POT-Creation-Date: 2026-12-28 23:33-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -215,6 +215,9 @@ msgstr "Diputuskan sampai tanggal"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "Spesimen, aksesi, hewan, kelompok, atau pool"
+
+msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
+msgstr "Perubahan lain pada data ini sedang disimpan pada saat yang sama. Tidak ada yang disimpan; isian Anda dipertahankan. Simpan lagi."
 
 msgid "Laboratory indicators"
 msgstr "Indikator laboratorium"
@@ -2449,6 +2452,11 @@ msgctxt "due pill"
 msgid "Overdue %(days)d d"
 msgstr "Terlambat %(days)d hari"
 
+#, python-format
+msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
+msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
+msgstr[0] "Pastikan nilai ini mengandung paling banyak %(limit_value)d karakter (sekarang %(show_value)d karakter)."
+
 msgid "Search"
 msgstr "Cari"
 
@@ -2918,6 +2926,40 @@ msgctxt "test"
 msgid "Retired"
 msgstr "Tidak dipakai lagi"
 
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "Run"
+
+msgid "Kept in the hold history. Leave out personal information."
+msgstr "Disimpan dalam riwayat penahanan. Jangan sertakan informasi pribadi."
+
+msgid "First day"
+msgstr "Hari pertama"
+
+msgid "Last day"
+msgstr "Hari terakhir"
+
+msgid "Both days count in the laboratory’s time zone."
+msgstr "Kedua hari ikut dihitung, menurut zona waktu laboratorium."
+
+msgid "External reference"
+msgstr "Referensi eksternal"
+
+msgid "Optional reference to a nonconformance record kept elsewhere."
+msgstr "Referensi opsional ke catatan ketidaksesuaian yang disimpan di tempat lain."
+
+msgid "Covers every revision, including orders placed later. Search by code or name."
+msgstr "Mencakup semua revisi tes, termasuk order berikutnya. Cari berdasarkan kode atau nama."
+
+msgid "Orders"
+msgstr "Order"
+
+msgid "Search by accession number, specimen or test. Select orders of one accession."
+msgstr "Cari berdasarkan nomor aksesi, spesimen, atau tes. Pilih order dari satu aksesi."
+
+msgid "Covers each order while it stays on the run. Search by run number, test or instrument."
+msgstr "Mencakup setiap order selama masih berada dalam run. Cari berdasarkan nomor run, tes, atau instrumen."
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "Semua status"
@@ -2941,10 +2983,6 @@ msgstr "Dicabut"
 msgid "All tests"
 msgstr "Semua tes"
 
-msgctxt "laboratory run"
-msgid "Run"
-msgstr "Run"
-
 msgid "All runs"
 msgstr "Semua run"
 
@@ -2953,6 +2991,21 @@ msgstr "Tanggal perilisan dari"
 
 msgid "Released to"
 msgstr "Tanggal perilisan sampai"
+
+msgid "The last day must be on or after the first day."
+msgstr "Hari terakhir harus sama dengan atau setelah hari pertama."
+
+msgid "The last day has passed. Choose today or a later day."
+msgstr "Hari terakhir sudah lewat. Pilih hari ini atau hari setelahnya."
+
+msgid "This hold has already ended. No change was made."
+msgstr "Penahanan ini sudah berakhir. Tidak ada perubahan yang dilakukan."
+
+msgid "Select one or more orders of the same accession. Leave out cancelled work."
+msgstr "Pilih satu atau beberapa order dari aksesi yang sama. Jangan sertakan order atau aksesi yang dibatalkan."
+
+msgid "This run is decided and has no orders left to hold. Select another run."
+msgstr "Keputusan atas run ini sudah dibuat dan tidak ada lagi order yang dapat ditahan. Pilih run lain."
 
 msgid "Order status"
 msgstr "Status order"
@@ -2963,12 +3016,6 @@ msgstr "Tahan run"
 msgctxt "column"
 msgid "Hold"
 msgstr "Penahanan"
-
-msgid "First day"
-msgstr "Hari pertama"
-
-msgid "Last day"
-msgstr "Hari terakhir"
 
 #, python-format
 msgid "Hold %(number)s"
@@ -3054,9 +3101,6 @@ msgstr "Order yang dipilih"
 msgid "Time zone"
 msgstr "Zona waktu"
 
-msgid "External reference"
-msgstr "Referensi eksternal"
-
 msgid "Reports for this test"
 msgstr "Laporan untuk tes ini"
 
@@ -3071,6 +3115,12 @@ msgstr "Order yang kini ada dalam run"
 
 msgid "No orders are on this run now."
 msgstr "Saat ini tidak ada order dalam run ini."
+
+msgid "Lifting this hold ends it immediately. Other holds still apply."
+msgstr "Mencabut penahanan ini langsung mengakhirinya. Penahanan lain tetap berlaku."
+
+msgid "Review and release pause during the hold. Earlier reports remain available."
+msgstr "Peninjauan dan perilisan dijeda selama penahanan. Laporan sebelumnya tetap tersedia."
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3180,6 +3230,9 @@ msgstr "Penahanan dicabut."
 
 msgid "Hold created."
 msgstr "Penahanan dibuat."
+
+msgid "Create hold"
+msgstr "Buat penahanan"
 
 msgid "Report number or submitter"
 msgstr "Nomor laporan atau pengirim"
@@ -4499,9 +4552,6 @@ msgstr "Belum ada run"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "Sebuah run mengumpulkan order terbuka dari satu tes untuk satu hari penyiapan. Pilih “Run baru” untuk menyiapkannya."
-
-msgid "Orders"
-msgstr "Order"
 
 msgctxt "laboratory run"
 msgid "Controls"

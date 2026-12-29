@@ -47,7 +47,6 @@ def urls(hold, version):
     yield reverse("holds:affected")
     yield reverse("holds:recipients", args=[version.pk])
     yield reverse("lookup", args=["hold-tests"])
-    yield reverse("lookup", args=["affected-tests"])
     yield reverse("lookup", args=["hold-orders"])
     yield reverse("lookup", args=["hold-runs"])
 

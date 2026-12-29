@@ -1,6 +1,6 @@
 """The hold register in the person's language (core.language): its intro, columns, filter, statuses,
-scopes and messages are translated, while codes, numbers and external references stay as entered. A
-run's Holds panel and the forms are still in English."""
+scopes and messages are translated, while codes, numbers and external references stay as entered.
+The Holds panel on a run's page is translated too."""
 
 from datetime import timedelta
 from unittest.mock import patch
@@ -234,12 +234,6 @@ def test_markup_in_a_reference_is_shown_as_typed(sup, order, read_in):
     place(sup, order, reference="<b>NC-7</b>")
     body = main_part(read_in("ar", sup).get(URL))[1]
     assert "<td><bdi>&lt;b&gt;NC-7&lt;/b&gt;</bdi></td>" in body
-
-
-@pytest.mark.django_db
-def test_the_forms_stay_in_english(sup, read_in):
-    tag, body = main_part(read_in("fr", sup).get(reverse("holds:place-run")))
-    assert 'lang="en"' in tag and {"First day", "Create hold"} <= texts(body)
 
 
 @pytest.mark.django_db

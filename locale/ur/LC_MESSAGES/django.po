@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:19-0500\n"
+"POT-Creation-Date: 2026-12-28 23:33-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -217,6 +217,9 @@ msgstr "فیصلے کی تاریخ تک"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "نمونہ، اکسیشن، جانور، گروپ یا پول"
+
+msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
+msgstr "اسی لمحے ان ریکارڈز میں ایک اور تبدیلی محفوظ ہو رہی تھی۔ کچھ بھی محفوظ نہیں ہوا؛ آپ کا لکھا ہوا برقرار ہے۔ دوبارہ محفوظ کریں۔"
 
 msgid "Laboratory indicators"
 msgstr "لیبارٹری کے اشاریے"
@@ -1318,7 +1321,7 @@ msgstr "مائیکروچپ"
 
 msgctxt "identifier scheme"
 msgid "NUES ear tag"
-msgstr "NUES کان کا ٹیگ"
+msgstr "کان کا ٹیگ (NUES)"
 
 msgctxt "identifier scheme"
 msgid "Ear tag"
@@ -2471,6 +2474,12 @@ msgctxt "due pill"
 msgid "Overdue %(days)d d"
 msgstr "تاخیر: %(days)d دن"
 
+#, python-format
+msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
+msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
+msgstr[0] "یقینی بنائیں کہ اس میں زیادہ سے زیادہ %(limit_value)d حرف ہو (ابھی %(show_value)d ہیں)۔"
+msgstr[1] "یقینی بنائیں کہ اس میں زیادہ سے زیادہ %(limit_value)d حروف ہوں (ابھی %(show_value)d ہیں)۔"
+
 msgid "Search"
 msgstr "تلاش"
 
@@ -2955,6 +2964,40 @@ msgctxt "test"
 msgid "Retired"
 msgstr "اب استعمال میں نہیں"
 
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "رن"
+
+msgid "Kept in the hold history. Leave out personal information."
+msgstr "ہولڈ کے تاریخچے میں محفوظ رہتی ہے۔ ذاتی معلومات شامل نہ کریں۔"
+
+msgid "First day"
+msgstr "پہلا دن"
+
+msgid "Last day"
+msgstr "آخری دن"
+
+msgid "Both days count in the laboratory’s time zone."
+msgstr "دونوں دن شمار ہوتے ہیں، لیبارٹری کے ٹائم زون کے مطابق۔"
+
+msgid "External reference"
+msgstr "بیرونی حوالہ"
+
+msgid "Optional reference to a nonconformance record kept elsewhere."
+msgstr "کہیں اور رکھے گئے عدم مطابقت کے ریکارڈ کا اختیاری حوالہ۔"
+
+msgid "Covers every revision, including orders placed later. Search by code or name."
+msgstr "ٹیسٹ کی تمام نظرثانیاں شامل ہیں، بشمول بعد کے آرڈرز۔ کوڈ یا نام سے تلاش کریں۔"
+
+msgid "Orders"
+msgstr "آرڈرز"
+
+msgid "Search by accession number, specimen or test. Select orders of one accession."
+msgstr "اکسیشن نمبر، نمونے یا ٹیسٹ سے تلاش کریں۔ ایک ہی اکسیشن کے آرڈرز منتخب کریں۔"
+
+msgid "Covers each order while it stays on the run. Search by run number, test or instrument."
+msgstr "ہر آرڈر شامل ہے، جب تک وہ رن میں رہے۔ رن نمبر، ٹیسٹ یا آلے سے تلاش کریں۔"
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "تمام حالتیں"
@@ -2978,10 +3021,6 @@ msgstr "ہٹا دیا گیا"
 msgid "All tests"
 msgstr "تمام ٹیسٹ"
 
-msgctxt "laboratory run"
-msgid "Run"
-msgstr "رن"
-
 msgid "All runs"
 msgstr "تمام رنز"
 
@@ -2990,6 +3029,21 @@ msgstr "اجرا کی تاریخ سے"
 
 msgid "Released to"
 msgstr "اجرا کی تاریخ تک"
+
+msgid "The last day must be on or after the first day."
+msgstr "آخری دن پہلے دن ہی کا یا اس کے بعد کا ہونا چاہیے۔"
+
+msgid "The last day has passed. Choose today or a later day."
+msgstr "آخری دن گزر چکا ہے۔ آج یا بعد کا کوئی دن منتخب کریں۔"
+
+msgid "This hold has already ended. No change was made."
+msgstr "یہ ہولڈ پہلے ہی ختم ہو چکا ہے۔ کوئی تبدیلی نہیں کی گئی۔"
+
+msgid "Select one or more orders of the same accession. Leave out cancelled work."
+msgstr "ایک ہی اکسیشن کے ایک یا زیادہ آرڈرز منتخب کریں۔ منسوخ شدہ آرڈرز یا اکسیشنز شامل نہ کریں۔"
+
+msgid "This run is decided and has no orders left to hold. Select another run."
+msgstr "اس رن کا فیصلہ ہو چکا ہے اور اس میں ہولڈ کرنے کے لیے کوئی آرڈر باقی نہیں۔ کوئی دوسرا رن منتخب کریں۔"
 
 msgid "Order status"
 msgstr "آرڈر کی حالت"
@@ -3000,12 +3054,6 @@ msgstr "رن کو ہولڈ پر رکھیں"
 msgctxt "column"
 msgid "Hold"
 msgstr "ہولڈ"
-
-msgid "First day"
-msgstr "پہلا دن"
-
-msgid "Last day"
-msgstr "آخری دن"
 
 #, python-format
 msgid "Hold %(number)s"
@@ -3091,9 +3139,6 @@ msgstr "منتخب آرڈرز"
 msgid "Time zone"
 msgstr "ٹائم زون"
 
-msgid "External reference"
-msgstr "بیرونی حوالہ"
-
 msgid "Reports for this test"
 msgstr "اس ٹیسٹ کی رپورٹیں"
 
@@ -3108,6 +3153,12 @@ msgstr "رن میں اس وقت موجود آرڈرز"
 
 msgid "No orders are on this run now."
 msgstr "اس وقت اس رن میں کوئی آرڈر نہیں۔"
+
+msgid "Lifting this hold ends it immediately. Other holds still apply."
+msgstr "اس ہولڈ کو ہٹانے سے یہ فوراً ختم ہو جاتا ہے۔ دوسرے ہولڈ نافذ رہتے ہیں۔"
+
+msgid "Review and release pause during the hold. Earlier reports remain available."
+msgstr "ہولڈ کے دوران جائزہ اور اجرا رکے رہتے ہیں۔ پہلے کی رپورٹیں دستیاب رہتی ہیں۔"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3219,6 +3270,9 @@ msgstr "ہولڈ ہٹا دیا گیا۔"
 
 msgid "Hold created."
 msgstr "ہولڈ بنا دیا گیا۔"
+
+msgid "Create hold"
+msgstr "ہولڈ بنائیں"
 
 msgid "Report number or submitter"
 msgstr "رپورٹ نمبر یا بھیجنے والی تنظیم"
@@ -4544,9 +4598,6 @@ msgstr "ابھی کوئی رن نہیں"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "رن کسی ایک ٹیسٹ کے کھلے آرڈرز کو تیاری کے ایک دن کے لیے اکٹھا کرتا ہے۔ رن تیار کرنے کے لیے ”نیا رن“ منتخب کریں۔"
-
-msgid "Orders"
-msgstr "آرڈرز"
 
 msgctxt "laboratory run"
 msgid "Controls"
