@@ -5,7 +5,7 @@ import re
 
 import pytest
 from django.utils import translation
-from helpers import pick, sign_in
+from helpers import field, pick, sign_in
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -1240,8 +1240,8 @@ def test_referral_laboratories_in_arabic(page: Page, demo, view):
 def test_holds_in_arabic(page: Page, demo, view):
     """The dashboard's count opens the holds in force in Arabic with how many orders wait. What a
     hold applies to and its reference keep their order, another status is chosen in the phone's
-    sheet or beside the search on a desktop, and the form that the list opens says that it is in
-    English."""
+    sheet or beside the search on a desktop, and the form that the list opens places a hold: a save
+    without its fields says in Arabic what is missing and keeps the rest."""
     from datetime import timedelta
 
     from accessions.days import laboratory_today
@@ -1314,11 +1314,35 @@ def test_holds_in_arabic(page: Page, demo, view):
     new.click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    expect(dialog.get_by_role("button", name="Create hold", exact=True)).to_be_visible()
-    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    create = dialog.get_by_role("button", name="إنشاء الإيقاف", exact=True)
+    expect(create).to_be_visible()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
     expect(dialog.locator(":focus")).to_have_count(1)  # a key pressed sooner is lost
     page.keyboard.press("Escape")
     expect(new).to_be_focused()
+
+    new.click()
+    expect(dialog).to_be_visible()
+    field(dialog, "المرجع الخارجي").fill("NC-2026-0043 (3)")
+    create.click()
+    expect(dialog.locator(".vr-field-errors", has_text="هذا الحقل مطلوب")).to_have_count(3)
+    expect(field(dialog, "المرجع الخارجي")).to_have_value("NC-2026-0043 (3)")
+    named = f"{order.specimen.code} · {order.test_code} · {order.test_name}"
+    pick(field(dialog, "أوامر الفحص"), label=named)
+    expect(dialog).to_contain_text(named)
+    today = laboratory_today()
+    field(dialog, "اليوم الأخير").fill((today - timedelta(days=1)).isoformat())
+    field(dialog, "السبب").fill("Check the tube (rack 2).")
+    assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+    create.click()
+    late = dialog.locator(".vr-field-errors", has_text="يجب أن يكون اليوم الأخير")
+    expect(late).to_be_visible()
+    expect(dialog).to_contain_text(named)
+    field(dialog, "اليوم الأخير").fill(today.isoformat())
+    create.click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("أُنشئ الإيقاف.")
+    expect(main.locator("dl.vr-facts")).to_contain_text("NC-2026-0043 (3)")
     assert page.console_errors == []
 
 
@@ -1349,8 +1373,8 @@ def records_in_order(page: Page) -> None:
 def test_a_hold_in_arabic(page: Page, demo, view):
     """The register opens a hold in Arabic: its dates, facts and orders read in Arabic, and each
     number, test, specimen and reference keeps its order and stays on its card. The form that lifts
-    it says that it is in English; the page then confirms it in Arabic, its history names both
-    decisions, and the breadcrumb goes back to the register. A run's hold names its orders."""
+    it shows the hold in Arabic with each date whole; the page then confirms it, its history names
+    both decisions, and the breadcrumb goes back to the register. A run's hold names its orders."""
     from accessions.days import laboratory_today
     from accessions.order_models import OrderedTest
     from accounts.models import User
@@ -1394,9 +1418,20 @@ def test_a_hold_in_arabic(page: Page, demo, view):
     main.get_by_role("link", name="رفع الإيقاف", exact=True).click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
-    dialog.get_by_label("Reason").fill("The number matches (tube 2).")
-    dialog.get_by_role("button", name="Lift hold", exact=True).click()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+    lifted = dialog.locator(".alert", has_text=f"إيقاف {hold.pk}")
+    expect(lifted).to_contain_text("رفع هذا الإيقاف ينهيه فورًا.")
+    expect(lifted.locator("time")).to_have_text([laboratory_today().isoformat()] * 2)
+    for width in (320, page.viewport_size["width"]):
+        page.set_viewport_size({**page.viewport_size, "width": width})
+        for day in lifted.locator("time").all():
+            assert day.evaluate("(e) => e.getClientRects().length") == 1  # whole, on one line
+            assert day.evaluate(YEAR_FIRST)
+        for record in lifted.locator(".vr-id-text, bdi").all():
+            drawn = record.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+    field(dialog, "السبب").fill("The number matches (tube 2).")
+    dialog.get_by_role("button", name="رفع الإيقاف", exact=True).click()
     expect(dialog).to_be_hidden()
     expect(main.locator(".vr-messages")).to_contain_text("رُفع الإيقاف.")
     expect(meta).to_contain_text("مرفوع")

@@ -720,6 +720,11 @@ a:where(:not([class]), .vr-row-link, .vr-id, .vr-entry-file-name):hover {
   color: var(--vr-text-muted) !important;
 }
 
+/* A hold's days in the notice above the form that lifts it: a line never ends inside a date. */
+.vr-hold-period time {
+  white-space: nowrap;
+}
+
 .vr-nowrap {
   white-space: nowrap;
 }

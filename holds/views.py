@@ -1,7 +1,6 @@
 """The hold register, supervisor actions and earlier report recipients.
 
-The register, a hold's own page, Affected reports and a version's recipients are in the person's
-language (core.language); the forms are in English.
+The pages and the forms are in the person's language (core.language); records stay as entered.
 """
 
 from django.contrib import messages
@@ -33,9 +32,9 @@ from . import selectors, services
 from .forms import LiftForm, OrderHoldForm, RunHoldForm, TestHoldForm
 
 PLACE = {
-    "test": ("New test hold", TestHoldForm),
-    "orders": ("New order hold", OrderHoldForm),
-    "run": ("New run hold", RunHoldForm),
+    "test": (_("New test hold"), TestHoldForm),
+    "orders": (_("New order hold"), OrderHoldForm),
+    "run": (_("New run hold"), RunHoldForm),
 }
 
 
@@ -46,8 +45,11 @@ def _reader(request):
 
 
 def _crumbs():
-    """Those of the forms, which are in English."""
-    return [("Holds", None), ("Hold register", reverse("holds:register"))]
+    return [(_("Holds"), None), (_("Hold register"), reverse("holds:register"))]
+
+
+def _name(hold):
+    return _("Hold %(number)s") % {"number": hold.pk}
 
 
 @transaction.non_atomic_requests
@@ -126,7 +128,7 @@ def detail(request, pk):
         else:  # a hold on a test lists none: it covers later orders too
             orders = []
         access.note(request, AccessKind.HISTORY, target=hold)
-        title = _("Hold %(number)s") % {"number": hold.pk}
+        title = _name(hold)
         return render(
             request,
             "holds/detail.html",
@@ -135,11 +137,7 @@ def detail(request, pk):
                 "hold": hold,
                 "orders": worded_orders(orders),
                 "history": history,
-                "crumbs": [
-                    (_("Holds"), None),
-                    (_("Hold register"), reverse("holds:register")),
-                    (title, None),
-                ],
+                "crumbs": [*_crumbs(), (title, None)],
                 **menu_reading(request, user),
             },
         )
@@ -157,7 +155,7 @@ def _save(form, service, **arguments):
     except OperationalError as exc:
         if not is_conflict(exc):
             raise
-        form.add_error(None, CONFLICT)
+        form.add_error(None, gettext(CONFLICT))
     return None
 
 
@@ -166,7 +164,7 @@ def _save(form, service, **arguments):
 @require_http_methods(["GET", "POST"])
 def change(request, pk=None, scope="test"):
     if pk is not None:
-        title, form_class, key = "Lift hold", LiftForm, f"lift:{pk}"
+        title, form_class, key = _("Lift hold"), LiftForm, f"lift:{pk}"
     else:
         (title, form_class), key = PLACE[scope], scope
     form = None
@@ -198,7 +196,7 @@ def change(request, pk=None, scope="test"):
         crumbs = _crumbs()
         if hold:
             cancel = reverse("holds:detail", args=[pk])
-            crumbs.append((str(hold), cancel))
+            crumbs.append((_name(hold), cancel))
             access.note(request, AccessKind.RECORD, target=hold)
         closed = hold and hold.state in ("expired", "lifted")
         # The run page links here with its run chosen; a run the list cannot offer selects none.
@@ -211,9 +209,10 @@ def change(request, pk=None, scope="test"):
                 "page_title": title,
                 "form": form,
                 "hold": hold,
+                "hold_name": _name(hold) if hold else "",
                 "blocked": services.CLOSED if closed else "",
                 "kept": kept.prepare(request, form, f"holds:{key}"),
-                "submit_label": title if hold else "Create hold",
+                "submit_label": title if hold else _("Create hold"),
                 "cancel_url": cancel,
                 "crumbs": [*crumbs, (title, None)],
                 **menu_reading(request, user),

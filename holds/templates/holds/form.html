@@ -1,20 +1,24 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
-Create a test or order hold, or lift one hold. Context: form, optional hold, blocked, kept,
-cancel_url, submit_label, crumbs and page_title.
+Create a hold on a test, orders or a run, or lift one hold. Context: form, optional hold with
+hold_name, blocked, kept, cancel_url, submit_label, crumbs and page_title.
+The page is translated (core.language), so <main> says it is in the person's language: the hold's
+test, accession or run, time zone and reason stay as entered, each set apart so that it keeps its
+order right to left.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
 {% if hold %}
-  {% notice tone="warning" label=hold %}
-    <p>{{ hold.scope }} · {{ hold.starts_on|date:"Y-m-d" }} to {{ hold.ends_on|date:"Y-m-d" }} · {{ hold.zone }}</p>
-    <p>{{ hold.reason|linebreaksbr }}</p>
-    {% if not blocked %}<p>Lifting this hold ends it immediately. Other holds still apply.</p>{% endif %}
+  {% notice tone="warning" label=hold_name %}
+    <p class="vr-hold-period">{{ hold.scope|in_order }} · {% blocktranslate trimmed with first_day=hold.starts_on|date:"Y-m-d" first=hold.starts_on|date:"Y-m-d" last_day=hold.ends_on|date:"Y-m-d" last=hold.ends_on|date:"Y-m-d" %}<time datetime="{{ first_day }}">{{ first }}</time> to <time datetime="{{ last_day }}">{{ last }}</time>{% endblocktranslate %} · <bdi>{{ hold.zone }}</bdi></p>
+    <p><bdi>{{ hold.reason|linebreaksbr }}</bdi></p>
+    {% if not blocked %}<p>{% translate "Lifting this hold ends it immediately. Other holds still apply." %}</p>{% endif %}
   {% endnotice %}
 {% else %}
-  <p>Review and release pause during the hold. Earlier reports remain available.</p>
+  <p>{% translate "Review and release pause during the hold. Earlier reports remain available." %}</p>
 {% endif %}
-{% if blocked %}{% notice tone="warning" label="Hold ended" blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
+{% if blocked %}{% translate "Hold ended" as label %}{% notice tone="warning" label=label blocking=True %}{{ blocked }}{% endnotice %}{% endif %}
 {% form_page form=form kept=kept no_submit=blocked cancel_url=cancel_url submit_label=submit_label destructive=hold %}{% endform_page %}
 {% endblock %}

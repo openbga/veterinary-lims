@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:19-0500\n"
+"POT-Creation-Date: 2026-12-28 23:17-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -217,6 +217,9 @@ msgstr "সিদ্ধান্তের তারিখ পর্যন্ত"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "নমুনা, অ্যাক্সেশন, প্রাণী, দল বা পুল"
+
+msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
+msgstr "একই মুহূর্তে এই রেকর্ডগুলোতে আরেকটি পরিবর্তন সংরক্ষণ করা হচ্ছিল। কিছুই সংরক্ষণ করা হয়নি; আপনার লেখা রাখা হয়েছে। আবার সংরক্ষণ করুন।"
 
 msgid "Laboratory indicators"
 msgstr "ল্যাবরেটরির সূচক"
@@ -2955,6 +2958,40 @@ msgctxt "test"
 msgid "Retired"
 msgstr "আর ব্যবহৃত নয়"
 
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "রান"
+
+msgid "Kept in the hold history. Leave out personal information."
+msgstr "হোল্ডের ইতিহাসে রাখা হয়। ব্যক্তিগত তথ্য লিখবেন না।"
+
+msgid "First day"
+msgstr "প্রথম দিন"
+
+msgid "Last day"
+msgstr "শেষ দিন"
+
+msgid "Both days count in the laboratory’s time zone."
+msgstr "দুটি দিনই গণনা করা হয়, ল্যাবরেটরির সময় অঞ্চল অনুযায়ী।"
+
+msgid "External reference"
+msgstr "বাহ্যিক রেফারেন্স"
+
+msgid "Optional reference to a nonconformance record kept elsewhere."
+msgstr "অন্যত্র রাখা অসঙ্গতির রেকর্ডের ঐচ্ছিক রেফারেন্স।"
+
+msgid "Covers every revision, including orders placed later. Search by code or name."
+msgstr "পরীক্ষার সব সংশোধন অন্তর্ভুক্ত, পরবর্তী অর্ডারসহ। কোড বা নাম দিয়ে খুঁজুন।"
+
+msgid "Orders"
+msgstr "অর্ডার"
+
+msgid "Search by accession number, specimen or test. Select orders of one accession."
+msgstr "অ্যাক্সেশন নম্বর, নমুনা বা পরীক্ষা দিয়ে খুঁজুন। একটি অ্যাক্সেশনের অর্ডার নির্বাচন করুন।"
+
+msgid "Covers each order while it stays on the run. Search by run number, test or instrument."
+msgstr "প্রতিটি অর্ডার অন্তর্ভুক্ত, যতক্ষণ সেটি রানে থাকে। রান নম্বর, পরীক্ষা বা যন্ত্র দিয়ে খুঁজুন।"
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "সব অবস্থা"
@@ -2978,10 +3015,6 @@ msgstr "তুলে নেওয়া হয়েছে"
 msgid "All tests"
 msgstr "সব পরীক্ষা"
 
-msgctxt "laboratory run"
-msgid "Run"
-msgstr "রান"
-
 msgid "All runs"
 msgstr "সব রান"
 
@@ -2990,6 +3023,21 @@ msgstr "প্রকাশের তারিখ থেকে"
 
 msgid "Released to"
 msgstr "প্রকাশের তারিখ পর্যন্ত"
+
+msgid "The last day must be on or after the first day."
+msgstr "শেষ দিন প্রথম দিনেই বা তার পরে হতে হবে।"
+
+msgid "The last day has passed. Choose today or a later day."
+msgstr "শেষ দিন পেরিয়ে গেছে। আজ বা পরের কোনো দিন বেছে নিন।"
+
+msgid "This hold has already ended. No change was made."
+msgstr "এই হোল্ড আগেই শেষ হয়েছে। কোনো পরিবর্তন করা হয়নি।"
+
+msgid "Select one or more orders of the same accession. Leave out cancelled work."
+msgstr "একই অ্যাক্সেশনের এক বা একাধিক অর্ডার নির্বাচন করুন। বাতিল অর্ডার বা অ্যাক্সেশন রাখবেন না।"
+
+msgid "This run is decided and has no orders left to hold. Select another run."
+msgstr "এই রানের সিদ্ধান্ত হয়ে গেছে এবং এতে হোল্ড করার মতো কোনো অর্ডার নেই। অন্য রান নির্বাচন করুন।"
 
 msgid "Order status"
 msgstr "অর্ডারের অবস্থা"
@@ -3000,12 +3048,6 @@ msgstr "রান হোল্ডে রাখুন"
 msgctxt "column"
 msgid "Hold"
 msgstr "হোল্ড"
-
-msgid "First day"
-msgstr "প্রথম দিন"
-
-msgid "Last day"
-msgstr "শেষ দিন"
 
 #, python-format
 msgid "Hold %(number)s"
@@ -3091,9 +3133,6 @@ msgstr "নির্বাচিত অর্ডার"
 msgid "Time zone"
 msgstr "সময় অঞ্চল"
 
-msgid "External reference"
-msgstr "বাহ্যিক রেফারেন্স"
-
 msgid "Reports for this test"
 msgstr "এই পরীক্ষার রিপোর্ট"
 
@@ -3108,6 +3147,12 @@ msgstr "এখন রানে থাকা অর্ডার"
 
 msgid "No orders are on this run now."
 msgstr "এখন এই রানে কোনো অর্ডার নেই।"
+
+msgid "Lifting this hold ends it immediately. Other holds still apply."
+msgstr "এই হোল্ড তুলে নিলে তা সঙ্গে সঙ্গে শেষ হয়। অন্য হোল্ডগুলো কার্যকর থাকে।"
+
+msgid "Review and release pause during the hold. Earlier reports remain available."
+msgstr "হোল্ড চলাকালে পর্যালোচনা ও প্রকাশ থামানো থাকে। আগের রিপোর্টগুলো পাওয়া যায়।"
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3219,6 +3264,9 @@ msgstr "হোল্ড তুলে নেওয়া হয়েছে।"
 
 msgid "Hold created."
 msgstr "হোল্ড তৈরি হয়েছে।"
+
+msgid "Create hold"
+msgstr "হোল্ড তৈরি করুন"
 
 msgid "Report number or submitter"
 msgstr "রিপোর্ট নম্বর বা প্রেরণকারী"
@@ -4544,9 +4592,6 @@ msgstr "এখনও কোনো রান নেই"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "একটি রান কোনো একটি পরীক্ষার খোলা অর্ডারগুলো একটি প্রস্তুতির দিনের জন্য একত্র করে। রান তৈরি করতে “নতুন রান” বেছে নিন।"
-
-msgid "Orders"
-msgstr "অর্ডার"
 
 msgctxt "laboratory run"
 msgid "Controls"

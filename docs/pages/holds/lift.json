@@ -46,6 +46,10 @@
         {
           "label": "Cancel",
           "description": "Leave without lifting the hold."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its field, help, buttons and messages. The accession number, test code or run number, the time zone and the reasons stay as entered."
         }
       ]
     },
@@ -63,6 +67,7 @@
     "reports/permissions.py",
     "holds/templates/holds/form.html",
     "holds/forms.py",
+    "holds/tests/test_form_languages.py",
     "holds/services.py",
     "holds/rules.py",
     "accessions/days.py",

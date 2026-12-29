@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-28)
+## December 2026 (2026-12-08 to 2026-12-29)
 
 ### High impact
 
@@ -1309,6 +1309,19 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   </details>
 
 ### Medium impact
+
+- **Changed:** The forms that place and lift a hold in each person's language (2026-12-29, Holds)
+
+  **New test hold**, **New order hold**, **New run hold** and **Lift hold** are now in the language each person chose, like
+  the pages they open from: their fields, help and buttons, the hold shown above the form that lifts it, and what a form
+  says when a hold cannot be saved, such as a last day that has passed, a cancelled order or a run with no orders left.
+
+  A cancelled order or a retired test is marked in the same language where it is chosen.
+
+  Tests, specimens, accession and run numbers, instruments, the time zone and reasons stay as entered, and they keep their
+  order in Arabic and Urdu.
+
+  On a phone, a date in the hold shown above **Lift hold** no longer breaks across two lines, in English too.
 
 - **Changed:** A hold's own page in each person's language (2026-12-28, Holds)
 

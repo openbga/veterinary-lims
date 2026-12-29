@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:19-0500\n"
+"POT-Creation-Date: 2026-12-28 23:17-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -217,6 +217,9 @@ msgstr "Decididas até"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "Amostra, entrada, animal, grupo ou pool"
+
+msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
+msgstr "Nesse mesmo momento estava a ser guardada outra alteração a estes registos. Nada foi guardado; o que escreveu foi mantido. Guarde novamente."
 
 msgid "Laboratory indicators"
 msgstr "Indicadores do laboratório"
@@ -2955,6 +2958,40 @@ msgctxt "test"
 msgid "Retired"
 msgstr "Retirado"
 
+msgctxt "laboratory run"
+msgid "Run"
+msgstr "Série analítica"
+
+msgid "Kept in the hold history. Leave out personal information."
+msgstr "Fica no histórico do bloqueio. Não inclua informações pessoais."
+
+msgid "First day"
+msgstr "Primeiro dia"
+
+msgid "Last day"
+msgstr "Último dia"
+
+msgid "Both days count in the laboratory’s time zone."
+msgstr "Ambos os dias contam, no fuso horário do laboratório."
+
+msgid "External reference"
+msgstr "Referência externa"
+
+msgid "Optional reference to a nonconformance record kept elsewhere."
+msgstr "Referência opcional a um registo de não conformidade guardado noutro local."
+
+msgid "Covers every revision, including orders placed later. Search by code or name."
+msgstr "Abrange todas as versões do teste, incluindo ordens posteriores. Pesquise por código ou nome."
+
+msgid "Orders"
+msgstr "Ordens"
+
+msgid "Search by accession number, specimen or test. Select orders of one accession."
+msgstr "Pesquise por número de entrada, amostra ou teste. Selecione ordens de uma única entrada."
+
+msgid "Covers each order while it stays on the run. Search by run number, test or instrument."
+msgstr "Abrange cada ordem enquanto permanecer na série. Pesquise por número da série analítica, teste ou instrumento."
+
 msgctxt "hold"
 msgid "All statuses"
 msgstr "Todos os estados"
@@ -2978,10 +3015,6 @@ msgstr "Levantado"
 msgid "All tests"
 msgstr "Todos os testes"
 
-msgctxt "laboratory run"
-msgid "Run"
-msgstr "Série analítica"
-
 msgid "All runs"
 msgstr "Todas as séries"
 
@@ -2990,6 +3023,21 @@ msgstr "Emitidos desde"
 
 msgid "Released to"
 msgstr "Emitidos até"
+
+msgid "The last day must be on or after the first day."
+msgstr "O último dia tem de ser igual ou posterior ao primeiro dia."
+
+msgid "The last day has passed. Choose today or a later day."
+msgstr "O último dia já passou. Escolha hoje ou um dia posterior."
+
+msgid "This hold has already ended. No change was made."
+msgstr "Este bloqueio já tinha terminado. Não foi feita nenhuma alteração."
+
+msgid "Select one or more orders of the same accession. Leave out cancelled work."
+msgstr "Selecione uma ou mais ordens da mesma entrada. Não inclua ordens nem entradas canceladas."
+
+msgid "This run is decided and has no orders left to hold. Select another run."
+msgstr "Esta série já tem uma decisão e não lhe restam ordens para bloquear. Selecione outra série."
 
 msgid "Order status"
 msgstr "Estado da ordem"
@@ -3000,12 +3048,6 @@ msgstr "Bloquear a série"
 msgctxt "column"
 msgid "Hold"
 msgstr "Bloqueio"
-
-msgid "First day"
-msgstr "Primeiro dia"
-
-msgid "Last day"
-msgstr "Último dia"
 
 #, python-format
 msgid "Hold %(number)s"
@@ -3091,9 +3133,6 @@ msgstr "Ordens selecionadas"
 msgid "Time zone"
 msgstr "Fuso horário"
 
-msgid "External reference"
-msgstr "Referência externa"
-
 msgid "Reports for this test"
 msgstr "Relatórios deste teste"
 
@@ -3108,6 +3147,12 @@ msgstr "Ordens que estão agora na série"
 
 msgid "No orders are on this run now."
 msgstr "Não há ordens nesta série neste momento."
+
+msgid "Lifting this hold ends it immediately. Other holds still apply."
+msgstr "Ao levantar este bloqueio, ele termina de imediato. Os outros bloqueios continuam em vigor."
+
+msgid "Review and release pause during the hold. Earlier reports remain available."
+msgstr "A revisão e a emissão ficam suspensas durante o bloqueio. Os relatórios anteriores continuam disponíveis."
 
 #, python-format
 msgid "Released <time datetime=\"%(iso)s\">%(when)s</time>"
@@ -3219,6 +3264,9 @@ msgstr "Bloqueio levantado."
 
 msgid "Hold created."
 msgstr "Bloqueio criado."
+
+msgid "Create hold"
+msgstr "Criar bloqueio"
 
 msgid "Report number or submitter"
 msgstr "Número do relatório ou remetente"
@@ -4544,9 +4592,6 @@ msgstr "Ainda sem séries analíticas"
 
 msgid "A run gathers the open orders of one test for a set-up day. Choose New run to set one up."
 msgstr "Uma série analítica reúne as ordens abertas de um teste para um dia de preparação. Escolha «Nova série analítica» para preparar uma."
-
-msgid "Orders"
-msgstr "Ordens"
 
 msgctxt "laboratory run"
 msgid "Controls"

@@ -1,7 +1,6 @@
 """Affected reports and a version's recipients in the person's language (core.language): their
 columns, filters, kinds, methods and messages are translated, while report and run numbers, tests,
-names, sites and destinations stay as recorded. The version they open is still in English, and so
-are the forms that share the filter's fields."""
+names, sites and destinations stay as recorded. The version they open is still in English."""
 
 import re
 
@@ -242,11 +241,9 @@ def test_a_contact_and_an_amended_kind_are_worded(
 
 
 @pytest.mark.django_db
-def test_a_retired_test_is_worded_in_the_filter_and_not_in_the_form(
+def test_a_retired_test_and_a_chosen_run_are_worded_in_the_filter(
     released, reviewed_order, tech, panel, sup, read_in
 ):
-    """The filter and the form for a test hold offer the same tests; only the filter's page is
-    translated. A chosen run reads the same in both."""
     run = new_run(tech, panel)
     test = reviewed_order.test
     update_test(
@@ -260,12 +257,6 @@ def test_a_retired_test_is_worded_in_the_filter_and_not_in_the_form(
     day = laboratory_date(released.released_at).isoformat()
     for code in ("en", *CHOSEN):
         client = read_in(code, sup)
-        for lookup, word in (
-            ("affected-tests", own_words(code, "Retired", "test")),
-            ("hold-tests", "Retired"),
-        ):
-            offered = client.get(reverse("lookup", args=[lookup]), {"q": test.code}).json()
-            assert named + word in [row["text"] for row in offered["results"]], (code, lookup)
         page = client.get(URL, {"test": test.pk, "released_from": day, "released_to": day})
         assert list(page.context["page_obj"]) == [released]
         body = main_part(page)[1]
@@ -305,20 +296,15 @@ def test_markup_in_a_destination_and_a_name_is_shown_as_typed(
 
 
 @pytest.mark.django_db
-def test_the_version_and_the_forms_stay_in_english(released, sup, read_in):
-    client = read_in("fr", sup)
-    for url, wanted in (
-        (reverse("reports:version", args=[released.pk]), {released.kind_label}),
-        (reverse("holds:place"), {"Test", "First day"}),
-        (reverse("holds:place-run"), {"Run", "First day"}),
-    ):
-        tag, body = main_part(client.get(url))
-        assert 'lang="en"' in tag and wanted <= texts(body), url
+def test_the_version_stays_in_english(released, sup, read_in):
+    url = reverse("reports:version", args=[released.pk])
+    tag, body = main_part(read_in("fr", sup).get(url))
+    assert 'lang="en"' in tag and released.kind_label in texts(body)
 
 
 @pytest.mark.django_db
 def test_only_supervisors_read_the_pages_in_any_language(released, sup, tech, make_user, read_in):
     for user, status in ((tech, 403), (sup, 200), (make_user("admin", "admin"), 200)):
         client = read_in("fr", user)
-        for url in (URL, page_of(released), reverse("lookup", args=["affected-tests"])):
+        for url in (URL, page_of(released), reverse("lookup", args=["hold-tests"])):
             assert client.get(url).status_code == status, url

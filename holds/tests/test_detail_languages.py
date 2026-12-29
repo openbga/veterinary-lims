@@ -1,6 +1,6 @@
 """A hold's own page in the person's language (core.language): its facts, orders, notices, history
 and what is confirmed after it is placed or lifted are translated, while numbers, tests, specimens,
-the time zone, reasons and the external reference stay as entered. The forms are in English."""
+the time zone, reasons and the external reference stay as entered."""
 
 import html
 import re
@@ -334,14 +334,6 @@ def test_placing_and_lifting_are_confirmed_in_the_persons_language(sup, order, r
         assert page.redirect_chain == [(page_of(hold), 302)]
         notices = main_part(page)[1].split('class="vr-messages"')[1].split("vr-facts")[0]
         assert own_words(code, "Hold lifted.") in shown(notices), code
-
-
-@pytest.mark.django_db
-def test_the_form_that_lifts_a_hold_stays_in_english_and_says_so(sup, order, read_in):
-    hold = place(sup, order)
-    tag, body = main_part(read_in("fr", sup).get(reverse("holds:lift", args=[hold.pk])))
-    assert 'lang="en"' in tag
-    assert {"Holds", "Hold register", str(hold), "Lift hold", "Reason"} <= texts(body)
 
 
 @pytest.mark.django_db

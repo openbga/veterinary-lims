@@ -47,6 +47,7 @@ import datetime
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import OperationalError, connection, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from accounts.acting import holding
 from animals.services import normalise_code
@@ -127,7 +128,7 @@ ONLY_DEVIATION = "Only for a specimen accepted with a deviation."
 ONLY_REJECTED = "Only for a rejected specimen."
 REQUIRED = "Required for this decision."
 CODE_FIXED = "A code never changes once saved."
-CONFLICT = (
+CONFLICT = gettext_noop(  # worded where the page is translated (core.language)
     "Another change to these records was being saved at the same moment. Nothing was saved; "
     "what you typed is kept. Save again."
 )
