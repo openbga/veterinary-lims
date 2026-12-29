@@ -1,7 +1,7 @@
 """An organization's own page in the person's language (core.language): its facts, animals, groups,
 sites, contacts, portal accounts, history and what is confirmed after a save are translated, while
-names, codes, numbers, addresses, notes, species and breeds stay as entered. Its timeline and its
-forms are in English."""
+names, codes, numbers, addresses, notes, species and breeds stay as entered. Its timeline and the
+forms of its sites, contacts and portal access are in English."""
 
 import html
 import re

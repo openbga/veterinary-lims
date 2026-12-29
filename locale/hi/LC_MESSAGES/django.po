@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:21-0500\n"
+"POT-Creation-Date: 2026-12-29 17:20-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1828,6 +1828,95 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "अधूरा"
 
+msgid "No parent organization"
+msgstr "कोई मूल संगठन नहीं"
+
+msgid "Parent organization"
+msgstr "मूल संगठन"
+
+msgid "The practice group, owner, cooperative or agency this organization belongs to, if any."
+msgstr "क्लिनिकों का समूह, मालिक, सहकारी संस्था या सरकारी एजेंसी जिससे यह संगठन जुड़ा है, अगर कोई हो।"
+
+msgid "No account owner"
+msgstr "खाते के कोई प्रभारी नहीं"
+
+msgid "Account owner"
+msgstr "खाते के प्रभारी"
+
+msgid "The laboratory staff member who looks after the relationship."
+msgstr "प्रयोगशाला के वे कर्मचारी जो क्लाइंट के साथ संबंध सँभालते हैं।"
+
+msgid "Organization"
+msgstr "संगठन"
+
+msgid "Reaching the organization"
+msgstr "संगठन से संपर्क"
+
+msgid "Mailing address"
+msgstr "डाक पता"
+
+msgctxt "organization"
+msgid "Notes"
+msgstr "टिप्पणियाँ"
+
+msgid "Change record"
+msgstr "बदलाव का विवरण"
+
+msgid "Organization name"
+msgstr "संगठन का नाम"
+
+msgid "Account code"
+msgstr "खाता कोड"
+
+msgid "Organization type"
+msgstr "संगठन का प्रकार"
+
+msgid "General email"
+msgstr "सामान्य ईमेल"
+
+msgid "Main phone"
+msgstr "मुख्य फ़ोन"
+
+msgid "Street address"
+msgstr "सड़क और मकान नंबर"
+
+msgid "Suite, building or PO box"
+msgstr "सुइट, इमारत या पीओ बॉक्स"
+
+msgctxt "address"
+msgid "City"
+msgstr "शहर"
+
+msgctxt "address"
+msgid "State"
+msgstr "राज्य"
+
+msgid "ZIP code"
+msgstr "ज़िप कोड"
+
+msgid "Internal notes"
+msgstr "आंतरिक टिप्पणियाँ"
+
+msgid "The laboratory's short code for this client. Unique when given."
+msgstr "इस क्लाइंट के लिए प्रयोगशाला का छोटा कोड। दर्ज करने पर यह अद्वितीय होना चाहिए।"
+
+msgid "The organization's shared address, if any."
+msgstr "संगठन का साझा ईमेल पता, अगर कोई हो।"
+
+msgid "Internal notes. Not shown to the client."
+msgstr "आंतरिक टिप्पणियाँ। क्लाइंट को नहीं दिखाई जातीं।"
+
+msgid "Reason for change"
+msgstr "बदलाव का कारण"
+
+#, python-brace-format
+msgctxt "account owner"
+msgid "{name}, inactive"
+msgstr "{name}, निष्क्रिय खाता"
+
+msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
+msgstr "इस संगठन के साथ काम बंद करने के लिए यह चिह्न हटाएँ। इसके रिकॉर्ड और इतिहास पढ़े जा सकते हैं, और इसके हर पोर्टल खाते की अपनी स्थिति, सक्रिय या निष्क्रिय, बनी रहती है।"
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "सभी स्थितियाँ"
@@ -1840,16 +1929,9 @@ msgctxt "organization type"
 msgid "Any type"
 msgstr "कोई भी प्रकार"
 
-msgid "Organization type"
-msgstr "संगठन का प्रकार"
-
 msgctxt "address"
 msgid "Any state"
 msgstr "कोई भी राज्य"
-
-msgctxt "address"
-msgid "State"
-msgstr "राज्य"
 
 msgid "Any contacts"
 msgstr "कोई भी संपर्क"
@@ -1859,6 +1941,24 @@ msgstr "कोई सक्रिय संपर्क नहीं"
 
 msgid "Contacts"
 msgstr "संपर्क"
+
+msgid "Another client organization already uses this account code."
+msgstr "कोई दूसरा क्लाइंट संगठन पहले से यह खाता कोड इस्तेमाल कर रहा है।"
+
+msgid "Choose an active laboratory staff account as the account owner."
+msgstr "खाते के प्रभारी के रूप में प्रयोगशाला के कर्मचारी का कोई सक्रिय खाता चुनें।"
+
+msgid "This parent would make the organization part of its own group."
+msgstr "इस मूल संगठन से यह संगठन अपने ही समूह का हिस्सा बन जाएगा।"
+
+msgid "The chosen parent's group is not consistent."
+msgstr "चुने गए मूल संगठन के समूह की संरचना सही नहीं है।"
+
+msgid "Change at least one detail before saving."
+msgstr "सहेजने से पहले कम से कम एक जानकारी बदलें।"
+
+msgid "This client organization changed. Reload and review the current record."
+msgstr "इस क्लाइंट संगठन में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा रिकॉर्ड देख लें।"
 
 msgid "Only what it sent itself (access not set)"
 msgstr "केवल वही जो इस खाते ने खुद भेजा (पहुँच तय नहीं)"
@@ -1907,12 +2007,6 @@ msgstr "संगठन संपादित करें"
 msgid "On this page"
 msgstr "इस पृष्ठ पर"
 
-msgid "Organization"
-msgstr "संगठन"
-
-msgid "Parent organization"
-msgstr "मूल संगठन"
-
 msgctxt "client organization"
 msgid "None"
 msgstr "कोई नहीं"
@@ -1924,24 +2018,9 @@ msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(निष्क्रिय)"
 
-msgid "Account owner"
-msgstr "खाते के प्रभारी"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "किसी को सौंपा नहीं गया"
-
-msgid "General email"
-msgstr "सामान्य ईमेल"
-
-msgid "Main phone"
-msgstr "मुख्य फ़ोन"
-
-msgid "Mailing address"
-msgstr "डाक पता"
-
-msgid "Internal notes"
-msgstr "आंतरिक टिप्पणियाँ"
 
 msgctxt "internal notes"
 msgid "None recorded"
@@ -2155,13 +2234,6 @@ msgstr "अभी कोई क्लाइंट संगठन नहीं"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "वे संगठन जोड़ें जिन्हें आपकी प्रयोगशाला सेवा देती है, फिर उनके संपर्क और पोर्टल खाते।"
 
-msgid "Account code"
-msgstr "खाता कोड"
-
-msgctxt "address"
-msgid "City"
-msgstr "शहर"
-
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "<bdi>%(name)s</bdi> का हिस्सा"
@@ -2223,8 +2295,25 @@ msgstr "संगठन, खाता कोड, ईमेल, फ़ोन य�
 msgid "{organization} added."
 msgstr "संगठन {organization} जोड़ा गया।"
 
+msgid "New client organization"
+msgstr "नया क्लाइंट संगठन"
+
+msgid "Create organization"
+msgstr "संगठन बनाएँ"
+
 msgid "Changes recorded with their reason."
 msgstr "बदलाव अपने कारण के साथ दर्ज किए गए।"
+
+#, python-brace-format
+msgid "Edit {organization}"
+msgstr "{organization} संपादित करें"
+
+msgid "Save changes"
+msgstr "बदलाव सहेजें"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "संपादन"
 
 msgid "Portal access saved."
 msgstr "पोर्टल की पहुँच सहेजी गई।"
@@ -3440,9 +3529,6 @@ msgstr "समय-सीमा न हो तो खाली छोड़ें
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "प्रयोगशाला का उपयोग बंद करने के लिए यह चिह्न हटाएँ। पहले के रेफ़रल की समय-सीमाएँ बनी रहती हैं।"
 
-msgid "Reason for change"
-msgstr "बदलाव का कारण"
-
 msgid "No deadline"
 msgstr "कोई समय-सीमा नहीं"
 
@@ -3557,9 +3643,6 @@ msgstr "प्रयोगशाला {laboratory} जोड़ी गई।"
 #, python-brace-format
 msgid "Edit {laboratory}"
 msgstr "{laboratory} संपादित करें"
-
-msgid "Save changes"
-msgstr "बदलाव सहेजें"
 
 msgid "Create laboratory"
 msgstr "प्रयोगशाला बनाएँ"

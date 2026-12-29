@@ -1,9 +1,16 @@
+"""Forms of client organizations, their sites, contacts and portal access.
+
+The list's filters and the form of an organization are in the person's language (core.language); the
+others are in English.
+"""
+
 from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator
 from django.db import models
+from django.db.models.fields import BLANK_CHOICE_DASH
+from django.utils.translation import gettext, pgettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StaffChoiceField, StyledForm
 from core.lists import ScopedFilters
@@ -33,29 +40,34 @@ class ParentField(forms.ModelChoiceField):
         super().__init__(
             queryset=Client.objects.all(),
             required=False,
-            empty_label="No parent organization",
+            empty_label=_("No parent organization"),
             widget=RemoteSelect("clients"),
-            label="Parent organization",
-            help_text="The practice group, owner, cooperative or agency this organization "
-            "belongs to, if any.",
+            label=_("Parent organization"),
+            help_text=_(
+                "The practice group, owner, cooperative or agency this organization belongs to, "
+                "if any."
+            ),
             **kwargs,
         )
 
 
 class ClientForm(GroupedForm, StyledForm, forms.ModelForm):
+    """An organization's, in the person's language like its page. The model keeps its English names
+    and refusals, which other pages show; here each has its words in the person's language."""
+
     parent = ParentField()
     account_owner = StaffChoiceField(
         queryset=role_holders().order_by("first_name", "last_name", "username"),
         widget=RemoteSelect("role-holders"),
         required=False,
-        empty_label="No account owner",
-        label="Account owner",
-        help_text="The laboratory staff member who looks after the relationship.",
+        empty_label=_("No account owner"),
+        label=_("Account owner"),
+        help_text=_("The laboratory staff member who looks after the relationship."),
     )
 
     groups = (
         (
-            "Organization",
+            _("Organization"),
             (
                 ("name", "col-md-8"),
                 ("account_number", "col-md-4"),
@@ -64,9 +76,9 @@ class ClientForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("account_owner", "col-md-6"),
             ),
         ),
-        ("Reaching the organization", (("email", "col-md-7"), ("phone", "col-md-5"))),
+        (_("Reaching the organization"), (("email", "col-md-7"), ("phone", "col-md-5"))),
         (
-            "Mailing address",
+            _("Mailing address"),
             (
                 ("address_line1", "col-md-7"),
                 ("address_line2", "col-md-5"),
@@ -75,9 +87,9 @@ class ClientForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("postal_code", "col-md-3"),
             ),
         ),
-        ("Notes", (("notes", "col-12"),)),
-        ("Status", (("is_active", "col-12"),)),
-        ("Change record", (("reason", "col-12"),)),
+        (pgettext_lazy("organization", "Notes"), (("notes", "col-12"),)),
+        (_("Status"), (("is_active", "col-12"),)),
+        (_("Change record"), (("reason", "col-12"),)),
     )
 
     class Meta:
@@ -98,17 +110,47 @@ class ClientForm(GroupedForm, StyledForm, forms.ModelForm):
             "notes",
         ]
         labels = {
-            "name": "Organization name",
-            "notes": "Internal notes",
-            "organization_type": "Organization type",
+            "name": _("Organization name"),
+            "account_number": _("Account code"),
+            "organization_type": _("Organization type"),
+            "email": _("General email"),
+            "phone": _("Main phone"),
+            "address_line1": _("Street address"),
+            "address_line2": _("Suite, building or PO box"),
+            "city": pgettext_lazy("address", "City"),
+            "state": pgettext_lazy("address", "State"),
+            "postal_code": _("ZIP code"),
+            "notes": _("Internal notes"),
+        }
+        help_texts = {
+            "account_number": _("The laboratory's short code for this client. Unique when given."),
+            "email": _("The organization's shared address, if any."),
+            "notes": _("Internal notes. Not shown to the client."),
         }
         widgets = {"notes": forms.Textarea(attrs={"rows": 3}), "phone": TelInput()}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["organization_type"].choices = [*BLANK_CHOICE_DASH, *TYPE_NAMES.items()]
+
+    def add_error(self, field, error):
+        """Every refusal passes here: the form's own, the model's and what clients.services
+        answers. Django's own are lazy already, some with a plural that needs its number first."""
+        if not isinstance(error, ValidationError):
+            error = ValidationError(error)
+        by_field = getattr(error, "error_dict", None) or {field: error.error_list}
+        for refusal in (refusal for refusals in by_field.values() for refusal in refusals):
+            if isinstance(refusal.message, str):
+                refusal.message = gettext(refusal.message)
+        super().add_error(field, error)
 
 
 class ClientEditForm(ClientForm):
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
-        label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+        label=_("Reason for change"),
+        help_text=_(REASON_HELP),
+        widget=forms.Textarea(attrs={"rows": 2}),
     )
 
     def __init__(self, *args, **kwargs):
@@ -126,15 +168,20 @@ class ClientEditForm(ClientForm):
             ).order_by("first_name", "last_name", "username")
             name = field.label_from_instance
             field.label_from_instance = lambda user: (
-                name(user) if user.is_active else f"{name(user)}, inactive"
+                name(user)
+                if user.is_active
+                else pgettext("account owner", "{name}, inactive").format(name=name(user))
             )
 
     class Meta(ClientForm.Meta):
         fields = [*ClientForm.Meta.fields, "is_active"]
-        labels = {**ClientForm.Meta.labels, "is_active": "Active"}
+        labels = {**ClientForm.Meta.labels, "is_active": ACTIVE}
         help_texts = {
-            "is_active": "Clear to stop working with this organization. Its records and history "
-            "stay readable, and its portal accounts keep their own Active setting."
+            **ClientForm.Meta.help_texts,
+            "is_active": _(
+                "Clear to stop working with this organization. Its records and history stay "
+                "readable, and its portal accounts keep their own Active setting."
+            ),
         }
 
 

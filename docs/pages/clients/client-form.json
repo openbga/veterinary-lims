@@ -103,6 +103,10 @@
         {
           "label": "Reason for change",
           "description": "Edit only, required. Kept with the change in the organization's history."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, organization types, buttons and messages. Names, codes, addresses, states, notes and your reason stay as entered."
         }
       ]
     },
@@ -141,6 +145,9 @@
     "clients/permissions.py",
     "core/forms.py",
     "core/lookups.py",
+    "clients/wording.py",
+    "clients/templates/clients/client_form.html",
+    "clients/tests/test_client_form_languages.py",
     "templates/core/record_form.html",
     "templates/includes/grouped_fields.html",
     "billing/portal.py"

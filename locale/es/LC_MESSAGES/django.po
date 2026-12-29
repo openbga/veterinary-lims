@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:21-0500\n"
+"POT-Creation-Date: 2026-12-29 17:20-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1840,6 +1840,95 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "Incompletas"
 
+msgid "No parent organization"
+msgstr "Sin organización matriz"
+
+msgid "Parent organization"
+msgstr "Organización matriz"
+
+msgid "The practice group, owner, cooperative or agency this organization belongs to, if any."
+msgstr "El grupo de clínicas, el propietario, la cooperativa o el organismo al que pertenece esta organización, si lo hay."
+
+msgid "No account owner"
+msgstr "Sin responsable de la cuenta"
+
+msgid "Account owner"
+msgstr "Responsable de la cuenta"
+
+msgid "The laboratory staff member who looks after the relationship."
+msgstr "La persona del laboratorio que se ocupa de la relación con el cliente."
+
+msgid "Organization"
+msgstr "Organización"
+
+msgid "Reaching the organization"
+msgstr "Cómo contactar con la organización"
+
+msgid "Mailing address"
+msgstr "Dirección postal"
+
+msgctxt "organization"
+msgid "Notes"
+msgstr "Notas"
+
+msgid "Change record"
+msgstr "Registro del cambio"
+
+msgid "Organization name"
+msgstr "Nombre de la organización"
+
+msgid "Account code"
+msgstr "Código de cuenta"
+
+msgid "Organization type"
+msgstr "Tipo de organización"
+
+msgid "General email"
+msgstr "Correo electrónico general"
+
+msgid "Main phone"
+msgstr "Teléfono principal"
+
+msgid "Street address"
+msgstr "Calle y número"
+
+msgid "Suite, building or PO box"
+msgstr "Oficina, edificio o apartado postal"
+
+msgctxt "address"
+msgid "City"
+msgstr "Ciudad"
+
+msgctxt "address"
+msgid "State"
+msgstr "Estado (EE. UU.)"
+
+msgid "ZIP code"
+msgstr "Código postal (ZIP)"
+
+msgid "Internal notes"
+msgstr "Notas internas"
+
+msgid "The laboratory's short code for this client. Unique when given."
+msgstr "El código corto que el laboratorio usa para este cliente. Si se indica, debe ser único."
+
+msgid "The organization's shared address, if any."
+msgstr "La dirección de correo compartida de la organización, si la hay."
+
+msgid "Internal notes. Not shown to the client."
+msgstr "Notas internas. No se muestran al cliente."
+
+msgid "Reason for change"
+msgstr "Motivo del cambio"
+
+#, python-brace-format
+msgctxt "account owner"
+msgid "{name}, inactive"
+msgstr "{name}, cuenta inactiva"
+
+msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
+msgstr "Desmarque esta casilla para dejar de trabajar con esta organización. Sus registros y su historial se pueden seguir consultando, y cada cuenta del portal conserva su propio estado, activa o inactiva."
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "Activas e inactivas"
@@ -1852,16 +1941,9 @@ msgctxt "organization type"
 msgid "Any type"
 msgstr "Cualquier tipo"
 
-msgid "Organization type"
-msgstr "Tipo de organización"
-
 msgctxt "address"
 msgid "Any state"
 msgstr "Cualquier estado"
-
-msgctxt "address"
-msgid "State"
-msgstr "Estado (EE. UU.)"
 
 msgid "Any contacts"
 msgstr "Cualquier contacto"
@@ -1871,6 +1953,24 @@ msgstr "Sin contacto activo"
 
 msgid "Contacts"
 msgstr "Contactos"
+
+msgid "Another client organization already uses this account code."
+msgstr "Otra organización cliente ya usa este código de cuenta."
+
+msgid "Choose an active laboratory staff account as the account owner."
+msgstr "Elija como responsable de la cuenta una cuenta activa del personal del laboratorio."
+
+msgid "This parent would make the organization part of its own group."
+msgstr "Con esta organización matriz, la organización formaría parte de su propio grupo."
+
+msgid "The chosen parent's group is not consistent."
+msgstr "El grupo de la organización matriz elegida no es coherente."
+
+msgid "Change at least one detail before saving."
+msgstr "Cambie al menos un dato antes de guardar."
+
+msgid "This client organization changed. Reload and review the current record."
+msgstr "Esta organización cliente ha cambiado. Vuelva a cargar la página y revise el registro actual."
 
 msgid "Only what it sent itself (access not set)"
 msgstr "Solo lo que envió la propia cuenta (acceso sin definir)"
@@ -1920,12 +2020,6 @@ msgstr "Editar organización"
 msgid "On this page"
 msgstr "En esta página"
 
-msgid "Organization"
-msgstr "Organización"
-
-msgid "Parent organization"
-msgstr "Organización matriz"
-
 msgctxt "client organization"
 msgid "None"
 msgstr "Ninguna"
@@ -1937,24 +2031,9 @@ msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(inactiva)"
 
-msgid "Account owner"
-msgstr "Responsable de la cuenta"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "Sin asignar"
-
-msgid "General email"
-msgstr "Correo electrónico general"
-
-msgid "Main phone"
-msgstr "Teléfono principal"
-
-msgid "Mailing address"
-msgstr "Dirección postal"
-
-msgid "Internal notes"
-msgstr "Notas internas"
 
 msgctxt "internal notes"
 msgid "None recorded"
@@ -2170,13 +2249,6 @@ msgstr "Aún no hay organizaciones cliente"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "Añada las organizaciones a las que presta servicio su laboratorio y luego sus contactos y cuentas del portal."
 
-msgid "Account code"
-msgstr "Código de cuenta"
-
-msgctxt "address"
-msgid "City"
-msgstr "Ciudad"
-
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "Parte de <bdi>%(name)s</bdi>"
@@ -2239,8 +2311,25 @@ msgstr "Nombre, código de cuenta, correo, teléfono o ciudad"
 msgid "{organization} added."
 msgstr "Organización {organization} añadida."
 
+msgid "New client organization"
+msgstr "Nueva organización cliente"
+
+msgid "Create organization"
+msgstr "Crear organización"
+
 msgid "Changes recorded with their reason."
 msgstr "Cambios registrados con su motivo."
+
+#, python-brace-format
+msgid "Edit {organization}"
+msgstr "Editar {organization}"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "Editar"
 
 msgid "Portal access saved."
 msgstr "Acceso al portal guardado."
@@ -3480,9 +3569,6 @@ msgstr "Déjelo en blanco si no hay plazo. Cero significa que vence el mismo dí
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "Desmarque esta casilla para retirar el laboratorio. Las derivaciones anteriores conservan sus plazos."
 
-msgid "Reason for change"
-msgstr "Motivo del cambio"
-
 msgid "No deadline"
 msgstr "Sin plazo"
 
@@ -3597,9 +3683,6 @@ msgstr "Laboratorio {laboratory} añadido."
 #, python-brace-format
 msgid "Edit {laboratory}"
 msgstr "Editar {laboratory}"
-
-msgid "Save changes"
-msgstr "Guardar cambios"
 
 msgid "Create laboratory"
 msgstr "Crear laboratorio"
