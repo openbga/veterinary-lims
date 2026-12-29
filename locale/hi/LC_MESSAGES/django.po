@@ -4421,7 +4421,7 @@ msgid "Name"
 msgstr "नाम"
 
 msgid "As staff name it on the bench, such as Chemistry control level 1."
-msgstr "जैसा कर्मचारी कार्य-मेज़ पर इसे कहते हैं, जैसे Chemistry control level 1।"
+msgstr "कर्मचारी बेंच पर इसे जिस नाम से बुलाते हैं, जैसे Chemistry control level 1।"
 
 msgid "Only active materials can be added to a run."
 msgstr "रन में केवल सक्रिय सामग्री जोड़ी जा सकती है।"

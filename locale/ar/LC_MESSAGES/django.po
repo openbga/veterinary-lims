@@ -4605,7 +4605,7 @@ msgid "Name"
 msgstr "الاسم"
 
 msgid "As staff name it on the bench, such as Chemistry control level 1."
-msgstr "كما يسميها العاملون في المختبر، مثل Chemistry control level 1."
+msgstr "كما يسميها الموظفون على منضدة العمل، مثل Chemistry control level 1."
 
 msgid "Only active materials can be added to a run."
 msgstr "لا يمكن أن تُضاف إلى دفعة التشغيل إلا المواد النشطة."
@@ -4641,7 +4641,7 @@ msgstr "أدخل رقمًا، مثل 4.2."
 
 #, python-format
 msgid "Use at most %(whole)d digits before the point and %(places)d after it."
-msgstr "استخدم %(whole)d رقمًا على الأكثر قبل الفاصلة العشرية و%(places)d أرقام بعدها."
+msgstr "استخدم %(whole)d رقمًا على الأكثر قبل النقطة العشرية و%(places)d أرقام بعدها."
 
 msgid "The highest value cannot be below the lowest."
 msgstr "لا يمكن أن تكون أعلى قيمة أقل من أدنى قيمة."

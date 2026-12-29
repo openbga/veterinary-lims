@@ -14,6 +14,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.tz import do_timezone
 from django.urls import reverse
+from django.utils.functional import Promise
 from django.utils.html import format_html
 from django.utils.translation import gettext, gettext_noop, ngettext
 from django.utils.translation import gettext_lazy as _
@@ -58,6 +59,15 @@ def _id(pk):
     return pk
 
 
+def _refusal(error, words):
+    """One leaf ValidationError as text. A lazy message (Django's own) is in the active language
+    already, and a plural one has no words before its number is filled in."""
+    if isinstance(error.message, Promise):
+        return error.messages[0]
+    text = words(error.message)
+    return text % error.params if error.params else text
+
+
 def _save(form, service, *, words=str, **values):
     """What `service` returns, or None with each refusal on the form; `words` puts a refusal in the
     page's language (gettext on a translated page)."""
@@ -66,7 +76,7 @@ def _save(form, service, *, words=str, **values):
     except ValidationError as exc:
         found = exc.error_dict if hasattr(exc, "error_dict") else {None: exc.error_list}
         for field, errors in found.items():
-            texts = [words(e.message) % e.params if e.params else words(e.message) for e in errors]
+            texts = [_refusal(error, words) for error in errors]
             form.add_error(field if field in form.fields else None, texts)
     except OperationalError as exc:
         if not is_conflict(exc):

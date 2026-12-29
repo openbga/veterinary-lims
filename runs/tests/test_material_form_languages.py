@@ -7,6 +7,8 @@ import re
 from unittest.mock import patch
 
 import pytest
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxLengthValidator
 from django.db import OperationalError
 from django.urls import reverse
 from django.utils import translation
@@ -295,11 +297,13 @@ def test_what_a_change_is_refused_for(sup, panel, material, read_in, code):
 
 
 @pytest.mark.parametrize("code", EVERY)
-def test_a_save_at_the_same_moment_is_refused_in_the_persons_language(sup, panel, read_in, code):
+def test_a_save_at_the_same_moment_is_refused_in_the_persons_language(
+    sup, panel, material, read_in, code
+):
     """Another person's change comes between this one's checks and its write."""
     client = read_in(code, sup)
     for error, message in (
-        (materials.ValidationError({"test": materials.TEST_RETIRED}), materials.TEST_RETIRED),
+        (ValidationError({"test": materials.TEST_RETIRED}), materials.TEST_RETIRED),
         (OperationalError(), CONFLICT),
     ):
         with (
@@ -308,6 +312,25 @@ def test_a_save_at_the_same_moment_is_refused_in_the_persons_language(sup, panel
         ):
             page = client.post(add_url(panel), {"name": "Level 2"})
         assert errors_of(page, None, code) == [own_words(code, message)]
+    with (
+        patch.object(materials, "change_material", side_effect=OperationalError),
+        patch("runs.views.is_conflict", return_value=True),
+    ):
+        page = client.post(edit_url(material), changes(material))
+    assert errors_of(page, None, code) == [own_words(code, CONFLICT)]
+
+
+@pytest.mark.parametrize("code", EVERY)
+def test_a_refusal_of_djangos_own_keeps_its_number(sup, panel, read_in, code):
+    """A plural message has no words until its number is filled in."""
+    try:
+        MaxLengthValidator(80)("x" * 81)
+    except ValidationError as error:
+        refusal = ValidationError({"name": error})
+    with patch.object(materials, "create_material", side_effect=refusal):
+        page = read_in(code, sup).post(add_url(panel), {"name": "Level 2"})
+    [text] = errors_of(page, "name", code)
+    assert "80" in text and "81" in text
 
 
 def test_the_dialog_says_the_forms_language(sup, material, read_in):

@@ -4421,7 +4421,7 @@ msgid "Name"
 msgstr "نام"
 
 msgid "As staff name it on the bench, such as Chemistry control level 1."
-msgstr "جیسا عملہ کام کی میز پر اسے کہتا ہے، مثلاً Chemistry control level 1۔"
+msgstr "عملہ بینچ پر اسے جس نام سے پکارتا ہے، مثلاً Chemistry control level 1۔"
 
 msgid "Only active materials can be added to a run."
 msgstr "رن میں صرف فعال مواد شامل کیا جا سکتا ہے۔"
@@ -4713,7 +4713,7 @@ msgid "Ranges"
 msgstr "رینجز"
 
 msgid "A value from the lowest to the highest, both included, is within range. Leave both blank for a line without a range: its values are recorded and not judged."
-msgstr "کم سے کم سے زیادہ سے زیادہ تک کی قدر، دونوں سمیت، رینج کے اندر ہے۔ جس لائن کی رینج نہ ہو اس کے دونوں خانے خالی چھوڑیں: اس کی قدریں درج ہوتی ہیں مگر جانچی نہیں جاتیں۔"
+msgstr "کم سے کم قدر سے لے کر زیادہ سے زیادہ قدر تک، دونوں سمیت، ہر قدر رینج کے اندر ہے۔ جس لائن کی رینج نہ ہو اس کے دونوں خانے خالی چھوڑیں: اس کی قدریں درج ہوتی ہیں مگر پرکھی نہیں جاتیں۔"
 
 msgctxt "control material"
 msgid "Why"

@@ -4375,7 +4375,7 @@ msgid "Name"
 msgstr "名称"
 
 msgid "As staff name it on the bench, such as Chemistry control level 1."
-msgstr "工作人员在实验台上使用的名称，例如 Chemistry control level 1。"
+msgstr "工作人员在检测台上使用的名称，例如 Chemistry control level 1。"
 
 msgid "Only active materials can be added to a run."
 msgstr "只有启用的质控品可以添加到检测批次。"
