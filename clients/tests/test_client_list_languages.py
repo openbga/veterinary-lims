@@ -1,6 +1,6 @@
 """The staff Client organizations list in the person's language (core.language): its columns, types,
 states, action and filters, the one billing adds included, are translated, while records stay as
-the laboratory entered them. The form that adds an organization is still in English."""
+the laboratory entered them."""
 
 import re
 
@@ -179,11 +179,3 @@ def test_right_to_left_sets_each_record_apart(make_user, clinic, read_in):
     assert '<span class="vr-id-text">(555) 010-0100</span>' in body
     assert "<bdi>frontdesk@clinic.example.invalid</bdi></a>" in body
     assert "<td><bdi>Exampleville</bdi></td>" in body and "<td><bdi>NY</bdi></td>" in body
-
-
-@pytest.mark.django_db
-def test_the_form_beside_the_list_is_still_in_english(make_user, read_in):
-    client = read_in("fr", make_user("list-form", "client_services"))
-    page = client.get(reverse("clients:client-create"))
-    assert 'lang="en"' in main_part(page)[0]
-    assert {"Organization type", "Government agency"} <= texts(main_part(page)[1])

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:21-0500\n"
+"POT-Creation-Date: 2026-12-29 17:52-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1876,6 +1876,95 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "غير مكتملة"
 
+msgid "No parent organization"
+msgstr "بلا مؤسسة أم"
+
+msgid "Parent organization"
+msgstr "المؤسسة الأم"
+
+msgid "The practice group, owner, cooperative or agency this organization belongs to, if any."
+msgstr "مجموعة العيادات أو المالك أو التعاونية أو الجهة الحكومية التي تتبعها هذه المؤسسة، إن وُجدت."
+
+msgid "No account owner"
+msgstr "بلا مسؤول عن الحساب"
+
+msgid "Account owner"
+msgstr "المسؤول عن الحساب"
+
+msgid "The laboratory staff member who looks after the relationship."
+msgstr "موظف المختبر الذي يتولى العلاقة مع العميل."
+
+msgid "Organization"
+msgstr "المؤسسة"
+
+msgid "Reaching the organization"
+msgstr "التواصل مع المؤسسة"
+
+msgid "Mailing address"
+msgstr "العنوان البريدي"
+
+msgctxt "organization"
+msgid "Notes"
+msgstr "الملاحظات"
+
+msgid "Change record"
+msgstr "توثيق التغيير"
+
+msgid "Organization name"
+msgstr "اسم المؤسسة"
+
+msgid "Account code"
+msgstr "رمز الحساب"
+
+msgid "Organization type"
+msgstr "نوع المؤسسة"
+
+msgid "General email"
+msgstr "البريد الإلكتروني العام"
+
+msgid "Main phone"
+msgstr "الهاتف الرئيسي"
+
+msgid "Street address"
+msgstr "الشارع ورقم المبنى"
+
+msgid "Suite, building or PO box"
+msgstr "الجناح أو المبنى أو صندوق البريد"
+
+msgctxt "address"
+msgid "City"
+msgstr "المدينة"
+
+msgctxt "address"
+msgid "State"
+msgstr "الولاية"
+
+msgid "ZIP code"
+msgstr "الرمز البريدي (ZIP)"
+
+msgid "Internal notes"
+msgstr "ملاحظات داخلية"
+
+msgid "The laboratory's short code for this client. Unique when given."
+msgstr "الرمز المختصر الذي يستخدمه المختبر لهذا العميل. يجب ألا يتكرر إذا أُدخل."
+
+msgid "The organization's shared address, if any."
+msgstr "عنوان البريد الإلكتروني المشترك للمؤسسة، إن وُجد."
+
+msgid "Internal notes. Not shown to the client."
+msgstr "ملاحظات داخلية. لا تُعرض على العميل."
+
+msgid "Reason for change"
+msgstr "سبب التغيير"
+
+#, python-brace-format
+msgctxt "account owner"
+msgid "{name}, inactive"
+msgstr "{name}، حساب غير نشط"
+
+msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
+msgstr "ألغِ التحديد لإيقاف التعامل مع هذه المؤسسة. تبقى سجلاتها وتاريخها متاحة للقراءة، ويحتفظ كل حساب من حسابات بوابتها بحالته الخاصة، نشطًا كان أو غير نشط."
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "كل الحالات"
@@ -1888,16 +1977,9 @@ msgctxt "organization type"
 msgid "Any type"
 msgstr "أي نوع"
 
-msgid "Organization type"
-msgstr "نوع المؤسسة"
-
 msgctxt "address"
 msgid "Any state"
 msgstr "أي ولاية"
-
-msgctxt "address"
-msgid "State"
-msgstr "الولاية"
 
 msgid "Any contacts"
 msgstr "أي جهة اتصال"
@@ -1907,6 +1989,24 @@ msgstr "بلا جهة اتصال نشطة"
 
 msgid "Contacts"
 msgstr "جهات الاتصال"
+
+msgid "Another client organization already uses this account code."
+msgstr "تستخدم مؤسسة عميلة أخرى رمز الحساب هذا بالفعل."
+
+msgid "Choose an active laboratory staff account as the account owner."
+msgstr "اختر حسابًا نشطًا لأحد موظفي المختبر ليكون المسؤول عن الحساب."
+
+msgid "This parent would make the organization part of its own group."
+msgstr "باختيار هذه المؤسسة الأم تصبح المؤسسة جزءًا من مجموعتها نفسها."
+
+msgid "The chosen parent's group is not consistent."
+msgstr "مجموعة المؤسسة الأم المختارة غير متسقة."
+
+msgid "Change at least one detail before saving."
+msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
+
+msgid "This client organization changed. Reload and review the current record."
+msgstr "تغيّرت بيانات هذه المؤسسة العميلة. أعد تحميل الصفحة وراجع السجل الحالي."
 
 msgid "Only what it sent itself (access not set)"
 msgstr "ما أرسله الحساب نفسه فقط (الوصول غير محدد)"
@@ -1959,12 +2059,6 @@ msgstr "تعديل بيانات المؤسسة"
 msgid "On this page"
 msgstr "في هذه الصفحة"
 
-msgid "Organization"
-msgstr "المؤسسة"
-
-msgid "Parent organization"
-msgstr "المؤسسة الأم"
-
 msgctxt "client organization"
 msgid "None"
 msgstr "لا توجد"
@@ -1976,24 +2070,9 @@ msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(غير نشطة)"
 
-msgid "Account owner"
-msgstr "المسؤول عن الحساب"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "غير معيَّن"
-
-msgid "General email"
-msgstr "البريد الإلكتروني العام"
-
-msgid "Main phone"
-msgstr "الهاتف الرئيسي"
-
-msgid "Mailing address"
-msgstr "العنوان البريدي"
-
-msgid "Internal notes"
-msgstr "ملاحظات داخلية"
 
 msgctxt "internal notes"
 msgid "None recorded"
@@ -2215,13 +2294,6 @@ msgstr "لا مؤسسات عميلة بعد"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "أضف المؤسسات التي يخدمها مختبرك، ثم جهات الاتصال وحسابات البوابة الخاصة بها."
 
-msgid "Account code"
-msgstr "رمز الحساب"
-
-msgctxt "address"
-msgid "City"
-msgstr "المدينة"
-
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "تابعة لـ <bdi>%(name)s</bdi>"
@@ -2287,8 +2359,25 @@ msgstr "المؤسسة أو رمز الحساب أو البريد الإلكتر
 msgid "{organization} added."
 msgstr "أُضيفت المؤسسة {organization}."
 
+msgid "New client organization"
+msgstr "مؤسسة عميلة جديدة"
+
+msgid "Create organization"
+msgstr "إنشاء المؤسسة"
+
 msgid "Changes recorded with their reason."
 msgstr "سُجّلت التغييرات مع سببها."
+
+#, python-brace-format
+msgid "Edit {organization}"
+msgstr "تعديل بيانات {organization}"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "تعديل"
 
 msgid "Portal access saved."
 msgstr "حُفظ الوصول إلى البوابة."
@@ -2574,6 +2663,9 @@ msgstr[2] "تأكد أن هذه القيمة تحتوي على %(limit_value)d �
 msgstr[3] "تأكد أن هذه القيمة تحتوي على %(limit_value)d أحرف أو رموز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
 msgstr[4] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرفًا أو رمزًا على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
 msgstr[5] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرف أو رمز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
+
+msgid "Null characters are not allowed."
+msgstr "الأحرف الخالية غير مسموح بها."
 
 msgid "Kept with the change in the record's history."
 msgstr "يُحفظ مع التغيير في سجل التغييرات."
@@ -3600,9 +3692,6 @@ msgstr "اتركه فارغًا إذا لم تكن هناك مهلة. الصفر
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "ألغِ التحديد لإيقاف التعامل مع المختبر. تحتفظ الإحالات السابقة بمهلها."
 
-msgid "Reason for change"
-msgstr "سبب التغيير"
-
 msgid "No deadline"
 msgstr "بلا مهلة"
 
@@ -3717,9 +3806,6 @@ msgstr "أُضيف المختبر {laboratory}."
 #, python-brace-format
 msgid "Edit {laboratory}"
 msgstr "تعديل بيانات {laboratory}"
-
-msgid "Save changes"
-msgstr "حفظ التغييرات"
 
 msgid "Create laboratory"
 msgstr "إنشاء المختبر"

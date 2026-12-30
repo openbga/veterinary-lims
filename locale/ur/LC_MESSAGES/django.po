@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:21-0500\n"
+"POT-Creation-Date: 2026-12-29 17:52-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1828,6 +1828,95 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "نامکمل"
 
+msgid "No parent organization"
+msgstr "کوئی بالائی تنظیم نہیں"
+
+msgid "Parent organization"
+msgstr "بالائی تنظیم"
+
+msgid "The practice group, owner, cooperative or agency this organization belongs to, if any."
+msgstr "کلینکوں کا گروپ، مالک، کوآپریٹو یا سرکاری ادارہ جس سے یہ تنظیم وابستہ ہے، اگر کوئی ہو۔"
+
+msgid "No account owner"
+msgstr "اکاؤنٹ کا کوئی ذمہ دار نہیں"
+
+msgid "Account owner"
+msgstr "اکاؤنٹ کا ذمہ دار"
+
+msgid "The laboratory staff member who looks after the relationship."
+msgstr "لیبارٹری کے عملے کا وہ رکن جو کلائنٹ سے تعلق سنبھالتا ہے۔"
+
+msgid "Organization"
+msgstr "تنظیم"
+
+msgid "Reaching the organization"
+msgstr "تنظیم سے رابطہ"
+
+msgid "Mailing address"
+msgstr "ڈاک کا پتا"
+
+msgctxt "organization"
+msgid "Notes"
+msgstr "نوٹس"
+
+msgid "Change record"
+msgstr "تبدیلی کا اندراج"
+
+msgid "Organization name"
+msgstr "تنظیم کا نام"
+
+msgid "Account code"
+msgstr "اکاؤنٹ کوڈ"
+
+msgid "Organization type"
+msgstr "تنظیم کی قسم"
+
+msgid "General email"
+msgstr "عمومی ای میل"
+
+msgid "Main phone"
+msgstr "مرکزی فون"
+
+msgid "Street address"
+msgstr "گلی اور مکان نمبر"
+
+msgid "Suite, building or PO box"
+msgstr "سوئٹ، عمارت یا پی او باکس"
+
+msgctxt "address"
+msgid "City"
+msgstr "شہر"
+
+msgctxt "address"
+msgid "State"
+msgstr "ریاست"
+
+msgid "ZIP code"
+msgstr "زپ کوڈ"
+
+msgid "Internal notes"
+msgstr "اندرونی نوٹس"
+
+msgid "The laboratory's short code for this client. Unique when given."
+msgstr "اس کلائنٹ کے لیے لیبارٹری کا مختصر کوڈ۔ درج کیا جائے تو منفرد ہونا چاہیے۔"
+
+msgid "The organization's shared address, if any."
+msgstr "تنظیم کا مشترکہ ای میل پتہ، اگر کوئی ہو۔"
+
+msgid "Internal notes. Not shown to the client."
+msgstr "اندرونی نوٹس۔ کلائنٹ کو نہیں دکھائے جاتے۔"
+
+msgid "Reason for change"
+msgstr "تبدیلی کی وجہ"
+
+#, python-brace-format
+msgctxt "account owner"
+msgid "{name}, inactive"
+msgstr "{name}، غیر فعال اکاؤنٹ"
+
+msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
+msgstr "اس تنظیم کے ساتھ کام ختم کرنے کے لیے یہ نشان ہٹائیں۔ اس کے ریکارڈ اور تاریخچہ بعد میں بھی پڑھے جا سکیں گے، اور اس کے ہر پورٹل اکاؤنٹ کی اپنی حالت، فعال یا غیر فعال، برقرار رہتی ہے۔"
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "تمام حالتیں"
@@ -1840,16 +1929,9 @@ msgctxt "organization type"
 msgid "Any type"
 msgstr "کوئی بھی قسم"
 
-msgid "Organization type"
-msgstr "تنظیم کی قسم"
-
 msgctxt "address"
 msgid "Any state"
 msgstr "تمام ریاستیں"
-
-msgctxt "address"
-msgid "State"
-msgstr "ریاست"
 
 msgid "Any contacts"
 msgstr "تمام رابطے"
@@ -1859,6 +1941,24 @@ msgstr "کوئی فعال رابطہ نہیں"
 
 msgid "Contacts"
 msgstr "رابطے"
+
+msgid "Another client organization already uses this account code."
+msgstr "کوئی اور کلائنٹ تنظیم پہلے سے یہ اکاؤنٹ کوڈ استعمال کر رہی ہے۔"
+
+msgid "Choose an active laboratory staff account as the account owner."
+msgstr "اکاؤنٹ کے ذمہ دار کے طور پر لیبارٹری کے عملے کا کوئی فعال اکاؤنٹ منتخب کریں۔"
+
+msgid "This parent would make the organization part of its own group."
+msgstr "یہ بالائی تنظیم منتخب کرنے پر یہ تنظیم اپنے ہی گروپ کا حصہ بن جائے گی۔"
+
+msgid "The chosen parent's group is not consistent."
+msgstr "منتخب کردہ بالائی تنظیم کے گروپ کی ترتیب درست نہیں ہے۔"
+
+msgid "Change at least one detail before saving."
+msgstr "محفوظ کرنے سے پہلے کم از کم ایک تفصیل تبدیل کریں۔"
+
+msgid "This client organization changed. Reload and review the current record."
+msgstr "اس کلائنٹ تنظیم میں تبدیلی ہو چکی ہے۔ صفحہ دوبارہ لوڈ کریں اور موجودہ ریکارڈ دیکھ لیں۔"
 
 msgid "Only what it sent itself (access not set)"
 msgstr "صرف وہ جو اس اکاؤنٹ نے خود بھیجا (رسائی طے نہیں)"
@@ -1907,12 +2007,6 @@ msgstr "تنظیم میں ترمیم کریں"
 msgid "On this page"
 msgstr "اس صفحے پر"
 
-msgid "Organization"
-msgstr "تنظیم"
-
-msgid "Parent organization"
-msgstr "بالائی تنظیم"
-
 msgctxt "client organization"
 msgid "None"
 msgstr "کوئی نہیں"
@@ -1924,24 +2018,9 @@ msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(غیر فعال)"
 
-msgid "Account owner"
-msgstr "اکاؤنٹ کا ذمہ دار"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "کسی کو نہیں سونپا گیا"
-
-msgid "General email"
-msgstr "عمومی ای میل"
-
-msgid "Main phone"
-msgstr "مرکزی فون"
-
-msgid "Mailing address"
-msgstr "ڈاک کا پتا"
-
-msgid "Internal notes"
-msgstr "اندرونی نوٹس"
 
 msgctxt "internal notes"
 msgid "None recorded"
@@ -2155,13 +2234,6 @@ msgstr "ابھی کوئی کلائنٹ تنظیم نہیں"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "وہ تنظیمیں شامل کریں جنہیں آپ کی لیبارٹری خدمات دیتی ہے، پھر ان کے رابطے اور پورٹل اکاؤنٹس۔"
 
-msgid "Account code"
-msgstr "اکاؤنٹ کوڈ"
-
-msgctxt "address"
-msgid "City"
-msgstr "شہر"
-
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "<bdi>%(name)s</bdi> کا حصہ"
@@ -2223,8 +2295,25 @@ msgstr "تنظیم، اکاؤنٹ کوڈ، ای میل، فون یا شہر"
 msgid "{organization} added."
 msgstr "تنظیم {organization} شامل کر دی گئی۔"
 
+msgid "New client organization"
+msgstr "نئی کلائنٹ تنظیم"
+
+msgid "Create organization"
+msgstr "تنظیم بنائیں"
+
 msgid "Changes recorded with their reason."
 msgstr "تبدیلیاں اپنی وجہ کے ساتھ محفوظ ہو گئیں۔"
+
+#, python-brace-format
+msgid "Edit {organization}"
+msgstr "{organization} میں ترمیم کریں"
+
+msgid "Save changes"
+msgstr "تبدیلیاں محفوظ کریں"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "ترمیم"
 
 msgid "Portal access saved."
 msgstr "پورٹل تک رسائی محفوظ ہو گئی۔"
@@ -2482,6 +2571,9 @@ msgid "Ensure this value has at most %(limit_value)d character (it has %(show_va
 msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
 msgstr[0] "یقینی بنائیں کہ اس میں زیادہ سے زیادہ %(limit_value)d حرف ہو (ابھی %(show_value)d ہیں)۔"
 msgstr[1] "یقینی بنائیں کہ اس میں زیادہ سے زیادہ %(limit_value)d حروف ہوں (ابھی %(show_value)d ہیں)۔"
+
+msgid "Null characters are not allowed."
+msgstr "خالی (null) حروف کی اجازت نہیں ہے۔"
 
 msgid "Kept with the change in the record's history."
 msgstr "تبدیلی کے ساتھ ریکارڈ کے تاریخچے میں محفوظ رہتی ہے۔"
@@ -3440,9 +3532,6 @@ msgstr "مدت مقرر نہ ہو تو خالی چھوڑیں۔ صفر کا مط�
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "لیبارٹری کا استعمال ختم کرنے کے لیے یہ نشان ہٹائیں۔ پچھلے ریفرل کی مدتیں برقرار رہتی ہیں۔"
 
-msgid "Reason for change"
-msgstr "تبدیلی کی وجہ"
-
 msgid "No deadline"
 msgstr "کوئی مدت مقرر نہیں"
 
@@ -3557,9 +3646,6 @@ msgstr "لیبارٹری {laboratory} شامل کر دی گئی۔"
 #, python-brace-format
 msgid "Edit {laboratory}"
 msgstr "{laboratory} میں ترمیم کریں"
-
-msgid "Save changes"
-msgstr "تبدیلیاں محفوظ کریں"
 
 msgid "Create laboratory"
 msgstr "لیبارٹری بنائیں"

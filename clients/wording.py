@@ -1,8 +1,8 @@
 """An organization's type and status, a site's kind, a contact's responsibilities and what an
 organization's history says happened, as a translated page names them, in the person's language
 (core.language): the staff Client organizations list with its filters, an organization's own page
-and the portal home. Pages that are still in English show the model's own labels, and so does the
-audit trail. In English the two are the same words."""
+and form, and the portal home. Pages that are still in English show the model's own labels, and so
+does the audit trail. In English the two are the same words."""
 
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _

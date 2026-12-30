@@ -2142,6 +2142,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   A long message under a value now wraps instead of running out of the table, and on a phone the note about a value to
   enter again stands under its box instead of beside it.
 
+- **Changed:** The form for a client organization in each person's language (2026-12-29, Client organizations)
+
+  **New organization** and the form behind **Edit organization** are now in the language each person chose, like the pages
+  they open from: their sections, fields, help, organization types and buttons, and what the form says when an organization
+  cannot be saved, such as an account code another organization already uses, a parent that would close a loop, or a change
+  someone else saved first.
+
+  Names, codes, addresses, states, notes and reasons stay as entered, and a name keeps its order in the title in Arabic
+  and Urdu. The forms of an organization's sites, contacts and portal access are still in English.
+
 - **Changed:** The form for a referral laboratory in each person's language (2026-12-29, Referrals)
 
   **New referral laboratory** and the form behind **Edit laboratory** are now in the language each person chose, like the

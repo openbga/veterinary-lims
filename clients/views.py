@@ -11,7 +11,7 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import format_html
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext, gettext_noop, pgettext
 
 from accounts import kept
 from accounts.grant_ends import has_ended, last_day_of
@@ -20,6 +20,7 @@ from accounts.roles import require_staff
 from core.grids import active_filters
 from core.lists import ListQuery, list_response, return_list_params, toolbar_context
 from core.models import AuditEvent
+from core.templatetags.interface_language import in_order
 
 from .forms import (
     SCOPED_LIST_FILTERS,
@@ -47,7 +48,7 @@ from .services import (
     update_site,
 )
 from .timeline import timeline_page
-from .wording import worded, worded_contacts, worded_history, worded_sites
+from .wording import INACTIVE, worded, worded_contacts, worded_history, worded_sites
 
 CLIENT_COLUMNS = {
     name: name
@@ -62,7 +63,7 @@ CLIENT_COLUMNS = {
         "is_active",
     )
 }
-# In English on the edit form, in the person's language on the organization's page.
+# On the organization's page and its form, in the person's language.
 INACTIVE_NOTICE = gettext_noop(
     "This organization is inactive. Its records and history stay readable."
 )
@@ -146,14 +147,17 @@ def client_create(request):
             return redirect("clients:client-detail", pk=client.pk)
     return render(
         request,
-        "core/record_form.html",
+        "clients/client_form.html",
         {
-            "page_title": "New client organization",
-            "submit_label": "Create organization",
+            "page_title": gettext("New client organization"),
+            "submit_label": gettext("Create organization"),
             "form": form,
             # What was typed is kept when a session limit signs the person out (accounts.kept).
             "keep": "client-new",
-            "crumbs": [("Client organizations", list_url), ("New organization", None)],
+            "crumbs": [
+                (gettext("Client organizations"), list_url),
+                (gettext("New organization"), None),
+            ],
             "cancel_url": list_url,
         },
     )
@@ -186,19 +190,23 @@ def client_edit(request, pk):
         # deactivated meanwhile), on a page drawn before another change (read now, after the
         # form's checks): say so first.
         form.add_error(None, CHANGED)
+    title = gettext("Edit {organization}")
     return render(
         request,
-        "core/record_form.html",
+        "clients/client_form.html",
         {
-            "page_title": f"Edit {name}",
-            "submit_label": "Save changes",
+            "page_title": title.format(organization=name),
+            # The name is set apart, so that both keep their order right to left.
+            "heading": format_html(title, organization=in_order(name)),
+            "submit_label": gettext("Save changes"),
             "form": form,
             "object": client,
-            "inactive_notice": INACTIVE_NOTICE,
+            "inactive_label": INACTIVE,
+            "inactive_notice": gettext(INACTIVE_NOTICE),
             "crumbs": [
-                ("Client organizations", reverse("clients:client-list")),
-                (name, record_url),
-                ("Edit", None),
+                (gettext("Client organizations"), reverse("clients:client-list")),
+                (in_order(name), record_url),
+                (pgettext("breadcrumb", "Edit"), None),
             ],
             "cancel_url": record_url,
         },

@@ -1,7 +1,7 @@
 """An organization's own page in the person's language (core.language): its facts, animals, groups,
 sites, contacts, portal accounts, history and what is confirmed after a save are translated, while
-names, codes, numbers, addresses, notes, species and breeds stay as entered. Its timeline and its
-forms are in English."""
+names, codes, numbers, addresses, notes, species and breeds stay as entered. Its timeline and the
+forms of its sites, contacts and portal access are in English."""
 
 import html
 import re
@@ -640,18 +640,12 @@ def test_readers_who_may_not_change_it_are_offered_nothing_to_change(full, make_
 
 
 @pytest.mark.django_db
-def test_the_timeline_and_the_forms_stay_in_english_and_say_so(full, manager, read_in):
+def test_the_timeline_and_the_other_forms_stay_in_english_and_say_so(full, manager, read_in):
     client = read_in("fr", manager)
-    Client.objects.filter(pk=full.pk).update(is_active=False)
     contact, site = full.contacts.first(), full.sites.first()
     account = PortalAccess.objects.get(client=full).user
     for name, args, words in (
         ("client-timeline", [], {"Client organizations", "Timeline"}),
-        (
-            "client-edit",
-            [],
-            {"This organization is inactive. Its records and history stay readable."},
-        ),
         ("site-edit", [site.pk], {"Client organizations", "Save changes"}),
         ("contact-edit", [contact.pk], {"Client organizations", "Save changes"}),
         ("portal-access-edit", [account.pk], {"Client organizations", "Linked contact"}),

@@ -10,6 +10,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.db import models
 from django.db.models import F
 from django.db.models.functions import Upper
+from django.utils.translation import gettext_noop
 
 from core.vocabulary import US_STATES
 
@@ -95,8 +96,9 @@ class Client(models.Model):
                 fields=["account_number"],
                 condition=~models.Q(account_number=""),
                 name="client_account_number",
-                violation_error_message="Another client organization already uses this account "
-                "code.",
+                violation_error_message=gettext_noop(  # worded by clients.forms.ClientForm
+                    "Another client organization already uses this account code."
+                ),
             ),
             models.CheckConstraint(
                 condition=~models.Q(parent=models.F("pk")),

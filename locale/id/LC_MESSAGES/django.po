@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:21-0500\n"
+"POT-Creation-Date: 2026-12-29 17:52-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1816,6 +1816,95 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "Belum lengkap"
 
+msgid "No parent organization"
+msgstr "Tanpa organisasi induk"
+
+msgid "Parent organization"
+msgstr "Organisasi induk"
+
+msgid "The practice group, owner, cooperative or agency this organization belongs to, if any."
+msgstr "Grup klinik, pemilik, koperasi, atau instansi yang menaungi organisasi ini, jika ada."
+
+msgid "No account owner"
+msgstr "Tanpa penanggung jawab akun"
+
+msgid "Account owner"
+msgstr "Penanggung jawab akun"
+
+msgid "The laboratory staff member who looks after the relationship."
+msgstr "Staf laboratorium yang menangani hubungan dengan klien ini."
+
+msgid "Organization"
+msgstr "Organisasi"
+
+msgid "Reaching the organization"
+msgstr "Cara menghubungi organisasi"
+
+msgid "Mailing address"
+msgstr "Alamat surat"
+
+msgctxt "organization"
+msgid "Notes"
+msgstr "Catatan"
+
+msgid "Change record"
+msgstr "Catatan perubahan"
+
+msgid "Organization name"
+msgstr "Nama organisasi"
+
+msgid "Account code"
+msgstr "Kode akun"
+
+msgid "Organization type"
+msgstr "Jenis organisasi"
+
+msgid "General email"
+msgstr "Email umum"
+
+msgid "Main phone"
+msgstr "Telepon utama"
+
+msgid "Street address"
+msgstr "Alamat jalan"
+
+msgid "Suite, building or PO box"
+msgstr "Ruang, gedung, atau kotak pos"
+
+msgctxt "address"
+msgid "City"
+msgstr "Kota"
+
+msgctxt "address"
+msgid "State"
+msgstr "Negara bagian"
+
+msgid "ZIP code"
+msgstr "Kode pos (ZIP)"
+
+msgid "Internal notes"
+msgstr "Catatan internal"
+
+msgid "The laboratory's short code for this client. Unique when given."
+msgstr "Kode singkat laboratorium untuk klien ini. Jika diisi, harus unik."
+
+msgid "The organization's shared address, if any."
+msgstr "Alamat email bersama organisasi, jika ada."
+
+msgid "Internal notes. Not shown to the client."
+msgstr "Catatan internal. Tidak ditampilkan kepada klien."
+
+msgid "Reason for change"
+msgstr "Alasan perubahan"
+
+#, python-brace-format
+msgctxt "account owner"
+msgid "{name}, inactive"
+msgstr "{name}, akun tidak aktif"
+
+msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
+msgstr "Hapus centang ini untuk berhenti bekerja sama dengan organisasi ini. Catatan dan riwayatnya tetap dapat dibaca, dan setiap akun portalnya tetap memakai statusnya sendiri, aktif atau tidak aktif."
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "Semua status"
@@ -1828,16 +1917,9 @@ msgctxt "organization type"
 msgid "Any type"
 msgstr "Semua jenis"
 
-msgid "Organization type"
-msgstr "Jenis organisasi"
-
 msgctxt "address"
 msgid "Any state"
 msgstr "Semua negara bagian"
-
-msgctxt "address"
-msgid "State"
-msgstr "Negara bagian"
 
 msgid "Any contacts"
 msgstr "Semua kontak"
@@ -1847,6 +1929,24 @@ msgstr "Tanpa kontak aktif"
 
 msgid "Contacts"
 msgstr "Kontak"
+
+msgid "Another client organization already uses this account code."
+msgstr "Organisasi klien lain sudah memakai kode akun ini."
+
+msgid "Choose an active laboratory staff account as the account owner."
+msgstr "Pilih akun staf laboratorium yang aktif sebagai penanggung jawab akun."
+
+msgid "This parent would make the organization part of its own group."
+msgstr "Dengan induk ini, organisasi akan menjadi bagian dari grupnya sendiri."
+
+msgid "The chosen parent's group is not consistent."
+msgstr "Susunan grup dari organisasi induk yang dipilih tidak konsisten."
+
+msgid "Change at least one detail before saving."
+msgstr "Ubah setidaknya satu data sebelum menyimpan."
+
+msgid "This client organization changed. Reload and review the current record."
+msgstr "Organisasi klien ini telah berubah. Muat ulang halaman dan tinjau data organisasi saat ini."
 
 msgid "Only what it sent itself (access not set)"
 msgstr "Hanya yang dikirim akun itu sendiri (akses belum diatur)"
@@ -1894,12 +1994,6 @@ msgstr "Ubah organisasi"
 msgid "On this page"
 msgstr "Di halaman ini"
 
-msgid "Organization"
-msgstr "Organisasi"
-
-msgid "Parent organization"
-msgstr "Organisasi induk"
-
 msgctxt "client organization"
 msgid "None"
 msgstr "Tidak ada"
@@ -1911,24 +2005,9 @@ msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(tidak aktif)"
 
-msgid "Account owner"
-msgstr "Penanggung jawab akun"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "Belum ditugaskan"
-
-msgid "General email"
-msgstr "Email umum"
-
-msgid "Main phone"
-msgstr "Telepon utama"
-
-msgid "Mailing address"
-msgstr "Alamat surat"
-
-msgid "Internal notes"
-msgstr "Catatan internal"
 
 msgctxt "internal notes"
 msgid "None recorded"
@@ -2140,13 +2219,6 @@ msgstr "Belum ada organisasi klien"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "Tambahkan organisasi yang dilayani laboratorium Anda, lalu kontak dan akun portalnya."
 
-msgid "Account code"
-msgstr "Kode akun"
-
-msgctxt "address"
-msgid "City"
-msgstr "Kota"
-
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "Bagian dari <bdi>%(name)s</bdi>"
@@ -2207,8 +2279,25 @@ msgstr "Organisasi, kode akun, email, telepon, atau kota"
 msgid "{organization} added."
 msgstr "Organisasi {organization} ditambahkan."
 
+msgid "New client organization"
+msgstr "Organisasi klien baru"
+
+msgid "Create organization"
+msgstr "Buat organisasi"
+
 msgid "Changes recorded with their reason."
 msgstr "Perubahan dicatat beserta alasannya."
+
+#, python-brace-format
+msgid "Edit {organization}"
+msgstr "Ubah {organization}"
+
+msgid "Save changes"
+msgstr "Simpan perubahan"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "Ubah"
 
 msgid "Portal access saved."
 msgstr "Akses portal disimpan."
@@ -2459,6 +2548,9 @@ msgstr "Terlambat %(days)d hari"
 msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
 msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
 msgstr[0] "Pastikan nilai ini mengandung paling banyak %(limit_value)d karakter (sekarang %(show_value)d karakter)."
+
+msgid "Null characters are not allowed."
+msgstr "Karakter null tidak diizinkan."
 
 msgid "Kept with the change in the record's history."
 msgstr "Disimpan bersama perubahannya dalam riwayat catatan ini."
@@ -3400,9 +3492,6 @@ msgstr "Kosongkan jika tanpa batas waktu. Nol berarti jatuh tempo pada hari peng
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "Hapus centang ini jika laboratorium tidak dipakai lagi. Rujukan sebelumnya tetap memakai batas waktunya."
 
-msgid "Reason for change"
-msgstr "Alasan perubahan"
-
 msgid "No deadline"
 msgstr "Tanpa batas waktu"
 
@@ -3517,9 +3606,6 @@ msgstr "Laboratorium {laboratory} ditambahkan."
 #, python-brace-format
 msgid "Edit {laboratory}"
 msgstr "Ubah {laboratory}"
-
-msgid "Save changes"
-msgstr "Simpan perubahan"
 
 msgid "Create laboratory"
 msgstr "Buat laboratorium"

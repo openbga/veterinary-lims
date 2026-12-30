@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:21-0500\n"
+"POT-Creation-Date: 2026-12-29 17:52-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1816,6 +1816,95 @@ msgctxt "dashboard status"
 msgid "Incomplete"
 msgstr "不完整"
 
+msgid "No parent organization"
+msgstr "无上级机构"
+
+msgid "Parent organization"
+msgstr "上级机构"
+
+msgid "The practice group, owner, cooperative or agency this organization belongs to, if any."
+msgstr "此机构所属的诊所集团、所有者、合作社或政府机构（如有）。"
+
+msgid "No account owner"
+msgstr "无客户负责人"
+
+msgid "Account owner"
+msgstr "客户负责人"
+
+msgid "The laboratory staff member who looks after the relationship."
+msgstr "负责维护客户关系的实验室员工。"
+
+msgid "Organization"
+msgstr "机构"
+
+msgid "Reaching the organization"
+msgstr "联系方式"
+
+msgid "Mailing address"
+msgstr "通信地址"
+
+msgctxt "organization"
+msgid "Notes"
+msgstr "备注"
+
+msgid "Change record"
+msgstr "更改记录"
+
+msgid "Organization name"
+msgstr "机构名称"
+
+msgid "Account code"
+msgstr "账户代码"
+
+msgid "Organization type"
+msgstr "机构类型"
+
+msgid "General email"
+msgstr "通用电子邮件"
+
+msgid "Main phone"
+msgstr "主要电话"
+
+msgid "Street address"
+msgstr "街道地址"
+
+msgid "Suite, building or PO box"
+msgstr "套房、楼栋或邮政信箱"
+
+msgctxt "address"
+msgid "City"
+msgstr "城市"
+
+msgctxt "address"
+msgid "State"
+msgstr "州"
+
+msgid "ZIP code"
+msgstr "邮政编码 (ZIP)"
+
+msgid "Internal notes"
+msgstr "内部备注"
+
+msgid "The laboratory's short code for this client. Unique when given."
+msgstr "实验室为此客户设定的简短代码。如填写，则不得重复。"
+
+msgid "The organization's shared address, if any."
+msgstr "机构的公用电子邮件地址（如有）。"
+
+msgid "Internal notes. Not shown to the client."
+msgstr "内部备注。不向客户显示。"
+
+msgid "Reason for change"
+msgstr "更改原因"
+
+#, python-brace-format
+msgctxt "account owner"
+msgid "{name}, inactive"
+msgstr "{name}（账户已停用）"
+
+msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
+msgstr "取消勾选可停止与此机构合作。其记录和历史仍可查看，其各门户账户保留各自的启用或停用状态。"
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "全部状态"
@@ -1828,16 +1917,9 @@ msgctxt "organization type"
 msgid "Any type"
 msgstr "任意类型"
 
-msgid "Organization type"
-msgstr "机构类型"
-
 msgctxt "address"
 msgid "Any state"
 msgstr "任意州"
-
-msgctxt "address"
-msgid "State"
-msgstr "州"
 
 msgid "Any contacts"
 msgstr "任意联系人"
@@ -1847,6 +1929,24 @@ msgstr "无有效联系人"
 
 msgid "Contacts"
 msgstr "联系人"
+
+msgid "Another client organization already uses this account code."
+msgstr "已有其他客户机构使用此账户代码。"
+
+msgid "Choose an active laboratory staff account as the account owner."
+msgstr "请选择一个启用的实验室员工账户作为客户负责人。"
+
+msgid "This parent would make the organization part of its own group."
+msgstr "选择此上级机构会使当前机构成为其自身集团的一部分。"
+
+msgid "The chosen parent's group is not consistent."
+msgstr "所选上级机构的集团关系不一致。"
+
+msgid "Change at least one detail before saving."
+msgstr "请至少更改一项信息后再保存。"
+
+msgid "This client organization changed. Reload and review the current record."
+msgstr "此客户机构的信息已更改。请重新加载页面并核对当前记录。"
 
 msgid "Only what it sent itself (access not set)"
 msgstr "仅限该账户自己提交的内容（未设置访问权限）"
@@ -1894,12 +1994,6 @@ msgstr "编辑机构"
 msgid "On this page"
 msgstr "本页内容"
 
-msgid "Organization"
-msgstr "机构"
-
-msgid "Parent organization"
-msgstr "上级机构"
-
 msgctxt "client organization"
 msgid "None"
 msgstr "无"
@@ -1911,24 +2005,9 @@ msgctxt "organization status"
 msgid "(inactive)"
 msgstr "（停用）"
 
-msgid "Account owner"
-msgstr "客户负责人"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "未分配"
-
-msgid "General email"
-msgstr "通用电子邮件"
-
-msgid "Main phone"
-msgstr "总机电话"
-
-msgid "Mailing address"
-msgstr "通信地址"
-
-msgid "Internal notes"
-msgstr "内部备注"
 
 msgctxt "internal notes"
 msgid "None recorded"
@@ -2140,13 +2219,6 @@ msgstr "尚无客户机构"
 msgid "Add the organizations your laboratory serves, then their contacts and portal accounts."
 msgstr "添加您的实验室服务的机构，然后添加其联系人和门户账户。"
 
-msgid "Account code"
-msgstr "账户代码"
-
-msgctxt "address"
-msgid "City"
-msgstr "城市"
-
 #, python-format
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "隶属于 <bdi>%(name)s</bdi>"
@@ -2207,8 +2279,25 @@ msgstr "机构、账户代码、电子邮件、电话或城市"
 msgid "{organization} added."
 msgstr "已添加机构 {organization}。"
 
+msgid "New client organization"
+msgstr "新建客户机构"
+
+msgid "Create organization"
+msgstr "创建机构"
+
 msgid "Changes recorded with their reason."
 msgstr "更改及其原因已记录。"
+
+#, python-brace-format
+msgid "Edit {organization}"
+msgstr "编辑 {organization}"
+
+msgid "Save changes"
+msgstr "保存更改"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "编辑"
 
 msgid "Portal access saved."
 msgstr "门户访问权限已保存。"
@@ -2459,6 +2548,9 @@ msgstr "逾期 %(days)d 天"
 msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
 msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
 msgstr[0] "请确保此内容不超过 %(limit_value)d 个字符（目前为 %(show_value)d 个字符）。"
+
+msgid "Null characters are not allowed."
+msgstr "不允许包含空字符。"
 
 msgid "Kept with the change in the record's history."
 msgstr "与更改一起保留在该记录的历史记录中。"
@@ -3400,9 +3492,6 @@ msgstr "留空表示无期限。零表示寄出当天到期。"
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "取消勾选可停用此实验室。之前的外送保留其期限。"
 
-msgid "Reason for change"
-msgstr "更改原因"
-
 msgid "No deadline"
 msgstr "无期限"
 
@@ -3517,9 +3606,6 @@ msgstr "已添加实验室 {laboratory}。"
 #, python-brace-format
 msgid "Edit {laboratory}"
 msgstr "编辑 {laboratory}"
-
-msgid "Save changes"
-msgstr "保存更改"
 
 msgid "Create laboratory"
 msgstr "创建实验室"

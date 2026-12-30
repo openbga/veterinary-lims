@@ -1,0 +1,11 @@
+{% extends "core/record_form.html" %}
+{% load interface_language %}
+{% comment %}
+New client organization, or edit one: core/record_form.html. Context: as core/record_form.html (form
+is clients.forms.ClientForm or ClientEditForm); editing adds heading (page_title with the name set
+apart).
+The page is translated (core.language), so <main> says it is in the person's language: what the
+organization's record holds stays as entered.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{% firstof heading page_title %}{% endblock %}

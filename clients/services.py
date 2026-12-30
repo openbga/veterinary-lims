@@ -8,6 +8,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import connection, transaction
 from django.forms.models import model_to_dict
+from django.utils.translation import gettext_noop
 
 from accounts.acting import hold_actor
 from accounts.roles import ROLES
@@ -76,7 +77,12 @@ def _strip(obj, names):
         setattr(obj, name, (getattr(obj, name) or "").strip())
 
 
-OWNER_REFUSED = "Choose an active laboratory staff account as the account owner."
+# An organization's refusals are worded in the person's language where its form shows them
+# (clients.forms.ClientForm.add_error).
+OWNER_REFUSED = gettext_noop("Choose an active laboratory staff account as the account owner.")
+OWN_GROUP = gettext_noop("This parent would make the organization part of its own group.")
+LOOPED_GROUP = gettext_noop("The chosen parent's group is not consistent.")
+UNCHANGED = gettext_noop("Change at least one detail before saving.")
 
 
 # On the transaction's connection: owner id -> (account, roles) held already for a block of work
@@ -140,7 +146,7 @@ def _held_owner(owner):
 # The advisory lock of the organization directory (PostgreSQL's two-key form; the first key is
 # this lock's own, as accounts.acting.ACCESS_GATE is the access gates').
 DIRECTORY_LOCK = (19554, 0)
-CHANGED = "This client organization changed. Reload and review the current record."
+CHANGED = gettext_noop("This client organization changed. Reload and review the current record.")
 
 
 def hold_directory():
@@ -189,11 +195,9 @@ def _check_parent(obj):
     node_id = obj.parent_id
     while node_id is not None:
         if obj.pk is not None and node_id == obj.pk:
-            raise ValidationError(
-                {"parent": "This parent would make the organization part of its own group."}
-            )
+            raise ValidationError({"parent": OWN_GROUP})
         if node_id in seen:  # an existing loop: never extend it
-            raise ValidationError({"parent": "The chosen parent's group is not consistent."})
+            raise ValidationError({"parent": LOOPED_GROUP})
         seen.add(node_id)
         node_id = (
             Client.objects.select_for_update()
@@ -292,7 +296,7 @@ def update_client(*, actor, client_id, expected_revision, reason, **data):
         _check_parent(obj)
     obj.full_clean()
     if snapshot(obj) == before:
-        raise ValidationError("Change at least one detail before saving.")
+        raise ValidationError(UNCHANGED)
     if obj.account_owner_id not in (before["account_owner"], None) and not appointing:
         # The stored owner changed without a new revision (a write that bypassed these
         # services), so this save would set an owner it did not hold: refused as changed.
