@@ -5,7 +5,7 @@ filters are in English.
 """
 
 from django import forms
-from django.core.exceptions import ValidationError
+from django.core.exceptions import NON_FIELD_ERRORS, ValidationError
 from django.core.validators import MaxLengthValidator
 from django.db import models
 from django.db.models.fields import BLANK_CHOICE_DASH
@@ -56,7 +56,9 @@ class WordedRefusals:
         if field in self.fields and self.fields[field].widget.is_hidden:
             # Without a readable revision (or last day shown) the form cannot show that it is
             # current. The field is hidden, so the refusal is the one a person can act on.
-            field, error = None, self.changed
+            if self.has_error(NON_FIELD_ERRORS, "changed"):
+                return  # said once, however many are gone
+            field, error = None, ValidationError(self.changed, code="changed")
         if not isinstance(error, ValidationError):
             error = ValidationError(error)
         by_field = getattr(error, "error_dict", None) or {field: error.error_list}

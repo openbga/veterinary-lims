@@ -109,7 +109,7 @@
         },
         {
           "label": "Changed meanwhile",
-          "description": "If the access changed after you opened the form, or the page came back incomplete, saving is refused with This account's portal access changed. Reload and review the current access. If the account moved to another organization meanwhile, saving is refused with a message to reload it and decide its access there."
+          "description": "If the access changed after you opened the form, or the page no longer shows which version it was opened at, saving is refused with This account's portal access changed. Reload and review the current access. If the account moved to another organization meanwhile, saving is refused with a message to reload it and decide its access there."
         },
         {
           "label": "History",
@@ -117,7 +117,7 @@
         },
         {
           "label": "Language",
-          "description": "The form is in the language you chose with Language in the account menu: its fields, help, choices, buttons, notices, messages and History, with the reason a reset records by itself. Names, site names and codes and the reasons people type stay as entered. The account administration, where an account moves to another organization, is in English."
+          "description": "The form is in the language you chose with Language in the account menu: its fields, help, choices, buttons, notices, messages and History, with the reason a reset records by itself. Names, site names and codes and the reasons people type stay as entered."
         }
       ]
     }

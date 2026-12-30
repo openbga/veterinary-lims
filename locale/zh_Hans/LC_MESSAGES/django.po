@@ -2018,7 +2018,7 @@ msgid "Listed sites only"
 msgstr "仅限所列地点"
 
 msgid "No linked contact"
-msgstr "无关联的联系人"
+msgstr "未关联联系人"
 
 msgid "Linked contact"
 msgstr "关联的联系人"
@@ -2133,7 +2133,7 @@ msgid "This client organization changed. Reload and review the current record."
 msgstr "此客户机构的信息已更改。请重新加载页面并核对当前记录。"
 
 msgid "The account's organization changed; portal access was reset."
-msgstr "账户所属机构已更改；门户访问权限已重置。"
+msgstr "账户所属机构已更改；门户访问权限已撤销。"
 
 msgid "This account moved to another organization. Reload it and decide its access there."
 msgstr "此账户已转到其他机构。请重新加载，并在该机构中决定其访问权限。"
@@ -2667,7 +2667,7 @@ msgid "Portal access set"
 msgstr "已设置门户访问权限"
 
 msgid "Portal access reset"
-msgstr "已重置门户访问权限"
+msgstr "已撤销门户访问权限"
 
 msgid "Matches without a notification"
 msgstr "没有通知记录的匹配项"

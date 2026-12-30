@@ -2048,7 +2048,7 @@ msgid "Listed sites"
 msgstr "Sites indiqués"
 
 msgid "With Listed sites only: the sites whose records this account sees."
-msgstr "Avec Sites indiqués seulement : les sites dont ce compte voit les données."
+msgstr "Avec « Sites indiqués seulement » : les sites dont ce compte voit les données."
 
 msgid "Last day of this access (optional)"
 msgstr "Dernier jour de cet accès (facultatif)"
@@ -2145,7 +2145,7 @@ msgid "This client organization changed. Reload and review the current record."
 msgstr "Cette organisation cliente a été modifiée. Rechargez la page et vérifiez les informations actuelles."
 
 msgid "The account's organization changed; portal access was reset."
-msgstr "L’organisation du compte a changé ; l’accès au portail a été réinitialisé."
+msgstr "L’organisation du compte a changé ; l’accès au portail a été retiré."
 
 msgid "This account moved to another organization. Reload it and decide its access there."
 msgstr "Ce compte est passé à une autre organisation. Rechargez-le et décidez de son accès dans celle-ci."
@@ -2492,7 +2492,7 @@ msgstr "Accès au portail enregistré."
 
 #, python-brace-format
 msgid "Portal access of {account}"
-msgstr "Accès au portail de {account}"
+msgstr "Accès au portail : {account}"
 
 msgid "Contact saved."
 msgstr "Contact enregistré."
@@ -2683,7 +2683,7 @@ msgid "Portal access set"
 msgstr "Accès au portail défini"
 
 msgid "Portal access reset"
-msgstr "Accès au portail réinitialisé"
+msgstr "Accès au portail retiré"
 
 msgid "Matches without a notification"
 msgstr "Correspondances sans notification"

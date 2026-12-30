@@ -215,6 +215,7 @@ def test_what_a_change_of_access_is_refused_for(
         ({"expected_revision": ""}, None, services.ACCESS_CHANGED),
         ({"expected_revision": "one"}, None, services.ACCESS_CHANGED),
         ({"shown_last_day": "soon"}, None, services.ACCESS_CHANGED),
+        ({"shown_last_day": "soon", "expected_revision": "one"}, None, services.ACCESS_CHANGED),
     ):
         page = client.post(url, changes(grant, **given))
         assert errors_of(page, field, code) == [own_words(code, message)], given
@@ -259,6 +260,7 @@ def test_what_the_service_refuses_after_the_forms_checks(
         [error] = page.context["form"].errors["sites"]
     wanted = in_words(code, services.SITE_INACTIVE) % {"site": "Barn <2> 100%"}
     assert str(error) == wanted and (wanted == "Barn <2> 100% is inactive.") is (code == "en")
+    assert wanted.replace("<2>", "&lt;2&gt;") in main_part(page)[1]
     grant.refresh_from_db()
     assert (grant.revision, list(grant.sites.all())) == (1, [barn])
 

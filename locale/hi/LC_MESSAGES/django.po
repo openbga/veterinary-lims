@@ -2036,7 +2036,7 @@ msgid "Linked contact"
 msgstr "लिंक किया गया संपर्क"
 
 msgid "The contact this account belongs to. This link is required to read a shared report addressed to that contact. Linking an active Billing contact lets this account download all invoices and credit notes if it has whole-organization access and the organization is active."
-msgstr "वह संपर्क जिसका यह खाता है। उस संपर्क के नाम भेजी गई साझा रिपोर्ट पढ़ने के लिए यह लिंक ज़रूरी है। बिलिंग का कोई सक्रिय संपर्क लिंक करने पर यह खाता सभी इनवॉइस और क्रेडिट नोट डाउनलोड कर सकता है, बशर्ते इसे पूरे संगठन की पहुँच हो और संगठन सक्रिय हो।"
+msgstr "वह संपर्क जिसका यह खाता है। उस संपर्क के नाम भेजी गई साझा रिपोर्ट पढ़ने के लिए यह लिंक ज़रूरी है। बिलिंग का कोई सक्रिय संपर्क लिंक करने पर यह खाता सभी इनवॉइस और क्रेडिट नोट डाउनलोड कर सकता है, बशर्ते इसकी पहुँच पूरे संगठन तक हो और संगठन सक्रिय हो।"
 
 msgid "What this account sees"
 msgstr "यह खाता क्या देखता है"
@@ -2136,7 +2136,7 @@ msgid "Choose sites of this account's organization."
 msgstr "इस खाते के संगठन की साइटें चुनें।"
 
 msgid "Choose at least one site, or give access to the whole organization."
-msgstr "कम से कम एक साइट चुनें, या पूरे संगठन की पहुँच दें।"
+msgstr "कम से कम एक साइट चुनें, या पूरे संगठन तक पहुँच दें।"
 
 msgid "A group uses this premises. Move the group before changing the site kind."
 msgstr "एक समूह इस परिसर का उपयोग करता है। साइट का प्रकार बदलने से पहले समूह को दूसरे परिसर में ले जाएँ।"
@@ -2145,7 +2145,7 @@ msgid "This client organization changed. Reload and review the current record."
 msgstr "इस क्लाइंट संगठन में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा रिकॉर्ड देख लें।"
 
 msgid "The account's organization changed; portal access was reset."
-msgstr "खाते का संगठन बदल गया; पोर्टल की पहुँच रीसेट कर दी गई।"
+msgstr "खाते का संगठन बदल गया; पोर्टल की पहुँच हटा दी गई।"
 
 msgid "This account moved to another organization. Reload it and decide its access there."
 msgstr "यह खाता किसी दूसरे संगठन में चला गया है। इसे फिर से लोड करें और इसकी पहुँच वहाँ तय करें।"
@@ -2683,7 +2683,7 @@ msgid "Portal access set"
 msgstr "पोर्टल की पहुँच तय की गई"
 
 msgid "Portal access reset"
-msgstr "पोर्टल की पहुँच रीसेट की गई"
+msgstr "पोर्टल की पहुँच हटाई गई"
 
 msgid "Matches without a notification"
 msgstr "सूचना के बिना मिलान"

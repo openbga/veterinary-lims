@@ -2647,7 +2647,7 @@ def test_the_form_of_portal_access_in_arabic(page: Page, demo, view):
         expect(page.locator("html")).to_have_attribute("lang", "es")
         page.set_viewport_size({"width": 320, "height": 844})
         page.goto(f"/clients/{farm.pk}/portal-accounts/{account.pk}/access/")
-        expect(title).to_have_text(f"Acceso al portal de {name}")
+        expect(title).to_have_text(f"Acceso de {name} al portal")
         assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     assert page.console_errors == []

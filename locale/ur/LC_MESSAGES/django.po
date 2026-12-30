@@ -839,7 +839,7 @@ msgid "Choose today or a later day."
 msgstr "آج یا بعد کا کوئی دن منتخب کریں۔"
 
 msgid "Choose a day within the next 100 years, or leave it empty for no end."
-msgstr "اگلے 100 سال کے اندر کا کوئی دن منتخب کریں، یا اختتام نہ رکھنا ہو تو خالی چھوڑیں۔"
+msgstr "اگلے 100 سال کے اندر کا کوئی دن منتخب کریں، یا کوئی آخری دن نہ رکھنا ہو تو خالی چھوڑیں۔"
 
 msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
 msgstr "یہ ایک مشترکہ ڈیمو اکاؤنٹ ہے۔ اس کا پاس ورڈ، ای میل پتے اور دو عنصری تصدیق کی ترتیبات تبدیل نہیں کی جا سکتیں۔"
@@ -2036,7 +2036,7 @@ msgid "Linked contact"
 msgstr "منسلک رابطہ"
 
 msgid "The contact this account belongs to. This link is required to read a shared report addressed to that contact. Linking an active Billing contact lets this account download all invoices and credit notes if it has whole-organization access and the organization is active."
-msgstr "وہ رابطہ جس کا یہ اکاؤنٹ ہے۔ اس رابطے کے نام بھیجی گئی مشترکہ رپورٹ پڑھنے کے لیے یہ منسلکی ضروری ہے۔ بلنگ کا کوئی فعال رابطہ منسلک کرنے سے یہ اکاؤنٹ تمام انوائسز اور کریڈٹ نوٹس ڈاؤن لوڈ کر سکتا ہے، بشرطیکہ اسے پوری تنظیم تک رسائی ہو اور تنظیم فعال ہو۔"
+msgstr "وہ رابطہ جس کا یہ اکاؤنٹ ہے۔ اس رابطے کے نام بھیجی گئی مشترکہ رپورٹ پڑھنے کے لیے اکاؤنٹ کا اس رابطے سے منسلک ہونا ضروری ہے۔ بلنگ کا کوئی فعال رابطہ منسلک کرنے سے یہ اکاؤنٹ تمام انوائسز اور کریڈٹ نوٹس ڈاؤن لوڈ کر سکتا ہے، بشرطیکہ اسے پوری تنظیم تک رسائی ہو اور تنظیم فعال ہو۔"
 
 msgid "What this account sees"
 msgstr "یہ اکاؤنٹ کیا دیکھتا ہے"
@@ -2054,7 +2054,7 @@ msgid "Last day of this access (optional)"
 msgstr "اس رسائی کا آخری دن (اختیاری)"
 
 msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
-msgstr "لیبارٹری کے ٹائم زون کے مطابق یہ دن ختم ہونے کے بعد اکاؤنٹ صرف وہ دیکھتا ہے جو اس نے خود بھیجا، جب تک اس کی رسائی دوبارہ طے نہ کی جائے۔ اختتام نہ رکھنا ہو تو خالی چھوڑیں۔"
+msgstr "لیبارٹری کے ٹائم زون کے مطابق یہ دن ختم ہونے کے بعد اکاؤنٹ صرف وہ دیکھتا ہے جو اس نے خود بھیجا، جب تک اس کی رسائی دوبارہ طے نہ کی جائے۔ کوئی آخری دن نہ رکھنا ہو تو خالی چھوڑیں۔"
 
 msgid "Give an email address or a phone number."
 msgstr "ای میل پتہ یا فون نمبر درج کریں۔"
@@ -2145,7 +2145,7 @@ msgid "This client organization changed. Reload and review the current record."
 msgstr "اس کلائنٹ تنظیم میں تبدیلی ہو چکی ہے۔ صفحہ دوبارہ لوڈ کریں اور موجودہ ریکارڈ دیکھ لیں۔"
 
 msgid "The account's organization changed; portal access was reset."
-msgstr "اکاؤنٹ کی تنظیم بدل گئی؛ پورٹل تک رسائی ری سیٹ کر دی گئی۔"
+msgstr "اکاؤنٹ کی تنظیم بدل گئی؛ پورٹل تک رسائی ہٹا دی گئی۔"
 
 msgid "This account moved to another organization. Reload it and decide its access there."
 msgstr "یہ اکاؤنٹ کسی دوسری تنظیم میں منتقل ہو چکا ہے۔ اسے دوبارہ لوڈ کریں اور اس کی رسائی وہاں طے کریں۔"
@@ -2683,7 +2683,7 @@ msgid "Portal access set"
 msgstr "پورٹل تک رسائی طے کی گئی"
 
 msgid "Portal access reset"
-msgstr "پورٹل تک رسائی ری سیٹ کی گئی"
+msgstr "پورٹل تک رسائی ہٹا دی گئی"
 
 msgid "Matches without a notification"
 msgstr "اطلاع کے بغیر مماثلتیں"

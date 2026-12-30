@@ -2060,13 +2060,13 @@ msgid "Listed sites"
 msgstr "Sedes indicadas"
 
 msgid "With Listed sites only: the sites whose records this account sees."
-msgstr "Con Solo las sedes indicadas: las sedes cuyos registros ve esta cuenta."
+msgstr "Con «Solo las sedes indicadas»: las sedes cuyos registros ve esta cuenta."
 
 msgid "Last day of this access (optional)"
 msgstr "Último día de este acceso (opcional)"
 
 msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
-msgstr "Cuando termina este día, en la zona horaria del laboratorio, la cuenta solo ve lo que ella misma envió hasta que se vuelva a definir su acceso. Déjelo vacío para que no termine."
+msgstr "Cuando termina este día, en la zona horaria del laboratorio, la cuenta solo ve lo que ella misma envió, hasta que se vuelva a definir su acceso. Déjelo vacío para que no termine."
 
 msgid "Give an email address or a phone number."
 msgstr "Indique una dirección de correo electrónico o un número de teléfono."
@@ -2508,7 +2508,7 @@ msgstr "Acceso al portal guardado."
 
 #, python-brace-format
 msgid "Portal access of {account}"
-msgstr "Acceso al portal de {account}"
+msgstr "Acceso de {account} al portal"
 
 msgid "Contact saved."
 msgstr "Contacto guardado."

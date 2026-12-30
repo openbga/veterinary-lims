@@ -2024,7 +2024,7 @@ msgid "Linked contact"
 msgstr "Kontak tertaut"
 
 msgid "The contact this account belongs to. This link is required to read a shared report addressed to that contact. Linking an active Billing contact lets this account download all invoices and credit notes if it has whole-organization access and the organization is active."
-msgstr "Kontak pemilik akun ini. Tautan ini diperlukan untuk membaca laporan bersama yang ditujukan kepada kontak tersebut. Menautkan kontak Penagihan yang aktif memungkinkan akun ini mengunduh semua faktur dan nota kredit jika akun memiliki akses ke seluruh organisasi dan organisasinya aktif."
+msgstr "Kontak pemilik akun ini. Tautan ini diperlukan untuk membaca laporan yang dibagikan dan ditujukan kepada kontak tersebut. Menautkan kontak Penagihan yang aktif memungkinkan akun ini mengunduh semua faktur dan nota kredit jika akun memiliki akses ke seluruh organisasi dan organisasinya aktif."
 
 msgid "What this account sees"
 msgstr "Yang dilihat akun ini"
@@ -2036,13 +2036,13 @@ msgid "Listed sites"
 msgstr "Lokasi yang tercantum"
 
 msgid "With Listed sites only: the sites whose records this account sees."
-msgstr "Dengan Hanya lokasi yang tercantum: lokasi yang catatannya dilihat akun ini."
+msgstr "Dengan “Hanya lokasi yang tercantum”: lokasi yang catatannya dilihat akun ini."
 
 msgid "Last day of this access (optional)"
 msgstr "Hari terakhir akses ini (opsional)"
 
 msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
-msgstr "Setelah hari ini berakhir, menurut zona waktu laboratorium, akun hanya melihat apa yang dikirimnya sendiri sampai aksesnya diatur lagi. Kosongkan jika tanpa batas akhir."
+msgstr "Setelah hari terakhir itu berakhir, menurut zona waktu laboratorium, akun hanya melihat apa yang dikirimnya sendiri sampai aksesnya diatur lagi. Kosongkan jika tanpa batas akhir."
 
 msgid "Give an email address or a phone number."
 msgstr "Isi alamat email atau nomor telepon."
@@ -2133,7 +2133,7 @@ msgid "This client organization changed. Reload and review the current record."
 msgstr "Organisasi klien ini telah berubah. Muat ulang halaman dan tinjau data organisasi saat ini."
 
 msgid "The account's organization changed; portal access was reset."
-msgstr "Organisasi akun ini berubah; akses portal diatur ulang."
+msgstr "Organisasi akun ini berubah; akses portal dicabut."
 
 msgid "This account moved to another organization. Reload it and decide its access there."
 msgstr "Akun ini telah pindah ke organisasi lain. Muat ulang akun ini dan tentukan aksesnya di sana."
@@ -2436,7 +2436,7 @@ msgid "Access ended"
 msgstr "Akses berakhir"
 
 msgid "The last day of this access has passed, so the account sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
-msgstr "Hari terakhir akses ini sudah lewat, jadi akun hanya melihat apa yang dikirimnya sendiri. Untuk memberi akses lagi, pilih hari terakhir yang lebih lambat atau kosongkan tanggalnya."
+msgstr "Hari terakhir akses ini sudah lewat, jadi akun hanya melihat apa yang dikirimnya sendiri. Untuk memberi akses lagi, pilih tanggal yang lebih kemudian sebagai hari terakhir atau kosongkan tanggalnya."
 
 msgid "Save access"
 msgstr "Simpan akses"
@@ -2667,7 +2667,7 @@ msgid "Portal access set"
 msgstr "Akses portal diatur"
 
 msgid "Portal access reset"
-msgstr "Akses portal diatur ulang"
+msgstr "Akses portal dicabut"
 
 msgid "Matches without a notification"
 msgstr "Kecocokan tanpa notifikasi"

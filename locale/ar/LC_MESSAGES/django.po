@@ -2102,7 +2102,7 @@ msgid "Last day of this access (optional)"
 msgstr "اليوم الأخير لهذا الوصول (اختياري)"
 
 msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
-msgstr "بعد انتهاء هذا اليوم، بحسب المنطقة الزمنية للمختبر، لا يرى الحساب إلا ما أرسله بنفسه إلى أن يُحدَّد وصوله من جديد. اتركه فارغًا إن لم تكن هناك نهاية."
+msgstr "بعد انتهاء اليوم المحدد، بحسب المنطقة الزمنية للمختبر، لا يرى الحساب إلا ما أرسله بنفسه إلى أن يُحدَّد وصوله من جديد. اتركه فارغًا إن لم تكن هناك نهاية."
 
 msgid "Give an email address or a phone number."
 msgstr "أدخل عنوان بريد إلكتروني أو رقم هاتف."
@@ -2193,7 +2193,7 @@ msgid "This client organization changed. Reload and review the current record."
 msgstr "تغيّرت بيانات هذه المؤسسة العميلة. أعد تحميل الصفحة وراجع السجل الحالي."
 
 msgid "The account's organization changed; portal access was reset."
-msgstr "تغيّرت مؤسسة الحساب؛ أُعيد ضبط الوصول إلى البوابة."
+msgstr "تغيّرت مؤسسة الحساب؛ أُلغي الوصول إلى البوابة."
 
 msgid "This account moved to another organization. Reload it and decide its access there."
 msgstr "انتقل هذا الحساب إلى مؤسسة أخرى. أعد تحميله وحدّد وصوله هناك."
@@ -2747,7 +2747,7 @@ msgid "Portal access set"
 msgstr "حُدّد الوصول إلى البوابة"
 
 msgid "Portal access reset"
-msgstr "أُعيد ضبط الوصول إلى البوابة"
+msgstr "أُلغي الوصول إلى البوابة"
 
 msgid "Matches without a notification"
 msgstr "حالات مطابقة بلا إشعار"
