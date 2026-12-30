@@ -1,9 +1,9 @@
 """An organization's type and status, a site's kind, a contact's role and responsibilities and what
-the history of an organization, a site or a contact says happened, as a translated page names them,
-in the person's language (core.language): the staff Client organizations list with its filters, an
-organization's own page, its form and those of its sites and contacts, and the portal home. Pages
-that are still in English show the model's own labels, and so does the audit trail. In English the
-two are the same words."""
+the history of an organization, a site, a contact or a portal account's access says happened, as a
+translated page names them, in the person's language (core.language): the staff Client
+organizations list with its filters, an organization's own page, its form and those of its sites,
+contacts and portal access, and the portal home. Pages that are still in English show the model's
+own labels, and so does the audit trail. In English the two are the same words."""
 
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
@@ -88,7 +88,8 @@ DEMO_NOTICES = {
         "the demonstration, not the numbers of any real place. Changing a number clears its mark."
     ),
 }
-# What clients.services records of the organization itself, its sites and its contacts.
+# What clients.services records of the organization itself, its sites, its contacts and what its
+# portal accounts see.
 ACTION_NAMES = {
     "client.created": _("Client created"),
     "client.updated": _("Client updated"),
@@ -96,6 +97,8 @@ ACTION_NAMES = {
     "site.updated": _("Site updated"),
     "client_contact.added": _("Client contact added"),
     "client_contact.updated": _("Client contact updated"),
+    "portal_access.set": _("Portal access set"),
+    "portal_access.reset": _("Portal access reset"),
 }
 
 
@@ -127,7 +130,8 @@ def worded_contacts(rows):
 
 
 def worded_history(events):
-    """The change `events` of an organization, a site or a contact, each with title, what happened.
+    """The change `events` of an organization, a site, a contact or a portal account's access, each
+    with title, what happened.
     An action without a name here keeps its English one and says so."""
     for event in events:
         title = ACTION_NAMES.get(event.action)

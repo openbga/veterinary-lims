@@ -87,6 +87,13 @@ OTHER_SITES = gettext_noop("Choose sites of this contact's organization.")
 SITE_INACTIVE = gettext_noop("%(site)s is inactive.")
 CONTACT_CHANGED = gettext_noop("This contact changed. Reload and review the current record.")
 SITE_CHANGED = gettext_noop("This site changed. Reload and review the current record.")
+ACCESS_CHANGED = gettext_noop(
+    "This account's portal access changed. Reload and review the current access."
+)
+NOT_PORTAL = gettext_noop("Portal access is for client portal accounts only.")
+OTHER_CONTACT = gettext_noop("Choose a contact of this account's organization.")
+OTHER_ACCESS_SITES = gettext_noop("Choose sites of this account's organization.")
+NO_SCOPE = gettext_noop("Choose at least one site, or give access to the whole organization.")
 SITE_HAS_GROUP = gettext_noop(
     "A group uses this premises. Move the group before changing the site kind."
 )
@@ -640,38 +647,34 @@ def set_portal_access(
     close_access([user_id])  # waits for the account's changes under way (accounts.acting)
     account = User.objects.select_for_update().get(pk=user_id)
     if account.client_id is None:
-        raise ValidationError("Portal access is for client portal accounts only.")
+        raise ValidationError(NOT_PORTAL)
     _check_organization(account, expected_client_id)
     if contact is not None and contact.client_id != account.client_id:
-        raise ValidationError({"contact": "Choose a contact of this account's organization."})
+        raise ValidationError({"contact": OTHER_CONTACT})
     access = PortalAccess.objects.select_for_update().filter(user=account).first()
     before = portal_access_state(access)
     current = set(before["sites"])
     if access is None:
         if expected_revision not in (None, 0):
-            raise ValidationError(
-                "This account's portal access changed. Reload and review the current access."
-            )
+            raise ValidationError(ACCESS_CHANGED)
         access = PortalAccess(user=account)
         reason = (reason or "").strip()
     else:
         if expected_revision != access.revision:  # missing counts as stale: never overwrite
-            raise ValidationError(
-                "This account's portal access changed. Reload and review the current access."
-            )
+            raise ValidationError(ACCESS_CHANGED)
         reason = _reason(reason)
     site_ids = set()
     if not whole_organization:
         for site in sites or ():
             if site.client_id != account.client_id:
-                raise ValidationError({"sites": "Choose sites of this account's organization."})
+                raise ValidationError({"sites": OTHER_ACCESS_SITES})
             if not site.is_active and site.pk not in current:
-                raise ValidationError({"sites": f"{site.name} is inactive."})
+                raise ValidationError(
+                    {"sites": ValidationError(SITE_INACTIVE, params={"site": site.name})}
+                )
             site_ids.add(site.pk)
         if not site_ids:
-            raise ValidationError(
-                {"sites": "Choose at least one site, or give access to the whole organization."}
-            )
+            raise ValidationError({"sites": NO_SCOPE})
     # Only an end of access granted for this organization is kept: one left from another
     # organization (or none) is never this organization's choice.
     applies = access.pk is not None and access.client_id == account.client_id
@@ -687,7 +690,7 @@ def set_portal_access(
     after = portal_access_state(access, site_ids)
     if access.pk is not None:
         if after == before:
-            raise ValidationError("Change at least one detail before saving.")
+            raise ValidationError(UNCHANGED)
         access.revision += 1
     access.save()
     access.sites.set(site_ids)
@@ -702,8 +705,11 @@ def set_portal_access(
     return access
 
 
-ORGANIZATION_CHANGED = "The account's organization changed; portal access was reset."
-MOVED = "This account moved to another organization. Reload it and decide its access there."
+# Recorded as the reason in English; the access's history shows it in the person's language.
+ORGANIZATION_CHANGED = gettext_noop("The account's organization changed; portal access was reset.")
+MOVED = gettext_noop(
+    "This account moved to another organization. Reload it and decide its access there."
+)
 
 
 def _check_organization(account, expected_client_id):

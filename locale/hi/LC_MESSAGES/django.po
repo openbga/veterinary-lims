@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 11:17-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -834,6 +834,12 @@ msgstr "टू-फ़ैक्टर प्रमाणीकरण"
 
 msgid "Set up a second sign-in factor"
 msgstr "दूसरा साइन-इन कारक सेट करें"
+
+msgid "Choose today or a later day."
+msgstr "आज या बाद का कोई दिन चुनें।"
+
+msgid "Choose a day within the next 100 years, or leave it empty for no end."
+msgstr "अगले 100 वर्षों के भीतर का कोई दिन चुनें, या कोई अंतिम दिन न रखना हो तो खाली छोड़ें।"
 
 msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
 msgstr "यह एक साझा डेमो खाता है। इसका पासवर्ड, ईमेल पते और टू-फ़ैक्टर सेटिंग नहीं बदली जा सकतीं।"
@@ -2014,6 +2020,42 @@ msgstr "कोई सक्रिय संपर्क नहीं"
 msgid "Contacts"
 msgstr "संपर्क"
 
+msgid "Choose at least one site, or the whole organization."
+msgstr "कम से कम एक साइट चुनें, या पूरा संगठन।"
+
+msgid "The whole organization"
+msgstr "पूरा संगठन"
+
+msgid "Listed sites only"
+msgstr "केवल सूचीबद्ध साइटें"
+
+msgid "No linked contact"
+msgstr "कोई लिंक किया गया संपर्क नहीं"
+
+msgid "Linked contact"
+msgstr "लिंक किया गया संपर्क"
+
+msgid "The contact this account belongs to. This link is required to read a shared report addressed to that contact. Linking an active Billing contact lets this account download all invoices and credit notes if it has whole-organization access and the organization is active."
+msgstr "वह संपर्क जिसका यह खाता है। उस संपर्क के नाम भेजी गई साझा रिपोर्ट पढ़ने के लिए यह लिंक ज़रूरी है। बिलिंग का कोई सक्रिय संपर्क लिंक करने पर यह खाता सभी इनवॉइस और क्रेडिट नोट डाउनलोड कर सकता है, बशर्ते इसकी पहुँच पूरे संगठन तक हो और संगठन सक्रिय हो।"
+
+msgid "What this account sees"
+msgstr "यह खाता क्या देखता है"
+
+msgid "Besides these, an account always sees what it sent itself."
+msgstr "इसके अलावा, खाता हमेशा वह देखता है जो उसने खुद भेजा।"
+
+msgid "Listed sites"
+msgstr "सूचीबद्ध साइटें"
+
+msgid "With Listed sites only: the sites whose records this account sees."
+msgstr "“केवल सूचीबद्ध साइटें” चुनने पर: वे साइटें जिनके रिकॉर्ड यह खाता देखता है।"
+
+msgid "Last day of this access (optional)"
+msgstr "इस पहुँच का अंतिम दिन (वैकल्पिक)"
+
+msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
+msgstr "प्रयोगशाला के समय क्षेत्र के अनुसार यह दिन समाप्त होने के बाद खाता केवल वही देखता है जो उसने खुद भेजा, जब तक उसकी पहुँच फिर से तय न की जाए। कोई अंतिम दिन न रखना हो तो खाली छोड़ें।"
+
 msgid "Give an email address or a phone number."
 msgstr "ईमेल पता या फ़ोन नंबर दर्ज करें।"
 
@@ -2081,11 +2123,32 @@ msgstr "इस संपर्क में बदलाव हो चुका 
 msgid "This site changed. Reload and review the current record."
 msgstr "इस साइट में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा रिकॉर्ड देख लें।"
 
+msgid "This account's portal access changed. Reload and review the current access."
+msgstr "इस खाते की पोर्टल पहुँच में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा पहुँच देख लें।"
+
+msgid "Portal access is for client portal accounts only."
+msgstr "पोर्टल की पहुँच केवल क्लाइंट पोर्टल खातों के लिए है।"
+
+msgid "Choose a contact of this account's organization."
+msgstr "इस खाते के संगठन का कोई संपर्क चुनें।"
+
+msgid "Choose sites of this account's organization."
+msgstr "इस खाते के संगठन की साइटें चुनें।"
+
+msgid "Choose at least one site, or give access to the whole organization."
+msgstr "कम से कम एक साइट चुनें, या पूरे संगठन तक पहुँच दें।"
+
 msgid "A group uses this premises. Move the group before changing the site kind."
 msgstr "एक समूह इस परिसर का उपयोग करता है। साइट का प्रकार बदलने से पहले समूह को दूसरे परिसर में ले जाएँ।"
 
 msgid "This client organization changed. Reload and review the current record."
 msgstr "इस क्लाइंट संगठन में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा रिकॉर्ड देख लें।"
+
+msgid "The account's organization changed; portal access was reset."
+msgstr "खाते का संगठन बदल गया; पोर्टल की पहुँच हटा दी गई।"
+
+msgid "This account moved to another organization. Reload it and decide its access there."
+msgstr "यह खाता किसी दूसरे संगठन में चला गया है। इसे फिर से लोड करें और इसकी पहुँच वहाँ तय करें।"
 
 msgid "Only what it sent itself (access not set)"
 msgstr "केवल वही जो इस खाते ने खुद भेजा (पहुँच तय नहीं)"
@@ -2093,9 +2156,6 @@ msgstr "केवल वही जो इस खाते ने खुद भ�
 #, python-format
 msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
 msgstr "केवल वही जो इस खाते ने खुद भेजा (पहुँच <time datetime=\"%(day)s\">%(day)s</time> के बाद समाप्त हुई)"
-
-msgid "The whole organization"
-msgstr "पूरा संगठन"
 
 msgid "Only what it sent itself"
 msgstr "केवल वही जो इस खाते ने खुद भेजा"
@@ -2282,9 +2342,6 @@ msgctxt "portal account"
 msgid "Sees"
 msgstr "क्या देख सकता है"
 
-msgid "Linked contact"
-msgstr "लिंक किया गया संपर्क"
-
 msgid "Last sign-in"
 msgstr "अंतिम साइन-इन"
 
@@ -2388,6 +2445,18 @@ msgstr "%(lab)s का लोगो"
 msgid "Laboratory"
 msgstr "प्रयोगशाला"
 
+msgid "Until its access is saved, this account sees only what it sends itself."
+msgstr "जब तक इसकी पहुँच सहेजी नहीं जाती, यह खाता केवल वही देखता है जो यह खुद भेजता है।"
+
+msgid "Access ended"
+msgstr "पहुँच समाप्त"
+
+msgid "The last day of this access has passed, so the account sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
+msgstr "इस पहुँच का अंतिम दिन बीत चुका है, इसलिए खाता केवल वही देखता है जो उसने खुद भेजा। फिर से पहुँच देने के लिए बाद का कोई अंतिम दिन चुनें, या तारीख हटा दें।"
+
+msgid "Save access"
+msgstr "पहुँच सहेजें"
+
 msgid "This organization is inactive. Its records and history stay readable."
 msgstr "यह संगठन निष्क्रिय है। इसके रिकॉर्ड और इतिहास पढ़े जा सकते हैं।"
 
@@ -2420,6 +2489,10 @@ msgstr "संपादन"
 
 msgid "Portal access saved."
 msgstr "पोर्टल की पहुँच सहेजी गई।"
+
+#, python-brace-format
+msgid "Portal access of {account}"
+msgstr "{account} की पोर्टल पहुँच"
 
 msgid "Contact saved."
 msgstr "संपर्क सहेजा गया।"
@@ -2605,6 +2678,12 @@ msgstr "क्लाइंट संपर्क जोड़ा गया"
 
 msgid "Client contact updated"
 msgstr "क्लाइंट संपर्क की जानकारी अपडेट की गई"
+
+msgid "Portal access set"
+msgstr "पोर्टल की पहुँच तय की गई"
+
+msgid "Portal access reset"
+msgstr "पोर्टल की पहुँच हटाई गई"
 
 msgid "Matches without a notification"
 msgstr "सूचना के बिना मिलान"

@@ -109,11 +109,15 @@
         },
         {
           "label": "Changed meanwhile",
-          "description": "If the access changed after you opened the form, saving is refused with This account's portal access changed. Reload and review the current access. If the account moved to another organization meanwhile, saving is refused with a message to reload it and decide its access there."
+          "description": "If the access changed after you opened the form, or the page no longer shows which version it was opened at, saving is refused with This account's portal access changed. Reload and review the current access. If the account moved to another organization meanwhile, saving is refused with a message to reload it and decide its access there."
         },
         {
           "label": "History",
-          "description": "Once access exists, a History panel under the form lists its recorded changes with the person, the time and the reason, newest first unless you chose Oldest first."
+          "description": "Once access exists, a History panel under the form lists its recorded changes with the person, the time and the reason, newest first unless you chose Oldest first. Portal access reset is the entry made when the account moves to another organization."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its fields, help, choices, buttons, notices, messages and History, with the reason a reset records by itself. Names, site names and codes and the reasons people type stay as entered."
         }
       ]
     }
@@ -126,8 +130,10 @@
     "clients/services.py",
     "clients/permissions.py",
     "clients/portal.py",
+    "clients/wording.py",
     "accounts/grant_ends.py",
     "clients/templates/clients/portal_access_form.html",
+    "clients/tests/test_portal_access_form_languages.py",
     "submissions/selectors.py",
     "submissions/views.py",
     "reports/portal.py",

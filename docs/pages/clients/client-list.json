@@ -155,7 +155,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, organization types, statuses and messages. Names, account codes, email addresses, phone numbers, cities and states stay as entered. An organization's own page and the forms that add or change one, its sites and its contacts are in your language too. Its timeline and the form of a portal account's access are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, search, filters, organization types, statuses and messages. Names, account codes, email addresses, phone numbers, cities and states stay as entered. An organization's own page and the forms that add or change one, its sites, its contacts and its portal accounts' access are in your language too. Its timeline is still in English."
         }
       ]
     },

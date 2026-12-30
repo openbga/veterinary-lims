@@ -35,6 +35,7 @@ from datetime import UTC, datetime, time, timedelta
 
 from django.db.models import BooleanField, Case, DateTimeField, Func, Q, Value, When
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 
 class TransactionTime(Func):
@@ -115,9 +116,11 @@ def later_today():
 
 PAST_DAY = "Choose today or a later day. To end it now, remove it instead."
 # Set access cannot take portal access away (it gives the whole organization or listed sites).
-PORTAL_PAST_DAY = "Choose today or a later day."
-MOST_YEARS = 100
-TOO_LATE = f"Choose a day within the next {MOST_YEARS} years, or leave it empty for no end."
+PORTAL_PAST_DAY = gettext_noop("Choose today or a later day.")
+MOST_YEARS = 100  # TOO_LATE says it
+# Set access shows this and PORTAL_PAST_DAY in the person's language (clients.forms); the account
+# administration is in English.
+TOO_LATE = gettext_noop("Choose a day within the next 100 years, or leave it empty for no end.")
 
 
 def check_new_day(last_day, shown_day, past=PAST_DAY):
