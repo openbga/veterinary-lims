@@ -1,25 +1,33 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Per-client timeline: newest first, the changes to the organization, its sites, contacts and portal
-access. Context (clients.views.client_timeline): client, filter_form (clients.forms.TimelineFilter:
-kind and site), active_filters and the toolbar context (core.lists.toolbar_context), page_obj (a
-Page of dicts from clients.timeline.timeline_page: kind, at, event), record_url. Every staff role
-reads this page.
+access. Context (clients.views.client_timeline): client, heading (page_title with the name set
+apart), filter_form (clients.forms.TimelineFilter: kind and site), active_filters and the toolbar
+context (core.lists.toolbar_context), page_obj (a Page of dicts from clients.timeline.timeline_page:
+kind, at, event, with the event's title and said_reason), record_url. Every staff role reads this
+page.
+The page is translated (core.language), so <main> says it is in the person's language: names and the
+reasons people typed stay as entered, each set apart so that it keeps its order right to left.
 {% endcomment %}
-{% block title %}Timeline · {{ client.name }} · OpenBGA Veterinary LIMS{% endblock %}
-{% block breadcrumbs %}{% url 'clients:client-list' as list_url %}{% breadcrumbs section="Client organizations" section_url=list_url record=client.name record_url=record_url current="Timeline" %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading }}{% endblock %}
+{% block title %}{% translate "Timeline" %} · {{ client.name }} · OpenBGA Veterinary LIMS{% endblock %}
+{% block breadcrumbs %}{% url 'clients:client-list' as list_url %}{% translate "Client organizations" as list_title %}{% translate "Timeline" as current %}{% breadcrumbs section=list_title section_url=list_url record=client.name|in_order record_url=record_url current=current %}{% endblock %}
 {% block content %}
-{% panel title="Filter the timeline" table=True hidden_title=True class="mb-3" %}
-  {% grid_toolbar label="Filter the timeline" no_search=True invalid=filter_form.errors chips=active_filters %}
-  {% if filter_form.errors or not page_obj.object_list %}
-  {% list_results items=page_obj noun="items" filtered=active_filters invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. Nothing is hidden by an invalid filter." no_results_title="Nothing matches these filters" empty_title="Nothing recorded yet" empty_body="Changes to this organization, its sites, contacts and portal access appear here." %}{% endlist_results %}
+{% translate "Filter the timeline" as filter_label %}
+{% panel title=filter_label table=True hidden_title=True class="mb-3" %}
+  {% grid_toolbar label=filter_label no_search=True invalid=filter_form.errors chips=active_filters %}
+  {% if not page_obj.object_list %}
+  {% translate "Nothing matches these filters" as no_results_title %}{% translate "Nothing recorded yet" as empty_title %}{% translate "Changes to this organization, its sites, contacts and portal access appear here." as empty_body %}
+  {% list_results items=page_obj noun="items" filtered=active_filters invalid=filter_form.errors clear_url=request.path no_results_title=no_results_title empty_title=empty_title empty_body=empty_body %}{% endlist_results %}
   {% endif %}
 {% endpanel %}
 {% if page_obj.object_list %}
-{% history_panel events=page_obj.object_list fixed=True title="Timeline, newest first" heading_id="timeline-heading" %}
+{% translate "Timeline, newest first" as entries_title %}
+{% history_panel events=page_obj.object_list fixed=True title=entries_title heading_id="timeline-heading" %}
   {% for item in page_obj %}
-    {% history_item title=item.event.action|action_label at=item.at actor=item.event.actor reason=item.event.reason by=None changes=None detail=None extra=None %}
+    {% history_item title=item.event.title at=item.at actor=item.event.actor reason=item.event.said_reason by=None changes=None detail=None extra=None translated=True %}
   {% endfor %}
 {% endhistory_panel %}
 {% pagination page_obj=page_obj noun="items" filtered=active_filters fixed_size=True %}

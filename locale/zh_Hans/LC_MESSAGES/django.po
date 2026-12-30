@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 11:17-0500\n"
+"POT-Creation-Date: 2026-12-30 14:18-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2044,6 +2044,14 @@ msgstr "此访问权限的最后一天（可选）"
 msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
 msgstr "按实验室所在时区，这一天结束后，该账户只能查看自己提交的内容，直到重新设置其访问权限。如不设结束日期，请留空。"
 
+msgctxt "kind of change"
+msgid "All kinds"
+msgstr "所有类型"
+
+msgctxt "client site"
+msgid "All sites"
+msgstr "所有地点"
+
 msgid "Give an email address or a phone number."
 msgstr "请填写电子邮件地址或电话号码。"
 
@@ -2383,6 +2391,21 @@ msgstr "添加您的实验室服务的机构，然后添加其联系人和门户
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "隶属于 <bdi>%(name)s</bdi>"
 
+msgid "Filter the timeline"
+msgstr "筛选时间线"
+
+msgid "Nothing matches these filters"
+msgstr "没有符合这些筛选条件的内容"
+
+msgid "Nothing recorded yet"
+msgstr "尚无记录"
+
+msgid "Changes to this organization, its sites, contacts and portal access appear here."
+msgstr "对此机构及其地点、联系人和门户访问权限的更改显示在此处。"
+
+msgid "Timeline, newest first"
+msgstr "时间线，最新在前"
+
 msgid "Deactivate a contact who has left; the record and its history are kept."
 msgstr "请停用已离开的联系人；其记录和历史会保留。"
 
@@ -2497,6 +2520,10 @@ msgstr "此地点已停用。其记录和历史会保留。"
 
 msgid "(demonstration value)"
 msgstr "（演示用的值）"
+
+#, python-brace-format
+msgid "Timeline of {organization}"
+msgstr "{organization} 的时间线"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2644,6 +2671,10 @@ msgstr "此地点的位置标识符是为演示而虚构的，并非任何真实
 
 msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
 msgstr "此地点的养殖场所识别号和位置标识符是为演示而虚构的，并非任何真实场所的号码。更改号码后，其标记会被清除。"
+
+msgctxt "kind of change"
+msgid "Portal access"
+msgstr "门户访问权限"
 
 msgid "Client created"
 msgstr "已创建客户"
@@ -3132,6 +3163,10 @@ msgstr "质控品"
 msgctxt "list noun"
 msgid "laboratories"
 msgstr "实验室"
+
+msgctxt "list noun"
+msgid "items"
+msgstr "条目"
 
 msgctxt "counted"
 msgid "record"
@@ -6156,9 +6191,6 @@ msgstr "事件"
 
 msgid "Details"
 msgstr "详情"
-
-msgid "Nothing recorded yet"
-msgstr "尚无记录"
 
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."

@@ -1,7 +1,7 @@
 """Forms of client organizations, their sites, contacts and portal access.
 
-The list's filters and these forms are in the person's language (core.language); the timeline's
-filters are in English.
+The filters of the list and of a timeline, and these forms, are in the person's language
+(core.language).
 """
 
 from django import forms
@@ -38,6 +38,7 @@ from .wording import (
     ROLE_NAMES,
     SITE_ACTIVE,
     SITE_KINDS,
+    TIMELINE_KINDS,
     TYPE_NAMES,
 )
 
@@ -591,16 +592,20 @@ class PortalAccessForm(WordedRefusals, StyledForm, forms.Form):
 
 
 class TimelineFilter(StyledForm, forms.Form):
-    """Filters of the per-client timeline (clients.timeline)."""
+    """Filters of the per-client timeline (clients.timeline), in the person's language."""
 
-    kind = forms.ChoiceField(required=False, label="Kind")
+    kind = forms.ChoiceField(
+        choices=[("", pgettext_lazy("kind of change", "All kinds")), *TIMELINE_KINDS.items()],
+        required=False,
+        label=_("Kind"),
+    )
     site = forms.ModelChoiceField(
-        queryset=ClientSite.objects.none(), required=False, empty_label="All sites"
+        queryset=ClientSite.objects.none(),
+        required=False,
+        empty_label=pgettext_lazy("client site", "All sites"),
+        label=_("Site"),
     )
 
     def __init__(self, *args, client, **kwargs):
-        from .timeline import KINDS
-
         super().__init__(*args, **kwargs)
-        self.fields["kind"].choices = [("", "All kinds"), *KINDS]
         self.fields["site"].queryset = client.sites.order_by("-is_active", "name", "pk")

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 11:17-0500\n"
+"POT-Creation-Date: 2026-12-30 14:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2044,6 +2044,14 @@ msgstr "Hari terakhir akses ini (opsional)"
 msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
 msgstr "Setelah hari terakhir itu berakhir, menurut zona waktu laboratorium, akun hanya melihat apa yang dikirimnya sendiri sampai aksesnya diatur lagi. Kosongkan jika tanpa batas akhir."
 
+msgctxt "kind of change"
+msgid "All kinds"
+msgstr "Semua jenis"
+
+msgctxt "client site"
+msgid "All sites"
+msgstr "Semua lokasi"
+
 msgid "Give an email address or a phone number."
 msgstr "Isi alamat email atau nomor telepon."
 
@@ -2383,6 +2391,21 @@ msgstr "Tambahkan organisasi yang dilayani laboratorium Anda, lalu kontak dan ak
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "Bagian dari <bdi>%(name)s</bdi>"
 
+msgid "Filter the timeline"
+msgstr "Filter linimasa"
+
+msgid "Nothing matches these filters"
+msgstr "Tidak ada yang cocok dengan filter ini"
+
+msgid "Nothing recorded yet"
+msgstr "Belum ada yang dicatat"
+
+msgid "Changes to this organization, its sites, contacts and portal access appear here."
+msgstr "Perubahan pada organisasi ini, lokasi, kontak, dan akses portalnya muncul di sini."
+
+msgid "Timeline, newest first"
+msgstr "Linimasa, terbaru dahulu"
+
 msgid "Deactivate a contact who has left; the record and its history are kept."
 msgstr "Nonaktifkan kontak yang sudah tidak bekerja di sana; catatan dan riwayatnya tetap disimpan."
 
@@ -2497,6 +2520,10 @@ msgstr "Lokasi ini tidak aktif. Catatan dan riwayatnya tetap disimpan."
 
 msgid "(demonstration value)"
 msgstr "(nilai demonstrasi)"
+
+#, python-brace-format
+msgid "Timeline of {organization}"
+msgstr "Linimasa {organization}"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2644,6 +2671,10 @@ msgstr "Pengenal lokasi untuk lokasi ini dibuat-buat untuk demonstrasi, bukan no
 
 msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
 msgstr "Nomor identifikasi tempat usaha dan pengenal lokasi untuk lokasi ini dibuat-buat untuk demonstrasi, bukan nomor tempat yang nyata. Mengubah nomor akan menghapus tandanya."
+
+msgctxt "kind of change"
+msgid "Portal access"
+msgstr "Akses portal"
 
 msgid "Client created"
 msgstr "Klien dibuat"
@@ -3132,6 +3163,10 @@ msgstr "bahan kontrol"
 msgctxt "list noun"
 msgid "laboratories"
 msgstr "laboratorium"
+
+msgctxt "list noun"
+msgid "items"
+msgstr "entri"
 
 msgctxt "counted"
 msgid "record"
@@ -6156,9 +6191,6 @@ msgstr "Peristiwa"
 
 msgid "Details"
 msgstr "Detail"
-
-msgid "Nothing recorded yet"
-msgstr "Belum ada yang dicatat"
 
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."

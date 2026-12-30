@@ -1,7 +1,6 @@
 """An organization's own page in the person's language (core.language): its facts, animals, groups,
 sites, contacts, portal accounts, history and what is confirmed after a save are translated, while
-names, codes, numbers, addresses, notes, species and breeds stay as entered. Its timeline and the
-form of its portal accounts' access are in English."""
+names, codes, numbers, addresses, notes, species and breeds stay as entered."""
 
 import html
 import re
@@ -637,10 +636,3 @@ def test_readers_who_may_not_change_it_are_offered_nothing_to_change(full, make_
     assert "Chronologie" in texts(body)
     portal = make_user("page-portal", client=full)
     assert read_in("fr", portal).get(page_of(full)).status_code == 403
-
-
-@pytest.mark.django_db
-def test_the_timeline_stays_in_english_and_says_so(full, manager, read_in):
-    page = read_in("fr", manager).get(reverse("clients:client-timeline", args=[full.pk]))
-    tag, body = main_part(page)
-    assert 'lang="en"' in tag and {"Client organizations", "Timeline"} <= texts(body)
