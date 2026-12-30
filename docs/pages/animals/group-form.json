@@ -111,6 +111,10 @@
         {
           "label": "Cancel",
           "description": "Leaves without saving."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, kinds of group, buttons, notices and messages, and the words beside a premises, such as inactive. Names, codes, premises numbers, species, production classes and reasons stay as entered. The group's own page, which opens after you save, is still in English."
         }
       ]
     }
@@ -124,8 +128,10 @@
     "animals/group_selectors.py",
     "animals/group_lookups.py",
     "animals/models.py",
+    "animals/wording.py",
     "animals/permissions.py",
     "animals/templates/animals/group_form.html",
+    "animals/tests/test_group_form_languages.py",
     "accessions/group_subjects.py"
   ]
 }

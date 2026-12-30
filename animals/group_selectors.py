@@ -4,6 +4,7 @@ import unicodedata
 
 from django.db.models import F, Q
 from django.db.models.functions import Length
+from django.utils.translation import gettext, pgettext
 
 from clients.models import ClientSite
 
@@ -50,7 +51,18 @@ def site_option(site):
 
 
 def premises_option(site):
-    return f"{client_option(site.client)} · {site_option(site)}"
+    """A premises and its client as the group form offers them, in the person's language
+    (core.language): names, codes and numbers as recorded, and in words what stands for a missing
+    code, whose numbers are the demonstration's and that a site is inactive."""
+    client = site.client
+    account = client.account_number or gettext("organization #{number}").format(number=client.pk)
+    code = site.code or gettext("site #{number}").format(number=site.pk)
+    label = site.premises_numbered
+    if site.premises_demo:
+        label = f"{label} {gettext('(demonstration values)')}"
+    if not site.is_active:
+        label = pgettext("client site", "{name}, inactive").format(name=label)
+    return f"{client.name} ({account}) · {label} ({code})"
 
 
 def client_groups(client):

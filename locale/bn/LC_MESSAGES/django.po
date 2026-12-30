@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 14:18-0500\n"
+"POT-Creation-Date: 2026-12-30 17:18-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1257,6 +1257,126 @@ msgstr "আপনি আগে থেকেই সাইন ইন করা আ
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "আপনার অ্যাকাউন্ট আর লিঙ্ক করা নেই: %(provider)s দিয়ে আর সাইন ইন করা যায় না। আপনার পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
 
+msgid "Client organization and premises"
+msgstr "ক্লায়েন্ট প্রতিষ্ঠান ও প্রাঙ্গণ"
+
+msgid "Choose a premises"
+msgstr "প্রাঙ্গণ বেছে নিন"
+
+msgid "Search by client, site, code, PIN or LID. The client stays with the group."
+msgstr "ক্লায়েন্ট, সাইট, কোড, PIN বা LID দিয়ে খুঁজুন। গোষ্ঠীর ক্লায়েন্ট বদলায় না।"
+
+msgid "This is a different group: save anyway"
+msgstr "এটি আলাদা গোষ্ঠী: তবুও সংরক্ষণ করুন"
+
+msgid "Another active group of this organization has this name at this premises."
+msgstr "এই প্রাঙ্গণে এই প্রতিষ্ঠানের আরেকটি সক্রিয় গোষ্ঠীর এই নাম আছে।"
+
+msgctxt "animal group"
+msgid "Group"
+msgstr "গোষ্ঠী"
+
+msgid "Change record"
+msgstr "পরিবর্তনের বিবরণ"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "নিশ্চিতকরণ"
+
+msgid "Group name"
+msgstr "গোষ্ঠীর নাম"
+
+msgid "Group kind"
+msgstr "গোষ্ঠীর ধরন"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "প্রজাতি"
+
+msgid "Production class"
+msgstr "উৎপাদন শ্রেণি"
+
+msgid "Use the client's name or identifier for this group. Leave out personal details."
+msgstr "ক্লায়েন্ট এই গোষ্ঠীর জন্য যে নাম বা শনাক্তকারী ব্যবহার করে সেটি লিখুন। ব্যক্তিগত তথ্য লিখবেন না।"
+
+msgid "As the client describes it, if known."
+msgstr "ক্লায়েন্ট যেভাবে বলে, জানা থাকলে।"
+
+msgid "Premises"
+msgstr "প্রাঙ্গণ"
+
+msgid "Choose a premises of this organization."
+msgstr "এই প্রতিষ্ঠানের একটি প্রাঙ্গণ বেছে নিন।"
+
+msgid "Choose a species"
+msgstr "প্রজাতি বেছে নিন"
+
+msgid "Reason for change"
+msgstr "পরিবর্তনের কারণ"
+
+msgid "Kept with the change in the record's history. Leave out personal details."
+msgstr "পরিবর্তনের সঙ্গে রেকর্ডের ইতিহাসে রাখা হয়। ব্যক্তিগত তথ্য লিখবেন না।"
+
+msgid "Clear to stop offering this group. Earlier records stay."
+msgstr "এই গোষ্ঠী আর না দেখাতে এই টিক তুলে দিন। আগের রেকর্ড থেকে যায়।"
+
+#, python-brace-format
+msgid "organization #{number}"
+msgstr "প্রতিষ্ঠান নং {number}"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "সাইট নং {number}"
+
+msgid "(demonstration values)"
+msgstr "(প্রদর্শনের মান)"
+
+#, python-brace-format
+msgctxt "client site"
+msgid "{name}, inactive"
+msgstr "{name}, নিষ্ক্রিয় সাইট"
+
+msgid "This group stays on past accessions. Reactivate it to use it on new ones."
+msgstr "এই গোষ্ঠী আগের অ্যাক্সেশনগুলোতে থেকে যায়। নতুন অ্যাক্সেশনে ব্যবহার করতে এটি আবার সক্রিয় করুন।"
+
+msgid "Groups"
+msgstr "গোষ্ঠী"
+
+msgid "New group"
+msgstr "নতুন গোষ্ঠী"
+
+#, python-brace-format
+msgid "Edit {group}"
+msgstr "{group} সম্পাদনা করুন"
+
+msgid "Client organizations"
+msgstr "ক্লায়েন্ট প্রতিষ্ঠান"
+
+msgid "Save changes"
+msgstr "পরিবর্তন সংরক্ষণ করুন"
+
+msgid "Create group"
+msgstr "গোষ্ঠী তৈরি করুন"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "সম্পাদনা"
+
+msgid "This group changed. Reload and review the current record."
+msgstr "এই গোষ্ঠীতে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
+
+msgid "Choose an active premises of this group’s client organization."
+msgstr "এই গোষ্ঠীর ক্লায়েন্ট প্রতিষ্ঠানের একটি সক্রিয় প্রাঙ্গণ বেছে নিন।"
+
+msgid "This choice is no longer available."
+msgstr "এই বিকল্পটি আর পাওয়া যাচ্ছে না।"
+
+msgid "Reactivate this client organization first."
+msgstr "আগে এই ক্লায়েন্ট প্রতিষ্ঠানটি আবার সক্রিয় করুন।"
+
+msgid "Choose an active species."
+msgstr "একটি সক্রিয় প্রজাতি বেছে নিন।"
+
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "ইংরেজি বড় হাতের অক্ষর, সংখ্যা, হাইফেন ও আন্ডারস্কোর ব্যবহার করুন এবং অক্ষর বা সংখ্যা দিয়ে শুরু করুন।"
 
@@ -1271,6 +1391,12 @@ msgstr "সরকারি প্রাণী শনাক্তকরণ নম
 
 msgid "A microchip number is 9 to 15 digits."
 msgstr "মাইক্রোচিপ নম্বর 9 থেকে 15 অঙ্কের হয়।"
+
+msgid "Change at least one detail before saving."
+msgstr "সংরক্ষণের আগে অন্তত একটি তথ্য পরিবর্তন করুন।"
+
+msgid "Check group"
+msgstr "গোষ্ঠীটি যাচাই করুন"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1316,6 +1442,14 @@ msgctxt "animal group"
 msgid "Other"
 msgstr "অন্যান্য"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "অজানা"
@@ -1355,6 +1489,20 @@ msgstr "ক্লায়েন্টের নিজস্ব নম্বর"
 msgctxt "identifier scheme"
 msgid "Other"
 msgstr "অন্যান্য"
+
+#, python-brace-format
+msgid "This organization already has an active group with this name at this premises: {groups}."
+msgid_plural "This organization already has active groups with this name at this premises: {groups}."
+msgstr[0] "এই প্রাঙ্গণে এই প্রতিষ্ঠানের এই নামের একটি সক্রিয় গোষ্ঠী আগে থেকেই আছে: {groups}।"
+msgstr[1] "এই প্রাঙ্গণে এই প্রতিষ্ঠানের এই নামের একাধিক সক্রিয় গোষ্ঠী আগে থেকেই আছে: {groups}।"
+
+msgid ", "
+msgstr ", "
+
+msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
+msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
+msgstr[0] "নমুনা জমা দেওয়ার সময় ওই গোষ্ঠীটিই ব্যবহার করুন। এটি আলাদা গোষ্ঠী হলে ফর্মের শেষে থাকা বাক্সে টিক দিন এবং আবার সংরক্ষণ করুন।"
+msgstr[1] "নমুনা জমা দেওয়ার সময় ওই গোষ্ঠীগুলোর একটি ব্যবহার করুন। এটি আলাদা গোষ্ঠী হলে ফর্মের শেষে থাকা বাক্সে টিক দিন এবং আবার সংরক্ষণ করুন।"
 
 msgid "Reason"
 msgstr "কারণ"
@@ -1865,9 +2013,6 @@ msgctxt "organization"
 msgid "Notes"
 msgstr "নোট"
 
-msgid "Change record"
-msgstr "পরিবর্তনের বিবরণ"
-
 msgid "Organization name"
 msgstr "প্রতিষ্ঠানের নাম"
 
@@ -1912,9 +2057,6 @@ msgstr "প্রতিষ্ঠানের ভাগ করা ইমেল �
 msgid "Internal notes. Not shown to the client."
 msgstr "অভ্যন্তরীণ নোট। ক্লায়েন্টকে দেখানো হয় না।"
 
-msgid "Reason for change"
-msgstr "পরিবর্তনের কারণ"
-
 #, python-brace-format
 msgctxt "account owner"
 msgid "{name}, inactive"
@@ -1922,11 +2064,6 @@ msgstr "{name}, নিষ্ক্রিয় অ্যাকাউন্ট"
 
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
 msgstr "এই প্রতিষ্ঠানের সঙ্গে কাজ বন্ধ করতে এই টিক তুলে দিন। এর রেকর্ড ও ইতিহাস এরপরও পড়া যাবে, এবং এর প্রতিটি পোর্টাল অ্যাকাউন্টের নিজস্ব অবস্থা, সক্রিয় বা নিষ্ক্রিয়, বহাল থাকে।"
-
-#, python-brace-format
-msgctxt "client site"
-msgid "{name}, inactive"
-msgstr "{name}, নিষ্ক্রিয় সাইট"
 
 msgid "Role"
 msgstr "ভূমিকা"
@@ -2115,9 +2252,6 @@ msgstr "এই মূল প্রতিষ্ঠান বেছে নিল�
 msgid "The chosen parent's group is not consistent."
 msgstr "বেছে নেওয়া মূল প্রতিষ্ঠানের গ্রুপের বিন্যাস সঠিক নয়।"
 
-msgid "Change at least one detail before saving."
-msgstr "সংরক্ষণের আগে অন্তত একটি তথ্য পরিবর্তন করুন।"
-
 msgid "Choose sites of this contact's organization."
 msgstr "এই যোগাযোগের প্রতিষ্ঠানের সাইট বেছে নিন।"
 
@@ -2171,9 +2305,6 @@ msgstr "শুধু এই অ্যাকাউন্ট নিজে যা �
 #, python-format
 msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
 msgstr "শেষ দিন <time datetime=\"%(day)s\">%(day)s</time>"
-
-msgid "Client organizations"
-msgstr "ক্লায়েন্ট প্রতিষ্ঠান"
 
 msgctxt "organization status"
 msgid "Active"
@@ -2237,10 +2368,6 @@ msgctxt "animal"
 msgid "Name"
 msgstr "নাম"
 
-msgctxt "one animal"
-msgid "Species"
-msgstr "প্রজাতি"
-
 msgid "Breed"
 msgstr "জাত"
 
@@ -2260,9 +2387,6 @@ msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
 msgstr[0] "<bdi>%(name)s</bdi>-এর %(count)sটি প্রাণী"
 msgstr[1] "<bdi>%(name)s</bdi>-এর সব %(count)sটি প্রাণী"
 
-msgid "Groups"
-msgstr "গোষ্ঠী"
-
 msgid "Add group"
 msgstr "গোষ্ঠী যোগ করুন"
 
@@ -2278,13 +2402,6 @@ msgstr "এই প্রতিষ্ঠানের প্রাঙ্গণে�
 msgctxt "animal group"
 msgid "Name"
 msgstr "নাম"
-
-msgid "Premises"
-msgstr "প্রাঙ্গণ"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "নিষ্ক্রিয়"
 
 #, python-format
 msgid "%(count)s group of <bdi>%(name)s</bdi>"
@@ -2502,13 +2619,6 @@ msgstr "পরিবর্তনগুলো কারণসহ নথিভু�
 #, python-brace-format
 msgid "Edit {organization}"
 msgstr "{organization} সম্পাদনা করুন"
-
-msgid "Save changes"
-msgstr "পরিবর্তন সংরক্ষণ করুন"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "সম্পাদনা"
 
 msgid "Portal access saved."
 msgstr "পোর্টাল অ্যাক্সেস সংরক্ষণ করা হয়েছে।"
@@ -2802,9 +2912,6 @@ msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d মিনিট"
 msgstr[1] "%(num)d মিনিট"
-
-msgid ", "
-msgstr ", "
 
 msgctxt "dashboard status"
 msgid "Needs a decision"

@@ -339,14 +339,19 @@ class ClientSite(models.Model):
         return self.kind == self.Kind.PREMISES
 
     @property
-    def premises_label(self):
-        """How a choice of collection premises reads: the site's name and its numbers, marked
-        when they are the demonstration's."""
+    def premises_numbered(self):
+        """The site's name and its premises numbers."""
         numbers = [
             f"PIN {self.premises_number}" if self.premises_number else "",
             f"LID {self.location_identifier}" if self.location_identifier else "",
         ]
-        label = " · ".join(part for part in (self.name, *numbers) if part)
+        return " · ".join(part for part in (self.name, *numbers) if part)
+
+    @property
+    def premises_label(self):
+        """How a choice of collection premises reads: the site's name and its numbers, marked
+        when they are the demonstration's."""
+        label = self.premises_numbered
         if self.premises_demo:
             label = f"{label} (demonstration values)"
         return label if self.is_active else f"{label}, inactive"
