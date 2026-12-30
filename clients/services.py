@@ -59,7 +59,9 @@ REPLACED_MARKS = (
     ("premises_number", "premises_number_replaced"),
     ("location_identifier", "location_identifier_replaced"),
 )
-NUMBERS_NEED_PREMISES = (
+# Refusals a person can meet are worded in their language where a form shows them
+# (clients.forms.WordedRefusals).
+NUMBERS_NEED_PREMISES = gettext_noop(
     "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that "
     "kind."
 )
@@ -77,12 +79,17 @@ def _strip(obj, names):
         setattr(obj, name, (getattr(obj, name) or "").strip())
 
 
-# An organization's refusals are worded in the person's language where its form shows them
-# (clients.forms.ClientForm.add_error).
 OWNER_REFUSED = gettext_noop("Choose an active laboratory staff account as the account owner.")
 OWN_GROUP = gettext_noop("This parent would make the organization part of its own group.")
 LOOPED_GROUP = gettext_noop("The chosen parent's group is not consistent.")
 UNCHANGED = gettext_noop("Change at least one detail before saving.")
+OTHER_SITES = gettext_noop("Choose sites of this contact's organization.")
+SITE_INACTIVE = gettext_noop("%(site)s is inactive.")
+CONTACT_CHANGED = gettext_noop("This contact changed. Reload and review the current record.")
+SITE_CHANGED = gettext_noop("This site changed. Reload and review the current record.")
+SITE_HAS_GROUP = gettext_noop(
+    "A group uses this premises. Move the group before changing the site kind."
+)
 
 
 # On the transaction's connection: owner id -> (account, roles) held already for a block of work
@@ -332,13 +339,15 @@ def _served_sites(contact, sites):
     share_lock(ClientSite, wanted)
     sites = list(ClientSite.objects.filter(pk__in=wanted).order_by("pk"))
     if len(sites) != len(set(wanted)):
-        raise ValidationError({"sites": "Choose sites of this contact's organization."})
+        raise ValidationError({"sites": OTHER_SITES})
     current = set(contact.sites.values_list("pk", flat=True)) if contact.pk else set()
     for site in sites:
         if site.client_id != contact.client_id:
-            raise ValidationError({"sites": "Choose sites of this contact's organization."})
+            raise ValidationError({"sites": OTHER_SITES})
         if not site.is_active and site.pk not in current:
-            raise ValidationError({"sites": f"{site.name} is inactive."})
+            raise ValidationError(
+                {"sites": ValidationError(SITE_INACTIVE, params={"site": site.name})}
+            )
     return {site.pk for site in sites}
 
 
@@ -379,11 +388,11 @@ def update_contact(*, actor, contact_id, expected_revision, reason, sites=None, 
         hold_directory()
     contact = ClientContact.objects.select_for_update().get(pk=contact_id)
     if contact.revision != expected_revision:
-        raise ValidationError("This contact changed. Reload and review the current record.")
+        raise ValidationError(CONTACT_CHANGED)
     if not directory and _contact_identity_changes(
         {"email": contact.email, "name": contact.name}, data
     ):
-        raise ValidationError("This contact changed. Reload and review the current record.")
+        raise ValidationError(CONTACT_CHANGED)
     current = set(contact.sites.values_list("pk", flat=True))
     before = _contact_state(contact, current)
     for name in CONTACT_FIELDS:
@@ -395,7 +404,7 @@ def update_contact(*, actor, contact_id, expected_revision, reason, sites=None, 
     site_ids = current if sites is None else _served_sites(contact, sites)
     after = _contact_state(contact, site_ids)
     if after == before:
-        raise ValidationError("Change at least one detail before saving.")
+        raise ValidationError(UNCHANGED)
     contact.revision += 1
     contact.save()
     contact.sites.set(site_ids)
@@ -529,9 +538,9 @@ def update_site(*, actor, site_id, expected_revision, reason, **data):
         hold_directory()
     site = ClientSite.objects.select_for_update().get(pk=site_id)
     if site.revision != expected_revision:
-        raise ValidationError("This site changed. Reload and review the current record.")
+        raise ValidationError(SITE_CHANGED)
     if not directory and _value_changes(site.code, data, "code"):
-        raise ValidationError("This site changed. Reload and review the current record.")
+        raise ValidationError(SITE_CHANGED)
     before = _site_state(site)
     for name in SITE_FIELDS:
         if name in data:
@@ -543,13 +552,11 @@ def update_site(*, actor, site_id, expected_revision, reason, **data):
         and not site.is_premises
         and site.animal_groups.exists()
     ):
-        raise ValidationError(
-            {"kind": "A group uses this premises. Move the group before changing the site kind."}
-        )
+        raise ValidationError({"kind": SITE_HAS_GROUP})
     _mark_demo(site, before)
     site.full_clean()
     if _site_state(site) == before:
-        raise ValidationError("Change at least one detail before saving.")
+        raise ValidationError(UNCHANGED)
     site.revision += 1
     _save_unique(site)
     record_event(

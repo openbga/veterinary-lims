@@ -19,7 +19,7 @@ from core.models import Lab
 from core.panels import page_panels
 
 from .models import ClientContact, ClientSite, PortalAccess
-from .wording import SITE_KINDS
+from .wording import SITE_KINDS, worded_contacts
 
 
 def client_required(view):
@@ -115,7 +115,7 @@ def home(request):
                 "client": client,
                 "sites": _with_kind_shown(portal_sites(reader).order_by("name", "pk")),
                 "access": current_access(reader),
-                "contacts": portal_contacts(reader).order_by("name", "pk"),
+                "contacts": worded_contacts(list(portal_contacts(reader).order_by("name", "pk"))),
                 "logo": logo_facts(Lab.objects.filter(pk=1).first()),
                 # Later apps' panels (core.panels): the reports app's work and reports.
                 **page_panels("portal.home", reader, None),

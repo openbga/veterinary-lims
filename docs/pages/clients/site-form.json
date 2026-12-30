@@ -100,6 +100,10 @@
         {
           "label": "Reason for change",
           "description": "Edit only, required. Kept with the change in the site's history."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, kinds, buttons, notices, messages and History. Names, codes, premises numbers, addresses, states, instructions and reasons stay as entered."
         }
       ]
     },
@@ -158,11 +162,13 @@
     "clients/views.py",
     "clients/forms.py",
     "clients/premises.py",
+    "clients/wording.py",
     "clients/models.py",
     "clients/services.py",
     "clients/permissions.py",
     "templates/core/record_form.html",
     "templates/includes/grouped_fields.html",
-    "clients/templates/clients/site_form.html"
+    "clients/templates/clients/site_form.html",
+    "clients/tests/test_site_contact_form_languages.py"
   ]
 }

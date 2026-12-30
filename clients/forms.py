@@ -1,7 +1,8 @@
 """Forms of client organizations, their sites, contacts and portal access.
 
-The list's filters and the form of an organization are in the person's language (core.language); the
-others are in English.
+The list's filters and the forms of an organization, a site and a contact are in the person's
+language (core.language); the form of a portal account's access and the timeline's filters are in
+English.
 """
 
 from django import forms
@@ -9,30 +10,55 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MaxLengthValidator
 from django.db import models
 from django.db.models.fields import BLANK_CHOICE_DASH
+from django.utils.html import format_html
 from django.utils.translation import gettext, pgettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StaffChoiceField, StyledForm
 from core.lists import ScopedFilters
 from core.lookups import RemoteSelect, role_holders
+from core.templatetags.interface_language import in_order
 from core.vocabulary import US_STATES
 from core.widgets import ListOrOtherField, TelInput
 
 from .models import Client, ClientContact, ClientSite, Responsibility
 from .premises import clean_location_identifier, clean_premises_number
-from .services import CHANGED, NUMBERS_NEED_PREMISES
-from .wording import ACTIVE, INACTIVE, TYPE_NAMES
+from .services import CHANGED, CONTACT_CHANGED, NUMBERS_NEED_PREMISES, SITE_CHANGED
+from .wording import (
+    ACTIVE,
+    CONTACT_ACTIVE,
+    INACTIVE,
+    NUMBER_NAMES,
+    RESPONSIBILITY_NAMES,
+    ROLE_NAMES,
+    SITE_ACTIVE,
+    SITE_KINDS,
+    TYPE_NAMES,
+)
 
 PREMISES_FIELDS = ("premises_number", "location_identifier")
 
-# Suggestions only: the role is free text, and "Other" takes any wording the laboratory uses.
-CONTACT_ROLES = (
-    "Primary contact",
-    "Billing",
-    "Results and reports",
-    "Ordering and requisitions",
-    "Technical or quality",
-)
+
+class WordedRefusals:
+    """A form in the person's language. The models and services keep their refusals in English,
+    which other pages show; here each is in the person's words."""
+
+    changed = None  # what a form that changes a record says when the record changed meanwhile
+
+    def add_error(self, field, error):
+        """Every refusal passes here: the form's own, the model's and what clients.services
+        answers. Django's own are lazy already, some with a plural that needs its number first."""
+        if field == "expected_revision":
+            # Without a readable revision the form cannot show that it is current. The field is
+            # hidden, so the refusal is the one a person can act on.
+            field, error = None, self.changed
+        if not isinstance(error, ValidationError):
+            error = ValidationError(error)
+        by_field = getattr(error, "error_dict", None) or {field: error.error_list}
+        for refusal in (refusal for refusals in by_field.values() for refusal in refusals):
+            if isinstance(refusal.message, str):
+                refusal.message = gettext(refusal.message)
+        super().add_error(field, error)
 
 
 class ParentField(forms.ModelChoiceField):
@@ -51,9 +77,9 @@ class ParentField(forms.ModelChoiceField):
         )
 
 
-class ClientForm(GroupedForm, StyledForm, forms.ModelForm):
-    """An organization's, in the person's language like its page. The model keeps its English names
-    and refusals, which other pages show; here each has its words in the person's language."""
+class ClientForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
+    """An organization's, in the person's language like its page. The model keeps its English
+    names, which other pages show."""
 
     parent = ParentField()
     account_owner = StaffChoiceField(
@@ -133,19 +159,9 @@ class ClientForm(GroupedForm, StyledForm, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["organization_type"].choices = [*BLANK_CHOICE_DASH, *TYPE_NAMES.items()]
 
-    def add_error(self, field, error):
-        """Every refusal passes here: the form's own, the model's and what clients.services
-        answers. Django's own are lazy already, some with a plural that needs its number first."""
-        if not isinstance(error, ValidationError):
-            error = ValidationError(error)
-        by_field = getattr(error, "error_dict", None) or {field: error.error_list}
-        for refusal in (refusal for refusals in by_field.values() for refusal in refusals):
-            if isinstance(refusal.message, str):
-                refusal.message = gettext(refusal.message)
-        super().add_error(field, error)
-
 
 class ClientEditForm(ClientForm):
+    changed = CHANGED
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
         label=_("Reason for change"),
@@ -173,13 +189,6 @@ class ClientEditForm(ClientForm):
                 else pgettext("account owner", "{name}, inactive").format(name=name(user))
             )
 
-    def add_error(self, field, error):
-        """Without a readable revision the form cannot show that it is current. The field is
-        hidden, so the refusal is the one a person can act on."""
-        if field == "expected_revision":
-            field, error = None, CHANGED
-        super().add_error(field, error)
-
     class Meta(ClientForm.Meta):
         fields = [*ClientForm.Meta.fields, "is_active"]
         labels = {**ClientForm.Meta.labels, "is_active": ACTIVE}
@@ -193,9 +202,11 @@ class ClientEditForm(ClientForm):
 
 
 class SiteChoices(forms.ModelMultipleChoiceField):
-    """Sites of one organization as checkboxes: its active sites plus any already chosen."""
+    """Sites of one organization as checkboxes: its active sites plus any already chosen.
+    `translated`: on a form in the person's language, which says so of an inactive one."""
 
-    def __init__(self, **kwargs):
+    def __init__(self, *, translated=False, **kwargs):
+        self.translated = translated
         kwargs.setdefault("queryset", ClientSite.objects.none())
         kwargs.setdefault("required", False)
         kwargs.setdefault(
@@ -210,33 +221,50 @@ class SiteChoices(forms.ModelMultipleChoiceField):
 
     def label_from_instance(self, site):
         label = f"{site.name} ({site.code})" if site.code else site.name
-        return label if site.is_active else f"{label}, inactive"
+        if not self.translated:
+            return label if site.is_active else f"{label}, inactive"
+        if site.is_active:
+            return in_order(label)
+        # One element, as a phone lays out a checkbox's label part by part.
+        return format_html(
+            "<span>{}</span>",
+            format_html(pgettext("client site", "{name}, inactive"), name=in_order(label)),
+        )
 
 
-class ContactForm(StyledForm, forms.ModelForm):
+class ContactForm(WordedRefusals, StyledForm, forms.ModelForm):
+    """A contact's, in the person's language like the organization's page."""
+
     role = ListOrOtherField(
-        CONTACT_ROLES,
+        ROLE_NAMES,
         max_length=80,
         required=False,
-        help_text="What the laboratory contacts this person about.",
+        translated=True,
+        label=_("Role"),
+        help_text=_("What the laboratory contacts this person about."),
     )
     responsibilities = forms.MultipleChoiceField(
-        choices=Responsibility.choices,
+        choices=[(code, RESPONSIBILITY_NAMES[code]) for code in Responsibility.values],
         required=False,
         widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
-        help_text="Choosing Billing lets linked portal accounts with whole-organization access "
-        "download all invoices and credit notes while the contact and organization are active. "
-        "Responsibilities do not record authority to receive results. A Results and reports "
-        "contact with an email address is emailed a portal link when a report is released.",
+        label=_("Responsibilities"),
+        help_text=_(
+            "Choosing Billing lets linked portal accounts with whole-organization access "
+            "download all invoices and credit notes while the contact and organization are active. "
+            "Responsibilities do not record authority to receive results. A Results and reports "
+            "contact with an email address is emailed a portal link when a report is released."
+        ),
     )
     sites = SiteChoices(
-        label="Sites served",
-        help_text="Leave all clear when the contact serves the whole organization.",
+        translated=True,
+        label=_("Sites served"),
+        help_text=_("Leave all clear when the contact serves the whole organization."),
     )
 
     class Meta:
         model = ClientContact
         fields = ["name", "role", "email", "phone", "responsibilities"]
+        labels = {"name": _("Name"), "email": _("Email"), "phone": _("Phone")}
         widgets = {"phone": TelInput()}
 
     def __init__(self, *args, client, **kwargs):
@@ -259,24 +287,29 @@ class ContactForm(StyledForm, forms.ModelForm):
 
 
 class ContactEditForm(ContactForm):
+    changed = CONTACT_CHANGED
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
-        label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+        label=_("Reason for change"),
+        help_text=_(REASON_HELP),
+        widget=forms.Textarea(attrs={"rows": 2}),
     )
 
     class Meta(ContactForm.Meta):
         fields = [*ContactForm.Meta.fields, "is_active"]
-        labels = {"is_active": "Active"}
+        labels = {**ContactForm.Meta.labels, "is_active": CONTACT_ACTIVE}
 
 
-class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
+class SiteForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
+    """A site's, in the person's language like the organization's page."""
+
     groups = (
         (
-            "Site",
+            _("Site"),
             (("name", "col-md-6"), ("code", "col-md-3"), ("kind", "col-md-3")),
         ),
         (
-            "Address and phone",
+            _("Address and phone"),
             (
                 ("address_line1", "col-md-7"),
                 ("address_line2", "col-md-5"),
@@ -287,12 +320,12 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
             ),
         ),
         (
-            "Premises numbers",
+            _("Premises numbers"),
             (("premises_number", "col-md-6"), ("location_identifier", "col-md-6")),
         ),
-        ("Instructions", (("instructions", "col-12"),)),
-        ("Status", (("is_active", "col-12"),)),
-        ("Change record", (("reason", "col-12"),)),
+        (pgettext_lazy("client site", "Instructions"), (("instructions", "col-12"),)),
+        (_("Status"), (("is_active", "col-12"),)),
+        (_("Change record"), (("reason", "col-12"),)),
     )
 
     class Meta:
@@ -311,7 +344,19 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
             "location_identifier",
             "instructions",
         ]
-        labels = {"name": "Site name", "instructions": "Internal instructions"}
+        labels = {
+            "name": _("Site name"),
+            "code": _("Site code"),
+            "kind": _("Kind"),
+            "address_line1": _("Street address"),
+            "address_line2": _("Suite, building or PO box"),
+            "city": pgettext_lazy("address", "City"),
+            "state": pgettext_lazy("address", "State"),
+            "postal_code": _("ZIP code"),
+            "phone": _("Phone"),
+            **NUMBER_NAMES,
+            "instructions": _("Internal instructions"),
+        }
         widgets = {
             "phone": TelInput(),
             "instructions": forms.Textarea(attrs={"rows": 3}),
@@ -332,18 +377,29 @@ class SiteForm(GroupedForm, StyledForm, forms.ModelForm):
             ),
         }
         help_texts = {
-            "instructions": "For laboratory staff: access, opening hours, where to leave kits. "
-            "Not shown to the client.",
-            "premises_number": "For a site of kind Farm, ranch or premises: seven letters and "
-            "digits, the last a check character, as the animal health authority assigned it. "
-            "Checked for its form and check character, not looked up.",
-            "location_identifier": "For a site of kind Farm, ranch or premises: six or eight "
-            "letters and digits starting with the State or Tribal code, where the State issues "
-            "its own location numbers.",
+            "code": _(
+                "The laboratory's short code for this site. Unique within the organization when "
+                "given."
+            ),
+            "instructions": _(
+                "For laboratory staff: access, opening hours, where to leave kits. Not shown to "
+                "the client."
+            ),
+            "premises_number": _(
+                "For a site of kind Farm, ranch or premises: seven letters and digits, the last a "
+                "check character, as the animal health authority assigned it. Checked for its "
+                "form and check character, not looked up."
+            ),
+            "location_identifier": _(
+                "For a site of kind Farm, ranch or premises: six or eight letters and digits "
+                "starting with the State or Tribal code, where the State issues its own location "
+                "numbers."
+            ),
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["kind"].choices = list(SITE_KINDS.items())
         # Send the whole paste to the domain classifier, including its surrounding whitespace.
         for name in PREMISES_FIELDS:
             field = self.fields[name]
@@ -387,21 +443,26 @@ def _classified(value, clean):
 
 
 class SiteEditForm(SiteForm):
+    changed = SITE_CHANGED
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     # Typing given back after a session limit is saved against the site as it stood when it was
     # typed (accounts.kept).
     kept_revision = "expected_revision"
     reason = forms.CharField(
-        label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+        label=_("Reason for change"),
+        help_text=_(REASON_HELP),
+        widget=forms.Textarea(attrs={"rows": 2}),
     )
 
     class Meta(SiteForm.Meta):
         fields = [*SiteForm.Meta.fields, "is_active"]
-        labels = {**SiteForm.Meta.labels, "is_active": "Active"}
+        labels = {**SiteForm.Meta.labels, "is_active": SITE_ACTIVE}
         help_texts = {
             **SiteForm.Meta.help_texts,
-            "is_active": "Clear when the organization no longer works from this site. Its "
-            "records and history are kept; it is no longer offered for portal access.",
+            "is_active": _(
+                "Clear when the organization no longer works from this site. Its records and "
+                "history are kept; it is no longer offered for portal access."
+            ),
         }
 
 

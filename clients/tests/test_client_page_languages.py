@@ -1,7 +1,7 @@
 """An organization's own page in the person's language (core.language): its facts, animals, groups,
 sites, contacts, portal accounts, history and what is confirmed after a save are translated, while
 names, codes, numbers, addresses, notes, species and breeds stay as entered. Its timeline and the
-forms of its sites, contacts and portal access are in English."""
+form of its portal accounts' access are in English."""
 
 import html
 import re
@@ -584,7 +584,7 @@ def test_right_to_left_sets_each_record_apart_and_shows_markup_as_typed(full, ma
     assert '<span class="vr-id-text">1 Example Road</span><br>' in body
     assert '<span class="vr-id vr-id-whole">985 112 000 777 001</span>' in body
     assert "<td><bdi>2 Example Road, Exampleville</bdi></td>" in body
-    assert '<small"><bdi>Front desk</bdi></span>'.replace("<small", "small") in body
+    assert 'small"><span class="vr-id-text">Front desk</span></span>' in body
     # In one element, so that a phone's card keeps the names and the comma in one line of text.
     sites = "<bdi>North barn</bdi>, <bdi>Old office</bdi>"
     assert f"<td><div>{sites}</div></td>" in body
@@ -640,14 +640,13 @@ def test_readers_who_may_not_change_it_are_offered_nothing_to_change(full, make_
 
 
 @pytest.mark.django_db
-def test_the_timeline_and_the_other_forms_stay_in_english_and_say_so(full, manager, read_in):
+def test_the_timeline_and_the_form_of_portal_access_stay_in_english_and_say_so(
+    full, manager, read_in
+):
     client = read_in("fr", manager)
-    contact, site = full.contacts.first(), full.sites.first()
     account = PortalAccess.objects.get(client=full).user
     for name, args, words in (
         ("client-timeline", [], {"Client organizations", "Timeline"}),
-        ("site-edit", [site.pk], {"Client organizations", "Save changes"}),
-        ("contact-edit", [contact.pk], {"Client organizations", "Save changes"}),
         ("portal-access-edit", [account.pk], {"Client organizations", "Linked contact"}),
     ):
         tag, body = main_part(client.get(reverse(f"clients:{name}", args=[full.pk, *args])))

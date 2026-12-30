@@ -14,6 +14,10 @@ from django.utils.translation import gettext_noop
 
 from core.vocabulary import US_STATES
 
+# Refusals a person can meet are worded in their language where a form shows them
+# (clients.forms.WordedRefusals); the database and other pages keep the English.
+REACHABLE = gettext_noop("Give an email address or a phone number.")
+
 
 class OrganizationType(models.TextChoices):
     """What kind of client an organization is. General categories of a veterinary diagnostic
@@ -96,7 +100,7 @@ class Client(models.Model):
                 fields=["account_number"],
                 condition=~models.Q(account_number=""),
                 name="client_account_number",
-                violation_error_message=gettext_noop(  # worded by clients.forms.ClientForm
+                violation_error_message=gettext_noop(
                     "Another client organization already uses this account code."
                 ),
             ),
@@ -159,7 +163,7 @@ class ClientContact(models.Model):
             models.CheckConstraint(
                 condition=~models.Q(email="") | ~models.Q(phone=""),
                 name="client_contact_reachable",
-                violation_error_message="Give an email address or a phone number.",
+                violation_error_message=REACHABLE,
             )
         ]
 
@@ -254,7 +258,9 @@ class ClientSite(models.Model):
                 Upper("code"),
                 condition=~models.Q(code=""),
                 name="client_site_code",
-                violation_error_message="Another site of this organization already uses this code.",
+                violation_error_message=gettext_noop(
+                    "Another site of this organization already uses this code."
+                ),
             ),
             models.CheckConstraint(
                 condition=models.Q(premises_number="")
@@ -274,8 +280,9 @@ class ClientSite(models.Model):
                 condition=models.Q(kind="premises")
                 | models.Q(premises_number="", location_identifier=""),
                 name="client_site_numbers_on_premises",
-                violation_error_message="Premises numbers belong to a site of kind Farm, ranch or "
-                "premises.",
+                violation_error_message=gettext_noop(
+                    "Premises numbers belong to a site of kind Farm, ranch or premises."
+                ),
             ),
             models.CheckConstraint(
                 condition=models.Q(premises_demo=False)
@@ -309,15 +316,18 @@ class ClientSite(models.Model):
                 fields=["client", "premises_number"],
                 condition=~models.Q(premises_number="") & models.Q(is_active=True),
                 name="client_site_pin",
-                violation_error_message="Another active site of this organization already has "
-                "this premises identification number.",
+                violation_error_message=gettext_noop(
+                    "Another active site of this organization already has this premises "
+                    "identification number."
+                ),
             ),
             models.UniqueConstraint(
                 fields=["client", "location_identifier"],
                 condition=~models.Q(location_identifier="") & models.Q(is_active=True),
                 name="client_site_lid",
-                violation_error_message="Another active site of this organization already has "
-                "this location identifier.",
+                violation_error_message=gettext_noop(
+                    "Another active site of this organization already has this location identifier."
+                ),
             ),
         ]
 

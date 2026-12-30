@@ -30,6 +30,7 @@ import re
 from string import whitespace
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_noop
 
 # ISO 7064 MOD 37,36 character values (NAIS Technical Reference, Table A-2).
 ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
@@ -39,19 +40,22 @@ LID_LENGTHS = (6, 8)
 PIN_SHAPE = r"^[0-9A-Z]{7}$"
 LID_SHAPE = r"^[A-Z]{2}([0-9A-Z]{4}|[0-9A-Z]{6})$"
 
-PIN_LENGTH_MESSAGE = "A premises identification number is seven letters and digits."
-PIN_CHARACTERS = "Use only the letters A to Z and the digits 0 to 9."
-PIN_O_OR_I = (
+# Worded in the person's language by the form of a site (clients.forms.WordedRefusals).
+PIN_LENGTH_MESSAGE = gettext_noop("A premises identification number is seven letters and digits.")
+PIN_CHARACTERS = gettext_noop("Use only the letters A to Z and the digits 0 to 9.")
+PIN_O_OR_I = gettext_noop(
     "A premises identification number has no letter O or I, except in a State or Tribal code "
     "in its first two characters. Check for a 0 (zero) or a 1 (one)."
 )
-PIN_CHECK = (
+PIN_CHECK = gettext_noop(
     "The last character is not the check character of the first six (ISO 7064 MOD 37,36). "
     "Check the number against the premises registration."
 )
-LID_LENGTH_MESSAGE = "A location identifier is six or eight letters and digits."
-LID_CODE = "A location identifier starts with the two letters of a State or Tribal code."
-LID_O_OR_I = (
+LID_LENGTH_MESSAGE = gettext_noop("A location identifier is six or eight letters and digits.")
+LID_CODE = gettext_noop(
+    "A location identifier starts with the two letters of a State or Tribal code."
+)
+LID_O_OR_I = gettext_noop(
     "A location identifier has no letter O or I after its State or Tribal code. Check for a 0 "
     "(zero) or a 1 (one)."
 )
