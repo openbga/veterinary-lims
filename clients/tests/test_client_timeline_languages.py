@@ -256,13 +256,11 @@ def test_the_language_changes_no_permission_and_adds_no_query(full, manager, mak
     def asked(code):
         client = read_in(code, manager)
         client.get(url)
-        with CaptureQueriesContext(
-            connection,
-        ) as queries:
-            client.get(url)
+        with CaptureQueriesContext(connection) as queries:
+            assert client.get(url).status_code == 200
         return len(queries)
 
-    assert asked("ar") == asked("fr")
+    assert asked("ar") == asked("en")
     for role in ("billing", "technologist", "pathologist"):
         assert read_in("fr", make_user(f"reads-{role}", role)).get(url).status_code == 200
     portal = make_user("page-portal", client=full)

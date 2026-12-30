@@ -4788,8 +4788,9 @@ html:has(> body.vr-entrance-page) {
 /* Clear button (controls.js addClear): beside the chevron, never moving it. The space is kept
    whether or not it shows, so nothing shifts; it fades in while the control is hovered, focused
    or open, and stays visible on touch screens. Hidden (the attribute) while there is no value.
-   The active control keeps the space too: right to left, a long name wrapped again when the
-   control lost focus, and the button beside it moved from under the pointer. */
+   Right to left, the active control keeps the space too: a long name wrapped again when the
+   control lost focus, and the button beside it moved from under the pointer. Left to right, Tom
+   Select's own end padding applies in both states. */
 .ts-wrapper.vr-clearable .ts-control,
 .ts-wrapper.vr-clearable.single.input-active .ts-control {
   padding-inline-end: calc(var(--vr-space-8) + var(--vr-space-6));

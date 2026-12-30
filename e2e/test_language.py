@@ -2446,6 +2446,7 @@ def test_the_timeline_of_an_organization_in_arabic(page: Page, demo, view):
         page.locator("#main form button[type=submit]").first.click()
         expect(page).to_have_url(re.compile(r"/$"))
         page.goto(whole)
+        assert root(page, "lang").lower() == code
         expect(main.locator("li.vr-history-item")).to_have_count(every)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), code
     assert page.console_errors == []
