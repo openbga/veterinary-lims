@@ -14,16 +14,11 @@ from django.db.models.functions import Cast
 from core.models import AuditEvent
 
 from .models import ClientContact, ClientSite, PortalAccess
+from .wording import worded_history
 
 PAGE_SIZE = 25
 
-KINDS = (
-    ("organization", "Organization"),
-    ("sites", "Sites"),
-    ("contacts", "Contacts"),
-    ("portal", "Portal access"),
-)
-KIND_LABELS = dict(KINDS)
+# The kinds of change; clients.wording.TIMELINE_KINDS names them.
 OBJECT_KINDS = {
     "clients.client": "organization",
     "clients.clientsite": "sites",
@@ -63,11 +58,12 @@ def _targets(client, kinds, site):
 def timeline_page(user, client, *, kinds=None, site=None, page=1, per_page=PAGE_SIZE):
     """One page of the organization's timeline for `user` (staff), newest first.
 
-    `kinds` narrows to keys of KINDS (all when empty); `site` narrows to that site's own changes
-    and those of the contacts serving it. Returns a Django Page whose object_list holds dicts:
-    kind, at and event (core.models.AuditEvent with its actor).
+    `kinds` narrows to values of OBJECT_KINDS (all when None, no entry when empty); `site` narrows
+    to that site's own changes and those of the contacts serving it. Returns a Django Page whose
+    object_list holds dicts: kind, at and event (core.models.AuditEvent with its actor, and with
+    title and said_reason in the reader's language, clients.wording.worded_history).
     """
-    kinds = set(kinds or KIND_LABELS)
+    kinds = set(OBJECT_KINDS.values() if kinds is None else kinds)
     events = (
         AuditEvent.objects.filter(_targets(client, kinds, site))
         .select_related("actor")
@@ -77,6 +73,6 @@ def timeline_page(user, client, *, kinds=None, site=None, page=1, per_page=PAGE_
     page_obj = paginator.get_page(page)
     page_obj.object_list = [
         {"kind": OBJECT_KINDS.get(event.object_type, ""), "at": event.occurred_at, "event": event}
-        for event in page_obj.object_list
+        for event in worded_history(list(page_obj.object_list))
     ]
     return page_obj

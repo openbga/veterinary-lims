@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 11:17-0500\n"
+"POT-Creation-Date: 2026-12-30 14:18-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2056,6 +2056,14 @@ msgstr "এই অ্যাক্সেসের শেষ দিন (ঐচ্�
 msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
 msgstr "ল্যাবরেটরির সময় অঞ্চল অনুযায়ী এই দিন শেষ হওয়ার পর অ্যাকাউন্টটি শুধু নিজে যা পাঠিয়েছে তা দেখে, যতক্ষণ না তার অ্যাক্সেস আবার নির্ধারণ করা হয়। কোনো শেষ দিন না রাখতে চাইলে খালি রাখুন।"
 
+msgctxt "kind of change"
+msgid "All kinds"
+msgstr "সব ধরন"
+
+msgctxt "client site"
+msgid "All sites"
+msgstr "সব সাইট"
+
 msgid "Give an email address or a phone number."
 msgstr "একটি ইমেল ঠিকানা বা ফোন নম্বর দিন।"
 
@@ -2398,6 +2406,21 @@ msgstr "আপনার ল্যাবরেটরি যেসব প্রত
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "<bdi>%(name)s</bdi>-এর অংশ"
 
+msgid "Filter the timeline"
+msgstr "সময়রেখা ফিল্টার করুন"
+
+msgid "Nothing matches these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কিছুই মেলে না"
+
+msgid "Nothing recorded yet"
+msgstr "এখনও কিছু রেকর্ড করা হয়নি"
+
+msgid "Changes to this organization, its sites, contacts and portal access appear here."
+msgstr "এই প্রতিষ্ঠান, এর সাইট, যোগাযোগ ও পোর্টাল অ্যাক্সেসের পরিবর্তনগুলো এখানে দেখা যায়।"
+
+msgid "Timeline, newest first"
+msgstr "সময়রেখা, সবচেয়ে নতুন আগে"
+
 msgid "Deactivate a contact who has left; the record and its history are kept."
 msgstr "যে যোগাযোগ প্রতিষ্ঠান ছেড়ে গেছেন তাঁকে নিষ্ক্রিয় করুন; রেকর্ড ও তার ইতিহাস রাখা হয়।"
 
@@ -2513,6 +2536,10 @@ msgstr "এই সাইট নিষ্ক্রিয়। এর রেক�
 
 msgid "(demonstration value)"
 msgstr "(প্রদর্শনের মান)"
+
+#, python-brace-format
+msgid "Timeline of {organization}"
+msgstr "{organization}-এর সময়রেখা"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2660,6 +2687,10 @@ msgstr "এই সাইটের অবস্থান শনাক্তকা
 
 msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
 msgstr "এই সাইটের প্রাঙ্গণ শনাক্তকরণ নম্বর ও অবস্থান শনাক্তকারী প্রদর্শনের জন্য কাল্পনিক, কোনো প্রকৃত স্থানের নম্বর নয়। নম্বর বদলালে তার চিহ্ন সরে যায়।"
+
+msgctxt "kind of change"
+msgid "Portal access"
+msgstr "পোর্টাল অ্যাক্সেস"
 
 msgid "Client created"
 msgstr "ক্লায়েন্ট তৈরি করা হয়েছে"
@@ -3155,6 +3186,10 @@ msgstr "কন্ট্রোল উপকরণ"
 msgctxt "list noun"
 msgid "laboratories"
 msgstr "ল্যাবরেটরি"
+
+msgctxt "list noun"
+msgid "items"
+msgstr "এন্ট্রি"
 
 msgctxt "counted"
 msgid "record"
@@ -6212,9 +6247,6 @@ msgstr "ঘটনা"
 
 msgid "Details"
 msgstr "বিবরণ"
-
-msgid "Nothing recorded yet"
-msgstr "এখনও কিছু রেকর্ড করা হয়নি"
 
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."

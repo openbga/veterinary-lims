@@ -38,7 +38,6 @@ from .models import Client, ClientContact, ClientSite, PortalAccess
 from .permissions import require_client_manager
 from .services import (
     CHANGED,
-    ORGANIZATION_CHANGED,
     UNSHOWN,
     add_contact,
     create_client,
@@ -402,22 +401,11 @@ def portal_access_edit(request, pk, user_pk):
                 (heading, None),
             ],
             "cancel_url": record_url,
-            "history": _access_history(stored) if stored else [],
+            "history": worded_history(list(_history("clients.portalaccess", stored.pk)))
+            if stored
+            else [],
         },
     )
-
-
-def _access_history(access):
-    """The history of a portal account's access in the person's language, with the reason a reset
-    records by itself worded too: nobody typed it."""
-    events = worded_history(list(_history("clients.portalaccess", access.pk)))
-    for event in events:
-        event.said_reason = (
-            gettext(ORGANIZATION_CHANGED)
-            if event.action == "portal_access.reset" and event.reason == ORGANIZATION_CHANGED
-            else event.reason
-        )
-    return events
 
 
 @login_required
@@ -573,6 +561,7 @@ def _site_history(site):
 
 @login_required
 def client_timeline(request, pk):
+    """The organization's timeline, in the person's language (core.language)."""
     require_staff(request.user)
     client = get_object_or_404(Client, pk=pk)
     form = TimelineFilter(request.GET, client=client)
@@ -582,19 +571,21 @@ def client_timeline(request, pk):
     page_obj = timeline_page(
         request.user,
         client,
-        kinds=[kind] if kind else None,
+        # A filter that cannot be read shows no entry, never all.
+        kinds=([kind] if kind else None) if valid else [],
         site=site,
         page=request.GET.get("page"),
     )
-    if not valid:
-        page_obj.object_list = []
     chips = active_filters(request, form) if valid else []
     record_url = reverse("clients:client-detail", kwargs={"pk": client.pk})
     return render(
         request,
         "clients/client_timeline.html",
         {
-            "page_title": f"Timeline of {client.name}",
+            "page_title": gettext("Timeline of {organization}").format(organization=client.name),
+            "heading": format_html(
+                gettext("Timeline of {organization}"), organization=in_order(client.name)
+            ),
             "client": client,
             "filter_form": form,
             "active_filters": chips,

@@ -2293,7 +2293,7 @@ def test_an_organization_in_arabic(page: Page, demo, view):
     """An organization's page reads in Arabic, with each number, name and address as entered and on
     its card; on a phone a microchip goes to the next line whole. The form a contact opens in is
     in Arabic too, and the page then confirms the change. Its history names what was done in
-    Arabic with the reason as typed, and its timeline is in English."""
+    Arabic with the reason as typed, and so does its timeline."""
     from accounts.models import User
     from animals.models import AnimalIdentifier
     from clients.models import Client
@@ -2354,7 +2354,101 @@ def test_an_organization_in_arabic(page: Page, demo, view):
 
     main.get_by_role("link", name="الجدول الزمني", exact=True).click()
     expect(page).to_have_url(re.compile(rf"/clients/{hospital.pk}/timeline/"))
-    expect(main).to_have_attribute("lang", "en")
+    expect(main).to_have_attribute("lang", "ar")
+    entries = main.locator("li.vr-history-item")
+    expect(entries.first.locator(".vr-timeline-title")).to_have_text("حُدّثت بيانات جهة اتصال العميل")
+    expect(entries.first.locator(".vr-history-reason bdi")).to_have_text("New number.")
+    records_in_order(page)
+    assert page.console_errors == []
+
+
+def test_the_timeline_of_an_organization_in_arabic(page: Page, demo, view):
+    """The timeline is filtered in Arabic by the kind of change and by a site whose name ends in a
+    bracket, on a phone in the filter sheet; the entries, the count and the chosen filters are in
+    Arabic and each name and reason as typed. Filters that match nothing, and an old link to a site
+    of another organization, say so and offer the whole timeline again. On a narrow phone the page
+    fits in every language."""
+    from django.conf import settings
+    from helpers import field, pick
+
+    from accounts.models import User
+    from clients.models import Client, ClientSite
+    from clients.services import create_site, update_site
+
+    staff = User.objects.get(username="demo_client_services")
+    hospital = Client.objects.get(account_number="EXCAH")
+    elsewhere = ClientSite.objects.exclude(client=hospital).first()
+    barn = create_site(actor=staff, client_id=hospital.pk, name="Barn (2)", code="B-2")
+    update_site(
+        actor=staff,
+        site_id=barn.pk,
+        expected_revision=barn.revision,
+        reason="Moved (unit 2).",
+        phone="(555) 010-0177",
+    )
+    sign_in(page, "demo_client_services", demo.password)
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main = page.locator("#main")
+    whole = f"/clients/{hospital.pk}/timeline/"
+
+    page.goto(whole)
+    expect(main).to_have_attribute("lang", "ar")
+    title = main.get_by_role("heading", level=1)
+    expect(title).to_have_text(f"الجدول الزمني لمؤسسة {hospital.name}")
+    entries = main.get_by_role("region", name="الجدول الزمني، الأحدث أولًا").get_by_role("listitem")
+    every = entries.count()
+    assert every > 2
+    records_in_order(page)
+
+    scope, sheet = main, page.get_by_role("dialog", name="التصفية والترتيب")
+    if view.phone:
+        main.get_by_role("button", name="التصفية والترتيب").click()
+        expect(sheet).to_be_focused()
+        scope = sheet
+    pick(field(scope, "النوع"), label="المواقع")
+    pick(field(scope, "الموقع"), label=str(barn))
+    scope.get_by_role("button", name="تطبيق", exact=True).click()
+    expect(page).to_have_url(re.compile(rf"kind=sites&site={barn.pk}"))
+    expect(entries.locator(".vr-timeline-title")).to_have_text(
+        ["حُدّثت بيانات الموقع", "أُنشئ الموقع"]
+    )
+    changed = entries.first
+    expect(changed.locator(".vr-timeline-actor")).to_contain_text("بواسطة")
+    expect(changed.locator(".vr-history-reason bdi")).to_have_text("Moved (unit 2).")
+    expect(main.locator(".vr-pagination p.vr-count")).to_contain_text("إدخالات")
+    chosen = main.locator(".vr-filter-summary" if view.phone else ".vr-chips")
+    expect(chosen).to_contain_text("المواقع")
+    expect(chosen).to_contain_text(str(barn))
+    if not view.phone:  # the summary on a phone is one line of text
+        chip = chosen.locator(".vr-id-text", has_text=str(barn))
+        assert not chip.evaluate(READS)["back"], "the site's name was drawn out of order"
+
+    page.goto(f"{whole}?kind=portal&site={barn.pk}")
+    expect(main.get_by_text("لا شيء يطابق عوامل التصفية هذه")).to_be_visible()
+    page.goto(f"{whole}?site={elsewhere.pk}")
+    expect(main.get_by_text("لا يمكن تطبيق عوامل التصفية هذه")).to_be_visible()
+    expect(entries).to_have_count(0)
+    expect(main.locator(".vr-pagination")).to_have_count(0)
+    if view.phone:  # the sheet is open on the filter to correct
+        sheet.get_by_role("link", name="مسح الكل", exact=True).click()
+    else:
+        main.get_by_role("link", name="مسح عوامل التصفية", exact=True).click()
+    expect(page).to_have_url(re.compile(rf"{whole}$"))
+    expect(entries).to_have_count(every)
+
+    page.set_viewport_size({"width": 320, "height": 800})
+    for code, _name in settings.LANGUAGES:
+        page.goto("/account/language/")
+        page.locator(f'#main input[type=radio][value="{code}"]').check()
+        page.locator("#main form button[type=submit]").first.click()
+        expect(page).to_have_url(re.compile(r"/$"))
+        page.goto(whole)
+        assert root(page, "lang").lower() == code
+        expect(main.locator("li.vr-history-item")).to_have_count(every)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), code
     assert page.console_errors == []
 
 

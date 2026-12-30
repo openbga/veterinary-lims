@@ -1,18 +1,19 @@
 """An organization's type and status, a site's kind, a contact's role and responsibilities and what
 the history of an organization, a site, a contact or a portal account's access says happened, as a
 translated page names them, in the person's language (core.language): the staff Client
-organizations list with its filters, an organization's own page, its form and those of its sites,
-contacts and portal access, and the portal home. Pages that are still in English show the model's
-own labels, and so does the audit trail. In English the two are the same words."""
+organizations list with its filters, an organization's own page, its timeline, its form and those
+of its sites, contacts and portal access, and the portal home. Pages that are still in English show
+the model's own labels, and so does the audit trail. In English the two are the same words."""
 
 from django.utils.html import format_html
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
 from core.templatetags.interface_language import frame_code, in_order
 from core.templatetags.ui import action_label
 
 from .models import ClientSite, OrganizationType, Responsibility
+from .services import ORGANIZATION_CHANGED
 
 TYPE_NAMES = {
     OrganizationType.COMPANION_PRACTICE: pgettext_lazy(
@@ -88,6 +89,13 @@ DEMO_NOTICES = {
         "the demonstration, not the numbers of any real place. Changing a number clears its mark."
     ),
 }
+# The kinds of change an organization's timeline is filtered by (clients.timeline.OBJECT_KINDS).
+TIMELINE_KINDS = {
+    "organization": _("Organization"),
+    "sites": _("Sites"),
+    "contacts": _("Contacts"),
+    "portal": pgettext_lazy("kind of change", "Portal access"),
+}
 # What clients.services records of the organization itself, its sites, its contacts and what its
 # portal accounts see.
 ACTION_NAMES = {
@@ -131,7 +139,8 @@ def worded_contacts(rows):
 
 def worded_history(events):
     """The change `events` of an organization, a site, a contact or a portal account's access, each
-    with title, what happened.
+    with title, what happened, and said_reason, the reason as typed or, where a reset of access
+    recorded it by itself, in the person's language.
     An action without a name here keeps its English one and says so."""
     for event in events:
         title = ACTION_NAMES.get(event.action)
@@ -140,4 +149,6 @@ def worded_history(events):
             if frame_code():
                 title = format_html('<span lang="en">{}</span>', title)
         event.title = title
+        recorded = event.action == "portal_access.reset" and event.reason == ORGANIZATION_CHANGED
+        event.said_reason = gettext(ORGANIZATION_CHANGED) if recorded else event.reason
     return events

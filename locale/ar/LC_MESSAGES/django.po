@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 11:17-0500\n"
+"POT-Creation-Date: 2026-12-30 14:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2104,6 +2104,14 @@ msgstr "اليوم الأخير لهذا الوصول (اختياري)"
 msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
 msgstr "بعد انتهاء اليوم المحدد، بحسب المنطقة الزمنية للمختبر، لا يرى الحساب إلا ما أرسله بنفسه إلى أن يُحدَّد وصوله من جديد. اتركه فارغًا إن لم تكن هناك نهاية."
 
+msgctxt "kind of change"
+msgid "All kinds"
+msgstr "كل الأنواع"
+
+msgctxt "client site"
+msgid "All sites"
+msgstr "كل المواقع"
+
 msgid "Give an email address or a phone number."
 msgstr "أدخل عنوان بريد إلكتروني أو رقم هاتف."
 
@@ -2458,6 +2466,21 @@ msgstr "أضف المؤسسات التي يخدمها مختبرك، ثم جها
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "تابعة لـ <bdi>%(name)s</bdi>"
 
+msgid "Filter the timeline"
+msgstr "تصفية الجدول الزمني"
+
+msgid "Nothing matches these filters"
+msgstr "لا شيء يطابق عوامل التصفية هذه"
+
+msgid "Nothing recorded yet"
+msgstr "لم يُسجَّل شيء بعد"
+
+msgid "Changes to this organization, its sites, contacts and portal access appear here."
+msgstr "تظهر هنا التغييرات على هذه المؤسسة ومواقعها وجهات الاتصال بها والوصول إلى البوابة."
+
+msgid "Timeline, newest first"
+msgstr "الجدول الزمني، الأحدث أولًا"
+
 msgid "Deactivate a contact who has left; the record and its history are kept."
 msgstr "ألغِ تنشيط جهة الاتصال التي غادرت المؤسسة؛ يُحفظ السجل وتاريخه."
 
@@ -2577,6 +2600,10 @@ msgstr "هذا الموقع غير نشط. تُحفظ سجلاته وتاريخ�
 
 msgid "(demonstration value)"
 msgstr "(قيمة تجريبية)"
+
+#, python-brace-format
+msgid "Timeline of {organization}"
+msgstr "الجدول الزمني لمؤسسة {organization}"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2724,6 +2751,10 @@ msgstr "معرّف الموقع الجغرافي لهذا الموقع مُخت�
 
 msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
 msgstr "رقم تعريف المنشأة ومعرّف الموقع الجغرافي لهذا الموقع مُختلَقان لأغراض العرض التجريبي، وليسا رقمي أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
+
+msgctxt "kind of change"
+msgid "Portal access"
+msgstr "الوصول إلى البوابة"
 
 msgid "Client created"
 msgstr "أُنشئ العميل"
@@ -3247,6 +3278,10 @@ msgstr "مواد ضبط"
 msgctxt "list noun"
 msgid "laboratories"
 msgstr "مختبرات"
+
+msgctxt "list noun"
+msgid "items"
+msgstr "إدخالات"
 
 msgctxt "counted"
 msgid "record"
@@ -6436,9 +6471,6 @@ msgstr "الحدث"
 
 msgid "Details"
 msgstr "التفاصيل"
-
-msgid "Nothing recorded yet"
-msgstr "لم يُسجَّل شيء بعد"
 
 #, python-format
 msgid "The last %(days)s days, the most recent %(limit)s entries. The browser and the address are as each browser and the network reported them, and can be wrong; a sign-out shows those of the session that ended. See <a href=\"%(sessions_url)s\">Where you are signed in</a> to sign out a session."

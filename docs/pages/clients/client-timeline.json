@@ -72,7 +72,7 @@
       "items": [
         {
           "label": "Entry title",
-          "description": "What happened, worded from the record's change code, for example Client created, Client updated, Site created, Site updated, Client contact added, Client contact updated or Portal access set."
+          "description": "What happened, worded from the record's change code, for example Client created, Client updated, Site created, Site updated, Client contact added, Client contact updated, Portal access set, or Portal access reset, which is recorded when an account's organization changes."
         },
         {
           "label": "Time",
@@ -80,7 +80,7 @@
         },
         {
           "label": "Reason",
-          "description": "The reason entered with the change. Creating a contact or an organization needs none, so those entries may show no reason."
+          "description": "The reason entered with the change. Creating a contact or an organization needs none, so those entries may show no reason. The reason of a Portal access reset is recorded by the software."
         },
         {
           "label": "Person",
@@ -89,6 +89,10 @@
         {
           "label": "Pagination",
           "description": "25 entries per page; the page size cannot be changed here. First, Previous, Next and Last keep the filters. The footer gives the range and the total, with matching filters when a filter applies."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, what each entry says happened, messages and the reason a Portal access reset records by itself. Names and the reasons people typed stay as entered."
         }
       ]
     },
@@ -115,8 +119,10 @@
     "clients/views.py",
     "clients/forms.py",
     "clients/timeline.py",
+    "clients/wording.py",
     "core/templatetags/ui.py",
     "clients/templates/clients/client_timeline.html",
+    "clients/tests/test_client_timeline_languages.py",
     "templates/includes/grid_toolbar.html",
     "templates/includes/pagination.html",
     "templates/includes/history_item.html"
