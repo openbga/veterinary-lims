@@ -2580,13 +2580,13 @@ msgid "Location identifier (LID)"
 msgstr "Identificador de localização (LID)"
 
 msgid "The premises identification number of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
-msgstr "O número de identificação da exploração deste local é inventado para a demonstração; não é o de nenhum lugar real. Ao alterar um número, a sua marca é retirada."
+msgstr "O número de identificação da exploração deste local foi inventado para a demonstração; não é o de nenhum lugar real. Ao alterar um número, a sua marca é retirada."
 
 msgid "The location identifier of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
-msgstr "O identificador de localização deste local é inventado para a demonstração; não é o de nenhum lugar real. Ao alterar um número, a sua marca é retirada."
+msgstr "O identificador de localização deste local foi inventado para a demonstração; não é o de nenhum lugar real. Ao alterar um número, a sua marca é retirada."
 
 msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
-msgstr "O número de identificação da exploração e o identificador de localização deste local são inventados para a demonstração; não são os de nenhum lugar real. Ao alterar um número, a sua marca é retirada."
+msgstr "O número de identificação da exploração e o identificador de localização deste local foram inventados para a demonstração; não são os de nenhum lugar real. Ao alterar um número, a sua marca é retirada."
 
 msgid "Client created"
 msgstr "Cliente criado"

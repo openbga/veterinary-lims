@@ -1932,7 +1932,7 @@ msgid "Responsibilities"
 msgstr "দায়িত্ব"
 
 msgid "Choosing Billing lets linked portal accounts with whole-organization access download all invoices and credit notes while the contact and organization are active. Responsibilities do not record authority to receive results. A Results and reports contact with an email address is emailed a portal link when a report is released."
-msgstr "বিলিং বেছে নিলে পুরো প্রতিষ্ঠানের অ্যাক্সেস আছে এমন সংযুক্ত পোর্টাল অ্যাকাউন্ট সব ইনভয়েস ও ক্রেডিট নোট ডাউনলোড করতে পারে, যতক্ষণ যোগাযোগ ও প্রতিষ্ঠান দুটিই সক্রিয় থাকে। দায়িত্ব ফলাফল পাওয়ার অনুমতির রেকর্ড নয়। ফলাফল ও রিপোর্টের যে যোগাযোগের ইমেল ঠিকানা আছে, রিপোর্ট প্রকাশিত হলে তাকে ইমেলে পোর্টাল লিংক পাঠানো হয়।"
+msgstr "বিলিং বেছে নিলে পুরো প্রতিষ্ঠানের অ্যাক্সেস আছে এমন সংযুক্ত পোর্টাল অ্যাকাউন্ট সব ইনভয়েস ও ক্রেডিট নোট ডাউনলোড করতে পারে, যতক্ষণ যোগাযোগ ও প্রতিষ্ঠান দুটিই সক্রিয় থাকে। দায়িত্ব ফলাফল পাওয়ার অনুমতির রেকর্ড নয়। ফলাফল ও রিপোর্টের যে যোগাযোগের ইমেল ঠিকানা আছে, রিপোর্ট প্রকাশিত হলে তাঁকে ইমেলে পোর্টাল লিংক পাঠানো হয়।"
 
 msgid "Sites served"
 msgstr "যেসব সাইটের দায়িত্বে"

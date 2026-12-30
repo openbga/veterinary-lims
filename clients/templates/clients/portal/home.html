@@ -5,7 +5,8 @@ Client portal home: the account's own organization as the laboratory has it on f
 may see, the contacts on file, and how to reach the laboratory. Context (clients.portal.home):
 client (the account's own organization, never another), sites (clients.portal.portal_sites, each
 with kind_shown, its kind in the person's language), access (its portal access in force, or None),
-contacts (clients.portal.portal_contacts), logo (the laboratory's current logo facts, or None); lab
+contacts (clients.portal.portal_contacts, each with role_name, a listed role
+in the person's language), logo (the laboratory's current logo facts, or None); lab
 from the workspace context; extra_panels (core.panels, "portal.home": the reports app's work and
 reports, above the organization's details).
 The page is translated (core.language), so <main> says it is in the person's language, also when the

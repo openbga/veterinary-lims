@@ -184,7 +184,7 @@
       "items": [
         {
           "label": "Name, Role, Email, Phone",
-          "description": "As the laboratory recorded them; a dash when empty. The email opens your email application and the phone places a call on a phone."
+          "description": "Names, emails and phone numbers as the laboratory recorded them; a dash when empty. A role the laboratory chose from its list is in your language, and one it typed stays as typed. The email opens your email application and the phone places a call on a phone."
         },
         {
           "label": "No contacts on file",

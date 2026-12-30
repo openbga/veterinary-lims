@@ -1911,7 +1911,7 @@ msgid "{name}, inactive"
 msgstr "{name}（地点已停用）"
 
 msgid "Role"
-msgstr "职责"
+msgstr "角色"
 
 msgid "What the laboratory contacts this person about."
 msgstr "实验室因哪些事项联系此人。"
@@ -2027,7 +2027,7 @@ msgid "Use only the letters A to Z and the digits 0 to 9."
 msgstr "只能使用字母 A 至 Z 和数字 0 至 9。"
 
 msgid "A premises identification number has no letter O or I, except in a State or Tribal code in its first two characters. Check for a 0 (zero) or a 1 (one)."
-msgstr "养殖场所识别号不含字母 O 或 I，前两位为州或部落代码时除外。请检查是否应为 0（零）或 1（一）。"
+msgstr "除前两位的州或部落代码外，养殖场所识别号不含字母 O 或 I。请检查是否应为 0（零）或 1（一）。"
 
 msgid "The last character is not the check character of the first six (ISO 7064 MOD 37,36). Check the number against the premises registration."
 msgstr "最后一位不是前六位的校验字符（ISO 7064 MOD 37,36）。请对照养殖场所登记信息核对此号码。"

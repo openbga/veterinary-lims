@@ -2027,10 +2027,10 @@ msgid "Premises numbers belong to a site of kind Farm, ranch or premises."
 msgstr "احاطے کے نمبر صرف فارم، رینچ یا احاطہ قسم کی سائٹ کے لیے ہیں۔"
 
 msgid "Another active site of this organization already has this premises identification number."
-msgstr "اس تنظیم کی ایک اور فعال سائٹ کے پاس پہلے سے یہ احاطے کا شناختی نمبر ہے۔"
+msgstr "اس تنظیم کی ایک اور فعال سائٹ کے پاس پہلے سے احاطے کا یہی شناختی نمبر ہے۔"
 
 msgid "Another active site of this organization already has this location identifier."
-msgstr "اس تنظیم کی ایک اور فعال سائٹ کے پاس پہلے سے یہ مقام کا شناخت کنندہ ہے۔"
+msgstr "اس تنظیم کی ایک اور فعال سائٹ کے پاس پہلے سے مقام کا یہی شناخت کنندہ ہے۔"
 
 msgid "A premises identification number is seven letters and digits."
 msgstr "احاطے کا شناختی نمبر سات انگریزی حروف اور ہندسوں کا ہوتا ہے۔"
@@ -3227,7 +3227,7 @@ msgid "Other value"
 msgstr "دیگر قدر"
 
 msgid "Describe the value after choosing \"Other\"."
-msgstr "«دیگر» منتخب کرنے کے بعد قدر کی وضاحت لکھیں۔"
+msgstr "”دیگر“ منتخب کرنے کے بعد قدر کی وضاحت لکھیں۔"
 
 msgid "Holds in force"
 msgstr "نافذ ہولڈز"

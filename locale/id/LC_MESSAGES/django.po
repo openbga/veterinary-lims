@@ -1969,10 +1969,10 @@ msgid "For laboratory staff: access, opening hours, where to leave kits. Not sho
 msgstr "Untuk staf laboratorium: cara masuk, jam buka, tempat meninggalkan kit. Tidak ditampilkan kepada klien."
 
 msgid "For a site of kind Farm, ranch or premises: seven letters and digits, the last a check character, as the animal health authority assigned it. Checked for its form and check character, not looked up."
-msgstr "Untuk lokasi berjenis Peternakan, ranch, atau lokasi usaha: tujuh huruf dan angka, yang terakhir karakter pemeriksa, sesuai yang ditetapkan otoritas kesehatan hewan. Hanya format dan karakter pemeriksanya yang diperiksa; nomor ini tidak dicari di registri mana pun."
+msgstr "Untuk lokasi berjenis Peternakan, ranch, atau tempat usaha: tujuh huruf dan angka, yang terakhir karakter pemeriksa, sesuai yang ditetapkan otoritas kesehatan hewan. Hanya format dan karakter pemeriksanya yang diperiksa; nomor ini tidak dicari di registri mana pun."
 
 msgid "For a site of kind Farm, ranch or premises: six or eight letters and digits starting with the State or Tribal code, where the State issues its own location numbers."
-msgstr "Untuk lokasi berjenis Peternakan, ranch, atau lokasi usaha: enam atau delapan huruf dan angka yang diawali kode negara bagian atau suku, jika negara bagian menerbitkan nomor lokasinya sendiri."
+msgstr "Untuk lokasi berjenis Peternakan, ranch, atau tempat usaha: enam atau delapan huruf dan angka yang diawali kode negara bagian atau suku, jika negara bagian menerbitkan nomor lokasinya sendiri."
 
 msgid "Clear when the organization no longer works from this site. Its records and history are kept; it is no longer offered for portal access."
 msgstr "Hapus centang ini jika organisasi tidak lagi bekerja dari lokasi ini. Catatan dan riwayatnya tetap disimpan; lokasi ini tidak lagi ditawarkan untuk akses portal."
@@ -2012,7 +2012,7 @@ msgid "Another site of this organization already uses this code."
 msgstr "Lokasi lain dari organisasi ini sudah memakai kode ini."
 
 msgid "Premises numbers belong to a site of kind Farm, ranch or premises."
-msgstr "Nomor tempat usaha hanya untuk lokasi berjenis Peternakan, ranch, atau lokasi usaha."
+msgstr "Nomor tempat usaha hanya untuk lokasi berjenis Peternakan, ranch, atau tempat usaha."
 
 msgid "Another active site of this organization already has this premises identification number."
 msgstr "Lokasi aktif lain dari organisasi ini sudah memiliki nomor identifikasi tempat usaha ini."
@@ -2042,7 +2042,7 @@ msgid "A location identifier has no letter O or I after its State or Tribal code
 msgstr "Pengenal lokasi tidak memuat huruf O atau I setelah kode negara bagian atau suku. Periksa apakah seharusnya 0 (nol) atau 1 (satu)."
 
 msgid "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind."
-msgstr "Nomor tempat usaha hanya untuk lokasi berjenis Peternakan, ranch, atau lokasi usaha. Kosongkan nomornya, atau pertahankan jenis itu."
+msgstr "Nomor tempat usaha hanya untuk lokasi berjenis Peternakan, ranch, atau tempat usaha. Kosongkan nomornya, atau pertahankan jenis itu."
 
 msgid "Choose an active laboratory staff account as the account owner."
 msgstr "Pilih akun staf laboratorium yang aktif sebagai penanggung jawab akun."
@@ -2491,7 +2491,7 @@ msgstr "Klinik atau rumah sakit"
 
 msgctxt "site kind"
 msgid "Farm, ranch or premises"
-msgstr "Peternakan, ranch, atau lokasi usaha"
+msgstr "Peternakan, ranch, atau tempat usaha"
 
 msgctxt "site kind"
 msgid "Office"

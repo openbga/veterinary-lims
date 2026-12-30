@@ -1944,7 +1944,7 @@ msgid "Responsibilities"
 msgstr "Responsabilidades"
 
 msgid "Choosing Billing lets linked portal accounts with whole-organization access download all invoices and credit notes while the contact and organization are active. Responsibilities do not record authority to receive results. A Results and reports contact with an email address is emailed a portal link when a report is released."
-msgstr "Si se elige Facturación, las cuentas del portal vinculadas que tienen acceso a toda la organización pueden descargar todas las facturas y notas de crédito mientras el contacto y la organización estén activos. Las responsabilidades no dejan constancia de una autorización para recibir resultados. Un contacto de Resultados e informes con dirección de correo recibe por correo un enlace al portal cuando se emite un informe."
+msgstr "Si se elige Facturación, las cuentas del portal vinculadas que tienen acceso a toda la organización pueden descargar todas las facturas y notas de crédito mientras el contacto y la organización estén activos. Las responsabilidades no dejan constancia de una autorización para recibir resultados. Un contacto de Resultados e informes con dirección de correo electrónico recibe por correo un enlace al portal cuando se emite un informe."
 
 msgid "Sites served"
 msgstr "Sedes que atiende"
@@ -2596,13 +2596,13 @@ msgid "Location identifier (LID)"
 msgstr "Identificador de ubicación (LID)"
 
 msgid "The premises identification number of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
-msgstr "El número de identificación de la explotación de esta sede es inventado para la demostración; no es el de ningún lugar real. Al cambiar un número se quita su marca."
+msgstr "El número de identificación de la explotación de esta sede se ha inventado para la demostración; no es el de ningún lugar real. Al cambiar un número se quita su marca."
 
 msgid "The location identifier of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
-msgstr "El identificador de ubicación de esta sede es inventado para la demostración; no es el de ningún lugar real. Al cambiar un número se quita su marca."
+msgstr "El identificador de ubicación de esta sede se ha inventado para la demostración; no es el de ningún lugar real. Al cambiar un número se quita su marca."
 
 msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
-msgstr "El número de identificación de la explotación y el identificador de ubicación de esta sede son inventados para la demostración; no son los de ningún lugar real. Al cambiar un número se quita su marca."
+msgstr "El número de identificación de la explotación y el identificador de ubicación de esta sede se han inventado para la demostración; no son los de ningún lugar real. Al cambiar un número se quita su marca."
 
 msgid "Client created"
 msgstr "Cliente creado"

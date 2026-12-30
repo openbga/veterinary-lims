@@ -2481,7 +2481,7 @@ def test_the_forms_of_a_site_and_a_contact_in_arabic(page: Page, demo, view):
     number = field(dialog, "رقم تعريف المنشأة (PIN)")
     number.fill(wrong)
     add.click()
-    refusal = dialog.locator(".vr-field-errors", has_text="الخانة الأخيرة ليست رمز التحقّق")
+    refusal = dialog.locator(".vr-field-errors", has_text="الخانة الأخيرة ليست خانة التحقّق")
     expect(refusal).to_be_visible()
     expect(number).to_have_value(wrong)
     inspect()

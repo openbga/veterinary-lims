@@ -2029,7 +2029,7 @@ msgid "For laboratory staff: access, opening hours, where to leave kits. Not sho
 msgstr "لموظفي المختبر: طريقة الدخول وساعات العمل ومكان ترك أطقم أخذ العينات. لا تُعرض على العميل."
 
 msgid "For a site of kind Farm, ranch or premises: seven letters and digits, the last a check character, as the animal health authority assigned it. Checked for its form and check character, not looked up."
-msgstr "لموقع من نوع مزرعة أو مرعى أو منشأة: سبعة حروف إنجليزية وأرقام، آخرها رمز تحقّق، كما خصّصته سلطة الصحة الحيوانية. يُفحص شكل الرقم ورمز التحقّق فيه، ولا يُبحث عنه في أي سجل."
+msgstr "لموقع من نوع مزرعة أو مرعى أو منشأة: سبعة حروف إنجليزية وأرقام، آخرها خانة تحقّق، كما خصّصته سلطة الصحة الحيوانية. يُفحص شكل الرقم وخانة التحقّق فيه، ولا يُبحث عنه في أي سجل."
 
 msgid "For a site of kind Farm, ranch or premises: six or eight letters and digits starting with the State or Tribal code, where the State issues its own location numbers."
 msgstr "لموقع من نوع مزرعة أو مرعى أو منشأة: ستة أو ثمانية حروف إنجليزية وأرقام تبدأ برمز الولاية أو القبيلة، عندما تُصدر الولاية أرقام مواقع خاصة بها."
@@ -2078,7 +2078,7 @@ msgid "Another active site of this organization already has this premises identi
 msgstr "لموقع نشط آخر في هذه المؤسسة رقم تعريف المنشأة هذا بالفعل."
 
 msgid "Another active site of this organization already has this location identifier."
-msgstr "لموقع نشط آخر في هذه المؤسسة معرّف الموقع هذا بالفعل."
+msgstr "لموقع نشط آخر في هذه المؤسسة معرّف الموقع الجغرافي هذا بالفعل."
 
 msgid "A premises identification number is seven letters and digits."
 msgstr "يتكوّن رقم تعريف المنشأة من سبعة حروف إنجليزية وأرقام."
@@ -2090,16 +2090,16 @@ msgid "A premises identification number has no letter O or I, except in a State 
 msgstr "لا يحتوي رقم تعريف المنشأة على الحرف O أو I، إلا في رمز الولاية أو القبيلة في أول خانتين منه. تحقّق مما إذا كان المقصود 0 (صفرًا) أو 1 (واحدًا)."
 
 msgid "The last character is not the check character of the first six (ISO 7064 MOD 37,36). Check the number against the premises registration."
-msgstr "الخانة الأخيرة ليست رمز التحقّق للخانات الست الأولى (ISO 7064 MOD 37,36). طابق الرقم مع وثيقة تسجيل المنشأة."
+msgstr "الخانة الأخيرة ليست خانة التحقّق للخانات الست الأولى (ISO 7064 MOD 37,36). طابق الرقم مع وثيقة تسجيل المنشأة."
 
 msgid "A location identifier is six or eight letters and digits."
-msgstr "يتكوّن معرّف الموقع من ستة أو ثمانية حروف إنجليزية وأرقام."
+msgstr "يتكوّن معرّف الموقع الجغرافي من ستة أو ثمانية حروف إنجليزية وأرقام."
 
 msgid "A location identifier starts with the two letters of a State or Tribal code."
-msgstr "يبدأ معرّف الموقع بحرفي رمز ولاية أو قبيلة."
+msgstr "يبدأ معرّف الموقع الجغرافي بحرفي رمز ولاية أو قبيلة."
 
 msgid "A location identifier has no letter O or I after its State or Tribal code. Check for a 0 (zero) or a 1 (one)."
-msgstr "لا يحتوي معرّف الموقع على الحرف O أو I بعد رمز الولاية أو القبيلة. تحقّق مما إذا كان المقصود 0 (صفرًا) أو 1 (واحدًا)."
+msgstr "لا يحتوي معرّف الموقع الجغرافي على الحرف O أو I بعد رمز الولاية أو القبيلة. تحقّق مما إذا كان المقصود 0 (صفرًا) أو 1 (واحدًا)."
 
 msgid "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind."
 msgstr "أرقام المنشأة تخص موقعًا من نوع مزرعة أو مرعى أو منشأة. امسحها، أو أبقِ على هذا النوع."
@@ -2641,16 +2641,16 @@ msgid "Premises identification number (PIN)"
 msgstr "رقم تعريف المنشأة (PIN)"
 
 msgid "Location identifier (LID)"
-msgstr "معرّف الموقع (LID)"
+msgstr "معرّف الموقع الجغرافي (LID)"
 
 msgid "The premises identification number of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
 msgstr "رقم تعريف المنشأة لهذا الموقع مُختلَق لأغراض العرض التجريبي، وليس رقم أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
 
 msgid "The location identifier of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
-msgstr "معرّف الموقع لهذا الموقع مُختلَق لأغراض العرض التجريبي، وليس رقم أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
+msgstr "معرّف الموقع الجغرافي لهذا الموقع مُختلَق لأغراض العرض التجريبي، وليس رقم أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
 
 msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
-msgstr "رقم تعريف المنشأة ومعرّف الموقع لهذا الموقع مُختلَقان لأغراض العرض التجريبي، وليسا رقمي أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
+msgstr "رقم تعريف المنشأة ومعرّف الموقع الجغرافي لهذا الموقع مُختلَقان لأغراض العرض التجريبي، وليسا رقمي أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
 
 msgid "Client created"
 msgstr "أُنشئ العميل"

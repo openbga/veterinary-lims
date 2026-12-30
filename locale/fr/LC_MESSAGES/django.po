@@ -1978,7 +1978,7 @@ msgid "The laboratory's short code for this site. Unique within the organization
 msgstr "Le code court que le laboratoire utilise pour ce site. S’il est renseigné, il doit être unique au sein de l’organisation."
 
 msgid "For laboratory staff: access, opening hours, where to leave kits. Not shown to the client."
-msgstr "Pour le personnel du laboratoire : accès, horaires d’ouverture, endroit où déposer les kits. Ne sont pas montrées au client."
+msgstr "Pour le personnel du laboratoire : accès, horaires d’ouverture, endroit où déposer les kits. Elles ne sont pas montrées au client."
 
 msgid "For a site of kind Farm, ranch or premises: seven letters and digits, the last a check character, as the animal health authority assigned it. Checked for its form and check character, not looked up."
 msgstr "Pour un site de type Ferme, ranch ou exploitation : sept lettres et chiffres, le dernier étant un caractère de contrôle, tel qu’attribué par l’autorité de santé animale. Son format et son caractère de contrôle sont vérifiés ; il n’est recherché dans aucun registre."
@@ -2580,13 +2580,13 @@ msgid "Location identifier (LID)"
 msgstr "Identifiant de lieu (LID)"
 
 msgid "The premises identification number of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
-msgstr "Le numéro d’identification de l’exploitation de ce site est inventé pour la démonstration ; ce n’est celui d’aucun lieu réel. Modifier un numéro retire sa mention."
+msgstr "Le numéro d’identification de l’exploitation de ce site a été inventé pour la démonstration ; ce n’est celui d’aucun lieu réel. Modifier un numéro retire sa mention."
 
 msgid "The location identifier of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
-msgstr "L’identifiant de lieu de ce site est inventé pour la démonstration ; ce n’est celui d’aucun lieu réel. Modifier un numéro retire sa mention."
+msgstr "L’identifiant de lieu de ce site a été inventé pour la démonstration ; ce n’est celui d’aucun lieu réel. Modifier un numéro retire sa mention."
 
 msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
-msgstr "Le numéro d’identification de l’exploitation et l’identifiant de lieu de ce site sont inventés pour la démonstration ; ce ne sont ceux d’aucun lieu réel. Modifier un numéro retire sa mention."
+msgstr "Le numéro d’identification de l’exploitation et l’identifiant de lieu de ce site ont été inventés pour la démonstration ; ce ne sont ceux d’aucun lieu réel. Modifier un numéro retire sa mention."
 
 msgid "Client created"
 msgstr "Client créé"
