@@ -107,7 +107,9 @@ def changes(grant, **given):
 @pytest.mark.parametrize("code", EVERY)
 def test_the_form_before_access_is_set(account, pat, barn, manager, read_in, code):
     type(account).objects.filter(pk=account.pk).update(first_name="<b>Kim</b>", last_name="{2} (3)")
-    title, name = own_words(code, "Portal access of {account}"), "&lt;b&gt;Kim&lt;/b&gt; {2} (3)"
+    name = "&lt;b&gt;Kim&lt;/b&gt; {2} (3)"
+    title = in_words(code, "Portal access of {account}")  # with French's non-breaking space
+    assert (title == "Portal access of {account}") is (code == "en")
     page = read_in(code, manager).get(form_of(account))
     body = in_the_language(page, code, title.replace("{account}", name))
     # The name stays as entered and is set apart, so that it keeps its order right to left.
