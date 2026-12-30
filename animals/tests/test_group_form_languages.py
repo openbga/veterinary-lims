@@ -3,6 +3,7 @@ titles, sections, fields, help, choices, buttons, notices, the premises it offer
 a person can meet are translated, while names, codes, numbers and reasons stay as entered."""
 
 import re
+from html import escape
 
 import pytest
 from django.db import connection
@@ -86,7 +87,9 @@ def own_words(code, text, context=None):
 
 def link_to(group):
     url = reverse("animal:group-detail", args=[group.pk])
-    return f'<span class="vr-id-text"><a href="{url}">{group.number} {group.name}</a></span>'
+    return (
+        f'<span class="vr-id-text"><a href="{url}">{group.number} {escape(group.name)}</a></span>'
+    )
 
 
 def said(code, *taken):
@@ -219,13 +222,17 @@ def test_a_name_already_taken_names_the_groups_and_asks(group, typed, keeper, re
     client = read_in(code, keeper)
     label, box = own_words(code, "Check group"), own_words(code, CONFIRM)
     help_text = "Another active group of this organization has this name at this premises."
-    given = {**typed, "name": "elm  PEN"}
+    AnimalGroup.objects.filter(pk=group.pk).update(name="<b>Elm</b> {groups} %s")
+    group.refresh_from_db()
+    given = {**typed, "name": "<B>elm</B>  {groups} %s"}
     page = client.post(NEW, given)
     body = main_part(page)[1]
     assert all(paragraph in body for paragraph in said(code, group))
     assert {label, box, own_words(code, help_text)} <= texts(body)
     assert own_words(code, "Confirm", "form section") in texts(body)
-    assert 'value="elm  PEN"' in body and 'value="Layers"' in body  # what was typed is still there
+    # What was typed is still there, and no name is read as markup or as a placeholder.
+    assert f'value="{escape(given["name"])}"' in body and 'value="Layers"' in body
+    assert "<b>Elm" not in body
 
     def confirm(page):
         token = page.context["form"]["confirm_duplicates_offered"].value()
@@ -347,6 +354,11 @@ def test_what_a_change_of_a_group_is_refused_for(group, keeper, read_in, code):
         page = client.post(url, changes(group, name="Oak pen", expected_revision=revision))
         assert errors_of(page, None, code) == changed
         assert list(page.context["form"].errors) == ["__all__"]
+    # A confirmation that cannot be read says nothing of the record: it did not change.
+    group.refresh_from_db()
+    token = {"confirm_duplicates_offered": "a\0b"}
+    page = client.post(url, changes(group, name="Oak pen", **token))
+    assert page.status_code == 200 and changed[0] not in shown(main_part(page)[1])
     group.refresh_from_db()
     assert (group.name, group.revision) == ("Elm pen", 5)
     assert not AuditEvent.objects.filter(action="animal_group.updated").exists()
@@ -380,19 +392,22 @@ def test_the_premises_offered_say_in_words_what_is_missing(group, farm, keeper, 
 
 
 @pytest.mark.parametrize("code", EVERY)
-def test_what_is_kept_is_the_same_in_every_language(typed, keeper, read_in, code):
+def test_what_is_kept_is_the_same_in_every_language(farm, typed, keeper, read_in, code):
+    ClientSite.objects.filter(pk=farm.pk).update(premises_demo=True)
     client = read_in(code, keeper)
     page = client.post(NEW, typed, follow=True)
     group = AnimalGroup.objects.get()
     # The group's own page is still in English, and so is what it confirms.
     tag, body = main_part(page)
     assert ('lang="en"' in tag) is (code != "en")
-    assert f"Group created as {group.number}." in shown(body)
+    premises = "Cedar Field · LID XY1234 (demonstration values)"
+    assert f"Group created as {group.number}." in shown(body) and premises in shown(body)
     page = client.post(edit(group), changes(group, kind="lot"), follow=True)
     assert "Changes recorded with their reason." in shown(main_part(page)[1])
     created, updated = AuditEvent.objects.order_by("occurred_at", "pk")
     assert (created.after["name"], created.after["kind"]) == ("Hill flock (2)", "flock")
     assert (updated.after["kind"], updated.reason) == ("lot", REASON)
+    assert created.after["premises_label"] == updated.after["premises_label"] == premises
 
 
 def test_the_groups_own_page_and_the_list_stay_in_english(group, keeper, read_in):

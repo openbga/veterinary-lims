@@ -1297,7 +1297,7 @@ msgid "Production class"
 msgstr "उत्पादन वर्ग"
 
 msgid "Use the client's name or identifier for this group. Leave out personal details."
-msgstr "वह नाम या पहचान लिखें जो क्लाइंट इस समूह के लिए इस्तेमाल करता है। निजी जानकारी न लिखें।"
+msgstr "वह नाम या पहचानकर्ता लिखें जो क्लाइंट इस समूह के लिए इस्तेमाल करता है। निजी जानकारी न लिखें।"
 
 msgid "As the client describes it, if known."
 msgstr "जैसा क्लाइंट बताए, अगर पता हो।"

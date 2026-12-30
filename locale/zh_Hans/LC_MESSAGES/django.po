@@ -1286,7 +1286,7 @@ msgid "Production class"
 msgstr "生产类别"
 
 msgid "Use the client's name or identifier for this group. Leave out personal details."
-msgstr "使用客户对此畜群的名称或标识。请勿填写个人信息。"
+msgstr "使用客户对此畜群所用的名称或标识符。请勿填写个人信息。"
 
 msgid "As the client describes it, if known."
 msgstr "按客户的描述填写（如已知）。"
@@ -1355,7 +1355,7 @@ msgid "This group changed. Reload and review the current record."
 msgstr "此畜群的信息已更改。请重新加载页面并核对当前记录。"
 
 msgid "Choose an active premises of this group’s client organization."
-msgstr "请选择此畜群所属客户机构的启用养殖场所。"
+msgstr "请从此畜群所属的客户机构中选择一个启用的养殖场所。"
 
 msgid "This choice is no longer available."
 msgstr "此选项已不可用。"

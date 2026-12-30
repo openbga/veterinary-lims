@@ -1489,7 +1489,7 @@ msgstr ", "
 
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
-msgstr[0] "Gunakan kelompok yang sudah ada itu pada pengiriman. Jika ini kelompok lain, centang kotak di akhir formulir lalu simpan lagi."
+msgstr[0] "Gunakan kelompok yang sudah ada itu pada kiriman. Jika ini kelompok lain, centang kotak di akhir formulir lalu simpan lagi."
 
 msgid "Reason"
 msgstr "Alasan"

@@ -1381,7 +1381,7 @@ msgid "{name}, inactive"
 msgstr "{name}، موقع غير نشط"
 
 msgid "This group stays on past accessions. Reactivate it to use it on new ones."
-msgstr "تبقى هذه المجموعة في سجلات الاستقبال السابقة. أعد تنشيطها لاستخدامها في سجلات جديدة."
+msgstr "تبقى هذه المجموعة في سجلات الاستقبال السابقة. أعد تنشيطها لاستخدامها في سجلات استقبال جديدة."
 
 msgid "Groups"
 msgstr "المجموعات"

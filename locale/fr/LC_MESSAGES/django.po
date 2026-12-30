@@ -1501,8 +1501,8 @@ msgstr ", "
 
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
-msgstr[0] "Utilisez ce groupe pour les envois. S’il s’agit d’un autre groupe, cochez la case à la fin du formulaire et enregistrez de nouveau."
-msgstr[1] "Utilisez l’un de ces groupes pour les envois. S’il s’agit d’un autre groupe, cochez la case à la fin du formulaire et enregistrez de nouveau."
+msgstr[0] "Utilisez le groupe existant pour les envois. S’il s’agit d’un autre groupe, cochez la case à la fin du formulaire et enregistrez de nouveau."
+msgstr[1] "Utilisez l’un des groupes existants pour les envois. S’il s’agit d’un autre groupe, cochez la case à la fin du formulaire et enregistrez de nouveau."
 
 msgid "Reason"
 msgstr "Motif"

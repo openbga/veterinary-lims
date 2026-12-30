@@ -50,11 +50,13 @@ class WordedRefusals:
     which other pages show; here each is in the person's words."""
 
     changed = None  # what a form that changes a record says when the record changed meanwhile
+    # The hidden fields that show the form is current.
+    current_fields = ("expected_revision", "shown_last_day")
 
     def add_error(self, field, error):
         """Every refusal passes here: the form's own, the model's and what clients.services
         answers. Django's own are lazy already, some with a plural that needs its number first."""
-        if self.changed and field in self.fields and self.fields[field].widget.is_hidden:
+        if field in self.current_fields:
             # Without a readable revision (or last day shown) the form cannot show that it is
             # current. The field is hidden, so the refusal is the one a person can act on.
             if self.has_error(NON_FIELD_ERRORS, "changed"):

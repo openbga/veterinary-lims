@@ -1348,7 +1348,7 @@ msgid "{name}, inactive"
 msgstr "{name}, sede inactiva"
 
 msgid "This group stays on past accessions. Reactivate it to use it on new ones."
-msgstr "Este grupo permanece en los ingresos anteriores. Reactívelo para usarlo en otros nuevos."
+msgstr "Este grupo permanece en los ingresos anteriores. Reactívelo para usarlo en ingresos nuevos."
 
 msgid "Groups"
 msgstr "Grupos"

@@ -1297,10 +1297,10 @@ msgid "Production class"
 msgstr "پیداواری زمرہ"
 
 msgid "Use the client's name or identifier for this group. Leave out personal details."
-msgstr "وہ نام یا شناخت لکھیں جو کلائنٹ اس گروہ کے لیے استعمال کرتا ہے۔ ذاتی معلومات نہ لکھیں۔"
+msgstr "وہ نام یا شناخت کنندہ لکھیں جو کلائنٹ اس گروہ کے لیے استعمال کرتا ہے۔ ذاتی معلومات نہ لکھیں۔"
 
 msgid "As the client describes it, if known."
-msgstr "جیسے کلائنٹ بتائے، اگر معلوم ہو۔"
+msgstr "جیسا کلائنٹ بتائے، اگر معلوم ہو۔"
 
 msgid "Premises"
 msgstr "احاطہ"

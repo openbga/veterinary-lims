@@ -1494,7 +1494,7 @@ msgstr "অন্যান্য"
 msgid "This organization already has an active group with this name at this premises: {groups}."
 msgid_plural "This organization already has active groups with this name at this premises: {groups}."
 msgstr[0] "এই প্রাঙ্গণে এই প্রতিষ্ঠানের এই নামের একটি সক্রিয় গোষ্ঠী আগে থেকেই আছে: {groups}।"
-msgstr[1] "এই প্রাঙ্গণে এই প্রতিষ্ঠানের এই নামের সক্রিয় গোষ্ঠী আগে থেকেই আছে: {groups}।"
+msgstr[1] "এই প্রাঙ্গণে এই প্রতিষ্ঠানের এই নামের একাধিক সক্রিয় গোষ্ঠী আগে থেকেই আছে: {groups}।"
 
 msgid ", "
 msgstr ", "
