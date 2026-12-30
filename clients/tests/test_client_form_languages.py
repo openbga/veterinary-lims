@@ -1,7 +1,6 @@
 """The form that adds or changes a client organization in the person's language (core.language): its
 title, sections, fields, help, choices, buttons and every refusal a person can meet are translated,
-while names, codes, addresses, notes, states and the reason stay as entered. The forms of its sites,
-contacts and portal access share some of its words and stay in English."""
+while names, codes, addresses, notes, states and the reason stay as entered."""
 
 import re
 from unittest.mock import patch
@@ -345,32 +344,3 @@ def test_a_label_reads_in_the_language_active_when_the_form_is_drawn(clinic, man
         assert own_words(code, "Animal owner", "organization type") in texts(body)
     assert ClientEditForm.base_fields["reason"].label == "Reason for change"
     assert Client._meta.get_field("address_line1").verbose_name == "Street address"
-
-
-def test_the_other_forms_of_an_organization_stay_in_english_and_say_so(
-    clinic, pat, manager, make_user, read_in
-):
-    """They share the help under a reason, the address and a refusal with this form."""
-    account = make_user("clinic-portal", client=clinic)
-    site = clinic.sites.create(name="Office", kind="office")
-    client = read_in("fr", manager)
-    contact = reverse("clients:contact-edit", args=[clinic.pk, pat.pk])
-    for url, words in (
-        (contact, {"Reason for change", REASON_HELP, "Save changes"}),
-        (
-            reverse("clients:site-edit", args=[clinic.pk, site.pk]),
-            {"Street address", "City", "State", "ZIP code", REASON_HELP},
-        ),
-        (
-            reverse("clients:portal-access-edit", args=[clinic.pk, account.pk]),
-            {"Linked contact", "Save access"},
-        ),
-    ):
-        tag, body = main_part(client.get(url))
-        assert 'lang="en"' in tag and words <= texts(body), words - texts(body)
-    given = {"name": pat.name, "role": pat.role, "email": pat.email, "is_active": "on"}
-    page = client.post(contact, {**given, "expected_revision": 1, "reason": REASON})
-    assert 'lang="en"' in main_part(page)[0]
-    assert errors_of(page, None, "en") == [services.UNCHANGED]
-    with translation.override("fr"):
-        assert page.context["form"].non_field_errors() == [services.UNCHANGED]

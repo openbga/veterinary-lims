@@ -48,7 +48,16 @@ from .services import (
     update_site,
 )
 from .timeline import timeline_page
-from .wording import INACTIVE, worded, worded_contacts, worded_history, worded_sites
+from .wording import (
+    DEMO_NOTICES,
+    INACTIVE,
+    NUMBER_NAMES,
+    SITE_INACTIVE,
+    worded,
+    worded_contacts,
+    worded_history,
+    worded_sites,
+)
 
 CLIENT_COLUMNS = {
     name: name
@@ -72,8 +81,8 @@ ANIMALS_SHOWN = 10  # on the organization's page; the Animals list shows them al
 
 
 def _errors(form, exc):
-    if hasattr(exc, "message_dict"):
-        for name, errors in exc.message_dict.items():
+    if hasattr(exc, "error_dict"):  # with each refusal's parts, which a translated form words
+        for name, errors in exc.error_dict.items():
             form.add_error(name if name in form.fields else None, errors)
     else:
         form.add_error(None, exc)
@@ -394,6 +403,8 @@ def contact_edit(request, pk, contact_pk=None):
     require_client_manager(request.user)
     client = get_object_or_404(Client, pk=pk)
     contact = get_object_or_404(ClientContact, pk=contact_pk, client=client) if contact_pk else None
+    name = contact.name if contact else ""  # a refused form copies the input onto the instance
+    record_url = reverse("clients:client-detail", kwargs={"pk": client.pk})
     if contact:
         form = ContactEditForm(
             request.POST or None,
@@ -413,16 +424,28 @@ def contact_edit(request, pk, contact_pk=None):
             _errors(form, exc)
         else:
             messages.success(request, gettext("Contact saved."))
-            return redirect("clients:client-detail", pk=client.pk)
+            return redirect(record_url)
+    title = gettext("Edit {contact}") if contact else gettext("Add contact")
+    heading = format_html(title, contact=in_order(name))
     return render(
         request,
         "clients/contact_form.html",
         {
-            "page_title": f"Edit {contact.name}" if contact else "Add contact",
-            "client": client,
+            "page_title": title.format(contact=name),
+            # The name is set apart, so that both keep their order right to left.
+            "heading": heading,
+            "submit_label": gettext("Save changes") if contact else gettext("Add contact"),
             "form": form,
             "contact": contact,
-            "history": _history("clients.clientcontact", contact.pk) if contact else [],
+            "crumbs": [
+                (gettext("Client organizations"), reverse("clients:client-list")),
+                (in_order(client.name), record_url),
+                (heading, None),
+            ],
+            "cancel_url": record_url,
+            "history": worded_history(list(_history("clients.clientcontact", contact.pk)))
+            if contact
+            else [],
         },
     )
 
@@ -437,11 +460,11 @@ def site_edit(request, pk, site_pk=None):
     # before validation so the notice can describe the values the operator actually sees.
     seeded = {
         field: getattr(site, field)
-        for field, _ in SITE_NUMBER_LABELS
+        for field in NUMBER_NAMES
         if site and getattr(site, f"{field}_demo")
     }
+    name = site.name if site else ""
     if site:
-        name = site.name
         form = SiteEditForm(
             request.POST or None, instance=site, initial={"expected_revision": site.revision}
         )
@@ -466,32 +489,35 @@ def site_edit(request, pk, site_pk=None):
         if site and form.is_bound:
             # Only the redisplay fills absent legacy controls. An explicit blank stays blank.
             form.data = form.data.copy()
-            for field, _ in SITE_NUMBER_LABELS:
+            for field in NUMBER_NAMES:
                 form.data.setdefault(field, form.initial[field])
-        shown_demo_numbers = []
+        invented = []
         for field, number in seeded.items():
             shown = (form[field].value() or "").strip(whitespace)
             if shown.isascii() and shown.upper() == number:
-                shown_demo_numbers.append(
-                    "premises identification number"
-                    if field == "premises_number"
-                    else "location identifier"
-                )
+                invented.append(field)
+        title = gettext("Edit {site}") if site else gettext("Add site")
+        heading = format_html(title, site=in_order(name))
         return render(
             request,
             "clients/site_form.html",
             {
-                "page_title": f"Edit {name}" if site else "Add site",
-                "submit_label": "Save changes" if site else "Add site",
+                "page_title": title.format(site=name),
+                # The name is set apart, so that both keep their order right to left.
+                "heading": heading,
+                "submit_label": gettext("Save changes") if site else gettext("Add site"),
                 "form": form,
                 "object": site,
                 "kept": marker,
-                "shown_demo_numbers": shown_demo_numbers,
-                "inactive_notice": "This site is inactive. Its records and history are kept.",
+                "demo_notice": DEMO_NOTICES.get(tuple(invented)),
+                "inactive_label": SITE_INACTIVE,
+                "inactive_notice": gettext(
+                    "This site is inactive. Its records and history are kept."
+                ),
                 "crumbs": [
-                    ("Client organizations", reverse("clients:client-list")),
-                    (client.name, record_url),
-                    (f"Edit {name}" if site else "Add site", None),
+                    (gettext("Client organizations"), reverse("clients:client-list")),
+                    (in_order(client.name), record_url),
+                    (heading, None),
                 ],
                 "cancel_url": record_url,
                 "history": _site_history(site) if site else [],
@@ -499,28 +525,23 @@ def site_edit(request, pk, site_pk=None):
         )
 
 
-SITE_NUMBER_LABELS = (
-    ("premises_number", "Premises identification number (PIN)"),
-    ("location_identifier", "Location identifier (LID)"),
-)
-
-
 def _historical_number(state, name):
     value = state.get(name) or ""
     if value and state.get("premises_demo") and not state.get(f"{name}_replaced"):
-        return f"{value} (demonstration value)"
+        return format_html("{} {}", value, gettext("(demonstration value)"))
     return value
 
 
 def _site_history(site):
-    """The site's history with the premises numbers each event changed, as (label, before,
-    after), read from the event (what it recorded, whatever the site holds now)."""
-    events = list(_history("clients.clientsite", site.pk))
+    """The site's history in the person's language, with the premises numbers each event changed,
+    as (label, before, after), read from the event (what it recorded, whatever the site holds
+    now)."""
+    events = worded_history(list(_history("clients.clientsite", site.pk)))
     for event in events:
         before, after = event.before or {}, event.after or {}
         event.changes = [
             (label, _historical_number(before, name), _historical_number(after, name))
-            for name, label in SITE_NUMBER_LABELS
+            for name, label in NUMBER_NAMES.items()
             if event.action == "site.updated"
             and name in after
             and (before.get(name) or "") != (after.get(name) or "")

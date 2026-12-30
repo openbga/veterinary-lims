@@ -2291,9 +2291,9 @@ def test_client_organizations_in_arabic(page: Page, demo, view):
 
 def test_an_organization_in_arabic(page: Page, demo, view):
     """An organization's page reads in Arabic, with each number, name and address as entered and on
-    its card; on a phone a microchip goes to the next line whole. The form a contact opens in says
-    that it is in English; the page then confirms the change in Arabic. Its history names what was
-    done in Arabic with the reason as typed, and its timeline is in English."""
+    its card; on a phone a microchip goes to the next line whole. The form a contact opens in is
+    in Arabic too, and the page then confirms the change. Its history names what was done in
+    Arabic with the reason as typed, and its timeline is in English."""
     from accounts.models import User
     from animals.models import AnimalIdentifier
     from clients.models import Client
@@ -2337,10 +2337,10 @@ def test_an_organization_in_arabic(page: Page, demo, view):
     contacts.locator("a.vr-row-link").first.click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
-    dialog.get_by_label("Phone").fill("(555) 010-0106")
-    dialog.get_by_label("Reason for change").fill("New number.")
-    dialog.get_by_role("button", name="Save changes", exact=True).click()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+    dialog.get_by_label("الهاتف").fill("(555) 010-0106")
+    dialog.get_by_label("سبب التغيير").fill("New number.")
+    dialog.get_by_role("button", name="حفظ التغييرات", exact=True).click()
     expect(dialog).to_be_hidden()
     expect(main.locator(".vr-messages")).to_contain_text("حُفظت جهة الاتصال.")
     expect(contacts).to_contain_text("(555) 010-0106")
@@ -2435,6 +2435,129 @@ def test_the_form_of_an_organization_in_arabic(page: Page, demo, view):
         expect(title).to_have_text(f"Editar {name}")
         assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    assert page.console_errors == []
+
+
+def test_the_forms_of_a_site_and_a_contact_in_arabic(page: Page, demo, view):
+    """The organization's page opens the form of a site in Arabic: a premises number that fails its
+    check and a code already used are refused in Arabic with what was typed kept, then the site is
+    saved. The form of a contact chooses that site and a listed role, which the page then shows in
+    Arabic though it is stored as listed; a role described in English stays as typed. The forms that
+    change them name them in order, and a refused change keeps its reason. On a narrow phone both
+    fit in Spanish too."""
+    from clients.models import Client, ClientContact, ClientSite
+    from clients.premises import demonstration_number
+
+    hospital = Client.objects.get(account_number="EXCAH")
+    taken = hospital.sites.exclude(code="").order_by("pk").first().code
+    sign_in(page, "demo_client_services", demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto(f"/clients/{hospital.pk}/")
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    title = dialog.locator("#vr-form-title")
+    save = dialog.get_by_role("button", name="حفظ التغييرات", exact=True)
+    pin, wrong = demonstration_number("ZZ1268"), "ZZ12680"
+    assert pin != wrong
+
+    def inspect():
+        """The form is in Arabic, fits its dialog and keeps each record in order."""
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        for record in dialog.locator(".vr-id-text").all():
+            if record.is_visible():
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    main.get_by_role("link", name="إضافة موقع", exact=True).click()
+    expect(title).to_have_text("إضافة موقع")
+    inspect()
+    add = dialog.get_by_role("button", name="إضافة موقع", exact=True)
+    field(dialog, "اسم الموقع").fill("Barn 2 (east)")
+    field(dialog, "رمز الموقع").fill(taken.lower())
+    pick(field(dialog, "النوع"), label="مزرعة أو مرعى أو منشأة")
+    number = field(dialog, "رقم تعريف المنشأة (PIN)")
+    number.fill(wrong)
+    add.click()
+    refusal = dialog.locator(".vr-field-errors", has_text="الخانة الأخيرة ليست رمز التحقّق")
+    expect(refusal).to_be_visible()
+    expect(number).to_have_value(wrong)
+    inspect()
+    number.fill(pin.lower())
+    add.click()
+    expect(dialog.locator(".alert", has_text="يستخدم موقع آخر لهذه المؤسسة")).to_be_visible()
+    field(dialog, "رمز الموقع").fill("BARN-2")
+    add.click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("حُفظ الموقع.")
+    site = ClientSite.objects.get(client=hospital, code="BARN-2")
+    assert (site.kind, site.premises_number) == ("premises", pin)
+
+    main.get_by_role("link", name="إضافة جهة اتصال", exact=True).click()
+    expect(title).to_have_text("إضافة جهة اتصال")
+    inspect()
+    add = dialog.get_by_role("button", name="إضافة جهة اتصال", exact=True)
+    field(dialog, "الاسم").fill("Lee Example")
+    pick(field(dialog, "الدور"), label="جهة الاتصال الرئيسية")
+    dialog.get_by_label("Barn 2 (east) (BARN-2)").check()
+    dialog.get_by_label("النتائج والتقارير", exact=True).check()
+    add.click()
+    expect(
+        dialog.locator(".alert", has_text="أدخل عنوان بريد إلكتروني أو رقم هاتف")
+    ).to_be_visible()
+    field(dialog, "الهاتف").fill("(555) 010-0117")
+    add.click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("حُفظت جهة الاتصال.")
+    contact = ClientContact.objects.get(client=hospital, name="Lee Example")
+    assert (contact.role, contact.responsibilities) == ("Primary contact", ["results"])
+    assert list(contact.sites.all()) == [site]
+    row = (
+        main.locator("#contacts-heading")
+        .locator("xpath=ancestor::section[1]")
+        .locator("tbody tr", has_text="Lee Example")
+    )
+    expect(row).to_contain_text("جهة الاتصال الرئيسية")
+
+    row.get_by_role("link", name="Lee Example", exact=True).click()
+    expect(title).to_have_text("تعديل بيانات Lee Example")
+    pick(field(dialog, "الدور"), label="أخرى…")
+    field(dialog, "سبب التغيير").fill("New duties (front desk).")
+    save.click()
+    described = dialog.locator(".vr-field-errors", has_text="اكتب وصف القيمة بعد اختيار «أخرى».")
+    expect(described).to_be_visible()
+    expect(field(dialog, "سبب التغيير")).to_have_value("New duties (front desk).")
+    dialog.get_by_label("قيمة أخرى", exact=True).fill("Kennel lead (days)")
+    inspect()
+    save.click()
+    expect(dialog).to_be_hidden()
+    expect(row).to_contain_text("Kennel lead (days)")
+
+    page.goto(f"/clients/{hospital.pk}/sites/{site.pk}/")
+    expect(title).to_have_text("تعديل بيانات Barn 2 (east)")
+    expect(title.locator(".vr-id-text")).to_have_text("Barn 2 (east)")
+    inspect()
+    field(dialog, "سبب التغيير").fill("Checked the register (gate 2).")
+    save.click()
+    expect(dialog.locator(".alert", has_text="غيّر معلومة واحدة على الأقل")).to_be_visible()
+    expect(field(dialog, "سبب التغيير")).to_have_value("Checked the register (gate 2).")
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        for part, name in (
+            (f"sites/{site.pk}", site.name),
+            (f"contacts/{contact.pk}", "Lee Example"),
+        ):
+            page.goto(f"/clients/{hospital.pk}/{part}/")
+            expect(title).to_have_text(f"Editar {name}")
+            assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     assert page.console_errors == []
 
 
@@ -3033,8 +3156,6 @@ def test_controls_around_an_english_form_name_their_language(page: Page, demo):
     from django.utils import translation
     from helpers import field
 
-    from clients.models import Client
-
     def ar(text, context=None, /, **values):
         with translation.override("ar"):
             found = translation.pgettext(context, text) if context else translation.gettext(text)
@@ -3069,7 +3190,7 @@ def test_controls_around_an_english_form_name_their_language(page: Page, demo):
     )
     expect(error).to_have_attribute("lang", "ar")
 
-    page.goto(f"/clients/{Client.objects.order_by('pk').first().pk}/sites/new/")
+    page.goto("/lab/profile/edit/")
     expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
     state = dialog.locator("#id_state")
     expect(state.locator("option").first).to_have_text("Choose a state")

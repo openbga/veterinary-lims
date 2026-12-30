@@ -1,21 +1,27 @@
 {% extends "core/record_form.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Add or edit a client site (requirement C2): core/record_form.html plus the site's history when
 editing. Context: as core/record_form.html (form is clients.forms.SiteForm or SiteEditForm),
-history (AuditEvent of the site, newest first; shown newest first unless the
-person chose Oldest first; empty when adding; each with
-`changes`, the premises numbers it changed as (label, before, after)). A site has no page of its
-own: saving returns to the organization's Sites panel. shown_demo_numbers lists the displayed numbers that came from the demonstration seed.
+heading (page_title with the name set apart), history (AuditEvent of the site, newest first; shown
+newest first unless the person chose Oldest first; empty when adding; each with title and `changes`,
+the premises numbers it changed as (label, before, after)). A site has no page of its own: saving
+returns to the organization's Sites panel. demo_notice says which of the displayed numbers came from
+the demonstration seed.
+The page is translated (core.language), so <main> says it is in the person's language: what the
+site's record holds stays as entered.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading }}{% endblock %}
 {% block content %}
-{% if shown_demo_numbers %}
-{% notice tone="warning" label="Demonstration values" %}The {{ shown_demo_numbers|join:" and " }} of this site {% if shown_demo_numbers|length == 2 %}are{% else %}is{% endif %} invented for the demonstration, not the number of any real place. Changing a number clears its mark.{% endnotice %}
+{% if demo_notice %}
+{% translate "Demonstration values" as demo_label %}{% notice tone="warning" label=demo_label %}{{ demo_notice }}{% endnotice %}
 {% endif %}
 {{ block.super }}
 {% if history %}
-{% history_panel events=history|dictsort:"occurred_at" heading_id="site-history-heading" class="mt-3" %}
-  {% for event in history|dictsort:"occurred_at" %}{% history_item action=event.action title=event.action|action_label at=event.occurred_at actor=event.actor reason=event.reason detail=event.detail changes=event.changes by=None extra=None %}{% endfor %}
+{% translate "History" as history_title %}
+{% history_panel events=history newest_first=True title=history_title heading_id="site-history-heading" class="mt-3" %}
+  {% for event in history %}{% history_item action=event.action title=event.title at=event.occurred_at actor=event.actor reason=event.reason changes=event.changes by=None detail=None extra=None translated=True %}{% endfor %}
 {% endhistory_panel %}
 {% endif %}
 {% endblock %}

@@ -1,22 +1,28 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
-Add or edit a client contact. Context: client, form, contact (edit only), history (AuditEvent,
-newest first; shown newest first unless the
-person chose Oldest first). A contact has no page of its own, so saving returns to the
-organization.
+Add or edit a client contact. Context: page_title, heading (page_title with the name set apart),
+crumbs, form, submit_label, cancel_url, contact (edit only), history (AuditEvent, newest first, each
+with title; shown newest first unless the person chose Oldest first). A contact has no page of its
+own, so saving returns to the organization.
+The page is translated (core.language), so <main> says it is in the person's language: what the
+contact's record holds stays as entered.
 {% endcomment %}
-{% block breadcrumbs %}{% url 'clients:client-list' as list_url %}{% url 'clients:client-detail' client.pk as client_url %}{% breadcrumbs section="Client organizations" section_url=list_url record=client.name record_url=client_url %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading }}{% endblock %}
+{% block breadcrumbs %}{% breadcrumbs crumbs=crumbs %}{% endblock %}
 {% block content %}
-{% url 'clients:client-detail' client.pk as cancel_url %}
-{% form_page form=form cancel_url=cancel_url submit_label=contact|yesno:"Save changes,Add contact" %}
-  {% fill note %}Give an email address or a phone number.{% if contact %} Deactivate a contact who has left; the record and its history are kept.{% endif %}{% endfill %}
+{% form_page form=form cancel_url=cancel_url submit_label=submit_label %}
+  {% fill note %}{% translate "Give an email address or a phone number." %}{% if contact %} {% translate "Deactivate a contact who has left; the record and its history are kept." %}{% endif %}{% endfill %}
   <fieldset class="vr-form-section">
     {% for field in form.visible_fields %}{{ field.as_field_group }}{% endfor %}
     {% for field in form.hidden_fields %}{{ field }}{% endfor %}
   </fieldset>
 {% endform_page %}
 {% if history %}
-{% history_panel events=history|dictsort:"occurred_at" heading_id="contact-history-heading" class="mt-3 vr-narrow" %}{% endhistory_panel %}
+{% translate "History" as history_title %}
+{% history_panel events=history newest_first=True title=history_title heading_id="contact-history-heading" class="mt-3 vr-narrow" %}
+  {% for event in history %}{% history_item action=event.action title=event.title at=event.occurred_at actor=event.actor reason=event.reason by=None detail=None changes=None extra=None translated=True %}{% endfor %}
+{% endhistory_panel %}
 {% endif %}
 {% endblock %}

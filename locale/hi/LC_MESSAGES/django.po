@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 17:52-0500\n"
+"POT-Creation-Date: 2026-12-30 08:19-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1917,6 +1917,78 @@ msgstr "{name}, निष्क्रिय खाता"
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
 msgstr "इस संगठन के साथ काम बंद करने के लिए यह चिह्न हटाएँ। इसके रिकॉर्ड और इतिहास बाद में भी पढ़े जा सकेंगे, और इसके हर पोर्टल खाते की अपनी स्थिति, सक्रिय या निष्क्रिय, बनी रहती है।"
 
+#, python-brace-format
+msgctxt "client site"
+msgid "{name}, inactive"
+msgstr "{name}, निष्क्रिय साइट"
+
+msgid "Role"
+msgstr "भूमिका"
+
+msgid "What the laboratory contacts this person about."
+msgstr "वे विषय जिनके लिए प्रयोगशाला इस व्यक्ति से संपर्क करती है।"
+
+msgid "Responsibilities"
+msgstr "ज़िम्मेदारियाँ"
+
+msgid "Choosing Billing lets linked portal accounts with whole-organization access download all invoices and credit notes while the contact and organization are active. Responsibilities do not record authority to receive results. A Results and reports contact with an email address is emailed a portal link when a report is released."
+msgstr "बिलिंग चुनने पर पूरे संगठन की पहुँच वाले जुड़े पोर्टल खाते सभी इनवॉइस और क्रेडिट नोट डाउनलोड कर सकते हैं, जब तक संपर्क और संगठन दोनों सक्रिय हों। ज़िम्मेदारियाँ परिणाम पाने के अधिकार का रिकॉर्ड नहीं हैं। परिणाम और रिपोर्ट के जिस संपर्क का ईमेल पता दर्ज है, उसे रिपोर्ट जारी होने पर ईमेल से पोर्टल लिंक भेजा जाता है।"
+
+msgid "Sites served"
+msgstr "संबंधित साइटें"
+
+msgid "Leave all clear when the contact serves the whole organization."
+msgstr "अगर संपर्क पूरे संगठन के लिए है, तो किसी साइट पर चिह्न न लगाएँ।"
+
+msgid "Name"
+msgstr "नाम"
+
+msgid "Email"
+msgstr "ईमेल"
+
+msgid "Phone"
+msgstr "फ़ोन"
+
+msgid "Site"
+msgstr "साइट"
+
+msgid "Address and phone"
+msgstr "पता और फ़ोन"
+
+msgid "Premises numbers"
+msgstr "परिसर संख्याएँ"
+
+msgctxt "client site"
+msgid "Instructions"
+msgstr "निर्देश"
+
+msgid "Site name"
+msgstr "साइट का नाम"
+
+msgid "Site code"
+msgstr "साइट कोड"
+
+msgid "Kind"
+msgstr "प्रकार"
+
+msgid "Internal instructions"
+msgstr "आंतरिक निर्देश"
+
+msgid "The laboratory's short code for this site. Unique within the organization when given."
+msgstr "इस साइट के लिए प्रयोगशाला का छोटा कोड। दर्ज करने पर यह संगठन के भीतर अद्वितीय होना चाहिए।"
+
+msgid "For laboratory staff: access, opening hours, where to leave kits. Not shown to the client."
+msgstr "प्रयोगशाला के कर्मचारियों के लिए: प्रवेश का तरीका, खुलने का समय, किट कहाँ छोड़नी हैं। क्लाइंट को नहीं दिखाए जाते।"
+
+msgid "For a site of kind Farm, ranch or premises: seven letters and digits, the last a check character, as the animal health authority assigned it. Checked for its form and check character, not looked up."
+msgstr "फ़ार्म, रैंच या परिसर प्रकार की साइट के लिए: सात अंग्रेज़ी अक्षर और अंक, जिनमें आख़िरी जाँच वर्ण है, जैसा पशु स्वास्थ्य प्राधिकरण ने दिया हो। केवल इसका स्वरूप और जाँच वर्ण जाँचे जाते हैं; इसे किसी रजिस्टर में नहीं खोजा जाता।"
+
+msgid "For a site of kind Farm, ranch or premises: six or eight letters and digits starting with the State or Tribal code, where the State issues its own location numbers."
+msgstr "फ़ार्म, रैंच या परिसर प्रकार की साइट के लिए: छह या आठ अंग्रेज़ी अक्षर और अंक, जो राज्य या जनजाति के कोड से शुरू हों, जहाँ राज्य स्थानों की अपनी संख्याएँ जारी करता हो।"
+
+msgid "Clear when the organization no longer works from this site. Its records and history are kept; it is no longer offered for portal access."
+msgstr "जब संगठन इस साइट से काम न करता हो, तो यह चिह्न हटाएँ। इसके रिकॉर्ड और इतिहास रखे जाते हैं; पोर्टल की पहुँच के लिए यह साइट अब नहीं दी जाती।"
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "सभी स्थितियाँ"
@@ -1942,8 +2014,47 @@ msgstr "कोई सक्रिय संपर्क नहीं"
 msgid "Contacts"
 msgstr "संपर्क"
 
+msgid "Give an email address or a phone number."
+msgstr "ईमेल पता या फ़ोन नंबर दर्ज करें।"
+
 msgid "Another client organization already uses this account code."
 msgstr "कोई दूसरा क्लाइंट संगठन पहले से यह खाता कोड इस्तेमाल कर रहा है।"
+
+msgid "Another site of this organization already uses this code."
+msgstr "इस संगठन की कोई दूसरी साइट पहले से यह कोड इस्तेमाल कर रही है।"
+
+msgid "Premises numbers belong to a site of kind Farm, ranch or premises."
+msgstr "परिसर संख्याएँ केवल फ़ार्म, रैंच या परिसर प्रकार की साइट के लिए हैं।"
+
+msgid "Another active site of this organization already has this premises identification number."
+msgstr "इस संगठन की किसी दूसरी सक्रिय साइट के पास पहले से यह परिसर पहचान संख्या है।"
+
+msgid "Another active site of this organization already has this location identifier."
+msgstr "इस संगठन की किसी दूसरी सक्रिय साइट के पास पहले से यह स्थान पहचानकर्ता है।"
+
+msgid "A premises identification number is seven letters and digits."
+msgstr "परिसर पहचान संख्या सात अंग्रेज़ी अक्षरों और अंकों की होती है।"
+
+msgid "Use only the letters A to Z and the digits 0 to 9."
+msgstr "केवल A से Z तक के अंग्रेज़ी अक्षर और 0 से 9 तक के अंक इस्तेमाल करें।"
+
+msgid "A premises identification number has no letter O or I, except in a State or Tribal code in its first two characters. Check for a 0 (zero) or a 1 (one)."
+msgstr "परिसर पहचान संख्या में अक्षर O या I नहीं होता, सिवाय पहले दो वर्णों में राज्य या जनजाति के कोड के। देख लें कि यह 0 (शून्य) या 1 (एक) तो नहीं।"
+
+msgid "The last character is not the check character of the first six (ISO 7064 MOD 37,36). Check the number against the premises registration."
+msgstr "आख़िरी वर्ण पहले छह वर्णों का जाँच वर्ण नहीं है (ISO 7064 MOD 37,36)। संख्या को परिसर के पंजीकरण से मिलाकर देखें।"
+
+msgid "A location identifier is six or eight letters and digits."
+msgstr "स्थान पहचानकर्ता छह या आठ अंग्रेज़ी अक्षरों और अंकों का होता है।"
+
+msgid "A location identifier starts with the two letters of a State or Tribal code."
+msgstr "स्थान पहचानकर्ता राज्य या जनजाति के दो अक्षरों वाले कोड से शुरू होता है।"
+
+msgid "A location identifier has no letter O or I after its State or Tribal code. Check for a 0 (zero) or a 1 (one)."
+msgstr "स्थान पहचानकर्ता में राज्य या जनजाति के कोड के बाद अक्षर O या I नहीं होता। देख लें कि यह 0 (शून्य) या 1 (एक) तो नहीं।"
+
+msgid "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind."
+msgstr "परिसर संख्याएँ केवल फ़ार्म, रैंच या परिसर प्रकार की साइट के लिए हैं। इन्हें मिटा दें, या यही प्रकार रहने दें।"
 
 msgid "Choose an active laboratory staff account as the account owner."
 msgstr "खाते के प्रभारी के रूप में प्रयोगशाला के कर्मचारी का कोई सक्रिय खाता चुनें।"
@@ -1956,6 +2067,22 @@ msgstr "चुने गए मूल संगठन के समूह की
 
 msgid "Change at least one detail before saving."
 msgstr "सहेजने से पहले कम से कम एक जानकारी बदलें।"
+
+msgid "Choose sites of this contact's organization."
+msgstr "इस संपर्क के संगठन की साइटें चुनें।"
+
+#, python-format
+msgid "%(site)s is inactive."
+msgstr "साइट %(site)s निष्क्रिय है।"
+
+msgid "This contact changed. Reload and review the current record."
+msgstr "इस संपर्क में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा रिकॉर्ड देख लें।"
+
+msgid "This site changed. Reload and review the current record."
+msgstr "इस साइट में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा रिकॉर्ड देख लें।"
+
+msgid "A group uses this premises. Move the group before changing the site kind."
+msgstr "एक समूह इस परिसर का उपयोग करता है। साइट का प्रकार बदलने से पहले समूह को दूसरे परिसर में ले जाएँ।"
 
 msgid "This client organization changed. Reload and review the current record."
 msgstr "इस क्लाइंट संगठन में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा रिकॉर्ड देख लें।"
@@ -2084,9 +2211,6 @@ msgctxt "animal group"
 msgid "Name"
 msgstr "नाम"
 
-msgid "Kind"
-msgstr "प्रकार"
-
 msgid "Premises"
 msgstr "परिसर"
 
@@ -2112,18 +2236,9 @@ msgstr "कोई साइट नहीं"
 msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
 msgstr "जब पोर्टल की पहुँच सीमित करनी हो, तो इस संगठन के क्लिनिक, फ़ार्म या परिसर, कार्यालय और नमूना संग्रह स्थल जोड़ें।"
 
-msgid "Site"
-msgstr "साइट"
-
 msgctxt "client site"
 msgid "Code"
 msgstr "कोड"
-
-msgid "Premises numbers"
-msgstr "परिसर संख्याएँ"
-
-msgid "Phone"
-msgstr "फ़ोन"
 
 msgid "Address"
 msgstr "पता"
@@ -2143,18 +2258,6 @@ msgstr "अभी कोई संपर्क नहीं"
 
 msgid "Add the people at this organization the laboratory deals with."
 msgstr "इस संगठन के उन लोगों को जोड़ें जिनसे प्रयोगशाला का काम पड़ता है।"
-
-msgid "Name"
-msgstr "नाम"
-
-msgid "Responsibilities"
-msgstr "ज़िम्मेदारियाँ"
-
-msgid "Sites served"
-msgstr "संबंधित साइटें"
-
-msgid "Email"
-msgstr "ईमेल"
 
 msgctxt "contact status"
 msgid "Inactive"
@@ -2238,6 +2341,9 @@ msgstr "वे संगठन जोड़ें जिन्हें आप�
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "<bdi>%(name)s</bdi> का हिस्सा"
 
+msgid "Deactivate a contact who has left; the record and its history are kept."
+msgstr "जो संपर्क संगठन छोड़ चुका हो, उसे निष्क्रिय करें; रिकॉर्ड और उसका इतिहास रखा जाता है।"
+
 #, python-format
 msgid "%(count)s site"
 msgid_plural "%(count)s sites"
@@ -2271,9 +2377,6 @@ msgstr "रिकॉर्ड में कोई संपर्क नही�
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "प्रयोगशाला से कहें कि वह आपके संगठन के उन लोगों को जोड़े जिनसे उसे संपर्क करना चाहिए।"
-
-msgid "Role"
-msgstr "भूमिका"
 
 msgid "Your laboratory"
 msgstr "आपकी प्रयोगशाला"
@@ -2321,8 +2424,22 @@ msgstr "पोर्टल की पहुँच सहेजी गई।"
 msgid "Contact saved."
 msgstr "संपर्क सहेजा गया।"
 
+#, python-brace-format
+msgid "Edit {contact}"
+msgstr "{contact} संपादित करें"
+
 msgid "Site saved."
 msgstr "साइट सहेजी गई।"
+
+#, python-brace-format
+msgid "Edit {site}"
+msgstr "{site} संपादित करें"
+
+msgid "This site is inactive. Its records and history are kept."
+msgstr "यह साइट निष्क्रिय है। इसके रिकॉर्ड और इतिहास रखे जाते हैं।"
+
+msgid "(demonstration value)"
+msgstr "(प्रदर्शन वाला मान)"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2376,6 +2493,14 @@ msgctxt "organization type"
 msgid "Other"
 msgstr "अन्य"
 
+msgctxt "client site status"
+msgid "Active"
+msgstr "सक्रिय"
+
+msgctxt "contact status"
+msgid "Active"
+msgstr "सक्रिय"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "क्लिनिक या अस्पताल"
@@ -2428,11 +2553,58 @@ msgctxt "contact responsibility"
 msgid "General"
 msgstr "सामान्य"
 
+msgctxt "contact role"
+msgid "Primary contact"
+msgstr "मुख्य संपर्क"
+
+msgctxt "contact role"
+msgid "Billing"
+msgstr "बिलिंग"
+
+msgctxt "contact role"
+msgid "Results and reports"
+msgstr "परिणाम और रिपोर्ट"
+
+msgctxt "contact role"
+msgid "Ordering and requisitions"
+msgstr "जाँच के अनुरोध और अनुरोध पत्र"
+
+msgctxt "contact role"
+msgid "Technical or quality"
+msgstr "तकनीकी या गुणवत्ता"
+
+msgid "Premises identification number (PIN)"
+msgstr "परिसर पहचान संख्या (PIN)"
+
+msgid "Location identifier (LID)"
+msgstr "स्थान पहचानकर्ता (LID)"
+
+msgid "The premises identification number of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
+msgstr "इस साइट की परिसर पहचान संख्या प्रदर्शन के लिए काल्पनिक है, किसी असली जगह की संख्या नहीं। संख्या बदलने पर उसका चिह्न हट जाता है।"
+
+msgid "The location identifier of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
+msgstr "इस साइट का स्थान पहचानकर्ता प्रदर्शन के लिए काल्पनिक है, किसी असली जगह की संख्या नहीं। संख्या बदलने पर उसका चिह्न हट जाता है।"
+
+msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
+msgstr "इस साइट की परिसर पहचान संख्या और स्थान पहचानकर्ता प्रदर्शन के लिए काल्पनिक हैं, किसी असली जगह के नहीं। संख्या बदलने पर उसका चिह्न हट जाता है।"
+
 msgid "Client created"
 msgstr "क्लाइंट बनाया गया"
 
 msgid "Client updated"
 msgstr "क्लाइंट की जानकारी अपडेट की गई"
+
+msgid "Site created"
+msgstr "साइट बनाई गई"
+
+msgid "Site updated"
+msgstr "साइट की जानकारी अपडेट की गई"
+
+msgid "Client contact added"
+msgstr "क्लाइंट संपर्क जोड़ा गया"
+
+msgid "Client contact updated"
+msgstr "क्लाइंट संपर्क की जानकारी अपडेट की गई"
 
 msgid "Matches without a notification"
 msgstr "सूचना के बिना मिलान"
@@ -3044,6 +3216,18 @@ msgstr "%(types)s या %(last)s फ़ाइलें"
 msgctxt "between file types"
 msgid ", "
 msgstr ", "
+
+msgid "Other…"
+msgstr "अन्य…"
+
+msgid "Describe"
+msgstr "विवरण लिखें"
+
+msgid "Other value"
+msgstr "अन्य मान"
+
+msgid "Describe the value after choosing \"Other\"."
+msgstr "“अन्य” चुनने के बाद मान का विवरण लिखें।"
 
 msgid "Holds in force"
 msgstr "लागू होल्ड"
@@ -4252,9 +4436,6 @@ msgstr "नमूना %(specimen)s पर %(line)s का कॉल लॉग"
 
 msgid "Demonstration limits"
 msgstr "प्रदर्शन वाली सीमाएँ"
-
-msgid "(demonstration value)"
-msgstr "(प्रदर्शन वाला मान)"
 
 #, python-format
 msgid "Revision %(number)s"

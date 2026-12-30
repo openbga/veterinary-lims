@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 17:52-0500\n"
+"POT-Creation-Date: 2026-12-30 08:19-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1917,6 +1917,78 @@ msgstr "{name}, compte inactif"
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
 msgstr "Décochez cette case pour ne plus travailler avec cette organisation. Ses données et son historique restent consultables, et chaque compte du portail garde son propre statut, actif ou inactif."
 
+#, python-brace-format
+msgctxt "client site"
+msgid "{name}, inactive"
+msgstr "{name}, site inactif"
+
+msgid "Role"
+msgstr "Rôle"
+
+msgid "What the laboratory contacts this person about."
+msgstr "Les sujets pour lesquels le laboratoire contacte cette personne."
+
+msgid "Responsibilities"
+msgstr "Responsabilités"
+
+msgid "Choosing Billing lets linked portal accounts with whole-organization access download all invoices and credit notes while the contact and organization are active. Responsibilities do not record authority to receive results. A Results and reports contact with an email address is emailed a portal link when a report is released."
+msgstr "Si vous choisissez Facturation, les comptes du portail liés qui ont accès à toute l’organisation peuvent télécharger toutes les factures et tous les avoirs tant que le contact et l’organisation sont actifs. Les responsabilités n’attestent pas d’une autorisation à recevoir des résultats. Un contact Résultats et rapports qui a une adresse e-mail reçoit par e-mail un lien vers le portail lorsqu’un rapport est publié."
+
+msgid "Sites served"
+msgstr "Sites couverts"
+
+msgid "Leave all clear when the contact serves the whole organization."
+msgstr "Ne cochez aucun site si le contact couvre toute l’organisation."
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Phone"
+msgstr "Téléphone"
+
+msgid "Site"
+msgstr "Site"
+
+msgid "Address and phone"
+msgstr "Adresse et téléphone"
+
+msgid "Premises numbers"
+msgstr "Numéros d’exploitation"
+
+msgctxt "client site"
+msgid "Instructions"
+msgstr "Consignes"
+
+msgid "Site name"
+msgstr "Nom du site"
+
+msgid "Site code"
+msgstr "Code du site"
+
+msgid "Kind"
+msgstr "Type"
+
+msgid "Internal instructions"
+msgstr "Consignes internes"
+
+msgid "The laboratory's short code for this site. Unique within the organization when given."
+msgstr "Le code court que le laboratoire utilise pour ce site. S’il est renseigné, il doit être unique au sein de l’organisation."
+
+msgid "For laboratory staff: access, opening hours, where to leave kits. Not shown to the client."
+msgstr "Pour le personnel du laboratoire : accès, horaires d’ouverture, endroit où déposer les kits. Ne sont pas montrées au client."
+
+msgid "For a site of kind Farm, ranch or premises: seven letters and digits, the last a check character, as the animal health authority assigned it. Checked for its form and check character, not looked up."
+msgstr "Pour un site de type Ferme, ranch ou exploitation : sept lettres et chiffres, le dernier étant un caractère de contrôle, tel qu’attribué par l’autorité de santé animale. Son format et son caractère de contrôle sont vérifiés ; il n’est recherché dans aucun registre."
+
+msgid "For a site of kind Farm, ranch or premises: six or eight letters and digits starting with the State or Tribal code, where the State issues its own location numbers."
+msgstr "Pour un site de type Ferme, ranch ou exploitation : six ou huit lettres et chiffres commençant par le code de l’État ou de la tribu, lorsque l’État attribue ses propres numéros de lieu."
+
+msgid "Clear when the organization no longer works from this site. Its records and history are kept; it is no longer offered for portal access."
+msgstr "Décochez cette case lorsque l’organisation ne travaille plus sur ce site. Ses données et son historique sont conservés ; il n’est plus proposé pour l’accès au portail."
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "Actives et inactives"
@@ -1942,8 +2014,47 @@ msgstr "Sans contact actif"
 msgid "Contacts"
 msgstr "Contacts"
 
+msgid "Give an email address or a phone number."
+msgstr "Indiquez une adresse e-mail ou un numéro de téléphone."
+
 msgid "Another client organization already uses this account code."
 msgstr "Une autre organisation cliente utilise déjà ce code de compte."
+
+msgid "Another site of this organization already uses this code."
+msgstr "Un autre site de cette organisation utilise déjà ce code."
+
+msgid "Premises numbers belong to a site of kind Farm, ranch or premises."
+msgstr "Les numéros d’exploitation concernent un site de type Ferme, ranch ou exploitation."
+
+msgid "Another active site of this organization already has this premises identification number."
+msgstr "Un autre site actif de cette organisation a déjà ce numéro d’identification de l’exploitation."
+
+msgid "Another active site of this organization already has this location identifier."
+msgstr "Un autre site actif de cette organisation a déjà cet identifiant de lieu."
+
+msgid "A premises identification number is seven letters and digits."
+msgstr "Un numéro d’identification de l’exploitation comporte sept lettres et chiffres."
+
+msgid "Use only the letters A to Z and the digits 0 to 9."
+msgstr "Utilisez uniquement les lettres de A à Z et les chiffres de 0 à 9."
+
+msgid "A premises identification number has no letter O or I, except in a State or Tribal code in its first two characters. Check for a 0 (zero) or a 1 (one)."
+msgstr "Un numéro d’identification de l’exploitation ne contient ni la lettre O ni la lettre I, sauf dans le code de l’État ou de la tribu formé par ses deux premiers caractères. Vérifiez s’il s’agit d’un 0 (zéro) ou d’un 1 (un)."
+
+msgid "The last character is not the check character of the first six (ISO 7064 MOD 37,36). Check the number against the premises registration."
+msgstr "Le dernier caractère n’est pas le caractère de contrôle des six premiers (ISO 7064 MOD 37,36). Comparez le numéro avec l’enregistrement de l’exploitation."
+
+msgid "A location identifier is six or eight letters and digits."
+msgstr "Un identifiant de lieu comporte six ou huit lettres et chiffres."
+
+msgid "A location identifier starts with the two letters of a State or Tribal code."
+msgstr "Un identifiant de lieu commence par les deux lettres du code d’un État ou d’une tribu."
+
+msgid "A location identifier has no letter O or I after its State or Tribal code. Check for a 0 (zero) or a 1 (one)."
+msgstr "Un identifiant de lieu ne contient ni la lettre O ni la lettre I après le code de l’État ou de la tribu. Vérifiez s’il s’agit d’un 0 (zéro) ou d’un 1 (un)."
+
+msgid "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind."
+msgstr "Les numéros d’exploitation concernent un site de type Ferme, ranch ou exploitation. Effacez-les ou gardez ce type."
 
 msgid "Choose an active laboratory staff account as the account owner."
 msgstr "Choisissez comme responsable du compte un compte actif du personnel du laboratoire."
@@ -1956,6 +2067,22 @@ msgstr "Le groupe de l’organisation mère choisie n’est pas cohérent."
 
 msgid "Change at least one detail before saving."
 msgstr "Modifiez au moins une information avant d’enregistrer."
+
+msgid "Choose sites of this contact's organization."
+msgstr "Choisissez des sites de l’organisation de ce contact."
+
+#, python-format
+msgid "%(site)s is inactive."
+msgstr "Le site %(site)s est inactif."
+
+msgid "This contact changed. Reload and review the current record."
+msgstr "Ce contact a été modifié. Rechargez la page et vérifiez les informations actuelles."
+
+msgid "This site changed. Reload and review the current record."
+msgstr "Ce site a été modifié. Rechargez la page et vérifiez les informations actuelles."
+
+msgid "A group uses this premises. Move the group before changing the site kind."
+msgstr "Un groupe utilise cette exploitation. Déplacez le groupe avant de changer le type de site."
 
 msgid "This client organization changed. Reload and review the current record."
 msgstr "Cette organisation cliente a été modifiée. Rechargez la page et vérifiez les informations actuelles."
@@ -2084,9 +2211,6 @@ msgctxt "animal group"
 msgid "Name"
 msgstr "Nom"
 
-msgid "Kind"
-msgstr "Type"
-
 msgid "Premises"
 msgstr "Exploitation"
 
@@ -2112,18 +2236,9 @@ msgstr "Aucun site"
 msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
 msgstr "Ajoutez les cliniques, fermes ou exploitations, bureaux et lieux de prélèvement de cette organisation lorsque l’accès au portail doit y être limité."
 
-msgid "Site"
-msgstr "Site"
-
 msgctxt "client site"
 msgid "Code"
 msgstr "Code"
-
-msgid "Premises numbers"
-msgstr "Numéros d’exploitation"
-
-msgid "Phone"
-msgstr "Téléphone"
 
 msgid "Address"
 msgstr "Adresse"
@@ -2143,18 +2258,6 @@ msgstr "Pas encore de contacts"
 
 msgid "Add the people at this organization the laboratory deals with."
 msgstr "Ajoutez les personnes de cette organisation avec lesquelles le laboratoire est en relation."
-
-msgid "Name"
-msgstr "Nom"
-
-msgid "Responsibilities"
-msgstr "Responsabilités"
-
-msgid "Sites served"
-msgstr "Sites couverts"
-
-msgid "Email"
-msgstr "E-mail"
 
 msgctxt "contact status"
 msgid "Inactive"
@@ -2238,6 +2341,9 @@ msgstr "Ajoutez les organisations que sert votre laboratoire, puis leurs contact
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "Fait partie de <bdi>%(name)s</bdi>"
 
+msgid "Deactivate a contact who has left; the record and its history are kept."
+msgstr "Désactivez un contact qui est parti ; ses données et son historique sont conservés."
+
 #, python-format
 msgid "%(count)s site"
 msgid_plural "%(count)s sites"
@@ -2271,9 +2377,6 @@ msgstr "Aucun contact enregistré"
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "Demandez au laboratoire d’ajouter les personnes à contacter dans votre organisation."
-
-msgid "Role"
-msgstr "Rôle"
 
 msgid "Your laboratory"
 msgstr "Votre laboratoire"
@@ -2321,8 +2424,22 @@ msgstr "Accès au portail enregistré."
 msgid "Contact saved."
 msgstr "Contact enregistré."
 
+#, python-brace-format
+msgid "Edit {contact}"
+msgstr "Modifier {contact}"
+
 msgid "Site saved."
 msgstr "Site enregistré."
+
+#, python-brace-format
+msgid "Edit {site}"
+msgstr "Modifier {site}"
+
+msgid "This site is inactive. Its records and history are kept."
+msgstr "Ce site est inactif. Ses données et son historique sont conservés."
+
+msgid "(demonstration value)"
+msgstr "(valeur de démonstration)"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2376,6 +2493,14 @@ msgctxt "organization type"
 msgid "Other"
 msgstr "Autre"
 
+msgctxt "client site status"
+msgid "Active"
+msgstr "Actif"
+
+msgctxt "contact status"
+msgid "Active"
+msgstr "Actif"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "Clinique ou hôpital"
@@ -2428,11 +2553,58 @@ msgctxt "contact responsibility"
 msgid "General"
 msgstr "Général"
 
+msgctxt "contact role"
+msgid "Primary contact"
+msgstr "Contact principal"
+
+msgctxt "contact role"
+msgid "Billing"
+msgstr "Facturation"
+
+msgctxt "contact role"
+msgid "Results and reports"
+msgstr "Résultats et rapports"
+
+msgctxt "contact role"
+msgid "Ordering and requisitions"
+msgstr "Demandes d’analyses et bons de demande"
+
+msgctxt "contact role"
+msgid "Technical or quality"
+msgstr "Questions techniques ou qualité"
+
+msgid "Premises identification number (PIN)"
+msgstr "Numéro d’identification de l’exploitation (PIN)"
+
+msgid "Location identifier (LID)"
+msgstr "Identifiant de lieu (LID)"
+
+msgid "The premises identification number of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
+msgstr "Le numéro d’identification de l’exploitation de ce site est inventé pour la démonstration ; ce n’est celui d’aucun lieu réel. Modifier un numéro retire sa mention."
+
+msgid "The location identifier of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
+msgstr "L’identifiant de lieu de ce site est inventé pour la démonstration ; ce n’est celui d’aucun lieu réel. Modifier un numéro retire sa mention."
+
+msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
+msgstr "Le numéro d’identification de l’exploitation et l’identifiant de lieu de ce site sont inventés pour la démonstration ; ce ne sont ceux d’aucun lieu réel. Modifier un numéro retire sa mention."
+
 msgid "Client created"
 msgstr "Client créé"
 
 msgid "Client updated"
 msgstr "Client mis à jour"
+
+msgid "Site created"
+msgstr "Site créé"
+
+msgid "Site updated"
+msgstr "Site mis à jour"
+
+msgid "Client contact added"
+msgstr "Contact du client ajouté"
+
+msgid "Client contact updated"
+msgstr "Contact du client mis à jour"
 
 msgid "Matches without a notification"
 msgstr "Correspondances sans notification"
@@ -3044,6 +3216,18 @@ msgstr "Fichiers %(types)s ou %(last)s"
 msgctxt "between file types"
 msgid ", "
 msgstr ", "
+
+msgid "Other…"
+msgstr "Autre…"
+
+msgid "Describe"
+msgstr "Précisez"
+
+msgid "Other value"
+msgstr "Autre valeur"
+
+msgid "Describe the value after choosing \"Other\"."
+msgstr "Précisez la valeur après avoir choisi « Autre »."
 
 msgid "Holds in force"
 msgstr "Blocages en vigueur"
@@ -4252,9 +4436,6 @@ msgstr "journal des appels pour %(line)s de l’échantillon %(specimen)s"
 
 msgid "Demonstration limits"
 msgstr "Limites de démonstration"
-
-msgid "(demonstration value)"
-msgstr "(valeur de démonstration)"
 
 #, python-format
 msgid "Revision %(number)s"

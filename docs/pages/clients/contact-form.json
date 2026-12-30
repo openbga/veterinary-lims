@@ -81,6 +81,10 @@
         {
           "label": "Reason for change",
           "description": "Edit only, required. Kept with the change in the contact's history."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its fields, help, listed roles, responsibilities, buttons, messages and History. A role chosen from the list is saved once and shown to each reader in their own language, on the organization's page and the portal home page. A role you type, names, site names and codes, email addresses, phone numbers and reasons stay as entered."
         }
       ]
     },
@@ -115,7 +119,9 @@
     "clients/permissions.py",
     "clients/portal.py",
     "core/widgets.py",
+    "clients/wording.py",
     "clients/templates/clients/contact_form.html",
+    "clients/tests/test_site_contact_form_languages.py",
     "reports/notices.py",
     "billing/portal.py"
   ]

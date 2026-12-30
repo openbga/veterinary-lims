@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 17:52-0500\n"
+"POT-Creation-Date: 2026-12-30 08:19-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1905,6 +1905,78 @@ msgstr "{name}（账户已停用）"
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
 msgstr "取消勾选可停止与此机构合作。其记录和历史仍可查看，其各门户账户保留各自的启用或停用状态。"
 
+#, python-brace-format
+msgctxt "client site"
+msgid "{name}, inactive"
+msgstr "{name}（地点已停用）"
+
+msgid "Role"
+msgstr "职责"
+
+msgid "What the laboratory contacts this person about."
+msgstr "实验室因哪些事项联系此人。"
+
+msgid "Responsibilities"
+msgstr "职责"
+
+msgid "Choosing Billing lets linked portal accounts with whole-organization access download all invoices and credit notes while the contact and organization are active. Responsibilities do not record authority to receive results. A Results and reports contact with an email address is emailed a portal link when a report is released."
+msgstr "选择“账单”后，在联系人和机构均处于启用状态时，已关联且可访问整个机构的门户账户可以下载所有发票和贷项通知单。职责并不代表有权接收结果。“结果和报告”联系人如有电子邮件地址，会在报告发布时收到含门户链接的电子邮件。"
+
+msgid "Sites served"
+msgstr "负责的地点"
+
+msgid "Leave all clear when the contact serves the whole organization."
+msgstr "如联系人负责整个机构，请全部不勾选。"
+
+msgid "Name"
+msgstr "姓名"
+
+msgid "Email"
+msgstr "电子邮件"
+
+msgid "Phone"
+msgstr "电话"
+
+msgid "Site"
+msgstr "地点"
+
+msgid "Address and phone"
+msgstr "地址和电话"
+
+msgid "Premises numbers"
+msgstr "养殖场所编号"
+
+msgctxt "client site"
+msgid "Instructions"
+msgstr "说明"
+
+msgid "Site name"
+msgstr "地点名称"
+
+msgid "Site code"
+msgstr "地点代码"
+
+msgid "Kind"
+msgstr "类型"
+
+msgid "Internal instructions"
+msgstr "内部说明"
+
+msgid "The laboratory's short code for this site. Unique within the organization when given."
+msgstr "实验室为此地点设定的简短代码。如填写，则在机构内不得重复。"
+
+msgid "For laboratory staff: access, opening hours, where to leave kits. Not shown to the client."
+msgstr "供实验室人员使用：进入方式、开放时间、采样套件放置处。不向客户显示。"
+
+msgid "For a site of kind Farm, ranch or premises: seven letters and digits, the last a check character, as the animal health authority assigned it. Checked for its form and check character, not looked up."
+msgstr "适用于类型为“农场、牧场或养殖场所”的地点：由动物卫生主管部门分配的七位字母和数字，最后一位为校验字符。仅检查格式和校验字符，不在任何登记库中查询。"
+
+msgid "For a site of kind Farm, ranch or premises: six or eight letters and digits starting with the State or Tribal code, where the State issues its own location numbers."
+msgstr "适用于类型为“农场、牧场或养殖场所”的地点：六位或八位字母和数字，以州或部落代码开头，适用于自行签发位置编号的州。"
+
+msgid "Clear when the organization no longer works from this site. Its records and history are kept; it is no longer offered for portal access."
+msgstr "机构不再在此地点开展工作时，请取消勾选。其记录和历史会保留；设置门户访问权限时不再提供此地点。"
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "全部状态"
@@ -1930,8 +2002,47 @@ msgstr "无有效联系人"
 msgid "Contacts"
 msgstr "联系人"
 
+msgid "Give an email address or a phone number."
+msgstr "请填写电子邮件地址或电话号码。"
+
 msgid "Another client organization already uses this account code."
 msgstr "已有其他客户机构使用此账户代码。"
+
+msgid "Another site of this organization already uses this code."
+msgstr "此机构的另一地点已使用此代码。"
+
+msgid "Premises numbers belong to a site of kind Farm, ranch or premises."
+msgstr "养殖场所编号仅适用于类型为“农场、牧场或养殖场所”的地点。"
+
+msgid "Another active site of this organization already has this premises identification number."
+msgstr "此机构的另一启用地点已有此养殖场所识别号。"
+
+msgid "Another active site of this organization already has this location identifier."
+msgstr "此机构的另一启用地点已有此位置标识符。"
+
+msgid "A premises identification number is seven letters and digits."
+msgstr "养殖场所识别号由七位字母和数字组成。"
+
+msgid "Use only the letters A to Z and the digits 0 to 9."
+msgstr "只能使用字母 A 至 Z 和数字 0 至 9。"
+
+msgid "A premises identification number has no letter O or I, except in a State or Tribal code in its first two characters. Check for a 0 (zero) or a 1 (one)."
+msgstr "养殖场所识别号不含字母 O 或 I，前两位为州或部落代码时除外。请检查是否应为 0（零）或 1（一）。"
+
+msgid "The last character is not the check character of the first six (ISO 7064 MOD 37,36). Check the number against the premises registration."
+msgstr "最后一位不是前六位的校验字符（ISO 7064 MOD 37,36）。请对照养殖场所登记信息核对此号码。"
+
+msgid "A location identifier is six or eight letters and digits."
+msgstr "位置标识符由六位或八位字母和数字组成。"
+
+msgid "A location identifier starts with the two letters of a State or Tribal code."
+msgstr "位置标识符以州或部落代码的两个字母开头。"
+
+msgid "A location identifier has no letter O or I after its State or Tribal code. Check for a 0 (zero) or a 1 (one)."
+msgstr "位置标识符在州或部落代码之后不含字母 O 或 I。请检查是否应为 0（零）或 1（一）。"
+
+msgid "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind."
+msgstr "养殖场所编号仅适用于类型为“农场、牧场或养殖场所”的地点。请清除这些编号，或保留该类型。"
 
 msgid "Choose an active laboratory staff account as the account owner."
 msgstr "请选择一个启用的实验室员工账户作为客户负责人。"
@@ -1944,6 +2055,22 @@ msgstr "所选上级机构的集团关系不一致。"
 
 msgid "Change at least one detail before saving."
 msgstr "请至少更改一项信息后再保存。"
+
+msgid "Choose sites of this contact's organization."
+msgstr "请选择此联系人所属机构的地点。"
+
+#, python-format
+msgid "%(site)s is inactive."
+msgstr "地点 %(site)s 已停用。"
+
+msgid "This contact changed. Reload and review the current record."
+msgstr "此联系人的信息已更改。请重新加载页面并核对当前记录。"
+
+msgid "This site changed. Reload and review the current record."
+msgstr "此地点的信息已更改。请重新加载页面并核对当前记录。"
+
+msgid "A group uses this premises. Move the group before changing the site kind."
+msgstr "有畜群使用此养殖场所。更改地点类型前，请先将畜群移至别处。"
 
 msgid "This client organization changed. Reload and review the current record."
 msgstr "此客户机构的信息已更改。请重新加载页面并核对当前记录。"
@@ -2070,9 +2197,6 @@ msgctxt "animal group"
 msgid "Name"
 msgstr "名称"
 
-msgid "Kind"
-msgstr "类型"
-
 msgid "Premises"
 msgstr "养殖场所"
 
@@ -2097,18 +2221,9 @@ msgstr "没有地点"
 msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
 msgstr "需要将门户访问权限限定到具体地点时，请添加此机构的诊所、农场或养殖场所、办公室和采样地点。"
 
-msgid "Site"
-msgstr "地点"
-
 msgctxt "client site"
 msgid "Code"
 msgstr "代码"
-
-msgid "Premises numbers"
-msgstr "养殖场所编号"
-
-msgid "Phone"
-msgstr "电话"
 
 msgid "Address"
 msgstr "地址"
@@ -2128,18 +2243,6 @@ msgstr "尚无联系人"
 
 msgid "Add the people at this organization the laboratory deals with."
 msgstr "添加此机构中与实验室往来的人员。"
-
-msgid "Name"
-msgstr "姓名"
-
-msgid "Responsibilities"
-msgstr "职责"
-
-msgid "Sites served"
-msgstr "负责的地点"
-
-msgid "Email"
-msgstr "电子邮件"
 
 msgctxt "contact status"
 msgid "Inactive"
@@ -2223,6 +2326,9 @@ msgstr "添加您的实验室服务的机构，然后添加其联系人和门户
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "隶属于 <bdi>%(name)s</bdi>"
 
+msgid "Deactivate a contact who has left; the record and its history are kept."
+msgstr "请停用已离开的联系人；其记录和历史会保留。"
+
 #, python-format
 msgid "%(count)s site"
 msgid_plural "%(count)s sites"
@@ -2255,9 +2361,6 @@ msgstr "没有存档联系人"
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "请让实验室添加需要联系的贵机构人员。"
-
-msgid "Role"
-msgstr "职责"
 
 msgid "Your laboratory"
 msgstr "您的实验室"
@@ -2305,8 +2408,22 @@ msgstr "门户访问权限已保存。"
 msgid "Contact saved."
 msgstr "联系人已保存。"
 
+#, python-brace-format
+msgid "Edit {contact}"
+msgstr "编辑 {contact}"
+
 msgid "Site saved."
 msgstr "地点已保存。"
+
+#, python-brace-format
+msgid "Edit {site}"
+msgstr "编辑 {site}"
+
+msgid "This site is inactive. Its records and history are kept."
+msgstr "此地点已停用。其记录和历史会保留。"
+
+msgid "(demonstration value)"
+msgstr "（演示用的值）"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2360,6 +2477,14 @@ msgctxt "organization type"
 msgid "Other"
 msgstr "其他"
 
+msgctxt "client site status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "contact status"
+msgid "Active"
+msgstr "启用"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "诊所或医院"
@@ -2412,11 +2537,58 @@ msgctxt "contact responsibility"
 msgid "General"
 msgstr "一般事务"
 
+msgctxt "contact role"
+msgid "Primary contact"
+msgstr "主要联系人"
+
+msgctxt "contact role"
+msgid "Billing"
+msgstr "账单"
+
+msgctxt "contact role"
+msgid "Results and reports"
+msgstr "结果和报告"
+
+msgctxt "contact role"
+msgid "Ordering and requisitions"
+msgstr "检测申请与送检单"
+
+msgctxt "contact role"
+msgid "Technical or quality"
+msgstr "技术或质量"
+
+msgid "Premises identification number (PIN)"
+msgstr "养殖场所识别号（PIN）"
+
+msgid "Location identifier (LID)"
+msgstr "位置标识符（LID）"
+
+msgid "The premises identification number of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
+msgstr "此地点的养殖场所识别号是为演示而虚构的，并非任何真实场所的号码。更改号码后，其标记会被清除。"
+
+msgid "The location identifier of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
+msgstr "此地点的位置标识符是为演示而虚构的，并非任何真实场所的号码。更改号码后，其标记会被清除。"
+
+msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
+msgstr "此地点的养殖场所识别号和位置标识符是为演示而虚构的，并非任何真实场所的号码。更改号码后，其标记会被清除。"
+
 msgid "Client created"
 msgstr "已创建客户"
 
 msgid "Client updated"
 msgstr "客户信息已更新"
+
+msgid "Site created"
+msgstr "已创建地点"
+
+msgid "Site updated"
+msgstr "地点信息已更新"
+
+msgid "Client contact added"
+msgstr "已添加客户联系人"
+
+msgid "Client contact updated"
+msgstr "客户联系人信息已更新"
 
 msgid "Matches without a notification"
 msgstr "没有通知记录的匹配项"
@@ -3006,6 +3178,18 @@ msgstr "%(types)s 或 %(last)s 文件"
 msgctxt "between file types"
 msgid ", "
 msgstr "、"
+
+msgid "Other…"
+msgstr "其他…"
+
+msgid "Describe"
+msgstr "请说明"
+
+msgid "Other value"
+msgstr "其他值"
+
+msgid "Describe the value after choosing \"Other\"."
+msgstr "选择“其他”后，请说明具体内容。"
 
 msgid "Holds in force"
 msgstr "生效中的暂扣"
@@ -4209,9 +4393,6 @@ msgstr "样本 %(specimen)s 的 %(line)s 通话记录"
 
 msgid "Demonstration limits"
 msgstr "演示用的界限"
-
-msgid "(demonstration value)"
-msgstr "（演示用的值）"
 
 #, python-format
 msgid "Revision %(number)s"

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 17:52-0500\n"
+"POT-Creation-Date: 2026-12-30 08:19-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1965,6 +1965,78 @@ msgstr "{name}، حساب غير نشط"
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
 msgstr "ألغِ التحديد لإيقاف التعامل مع هذه المؤسسة. تبقى سجلاتها وتاريخها متاحة للقراءة، ويحتفظ كل حساب من حسابات بوابتها بحالته الخاصة، نشطًا كان أو غير نشط."
 
+#, python-brace-format
+msgctxt "client site"
+msgid "{name}, inactive"
+msgstr "{name}، موقع غير نشط"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "What the laboratory contacts this person about."
+msgstr "الأمور التي يتواصل المختبر مع هذا الشخص بشأنها."
+
+msgid "Responsibilities"
+msgstr "المسؤوليات"
+
+msgid "Choosing Billing lets linked portal accounts with whole-organization access download all invoices and credit notes while the contact and organization are active. Responsibilities do not record authority to receive results. A Results and reports contact with an email address is emailed a portal link when a report is released."
+msgstr "عند اختيار الفوترة يمكن لحسابات البوابة المرتبطة التي لها حق الوصول إلى المؤسسة كلها تنزيل جميع الفواتير والإشعارات الدائنة ما دامت جهة الاتصال والمؤسسة نشطتين. لا تُعد المسؤوليات توثيقًا لصلاحية استلام النتائج. تتلقى جهة اتصال النتائج والتقارير التي لها عنوان بريد إلكتروني رابطًا إلى البوابة بالبريد الإلكتروني عند إصدار تقرير."
+
+msgid "Sites served"
+msgstr "المواقع التي تخدمها"
+
+msgid "Leave all clear when the contact serves the whole organization."
+msgstr "اترك جميع المواقع دون تحديد إذا كانت جهة الاتصال تخدم المؤسسة كلها."
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+msgid "Phone"
+msgstr "الهاتف"
+
+msgid "Site"
+msgstr "الموقع"
+
+msgid "Address and phone"
+msgstr "العنوان والهاتف"
+
+msgid "Premises numbers"
+msgstr "أرقام المنشأة"
+
+msgctxt "client site"
+msgid "Instructions"
+msgstr "التعليمات"
+
+msgid "Site name"
+msgstr "اسم الموقع"
+
+msgid "Site code"
+msgstr "رمز الموقع"
+
+msgid "Kind"
+msgstr "النوع"
+
+msgid "Internal instructions"
+msgstr "تعليمات داخلية"
+
+msgid "The laboratory's short code for this site. Unique within the organization when given."
+msgstr "الرمز المختصر الذي يستخدمه المختبر لهذا الموقع. يجب ألا يتكرر داخل المؤسسة إذا أُدخل."
+
+msgid "For laboratory staff: access, opening hours, where to leave kits. Not shown to the client."
+msgstr "لموظفي المختبر: طريقة الدخول وساعات العمل ومكان ترك أطقم أخذ العينات. لا تُعرض على العميل."
+
+msgid "For a site of kind Farm, ranch or premises: seven letters and digits, the last a check character, as the animal health authority assigned it. Checked for its form and check character, not looked up."
+msgstr "لموقع من نوع مزرعة أو مرعى أو منشأة: سبعة حروف إنجليزية وأرقام، آخرها رمز تحقّق، كما خصّصته سلطة الصحة الحيوانية. يُفحص شكل الرقم ورمز التحقّق فيه، ولا يُبحث عنه في أي سجل."
+
+msgid "For a site of kind Farm, ranch or premises: six or eight letters and digits starting with the State or Tribal code, where the State issues its own location numbers."
+msgstr "لموقع من نوع مزرعة أو مرعى أو منشأة: ستة أو ثمانية حروف إنجليزية وأرقام تبدأ برمز الولاية أو القبيلة، عندما تُصدر الولاية أرقام مواقع خاصة بها."
+
+msgid "Clear when the organization no longer works from this site. Its records and history are kept; it is no longer offered for portal access."
+msgstr "ألغِ التحديد عندما لا تعود المؤسسة تعمل من هذا الموقع. تُحفظ سجلاته وتاريخه، ولا يعود يُعرض عند ضبط الوصول إلى البوابة."
+
 msgctxt "organization status"
 msgid "All statuses"
 msgstr "كل الحالات"
@@ -1990,8 +2062,47 @@ msgstr "بلا جهة اتصال نشطة"
 msgid "Contacts"
 msgstr "جهات الاتصال"
 
+msgid "Give an email address or a phone number."
+msgstr "أدخل عنوان بريد إلكتروني أو رقم هاتف."
+
 msgid "Another client organization already uses this account code."
 msgstr "تستخدم مؤسسة عميلة أخرى رمز الحساب هذا بالفعل."
+
+msgid "Another site of this organization already uses this code."
+msgstr "يستخدم موقع آخر لهذه المؤسسة هذا الرمز بالفعل."
+
+msgid "Premises numbers belong to a site of kind Farm, ranch or premises."
+msgstr "أرقام المنشأة تخص موقعًا من نوع مزرعة أو مرعى أو منشأة."
+
+msgid "Another active site of this organization already has this premises identification number."
+msgstr "لموقع نشط آخر في هذه المؤسسة رقم تعريف المنشأة هذا بالفعل."
+
+msgid "Another active site of this organization already has this location identifier."
+msgstr "لموقع نشط آخر في هذه المؤسسة معرّف الموقع هذا بالفعل."
+
+msgid "A premises identification number is seven letters and digits."
+msgstr "يتكوّن رقم تعريف المنشأة من سبعة حروف إنجليزية وأرقام."
+
+msgid "Use only the letters A to Z and the digits 0 to 9."
+msgstr "استخدم فقط الحروف الإنجليزية من A إلى Z والأرقام من 0 إلى 9."
+
+msgid "A premises identification number has no letter O or I, except in a State or Tribal code in its first two characters. Check for a 0 (zero) or a 1 (one)."
+msgstr "لا يحتوي رقم تعريف المنشأة على الحرف O أو I، إلا في رمز الولاية أو القبيلة في أول خانتين منه. تحقّق مما إذا كان المقصود 0 (صفرًا) أو 1 (واحدًا)."
+
+msgid "The last character is not the check character of the first six (ISO 7064 MOD 37,36). Check the number against the premises registration."
+msgstr "الخانة الأخيرة ليست رمز التحقّق للخانات الست الأولى (ISO 7064 MOD 37,36). طابق الرقم مع وثيقة تسجيل المنشأة."
+
+msgid "A location identifier is six or eight letters and digits."
+msgstr "يتكوّن معرّف الموقع من ستة أو ثمانية حروف إنجليزية وأرقام."
+
+msgid "A location identifier starts with the two letters of a State or Tribal code."
+msgstr "يبدأ معرّف الموقع بحرفي رمز ولاية أو قبيلة."
+
+msgid "A location identifier has no letter O or I after its State or Tribal code. Check for a 0 (zero) or a 1 (one)."
+msgstr "لا يحتوي معرّف الموقع على الحرف O أو I بعد رمز الولاية أو القبيلة. تحقّق مما إذا كان المقصود 0 (صفرًا) أو 1 (واحدًا)."
+
+msgid "Premises numbers belong to a site of kind Farm, ranch or premises. Clear them, or keep that kind."
+msgstr "أرقام المنشأة تخص موقعًا من نوع مزرعة أو مرعى أو منشأة. امسحها، أو أبقِ على هذا النوع."
 
 msgid "Choose an active laboratory staff account as the account owner."
 msgstr "اختر حسابًا نشطًا لأحد موظفي المختبر ليكون المسؤول عن الحساب."
@@ -2004,6 +2115,22 @@ msgstr "مجموعة المؤسسة الأم المختارة غير متسقة.
 
 msgid "Change at least one detail before saving."
 msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
+
+msgid "Choose sites of this contact's organization."
+msgstr "اختر مواقع تابعة لمؤسسة جهة الاتصال هذه."
+
+#, python-format
+msgid "%(site)s is inactive."
+msgstr "الموقع %(site)s غير نشط."
+
+msgid "This contact changed. Reload and review the current record."
+msgstr "تغيّرت بيانات جهة الاتصال هذه. أعد تحميل الصفحة وراجع السجل الحالي."
+
+msgid "This site changed. Reload and review the current record."
+msgstr "تغيّرت بيانات هذا الموقع. أعد تحميل الصفحة وراجع السجل الحالي."
+
+msgid "A group uses this premises. Move the group before changing the site kind."
+msgstr "تستخدم مجموعة هذه المنشأة. انقل المجموعة قبل تغيير نوع الموقع."
 
 msgid "This client organization changed. Reload and review the current record."
 msgstr "تغيّرت بيانات هذه المؤسسة العميلة. أعد تحميل الصفحة وراجع السجل الحالي."
@@ -2140,9 +2267,6 @@ msgctxt "animal group"
 msgid "Name"
 msgstr "الاسم"
 
-msgid "Kind"
-msgstr "النوع"
-
 msgid "Premises"
 msgstr "المنشأة"
 
@@ -2172,18 +2296,9 @@ msgstr "لا مواقع"
 msgid "Add the clinics, farms or premises, offices and collection sites of this organization when portal access needs narrowing to them."
 msgstr "أضف العيادات والمزارع أو المنشآت والمكاتب ومواقع جمع العينات التابعة لهذه المؤسسة عندما يلزم قصر الوصول إلى البوابة عليها."
 
-msgid "Site"
-msgstr "الموقع"
-
 msgctxt "client site"
 msgid "Code"
 msgstr "الرمز"
-
-msgid "Premises numbers"
-msgstr "أرقام المنشأة"
-
-msgid "Phone"
-msgstr "الهاتف"
 
 msgid "Address"
 msgstr "العنوان"
@@ -2203,18 +2318,6 @@ msgstr "لا جهات اتصال بعد"
 
 msgid "Add the people at this organization the laboratory deals with."
 msgstr "أضف الأشخاص الذين يتعامل معهم المختبر في هذه المؤسسة."
-
-msgid "Name"
-msgstr "الاسم"
-
-msgid "Responsibilities"
-msgstr "المسؤوليات"
-
-msgid "Sites served"
-msgstr "المواقع التي تخدمها"
-
-msgid "Email"
-msgstr "البريد الإلكتروني"
 
 msgctxt "contact status"
 msgid "Inactive"
@@ -2298,6 +2401,9 @@ msgstr "أضف المؤسسات التي يخدمها مختبرك، ثم جها
 msgid "Part of <bdi>%(name)s</bdi>"
 msgstr "تابعة لـ <bdi>%(name)s</bdi>"
 
+msgid "Deactivate a contact who has left; the record and its history are kept."
+msgstr "ألغِ تنشيط جهة الاتصال التي غادرت المؤسسة؛ يُحفظ السجل وتاريخه."
+
 #, python-format
 msgid "%(count)s site"
 msgid_plural "%(count)s sites"
@@ -2335,9 +2441,6 @@ msgstr "لا جهات اتصال مسجلة"
 
 msgid "Ask the laboratory to add the people it should contact at your organization."
 msgstr "اطلب من المختبر إضافة الأشخاص الذين ينبغي أن يتصل بهم في مؤسستك."
-
-msgid "Role"
-msgstr "الدور"
 
 msgid "Your laboratory"
 msgstr "مختبرك"
@@ -2385,8 +2488,22 @@ msgstr "حُفظ الوصول إلى البوابة."
 msgid "Contact saved."
 msgstr "حُفظت جهة الاتصال."
 
+#, python-brace-format
+msgid "Edit {contact}"
+msgstr "تعديل بيانات {contact}"
+
 msgid "Site saved."
 msgstr "حُفظ الموقع."
+
+#, python-brace-format
+msgid "Edit {site}"
+msgstr "تعديل بيانات {site}"
+
+msgid "This site is inactive. Its records and history are kept."
+msgstr "هذا الموقع غير نشط. تُحفظ سجلاته وتاريخه."
+
+msgid "(demonstration value)"
+msgstr "(قيمة تجريبية)"
 
 msgctxt "organization type"
 msgid "Companion-animal practice"
@@ -2440,6 +2557,14 @@ msgctxt "organization type"
 msgid "Other"
 msgstr "أخرى"
 
+msgctxt "client site status"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "contact status"
+msgid "Active"
+msgstr "نشطة"
+
 msgctxt "site kind"
 msgid "Clinic or hospital"
 msgstr "عيادة أو مستشفى"
@@ -2492,11 +2617,58 @@ msgctxt "contact responsibility"
 msgid "General"
 msgstr "عام"
 
+msgctxt "contact role"
+msgid "Primary contact"
+msgstr "جهة الاتصال الرئيسية"
+
+msgctxt "contact role"
+msgid "Billing"
+msgstr "الفوترة"
+
+msgctxt "contact role"
+msgid "Results and reports"
+msgstr "النتائج والتقارير"
+
+msgctxt "contact role"
+msgid "Ordering and requisitions"
+msgstr "طلبات الفحص واستماراتها"
+
+msgctxt "contact role"
+msgid "Technical or quality"
+msgstr "الشؤون الفنية أو الجودة"
+
+msgid "Premises identification number (PIN)"
+msgstr "رقم تعريف المنشأة (PIN)"
+
+msgid "Location identifier (LID)"
+msgstr "معرّف الموقع (LID)"
+
+msgid "The premises identification number of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
+msgstr "رقم تعريف المنشأة لهذا الموقع مُختلَق لأغراض العرض التجريبي، وليس رقم أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
+
+msgid "The location identifier of this site is invented for the demonstration, not the number of any real place. Changing a number clears its mark."
+msgstr "معرّف الموقع لهذا الموقع مُختلَق لأغراض العرض التجريبي، وليس رقم أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
+
+msgid "The premises identification number and location identifier of this site are invented for the demonstration, not the numbers of any real place. Changing a number clears its mark."
+msgstr "رقم تعريف المنشأة ومعرّف الموقع لهذا الموقع مُختلَقان لأغراض العرض التجريبي، وليسا رقمي أي مكان حقيقي. يؤدي تغيير الرقم إلى إزالة علامته."
+
 msgid "Client created"
 msgstr "أُنشئ العميل"
 
 msgid "Client updated"
 msgstr "حُدّثت بيانات العميل"
+
+msgid "Site created"
+msgstr "أُنشئ الموقع"
+
+msgid "Site updated"
+msgstr "حُدّثت بيانات الموقع"
+
+msgid "Client contact added"
+msgstr "أُضيفت جهة اتصال العميل"
+
+msgid "Client contact updated"
+msgstr "حُدّثت بيانات جهة اتصال العميل"
 
 msgid "Matches without a notification"
 msgstr "حالات مطابقة بلا إشعار"
@@ -3196,6 +3368,18 @@ msgstr "ملفات %(types)s أو %(last)s"
 msgctxt "between file types"
 msgid ", "
 msgstr "، "
+
+msgid "Other…"
+msgstr "أخرى…"
+
+msgid "Describe"
+msgstr "اكتب الوصف"
+
+msgid "Other value"
+msgstr "قيمة أخرى"
+
+msgid "Describe the value after choosing \"Other\"."
+msgstr "اكتب وصف القيمة بعد اختيار «أخرى»."
 
 msgid "Holds in force"
 msgstr "إيقافات سارية"
@@ -4424,9 +4608,6 @@ msgstr "سجل اتصالات %(line)s للعينة %(specimen)s"
 
 msgid "Demonstration limits"
 msgstr "حدود تجريبية"
-
-msgid "(demonstration value)"
-msgstr "(قيمة تجريبية)"
 
 #, python-format
 msgid "Revision %(number)s"

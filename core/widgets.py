@@ -6,8 +6,16 @@ valid and display unchanged. `SuggestInput` is a text box with a suggestion list
 """
 
 from django import forms
+from django.utils.translation import gettext_lazy, gettext_noop
 
 OTHER = "__other__"
+# What a list with "Other" says of itself (ListOrOtherField), in English unless its form is
+# translated; the refusal is worded by the form that shows it.
+OTHER_LABEL = gettext_noop("Other…")
+OTHER_HINT = gettext_noop("Describe")
+OTHER_NAME = gettext_noop("Other value")
+NOT_RECORDED = gettext_noop("Not recorded")
+UNDESCRIBED = gettext_noop('Describe the value after choosing "Other".')
 
 
 class ListOrOtherWidget(forms.Select):
@@ -19,6 +27,7 @@ class ListOrOtherWidget(forms.Select):
 
     template_name = "django/forms/widgets/list_or_other.html"
     other_maxlength = None
+    other_hint, other_name = OTHER_HINT, OTHER_NAME
 
     def value_from_datadict(self, data, files, name):
         value = data.get(name)
@@ -38,25 +47,32 @@ class ListOrOtherWidget(forms.Select):
             "id": f"{widget['attrs'].get('id', name)}_other",
             "value": other,
             "maxlength": self.other_maxlength,
+            "hint": self.other_hint,
+            "label": self.other_name,
         }
         return context
 
 
 class ListOrOtherField(forms.CharField):
-    """Text field entered from a list, with "Other" for a value the list does not have."""
+    """Text field entered from a list, with "Other" for a value the list does not have. `options`
+    are the values, or a dict of each value and the name shown for it; the value is what is
+    stored. `translated`: the field's own words follow the person's language, for a form that is
+    translated (core.language)."""
 
     widget = ListOrOtherWidget
 
-    def __init__(self, options, *, empty_label=None, **kwargs):
+    def __init__(self, options, *, empty_label=None, translated=False, **kwargs):
         super().__init__(**kwargs)
+        word = gettext_lazy if translated else str
         if empty_label is None:
-            empty_label = "Select…" if self.required else "Not recorded"
+            empty_label = "Select…" if self.required else word(NOT_RECORDED)
         self.widget.choices = [
             ("", empty_label),
-            *((option, option) for option in options),
-            (OTHER, "Other…"),
+            *(options.items() if isinstance(options, dict) else zip(options, options, strict=True)),
+            (OTHER, word(OTHER_LABEL)),
         ]
         self.widget.other_maxlength = self.max_length
+        self.widget.other_hint, self.widget.other_name = word(OTHER_HINT), word(OTHER_NAME)
 
     def widget_attrs(self, widget):
         attrs = super().widget_attrs(widget)
@@ -65,7 +81,7 @@ class ListOrOtherField(forms.CharField):
 
     def clean(self, value):
         if value == OTHER:
-            raise forms.ValidationError('Describe the value after choosing "Other".')
+            raise forms.ValidationError(UNDESCRIBED)
         return super().clean(value)
 
 
