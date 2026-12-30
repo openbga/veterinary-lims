@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 11:17-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -834,6 +834,12 @@ msgstr "টু-ফ্যাক্টর প্রমাণীকরণ"
 
 msgid "Set up a second sign-in factor"
 msgstr "দ্বিতীয় সাইন-ইন ফ্যাক্টর সেট আপ করুন"
+
+msgid "Choose today or a later day."
+msgstr "আজ বা পরের কোনো দিন বেছে নিন।"
+
+msgid "Choose a day within the next 100 years, or leave it empty for no end."
+msgstr "আগামী 100 বছরের মধ্যে কোনো দিন বেছে নিন, অথবা শেষ না রাখতে চাইলে খালি রাখুন।"
 
 msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
 msgstr "এটি একটি ভাগ করা ডেমো অ্যাকাউন্ট। এর পাসওয়ার্ড, ইমেল ঠিকানা ও টু-ফ্যাক্টর সেটিংস পরিবর্তন করা যায় না।"
@@ -2014,6 +2020,42 @@ msgstr "সক্রিয় যোগাযোগ নেই"
 msgid "Contacts"
 msgstr "যোগাযোগ"
 
+msgid "Choose at least one site, or the whole organization."
+msgstr "অন্তত একটি সাইট বেছে নিন, অথবা পুরো প্রতিষ্ঠান।"
+
+msgid "The whole organization"
+msgstr "পুরো প্রতিষ্ঠান"
+
+msgid "Listed sites only"
+msgstr "শুধু তালিকাভুক্ত সাইট"
+
+msgid "No linked contact"
+msgstr "কোনো লিঙ্ক করা যোগাযোগ নেই"
+
+msgid "Linked contact"
+msgstr "লিঙ্ক করা যোগাযোগ"
+
+msgid "The contact this account belongs to. This link is required to read a shared report addressed to that contact. Linking an active Billing contact lets this account download all invoices and credit notes if it has whole-organization access and the organization is active."
+msgstr "এই অ্যাকাউন্ট যে যোগাযোগের। সেই যোগাযোগের নামে পাঠানো শেয়ার করা রিপোর্ট পড়তে এই লিঙ্ক প্রয়োজন। বিলিংয়ের কোনো সক্রিয় যোগাযোগ লিঙ্ক করলে এই অ্যাকাউন্ট সব ইনভয়েস ও ক্রেডিট নোট ডাউনলোড করতে পারে, যদি তার পুরো প্রতিষ্ঠানের অ্যাক্সেস থাকে এবং প্রতিষ্ঠানটি সক্রিয় থাকে।"
+
+msgid "What this account sees"
+msgstr "এই অ্যাকাউন্ট যা দেখে"
+
+msgid "Besides these, an account always sees what it sent itself."
+msgstr "এ ছাড়া, অ্যাকাউন্ট নিজে যা পাঠিয়েছে তা সব সময় দেখে।"
+
+msgid "Listed sites"
+msgstr "তালিকাভুক্ত সাইট"
+
+msgid "With Listed sites only: the sites whose records this account sees."
+msgstr "“শুধু তালিকাভুক্ত সাইট” বেছে নিলে: যেসব সাইটের রেকর্ড এই অ্যাকাউন্ট দেখে।"
+
+msgid "Last day of this access (optional)"
+msgstr "এই অ্যাক্সেসের শেষ দিন (ঐচ্ছিক)"
+
+msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
+msgstr "ল্যাবরেটরির সময় অঞ্চল অনুযায়ী এই দিন শেষ হওয়ার পর অ্যাকাউন্টটি শুধু নিজে যা পাঠিয়েছে তা দেখে, যতক্ষণ না তার অ্যাক্সেস আবার নির্ধারণ করা হয়। শেষ না রাখতে চাইলে খালি রাখুন।"
+
 msgid "Give an email address or a phone number."
 msgstr "একটি ইমেল ঠিকানা বা ফোন নম্বর দিন।"
 
@@ -2081,11 +2123,32 @@ msgstr "এই যোগাযোগে পরিবর্তন হয়েছ
 msgid "This site changed. Reload and review the current record."
 msgstr "এই সাইটে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
 
+msgid "This account's portal access changed. Reload and review the current access."
+msgstr "এই অ্যাকাউন্টের পোর্টাল অ্যাক্সেসে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান অ্যাক্সেস দেখে নিন।"
+
+msgid "Portal access is for client portal accounts only."
+msgstr "পোর্টাল অ্যাক্সেস শুধু ক্লায়েন্ট পোর্টাল অ্যাকাউন্টের জন্য।"
+
+msgid "Choose a contact of this account's organization."
+msgstr "এই অ্যাকাউন্টের প্রতিষ্ঠানের কোনো যোগাযোগ বেছে নিন।"
+
+msgid "Choose sites of this account's organization."
+msgstr "এই অ্যাকাউন্টের প্রতিষ্ঠানের সাইট বেছে নিন।"
+
+msgid "Choose at least one site, or give access to the whole organization."
+msgstr "অন্তত একটি সাইট বেছে নিন, অথবা পুরো প্রতিষ্ঠানের অ্যাক্সেস দিন।"
+
 msgid "A group uses this premises. Move the group before changing the site kind."
 msgstr "একটি গোষ্ঠী এই প্রাঙ্গণ ব্যবহার করে। সাইটের ধরন বদলানোর আগে গোষ্ঠীটি সরিয়ে নিন।"
 
 msgid "This client organization changed. Reload and review the current record."
 msgstr "এই ক্লায়েন্ট প্রতিষ্ঠানে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
+
+msgid "The account's organization changed; portal access was reset."
+msgstr "অ্যাকাউন্টের প্রতিষ্ঠান বদলেছে; পোর্টাল অ্যাক্সেস রিসেট করা হয়েছে।"
+
+msgid "This account moved to another organization. Reload it and decide its access there."
+msgstr "এই অ্যাকাউন্ট অন্য একটি প্রতিষ্ঠানে চলে গেছে। এটি আবার লোড করুন এবং সেখানে এর অ্যাক্সেস নির্ধারণ করুন।"
 
 msgid "Only what it sent itself (access not set)"
 msgstr "শুধু এই অ্যাকাউন্ট নিজে যা পাঠিয়েছে (অ্যাক্সেস নির্ধারিত নয়)"
@@ -2093,9 +2156,6 @@ msgstr "শুধু এই অ্যাকাউন্ট নিজে যা �
 #, python-format
 msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
 msgstr "শুধু এই অ্যাকাউন্ট নিজে যা পাঠিয়েছে (<time datetime=\"%(day)s\">%(day)s</time>-এর পরে অ্যাক্সেস শেষ হয়েছে)"
-
-msgid "The whole organization"
-msgstr "পুরো প্রতিষ্ঠান"
 
 msgid "Only what it sent itself"
 msgstr "শুধু এই অ্যাকাউন্ট নিজে যা পাঠিয়েছে"
@@ -2282,9 +2342,6 @@ msgctxt "portal account"
 msgid "Sees"
 msgstr "যা দেখতে পারে"
 
-msgid "Linked contact"
-msgstr "লিঙ্ক করা যোগাযোগ"
-
 msgid "Last sign-in"
 msgstr "সর্বশেষ সাইন-ইন"
 
@@ -2388,6 +2445,18 @@ msgstr "%(lab)s-এর লোগো"
 msgid "Laboratory"
 msgstr "ল্যাবরেটরি"
 
+msgid "Until its access is saved, this account sees only what it sends itself."
+msgstr "অ্যাক্সেস সংরক্ষণ না করা পর্যন্ত এই অ্যাকাউন্ট শুধু নিজে যা পাঠায় তা দেখে।"
+
+msgid "Access ended"
+msgstr "অ্যাক্সেস শেষ হয়েছে"
+
+msgid "The last day of this access has passed, so the account sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
+msgstr "এই অ্যাক্সেসের শেষ দিন পেরিয়ে গেছে, তাই অ্যাকাউন্টটি শুধু নিজে যা পাঠিয়েছে তা দেখে। আবার অ্যাক্সেস দিতে পরের কোনো শেষ দিন বেছে নিন, অথবা তারিখ মুছে দিন।"
+
+msgid "Save access"
+msgstr "অ্যাক্সেস সংরক্ষণ করুন"
+
 msgid "This organization is inactive. Its records and history stay readable."
 msgstr "এই প্রতিষ্ঠান নিষ্ক্রিয়। এর রেকর্ড ও ইতিহাস পড়া যায়।"
 
@@ -2420,6 +2489,10 @@ msgstr "সম্পাদনা"
 
 msgid "Portal access saved."
 msgstr "পোর্টাল অ্যাক্সেস সংরক্ষণ করা হয়েছে।"
+
+#, python-brace-format
+msgid "Portal access of {account}"
+msgstr "{account}-এর পোর্টাল অ্যাক্সেস"
 
 msgid "Contact saved."
 msgstr "যোগাযোগ সংরক্ষণ করা হয়েছে।"
@@ -2605,6 +2678,12 @@ msgstr "ক্লায়েন্টের যোগাযোগ যোগ ক
 
 msgid "Client contact updated"
 msgstr "ক্লায়েন্টের যোগাযোগের তথ্য হালনাগাদ করা হয়েছে"
+
+msgid "Portal access set"
+msgstr "পোর্টাল অ্যাক্সেস নির্ধারণ করা হয়েছে"
+
+msgid "Portal access reset"
+msgstr "পোর্টাল অ্যাক্সেস রিসেট করা হয়েছে"
 
 msgid "Matches without a notification"
 msgstr "বিজ্ঞপ্তি ছাড়া মিল"

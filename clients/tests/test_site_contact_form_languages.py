@@ -568,22 +568,3 @@ def test_the_language_changes_no_permission(clinic, farm, pat, make_user, read_i
         client = read_in("fr", user)
         for url in urls:
             assert client.get(url).status_code == client.post(url, {}).status_code == 403
-
-
-def test_the_form_of_portal_access_stays_in_english_and_says_so(
-    clinic, farm, manager, make_user, read_in
-):
-    """It shares the sites to choose with the form of a contact."""
-    ClientSite.objects.filter(pk=farm.pk).update(is_active=False)
-    account = make_user("clinic-portal", client=clinic)
-    access = PortalAccess.objects.create(user=account, client=clinic)
-    access.sites.add(farm)
-    url = reverse("clients:portal-access-edit", args=[clinic.pk, account.pk])
-    page = read_in("fr", manager).get(url)
-    tag, body = main_part(page)
-    wanted = {"Listed sites", "North barn (NORTH), inactive", "Save access", REASON_HELP}
-    assert 'lang="en"' in tag and wanted <= texts(body), wanted - texts(body)
-    given = {"scope": "sites", "sites": [farm.pk], "expected_revision": 7, "reason": REASON}
-    page = read_in("fr", manager).post(url, given)
-    wanted = "This account's portal access changed. Reload and review the current access."
-    assert errors_of(page, None, "fr") == [wanted]

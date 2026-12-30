@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 11:17-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -834,6 +834,12 @@ msgstr "Authentification à deux facteurs"
 
 msgid "Set up a second sign-in factor"
 msgstr "Configurer un second facteur de connexion"
+
+msgid "Choose today or a later day."
+msgstr "Choisissez aujourd’hui ou un jour ultérieur."
+
+msgid "Choose a day within the next 100 years, or leave it empty for no end."
+msgstr "Choisissez un jour dans les 100 prochaines années, ou laissez le champ vide pour ne pas fixer de fin."
 
 msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
 msgstr "Ceci est un compte de démonstration partagé. Son mot de passe, ses adresses e-mail et ses paramètres d’authentification à deux facteurs ne peuvent pas être modifiés."
@@ -2014,6 +2020,42 @@ msgstr "Sans contact actif"
 msgid "Contacts"
 msgstr "Contacts"
 
+msgid "Choose at least one site, or the whole organization."
+msgstr "Choisissez au moins un site, ou toute l’organisation."
+
+msgid "The whole organization"
+msgstr "Toute l’organisation"
+
+msgid "Listed sites only"
+msgstr "Sites indiqués seulement"
+
+msgid "No linked contact"
+msgstr "Aucun contact lié"
+
+msgid "Linked contact"
+msgstr "Contact lié"
+
+msgid "The contact this account belongs to. This link is required to read a shared report addressed to that contact. Linking an active Billing contact lets this account download all invoices and credit notes if it has whole-organization access and the organization is active."
+msgstr "Le contact auquel appartient ce compte. Ce lien est nécessaire pour lire un rapport partagé adressé à ce contact. Lier un contact Facturation actif permet à ce compte de télécharger toutes les factures et tous les avoirs s’il a accès à toute l’organisation et si l’organisation est active."
+
+msgid "What this account sees"
+msgstr "Ce que voit ce compte"
+
+msgid "Besides these, an account always sees what it sent itself."
+msgstr "En plus, un compte voit toujours ce qu’il a envoyé lui-même."
+
+msgid "Listed sites"
+msgstr "Sites indiqués"
+
+msgid "With Listed sites only: the sites whose records this account sees."
+msgstr "Avec Sites indiqués seulement : les sites dont ce compte voit les données."
+
+msgid "Last day of this access (optional)"
+msgstr "Dernier jour de cet accès (facultatif)"
+
+msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
+msgstr "Une fois ce jour terminé, dans le fuseau horaire du laboratoire, le compte ne voit plus que ce qu’il a envoyé lui-même, jusqu’à ce que son accès soit de nouveau défini. Laissez vide pour ne pas fixer de fin."
+
 msgid "Give an email address or a phone number."
 msgstr "Indiquez une adresse e-mail ou un numéro de téléphone."
 
@@ -2081,11 +2123,32 @@ msgstr "Ce contact a été modifié. Rechargez la page et vérifiez les informat
 msgid "This site changed. Reload and review the current record."
 msgstr "Ce site a été modifié. Rechargez la page et vérifiez les informations actuelles."
 
+msgid "This account's portal access changed. Reload and review the current access."
+msgstr "L’accès de ce compte au portail a été modifié. Rechargez la page et vérifiez l’accès actuel."
+
+msgid "Portal access is for client portal accounts only."
+msgstr "L’accès au portail est réservé aux comptes du portail client."
+
+msgid "Choose a contact of this account's organization."
+msgstr "Choisissez un contact de l’organisation de ce compte."
+
+msgid "Choose sites of this account's organization."
+msgstr "Choisissez des sites de l’organisation de ce compte."
+
+msgid "Choose at least one site, or give access to the whole organization."
+msgstr "Choisissez au moins un site, ou donnez accès à toute l’organisation."
+
 msgid "A group uses this premises. Move the group before changing the site kind."
 msgstr "Un groupe utilise cette exploitation. Déplacez le groupe avant de changer le type de site."
 
 msgid "This client organization changed. Reload and review the current record."
 msgstr "Cette organisation cliente a été modifiée. Rechargez la page et vérifiez les informations actuelles."
+
+msgid "The account's organization changed; portal access was reset."
+msgstr "L’organisation du compte a changé ; l’accès au portail a été réinitialisé."
+
+msgid "This account moved to another organization. Reload it and decide its access there."
+msgstr "Ce compte est passé à une autre organisation. Rechargez-le et décidez de son accès dans celle-ci."
 
 msgid "Only what it sent itself (access not set)"
 msgstr "Seulement ce que le compte a envoyé lui-même (accès non défini)"
@@ -2093,9 +2156,6 @@ msgstr "Seulement ce que le compte a envoyé lui-même (accès non défini)"
 #, python-format
 msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
 msgstr "Seulement ce que le compte a envoyé lui-même (accès terminé après le <time datetime=\"%(day)s\">%(day)s</time>)"
-
-msgid "The whole organization"
-msgstr "Toute l’organisation"
 
 msgid "Only what it sent itself"
 msgstr "Seulement ce que le compte a envoyé lui-même"
@@ -2282,9 +2342,6 @@ msgctxt "portal account"
 msgid "Sees"
 msgstr "Voit"
 
-msgid "Linked contact"
-msgstr "Contact lié"
-
 msgid "Last sign-in"
 msgstr "Dernière connexion"
 
@@ -2388,6 +2445,18 @@ msgstr "Logo de %(lab)s"
 msgid "Laboratory"
 msgstr "Laboratoire"
 
+msgid "Until its access is saved, this account sees only what it sends itself."
+msgstr "Tant que son accès n’est pas enregistré, ce compte ne voit que ce qu’il envoie lui-même."
+
+msgid "Access ended"
+msgstr "Accès terminé"
+
+msgid "The last day of this access has passed, so the account sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
+msgstr "Le dernier jour de cet accès est passé : le compte ne voit plus que ce qu’il a envoyé lui-même. Pour redonner l’accès, choisissez un dernier jour ultérieur ou effacez la date."
+
+msgid "Save access"
+msgstr "Enregistrer l’accès"
+
 msgid "This organization is inactive. Its records and history stay readable."
 msgstr "Cette organisation est inactive. Ses données et son historique restent consultables."
 
@@ -2420,6 +2489,10 @@ msgstr "Modifier"
 
 msgid "Portal access saved."
 msgstr "Accès au portail enregistré."
+
+#, python-brace-format
+msgid "Portal access of {account}"
+msgstr "Accès au portail de {account}"
 
 msgid "Contact saved."
 msgstr "Contact enregistré."
@@ -2605,6 +2678,12 @@ msgstr "Contact du client ajouté"
 
 msgid "Client contact updated"
 msgstr "Contact du client mis à jour"
+
+msgid "Portal access set"
+msgstr "Accès au portail défini"
+
+msgid "Portal access reset"
+msgstr "Accès au portail réinitialisé"
 
 msgid "Matches without a notification"
 msgstr "Correspondances sans notification"

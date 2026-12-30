@@ -38,6 +38,7 @@ from .models import Client, ClientContact, ClientSite, PortalAccess
 from .permissions import require_client_manager
 from .services import (
     CHANGED,
+    ORGANIZATION_CHANGED,
     UNSHOWN,
     add_contact,
     create_client,
@@ -382,20 +383,41 @@ def portal_access_edit(request, pk, user_pk):
             messages.success(request, gettext("Portal access saved."))
             return redirect(record_url)
     name = account.get_full_name() or account.get_username()
+    title = gettext("Portal access of {account}")
+    # The name is set apart, so that both keep their order right to left.
+    heading = format_html(title, account=in_order(name))
     return render(
         request,
         "clients/portal_access_form.html",
         {
-            "page_title": f"Portal access of {name}",
-            "client": client,
+            "page_title": title.format(account=name),
+            "heading": heading,
             "account": account,
             "access": access,
             "granted": granted,
             "form": form,
+            "crumbs": [
+                (gettext("Client organizations"), reverse("clients:client-list")),
+                (in_order(client.name), record_url),
+                (heading, None),
+            ],
             "cancel_url": record_url,
-            "history": _history("clients.portalaccess", stored.pk) if stored else [],
+            "history": _access_history(stored) if stored else [],
         },
     )
+
+
+def _access_history(access):
+    """The history of a portal account's access in the person's language, with the reason a reset
+    records by itself worded too: nobody typed it."""
+    events = worded_history(list(_history("clients.portalaccess", access.pk)))
+    for event in events:
+        event.said_reason = (
+            gettext(ORGANIZATION_CHANGED)
+            if event.action == "portal_access.reset" and event.reason == ORGANIZATION_CHANGED
+            else event.reason
+        )
+    return events
 
 
 @login_required

@@ -2561,6 +2561,98 @@ def test_the_forms_of_a_site_and_a_contact_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_the_form_of_portal_access_in_arabic(page: Page, demo, view):
+    """The organization's page opens the form of a portal account's access in Arabic, naming the
+    account in order: no site chosen and a last day already past are refused in Arabic with what
+    was typed kept, then the access is saved, the page shows it and the form opens on it again. On
+    a narrow phone the form fits in Spanish too."""
+    from datetime import timedelta
+
+    from accounts.grant_ends import end_of, today
+    from accounts.models import User
+
+    account = User.objects.get(username="demo_client_farm")
+    name, farm = account.get_full_name(), account.client
+    site = farm.sites.filter(is_active=True).order_by("name", "pk").first()
+    yesterday, later = (f"{today() + timedelta(days=days):%Y-%m-%d}" for days in (-1, 30))
+    sign_in(page, "demo_client_services", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto(f"/clients/{farm.pk}/")
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    title = dialog.locator("#vr-form-title")
+    row = (
+        main.locator("#portal-heading")
+        .locator("xpath=ancestor::section[1]")
+        .locator("tbody tr", has_text=name)
+    )
+    opener = row.get_by_role("link", name=re.compile("^تحديد الوصول"))
+
+    def inspect():
+        """The form is in Arabic, fits its dialog and keeps each record in order."""
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        for record in dialog.locator(".vr-id-text").all():
+            if record.is_visible():
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    opener.click()
+    expect(title).to_have_text(f"وصول {name} إلى البوابة")
+    expect(title.locator(".vr-id-text")).to_have_text(name)
+    inspect()
+    save = dialog.get_by_role("button", name="حفظ الوصول", exact=True)
+    last_day = field(dialog, "اليوم الأخير لهذا الوصول (اختياري)")
+    reason = field(dialog, "سبب التغيير")
+    dialog.get_by_role("radio", name="المواقع المدرجة فقط").check()
+    sites = dialog.get_by_role("group", name="المواقع المدرجة").get_by_role("checkbox")
+    for box in sites.all():
+        box.uncheck()
+    last_day.fill(yesterday)
+    reason.fill("Contract ends (gate 2).")
+    save.click()
+    refused = dialog.locator(".vr-field-errors")
+    expect(refused.filter(has_text="اختر موقعًا واحدًا على الأقل، أو المؤسسة كلها.")).to_be_visible()
+    expect(reason).to_have_value("Contract ends (gate 2).")
+    expect(last_day).to_have_value(yesterday)
+    inspect()
+    dialog.get_by_label(f"{site.name} ({site.code})" if site.code else site.name).check()
+    save.click()
+    expect(refused.filter(has_text="اختر اليوم أو يومًا لاحقًا.")).to_be_visible()
+    expect(last_day).to_have_attribute("aria-invalid", "true")
+    last_day.fill(later)
+    save.click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text("حُفظ الوصول إلى البوابة.")
+    expect(row).to_contain_text(f"اليوم الأخير {later}")
+    access = account.portal_access
+    access.refresh_from_db()
+    assert list(access.sites.all()) == [site] and not access.whole_organization
+    assert access.ends_at == end_of(today() + timedelta(days=30))
+
+    opener.click()
+    expect(title).to_have_text(f"وصول {name} إلى البوابة")
+    expect(last_day).to_have_value(later)
+    expect(dialog.get_by_role("radio", name="المواقع المدرجة فقط")).to_be_checked()
+    expect(reason).to_have_value("")
+    inspect()
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        page.goto(f"/clients/{farm.pk}/portal-accounts/{account.pk}/access/")
+        expect(title).to_have_text(f"Acceso al portal de {name}")
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    assert page.console_errors == []
+
+
 def test_an_identifier_stays_on_its_card_on_the_narrowest_phone(page: Page, demo):
     """In Spanish the column's name leaves a 320 px card less room than a microchip needs: the
     number then breaks between its groups and the list does not scroll sideways."""

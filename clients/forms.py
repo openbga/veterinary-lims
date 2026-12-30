@@ -1,8 +1,7 @@
 """Forms of client organizations, their sites, contacts and portal access.
 
-The list's filters and the forms of an organization, a site and a contact are in the person's
-language (core.language); the form of a portal account's access and the timeline's filters are in
-English.
+The list's filters and these forms are in the person's language (core.language); the timeline's
+filters are in English.
 """
 
 from django import forms
@@ -11,7 +10,7 @@ from django.core.validators import MaxLengthValidator
 from django.db import models
 from django.db.models.fields import BLANK_CHOICE_DASH
 from django.utils.html import format_html
-from django.utils.translation import gettext, pgettext, pgettext_lazy
+from django.utils.translation import gettext, gettext_noop, pgettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StaffChoiceField, StyledForm
@@ -23,7 +22,13 @@ from core.widgets import ListOrOtherField, TelInput
 
 from .models import Client, ClientContact, ClientSite, Responsibility
 from .premises import clean_location_identifier, clean_premises_number
-from .services import CHANGED, CONTACT_CHANGED, NUMBERS_NEED_PREMISES, SITE_CHANGED
+from .services import (
+    ACCESS_CHANGED,
+    CHANGED,
+    CONTACT_CHANGED,
+    NUMBERS_NEED_PREMISES,
+    SITE_CHANGED,
+)
 from .wording import (
     ACTIVE,
     CONTACT_ACTIVE,
@@ -48,9 +53,9 @@ class WordedRefusals:
     def add_error(self, field, error):
         """Every refusal passes here: the form's own, the model's and what clients.services
         answers. Django's own are lazy already, some with a plural that needs its number first."""
-        if field == "expected_revision":
-            # Without a readable revision the form cannot show that it is current. The field is
-            # hidden, so the refusal is the one a person can act on.
+        if field in self.fields and self.fields[field].widget.is_hidden:
+            # Without a readable revision (or last day shown) the form cannot show that it is
+            # current. The field is hidden, so the refusal is the one a person can act on.
             field, error = None, self.changed
         if not isinstance(error, ValidationError):
             error = ValidationError(error)
@@ -202,11 +207,10 @@ class ClientEditForm(ClientForm):
 
 
 class SiteChoices(forms.ModelMultipleChoiceField):
-    """Sites of one organization as checkboxes: its active sites plus any already chosen.
-    `translated`: on a form in the person's language, which says so of an inactive one."""
+    """Sites of one organization as checkboxes: its active sites plus any already chosen, an
+    inactive one marked in the person's language."""
 
-    def __init__(self, *, translated=False, **kwargs):
-        self.translated = translated
+    def __init__(self, **kwargs):
         kwargs.setdefault("queryset", ClientSite.objects.none())
         kwargs.setdefault("required", False)
         kwargs.setdefault(
@@ -221,8 +225,6 @@ class SiteChoices(forms.ModelMultipleChoiceField):
 
     def label_from_instance(self, site):
         label = f"{site.name} ({site.code})" if site.code else site.name
-        if not self.translated:
-            return label if site.is_active else f"{label}, inactive"
         if site.is_active:
             return in_order(label)
         # One element, as a phone lays out a checkbox's label part by part.
@@ -256,7 +258,6 @@ class ContactForm(WordedRefusals, StyledForm, forms.ModelForm):
         ),
     )
     sites = SiteChoices(
-        translated=True,
         label=_("Sites served"),
         help_text=_("Leave all clear when the contact serves the whole organization."),
     )
@@ -504,42 +505,49 @@ class ClientFilter(ActiveFilter):
     )
 
 
+NO_SITE = gettext_noop("Choose at least one site, or the whole organization.")
 SCOPE_CHOICES = (
-    ("organization", "The whole organization"),
-    ("sites", "Listed sites only"),
+    ("organization", _("The whole organization")),
+    ("sites", _("Listed sites only")),
 )
 
 
-class PortalAccessForm(StyledForm, forms.Form):
+class PortalAccessForm(WordedRefusals, StyledForm, forms.Form):
     """Linked contact, scope and last day of one portal account
-    (clients.services.set_portal_access, which refuses a new last day in the past)."""
+    (clients.services.set_portal_access, which refuses a new last day in the past), in the
+    person's language like the organization's page."""
 
+    changed = ACCESS_CHANGED
     contact = forms.ModelChoiceField(
         queryset=ClientContact.objects.none(),
         required=False,
-        empty_label="No linked contact",
-        label="Linked contact",
-        help_text="The contact this account belongs to. This link is required to read a shared "
-        "report addressed to that contact. Linking an active Billing contact lets this account "
-        "download all invoices and credit notes if it has whole-organization access and the "
-        "organization is active.",
+        empty_label=_("No linked contact"),
+        label=_("Linked contact"),
+        help_text=_(
+            "The contact this account belongs to. This link is required to read a shared "
+            "report addressed to that contact. Linking an active Billing contact lets this account "
+            "download all invoices and credit notes if it has whole-organization access and the "
+            "organization is active."
+        ),
     )
     scope = forms.ChoiceField(
         choices=SCOPE_CHOICES,
         widget=forms.RadioSelect(attrs={"class": "form-check-input"}),
-        label="What this account sees",
-        help_text="Besides these, an account always sees what it sent itself.",
+        label=_("What this account sees"),
+        help_text=_("Besides these, an account always sees what it sent itself."),
     )
     sites = SiteChoices(
-        label="Listed sites",
-        help_text="With Listed sites only: the sites whose records this account sees.",
+        label=_("Listed sites"),
+        help_text=_("With Listed sites only: the sites whose records this account sees."),
     )
     last_day = forms.DateField(
         required=False,
-        label="Last day of this access (optional)",
+        label=_("Last day of this access (optional)"),
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-        help_text="After this day ends, in the laboratory's time zone, the account sees only "
-        "what it sent itself until its access is set again. Leave empty for no end.",
+        help_text=_(
+            "After this day ends, in the laboratory's time zone, the account sees only "
+            "what it sent itself until its access is set again. Leave empty for no end."
+        ),
     )
     # The last day as the page showed it (clients.services.set_portal_access: a day sent back
     # unchanged keeps the end as stored).
@@ -565,8 +573,8 @@ class PortalAccessForm(StyledForm, forms.Form):
         if access is not None:
             self.fields["expected_revision"].required = True  # editing a grant: never blind
             self.fields["reason"] = forms.CharField(
-                label="Reason for change",
-                help_text=REASON_HELP,
+                label=_("Reason for change"),
+                help_text=_(REASON_HELP),
                 widget=forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
             )
 
@@ -576,7 +584,7 @@ class PortalAccessForm(StyledForm, forms.Form):
         if data["whole_organization"]:
             data["sites"] = []
         elif "scope" in data and not data.get("sites"):
-            self.add_error("sites", "Choose at least one site, or the whole organization.")
+            self.add_error("sites", NO_SITE)
         return data
 
 

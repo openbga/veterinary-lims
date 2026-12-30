@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 08:19-0500\n"
+"POT-Creation-Date: 2026-12-30 11:17-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -834,6 +834,12 @@ msgstr "Autenticação de dois fatores"
 
 msgid "Set up a second sign-in factor"
 msgstr "Configurar um segundo fator de início de sessão"
+
+msgid "Choose today or a later day."
+msgstr "Escolha hoje ou um dia posterior."
+
+msgid "Choose a day within the next 100 years, or leave it empty for no end."
+msgstr "Escolha um dia nos próximos 100 anos ou deixe o campo vazio para não ter fim."
 
 msgid "This is a shared demonstration account. Its password, email addresses and two-factor settings cannot be changed."
 msgstr "Esta é uma conta de demonstração compartilhada. A senha, os endereços de e-mail e as configurações de dois fatores não podem ser alterados."
@@ -2014,6 +2020,42 @@ msgstr "Sem contacto ativo"
 msgid "Contacts"
 msgstr "Contactos"
 
+msgid "Choose at least one site, or the whole organization."
+msgstr "Escolha pelo menos um local ou toda a organização."
+
+msgid "The whole organization"
+msgstr "Toda a organização"
+
+msgid "Listed sites only"
+msgstr "Apenas os locais indicados"
+
+msgid "No linked contact"
+msgstr "Sem contacto associado"
+
+msgid "Linked contact"
+msgstr "Contacto associado"
+
+msgid "The contact this account belongs to. This link is required to read a shared report addressed to that contact. Linking an active Billing contact lets this account download all invoices and credit notes if it has whole-organization access and the organization is active."
+msgstr "O contacto a que pertence esta conta. Esta associação é necessária para ler um relatório partilhado dirigido a esse contacto. Associar um contacto de Faturação ativo permite que esta conta descarregue todas as faturas e notas de crédito, se tiver acesso a toda a organização e a organização estiver ativa."
+
+msgid "What this account sees"
+msgstr "O que esta conta vê"
+
+msgid "Besides these, an account always sees what it sent itself."
+msgstr "Além disso, uma conta vê sempre o que ela própria enviou."
+
+msgid "Listed sites"
+msgstr "Locais indicados"
+
+msgid "With Listed sites only: the sites whose records this account sees."
+msgstr "Com Apenas os locais indicados: os locais cujos registos esta conta vê."
+
+msgid "Last day of this access (optional)"
+msgstr "Último dia deste acesso (opcional)"
+
+msgid "After this day ends, in the laboratory's time zone, the account sees only what it sent itself until its access is set again. Leave empty for no end."
+msgstr "Quando este dia terminar, no fuso horário do laboratório, a conta vê apenas o que ela própria enviou até o seu acesso voltar a ser definido. Deixe vazio para não ter fim."
+
 msgid "Give an email address or a phone number."
 msgstr "Indique um endereço de e-mail ou um número de telefone."
 
@@ -2081,11 +2123,32 @@ msgstr "Este contacto foi alterado. Recarregue a página e reveja o registo atua
 msgid "This site changed. Reload and review the current record."
 msgstr "Este local foi alterado. Recarregue a página e reveja o registo atual."
 
+msgid "This account's portal access changed. Reload and review the current access."
+msgstr "O acesso desta conta ao portal foi alterado. Recarregue a página e reveja o acesso atual."
+
+msgid "Portal access is for client portal accounts only."
+msgstr "O acesso ao portal destina-se apenas a contas do portal do cliente."
+
+msgid "Choose a contact of this account's organization."
+msgstr "Escolha um contacto da organização desta conta."
+
+msgid "Choose sites of this account's organization."
+msgstr "Escolha locais da organização desta conta."
+
+msgid "Choose at least one site, or give access to the whole organization."
+msgstr "Escolha pelo menos um local ou dê acesso a toda a organização."
+
 msgid "A group uses this premises. Move the group before changing the site kind."
 msgstr "Um grupo usa esta exploração. Mova o grupo antes de alterar o tipo de local."
 
 msgid "This client organization changed. Reload and review the current record."
 msgstr "Esta organização cliente foi alterada. Recarregue a página e reveja o registo atual."
+
+msgid "The account's organization changed; portal access was reset."
+msgstr "A organização da conta mudou; o acesso ao portal foi retirado."
+
+msgid "This account moved to another organization. Reload it and decide its access there."
+msgstr "Esta conta passou para outra organização. Recarregue-a e decida lá o seu acesso."
 
 msgid "Only what it sent itself (access not set)"
 msgstr "Apenas o que a própria conta enviou (acesso não definido)"
@@ -2093,9 +2156,6 @@ msgstr "Apenas o que a própria conta enviou (acesso não definido)"
 #, python-format
 msgid "Only what it sent itself (access ended after <time datetime=\"%(day)s\">%(day)s</time>)"
 msgstr "Apenas o que a própria conta enviou (o acesso terminou após <time datetime=\"%(day)s\">%(day)s</time>)"
-
-msgid "The whole organization"
-msgstr "Toda a organização"
 
 msgid "Only what it sent itself"
 msgstr "Apenas o que a própria conta enviou"
@@ -2282,9 +2342,6 @@ msgctxt "portal account"
 msgid "Sees"
 msgstr "Vê"
 
-msgid "Linked contact"
-msgstr "Contacto associado"
-
 msgid "Last sign-in"
 msgstr "Último início de sessão"
 
@@ -2388,6 +2445,18 @@ msgstr "Logótipo de %(lab)s"
 msgid "Laboratory"
 msgstr "Laboratório"
 
+msgid "Until its access is saved, this account sees only what it sends itself."
+msgstr "Enquanto o seu acesso não for guardado, esta conta vê apenas o que ela própria envia."
+
+msgid "Access ended"
+msgstr "Acesso terminado"
+
+msgid "The last day of this access has passed, so the account sees only what it sent itself. Choose a later last day, or clear it, to give the access again."
+msgstr "O último dia deste acesso já passou, por isso a conta vê apenas o que ela própria enviou. Para voltar a dar o acesso, escolha um último dia posterior ou apague a data."
+
+msgid "Save access"
+msgstr "Guardar acesso"
+
 msgid "This organization is inactive. Its records and history stay readable."
 msgstr "Esta organização está inativa. Os seus registos e o seu histórico continuam disponíveis para consulta."
 
@@ -2420,6 +2489,10 @@ msgstr "Editar"
 
 msgid "Portal access saved."
 msgstr "Acesso ao portal guardado."
+
+#, python-brace-format
+msgid "Portal access of {account}"
+msgstr "Acesso ao portal de {account}"
 
 msgid "Contact saved."
 msgstr "Contacto guardado."
@@ -2605,6 +2678,12 @@ msgstr "Contacto do cliente adicionado"
 
 msgid "Client contact updated"
 msgstr "Contacto do cliente atualizado"
+
+msgid "Portal access set"
+msgstr "Acesso ao portal definido"
+
+msgid "Portal access reset"
+msgstr "Acesso ao portal retirado"
 
 msgid "Matches without a notification"
 msgstr "Correspondências sem notificação"

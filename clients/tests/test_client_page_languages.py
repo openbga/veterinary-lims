@@ -640,15 +640,7 @@ def test_readers_who_may_not_change_it_are_offered_nothing_to_change(full, make_
 
 
 @pytest.mark.django_db
-def test_the_timeline_and_the_form_of_portal_access_stay_in_english_and_say_so(
-    full, manager, read_in
-):
-    client = read_in("fr", manager)
-    account = PortalAccess.objects.get(client=full).user
-    for name, args, words in (
-        ("client-timeline", [], {"Client organizations", "Timeline"}),
-        ("portal-access-edit", [account.pk], {"Client organizations", "Linked contact"}),
-    ):
-        tag, body = main_part(client.get(reverse(f"clients:{name}", args=[full.pk, *args])))
-        assert 'lang="en"' in tag, name
-        assert words <= texts(body), (name, words - texts(body))
+def test_the_timeline_stays_in_english_and_says_so(full, manager, read_in):
+    page = read_in("fr", manager).get(reverse("clients:client-timeline", args=[full.pk]))
+    tag, body = main_part(page)
+    assert 'lang="en"' in tag and {"Client organizations", "Timeline"} <= texts(body)
