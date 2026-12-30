@@ -1,15 +1,22 @@
-"""Staff group list and forms."""
+"""Staff group list and forms. The forms that add or change a group are in the person's language
+(core.language), like the organization's page they open from; the list's filters are in English."""
 
 from django import forms
+from django.db.models.fields import BLANK_CHOICE_DASH
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
+from clients.forms import WordedRefusals
 from clients.models import Client, ClientSite
-from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StyledForm
+from core.forms import ActiveFilter, GroupedForm, StyledForm
 from core.lookups import RemoteSelect
 
 from .forms import offer_confirmation
 from .group_selectors import group_premises, premises_option
+from .groups import GROUP_CHANGED
 from .models import AnimalGroup, GroupKind, Species
 from .selectors import offered_species
+from .wording import GROUP_ACTIVE, GROUP_KIND_NAMES
 
 
 class GroupFilter(ActiveFilter):
@@ -42,22 +49,25 @@ class PremisesChoice(forms.ModelChoiceField):
         return premises_option(site)
 
 
-class GroupForm(GroupedForm, StyledForm, forms.ModelForm):
+class GroupForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
+    """A group's, in the person's language. The model keeps its English names, which the group's
+    own page shows."""
+
     premises = PremisesChoice(
         queryset=ClientSite.objects.none(),
-        label="Client organization and premises",
-        empty_label="Choose a premises",
+        label=_("Client organization and premises"),
+        empty_label=_("Choose a premises"),
         widget=PremisesSelect(),
-        help_text="Search by client, site, code, PIN or LID. The client stays with the group.",
+        help_text=_("Search by client, site, code, PIN or LID. The client stays with the group."),
     )
     confirm_duplicates = forms.BooleanField(
         required=False,
-        label="This is a different group: save anyway",
-        help_text="Another active group of this organization has this name at this premises.",
+        label=_("This is a different group: save anyway"),
+        help_text=_("Another active group of this organization has this name at this premises."),
     )
     groups = (
         (
-            "Group",
+            pgettext_lazy("animal group", "Group"),
             (
                 ("premises", "col-12"),
                 ("name", "col-12"),
@@ -67,13 +77,25 @@ class GroupForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("is_active", "col-12"),
             ),
         ),
-        ("Change record", (("reason", "col-12"),)),
-        ("Confirm", (("confirm_duplicates", "col-12"),)),
+        (_("Change record"), (("reason", "col-12"),)),
+        (pgettext_lazy("form section", "Confirm"), (("confirm_duplicates", "col-12"),)),
     )
 
     class Meta:
         model = AnimalGroup
         fields = ["premises", "name", "kind", "species", "production_class"]
+        labels = {
+            "name": _("Group name"),
+            "kind": _("Group kind"),
+            "species": pgettext_lazy("one animal", "Species"),
+            "production_class": _("Production class"),
+        }
+        help_texts = {
+            "name": _(
+                "Use the client's name or identifier for this group. Leave out personal details."
+            ),
+            "production_class": _("As the client describes it, if known."),
+        }
 
     def __init__(self, *args, client=None, duplicates=False, **kwargs):
         super().__init__(*args, **kwargs)
@@ -84,10 +106,11 @@ class GroupForm(GroupedForm, StyledForm, forms.ModelForm):
         site.widget.client_id = client_id
         site.queryset = group_premises(client_id, self.instance.premises_id)
         if client_id is not None:
-            site.label = "Premises"
-            site.help_text = "Choose a premises of this organization."
+            site.label = _("Premises")
+            site.help_text = _("Choose a premises of this organization.")
+        self.fields["kind"].choices = [*BLANK_CHOICE_DASH, *GROUP_KIND_NAMES.items()]
         self.fields["species"].queryset = offered_species(self.instance.species_id)
-        self.fields["species"].empty_label = "Choose a species"
+        self.fields["species"].empty_label = _("Choose a species")
 
     def details(self):
         data = dict(self.cleaned_data)
@@ -99,13 +122,18 @@ class GroupForm(GroupedForm, StyledForm, forms.ModelForm):
 
 
 class GroupEditForm(GroupForm):
+    changed = GROUP_CHANGED
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
-        label="Reason for change",
-        help_text=f"{REASON_HELP} Leave out personal details.",
+        label=_("Reason for change"),
+        help_text=_("Kept with the change in the record's history. Leave out personal details."),
         widget=forms.Textarea(attrs={"rows": 2}),
     )
 
     class Meta(GroupForm.Meta):
         fields = [*GroupForm.Meta.fields, "is_active"]
-        help_texts = {"is_active": "Clear to stop offering this group. Earlier records stay."}
+        labels = {**GroupForm.Meta.labels, "is_active": GROUP_ACTIVE}
+        help_texts = {
+            **GroupForm.Meta.help_texts,
+            "is_active": _("Clear to stop offering this group. Earlier records stay."),
+        }

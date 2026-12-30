@@ -28,6 +28,7 @@ from django.core import signing
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from accounts.acting import INT4, hold_actor
 from core.audit import record_event, snapshot
@@ -51,7 +52,7 @@ SPECIES_FIELDS = ("common_name", "scientific_name", "group", "neutered_sex_value
 BREED_FIELDS = ("name", "code", "is_active")
 SPECIES_CHANGED = "This species changed. Reload and review the current record."
 BREED_CHANGED = "This breed changed. Reload and review the current record."
-NO_CHANGE = "Change at least one detail before saving."
+NO_CHANGE = gettext_noop("Change at least one detail before saving.")
 SPECIES_RETIRED = "This species is retired. Reactivate it before adding or reactivating its breeds."
 CODE_FIXED = "A code never changes once saved."
 

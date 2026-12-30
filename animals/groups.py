@@ -13,6 +13,7 @@ consistent state, and asks the person to confirm what it found (DuplicateGroup).
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import connection, transaction
+from django.utils.translation import gettext_noop
 
 from accounts.acting import INT4
 from clients.models import Client, ClientSite
@@ -27,8 +28,13 @@ from .models import AnimalGroup, GroupNumberCounter, Species
 from .permissions import require_animal_keeper
 from .services import NO_CHANGE, _flag, _held_animal_keeper
 
-GROUP_CHANGED = "This group changed. Reload and review the current record."
-CHOOSE_PREMISES = "Choose an active premises of this group’s client organization."
+# What the group form may be refused for; it words them in the person's language
+# (clients.forms.WordedRefusals).
+GROUP_CHANGED = gettext_noop("This group changed. Reload and review the current record.")
+CHOOSE_PREMISES = gettext_noop("Choose an active premises of this group’s client organization.")
+CHOICE_GONE = gettext_noop("This choice is no longer available.")
+CLIENT_INACTIVE = gettext_noop("Reactivate this client organization first.")
+SPECIES_INACTIVE = gettext_noop("Choose an active species.")
 
 # The advisory lock of one organization's group names (PostgreSQL's two-key form; the first key
 # is this lock's own, beside animals.services.IDENTIFIERS_LOCK): the second key is the
@@ -138,7 +144,7 @@ def _held_choices(client_id, premises_id, species_id, current=None):
     ):
         old_id = getattr(current, f"{field}_id", None)
         if _id(pk, field) not in share_lock(model, [pk, old_id]):
-            raise ValidationError({field: "This choice is no longer available."})
+            raise ValidationError({field: CHOICE_GONE})
     return (
         Client.objects.get(pk=client_id),
         ClientSite.objects.get(pk=premises_id),
@@ -159,7 +165,7 @@ def _details(group, choices, *, name, kind, production_class, is_active=True):
     # Allow a group to be deactivated even after its client, site or species was retired.
     choosing = not group.pk or (is_active and not group.is_active)
     if choosing and not client.is_active:
-        raise ValidationError("Reactivate this client organization first.")
+        raise ValidationError(CLIENT_INACTIVE)
     if (
         site.client_id != client.pk
         or not site.is_premises
@@ -169,7 +175,7 @@ def _details(group, choices, *, name, kind, production_class, is_active=True):
     ):
         raise ValidationError({"premises": CHOOSE_PREMISES})
     if (choosing or species.pk != group.species_id) and not species.is_active:
-        raise ValidationError({"species": "Choose an active species."})
+        raise ValidationError({"species": SPECIES_INACTIVE})
     group.client = client
     group.premises = site
     group.species = species

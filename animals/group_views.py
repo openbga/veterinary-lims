@@ -8,6 +8,8 @@ from django.db.models import DecimalField
 from django.db.models.functions import Cast, Substr
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_noop, pgettext
 
 from accounts.roles import require_staff
 from clients.models import Client
@@ -17,6 +19,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
+from core.templatetags.interface_language import in_order
 
 from .animal_views import _errors, _offered, _stale
 from .group_forms import GroupEditForm, GroupFilter, GroupForm
@@ -31,8 +34,10 @@ from .groups import (
 from .models import AnimalGroup, GroupKind
 from .permissions import ANIMAL_ROLES, can_keep_animals, require_animal_keeper
 from .vocabulary import INTERVAL_BASIS_FIELDS
+from .wording import GROUP_INACTIVE, same_named
 
-INACTIVE = "This group stays on past accessions. Reactivate it to use it on new ones."
+# The group's own page shows it in English, the form in the person's language.
+INACTIVE = gettext_noop("This group stays on past accessions. Reactivate it to use it on new ones.")
 COLUMNS = {
     "number": "number_sequence",
     "name": "name",
@@ -160,21 +165,26 @@ def _confirmation(form):
 
 @login_required
 def group_form(request, pk=None):
+    """The form that adds a group or changes one, in the person's language (core.language). What
+    is confirmed after a save stays in English, like the group's page that shows it."""
     require_animal_keeper(request.user)
     group = None
     client = None
-    crumbs = [("Groups", reverse("animal:group-list"))]
-    title = "New group"
+    crumbs = [(gettext("Groups"), reverse("animal:group-list"))]
+    title = heading = gettext("New group")
     if pk is not None:
         group = get_object_or_404(AnimalGroup.objects.select_related("client"), pk=pk)
         client = group.client
-        title = f"Edit {group.name}"
-        crumbs.append((group.name, reverse("animal:group-detail", args=[pk])))
+        title = gettext("Edit {group}")
+        # The name is set apart in the heading, so that both keep their order right to left.
+        heading = format_html(title, group=in_order(group.name))
+        title = title.format(group=group.name)
+        crumbs.append((in_order(group.name), reverse("animal:group-detail", args=[pk])))
     elif "client" in request.GET:
         client = get_object_or_404(Client, pk=whole_number(request.GET["client"]), is_active=True)
         crumbs = [
-            ("Client organizations", reverse("clients:client-list")),
-            (client.name, reverse("clients:client-detail", args=[client.pk])),
+            (gettext("Client organizations"), reverse("clients:client-list")),
+            (in_order(client.name), reverse("clients:client-detail", args=[client.pk])),
         ]
     form_class = GroupEditForm if group else GroupForm
     data = request.POST if request.method == "POST" else None
@@ -221,13 +231,15 @@ def group_form(request, pk=None):
         "animals/group_form.html",
         {
             "page_title": title,
-            "submit_label": "Save changes" if group else "Create group",
+            "heading": heading,
+            "submit_label": gettext("Save changes") if group else gettext("Create group"),
             "form": form,
             "object": group,
             "client": client,
-            "holders": holders,
-            "inactive_notice": INACTIVE,
-            "crumbs": [*crumbs, ("Edit" if group else title, None)],
+            "same_named": same_named(holders),
+            "inactive_label": GROUP_INACTIVE,
+            "inactive_notice": gettext(INACTIVE),
+            "crumbs": [*crumbs, (pgettext("breadcrumb", "Edit") if group else title, None)],
             "cancel_url": crumbs[-1][1],
         },
     )

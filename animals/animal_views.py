@@ -78,8 +78,8 @@ FORM_FIELDS = {"value": "identifier_value", "scheme": "identifier_scheme"}
 
 
 def _errors(form, exc):
-    if hasattr(exc, "message_dict"):
-        for name, errors in exc.message_dict.items():
+    if hasattr(exc, "error_dict"):  # with each refusal's parts, which a translated form words
+        for name, errors in exc.error_dict.items():
             if name not in form.fields:
                 name = FORM_FIELDS.get(name, name)
             form.add_error(name if name in form.fields else None, errors)

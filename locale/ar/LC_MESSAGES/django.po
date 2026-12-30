@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 14:18-0500\n"
+"POT-Creation-Date: 2026-12-30 17:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1301,6 +1301,126 @@ msgstr "لقد سجّلت الدخول بالفعل."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "لم يعد حسابك مرتبطًا: لم يعد بإمكانك تسجيل الدخول عبر %(provider)s. سجّل الدخول بكلمة مرورك."
 
+msgid "Client organization and premises"
+msgstr "المؤسسة العميلة والمنشأة"
+
+msgid "Choose a premises"
+msgstr "اختر منشأة"
+
+msgid "Search by client, site, code, PIN or LID. The client stays with the group."
+msgstr "ابحث بالعميل أو الموقع أو الرمز أو PIN أو LID. يبقى العميل نفسه مع المجموعة."
+
+msgid "This is a different group: save anyway"
+msgstr "هذه مجموعة مختلفة: احفظ على أي حال"
+
+msgid "Another active group of this organization has this name at this premises."
+msgstr "توجد مجموعة نشطة أخرى لهذه المؤسسة بهذا الاسم في هذه المنشأة."
+
+msgctxt "animal group"
+msgid "Group"
+msgstr "المجموعة"
+
+msgid "Change record"
+msgstr "توثيق التغيير"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "التأكيد"
+
+msgid "Group name"
+msgstr "اسم المجموعة"
+
+msgid "Group kind"
+msgstr "نوع المجموعة"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "النوع الحيواني"
+
+msgid "Production class"
+msgstr "فئة الإنتاج"
+
+msgid "Use the client's name or identifier for this group. Leave out personal details."
+msgstr "استخدم الاسم أو المعرّف الذي يطلقه العميل على هذه المجموعة. لا تذكر بيانات شخصية."
+
+msgid "As the client describes it, if known."
+msgstr "كما يصفها العميل، إن كانت معروفة."
+
+msgid "Premises"
+msgstr "المنشأة"
+
+msgid "Choose a premises of this organization."
+msgstr "اختر منشأة من منشآت هذه المؤسسة."
+
+msgid "Choose a species"
+msgstr "اختر نوعًا حيوانيًا"
+
+msgid "Reason for change"
+msgstr "سبب التغيير"
+
+msgid "Kept with the change in the record's history. Leave out personal details."
+msgstr "يُحفظ مع التغيير في سجل التغييرات. لا تذكر بيانات شخصية."
+
+msgid "Clear to stop offering this group. Earlier records stay."
+msgstr "ألغِ التحديد للتوقف عن عرض هذه المجموعة. تبقى السجلات السابقة."
+
+#, python-brace-format
+msgid "organization #{number}"
+msgstr "المؤسسة رقم {number}"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "الموقع رقم {number}"
+
+msgid "(demonstration values)"
+msgstr "(قيم تجريبية)"
+
+#, python-brace-format
+msgctxt "client site"
+msgid "{name}, inactive"
+msgstr "{name}، موقع غير نشط"
+
+msgid "This group stays on past accessions. Reactivate it to use it on new ones."
+msgstr "تبقى هذه المجموعة في سجلات الاستقبال السابقة. أعد تنشيطها لاستخدامها في سجلات جديدة."
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid "New group"
+msgstr "مجموعة جديدة"
+
+#, python-brace-format
+msgid "Edit {group}"
+msgstr "تعديل بيانات {group}"
+
+msgid "Client organizations"
+msgstr "المؤسسات العميلة"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgid "Create group"
+msgstr "إنشاء المجموعة"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "This group changed. Reload and review the current record."
+msgstr "تغيّرت بيانات هذه المجموعة. أعد تحميل الصفحة وراجع السجل الحالي."
+
+msgid "Choose an active premises of this group’s client organization."
+msgstr "اختر منشأة نشطة من منشآت المؤسسة العميلة لهذه المجموعة."
+
+msgid "This choice is no longer available."
+msgstr "لم يعد هذا الخيار متاحًا."
+
+msgid "Reactivate this client organization first."
+msgstr "أعد تنشيط هذه المؤسسة العميلة أولًا."
+
+msgid "Choose an active species."
+msgstr "اختر نوعًا حيوانيًا نشطًا."
+
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "استخدم حروفًا إنجليزية كبيرة وأرقامًا وشرطات وشرطات سفلية، وابدأ بحرف أو رقم."
 
@@ -1315,6 +1435,12 @@ msgstr "يتكوّن رقم التعريف الرسمي للحيوان من 15 �
 
 msgid "A microchip number is 9 to 15 digits."
 msgstr "يتكوّن رقم الشريحة الإلكترونية من 9 إلى 15 رقمًا."
+
+msgid "Change at least one detail before saving."
+msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
+
+msgid "Check group"
+msgstr "تحقّق من المجموعة"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1360,6 +1486,14 @@ msgctxt "animal group"
 msgid "Other"
 msgstr "نوع آخر"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "نشطة"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "غير نشطة"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "غير معروف"
@@ -1399,6 +1533,28 @@ msgstr "رقم العميل الخاص"
 msgctxt "identifier scheme"
 msgid "Other"
 msgstr "أخرى"
+
+#, python-brace-format
+msgid "This organization already has an active group with this name at this premises: {groups}."
+msgid_plural "This organization already has active groups with this name at this premises: {groups}."
+msgstr[0] "لدى هذه المؤسسة بالفعل مجموعات نشطة بهذا الاسم في هذه المنشأة: {groups}."
+msgstr[1] "لدى هذه المؤسسة بالفعل مجموعة نشطة بهذا الاسم في هذه المنشأة: {groups}."
+msgstr[2] "لدى هذه المؤسسة بالفعل مجموعتان نشطتان بهذا الاسم في هذه المنشأة: {groups}."
+msgstr[3] "لدى هذه المؤسسة بالفعل مجموعات نشطة بهذا الاسم في هذه المنشأة: {groups}."
+msgstr[4] "لدى هذه المؤسسة بالفعل مجموعات نشطة بهذا الاسم في هذه المنشأة: {groups}."
+msgstr[5] "لدى هذه المؤسسة بالفعل مجموعات نشطة بهذا الاسم في هذه المنشأة: {groups}."
+
+msgid ", "
+msgstr "، "
+
+msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
+msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
+msgstr[0] "استخدم إحدى تلك المجموعات عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
+msgstr[1] "استخدم تلك المجموعة عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
+msgstr[2] "استخدم إحدى هاتين المجموعتين عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
+msgstr[3] "استخدم إحدى تلك المجموعات عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
+msgstr[4] "استخدم إحدى تلك المجموعات عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
+msgstr[5] "استخدم إحدى تلك المجموعات عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
 
 msgid "Reason"
 msgstr "السبب"
@@ -1913,9 +2069,6 @@ msgctxt "organization"
 msgid "Notes"
 msgstr "الملاحظات"
 
-msgid "Change record"
-msgstr "توثيق التغيير"
-
 msgid "Organization name"
 msgstr "اسم المؤسسة"
 
@@ -1960,9 +2113,6 @@ msgstr "عنوان البريد الإلكتروني المشترك للمؤسس
 msgid "Internal notes. Not shown to the client."
 msgstr "ملاحظات داخلية. لا تُعرض على العميل."
 
-msgid "Reason for change"
-msgstr "سبب التغيير"
-
 #, python-brace-format
 msgctxt "account owner"
 msgid "{name}, inactive"
@@ -1970,11 +2120,6 @@ msgstr "{name}، حساب غير نشط"
 
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
 msgstr "ألغِ التحديد لإيقاف التعامل مع هذه المؤسسة. تبقى سجلاتها وتاريخها متاحة للقراءة، ويحتفظ كل حساب من حسابات بوابتها بحالته الخاصة، نشطًا كان أو غير نشط."
-
-#, python-brace-format
-msgctxt "client site"
-msgid "{name}, inactive"
-msgstr "{name}، موقع غير نشط"
 
 msgid "Role"
 msgstr "الدور"
@@ -2163,9 +2308,6 @@ msgstr "باختيار هذه المؤسسة الأم تصبح المؤسسة ج
 msgid "The chosen parent's group is not consistent."
 msgstr "مجموعة المؤسسة الأم المختارة غير متسقة."
 
-msgid "Change at least one detail before saving."
-msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
-
 msgid "Choose sites of this contact's organization."
 msgstr "اختر مواقع تابعة لمؤسسة جهة الاتصال هذه."
 
@@ -2219,9 +2361,6 @@ msgstr "ما أرسله الحساب نفسه فقط"
 #, python-format
 msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
 msgstr "اليوم الأخير <time datetime=\"%(day)s\">%(day)s</time>"
-
-msgid "Client organizations"
-msgstr "المؤسسات العميلة"
 
 msgctxt "organization status"
 msgid "Active"
@@ -2289,10 +2428,6 @@ msgctxt "animal"
 msgid "Name"
 msgstr "الاسم"
 
-msgctxt "one animal"
-msgid "Species"
-msgstr "النوع الحيواني"
-
 msgid "Breed"
 msgstr "السلالة"
 
@@ -2316,9 +2451,6 @@ msgstr[3] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
 msgstr[4] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
 msgstr[5] "كل حيوانات <bdi>%(name)s</bdi> (%(count)s)"
 
-msgid "Groups"
-msgstr "المجموعات"
-
 msgid "Add group"
 msgstr "إضافة مجموعة"
 
@@ -2334,13 +2466,6 @@ msgstr "تظهر هنا المجموعات الموجودة في منشآت هذ
 msgctxt "animal group"
 msgid "Name"
 msgstr "الاسم"
-
-msgid "Premises"
-msgstr "المنشأة"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "غير نشطة"
 
 #, python-format
 msgid "%(count)s group of <bdi>%(name)s</bdi>"
@@ -2566,13 +2691,6 @@ msgstr "سُجّلت التغييرات مع سببها."
 #, python-brace-format
 msgid "Edit {organization}"
 msgstr "تعديل بيانات {organization}"
-
-msgid "Save changes"
-msgstr "حفظ التغييرات"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "تعديل"
 
 msgid "Portal access saved."
 msgstr "حُفظ الوصول إلى البوابة."
@@ -2890,9 +3008,6 @@ msgstr[2] "دقيقتان"
 msgstr[3] "%(num)d دقائق"
 msgstr[4] "%(num)d دقيقة"
 msgstr[5] "%(num)d دقيقة"
-
-msgid ", "
-msgstr "، "
 
 msgctxt "dashboard status"
 msgid "Needs a decision"

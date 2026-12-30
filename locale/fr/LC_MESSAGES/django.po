@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 14:18-0500\n"
+"POT-Creation-Date: 2026-12-30 17:18-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1257,6 +1257,126 @@ msgstr "Vous êtes déjà connecté."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "Votre compte n’est plus lié : %(provider)s ne vous connecte plus. Connectez-vous avec votre mot de passe."
 
+msgid "Client organization and premises"
+msgstr "Organisation cliente et exploitation"
+
+msgid "Choose a premises"
+msgstr "Choisissez une exploitation"
+
+msgid "Search by client, site, code, PIN or LID. The client stays with the group."
+msgstr "Recherchez par client, site, code, PIN ou LID. Le groupe garde toujours le même client."
+
+msgid "This is a different group: save anyway"
+msgstr "C’est un autre groupe : enregistrer quand même"
+
+msgid "Another active group of this organization has this name at this premises."
+msgstr "Un autre groupe actif de cette organisation porte ce nom dans cette exploitation."
+
+msgctxt "animal group"
+msgid "Group"
+msgstr "Groupe"
+
+msgid "Change record"
+msgstr "Trace de la modification"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "Confirmation"
+
+msgid "Group name"
+msgstr "Nom du groupe"
+
+msgid "Group kind"
+msgstr "Type de groupe"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "Espèce"
+
+msgid "Production class"
+msgstr "Catégorie de production"
+
+msgid "Use the client's name or identifier for this group. Leave out personal details."
+msgstr "Utilisez le nom ou l’identifiant que le client donne à ce groupe. N’indiquez pas de données personnelles."
+
+msgid "As the client describes it, if known."
+msgstr "Telle que le client la décrit, si elle est connue."
+
+msgid "Premises"
+msgstr "Exploitation"
+
+msgid "Choose a premises of this organization."
+msgstr "Choisissez une exploitation de cette organisation."
+
+msgid "Choose a species"
+msgstr "Choisissez une espèce"
+
+msgid "Reason for change"
+msgstr "Motif de la modification"
+
+msgid "Kept with the change in the record's history. Leave out personal details."
+msgstr "Conservé avec la modification dans l’historique du dossier. N’indiquez pas de données personnelles."
+
+msgid "Clear to stop offering this group. Earlier records stay."
+msgstr "Décochez cette case pour ne plus proposer ce groupe. Les dossiers antérieurs sont conservés."
+
+#, python-brace-format
+msgid "organization #{number}"
+msgstr "organisation n° {number}"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "site n° {number}"
+
+msgid "(demonstration values)"
+msgstr "(valeurs de démonstration)"
+
+#, python-brace-format
+msgctxt "client site"
+msgid "{name}, inactive"
+msgstr "{name}, site inactif"
+
+msgid "This group stays on past accessions. Reactivate it to use it on new ones."
+msgstr "Ce groupe reste sur les enregistrements passés. Réactivez-le pour l’utiliser sur de nouveaux enregistrements."
+
+msgid "Groups"
+msgstr "Groupes"
+
+msgid "New group"
+msgstr "Nouveau groupe"
+
+#, python-brace-format
+msgid "Edit {group}"
+msgstr "Modifier {group}"
+
+msgid "Client organizations"
+msgstr "Organisations clientes"
+
+msgid "Save changes"
+msgstr "Enregistrer les modifications"
+
+msgid "Create group"
+msgstr "Créer le groupe"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "This group changed. Reload and review the current record."
+msgstr "Ce groupe a été modifié. Rechargez la page et vérifiez les informations actuelles."
+
+msgid "Choose an active premises of this group’s client organization."
+msgstr "Choisissez une exploitation active de l’organisation cliente de ce groupe."
+
+msgid "This choice is no longer available."
+msgstr "Ce choix n’est plus disponible."
+
+msgid "Reactivate this client organization first."
+msgstr "Réactivez d’abord cette organisation cliente."
+
+msgid "Choose an active species."
+msgstr "Choisissez une espèce active."
+
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "Utilisez des lettres majuscules, des chiffres, des traits d’union et des tirets bas, en commençant par une lettre ou un chiffre."
 
@@ -1271,6 +1391,12 @@ msgstr "Un numéro officiel d’identification animale comporte 15 chiffres, par
 
 msgid "A microchip number is 9 to 15 digits."
 msgstr "Un numéro de puce électronique comporte de 9 à 15 chiffres."
+
+msgid "Change at least one detail before saving."
+msgstr "Modifiez au moins une information avant d’enregistrer."
+
+msgid "Check group"
+msgstr "Vérifiez le groupe"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1316,6 +1442,14 @@ msgctxt "animal group"
 msgid "Other"
 msgstr "Autre"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "Actif"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "Inactif"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "Inconnu"
@@ -1355,6 +1489,20 @@ msgstr "Numéro propre au client"
 msgctxt "identifier scheme"
 msgid "Other"
 msgstr "Autre"
+
+#, python-brace-format
+msgid "This organization already has an active group with this name at this premises: {groups}."
+msgid_plural "This organization already has active groups with this name at this premises: {groups}."
+msgstr[0] "Cette organisation a déjà un groupe actif portant ce nom dans cette exploitation : {groups}."
+msgstr[1] "Cette organisation a déjà des groupes actifs portant ce nom dans cette exploitation : {groups}."
+
+msgid ", "
+msgstr ", "
+
+msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
+msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
+msgstr[0] "Utilisez ce groupe pour les envois. S’il s’agit d’un autre groupe, cochez la case à la fin du formulaire et enregistrez de nouveau."
+msgstr[1] "Utilisez l’un de ces groupes pour les envois. S’il s’agit d’un autre groupe, cochez la case à la fin du formulaire et enregistrez de nouveau."
 
 msgid "Reason"
 msgstr "Motif"
@@ -1865,9 +2013,6 @@ msgctxt "organization"
 msgid "Notes"
 msgstr "Notes"
 
-msgid "Change record"
-msgstr "Trace de la modification"
-
 msgid "Organization name"
 msgstr "Nom de l’organisation"
 
@@ -1912,9 +2057,6 @@ msgstr "L’adresse e-mail partagée de l’organisation, le cas échéant."
 msgid "Internal notes. Not shown to the client."
 msgstr "Notes internes. Elles ne sont pas montrées au client."
 
-msgid "Reason for change"
-msgstr "Motif de la modification"
-
 #, python-brace-format
 msgctxt "account owner"
 msgid "{name}, inactive"
@@ -1922,11 +2064,6 @@ msgstr "{name}, compte inactif"
 
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
 msgstr "Décochez cette case pour ne plus travailler avec cette organisation. Ses données et son historique restent consultables, et chaque compte du portail garde son propre statut, actif ou inactif."
-
-#, python-brace-format
-msgctxt "client site"
-msgid "{name}, inactive"
-msgstr "{name}, site inactif"
 
 msgid "Role"
 msgstr "Rôle"
@@ -2115,9 +2252,6 @@ msgstr "Avec cette organisation mère, l’organisation ferait partie de son pro
 msgid "The chosen parent's group is not consistent."
 msgstr "Le groupe de l’organisation mère choisie n’est pas cohérent."
 
-msgid "Change at least one detail before saving."
-msgstr "Modifiez au moins une information avant d’enregistrer."
-
 msgid "Choose sites of this contact's organization."
 msgstr "Choisissez des sites de l’organisation de ce contact."
 
@@ -2171,9 +2305,6 @@ msgstr "Seulement ce que le compte a envoyé lui-même"
 #, python-format
 msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
 msgstr "Dernier jour : <time datetime=\"%(day)s\">%(day)s</time>"
-
-msgid "Client organizations"
-msgstr "Organisations clientes"
 
 msgctxt "organization status"
 msgid "Active"
@@ -2237,10 +2368,6 @@ msgctxt "animal"
 msgid "Name"
 msgstr "Nom"
 
-msgctxt "one animal"
-msgid "Species"
-msgstr "Espèce"
-
 msgid "Breed"
 msgstr "Race"
 
@@ -2260,9 +2387,6 @@ msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
 msgstr[0] "%(count)s animal de <bdi>%(name)s</bdi>"
 msgstr[1] "Les %(count)s animaux de <bdi>%(name)s</bdi>"
 
-msgid "Groups"
-msgstr "Groupes"
-
 msgid "Add group"
 msgstr "Ajouter un groupe"
 
@@ -2278,13 +2402,6 @@ msgstr "Les groupes des exploitations de cette organisation apparaissent ici."
 msgctxt "animal group"
 msgid "Name"
 msgstr "Nom"
-
-msgid "Premises"
-msgstr "Exploitation"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "Inactif"
 
 #, python-format
 msgid "%(count)s group of <bdi>%(name)s</bdi>"
@@ -2502,13 +2619,6 @@ msgstr "Modifications enregistrées avec leur motif."
 #, python-brace-format
 msgid "Edit {organization}"
 msgstr "Modifier {organization}"
-
-msgid "Save changes"
-msgstr "Enregistrer les modifications"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "Modifier"
 
 msgid "Portal access saved."
 msgstr "Accès au portail enregistré."
@@ -2802,9 +2912,6 @@ msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d minute"
 msgstr[1] "%(num)d minutes"
-
-msgid ", "
-msgstr ", "
 
 msgctxt "dashboard status"
 msgid "Needs a decision"

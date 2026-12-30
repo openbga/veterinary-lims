@@ -2747,6 +2747,93 @@ def test_the_form_of_portal_access_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
+    """The organization's page opens the form of a group in Arabic, and so are the words beside a
+    premises: a name already taken there is refused with what was typed kept and the group that has
+    it linked, then saved once confirmed. The group's own page is still in English; the form that
+    changes it names it in order, and a refused change keeps its reason. On a narrow phone the
+    form fits in Spanish too."""
+    from animals.models import AnimalGroup
+    from clients.models import Client
+
+    farm = Client.objects.get(account_number="EXDAIRY")
+    herd = AnimalGroup.objects.get(client=farm)
+    premises = f"{farm.name} (EXDAIRY) · {herd.premises.premises_numbered} (قيم تجريبية) (NORTH)"
+    typed = "WILLOW  herd"
+    sign_in(page, "demo_client_services", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto(f"/clients/{farm.pk}/")
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    title = dialog.locator("#vr-form-title")
+
+    def inspect():
+        """The form is in Arabic, fits its dialog and keeps each record in order."""
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        for record in dialog.locator(".vr-id-text").all():
+            if record.is_visible():
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    main.get_by_role("link", name="إضافة مجموعة", exact=True).click()
+    expect(title).to_have_text("مجموعة جديدة")
+    inspect()
+    create = dialog.get_by_role("button", name="إنشاء المجموعة", exact=True)
+    pick(field(dialog, "المنشأة"), label=premises)
+    field(dialog, "اسم المجموعة").fill(typed)
+    pick(field(dialog, "نوع المجموعة"), label="قطيع")
+    pick(field(dialog, "النوع الحيواني"), label="Cattle")
+    field(dialog, "فئة الإنتاج").fill("Dairy (dry)")
+    create.click()
+    notice = dialog.locator(".alert", has_text="لدى هذه المؤسسة بالفعل مجموعة نشطة بهذا الاسم")
+    expect(notice).to_be_visible()
+    expect(
+        notice.get_by_role("link", name=f"{herd.number} {herd.name}", exact=True)
+    ).to_be_visible()
+    expect(field(dialog, "اسم المجموعة")).to_have_value(typed)
+    expect(field(dialog, "فئة الإنتاج")).to_have_value("Dairy (dry)")
+    inspect()
+    dialog.get_by_label("هذه مجموعة مختلفة: احفظ على أي حال").check()
+    create.click()
+    expect(page.get_by_role("heading", level=1, name=typed)).to_be_visible()
+    group = AnimalGroup.objects.exclude(pk=herd.pk).get(client=farm)
+    assert (group.name, group.kind, group.premises) == (typed, "herd", herd.premises)
+    expect(page).to_have_url(re.compile(rf"/animals/groups/{group.pk}/$"))
+    expect(main).to_have_attribute("lang", "en")
+
+    main.get_by_role("link", name="Edit group", exact=True).click()
+    expect(title.locator(".vr-id-text")).to_have_text(typed)
+    inspect()
+    save = dialog.get_by_role("button", name="حفظ التغييرات", exact=True)
+    reason = field(dialog, "سبب التغيير")
+    reason.fill("Checked at the gate (2).")
+    save.click()
+    expect(dialog.locator(".alert", has_text="غيّر معلومة واحدة على الأقل")).to_be_visible()
+    expect(reason).to_have_value("Checked at the gate (2).")
+    dialog.get_by_label("نشطة", exact=True).uncheck()
+    save.click()
+    expect(dialog).to_be_hidden()
+    group.refresh_from_db()
+    assert not group.is_active and group.revision == 2
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        for path, name in (("new/", "Nuevo grupo"), (f"{group.pk}/edit/", "Editar WILLOW  herd")):
+            page.goto(f"/animals/groups/{path}")
+            expect(title).to_have_text(name)
+            assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    assert page.console_errors == []
+
+
 def test_an_identifier_stays_on_its_card_on_the_narrowest_phone(page: Page, demo):
     """In Spanish the column's name leaves a 320 px card less room than a microchip needs: the
     number then breaks between its groups and the list does not scroll sideways."""

@@ -88,7 +88,7 @@
         },
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, buttons, organization type, statuses, kinds of site and group, sexes, identifier schemes, responsibilities, what each portal account sees, messages and what its history says happened. Names, account and site codes, numbers, email and postal addresses, notes, species, breeds and reasons stay as entered. A contact's role is in that language when it was chosen from the list, and as typed otherwise. The timeline and the forms of the organization, its sites, its contacts and its portal accounts' access are in that language too. The forms of animals and groups are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, buttons, organization type, statuses, kinds of site and group, sexes, identifier schemes, responsibilities, what each portal account sees, messages and what its history says happened. Names, account and site codes, numbers, email and postal addresses, notes, species, breeds and reasons stay as entered. A contact's role is in that language when it was chosen from the list, and as typed otherwise. The timeline and the forms of the organization, its sites, its contacts, its portal accounts' access and its groups are in that language too. The form of an animal and the own pages of animals and groups are still in English."
         }
       ]
     },

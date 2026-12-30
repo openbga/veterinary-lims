@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 14:18-0500\n"
+"POT-Creation-Date: 2026-12-30 17:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1246,6 +1246,126 @@ msgstr "Anda sudah masuk."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "Akun Anda tidak lagi ditautkan: Anda tidak dapat lagi masuk melalui %(provider)s. Masuk dengan kata sandi Anda."
 
+msgid "Client organization and premises"
+msgstr "Organisasi klien dan tempat usaha"
+
+msgid "Choose a premises"
+msgstr "Pilih tempat usaha"
+
+msgid "Search by client, site, code, PIN or LID. The client stays with the group."
+msgstr "Cari menurut klien, lokasi, kode, PIN, atau LID. Klien kelompok ini tidak berubah."
+
+msgid "This is a different group: save anyway"
+msgstr "Ini kelompok lain: tetap simpan"
+
+msgid "Another active group of this organization has this name at this premises."
+msgstr "Kelompok aktif lain dari organisasi ini memakai nama ini di tempat usaha ini."
+
+msgctxt "animal group"
+msgid "Group"
+msgstr "Kelompok"
+
+msgid "Change record"
+msgstr "Catatan perubahan"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+msgid "Group name"
+msgstr "Nama kelompok"
+
+msgid "Group kind"
+msgstr "Jenis kelompok"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "Spesies"
+
+msgid "Production class"
+msgstr "Kelas produksi"
+
+msgid "Use the client's name or identifier for this group. Leave out personal details."
+msgstr "Gunakan nama atau pengenal yang dipakai klien untuk kelompok ini. Jangan cantumkan data pribadi."
+
+msgid "As the client describes it, if known."
+msgstr "Sesuai keterangan klien, jika diketahui."
+
+msgid "Premises"
+msgstr "Tempat usaha"
+
+msgid "Choose a premises of this organization."
+msgstr "Pilih tempat usaha organisasi ini."
+
+msgid "Choose a species"
+msgstr "Pilih spesies"
+
+msgid "Reason for change"
+msgstr "Alasan perubahan"
+
+msgid "Kept with the change in the record's history. Leave out personal details."
+msgstr "Disimpan bersama perubahannya dalam riwayat catatan ini. Jangan cantumkan data pribadi."
+
+msgid "Clear to stop offering this group. Earlier records stay."
+msgstr "Hapus centang ini agar kelompok ini tidak lagi ditawarkan. Catatan sebelumnya tetap disimpan."
+
+#, python-brace-format
+msgid "organization #{number}"
+msgstr "organisasi no. {number}"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "lokasi no. {number}"
+
+msgid "(demonstration values)"
+msgstr "(nilai demonstrasi)"
+
+#, python-brace-format
+msgctxt "client site"
+msgid "{name}, inactive"
+msgstr "{name}, lokasi tidak aktif"
+
+msgid "This group stays on past accessions. Reactivate it to use it on new ones."
+msgstr "Kelompok ini tetap tercantum pada aksesi sebelumnya. Aktifkan kembali untuk memakainya pada aksesi baru."
+
+msgid "Groups"
+msgstr "Kelompok"
+
+msgid "New group"
+msgstr "Kelompok baru"
+
+#, python-brace-format
+msgid "Edit {group}"
+msgstr "Ubah {group}"
+
+msgid "Client organizations"
+msgstr "Organisasi klien"
+
+msgid "Save changes"
+msgstr "Simpan perubahan"
+
+msgid "Create group"
+msgstr "Buat kelompok"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "Ubah"
+
+msgid "This group changed. Reload and review the current record."
+msgstr "Kelompok ini telah berubah. Muat ulang halaman dan tinjau data kelompok saat ini."
+
+msgid "Choose an active premises of this group’s client organization."
+msgstr "Pilih tempat usaha yang aktif dari organisasi klien kelompok ini."
+
+msgid "This choice is no longer available."
+msgstr "Pilihan ini tidak lagi tersedia."
+
+msgid "Reactivate this client organization first."
+msgstr "Aktifkan kembali organisasi klien ini terlebih dahulu."
+
+msgid "Choose an active species."
+msgstr "Pilih spesies yang aktif."
+
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "Gunakan huruf kapital, angka, tanda hubung, dan garis bawah, diawali huruf atau angka."
 
@@ -1260,6 +1380,12 @@ msgstr "Nomor identifikasi hewan resmi terdiri dari 15 digit, misalnya 840 003 4
 
 msgid "A microchip number is 9 to 15 digits."
 msgstr "Nomor mikrocip terdiri dari 9 hingga 15 digit."
+
+msgid "Change at least one detail before saving."
+msgstr "Ubah setidaknya satu data sebelum menyimpan."
+
+msgid "Check group"
+msgstr "Periksa kelompok"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1305,6 +1431,14 @@ msgctxt "animal group"
 msgid "Other"
 msgstr "Lainnya"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "Tidak diketahui"
@@ -1344,6 +1478,18 @@ msgstr "Nomor milik klien"
 msgctxt "identifier scheme"
 msgid "Other"
 msgstr "Lainnya"
+
+#, python-brace-format
+msgid "This organization already has an active group with this name at this premises: {groups}."
+msgid_plural "This organization already has active groups with this name at this premises: {groups}."
+msgstr[0] "Organisasi ini sudah memiliki kelompok aktif dengan nama ini di tempat usaha ini: {groups}."
+
+msgid ", "
+msgstr ", "
+
+msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
+msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
+msgstr[0] "Gunakan kelompok yang sudah ada itu pada pengiriman. Jika ini kelompok lain, centang kotak di akhir formulir lalu simpan lagi."
 
 msgid "Reason"
 msgstr "Alasan"
@@ -1853,9 +1999,6 @@ msgctxt "organization"
 msgid "Notes"
 msgstr "Catatan"
 
-msgid "Change record"
-msgstr "Catatan perubahan"
-
 msgid "Organization name"
 msgstr "Nama organisasi"
 
@@ -1900,9 +2043,6 @@ msgstr "Alamat email bersama organisasi, jika ada."
 msgid "Internal notes. Not shown to the client."
 msgstr "Catatan internal. Tidak ditampilkan kepada klien."
 
-msgid "Reason for change"
-msgstr "Alasan perubahan"
-
 #, python-brace-format
 msgctxt "account owner"
 msgid "{name}, inactive"
@@ -1910,11 +2050,6 @@ msgstr "{name}, akun tidak aktif"
 
 msgid "Clear to stop working with this organization. Its records and history stay readable, and its portal accounts keep their own Active setting."
 msgstr "Hapus centang ini untuk berhenti bekerja sama dengan organisasi ini. Catatan dan riwayatnya tetap dapat dibaca, dan setiap akun portalnya tetap memakai statusnya sendiri, aktif atau tidak aktif."
-
-#, python-brace-format
-msgctxt "client site"
-msgid "{name}, inactive"
-msgstr "{name}, lokasi tidak aktif"
 
 msgid "Role"
 msgstr "Peran"
@@ -2103,9 +2238,6 @@ msgstr "Dengan induk ini, organisasi akan menjadi bagian dari grupnya sendiri."
 msgid "The chosen parent's group is not consistent."
 msgstr "Susunan grup dari organisasi induk yang dipilih tidak konsisten."
 
-msgid "Change at least one detail before saving."
-msgstr "Ubah setidaknya satu data sebelum menyimpan."
-
 msgid "Choose sites of this contact's organization."
 msgstr "Pilih lokasi milik organisasi kontak ini."
 
@@ -2159,9 +2291,6 @@ msgstr "Hanya yang dikirim akun itu sendiri"
 #, python-format
 msgid "Last day <time datetime=\"%(day)s\">%(day)s</time>"
 msgstr "Hari terakhir <time datetime=\"%(day)s\">%(day)s</time>"
-
-msgid "Client organizations"
-msgstr "Organisasi klien"
 
 msgctxt "organization status"
 msgid "Active"
@@ -2224,10 +2353,6 @@ msgctxt "animal"
 msgid "Name"
 msgstr "Nama"
 
-msgctxt "one animal"
-msgid "Species"
-msgstr "Spesies"
-
 msgid "Breed"
 msgstr "Ras"
 
@@ -2246,9 +2371,6 @@ msgid "%(count)s animal of <bdi>%(name)s</bdi>"
 msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
 msgstr[0] "Semua %(count)s hewan milik <bdi>%(name)s</bdi>"
 
-msgid "Groups"
-msgstr "Kelompok"
-
 msgid "Add group"
 msgstr "Tambahkan kelompok"
 
@@ -2264,13 +2386,6 @@ msgstr "Kelompok di tempat usaha organisasi ini muncul di sini."
 msgctxt "animal group"
 msgid "Name"
 msgstr "Nama"
-
-msgid "Premises"
-msgstr "Tempat usaha"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "Tidak aktif"
 
 #, python-format
 msgid "%(count)s group of <bdi>%(name)s</bdi>"
@@ -2486,13 +2601,6 @@ msgstr "Perubahan dicatat beserta alasannya."
 #, python-brace-format
 msgid "Edit {organization}"
 msgstr "Ubah {organization}"
-
-msgid "Save changes"
-msgstr "Simpan perubahan"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "Ubah"
 
 msgid "Portal access saved."
 msgstr "Akses portal disimpan."
@@ -2780,9 +2888,6 @@ msgstr[0] "%(num)d jam"
 msgid "%(num)d minute"
 msgid_plural "%(num)d minutes"
 msgstr[0] "%(num)d menit"
-
-msgid ", "
-msgstr ", "
 
 msgctxt "dashboard status"
 msgid "Needs a decision"

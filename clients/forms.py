@@ -54,7 +54,7 @@ class WordedRefusals:
     def add_error(self, field, error):
         """Every refusal passes here: the form's own, the model's and what clients.services
         answers. Django's own are lazy already, some with a plural that needs its number first."""
-        if field in self.fields and self.fields[field].widget.is_hidden:
+        if self.changed and field in self.fields and self.fields[field].widget.is_hidden:
             # Without a readable revision (or last day shown) the form cannot show that it is
             # current. The field is hidden, so the refusal is the one a person can act on.
             if self.has_error(NON_FIELD_ERRORS, "changed"):
