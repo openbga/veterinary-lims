@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 20:35-0500\n"
+"POT-Creation-Date: 2026-12-30 23:18-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1516,10 +1516,6 @@ msgstr "ألغِ التحديد للتوقف عن عرض هذه المجموعة
 msgid "organization #{number}"
 msgstr "المؤسسة رقم {number}"
 
-#, python-brace-format
-msgid "site #{number}"
-msgstr "الموقع رقم {number}"
-
 msgid "(demonstration values)"
 msgstr "(قيم تجريبية)"
 
@@ -1527,6 +1523,10 @@ msgstr "(قيم تجريبية)"
 msgctxt "client site"
 msgid "{name}, inactive"
 msgstr "{name}، موقع غير نشط"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "الموقع رقم {number}"
 
 msgid "This group stays on past accessions. Reactivate it to use it on new ones."
 msgstr "تبقى هذه المجموعة في سجلات الاستقبال السابقة. أعد تنشيطها لاستخدامها في سجلات استقبال جديدة."
@@ -1540,6 +1540,13 @@ msgstr "مجموعة جديدة"
 #, python-brace-format
 msgid "Edit {group}"
 msgstr "تعديل بيانات {group}"
+
+msgid "Changes recorded with their reason."
+msgstr "سُجّلت التغييرات مع سببها."
+
+#, python-brace-format
+msgid "Group created as {number}."
+msgstr "أُنشئت المجموعة بالرقم {number}."
 
 msgid "Create group"
 msgstr "إنشاء المجموعة"
@@ -1704,6 +1711,40 @@ msgstr[5] "لدى هذه المؤسسة %(count)s حيوان نشط بالاسم
 msgid "This animal beside those with the same name"
 msgstr "هذا الحيوان إلى جانب الحيوانات التي تحمل الاسم نفسه"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "نشطة"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "غير نشطة"
+
+msgid "Edit group"
+msgstr "تعديل بيانات المجموعة"
+
+msgid "Unavailable at receipt"
+msgstr "غير متاحة عند الاستلام"
+
+msgid "New accessions require an active organization, premises and species."
+msgstr "تتطلب سجلات الاستقبال الجديدة أن تكون المؤسسة والمنشأة والنوع الحيواني نشطة."
+
+msgctxt "animal species"
+msgid "(retired)"
+msgstr "(متوقف)"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "(غير نشطة)"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "No recorded changes"
+msgstr "لا تغييرات مسجَّلة"
+
+msgid "Changes to this group appear here with their reasons."
+msgstr "تظهر هنا التغييرات على هذه المجموعة مع أسبابها."
+
 msgid "Check group"
 msgstr "تحقّق من المجموعة"
 
@@ -1713,9 +1754,6 @@ msgstr "الحيوان غير نشط"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "الحيوان %(animal)s غير نشط. أعد تنشيطه قبل إضافة المعرّفات."
-
-msgid "History"
-msgstr "السجل"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1764,14 +1802,6 @@ msgstr "دفعة"
 msgctxt "animal group"
 msgid "Other"
 msgstr "نوع آخر"
-
-msgctxt "animal group status"
-msgid "Active"
-msgstr "نشطة"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "غير نشطة"
 
 msgctxt "animal status"
 msgid "Active"
@@ -1944,6 +1974,16 @@ msgstr "للحيوان {animal}."
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value}، {animal}. لا تتغيّر قيمة المعرّف أبدًا: ألغِ تنشيط المعرّف المكتوب خطأً وأضف الصحيح."
+
+#, python-brace-format
+msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
+msgstr "تم تأكيد أنها مجموعة مختلفة عن {groups}، بالاسم نفسه في المنشأة نفسها."
+
+msgid "Group changed"
+msgstr "تعديل المجموعة"
+
+msgid "Group created"
+msgstr "أُنشئت المجموعة"
 
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
@@ -2808,10 +2848,6 @@ msgstr "لا توجد"
 msgid "Member organizations"
 msgstr "المؤسسات الأعضاء"
 
-msgctxt "organization status"
-msgid "(inactive)"
-msgstr "(غير نشطة)"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "غير معيَّن"
@@ -2955,9 +2991,6 @@ msgstr "تحديد الوصول<span class=\"visually-hidden\"> للحساب <bd
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "يفتح أحد المسؤولين حسابات البوابة. يشمل الوصول الحالي إرساليات هذه المؤسسة أو إرساليات المواقع المدرجة. وللتقارير التي يشاركها المختبر، تحقق من الموقع المستلِم ومن جهة الاتصال المرتبطة."
 
-msgid "No recorded changes"
-msgstr "لا تغييرات مسجَّلة"
-
 msgid "Changes to this organization are listed here with their reasons."
 msgstr "تُدرج هنا التغييرات على هذه المؤسسة مع أسبابها."
 
@@ -3076,9 +3109,6 @@ msgstr "مؤسسة عميلة جديدة"
 
 msgid "Create organization"
 msgstr "إنشاء المؤسسة"
-
-msgid "Changes recorded with their reason."
-msgstr "سُجّلت التغييرات مع سببها."
 
 #, python-brace-format
 msgid "Edit {organization}"
@@ -3992,6 +4022,9 @@ msgstr "الحالي"
 msgctxt "history"
 msgid "blank"
 msgstr "فارغ"
+
+msgid "Changes the interval basis"
+msgstr "يغيّر أساس المجال المرجعي"
 
 #, python-brace-format
 msgid "Show all {count} entries"

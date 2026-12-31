@@ -280,7 +280,8 @@ def test_same_name_is_refused_with_typing_kept_and_saved_when_confirmed(
     shown = html.unescape(
         client.get(reverse("animal:group-detail", args=[twin.pk])).content.decode()
     )
-    assert f"Confirmed as a different group from {group.number}" in shown
+    number = f'<span class="vr-id-text">{group.number}</span>'
+    assert f"Confirmed as a different group from {number}, which had the same name" in shown
 
 
 def test_a_group_with_the_name_added_after_the_notice_asks_again_on_the_page(

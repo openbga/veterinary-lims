@@ -2750,10 +2750,12 @@ def test_the_form_of_portal_access_in_arabic(page: Page, demo, view):
 def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
     """The organization's page opens the form of a group in Arabic, and so are the words beside a
     premises: a name already taken there is refused with what was typed kept and the group that has
-    it linked, then saved once confirmed. The group's own page is still in English; the form that
-    changes it names it in order, and a refused change keeps its reason. On a narrow phone the
-    form fits in Spanish too."""
-    from animals.models import AnimalGroup
+    it linked, then saved once confirmed. The group's own page confirms it in Arabic and names the
+    other group; the form that changes it names it in order, and a refused change keeps its
+    reason. On a narrow phone the forms and the page fit in Spanish too."""
+    from accounts.models import User
+    from animals.groups import update_group
+    from animals.models import AnimalGroup, Species
     from clients.models import Client
 
     farm = Client.objects.get(account_number="EXDAIRY")
@@ -2779,6 +2781,15 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
                 drawn = record.evaluate(READS)
                 assert not drawn["back"], f"drawn out of order: {drawn}"
 
+    def read_in_order():
+        """The page fits the screen and keeps each record in order."""
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for record in main.locator(".vr-id-text, .vr-id, .vr-history-changes td").all():
+            if re.search("[\u0600-\u06ff]", record.inner_text()):
+                continue  # words of the page, which do read right to left
+            drawn = record.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+
     main.get_by_role("link", name="إضافة مجموعة", exact=True).click()
     expect(title).to_have_text("مجموعة جديدة")
     inspect()
@@ -2803,9 +2814,14 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
     group = AnimalGroup.objects.exclude(pk=herd.pk).get(client=farm)
     assert (group.name, group.kind, group.premises) == (typed, "herd", herd.premises)
     expect(page).to_have_url(re.compile(rf"/animals/groups/{group.pk}/$"))
-    expect(main).to_have_attribute("lang", "en")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.locator(".vr-messages")).to_contain_text(f"أُنشئت المجموعة بالرقم {group.number}.")
+    history = main.locator(".vr-history-item")
+    expect(history).to_contain_text("أُنشئت المجموعة")
+    expect(history).to_contain_text(f"تم تأكيد أنها مجموعة مختلفة عن {herd.number}، ")
+    read_in_order()
 
-    main.get_by_role("link", name="Edit group", exact=True).click()
+    main.get_by_role("link", name="تعديل بيانات المجموعة", exact=True).click()
     expect(title.locator(".vr-id-text")).to_have_text(typed)
     inspect()
     save = dialog.get_by_role("button", name="حفظ التغييرات", exact=True)
@@ -2819,6 +2835,13 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
     expect(dialog).to_be_hidden()
     group.refresh_from_db()
     assert not group.is_active and group.revision == 2
+    expect(main.locator(".vr-messages")).to_contain_text("سُجّلت التغييرات مع سببها.")
+    expect(main.locator(".alert", has_text="تبقى هذه المجموعة في سجلات الاستقبال")).to_be_visible()
+    expect(history).to_have_count(2)
+    expect(history.first.locator("tbody th")).to_have_text("نشطة")
+    expect(history.first.locator("tbody td")).to_have_text(["نعم", "لا"])
+    expect(history.first).to_contain_text("Checked at the gate (2).")
+    read_in_order()
 
     if view.phone:
         page.goto("/account/language/")
@@ -2831,6 +2854,27 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
             expect(title).to_have_text(name)
             assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # A change of species is marked in the history: the mark wraps inside its card.
+        update_group(
+            actor=User.objects.get(username="demo_client_services"),
+            group_id=group.pk,
+            expected_revision=2,
+            reason="Sheep, not cattle.",
+            name=group.name,
+            kind=group.kind,
+            premises_id=group.premises_id,
+            species_id=Species.objects.get(common_name="Sheep").pk,
+            production_class=group.production_class,
+            is_active=False,
+        )
+        page.goto(f"/animals/groups/{group.pk}/")
+        expect(main.locator("#group-heading")).to_have_text("Grupo")
+        mark = page.get_by_text("Cambia la base del intervalo de referencia", exact=True)
+        expect(mark).to_be_visible()
+        card = main.locator(".vr-history-item").filter(has=mark)
+        inside, around = mark.bounding_box(), card.bounding_box()
+        assert inside["x"] + inside["width"] <= around["x"] + around["width"]
+        read_in_order()
     assert page.console_errors == []
 
 

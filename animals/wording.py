@@ -1,21 +1,27 @@
 """An animal's sex and age, a group's kind and an identifier's scheme as a translated page names
 them, in the person's language (core.language): the signalment of a subject (accessions.wording),
-the portal's request form (submissions.forms), an organization's page (clients.views), the group
-form, with the notice that a group's name is taken (animals.group_views), and the forms of an
-animal and its identifiers, with their notices, their comparison of animals and what
-static/js/animal-form.js says (animals.forms, animals.animal_views). Pages that are still in
-English show the model's own labels, and so do history and the audit trail. In English
-the two are the same words. Names, species and breeds are records and stay as entered."""
+the portal's request form (submissions.forms), an organization's page (clients.views), a group's
+page with its history and the group form, with the notice that a group's name is taken
+(animals.group_views), and the forms of an animal and its identifiers, with their notices, their
+comparison of animals and what static/js/animal-form.js says (animals.forms,
+animals.animal_views). Pages that are still in English show the model's own labels, and so do
+their history and the audit trail. In English the two are the same words. Names, species and
+breeds are records and stay as entered."""
+
+import re
 
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext, ngettext, npgettext, pgettext, pgettext_lazy
 
+from core.history import changes_basis
+from core.models import AuditEvent
 from core.templatetags.interface_language import frame_code, in_order
 
+from .group_selectors import worded_premises
 from .models import GroupKind, IdentifierScheme
-from .vocabulary import AgeUnit, Sex, age_parts
+from .vocabulary import INTERVAL_BASIS_FIELDS, AgeUnit, Sex, age_parts
 
 # A subject's signalment tags ({% signalment translated=True %}).
 SEX_NAMES = {
@@ -230,6 +236,101 @@ def worded_groups(rows):
     for row in rows:
         row.kind_name = GROUP_KIND_NAMES[row.kind]
     return rows
+
+
+# What an audit event's premises_label (ClientSite.premises_label) adds in English to the name and
+# the numbers. Only a premises with a number has invented ones.
+RECORDED_PREMISES = re.compile(
+    r"(?P<numbered>.*?)(?P<demo>(?<=\S) \(demonstration values\))?(?P<inactive>, inactive)?",
+    re.DOTALL,
+)
+
+
+def _recorded_premises(state, chosen_as):
+    """The premises an audit event's `state` of a group names, as it was then, in the person's
+    language. `chosen_as` is its label when the group was put there: a site has to be active to
+    be chosen, so a label that is still the same ends in the site's own name."""
+    label = state["premises_label"]
+    parts = RECORDED_PREMISES.fullmatch(label)
+    numbered, demo, inactive = parts["numbered"], parts["demo"], parts["inactive"]
+    if inactive and label == chosen_as:
+        numbered, demo, inactive = label, None, None
+    if demo and not re.search(r" · (PIN|LID) ", numbered):
+        numbered, demo = f"{numbered}{demo}", None
+    return worded_premises(
+        numbered,
+        state["premises_code"],
+        state["premises"],
+        demonstration=bool(demo),
+        active=not inactive,
+    )
+
+
+def _group_changes(before, after, chosen_as):
+    """What a change moved a group from and to, field by field, in the person's language.
+    `chosen_as`: the label its earlier premises had when the group was put there."""
+    yes_no = {True: gettext("Yes"), False: gettext("No")}
+    fields = (
+        ("name", gettext("Group name"), lambda state: state["name"]),
+        ("kind", gettext("Group kind"), lambda state: GROUP_KIND_NAMES[state["kind"]]),
+        (
+            "premises",
+            gettext("Premises"),
+            lambda state: _recorded_premises(
+                state, chosen_as if state is before else after["premises_label"]
+            ),
+        ),
+        ("species", pgettext("one animal", "Species"), lambda state: state["species_name"]),
+        ("production_class", gettext("Production class"), lambda state: state["production_class"]),
+        ("is_active", GROUP_ACTIVE, lambda state: yes_no[state["is_active"]]),
+    )
+    return [
+        (label, shown(before) or "—", shown(after) or "—")
+        for field, label, shown in fields
+        if before[field] != after[field]
+    ]
+
+
+def group_history(group):
+    """The entries of `group`'s History panel, oldest first, in the person's language: names,
+    codes, numbers, species, production classes and reasons stay as recorded."""
+    events = (
+        AuditEvent.objects.filter(object_type=group._meta.label_lower, object_id=str(group.pk))
+        .select_related("actor")
+        .order_by("occurred_at", "pk")
+    )
+    entries, chosen_as = [], None
+    for event in events:
+        before, after = event.before, event.after
+        updated = event.action == "animal_group.updated"
+        detail = None
+        if after.get("confirmed_duplicate_of"):
+            detail = format_html(
+                gettext(
+                    "Confirmed as a different group from {groups}, which had the same name at the "
+                    "same premises."
+                ),
+                groups=format_html_join(
+                    gettext(", "),
+                    "{}",
+                    ((in_order(number),) for number in after["confirmed_duplicate_of"]),
+                ),
+            )
+        entries.append(
+            {
+                "title": gettext("Group changed") if updated else gettext("Group created"),
+                "action": event.action,
+                "at": event.occurred_at,
+                "actor": event.actor,
+                "reason": event.reason,
+                "changes": _group_changes(before, after, chosen_as) if updated else [],
+                "detail": detail,
+                "interval_basis": updated and changes_basis(before, after, INTERVAL_BASIS_FIELDS),
+            }
+        )
+        if not updated or before["premises"] != after["premises"]:
+            chosen_as = after["premises_label"]
+    return entries
 
 
 def same_named(holders):

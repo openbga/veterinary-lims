@@ -1,40 +1,48 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Staff record and change history of a group. group, history and permissions come from one reading.
+Context: group, kind_name, client_label, site_label, list_url, can_keep_groups, inactive_notice and
+history (animals.wording.group_history).
+The page is translated (core.language), so <main> says it is in the person's language: records
+(names, codes, numbers, species, the production class and reasons) stay as entered, each set apart
+so that it keeps its order right to left.
 {% endcomment %}
-{% block title %}{{ group.name }} · Groups · OpenBGA Veterinary LIMS{% endblock %}
-{% block breadcrumbs %}{% breadcrumbs section="Groups" section_url=list_url current=group.name %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block title %}{{ group.name }} · {% translate "Groups" %} · OpenBGA Veterinary LIMS{% endblock %}
+{% block page_heading %}{{ group.name|in_order }}{% endblock %}
+{% block breadcrumbs %}{% translate "Groups" as list_title %}{% breadcrumbs section=list_title section_url=list_url current=group.name|in_order %}{% endblock %}
 {% block page_meta %}{% page_meta %}
-  <li>{% if group.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Inactive" tone="neutral" plain=True %}{% endif %}</li>
+  <li>{% if group.is_active %}{% translate "Active" context "animal group status" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Inactive" context "animal group status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</li>
   <li><span class="vr-id">{{ group.number }}</span></li>
-  <li>{{ group.get_kind_display }}</li>
-  <li>{{ group.species.common_name }}</li>
-  <li>{{ group.premises.name }}</li>
+  <li>{{ kind_name }}</li>
+  <li><bdi>{{ group.species.common_name }}</bdi></li>
+  <li><bdi>{{ group.premises.name }}</bdi></li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_keep_groups %}<a class="btn btn-outline-secondary" href="{% url 'animal:group-edit' group.pk %}">Edit group</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_keep_groups %}<a class="btn btn-outline-secondary" href="{% url 'animal:group-edit' group.pk %}">{% translate "Edit group" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if not group.is_active %}
-  {% notice tone="neutral" label="Inactive" %}{{ inactive_notice }}{% endnotice %}
+  {% translate "Inactive" context "animal group status" as label %}{% notice tone="neutral" label=label %}{{ inactive_notice }}{% endnotice %}
 {% elif not group.client.is_active or not group.premises.is_active or not group.species.is_active %}
-  {% notice tone="warning" label="Unavailable at receipt" %}New accessions require an active organization, premises and species.{% endnotice %}
+  {% translate "Unavailable at receipt" as label %}{% notice tone="warning" label=label %}{% translate "New accessions require an active organization, premises and species." %}{% endnotice %}
 {% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Group" heading_id="group-heading" class="h-100" %}
+  {% translate "Group" context "animal group" as panel_title %}{% panel title=panel_title heading_id="group-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Number" class="vr-id" value=group.number %}
-      {% fact label="Group name" value=group.name %}
-      {% fact label="Group kind" value=group.get_kind_display %}
-      {% fact label="Species" %}{{ group.species.common_name }}{% if not group.species.is_active %} (retired){% endif %}{% endfact %}
-      {% fact label="Production class" value=group.production_class empty="Not recorded" %}
-      {% fact label="Client organization" %}<a href="{% url 'clients:client-detail' group.client.pk %}">{{ client_label }}</a>{% if not group.client.is_active %} (inactive){% endif %}{% endfact %}
-      {% fact label="Premises" value=site_label wide=True %}
+      {% translate "Number" as label %}{% fact label=label class="vr-id" value=group.number %}
+      {% translate "Group name" as label %}{% fact label=label %}{{ group.name|in_order }}{% endfact %}
+      {% translate "Group kind" as label %}{% fact label=label value=kind_name %}
+      {% translate "Species" context "one animal" as label %}{% fact label=label %}<bdi>{{ group.species.common_name }}</bdi>{% if not group.species.is_active %} {% translate "(retired)" context "animal species" %}{% endif %}{% endfact %}
+      {% translate "Production class" as label %}{% translate "Not recorded" as not_recorded %}{% fact label=label empty=not_recorded %}{% if group.production_class %}{{ group.production_class|in_order }}{% endif %}{% endfact %}
+      {% translate "Client organization" as label %}{% fact label=label %}<a href="{% url 'clients:client-detail' group.client.pk %}">{{ client_label|in_order }}</a>{% if not group.client.is_active %} {% translate "(inactive)" context "organization status" %}{% endif %}{% endfact %}
+      {% translate "Premises" as label %}{% fact label=label wide=True %}{{ site_label|in_order }}{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}
-  {% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this group appear here with their reasons." %}
-    {% for entry in history %}{% history_item action=entry.action interval_basis=entry.interval_basis title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None %}{% endfor %}
+  {% translate "History" as history_title %}{% translate "No recorded changes" as empty_title %}{% translate "Changes to this group appear here with their reasons." as empty_body %}
+  {% history_panel events=history title=history_title heading_id="history-heading" empty_title=empty_title empty_body=empty_body %}
+    {% for entry in history %}{% history_item action=entry.action interval_basis=entry.interval_basis title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=entry.detail extra=None translated=True %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

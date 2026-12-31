@@ -2568,6 +2568,18 @@ a.vr-navlink[aria-current="page"]:hover {
   margin-top: var(--vr-space-0-5);
 }
 
+/* The mark in a History entry (the interval basis) wraps inside it: on a narrow phone a translation
+   of it can be longer than the entry. */
+.vr-timeline-body > .vr-status {
+  max-width: 100%;
+  border-radius: var(--vr-radius-lg);
+  white-space: normal;
+}
+
+.vr-timeline-body > .vr-status > .vr-status-glyph {
+  flex: none;
+}
+
 .vr-status[data-tone="info"] {
   --vr-tone-text: var(--vr-info-text);
   --vr-tone-bg: var(--vr-info-bg);

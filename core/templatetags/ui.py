@@ -310,6 +310,7 @@ def _history_words():
         "now": pgettext("history", "Now"),
         "blank": pgettext("history", "blank"),
         "reason": gettext("Reason"),
+        "basis": gettext("Changes the interval basis"),
     }
 
 

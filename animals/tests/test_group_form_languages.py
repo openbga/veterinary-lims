@@ -21,7 +21,7 @@ from accessions.tests.language_fixtures import (
 )
 from animals import groups
 from animals.group_selectors import client_option, site_option
-from animals.groups import create_group, update_group
+from animals.groups import create_group
 from animals.models import AnimalGroup, Species
 from animals.services import NO_CHANGE
 from animals.wording import GROUP_KIND_NAMES
@@ -114,6 +114,11 @@ def errors_of(page, field, code):
     body = shown(main_part(page)[1])
     assert page.status_code == 200 and errors and all(error in body for error in errors), errors
     return errors
+
+
+def shown_markup(page):
+    """The page's content with one space between words and its markup kept."""
+    return re.sub(r"\s+", " ", main_part(page)[1])
 
 
 def edit(group):
@@ -386,7 +391,7 @@ def test_the_premises_offered_say_in_words_what_is_missing(group, farm, keeper, 
     )
     chosen = f"Example Clinic (EXCLIN) · {label} (CF)"
     assert chosen in texts(main_part(client.get(edit(group)))[1])
-    if code == "en":  # as the group's own page and a receipt put it
+    if code == "en":  # as a receipt puts it
         farm.refresh_from_db()
         assert chosen == f"{client_option(farm.client)} · {site_option(farm)}"
 
@@ -397,37 +402,22 @@ def test_what_is_kept_is_the_same_in_every_language(farm, typed, keeper, read_in
     client = read_in(code, keeper)
     page = client.post(NEW, typed, follow=True)
     group = AnimalGroup.objects.get()
-    # The group's own page is still in English, and so is what it confirms.
-    tag, body = main_part(page)
-    assert ('lang="en"' in tag) is (code != "en")
-    premises = "Cedar Field · LID XY1234 (demonstration values)"
-    assert f"Group created as {group.number}." in shown(body) and premises in shown(body)
+    # The group's own page confirms it in the person's language.
+    number = f'<span class="vr-id-text">{group.number}</span>'
+    said = own_words(code, "Group created as {number}.").replace("{number}", number)
+    assert said in shown_markup(page)
     page = client.post(edit(group), changes(group, kind="lot"), follow=True)
-    assert "Changes recorded with their reason." in shown(main_part(page)[1])
+    assert own_words(code, "Changes recorded with their reason.") in shown(main_part(page)[1])
     created, updated = AuditEvent.objects.order_by("occurred_at", "pk")
     assert (created.after["name"], created.after["kind"]) == ("Hill flock (2)", "flock")
     assert (updated.after["kind"], updated.reason) == ("lot", REASON)
+    premises = "Cedar Field · LID XY1234 (demonstration values)"
     assert created.after["premises_label"] == updated.after["premises_label"] == premises
 
 
-def test_the_groups_own_page_and_the_list_stay_in_english(group, keeper, read_in):
-    update_group(
-        actor=keeper,
-        group_id=group.pk,
-        expected_revision=1,
-        reason=REASON,
-        premises_id=group.premises_id,
-        species_id=group.species_id,
-        name=group.name,
-        kind=group.kind,
-        production_class="",
-        is_active=False,
-    )
-    client = read_in("ar", keeper)
-    for url in (reverse("animal:group-detail", args=[group.pk]), reverse("animal:group-list")):
-        assert 'lang="en"' in main_part(client.get(url))[0]
-    body = main_part(client.get(reverse("animal:group-detail", args=[group.pk])))[1]
-    assert INACTIVE in texts(body) and "Pen" in texts(body)
+def test_the_list_of_groups_stays_in_english(group, keeper, read_in):
+    tag, body = main_part(read_in("ar", keeper).get(reverse("animal:group-list")))
+    assert 'lang="en"' in tag and "Pen" in texts(body)
 
 
 def test_the_dialog_says_the_forms_language(group, keeper, read_in):

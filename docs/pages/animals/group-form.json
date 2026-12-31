@@ -114,7 +114,7 @@
         },
         {
           "label": "Language",
-          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, kinds of group, buttons, notices and messages, and the words beside a premises, such as inactive. Names, codes, premises numbers, species, production classes and reasons stay as entered. The group's own page, which opens after you save, is still in English."
+          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, kinds of group, buttons, notices and messages, and the words beside a premises, such as inactive. Names, codes, premises numbers, species, production classes and reasons stay as entered. The group's own page, which opens after you save, is in that language too."
         }
       ]
     }

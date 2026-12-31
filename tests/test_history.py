@@ -497,6 +497,7 @@ CHANGE = {
     "action": "accession.corrected",
     "changes": [("Priority", "", "STAT")],
     "reason": "Misread",
+    "basis": True,
 }
 
 
@@ -542,6 +543,7 @@ def test_the_tools_are_in_the_persons_language_and_an_english_entry_stays_englis
     listed = re.compile(r'<ol class="vr-timeline".*?</ol>', re.S)
     entry = listed.search(html).group(0)
     assert entry == listed.search(english).group(0) and ">blank</del>" in entry
+    assert "Changes the interval basis</span>" in entry
 
 
 @pytest.mark.django_db
@@ -549,13 +551,14 @@ def test_an_entry_on_a_translated_page_words_its_labels_in_the_persons_language(
     source = (
         "{% history_panel events=entries title='Historial' %}{% for e in entries %}"
         "{% history_item title='Datos corregidos' changes=e.changes reason=e.reason "
-        "translated=True %}{% endfor %}{% endhistory_panel %}"
+        "interval_basis=e.basis translated=True %}{% endfor %}{% endhistory_panel %}"
     )
     with translation.override("es"):
         html = render(source, staff_user(), entries=[CHANGE])
     assert re.findall(r'<th scope="col">([^<]+)</th>', html) == ["Campo", "Antes", "Ahora"]
     assert '<caption class="visually-hidden">Qué ha cambiado</caption>' in html
     assert '<del class="vr-prior">en blanco</del>' in html
+    assert "Cambia la base del intervalo de referencia</span>" in html
     assert '<span class="vr-history-label">Motivo</span> <bdi>Misread</bdi>' in html
 
 
