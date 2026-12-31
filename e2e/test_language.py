@@ -2885,7 +2885,7 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
     expect(born).to_be_hidden()
     field(dialog, "العمر التقديري").fill("7")
     pick(field(dialog, "وحدة العمر"), label="سنوات")
-    expect(readback).to_have_text(f"نحو 7 سنوات، حسب ما ذُكر في {today.isoformat()}.")
+    expect(readback).to_have_text(f"7 سنوات تقريبًا، حسب ما ذُكر في {today.isoformat()}.")
     inspect()
     # The schemes usual for the species come first, and the digits are counted as typed.
     pick(field(dialog, "النوع الحيواني"), label="Dog")
@@ -2896,7 +2896,7 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
     pick(scheme, label="شريحة إلكترونية")
     typed = dialog.locator("[data-identifier-typed]")
     box.fill("985 112")
-    expect(typed).to_have_text("عدد الأرقام: 6 من 9 إلى 15.")
+    expect(typed).to_have_text("عدد الأرقام: 6، والمطلوب 9 إلى 15.")
     box.fill(chip.replace(" ", ""))
     expect(typed).to_have_text(f"عدد الأرقام: 15، وتُقرأ {chip}.")
     held = dialog.locator("[data-identifier-holders]")
@@ -2923,7 +2923,7 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
 
     main.get_by_role("link", name="Edit animal", exact=True).click()
     expect(title.locator(".vr-id-text")).to_have_text("Juno (2)")
-    expect(readback).to_contain_text("نحو 7.00 سنوات")
+    expect(readback).to_contain_text("7.00 سنوات تقريبًا")
     inspect()
     save = dialog.get_by_role("button", name="حفظ التغييرات", exact=True)
     reason = field(dialog, "سبب التغيير")
@@ -2971,6 +2971,37 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
             expect(title).to_have_text(wanted)
             assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1"), path
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    assert page.console_errors == []
+
+
+@pytest.mark.parametrize("code", ["ar", "fr", "hi", "pt"])
+def test_an_age_reads_back_as_the_server_words_it(page: Page, demo, code):
+    """The browser picks the plural form of an age that the server would: Arabic has six, and none
+    is singular in French and plural in Portugal's Portuguese."""
+    from datetime import timedelta
+
+    from django.utils import timezone, translation
+    from helpers import make_user
+
+    from animals.vocabulary import Age
+    from animals.wording import worded_age
+    from core.models import UserPreference
+
+    person = make_user("e2e_ages", demo.password, "client_services")
+    UserPreference.objects.create(user=person, key="language", value=code)
+    sign_in(page, "e2e_ages", demo.password)
+    page.goto("/animals/new/")
+    dialog = page.locator("#vr-form-dialog")
+    born, name = dialog.locator("[name=birth_date]"), dialog.locator("[name=name]")
+    typed = born.locator("xpath=ancestor::*[contains(@class, 'vr-field')][1]//input[@type='text']")
+    for days in (0, 1, 2, 5, 13, 21, 64, 120, 340, 800, 4100):
+        typed.fill((timezone.localdate() - timedelta(days=days)).isoformat())
+        name.click()  # leave the date field: it commits on change
+        with translation.override(code):
+            wanted = translation.gettext("{age} old today.").format(
+                age=worded_age(Age(days, estimated=False))
+            )
+        expect(dialog.locator("[data-age-readback]")).to_have_text(wanted)
     assert page.console_errors == []
 
 
@@ -4317,7 +4348,7 @@ def test_identifiers_keep_their_order_in_arabic(page: Page, demo, view):
     page.locator("tbody th.vr-id a", has_text=chip.value).click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    typed = field(dialog, "Reason for change")
+    typed = field(dialog, "سبب التغيير")
     # What a field draws cannot be measured, so its style is checked.
     assert typed.evaluate("(e) => getComputedStyle(e).unicodeBidi") == "plaintext"
     assert drawn(dialog.locator(".vr-id", has_text=chip.value))["text"] == chip.value

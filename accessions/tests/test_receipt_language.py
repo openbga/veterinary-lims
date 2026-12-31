@@ -19,15 +19,19 @@ CHIP = "985112003456789"
 
 
 PARTS = re.compile(
-    r'<fieldset.*?</fieldset>|<table.*?</table>|<p class="mb-[01]">(?!<span).*?</p>', re.S
+    r'<fieldset.*?</fieldset>|<table.*?</table>|<p class="mb-[01]">(?!<span).*?</p>'
+    r"|Check identifier",
+    re.S,
 )
 
 
 def drawn(page):
-    """The page's sections, comparison and notice, without what differs from one answer to the
-    next (its tokens and times). What is around them is the frame's, translated on every page."""
+    """The page's sections, comparison and notice with its label, without what differs from one
+    answer to the next (its tokens and times). What is around them is the frame's, translated on
+    every page."""
     tag, body = main_part(page)
-    assert page.status_code == 200 and 'lang="en"' in tag or page.context["LANGUAGE_CODE"] == "en"
+    assert page.status_code == 200
+    assert ('lang="en"' in tag) is (page.context["LANGUAGE_CODE"] != "en")
     body = "\n".join(PARTS.findall(body))
     body = re.sub(r"<span[^>]*></span>", "", body)  # the word before a refusal, an attribute
     body = re.sub(r'<input type="hidden"[^>]*>', "", body)
@@ -59,7 +63,8 @@ def test_the_new_animal_rows_stay_in_english(cs, clinic, dog, rex, read_in, code
     english, own = [list(map(drawn, pages(language))) for language in ("en", code)]
     assert "Choose the unit of the estimated age." in english[1]
     assert "Write the identifier, or clear its scheme." in english[2]
-    assert "is held by" in english[4] and "save anyway" in english[4]
+    assert "Check identifier" in english[4] and "is held by" in english[4]
+    assert "save anyway" in english[4]
     for number, body in enumerate(own):
         assert body == english[number], number
     assert not Accession.objects.exists()

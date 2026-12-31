@@ -1256,7 +1256,7 @@ msgid "This animal is inactive. It stays on the records that name it and is not 
 msgstr "هذا الحيوان غير نشط. يبقى في السجلات التي تذكره ولا يُعرض للسجلات الجديدة."
 
 msgid "This identifier is inactive. It stays in the animal's history and is still found by search."
-msgstr "هذا المعرّف غير نشط. يبقى في تاريخ الحيوان ويظل العثور عليه بالبحث ممكنًا."
+msgstr "هذا المعرّف غير نشط. يبقى في سجل الحيوان ويظل العثور عليه بالبحث ممكنًا."
 
 msgid "Client organizations"
 msgstr "المؤسسات العميلة"
@@ -1292,7 +1292,7 @@ msgid "From the species' list. A breed of another species is refused."
 msgstr "من قائمة سلالات النوع الحيواني. تُرفض سلالة تعود إلى نوع آخر."
 
 msgid "No breed from the list"
-msgstr "لا توجد سلالة من القائمة"
+msgstr "بدون سلالة من القائمة"
 
 msgid "Other schemes"
 msgstr "أنظمة أخرى"
@@ -1578,7 +1578,7 @@ msgid "This identifier is too long to compare. Shorten it."
 msgstr "هذا المعرّف أطول من أن تمكن مقارنته. اختصره."
 
 msgid "An official animal identification number is 15 digits, for example 840 003 456 789 012."
-msgstr "يتكوّن رقم التعريف الرسمي للحيوان من 15 رقمًا، مثل 840 003 456 789 012."
+msgstr "يتكوّن رقم التعريف الرسمي للحيوان من 15 رقمًا، مثل ⁦840 003 456 789 012⁩."
 
 msgid "A microchip number is 9 to 15 digits."
 msgstr "يتكوّن رقم الشريحة الإلكترونية من 9 إلى 15 رقمًا."
@@ -1655,22 +1655,22 @@ msgstr "مستخدم بالفعل في هذه المؤسسة."
 #, python-format
 msgid "%(scheme)s %(value)s is held by %(count)s active animal; the first %(shown)s are shown."
 msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals; the first %(shown)s are shown."
-msgstr[0] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
-msgstr[1] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
-msgstr[2] "%(scheme)s %(value)s: يحمله حيوانان نشطان (%(count)s)؛ تُعرض أول %(shown)s."
-msgstr[3] "%(scheme)s %(value)s: تحمله %(count)s حيوانات نشطة؛ تُعرض أول %(shown)s."
-msgstr[4] "%(scheme)s %(value)s: يحمله %(count)s حيوانًا نشطًا؛ تُعرض أول %(shown)s."
-msgstr[5] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
+msgstr[0] "%(scheme)s %(value)s: معرّف يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
+msgstr[1] "%(scheme)s %(value)s: معرّف يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
+msgstr[2] "%(scheme)s %(value)s: معرّف يحمله حيوانان نشطان (%(count)s)؛ تُعرض أول %(shown)s."
+msgstr[3] "%(scheme)s %(value)s: معرّف تحمله %(count)s حيوانات نشطة؛ تُعرض أول %(shown)s."
+msgstr[4] "%(scheme)s %(value)s: معرّف يحمله %(count)s حيوانًا نشطًا؛ تُعرض أول %(shown)s."
+msgstr[5] "%(scheme)s %(value)s: معرّف يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
 
 #, python-format
 msgid "%(scheme)s %(value)s is held by %(count)s active animal."
 msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals."
-msgstr[0] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط."
-msgstr[1] "%(scheme)s %(value)s: يحمله حيوان نشط واحد (%(count)s)."
-msgstr[2] "%(scheme)s %(value)s: يحمله حيوانان نشطان (%(count)s)."
-msgstr[3] "%(scheme)s %(value)s: تحمله %(count)s حيوانات نشطة."
-msgstr[4] "%(scheme)s %(value)s: يحمله %(count)s حيوانًا نشطًا."
-msgstr[5] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط."
+msgstr[0] "%(scheme)s %(value)s: معرّف يحمله %(count)s حيوان نشط."
+msgstr[1] "%(scheme)s %(value)s: معرّف يحمله حيوان نشط واحد (%(count)s)."
+msgstr[2] "%(scheme)s %(value)s: معرّف يحمله حيوانان نشطان (%(count)s)."
+msgstr[3] "%(scheme)s %(value)s: معرّف تحمله %(count)s حيوانات نشطة."
+msgstr[4] "%(scheme)s %(value)s: معرّف يحمله %(count)s حيوانًا نشطًا."
+msgstr[5] "%(scheme)s %(value)s: معرّف يحمله %(count)s حيوان نشط."
 
 msgid "Saving asks you to confirm it is a different animal."
 msgstr "عند الحفظ سيُطلب منك تأكيد أنه حيوان مختلف."
@@ -1908,14 +1908,14 @@ msgstr "العمر اليوم: {age}."
 
 #, python-brace-format
 msgid "About {age}, as given on {date}."
-msgstr "نحو {age}، حسب ما ذُكر في {date}."
+msgstr "{age} تقريبًا، حسب ما ذُكر في {date}."
 
 msgid "No age is recorded."
-msgstr "لا يُسجَّل أي عمر."
+msgstr "لن يُسجَّل أي عمر."
 
 #, python-brace-format
 msgid "{count} of {span} digits."
-msgstr "عدد الأرقام: {count} من {span}."
+msgstr "عدد الأرقام: {count}، والمطلوب {span}."
 
 #, python-brace-format
 msgid "{count} digits, read as {number}."

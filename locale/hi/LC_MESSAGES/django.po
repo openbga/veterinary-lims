@@ -1851,11 +1851,11 @@ msgid "About {age}, as given on {date}."
 msgstr "लगभग {age}, जैसा {date} को बताया गया।"
 
 msgid "No age is recorded."
-msgstr "कोई आयु दर्ज नहीं की जाती।"
+msgstr "कोई आयु दर्ज नहीं होगी।"
 
 #, python-brace-format
 msgid "{count} of {span} digits."
-msgstr "अंक: {span} में से {count}।"
+msgstr "अंक: {count}, ज़रूरी: {span}।"
 
 #, python-brace-format
 msgid "{count} digits, read as {number}."

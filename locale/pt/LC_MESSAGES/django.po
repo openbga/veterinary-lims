@@ -1368,7 +1368,7 @@ msgid "Age unit"
 msgstr "Unidade de idade"
 
 msgid "Age given on"
-msgstr "Data da idade"
+msgstr "Idade indicada em"
 
 msgid "Colour and markings"
 msgstr "Cor e marcas"

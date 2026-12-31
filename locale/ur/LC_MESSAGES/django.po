@@ -1280,23 +1280,23 @@ msgid "Exactly as written, apart from spaces before or after it. Compared by its
 msgstr "بالکل ویسے ہی جیسے لکھا ہے، سوائے اس سے پہلے یا بعد کی خالی جگہوں کے۔ موازنہ صرف حروف اور ہندسوں سے ہوتا ہے۔ AIN کے 15 ہندسے ہوتے ہیں؛ مائیکروچپ نمبر کے 9 سے 15۔"
 
 msgid "Give a date of birth, or an estimated age and the day it was given (today when left blank)."
-msgstr "تاریخِ پیدائش درج کریں، یا اندازاً عمر اور وہ دن جب یہ بتائی گئی (خالی چھوڑنے پر آج کا دن)۔"
+msgstr "تاریخِ پیدائش درج کریں، یا تخمینی عمر اور وہ دن جب یہ بتائی گئی (خالی چھوڑنے پر آج کا دن)۔"
 
 msgid "Date of birth known"
 msgstr "تاریخِ پیدائش معلوم ہے"
 
 msgid "Estimated age only"
-msgstr "صرف اندازاً عمر"
+msgstr "صرف تخمینی عمر"
 
 msgctxt "animal age"
 msgid "Not known"
 msgstr "معلوم نہیں"
 
 msgid "You chose Date of birth known: clear the estimated age, or choose Estimated age only."
-msgstr "آپ نے ’تاریخِ پیدائش معلوم ہے‘ منتخب کیا: اندازاً عمر مٹا دیں، یا ’صرف اندازاً عمر‘ منتخب کریں۔"
+msgstr "آپ نے ’تاریخِ پیدائش معلوم ہے‘ منتخب کیا: تخمینی عمر مٹا دیں، یا ’صرف تخمینی عمر‘ منتخب کریں۔"
 
 msgid "You chose Estimated age only: clear the date of birth, or choose Date of birth known."
-msgstr "آپ نے ’صرف اندازاً عمر‘ منتخب کیا: تاریخِ پیدائش مٹا دیں، یا ’تاریخِ پیدائش معلوم ہے‘ منتخب کریں۔"
+msgstr "آپ نے ’صرف تخمینی عمر‘ منتخب کیا: تاریخِ پیدائش مٹا دیں، یا ’تاریخِ پیدائش معلوم ہے‘ منتخب کریں۔"
 
 msgid "You chose Not known: clear the age given, or choose how it is known."
 msgstr "آپ نے ’معلوم نہیں‘ منتخب کیا: درج کی گئی عمر مٹا دیں، یا منتخب کریں کہ یہ کیسے معلوم ہے۔"
@@ -1323,7 +1323,7 @@ msgid "Identifier"
 msgstr "شناخت کنندہ"
 
 msgid "Not the animal with the same name: save anyway"
-msgstr "یہ وہی نام والا جانور نہیں: پھر بھی محفوظ کریں"
+msgstr "یہ اسی نام والا جانور نہیں: پھر بھی محفوظ کریں"
 
 msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
 msgstr "اس تنظیم کے ایک فعال جانور کا نام، نوع اور مالک یہی ہیں، اور کوئی شناخت کنندہ ان میں فرق نہیں بتاتا۔"
@@ -1362,7 +1362,7 @@ msgid "Date of birth"
 msgstr "تاریخِ پیدائش"
 
 msgid "Estimated age"
-msgstr "اندازاً عمر"
+msgstr "تخمینی عمر"
 
 msgid "Age unit"
 msgstr "عمر کی اکائی"
@@ -1405,13 +1405,13 @@ msgid "Unit"
 msgstr "اکائی"
 
 msgid "Choose the unit of the estimated age."
-msgstr "اندازاً عمر کی اکائی منتخب کریں۔"
+msgstr "تخمینی عمر کی اکائی منتخب کریں۔"
 
 msgid "Give the estimated age, or clear its unit."
-msgstr "اندازاً عمر درج کریں، یا اس کی اکائی ہٹا دیں۔"
+msgstr "تخمینی عمر درج کریں، یا اس کی اکائی ہٹا دیں۔"
 
 msgid "Give the estimated age this day is for."
-msgstr "وہ اندازاً عمر درج کریں جس کے لیے یہ دن ہے۔"
+msgstr "وہ تخمینی عمر درج کریں جس کے لیے یہ دن ہے۔"
 
 msgid "Write the identifier, or clear its scheme."
 msgstr "شناخت کنندہ لکھیں، یا اس کی اسکیم ہٹا دیں۔"
@@ -1538,10 +1538,10 @@ msgid "Choose a breed from the list or write one, not both."
 msgstr "فہرست سے نسل منتخب کریں یا خود لکھیں، دونوں نہیں۔"
 
 msgid "Give a date of birth or an estimated age, not both."
-msgstr "تاریخِ پیدائش درج کریں یا اندازاً عمر، دونوں نہیں۔"
+msgstr "تاریخِ پیدائش درج کریں یا تخمینی عمر، دونوں نہیں۔"
 
 msgid "An estimated age needs its number, its unit and the day it was given."
-msgstr "اندازاً عمر کے لیے ایسا عدد جو منفی نہ ہو، اس کی اکائی اور وہ دن ضروری ہے جب یہ بتائی گئی۔"
+msgstr "تخمینی عمر کے لیے ایسا عدد جو منفی نہ ہو، اس کی اکائی اور وہ دن ضروری ہے جب یہ بتائی گئی۔"
 
 msgid "An identifier needs at least one letter or digit."
 msgstr "شناخت کنندہ میں کم از کم ایک حرف یا ہندسہ ہونا ضروری ہے۔"
@@ -1550,7 +1550,7 @@ msgid "This identifier is too long to compare. Shorten it."
 msgstr "یہ شناخت کنندہ موازنے کے لیے بہت لمبا ہے۔ اسے مختصر کریں۔"
 
 msgid "An official animal identification number is 15 digits, for example 840 003 456 789 012."
-msgstr "سرکاری جانور شناختی نمبر 15 ہندسوں کا ہوتا ہے، مثلاً 840 003 456 789 012۔"
+msgstr "سرکاری جانور شناختی نمبر 15 ہندسوں کا ہوتا ہے، مثلاً ⁦840 003 456 789 012⁩۔"
 
 msgid "A microchip number is 9 to 15 digits."
 msgstr "مائیکروچپ نمبر 9 سے 15 ہندسوں کا ہوتا ہے۔"
@@ -1583,11 +1583,11 @@ msgid "This day has not come yet."
 msgstr "یہ دن ابھی نہیں آیا۔"
 
 msgid "Give the estimated age as a number."
-msgstr "اندازاً عمر عدد میں درج کریں۔"
+msgstr "تخمینی عمر عدد میں درج کریں۔"
 
 #, python-format
 msgid "Give an estimated age from 0 to %(largest)s."
-msgstr "0 سے %(largest)s تک اندازاً عمر درج کریں۔"
+msgstr "0 سے %(largest)s تک تخمینی عمر درج کریں۔"
 
 msgctxt "compared animals"
 msgid "Detail"
@@ -1851,11 +1851,11 @@ msgid "About {age}, as given on {date}."
 msgstr "تقریباً {age}، جیسا کہ {date} کو بتایا گیا۔"
 
 msgid "No age is recorded."
-msgstr "کوئی عمر درج نہیں کی جاتی۔"
+msgstr "کوئی عمر درج نہیں ہو گی۔"
 
 #, python-brace-format
 msgid "{count} of {span} digits."
-msgstr "ہندسے: {span} میں سے {count}۔"
+msgstr "ہندسے: {count}، درکار: {span}۔"
 
 #, python-brace-format
 msgid "{count} digits, read as {number}."

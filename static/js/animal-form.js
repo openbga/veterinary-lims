@@ -40,8 +40,10 @@
   }
 
   // `count` in the plural form that the form's language uses for it, from the unit's `forms`.
+  // The catalogue's Portuguese is Portugal's, whose 0 is plural; a browser takes "pt" as Brazil's.
   function counted(count, forms, language) {
-    var category = new Intl.PluralRules(language).select(Number(count));
+    var rules = new Intl.PluralRules(language === "pt" ? "pt-PT" : language);
+    var category = rules.select(Number(count));
     return (forms[category] || forms.other).replace("{count}", function () { return count; });
   }
 

@@ -1308,7 +1308,7 @@ msgid "Another active animal of this organization holds this identifier."
 msgstr "Un autre animal actif de cette organisation porte cet identifiant."
 
 msgid "The practice whose patient it is, or the producer or owner. It never changes."
-msgstr "La clinique dont il est le patient, ou l’éleveur ou le propriétaire. Elle ne change jamais."
+msgstr "La clinique dont l’animal est le patient, ou l’éleveur ou le propriétaire. Cette organisation ne change jamais."
 
 msgid "Identifier scheme"
 msgstr "Type d’identifiant"
@@ -1392,7 +1392,7 @@ msgid "As the submitter describes them, for example Black and tan, white blaze."
 msgstr "Telles que l’expéditeur les décrit, par exemple : noir et feu, liste blanche."
 
 msgid "For a practice's patient. Not shown in the change history."
-msgstr "Pour le patient d’une clinique. Il n’apparaît pas dans l’historique des modifications."
+msgstr "Pour le patient d’une clinique. Ce nom n’apparaît pas dans l’historique des modifications."
 
 msgid "Choose a species"
 msgstr "Choisissez une espèce"
@@ -1622,19 +1622,19 @@ msgid "If this is a different animal, tick the box at the end of the form and sa
 msgstr "S’il s’agit d’un autre animal, cochez la case à la fin du formulaire et enregistrez de nouveau."
 
 msgid "Already held in this organization."
-msgstr "Déjà porté dans cette organisation."
+msgstr "Identifiant déjà utilisé dans cette organisation."
 
 #, python-format
 msgid "%(scheme)s %(value)s is held by %(count)s active animal; the first %(shown)s are shown."
 msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals; the first %(shown)s are shown."
-msgstr[0] "%(scheme)s %(value)s : porté par %(count)s animal actif ; les %(shown)s premiers sont affichés."
-msgstr[1] "%(scheme)s %(value)s : porté par %(count)s animaux actifs ; les %(shown)s premiers sont affichés."
+msgstr[0] "%(scheme)s %(value)s : identifiant porté par %(count)s animal actif ; les %(shown)s premiers sont affichés."
+msgstr[1] "%(scheme)s %(value)s : identifiant porté par %(count)s animaux actifs ; les %(shown)s premiers sont affichés."
 
 #, python-format
 msgid "%(scheme)s %(value)s is held by %(count)s active animal."
 msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals."
-msgstr[0] "%(scheme)s %(value)s : porté par %(count)s animal actif."
-msgstr[1] "%(scheme)s %(value)s : porté par %(count)s animaux actifs."
+msgstr[0] "%(scheme)s %(value)s : identifiant porté par %(count)s animal actif."
+msgstr[1] "%(scheme)s %(value)s : identifiant porté par %(count)s animaux actifs."
 
 msgid "Saving asks you to confirm it is a different animal."
 msgstr "À l’enregistrement, il vous sera demandé de confirmer qu’il s’agit d’un autre animal."
@@ -1870,7 +1870,7 @@ msgstr ", "
 
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
-msgstr "{scheme} {value} : déjà porté par {animals}."
+msgstr "{scheme} {value} : identifiant déjà porté par {animals}."
 
 #, python-brace-format
 msgid "{number} of {organization}. The number and the organization never change."

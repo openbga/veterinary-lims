@@ -1373,7 +1373,7 @@ msgid "The name the client uses. Leave blank for an animal known by its identifi
 msgstr "客户使用的名称。如果该动物以标识符区分，请留空。"
 
 msgid "For a breed not on the species' list, or a cross, as the submitter wrote it."
-msgstr "用于不在该物种列表中的品种或杂交品种，按送检方所写填写。"
+msgstr "用于不在该物种列表中的品种或杂交品种，按送检机构所写填写。"
 
 msgid "When the date of birth is not known."
 msgstr "用于出生日期未知时。"
@@ -1382,10 +1382,10 @@ msgid "The day the estimate was true, so the age can be worked out on later days
 msgstr "该估计成立的日期，以便推算之后的年龄。"
 
 msgid "As the submitter describes them, for example Black and tan, white blaze."
-msgstr "按送检方的描述填写，例如：黑褐色，面部有白色条纹。"
+msgstr "按送检机构的描述填写，例如：黑褐色，面部有白色条纹。"
 
 msgid "For a practice's patient. Not shown in the change history."
-msgstr "用于诊所的患畜。不会显示在更改历史中。"
+msgstr "用于诊所的就诊动物。不会显示在更改历史中。"
 
 msgid "Choose a species"
 msgstr "选择物种"
@@ -1567,7 +1567,7 @@ msgid "This animal is inactive. Reactivate it before adding or reactivating iden
 msgstr "此动物已停用。请先重新启用，再添加或重新启用标识符。"
 
 msgid "Record an owner's name only for a practice's patient. This organization is its animals' owner."
-msgstr "仅为诊所的患畜填写畜主姓名。此机构就是其动物的畜主。"
+msgstr "仅为诊所的就诊动物填写畜主姓名。此机构就是其动物的畜主。"
 
 msgid "Choose an active breed of the animal's species."
 msgstr "请选择该动物所属物种的启用品种。"

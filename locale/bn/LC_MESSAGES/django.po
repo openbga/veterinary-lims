@@ -1426,7 +1426,7 @@ msgid "Clear to deactivate the animal. It stays on the records that name it and 
 msgstr "প্রাণীটিকে নিষ্ক্রিয় করতে এই টিক তুলে দিন। যেসব রেকর্ডে এর উল্লেখ আছে সেগুলোতে এটি থেকে যায় এবং নতুন রেকর্ডের জন্য আর দেখানো হয় না।"
 
 msgid "Another active animal of this organization holds one of this animal's identifiers."
-msgstr "এই প্রতিষ্ঠানের আরেকটি সক্রিয় প্রাণীর এই প্রাণীর একটি শনাক্তকারী আছে।"
+msgstr "এই প্রাণীর একটি শনাক্তকারী এই প্রতিষ্ঠানের আরেকটি সক্রিয় প্রাণীরও আছে।"
 
 msgid "Choose a scheme"
 msgstr "ধরন বেছে নিন"
@@ -1851,11 +1851,11 @@ msgid "About {age}, as given on {date}."
 msgstr "প্রায় {age}, {date} তারিখে যেমন জানানো হয়েছে।"
 
 msgid "No age is recorded."
-msgstr "কোনো বয়স নথিভুক্ত করা হয় না।"
+msgstr "কোনো বয়স নথিভুক্ত হবে না।"
 
 #, python-brace-format
 msgid "{count} of {span} digits."
-msgstr "অঙ্ক: {span}-এর মধ্যে {count}।"
+msgstr "অঙ্ক: {count}টি, দরকার {span}টি।"
 
 #, python-brace-format
 msgid "{count} digits, read as {number}."
@@ -1870,7 +1870,7 @@ msgstr ", "
 
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
-msgstr "{scheme} {value}: আগে থেকেই আছে {animals}-এর।"
+msgstr "{scheme} {value}: আগে থেকেই যে প্রাণীর আছে: {animals}।"
 
 #, python-brace-format
 msgid "{number} of {organization}. The number and the organization never change."

@@ -1375,7 +1375,7 @@ msgid "Age unit"
 msgstr "Unidad de edad"
 
 msgid "Age given on"
-msgstr "Fecha de la edad"
+msgstr "Edad indicada el"
 
 msgid "Colour and markings"
 msgstr "Color y marcas"
@@ -1634,16 +1634,16 @@ msgstr "Ya existe en esta organización."
 #, python-format
 msgid "%(scheme)s %(value)s is held by %(count)s active animal; the first %(shown)s are shown."
 msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals; the first %(shown)s are shown."
-msgstr[0] "%(scheme)s %(value)s: lo tiene %(count)s animal activo; se muestran los %(shown)s primeros."
-msgstr[1] "%(scheme)s %(value)s: lo tienen %(count)s animales activos; se muestran los %(shown)s primeros."
-msgstr[2] "%(scheme)s %(value)s: lo tienen %(count)s animales activos; se muestran los %(shown)s primeros."
+msgstr[0] "%(scheme)s %(value)s: consta en %(count)s animal activo; se muestran los %(shown)s primeros."
+msgstr[1] "%(scheme)s %(value)s: consta en %(count)s animales activos; se muestran los %(shown)s primeros."
+msgstr[2] "%(scheme)s %(value)s: consta en %(count)s animales activos; se muestran los %(shown)s primeros."
 
 #, python-format
 msgid "%(scheme)s %(value)s is held by %(count)s active animal."
 msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals."
-msgstr[0] "%(scheme)s %(value)s: lo tiene %(count)s animal activo."
-msgstr[1] "%(scheme)s %(value)s: lo tienen %(count)s animales activos."
-msgstr[2] "%(scheme)s %(value)s: lo tienen %(count)s animales activos."
+msgstr[0] "%(scheme)s %(value)s: consta en %(count)s animal activo."
+msgstr[1] "%(scheme)s %(value)s: consta en %(count)s animales activos."
+msgstr[2] "%(scheme)s %(value)s: consta en %(count)s animales activos."
 
 msgid "Saving asks you to confirm it is a different animal."
 msgstr "Al guardar se le pedirá que confirme que es un animal distinto."
@@ -1885,7 +1885,7 @@ msgstr ", "
 
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
-msgstr "{scheme} {value}: lo tiene ya {animals}."
+msgstr "{scheme} {value}: ya consta en {animals}."
 
 #, python-brace-format
 msgid "{number} of {organization}. The number and the organization never change."
