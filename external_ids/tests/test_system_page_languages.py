@@ -507,3 +507,28 @@ def test_the_language_changes_no_permission_and_adds_no_queries(
                 if url == page_of(visits):
                     assert (edit(visits) in page.content.decode()) is (user == sup)
             assert counts[0] == counts[1], url
+
+
+def test_more_rows_add_no_queries_to_find_by_identifier(held, accession, rex, visits, cs, read_in):
+    """Rows of every kind: each names its system and links its record."""
+    client = read_in("ar", cs)
+
+    def queries(expected):
+        client.get(f"{FIND}?q=v")
+        with CaptureQueriesContext(connection) as made:
+            page = client.get(f"{FIND}?q=v")
+        assert len(page.context["page_obj"]) == expected
+        return len(made)
+
+    before = queries(3)
+    for kind, record in (("accession", accession), ("animal", rex), ("specimen", held)):
+        for number in range(2):
+            services.add_identifier(
+                actor=cs,
+                kind=kind,
+                record_id=record.pk,
+                system=visits,
+                system_shown=str(visits),
+                value=f"V-{kind}-{number}",
+            )
+    assert queries(9) == before
