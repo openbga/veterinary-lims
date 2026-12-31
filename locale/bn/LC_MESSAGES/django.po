@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:24-0500\n"
+"POT-Creation-Date: 2026-12-31 14:23-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2632,8 +2632,87 @@ msgstr "আপনি এখনও এই পেজে থাকলে, আপন
 msgid "Continue"
 msgstr "চালিয়ে যান"
 
+#, python-format
+msgid "Choose these files again or confirm you want to leave them out: %(names)s."
+msgstr "এই ফাইলগুলি আবার বেছে নিন অথবা নিশ্চিত করুন যে আপনি এগুলি বাদ দিতে চান: %(names)s।"
+
+#, python-format
+msgid "The files add up to %(total)s; the limit is %(limit)s at a time. Choose the files again."
+msgstr "ফাইলগুলির মোট আকার %(total)s; একবারে সীমা %(limit)s। ফাইলগুলি আবার বেছে নিন।"
+
+msgid "Choose the files again: a browser cannot keep them after an error."
+msgstr "ফাইলগুলি আবার বেছে নিন: ত্রুটির পর ব্রাউজার সেগুলি ধরে রাখতে পারে না।"
+
 msgid "PDF, PNG, JPEG, GIF, WebP, TIFF, text, CSV, Word (.docx) or Excel (.xlsx)"
 msgstr "PDF, PNG, JPEG, GIF, WebP, TIFF, টেক্সট, CSV, Word (.docx) বা Excel (.xlsx)"
+
+#, python-format
+msgid "%(name)s: the image is too large in pixels."
+msgstr "%(name)s: ছবিটিতে পিক্সেল খুব বেশি।"
+
+#, python-format
+msgid "%(name)s: the document is too complex or protected."
+msgstr "%(name)s: নথিটি খুব জটিল বা সুরক্ষিত।"
+
+#, python-format
+msgid "%(name)s: the file is larger than %(limit)s."
+msgstr "%(name)s: ফাইলটি %(limit)s-এর চেয়ে বড়।"
+
+#, python-format
+msgid "%(name)s: this is not a text file."
+msgstr "%(name)s: এটি টেক্সট ফাইল নয়।"
+
+#, python-format
+msgid "%(name)s: this is not a CSV file."
+msgstr "%(name)s: এটি CSV ফাইল নয়।"
+
+#, python-format
+msgid "%(name)s: this is not a Word document."
+msgstr "%(name)s: এটি Word নথি নয়।"
+
+#, python-format
+msgid "%(name)s: this is not an Excel workbook."
+msgstr "%(name)s: এটি Excel ওয়ার্কবুক নয়।"
+
+#, python-format
+msgid "%(name)s: this is not a Word document, or it is damaged."
+msgstr "%(name)s: এটি Word নথি নয়, অথবা ক্ষতিগ্রস্ত।"
+
+#, python-format
+msgid "%(name)s: this is not an Excel workbook, or it is damaged."
+msgstr "%(name)s: এটি Excel ওয়ার্কবুক নয়, অথবা ক্ষতিগ্রস্ত।"
+
+#, python-format
+msgid "%(name)s: this is not a PDF file."
+msgstr "%(name)s: এটি PDF ফাইল নয়।"
+
+#, python-format
+msgid "%(name)s: the PDF file is incomplete or not a document."
+msgstr "%(name)s: PDF ফাইলটি অসম্পূর্ণ বা কোনো নথি নয়।"
+
+#, python-format
+msgid "%(name)s: an image may have at most %(count)s pages or frames."
+msgstr "%(name)s: একটি ছবিতে সর্বাধিক %(count)sটি পৃষ্ঠা বা ফ্রেম থাকতে পারে।"
+
+#, python-format
+msgid "%(name)s: this is not a %(format)s image, or it is damaged."
+msgstr "%(name)s: এটি %(format)s ছবি নয়, অথবা ক্ষতিগ্রস্ত।"
+
+#, python-format
+msgid "%(name)s: web page or markup content is not accepted."
+msgstr "%(name)s: ওয়েব পৃষ্ঠা বা মার্কআপের বিষয়বস্তু গ্রহণ করা হয় না।"
+
+#, python-format
+msgid "%(name)s: documents with macros are not accepted."
+msgstr "%(name)s: ম্যাক্রোযুক্ত নথি গ্রহণ করা হয় না।"
+
+#, python-format
+msgid "%(name)s: this type of file is not accepted. Use %(types)s."
+msgstr "%(name)s: এই ধরনের ফাইল গ্রহণ করা হয় না। %(types)s ব্যবহার করুন।"
+
+#, python-format
+msgid "%(name)s: the file is empty."
+msgstr "%(name)s: ফাইলটি খালি।"
 
 #, python-format
 msgid "%(size)s bytes"
@@ -5159,6 +5238,48 @@ msgstr "সময়সীমা না থাকলে খালি রাখ�
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "ল্যাবরেটরির ব্যবহার বন্ধ করতে এই টিক তুলে দিন। আগের রেফারেলগুলোর সময়সীমা বহাল থাকে।"
 
+msgid "Keep the recorded laboratory"
+msgstr "নথিভুক্ত ল্যাবরেটরি বহাল রাখুন"
+
+msgid "Choose a laboratory"
+msgstr "একটি ল্যাবরেটরি বেছে নিন"
+
+msgid "Referral laboratory"
+msgstr "রেফারেল ল্যাবরেটরি"
+
+msgid "Choose an active laboratory from the current list."
+msgstr "বর্তমান তালিকা থেকে একটি সক্রিয় ল্যাবরেটরি বেছে নিন।"
+
+msgid "Shipping date"
+msgstr "পাঠানোর তারিখ"
+
+msgid "Tracking number"
+msgstr "ট্র্যাকিং নম্বর"
+
+msgid "Choose exactly one report."
+msgstr "কেবল একটি রিপোর্ট বেছে নিন।"
+
+msgid "Date report received"
+msgstr "রিপোর্ট পাওয়ার তারিখ"
+
+msgid "Referral laboratory’s accession number"
+msgstr "রেফারেল ল্যাবরেটরির অ্যাক্সেশন নম্বর"
+
+msgid "Returned report"
+msgstr "ফেরত আসা রিপোর্ট"
+
+msgid "Choose one report. Only staff can read it."
+msgstr "একটি রিপোর্ট বেছে নিন। এটি শুধু কর্মীরা পড়তে পারেন।"
+
+msgid "I checked that this report belongs to this order."
+msgstr "আমি যাচাই করেছি যে এই রিপোর্টটি এই অর্ডারের।"
+
+msgid "Confirm that the selected file belongs to this order."
+msgstr "নিশ্চিত করুন যে বেছে নেওয়া ফাইলটি এই অর্ডারের।"
+
+msgid "Reason for withdrawal"
+msgstr "প্রত্যাহারের কারণ"
+
 msgid "No deadline"
 msgstr "কোনো সময়সীমা নেই"
 
@@ -5168,11 +5289,41 @@ msgstr "ল্যাবরেটরিতে পরিবর্তন"
 msgid "Laboratory added"
 msgstr "ল্যাবরেটরি যোগ করা হয়েছে"
 
+#, python-brace-format
+msgid "{event} · revision {number}"
+msgstr "{event} · সংশোধন {number}"
+
+#, python-brace-format
+msgid "{line} revision {number}"
+msgstr "{line} সংশোধন {number}"
+
+#, python-brace-format
+msgid "review {number}"
+msgstr "পর্যালোচনা {number}"
+
+msgid "Shipment recorded"
+msgstr "পাঠানো নথিভুক্ত হয়েছে"
+
+msgid "Order referred"
+msgstr "অর্ডার রেফার করা হয়েছে"
+
+msgid "Report replaced"
+msgstr "রিপোর্ট প্রতিস্থাপিত হয়েছে"
+
+msgid "Referral corrected"
+msgstr "রেফারেল সংশোধিত হয়েছে"
+
+msgid "Report withdrawn"
+msgstr "রিপোর্ট প্রত্যাহার করা হয়েছে"
+
 msgid "A referral laboratory already has that code."
 msgstr "এই কোডের একটি রেফারেল ল্যাবরেটরি আগে থেকেই আছে।"
 
 msgid "An active referral laboratory already has that name."
 msgstr "এই নামের একটি সক্রিয় রেফারেল ল্যাবরেটরি আগে থেকেই আছে।"
+
+msgid "The order or referral changed. Reopen it and check the current record before saving."
+msgstr "অর্ডার বা রেফারেলে পরিবর্তন হয়েছে। সংরক্ষণের আগে এটি আবার খুলে বর্তমান রেকর্ড দেখে নিন।"
 
 msgid "This laboratory changed. Check its current name, status and deadline."
 msgstr "এই ল্যাবরেটরিতে পরিবর্তন হয়েছে। এর বর্তমান নাম, অবস্থা ও সময়সীমা দেখে নিন।"
@@ -5183,21 +5334,135 @@ msgstr "ল্যাবরেটরির তথ্যে কোনো পরি
 msgid "Another laboratory already uses this code or active name."
 msgstr "অন্য একটি ল্যাবরেটরি আগে থেকেই এই কোড ব্যবহার করছে, অথবা একটি সক্রিয় ল্যাবরেটরির এই নাম আছে।"
 
-msgid "Report withdrawn"
-msgstr "রিপোর্ট প্রত্যাহার করা হয়েছে"
+msgid "Select every result of this order in the amendment to replace its report."
+msgstr "এই অর্ডারের রিপোর্ট প্রতিস্থাপন করতে রিপোর্ট সংশোধনে এর সব ফলাফল বেছে নিন।"
+
+msgid "The referral already names this laboratory."
+msgstr "রেফারেলে আগে থেকেই এই ল্যাবরেটরি রয়েছে।"
+
+msgid "Use a date from the accession’s receipt to today."
+msgstr "অ্যাক্সেশন গ্রহণের দিন থেকে আজ পর্যন্ত কোনো তারিখ দিন।"
+
+msgid "The shipment details have not changed."
+msgstr "পাঠানোর তথ্যে কোনো পরিবর্তন হয়নি।"
+
+msgid "Use a date from the shipping date to today."
+msgstr "পাঠানোর তারিখ থেকে আজ পর্যন্ত কোনো তারিখ দিন।"
+
+msgid "The report and its details have not changed."
+msgstr "রিপোর্ট ও এর তথ্যে কোনো পরিবর্তন হয়নি।"
+
+#, python-format
+msgctxt "outside report"
+msgid "Received <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(day)s\">%(day)s</time> তারিখে পাওয়া গেছে"
+
+#, python-format
+msgid "Outside accession <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "বাইরের অ্যাক্সেশন <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "The recorder confirmed the report belongs to this order."
+msgstr "নথিভুক্তকারী নিশ্চিত করেছেন যে রিপোর্টটি এই অর্ডারের।"
+
+#, python-format
+msgid "Download withdrawn report from revision %(number)s"
+msgstr "সংশোধন %(number)s-এর প্রত্যাহার করা রিপোর্ট ডাউনলোড করুন"
+
+#, python-format
+msgid "Download report from revision %(number)s"
+msgstr "সংশোধন %(number)s-এর রিপোর্ট ডাউনলোড করুন"
+
+#, python-format
+msgid "Used for %(uses)s."
+msgstr "যেখানে ব্যবহৃত: %(uses)s।"
+
+#, python-format
+msgctxt "send-out"
+msgid "Shipped <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(day)s\">%(day)s</time> তারিখে পাঠানো"
+
+#, python-format
+msgctxt "send-out"
+msgid "Tracking <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "ট্র্যাকিং <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "পাঠানো হয়নি"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "সংশোধন %(number)s"
+
+msgid "Record shipment"
+msgstr "পাঠানো নথিভুক্ত করুন"
+
+msgid "Record report"
+msgstr "রিপোর্ট নথিভুক্ত করুন"
+
+msgid "Order results"
+msgstr "অর্ডারের ফলাফল"
+
+msgid "Record a replacement before entering results."
+msgstr "ফলাফল এন্ট্রি করার আগে একটি প্রতিস্থাপন রিপোর্ট নথিভুক্ত করুন।"
+
+msgid "Amendment"
+msgstr "রিপোর্ট সংশোধন"
+
+msgid "Referral"
+msgstr "রেফারেল"
+
+msgid "Original order"
+msgstr "মূল অর্ডার"
+
+msgid "Referral recorded"
+msgstr "রেফারেল নথিভুক্ত"
+
+msgid "Report due"
+msgstr "রিপোর্টের নির্ধারিত তারিখ"
+
+msgid "Correct referral"
+msgstr "রেফারেল সংশোধন করুন"
+
+msgid "Correct shipment"
+msgstr "পাঠানোর তথ্য সংশোধন করুন"
+
+msgid "Staff only"
+msgstr "শুধু কর্মীদের জন্য"
+
+msgid "Download returned report"
+msgstr "ফেরত আসা রিপোর্ট ডাউনলোড করুন"
+
+msgid "The review keeps this report. To correct released results, reopen the whole order in an amendment."
+msgstr "পর্যালোচনায় এই রিপোর্টটিই থাকে। প্রকাশিত ফলাফল ঠিক করতে রিপোর্ট সংশোধনে পুরো অর্ডারটি আবার খুলুন।"
+
+msgid "Replace report"
+msgstr "রিপোর্ট প্রতিস্থাপন করুন"
+
+msgid "Withdraw report"
+msgstr "রিপোর্ট প্রত্যাহার করুন"
+
+msgid "No referral history"
+msgstr "রেফারেলের কোনো ইতিহাস নেই"
+
+msgid "The referral, shipment, reports and changes appear here."
+msgstr "রেফারেল, পাঠানো, রিপোর্ট ও পরিবর্তন এখানে দেখা যায়।"
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> (%(code)s) on specimen %(specimen)s, accession %(accession)s."
+msgstr "%(specimen)s নমুনায় <bdi>%(test)s</bdi> (%(code)s), অ্যাক্সেশন %(accession)s।"
+
+msgid "Only supervisors will be able to download this report. Result entry waits for a replacement. Staff must check every saved line again."
+msgstr "শুধু সুপারভাইজাররা এই রিপোর্ট ডাউনলোড করতে পারবেন। প্রতিস্থাপন রিপোর্ট না আসা পর্যন্ত ফলাফল এন্ট্রি অপেক্ষায় থাকবে। কর্মীদের প্রতিটি সংরক্ষিত লাইন আবার যাচাই করতে হবে।"
+
+msgid "The earlier version stays in the history. Check every saved line against the replacement before marking the order complete again."
+msgstr "আগের সংস্করণটি ইতিহাসে থাকে। অর্ডারটি আবার সম্পূর্ণ চিহ্নিত করার আগে প্রতিটি সংরক্ষিত লাইন প্রতিস্থাপন রিপোর্টের সঙ্গে মিলিয়ে দেখুন।"
 
 msgid "Edit laboratory"
 msgstr "ল্যাবরেটরি সম্পাদনা করুন"
 
 msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
 msgstr "নতুন রেফারেলের জন্য এই ল্যাবরেটরি পাওয়া যায় না। এর বিদ্যমান রেফারেল ও সময়সীমা বহাল থাকে।"
-
-msgid "Referral laboratory"
-msgstr "রেফারেল ল্যাবরেটরি"
 
 msgid "Laboratory send-outs"
 msgstr "এই ল্যাবরেটরিতে পাঠানো সেন্ড-আউট"
@@ -5241,9 +5506,6 @@ msgstr "এখনও কোনো সেন্ড-আউট নেই"
 msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
 msgstr "ফলাফল লেখার আগে কোনো পরীক্ষা রেফার করতে তার অর্ডারটি খুলুন এবং “Refer order” বেছে নিন। বাতিল অর্ডার “দেখান”-এর অধীনে পাওয়া যায়।"
 
-msgid "Referral recorded"
-msgstr "রেফারেল নথিভুক্ত"
-
 msgctxt "column"
 msgid "Shipped"
 msgstr "পাঠানোর তারিখ"
@@ -5279,6 +5541,19 @@ msgstr "ল্যাবরেটরি তৈরি করুন"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "অ্যাক্সেশন, প্রেরণকারী, প্রাণী, পরীক্ষা, ল্যাবরেটরি বা ট্র্যাকিং নম্বর"
+
+msgid "Refer order"
+msgstr "অর্ডার রেফার করুন"
+
+msgid "This action is unavailable. Check the current order and referral."
+msgstr "এই কাজটি এখন করা যাবে না। বর্তমান অর্ডার ও রেফারেল দেখে নিন।"
+
+msgid "Referral updated."
+msgstr "রেফারেল হালনাগাদ হয়েছে।"
+
+#, python-brace-format
+msgid "{test} on {specimen}"
+msgstr "{specimen} নমুনায় {test}"
 
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "বিচ্যুতিসহ গৃহীত নমুনা, বাতিল নয় এবং চূড়ান্ত রিপোর্ট নেই এমন অ্যাক্সেশনে, যেখানে ক্লায়েন্টের সঙ্গে পরামর্শের কথা নথিভুক্ত নেই।"
@@ -5913,10 +6188,6 @@ msgstr "%(specimen)s নমুনায় %(line)s-এর কল লগ"
 
 msgid "Demonstration limits"
 msgstr "প্রদর্শনের সীমা"
-
-#, python-format
-msgid "Revision %(number)s"
-msgstr "সংশোধন %(number)s"
 
 msgid "Record call"
 msgstr "কল নথিভুক্ত করুন"
@@ -7778,10 +8049,6 @@ msgstr "সরান"
 #, python-format
 msgid "%(name)s: this type of file is not accepted."
 msgstr "%(name)s: এই ধরনের ফাইল গ্রহণ করা হয় না।"
-
-#, python-format
-msgid "%(name)s: the file is empty."
-msgstr "%(name)s: ফাইলটি খালি।"
 
 #, python-format
 msgid "%(name)s: larger than %(limit)s."

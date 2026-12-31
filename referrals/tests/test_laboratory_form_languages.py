@@ -1,13 +1,11 @@
 """The form that adds or changes a referral laboratory in the person's language (core.language): its
 title, fields, help, buttons and every refusal a supervisor can meet are translated, while the name,
-the code and the reason stay as entered. The forms of a referral share some of its words and stay in
-English."""
+the code and the reason stay as entered."""
 
 import re
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import pytest
-from django.core.exceptions import ValidationError
 from django.db import OperationalError
 from django.urls import reverse
 from django.utils import translation
@@ -26,9 +24,8 @@ from core.forms import REASON_HELP, TOO_LONG
 from referrals import services
 from referrals.forms import LaboratoryForm
 from referrals.models import CODE_TAKEN, Laboratory
-from referrals.views import ACTIONS
 
-from .conftest import NAME, shown_now
+from .conftest import NAME
 from .test_referrals import edit
 
 pytest_plugins = ["accessions.tests.language_fixtures"]
@@ -251,23 +248,3 @@ def test_a_label_reads_in_the_language_active_when_the_form_is_drawn(sup, outsid
         body = main_part(read_in(code, sup).get(edit_url(outside)))[1]
         assert own_words(code, "Reason for change") in texts(body)
     assert LaboratoryForm.base_fields["reason"].label == "Reason for change"
-
-
-def test_a_referrals_forms_stay_in_english_and_say_so(cs, second, outside, read_in):
-    """They share the help under a reason and two refusals with the form of a laboratory."""
-    client, url = read_in("fr", cs), reverse("referrals:refer", args=[second.pk])
-    given = {"shown": shown_now(second), "laboratory": f"{outside.pk}.{outside.revision}"}
-    form, _service, *titles = ACTIONS["refer"]
-    for error, message in (
-        (ValidationError(services.LAB_CHANGED), services.LAB_CHANGED),
-        (OperationalError(), CONFLICT),
-    ):
-        with (
-            patch.dict(ACTIONS, refer=(form, Mock(side_effect=error), *titles)),
-            patch("referrals.views.is_conflict", return_value=True),
-        ):
-            page = client.post(url, given)
-        assert 'lang="en"' in main_part(page)[0] and errors_of(page, None, "en") == [message]
-    assert client.post(url, given).status_code == 302
-    tag, body = main_part(client.get(url))
-    assert 'lang="en"' in tag and {"Reason for correction", REASON_HELP} <= texts(body)

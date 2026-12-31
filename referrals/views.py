@@ -1,7 +1,7 @@
 """Staff views. Read the order and its source together. Services recheck on save.
 
-Send-outs, Referral laboratories, a laboratory's own page and its form are in the person's language
-(core.language); a referral and its forms are in English.
+Send-outs, Referral laboratories, a laboratory's own page and its form, a referral and its forms are
+in the person's language (core.language).
 """
 
 from django.contrib import messages
@@ -12,7 +12,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import format_html
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -27,12 +27,14 @@ from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.templatetags.interface_language import in_order
+from runs.wording import specimen_name
 
 from . import forms, services
 from .history import laboratory_history, referral_history
 from .models import Laboratory
 from .panels import actions
 from .selectors import SEND_OUTS, send_outs, with_withdrawals
+from .wording import order_code, order_name, order_text
 
 LABORATORY_COLUMNS = {key: key for key in ("name", "code", "deadline_days", "is_active")}
 COLUMNS = {
@@ -53,23 +55,18 @@ def _id(pk):
     return pk
 
 
-def _save(form, service, *, words=str, **values):
-    """What `service` returns, or None with each refusal on the form; `words` puts a refusal in the
-    page's language (gettext on a translated page)."""
+def _save(form, service, **values):
+    """What `service` returns, or None with each refusal on the form, which words it."""
     try:
         return service(**values)
     except ValidationError as exc:
-        if hasattr(exc, "message_dict"):
-            for field, errors in exc.message_dict.items():
-                form.add_error(
-                    field if field in form.fields else None, [words(error) for error in errors]
-                )
-        else:
-            form.add_error(None, [words(error) for error in exc.messages])
+        by_field = getattr(exc, "error_dict", None) or {None: exc.error_list}
+        for field, errors in by_field.items():
+            form.add_error(field if field in form.fields else None, errors)
     except OperationalError as exc:
         if not is_conflict(exc):
             raise
-        form.add_error(None, words(CONFLICT))
+        form.add_error(None, CONFLICT)
     return None
 
 
@@ -136,7 +133,6 @@ def laboratory_form(request, pk=None):
         row = _save(
             form,
             services.save_laboratory,
-            words=gettext,
             actor=request.user,
             laboratory_id=pk,
             **form.cleaned_data,
@@ -220,11 +216,15 @@ def detail(request, pk):
         row = get_object_or_404(send_outs(reader), order_id=_id(pk))
         order = row.order
         history = referral_history(order, supervisor="supervisor" in roles["user_roles"])
+        refusal = services.replacement_refusal(order) if row.received_on else ""
         return render(
             request,
             "referrals/detail.html",
             {
-                "page_title": f"{order.test_name} on {order.specimen.display_code}",
+                "page_title": order_text(order),
+                "heading": order_name(order),
+                "ordered": order_code(order),
+                "specimen": specimen_name(order.specimen),
                 "list_url": reverse(
                     "referrals:list", query=return_list_params(request, forms.SendOutFilter)
                 ),
@@ -235,7 +235,7 @@ def detail(request, pk):
                 "document": history[-1].get("document"),
                 "actions": actions(order, row, roles["user_roles"]),
                 "reviewed": order.status == OrderStatus.REVIEWED,
-                "refusal": services.replacement_refusal(order) if row.received_on else "",
+                "refusal": refusal and gettext(refusal),
                 **roles,
             },
         )
@@ -243,16 +243,27 @@ def detail(request, pk):
 
 # The route chooses the action. No submitted field can switch to a different operation.
 ACTIONS = {
-    "refer": (forms.ReferralForm, services.refer_order, "Refer order", "Correct referral"),
-    "ship": (forms.ShipmentForm, services.record_shipment, "Record shipment", "Correct shipment"),
-    "receive": (forms.ReceiptForm, services.receive_report, "Record report", "Replace report"),
+    "refer": (forms.ReferralForm, services.refer_order, _("Refer order"), _("Correct referral")),
+    "ship": (
+        forms.ShipmentForm,
+        services.record_shipment,
+        _("Record shipment"),
+        _("Correct shipment"),
+    ),
+    "receive": (
+        forms.ReceiptForm,
+        services.receive_report,
+        _("Record report"),
+        _("Replace report"),
+    ),
     "withdraw": (
         forms.WithdrawalForm,
         services.withdraw_report,
-        "Withdraw report",
-        "Withdraw report",
+        _("Withdraw report"),
+        _("Withdraw report"),
     ),
 }
+UNAVAILABLE = gettext_noop("This action is unavailable. Check the current order and referral.")
 
 
 @transaction.non_atomic_requests
@@ -273,9 +284,8 @@ def action(request, pk, operation):
         if request.method == "GET" and operation not in actions(
             order, previous, roles["user_roles"]
         ):
-            messages.error(
-                request, "This action is unavailable. Check the current order and referral."
-            )
+            # The order's own page, which shows it before there is a referral, is in English.
+            messages.error(request, gettext(UNAVAILABLE) if previous else UNAVAILABLE)
             return redirect(cancel)
         if previous and (
             operation == "refer"
@@ -291,15 +301,14 @@ def action(request, pk, operation):
             previous=previous,
         )
     if form.is_valid() and _save(form, service, actor=reader, order_id=pk, **form.values()):
-        messages.success(request, "Referral updated.")
+        messages.success(request, gettext("Referral updated."))
         return redirect("referrals:detail", pk=pk)
     if (
         form.is_bound
         and form.data.get("shown") != services.order_state(order)
-        and services.STALE not in form.non_field_errors()
+        and gettext(services.STALE) not in form.non_field_errors()
     ):
         form.add_error(None, services.STALE)
-    label = f"{order.test_name} on {order.specimen.display_code}"
     with transaction.atomic():
         return render(
             request,
@@ -310,14 +319,15 @@ def action(request, pk, operation):
                 "cancel_url": cancel,
                 "submit_label": title,
                 "order": order,
+                "specimen": specimen_name(order.specimen),
                 "row": previous,
                 "operation": operation,
                 "destructive": operation == "withdraw",
                 "keep": f"referral-{operation}",
                 "keep_id": pk,
                 "crumbs": [
-                    ("Send-outs", reverse("referrals:list")),
-                    (label, cancel),
+                    (_("Send-outs"), reverse("referrals:list")),
+                    (order_name(order), cancel),
                     (title, None),
                 ],
                 **roles,

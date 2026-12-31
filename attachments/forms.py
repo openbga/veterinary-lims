@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from django import forms
 from django.core.exceptions import ValidationError
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop
 
 from .inspection import ACCEPT, ALLOWED_TEXT, clean_name, inspect_upload
 from .limits import human_size, max_entry_bytes, max_file_bytes, max_files, size_in_words
@@ -77,7 +77,8 @@ class FilesInput(forms.FileInput):
 class AttachmentsField(forms.FileField):
     """Cleans to a list of attachments.inspection.Inspected (possibly empty). Every file is
     checked by its content; any refused file fails the field with a message per file, and the
-    message asks to choose the files again (a browser never refills a file input)."""
+    message asks to choose the files again (a browser never refills a file input). Its messages are
+    in English; each keeps the values it names, for a form that is translated to word it."""
 
     widget = FilesInput
 
@@ -105,7 +106,9 @@ class AttachmentsField(forms.FileField):
             missing = data.missing_names()
             if missing:
                 raise ValidationError(
-                    "Choose these files again or confirm you want to leave them out: %(names)s.",
+                    gettext_noop(
+                        "Choose these files again or confirm you want to leave them out: %(names)s."
+                    ),
                     params={"names": ", ".join(missing)},
                     code="missing_files",
                 )
@@ -125,8 +128,11 @@ class AttachmentsField(forms.FileField):
         declared = sum(int(getattr(upload, "size", 0) or 0) for upload in uploads)
         if declared > max_entry_bytes():
             raise ValidationError(
-                f"The files add up to {human_size(declared)}; the limit is "
-                f"{human_size(max_entry_bytes())} at a time. Choose the files again.",
+                gettext_noop(
+                    "The files add up to %(total)s; the limit is %(limit)s at a time. Choose the "
+                    "files again."
+                ),
+                params={"total": human_size(declared), "limit": human_size(max_entry_bytes())},
                 code="total",
             )
         errors, inspected = [], []
@@ -134,14 +140,16 @@ class AttachmentsField(forms.FileField):
             try:
                 inspected.append(inspect_upload(upload))
             except ValidationError as error:
-                errors.extend(error.messages)
+                errors.extend(error.error_list)
         if not errors:
             try:
                 check_batch(inspected)
             except ValidationError as error:
-                errors.extend(error.messages)
+                errors.extend(error.error_list)
         if errors:
-            errors.append("Choose the files again: a browser cannot keep them after an error.")
+            errors.append(
+                gettext_noop("Choose the files again: a browser cannot keep them after an error.")
+            )
             raise ValidationError(errors)
         return inspected
 

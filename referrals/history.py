@@ -1,5 +1,5 @@
-"""Order history includes each report, its confirmation and the revisions that used it. It is in
-English, like the referral's page; a laboratory's own history is in the reader's language."""
+"""Order history includes each report, its confirmation and the revisions that used it. It is in the
+reader's language, like a laboratory's own history; names, codes and reasons stay as recorded."""
 
 from collections import defaultdict
 
@@ -11,6 +11,7 @@ from accessions.days import laboratory_zone
 from attachments.models import Attachment
 from catalog.revisions import revision_components
 from core.models import AuditEvent
+from runs.wording import isolated
 
 from .models import Referral, ResultSource, ReviewSource
 
@@ -54,6 +55,10 @@ def laboratory_history(laboratory):
     return entries
 
 
+def _numbered(title, row):
+    return _("{event} · revision {number}").format(event=title, number=row.number)
+
+
 def referral_history(order, *, supervisor):
     rows = list(
         Referral.objects.filter(order=order)
@@ -73,26 +78,27 @@ def referral_history(order, *, supervisor):
         .order_by("revision_id")
         .values_list("source_id", "revision__result__component_id", "revision__number")
     ):
-        used[source].append(f"{codes[component]} revision {number}")
+        line = isolated(codes[component])
+        used[source].append(_("{line} revision {number}").format(line=line, number=number))
     for source, key in (
         ReviewSource.objects.filter(source__order=order)
         .order_by("review_id")
         .values_list("source_id", "review__number")
     ):
-        used[source].append(f"review {key}")
+        used[source].append(_("review {number}").format(number=key))
     entries = []
     zone = laboratory_zone()
     for row in rows:
         file = documents.get(str(row.pk))
         title = (
-            "Report received"
+            _("Report received")
             if row.received_on
-            else "Shipment recorded"
+            else _("Shipment recorded")
             if row.shipped_on
-            else "Order referred"
+            else _("Order referred")
         )
         if row.reason:
-            title = "Report replaced" if row.received_on else "Referral corrected"
+            title = _("Report replaced") if row.received_on else _("Referral corrected")
         # The audit action the same revision records (referrals.services), for its kind.
         action = (
             "referral.received"
@@ -103,7 +109,7 @@ def referral_history(order, *, supervisor):
         )
         entries.append(
             {
-                "title": f"{title} · revision {row.number}",
+                "title": _numbered(title, row),
                 "action": action,
                 "correction": bool(row.reason),  # Referral corrected, Report replaced
                 "at": do_timezone(row.recorded_at, zone),
@@ -117,7 +123,7 @@ def referral_history(order, *, supervisor):
         if file and file.is_withdrawn:
             entries.append(
                 {
-                    "title": f"Report withdrawn · revision {row.number}",
+                    "title": _numbered(_("Report withdrawn"), row),
                     "action": "attachment.withdrawn",
                     "at": do_timezone(file.withdrawn_at, zone),
                     "actor": file.withdrawn_by,

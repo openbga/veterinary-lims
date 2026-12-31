@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:24-0500\n"
+"POT-Creation-Date: 2026-12-31 14:23-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2632,8 +2632,87 @@ msgstr "Se ainda vê esta página, continue para <strong class=\"text-break\" di
 msgid "Continue"
 msgstr "Continuar"
 
+#, python-format
+msgid "Choose these files again or confirm you want to leave them out: %(names)s."
+msgstr "Escolha novamente estes ficheiros ou confirme que os quer deixar de fora: %(names)s."
+
+#, python-format
+msgid "The files add up to %(total)s; the limit is %(limit)s at a time. Choose the files again."
+msgstr "Os ficheiros somam %(total)s; o limite é %(limit)s de cada vez. Escolha novamente os ficheiros."
+
+msgid "Choose the files again: a browser cannot keep them after an error."
+msgstr "Escolha novamente os ficheiros: o navegador não os pode manter depois de um erro."
+
 msgid "PDF, PNG, JPEG, GIF, WebP, TIFF, text, CSV, Word (.docx) or Excel (.xlsx)"
 msgstr "PDF, PNG, JPEG, GIF, WebP, TIFF, texto, CSV, Word (.docx) ou Excel (.xlsx)"
+
+#, python-format
+msgid "%(name)s: the image is too large in pixels."
+msgstr "%(name)s: a imagem tem demasiados píxeis."
+
+#, python-format
+msgid "%(name)s: the document is too complex or protected."
+msgstr "%(name)s: o documento é demasiado complexo ou está protegido."
+
+#, python-format
+msgid "%(name)s: the file is larger than %(limit)s."
+msgstr "%(name)s: o ficheiro excede %(limit)s."
+
+#, python-format
+msgid "%(name)s: this is not a text file."
+msgstr "%(name)s: não é um ficheiro de texto."
+
+#, python-format
+msgid "%(name)s: this is not a CSV file."
+msgstr "%(name)s: não é um ficheiro CSV."
+
+#, python-format
+msgid "%(name)s: this is not a Word document."
+msgstr "%(name)s: não é um documento Word."
+
+#, python-format
+msgid "%(name)s: this is not an Excel workbook."
+msgstr "%(name)s: não é um livro do Excel."
+
+#, python-format
+msgid "%(name)s: this is not a Word document, or it is damaged."
+msgstr "%(name)s: não é um documento Word ou está danificado."
+
+#, python-format
+msgid "%(name)s: this is not an Excel workbook, or it is damaged."
+msgstr "%(name)s: não é um livro do Excel ou está danificado."
+
+#, python-format
+msgid "%(name)s: this is not a PDF file."
+msgstr "%(name)s: não é um ficheiro PDF."
+
+#, python-format
+msgid "%(name)s: the PDF file is incomplete or not a document."
+msgstr "%(name)s: o ficheiro PDF está incompleto ou não é um documento."
+
+#, python-format
+msgid "%(name)s: an image may have at most %(count)s pages or frames."
+msgstr "%(name)s: uma imagem pode ter no máximo %(count)s páginas ou fotogramas."
+
+#, python-format
+msgid "%(name)s: this is not a %(format)s image, or it is damaged."
+msgstr "%(name)s: não é uma imagem %(format)s ou está danificada."
+
+#, python-format
+msgid "%(name)s: web page or markup content is not accepted."
+msgstr "%(name)s: não é aceite conteúdo de página web nem de marcação."
+
+#, python-format
+msgid "%(name)s: documents with macros are not accepted."
+msgstr "%(name)s: não são aceites documentos com macros."
+
+#, python-format
+msgid "%(name)s: this type of file is not accepted. Use %(types)s."
+msgstr "%(name)s: este tipo de ficheiro não é aceite. Use %(types)s."
+
+#, python-format
+msgid "%(name)s: the file is empty."
+msgstr "%(name)s: o ficheiro está vazio."
 
 #, python-format
 msgid "%(size)s bytes"
@@ -5159,6 +5238,48 @@ msgstr "Deixe em branco se não houver prazo. Zero significa que o prazo termina
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "Desmarque esta caixa para retirar o laboratório. Os envios externos anteriores mantêm os seus prazos."
 
+msgid "Keep the recorded laboratory"
+msgstr "Manter o laboratório registado"
+
+msgid "Choose a laboratory"
+msgstr "Escolha um laboratório"
+
+msgid "Referral laboratory"
+msgstr "Laboratório de referência"
+
+msgid "Choose an active laboratory from the current list."
+msgstr "Escolha um laboratório ativo na lista atual."
+
+msgid "Shipping date"
+msgstr "Data de expedição"
+
+msgid "Tracking number"
+msgstr "Número de seguimento"
+
+msgid "Choose exactly one report."
+msgstr "Escolha apenas um relatório."
+
+msgid "Date report received"
+msgstr "Data de receção do relatório"
+
+msgid "Referral laboratory’s accession number"
+msgstr "Número de entrada do laboratório de referência"
+
+msgid "Returned report"
+msgstr "Relatório devolvido"
+
+msgid "Choose one report. Only staff can read it."
+msgstr "Escolha um relatório. Só os funcionários o podem ler."
+
+msgid "I checked that this report belongs to this order."
+msgstr "Verifiquei que este relatório pertence a esta ordem."
+
+msgid "Confirm that the selected file belongs to this order."
+msgstr "Confirme que o ficheiro escolhido pertence a esta ordem."
+
+msgid "Reason for withdrawal"
+msgstr "Motivo da retirada"
+
 msgid "No deadline"
 msgstr "Sem prazo"
 
@@ -5168,11 +5289,41 @@ msgstr "Laboratório alterado"
 msgid "Laboratory added"
 msgstr "Laboratório adicionado"
 
+#, python-brace-format
+msgid "{event} · revision {number}"
+msgstr "{event} · versão {number}"
+
+#, python-brace-format
+msgid "{line} revision {number}"
+msgstr "{line} versão {number}"
+
+#, python-brace-format
+msgid "review {number}"
+msgstr "revisão {number}"
+
+msgid "Shipment recorded"
+msgstr "Expedição registada"
+
+msgid "Order referred"
+msgstr "Ordem enviada ao laboratório de referência"
+
+msgid "Report replaced"
+msgstr "Relatório substituído"
+
+msgid "Referral corrected"
+msgstr "Envio externo corrigido"
+
+msgid "Report withdrawn"
+msgstr "Relatório retirado"
+
 msgid "A referral laboratory already has that code."
 msgstr "Já existe um laboratório de referência com esse código."
 
 msgid "An active referral laboratory already has that name."
 msgstr "Já existe um laboratório de referência ativo com esse nome."
+
+msgid "The order or referral changed. Reopen it and check the current record before saving."
+msgstr "A ordem ou o envio externo mudou. Abra-o novamente e verifique o registo atual antes de guardar."
 
 msgid "This laboratory changed. Check its current name, status and deadline."
 msgstr "Este laboratório foi alterado. Verifique o nome, o estado e o prazo atuais."
@@ -5183,21 +5334,135 @@ msgstr "Os dados do laboratório não mudaram."
 msgid "Another laboratory already uses this code or active name."
 msgstr "Outro laboratório já usa este código, ou um laboratório ativo já tem este nome."
 
-msgid "Report withdrawn"
-msgstr "Relatório retirado"
+msgid "Select every result of this order in the amendment to replace its report."
+msgstr "Para substituir o relatório, selecione todos os resultados desta ordem na retificação."
+
+msgid "The referral already names this laboratory."
+msgstr "O envio externo já indica este laboratório."
+
+msgid "Use a date from the accession’s receipt to today."
+msgstr "Use uma data entre a receção da entrada e hoje."
+
+msgid "The shipment details have not changed."
+msgstr "Os dados da expedição não mudaram."
+
+msgid "Use a date from the shipping date to today."
+msgstr "Use uma data entre a data de expedição e hoje."
+
+msgid "The report and its details have not changed."
+msgstr "O relatório e os seus dados não mudaram."
+
+#, python-format
+msgctxt "outside report"
+msgid "Received <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Recebido em <time datetime=\"%(day)s\">%(day)s</time>"
+
+#, python-format
+msgid "Outside accession <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "Entrada externa <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "The recorder confirmed the report belongs to this order."
+msgstr "Quem o registou confirmou que o relatório pertence a esta ordem."
+
+#, python-format
+msgid "Download withdrawn report from revision %(number)s"
+msgstr "Descarregar o relatório retirado da versão %(number)s"
+
+#, python-format
+msgid "Download report from revision %(number)s"
+msgstr "Descarregar o relatório da versão %(number)s"
+
+#, python-format
+msgid "Used for %(uses)s."
+msgstr "Usado para: %(uses)s."
+
+#, python-format
+msgctxt "send-out"
+msgid "Shipped <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Expedido em <time datetime=\"%(day)s\">%(day)s</time>"
+
+#, python-format
+msgctxt "send-out"
+msgid "Tracking <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "Seguimento <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "Por expedir"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "Versão %(number)s"
+
+msgid "Record shipment"
+msgstr "Registar expedição"
+
+msgid "Record report"
+msgstr "Registar relatório"
+
+msgid "Order results"
+msgstr "Resultados da ordem"
+
+msgid "Record a replacement before entering results."
+msgstr "Registe um relatório de substituição antes de introduzir resultados."
+
+msgid "Amendment"
+msgstr "Retificação do relatório"
+
+msgid "Referral"
+msgstr "Envio externo"
+
+msgid "Original order"
+msgstr "Ordem original"
+
+msgid "Referral recorded"
+msgstr "Envio registado"
+
+msgid "Report due"
+msgstr "Prazo do relatório"
+
+msgid "Correct referral"
+msgstr "Corrigir envio externo"
+
+msgid "Correct shipment"
+msgstr "Corrigir expedição"
+
+msgid "Staff only"
+msgstr "Só para funcionários"
+
+msgid "Download returned report"
+msgstr "Descarregar o relatório devolvido"
+
+msgid "The review keeps this report. To correct released results, reopen the whole order in an amendment."
+msgstr "A revisão mantém este relatório. Para corrigir resultados emitidos, reabra toda a ordem numa retificação do relatório."
+
+msgid "Replace report"
+msgstr "Substituir relatório"
+
+msgid "Withdraw report"
+msgstr "Retirar relatório"
+
+msgid "No referral history"
+msgstr "Sem histórico do envio externo"
+
+msgid "The referral, shipment, reports and changes appear here."
+msgstr "O envio externo, a expedição, os relatórios e as alterações aparecem aqui."
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> (%(code)s) on specimen %(specimen)s, accession %(accession)s."
+msgstr "<bdi>%(test)s</bdi> (%(code)s) da amostra %(specimen)s, entrada %(accession)s."
+
+msgid "Only supervisors will be able to download this report. Result entry waits for a replacement. Staff must check every saved line again."
+msgstr "Só os supervisores poderão descarregar este relatório. A introdução de resultados aguarda um relatório de substituição. Os funcionários têm de voltar a verificar cada linha guardada."
+
+msgid "The earlier version stays in the history. Check every saved line against the replacement before marking the order complete again."
+msgstr "A versão anterior permanece no histórico. Verifique cada linha guardada com o relatório de substituição antes de voltar a marcar a ordem como concluída."
 
 msgid "Edit laboratory"
 msgstr "Editar laboratório"
 
 msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
 msgstr "Este laboratório não está disponível para novos envios externos. Os seus envios externos e prazos existentes continuam em vigor."
-
-msgid "Referral laboratory"
-msgstr "Laboratório de referência"
 
 msgid "Laboratory send-outs"
 msgstr "Envios externos para este laboratório"
@@ -5241,9 +5506,6 @@ msgstr "Ainda sem envios externos"
 msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
 msgstr "Para enviar um teste a um laboratório de referência antes de introduzir resultados, abra a ordem e escolha «Refer order». As ordens canceladas estão disponíveis em «Mostrar»."
 
-msgid "Referral recorded"
-msgstr "Envio registado"
-
 msgctxt "column"
 msgid "Shipped"
 msgstr "Expedido"
@@ -5279,6 +5541,19 @@ msgstr "Criar laboratório"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "Entrada, remetente, animal, teste, laboratório ou número de seguimento"
+
+msgid "Refer order"
+msgstr "Enviar ao laboratório de referência"
+
+msgid "This action is unavailable. Check the current order and referral."
+msgstr "Esta ação não está disponível. Verifique a ordem e o envio externo atuais."
+
+msgid "Referral updated."
+msgstr "Envio externo atualizado."
+
+#, python-brace-format
+msgid "{test} on {specimen}"
+msgstr "{test} da amostra {specimen}"
 
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "Amostras aceites com um desvio, em entradas não canceladas e sem relatório final, em que não está registado que o cliente foi consultado."
@@ -5913,10 +6188,6 @@ msgstr "registo de chamadas de %(line)s da amostra %(specimen)s"
 
 msgid "Demonstration limits"
 msgstr "Limites de demonstração"
-
-#, python-format
-msgid "Revision %(number)s"
-msgstr "Versão %(number)s"
 
 msgid "Record call"
 msgstr "Registar chamada"
@@ -7778,10 +8049,6 @@ msgstr "Remover"
 #, python-format
 msgid "%(name)s: this type of file is not accepted."
 msgstr "%(name)s: este tipo de ficheiro não é aceite."
-
-#, python-format
-msgid "%(name)s: the file is empty."
-msgstr "%(name)s: o ficheiro está vazio."
 
 #, python-format
 msgid "%(name)s: larger than %(limit)s."

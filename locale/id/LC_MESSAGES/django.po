@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:24-0500\n"
+"POT-Creation-Date: 2026-12-31 14:23-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2607,8 +2607,87 @@ msgstr "Jika Anda masih di halaman ini, lanjutkan ke <strong class=\"text-break\
 msgid "Continue"
 msgstr "Lanjutkan"
 
+#, python-format
+msgid "Choose these files again or confirm you want to leave them out: %(names)s."
+msgstr "Pilih lagi file ini atau konfirmasi bahwa Anda ingin mengabaikannya: %(names)s."
+
+#, python-format
+msgid "The files add up to %(total)s; the limit is %(limit)s at a time. Choose the files again."
+msgstr "Total ukuran file %(total)s; batasnya %(limit)s sekali unggah. Pilih ulang file."
+
+msgid "Choose the files again: a browser cannot keep them after an error."
+msgstr "Pilih ulang file: browser tidak dapat menyimpannya setelah terjadi kesalahan."
+
 msgid "PDF, PNG, JPEG, GIF, WebP, TIFF, text, CSV, Word (.docx) or Excel (.xlsx)"
 msgstr "PDF, PNG, JPEG, GIF, WebP, TIFF, teks, CSV, Word (.docx) atau Excel (.xlsx)"
+
+#, python-format
+msgid "%(name)s: the image is too large in pixels."
+msgstr "%(name)s: gambar memiliki terlalu banyak piksel."
+
+#, python-format
+msgid "%(name)s: the document is too complex or protected."
+msgstr "%(name)s: dokumen terlalu rumit atau dilindungi."
+
+#, python-format
+msgid "%(name)s: the file is larger than %(limit)s."
+msgstr "%(name)s: file lebih besar dari %(limit)s."
+
+#, python-format
+msgid "%(name)s: this is not a text file."
+msgstr "%(name)s: ini bukan file teks."
+
+#, python-format
+msgid "%(name)s: this is not a CSV file."
+msgstr "%(name)s: ini bukan file CSV."
+
+#, python-format
+msgid "%(name)s: this is not a Word document."
+msgstr "%(name)s: ini bukan dokumen Word."
+
+#, python-format
+msgid "%(name)s: this is not an Excel workbook."
+msgstr "%(name)s: ini bukan buku kerja Excel."
+
+#, python-format
+msgid "%(name)s: this is not a Word document, or it is damaged."
+msgstr "%(name)s: ini bukan dokumen Word, atau rusak."
+
+#, python-format
+msgid "%(name)s: this is not an Excel workbook, or it is damaged."
+msgstr "%(name)s: ini bukan buku kerja Excel, atau rusak."
+
+#, python-format
+msgid "%(name)s: this is not a PDF file."
+msgstr "%(name)s: ini bukan file PDF."
+
+#, python-format
+msgid "%(name)s: the PDF file is incomplete or not a document."
+msgstr "%(name)s: file PDF tidak lengkap atau bukan dokumen."
+
+#, python-format
+msgid "%(name)s: an image may have at most %(count)s pages or frames."
+msgstr "%(name)s: gambar boleh memiliki paling banyak %(count)s halaman atau bingkai."
+
+#, python-format
+msgid "%(name)s: this is not a %(format)s image, or it is damaged."
+msgstr "%(name)s: ini bukan gambar %(format)s, atau rusak."
+
+#, python-format
+msgid "%(name)s: web page or markup content is not accepted."
+msgstr "%(name)s: isi berupa halaman web atau markup tidak diterima."
+
+#, python-format
+msgid "%(name)s: documents with macros are not accepted."
+msgstr "%(name)s: dokumen dengan makro tidak diterima."
+
+#, python-format
+msgid "%(name)s: this type of file is not accepted. Use %(types)s."
+msgstr "%(name)s: jenis file ini tidak diterima. Gunakan %(types)s."
+
+#, python-format
+msgid "%(name)s: the file is empty."
+msgstr "%(name)s: file kosong."
 
 #, python-format
 msgid "%(size)s bytes"
@@ -5103,6 +5182,48 @@ msgstr "Kosongkan jika tanpa batas waktu. Nol berarti jatuh tempo pada hari peng
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "Hapus centang ini jika laboratorium tidak dipakai lagi. Rujukan sebelumnya tetap memakai batas waktunya."
 
+msgid "Keep the recorded laboratory"
+msgstr "Pertahankan laboratorium yang tercatat"
+
+msgid "Choose a laboratory"
+msgstr "Pilih laboratorium"
+
+msgid "Referral laboratory"
+msgstr "Laboratorium rujukan"
+
+msgid "Choose an active laboratory from the current list."
+msgstr "Pilih laboratorium aktif dari daftar saat ini."
+
+msgid "Shipping date"
+msgstr "Tanggal pengiriman"
+
+msgid "Tracking number"
+msgstr "Nomor pelacakan"
+
+msgid "Choose exactly one report."
+msgstr "Pilih tepat satu laporan."
+
+msgid "Date report received"
+msgstr "Tanggal laporan diterima"
+
+msgid "Referral laboratory’s accession number"
+msgstr "Nomor aksesi laboratorium rujukan"
+
+msgid "Returned report"
+msgstr "Laporan yang dikembalikan"
+
+msgid "Choose one report. Only staff can read it."
+msgstr "Pilih satu laporan. Hanya staf yang dapat membacanya."
+
+msgid "I checked that this report belongs to this order."
+msgstr "Saya telah memeriksa bahwa laporan ini milik order ini."
+
+msgid "Confirm that the selected file belongs to this order."
+msgstr "Konfirmasi bahwa file yang dipilih milik order ini."
+
+msgid "Reason for withdrawal"
+msgstr "Alasan penarikan"
+
 msgid "No deadline"
 msgstr "Tanpa batas waktu"
 
@@ -5112,11 +5233,41 @@ msgstr "Laboratorium diubah"
 msgid "Laboratory added"
 msgstr "Laboratorium ditambahkan"
 
+#, python-brace-format
+msgid "{event} · revision {number}"
+msgstr "{event} · revisi {number}"
+
+#, python-brace-format
+msgid "{line} revision {number}"
+msgstr "{line} revisi {number}"
+
+#, python-brace-format
+msgid "review {number}"
+msgstr "peninjauan {number}"
+
+msgid "Shipment recorded"
+msgstr "Pengiriman dicatat"
+
+msgid "Order referred"
+msgstr "Order dirujuk"
+
+msgid "Report replaced"
+msgstr "Laporan diganti"
+
+msgid "Referral corrected"
+msgstr "Rujukan dikoreksi"
+
+msgid "Report withdrawn"
+msgstr "Laporan ditarik"
+
 msgid "A referral laboratory already has that code."
 msgstr "Sudah ada laboratorium rujukan dengan kode itu."
 
 msgid "An active referral laboratory already has that name."
 msgstr "Sudah ada laboratorium rujukan aktif dengan nama itu."
+
+msgid "The order or referral changed. Reopen it and check the current record before saving."
+msgstr "Order atau rujukan telah berubah. Buka kembali dan periksa catatan saat ini sebelum menyimpan."
 
 msgid "This laboratory changed. Check its current name, status and deadline."
 msgstr "Laboratorium ini telah berubah. Periksa nama, status, dan batas waktunya saat ini."
@@ -5127,21 +5278,135 @@ msgstr "Data laboratorium tidak berubah."
 msgid "Another laboratory already uses this code or active name."
 msgstr "Laboratorium lain sudah memakai kode ini, atau laboratorium aktif sudah memakai nama ini."
 
-msgid "Report withdrawn"
-msgstr "Laporan ditarik"
+msgid "Select every result of this order in the amendment to replace its report."
+msgstr "Untuk mengganti laporannya, pilih semua hasil order ini dalam perubahan laporan."
+
+msgid "The referral already names this laboratory."
+msgstr "Rujukan ini sudah menyebut laboratorium ini."
+
+msgid "Use a date from the accession’s receipt to today."
+msgstr "Gunakan tanggal dari penerimaan aksesi hingga hari ini."
+
+msgid "The shipment details have not changed."
+msgstr "Data pengiriman tidak berubah."
+
+msgid "Use a date from the shipping date to today."
+msgstr "Gunakan tanggal dari tanggal pengiriman hingga hari ini."
+
+msgid "The report and its details have not changed."
+msgstr "Laporan dan datanya tidak berubah."
+
+#, python-format
+msgctxt "outside report"
+msgid "Received <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Diterima <time datetime=\"%(day)s\">%(day)s</time>"
+
+#, python-format
+msgid "Outside accession <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "Aksesi eksternal <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "The recorder confirmed the report belongs to this order."
+msgstr "Pencatat mengonfirmasi bahwa laporan ini milik order ini."
+
+#, python-format
+msgid "Download withdrawn report from revision %(number)s"
+msgstr "Unduh laporan yang ditarik dari revisi %(number)s"
+
+#, python-format
+msgid "Download report from revision %(number)s"
+msgstr "Unduh laporan dari revisi %(number)s"
+
+#, python-format
+msgid "Used for %(uses)s."
+msgstr "Digunakan untuk: %(uses)s."
+
+#, python-format
+msgctxt "send-out"
+msgid "Shipped <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Dikirim <time datetime=\"%(day)s\">%(day)s</time>"
+
+#, python-format
+msgctxt "send-out"
+msgid "Tracking <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "Pelacakan <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "Belum dikirim"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "Revisi %(number)s"
+
+msgid "Record shipment"
+msgstr "Catat pengiriman"
+
+msgid "Record report"
+msgstr "Catat laporan"
+
+msgid "Order results"
+msgstr "Hasil order"
+
+msgid "Record a replacement before entering results."
+msgstr "Catat laporan pengganti sebelum memasukkan hasil."
+
+msgid "Amendment"
+msgstr "Perubahan laporan"
+
+msgid "Referral"
+msgstr "Rujukan"
+
+msgid "Original order"
+msgstr "Order asal"
+
+msgid "Referral recorded"
+msgstr "Rujukan dicatat"
+
+msgid "Report due"
+msgstr "Batas waktu laporan"
+
+msgid "Correct referral"
+msgstr "Koreksi rujukan"
+
+msgid "Correct shipment"
+msgstr "Koreksi pengiriman"
+
+msgid "Staff only"
+msgstr "Khusus staf"
+
+msgid "Download returned report"
+msgstr "Unduh laporan yang dikembalikan"
+
+msgid "The review keeps this report. To correct released results, reopen the whole order in an amendment."
+msgstr "Peninjauan tetap menggunakan laporan ini. Untuk mengoreksi hasil yang sudah dirilis, buka kembali seluruh order dalam perubahan laporan."
+
+msgid "Replace report"
+msgstr "Ganti laporan"
+
+msgid "Withdraw report"
+msgstr "Tarik laporan"
+
+msgid "No referral history"
+msgstr "Belum ada riwayat rujukan"
+
+msgid "The referral, shipment, reports and changes appear here."
+msgstr "Rujukan, pengiriman, laporan, dan perubahan ditampilkan di sini."
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> (%(code)s) on specimen %(specimen)s, accession %(accession)s."
+msgstr "<bdi>%(test)s</bdi> (%(code)s) pada spesimen %(specimen)s, aksesi %(accession)s."
+
+msgid "Only supervisors will be able to download this report. Result entry waits for a replacement. Staff must check every saved line again."
+msgstr "Hanya supervisor yang dapat mengunduh laporan ini. Entri hasil menunggu laporan pengganti. Staf harus memeriksa kembali setiap baris yang tersimpan."
+
+msgid "The earlier version stays in the history. Check every saved line against the replacement before marking the order complete again."
+msgstr "Versi sebelumnya tetap ada dalam riwayat. Periksa setiap baris yang tersimpan dengan laporan pengganti sebelum menandai order selesai lagi."
 
 msgid "Edit laboratory"
 msgstr "Ubah laboratorium"
 
 msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
 msgstr "Laboratorium ini tidak tersedia untuk rujukan baru. Rujukan dan batas waktunya yang sudah ada tetap berlaku."
-
-msgid "Referral laboratory"
-msgstr "Laboratorium rujukan"
 
 msgid "Laboratory send-outs"
 msgstr "Rujukan keluar ke laboratorium ini"
@@ -5185,9 +5450,6 @@ msgstr "Belum ada rujukan keluar"
 msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
 msgstr "Untuk merujuk tes sebelum hasil dimasukkan, buka ordernya dan pilih “Refer order”. Order yang dibatalkan tersedia di “Tampilkan”."
 
-msgid "Referral recorded"
-msgstr "Rujukan dicatat"
-
 msgctxt "column"
 msgid "Shipped"
 msgstr "Tanggal kirim"
@@ -5223,6 +5485,19 @@ msgstr "Buat laboratorium"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "Aksesi, pengirim, hewan, tes, laboratorium, atau nomor pelacakan"
+
+msgid "Refer order"
+msgstr "Rujuk order"
+
+msgid "This action is unavailable. Check the current order and referral."
+msgstr "Tindakan ini tidak tersedia. Periksa order dan rujukan saat ini."
+
+msgid "Referral updated."
+msgstr "Rujukan diperbarui."
+
+#, python-brace-format
+msgid "{test} on {specimen}"
+msgstr "{test} pada spesimen {specimen}"
 
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "Spesimen yang diterima dengan penyimpangan, pada aksesi yang tidak dibatalkan dan belum memiliki laporan final, tanpa catatan bahwa klien telah dimintai pendapat."
@@ -5854,10 +6129,6 @@ msgstr "log panggilan untuk %(line)s pada spesimen %(specimen)s"
 
 msgid "Demonstration limits"
 msgstr "Batas demonstrasi"
-
-#, python-format
-msgid "Revision %(number)s"
-msgstr "Revisi %(number)s"
 
 msgid "Record call"
 msgstr "Catat panggilan"
@@ -7705,10 +7976,6 @@ msgstr "Hapus"
 #, python-format
 msgid "%(name)s: this type of file is not accepted."
 msgstr "%(name)s: jenis file ini tidak diterima."
-
-#, python-format
-msgid "%(name)s: the file is empty."
-msgstr "%(name)s: file kosong."
 
 #, python-format
 msgid "%(name)s: larger than %(limit)s."

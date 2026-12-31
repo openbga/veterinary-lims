@@ -1,9 +1,11 @@
-{% comment %}Receipt details and staff-only file in a history item. Context: entry.{% endcomment %}
+{% load i18n %}{% comment %}
+Receipt details and staff-only file in a history item, in the person's language. Context: entry.
+{% endcomment %}
 {% if entry.row %}
-<div>{{ entry.row.laboratory_name }} ({{ entry.row.laboratory.code }}){% if entry.row.shipped_on %} · Shipped {{ entry.row.shipped_on|date:"Y-m-d" }} · Tracking <span class="vr-id">{{ entry.row.tracking_number }}</span>{% endif %}</div>
+<div><bdi>{{ entry.row.laboratory_name }}</bdi> (<span class="vr-id">{{ entry.row.laboratory.code }}</span>){% include "referrals/_shipped.html" with row=entry.row only %}</div>
 {% if entry.row.received_on %}
-<div>Received {{ entry.row.received_on|date:"Y-m-d" }} · Outside accession <span class="vr-id">{{ entry.row.outside_accession }}</span>. The recorder confirmed the report belongs to this order.</div>
-{% if entry.document %}<div><a href="{% url 'attachments:download' entry.document.pk %}">Download {% if entry.document.is_withdrawn %}withdrawn {% endif %}report from revision {{ entry.row.number }}</a></div>{% endif %}
-{% if entry.used %}<div>Used for {{ entry.used|join:", " }}.</div>{% endif %}
+<div>{% blocktranslate with day=entry.row.received_on|date:"Y-m-d" context "outside report" %}Received <time datetime="{{ day }}">{{ day }}</time>{% endblocktranslate %} · {% blocktranslate with number=entry.row.outside_accession %}Outside accession <span class="vr-id vr-id-wrap">{{ number }}</span>{% endblocktranslate %}. {% translate "The recorder confirmed the report belongs to this order." %}</div>
+{% if entry.document %}<div><a href="{% url 'attachments:download' entry.document.pk %}">{% if entry.document.is_withdrawn %}{% blocktranslate with number=entry.row.number %}Download withdrawn report from revision {{ number }}{% endblocktranslate %}{% else %}{% blocktranslate with number=entry.row.number %}Download report from revision {{ number }}{% endblocktranslate %}{% endif %}</a></div>{% endif %}
+{% if entry.used %}<div>{% blocktranslate with uses=entry.used|join:", " %}Used for {{ uses }}.{% endblocktranslate %}</div>{% endif %}
 {% endif %}
 {% endif %}

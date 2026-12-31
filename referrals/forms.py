@@ -1,27 +1,29 @@
 """Referral and shipment are administrative entries. Receipt requires one inspected file.
 
-The filters and the form of a laboratory are in the person's language (core.language); the forms of
-a referral are in English.
+The filters and the forms are in the person's language (core.language).
 """
 
 from django import forms
+from django.core.exceptions import ValidationError
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
 from animals.models import CODE_MAX
 from attachments.forms import AttachmentsField, FilesInput
-from attachments.limits import max_entry_bytes, max_file_bytes, size_in_words
+from attachments.limits import max_entry_bytes, max_file_bytes, size_in_words, worded_size
+from clients.forms import WordedRefusals
 from core.forms import REASON_HELP, ActiveFilter, SearchFilter, StyledForm
+from runs.wording import isolated
 
 from .models import Laboratory
-from .services import order_state
+from .services import LAB_CHANGED, STALE, order_state
 
 
-def reason_field(label, help_text=REASON_HELP):
+def reason_field(label):
     return forms.CharField(
         label=label,
         max_length=2000,
-        help_text=help_text,
+        help_text=_(REASON_HELP),
         widget=forms.Textarea(attrs={"rows": 2}),
     )
 
@@ -69,9 +71,10 @@ class SendOutFilter(SearchFilter):
     )
 
 
-class LaboratoryForm(StyledForm, forms.Form):
+class LaboratoryForm(WordedRefusals, StyledForm, forms.Form):
     """A laboratory's, in the person's language like its page."""
 
+    changed = LAB_CHANGED
     code = forms.CharField(
         label=pgettext_lazy("referral laboratory", "Code"),
         max_length=CODE_MAX,
@@ -94,7 +97,7 @@ class LaboratoryForm(StyledForm, forms.Form):
         required=False,
         help_text=_("Clear this to retire the laboratory. Earlier referrals keep their deadlines."),
     )
-    reason = reason_field(_("Reason for change"), _(REASON_HELP))
+    reason = reason_field(_("Reason for change"))
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
 
     def __init__(self, *args, laboratory, **kwargs):
@@ -113,7 +116,11 @@ class LaboratoryForm(StyledForm, forms.Form):
                 self.fields.pop(key)
 
 
-class OrderForm(StyledForm, forms.Form):
+class OrderForm(WordedRefusals, StyledForm, forms.Form):
+    """A referral's, in the person's language like its page."""
+
+    changed = STALE
+    current_fields = ("shown", "source_id")
     kept_claim = "shown"
     shown = forms.CharField(widget=forms.HiddenInput)
 
@@ -133,13 +140,18 @@ class OrderForm(StyledForm, forms.Form):
         self.initial["shown"] = value
 
     def laboratory_field(self, *, optional=False):
-        label = "Keep the recorded laboratory" if optional else "Choose a laboratory"
+        label = _("Keep the recorded laboratory") if optional else _("Choose a laboratory")
         labs = Laboratory.objects.filter(is_active=True)
         self.fields["laboratory"] = forms.ChoiceField(
-            label="Referral laboratory",
+            label=_("Referral laboratory"),
             required=not optional,
-            choices=[("", label), *((f"{lab.pk}.{lab.revision}", str(lab)) for lab in labs)],
-            error_messages={"invalid_choice": "Choose an active laboratory from the current list."},
+            choices=[
+                ("", label),
+                *((f"{lab.pk}.{lab.revision}", isolated(str(lab))) for lab in labs),
+            ],
+            error_messages={
+                "invalid_choice": _("Choose an active laboratory from the current list.")
+            },
         )
         self.fields["laboratory"].widget.attrs["class"] = "form-select"
 
@@ -155,14 +167,14 @@ class ReferralForm(OrderForm):
         super().__init__(*args, **kwargs)
         self.laboratory_field()
         if self.previous:
-            self.fields["reason"] = reason_field("Reason for correction")
+            self.fields["reason"] = reason_field(_("Reason for correction"))
             self.fields["reason"].widget.attrs["class"] = "form-control"
 
 
 class ShipmentForm(OrderForm):
-    shipped_on = day_field("Shipping date")
-    tracking_number = forms.CharField(max_length=120)
-    reason = reason_field("Reason for correction")
+    shipped_on = day_field(_("Shipping date"))
+    tracking_number = forms.CharField(label=_("Tracking number"), max_length=120)
+    reason = reason_field(_("Reason for correction"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -191,6 +203,15 @@ class ReportInput(FilesInput):
         return context
 
 
+class ReportField(AttachmentsField):
+    """The one returned report, inspected."""
+
+    def clean(self, data, initial=None):
+        if len(data.uploads) > 1:
+            raise ValidationError(_("Choose exactly one report."))
+        return super().clean(data, initial)
+
+
 class Confirmation(forms.BooleanField):
     """Attest to this one file, never to a file chosen on a later attempt."""
 
@@ -198,19 +219,28 @@ class Confirmation(forms.BooleanField):
         return False
 
 
+UPLOAD_VALUES = {
+    "name": isolated,
+    "names": isolated,
+    "types": gettext,
+    "limit": worded_size,
+    "total": worded_size,
+}
+
+
 class ReceiptForm(ShipmentForm):
     never_kept_fields = ("files", "confirmed")
-    received_on = day_field("Date report received")
+    received_on = day_field(_("Date report received"))
     outside_accession = forms.CharField(
-        label="Referral laboratory’s accession number", max_length=120
+        label=_("Referral laboratory’s accession number"), max_length=120
     )
-    files = AttachmentsField(
+    files = ReportField(
         widget=ReportInput,
         required=True,
-        label="Returned report",
-        help_text="Choose one report. Only staff can read it.",
+        label=_("Returned report"),
+        help_text=_("Choose one report. Only staff can read it."),
     )
-    confirmed = Confirmation(label="I checked that this report belongs to this order.")
+    confirmed = Confirmation(label=_("I checked that this report belongs to this order."))
     field_order = (
         "laboratory",
         "shipped_on",
@@ -241,19 +271,24 @@ class ReceiptForm(ShipmentForm):
             self.data.getlist(name) if hasattr(self.data, "getlist") else [self.data.get(name)]
         )
         if submitted != ["on"]:
-            raise forms.ValidationError("Confirm that the selected file belongs to this order.")
+            raise ValidationError(_("Confirm that the selected file belongs to this order."))
         return True
 
-    def clean_files(self):
-        files = self.cleaned_data["files"]
-        if len(files) != 1:
-            raise forms.ValidationError("Choose exactly one report.")
-        return files
+    def add_error(self, field, error):
+        """The values an upload's refusal names (attachments.inspection), in the person's language
+        like the sentence around them. A file's name stays as it is."""
+        if field == "files":
+            for refusal in error.error_list:
+                refusal.params = {
+                    key: UPLOAD_VALUES.get(key, str)(value)
+                    for key, value in (refusal.params or {}).items()
+                } or None
+        super().add_error(field, error)
 
 
 class WithdrawalForm(OrderForm):
     source_id = forms.IntegerField(widget=forms.HiddenInput)
-    reason = reason_field("Reason for withdrawal")
+    reason = reason_field(_("Reason for withdrawal"))
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

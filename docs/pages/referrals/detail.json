@@ -65,6 +65,10 @@
         {
           "label": "Report due",
           "description": "The shipping date plus the current calendar-day deadline. An order waiting without a deadline is marked No deadline. The due date is hidden on cancellation or receipt."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, stage, facts, buttons, messages and what its history says happened. The forms that open from it are in that language too. Tests, laboratories, codes, numbers, people’s names, reasons and the returned report itself stay as entered. The order’s own page is still in English."
         }
       ]
     },
@@ -113,6 +117,9 @@
     "referrals/templates/referrals/detail.html",
     "referrals/templates/referrals/_event.html",
     "referrals/templates/referrals/_due.html",
-    "attachments/services.py"
+    "attachments/services.py",
+    "referrals/wording.py",
+    "referrals/templates/referrals/_shipped.html",
+    "referrals/tests/test_referral_languages.py"
   ]
 }

@@ -42,6 +42,10 @@
         {
           "label": "Cancel",
           "description": "Returns to the referral without changing the file or results."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its headings, help, buttons and what it says when it cannot be saved. Tests, laboratories, codes, numbers and the reasons you type stay as entered."
         }
       ]
     },
@@ -61,6 +65,9 @@
     "referrals/panels.py",
     "referrals/templates/referrals/form.html",
     "attachments/services.py",
-    "referrals/evidence.py"
+    "referrals/evidence.py",
+    "referrals/wording.py",
+    "referrals/templates/referrals/_shipped.html",
+    "referrals/tests/test_referral_languages.py"
   ]
 }

@@ -30,9 +30,14 @@ def human_size(size):
 
 
 def size_in_words(size):
-    """human_size in the person's language (core.language), for the file picker's own text. Error
-    messages and records keep human_size, in English like the sentence around it."""
-    number, unit = human_size(size).split(" ")
+    """human_size in the person's language (core.language), for the file picker's own text. Records,
+    and messages on a page in English, keep human_size like the sentence around it."""
+    return worded_size(human_size(size))
+
+
+def worded_size(shown):
+    """A size human_size wrote, in the person's language: a refusal carries it as `shown`."""
+    number, unit = shown.split(" ")
     words = {
         "bytes": gettext("%(size)s bytes"),
         "KB": gettext("%(size)s KB"),
