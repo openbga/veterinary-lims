@@ -9,6 +9,7 @@ import pytest
 from django.db import OperationalError
 from django.urls import reverse
 from django.utils import translation
+from django.utils.html import escape
 
 from accessions.services import cancel_accession
 from accessions.specimen_models import PERSON_NOTE
@@ -180,7 +181,6 @@ def test_an_identifiers_page_is_in_the_persons_language(
 def test_an_ended_and_a_closed_identifier_say_so(rex, corrected, visits, sup, cs, read_in, code):
     row = corrected(rex)
     ExternalSystem.objects.filter(pk=visits.pk).update(is_active=False)
-    ExternalIdentifier.objects.filter(pk=row.pk).update(value=row.value)
     client = read_in(code, cs)
     url = url_of("detail", row.pk)
     Animal.objects.filter(pk=rex.pk).update(is_active=False)
@@ -310,6 +310,33 @@ def test_the_forms_are_in_the_persons_language(record, corrected, visits, cs, re
             accession = getattr(target, "accession", None)
             kept |= {accession.number} if accession else set()
             assert left_in_english(english, body, kept) == set()
+
+
+@pytest.mark.parametrize("code", EVERY)
+def test_markup_and_percent_signs_in_a_record_are_shown_as_written(
+    accession, receive, rex, visits, add, cs, read_in, code
+):
+    name, value = "<b>North</b> 5% %s %(x)s", "<i>7</i> %s %(label)s {0}"
+    ExternalSystem.objects.filter(pk=visits.pk).update(name=name)
+    visits.refresh_from_db()
+    row = add(receive(animals=[rex]), visits, value)
+    row = correct_identifier(
+        actor=cs, identifier_id=row.pk, expected_revision=1, value=f"{value}!", reason=value
+    )
+    client = read_in(code, cs)
+    add_url = url_of("add", "accession", accession.pk)
+    pages = [client.get(url_of(view, row.pk)) for view in ("detail", "correct", "end")]
+    pages.append(
+        client.post(
+            add_url, {"value": row.value, "system": visits.pk, "shown": token(client, add_url)}
+        )
+    )
+    for page in pages:
+        body = body_of(page)
+        assert "<b>North" not in body and "<i>7" not in body
+        assert escape(name) in body and escape(row.value) in body
+    said = in_words(code, services.HELD_BY).split("%(label)s")[0].rsplit("%(record)s")[-1]
+    assert plain(said) in plain(body)
 
 
 @pytest.mark.parametrize("code", EVERY)

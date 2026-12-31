@@ -3973,7 +3973,7 @@ msgid "Choose the system"
 msgstr "Escolha o sistema"
 
 msgid "The system that gives this number, with which of its numbers it is. When typing is given back after a session ends, the number comes back but the system does not: choose it again from the list as it reads now."
-msgstr "O sistema que dá este número, com qual dos seus números se trata. Quando o que escreveu é devolvido depois de uma sessão terminar, o número volta mas o sistema não: escolha-o de novo na lista tal como aparece agora."
+msgstr "O sistema que dá este número e de que tipo de número se trata. Quando o que escreveu é devolvido depois de uma sessão terminar, o número volta mas o sistema não: escolha-o de novo na lista tal como aparece agora."
 
 msgid "Identifier of another system"
 msgstr "Identificador de outro sistema"

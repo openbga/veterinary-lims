@@ -3973,7 +3973,7 @@ msgid "Choose the system"
 msgstr "Choisissez le système"
 
 msgid "The system that gives this number, with which of its numbers it is. When typing is given back after a session ends, the number comes back but the system does not: choose it again from the list as it reads now."
-msgstr "Le système qui donne ce numéro, avec lequel de ses numéros il s’agit. Lorsque votre saisie vous est rendue après la fin d’une session, le numéro revient mais pas le système : choisissez-le de nouveau dans la liste telle qu’elle se présente maintenant."
+msgstr "Le système qui donne ce numéro, et de quel type de numéro il s’agit. Lorsque votre saisie vous est rendue après la fin d’une session, le numéro revient mais pas le système : choisissez-le de nouveau dans la liste telle qu’elle se présente maintenant."
 
 msgid "Identifier of another system"
 msgstr "Identifiant d’un autre système"
@@ -3989,7 +3989,7 @@ msgid "Reason for ending"
 msgstr "Motif de la fin"
 
 msgid "For example, written on the wrong record, or no longer used by the other system."
-msgstr "Par exemple, inscrit sur le mauvais dossier, ou plus utilisé par l’autre système."
+msgstr "Par exemple, inscrit sur le mauvais dossier, ou qui n’est plus utilisé par l’autre système."
 
 msgid "Type the identifier as the other system writes it."
 msgstr "Saisissez l’identifiant comme l’autre système l’écrit."

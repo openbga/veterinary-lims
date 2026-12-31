@@ -4020,7 +4020,7 @@ msgid "Choose the system"
 msgstr "Elija el sistema"
 
 msgid "The system that gives this number, with which of its numbers it is. When typing is given back after a session ends, the number comes back but the system does not: choose it again from the list as it reads now."
-msgstr "El sistema que da este número, con cuál de sus números es. Cuando se le devuelve lo escrito tras finalizar una sesión, vuelve el número pero no el sistema: elíjalo de nuevo en la lista tal como aparece ahora."
+msgstr "El sistema que da este número y de qué tipo de número se trata. Cuando se le devuelve lo escrito tras finalizar una sesión, vuelve el número pero no el sistema: elíjalo de nuevo en la lista tal como aparece ahora."
 
 msgid "Identifier of another system"
 msgstr "Identificador de otro sistema"

@@ -4100,7 +4100,7 @@ msgstr "{scheme} · {record}"
 
 #, python-brace-format
 msgid "On {record}. Type the identifier exactly as the other system writes it; it is never fetched from that system."
-msgstr "所属记录：{record}。请严格按另一系统的写法输入标识符；系统绝不会从该系统获取它。"
+msgstr "所属记录：{record}。请严格按另一系统的写法输入标识符；标识符绝不会从该系统自动获取。"
 
 #, python-brace-format
 msgid "{identifier}, {system}, on {record}. Its system and record never change: to move it, end it and add it to the right record."
