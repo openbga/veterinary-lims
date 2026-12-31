@@ -1,19 +1,20 @@
 {% extends "core/record_form.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 Add a breed to a species, or edit one: core/record_form.html plus the breed's history when
 editing. Context: as core/record_form.html (form is animals.forms.BreedForm or BreedEditForm),
-species, species_retired (a retired species' breed can be corrected but not reactivated), history
-(AuditEvent of the breed, newest first; shown newest first unless the
-person chose Oldest first; empty when adding). A breed has no
-page of its own: saving returns to the species' Breeds panel.
+heading (page_title with the name set apart), species, species_retired (a retired species' breed can
+be corrected but not reactivated), history (animals.wording.species_history; empty when adding). A
+breed has no page of its own: saving returns to the species' Breeds panel.
+The page is translated (core.language), so <main> says it is in the person's language: what the
+records hold stays as entered.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading }}{% endblock %}
 {% block content %}
 {% if species_retired %}
-{% notice tone="neutral" label="Species retired" %}{{ species.common_name }} is retired. Its breeds can be corrected, but not added or reactivated until the species is active again.{% endnotice %}
+{% translate "Species retired" as label %}{% notice tone="neutral" label=label %}{% blocktranslate with name=species.common_name %}<bdi>{{ name }}</bdi> is retired. Its breeds can be corrected, but not added or reactivated until the species is active again.{% endblocktranslate %}{% endnotice %}
 {% endif %}
 {{ block.super }}
-{% if history %}
-{% history_panel events=history|dictsort:"occurred_at" heading_id="breed-history-heading" class="mt-3" %}{% endhistory_panel %}
-{% endif %}
+{% include "animals/_form_history.html" with heading_id="breed-history-heading" %}
 {% endblock %}

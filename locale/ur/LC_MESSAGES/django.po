@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 05:21-0500\n"
+"POT-Creation-Date: 2026-12-31 08:20-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1273,6 +1273,80 @@ msgstr "شناخت کنندہ شامل کریں"
 msgid "Edit {identifier}"
 msgstr "{identifier} میں ترمیم کریں"
 
+msgctxt "animal species"
+msgid "Code"
+msgstr "کوڈ"
+
+msgid "Reason for change"
+msgstr "تبدیلی کی وجہ"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "نوع"
+
+msgid "Sex values"
+msgstr "جنس کے انتخاب"
+
+msgid "Change record"
+msgstr "تبدیلی کا اندراج"
+
+msgid "Common name"
+msgstr "عام نام"
+
+msgid "Scientific name"
+msgstr "سائنسی نام"
+
+msgid "Taxonomic group"
+msgstr "درجہ بندی کا گروہ"
+
+msgid "Uses castrated and spayed"
+msgstr "خصی اور نس بندی شدہ کا استعمال"
+
+msgid "The name staff and clients use."
+msgstr "وہ نام جو عملہ اور کلائنٹ استعمال کرتے ہیں۔"
+
+msgid "The laboratory's short code, for example DOG or CATTLE. Letters are saved as capitals. It never changes once saved."
+msgstr "لیبارٹری کا مختصر کوڈ، مثلاً DOG یا CATTLE۔ حروف بڑے حروف میں محفوظ ہوتے ہیں۔ محفوظ ہونے کے بعد یہ کبھی نہیں بدلتا۔"
+
+msgid "Optional, for example Canis lupus familiaris."
+msgstr "اختیاری، مثلاً Canis lupus familiaris۔"
+
+msgid "The broad group the laboratory files this species under."
+msgstr "وہ بڑا گروہ جس میں لیبارٹری اس نوع کو رکھتی ہے۔"
+
+msgid "Offer Castrated male and Spayed female as an animal's sex, besides Male, Female and Unknown."
+msgstr "جانور کی جنس کے لیے نر، مادہ اور نامعلوم کے علاوہ خصی نر اور نس بندی شدہ مادہ بھی پیش کریں۔"
+
+msgid "Clear to retire the species. It stays on the records that use it and is no longer offered for new ones."
+msgstr "نوع کا استعمال ختم کرنے کے لیے یہ نشان ہٹائیں۔ یہ ان ریکارڈوں میں برقرار رہتی ہے جن میں استعمال ہوئی ہے اور نئے ریکارڈوں کے لیے مزید پیش نہیں کی جاتی۔"
+
+msgid "Breed"
+msgstr "نسل"
+
+msgid "Breed name"
+msgstr "نسل کا نام"
+
+msgid "Optional short code, unique within the species. Letters are saved as capitals. Once given it never changes."
+msgstr "اختیاری مختصر کوڈ، جو نوع کے اندر منفرد ہو۔ حروف بڑے حروف میں محفوظ ہوتے ہیں۔ ایک بار دینے کے بعد یہ کبھی نہیں بدلتا۔"
+
+msgid "Clear to retire the breed. It stays on the records that use it and is no longer offered for new ones."
+msgstr "نسل کا استعمال ختم کرنے کے لیے یہ نشان ہٹائیں۔ یہ ان ریکارڈوں میں برقرار رہتی ہے جن میں استعمال ہوئی ہے اور نئے ریکارڈوں کے لیے مزید پیش نہیں کی جاتی۔"
+
+msgid "Given once, a breed's code never changes."
+msgstr "ایک بار دینے کے بعد نسل کا کوڈ کبھی نہیں بدلتا۔"
+
+msgctxt "species status"
+msgid "All statuses"
+msgstr "تمام حالتیں"
+
+msgctxt "species status"
+msgid "All"
+msgstr "تمام"
+
+msgctxt "taxonomic group"
+msgid "Any group"
+msgstr "کوئی بھی گروہ"
+
 msgid "From the species' list. A breed of another species is refused."
 msgstr "نوع کی فہرست سے۔ کسی اور نوع کی نسل قبول نہیں کی جاتی۔"
 
@@ -1351,19 +1425,12 @@ msgctxt "form section"
 msgid "Age"
 msgstr "عمر"
 
-msgid "Change record"
-msgstr "تبدیلی کا اندراج"
-
 msgctxt "form section"
 msgid "Confirm"
 msgstr "تصدیق"
 
 msgid "Animal name"
 msgstr "جانور کا نام"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "نوع"
 
 msgid "Breed as written"
 msgstr "نسل جیسے لکھی گئی"
@@ -1410,9 +1477,6 @@ msgstr "کلینک کے مریض کے لیے۔ تبدیلیوں کے تاریخ�
 msgid "Choose a species"
 msgstr "نوع منتخب کریں"
 
-msgid "Breed"
-msgstr "نسل"
-
 msgctxt "animal age"
 msgid "Unit"
 msgstr "اکائی"
@@ -1431,9 +1495,6 @@ msgstr "شناخت کنندہ لکھیں، یا اس کی اسکیم ہٹا دی
 
 msgid "Choose the identifier's scheme."
 msgstr "شناخت کنندہ کی اسکیم منتخب کریں۔"
-
-msgid "Reason for change"
-msgstr "تبدیلی کی وجہ"
 
 msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
 msgstr "جانور کو غیر فعال کرنے کے لیے یہ نشان ہٹائیں۔ یہ ان ریکارڈوں میں برقرار رہتا ہے جن میں اس کا ذکر ہے اور نئے ریکارڈوں کے لیے مزید پیش نہیں کیا جاتا۔"
@@ -1551,6 +1612,18 @@ msgstr "فعال نوع منتخب کریں۔"
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "بڑے انگریزی حروف، ہندسے، ہائفن اور انڈر اسکور استعمال کریں، اور حرف یا ہندسے سے شروع کریں۔"
 
+msgid "Another species already uses this code."
+msgstr "کوئی اور نوع پہلے ہی یہ کوڈ استعمال کر رہی ہے۔"
+
+msgid "Another active species already has this common name."
+msgstr "کسی اور فعال نوع کا پہلے ہی یہی عام نام ہے۔"
+
+msgid "This species already has a breed of this name."
+msgstr "اس نوع میں پہلے ہی اس نام کی نسل موجود ہے۔"
+
+msgid "Another breed of this species already uses this code."
+msgstr "اس نوع کی کوئی اور نسل پہلے ہی یہ کوڈ استعمال کر رہی ہے۔"
+
 msgid "Choose a breed from the list or write one, not both."
 msgstr "فہرست سے نسل منتخب کریں یا خود لکھیں، دونوں نہیں۔"
 
@@ -1575,8 +1648,17 @@ msgstr "مائیکروچپ نمبر 9 سے 15 ہندسوں کا ہوتا ہے۔"
 msgid "This animal already has this identifier."
 msgstr "اس جانور کا یہ شناخت کنندہ پہلے سے موجود ہے۔"
 
+msgid "This species changed. Reload and review the current record."
+msgstr "اس نوع کے ریکارڈ میں تبدیلی ہو چکی ہے۔ صفحہ دوبارہ لوڈ کریں اور موجودہ ریکارڈ دیکھ لیں۔"
+
+msgid "This breed changed. Reload and review the current record."
+msgstr "اس نسل کے ریکارڈ میں تبدیلی ہو چکی ہے۔ صفحہ دوبارہ لوڈ کریں اور موجودہ ریکارڈ دیکھ لیں۔"
+
 msgid "Change at least one detail before saving."
 msgstr "محفوظ کرنے سے پہلے کم از کم ایک تفصیل تبدیل کریں۔"
+
+msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
+msgstr "یہ نوع اب استعمال میں نہیں۔ اس کی نسلیں شامل کرنے یا دوبارہ فعال کرنے سے پہلے اسے دوبارہ فعال کریں۔"
 
 msgid "This animal changed. Reload and review the current record."
 msgstr "اس جانور کے ریکارڈ میں تبدیلی ہو چکی ہے۔ صفحہ دوبارہ لوڈ کریں اور موجودہ ریکارڈ دیکھ لیں۔"
@@ -1637,6 +1719,9 @@ msgstr "یہ جانور اور وہ جانور جن کا یہی شناخت کن�
 
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "اگر یہ مختلف جانور ہے تو فارم کے آخر میں خانے پر نشان لگائیں اور دوبارہ محفوظ کریں۔"
+
+msgid "History"
+msgstr "تاریخچہ"
 
 msgid "Already held in this organization."
 msgstr "اس تنظیم میں پہلے سے موجود ہے۔"
@@ -1706,9 +1791,6 @@ msgctxt "identifier status"
 msgid "Inactive"
 msgstr "غیر فعال"
 
-msgid "History"
-msgstr "تاریخچہ"
-
 msgid "No recorded changes"
 msgstr "کوئی تبدیلی درج نہیں"
 
@@ -1732,6 +1814,13 @@ msgstr[1] "اس تنظیم کے %(count)s فعال جانوروں کا نام، 
 
 msgid "This animal beside those with the same name"
 msgstr "یہ جانور اور اسی نام کے جانور، ساتھ ساتھ"
+
+msgid "Species retired"
+msgstr "نوع اب استعمال میں نہیں"
+
+#, python-format
+msgid "<bdi>%(name)s</bdi> is retired. Its breeds can be corrected, but not added or reactivated until the species is active again."
+msgstr "<bdi>%(name)s</bdi> اب استعمال میں نہیں۔ اس کی نسلوں کی درستی ہو سکتی ہے، لیکن نوع کے دوبارہ فعال ہونے تک نسلیں شامل یا دوبارہ فعال نہیں کی جا سکتیں۔"
 
 msgctxt "animal group status"
 msgid "Active"
@@ -1770,6 +1859,186 @@ msgstr "جانور غیر فعال"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s غیر فعال ہے۔ شناخت کنندگان شامل کرنے سے پہلے اسے دوبارہ فعال کریں۔"
+
+msgid "Species"
+msgstr "انواع"
+
+msgctxt "species status"
+msgid "Active"
+msgstr "فعال"
+
+msgctxt "species status"
+msgid "Retired"
+msgstr "اب استعمال میں نہیں"
+
+#, python-format
+msgctxt "animal species"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "کوڈ <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "%(number)s active breed"
+msgid_plural "%(number)s active breeds"
+msgstr[0] "%(number)s فعال نسل"
+msgstr[1] "%(number)s فعال نسلیں"
+
+msgid "Edit species"
+msgstr "نوع میں ترمیم کریں"
+
+msgid "Sex values offered"
+msgstr "جنس کے دستیاب انتخاب"
+
+msgid ", "
+msgstr "، "
+
+#, python-format
+msgid "Tests for <bdi>%(name)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> کے ٹیسٹ"
+
+msgid "Demonstration values"
+msgstr "نمائشی قدریں"
+
+msgid "No test offered for this species takes a reference interval"
+msgstr "اس نوع کے لیے دستیاب کوئی ٹیسٹ حوالہ جاتی وقفہ نہیں لیتا"
+
+msgid "No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for."
+msgstr "اس نوع کے لیے دستیاب کسی فعال ٹیسٹ میں عددی لائن نہیں، اور حوالہ جاتی وقفہ صرف عددی لائن کے لیے رکھا جاتا ہے۔"
+
+msgctxt "laboratory test"
+msgid "Code"
+msgstr "کوڈ"
+
+msgid "Numeric lines with an interval for every animal"
+msgstr "عددی لائنیں جن کا وقفہ ہر جانور کے لیے ہے"
+
+#, python-format
+msgid "%(covered)s of %(total)s line"
+msgid_plural "%(covered)s of %(total)s lines"
+msgstr[0] "%(total)s لائن میں سے %(covered)s"
+msgstr[1] "%(total)s لائنوں میں سے %(covered)s"
+
+#, python-format
+msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgid_plural "%(ending)s lines end, the first on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[0] "%(ending)s لائن <time datetime=\"%(iso)s\">%(day)s</time> کو ختم ہوتی ہے"
+msgstr[1] "%(ending)s لائنیں ختم ہوتی ہیں، پہلی <time datetime=\"%(iso)s\">%(day)s</time> کو"
+
+#, python-format
+msgid "%(partial)s line for some animals only"
+msgid_plural "%(partial)s lines for some animals only"
+msgstr[0] "%(partial)s لائن صرف کچھ جانوروں کے لیے"
+msgstr[1] "%(partial)s لائنیں صرف کچھ جانوروں کے لیے"
+
+#, python-format
+msgid "%(number)s test offered for <bdi>%(name)s</bdi> has no line that takes a reference interval."
+msgid_plural "%(number)s tests offered for <bdi>%(name)s</bdi> have no line that takes a reference interval."
+msgstr[0] "<bdi>%(name)s</bdi> کے لیے دستیاب %(number)s ٹیسٹ میں حوالہ جاتی وقفے والی کوئی لائن نہیں۔"
+msgstr[1] "<bdi>%(name)s</bdi> کے لیے دستیاب %(number)s ٹیسٹوں میں حوالہ جاتی وقفے والی کوئی لائن نہیں۔"
+
+#, python-format
+msgid "%(number)s test is not offered for <bdi>%(name)s</bdi>."
+msgid_plural "%(number)s tests are not offered for <bdi>%(name)s</bdi>."
+msgstr[0] "%(number)s ٹیسٹ <bdi>%(name)s</bdi> کے لیے دستیاب نہیں۔"
+msgstr[1] "%(number)s ٹیسٹ <bdi>%(name)s</bdi> کے لیے دستیاب نہیں۔"
+
+#, python-format
+msgid "Not offered for <bdi>%(name)s</bdi>: %(not_offered)s."
+msgstr "<bdi>%(name)s</bdi> کے لیے دستیاب نہیں: %(not_offered)s۔"
+
+#, python-format
+msgid "%(number)s test not offered for <bdi>%(name)s</bdi>"
+msgid_plural "%(number)s tests not offered for <bdi>%(name)s</bdi>"
+msgstr[0] "%(number)s ٹیسٹ جو <bdi>%(name)s</bdi> کے لیے دستیاب نہیں"
+msgstr[1] "%(number)s ٹیسٹ جو <bdi>%(name)s</bdi> کے لیے دستیاب نہیں"
+
+msgid "Breeds"
+msgstr "نسلیں"
+
+msgid "Add breed"
+msgstr "نسل شامل کریں"
+
+msgid "Reactivate the species to add breeds."
+msgstr "نسلیں شامل کرنے کے لیے نوع کو دوبارہ فعال کریں۔"
+
+msgid "No breeds"
+msgstr "کوئی نسل نہیں"
+
+msgid "Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list."
+msgstr "نسلیں اختیاری ہیں۔ وہ نسلیں شامل کریں جن کا نام آپ کی لیبارٹری کو نمونے بھیجنے والے لیتے ہیں، تاکہ جانور کی نسل فہرست سے منتخب کی جائے۔"
+
+msgctxt "breed status"
+msgid "Active"
+msgstr "فعال"
+
+msgctxt "breed status"
+msgid "Retired"
+msgstr "اب استعمال میں نہیں"
+
+msgid "Changes to this species and its breeds are listed here with their reasons."
+msgstr "اس نوع اور اس کی نسلوں کی تبدیلیاں اپنی وجوہات کے ساتھ یہاں درج ہوتی ہیں۔"
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A species' code never changes."
+msgstr "کوڈ <span class=\"vr-id\">%(code)s</span>۔ کسی نوع کا کوڈ کبھی نہیں بدلتا۔"
+
+msgid "New species"
+msgstr "نئی نوع"
+
+msgid "Filter species"
+msgstr "انواع فلٹر کریں"
+
+msgid "Correct the highlighted filter above. No species are hidden by an invalid filter."
+msgstr "اوپر نمایاں کیا گیا فلٹر درست کریں۔ غلط فلٹر سے کوئی نوع نہیں چھپتی۔"
+
+msgid "No species match these filters"
+msgstr "ان فلٹرز سے کوئی نوع نہیں ملتی"
+
+msgid "No species yet"
+msgstr "ابھی کوئی نوع نہیں"
+
+msgid "Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list."
+msgstr "وہ انواع شامل کریں جن کے نمونے آپ کی لیبارٹری کو ملتے ہیں، پھر ان کی نسلیں۔ setup_lab ایک ابتدائی فہرست لوڈ کرتا ہے۔"
+
+msgid "Castrated and spayed"
+msgstr "خصی اور نس بندی شدہ"
+
+msgid "Active breeds"
+msgstr "فعال نسلیں"
+
+msgctxt "castrated and spayed"
+msgid "Offered"
+msgstr "دستیاب"
+
+msgctxt "castrated and spayed"
+msgid "Not offered"
+msgstr "دستیاب نہیں"
+
+msgid "This species is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "یہ نوع اب استعمال میں نہیں۔ یہ ان ریکارڈوں میں برقرار رہتی ہے جن میں استعمال ہوئی ہے اور نئے ریکارڈوں کے لیے پیش نہیں کی جاتی۔"
+
+msgid "This breed is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "یہ نسل اب استعمال میں نہیں۔ یہ ان ریکارڈوں میں برقرار رہتی ہے جن میں استعمال ہوئی ہے اور نئے ریکارڈوں کے لیے پیش نہیں کی جاتی۔"
+
+msgid "Common name, code, scientific name or breed"
+msgstr "عام نام، کوڈ، سائنسی نام یا نسل"
+
+#, python-brace-format
+msgid "{species} added."
+msgstr "نوع {species} شامل کر دی گئی۔"
+
+msgid "Create species"
+msgstr "نوع بنائیں"
+
+#, python-brace-format
+msgid "Edit {species}"
+msgstr "{species} میں ترمیم کریں"
+
+msgid "Breed saved."
+msgstr "نسل محفوظ ہو گئی۔"
+
+#, python-brace-format
+msgid "Edit {breed}"
+msgstr "{breed} میں ترمیم کریں"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1875,6 +2144,82 @@ msgctxt "age unit"
 msgid "Years"
 msgstr "سال"
 
+msgctxt "taxonomic group"
+msgid "Canine"
+msgstr "کتے کا خاندان"
+
+msgctxt "taxonomic group"
+msgid "Feline"
+msgstr "بلی کا خاندان"
+
+msgctxt "taxonomic group"
+msgid "Equine"
+msgstr "گھوڑے کا خاندان"
+
+msgctxt "taxonomic group"
+msgid "Bovine"
+msgstr "گائے بیل"
+
+msgctxt "taxonomic group"
+msgid "Ovine"
+msgstr "بھیڑیں"
+
+msgctxt "taxonomic group"
+msgid "Caprine"
+msgstr "بکریاں"
+
+msgctxt "taxonomic group"
+msgid "Porcine"
+msgstr "خنزیر"
+
+msgctxt "taxonomic group"
+msgid "Camelid"
+msgstr "اونٹ کا خاندان"
+
+msgctxt "taxonomic group"
+msgid "Cervid"
+msgstr "ہرن کا خاندان"
+
+msgctxt "taxonomic group"
+msgid "Avian"
+msgstr "پرندے"
+
+msgctxt "taxonomic group"
+msgid "Lagomorph"
+msgstr "خرگوش کا گروہ"
+
+msgctxt "taxonomic group"
+msgid "Rodent"
+msgstr "کترنے والے جانور"
+
+msgctxt "taxonomic group"
+msgid "Mustelid"
+msgstr "راسو کا خاندان"
+
+msgctxt "taxonomic group"
+msgid "Other mammal"
+msgstr "دیگر ممالیہ"
+
+msgctxt "taxonomic group"
+msgid "Reptile"
+msgstr "رینگنے والے جانور"
+
+msgctxt "taxonomic group"
+msgid "Amphibian"
+msgstr "جل تھلیے"
+
+msgctxt "taxonomic group"
+msgid "Fish"
+msgstr "مچھلیاں"
+
+msgctxt "taxonomic group"
+msgid "Invertebrate"
+msgstr "غیر فقاری جانور"
+
+msgctxt "taxonomic group"
+msgid "Other"
+msgstr "دیگر"
+
 msgctxt "history"
 msgid "Animal identifier added"
 msgstr "جانور کا شناخت کنندہ شامل کیا گیا"
@@ -1944,9 +2289,6 @@ msgstr "{count} ہندسے، یوں پڑھے گئے: {number}۔"
 msgid "Usual for {species}"
 msgstr "{species} کے لیے عام"
 
-msgid ", "
-msgstr "، "
-
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
 msgstr "{scheme} {value}: پہلے سے ان کا ہے: {animals}۔"
@@ -2013,6 +2355,20 @@ msgid "Use that group on submissions. If this is a different group, tick the box
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgstr[0] "نمونے جمع کراتے وقت وہی گروہ استعمال کریں۔ اگر یہ مختلف گروہ ہے تو فارم کے آخر میں خانے پر نشان لگائیں اور دوبارہ محفوظ کریں۔"
 msgstr[1] "نمونے جمع کراتے وقت انہی میں سے کوئی گروہ استعمال کریں۔ اگر یہ مختلف گروہ ہے تو فارم کے آخر میں خانے پر نشان لگائیں اور دوبارہ محفوظ کریں۔"
+
+msgid "Species created"
+msgstr "نوع بنائی گئی"
+
+msgid "Species changed"
+msgstr "نوع تبدیل ہوئی"
+
+#, python-brace-format
+msgid "Breed added: {breed}"
+msgstr "نسل شامل کی گئی: {breed}"
+
+#, python-brace-format
+msgid "Breed changed: {breed}"
+msgstr "نسل تبدیل ہوئی: {breed}"
 
 msgid "Reason"
 msgstr "وجہ"
@@ -2482,6 +2838,9 @@ msgstr "<span class=\"vr-id\">%(code)s</span> کے لیے کریڈٹ نوٹ"
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "<span class=\"vr-id\">%(code)s</span> کے لیے انوائس"
 
+msgid "Demonstration values: invented for the public demonstration. They are not reference intervals for any population and must not be used to interpret results."
+msgstr "نمائشی قدریں: عوامی نمائش کے لیے فرضی طور پر بنائی گئیں۔ یہ کسی بھی آبادی کے حوالہ جاتی وقفے نہیں اور نتائج کی تشریح کے لیے استعمال نہیں ہونی چاہییں۔"
+
 msgid "Active organizations without an active contact"
 msgstr "فعال رابطے کے بغیر فعال تنظیمیں"
 
@@ -2917,9 +3276,6 @@ msgstr "پتا"
 msgctxt "client site status"
 msgid "Inactive"
 msgstr "غیر فعال"
-
-msgid "Demonstration values"
-msgstr "نمائشی قدریں"
 
 msgid "Add contact"
 msgstr "رابطہ شامل کریں"
@@ -3582,9 +3938,6 @@ msgstr "چارجز"
 msgid "Price lists"
 msgstr "قیمتوں کی فہرستیں"
 
-msgid "Species"
-msgstr "انواع"
-
 msgid "Specimen types"
 msgstr "نمونوں کی اقسام"
 
@@ -3795,6 +4148,10 @@ msgstr "لیبارٹریاں"
 msgctxt "list noun"
 msgid "items"
 msgstr "اندراجات"
+
+msgctxt "list noun"
+msgid "species"
+msgstr "انواع"
 
 msgctxt "counted"
 msgid "record"

@@ -3173,6 +3173,129 @@ def test_an_external_identifier_and_its_forms_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_the_species_pages_and_their_forms_in_arabic(page: Page, demo, view):
+    """The Species list, a species' page and its forms, in Arabic with every record in order. A
+    refused form keeps what was typed, a saved one is confirmed in Arabic, and the history names
+    each change. On a narrow phone the pages and the forms fit in Spanish too."""
+    from animals.models import Breed, Species
+
+    dog = Species.objects.get(code="DOG")
+    sign_in(page, "demo_supervisor", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    title, history = dialog.locator("#vr-form-title"), main.locator(".vr-history-item")
+    heading = page.get_by_role("heading", level=1)
+
+    def in_language(code, text, context=None):
+        with translation.override(code):
+            found = translation.pgettext(context, text) if context else translation.gettext(text)
+        assert found != text, text
+        return found
+
+    def ar(text, context=None):
+        return in_language("ar", text, context)
+
+    def in_order(part):
+        """`part` fits, and each record in it is drawn as it is written."""
+        assert part.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for record in part.locator(".vr-id-text, .vr-id, bdi, .vr-history-changes td").all():
+            if record.is_visible() and not re.search("[\u0600-\u06ff]", record.inner_text()):
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    def form(link, name):
+        """Open the form behind `link`: in Arabic, headed by `name`."""
+        link.click()
+        expect(title).to_have_text(name)
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        in_order(dialog)
+        return dialog.locator("[type=submit]")
+
+    page.goto("/species/")
+    expect(main).to_have_attribute("lang", "ar")
+    row = main.locator("tbody tr").filter(has=page.get_by_role("link", name="Dog", exact=True))
+    expect(row).to_contain_text(ar("Canine", "taxonomic group"))
+    expect(row).to_contain_text(ar("Active", "species status"))
+    in_order(main)
+
+    save = form(main.get_by_role("link", name=ar("New species"), exact=True), ar("New species"))
+    name, code = field(dialog, ar("Common name")), field(dialog, ar("Code", "animal species"))
+    name.fill("Yak <2> (3)")
+    code.fill("dog")
+    pick(field(dialog, ar("Taxonomic group")), label=ar("Bovine", "taxonomic group"))
+    save.click()
+    expect(code).to_have_attribute("aria-invalid", "true")
+    expect(dialog).to_contain_text(ar("Another species already uses this code."))
+    expect(name).to_have_value("Yak <2> (3)")
+    in_order(dialog)
+    code.fill("yak")
+    save.click()
+    expect(dialog).to_be_hidden()
+    yak = Species.objects.get(code="YAK")
+    expect(main.locator(".vr-messages")).to_contain_text("Yak <2> (3)")
+
+    page.goto(f"/species/{yak.pk}/")
+    expect(heading).to_have_text("Yak <2> (3)")
+    in_order(main)
+    save = form(main.get_by_role("link", name=ar("Add breed"), exact=True), ar("Add breed"))
+    field(dialog, ar("Breed name")).fill("Highland (small)")
+    save.click()
+    expect(dialog).to_be_hidden()
+    expect(main.locator(".vr-messages")).to_contain_text(ar("Breed saved."))
+    breed = Breed.objects.get(species=yak)
+
+    edit = main.get_by_role("link", name=ar("Edit species"), exact=True)
+    save = form(edit, ar("Edit {species}").format(species="Yak <2> (3)"))
+    reason = field(dialog, ar("Reason for change"))
+    reason.fill("Agreed (note 2).")
+    save.click()
+    refused = ar("Change at least one detail before saving.")
+    expect(dialog.locator(".alert", has_text=refused)).to_be_visible()
+    expect(reason).to_have_value("Agreed (note 2).")
+    field(dialog, ar("Scientific name")).fill("Bos grunniens (L.)")
+    save.click()
+    expect(dialog).to_be_hidden()
+    expect(history).to_have_count(3)
+    expect(history.first).to_contain_text(ar("Species changed"))
+    expect(history.first).to_contain_text("Agreed (note 2).")
+    expect(history.nth(1)).to_contain_text("Highland (small)")
+    expect(history.last).to_contain_text(ar("Species created"))
+    in_order(main)
+
+    page.goto(f"/species/{dog.pk}/")
+    expect(main.locator("section[aria-labelledby=species-tests-heading]")).to_contain_text("Dog")
+    in_order(main)
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        for path, wanted in (
+            ("new/", in_language("es", "New species")),
+            (f"{yak.pk}/edit/", in_language("es", "Edit {species}").format(species=yak)),
+            (f"{yak.pk}/breeds/new/", in_language("es", "Add breed")),
+            (
+                f"{yak.pk}/breeds/{breed.pk}/",
+                in_language("es", "Edit {breed}").format(breed=breed.name),
+            ),
+        ):
+            page.goto(f"/species/{path}")
+            expect(title).to_have_text(wanted)
+            in_order(dialog)
+        for path in ("", f"{yak.pk}/", f"{dog.pk}/"):
+            page.goto(f"/species/{path}")
+            expect(main).to_have_attribute("lang", "es")
+            in_order(main)
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("code", ["ar", "fr", "hi", "pt"])
 def test_an_age_reads_back_as_the_server_words_it(page: Page, demo, code):
     """The browser picks the plural form of an age that the server would: Arabic has six, and none
@@ -3429,27 +3552,26 @@ def test_a_received_request_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
-def recorded_species():
-    """A species with eight history entries, whose page is in English: added, a breed added and
+def recorded_choice_list():
+    """A choice list with eight history entries, whose page is in English: added, a value added and
     six renames."""
     from accounts.models import User
-    from animals.services import add_breed, create_species, update_species
+    from catalog.choice_lists import add_choice_value, create_choice_list, update_choice_list
 
     actor = User.objects.get(username="demo_supervisor")
-    species = create_species(
-        actor=actor, code="FIXTURE", common_name="Fixture Name 0", group="other"
-    )
-    name = "Fixture Breed with a name long enough to wrap on a phone"
-    add_breed(actor=actor, species_id=species.pk, name=name)
+    choices = create_choice_list(actor=actor, code="FIXTURE", name="Fixture Name 0")
+    label = "Fixture Value with a name long enough to wrap on a phone"
+    add_choice_value(actor=actor, choice_list_id=choices.pk, code="LONG", label=label)
     for number in range(6):
-        update_species(
+        choices.refresh_from_db()
+        update_choice_list(
             actor=actor,
-            species_id=species.pk,
-            expected_revision=species.revision + number,
+            choice_list_id=choices.pk,
+            expected_revision=choices.revision,
             reason="Synthetic correction",
-            common_name=f"Fixture Name {number + 1}",
+            name=f"Fixture Name {number + 1}",
         )
-    return species
+    return choices
 
 
 def test_a_history_filter_speaks_arabic_on_an_english_page(page: Page, demo, view):
@@ -3460,11 +3582,11 @@ def test_a_history_filter_speaks_arabic_on_an_english_page(page: Page, demo, vie
 
     from core.models import UserPreference
 
-    species = recorded_species()
+    choices = recorded_choice_list()
     person = make_user("e2e_history_arabic", demo.password, "client_services")
     UserPreference.objects.create(user=person, key="language", value="ar")
     sign_in(page, person.username, demo.password)
-    page.goto(f"/species/{species.pk}/")
+    page.goto(f"/choice-lists/{choices.pk}/")
     expect(page.locator("#main")).to_have_attribute("lang", "en")
     history = page.get_by_role("region", name="History", exact=True)
     expect(history.locator("[data-vr-history-tools]")).to_have_attribute("lang", "ar")
@@ -3478,7 +3600,7 @@ def test_a_history_filter_speaks_arabic_on_an_english_page(page: Page, demo, vie
     # Show all before any filter: the status names All in Arabic too.
     history.get_by_role("button", name=more.replace("{count}", "8"), exact=True).click()
     expect(status).to_have_text(total.replace("{filter}", every).replace("{count}", "8"))
-    wrapped = history.locator(".vr-timeline-title", has_text="Fixture Breed")
+    wrapped = history.locator(".vr-timeline-title", has_text="Fixture Value")
     expect(wrapped).to_be_visible()
     assert wrapped.evaluate(DRAWN)["gap"] < 40, "a History title left the start of its line"
     page.reload()
@@ -4457,11 +4579,11 @@ def test_what_the_browser_says_about_a_request_in_arabic(page: Page, demo, view)
 
     person = make_user("e2e_requests_arabic", demo.password, "client_services")
     UserPreference.objects.create(user=person, key="language", value="ar")
-    species = recorded_species()
+    choices = recorded_choice_list()
     sign_in(page, person.username, demo.password)
 
     # The order of a History panel, on a page whose content is English.
-    page.goto(f"/species/{species.pk}/")
+    page.goto(f"/choice-lists/{choices.pk}/")
     expect(page.locator("#main")).to_have_attribute("lang", "en")
     page.route("**/preferences/history-order/", lambda route: route.abort())
     pick(page.locator("[data-vr-history-order] select"), "oldest")

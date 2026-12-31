@@ -9,6 +9,7 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from animals.models import Species
 from catalog import intervals
@@ -143,9 +144,9 @@ def test_the_selector_sorts_the_tests_for_a_species_in_two_queries(lab, dog):
     with CaptureQueriesContext(connection) as queries:
         found = tests_for_species(dog)
     assert len(queries) == 2
-    assert [(r.test.code, r.lines, r.covered, r.partial, r.label) for r in found.numeric] == [
-        ("ANY", 1, 0, 0, "0 of 1 line"),
-        ("PROF", 3, 1, 1, "1 of 3 lines"),  # B's bands are for male and female dogs only
+    assert [(r.test.code, r.lines, r.covered, r.partial) for r in found.numeric] == [
+        ("ANY", 1, 0, 0),
+        ("PROF", 3, 1, 1),  # B's bands are for male and female dogs only
     ]
     assert not any(r.complete for r in found.numeric)
     # A susceptibility line reports a number, but it takes breakpoints, not an interval.
@@ -164,8 +165,8 @@ def test_a_retired_lines_interval_is_not_counted_and_every_line_covered_is_compl
     profile = {r.test.code: r for r in tests_for_species(dog).numeric}["PROF"]
     assert (profile.lines, profile.covered, profile.partial, profile.complete) == (1, 1, 0, True)
     found = {r.test.code: r for r in tests_for_species(cat).numeric}
-    assert found["ANY"].label == "1 of 1 line" and found["ANY"].complete
-    assert found["FEL"].label == "0 of 1 line"
+    assert found["ANY"].lines == 1 and found["ANY"].complete
+    assert (found["FEL"].covered, found["FEL"].lines) == (0, 1)
 
 
 @pytest.mark.parametrize(
@@ -251,15 +252,16 @@ def panel_html(response):
 def test_every_staff_role_sees_the_tests_for_the_species(client, make_user, lab, dog, role):
     client.force_login(make_user(f"reader-{role}", role))
     html = panel_html(page(client, dog))
-    assert "Tests for Dog" in html
+    words = strip_tags(html)
+    assert "Tests for Dog" in words
     profile = reverse("catalog:test-detail", args=[lab["profile"].pk])
-    assert f'<a class="vr-row-link" href="{profile}">Example profile</a>' in html
+    assert f'<a class="vr-row-link" href="{profile}"><bdi>Example profile</bdi></a>' in html
     assert "1 of 3 lines" in html and "0 of 1 line" in html
     assert '<span class="d-block small vr-muted">1 line for some animals only</span>' in html
     assert "Demonstration values" not in html
     assert html.count('data-tone="warning"') == 2  # missing intervals are amber
-    assert "2 tests offered for Dog have no line that takes a reference interval." in html
-    assert "Not offered for Dog:" in html and "Example feline only" in html
+    assert "2 tests offered for Dog have no line that takes a reference interval." in words
+    assert "Not offered for Dog: Example feline only." in words
     for left_out in ("Example retired", "Example emptied", "Example draft"):
         assert left_out not in html
 
@@ -267,14 +269,14 @@ def test_every_staff_role_sees_the_tests_for_the_species(client, make_user, lab,
 def test_a_complete_test_is_marked_done_and_an_incomplete_one_amber(client, keeper, lab, cat):
     client.force_login(keeper)
     html = panel_html(page(client, cat))
-    assert "Tests for Cat" in html
+    assert "Tests for Cat" in strip_tags(html)
     # The any-species test's one line has a cat interval: done. The profile has 1 of 3.
     assert '<span class="vr-status vr-status-plain" data-tone="success">' in html
     assert "1 of 1 line" in html and "1 of 3 lines" in html
     assert "for some animals only" not in html  # the cat intervals are for every cat
     assert html.count('data-tone="warning"') == 2  # the profile and the feline-only test
     # Every test offered for a cat has a numeric line: the note opens on the tests not offered.
-    assert '<p class="small vr-muted">Not offered for Cat: <a ' in html
+    assert '<p class="small vr-muted">Not offered for <bdi>Cat</bdi>: <a ' in html
 
 
 def test_a_species_with_no_test_taking_an_interval_says_so(client, keeper, lab):
@@ -285,7 +287,9 @@ def test_a_species_with_no_test_taking_an_interval_says_so(client, keeper, lab):
     Component.objects.filter(test=lab["anyone"], code="X").update(is_active=False)
     html = panel_html(page(client, hamster))
     assert "No test offered for this species takes a reference interval" in html
-    assert "1 test offered for Hamster has no line that takes a reference interval." in html
+    assert "1 test offered for Hamster has no line that takes a reference interval." in strip_tags(
+        html
+    )
 
 
 def test_more_than_ten_tests_not_offered_are_listed_behind_a_disclosure(
@@ -295,18 +299,20 @@ def test_more_than_ten_tests_not_offered_are_listed_behind_a_disclosure(
     for index in range(9):  # with the feline-only test, ten not offered for a dog
         catalog_of(f"FEL{index}", f"Example feline {index}", species=[cat], text=True)
     html = panel_html(page(client, dog))
-    assert "Not offered for Dog: <a " in html and "<details" not in html
+    assert "Not offered for <bdi>Dog</bdi>: <a " in html and "<details" not in html
     catalog_of("FEL9", "Example feline 9", species=[cat], text=True)
     html = panel_html(page(client, dog))
-    assert "Not offered for Dog:" not in html
+    assert "Not offered for Dog:" not in strip_tags(html)
     assert (
         "2 tests offered for Dog have no line that takes a reference interval. "
-        "11 tests are not offered for Dog.</p>"
-    ) in html
+        "11 tests are not offered for Dog."
+    ) in strip_tags(html)
     disclosure = html[html.index('<details class="vr-disclosure') : html.index("</details>")]
-    assert "<summary>11 tests not offered for Dog</summary>" in disclosure
+    assert "<summary>11 tests not offered for <bdi>Dog</bdi></summary>" in disclosure
     feline = reverse("catalog:test-detail", args=[lab["feline"].pk])
-    assert f'<a href="{feline}">Example feline only</a>' in disclosure
+    assert (
+        f'<a href="{feline}"><span class="vr-id-text">Example feline only</span></a>' in disclosure
+    )
     assert disclosure.count("<a ") == 11
 
 

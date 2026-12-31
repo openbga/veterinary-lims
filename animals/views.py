@@ -1,15 +1,18 @@
 """Staff pages for the laboratory's species and breeds: the Species list, a species' page with its
-breeds, and the forms that add and change them. Every staff role reads; KEEPER_ROLES change
-(animals.services checks again, on the account as it holds it)."""
+breeds, and the forms that add and change them, in the person's language (core.language,
+animals.wording). Every staff role reads; KEEPER_ROLES change (animals.services checks again, on
+the account as it holds it)."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Count, IntegerField, OuterRef, Q, Subquery
+from django.db.models import Count, IntegerField, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_noop, pgettext
 
 from accounts.roles import require_staff
 from catalog.interval_views import DEMO_NOTICE
@@ -17,10 +20,11 @@ from catalog.selectors import tests_for_species
 from core.concurrency import one_reading, reading_account
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
-from core.models import AuditEvent
+from core.templatetags.interface_language import in_order
 
+from .animal_views import _errors, _stale
 from .forms import BreedEditForm, BreedForm, SpeciesEditForm, SpeciesFilter, SpeciesForm
-from .models import Breed, Species, TaxonomicGroup
+from .models import Breed, Species
 from .permissions import KEEPER_ROLES, can_keep_species, require_species_keeper
 from .services import (
     BREED_CHANGED,
@@ -31,6 +35,14 @@ from .services import (
     update_species,
 )
 from .vocabulary import sex_choices
+from .wording import (
+    BREED_RETIRED,
+    SEX_COLUMN_NAMES,
+    SPECIES_RETIRED,
+    linked_tests,
+    species_history,
+    worded_species,
+)
 
 SPECIES_COLUMNS = {
     "common_name": "common_name",
@@ -41,110 +53,12 @@ SPECIES_COLUMNS = {
     "breeds": "active_breeds",
     "is_active": "is_active",
 }
-RETIRED_SPECIES = (
+RETIRED_SPECIES = gettext_noop(
     "This species is retired. It stays on the records that use it and is not offered for new ones."
 )
-RETIRED_BREED = (
+RETIRED_BREED = gettext_noop(
     "This breed is retired. It stays on the records that use it and is not offered for new ones."
 )
-
-
-def _errors(form, exc):
-    if hasattr(exc, "message_dict"):
-        for name, errors in exc.message_dict.items():
-            form.add_error(name if name in form.fields else None, errors)
-    else:
-        form.add_error(None, exc)
-
-
-def _history(model_label, pk):
-    return list(
-        AuditEvent.objects.filter(object_type=model_label, object_id=str(pk))
-        .select_related("actor")
-        .order_by("-occurred_at")
-    )
-
-
-# How the species page names a recorded field and shows its values (the history's changes).
-FIELD_LABELS = {
-    "common_name": "Common name",
-    "scientific_name": "Scientific name",
-    "group": "Taxonomic group",
-    "neutered_sex_values": "Uses castrated and spayed",
-    "is_active": "Active",
-    "name": "Breed name",
-    "code": "Code",
-}
-
-
-def _shown(name, value):
-    if isinstance(value, bool):
-        return "Yes" if value else "No"
-    if name == "group":
-        return TaxonomicGroup(value).label if value in TaxonomicGroup.values else value
-    return value
-
-
-def _entry(event):
-    """One history entry of the species page: what happened, to which breed, and each field's
-    value before and after, as the audit event recorded them."""
-    before, after = event.before or {}, event.after or {}
-    name = after.get("name", "")
-    title = {
-        "species.created": "Species created",
-        "species.updated": "Species changed",
-        "breed.created": f"Breed added: {name}",
-        "breed.updated": f"Breed changed: {name}",
-    }.get(event.action, event.action)
-    changes = []
-    if event.action.endswith(".updated"):
-        changes = [
-            (label, _shown(field, before.get(field)), _shown(field, after.get(field)))
-            for field, label in FIELD_LABELS.items()
-            if field in after and before.get(field) != after.get(field)
-        ]
-    return {
-        "title": title,
-        "action": event.action,
-        "at": event.occurred_at,
-        "actor": event.actor,
-        "reason": event.reason,
-        "changes": changes,
-    }
-
-
-def _species_history(species, breeds):
-    """The species' recorded changes and its breeds', oldest first, as history entries: a breed
-    has no page of its own, so its changes are read here."""
-    events = (
-        AuditEvent.objects.filter(
-            Q(object_type="animals.species", object_id=str(species.pk))
-            | Q(object_type="animals.breed", object_id__in=[str(breed.pk) for breed in breeds])
-        )
-        .select_related("actor")
-        .order_by("occurred_at")
-    )
-    return [_entry(event) for event in events]
-
-
-def _posted_revision(form):
-    """The revision a posted form was drawn with, read as the form's own field reads it; None
-    when it is missing or unreadable."""
-    field = form.fields["expected_revision"]
-    try:
-        return field.clean(
-            field.widget.value_from_datadict(form.data, form.files, "expected_revision")
-        )
-    except ValidationError:
-        return None
-
-
-def _stale(form, model, pk, message):
-    """A form refused by its own checks (a name another species took meanwhile, say), on a page
-    drawn before another change to the record: say so first, read now, after the form's checks."""
-    current = model.objects.filter(pk=pk).values_list("revision", flat=True).first()
-    if _posted_revision(form) not in (None, current):
-        form.add_error(None, message)
 
 
 def _active_breeds():
@@ -172,8 +86,9 @@ def species_list(request):
         search_fields=("common_name", "code", "scientific_name", "breeds__name"),
         filter_fields={"group": "group"},
         template="animals/species_list.html",
-        title="Species",
-        placeholder="Common name, code, scientific name or breed",
+        title=gettext("Species"),
+        placeholder=gettext("Common name, code, scientific name or breed"),
+        page_rows=worded_species,
         inline=("active", "group"),
         extra={"can_keep_species": can_keep_species(request.user)},
         # A search that matches several breeds of one species lists the species once.
@@ -192,20 +107,22 @@ def species_detail(request, pk):
         roles = menu_reading(request, reader)
         species = get_object_or_404(Species, pk=pk)
         breeds = list(species.breeds.order_by("-is_active", "name", "pk"))
+        species_tests = tests_for_species(species)
         context = {
             "page_title": species.common_name,
             "list_url": reverse(
                 "animals:species-list", query=return_list_params(request, SpeciesFilter)
             ),
-            "species": species,
+            "species": worded_species([species])[0],
             "breeds": breeds,
             "active_breeds": sum(1 for breed in breeds if breed.is_active),
-            "sex_values": [label for _value, label in sex_choices(species)],
-            "species_tests": tests_for_species(species),
-            "demo_notice": DEMO_NOTICE,
+            "sex_values": [str(SEX_COLUMN_NAMES[value]) for value, _label in sex_choices(species)],
+            "species_tests": species_tests,
+            "not_offered": linked_tests(species_tests.not_offered),
+            "demo_notice": gettext(DEMO_NOTICE),
             "can_keep_species": bool(roles["user_roles"].intersection(KEEPER_ROLES)),
-            "retired_notice": RETIRED_SPECIES,
-            "history": _species_history(species, breeds),
+            "retired_notice": gettext(RETIRED_SPECIES),
+            "history": species_history(species, breeds),
             **roles,
         }
     return render(request, "animals/species_detail.html", context)
@@ -222,17 +139,20 @@ def species_create(request):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, f"{species.common_name} added.")
+            messages.success(
+                request,
+                format_html(gettext("{species} added."), species=in_order(species.common_name)),
+            )
             return redirect("animals:species-detail", pk=species.pk)
     return render(
         request,
         "animals/species_form.html",
         {
-            "page_title": "New species",
-            "submit_label": "Create species",
+            "page_title": gettext("New species"),
+            "submit_label": gettext("Create species"),
             "form": form,
             "keep": "species-new",
-            "crumbs": [("Species", list_url), ("New species", None)],
+            "crumbs": [(gettext("Species"), list_url), (gettext("New species"), None)],
             "cancel_url": list_url,
         },
     )
@@ -256,27 +176,31 @@ def species_edit(request, pk):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Changes recorded with their reason.")
+            messages.success(request, gettext("Changes recorded with their reason."))
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, Species, species.pk, SPECIES_CHANGED)
+    title = gettext("Edit {species}")
     return render(
         request,
         "animals/species_form.html",
         {
-            "page_title": f"Edit {name}",
-            "submit_label": "Save changes",
+            "page_title": title.format(species=name),
+            # The name is set apart in the heading, so that both keep their order right to left.
+            "heading": format_html(title, species=in_order(name)),
+            "submit_label": gettext("Save changes"),
             "form": form,
             "object": species,
             "code": code,
-            "inactive_notice": RETIRED_SPECIES,
+            "inactive_label": SPECIES_RETIRED,
+            "inactive_notice": gettext(RETIRED_SPECIES),
             "crumbs": [
-                ("Species", reverse("animals:species-list")),
-                (name, record_url),
-                ("Edit", None),
+                (gettext("Species"), reverse("animals:species-list")),
+                (in_order(name), record_url),
+                (pgettext("breadcrumb", "Edit"), None),
             ],
             "cancel_url": record_url,
-            "history": _history("animals.species", species.pk),
+            "history": species_history(species),
         },
     )
 
@@ -308,28 +232,34 @@ def breed_edit(request, pk, breed_pk=None):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Breed saved.")
+            messages.success(request, gettext("Breed saved."))
             return redirect(record_url)
     elif breed and form.is_bound:
         _stale(form, Breed, breed.pk, BREED_CHANGED)
-    title = f"Edit {name}" if breed else "Add breed"
+    title = heading = gettext("Add breed")
+    if breed:
+        title = gettext("Edit {breed}")
+        heading = format_html(title, breed=in_order(name))
+        title = title.format(breed=name)
     return render(
         request,
         "animals/breed_form.html",
         {
             "page_title": title,
-            "submit_label": "Save changes" if breed else "Add breed",
+            "heading": heading,
+            "submit_label": gettext("Save changes") if breed else gettext("Add breed"),
             "form": form,
             "object": breed,
             "species": species,
-            "inactive_notice": RETIRED_BREED,
+            "inactive_label": BREED_RETIRED,
+            "inactive_notice": gettext(RETIRED_BREED),
             "species_retired": not species.is_active,
             "crumbs": [
-                ("Species", reverse("animals:species-list")),
-                (species.common_name, record_url),
-                (title, None),
+                (gettext("Species"), reverse("animals:species-list")),
+                (in_order(species.common_name), record_url),
+                (heading, None),
             ],
             "cancel_url": record_url,
-            "history": _history("animals.breed", breed.pk) if breed else [],
+            "history": species_history(breeds=[breed]) if breed else [],
         },
     )

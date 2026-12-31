@@ -12,6 +12,7 @@ from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
+from django.utils.translation import gettext_noop
 
 from accounts.roles import require_staff
 from animals.vocabulary import age_in_days
@@ -54,7 +55,7 @@ COLUMNS = {
     "valid_from": "valid_from",
     "valid_to": "valid_to",
 }
-DEMO_NOTICE = (
+DEMO_NOTICE = gettext_noop(  # worded on a species' page (animals.views)
     "Demonstration values: invented for the public demonstration. They are not reference "
     "intervals for any population and must not be used to interpret results."
 )

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 05:21-0500\n"
+"POT-Creation-Date: 2026-12-31 08:20-0500\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1273,6 +1273,80 @@ msgstr "Ajouter un identifiant"
 msgid "Edit {identifier}"
 msgstr "Modifier {identifier}"
 
+msgctxt "animal species"
+msgid "Code"
+msgstr "Code"
+
+msgid "Reason for change"
+msgstr "Motif de la modification"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "Espèce"
+
+msgid "Sex values"
+msgstr "Valeurs de sexe"
+
+msgid "Change record"
+msgstr "Trace de la modification"
+
+msgid "Common name"
+msgstr "Nom commun"
+
+msgid "Scientific name"
+msgstr "Nom scientifique"
+
+msgid "Taxonomic group"
+msgstr "Groupe taxonomique"
+
+msgid "Uses castrated and spayed"
+msgstr "Utilise castré et stérilisée"
+
+msgid "The name staff and clients use."
+msgstr "Le nom qu’utilisent le personnel et les clients."
+
+msgid "The laboratory's short code, for example DOG or CATTLE. Letters are saved as capitals. It never changes once saved."
+msgstr "Le code court du laboratoire, par exemple DOG ou CATTLE. Les lettres sont enregistrées en majuscules. Une fois enregistré, il ne change jamais."
+
+msgid "Optional, for example Canis lupus familiaris."
+msgstr "Facultatif, par exemple Canis lupus familiaris."
+
+msgid "The broad group the laboratory files this species under."
+msgstr "Le grand groupe dans lequel le laboratoire classe cette espèce."
+
+msgid "Offer Castrated male and Spayed female as an animal's sex, besides Male, Female and Unknown."
+msgstr "Proposer Mâle castré et Femelle stérilisée comme sexe d’un animal, en plus de Mâle, Femelle et Inconnu."
+
+msgid "Clear to retire the species. It stays on the records that use it and is no longer offered for new ones."
+msgstr "Décochez cette case pour retirer l’espèce. Elle reste dans les dossiers qui l’utilisent et n’est plus proposée pour les nouveaux."
+
+msgid "Breed"
+msgstr "Race"
+
+msgid "Breed name"
+msgstr "Nom de la race"
+
+msgid "Optional short code, unique within the species. Letters are saved as capitals. Once given it never changes."
+msgstr "Code court facultatif, unique au sein de l’espèce. Les lettres sont enregistrées en majuscules. Une fois attribué, il ne change jamais."
+
+msgid "Clear to retire the breed. It stays on the records that use it and is no longer offered for new ones."
+msgstr "Décochez cette case pour retirer la race. Elle reste dans les dossiers qui l’utilisent et n’est plus proposée pour les nouveaux."
+
+msgid "Given once, a breed's code never changes."
+msgstr "Une fois attribué, le code d’une race ne change jamais."
+
+msgctxt "species status"
+msgid "All statuses"
+msgstr "Actives et retirées"
+
+msgctxt "species status"
+msgid "All"
+msgstr "Toutes"
+
+msgctxt "taxonomic group"
+msgid "Any group"
+msgstr "Tous les groupes"
+
 msgid "From the species' list. A breed of another species is refused."
 msgstr "Dans la liste de l’espèce. Une race d’une autre espèce est refusée."
 
@@ -1351,19 +1425,12 @@ msgctxt "form section"
 msgid "Age"
 msgstr "Âge"
 
-msgid "Change record"
-msgstr "Trace de la modification"
-
 msgctxt "form section"
 msgid "Confirm"
 msgstr "Confirmation"
 
 msgid "Animal name"
 msgstr "Nom de l’animal"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "Espèce"
 
 msgid "Breed as written"
 msgstr "Race telle qu’écrite"
@@ -1410,9 +1477,6 @@ msgstr "Pour le patient d’une clinique. Ce nom n’apparaît pas dans l’hist
 msgid "Choose a species"
 msgstr "Choisissez une espèce"
 
-msgid "Breed"
-msgstr "Race"
-
 msgctxt "animal age"
 msgid "Unit"
 msgstr "Unité"
@@ -1431,9 +1495,6 @@ msgstr "Écrivez l’identifiant ou effacez son type."
 
 msgid "Choose the identifier's scheme."
 msgstr "Choisissez le type d’identifiant."
-
-msgid "Reason for change"
-msgstr "Motif de la modification"
 
 msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
 msgstr "Décochez cette case pour désactiver l’animal. Il reste dans les dossiers qui le mentionnent et n’est plus proposé pour les nouveaux."
@@ -1551,6 +1612,18 @@ msgstr "Choisissez une espèce active."
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "Utilisez des lettres majuscules, des chiffres, des traits d’union et des tirets bas, en commençant par une lettre ou un chiffre."
 
+msgid "Another species already uses this code."
+msgstr "Une autre espèce utilise déjà ce code."
+
+msgid "Another active species already has this common name."
+msgstr "Une autre espèce active porte déjà ce nom commun."
+
+msgid "This species already has a breed of this name."
+msgstr "Cette espèce a déjà une race de ce nom."
+
+msgid "Another breed of this species already uses this code."
+msgstr "Une autre race de cette espèce utilise déjà ce code."
+
 msgid "Choose a breed from the list or write one, not both."
 msgstr "Choisissez une race dans la liste ou écrivez-en une, pas les deux."
 
@@ -1575,8 +1648,17 @@ msgstr "Un numéro de puce électronique comporte de 9 à 15 chiffres."
 msgid "This animal already has this identifier."
 msgstr "Cet animal porte déjà cet identifiant."
 
+msgid "This species changed. Reload and review the current record."
+msgstr "Cette espèce a été modifiée. Rechargez la page et vérifiez les informations actuelles."
+
+msgid "This breed changed. Reload and review the current record."
+msgstr "Cette race a été modifiée. Rechargez la page et vérifiez les informations actuelles."
+
 msgid "Change at least one detail before saving."
 msgstr "Modifiez au moins une information avant d’enregistrer."
+
+msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
+msgstr "Cette espèce est retirée. Réactivez-la avant d’ajouter ou de réactiver ses races."
 
 msgid "This animal changed. Reload and review the current record."
 msgstr "Cet animal a été modifié. Rechargez la page et vérifiez les informations actuelles."
@@ -1637,6 +1719,9 @@ msgstr "Cet animal à côté de ceux qui portent l’identifiant"
 
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "S’il s’agit d’un autre animal, cochez la case à la fin du formulaire et enregistrez de nouveau."
+
+msgid "History"
+msgstr "Historique"
 
 msgid "Already held in this organization."
 msgstr "Identifiant déjà utilisé dans cette organisation."
@@ -1706,9 +1791,6 @@ msgctxt "identifier status"
 msgid "Inactive"
 msgstr "Inactif"
 
-msgid "History"
-msgstr "Historique"
-
 msgid "No recorded changes"
 msgstr "Aucune modification enregistrée"
 
@@ -1732,6 +1814,13 @@ msgstr[1] "%(count)s animaux actifs de cette organisation ont le même nom, la m
 
 msgid "This animal beside those with the same name"
 msgstr "Cet animal à côté de ceux du même nom"
+
+msgid "Species retired"
+msgstr "Espèce retirée"
+
+#, python-format
+msgid "<bdi>%(name)s</bdi> is retired. Its breeds can be corrected, but not added or reactivated until the species is active again."
+msgstr "<bdi>%(name)s</bdi> est retirée. Ses races peuvent être corrigées, mais ni ajoutées ni réactivées tant que l’espèce n’est pas de nouveau active."
 
 msgctxt "animal group status"
 msgid "Active"
@@ -1770,6 +1859,186 @@ msgstr "Animal inactif"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s est inactif. Réactivez-le avant d’ajouter des identifiants."
+
+msgid "Species"
+msgstr "Espèces"
+
+msgctxt "species status"
+msgid "Active"
+msgstr "Active"
+
+msgctxt "species status"
+msgid "Retired"
+msgstr "Retirée"
+
+#, python-format
+msgctxt "animal species"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "Code <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "%(number)s active breed"
+msgid_plural "%(number)s active breeds"
+msgstr[0] "%(number)s race active"
+msgstr[1] "%(number)s races actives"
+
+msgid "Edit species"
+msgstr "Modifier l’espèce"
+
+msgid "Sex values offered"
+msgstr "Valeurs de sexe proposées"
+
+msgid ", "
+msgstr ", "
+
+#, python-format
+msgid "Tests for <bdi>%(name)s</bdi>"
+msgstr "Analyses pour <bdi>%(name)s</bdi>"
+
+msgid "Demonstration values"
+msgstr "Valeurs de démonstration"
+
+msgid "No test offered for this species takes a reference interval"
+msgstr "Aucune analyse proposée pour cette espèce n’admet d’intervalle de référence"
+
+msgid "No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for."
+msgstr "Aucune analyse active proposée pour cette espèce n’a de ligne numérique, seul type de ligne pour lequel un intervalle de référence est conservé."
+
+msgctxt "laboratory test"
+msgid "Code"
+msgstr "Code"
+
+msgid "Numeric lines with an interval for every animal"
+msgstr "Lignes numériques avec un intervalle pour tous les animaux"
+
+#, python-format
+msgid "%(covered)s of %(total)s line"
+msgid_plural "%(covered)s of %(total)s lines"
+msgstr[0] "%(covered)s sur %(total)s ligne"
+msgstr[1] "%(covered)s sur %(total)s lignes"
+
+#, python-format
+msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgid_plural "%(ending)s lines end, the first on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[0] "%(ending)s ligne prend fin le <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[1] "%(ending)s lignes prennent fin, la première le <time datetime=\"%(iso)s\">%(day)s</time>"
+
+#, python-format
+msgid "%(partial)s line for some animals only"
+msgid_plural "%(partial)s lines for some animals only"
+msgstr[0] "%(partial)s ligne pour certains animaux seulement"
+msgstr[1] "%(partial)s lignes pour certains animaux seulement"
+
+#, python-format
+msgid "%(number)s test offered for <bdi>%(name)s</bdi> has no line that takes a reference interval."
+msgid_plural "%(number)s tests offered for <bdi>%(name)s</bdi> have no line that takes a reference interval."
+msgstr[0] "%(number)s analyse proposée pour <bdi>%(name)s</bdi> n’a aucune ligne qui admet un intervalle de référence."
+msgstr[1] "%(number)s analyses proposées pour <bdi>%(name)s</bdi> n’ont aucune ligne qui admet un intervalle de référence."
+
+#, python-format
+msgid "%(number)s test is not offered for <bdi>%(name)s</bdi>."
+msgid_plural "%(number)s tests are not offered for <bdi>%(name)s</bdi>."
+msgstr[0] "%(number)s analyse n’est pas proposée pour <bdi>%(name)s</bdi>."
+msgstr[1] "%(number)s analyses ne sont pas proposées pour <bdi>%(name)s</bdi>."
+
+#, python-format
+msgid "Not offered for <bdi>%(name)s</bdi>: %(not_offered)s."
+msgstr "Analyses non proposées pour <bdi>%(name)s</bdi> : %(not_offered)s."
+
+#, python-format
+msgid "%(number)s test not offered for <bdi>%(name)s</bdi>"
+msgid_plural "%(number)s tests not offered for <bdi>%(name)s</bdi>"
+msgstr[0] "%(number)s analyse non proposée pour <bdi>%(name)s</bdi>"
+msgstr[1] "%(number)s analyses non proposées pour <bdi>%(name)s</bdi>"
+
+msgid "Breeds"
+msgstr "Races"
+
+msgid "Add breed"
+msgstr "Ajouter une race"
+
+msgid "Reactivate the species to add breeds."
+msgstr "Réactivez l’espèce pour ajouter des races."
+
+msgid "No breeds"
+msgstr "Aucune race"
+
+msgid "Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list."
+msgstr "Les races sont facultatives. Ajoutez celles que mentionnent les expéditeurs de votre laboratoire, afin que la race d’un animal soit choisie dans une liste."
+
+msgctxt "breed status"
+msgid "Active"
+msgstr "Active"
+
+msgctxt "breed status"
+msgid "Retired"
+msgstr "Retirée"
+
+msgid "Changes to this species and its breeds are listed here with their reasons."
+msgstr "Les modifications de cette espèce et de ses races apparaissent ici avec leurs motifs."
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A species' code never changes."
+msgstr "Code <span class=\"vr-id\">%(code)s</span>. Le code d’une espèce ne change jamais."
+
+msgid "New species"
+msgstr "Nouvelle espèce"
+
+msgid "Filter species"
+msgstr "Filtrer les espèces"
+
+msgid "Correct the highlighted filter above. No species are hidden by an invalid filter."
+msgstr "Corrigez le filtre mis en évidence ci-dessus. Un filtre non valide ne masque aucune espèce."
+
+msgid "No species match these filters"
+msgstr "Aucune espèce ne correspond à ces filtres"
+
+msgid "No species yet"
+msgstr "Aucune espèce pour l’instant"
+
+msgid "Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list."
+msgstr "Ajoutez les espèces dont votre laboratoire reçoit des échantillons, puis leurs races. setup_lab charge une liste de départ."
+
+msgid "Castrated and spayed"
+msgstr "Castré et stérilisée"
+
+msgid "Active breeds"
+msgstr "Races actives"
+
+msgctxt "castrated and spayed"
+msgid "Offered"
+msgstr "Proposés"
+
+msgctxt "castrated and spayed"
+msgid "Not offered"
+msgstr "Non proposés"
+
+msgid "This species is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "Cette espèce est retirée. Elle reste dans les dossiers qui l’utilisent et n’est pas proposée pour les nouveaux."
+
+msgid "This breed is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "Cette race est retirée. Elle reste dans les dossiers qui l’utilisent et n’est pas proposée pour les nouveaux."
+
+msgid "Common name, code, scientific name or breed"
+msgstr "Nom commun, code, nom scientifique ou race"
+
+#, python-brace-format
+msgid "{species} added."
+msgstr "Espèce {species} ajoutée."
+
+msgid "Create species"
+msgstr "Créer l’espèce"
+
+#, python-brace-format
+msgid "Edit {species}"
+msgstr "Modifier {species}"
+
+msgid "Breed saved."
+msgstr "Race enregistrée."
+
+#, python-brace-format
+msgid "Edit {breed}"
+msgstr "Modifier {breed}"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1875,6 +2144,82 @@ msgctxt "age unit"
 msgid "Years"
 msgstr "Années"
 
+msgctxt "taxonomic group"
+msgid "Canine"
+msgstr "Canidés"
+
+msgctxt "taxonomic group"
+msgid "Feline"
+msgstr "Félidés"
+
+msgctxt "taxonomic group"
+msgid "Equine"
+msgstr "Équidés"
+
+msgctxt "taxonomic group"
+msgid "Bovine"
+msgstr "Bovins"
+
+msgctxt "taxonomic group"
+msgid "Ovine"
+msgstr "Ovins"
+
+msgctxt "taxonomic group"
+msgid "Caprine"
+msgstr "Caprins"
+
+msgctxt "taxonomic group"
+msgid "Porcine"
+msgstr "Porcins"
+
+msgctxt "taxonomic group"
+msgid "Camelid"
+msgstr "Camélidés"
+
+msgctxt "taxonomic group"
+msgid "Cervid"
+msgstr "Cervidés"
+
+msgctxt "taxonomic group"
+msgid "Avian"
+msgstr "Oiseaux"
+
+msgctxt "taxonomic group"
+msgid "Lagomorph"
+msgstr "Lagomorphes"
+
+msgctxt "taxonomic group"
+msgid "Rodent"
+msgstr "Rongeurs"
+
+msgctxt "taxonomic group"
+msgid "Mustelid"
+msgstr "Mustélidés"
+
+msgctxt "taxonomic group"
+msgid "Other mammal"
+msgstr "Autres mammifères"
+
+msgctxt "taxonomic group"
+msgid "Reptile"
+msgstr "Reptiles"
+
+msgctxt "taxonomic group"
+msgid "Amphibian"
+msgstr "Amphibiens"
+
+msgctxt "taxonomic group"
+msgid "Fish"
+msgstr "Poissons"
+
+msgctxt "taxonomic group"
+msgid "Invertebrate"
+msgstr "Invertébrés"
+
+msgctxt "taxonomic group"
+msgid "Other"
+msgstr "Autres"
+
 msgctxt "history"
 msgid "Animal identifier added"
 msgstr "Identifiant de l’animal ajouté"
@@ -1944,9 +2289,6 @@ msgstr "{count} chiffres, lus {number}."
 msgid "Usual for {species}"
 msgstr "Habituels pour {species}"
 
-msgid ", "
-msgstr ", "
-
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
 msgstr "{scheme} {value} : identifiant déjà porté par {animals}."
@@ -2013,6 +2355,20 @@ msgid "Use that group on submissions. If this is a different group, tick the box
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgstr[0] "Utilisez le groupe existant pour les envois. S’il s’agit d’un autre groupe, cochez la case à la fin du formulaire et enregistrez de nouveau."
 msgstr[1] "Utilisez l’un des groupes existants pour les envois. S’il s’agit d’un autre groupe, cochez la case à la fin du formulaire et enregistrez de nouveau."
+
+msgid "Species created"
+msgstr "Espèce créée"
+
+msgid "Species changed"
+msgstr "Espèce modifiée"
+
+#, python-brace-format
+msgid "Breed added: {breed}"
+msgstr "Race ajoutée : {breed}"
+
+#, python-brace-format
+msgid "Breed changed: {breed}"
+msgstr "Race modifiée : {breed}"
 
 msgid "Reason"
 msgstr "Motif"
@@ -2482,6 +2838,9 @@ msgstr "Avoir sur <span class=\"vr-id\">%(code)s</span>"
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "Facture pour <span class=\"vr-id\">%(code)s</span>"
 
+msgid "Demonstration values: invented for the public demonstration. They are not reference intervals for any population and must not be used to interpret results."
+msgstr "Valeurs de démonstration : inventées pour la démonstration publique. Ce ne sont les intervalles de référence d’aucune population et elles ne doivent pas servir à interpréter des résultats."
+
 msgid "Active organizations without an active contact"
 msgstr "Organisations actives sans contact actif"
 
@@ -2917,9 +3276,6 @@ msgstr "Adresse"
 msgctxt "client site status"
 msgid "Inactive"
 msgstr "Inactif"
-
-msgid "Demonstration values"
-msgstr "Valeurs de démonstration"
 
 msgid "Add contact"
 msgstr "Ajouter un contact"
@@ -3582,9 +3938,6 @@ msgstr "Frais"
 msgid "Price lists"
 msgstr "Listes de prix"
 
-msgid "Species"
-msgstr "Espèces"
-
 msgid "Specimen types"
 msgstr "Types d’échantillon"
 
@@ -3795,6 +4148,10 @@ msgstr "laboratoires"
 msgctxt "list noun"
 msgid "items"
 msgstr "entrées"
+
+msgctxt "list noun"
+msgid "species"
+msgstr "espèces"
 
 msgctxt "counted"
 msgid "record"

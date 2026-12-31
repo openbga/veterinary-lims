@@ -2,11 +2,12 @@
 them, in the person's language (core.language): the signalment of a subject (accessions.wording),
 the portal's request form (submissions.forms), an organization's page (clients.views), a group's
 page with its history and the group form, with the notice that a group's name is taken
-(animals.group_views), and an animal's page with its history and the forms of an animal and its
+(animals.group_views), an animal's page with its history and the forms of an animal and its
 identifiers, with their notices, their comparison of animals and what static/js/animal-form.js says
-(animals.forms, animals.animal_views). Pages that are still in English show the model's own labels,
-and so do their history and the audit trail. In English the two are the same words. Names, species
-and breeds are records and stay as entered."""
+(animals.forms, animals.animal_views), and the taxonomic groups, statuses and history of the Species
+list, a species' page and the forms of a species and its breeds (animals.views). Pages that are
+still in English show the model's own labels, and so do their history and the audit trail. In
+English the two are the same words. Names, species and breeds are records and stay as entered."""
 
 import re
 
@@ -28,7 +29,7 @@ from core.models import AuditEvent
 from core.templatetags.interface_language import frame_code, in_order
 
 from .group_selectors import worded_premises
-from .models import Breed, GroupKind, IdentifierScheme, Species
+from .models import Breed, GroupKind, IdentifierScheme, Species, TaxonomicGroup
 from .vocabulary import INTERVAL_BASIS_FIELDS, AgeUnit, Sex, age_parts
 
 # A subject's signalment tags ({% signalment translated=True %}).
@@ -73,6 +74,31 @@ AGE_UNIT_NAMES = {
     AgeUnit.WEEKS: pgettext_lazy("age unit", "Weeks"),
     AgeUnit.MONTHS: pgettext_lazy("age unit", "Months"),
     AgeUnit.YEARS: pgettext_lazy("age unit", "Years"),
+}
+SPECIES_ACTIVE = pgettext_lazy("species status", "Active")
+SPECIES_RETIRED = pgettext_lazy("species status", "Retired")
+BREED_ACTIVE = pgettext_lazy("breed status", "Active")
+BREED_RETIRED = pgettext_lazy("breed status", "Retired")
+TAXONOMIC_GROUP_NAMES = {
+    TaxonomicGroup.CANINE: pgettext_lazy("taxonomic group", "Canine"),
+    TaxonomicGroup.FELINE: pgettext_lazy("taxonomic group", "Feline"),
+    TaxonomicGroup.EQUINE: pgettext_lazy("taxonomic group", "Equine"),
+    TaxonomicGroup.BOVINE: pgettext_lazy("taxonomic group", "Bovine"),
+    TaxonomicGroup.OVINE: pgettext_lazy("taxonomic group", "Ovine"),
+    TaxonomicGroup.CAPRINE: pgettext_lazy("taxonomic group", "Caprine"),
+    TaxonomicGroup.PORCINE: pgettext_lazy("taxonomic group", "Porcine"),
+    TaxonomicGroup.CAMELID: pgettext_lazy("taxonomic group", "Camelid"),
+    TaxonomicGroup.CERVID: pgettext_lazy("taxonomic group", "Cervid"),
+    TaxonomicGroup.AVIAN: pgettext_lazy("taxonomic group", "Avian"),
+    TaxonomicGroup.LAGOMORPH: pgettext_lazy("taxonomic group", "Lagomorph"),
+    TaxonomicGroup.RODENT: pgettext_lazy("taxonomic group", "Rodent"),
+    TaxonomicGroup.MUSTELID: pgettext_lazy("taxonomic group", "Mustelid"),
+    TaxonomicGroup.OTHER_MAMMAL: pgettext_lazy("taxonomic group", "Other mammal"),
+    TaxonomicGroup.REPTILE: pgettext_lazy("taxonomic group", "Reptile"),
+    TaxonomicGroup.AMPHIBIAN: pgettext_lazy("taxonomic group", "Amphibian"),
+    TaxonomicGroup.FISH: pgettext_lazy("taxonomic group", "Fish"),
+    TaxonomicGroup.INVERTEBRATE: pgettext_lazy("taxonomic group", "Invertebrate"),
+    TaxonomicGroup.OTHER: pgettext_lazy("taxonomic group", "Other"),
 }
 # What animals.services records of an identifier.
 IDENTIFIER_ACTIONS = {
@@ -527,3 +553,76 @@ def same_named(holders):
             len(holders),
         ),
     }
+
+
+def worded_species(rows):
+    """The species `rows`, each with group_name, the name a translated table shows."""
+    for row in rows:
+        row.group_name = TAXONOMIC_GROUP_NAMES[row.group]
+    return rows
+
+
+def linked_tests(tests):
+    """The names of `tests` of the catalog in one line, each a link to its page."""
+    links = ((_link("catalog:test-detail", test.pk, shown=in_order(test.name)),) for test in tests)
+    return format_html_join(gettext(", "), "{}", links)
+
+
+def _species_title(event):
+    """What an `event` of a species or one of its breeds did."""
+    if event.action == "species.created":
+        return gettext("Species created")
+    if event.action == "species.updated":
+        return gettext("Species changed")
+    added = event.action == "breed.created"
+    title = gettext("Breed added: {breed}") if added else gettext("Breed changed: {breed}")
+    return format_html(title, breed=in_order(event.after["name"]))
+
+
+def _species_value(field, value):
+    if isinstance(value, bool):
+        return gettext("Yes") if value else gettext("No")
+    return TAXONOMIC_GROUP_NAMES.get(value, value) if field == "group" else value
+
+
+def _species_changes(event):
+    """What a change moved a species or a breed from and to, field by field."""
+    of_breed = event.action == "breed.updated"
+    fields = {
+        "common_name": gettext("Common name"),
+        "scientific_name": gettext("Scientific name"),
+        "group": gettext("Taxonomic group"),
+        "neutered_sex_values": gettext("Uses castrated and spayed"),
+        "is_active": BREED_ACTIVE if of_breed else SPECIES_ACTIVE,
+        "name": gettext("Breed name"),
+        "code": pgettext("animal species", "Code"),
+    }
+    before, after = event.before, event.after
+    return [
+        (label, _species_value(field, before.get(field)), _species_value(field, after.get(field)))
+        for field, label in fields.items()
+        if field in after and before.get(field) != after.get(field)
+    ]
+
+
+def species_history(species=None, breeds=()):
+    """The entries of a History panel, oldest first, in the person's language: the changes of
+    `species`, when given, and of `breeds`, which have no page of their own. Names, codes and
+    reasons stay as recorded."""
+    recorded = Q(object_type="animals.breed", object_id__in=[str(breed.pk) for breed in breeds])
+    if species is not None:
+        recorded |= Q(object_type="animals.species", object_id=str(species.pk))
+    events = (
+        AuditEvent.objects.filter(recorded).select_related("actor").order_by("occurred_at", "pk")
+    )
+    return [
+        {
+            "title": _species_title(event),
+            "action": event.action,
+            "at": event.occurred_at,
+            "actor": event.actor,
+            "reason": event.reason,
+            "changes": _species_changes(event) if event.action.endswith(".updated") else [],
+        }
+        for event in events
+    ]

@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.db.models import BigIntegerField
 from django.db.models.functions import Cast
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from accessions import derived_seed
 from accessions.days import laboratory_date, laboratory_today
@@ -73,7 +74,7 @@ def test_seed_records_siblings_and_nested_specimen_once_and_marks_them_where_sho
     ):
         response = client.get(reverse(f"accessions:{view}", args=[pk]))
         assert response.status_code == 200
-        assert f"{nested.code} (demonstration)" in response.content.decode(), view
+        assert f"{nested.code} (demonstration)" in strip_tags(response.content.decode()), view
 
     client.force_login(root.created_by)
     for view, row in (

@@ -62,7 +62,7 @@
         },
         {
           "label": "Reason for change",
-          "description": "Edit only, required. Kept with the change in the breed's history. Saving without it is refused with A reason is required."
+          "description": "Edit only, required. Kept with the change in the breed's history. Saving without it is refused with This field is required."
         }
       ]
     },
@@ -102,6 +102,15 @@
           "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused."
         }
       ]
+    },
+    {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, buttons, notices and messages, and the history under it. Names, codes and reasons stay as entered. The species' page, which opens after you save, is in that language too."
+        }
+      ]
     }
   ],
   "sources": [
@@ -113,6 +122,7 @@
     "animals/permissions.py",
     "animals/selectors.py",
     "core/constraints.py",
+    "animals/wording.py",
     "animals/templates/animals/breed_form.html",
     "templates/core/record_form.html"
   ]

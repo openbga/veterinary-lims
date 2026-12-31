@@ -114,11 +114,6 @@ class NumericTest:
     def complete(self):
         return self.covered == self.lines
 
-    @property
-    def label(self):
-        """In words: "6 of 6 lines", "0 of 1 line"."""
-        return f"{self.covered} of {self.lines} line{'' if self.lines == 1 else 's'}"
-
 
 @dataclass(frozen=True)
 class SpeciesTests:

@@ -2147,6 +2147,14 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Identifiers, numbers, systems, schemes, names and reasons stay as entered. Find by identifier, the External systems pages,
   and what an accession's or a specimen's page confirms after a save are still in English.
 
+- **Changed:** The species pages in each person's language (2026-12-31, Species)
+
+  The Species list, a species' own page with its tests, breeds and history, and the forms that add or change a species or a
+  breed are now in the language each person chose, with their help, notices and why a change could not be saved.
+
+  Common names, scientific names, breeds, codes, tests and reasons stay as entered. The history under a species' or a
+  breed's form now names each change as the species' page does, such as Species changed.
+
 - **Changed:** A group's own page in each person's language (2026-12-30, Groups)
 
   The page of a herd, flock or other group is now in the language each person chose, like the form that changes it: its

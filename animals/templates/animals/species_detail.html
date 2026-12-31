@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 One species: its code, names and group, the sex values an animal of it can have, its breeds and
 its history. Context (animals.views.species_detail, drawn from one reading): species, breeds
@@ -8,74 +8,81 @@ its history. Context (animals.views.species_detail, drawn from one reading): spe
 numeric lines, how many have an interval in use today for every animal, how many only for some
 (partial), and how many of those covered end within 30 days, the first on ends_on; demo, whether
 a listed test's interval is a demonstration value, shown with demo_notice; without_numeric, the
-tests offered with no line that takes an interval; not_offered, listed inline up to ten and
-behind a disclosure beyond), demo_notice, can_keep_species, retired_notice,
-history (entries of the species' and its breeds' changes, oldest first: title, at, actor, reason,
-changes), list_url. A breed has no page of its own: its name links to the edit form for those who
-may change it, and its changes are in this page's history.
+tests offered with no line that takes an interval; not_offered), not_offered (the links to the
+latter, shown inline up to ten and behind a disclosure beyond), demo_notice, can_keep_species,
+retired_notice, history (animals.wording.species_history, oldest first), list_url. A breed has no
+page of its own: its name links to the edit form for those who may change it, and its changes are
+in this page's history.
+The page is translated (core.language), so <main> says it is in the person's language: records
+(names, codes, tests and reasons) stay as entered, each set apart so that it keeps its order right
+to left.
 {% endcomment %}
-{% block title %}{{ species.common_name }} · Species · OpenBGA Veterinary LIMS{% endblock %}
-{% block breadcrumbs %}{% breadcrumbs section="Species" section_url=list_url current=species.common_name %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block title %}{{ species.common_name }} · {% translate "Species" %} · OpenBGA Veterinary LIMS{% endblock %}
+{% block page_heading %}{{ species.common_name|in_order }}{% endblock %}
+{% block breadcrumbs %}{% translate "Species" as list_title %}{% breadcrumbs section=list_title section_url=list_url current=species.common_name|in_order %}{% endblock %}
 {% block page_meta %}{% page_meta %}
-  <li>{% if species.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
-  <li>Code <span class="vr-id">{{ species.code }}</span></li>
-  <li>{{ species.get_group_display }}</li>
-  <li>{{ active_breeds }} active breed{{ active_breeds|pluralize }}</li>
+  <li>{% if species.is_active %}{% translate "Active" context "species status" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Retired" context "species status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</li>
+  <li>{% blocktranslate with code=species.code context "animal species" %}Code <span class="vr-id">{{ code }}</span>{% endblocktranslate %}</li>
+  <li>{{ species.group_name }}</li>
+  <li>{% blocktranslate count number=active_breeds %}{{ number }} active breed{% plural %}{{ number }} active breeds{% endblocktranslate %}</li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_keep_species %}<a class="btn btn-outline-secondary" href="{% url 'animals:species-edit' species.pk %}">Edit species</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_keep_species %}<a class="btn btn-outline-secondary" href="{% url 'animals:species-edit' species.pk %}">{% translate "Edit species" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if not species.is_active %}
-{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% translate "Retired" context "species status" as label %}{% notice tone="neutral" label=label %}{{ retired_notice }}{% endnotice %}
 {% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Species" heading_id="species-heading" class="h-100" %}
+  {% translate "Species" context "one animal" as panel_title %}{% panel title=panel_title heading_id="species-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Common name" value=species.common_name %}
-      {% fact label="Code" class="vr-id" value=species.code %}
-      {% fact label="Scientific name" empty="Not recorded" %}{% if species.scientific_name %}<em>{{ species.scientific_name }}</em>{% endif %}{% endfact %}
-      {% fact label="Taxonomic group" value=species.get_group_display %}
-      {% fact label="Sex values offered" wide=True %}{{ sex_values|join:", " }}{% endfact %}
+      {% translate "Common name" as label %}{% fact label=label %}<bdi>{{ species.common_name }}</bdi>{% endfact %}
+      {% translate "Code" context "animal species" as label %}{% fact label=label class="vr-id" value=species.code %}
+      {% translate "Scientific name" as label %}{% translate "Not recorded" as not_recorded %}{% fact label=label empty=not_recorded %}{% if species.scientific_name %}<em><bdi>{{ species.scientific_name }}</bdi></em>{% endif %}{% endfact %}
+      {% translate "Taxonomic group" as label %}{% fact label=label value=species.group_name %}
+      {% translate "Sex values offered" as label %}{% translate ", " as comma %}{% fact label=label wide=True %}{{ sex_values|join:comma }}{% endfact %}
     </dl>
   {% endpanel %}
   {% endfill %}
 
-{% with numeric=species_tests.numeric without_numeric=species_tests.without_numeric not_offered=species_tests.not_offered %}
-{% panel title="Tests for "|add:species.common_name heading_id="species-tests-heading" count=numeric|length table=True class="mb-3" %}
-  {% if species_tests.demo %}{% notice tone="warning" label="Demonstration values" %}{{ demo_notice }}{% endnotice %}{% endif %}
-  {% list_results items=numeric empty_title="No test offered for this species takes a reference interval" empty_body="No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for." %}
+{% with numeric=species_tests.numeric without=species_tests.without_numeric|length others=species_tests.not_offered|length name=species.common_name %}
+{% blocktranslate asvar panel_title %}Tests for <bdi>{{ name }}</bdi>{% endblocktranslate %}{% panel title=panel_title heading_id="species-tests-heading" count=numeric|length table=True class="mb-3" %}
+  {% if species_tests.demo %}{% translate "Demonstration values" as label %}{% notice tone="warning" label=label %}{{ demo_notice }}{% endnotice %}{% endif %}
+  {% translate "No test offered for this species takes a reference interval" as empty_title %}{% translate "No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for." as empty_body %}
+  {% list_results items=numeric empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="species-tests-heading">
-      <thead><tr><th scope="col">Test</th><th scope="col">Code</th><th scope="col">Numeric lines with an interval for every animal</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Test" %}</th><th scope="col">{% translate "Code" context "laboratory test" %}</th><th scope="col">{% translate "Numeric lines with an interval for every animal" %}</th></tr></thead>
       <tbody>
         {% for item in numeric %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' item.test.pk %}">{{ item.test.name }}</a></th>
+          <th scope="row"><a class="vr-row-link" href="{% url 'catalog:test-detail' item.test.pk %}"><bdi>{{ item.test.name }}</bdi></a></th>
           <td class="vr-id">{{ item.test.code }}</td>
-          <td>{% if item.complete %}{% status label=item.label tone="success" plain=True %}{% else %}{% status label=item.label tone="warning" plain=True %}{% endif %}{% if item.ends_on %}<span class="d-block small vr-muted">{% if item.ending == 1 %}1 line ends on{% else %}{{ item.ending }} lines end, the first on{% endif %} <time datetime="{{ item.ends_on|date:'Y-m-d' }}">{{ item.ends_on|date:"Y-m-d" }}</time></span>{% endif %}{% if item.partial %}<span class="d-block small vr-muted">{{ item.partial }} line{{ item.partial|pluralize }} for some animals only</span>{% endif %}</td>
+          <td><div>{% blocktranslate asvar label count total=item.lines with covered=item.covered %}{{ covered }} of {{ total }} line{% plural %}{{ covered }} of {{ total }} lines{% endblocktranslate %}{% if item.complete %}{% status label=label tone="success" plain=True %}{% else %}{% status label=label tone="warning" plain=True %}{% endif %}{% if item.ends_on %}<span class="d-block small vr-muted">{% blocktranslate count ending=item.ending with iso=item.ends_on|date:"Y-m-d" day=item.ends_on|date:"Y-m-d" %}{{ ending }} line ends on <time datetime="{{ iso }}">{{ day }}</time>{% plural %}{{ ending }} lines end, the first on <time datetime="{{ iso }}">{{ day }}</time>{% endblocktranslate %}</span>{% endif %}{% if item.partial %}<span class="d-block small vr-muted">{% blocktranslate count partial=item.partial %}{{ partial }} line for some animals only{% plural %}{{ partial }} lines for some animals only{% endblocktranslate %}</span>{% endif %}</div></td>
         </tr>
         {% endfor %}
       </tbody>
     </table></div>
   {% endlist_results %}
-  {% if without_numeric or not_offered %}
-  <p class="small vr-muted{% if not_offered|length > 10 %} pt-2 mb-1{% endif %}">{% if without_numeric %}{{ without_numeric|length }} test{{ without_numeric|pluralize }} offered for {{ species.common_name }} {{ without_numeric|pluralize:"has,have" }} no line that takes a reference interval.{% if not_offered %} {% endif %}{% endif %}{% if not_offered|length > 10 %}{{ not_offered|length }} tests are not offered for {{ species.common_name }}.{% elif not_offered %}Not offered for {{ species.common_name }}: {% for test in not_offered %}<a href="{% url 'catalog:test-detail' test.pk %}">{{ test.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}</p>
-  {% if not_offered|length > 10 %}<details class="vr-disclosure small pb-3"><summary>{{ not_offered|length }} tests not offered for {{ species.common_name }}</summary><p class="vr-muted mb-0">{% for test in not_offered %}<a href="{% url 'catalog:test-detail' test.pk %}">{{ test.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p></details>{% endif %}
+  {% if without or others %}
+  <p class="small vr-muted{% if others > 10 %} pt-2 mb-1{% endif %}">{% if without %}{% blocktranslate count number=without %}{{ number }} test offered for <bdi>{{ name }}</bdi> has no line that takes a reference interval.{% plural %}{{ number }} tests offered for <bdi>{{ name }}</bdi> have no line that takes a reference interval.{% endblocktranslate %}{% if others %} {% endif %}{% endif %}{% if others > 10 %}{% blocktranslate count number=others %}{{ number }} test is not offered for <bdi>{{ name }}</bdi>.{% plural %}{{ number }} tests are not offered for <bdi>{{ name }}</bdi>.{% endblocktranslate %}{% elif others %}{% blocktranslate %}Not offered for <bdi>{{ name }}</bdi>: {{ not_offered }}.{% endblocktranslate %}{% endif %}</p>
+  {% if others > 10 %}<details class="vr-disclosure small pb-3"><summary>{% blocktranslate count number=others %}{{ number }} test not offered for <bdi>{{ name }}</bdi>{% plural %}{{ number }} tests not offered for <bdi>{{ name }}</bdi>{% endblocktranslate %}</summary><p class="vr-muted mb-0">{{ not_offered }}</p></details>{% endif %}
   {% endif %}
 {% endpanel %}
 {% endwith %}
 
-{% panel title="Breeds" heading_id="breeds-heading" count=breeds|length table=True class="mb-3" %}
-  {% fill actions %}{% if can_keep_species and species.is_active %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animals:breed-create' species.pk %}">Add breed</a>{% endif %}{% endfill %}
-  {% if can_keep_species and not species.is_active %}<p class="vr-muted small">Reactivate the species to add breeds.</p>{% endif %}
-  {% list_results items=breeds empty_title="No breeds" empty_body="Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list." %}
+{% translate "Breeds" as panel_title %}{% panel title=panel_title heading_id="breeds-heading" count=breeds|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_keep_species and species.is_active %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'animals:breed-create' species.pk %}">{% translate "Add breed" %}</a>{% endif %}{% endfill %}
+  {% if can_keep_species and not species.is_active %}<p class="vr-muted small">{% translate "Reactivate the species to add breeds." %}</p>{% endif %}
+  {% translate "No breeds" as empty_title %}{% translate "Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list." as empty_body %}
+  {% list_results items=breeds empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table">
-      <thead><tr><th scope="col">Breed</th><th scope="col">Code</th><th scope="col">Status</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Breed" %}</th><th scope="col">{% translate "Code" context "animal species" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
       <tbody>
         {% for breed in breeds %}
         <tr>
-          <th scope="row">{% if can_keep_species %}<a class="vr-row-link" href="{% url 'animals:breed-edit' species.pk breed.pk %}">{{ breed.name }}</a>{% else %}{{ breed.name }}{% endif %}</th>
+          <th scope="row">{% if can_keep_species %}<a class="vr-row-link" href="{% url 'animals:breed-edit' species.pk breed.pk %}"><bdi>{{ breed.name }}</bdi></a>{% else %}<bdi>{{ breed.name }}</bdi>{% endif %}</th>
           <td class="vr-id">{{ breed.code|default:"—" }}</td>
-          <td>{% if breed.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+          <td>{% if breed.is_active %}{% translate "Active" context "breed status" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Retired" context "breed status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -83,9 +90,10 @@ may change it, and its changes are in this page's history.
   {% endlist_results %}
 {% endpanel %}
 
-{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this species and its breeds are listed here with their reasons." %}
-  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% translate "History" as history_title %}{% translate "No recorded changes" as empty_title %}{% translate "Changes to this species and its breeds are listed here with their reasons." as empty_body %}
+{% history_panel events=history title=history_title heading_id="history-heading" empty_title=empty_title empty_body=empty_body %}
+  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None translated=True %}{% endfor %}
 {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}
-{% block record_foot %}{% record_foot identifier=species.common_name %}{% endblock %}
+{% block record_foot %}{% record_foot identifier=species.common_name|in_order %}{% endblock %}

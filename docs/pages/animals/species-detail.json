@@ -163,6 +163,15 @@
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, the tests and their intervals, the breeds, counts and history are read together, so they agree with each other."
       ]
+    },
+    {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, status, group, sex values, counts, buttons, notices, messages and what its history says changed. Names of species and breeds, codes, tests, people and reasons stay as entered. The Species list and the forms that change a species or a breed are in that language too. A test's own page is still in English."
+        }
+      ]
     }
   ],
   "sources": [
@@ -173,6 +182,7 @@
     "animals/services.py",
     "animals/permissions.py",
     "animals/vocabulary.py",
+    "animals/wording.py",
     "animals/templates/animals/species_detail.html",
     "catalog/selectors.py",
     "catalog/intervals.py",

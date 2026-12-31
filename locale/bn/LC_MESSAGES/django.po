@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 05:21-0500\n"
+"POT-Creation-Date: 2026-12-31 08:20-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1273,6 +1273,80 @@ msgstr "শনাক্তকারী যোগ করুন"
 msgid "Edit {identifier}"
 msgstr "{identifier} সম্পাদনা করুন"
 
+msgctxt "animal species"
+msgid "Code"
+msgstr "কোড"
+
+msgid "Reason for change"
+msgstr "পরিবর্তনের কারণ"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "প্রজাতি"
+
+msgid "Sex values"
+msgstr "লিঙ্গের বিকল্প"
+
+msgid "Change record"
+msgstr "পরিবর্তনের বিবরণ"
+
+msgid "Common name"
+msgstr "সাধারণ নাম"
+
+msgid "Scientific name"
+msgstr "বৈজ্ঞানিক নাম"
+
+msgid "Taxonomic group"
+msgstr "শ্রেণিবিন্যাসের দল"
+
+msgid "Uses castrated and spayed"
+msgstr "খাসি করা ও বন্ধ্যাকৃত ব্যবহৃত হয়"
+
+msgid "The name staff and clients use."
+msgstr "যে নাম কর্মী ও ক্লায়েন্টরা ব্যবহার করেন।"
+
+msgid "The laboratory's short code, for example DOG or CATTLE. Letters are saved as capitals. It never changes once saved."
+msgstr "ল্যাবরেটরির সংক্ষিপ্ত কোড, যেমন DOG বা CATTLE। অক্ষরগুলো বড় হাতের অক্ষরে সংরক্ষিত হয়। একবার সংরক্ষণের পর এটি কখনো বদলায় না।"
+
+msgid "Optional, for example Canis lupus familiaris."
+msgstr "ঐচ্ছিক, যেমন Canis lupus familiaris।"
+
+msgid "The broad group the laboratory files this species under."
+msgstr "যে বড় দলে ল্যাবরেটরি এই প্রজাতিকে রাখে।"
+
+msgid "Offer Castrated male and Spayed female as an animal's sex, besides Male, Female and Unknown."
+msgstr "প্রাণীর লিঙ্গ হিসেবে পুরুষ, স্ত্রী ও অজানার পাশাপাশি খাসি করা পুরুষ ও বন্ধ্যাকৃত স্ত্রীও দিন।"
+
+msgid "Clear to retire the species. It stays on the records that use it and is no longer offered for new ones."
+msgstr "প্রজাতিটির ব্যবহার বন্ধ করতে এই টিক তুলে দিন। যেসব রেকর্ডে এটি ব্যবহৃত হয়েছে সেগুলোতে থেকে যায় এবং নতুন রেকর্ডের জন্য আর দেখানো হয় না।"
+
+msgid "Breed"
+msgstr "জাত"
+
+msgid "Breed name"
+msgstr "জাতের নাম"
+
+msgid "Optional short code, unique within the species. Letters are saved as capitals. Once given it never changes."
+msgstr "ঐচ্ছিক সংক্ষিপ্ত কোড, প্রজাতির মধ্যে অনন্য। অক্ষরগুলো বড় হাতের অক্ষরে সংরক্ষিত হয়। একবার দেওয়ার পর এটি কখনো বদলায় না।"
+
+msgid "Clear to retire the breed. It stays on the records that use it and is no longer offered for new ones."
+msgstr "জাতটির ব্যবহার বন্ধ করতে এই টিক তুলে দিন। যেসব রেকর্ডে এটি ব্যবহৃত হয়েছে সেগুলোতে থেকে যায় এবং নতুন রেকর্ডের জন্য আর দেখানো হয় না।"
+
+msgid "Given once, a breed's code never changes."
+msgstr "একবার দেওয়ার পর জাতের কোড কখনো বদলায় না।"
+
+msgctxt "species status"
+msgid "All statuses"
+msgstr "সব অবস্থা"
+
+msgctxt "species status"
+msgid "All"
+msgstr "সব"
+
+msgctxt "taxonomic group"
+msgid "Any group"
+msgstr "যেকোনো দল"
+
 msgid "From the species' list. A breed of another species is refused."
 msgstr "প্রজাতির তালিকা থেকে। অন্য প্রজাতির জাত গ্রহণ করা হয় না।"
 
@@ -1351,19 +1425,12 @@ msgctxt "form section"
 msgid "Age"
 msgstr "বয়স"
 
-msgid "Change record"
-msgstr "পরিবর্তনের বিবরণ"
-
 msgctxt "form section"
 msgid "Confirm"
 msgstr "নিশ্চিতকরণ"
 
 msgid "Animal name"
 msgstr "প্রাণীর নাম"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "প্রজাতি"
 
 msgid "Breed as written"
 msgstr "জাত, যেভাবে লেখা"
@@ -1410,9 +1477,6 @@ msgstr "ক্লিনিকের রোগীর জন্য। পরিব
 msgid "Choose a species"
 msgstr "প্রজাতি বেছে নিন"
 
-msgid "Breed"
-msgstr "জাত"
-
 msgctxt "animal age"
 msgid "Unit"
 msgstr "একক"
@@ -1431,9 +1495,6 @@ msgstr "শনাক্তকারী লিখুন, অথবা এর ধ�
 
 msgid "Choose the identifier's scheme."
 msgstr "শনাক্তকারীর ধরন বেছে নিন।"
-
-msgid "Reason for change"
-msgstr "পরিবর্তনের কারণ"
 
 msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
 msgstr "প্রাণীটিকে নিষ্ক্রিয় করতে এই টিক তুলে দিন। যেসব রেকর্ডে এর উল্লেখ আছে সেগুলোতে এটি থেকে যায় এবং নতুন রেকর্ডের জন্য আর দেখানো হয় না।"
@@ -1551,6 +1612,18 @@ msgstr "একটি সক্রিয় প্রজাতি বেছে �
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "ইংরেজি বড় হাতের অক্ষর, সংখ্যা, হাইফেন ও আন্ডারস্কোর ব্যবহার করুন এবং অক্ষর বা সংখ্যা দিয়ে শুরু করুন।"
 
+msgid "Another species already uses this code."
+msgstr "অন্য একটি প্রজাতি আগে থেকেই এই কোড ব্যবহার করছে।"
+
+msgid "Another active species already has this common name."
+msgstr "অন্য একটি সক্রিয় প্রজাতির আগে থেকেই এই সাধারণ নাম আছে।"
+
+msgid "This species already has a breed of this name."
+msgstr "এই প্রজাতিতে এই নামের একটি জাত আগে থেকেই আছে।"
+
+msgid "Another breed of this species already uses this code."
+msgstr "এই প্রজাতির অন্য একটি জাত আগে থেকেই এই কোড ব্যবহার করছে।"
+
 msgid "Choose a breed from the list or write one, not both."
 msgstr "তালিকা থেকে জাত বেছে নিন অথবা লিখুন, দুটো নয়।"
 
@@ -1575,8 +1648,17 @@ msgstr "মাইক্রোচিপ নম্বর 9 থেকে 15 অঙ�
 msgid "This animal already has this identifier."
 msgstr "এই প্রাণীর এই শনাক্তকারী আগে থেকেই আছে।"
 
+msgid "This species changed. Reload and review the current record."
+msgstr "এই প্রজাতির রেকর্ডে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
+
+msgid "This breed changed. Reload and review the current record."
+msgstr "এই জাতের রেকর্ডে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
+
 msgid "Change at least one detail before saving."
 msgstr "সংরক্ষণের আগে অন্তত একটি তথ্য পরিবর্তন করুন।"
+
+msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
+msgstr "এই প্রজাতি আর ব্যবহৃত নয়। এর জাত যোগ বা আবার সক্রিয় করার আগে এটিকে আবার সক্রিয় করুন।"
 
 msgid "This animal changed. Reload and review the current record."
 msgstr "এই প্রাণীর রেকর্ডে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
@@ -1637,6 +1719,9 @@ msgstr "এই প্রাণী ও যেসব প্রাণীর এই 
 
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "এটি আলাদা প্রাণী হলে ফর্মের শেষে থাকা বাক্সে টিক দিন এবং আবার সংরক্ষণ করুন।"
+
+msgid "History"
+msgstr "ইতিহাস"
 
 msgid "Already held in this organization."
 msgstr "এই প্রতিষ্ঠানে আগে থেকেই আছে।"
@@ -1706,9 +1791,6 @@ msgctxt "identifier status"
 msgid "Inactive"
 msgstr "নিষ্ক্রিয়"
 
-msgid "History"
-msgstr "ইতিহাস"
-
 msgid "No recorded changes"
 msgstr "কোনো পরিবর্তন নথিভুক্ত নেই"
 
@@ -1732,6 +1814,13 @@ msgstr[1] "এই প্রতিষ্ঠানের %(count)sটি সক্
 
 msgid "This animal beside those with the same name"
 msgstr "এই প্রাণী ও একই নামের প্রাণীগুলো, পাশাপাশি"
+
+msgid "Species retired"
+msgstr "প্রজাতি আর ব্যবহৃত নয়"
+
+#, python-format
+msgid "<bdi>%(name)s</bdi> is retired. Its breeds can be corrected, but not added or reactivated until the species is active again."
+msgstr "<bdi>%(name)s</bdi> আর ব্যবহৃত নয়। এর জাতগুলো সংশোধন করা যায়, কিন্তু প্রজাতিটি আবার সক্রিয় না হওয়া পর্যন্ত যোগ বা আবার সক্রিয় করা যায় না।"
 
 msgctxt "animal group status"
 msgid "Active"
@@ -1770,6 +1859,186 @@ msgstr "প্রাণী নিষ্ক্রিয়"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s নিষ্ক্রিয়। শনাক্তকারী যোগ করার আগে এটিকে আবার সক্রিয় করুন।"
+
+msgid "Species"
+msgstr "প্রজাতি"
+
+msgctxt "species status"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "species status"
+msgid "Retired"
+msgstr "আর ব্যবহৃত নয়"
+
+#, python-format
+msgctxt "animal species"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "কোড <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "%(number)s active breed"
+msgid_plural "%(number)s active breeds"
+msgstr[0] "%(number)sটি সক্রিয় জাত"
+msgstr[1] "%(number)sটি সক্রিয় জাত"
+
+msgid "Edit species"
+msgstr "প্রজাতি সম্পাদনা করুন"
+
+msgid "Sex values offered"
+msgstr "লিঙ্গের যেসব বিকল্প দেওয়া হয়"
+
+msgid ", "
+msgstr ", "
+
+#, python-format
+msgid "Tests for <bdi>%(name)s</bdi>"
+msgstr "<bdi>%(name)s</bdi>-এর পরীক্ষা"
+
+msgid "Demonstration values"
+msgstr "প্রদর্শনের মান"
+
+msgid "No test offered for this species takes a reference interval"
+msgstr "এই প্রজাতির জন্য দেওয়া কোনো পরীক্ষায় রেফারেন্স ব্যবধান থাকে না"
+
+msgid "No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for."
+msgstr "এই প্রজাতির জন্য দেওয়া কোনো সক্রিয় পরীক্ষায় সংখ্যাভিত্তিক লাইন নেই, আর রেফারেন্স ব্যবধান শুধু সংখ্যাভিত্তিক লাইনের জন্যই রাখা হয়।"
+
+msgctxt "laboratory test"
+msgid "Code"
+msgstr "কোড"
+
+msgid "Numeric lines with an interval for every animal"
+msgstr "যেসব সংখ্যাভিত্তিক লাইনের ব্যবধান সব প্রাণীর জন্য"
+
+#, python-format
+msgid "%(covered)s of %(total)s line"
+msgid_plural "%(covered)s of %(total)s lines"
+msgstr[0] "%(total)sটির মধ্যে %(covered)sটি লাইন"
+msgstr[1] "%(total)sটির মধ্যে %(covered)sটি লাইন"
+
+#, python-format
+msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgid_plural "%(ending)s lines end, the first on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[0] "%(ending)sটি লাইন <time datetime=\"%(iso)s\">%(day)s</time> তারিখে শেষ হচ্ছে"
+msgstr[1] "%(ending)sটি লাইন শেষ হচ্ছে, প্রথমটি <time datetime=\"%(iso)s\">%(day)s</time> তারিখে"
+
+#, python-format
+msgid "%(partial)s line for some animals only"
+msgid_plural "%(partial)s lines for some animals only"
+msgstr[0] "%(partial)sটি লাইন শুধু কিছু প্রাণীর জন্য"
+msgstr[1] "%(partial)sটি লাইন শুধু কিছু প্রাণীর জন্য"
+
+#, python-format
+msgid "%(number)s test offered for <bdi>%(name)s</bdi> has no line that takes a reference interval."
+msgid_plural "%(number)s tests offered for <bdi>%(name)s</bdi> have no line that takes a reference interval."
+msgstr[0] "<bdi>%(name)s</bdi>-এর জন্য দেওয়া %(number)sটি পরীক্ষায় রেফারেন্স ব্যবধানের কোনো লাইন নেই।"
+msgstr[1] "<bdi>%(name)s</bdi>-এর জন্য দেওয়া %(number)sটি পরীক্ষায় রেফারেন্স ব্যবধানের কোনো লাইন নেই।"
+
+#, python-format
+msgid "%(number)s test is not offered for <bdi>%(name)s</bdi>."
+msgid_plural "%(number)s tests are not offered for <bdi>%(name)s</bdi>."
+msgstr[0] "%(number)sটি পরীক্ষা <bdi>%(name)s</bdi>-এর জন্য দেওয়া হয় না।"
+msgstr[1] "%(number)sটি পরীক্ষা <bdi>%(name)s</bdi>-এর জন্য দেওয়া হয় না।"
+
+#, python-format
+msgid "Not offered for <bdi>%(name)s</bdi>: %(not_offered)s."
+msgstr "<bdi>%(name)s</bdi>-এর জন্য দেওয়া হয় না: %(not_offered)s।"
+
+#, python-format
+msgid "%(number)s test not offered for <bdi>%(name)s</bdi>"
+msgid_plural "%(number)s tests not offered for <bdi>%(name)s</bdi>"
+msgstr[0] "<bdi>%(name)s</bdi>-এর জন্য দেওয়া হয় না এমন %(number)sটি পরীক্ষা"
+msgstr[1] "<bdi>%(name)s</bdi>-এর জন্য দেওয়া হয় না এমন %(number)sটি পরীক্ষা"
+
+msgid "Breeds"
+msgstr "জাতসমূহ"
+
+msgid "Add breed"
+msgstr "জাত যোগ করুন"
+
+msgid "Reactivate the species to add breeds."
+msgstr "জাত যোগ করতে প্রজাতিটি আবার সক্রিয় করুন।"
+
+msgid "No breeds"
+msgstr "কোনো জাত নেই"
+
+msgid "Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list."
+msgstr "জাত ঐচ্ছিক। আপনার ল্যাবরেটরিতে নমুনা প্রেরকেরা যেসব জাতের নাম দেন সেগুলো যোগ করুন, যাতে প্রাণীর জাত তালিকা থেকে বেছে নেওয়া যায়।"
+
+msgctxt "breed status"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "breed status"
+msgid "Retired"
+msgstr "আর ব্যবহৃত নয়"
+
+msgid "Changes to this species and its breeds are listed here with their reasons."
+msgstr "এই প্রজাতি ও এর জাতগুলোর পরিবর্তন কারণসহ এখানে তালিকাভুক্ত থাকে।"
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A species' code never changes."
+msgstr "কোড <span class=\"vr-id\">%(code)s</span>। কোনো প্রজাতির কোড কখনো বদলায় না।"
+
+msgid "New species"
+msgstr "নতুন প্রজাতি"
+
+msgid "Filter species"
+msgstr "প্রজাতি ফিল্টার করুন"
+
+msgid "Correct the highlighted filter above. No species are hidden by an invalid filter."
+msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। অবৈধ ফিল্টার কোনো প্রজাতি লুকায় না।"
+
+msgid "No species match these filters"
+msgstr "এই ফিল্টারগুলোর সাথে কোনো প্রজাতি মেলে না"
+
+msgid "No species yet"
+msgstr "এখনো কোনো প্রজাতি নেই"
+
+msgid "Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list."
+msgstr "যেসব প্রজাতির নমুনা আপনার ল্যাবরেটরি পায় সেগুলো যোগ করুন, তারপর তাদের জাত। setup_lab একটি প্রাথমিক তালিকা লোড করে।"
+
+msgid "Castrated and spayed"
+msgstr "খাসি করা ও বন্ধ্যাকৃত"
+
+msgid "Active breeds"
+msgstr "সক্রিয় জাত"
+
+msgctxt "castrated and spayed"
+msgid "Offered"
+msgstr "দেওয়া হয়"
+
+msgctxt "castrated and spayed"
+msgid "Not offered"
+msgstr "দেওয়া হয় না"
+
+msgid "This species is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "এই প্রজাতি আর ব্যবহৃত নয়। যেসব রেকর্ডে এটি ব্যবহৃত হয়েছে সেগুলোতে থেকে যায় এবং নতুন রেকর্ডের জন্য দেখানো হয় না।"
+
+msgid "This breed is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "এই জাত আর ব্যবহৃত নয়। যেসব রেকর্ডে এটি ব্যবহৃত হয়েছে সেগুলোতে থেকে যায় এবং নতুন রেকর্ডের জন্য দেখানো হয় না।"
+
+msgid "Common name, code, scientific name or breed"
+msgstr "সাধারণ নাম, কোড, বৈজ্ঞানিক নাম বা জাত"
+
+#, python-brace-format
+msgid "{species} added."
+msgstr "প্রজাতি {species} যোগ করা হয়েছে।"
+
+msgid "Create species"
+msgstr "প্রজাতি তৈরি করুন"
+
+#, python-brace-format
+msgid "Edit {species}"
+msgstr "{species} সম্পাদনা করুন"
+
+msgid "Breed saved."
+msgstr "জাত সংরক্ষিত হয়েছে।"
+
+#, python-brace-format
+msgid "Edit {breed}"
+msgstr "{breed} সম্পাদনা করুন"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1875,6 +2144,82 @@ msgctxt "age unit"
 msgid "Years"
 msgstr "বছর"
 
+msgctxt "taxonomic group"
+msgid "Canine"
+msgstr "কুকুর গোত্র"
+
+msgctxt "taxonomic group"
+msgid "Feline"
+msgstr "বিড়াল গোত্র"
+
+msgctxt "taxonomic group"
+msgid "Equine"
+msgstr "ঘোড়া গোত্র"
+
+msgctxt "taxonomic group"
+msgid "Bovine"
+msgstr "গরু"
+
+msgctxt "taxonomic group"
+msgid "Ovine"
+msgstr "ভেড়া"
+
+msgctxt "taxonomic group"
+msgid "Caprine"
+msgstr "ছাগল"
+
+msgctxt "taxonomic group"
+msgid "Porcine"
+msgstr "শূকর"
+
+msgctxt "taxonomic group"
+msgid "Camelid"
+msgstr "উট গোত্র"
+
+msgctxt "taxonomic group"
+msgid "Cervid"
+msgstr "হরিণ গোত্র"
+
+msgctxt "taxonomic group"
+msgid "Avian"
+msgstr "পাখি"
+
+msgctxt "taxonomic group"
+msgid "Lagomorph"
+msgstr "খরগোশ বর্গ"
+
+msgctxt "taxonomic group"
+msgid "Rodent"
+msgstr "ইঁদুরজাতীয় প্রাণী"
+
+msgctxt "taxonomic group"
+msgid "Mustelid"
+msgstr "ভোঁদড় গোত্র"
+
+msgctxt "taxonomic group"
+msgid "Other mammal"
+msgstr "অন্যান্য স্তন্যপায়ী"
+
+msgctxt "taxonomic group"
+msgid "Reptile"
+msgstr "সরীসৃপ"
+
+msgctxt "taxonomic group"
+msgid "Amphibian"
+msgstr "উভচর"
+
+msgctxt "taxonomic group"
+msgid "Fish"
+msgstr "মাছ"
+
+msgctxt "taxonomic group"
+msgid "Invertebrate"
+msgstr "অমেরুদণ্ডী"
+
+msgctxt "taxonomic group"
+msgid "Other"
+msgstr "অন্যান্য"
+
 msgctxt "history"
 msgid "Animal identifier added"
 msgstr "প্রাণীর শনাক্তকারী যোগ করা হয়েছে"
@@ -1944,9 +2289,6 @@ msgstr "{count}টি অঙ্ক, এভাবে পড়া হয়েছ
 msgid "Usual for {species}"
 msgstr "{species}-এর জন্য প্রচলিত"
 
-msgid ", "
-msgstr ", "
-
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
 msgstr "{scheme} {value}: আগে থেকেই যে প্রাণীর আছে: {animals}।"
@@ -2013,6 +2355,20 @@ msgid "Use that group on submissions. If this is a different group, tick the box
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgstr[0] "নমুনা জমা দেওয়ার সময় ওই গোষ্ঠীটিই ব্যবহার করুন। এটি আলাদা গোষ্ঠী হলে ফর্মের শেষে থাকা বাক্সে টিক দিন এবং আবার সংরক্ষণ করুন।"
 msgstr[1] "নমুনা জমা দেওয়ার সময় ওই গোষ্ঠীগুলোর একটি ব্যবহার করুন। এটি আলাদা গোষ্ঠী হলে ফর্মের শেষে থাকা বাক্সে টিক দিন এবং আবার সংরক্ষণ করুন।"
+
+msgid "Species created"
+msgstr "প্রজাতি তৈরি হয়েছে"
+
+msgid "Species changed"
+msgstr "প্রজাতি পরিবর্তিত হয়েছে"
+
+#, python-brace-format
+msgid "Breed added: {breed}"
+msgstr "জাত যোগ করা হয়েছে: {breed}"
+
+#, python-brace-format
+msgid "Breed changed: {breed}"
+msgstr "জাত পরিবর্তিত হয়েছে: {breed}"
 
 msgid "Reason"
 msgstr "কারণ"
@@ -2482,6 +2838,9 @@ msgstr "<span class=\"vr-id\">%(code)s</span>-এর ক্রেডিট ন�
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "<span class=\"vr-id\">%(code)s</span>-এর ইনভয়েস"
 
+msgid "Demonstration values: invented for the public demonstration. They are not reference intervals for any population and must not be used to interpret results."
+msgstr "প্রদর্শনের মান: সর্বসাধারণের প্রদর্শনের জন্য বানানো। এগুলো কোনো প্রাণীগোষ্ঠীর রেফারেন্স ব্যবধান নয় এবং ফলাফল ব্যাখ্যা করতে ব্যবহার করা যাবে না।"
+
 msgid "Active organizations without an active contact"
 msgstr "সক্রিয় যোগাযোগ ছাড়া সক্রিয় প্রতিষ্ঠান"
 
@@ -2917,9 +3276,6 @@ msgstr "ঠিকানা"
 msgctxt "client site status"
 msgid "Inactive"
 msgstr "নিষ্ক্রিয়"
-
-msgid "Demonstration values"
-msgstr "প্রদর্শনের মান"
 
 msgid "Add contact"
 msgstr "যোগাযোগ যোগ করুন"
@@ -3582,9 +3938,6 @@ msgstr "চার্জ"
 msgid "Price lists"
 msgstr "মূল্যতালিকা"
 
-msgid "Species"
-msgstr "প্রজাতি"
-
 msgid "Specimen types"
 msgstr "নমুনার ধরন"
 
@@ -3795,6 +4148,10 @@ msgstr "ল্যাবরেটরি"
 msgctxt "list noun"
 msgid "items"
 msgstr "এন্ট্রি"
+
+msgctxt "list noun"
+msgid "species"
+msgstr "প্রজাতি"
 
 msgctxt "counted"
 msgid "record"

@@ -16,10 +16,11 @@ Dashboard (core.dashboards), Accessions list, Specimens list, Worklists and sect
 Pathology cases (accessions.wording), Turnaround and Monthly turnaround, Result entry with each
 section's list, Review results, Returned results, Critical results without a call, Client
 organizations with an organization's page, timeline and form and the forms of its sites, contacts,
-portal access, groups, animals and animals' identifiers, a group's page and an animal's page
-(clients.wording, animals.wording), an external identifier's page and forms
-(external_ids.wording), Submission requests (submissions.selectors) with a request's
-page (submissions.comparison), Report deliveries (reports.deliveries), Send-outs
+portal access, groups, animals and animals' identifiers, a group's page, an animal's page and the
+Species list with a species' page and the forms of species and breeds (clients.wording,
+animals.wording), an external identifier's page and forms (external_ids.wording), Submission
+requests (submissions.selectors) with a request's page (submissions.comparison), Report deliveries
+(reports.deliveries), Send-outs
 (accessions.wording), Referral laboratories with a laboratory's page (referrals.history) and form,
 Holds with a hold's page and forms, Affected reports with a version's recipients (reports.display),
 Runs with a run's page and forms (runs.wording), Control materials with their forms, the client

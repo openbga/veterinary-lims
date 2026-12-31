@@ -1,0 +1,8 @@
+{% comment %}
+The recorded changes under the form of a species or a breed, in the person's language. Context:
+history (animals.wording.species_history, oldest first; nothing is drawn when empty), heading_id.
+{% endcomment %}{% load i18n ui %}{% if history %}
+{% translate "History" as history_title %}{% history_panel events=history title=history_title heading_id=heading_id class="mt-3" %}
+  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None detail=None changes=None extra=None translated=True %}{% endfor %}
+{% endhistory_panel %}
+{% endif %}
