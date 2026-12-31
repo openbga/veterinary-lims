@@ -6,12 +6,12 @@ import re
 
 import pytest
 from django.urls import reverse
-from django.utils import translation
 
+from accessions.services import cancel_accession
 from accessions.tests.language_fixtures import CHOSEN, in_words, main_part, shown, texts
 from animals.models import Animal
 from external_ids.models import ExternalIdentifier, ExternalSystem
-from external_ids.services import ANIMAL_INACTIVE, add_identifier, end_identifier
+from external_ids.services import ANIMAL_INACTIVE, CANCELLED, add_identifier, end_identifier
 from external_ids.views import ADDED_TO_ANIMAL, CORRECTED, ENDED_NOW, NOT_ANIMAL_OWN
 
 pytest_plugins = ["accessions.tests.language_fixtures"]
@@ -147,18 +147,31 @@ def test_an_animals_page_confirms_in_words(rex, visits, cs, read_in, code):
     assert own_words(code, ANIMAL_INACTIVE) in said(page)
 
 
-def test_an_accessions_page_confirms_in_english(accession, visits, cs, read_in):
+@pytest.mark.parametrize("kind", ["accession", "specimen"])
+def test_an_accessions_and_a_specimens_page_confirm_in_english(
+    request, kind, accession, visits, cs, read_in
+):
+    record = request.getfixturevalue(kind)
     client = read_in("ar", cs)
-    url = reverse("external_ids:add", args=["accession", accession.pk])
+    url = reverse("external_ids:add", args=[kind, record.pk])
     token = offered(client, url)
     page = client.post(url, {"system": visits.pk, "value": "V-1", "shown": token}, follow=True)
-    assert f"Identifier of {visits} added to Accession {accession.number}." in said(page)
+    assert f"Identifier of {visits} added to {kind.title()} " in said(page)
     added = ExternalIdentifier.objects.get()
-    page = client.post(
-        reverse("external_ids:end", args=[added.pk]),
-        {"reason": REASON, "expected_revision": 1},
-        follow=True,
-    )
-    assert ENDED_NOW in said(page)
-    with translation.override("ar"):
-        assert translation.gettext(ENDED_NOW) not in said(page)
+    for name, revision, given, text in (
+        ("correct", 1, {"value": "V-2"}, CORRECTED),
+        ("end", 2, {}, ENDED_NOW),
+    ):
+        page = client.post(
+            reverse(f"external_ids:{name}", args=[added.pk]),
+            {**given, "reason": REASON, "expected_revision": revision},
+            follow=True,
+        )
+        assert text in said(page) and in_words("ar", text) not in said(page)
+
+
+def test_a_cancelled_accession_refuses_in_english(accession, visits, cs, read_in):
+    client = read_in("ar", cs)
+    cancel_accession(actor=cs, accession_id=accession.pk, expected_revision=1, reason="Twice")
+    url = reverse("external_ids:add", args=["accession", accession.pk])
+    assert CANCELLED in said(client.get(url, follow=True))

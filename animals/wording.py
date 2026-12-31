@@ -14,7 +14,14 @@ from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from django.utils.translation import gettext, ngettext, npgettext, pgettext, pgettext_lazy
+from django.utils.translation import (
+    get_language,
+    gettext,
+    ngettext,
+    npgettext,
+    pgettext,
+    pgettext_lazy,
+)
 
 from core.history import changes_basis
 from core.models import AuditEvent
@@ -98,11 +105,16 @@ def worded_age(age):
 
 def worded_estimate(animal):
     """The estimated age of `animal` as it was given, with its day, in the active language; "" when
-    it has none. A fraction (1.5 years) takes the words of a large number."""
+    it has none. A fraction (1.5 years) takes the words of a large number, or of one where the
+    language counts it so."""
     if animal.estimated_age_value is None:
         return ""
     value = animal.estimated_age_value.normalize()
-    count = int(value) if value == value.to_integral_value() else PLURAL_COUNTS["other"]
+    if value == value.to_integral_value():
+        count = int(value)
+    else:
+        singular = value < SINGULAR_FRACTIONS.get(get_language(), 0)
+        count = PLURAL_COUNTS["one" if singular else "other"]
     day = animal.estimated_age_given_on.isoformat()
     return format_html(
         pgettext("estimated age", "{age} on {date}"),
@@ -114,6 +126,8 @@ def worded_estimate(animal):
 # A count of each of the categories by which a browser tells a language's plural forms apart
 # (Intl.PluralRules).
 PLURAL_COUNTS = {"zero": 0, "one": 1, "two": 2, "few": 3, "many": 11, "other": 100}
+# The languages that say a fraction below this number as they say one (as a browser does).
+SINGULAR_FRACTIONS = {"bn": 1, "fr": 2, "hi": 1}
 
 
 def age_words():

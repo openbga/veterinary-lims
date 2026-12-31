@@ -126,7 +126,9 @@ def test_the_panel_reads_in_the_persons_language(seeded, read_in, monkeypatch):
             left = left_in_english(english, panel, records)
             assert left <= {text for text, same in SAME if same == code}, code
     assert len(counts) == 1
-    assert AccessRecord.objects.exists()  # reading earlier results is still recorded
+    seen = AccessRecord.objects.count()
+    read_in("ar", staff).get(urls["animal"])
+    assert AccessRecord.objects.count() > seen  # reading earlier results is still recorded
 
 
 def test_a_filter_that_cannot_be_applied_says_so(seeded, read_in):

@@ -64,7 +64,7 @@
         },
         {
           "label": "Species and organization",
-          "description": "The species name and the client organization's name, which links to that organization's page."
+          "description": "The species name and the client organization's name. The Animal panel links to the organization's page."
         },
         {
           "label": "Edit animal",

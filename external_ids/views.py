@@ -210,9 +210,10 @@ def _on_record(kind, text, **records):
     which is translated (core.language), and in English on an accession's or a specimen's, which
     are not. The `records` named stay as entered."""
     with translation.override(translation.get_language() if kind == RecordKind.ANIMAL else "en"):
-        return format_html(
-            gettext(text), **{name: in_order(value) for name, value in records.items()}
-        )
+        text = gettext(text)
+        if not records:  # format_html takes no text without values
+            return text
+        return format_html(text, **{name: in_order(value) for name, value in records.items()})
 
 
 def identifier_panel(record, roles):

@@ -335,6 +335,40 @@ def test_an_estimated_age_is_worded_as_it_was_given(code, unit):
     assert worded_estimate(Animal()) == ""
 
 
+@pytest.mark.parametrize(
+    ("code", "given", "wanted"),
+    [
+        ("fr", "0.50", "0.5 an le"),
+        ("fr", "1.50", "1.5 an le"),
+        ("fr", "2.50", "2.5 ans le"),
+        ("es", "0.50", "0.5 años el"),
+        ("es", "1.50", "1.5 años el"),
+        ("pt", "1.50", "1.5 anos em"),
+    ],
+)
+def test_a_fraction_takes_the_plural_form_of_its_language(code, given, wanted):
+    """As the form reads it back in the browser (Intl.PluralRules): French counts up to 2 as one."""
+    animal = Animal(
+        estimated_age_value=Decimal(given),
+        estimated_age_unit="years",
+        estimated_age_given_on=datetime.date(2026, 3, 1),
+    )
+    with translation.override(code):
+        assert read(worded_estimate(animal)) == f"{wanted} 2026-03-01"
+
+
+def test_a_fraction_below_one_is_singular_in_hindi():
+    given = {"0.50": "0.5 महीना", "1.50": "1.5 महीने"}
+    for value, wanted in given.items():
+        animal = Animal(
+            estimated_age_value=Decimal(value),
+            estimated_age_unit="months",
+            estimated_age_given_on=datetime.date(2026, 3, 1),
+        )
+        with translation.override("hi"):
+            assert read(worded_estimate(animal)) == f"2026-03-01 को {wanted}"
+
+
 @pytest.mark.parametrize("code", EVERY)
 def test_the_history_says_what_changed(changed, chip, keeper, read_in, code):
     body = main_part(read_in(code, keeper).get(url_of(changed)))[1]
