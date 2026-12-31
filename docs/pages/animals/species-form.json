@@ -114,6 +114,15 @@
           "description": "Only Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
         }
       ]
+    },
+    {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, groups, buttons, notices and messages, and the history under it. Names, codes and reasons stay as entered. The species' page, which opens after you save, is in that language too."
+        }
+      ]
     }
   ],
   "sources": [
@@ -124,6 +133,7 @@
     "animals/services.py",
     "animals/permissions.py",
     "animals/vocabulary.py",
+    "animals/wording.py",
     "animals/starter.py",
     "core/constraints.py",
     "animals/templates/animals/species_form.html",

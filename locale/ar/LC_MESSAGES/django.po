@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 05:21-0500\n"
+"POT-Creation-Date: 2026-12-31 08:20-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1301,6 +1301,80 @@ msgstr "إضافة معرّف"
 msgid "Edit {identifier}"
 msgstr "تعديل {identifier}"
 
+msgctxt "animal species"
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Reason for change"
+msgstr "سبب التغيير"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "النوع الحيواني"
+
+msgid "Sex values"
+msgstr "خيارات الجنس"
+
+msgid "Change record"
+msgstr "توثيق التغيير"
+
+msgid "Common name"
+msgstr "الاسم الشائع"
+
+msgid "Scientific name"
+msgstr "الاسم العلمي"
+
+msgid "Taxonomic group"
+msgstr "المجموعة التصنيفية"
+
+msgid "Uses castrated and spayed"
+msgstr "يستخدم مخصي ومعقّمة"
+
+msgid "The name staff and clients use."
+msgstr "الاسم الذي يستخدمه الموظفون والعملاء."
+
+msgid "The laboratory's short code, for example DOG or CATTLE. Letters are saved as capitals. It never changes once saved."
+msgstr "رمز المختبر القصير، مثل DOG أو CATTLE. تُحفظ الحروف كبيرة. لا يتغيّر الرمز أبدًا بعد حفظه."
+
+msgid "Optional, for example Canis lupus familiaris."
+msgstr "اختياري، مثل Canis lupus familiaris."
+
+msgid "The broad group the laboratory files this species under."
+msgstr "المجموعة العامة التي يصنّف المختبر هذا النوع ضمنها."
+
+msgid "Offer Castrated male and Spayed female as an animal's sex, besides Male, Female and Unknown."
+msgstr "إتاحة «ذكر مخصي» و«أنثى معقّمة» لجنس الحيوان، إضافة إلى «ذكر» و«أنثى» و«غير معروف»."
+
+msgid "Clear to retire the species. It stays on the records that use it and is no longer offered for new ones."
+msgstr "ألغِ التحديد لإيقاف استخدام هذا النوع. يبقى في السجلات التي تستخدمه ولا يُعرض بعد ذلك للسجلات الجديدة."
+
+msgid "Breed"
+msgstr "السلالة"
+
+msgid "Breed name"
+msgstr "اسم السلالة"
+
+msgid "Optional short code, unique within the species. Letters are saved as capitals. Once given it never changes."
+msgstr "رمز قصير اختياري، لا يتكرر ضمن النوع. تُحفظ الحروف كبيرة. لا يتغيّر الرمز أبدًا بعد إعطائه."
+
+msgid "Clear to retire the breed. It stays on the records that use it and is no longer offered for new ones."
+msgstr "ألغِ التحديد لإيقاف استخدام هذه السلالة. تبقى في السجلات التي تستخدمها ولا تُعرض بعد ذلك للسجلات الجديدة."
+
+msgid "Given once, a breed's code never changes."
+msgstr "لا يتغيّر رمز السلالة أبدًا بعد إعطائه."
+
+msgctxt "species status"
+msgid "All statuses"
+msgstr "كل الحالات"
+
+msgctxt "species status"
+msgid "All"
+msgstr "الكل"
+
+msgctxt "taxonomic group"
+msgid "Any group"
+msgstr "أي مجموعة"
+
 msgid "From the species' list. A breed of another species is refused."
 msgstr "من قائمة سلالات النوع الحيواني. تُرفض سلالة تعود إلى نوع آخر."
 
@@ -1379,19 +1453,12 @@ msgctxt "form section"
 msgid "Age"
 msgstr "العمر"
 
-msgid "Change record"
-msgstr "توثيق التغيير"
-
 msgctxt "form section"
 msgid "Confirm"
 msgstr "التأكيد"
 
 msgid "Animal name"
 msgstr "اسم الحيوان"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "النوع الحيواني"
 
 msgid "Breed as written"
 msgstr "السلالة كما كُتبت"
@@ -1438,9 +1505,6 @@ msgstr "لحيوان تعالجه عيادة. لا يظهر في سجل التغ
 msgid "Choose a species"
 msgstr "اختر نوعًا حيوانيًا"
 
-msgid "Breed"
-msgstr "السلالة"
-
 msgctxt "animal age"
 msgid "Unit"
 msgstr "الوحدة"
@@ -1459,9 +1523,6 @@ msgstr "اكتب المعرّف، أو امسح نظام التعريف."
 
 msgid "Choose the identifier's scheme."
 msgstr "اختر نظام التعريف."
-
-msgid "Reason for change"
-msgstr "سبب التغيير"
 
 msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
 msgstr "ألغِ التحديد لإلغاء تنشيط الحيوان. يبقى في السجلات التي تذكره ولا يُعرض بعد ذلك للسجلات الجديدة."
@@ -1579,6 +1640,18 @@ msgstr "اختر نوعًا حيوانيًا نشطًا."
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "استخدم حروفًا إنجليزية كبيرة وأرقامًا وشرطات وشرطات سفلية، وابدأ بحرف أو رقم."
 
+msgid "Another species already uses this code."
+msgstr "يستخدم نوع آخر هذا الرمز بالفعل."
+
+msgid "Another active species already has this common name."
+msgstr "يوجد نوع نشط آخر له هذا الاسم الشائع."
+
+msgid "This species already has a breed of this name."
+msgstr "لدى هذا النوع سلالة بهذا الاسم بالفعل."
+
+msgid "Another breed of this species already uses this code."
+msgstr "تستخدم سلالة أخرى من هذا النوع هذا الرمز بالفعل."
+
 msgid "Choose a breed from the list or write one, not both."
 msgstr "اختر سلالة من القائمة أو اكتب واحدة، لا كلتيهما."
 
@@ -1603,8 +1676,17 @@ msgstr "يتكوّن رقم الشريحة الإلكترونية من 9 إلى 
 msgid "This animal already has this identifier."
 msgstr "يحمل هذا الحيوان هذا المعرّف بالفعل."
 
+msgid "This species changed. Reload and review the current record."
+msgstr "تغيّرت بيانات هذا النوع. أعد تحميل الصفحة وراجع السجل الحالي."
+
+msgid "This breed changed. Reload and review the current record."
+msgstr "تغيّرت بيانات هذه السلالة. أعد تحميل الصفحة وراجع السجل الحالي."
+
 msgid "Change at least one detail before saving."
 msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
+
+msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
+msgstr "هذا النوع متوقف. أعد تنشيطه قبل إضافة سلالاته أو إعادة تنشيطها."
 
 msgid "This animal changed. Reload and review the current record."
 msgstr "تغيّرت بيانات هذا الحيوان. أعد تحميل الصفحة وراجع السجل الحالي."
@@ -1665,6 +1747,9 @@ msgstr "هذا الحيوان إلى جانب الحيوانات التي تحم
 
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "إذا كان هذا حيوانًا مختلفًا، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
+
+msgid "History"
+msgstr "السجل"
 
 msgid "Already held in this organization."
 msgstr "مستخدم بالفعل في هذه المؤسسة."
@@ -1742,9 +1827,6 @@ msgctxt "identifier status"
 msgid "Inactive"
 msgstr "غير نشط"
 
-msgid "History"
-msgstr "السجل"
-
 msgid "No recorded changes"
 msgstr "لا تغييرات مسجَّلة"
 
@@ -1776,6 +1858,13 @@ msgstr[5] "لدى هذه المؤسسة %(count)s حيوان نشط بالاسم
 
 msgid "This animal beside those with the same name"
 msgstr "هذا الحيوان إلى جانب الحيوانات التي تحمل الاسم نفسه"
+
+msgid "Species retired"
+msgstr "النوع متوقف"
+
+#, python-format
+msgid "<bdi>%(name)s</bdi> is retired. Its breeds can be corrected, but not added or reactivated until the species is active again."
+msgstr "النوع <bdi>%(name)s</bdi> متوقف. يمكن تصحيح سلالاته، ولا يمكن إضافتها أو إعادة تنشيطها حتى يُعاد تنشيط النوع."
 
 msgctxt "animal group status"
 msgid "Active"
@@ -1814,6 +1903,214 @@ msgstr "الحيوان غير نشط"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "الحيوان %(animal)s غير نشط. أعد تنشيطه قبل إضافة المعرّفات."
+
+msgid "Species"
+msgstr "الأنواع"
+
+msgctxt "species status"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "species status"
+msgid "Retired"
+msgstr "متوقف"
+
+#, python-format
+msgctxt "animal species"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "الرمز <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "%(number)s active breed"
+msgid_plural "%(number)s active breeds"
+msgstr[0] "%(number)s سلالة نشطة"
+msgstr[1] "%(number)s سلالة نشطة"
+msgstr[2] "%(number)s سلالتان نشطتان"
+msgstr[3] "%(number)s سلالات نشطة"
+msgstr[4] "%(number)s سلالة نشطة"
+msgstr[5] "%(number)s سلالة نشطة"
+
+msgid "Edit species"
+msgstr "تعديل بيانات النوع"
+
+msgid "Sex values offered"
+msgstr "خيارات الجنس المتاحة"
+
+msgid ", "
+msgstr "، "
+
+#, python-format
+msgid "Tests for <bdi>%(name)s</bdi>"
+msgstr "فحوصات النوع <bdi>%(name)s</bdi>"
+
+msgid "Demonstration values"
+msgstr "قيم تجريبية"
+
+msgid "No test offered for this species takes a reference interval"
+msgstr "لا يأخذ أي فحص متاح لهذا النوع مجالًا مرجعيًا"
+
+msgid "No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for."
+msgstr "لا يحتوي أي فحص نشط متاح لهذا النوع على سطر رقمي، وهو نوع الأسطر الوحيد الذي يُحفظ له مجال مرجعي."
+
+msgctxt "laboratory test"
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Numeric lines with an interval for every animal"
+msgstr "الأسطر الرقمية التي لها مجال لكل الحيوانات"
+
+#, python-format
+msgid "%(covered)s of %(total)s line"
+msgid_plural "%(covered)s of %(total)s lines"
+msgstr[0] "%(covered)s من %(total)s سطر"
+msgstr[1] "%(covered)s من %(total)s سطر"
+msgstr[2] "%(covered)s من %(total)s سطرين"
+msgstr[3] "%(covered)s من %(total)s أسطر"
+msgstr[4] "%(covered)s من %(total)s سطرًا"
+msgstr[5] "%(covered)s من %(total)s سطر"
+
+#, python-format
+msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgid_plural "%(ending)s lines end, the first on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[0] "%(ending)s سطر ينتهي في <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[1] "%(ending)s سطر ينتهي في <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[2] "%(ending)s سطران ينتهيان، أولهما في <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[3] "%(ending)s أسطر تنتهي، أولها في <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[4] "%(ending)s سطرًا تنتهي، أولها في <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[5] "%(ending)s سطر تنتهي، أولها في <time datetime=\"%(iso)s\">%(day)s</time>"
+
+#, python-format
+msgid "%(partial)s line for some animals only"
+msgid_plural "%(partial)s lines for some animals only"
+msgstr[0] "%(partial)s سطر لبعض الحيوانات فقط"
+msgstr[1] "%(partial)s سطر لبعض الحيوانات فقط"
+msgstr[2] "%(partial)s سطران لبعض الحيوانات فقط"
+msgstr[3] "%(partial)s أسطر لبعض الحيوانات فقط"
+msgstr[4] "%(partial)s سطرًا لبعض الحيوانات فقط"
+msgstr[5] "%(partial)s سطر لبعض الحيوانات فقط"
+
+#, python-format
+msgid "%(number)s test offered for <bdi>%(name)s</bdi> has no line that takes a reference interval."
+msgid_plural "%(number)s tests offered for <bdi>%(name)s</bdi> have no line that takes a reference interval."
+msgstr[0] "%(number)s فحص متاح للنوع <bdi>%(name)s</bdi> ليس فيه سطر يأخذ مجالًا مرجعيًا."
+msgstr[1] "%(number)s فحص متاح للنوع <bdi>%(name)s</bdi> ليس فيه سطر يأخذ مجالًا مرجعيًا."
+msgstr[2] "%(number)s فحصان متاحان للنوع <bdi>%(name)s</bdi> ليس فيهما سطر يأخذ مجالًا مرجعيًا."
+msgstr[3] "%(number)s فحوصات متاحة للنوع <bdi>%(name)s</bdi> ليس فيها سطر يأخذ مجالًا مرجعيًا."
+msgstr[4] "%(number)s فحصًا متاحًا للنوع <bdi>%(name)s</bdi> ليس فيها سطر يأخذ مجالًا مرجعيًا."
+msgstr[5] "%(number)s فحص متاح للنوع <bdi>%(name)s</bdi> ليس فيها سطر يأخذ مجالًا مرجعيًا."
+
+#, python-format
+msgid "%(number)s test is not offered for <bdi>%(name)s</bdi>."
+msgid_plural "%(number)s tests are not offered for <bdi>%(name)s</bdi>."
+msgstr[0] "%(number)s فحص غير متاح للنوع <bdi>%(name)s</bdi>."
+msgstr[1] "%(number)s فحص غير متاح للنوع <bdi>%(name)s</bdi>."
+msgstr[2] "%(number)s فحصان غير متاحين للنوع <bdi>%(name)s</bdi>."
+msgstr[3] "%(number)s فحوصات غير متاحة للنوع <bdi>%(name)s</bdi>."
+msgstr[4] "%(number)s فحصًا غير متاح للنوع <bdi>%(name)s</bdi>."
+msgstr[5] "%(number)s فحص غير متاح للنوع <bdi>%(name)s</bdi>."
+
+#, python-format
+msgid "Not offered for <bdi>%(name)s</bdi>: %(not_offered)s."
+msgstr "غير متاح للنوع <bdi>%(name)s</bdi>: %(not_offered)s."
+
+#, python-format
+msgid "%(number)s test not offered for <bdi>%(name)s</bdi>"
+msgid_plural "%(number)s tests not offered for <bdi>%(name)s</bdi>"
+msgstr[0] "%(number)s فحص غير متاح للنوع <bdi>%(name)s</bdi>"
+msgstr[1] "%(number)s فحص غير متاح للنوع <bdi>%(name)s</bdi>"
+msgstr[2] "%(number)s فحصان غير متاحين للنوع <bdi>%(name)s</bdi>"
+msgstr[3] "%(number)s فحوصات غير متاحة للنوع <bdi>%(name)s</bdi>"
+msgstr[4] "%(number)s فحصًا غير متاح للنوع <bdi>%(name)s</bdi>"
+msgstr[5] "%(number)s فحص غير متاح للنوع <bdi>%(name)s</bdi>"
+
+msgid "Breeds"
+msgstr "السلالات"
+
+msgid "Add breed"
+msgstr "إضافة سلالة"
+
+msgid "Reactivate the species to add breeds."
+msgstr "أعد تنشيط النوع لإضافة سلالات."
+
+msgid "No breeds"
+msgstr "لا سلالات"
+
+msgid "Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list."
+msgstr "السلالات اختيارية. أضف السلالات التي يذكرها مرسلو العينات إلى مختبرك، لتُختار سلالة الحيوان من قائمة."
+
+msgctxt "breed status"
+msgid "Active"
+msgstr "نشطة"
+
+msgctxt "breed status"
+msgid "Retired"
+msgstr "متوقفة"
+
+msgid "Changes to this species and its breeds are listed here with their reasons."
+msgstr "تُدرج هنا التغييرات على هذا النوع وسلالاته مع أسبابها."
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A species' code never changes."
+msgstr "الرمز <span class=\"vr-id\">%(code)s</span>. لا يتغيّر رمز النوع الحيواني أبدًا."
+
+msgid "New species"
+msgstr "نوع جديد"
+
+msgid "Filter species"
+msgstr "تصفية الأنواع"
+
+msgid "Correct the highlighted filter above. No species are hidden by an invalid filter."
+msgstr "صحّح عامل التصفية المميَّز أعلاه. لا يُخفي عامل تصفية غير صالح أي نوع."
+
+msgid "No species match these filters"
+msgstr "لا توجد أنواع تطابق عوامل التصفية هذه"
+
+msgid "No species yet"
+msgstr "لا توجد أنواع بعد"
+
+msgid "Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list."
+msgstr "أضف الأنواع التي يستلم مختبرك عينات منها، ثم سلالاتها. يحمّل setup_lab قائمة أولية."
+
+msgid "Castrated and spayed"
+msgstr "مخصي ومعقّمة"
+
+msgid "Active breeds"
+msgstr "السلالات النشطة"
+
+msgctxt "castrated and spayed"
+msgid "Offered"
+msgstr "متاح"
+
+msgctxt "castrated and spayed"
+msgid "Not offered"
+msgstr "غير متاح"
+
+msgid "This species is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "هذا النوع متوقف. يبقى في السجلات التي تستخدمه ولا يُعرض للسجلات الجديدة."
+
+msgid "This breed is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "هذه السلالة متوقفة. تبقى في السجلات التي تستخدمها ولا تُعرض للسجلات الجديدة."
+
+msgid "Common name, code, scientific name or breed"
+msgstr "الاسم الشائع أو الرمز أو الاسم العلمي أو السلالة"
+
+#, python-brace-format
+msgid "{species} added."
+msgstr "أُضيف النوع {species}."
+
+msgid "Create species"
+msgstr "إنشاء النوع"
+
+#, python-brace-format
+msgid "Edit {species}"
+msgstr "تعديل بيانات {species}"
+
+msgid "Breed saved."
+msgstr "حُفظت السلالة."
+
+#, python-brace-format
+msgid "Edit {breed}"
+msgstr "تعديل بيانات {breed}"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1919,6 +2216,82 @@ msgctxt "age unit"
 msgid "Years"
 msgstr "سنوات"
 
+msgctxt "taxonomic group"
+msgid "Canine"
+msgstr "الكلبيات"
+
+msgctxt "taxonomic group"
+msgid "Feline"
+msgstr "السنوريات"
+
+msgctxt "taxonomic group"
+msgid "Equine"
+msgstr "الخيليات"
+
+msgctxt "taxonomic group"
+msgid "Bovine"
+msgstr "الأبقار"
+
+msgctxt "taxonomic group"
+msgid "Ovine"
+msgstr "الضأن"
+
+msgctxt "taxonomic group"
+msgid "Caprine"
+msgstr "الماعز"
+
+msgctxt "taxonomic group"
+msgid "Porcine"
+msgstr "الخنازير"
+
+msgctxt "taxonomic group"
+msgid "Camelid"
+msgstr "الجمليات"
+
+msgctxt "taxonomic group"
+msgid "Cervid"
+msgstr "الأيليات"
+
+msgctxt "taxonomic group"
+msgid "Avian"
+msgstr "الطيور"
+
+msgctxt "taxonomic group"
+msgid "Lagomorph"
+msgstr "الأرنبيات"
+
+msgctxt "taxonomic group"
+msgid "Rodent"
+msgstr "القوارض"
+
+msgctxt "taxonomic group"
+msgid "Mustelid"
+msgstr "العرسيات"
+
+msgctxt "taxonomic group"
+msgid "Other mammal"
+msgstr "ثدييات أخرى"
+
+msgctxt "taxonomic group"
+msgid "Reptile"
+msgstr "الزواحف"
+
+msgctxt "taxonomic group"
+msgid "Amphibian"
+msgstr "البرمائيات"
+
+msgctxt "taxonomic group"
+msgid "Fish"
+msgstr "الأسماك"
+
+msgctxt "taxonomic group"
+msgid "Invertebrate"
+msgstr "اللافقاريات"
+
+msgctxt "taxonomic group"
+msgid "Other"
+msgstr "أخرى"
+
 msgctxt "history"
 msgid "Animal identifier added"
 msgstr "أُضيف معرّف للحيوان"
@@ -2004,9 +2377,6 @@ msgstr "عدد الأرقام: {count}، وتُقرأ {number}."
 msgid "Usual for {species}"
 msgstr "المعتاد للنوع {species}"
 
-msgid ", "
-msgstr "، "
-
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
 msgstr "{scheme} {value}: معرّف مسجّل بالفعل لدى {animals}."
@@ -2081,6 +2451,20 @@ msgstr[2] "استخدم إحدى هاتين المجموعتين عند تقدي
 msgstr[3] "استخدم إحدى تلك المجموعات عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
 msgstr[4] "استخدم إحدى تلك المجموعات عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
 msgstr[5] "استخدم إحدى تلك المجموعات عند تقديم العينات. إذا كانت هذه مجموعة مختلفة، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
+
+msgid "Species created"
+msgstr "أُنشئ النوع"
+
+msgid "Species changed"
+msgstr "تغيّر النوع"
+
+#, python-brace-format
+msgid "Breed added: {breed}"
+msgstr "أُضيفت سلالة: {breed}"
+
+#, python-brace-format
+msgid "Breed changed: {breed}"
+msgstr "تغيّرت سلالة: {breed}"
 
 msgid "Reason"
 msgstr "السبب"
@@ -2554,6 +2938,9 @@ msgstr "إشعار دائن عن <span class=\"vr-id\">%(code)s</span>"
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "فاتورة عن <span class=\"vr-id\">%(code)s</span>"
 
+msgid "Demonstration values: invented for the public demonstration. They are not reference intervals for any population and must not be used to interpret results."
+msgstr "قيم تجريبية: مختلقة للعرض التجريبي العام. ليست مجالات مرجعية لأي مجموعة حيوانات، ولا يجوز استخدامها لتفسير النتائج."
+
 msgid "Active organizations without an active contact"
 msgstr "مؤسسات نشطة بلا جهة اتصال نشطة"
 
@@ -3001,9 +3388,6 @@ msgstr "العنوان"
 msgctxt "client site status"
 msgid "Inactive"
 msgstr "غير نشط"
-
-msgid "Demonstration values"
-msgstr "قيم تجريبية"
 
 msgid "Add contact"
 msgstr "إضافة جهة اتصال"
@@ -3710,9 +4094,6 @@ msgstr "الرسوم"
 msgid "Price lists"
 msgstr "قوائم الأسعار"
 
-msgid "Species"
-msgstr "الأنواع"
-
 msgid "Specimen types"
 msgstr "أنواع العينات"
 
@@ -3923,6 +4304,10 @@ msgstr "مختبرات"
 msgctxt "list noun"
 msgid "items"
 msgstr "إدخالات"
+
+msgctxt "list noun"
+msgid "species"
+msgstr "أنواع"
 
 msgctxt "counted"
 msgid "record"

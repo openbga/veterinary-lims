@@ -50,10 +50,14 @@ from .vocabulary import check_sex
 
 SPECIES_FIELDS = ("common_name", "scientific_name", "group", "neutered_sex_values", "is_active")
 BREED_FIELDS = ("name", "code", "is_active")
-SPECIES_CHANGED = "This species changed. Reload and review the current record."
-BREED_CHANGED = "This breed changed. Reload and review the current record."
+# What the forms of a species and a breed may be refused for; they word them in the person's
+# language (clients.forms.WordedRefusals).
+SPECIES_CHANGED = gettext_noop("This species changed. Reload and review the current record.")
+BREED_CHANGED = gettext_noop("This breed changed. Reload and review the current record.")
 NO_CHANGE = gettext_noop("Change at least one detail before saving.")
-SPECIES_RETIRED = "This species is retired. Reactivate it before adding or reactivating its breeds."
+SPECIES_RETIRED = gettext_noop(
+    "This species is retired. Reactivate it before adding or reactivating its breeds."
+)
 CODE_FIXED = "A code never changes once saved."
 
 

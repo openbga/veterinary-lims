@@ -95,7 +95,7 @@ def test_the_controls_words_are_in_the_persons_language(client, staff, code):
         UserPreference.objects.create(user=user, key="language", value=code)
     client.force_login(user)
     # A staff page whose own content is still English carries them too.
-    page = client.get(reverse("animals:species-list"))
+    page = client.get(reverse("catalog:section-list"))
     assert ('id="main" tabindex="-1" lang="en"' in page.content.decode()) == (code != "en")
     assert carried(page) == expected(code)
 

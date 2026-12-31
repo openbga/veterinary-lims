@@ -130,6 +130,15 @@
         "An invalid filter shows no rows and the message Correct the highlighted filter above. No species are hidden by an invalid filter. When nothing matches, the list says No species match these filters; when the laboratory has no species, it says No species yet and offers New species to those who may add one.",
         "Sex values (Male, Female, Castrated male, Spayed female, Unknown) and age units (days, weeks, months, years) are fixed by the product. A species chooses only whether Castrated male and Spayed female are offered; see the species page."
       ]
+    },
+    {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, groups, statuses, buttons and messages. Common names, scientific names and codes stay as entered. A species' own page and the forms that add or change a species or a breed are in that language too."
+        }
+      ]
     }
   ],
   "sources": [
@@ -140,6 +149,7 @@
     "animals/services.py",
     "animals/permissions.py",
     "animals/vocabulary.py",
+    "animals/wording.py",
     "animals/starter.py",
     "animals/templates/animals/species_list.html"
   ]

@@ -71,7 +71,7 @@ class Species(models.Model):
         validators=[code_format],
         help_text="The laboratory's short code, for example DOG or CATTLE. Letters are saved as "
         "capitals. It never changes once saved.",
-        error_messages={"unique": "Another species already uses this code."},
+        error_messages={"unique": gettext_noop("Another species already uses this code.")},
     )
     common_name = models.CharField(max_length=80, help_text="The name staff and clients use.")
     scientific_name = models.CharField(
@@ -101,7 +101,9 @@ class Species(models.Model):
                 Lower("common_name"),
                 condition=Q(is_active=True),
                 name="species_active_common_name",
-                violation_error_message="Another active species already has this common name.",
+                violation_error_message=gettext_noop(
+                    "Another active species already has this common name."
+                ),
             ),
             models.CheckConstraint(
                 condition=Q(code__regex=CODE_PATTERN),
@@ -135,13 +137,17 @@ class Breed(models.Model):
                 F("species"),
                 Lower("name"),
                 name="breed_species_name",
-                violation_error_message="This species already has a breed of this name.",
+                violation_error_message=gettext_noop(
+                    "This species already has a breed of this name."
+                ),
             ),
             models.UniqueConstraint(
                 fields=["species", "code"],
                 condition=~Q(code=""),
                 name="breed_species_code",
-                violation_error_message="Another breed of this species already uses this code.",
+                violation_error_message=gettext_noop(
+                    "Another breed of this species already uses this code."
+                ),
             ),
             models.CheckConstraint(
                 condition=Q(code="") | Q(code__regex=CODE_PATTERN),

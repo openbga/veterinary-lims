@@ -1,39 +1,44 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 The laboratory's species. Context (core.lists.list_response): page_obj (Species, each with
-active_breeds), filter_form (SpeciesFilter), q, sort, per_page, active_filters and the toolbar
-context (inline, more, more_open, active, placeholder); can_keep_species (animals.permissions).
+active_breeds and the group_name animals.wording.worded_species adds), filter_form (SpeciesFilter),
+q, sort, per_page, active_filters and the toolbar context (inline, more, more_open, active,
+placeholder); can_keep_species (animals.permissions).
+The page is translated (core.language), so <main> says it is in the person's language: names and
+codes stay as entered, each set apart so that it keeps its order right to left.
 {% endcomment %}
-{% block page_actions %}{% if can_keep_species %}<a class="btn btn-primary" href="{% url 'animals:species-create' %}">{% icon name="plus-lg" %}New species</a>{% endif %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_actions %}{% if can_keep_species %}<a class="btn btn-primary" href="{% url 'animals:species-create' %}">{% icon name="plus-lg" %}{% translate "New species" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if can_keep_species %}{% url 'animals:species-create' as create_url %}{% endif %}
-{% panel title="Species" table=True hidden_title=True %}
-  {% grid_toolbar label="Filter species" grid="animals.species" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="species" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No species are hidden by an invalid filter." no_results_title="No species match these filters" empty_title="No species yet" empty_body="Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list." action_url=create_url action_label="New species" %}
+{% panel title=page_title heading_id="species-heading" table=True hidden_title=True %}
+  {% translate "Filter species" as filter_label %}{% grid_toolbar label=filter_label grid="animals.species" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No species are hidden by an invalid filter." as error_body %}{% translate "No species match these filters" as no_results_title %}{% translate "No species yet" as empty_title %}{% translate "Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list." as empty_body %}{% translate "New species" as create_label %}
+  {% list_results items=page_obj noun="species" filtered=active_filters|default:q invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title empty_title=empty_title empty_body=empty_body action_url=create_url action_label=create_label %}
   <div class="vr-table-wrap">
     <table class="table table-hover vr-table" data-vr-grid="animals.species" data-vr-grid-version="1" aria-labelledby="species-heading">
       <thead>
         <tr>
-          {% sort_header label="Species" asc="common_name" desc="-common_name" col="common_name" locked=True %}
-          {% sort_header label="Code" asc="code" desc="-code" col="code" %}
-          {% sort_header label="Scientific name" asc="scientific_name" desc="-scientific_name" col="scientific_name" priority="low" %}
-          {% sort_header label="Taxonomic group" asc="group" desc="-group" col="group" %}
-          {% sort_header label="Castrated and spayed" asc="neutered_sex_values" desc="-neutered_sex_values" col="neutered_sex_values" priority="low" %}
-          {% sort_header label="Active breeds" asc="breeds" desc="-breeds" col="breeds" %}
-          {% sort_header label="Status" asc="is_active" desc="-is_active" col="is_active" %}
+          {% translate "Species" context "one animal" as label %}{% sort_header label=label asc="common_name" desc="-common_name" col="common_name" locked=True %}
+          {% translate "Code" context "animal species" as label %}{% sort_header label=label asc="code" desc="-code" col="code" %}
+          {% translate "Scientific name" as label %}{% sort_header label=label asc="scientific_name" desc="-scientific_name" col="scientific_name" priority="low" %}
+          {% translate "Taxonomic group" as label %}{% sort_header label=label asc="group" desc="-group" col="group" %}
+          {% translate "Castrated and spayed" as label %}{% sort_header label=label asc="neutered_sex_values" desc="-neutered_sex_values" col="neutered_sex_values" priority="low" %}
+          {% translate "Active breeds" as label %}{% sort_header label=label asc="breeds" desc="-breeds" col="breeds" %}
+          {% translate "Status" as label %}{% sort_header label=label asc="is_active" desc="-is_active" col="is_active" %}
         </tr>
       </thead>
       {% chosen_query_string as list_query %}<tbody>
         {% for species in page_obj %}
         <tr>
-          <th scope="row"><a class="vr-row-link" href="{% url 'animals:species-detail' species.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}">{{ species.common_name }}</a></th>
+          <th scope="row"><a class="vr-row-link" href="{% url 'animals:species-detail' species.pk %}{% if list_query %}?list={{ list_query|urlencode:"" }}{% endif %}"><bdi>{{ species.common_name }}</bdi></a></th>
           <td class="vr-id">{{ species.code }}</td>
-          <td>{% if species.scientific_name %}<em>{{ species.scientific_name }}</em>{% else %}—{% endif %}</td>
-          <td>{{ species.get_group_display }}</td>
-          <td>{{ species.neutered_sex_values|yesno:"Offered,Not offered" }}</td>
+          <td>{% if species.scientific_name %}<em><bdi>{{ species.scientific_name }}</bdi></em>{% else %}—{% endif %}</td>
+          <td>{{ species.group_name }}</td>
+          <td>{% if species.neutered_sex_values %}{% translate "Offered" context "castrated and spayed" %}{% else %}{% translate "Not offered" context "castrated and spayed" %}{% endif %}</td>
           <td>{{ species.active_breeds }}</td>
-          <td>{% if species.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</td>
+          <td>{% if species.is_active %}{% translate "Active" context "species status" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Retired" context "species status" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>

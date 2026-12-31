@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 05:21-0500\n"
+"POT-Creation-Date: 2026-12-31 08:20-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1266,6 +1266,80 @@ msgstr "添加标识符"
 msgid "Edit {identifier}"
 msgstr "编辑 {identifier}"
 
+msgctxt "animal species"
+msgid "Code"
+msgstr "代码"
+
+msgid "Reason for change"
+msgstr "更改原因"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "物种"
+
+msgid "Sex values"
+msgstr "性别选项"
+
+msgid "Change record"
+msgstr "更改记录"
+
+msgid "Common name"
+msgstr "俗名"
+
+msgid "Scientific name"
+msgstr "学名"
+
+msgid "Taxonomic group"
+msgstr "分类群"
+
+msgid "Uses castrated and spayed"
+msgstr "使用已去势和已绝育"
+
+msgid "The name staff and clients use."
+msgstr "员工和客户使用的名称。"
+
+msgid "The laboratory's short code, for example DOG or CATTLE. Letters are saved as capitals. It never changes once saved."
+msgstr "实验室的简短代码，例如 DOG 或 CATTLE。字母以大写保存。保存后永不更改。"
+
+msgid "Optional, for example Canis lupus familiaris."
+msgstr "可选，例如 Canis lupus familiaris。"
+
+msgid "The broad group the laboratory files this species under."
+msgstr "实验室将此物种归入的大类。"
+
+msgid "Offer Castrated male and Spayed female as an animal's sex, besides Male, Female and Unknown."
+msgstr "除雄性、雌性和不详外，还提供已去势雄性和已绝育雌性作为动物的性别。"
+
+msgid "Clear to retire the species. It stays on the records that use it and is no longer offered for new ones."
+msgstr "取消勾选可停用此物种。它仍保留在使用它的记录中，但不再供新记录选择。"
+
+msgid "Breed"
+msgstr "品种"
+
+msgid "Breed name"
+msgstr "品种名称"
+
+msgid "Optional short code, unique within the species. Letters are saved as capitals. Once given it never changes."
+msgstr "可选的简短代码，在该物种内唯一。字母以大写保存。一经设定永不更改。"
+
+msgid "Clear to retire the breed. It stays on the records that use it and is no longer offered for new ones."
+msgstr "取消勾选可停用此品种。它仍保留在使用它的记录中，但不再供新记录选择。"
+
+msgid "Given once, a breed's code never changes."
+msgstr "品种代码一经设定永不更改。"
+
+msgctxt "species status"
+msgid "All statuses"
+msgstr "全部状态"
+
+msgctxt "species status"
+msgid "All"
+msgstr "全部"
+
+msgctxt "taxonomic group"
+msgid "Any group"
+msgstr "任何分类群"
+
 msgid "From the species' list. A breed of another species is refused."
 msgstr "从该物种的列表中选择。其他物种的品种不会被接受。"
 
@@ -1344,19 +1418,12 @@ msgctxt "form section"
 msgid "Age"
 msgstr "年龄"
 
-msgid "Change record"
-msgstr "更改记录"
-
 msgctxt "form section"
 msgid "Confirm"
 msgstr "确认"
 
 msgid "Animal name"
 msgstr "动物名称"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "物种"
 
 msgid "Breed as written"
 msgstr "品种（原文）"
@@ -1403,9 +1470,6 @@ msgstr "用于诊所的就诊动物。不会显示在更改历史中。"
 msgid "Choose a species"
 msgstr "选择物种"
 
-msgid "Breed"
-msgstr "品种"
-
 msgctxt "animal age"
 msgid "Unit"
 msgstr "单位"
@@ -1424,9 +1488,6 @@ msgstr "请填写标识符，或清除其类型。"
 
 msgid "Choose the identifier's scheme."
 msgstr "请选择标识符类型。"
-
-msgid "Reason for change"
-msgstr "更改原因"
 
 msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
 msgstr "取消勾选可停用此动物。它仍保留在提及它的记录中，但不再供新记录选择。"
@@ -1544,6 +1605,18 @@ msgstr "请选择启用的物种。"
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "请使用大写英文字母、数字、连字符和下划线，并以字母或数字开头。"
 
+msgid "Another species already uses this code."
+msgstr "另一物种已使用此代码。"
+
+msgid "Another active species already has this common name."
+msgstr "另一启用的物种已使用此俗名。"
+
+msgid "This species already has a breed of this name."
+msgstr "此物种已有同名品种。"
+
+msgid "Another breed of this species already uses this code."
+msgstr "此物种的另一品种已使用此代码。"
+
 msgid "Choose a breed from the list or write one, not both."
 msgstr "请从列表中选择品种或自行填写，不能两者都填。"
 
@@ -1568,8 +1641,17 @@ msgstr "微芯片编号为 9 至 15 位数字。"
 msgid "This animal already has this identifier."
 msgstr "此动物已有此标识符。"
 
+msgid "This species changed. Reload and review the current record."
+msgstr "此物种的信息已更改。请重新加载页面并核对当前记录。"
+
+msgid "This breed changed. Reload and review the current record."
+msgstr "此品种的信息已更改。请重新加载页面并核对当前记录。"
+
 msgid "Change at least one detail before saving."
 msgstr "请至少更改一项信息后再保存。"
+
+msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
+msgstr "此物种已停用。请先重新启用，再添加或重新启用其品种。"
 
 msgid "This animal changed. Reload and review the current record."
 msgstr "此动物的信息已更改。请重新加载页面并核对当前记录。"
@@ -1630,6 +1712,9 @@ msgstr "此动物与已有该标识符的动物对比"
 
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "如果这是另一只动物，请勾选表单末尾的复选框并再次保存。"
+
+msgid "History"
+msgstr "历史记录"
 
 msgid "Already held in this organization."
 msgstr "此机构中已有。"
@@ -1697,9 +1782,6 @@ msgctxt "identifier status"
 msgid "Inactive"
 msgstr "停用"
 
-msgid "History"
-msgstr "历史记录"
-
 msgid "No recorded changes"
 msgstr "无更改记录"
 
@@ -1721,6 +1803,13 @@ msgstr[0] "此机构有 %(count)s 只启用动物的名称、物种和畜主均�
 
 msgid "This animal beside those with the same name"
 msgstr "此动物与同名动物对比"
+
+msgid "Species retired"
+msgstr "物种已停用"
+
+#, python-format
+msgid "<bdi>%(name)s</bdi> is retired. Its breeds can be corrected, but not added or reactivated until the species is active again."
+msgstr "<bdi>%(name)s</bdi> 已停用。其品种可以更正，但在该物种重新启用之前，不能添加或重新启用品种。"
 
 msgctxt "animal group status"
 msgid "Active"
@@ -1759,6 +1848,179 @@ msgstr "动物已停用"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s 已停用。请先重新启用，再添加标识符。"
+
+msgid "Species"
+msgstr "物种"
+
+msgctxt "species status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "species status"
+msgid "Retired"
+msgstr "已停用"
+
+#, python-format
+msgctxt "animal species"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "代码 <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "%(number)s active breed"
+msgid_plural "%(number)s active breeds"
+msgstr[0] "%(number)s 个启用的品种"
+
+msgid "Edit species"
+msgstr "编辑物种"
+
+msgid "Sex values offered"
+msgstr "可选的性别"
+
+msgid ", "
+msgstr "、"
+
+#, python-format
+msgid "Tests for <bdi>%(name)s</bdi>"
+msgstr "<bdi>%(name)s</bdi> 的检测项目"
+
+msgid "Demonstration values"
+msgstr "演示用的值"
+
+msgid "No test offered for this species takes a reference interval"
+msgstr "为此物种提供的检测项目均不使用参考区间"
+
+msgid "No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for."
+msgstr "为此物种提供的启用检测项目均没有数值分项，而参考区间仅为数值分项保存。"
+
+msgctxt "laboratory test"
+msgid "Code"
+msgstr "代码"
+
+msgid "Numeric lines with an interval for every animal"
+msgstr "有适用于所有动物的区间的数值分项"
+
+#, python-format
+msgid "%(covered)s of %(total)s line"
+msgid_plural "%(covered)s of %(total)s lines"
+msgstr[0] "%(total)s 个分项中的 %(covered)s 个"
+
+#, python-format
+msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgid_plural "%(ending)s lines end, the first on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[0] "%(ending)s 个分项即将到期，最早为 <time datetime=\"%(iso)s\">%(day)s</time>"
+
+#, python-format
+msgid "%(partial)s line for some animals only"
+msgid_plural "%(partial)s lines for some animals only"
+msgstr[0] "%(partial)s 个分项仅适用于部分动物"
+
+#, python-format
+msgid "%(number)s test offered for <bdi>%(name)s</bdi> has no line that takes a reference interval."
+msgid_plural "%(number)s tests offered for <bdi>%(name)s</bdi> have no line that takes a reference interval."
+msgstr[0] "为 <bdi>%(name)s</bdi> 提供的 %(number)s 个检测项目没有使用参考区间的分项。"
+
+#, python-format
+msgid "%(number)s test is not offered for <bdi>%(name)s</bdi>."
+msgid_plural "%(number)s tests are not offered for <bdi>%(name)s</bdi>."
+msgstr[0] "%(number)s 个检测项目不为 <bdi>%(name)s</bdi> 提供。"
+
+#, python-format
+msgid "Not offered for <bdi>%(name)s</bdi>: %(not_offered)s."
+msgstr "不为 <bdi>%(name)s</bdi> 提供：%(not_offered)s。"
+
+#, python-format
+msgid "%(number)s test not offered for <bdi>%(name)s</bdi>"
+msgid_plural "%(number)s tests not offered for <bdi>%(name)s</bdi>"
+msgstr[0] "%(number)s 个不为 <bdi>%(name)s</bdi> 提供的检测项目"
+
+msgid "Breeds"
+msgstr "品种"
+
+msgid "Add breed"
+msgstr "添加品种"
+
+msgid "Reactivate the species to add breeds."
+msgstr "请重新启用该物种，再添加品种。"
+
+msgid "No breeds"
+msgstr "没有品种"
+
+msgid "Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list."
+msgstr "品种为可选项。请添加向贵实验室送检的客户所用的品种，以便从列表中选择动物的品种。"
+
+msgctxt "breed status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "breed status"
+msgid "Retired"
+msgstr "已停用"
+
+msgid "Changes to this species and its breeds are listed here with their reasons."
+msgstr "对此物种及其品种的更改及其原因列于此处。"
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A species' code never changes."
+msgstr "代码 <span class=\"vr-id\">%(code)s</span>。物种代码永不更改。"
+
+msgid "New species"
+msgstr "新建物种"
+
+msgid "Filter species"
+msgstr "筛选物种"
+
+msgid "Correct the highlighted filter above. No species are hidden by an invalid filter."
+msgstr "请更正上方突出显示的筛选条件。无效的筛选条件不会隐藏任何物种。"
+
+msgid "No species match these filters"
+msgstr "没有符合这些筛选条件的物种"
+
+msgid "No species yet"
+msgstr "尚无物种"
+
+msgid "Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list."
+msgstr "请添加贵实验室接收标本的物种，然后添加其品种。setup_lab 会加载初始列表。"
+
+msgid "Castrated and spayed"
+msgstr "已去势和已绝育"
+
+msgid "Active breeds"
+msgstr "启用的品种"
+
+msgctxt "castrated and spayed"
+msgid "Offered"
+msgstr "提供"
+
+msgctxt "castrated and spayed"
+msgid "Not offered"
+msgstr "不提供"
+
+msgid "This species is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "此物种已停用。它仍保留在使用它的记录中，但不会再供新记录选择。"
+
+msgid "This breed is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "此品种已停用。它仍保留在使用它的记录中，但不会再供新记录选择。"
+
+msgid "Common name, code, scientific name or breed"
+msgstr "俗名、代码、学名或品种"
+
+#, python-brace-format
+msgid "{species} added."
+msgstr "已添加物种 {species}。"
+
+msgid "Create species"
+msgstr "创建物种"
+
+#, python-brace-format
+msgid "Edit {species}"
+msgstr "编辑 {species}"
+
+msgid "Breed saved."
+msgstr "已保存品种。"
+
+#, python-brace-format
+msgid "Edit {breed}"
+msgstr "编辑 {breed}"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1864,6 +2126,82 @@ msgctxt "age unit"
 msgid "Years"
 msgstr "岁"
 
+msgctxt "taxonomic group"
+msgid "Canine"
+msgstr "犬科"
+
+msgctxt "taxonomic group"
+msgid "Feline"
+msgstr "猫科"
+
+msgctxt "taxonomic group"
+msgid "Equine"
+msgstr "马科"
+
+msgctxt "taxonomic group"
+msgid "Bovine"
+msgstr "牛类"
+
+msgctxt "taxonomic group"
+msgid "Ovine"
+msgstr "绵羊类"
+
+msgctxt "taxonomic group"
+msgid "Caprine"
+msgstr "山羊类"
+
+msgctxt "taxonomic group"
+msgid "Porcine"
+msgstr "猪类"
+
+msgctxt "taxonomic group"
+msgid "Camelid"
+msgstr "骆驼科"
+
+msgctxt "taxonomic group"
+msgid "Cervid"
+msgstr "鹿科"
+
+msgctxt "taxonomic group"
+msgid "Avian"
+msgstr "鸟类"
+
+msgctxt "taxonomic group"
+msgid "Lagomorph"
+msgstr "兔形目"
+
+msgctxt "taxonomic group"
+msgid "Rodent"
+msgstr "啮齿类"
+
+msgctxt "taxonomic group"
+msgid "Mustelid"
+msgstr "鼬科"
+
+msgctxt "taxonomic group"
+msgid "Other mammal"
+msgstr "其他哺乳动物"
+
+msgctxt "taxonomic group"
+msgid "Reptile"
+msgstr "爬行动物"
+
+msgctxt "taxonomic group"
+msgid "Amphibian"
+msgstr "两栖动物"
+
+msgctxt "taxonomic group"
+msgid "Fish"
+msgstr "鱼类"
+
+msgctxt "taxonomic group"
+msgid "Invertebrate"
+msgstr "无脊椎动物"
+
+msgctxt "taxonomic group"
+msgid "Other"
+msgstr "其他"
+
 msgctxt "history"
 msgid "Animal identifier added"
 msgstr "已添加动物标识符"
@@ -1929,9 +2267,6 @@ msgstr "{count} 位数字，读作 {number}。"
 msgid "Usual for {species}"
 msgstr "{species} 常用"
 
-msgid ", "
-msgstr "、"
-
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
 msgstr "{scheme} {value}：已由 {animals} 使用。"
@@ -1996,6 +2331,20 @@ msgstr[0] "此机构在此养殖场所已有同名的启用畜群：{groups}。"
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgstr[0] "送检时请使用已有的畜群。如果这是另一个畜群，请勾选表单末尾的复选框并再次保存。"
+
+msgid "Species created"
+msgstr "已创建物种"
+
+msgid "Species changed"
+msgstr "已更改物种"
+
+#, python-brace-format
+msgid "Breed added: {breed}"
+msgstr "已添加品种：{breed}"
+
+#, python-brace-format
+msgid "Breed changed: {breed}"
+msgstr "已更改品种：{breed}"
 
 msgid "Reason"
 msgstr "原因"
@@ -2464,6 +2813,9 @@ msgstr "<span class=\"vr-id\">%(code)s</span> 的贷项通知单"
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "<span class=\"vr-id\">%(code)s</span> 的发票"
 
+msgid "Demonstration values: invented for the public demonstration. They are not reference intervals for any population and must not be used to interpret results."
+msgstr "演示用的值：为公开演示而虚构。它们不是任何群体的参考区间，不得用于解读结果。"
+
 msgid "Active organizations without an active contact"
 msgstr "没有有效联系人的启用机构"
 
@@ -2896,9 +3248,6 @@ msgstr "地址"
 msgctxt "client site status"
 msgid "Inactive"
 msgstr "停用"
-
-msgid "Demonstration values"
-msgstr "演示用的值"
 
 msgid "Add contact"
 msgstr "添加联系人"
@@ -3550,9 +3899,6 @@ msgstr "费用"
 msgid "Price lists"
 msgstr "价目表"
 
-msgid "Species"
-msgstr "物种"
-
 msgid "Specimen types"
 msgstr "样本类型"
 
@@ -3763,6 +4109,10 @@ msgstr "实验室"
 msgctxt "list noun"
 msgid "items"
 msgstr "条目"
+
+msgctxt "list noun"
+msgid "species"
+msgstr "物种"
 
 msgctxt "counted"
 msgid "record"

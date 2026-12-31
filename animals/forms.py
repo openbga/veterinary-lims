@@ -1,12 +1,13 @@
-"""Forms of the laboratory's species and breeds, and of animals and their identifiers. The forms
-of an animal and its identifiers are in the person's language (core.language); the others, and the
-filters of the lists, are in English."""
+"""Forms of the laboratory's species and breeds, and of animals and their identifiers, in the
+person's language (core.language), and the filters of their lists: that of Species too, that of
+Animals in English."""
 
 import json
 
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Q
+from django.db.models.fields import BLANK_CHOICE_DASH
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext, gettext_noop, pgettext_lazy
@@ -25,17 +26,26 @@ from .models import (
     Animal,
     Breed,
     Species,
-    TaxonomicGroup,
 )
 from .selectors import offered_species
-from .services import ANIMAL_CHANGED, IDENTIFIER_CHANGED, normalise_code
+from .services import (
+    ANIMAL_CHANGED,
+    BREED_CHANGED,
+    IDENTIFIER_CHANGED,
+    SPECIES_CHANGED,
+    normalise_code,
+)
 from .vocabulary import DAYS_PER_UNIT, Sex, usual_schemes
 from .wording import (
     AGE_UNIT_NAMES,
     ANIMAL_ACTIVE,
+    BREED_ACTIVE,
     IDENTIFIER_ACTIVE,
     SCHEME_NAMES,
     SEX_COLUMN_NAMES,
+    SPECIES_ACTIVE,
+    SPECIES_RETIRED,
+    TAXONOMIC_GROUP_NAMES,
     age_words,
     identifier_words,
     usual_for,
@@ -51,10 +61,28 @@ class CodeField(forms.CharField):
         return normalise_code(super().to_python(value))
 
 
-class SpeciesForm(GroupedForm, StyledForm, forms.ModelForm):
+SPECIES_CODE = pgettext_lazy("animal species", "Code")
+
+
+def _expected_revision():
+    return forms.IntegerField(widget=forms.HiddenInput)
+
+
+def _reason():
+    return forms.CharField(
+        label=_("Reason for change"),
+        help_text=_(REASON_HELP),
+        widget=forms.Textarea(attrs={"rows": 2}),
+    )
+
+
+class SpeciesForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
+    """A species', in the person's language like its page. The model keeps its English names,
+    which other pages show."""
+
     groups = (
         (
-            "Species",
+            pgettext_lazy("one animal", "Species"),
             (
                 ("common_name", "col-md-8"),
                 ("code", "col-md-4"),
@@ -62,58 +90,96 @@ class SpeciesForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("group", "col-md-4"),
             ),
         ),
-        ("Sex values", (("neutered_sex_values", "col-12"),)),
-        ("Status", (("is_active", "col-12"),)),
-        ("Change record", (("reason", "col-12"),)),
+        (_("Sex values"), (("neutered_sex_values", "col-12"),)),
+        (_("Status"), (("is_active", "col-12"),)),
+        (_("Change record"), (("reason", "col-12"),)),
     )
 
     class Meta:
         model = Species
         fields = ["common_name", "code", "scientific_name", "group", "neutered_sex_values"]
         field_classes = {"code": CodeField}
-        labels = {"common_name": "Common name", "scientific_name": "Scientific name"}
+        labels = {
+            "common_name": _("Common name"),
+            "code": SPECIES_CODE,
+            "scientific_name": _("Scientific name"),
+            "group": _("Taxonomic group"),
+            "neutered_sex_values": _("Uses castrated and spayed"),
+        }
+        help_texts = {
+            "common_name": _("The name staff and clients use."),
+            "code": _(
+                "The laboratory's short code, for example DOG or CATTLE. Letters are saved as "
+                "capitals. It never changes once saved."
+            ),
+            "scientific_name": _("Optional, for example Canis lupus familiaris."),
+            "group": _("The broad group the laboratory files this species under."),
+            "neutered_sex_values": _(
+                "Offer Castrated male and Spayed female as an animal's sex, besides Male, Female "
+                "and Unknown."
+            ),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["group"].choices = [*BLANK_CHOICE_DASH, *TAXONOMIC_GROUP_NAMES.items()]
 
 
 class SpeciesEditForm(SpeciesForm):
     """Edit: the code is shown on the record page and never changes, so it is not a field."""
 
-    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
-    reason = forms.CharField(
-        label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
-    )
+    changed = SPECIES_CHANGED
+    expected_revision = _expected_revision()
+    reason = _reason()
 
     class Meta(SpeciesForm.Meta):
         fields = ["common_name", "scientific_name", "group", "neutered_sex_values", "is_active"]
+        labels = {**SpeciesForm.Meta.labels, "is_active": SPECIES_ACTIVE}
         help_texts = {
-            "is_active": "Clear to retire the species. It stays on the records that use it and "
-            "is no longer offered for new ones."
+            **SpeciesForm.Meta.help_texts,
+            "is_active": _(
+                "Clear to retire the species. It stays on the records that use it and is no "
+                "longer offered for new ones."
+            ),
         }
 
 
-class BreedForm(GroupedForm, StyledForm, forms.ModelForm):
+class BreedForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
+    """A breed's, in the person's language like the page of its species."""
+
     groups = (
-        ("Breed", (("name", "col-md-8"), ("code", "col-md-4"))),
-        ("Status", (("is_active", "col-12"),)),
-        ("Change record", (("reason", "col-12"),)),
+        (_("Breed"), (("name", "col-md-8"), ("code", "col-md-4"))),
+        (_("Status"), (("is_active", "col-12"),)),
+        (_("Change record"), (("reason", "col-12"),)),
     )
 
     class Meta:
         model = Breed
         fields = ["name", "code"]
         field_classes = {"code": CodeField}
+        labels = {"name": _("Breed name"), "code": SPECIES_CODE}
+        help_texts = {
+            "code": _(
+                "Optional short code, unique within the species. Letters are saved as capitals. "
+                "Once given it never changes."
+            )
+        }
 
 
 class BreedEditForm(BreedForm):
-    expected_revision = forms.IntegerField(widget=forms.HiddenInput)
-    reason = forms.CharField(
-        label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
-    )
+    changed = BREED_CHANGED
+    expected_revision = _expected_revision()
+    reason = _reason()
 
     class Meta(BreedForm.Meta):
         fields = ["name", "code", "is_active"]
+        labels = {**BreedForm.Meta.labels, "is_active": BREED_ACTIVE}
         help_texts = {
-            "is_active": "Clear to retire the breed. It stays on the records that use it and is "
-            "no longer offered for new ones."
+            **BreedForm.Meta.help_texts,
+            "is_active": _(
+                "Clear to retire the breed. It stays on the records that use it and is no longer "
+                "offered for new ones."
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -122,19 +188,27 @@ class BreedEditForm(BreedForm):
             # Given once, a code never changes: shown, and not read from the post.
             field = self.fields["code"]
             field.disabled = True
-            field.help_text = "Given once, a breed's code never changes."
+            field.help_text = _("Given once, a breed's code never changes.")
 
 
 class SpeciesFilter(ActiveFilter):
     active = forms.ChoiceField(
         required=False,
-        choices=[("", "All statuses"), ("all", "All"), ("yes", "Active"), ("no", "Retired")],
-        label="Status",
+        choices=[
+            ("", pgettext_lazy("species status", "All statuses")),
+            ("all", pgettext_lazy("species status", "All")),
+            ("yes", SPECIES_ACTIVE),
+            ("no", SPECIES_RETIRED),
+        ],
+        label=_("Status"),
     )
     group = forms.ChoiceField(
         required=False,
-        choices=[("", "Any group"), *TaxonomicGroup.choices],
-        label="Taxonomic group",
+        choices=[
+            ("", pgettext_lazy("taxonomic group", "Any group")),
+            *TAXONOMIC_GROUP_NAMES.items(),
+        ],
+        label=_("Taxonomic group"),
     )
 
 

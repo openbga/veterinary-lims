@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 05:21-0500\n"
+"POT-Creation-Date: 2026-12-31 08:20-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1266,6 +1266,80 @@ msgstr "Tambahkan pengenal"
 msgid "Edit {identifier}"
 msgstr "Ubah {identifier}"
 
+msgctxt "animal species"
+msgid "Code"
+msgstr "Kode"
+
+msgid "Reason for change"
+msgstr "Alasan perubahan"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "Spesies"
+
+msgid "Sex values"
+msgstr "Pilihan jenis kelamin"
+
+msgid "Change record"
+msgstr "Catatan perubahan"
+
+msgid "Common name"
+msgstr "Nama umum"
+
+msgid "Scientific name"
+msgstr "Nama ilmiah"
+
+msgid "Taxonomic group"
+msgstr "Kelompok taksonomi"
+
+msgid "Uses castrated and spayed"
+msgstr "Memakai dikebiri dan disterilkan"
+
+msgid "The name staff and clients use."
+msgstr "Nama yang dipakai staf dan klien."
+
+msgid "The laboratory's short code, for example DOG or CATTLE. Letters are saved as capitals. It never changes once saved."
+msgstr "Kode singkat laboratorium, misalnya DOG atau CATTLE. Huruf disimpan sebagai huruf kapital. Setelah disimpan, kode tidak pernah berubah."
+
+msgid "Optional, for example Canis lupus familiaris."
+msgstr "Opsional, misalnya Canis lupus familiaris."
+
+msgid "The broad group the laboratory files this species under."
+msgstr "Kelompok besar tempat laboratorium menggolongkan spesies ini."
+
+msgid "Offer Castrated male and Spayed female as an animal's sex, besides Male, Female and Unknown."
+msgstr "Tawarkan Jantan dikebiri dan Betina disterilkan sebagai jenis kelamin hewan, selain Jantan, Betina, dan Tidak diketahui."
+
+msgid "Clear to retire the species. It stays on the records that use it and is no longer offered for new ones."
+msgstr "Hapus centang ini jika spesies tidak dipakai lagi. Spesies ini tetap tercantum pada catatan yang memakainya dan tidak lagi ditawarkan untuk catatan baru."
+
+msgid "Breed"
+msgstr "Ras"
+
+msgid "Breed name"
+msgstr "Nama ras"
+
+msgid "Optional short code, unique within the species. Letters are saved as capitals. Once given it never changes."
+msgstr "Kode singkat opsional, unik dalam spesies ini. Huruf disimpan sebagai huruf kapital. Setelah diberikan, kode tidak pernah berubah."
+
+msgid "Clear to retire the breed. It stays on the records that use it and is no longer offered for new ones."
+msgstr "Hapus centang ini jika ras tidak dipakai lagi. Ras ini tetap tercantum pada catatan yang memakainya dan tidak lagi ditawarkan untuk catatan baru."
+
+msgid "Given once, a breed's code never changes."
+msgstr "Setelah diberikan, kode suatu ras tidak pernah berubah."
+
+msgctxt "species status"
+msgid "All statuses"
+msgstr "Semua status"
+
+msgctxt "species status"
+msgid "All"
+msgstr "Semua"
+
+msgctxt "taxonomic group"
+msgid "Any group"
+msgstr "Semua kelompok"
+
 msgid "From the species' list. A breed of another species is refused."
 msgstr "Dari daftar ras spesies tersebut. Ras dari spesies lain ditolak."
 
@@ -1344,19 +1418,12 @@ msgctxt "form section"
 msgid "Age"
 msgstr "Umur"
 
-msgid "Change record"
-msgstr "Catatan perubahan"
-
 msgctxt "form section"
 msgid "Confirm"
 msgstr "Konfirmasi"
 
 msgid "Animal name"
 msgstr "Nama hewan"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "Spesies"
 
 msgid "Breed as written"
 msgstr "Ras seperti tertulis"
@@ -1403,9 +1470,6 @@ msgstr "Untuk pasien klinik. Tidak ditampilkan dalam riwayat perubahan."
 msgid "Choose a species"
 msgstr "Pilih spesies"
 
-msgid "Breed"
-msgstr "Ras"
-
 msgctxt "animal age"
 msgid "Unit"
 msgstr "Satuan"
@@ -1424,9 +1488,6 @@ msgstr "Isi pengenalnya, atau kosongkan skemanya."
 
 msgid "Choose the identifier's scheme."
 msgstr "Pilih skema pengenalnya."
-
-msgid "Reason for change"
-msgstr "Alasan perubahan"
 
 msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
 msgstr "Hapus centang ini untuk menonaktifkan hewan. Hewan ini tetap tercantum pada catatan yang menyebutnya dan tidak lagi ditawarkan untuk catatan baru."
@@ -1544,6 +1605,18 @@ msgstr "Pilih spesies yang aktif."
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "Gunakan huruf kapital, angka, tanda hubung, dan garis bawah, diawali huruf atau angka."
 
+msgid "Another species already uses this code."
+msgstr "Spesies lain sudah memakai kode ini."
+
+msgid "Another active species already has this common name."
+msgstr "Spesies aktif lain sudah memiliki nama umum ini."
+
+msgid "This species already has a breed of this name."
+msgstr "Spesies ini sudah memiliki ras dengan nama ini."
+
+msgid "Another breed of this species already uses this code."
+msgstr "Ras lain dari spesies ini sudah memakai kode ini."
+
 msgid "Choose a breed from the list or write one, not both."
 msgstr "Pilih ras dari daftar atau tulis sendiri, jangan keduanya."
 
@@ -1568,8 +1641,17 @@ msgstr "Nomor mikrocip terdiri dari 9 hingga 15 digit."
 msgid "This animal already has this identifier."
 msgstr "Hewan ini sudah memiliki pengenal ini."
 
+msgid "This species changed. Reload and review the current record."
+msgstr "Data spesies ini telah berubah. Muat ulang halaman dan tinjau data saat ini."
+
+msgid "This breed changed. Reload and review the current record."
+msgstr "Data ras ini telah berubah. Muat ulang halaman dan tinjau data saat ini."
+
 msgid "Change at least one detail before saving."
 msgstr "Ubah setidaknya satu data sebelum menyimpan."
+
+msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
+msgstr "Spesies ini tidak dipakai lagi. Aktifkan kembali sebelum menambahkan atau mengaktifkan kembali rasnya."
 
 msgid "This animal changed. Reload and review the current record."
 msgstr "Data hewan ini telah berubah. Muat ulang halaman dan tinjau data saat ini."
@@ -1630,6 +1712,9 @@ msgstr "Hewan ini di samping hewan yang memakai pengenal tersebut"
 
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "Jika ini hewan lain, centang kotak di akhir formulir lalu simpan lagi."
+
+msgid "History"
+msgstr "Riwayat"
 
 msgid "Already held in this organization."
 msgstr "Sudah dipakai di organisasi ini."
@@ -1697,9 +1782,6 @@ msgctxt "identifier status"
 msgid "Inactive"
 msgstr "Tidak aktif"
 
-msgid "History"
-msgstr "Riwayat"
-
 msgid "No recorded changes"
 msgstr "Tidak ada perubahan yang dicatat"
 
@@ -1721,6 +1803,13 @@ msgstr[0] "%(count)s hewan aktif dari organisasi ini memiliki nama, spesies, dan
 
 msgid "This animal beside those with the same name"
 msgstr "Hewan ini di samping hewan dengan nama yang sama"
+
+msgid "Species retired"
+msgstr "Spesies tidak dipakai lagi"
+
+#, python-format
+msgid "<bdi>%(name)s</bdi> is retired. Its breeds can be corrected, but not added or reactivated until the species is active again."
+msgstr "<bdi>%(name)s</bdi> tidak dipakai lagi. Rasnya dapat dikoreksi, tetapi tidak dapat ditambahkan atau diaktifkan kembali sampai spesies ini aktif lagi."
 
 msgctxt "animal group status"
 msgid "Active"
@@ -1759,6 +1848,179 @@ msgstr "Hewan tidak aktif"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s tidak aktif. Aktifkan kembali sebelum menambahkan pengenal."
+
+msgid "Species"
+msgstr "Spesies"
+
+msgctxt "species status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "species status"
+msgid "Retired"
+msgstr "Tidak dipakai lagi"
+
+#, python-format
+msgctxt "animal species"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "Kode <span class=\"vr-id\">%(code)s</span>"
+
+#, python-format
+msgid "%(number)s active breed"
+msgid_plural "%(number)s active breeds"
+msgstr[0] "%(number)s ras aktif"
+
+msgid "Edit species"
+msgstr "Ubah spesies"
+
+msgid "Sex values offered"
+msgstr "Pilihan jenis kelamin yang ditawarkan"
+
+msgid ", "
+msgstr ", "
+
+#, python-format
+msgid "Tests for <bdi>%(name)s</bdi>"
+msgstr "Tes untuk <bdi>%(name)s</bdi>"
+
+msgid "Demonstration values"
+msgstr "Nilai demonstrasi"
+
+msgid "No test offered for this species takes a reference interval"
+msgstr "Tidak ada tes untuk spesies ini yang memakai interval rujukan"
+
+msgid "No active test offered for this species has a numeric line, the only kind of line a reference interval is kept for."
+msgstr "Tidak ada tes aktif untuk spesies ini yang memiliki baris numerik, satu-satunya jenis baris yang memiliki interval rujukan."
+
+msgctxt "laboratory test"
+msgid "Code"
+msgstr "Kode"
+
+msgid "Numeric lines with an interval for every animal"
+msgstr "Baris numerik dengan interval untuk semua hewan"
+
+#, python-format
+msgid "%(covered)s of %(total)s line"
+msgid_plural "%(covered)s of %(total)s lines"
+msgstr[0] "%(covered)s dari %(total)s baris"
+
+#, python-format
+msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgid_plural "%(ending)s lines end, the first on <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[0] "%(ending)s baris berakhir, yang pertama pada <time datetime=\"%(iso)s\">%(day)s</time>"
+
+#, python-format
+msgid "%(partial)s line for some animals only"
+msgid_plural "%(partial)s lines for some animals only"
+msgstr[0] "%(partial)s baris hanya untuk sebagian hewan"
+
+#, python-format
+msgid "%(number)s test offered for <bdi>%(name)s</bdi> has no line that takes a reference interval."
+msgid_plural "%(number)s tests offered for <bdi>%(name)s</bdi> have no line that takes a reference interval."
+msgstr[0] "%(number)s tes yang ditawarkan untuk <bdi>%(name)s</bdi> tidak memiliki baris dengan interval rujukan."
+
+#, python-format
+msgid "%(number)s test is not offered for <bdi>%(name)s</bdi>."
+msgid_plural "%(number)s tests are not offered for <bdi>%(name)s</bdi>."
+msgstr[0] "%(number)s tes tidak ditawarkan untuk <bdi>%(name)s</bdi>."
+
+#, python-format
+msgid "Not offered for <bdi>%(name)s</bdi>: %(not_offered)s."
+msgstr "Tidak ditawarkan untuk <bdi>%(name)s</bdi>: %(not_offered)s."
+
+#, python-format
+msgid "%(number)s test not offered for <bdi>%(name)s</bdi>"
+msgid_plural "%(number)s tests not offered for <bdi>%(name)s</bdi>"
+msgstr[0] "%(number)s tes yang tidak ditawarkan untuk <bdi>%(name)s</bdi>"
+
+msgid "Breeds"
+msgstr "Ras"
+
+msgid "Add breed"
+msgstr "Tambahkan ras"
+
+msgid "Reactivate the species to add breeds."
+msgstr "Aktifkan kembali spesies ini untuk menambahkan ras."
+
+msgid "No breeds"
+msgstr "Tidak ada ras"
+
+msgid "Breeds are optional. Add the ones your laboratory's submitters name, so an animal's breed is chosen from a list."
+msgstr "Ras bersifat opsional. Tambahkan ras yang disebut oleh pengirim ke laboratorium Anda agar ras hewan dapat dipilih dari daftar."
+
+msgctxt "breed status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "breed status"
+msgid "Retired"
+msgstr "Tidak dipakai lagi"
+
+msgid "Changes to this species and its breeds are listed here with their reasons."
+msgstr "Perubahan pada spesies ini dan rasnya tercantum di sini beserta alasannya."
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A species' code never changes."
+msgstr "Kode <span class=\"vr-id\">%(code)s</span>. Kode suatu spesies tidak pernah berubah."
+
+msgid "New species"
+msgstr "Spesies baru"
+
+msgid "Filter species"
+msgstr "Filter spesies"
+
+msgid "Correct the highlighted filter above. No species are hidden by an invalid filter."
+msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan spesies apa pun."
+
+msgid "No species match these filters"
+msgstr "Tidak ada spesies yang cocok dengan filter ini"
+
+msgid "No species yet"
+msgstr "Belum ada spesies"
+
+msgid "Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list."
+msgstr "Tambahkan spesies asal spesimen yang diterima laboratorium Anda, lalu rasnya. setup_lab memuat daftar awal."
+
+msgid "Castrated and spayed"
+msgstr "Dikebiri dan disterilkan"
+
+msgid "Active breeds"
+msgstr "Ras aktif"
+
+msgctxt "castrated and spayed"
+msgid "Offered"
+msgstr "Ditawarkan"
+
+msgctxt "castrated and spayed"
+msgid "Not offered"
+msgstr "Tidak ditawarkan"
+
+msgid "This species is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "Spesies ini tidak dipakai lagi. Spesies ini tetap tercantum pada catatan yang memakainya dan tidak ditawarkan untuk catatan baru."
+
+msgid "This breed is retired. It stays on the records that use it and is not offered for new ones."
+msgstr "Ras ini tidak dipakai lagi. Ras ini tetap tercantum pada catatan yang memakainya dan tidak ditawarkan untuk catatan baru."
+
+msgid "Common name, code, scientific name or breed"
+msgstr "Nama umum, kode, nama ilmiah, atau ras"
+
+#, python-brace-format
+msgid "{species} added."
+msgstr "Spesies {species} ditambahkan."
+
+msgid "Create species"
+msgstr "Buat spesies"
+
+#, python-brace-format
+msgid "Edit {species}"
+msgstr "Ubah {species}"
+
+msgid "Breed saved."
+msgstr "Ras disimpan."
+
+#, python-brace-format
+msgid "Edit {breed}"
+msgstr "Ubah {breed}"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1864,6 +2126,82 @@ msgctxt "age unit"
 msgid "Years"
 msgstr "Tahun"
 
+msgctxt "taxonomic group"
+msgid "Canine"
+msgstr "Famili anjing"
+
+msgctxt "taxonomic group"
+msgid "Feline"
+msgstr "Famili kucing"
+
+msgctxt "taxonomic group"
+msgid "Equine"
+msgstr "Famili kuda"
+
+msgctxt "taxonomic group"
+msgid "Bovine"
+msgstr "Sapi"
+
+msgctxt "taxonomic group"
+msgid "Ovine"
+msgstr "Domba"
+
+msgctxt "taxonomic group"
+msgid "Caprine"
+msgstr "Kambing"
+
+msgctxt "taxonomic group"
+msgid "Porcine"
+msgstr "Babi"
+
+msgctxt "taxonomic group"
+msgid "Camelid"
+msgstr "Famili unta"
+
+msgctxt "taxonomic group"
+msgid "Cervid"
+msgstr "Famili rusa"
+
+msgctxt "taxonomic group"
+msgid "Avian"
+msgstr "Burung dan unggas"
+
+msgctxt "taxonomic group"
+msgid "Lagomorph"
+msgstr "Lagomorfa"
+
+msgctxt "taxonomic group"
+msgid "Rodent"
+msgstr "Hewan pengerat"
+
+msgctxt "taxonomic group"
+msgid "Mustelid"
+msgstr "Famili musang (Mustelidae)"
+
+msgctxt "taxonomic group"
+msgid "Other mammal"
+msgstr "Mamalia lain"
+
+msgctxt "taxonomic group"
+msgid "Reptile"
+msgstr "Reptil"
+
+msgctxt "taxonomic group"
+msgid "Amphibian"
+msgstr "Amfibi"
+
+msgctxt "taxonomic group"
+msgid "Fish"
+msgstr "Ikan"
+
+msgctxt "taxonomic group"
+msgid "Invertebrate"
+msgstr "Invertebrata"
+
+msgctxt "taxonomic group"
+msgid "Other"
+msgstr "Lainnya"
+
 msgctxt "history"
 msgid "Animal identifier added"
 msgstr "Pengenal hewan ditambahkan"
@@ -1929,9 +2267,6 @@ msgstr "{count} digit, dibaca {number}."
 msgid "Usual for {species}"
 msgstr "Lazim untuk {species}"
 
-msgid ", "
-msgstr ", "
-
 #, python-brace-format
 msgid "{scheme} {value} is held by {animals}."
 msgstr "{scheme} {value} dipakai oleh {animals}."
@@ -1996,6 +2331,20 @@ msgstr[0] "Organisasi ini sudah memiliki kelompok aktif dengan nama ini di tempa
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgstr[0] "Gunakan kelompok yang sudah ada itu pada kiriman. Jika ini kelompok lain, centang kotak di akhir formulir lalu simpan lagi."
+
+msgid "Species created"
+msgstr "Spesies dibuat"
+
+msgid "Species changed"
+msgstr "Spesies diubah"
+
+#, python-brace-format
+msgid "Breed added: {breed}"
+msgstr "Ras ditambahkan: {breed}"
+
+#, python-brace-format
+msgid "Breed changed: {breed}"
+msgstr "Ras diubah: {breed}"
 
 msgid "Reason"
 msgstr "Alasan"
@@ -2464,6 +2813,9 @@ msgstr "Nota kredit untuk <span class=\"vr-id\">%(code)s</span>"
 msgid "Invoice for <span class=\"vr-id\">%(code)s</span>"
 msgstr "Faktur untuk <span class=\"vr-id\">%(code)s</span>"
 
+msgid "Demonstration values: invented for the public demonstration. They are not reference intervals for any population and must not be used to interpret results."
+msgstr "Nilai demonstrasi: dibuat-buat untuk demonstrasi publik. Nilai ini bukan interval rujukan untuk populasi mana pun dan tidak boleh digunakan untuk menafsirkan hasil."
+
 msgid "Active organizations without an active contact"
 msgstr "Organisasi aktif tanpa kontak aktif"
 
@@ -2896,9 +3248,6 @@ msgstr "Alamat"
 msgctxt "client site status"
 msgid "Inactive"
 msgstr "Tidak aktif"
-
-msgid "Demonstration values"
-msgstr "Nilai demonstrasi"
 
 msgid "Add contact"
 msgstr "Tambahkan kontak"
@@ -3550,9 +3899,6 @@ msgstr "Biaya"
 msgid "Price lists"
 msgstr "Daftar harga"
 
-msgid "Species"
-msgstr "Spesies"
-
 msgid "Specimen types"
 msgstr "Jenis spesimen"
 
@@ -3763,6 +4109,10 @@ msgstr "laboratorium"
 msgctxt "list noun"
 msgid "items"
 msgstr "entri"
+
+msgctxt "list noun"
+msgid "species"
+msgstr "spesies"
 
 msgctxt "counted"
 msgid "record"

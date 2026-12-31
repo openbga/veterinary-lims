@@ -4,6 +4,7 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from animals.models import Breed, Species
 from core.models import AuditEvent
@@ -317,7 +318,7 @@ def test_the_species_page_history_shows_its_breeds_changes_with_values(client, k
         species_data(dog, group="other_mammal", reason="Filed with other mammals"),
     )
     page = client.get(reverse("animals:species-detail", args=[dog.pk]))
-    titles = [entry["title"] for entry in page.context["history"]]
+    titles = [strip_tags(entry["title"]) for entry in page.context["history"]]
     assert titles == ["Breed added: Pug", "Breed changed: Pug", "Species changed"]
     body = page.content.decode()
     assert "Duplicate of another entry" in body and "Filed with other mammals" in body
@@ -327,7 +328,8 @@ def test_the_species_page_history_shows_its_breeds_changes_with_values(client, k
     cat = Species.objects.create(code="CAT", common_name="Cat", group="feline")
     client.post(reverse("animals:breed-create", args=[cat.pk]), {"name": "Siamese"})
     again = client.get(reverse("animals:species-detail", args=[dog.pk]))
-    assert [entry["title"] for entry in again.context["history"]] == titles  # not another's
+    again_titles = [strip_tags(entry["title"]) for entry in again.context["history"]]
+    assert again_titles == titles  # not another's
 
 
 def test_the_breed_address_with_id_zero_is_not_the_add_form(client, keeper, dog):
