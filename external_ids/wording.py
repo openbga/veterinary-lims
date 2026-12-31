@@ -118,7 +118,7 @@ def when_by(moment, person):
         pgettext("external identifier", "{time} by {person}"),
         time=format_html(
             '<time datetime="{}">{}</time>',
-            at.isoformat(timespec="seconds"),
+            at.isoformat(),
             at.strftime("%Y-%m-%d %H:%M"),
         ),
         person=apart(person.get_full_name() or person.get_username()),
