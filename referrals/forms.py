@@ -278,6 +278,8 @@ class ReceiptForm(ShipmentForm):
         """The values an upload's refusal names (attachments.inspection), in the person's language
         like the sentence around them. A file's name stays as it is."""
         if field == "files":
+            if not isinstance(error, ValidationError):
+                error = ValidationError(error)  # the service's, which views._save passes as a list
             for refusal in error.error_list:
                 refusal.params = {
                     key: UPLOAD_VALUES.get(key, str)(value)

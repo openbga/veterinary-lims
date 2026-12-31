@@ -5404,7 +5404,7 @@ msgid "Order results"
 msgstr "ऑर्डर के परिणाम"
 
 msgid "Record a replacement before entering results."
-msgstr "परिणाम दर्ज करने से पहले बदली हुई रिपोर्ट दर्ज करें।"
+msgstr "परिणाम दर्ज करने से पहले प्रतिस्थापन रिपोर्ट दर्ज करें।"
 
 msgid "Amendment"
 msgstr "रिपोर्ट का संशोधन"
@@ -5453,10 +5453,10 @@ msgid "<bdi>%(test)s</bdi> (%(code)s) on specimen %(specimen)s, accession %(acce
 msgstr "नमूना %(specimen)s पर <bdi>%(test)s</bdi> (%(code)s), एक्सेशन %(accession)s।"
 
 msgid "Only supervisors will be able to download this report. Result entry waits for a replacement. Staff must check every saved line again."
-msgstr "केवल सुपरवाइज़र यह रिपोर्ट डाउनलोड कर सकेंगे। परिणाम दर्ज करना बदली हुई रिपोर्ट आने तक रुका रहेगा। स्टाफ़ को सहेजी गई हर पंक्ति फिर से जाँचनी होगी।"
+msgstr "केवल सुपरवाइज़र यह रिपोर्ट डाउनलोड कर सकेंगे। परिणाम दर्ज करना प्रतिस्थापन रिपोर्ट आने तक रुका रहेगा। स्टाफ़ को सहेजी गई हर पंक्ति फिर से जाँचनी होगी।"
 
 msgid "The earlier version stays in the history. Check every saved line against the replacement before marking the order complete again."
-msgstr "पिछला संस्करण इतिहास में बना रहता है। ऑर्डर को फिर से पूरा चिह्नित करने से पहले सहेजी गई हर पंक्ति को बदली हुई रिपोर्ट से मिलाकर जाँचें।"
+msgstr "पिछला संस्करण इतिहास में बना रहता है। ऑर्डर को फिर से पूरा चिह्नित करने से पहले सहेजी गई हर पंक्ति को प्रतिस्थापन रिपोर्ट से मिलाकर जाँचें।"
 
 msgid "Edit laboratory"
 msgstr "प्रयोगशाला संपादित करें"

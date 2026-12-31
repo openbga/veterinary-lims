@@ -465,6 +465,22 @@ def test_what_a_report_is_refused_for(cs, sup, second, shipped, read_in, code):
     assert errors_of(page, None, code) == [own_words(code, services.STALE)]  # no source_id
 
 
+@pytest.mark.parametrize("code", ["en", "ar"])
+def test_what_the_service_refuses_about_a_file_is_on_its_field(
+    cs, second, shipped, read_in, code, monkeypatch
+):
+    text = "%(name)s: the file is empty."
+
+    def refuse(**values):
+        raise ValidationError({"files": ValidationError(text, params={"name": "a (1).txt"})})
+
+    drawn, _service, *titles = ACTIONS["receive"]
+    monkeypatch.setitem(ACTIONS, "receive", (drawn, refuse, *titles))
+    page = read_in(code, cs).post(url("receive", second), receipt(second))
+    named = "a (1).txt" if code == "en" else "\u2066a (1).txt\u2069"
+    assert errors_of(page, "files", code) == [own_words(code, text) % {"name": named}]
+
+
 def unreadable():
     """Each file the server refuses by its content, with the sentence and what that names."""
     kinds = {"types": inspection.ALLOWED_TEXT}
