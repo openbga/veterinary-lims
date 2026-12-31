@@ -1303,7 +1303,7 @@ msgid "Uses castrated and spayed"
 msgstr "बधिया और बंध्याकृत का उपयोग"
 
 msgid "The name staff and clients use."
-msgstr "वह नाम जो कर्मचारी और ग्राहक इस्तेमाल करते हैं।"
+msgstr "वह नाम जो कर्मचारी और क्लाइंट इस्तेमाल करते हैं।"
 
 msgid "The laboratory's short code, for example DOG or CATTLE. Letters are saved as capitals. It never changes once saved."
 msgstr "प्रयोगशाला का छोटा कोड, जैसे DOG या CATTLE। अक्षर बड़े अक्षरों में सहेजे जाते हैं। सहेजने के बाद यह कभी नहीं बदलता।"
@@ -1914,8 +1914,8 @@ msgstr "संख्यात्मक पंक्तियाँ जिनक�
 #, python-format
 msgid "%(covered)s of %(total)s line"
 msgid_plural "%(covered)s of %(total)s lines"
-msgstr[0] "%(total)s में से %(covered)s पंक्ति"
-msgstr[1] "%(total)s में से %(covered)s पंक्तियाँ"
+msgstr[0] "%(total)s पंक्ति में से %(covered)s"
+msgstr[1] "%(total)s पंक्तियों में से %(covered)s"
 
 #, python-format
 msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"

@@ -1960,7 +1960,7 @@ msgstr[2] "%(number)s pruebas no se ofrecen para <bdi>%(name)s</bdi>."
 
 #, python-format
 msgid "Not offered for <bdi>%(name)s</bdi>: %(not_offered)s."
-msgstr "No se ofrecen para <bdi>%(name)s</bdi>: %(not_offered)s."
+msgstr "Pruebas que no se ofrecen para <bdi>%(name)s</bdi>: %(not_offered)s."
 
 #, python-format
 msgid "%(number)s test not offered for <bdi>%(name)s</bdi>"

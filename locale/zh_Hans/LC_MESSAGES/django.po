@@ -1979,7 +1979,7 @@ msgid "No species yet"
 msgstr "尚无物种"
 
 msgid "Add the species your laboratory receives specimens from, then their breeds. setup_lab loads a starter list."
-msgstr "请添加贵实验室接收标本的物种，然后添加其品种。setup_lab 会加载初始列表。"
+msgstr "请添加贵实验室接收样本的物种，然后添加其品种。setup_lab 会加载初始列表。"
 
 msgid "Castrated and spayed"
 msgstr "已去势和已绝育"

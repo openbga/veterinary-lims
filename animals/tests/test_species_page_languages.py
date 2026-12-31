@@ -54,7 +54,6 @@ SAME = {
     ("Code", "fr"),
     ("Status", "id"),
     ("No", "es"),
-    ("Edit {species}", None),
 }
 
 
@@ -422,6 +421,25 @@ def test_the_tests_for_a_species_are_counted_in_words(lab, dog, keeper, read_in,
         own_words(code, "Code", "laboratory test"),
         own_words(code, "Test"),
     } <= texts(panel)
+
+
+@pytest.mark.parametrize(
+    ("code", "covered", "ending"),
+    [
+        ("es", "1 de 3 líneas", "1 línea termina el {day}"),
+        ("fr", "1 sur 3 lignes", "1 ligne prend fin le {day}"),
+        ("hi", "3 पंक्तियों में से 1", "1 पंक्ति {day} को समाप्त होती है"),
+        ("ur", "3 لائنوں میں سے 1", "1 لائن {day} کو ختم ہوتی ہے"),
+        ("bn", "3টির মধ্যে 1টি লাইন", "1টি লাইন {day} তারিখে শেষ হচ্ছে"),
+    ],
+)
+def test_a_count_of_lines_agrees_with_its_own_number(
+    lab, dog, keeper, read_in, code, covered, ending
+):
+    """Written out here, not read from the catalogue: "lines" goes with the 3, not with the 1."""
+    words = read(main_part(read_in(code, keeper).get(page_of(dog)))[1])
+    day = datetime.date.today() + datetime.timedelta(days=9)
+    assert covered in words and ending.format(day=day.isoformat()) in words
 
 
 @pytest.mark.parametrize("code", EVERY)

@@ -1920,7 +1920,7 @@ msgstr[1] "%(total)sটির মধ্যে %(covered)sটি লাইন"
 #, python-format
 msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
 msgid_plural "%(ending)s lines end, the first on <time datetime=\"%(iso)s\">%(day)s</time>"
-msgstr[0] "%(ending)sটি লাইন শেষ হচ্ছে, প্রথমটি <time datetime=\"%(iso)s\">%(day)s</time> তারিখে"
+msgstr[0] "%(ending)sটি লাইন <time datetime=\"%(iso)s\">%(day)s</time> তারিখে শেষ হচ্ছে"
 msgstr[1] "%(ending)sটি লাইন শেষ হচ্ছে, প্রথমটি <time datetime=\"%(iso)s\">%(day)s</time> তারিখে"
 
 #, python-format

@@ -62,7 +62,7 @@
         },
         {
           "label": "Reason for change",
-          "description": "Edit only, required. Kept with the change in the breed's history. Saving without it is refused with A reason is required."
+          "description": "Edit only, required. Kept with the change in the breed's history. Saving without it is refused with This field is required."
         }
       ]
     },

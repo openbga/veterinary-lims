@@ -144,9 +144,9 @@ def test_the_selector_sorts_the_tests_for_a_species_in_two_queries(lab, dog):
     with CaptureQueriesContext(connection) as queries:
         found = tests_for_species(dog)
     assert len(queries) == 2
-    assert [(r.test.code, r.lines, r.covered, r.partial, r.label) for r in found.numeric] == [
-        ("ANY", 1, 0, 0, "0 of 1 line"),
-        ("PROF", 3, 1, 1, "1 of 3 lines"),  # B's bands are for male and female dogs only
+    assert [(r.test.code, r.lines, r.covered, r.partial) for r in found.numeric] == [
+        ("ANY", 1, 0, 0),
+        ("PROF", 3, 1, 1),  # B's bands are for male and female dogs only
     ]
     assert not any(r.complete for r in found.numeric)
     # A susceptibility line reports a number, but it takes breakpoints, not an interval.
@@ -165,8 +165,8 @@ def test_a_retired_lines_interval_is_not_counted_and_every_line_covered_is_compl
     profile = {r.test.code: r for r in tests_for_species(dog).numeric}["PROF"]
     assert (profile.lines, profile.covered, profile.partial, profile.complete) == (1, 1, 0, True)
     found = {r.test.code: r for r in tests_for_species(cat).numeric}
-    assert found["ANY"].label == "1 of 1 line" and found["ANY"].complete
-    assert found["FEL"].label == "0 of 1 line"
+    assert found["ANY"].lines == 1 and found["ANY"].complete
+    assert (found["FEL"].covered, found["FEL"].lines) == (0, 1)
 
 
 @pytest.mark.parametrize(

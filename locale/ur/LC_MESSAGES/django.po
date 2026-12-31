@@ -1914,8 +1914,8 @@ msgstr "عددی لائنیں جن کا وقفہ ہر جانور کے لیے ہ�
 #, python-format
 msgid "%(covered)s of %(total)s line"
 msgid_plural "%(covered)s of %(total)s lines"
-msgstr[0] "%(total)s میں سے %(covered)s لائن"
-msgstr[1] "%(total)s میں سے %(covered)s لائنیں"
+msgstr[0] "%(total)s لائن میں سے %(covered)s"
+msgstr[1] "%(total)s لائنوں میں سے %(covered)s"
 
 #, python-format
 msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"

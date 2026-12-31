@@ -74,7 +74,7 @@
         },
         {
           "label": "Reason for change",
-          "description": "Edit only, required. Kept with the change in the species' history. Saving without it is refused with A reason is required."
+          "description": "Edit only, required. Kept with the change in the species' history. Saving without it is refused with This field is required."
         }
       ]
     },

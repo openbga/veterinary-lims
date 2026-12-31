@@ -1907,7 +1907,7 @@ msgstr[0] "%(covered)s dari %(total)s baris"
 #, python-format
 msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
 msgid_plural "%(ending)s lines end, the first on <time datetime=\"%(iso)s\">%(day)s</time>"
-msgstr[0] "%(ending)s baris berakhir, yang pertama pada <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr[0] "%(ending)s baris berakhir, paling awal pada <time datetime=\"%(iso)s\">%(day)s</time>"
 
 #, python-format
 msgid "%(partial)s line for some animals only"

@@ -2054,7 +2054,7 @@ msgid "Code <span class=\"vr-id\">%(code)s</span>. A species' code never changes
 msgstr "الرمز <span class=\"vr-id\">%(code)s</span>. لا يتغيّر رمز النوع الحيواني أبدًا."
 
 msgid "New species"
-msgstr "نوع جديد"
+msgstr "نوع حيواني جديد"
 
 msgid "Filter species"
 msgstr "تصفية الأنواع"
@@ -2099,7 +2099,7 @@ msgid "{species} added."
 msgstr "أُضيف النوع {species}."
 
 msgid "Create species"
-msgstr "إنشاء النوع"
+msgstr "إنشاء النوع الحيواني"
 
 #, python-brace-format
 msgid "Edit {species}"

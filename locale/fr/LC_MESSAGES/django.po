@@ -1914,8 +1914,8 @@ msgstr "Lignes numériques avec un intervalle pour tous les animaux"
 #, python-format
 msgid "%(covered)s of %(total)s line"
 msgid_plural "%(covered)s of %(total)s lines"
-msgstr[0] "%(covered)s ligne sur %(total)s"
-msgstr[1] "%(covered)s lignes sur %(total)s"
+msgstr[0] "%(covered)s sur %(total)s ligne"
+msgstr[1] "%(covered)s sur %(total)s lignes"
 
 #, python-format
 msgid "%(ending)s line ends on <time datetime=\"%(iso)s\">%(day)s</time>"
@@ -1943,7 +1943,7 @@ msgstr[1] "%(number)s analyses ne sont pas proposées pour <bdi>%(name)s</bdi>."
 
 #, python-format
 msgid "Not offered for <bdi>%(name)s</bdi>: %(not_offered)s."
-msgstr "Non proposées pour <bdi>%(name)s</bdi> : %(not_offered)s."
+msgstr "Analyses non proposées pour <bdi>%(name)s</bdi> : %(not_offered)s."
 
 #, python-format
 msgid "%(number)s test not offered for <bdi>%(name)s</bdi>"
