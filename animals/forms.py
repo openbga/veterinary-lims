@@ -1,27 +1,46 @@
+"""Forms of the laboratory's species and breeds, and of animals and their identifiers. The forms
+of an animal and its identifiers are in the person's language (core.language); the others, and the
+filters of the lists, are in English."""
+
 import json
 
 from django import forms
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext, gettext_noop, pgettext_lazy
+from django.utils.translation import gettext_lazy as _
 
+from clients.forms import WordedRefusals
 from clients.models import Client
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, StyledForm
 from core.lookups import RemoteSelect
 
 from .models import (
+    BREED_TWICE,
     DIGIT_COUNTS,
     FORMAT_ERRORS,
     KEY_MAX,
     Animal,
     Breed,
-    IdentifierScheme,
     Species,
     TaxonomicGroup,
 )
 from .selectors import offered_species
-from .services import normalise_code
-from .vocabulary import DAYS_PER_UNIT, AgeUnit, Sex, usual_schemes
+from .services import ANIMAL_CHANGED, IDENTIFIER_CHANGED, normalise_code
+from .vocabulary import DAYS_PER_UNIT, Sex, usual_schemes
+from .wording import (
+    AGE_UNIT_NAMES,
+    ANIMAL_ACTIVE,
+    IDENTIFIER_ACTIVE,
+    SCHEME_NAMES,
+    SEX_COLUMN_NAMES,
+    age_words,
+    identifier_words,
+    usual_for,
+    worded_sex_refusal,
+)
 
 
 class CodeField(forms.CharField):
@@ -121,13 +140,17 @@ class SpeciesFilter(ActiveFilter):
 
 # --- Animals -----------------------------------------------------------------------------------
 
+BREED_HELP = gettext_noop("From the species' list. A breed of another species is refused.")
+NO_BREED = gettext_noop("No breed from the list")
+
 
 class BreedChoiceField(forms.TypedChoiceField):
     """A breed from the list, grouped by species, given back as the Breed. Offers active breeds of
     active species, plus `current` (the record's own breed) when retired since. The service checks
-    that the breed is one of the animal's species'."""
+    that the breed is one of the animal's species'. Its words are in English unless a form gives
+    its own (label, help_text, empty)."""
 
-    def __init__(self, *, current=None, **kwargs):
+    def __init__(self, *, current=None, empty=NO_BREED, **kwargs):
         breeds = Breed.objects.filter(
             Q(is_active=True, species__is_active=True) | Q(pk=getattr(current, "pk", current))
         ).select_related("species")
@@ -137,11 +160,9 @@ class BreedChoiceField(forms.TypedChoiceField):
         self.breeds = {str(breed.pk): breed for breed in breeds}
         kwargs.setdefault("required", False)
         kwargs.setdefault("label", "Breed")
-        kwargs.setdefault(
-            "help_text", "From the species' list. A breed of another species is refused."
-        )
+        kwargs.setdefault("help_text", BREED_HELP)
         super().__init__(
-            choices=[("", "No breed from the list"), *grouped.items()],
+            choices=[("", empty), *grouped.items()],
             coerce=lambda value: self.breeds[value],
             empty_value=None,
             **kwargs,
@@ -161,102 +182,128 @@ def offer_confirmation(form, duplicates):
         del form.fields["confirm_duplicates"]
 
 
-def scheme_choices(species=None, *, empty="No identifier yet"):
+OTHER_SCHEMES = _("Other schemes")
+NO_IDENTIFIER = _("No identifier yet")
+
+
+def scheme_choices(species=None, *, empty=NO_IDENTIFIER):
     """The identifier scheme choices, those usual for `species` (a Species, or None) first under
     "Usual for <species>", then the others; all of them in their own order when there is no
-    species or none is usual for it."""
+    species or none is usual for it. In the person's language."""
     usual = usual_schemes(getattr(species, "group", ""))
     if not usual:
-        return [("", empty), *IdentifierScheme.choices]
-    labels = dict(IdentifierScheme.choices)
+        return [("", empty), *SCHEME_NAMES.items()]
     return [
         ("", empty),
-        (f"Usual for {species.common_name.lower()}", [(value, labels[value]) for value in usual]),
-        ("Other schemes", [pair for pair in IdentifierScheme.choices if pair[0] not in usual]),
+        (usual_for(species), [(value, SCHEME_NAMES[value]) for value in usual]),
+        (OTHER_SCHEMES, [pair for pair in SCHEME_NAMES.items() if pair[0] not in usual]),
     ]
+
+
+def _attribute(values):
+    """`values` as a data attribute carries them to a script."""
+    return json.dumps(values, ensure_ascii=False)
 
 
 def identifier_preview(widget, *, check_url, animal=None):
     """Mark the identifier box `widget` for static/js/animal-form.js, which previews as it is
     typed: the digit counts of the schemes that have them (models.DIGIT_COUNTS, with their
-    messages), and the address of the read-only check of which animals of the organization
-    already hold it (animal_views.identifier_check). The save still decides."""
+    messages), what it says of them (wording.identifier_words), and the address of the read-only
+    check of which animals of the organization already hold it (animal_views.identifier_check). The
+    save still decides."""
     formats = {
-        scheme: {"fewest": fewest, "most": most, "message": str(FORMAT_ERRORS[scheme])}
+        scheme: {
+            "fewest": fewest,
+            "most": most,
+            "span": str(most)
+            if fewest == most
+            else gettext("{fewest} to {most}").format(fewest=fewest, most=most),
+            "message": gettext(FORMAT_ERRORS[scheme]),
+        }
         for scheme, (fewest, most) in DIGIT_COUNTS.items()
     }
-    widget.attrs["data-identifier-formats"] = json.dumps(formats)
+    widget.attrs["data-identifier-formats"] = _attribute(formats)
+    widget.attrs["data-identifier-words"] = _attribute(identifier_words())
     widget.attrs["data-identifier-check"] = check_url
     if animal is not None:
         widget.attrs["data-animal"] = str(animal.pk)
 
 
-IDENTIFIER_HELP = (
+IDENTIFIER_HELP = _(
     "Exactly as written, apart from spaces before or after it. Compared by its letters and "
     "digits only. An AIN is 15 digits; a microchip number 9 to 15 digits."
 )
-AGE_HELP = (
+AGE_HELP = _(
     "Give a date of birth, or an estimated age and the day it was given (today when left blank)."
 )
 AGE_KNOWN = (
-    ("birth", "Date of birth known"),
-    ("estimate", "Estimated age only"),
-    ("unknown", "Not known"),
+    ("birth", _("Date of birth known")),
+    ("estimate", _("Estimated age only")),
+    ("unknown", pgettext_lazy("animal age", "Not known")),
 )
 AGE_NOT_CHOSEN = {
-    "birth": "You chose Date of birth known: clear the estimated age, or choose Estimated age "
-    "only.",
-    "estimate": "You chose Estimated age only: clear the date of birth, or choose Date of birth "
-    "known.",
-    "unknown": "You chose Not known: clear the age given, or choose how it is known.",
+    "birth": gettext_noop(
+        "You chose Date of birth known: clear the estimated age, or choose Estimated age only."
+    ),
+    "estimate": gettext_noop(
+        "You chose Estimated age only: clear the date of birth, or choose Date of birth known."
+    ),
+    "unknown": gettext_noop("You chose Not known: clear the age given, or choose how it is known."),
 }
+DIFFERENT_ANIMAL = _("This is a different animal: save anyway")
+IDENTIFIER_HELD = _("Another active animal of this organization holds this identifier.")
 ESTIMATE_FIELDS = ("estimated_age_value", "estimated_age_unit", "estimated_age_given_on")
 
 
-class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
+class AnimalForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
     """New animal: its organization, details and a first identifier (more are added on its
-    page). The organization comes preset from its page (client_id) or is chosen here."""
+    page). The organization comes preset from its page (client_id) or is chosen here. In the
+    person's language; the model keeps its English names, which the animal's own page shows."""
 
     client = forms.ModelChoiceField(
         queryset=Client.objects.filter(is_active=True),
         widget=RemoteSelect("active-clients"),
-        label="Client organization",
-        help_text="The practice whose patient it is, or the producer or owner. It never changes.",
+        label=_("Client organization"),
+        help_text=_(
+            "The practice whose patient it is, or the producer or owner. It never changes."
+        ),
     )
     identifier_scheme = forms.ChoiceField(
         required=False,
-        choices=[("", "No identifier yet"), *IdentifierScheme.choices],
-        label="Identifier scheme",
+        choices=[("", NO_IDENTIFIER), *SCHEME_NAMES.items()],
+        label=_("Identifier scheme"),
     )
     age_known = forms.ChoiceField(
         required=False,
         choices=AGE_KNOWN,
         widget=forms.RadioSelect,
-        label="How is the age known?",
-        help_text="Only the fields of your choice are kept.",
+        label=_("How is the age known?"),
+        help_text=_("Only the fields of your choice are kept."),
     )
     identifier_value = forms.CharField(
         required=False,
         max_length=60,
-        label="Identifier",
+        label=_("Identifier"),
         help_text=IDENTIFIER_HELP,
     )
     confirm_duplicates = forms.BooleanField(
         required=False,
-        label="This is a different animal: save anyway",
-        help_text="Another active animal of this organization holds this identifier.",
+        label=DIFFERENT_ANIMAL,
+        help_text=IDENTIFIER_HELD,
     )
     confirm_namesakes = forms.BooleanField(
         required=False,
-        label="Not the animal with the same name: save anyway",
-        help_text="An active animal of this organization has the same name, species and owner, "
-        "and no identifier tells them apart.",
+        label=_("Not the animal with the same name: save anyway"),
+        help_text=_(
+            "An active animal of this organization has the same name, species and owner, and no "
+            "identifier tells them apart.",
+        ),
     )
 
     groups = (
-        ("Owner", (("client", "col-md-7"), ("owner_name", "col-md-5"))),
+        (_("Owner"), (("client", "col-md-7"), ("owner_name", "col-md-5"))),
         (
-            "Animal",
+            _("Animal"),
             (
                 ("name", "col-md-6"),
                 ("species", "col-md-6"),
@@ -267,7 +314,7 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
             ),
         ),
         (
-            "Age",
+            pgettext_lazy("form section", "Age"),
             (
                 ("age_known", "col-12"),
                 ("birth_date", "col-md-4"),
@@ -276,10 +323,13 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
                 ("estimated_age_given_on", "col-md-3"),
             ),
         ),
-        ("Identifier", (("identifier_scheme", "col-md-5"), ("identifier_value", "col-md-7"))),
-        ("Status", (("is_active", "col-12"),)),
-        ("Change record", (("reason", "col-12"),)),
-        ("Confirm", (("confirm_namesakes", "col-12"), ("confirm_duplicates", "col-12"))),
+        (_("Identifier"), (("identifier_scheme", "col-md-5"), ("identifier_value", "col-md-7"))),
+        (_("Status"), (("is_active", "col-12"),)),
+        (_("Change record"), (("reason", "col-12"),)),
+        (
+            pgettext_lazy("form section", "Confirm"),
+            (("confirm_namesakes", "col-12"), ("confirm_duplicates", "col-12")),
+        ),
     )
 
     class Meta:
@@ -302,7 +352,35 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
             "estimated_age_value": forms.TextInput(attrs={"inputmode": "decimal"}),
             "markings": forms.Textarea(attrs={"rows": 2}),
         }
-        help_texts = {"birth_date": AGE_HELP}
+        labels = {
+            "name": _("Animal name"),
+            "species": pgettext_lazy("one animal", "Species"),
+            "breed_text": _("Breed as written"),
+            "sex": _("Sex"),
+            "birth_date": _("Date of birth"),
+            "estimated_age_value": _("Estimated age"),
+            "estimated_age_unit": _("Age unit"),
+            "estimated_age_given_on": _("Age given on"),
+            "markings": _("Colour and markings"),
+            "owner_name": _("Owner's name"),
+        }
+        help_texts = {
+            "name": _(
+                "The name the client uses. Leave blank for an animal known by its identifiers."
+            ),
+            "breed_text": _(
+                "For a breed not on the species' list, or a cross, as the submitter wrote it."
+            ),
+            "birth_date": AGE_HELP,
+            "estimated_age_value": _("When the date of birth is not known."),
+            "estimated_age_given_on": _(
+                "The day the estimate was true, so the age can be worked out on later days."
+            ),
+            "markings": _(
+                "As the submitter describes them, for example Black and tan, white blaze."
+            ),
+            "owner_name": _("For a practice's patient. Not shown in the change history."),
+        }
 
     # The age choice, the schemes ordered by species and the as-typed identifier preview. The
     # receipt's new-animal rows (accessions.forms.NewAnimalForm) turn them off and keep the plain
@@ -320,11 +398,20 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
             del self.fields["confirm_namesakes"]
         stored = self.instance if self.instance.pk else None
         self.fields["species"].queryset = offered_species(stored.species_id if stored else None)
-        self.fields["species"].empty_label = "Choose a species"
-        self.fields["breed"] = BreedChoiceField(current=stored.breed_id if stored else None)
+        self.fields["species"].empty_label = _("Choose a species")
+        self.fields["breed"] = BreedChoiceField(
+            current=stored.breed_id if stored else None,
+            label=_("Breed"),
+            help_text=_(BREED_HELP),
+            empty=_(NO_BREED),
+        )
         if stored and stored.breed_id:
             self.initial.setdefault("breed", str(stored.breed_id))
-        self.fields["estimated_age_unit"].choices = [("", "Unit"), *AgeUnit.choices]
+        self.fields["sex"].choices = list(SEX_COLUMN_NAMES.items())
+        self.fields["estimated_age_unit"].choices = [
+            ("", pgettext_lazy("animal age", "Unit")),
+            *AGE_UNIT_NAMES.items(),
+        ]
         if "client" in self.fields and client is not None:
             self.fields["client"].initial = client.pk
         offer_confirmation(self, duplicates)
@@ -353,14 +440,16 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
         radios.attrs["data-days-per-unit"] = json.dumps(
             {unit: str(days) for unit, days in DAYS_PER_UNIT.items()}
         )
+        radios.attrs["data-age-words"] = _attribute(age_words())
         if stored is not None:
             return  # the edit form has no identifier (AnimalEditForm)
         offered = self.fields["species"].queryset
-        self.fields["species"].widget.attrs["data-usual-schemes"] = json.dumps(
+        self.fields["species"].widget.attrs["data-usual-schemes"] = _attribute(
             {
                 str(species.pk): {
-                    "label": f"Usual for {species.common_name.lower()}",
+                    "label": usual_for(species),
                     "schemes": list(usual_schemes(species.group)),
+                    "others": str(OTHER_SCHEMES),
                 }
                 for species in offered
                 if usual_schemes(species.group)
@@ -379,6 +468,14 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
             return offered.filter(pk=int(getattr(chosen, "pk", chosen))).first()
         except TypeError, ValueError:
             return None
+
+    def add_error(self, field, error):
+        if field == "sex" and self.worded:
+            error = ValidationError(error)
+            for refusal in error.error_list:
+                if refusal.code == "sex_not_offered":
+                    worded_sex_refusal(refusal)
+        super().add_error(field, error)
 
     def _clean_age_choice(self, data):
         """With the age choice (guided forms), a value given for the way not chosen is refused:
@@ -403,20 +500,28 @@ class AnimalForm(GroupedForm, StyledForm, forms.ModelForm):
         self._clean_age_choice(data)
         value, unit = data.get("estimated_age_value"), data.get("estimated_age_unit")
         if value is not None and not unit:
-            self.add_error("estimated_age_unit", "Choose the unit of the estimated age.")
+            self.add_error(
+                "estimated_age_unit", gettext_noop("Choose the unit of the estimated age.")
+            )
         if unit and value is None:
-            self.add_error("estimated_age_value", "Give the estimated age, or clear its unit.")
+            self.add_error(
+                "estimated_age_value", gettext_noop("Give the estimated age, or clear its unit.")
+            )
         if value is not None and unit and not data.get("estimated_age_given_on"):
             data["estimated_age_given_on"] = timezone.localdate()
         if value is None and not unit and data.get("estimated_age_given_on"):
-            self.add_error("estimated_age_given_on", "Give the estimated age this day is for.")
+            self.add_error(
+                "estimated_age_given_on", gettext_noop("Give the estimated age this day is for.")
+            )
         if data.get("breed") and data.get("breed_text"):
-            self.add_error("breed_text", "Choose a breed from the list or write one, not both.")
+            self.add_error("breed_text", BREED_TWICE)
         scheme, ident = data.get("identifier_scheme"), data.get("identifier_value")
         if scheme and not ident:
-            self.add_error("identifier_value", "Write the identifier, or clear its scheme.")
+            self.add_error(
+                "identifier_value", gettext_noop("Write the identifier, or clear its scheme.")
+            )
         if ident and not scheme:
-            self.add_error("identifier_scheme", "Choose the identifier's scheme.")
+            self.add_error("identifier_scheme", gettext_noop("Choose the identifier's scheme."))
         return data
 
     def details(self):
@@ -444,17 +549,23 @@ class AnimalEditForm(AnimalForm):
     """Edit: the organization and the number never change, and identifiers are kept on the
     animal's page, so neither is a field here."""
 
+    changed = ANIMAL_CHANGED
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
-        label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+        label=_("Reason for change"),
+        help_text=_(REASON_HELP),
+        widget=forms.Textarea(attrs={"rows": 2}),
     )
 
     class Meta(AnimalForm.Meta):
         fields = [*AnimalForm.Meta.fields, "is_active"]
+        labels = {**AnimalForm.Meta.labels, "is_active": ANIMAL_ACTIVE}
         help_texts = {
             **AnimalForm.Meta.help_texts,
-            "is_active": "Clear to deactivate the animal. It stays on the records that name it "
-            "and is no longer offered for new ones.",
+            "is_active": _(
+                "Clear to deactivate the animal. It stays on the records that name it and is no "
+                "longer offered for new ones."
+            ),
         }
 
     def __init__(self, *args, **kwargs):
@@ -462,9 +573,7 @@ class AnimalEditForm(AnimalForm):
         for name in ("client", "identifier_scheme", "identifier_value"):
             del self.fields[name]
         if "confirm_duplicates" in self.fields:
-            self.fields[
-                "confirm_duplicates"
-            ].help_text = (
+            self.fields["confirm_duplicates"].help_text = _(
                 "Another active animal of this organization holds one of this animal's identifiers."
             )
 
@@ -475,24 +584,27 @@ class AnimalEditForm(AnimalForm):
         return data
 
 
-class IdentifierForm(GroupedForm, StyledForm, forms.Form):
-    """Add an identifier to an animal."""
+class IdentifierForm(WordedRefusals, GroupedForm, StyledForm, forms.Form):
+    """Add an identifier to an animal, in the person's language."""
 
-    scheme = forms.ChoiceField(choices=[("", "Choose a scheme"), *IdentifierScheme.choices])
+    scheme = forms.ChoiceField(
+        choices=[("", _("Choose a scheme")), *SCHEME_NAMES.items()],
+        label=pgettext_lazy("animal identifier", "Scheme"),
+    )
     value = forms.CharField(
         max_length=60,
-        label="Identifier",
+        label=_("Identifier"),
         help_text=IDENTIFIER_HELP,
     )
     confirm_duplicates = forms.BooleanField(
         required=False,
-        label="This is a different animal: save anyway",
-        help_text="Another active animal of this organization holds this identifier.",
+        label=DIFFERENT_ANIMAL,
+        help_text=IDENTIFIER_HELD,
     )
 
     groups = (
-        ("Identifier", (("scheme", "col-md-5"), ("value", "col-md-7"))),
-        ("Confirm", (("confirm_duplicates", "col-12"),)),
+        (_("Identifier"), (("scheme", "col-md-5"), ("value", "col-md-7"))),
+        (pgettext_lazy("form section", "Confirm"), (("confirm_duplicates", "col-12"),)),
     )
 
     def __init__(self, *args, duplicates=False, animal=None, **kwargs):
@@ -500,7 +612,9 @@ class IdentifierForm(GroupedForm, StyledForm, forms.Form):
         offer_confirmation(self, duplicates)
         if animal is not None:
             # The schemes usual for the animal's species first, and the as-typed preview.
-            self.fields["scheme"].choices = scheme_choices(animal.species, empty="Choose a scheme")
+            self.fields["scheme"].choices = scheme_choices(
+                animal.species, empty=_("Choose a scheme")
+            )
             identifier_preview(
                 self.fields["value"].widget,
                 check_url=reverse("animal:identifier-check"),
@@ -508,29 +622,35 @@ class IdentifierForm(GroupedForm, StyledForm, forms.Form):
             )
 
 
-class IdentifierStatusForm(GroupedForm, StyledForm, forms.Form):
-    """Deactivate an identifier, or reactivate it, with a reason. Its value never changes."""
+class IdentifierStatusForm(WordedRefusals, GroupedForm, StyledForm, forms.Form):
+    """Deactivate an identifier, or reactivate it, with a reason, in the person's language. Its
+    value never changes."""
 
+    changed = IDENTIFIER_CHANGED
     is_active = forms.BooleanField(
         required=False,
-        label="Active",
-        help_text="Clear to deactivate an identifier written wrongly or no longer carried. Add "
-        "the right one on the animal's page.",
+        label=IDENTIFIER_ACTIVE,
+        help_text=_(
+            "Clear to deactivate an identifier written wrongly or no longer carried. Add the right "
+            "one on the animal's page."
+        ),
     )
     expected_revision = forms.IntegerField(widget=forms.HiddenInput)
     reason = forms.CharField(
-        label="Reason for change", help_text=REASON_HELP, widget=forms.Textarea(attrs={"rows": 2})
+        label=_("Reason for change"),
+        help_text=_(REASON_HELP),
+        widget=forms.Textarea(attrs={"rows": 2}),
     )
     confirm_duplicates = forms.BooleanField(
         required=False,
-        label="This is a different animal: save anyway",
-        help_text="Another active animal of this organization holds this identifier.",
+        label=DIFFERENT_ANIMAL,
+        help_text=IDENTIFIER_HELD,
     )
 
     groups = (
-        ("Status", (("is_active", "col-12"),)),
-        ("Change record", (("reason", "col-12"),)),
-        ("Confirm", (("confirm_duplicates", "col-12"),)),
+        (_("Status"), (("is_active", "col-12"),)),
+        (_("Change record"), (("reason", "col-12"),)),
+        (pgettext_lazy("form section", "Confirm"), (("confirm_duplicates", "col-12"),)),
     )
 
     def __init__(self, *args, duplicates=False, **kwargs):

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:18-0500\n"
+"POT-Creation-Date: 2026-12-30 20:35-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -462,39 +462,6 @@ msgstr "পর্যালোচিত"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "বাতিল"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d day"
-msgid_plural "%(num)d days"
-msgstr[0] "%(num)d দিন"
-msgstr[1] "%(num)d দিন"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d week"
-msgid_plural "%(num)d weeks"
-msgstr[0] "%(num)d সপ্তাহ"
-msgstr[1] "%(num)d সপ্তাহ"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d month"
-msgid_plural "%(num)d months"
-msgstr[0] "%(num)d মাস"
-msgstr[1] "%(num)d মাস"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d year"
-msgid_plural "%(num)d years"
-msgstr[0] "%(num)d বছর"
-msgstr[1] "%(num)d বছর"
-
-#, python-format
-msgctxt "animal age"
-msgid "about %(age)s"
-msgstr "প্রায় %(age)s"
 
 msgid "Change Password"
 msgstr "পাসওয়ার্ড পরিবর্তন করুন"
@@ -1257,6 +1224,220 @@ msgstr "আপনি আগে থেকেই সাইন ইন করা আ
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "আপনার অ্যাকাউন্ট আর লিঙ্ক করা নেই: %(provider)s দিয়ে আর সাইন ইন করা যায় না। আপনার পাসওয়ার্ড দিয়ে সাইন ইন করুন।"
 
+msgid "This animal is inactive. It stays on the records that name it and is not offered for new ones."
+msgstr "এই প্রাণী নিষ্ক্রিয়। যেসব রেকর্ডে এর উল্লেখ আছে সেগুলোতে এটি থেকে যায় এবং নতুন রেকর্ডের জন্য দেখানো হয় না।"
+
+msgid "This identifier is inactive. It stays in the animal's history and is still found by search."
+msgstr "এই শনাক্তকারী নিষ্ক্রিয়। এটি প্রাণীর ইতিহাসে থেকে যায় এবং খুঁজলে এখনও পাওয়া যায়।"
+
+msgid "Client organizations"
+msgstr "ক্লায়েন্ট প্রতিষ্ঠান"
+
+msgid "Animals"
+msgstr "প্রাণী"
+
+msgid "New animal"
+msgstr "নতুন প্রাণী"
+
+msgid "Record animal"
+msgstr "প্রাণী নথিভুক্ত করুন"
+
+#, python-brace-format
+msgid "Edit {animal}"
+msgstr "{animal} সম্পাদনা করুন"
+
+msgid "Save changes"
+msgstr "পরিবর্তন সংরক্ষণ করুন"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "সম্পাদনা"
+
+msgid "Add identifier"
+msgstr "শনাক্তকারী যোগ করুন"
+
+#, python-brace-format
+msgid "Edit {identifier}"
+msgstr "{identifier} সম্পাদনা করুন"
+
+msgid "From the species' list. A breed of another species is refused."
+msgstr "প্রজাতির তালিকা থেকে। অন্য প্রজাতির জাত গ্রহণ করা হয় না।"
+
+msgid "No breed from the list"
+msgstr "তালিকার কোনো জাত নয়"
+
+msgid "Other schemes"
+msgstr "অন্যান্য ধরন"
+
+msgid "No identifier yet"
+msgstr "এখনও কোনো শনাক্তকারী নেই"
+
+#, python-brace-format
+msgid "{fewest} to {most}"
+msgstr "{fewest} থেকে {most}"
+
+msgid "Exactly as written, apart from spaces before or after it. Compared by its letters and digits only. An AIN is 15 digits; a microchip number 9 to 15 digits."
+msgstr "ঠিক যেভাবে লেখা আছে, আগে বা পরের ফাঁকা জায়গা বাদে। শুধু অক্ষর ও অঙ্ক মিলিয়ে দেখা হয়। AIN 15 অঙ্কের হয়; মাইক্রোচিপ নম্বর 9 থেকে 15 অঙ্কের।"
+
+msgid "Give a date of birth, or an estimated age and the day it was given (today when left blank)."
+msgstr "জন্মতারিখ দিন, অথবা আনুমানিক বয়স ও যেদিন তা জানানো হয়েছে সেই দিন (ফাঁকা রাখলে আজকের দিন)।"
+
+msgid "Date of birth known"
+msgstr "জন্মতারিখ জানা আছে"
+
+msgid "Estimated age only"
+msgstr "শুধু আনুমানিক বয়স"
+
+msgctxt "animal age"
+msgid "Not known"
+msgstr "জানা নেই"
+
+msgid "You chose Date of birth known: clear the estimated age, or choose Estimated age only."
+msgstr "আপনি ‘জন্মতারিখ জানা আছে’ বেছে নিয়েছেন: আনুমানিক বয়স মুছে দিন, অথবা ‘শুধু আনুমানিক বয়স’ বেছে নিন।"
+
+msgid "You chose Estimated age only: clear the date of birth, or choose Date of birth known."
+msgstr "আপনি ‘শুধু আনুমানিক বয়স’ বেছে নিয়েছেন: জন্মতারিখ মুছে দিন, অথবা ‘জন্মতারিখ জানা আছে’ বেছে নিন।"
+
+msgid "You chose Not known: clear the age given, or choose how it is known."
+msgstr "আপনি ‘জানা নেই’ বেছে নিয়েছেন: দেওয়া বয়স মুছে দিন, অথবা কীভাবে জানা তা বেছে নিন।"
+
+msgid "This is a different animal: save anyway"
+msgstr "এটি আলাদা প্রাণী: তবুও সংরক্ষণ করুন"
+
+msgid "Another active animal of this organization holds this identifier."
+msgstr "এই প্রতিষ্ঠানের আরেকটি সক্রিয় প্রাণীর এই শনাক্তকারী আছে।"
+
+msgid "The practice whose patient it is, or the producer or owner. It never changes."
+msgstr "যে ক্লিনিকের এটি রোগী, অথবা খামারি বা মালিক। এটি কখনও বদলায় না।"
+
+msgid "Identifier scheme"
+msgstr "শনাক্তকারীর ধরন"
+
+msgid "How is the age known?"
+msgstr "বয়স কীভাবে জানা?"
+
+msgid "Only the fields of your choice are kept."
+msgstr "শুধু আপনার বেছে নেওয়া বিকল্পের ঘরগুলো রাখা হয়।"
+
+msgid "Identifier"
+msgstr "শনাক্তকারী"
+
+msgid "Not the animal with the same name: save anyway"
+msgstr "এটি একই নামের প্রাণীটি নয়: তবুও সংরক্ষণ করুন"
+
+msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgstr "এই প্রতিষ্ঠানের একটি সক্রিয় প্রাণীর নাম, প্রজাতি ও মালিক একই, আর কোনো শনাক্তকারী তাদের আলাদা করে না।"
+
+msgid "Owner"
+msgstr "মালিক"
+
+msgid "Animal"
+msgstr "প্রাণী"
+
+msgctxt "form section"
+msgid "Age"
+msgstr "বয়স"
+
+msgid "Change record"
+msgstr "পরিবর্তনের বিবরণ"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "নিশ্চিতকরণ"
+
+msgid "Animal name"
+msgstr "প্রাণীর নাম"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "প্রজাতি"
+
+msgid "Breed as written"
+msgstr "জাত, যেভাবে লেখা"
+
+msgid "Sex"
+msgstr "লিঙ্গ"
+
+msgid "Date of birth"
+msgstr "জন্মতারিখ"
+
+msgid "Estimated age"
+msgstr "আনুমানিক বয়স"
+
+msgid "Age unit"
+msgstr "বয়সের একক"
+
+msgid "Age given on"
+msgstr "বয়স জানানোর তারিখ"
+
+msgid "Colour and markings"
+msgstr "রং ও চিহ্ন"
+
+msgid "Owner's name"
+msgstr "মালিকের নাম"
+
+msgid "The name the client uses. Leave blank for an animal known by its identifiers."
+msgstr "ক্লায়েন্ট যে নাম ব্যবহার করে। শনাক্তকারী দিয়ে চেনা প্রাণীর জন্য ফাঁকা রাখুন।"
+
+msgid "For a breed not on the species' list, or a cross, as the submitter wrote it."
+msgstr "প্রজাতির তালিকায় নেই এমন জাত বা সংকরের জন্য, প্রেরক যেভাবে লিখেছেন।"
+
+msgid "When the date of birth is not known."
+msgstr "জন্মতারিখ জানা না থাকলে।"
+
+msgid "The day the estimate was true, so the age can be worked out on later days."
+msgstr "যেদিন অনুমানটি ঠিক ছিল, যাতে পরের দিনগুলোতে বয়স হিসাব করা যায়।"
+
+msgid "As the submitter describes them, for example Black and tan, white blaze."
+msgstr "প্রেরক যেভাবে বর্ণনা করেন, যেমন: কালো ও বাদামি, মুখে সাদা দাগ।"
+
+msgid "For a practice's patient. Not shown in the change history."
+msgstr "ক্লিনিকের রোগীর জন্য। পরিবর্তনের ইতিহাসে দেখানো হয় না।"
+
+msgid "Choose a species"
+msgstr "প্রজাতি বেছে নিন"
+
+msgid "Breed"
+msgstr "জাত"
+
+msgctxt "animal age"
+msgid "Unit"
+msgstr "একক"
+
+msgid "Choose the unit of the estimated age."
+msgstr "আনুমানিক বয়সের একক বেছে নিন।"
+
+msgid "Give the estimated age, or clear its unit."
+msgstr "আনুমানিক বয়স দিন, অথবা এর একক মুছে দিন।"
+
+msgid "Give the estimated age this day is for."
+msgstr "এই দিনের আনুমানিক বয়স দিন।"
+
+msgid "Write the identifier, or clear its scheme."
+msgstr "শনাক্তকারী লিখুন, অথবা এর ধরন মুছে দিন।"
+
+msgid "Choose the identifier's scheme."
+msgstr "শনাক্তকারীর ধরন বেছে নিন।"
+
+msgid "Reason for change"
+msgstr "পরিবর্তনের কারণ"
+
+msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
+msgstr "প্রাণীটিকে নিষ্ক্রিয় করতে এই টিক তুলে দিন। যেসব রেকর্ডে এর উল্লেখ আছে সেগুলোতে এটি থেকে যায় এবং নতুন রেকর্ডের জন্য আর দেখানো হয় না।"
+
+msgid "Another active animal of this organization holds one of this animal's identifiers."
+msgstr "এই প্রতিষ্ঠানের আরেকটি সক্রিয় প্রাণীর এই প্রাণীর একটি শনাক্তকারী আছে।"
+
+msgid "Choose a scheme"
+msgstr "ধরন বেছে নিন"
+
+msgctxt "animal identifier"
+msgid "Scheme"
+msgstr "ধরন"
+
+msgid "Clear to deactivate an identifier written wrongly or no longer carried. Add the right one on the animal's page."
+msgstr "ভুল লেখা বা আর নেই এমন শনাক্তকারী নিষ্ক্রিয় করতে এই টিক তুলে দিন। সঠিকটি প্রাণীর পেজে যোগ করুন।"
+
 msgid "Client organization and premises"
 msgstr "ক্লায়েন্ট প্রতিষ্ঠান ও প্রাঙ্গণ"
 
@@ -1276,22 +1457,11 @@ msgctxt "animal group"
 msgid "Group"
 msgstr "গোষ্ঠী"
 
-msgid "Change record"
-msgstr "পরিবর্তনের বিবরণ"
-
-msgctxt "form section"
-msgid "Confirm"
-msgstr "নিশ্চিতকরণ"
-
 msgid "Group name"
 msgstr "গোষ্ঠীর নাম"
 
 msgid "Group kind"
 msgstr "গোষ্ঠীর ধরন"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "প্রজাতি"
 
 msgid "Production class"
 msgstr "উৎপাদন শ্রেণি"
@@ -1307,12 +1477,6 @@ msgstr "প্রাঙ্গণ"
 
 msgid "Choose a premises of this organization."
 msgstr "এই প্রতিষ্ঠানের একটি প্রাঙ্গণ বেছে নিন।"
-
-msgid "Choose a species"
-msgstr "প্রজাতি বেছে নিন"
-
-msgid "Reason for change"
-msgstr "পরিবর্তনের কারণ"
 
 msgid "Kept with the change in the record's history. Leave out personal details."
 msgstr "পরিবর্তনের সঙ্গে রেকর্ডের ইতিহাসে রাখা হয়। ব্যক্তিগত তথ্য লিখবেন না।"
@@ -1349,18 +1513,8 @@ msgstr "নতুন গোষ্ঠী"
 msgid "Edit {group}"
 msgstr "{group} সম্পাদনা করুন"
 
-msgid "Client organizations"
-msgstr "ক্লায়েন্ট প্রতিষ্ঠান"
-
-msgid "Save changes"
-msgstr "পরিবর্তন সংরক্ষণ করুন"
-
 msgid "Create group"
 msgstr "গোষ্ঠী তৈরি করুন"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "সম্পাদনা"
 
 msgid "This group changed. Reload and review the current record."
 msgstr "এই গোষ্ঠীতে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
@@ -1380,6 +1534,15 @@ msgstr "একটি সক্রিয় প্রজাতি বেছে �
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "ইংরেজি বড় হাতের অক্ষর, সংখ্যা, হাইফেন ও আন্ডারস্কোর ব্যবহার করুন এবং অক্ষর বা সংখ্যা দিয়ে শুরু করুন।"
 
+msgid "Choose a breed from the list or write one, not both."
+msgstr "তালিকা থেকে জাত বেছে নিন অথবা লিখুন, দুটো নয়।"
+
+msgid "Give a date of birth or an estimated age, not both."
+msgstr "জন্মতারিখ দিন অথবা আনুমানিক বয়স, দুটো নয়।"
+
+msgid "An estimated age needs its number, its unit and the day it was given."
+msgstr "আনুমানিক বয়সের জন্য ঋণাত্মক নয় এমন সংখ্যা, তার একক ও যেদিন তা জানানো হয়েছে সেই দিন দরকার।"
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "শনাক্তকারীতে অন্তত একটি অক্ষর বা অঙ্ক থাকতে হবে।"
 
@@ -1392,11 +1555,127 @@ msgstr "সরকারি প্রাণী শনাক্তকরণ নম
 msgid "A microchip number is 9 to 15 digits."
 msgstr "মাইক্রোচিপ নম্বর 9 থেকে 15 অঙ্কের হয়।"
 
+msgid "This animal already has this identifier."
+msgstr "এই প্রাণীর এই শনাক্তকারী আগে থেকেই আছে।"
+
 msgid "Change at least one detail before saving."
 msgstr "সংরক্ষণের আগে অন্তত একটি তথ্য পরিবর্তন করুন।"
 
+msgid "This animal changed. Reload and review the current record."
+msgstr "এই প্রাণীর রেকর্ডে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
+
+msgid "This identifier changed. Reload and review the current record."
+msgstr "এই শনাক্তকারীতে পরিবর্তন হয়েছে। পেজটি আবার লোড করুন এবং বর্তমান রেকর্ড দেখে নিন।"
+
+msgid "This client organization is inactive. Reactivate it before recording animals."
+msgstr "এই ক্লায়েন্ট প্রতিষ্ঠান নিষ্ক্রিয়। প্রাণী নথিভুক্ত করার আগে এটি আবার সক্রিয় করুন।"
+
+msgid "This animal is inactive. Reactivate it before adding or reactivating identifiers."
+msgstr "এই প্রাণী নিষ্ক্রিয়। শনাক্তকারী যোগ বা আবার সক্রিয় করার আগে এটিকে আবার সক্রিয় করুন।"
+
+msgid "Record an owner's name only for a practice's patient. This organization is its animals' owner."
+msgstr "শুধু ক্লিনিকের রোগীর জন্য মালিকের নাম লিখুন। এই প্রতিষ্ঠান নিজেই তার প্রাণীদের মালিক।"
+
+msgid "Choose an active breed of the animal's species."
+msgstr "প্রাণীটির প্রজাতির একটি সক্রিয় জাত বেছে নিন।"
+
+msgid "This day has not come yet."
+msgstr "এই দিনটি এখনও আসেনি।"
+
+msgid "Give the estimated age as a number."
+msgstr "আনুমানিক বয়স সংখ্যায় দিন।"
+
+#, python-format
+msgid "Give an estimated age from 0 to %(largest)s."
+msgstr "0 থেকে %(largest)s পর্যন্ত আনুমানিক বয়স দিন।"
+
+msgctxt "compared animals"
+msgid "Detail"
+msgstr "বিবরণ"
+
+msgid "This entry"
+msgstr "এই এন্ট্রি"
+
+msgid "Age today"
+msgstr "আজকের বয়স"
+
+msgid "Last accession"
+msgstr "সর্বশেষ অ্যাক্সেশন"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Use %(animal)s"
+msgstr "%(animal)s ব্যবহার করুন"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Open %(animal)s"
+msgstr "%(animal)s খুলুন"
+
+msgid "Check identifier"
+msgstr "শনাক্তকারীটি যাচাই করুন"
+
+msgid "This animal beside those holding the identifier"
+msgstr "এই প্রাণী ও যেসব প্রাণীর এই শনাক্তকারী আছে, পাশাপাশি"
+
+msgid "If this is a different animal, tick the box at the end of the form and save again."
+msgstr "এটি আলাদা প্রাণী হলে ফর্মের শেষে থাকা বাক্সে টিক দিন এবং আবার সংরক্ষণ করুন।"
+
+msgid "Already held in this organization."
+msgstr "এই প্রতিষ্ঠানে আগে থেকেই আছে।"
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal; the first %(shown)s are shown."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals; the first %(shown)s are shown."
+msgstr[0] "%(scheme)s %(value)s: %(count)sটি সক্রিয় প্রাণীর আছে; প্রথম %(shown)sটি দেখানো হয়েছে।"
+msgstr[1] "%(scheme)s %(value)s: %(count)sটি সক্রিয় প্রাণীর আছে; প্রথম %(shown)sটি দেখানো হয়েছে।"
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals."
+msgstr[0] "%(scheme)s %(value)s: %(count)sটি সক্রিয় প্রাণীর আছে।"
+msgstr[1] "%(scheme)s %(value)s: %(count)sটি সক্রিয় প্রাণীর আছে।"
+
+msgid "Saving asks you to confirm it is a different animal."
+msgstr "সংরক্ষণের সময় এটি আলাদা প্রাণী কি না তা নিশ্চিত করতে বলা হবে।"
+
+msgid "Animals holding this identifier"
+msgstr "যেসব প্রাণীর এই শনাক্তকারী আছে"
+
+msgid "Check animal"
+msgstr "প্রাণীটি যাচাই করুন"
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgstr[0] "এই প্রতিষ্ঠানের %(count)sটি সক্রিয় প্রাণীর নাম, প্রজাতি ও মালিক একই, আর কোনো শনাক্তকারী তাদের আলাদা করে না; প্রথম %(shown)sটি দেখানো হয়েছে।"
+msgstr[1] "এই প্রতিষ্ঠানের %(count)sটি সক্রিয় প্রাণীর নাম, প্রজাতি ও মালিক একই, আর কোনো শনাক্তকারী তাদের আলাদা করে না; প্রথম %(shown)sটি দেখানো হয়েছে।"
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart."
+msgstr[0] "এই প্রতিষ্ঠানের %(count)sটি সক্রিয় প্রাণীর নাম, প্রজাতি ও মালিক একই, আর কোনো শনাক্তকারী তাদের আলাদা করে না।"
+msgstr[1] "এই প্রতিষ্ঠানের %(count)sটি সক্রিয় প্রাণীর নাম, প্রজাতি ও মালিক একই, আর কোনো শনাক্তকারী তাদের আলাদা করে না।"
+
+msgid "This animal beside those with the same name"
+msgstr "এই প্রাণী ও একই নামের প্রাণীগুলো, পাশাপাশি"
+
 msgid "Check group"
 msgstr "গোষ্ঠীটি যাচাই করুন"
+
+msgid "Animal inactive"
+msgstr "প্রাণী নিষ্ক্রিয়"
+
+#, python-format
+msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
+msgstr "%(animal)s নিষ্ক্রিয়। শনাক্তকারী যোগ করার আগে এটিকে আবার সক্রিয় করুন।"
+
+msgid "History"
+msgstr "ইতিহাস"
+
+#, python-format
+msgid "Choose a sex offered for %(species)s: %(sexes)s."
+msgstr "%(species)s-এর জন্য দেওয়া লিঙ্গগুলোর একটি বেছে নিন: %(sexes)s।"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1450,6 +1729,22 @@ msgctxt "animal group status"
 msgid "Inactive"
 msgstr "নিষ্ক্রিয়"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "অজানা"
@@ -1490,14 +1785,111 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "অন্যান্য"
 
+msgctxt "age unit"
+msgid "Days"
+msgstr "দিন"
+
+msgctxt "age unit"
+msgid "Weeks"
+msgstr "সপ্তাহ"
+
+msgctxt "age unit"
+msgid "Months"
+msgstr "মাস"
+
+msgctxt "age unit"
+msgid "Years"
+msgstr "বছর"
+
+msgctxt "history"
+msgid "Animal identifier added"
+msgstr "প্রাণীর শনাক্তকারী যোগ করা হয়েছে"
+
+msgctxt "history"
+msgid "Animal identifier updated"
+msgstr "প্রাণীর শনাক্তকারী হালনাগাদ করা হয়েছে"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d দিন"
+msgstr[1] "%(num)d দিন"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d সপ্তাহ"
+msgstr[1] "%(num)d সপ্তাহ"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d মাস"
+msgstr[1] "%(num)d মাস"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d বছর"
+msgstr[1] "%(num)d বছর"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "প্রায় %(age)s"
+
+#, python-brace-format
+msgid "{age} old today."
+msgstr "আজকের বয়স: {age}।"
+
+#, python-brace-format
+msgid "About {age}, as given on {date}."
+msgstr "প্রায় {age}, {date} তারিখে যেমন জানানো হয়েছে।"
+
+msgid "No age is recorded."
+msgstr "কোনো বয়স নথিভুক্ত করা হয় না।"
+
+#, python-brace-format
+msgid "{count} of {span} digits."
+msgstr "অঙ্ক: {span}-এর মধ্যে {count}।"
+
+#, python-brace-format
+msgid "{count} digits, read as {number}."
+msgstr "{count}টি অঙ্ক, এভাবে পড়া হয়েছে: {number}।"
+
+#, python-brace-format
+msgid "Usual for {species}"
+msgstr "{species}-এর জন্য প্রচলিত"
+
+msgid ", "
+msgstr ", "
+
+#, python-brace-format
+msgid "{scheme} {value} is held by {animals}."
+msgstr "{scheme} {value}: আগে থেকেই আছে {animals}-এর।"
+
+#, python-brace-format
+msgid "{number} of {organization}. The number and the organization never change."
+msgstr "{number}, {organization}। নম্বর ও প্রতিষ্ঠান কখনও বদলায় না।"
+
+#, python-brace-format
+msgctxt "new identifier"
+msgid "For {animal}."
+msgstr "{animal}-এর জন্য।"
+
+#, python-brace-format
+msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
+msgstr "{scheme} {value}, {animal}। শনাক্তকারীর মান কখনও বদলায় না: ভুল লেখাটি নিষ্ক্রিয় করুন এবং সঠিকটি যোগ করুন।"
+
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
 msgid_plural "This organization already has active groups with this name at this premises: {groups}."
 msgstr[0] "এই প্রাঙ্গণে এই প্রতিষ্ঠানের এই নামের একটি সক্রিয় গোষ্ঠী আগে থেকেই আছে: {groups}।"
 msgstr[1] "এই প্রাঙ্গণে এই প্রতিষ্ঠানের এই নামের একাধিক সক্রিয় গোষ্ঠী আগে থেকেই আছে: {groups}।"
-
-msgid ", "
-msgstr ", "
 
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
@@ -2352,9 +2744,6 @@ msgctxt "internal notes"
 msgid "None recorded"
 msgstr "কোনো নোট নেই"
 
-msgid "Animals"
-msgstr "প্রাণী"
-
 msgid "Add animal"
 msgstr "প্রাণী যোগ করুন"
 
@@ -2368,18 +2757,8 @@ msgctxt "animal"
 msgid "Name"
 msgstr "নাম"
 
-msgid "Breed"
-msgstr "জাত"
-
-msgid "Sex"
-msgstr "লিঙ্গ"
-
 msgid "Identifiers"
 msgstr "শনাক্তকারী"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "নিষ্ক্রিয়"
 
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
@@ -2491,9 +2870,6 @@ msgstr "<span class=\"visually-hidden\"><bdi>%(name)s</bdi>-এর </span>অ্
 
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "একজন অ্যাডমিনিস্ট্রেটর পোর্টাল অ্যাকাউন্ট খোলেন। বর্তমান অ্যাক্সেসে এই প্রতিষ্ঠানের জমা বা তালিকাভুক্ত সাইটের জমা অন্তর্ভুক্ত। ল্যাবরেটরির শেয়ার করা রিপোর্টের জন্য প্রাপক সাইট ও লিঙ্ক করা যোগাযোগ যাচাই করুন।"
-
-msgid "History"
-msgstr "ইতিহাস"
 
 msgid "No recorded changes"
 msgstr "কোনো পরিবর্তন নথিভুক্ত নেই"
@@ -2960,6 +3336,24 @@ msgid "Ensure this value has at most %(limit_value)d character (it has %(show_va
 msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
 msgstr[0] "নিশ্চিত করুন যে এতে সর্বাধিক %(limit_value)dটি অক্ষর আছে (এখন %(show_value)dটি আছে)।"
 msgstr[1] "নিশ্চিত করুন যে এতে সর্বাধিক %(limit_value)dটি অক্ষর আছে (এখন %(show_value)dটি আছে)।"
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit in total."
+msgid_plural "Ensure that there are no more than %(max)s digits in total."
+msgstr[0] "নিশ্চিত করুন যে মোট অঙ্ক %(max)sটির বেশি নয়।"
+msgstr[1] "নিশ্চিত করুন যে মোট অঙ্ক %(max)sটির বেশি নয়।"
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] "নিশ্চিত করুন যে দশমিকের পরের অঙ্ক %(max)sটির বেশি নয়।"
+msgstr[1] "নিশ্চিত করুন যে দশমিকের পরের অঙ্ক %(max)sটির বেশি নয়।"
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit before the decimal point."
+msgid_plural "Ensure that there are no more than %(max)s digits before the decimal point."
+msgstr[0] "নিশ্চিত করুন যে দশমিকের আগের অঙ্ক %(max)sটির বেশি নয়।"
+msgstr[1] "নিশ্চিত করুন যে দশমিকের আগের অঙ্ক %(max)sটির বেশি নয়।"
 
 msgid "Null characters are not allowed."
 msgstr "শূন্য (null) অক্ষর অনুমোদিত নয়।"
@@ -4382,12 +4776,6 @@ msgstr "এই অনুসন্ধানের সাথে কোনো প�
 msgid "Animals and their latest reports"
 msgstr "প্রাণী ও তাদের সর্বশেষ রিপোর্ট"
 
-msgid "Animal"
-msgstr "প্রাণী"
-
-msgid "Owner"
-msgstr "মালিক"
-
 msgid "Latest report"
 msgstr "সর্বশেষ রিপোর্ট"
 
@@ -5751,9 +6139,6 @@ msgstr "সর্বোচ্চ %(length)s অক্ষরের লেখা �
 msgid "Give a collection date."
 msgstr "সংগ্রহের তারিখ দিন।"
 
-msgid "This day has not come yet."
-msgstr "এই দিনটি এখনও আসেনি।"
-
 msgid "Choose an available site."
 msgstr "একটি উপলব্ধ সাইট বেছে নিন।"
 
@@ -5814,20 +6199,11 @@ msgstr "কোনো সাইট নেই"
 msgid "Access to the resulting accession depends on the site recorded at receipt."
 msgstr "তৈরি হওয়া অ্যাক্সেশনে অ্যাক্সেস গ্রহণের সময় রেকর্ড করা সাইটের ওপর নির্ভর করে।"
 
-msgid "Animal name"
-msgstr "প্রাণীর নাম"
-
 msgid "Give a name, an identifier or both."
 msgstr "একটি নাম, একটি শনাক্তকারী বা দুটোই দিন।"
 
-msgid "Identifier scheme"
-msgstr "শনাক্তকারীর ধরন"
-
 msgid "No identifier"
 msgstr "কোনো শনাক্তকারী নেই"
-
-msgid "Identifier"
-msgstr "শনাক্তকারী"
 
 msgid "Containers"
 msgstr "পাত্র"
@@ -7303,6 +7679,10 @@ msgstr "প্রদর্শনের মান"
 
 msgid "Accession, specimen or test"
 msgstr "অ্যাক্সেশন, নমুনা বা পরীক্ষা"
+
+#~ msgctxt "confirm the animal"
+#~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+#~ msgstr "এই প্রতিষ্ঠানের একটি সক্রিয় প্রাণীর নাম, প্রজাতি ও মালিক একই, আর কোনো শনাক্তকারী তাদের আলাদা করে না।"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "এই ইমেল ঠিকানা দিয়ে একজন ব্যবহারকারী আগে থেকেই নিবন্ধিত আছেন।"

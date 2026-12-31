@@ -10,6 +10,7 @@ from typing import NamedTuple
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils.translation import gettext_noop
 
 
 class Sex(models.TextChoices):
@@ -91,14 +92,23 @@ def sex_choices(species):
     ]
 
 
+SEX_NOT_OFFERED = gettext_noop("Choose a sex offered for %(species)s: %(sexes)s.")
+
+
 def check_sex(species, sex):
-    """Refuse a sex value that `species` does not offer."""
-    if sex not in {value for value, _label in sex_choices(species)}:
+    """Refuse a sex value that `species` does not offer. The refusal reads in English; its params
+    carry the `species` and the values `offered` too, for a page that words it in the person's
+    language (animals.wording.worded_sex_refusal)."""
+    offered = sex_choices(species)
+    if sex not in {value for value, _label in offered}:
+        params = {
+            "species": species.common_name.lower(),
+            "sexes": ", ".join(label.lower() for _value, label in offered),
+            "species_name": species.common_name,
+            "offered": [value for value, _label in offered],
+        }
         raise ValidationError(
-            {
-                "sex": f"Choose a sex offered for {species.common_name.lower()}: "
-                f"{', '.join(label.lower() for _value, label in sex_choices(species))}."
-            }
+            {"sex": ValidationError(SEX_NOT_OFFERED, code="sex_not_offered", params=params)}
         )
 
 

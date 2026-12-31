@@ -3,13 +3,15 @@
 // checks and decides everything again on save, and without JavaScript every field shows as before.
 //   - Age: "How is the age known?" shows only the chosen way's fields (the others are disabled, so
 //     they are not sent) and reads the age back: "4 months old today", "About 7 years, as given on
-//     2026-12-14". Ages are counted as animals.vocabulary counts them (data-days-per-unit).
+//     2026-12-14". Ages are counted as animals.vocabulary counts them (data-days-per-unit) and
+//     worded by the form, in the person's language (data-age-words, animals.wording.age_words).
 //   - Identifier scheme: once a species is chosen, the schemes usual for it come first
 //     (data-usual-schemes on the species, from animals.vocabulary.USUAL_SCHEMES).
 //   - Identifier: its digits are counted as typed for the schemes that have a digit count
-//     (data-identifier-formats), and the read-only check (data-identifier-check,
-//     animals.animal_views.identifier_check) shows which animals of the organization already hold
-//     it. Only that address on this site is asked; nothing typed is followed as an address.
+//     (data-identifier-formats, worded by data-identifier-words), and the read-only check
+//     (data-identifier-check, animals.animal_views.identifier_check) shows which animals of the
+//     organization already hold it. Only that address on this site is asked; nothing typed is
+//     followed as an address.
 (function () {
   "use strict";
 
@@ -37,13 +39,25 @@
     return new Date(day).toISOString().slice(0, 10);
   }
 
-  function counted(count, unit) {
-    return count + " " + (count === 1 ? unit.slice(0, -1) : unit);
+  // `count` in the plural form that the form's language uses for it, from the unit's `forms`.
+  function counted(count, forms, language) {
+    var category = new Intl.PluralRules(language).select(Number(count));
+    return (forms[category] || forms.other).replace("{count}", function () { return count; });
+  }
+
+  // Show `text` in `line` with its {values} filled in, each set apart so that it keeps its order
+  // right to left (static/js/controls.js). A line that says the same already is left alone, so it
+  // is not announced again.
+  function say(line, text, values) {
+    var parts = window.vrControls.fill(text, values || {});
+    if (line.textContent !== parts.textContent) {
+      line.replaceChildren(parts);
+    }
   }
 
   // animals.vocabulary.describe_days: days under two weeks, weeks under two months, months under
   // two years, else years, rounded down.
-  function describe(days, perUnit) {
+  function describe(days, perUnit, words, language) {
     var unit = "years";
     if (days < 14) {
       unit = "days";
@@ -52,7 +66,7 @@
     } else if (days < 2 * perUnit.years) {
       unit = "months";
     }
-    return counted(Math.floor(days / perUnit[unit]), unit);
+    return counted(Math.floor(days / perUnit[unit]), words.units[unit], language);
   }
 
   // --- Age -----------------------------------------------------------------------------------
@@ -63,7 +77,9 @@
       return;
     }
     var perUnit = {};
+    var words;
     try {
+      words = JSON.parse(radios[0].getAttribute("data-age-words"));
       var given = JSON.parse(radios[0].getAttribute("data-days-per-unit"));
       Object.keys(given).forEach(function (unit) { perUnit[unit] = Number(given[unit]); });
     } catch (error) {
@@ -79,6 +95,7 @@
     readback.setAttribute("data-age-readback", "");
     readback.setAttribute("aria-live", "polite");
     column(radios[0]).appendChild(readback);
+    var language = readback.closest("[lang]").lang;
 
     function chosen() {
       var on = radios.filter(function (radio) { return radio.checked; })[0];
@@ -88,21 +105,19 @@
     function read() {
       var way = chosen();
       var text = "";
+      var values = {};
       if (way === "birth" && birth && isoDay(birth.value) !== null) {
         var days = Math.round((today() - isoDay(birth.value)) / 86400000);
-        text = days < 0 ? "This day has not come yet." : describe(days, perUnit) + " old today.";
+        text = days < 0 ? words.future : words.born;
+        values.age = days < 0 ? "" : describe(days, perUnit, words, language);
       } else if (way === "estimate" && value && unit && /^\d+(\.\d+)?$/.test(value.value.trim()) && unit.value) {
-        var amount = Number(value.value.trim());
-        var label = unit.options[unit.selectedIndex].text.toLowerCase();
-        var day = givenOn && isoDay(givenOn.value) !== null ? givenOn.value : isoText(today());
-        text = "About " + value.value.trim() + " " + (amount === 1 ? label.slice(0, -1) : label) + ", as given on " + day + ".";
+        text = words.estimated;
+        values.age = counted(value.value.trim(), words.units[unit.value], language);
+        values.date = givenOn && isoDay(givenOn.value) !== null ? givenOn.value : isoText(today());
       } else if (way === "unknown") {
-        text = "No age is recorded.";
+        text = words.unknown;
       }
-      text = text.charAt(0).toUpperCase() + text.slice(1);
-      if (readback.textContent !== text) {
-        readback.textContent = text;
-      }
+      say(readback, text, values);
     }
 
     function show() {
@@ -191,7 +206,7 @@
           return rest.filter(function (item) { return item.value === value; })[0];
         }).filter(Boolean);
         schemes.appendChild(group(first.label, on));
-        schemes.appendChild(group("Other schemes", rest.filter(function (item) {
+        schemes.appendChild(group(first.others, rest.filter(function (item) {
           return first.schemes.indexOf(item.value) === -1;
         })));
       } else {
@@ -208,7 +223,7 @@
 
   // --- Identifier as typed ---------------------------------------------------------------------
 
-  function digitsLine(format, typed) {
+  function digitsLine(format, words, typed) {
     if (!format || !typed) {
       return { text: "", wrong: false };
     }
@@ -217,12 +232,11 @@
     }
     var digits = typed.replace(/ /g, "");
     var count = digits.length;
-    var span = format.fewest === format.most ? String(format.most) : format.fewest + " to " + format.most;
     if (count < format.fewest || count > format.most) {
-      return { text: count + " of " + span + " digits.", wrong: count > format.most };
+      return { text: words.counted, values: { count: count, span: format.span }, wrong: count > format.most };
     }
     var grouped = digits.replace(/(\d{3})(?=\d)/g, "$1 ");
-    return { text: count + " digits, read as " + grouped + ".", wrong: false };
+    return { text: words.read, values: { count: count, number: grouped }, wrong: false };
   }
 
   function setUpIdentifier(form) {
@@ -232,7 +246,9 @@
       return;
     }
     var formats = {};
+    var words = {};
     try {
+      words = JSON.parse(box.getAttribute("data-identifier-words"));
       formats = JSON.parse(box.getAttribute("data-identifier-formats")) || {};
     } catch (error) {
       formats = {};
@@ -267,10 +283,8 @@
     }
 
     function check() {
-      var line = digitsLine(formats[schemes.value], box.value.trim());
-      if (hint.textContent !== line.text) {
-        hint.textContent = line.text;
-      }
+      var line = digitsLine(formats[schemes.value], words, box.value.trim());
+      say(hint, line.text, line.values);
       window.clearTimeout(timer);
       var animal = box.getAttribute("data-animal") || "";
       var typed = box.value.trim();

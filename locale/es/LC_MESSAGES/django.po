@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:18-0500\n"
+"POT-Creation-Date: 2026-12-30 20:35-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -464,43 +464,6 @@ msgstr "Revisada"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "Cancelada"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d day"
-msgid_plural "%(num)d days"
-msgstr[0] "%(num)d día"
-msgstr[1] "%(num)d días"
-msgstr[2] "%(num)d días"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d week"
-msgid_plural "%(num)d weeks"
-msgstr[0] "%(num)d semana"
-msgstr[1] "%(num)d semanas"
-msgstr[2] "%(num)d semanas"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d month"
-msgid_plural "%(num)d months"
-msgstr[0] "%(num)d mes"
-msgstr[1] "%(num)d meses"
-msgstr[2] "%(num)d meses"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d year"
-msgid_plural "%(num)d years"
-msgstr[0] "%(num)d año"
-msgstr[1] "%(num)d años"
-msgstr[2] "%(num)d años"
-
-#, python-format
-msgctxt "animal age"
-msgid "about %(age)s"
-msgstr "aprox. %(age)s"
 
 msgid "Change Password"
 msgstr "Cambiar contraseña"
@@ -1268,6 +1231,220 @@ msgstr "Ya ha iniciado sesión."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "Su cuenta ya no está vinculada: %(provider)s ya no inicia su sesión. Inicie sesión con su contraseña."
 
+msgid "This animal is inactive. It stays on the records that name it and is not offered for new ones."
+msgstr "Este animal está inactivo. Permanece en los registros que lo mencionan y no se ofrece para registros nuevos."
+
+msgid "This identifier is inactive. It stays in the animal's history and is still found by search."
+msgstr "Este identificador está inactivo. Permanece en el historial del animal y se sigue encontrando en las búsquedas."
+
+msgid "Client organizations"
+msgstr "Organizaciones cliente"
+
+msgid "Animals"
+msgstr "Animales"
+
+msgid "New animal"
+msgstr "Nuevo animal"
+
+msgid "Record animal"
+msgstr "Registrar animal"
+
+#, python-brace-format
+msgid "Edit {animal}"
+msgstr "Editar {animal}"
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Add identifier"
+msgstr "Añadir identificador"
+
+#, python-brace-format
+msgid "Edit {identifier}"
+msgstr "Editar {identifier}"
+
+msgid "From the species' list. A breed of another species is refused."
+msgstr "De la lista de la especie. No se acepta una raza de otra especie."
+
+msgid "No breed from the list"
+msgstr "Ninguna raza de la lista"
+
+msgid "Other schemes"
+msgstr "Otros tipos"
+
+msgid "No identifier yet"
+msgstr "Aún sin identificador"
+
+#, python-brace-format
+msgid "{fewest} to {most}"
+msgstr "{fewest} a {most}"
+
+msgid "Exactly as written, apart from spaces before or after it. Compared by its letters and digits only. An AIN is 15 digits; a microchip number 9 to 15 digits."
+msgstr "Exactamente como está escrito, sin contar los espacios anteriores o posteriores. Solo se comparan sus letras y dígitos. Un AIN tiene 15 dígitos; un número de microchip, de 9 a 15."
+
+msgid "Give a date of birth, or an estimated age and the day it was given (today when left blank)."
+msgstr "Indique una fecha de nacimiento, o una edad estimada y el día en que se dio (hoy, si se deja en blanco)."
+
+msgid "Date of birth known"
+msgstr "Fecha de nacimiento conocida"
+
+msgid "Estimated age only"
+msgstr "Solo edad estimada"
+
+msgctxt "animal age"
+msgid "Not known"
+msgstr "No se conoce"
+
+msgid "You chose Date of birth known: clear the estimated age, or choose Estimated age only."
+msgstr "Eligió Fecha de nacimiento conocida: borre la edad estimada o elija Solo edad estimada."
+
+msgid "You chose Estimated age only: clear the date of birth, or choose Date of birth known."
+msgstr "Eligió Solo edad estimada: borre la fecha de nacimiento o elija Fecha de nacimiento conocida."
+
+msgid "You chose Not known: clear the age given, or choose how it is known."
+msgstr "Eligió No se conoce: borre la edad indicada o elija cómo se conoce."
+
+msgid "This is a different animal: save anyway"
+msgstr "Es un animal distinto: guardar de todos modos"
+
+msgid "Another active animal of this organization holds this identifier."
+msgstr "Otro animal activo de esta organización tiene este identificador."
+
+msgid "The practice whose patient it is, or the producer or owner. It never changes."
+msgstr "La clínica de la que es paciente, o el productor o propietario. Nunca cambia."
+
+msgid "Identifier scheme"
+msgstr "Tipo de identificador"
+
+msgid "How is the age known?"
+msgstr "¿Cómo se conoce la edad?"
+
+msgid "Only the fields of your choice are kept."
+msgstr "Solo se conservan los campos de la opción elegida."
+
+msgid "Identifier"
+msgstr "Identificador"
+
+msgid "Not the animal with the same name: save anyway"
+msgstr "No es el animal del mismo nombre: guardar de todos modos"
+
+msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgstr "Un animal activo de esta organización tiene el mismo nombre, especie y propietario, y ningún identificador los distingue."
+
+msgid "Owner"
+msgstr "Propietario"
+
+msgid "Animal"
+msgstr "Animal"
+
+msgctxt "form section"
+msgid "Age"
+msgstr "Edad"
+
+msgid "Change record"
+msgstr "Registro del cambio"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "Confirmación"
+
+msgid "Animal name"
+msgstr "Nombre del animal"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "Especie"
+
+msgid "Breed as written"
+msgstr "Raza tal como se indicó"
+
+msgid "Sex"
+msgstr "Sexo"
+
+msgid "Date of birth"
+msgstr "Fecha de nacimiento"
+
+msgid "Estimated age"
+msgstr "Edad estimada"
+
+msgid "Age unit"
+msgstr "Unidad de edad"
+
+msgid "Age given on"
+msgstr "Fecha de la edad"
+
+msgid "Colour and markings"
+msgstr "Color y marcas"
+
+msgid "Owner's name"
+msgstr "Nombre del propietario"
+
+msgid "The name the client uses. Leave blank for an animal known by its identifiers."
+msgstr "El nombre que usa el cliente. Déjelo en blanco si el animal se conoce por sus identificadores."
+
+msgid "For a breed not on the species' list, or a cross, as the submitter wrote it."
+msgstr "Para una raza que no está en la lista de la especie, o un cruce, tal como la escribió el remitente."
+
+msgid "When the date of birth is not known."
+msgstr "Cuando no se conoce la fecha de nacimiento."
+
+msgid "The day the estimate was true, so the age can be worked out on later days."
+msgstr "El día en que la estimación era correcta, para poder calcular la edad en días posteriores."
+
+msgid "As the submitter describes them, for example Black and tan, white blaze."
+msgstr "Tal como los describe el remitente, por ejemplo: negro y fuego, lista blanca en la cara."
+
+msgid "For a practice's patient. Not shown in the change history."
+msgstr "Para el paciente de una clínica. No se muestra en el historial de cambios."
+
+msgid "Choose a species"
+msgstr "Elija una especie"
+
+msgid "Breed"
+msgstr "Raza"
+
+msgctxt "animal age"
+msgid "Unit"
+msgstr "Unidad"
+
+msgid "Choose the unit of the estimated age."
+msgstr "Elija la unidad de la edad estimada."
+
+msgid "Give the estimated age, or clear its unit."
+msgstr "Indique la edad estimada o borre su unidad."
+
+msgid "Give the estimated age this day is for."
+msgstr "Indique la edad estimada a la que corresponde este día."
+
+msgid "Write the identifier, or clear its scheme."
+msgstr "Escriba el identificador o borre su tipo."
+
+msgid "Choose the identifier's scheme."
+msgstr "Elija el tipo de identificador."
+
+msgid "Reason for change"
+msgstr "Motivo del cambio"
+
+msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
+msgstr "Desmarque esta casilla para desactivar el animal. Permanece en los registros que lo mencionan y deja de ofrecerse para registros nuevos."
+
+msgid "Another active animal of this organization holds one of this animal's identifiers."
+msgstr "Otro animal activo de esta organización tiene uno de los identificadores de este animal."
+
+msgid "Choose a scheme"
+msgstr "Elija un tipo"
+
+msgctxt "animal identifier"
+msgid "Scheme"
+msgstr "Tipo"
+
+msgid "Clear to deactivate an identifier written wrongly or no longer carried. Add the right one on the animal's page."
+msgstr "Desmarque esta casilla para desactivar un identificador mal escrito o que el animal ya no lleva. Añada el correcto en la página del animal."
+
 msgid "Client organization and premises"
 msgstr "Organización cliente y explotación"
 
@@ -1287,22 +1464,11 @@ msgctxt "animal group"
 msgid "Group"
 msgstr "Grupo"
 
-msgid "Change record"
-msgstr "Registro del cambio"
-
-msgctxt "form section"
-msgid "Confirm"
-msgstr "Confirmación"
-
 msgid "Group name"
 msgstr "Nombre del grupo"
 
 msgid "Group kind"
 msgstr "Tipo de grupo"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "Especie"
 
 msgid "Production class"
 msgstr "Clase de producción"
@@ -1318,12 +1484,6 @@ msgstr "Explotación"
 
 msgid "Choose a premises of this organization."
 msgstr "Elija una explotación de esta organización."
-
-msgid "Choose a species"
-msgstr "Elija una especie"
-
-msgid "Reason for change"
-msgstr "Motivo del cambio"
 
 msgid "Kept with the change in the record's history. Leave out personal details."
 msgstr "Se conserva con el cambio en el historial del registro. No incluya datos personales."
@@ -1360,18 +1520,8 @@ msgstr "Nuevo grupo"
 msgid "Edit {group}"
 msgstr "Editar {group}"
 
-msgid "Client organizations"
-msgstr "Organizaciones cliente"
-
-msgid "Save changes"
-msgstr "Guardar cambios"
-
 msgid "Create group"
 msgstr "Crear grupo"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "Editar"
 
 msgid "This group changed. Reload and review the current record."
 msgstr "Este grupo ha cambiado. Vuelva a cargar la página y revise el registro actual."
@@ -1391,6 +1541,15 @@ msgstr "Elija una especie activa."
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "Use letras mayúsculas, dígitos, guiones y guiones bajos, y empiece por una letra o un dígito."
 
+msgid "Choose a breed from the list or write one, not both."
+msgstr "Elija una raza de la lista o escriba una, no ambas cosas."
+
+msgid "Give a date of birth or an estimated age, not both."
+msgstr "Indique una fecha de nacimiento o una edad estimada, no ambas."
+
+msgid "An estimated age needs its number, its unit and the day it was given."
+msgstr "Una edad estimada necesita un número que no sea negativo, su unidad y el día en que se dio."
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "Un identificador debe contener al menos una letra o un dígito."
 
@@ -1403,11 +1562,131 @@ msgstr "Un número oficial de identificación animal tiene 15 dígitos, por ejem
 msgid "A microchip number is 9 to 15 digits."
 msgstr "Un número de microchip tiene de 9 a 15 dígitos."
 
+msgid "This animal already has this identifier."
+msgstr "Este animal ya tiene este identificador."
+
 msgid "Change at least one detail before saving."
 msgstr "Cambie al menos un dato antes de guardar."
 
+msgid "This animal changed. Reload and review the current record."
+msgstr "Este animal ha cambiado. Vuelva a cargar la página y revise el registro actual."
+
+msgid "This identifier changed. Reload and review the current record."
+msgstr "Este identificador ha cambiado. Vuelva a cargar la página y revise el registro actual."
+
+msgid "This client organization is inactive. Reactivate it before recording animals."
+msgstr "Esta organización cliente está inactiva. Reactívela antes de registrar animales."
+
+msgid "This animal is inactive. Reactivate it before adding or reactivating identifiers."
+msgstr "Este animal está inactivo. Reactívelo antes de añadir o reactivar identificadores."
+
+msgid "Record an owner's name only for a practice's patient. This organization is its animals' owner."
+msgstr "Registre el nombre del propietario solo para el paciente de una clínica. Esta organización es la propietaria de sus animales."
+
+msgid "Choose an active breed of the animal's species."
+msgstr "Elija una raza activa de la especie del animal."
+
+msgid "This day has not come yet."
+msgstr "Este día aún no ha llegado."
+
+msgid "Give the estimated age as a number."
+msgstr "Indique la edad estimada como un número."
+
+#, python-format
+msgid "Give an estimated age from 0 to %(largest)s."
+msgstr "Indique una edad estimada de 0 a %(largest)s."
+
+msgctxt "compared animals"
+msgid "Detail"
+msgstr "Dato"
+
+msgid "This entry"
+msgstr "Esta entrada"
+
+msgid "Age today"
+msgstr "Edad hoy"
+
+msgid "Last accession"
+msgstr "Último ingreso"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Use %(animal)s"
+msgstr "Usar %(animal)s"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Open %(animal)s"
+msgstr "Abrir %(animal)s"
+
+msgid "Check identifier"
+msgstr "Compruebe el identificador"
+
+msgid "This animal beside those holding the identifier"
+msgstr "Este animal junto a los que tienen el identificador"
+
+msgid "If this is a different animal, tick the box at the end of the form and save again."
+msgstr "Si se trata de un animal distinto, marque la casilla al final del formulario y guarde de nuevo."
+
+msgid "Already held in this organization."
+msgstr "Ya existe en esta organización."
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal; the first %(shown)s are shown."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals; the first %(shown)s are shown."
+msgstr[0] "%(scheme)s %(value)s: lo tiene %(count)s animal activo; se muestran los %(shown)s primeros."
+msgstr[1] "%(scheme)s %(value)s: lo tienen %(count)s animales activos; se muestran los %(shown)s primeros."
+msgstr[2] "%(scheme)s %(value)s: lo tienen %(count)s animales activos; se muestran los %(shown)s primeros."
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals."
+msgstr[0] "%(scheme)s %(value)s: lo tiene %(count)s animal activo."
+msgstr[1] "%(scheme)s %(value)s: lo tienen %(count)s animales activos."
+msgstr[2] "%(scheme)s %(value)s: lo tienen %(count)s animales activos."
+
+msgid "Saving asks you to confirm it is a different animal."
+msgstr "Al guardar se le pedirá que confirme que es un animal distinto."
+
+msgid "Animals holding this identifier"
+msgstr "Animales que tienen este identificador"
+
+msgid "Check animal"
+msgstr "Compruebe el animal"
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgstr[0] "%(count)s animal activo de esta organización tiene el mismo nombre, especie y propietario, y ningún identificador los distingue; se muestran los %(shown)s primeros."
+msgstr[1] "%(count)s animales activos de esta organización tienen el mismo nombre, especie y propietario, y ningún identificador los distingue; se muestran los %(shown)s primeros."
+msgstr[2] "%(count)s animales activos de esta organización tienen el mismo nombre, especie y propietario, y ningún identificador los distingue; se muestran los %(shown)s primeros."
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart."
+msgstr[0] "%(count)s animal activo de esta organización tiene el mismo nombre, especie y propietario, y ningún identificador los distingue."
+msgstr[1] "%(count)s animales activos de esta organización tienen el mismo nombre, especie y propietario, y ningún identificador los distingue."
+msgstr[2] "%(count)s animales activos de esta organización tienen el mismo nombre, especie y propietario, y ningún identificador los distingue."
+
+msgid "This animal beside those with the same name"
+msgstr "Este animal junto a los del mismo nombre"
+
 msgid "Check group"
 msgstr "Compruebe el grupo"
+
+msgid "Animal inactive"
+msgstr "Animal inactivo"
+
+#, python-format
+msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
+msgstr "%(animal)s está inactivo. Reactívelo antes de añadir identificadores."
+
+msgid "History"
+msgstr "Historial"
+
+#, python-format
+msgid "Choose a sex offered for %(species)s: %(sexes)s."
+msgstr "Elija un sexo de los que se ofrecen para %(species)s: %(sexes)s."
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1461,6 +1740,22 @@ msgctxt "animal group status"
 msgid "Inactive"
 msgstr "Inactivo"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "Activo"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "Inactivo"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "Activo"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "Inactivo"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "Desconocido"
@@ -1501,15 +1796,116 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "Otro"
 
+msgctxt "age unit"
+msgid "Days"
+msgstr "Días"
+
+msgctxt "age unit"
+msgid "Weeks"
+msgstr "Semanas"
+
+msgctxt "age unit"
+msgid "Months"
+msgstr "Meses"
+
+msgctxt "age unit"
+msgid "Years"
+msgstr "Años"
+
+msgctxt "history"
+msgid "Animal identifier added"
+msgstr "Identificador del animal añadido"
+
+msgctxt "history"
+msgid "Animal identifier updated"
+msgstr "Identificador del animal actualizado"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d día"
+msgstr[1] "%(num)d días"
+msgstr[2] "%(num)d días"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d semana"
+msgstr[1] "%(num)d semanas"
+msgstr[2] "%(num)d semanas"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d mes"
+msgstr[1] "%(num)d meses"
+msgstr[2] "%(num)d meses"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d año"
+msgstr[1] "%(num)d años"
+msgstr[2] "%(num)d años"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "aprox. %(age)s"
+
+#, python-brace-format
+msgid "{age} old today."
+msgstr "Edad hoy: {age}."
+
+#, python-brace-format
+msgid "About {age}, as given on {date}."
+msgstr "Aprox. {age}, según lo indicado el {date}."
+
+msgid "No age is recorded."
+msgstr "No se registra ninguna edad."
+
+#, python-brace-format
+msgid "{count} of {span} digits."
+msgstr "Dígitos: {count} de {span}."
+
+#, python-brace-format
+msgid "{count} digits, read as {number}."
+msgstr "{count} dígitos; se lee {number}."
+
+#, python-brace-format
+msgid "Usual for {species}"
+msgstr "Habituales para {species}"
+
+msgid ", "
+msgstr ", "
+
+#, python-brace-format
+msgid "{scheme} {value} is held by {animals}."
+msgstr "{scheme} {value}: lo tiene ya {animals}."
+
+#, python-brace-format
+msgid "{number} of {organization}. The number and the organization never change."
+msgstr "{number} de {organization}. El número y la organización nunca cambian."
+
+#, python-brace-format
+msgctxt "new identifier"
+msgid "For {animal}."
+msgstr "Para {animal}."
+
+#, python-brace-format
+msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
+msgstr "{scheme} {value} de {animal}. El valor de un identificador nunca cambia: desactive el que esté mal escrito y añada el correcto."
+
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
 msgid_plural "This organization already has active groups with this name at this premises: {groups}."
 msgstr[0] "Esta organización ya tiene un grupo activo con este nombre en esta explotación: {groups}."
 msgstr[1] "Esta organización ya tiene grupos activos con este nombre en esta explotación: {groups}."
 msgstr[2] "Esta organización ya tiene grupos activos con este nombre en esta explotación: {groups}."
-
-msgid ", "
-msgstr ", "
 
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
@@ -2367,9 +2763,6 @@ msgctxt "internal notes"
 msgid "None recorded"
 msgstr "Ninguna registrada"
 
-msgid "Animals"
-msgstr "Animales"
-
 msgid "Add animal"
 msgstr "Añadir animal"
 
@@ -2383,18 +2776,8 @@ msgctxt "animal"
 msgid "Name"
 msgstr "Nombre"
 
-msgid "Breed"
-msgstr "Raza"
-
-msgid "Sex"
-msgstr "Sexo"
-
 msgid "Identifiers"
 msgstr "Identificadores"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "Inactivo"
 
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
@@ -2508,9 +2891,6 @@ msgstr "Definir acceso<span class=\"visually-hidden\"> de <bdi>%(name)s</bdi></s
 
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "Las cuentas del portal las abre un administrador. El acceso vigente abarca los envíos de esta organización o los de las sedes indicadas. Para los informes compartidos por el laboratorio, compruebe la sede destinataria y el contacto vinculado."
-
-msgid "History"
-msgstr "Historial"
 
 msgid "No recorded changes"
 msgstr "Sin cambios registrados"
@@ -2985,6 +3365,27 @@ msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %
 msgstr[0] "Asegúrese de que este valor tenga como máximo %(limit_value)d carácter (tiene %(show_value)d)."
 msgstr[1] "Asegúrese de que este valor tenga como máximo %(limit_value)d caracteres (tiene %(show_value)d)."
 msgstr[2] "Asegúrese de que este valor tenga como máximo %(limit_value)d caracteres (tiene %(show_value)d)."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit in total."
+msgid_plural "Ensure that there are no more than %(max)s digits in total."
+msgstr[0] "Asegúrese de que no haya más de %(max)s dígito en total."
+msgstr[1] "Asegúrese de que no haya más de %(max)s dígitos en total."
+msgstr[2] "Asegúrese de que no haya más de %(max)s dígitos en total."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] "Asegúrese de que no haya más de %(max)s decimal."
+msgstr[1] "Asegúrese de que no haya más de %(max)s decimales."
+msgstr[2] "Asegúrese de que no haya más de %(max)s decimales."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit before the decimal point."
+msgid_plural "Ensure that there are no more than %(max)s digits before the decimal point."
+msgstr[0] "Asegúrese de que no haya más de %(max)s dígito antes de los decimales."
+msgstr[1] "Asegúrese de que no haya más de %(max)s dígitos antes de los decimales."
+msgstr[2] "Asegúrese de que no haya más de %(max)s dígitos antes de los decimales."
 
 msgid "Null characters are not allowed."
 msgstr "Los caracteres nulos no están permitidos."
@@ -4427,12 +4828,6 @@ msgstr "Ningún animal coincide con esta búsqueda"
 msgid "Animals and their latest reports"
 msgstr "Animales y sus últimos informes"
 
-msgid "Animal"
-msgstr "Animal"
-
-msgid "Owner"
-msgstr "Propietario"
-
 msgid "Latest report"
 msgstr "Último informe"
 
@@ -5805,9 +6200,6 @@ msgstr "Use un texto de hasta %(length)s caracteres."
 msgid "Give a collection date."
 msgstr "Indique una fecha de recolección."
 
-msgid "This day has not come yet."
-msgstr "Este día aún no ha llegado."
-
 msgid "Choose an available site."
 msgstr "Elija una sede disponible."
 
@@ -5868,20 +6260,11 @@ msgstr "Sin sede"
 msgid "Access to the resulting accession depends on the site recorded at receipt."
 msgstr "El acceso al ingreso resultante depende de la sede registrada en la recepción."
 
-msgid "Animal name"
-msgstr "Nombre del animal"
-
 msgid "Give a name, an identifier or both."
 msgstr "Indique un nombre, un identificador o ambos."
 
-msgid "Identifier scheme"
-msgstr "Tipo de identificador"
-
 msgid "No identifier"
 msgstr "Sin identificador"
-
-msgid "Identifier"
-msgstr "Identificador"
 
 msgid "Containers"
 msgstr "Recipientes"
@@ -7367,6 +7750,10 @@ msgstr "Valor de demostración"
 
 msgid "Accession, specimen or test"
 msgstr "Ingreso, muestra o prueba"
+
+#~ msgctxt "confirm the animal"
+#~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+#~ msgstr "Un animal activo de esta organización tiene el mismo nombre, especie y propietario, y ningún identificador los distingue."
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "Ya hay registrado un usuario con esta dirección de correo electrónico."

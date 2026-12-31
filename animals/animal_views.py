@@ -1,6 +1,8 @@
 """Staff pages for animals: the Animals list, an animal's page with its identifiers and history,
 and the forms that record and change them. Every staff role reads; ANIMAL_ROLES change
-(animals.services checks again, on the account as it holds it)."""
+(animals.services checks again, on the account as it holds it). The forms are in the person's
+language (core.language, animals.wording); the list, the animal's page and what it confirms after a
+save are in English."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -14,6 +16,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.cache import add_never_cache_headers
+from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_noop, pgettext
 
 from accounts.roles import require_staff
 from clients.models import Client
@@ -24,6 +28,7 @@ from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
 from core.panels import page_panels
+from core.templatetags.interface_language import in_order
 from external_ids.views import identifier_panel
 
 from .forms import AnimalEditForm, AnimalFilter, AnimalForm, IdentifierForm, IdentifierStatusForm
@@ -55,6 +60,15 @@ from .services import (
     update_identifier,
 )
 from .vocabulary import INTERVAL_BASIS_FIELDS, AgeUnit, Sex
+from .wording import (
+    ANIMAL_INACTIVE,
+    IDENTIFIER_INACTIVE,
+    SCHEME_NAMES,
+    about_animal,
+    about_identifier,
+    worded_compared,
+    worded_identifier_history,
+)
 
 ANIMAL_COLUMNS = {
     "number": "number_sequence",
@@ -65,10 +79,11 @@ ANIMAL_COLUMNS = {
     "client": "client__name",
     "is_active": "is_active",
 }
-INACTIVE_ANIMAL = (
+# The animal's own page shows it in English, the form in the person's language.
+INACTIVE_ANIMAL = gettext_noop(
     "This animal is inactive. It stays on the records that name it and is not offered for new ones."
 )
-INACTIVE_IDENTIFIER = (
+INACTIVE_IDENTIFIER = gettext_noop(
     "This identifier is inactive. It stays in the animal's history and is still found by search."
 )
 
@@ -129,20 +144,20 @@ def _confirmation(form):
 def _duplicates(exc):
     """The animals holding the identifiers a DuplicateIdentifier names, for the page's notice."""
     return [
-        {"scheme": IdentifierScheme(scheme).label, "value": value, "animals": animals}
+        {"scheme": SCHEME_NAMES[scheme], "value": value, "animals": animals}
         for (scheme, value), animals in exc.holders.items()
     ]
 
 
 def _compared(holders):
     """The animals a duplicate notice names (from _duplicates), read again to be set side by
-    side with the one being saved: each once, the first selectors.COMPARED."""
+    side with the one being saved: each once, the first selectors.COMPARED, worded."""
     seen = []
     for holder in holders:
         for animal in holder["animals"]:
             if animal.pk not in seen:
                 seen.append(animal.pk)
-    return compared(seen)
+    return worded_compared(compared(seen))
 
 
 def _form_entry(form):
@@ -150,7 +165,7 @@ def _form_entry(form):
     and Edit forms hold (cleaned; nothing for a field that did not clean). Unsaved: no number,
     nothing stored. The identifier pages show the stored animal instead."""
     data = getattr(form, "cleaned_data", {}) or {}
-    return Animal(
+    entry = Animal(
         name=data.get("name") or "",
         species=data.get("species"),
         breed=data.get("breed"),
@@ -163,6 +178,7 @@ def _form_entry(form):
         markings=data.get("markings") or "",
         owner_name=data.get("owner_name") or "",
     )
+    return worded_compared([entry])[0]
 
 
 # The salt of the namesake confirmations, so no other signed value stands for one.
@@ -392,10 +408,13 @@ def animal_create(request):
     alike_count = 0
     if client is not None:
         back = reverse("clients:client-detail", kwargs={"pk": client.pk})
-        crumbs = [("Client organizations", reverse("clients:client-list")), (client.name, back)]
+        crumbs = [
+            (gettext("Client organizations"), reverse("clients:client-list")),
+            (in_order(client.name), back),
+        ]
     else:
         back = reverse("animal:list")
-        crumbs = [("Animals", back)]
+        crumbs = [(gettext("Animals"), back)]
     if request.method == "POST" and form.is_valid():
         # A warning, read outside the save's transaction: two people recording the same animal
         # at the same moment may both pass it. The identifier check under its lock still holds.
@@ -403,7 +422,7 @@ def animal_create(request):
         found = _form_namesakes(form)
         if found and not _namesakes_confirmed(request, form, organization, found):
             # Shown first, with its own box: no identifier tells these animals apart.
-            alike = compared(found)
+            alike = worded_compared(compared(found))
             alike_count = len(found)
             posted = data.copy()
             posted["confirm_namesakes_offered"] = signing.dumps(
@@ -436,11 +455,11 @@ def animal_create(request):
         request,
         "animals/animal_form.html",
         {
-            "page_title": "New animal",
-            "submit_label": "Record animal",
+            "page_title": gettext("New animal"),
+            "submit_label": gettext("Record animal"),
             "form": form,
             "keep": "animal-new",
-            "crumbs": [*crumbs, ("New animal", None)],
+            "crumbs": [*crumbs, (gettext("New animal"), None)],
             "cancel_url": back,
             "holders": holders,
             "compared": _compared(holders),
@@ -457,6 +476,7 @@ def animal_edit(request, pk):
     require_animal_keeper(request.user)
     animal = get_object_or_404(Animal.objects.select_related("client"), pk=pk)
     label = animal.label  # a failed ModelForm validation copies the input onto the instance
+    title = gettext("Edit {animal}")
     record_url = reverse("animal:detail", kwargs={"pk": animal.pk})
     data = request.POST if request.method == "POST" else None
     duplicates = data is not None and bool(data.get("confirm_duplicates_offered"))
@@ -491,14 +511,20 @@ def animal_edit(request, pk):
         request,
         "animals/animal_form.html",
         {
-            "page_title": f"Edit {label}",
-            "submit_label": "Save changes",
+            "page_title": title.format(animal=label),
+            # The name is set apart in the heading, so that both keep their order right to left.
+            "heading": format_html(title, animal=in_order(label)),
+            "submit_label": gettext("Save changes"),
             "form": form,
             "object": animal,
-            "number": animal.number,
-            "client": animal.client,
-            "inactive_notice": INACTIVE_ANIMAL,
-            "crumbs": [("Animals", reverse("animal:list")), (label, record_url), ("Edit", None)],
+            "about": about_animal(animal),
+            "inactive_label": ANIMAL_INACTIVE,
+            "inactive_notice": gettext(INACTIVE_ANIMAL),
+            "crumbs": [
+                (gettext("Animals"), reverse("animal:list")),
+                (in_order(label), record_url),
+                (pgettext("breadcrumb", "Edit"), None),
+            ],
             "cancel_url": record_url,
             "holders": holders,
             "compared": _compared(holders),
@@ -538,20 +564,21 @@ def identifier_add(request, pk):
         request,
         "animals/identifier_form.html",
         {
-            "page_title": "Add identifier",
-            "submit_label": "Add identifier",
+            "page_title": gettext("Add identifier"),
+            "submit_label": gettext("Add identifier"),
             "form": form,
-            "animal": animal,
+            "about": about_identifier(animal),
             "animal_inactive": not animal.is_active,
+            "named": in_order(animal.label),
             "crumbs": [
-                ("Animals", reverse("animal:list")),
-                (animal.label, record_url),
-                ("Add identifier", None),
+                (gettext("Animals"), reverse("animal:list")),
+                (in_order(animal.label), record_url),
+                (gettext("Add identifier"), None),
             ],
             "cancel_url": record_url,
             "holders": holders,
             "compared": _compared(holders),
-            "entry": compared([animal])[0] if holders else None,
+            "entry": worded_compared(compared([animal]))[0] if holders else None,
         },
     )
 
@@ -590,7 +617,9 @@ def identifier_edit(request, pk, identifier_pk):
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, AnimalIdentifier, identifier.pk, IDENTIFIER_CHANGED)
-    title = f"{identifier.get_scheme_display()} {identifier.value}"
+    title = gettext("Edit {identifier}")
+    scheme = SCHEME_NAMES[identifier.scheme]
+    named = format_html("{} {}", scheme, in_order(identifier.value))
     events = AuditEvent.objects.filter(
         object_type="animals.animalidentifier", object_id=str(identifier.pk)
     )
@@ -598,23 +627,26 @@ def identifier_edit(request, pk, identifier_pk):
         request,
         "animals/identifier_form.html",
         {
-            "page_title": f"Edit {title}",
-            "submit_label": "Save changes",
+            "page_title": title.format(identifier=f"{scheme} {identifier.value}"),
+            "heading": format_html(title, identifier=named),
+            "submit_label": gettext("Save changes"),
             "form": form,
-            "animal": animal,
-            "identifier": identifier,
+            "about": about_identifier(animal, identifier),
             "object": identifier,
-            "inactive_notice": INACTIVE_IDENTIFIER,
+            "inactive_label": IDENTIFIER_INACTIVE,
+            "inactive_notice": gettext(INACTIVE_IDENTIFIER),
             "crumbs": [
-                ("Animals", reverse("animal:list")),
-                (animal.label, record_url),
-                (title, None),
+                (gettext("Animals"), reverse("animal:list")),
+                (in_order(animal.label), record_url),
+                (named, None),
             ],
             "cancel_url": record_url,
             "holders": holders,
             "compared": _compared(holders),
-            "entry": compared([animal])[0] if holders else None,
-            "history": list(events.select_related("actor").order_by("-occurred_at")),
+            "entry": worded_compared(compared([animal]))[0] if holders else None,
+            "history": worded_identifier_history(
+                list(events.select_related("actor").order_by("-occurred_at", "-pk"))
+            ),
         },
     )
 
@@ -629,7 +661,8 @@ def identifier_check(request):
     animal-form.js): which active animals of the organization (`client`, or the organization of
     `animal`, the one being given it) already hold it under `scheme`, set side by side. Only
     that organization's animals; read-only, nothing recorded. A preview: the save checks again
-    (animals.services) and asks to confirm. Empty when nothing is held or the input is not one."""
+    (animals.services) and asks to confirm. Empty when nothing is held or the input is not one. In
+    the person's language, like the forms."""
     require_animal_keeper(request.user)
     scheme = request.GET.get("scheme", "")
     value = request.GET.get("value", "")
@@ -648,10 +681,10 @@ def identifier_check(request):
         request,
         "animals/_identifier_check.html",
         {
-            "scheme": IdentifierScheme(scheme).label if found else "",
-            "value": value.strip(),
+            "scheme": SCHEME_NAMES[scheme] if found else "",
+            "value": format_html('<span class="vr-id">{}</span>', value.strip()),
             "count": len(found),
-            "compared": compared(found),
+            "compared": worded_compared(compared(found)),
             "use_existing": animal is None,
         },
     )

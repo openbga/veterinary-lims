@@ -250,18 +250,22 @@ ANIMAL_FIELDS = (
     "is_active",
 )
 ANIMAL_TEXT = ("name", "breed_text", "markings", "owner_name", "estimated_age_unit")
-ANIMAL_CHANGED = "This animal changed. Reload and review the current record."
-IDENTIFIER_CHANGED = "This identifier changed. Reload and review the current record."
-CLIENT_INACTIVE = "This client organization is inactive. Reactivate it before recording animals."
-ANIMAL_INACTIVE = (
+# What the forms of an animal and its identifiers may be refused for; they word them in the person's
+# language (clients.forms.WordedRefusals).
+ANIMAL_CHANGED = gettext_noop("This animal changed. Reload and review the current record.")
+IDENTIFIER_CHANGED = gettext_noop("This identifier changed. Reload and review the current record.")
+CLIENT_INACTIVE = gettext_noop(
+    "This client organization is inactive. Reactivate it before recording animals."
+)
+ANIMAL_INACTIVE = gettext_noop(
     "This animal is inactive. Reactivate it before adding or reactivating identifiers."
 )
-OWNER_NOT_PRACTICE = (
+OWNER_NOT_PRACTICE = gettext_noop(
     "Record an owner's name only for a practice's patient. This organization is its animals' owner."
 )
-SPECIES_NOT_OFFERED = "Choose an active species."
-BREED_NOT_OFFERED = "Choose an active breed of the animal's species."
-IN_FUTURE = "This day has not come yet."
+SPECIES_NOT_OFFERED = gettext_noop("Choose an active species.")
+BREED_NOT_OFFERED = gettext_noop("Choose an active breed of the animal's species.")
+IN_FUTURE = gettext_noop("This day has not come yet.")
 TWICE = "The same identifier is given twice."
 NEW_IS_ACTIVE = "A new animal is recorded active."
 
@@ -381,7 +385,8 @@ def _check_choices(animal, *, species_id=None, breed_id=None):
         animal.breed = breed
 
 
-AGE_NOT_A_NUMBER = "Give the estimated age as a number."
+AGE_NOT_A_NUMBER = gettext_noop("Give the estimated age as a number.")
+AGE_TOO_LARGE = gettext_noop("Give an estimated age from 0 to %(largest)s.")
 AGE_FIELD = Animal._meta.get_field("estimated_age_value")
 
 
@@ -404,7 +409,7 @@ def normal_age(value):
     if value.adjusted() >= digits:
         largest = Decimal(10) ** digits - Decimal(1).scaleb(-AGE_FIELD.decimal_places)
         raise ValidationError(
-            {"estimated_age_value": f"Give an estimated age from 0 to {largest}."}
+            {"estimated_age_value": ValidationError(AGE_TOO_LARGE, params={"largest": largest})}
         )
     exponent = value.as_tuple().exponent
     if exponent < -AGE_FIELD.decimal_places:
@@ -440,12 +445,12 @@ def _check_animal(animal, *, client, stored=None):
     try:
         check_sex(animal.species, animal.sex)
     except ValidationError as exc:
-        errors.update(exc.message_dict)
+        errors.update(exc.error_dict)
     try:
         animal.full_clean(exclude=["number", "client", "species", "breed", *errors])
     except ValidationError as exc:
-        for name, messages in exc.message_dict.items():
-            errors.setdefault(name, messages)
+        for name, found in exc.error_dict.items():
+            errors.setdefault(name, found)
     if errors:
         raise ValidationError(errors)
 

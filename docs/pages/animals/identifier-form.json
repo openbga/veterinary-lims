@@ -122,6 +122,12 @@
       ]
     },
     {
+      "title": "Language",
+      "paragraphs": [
+        "The forms are in the language you chose with Language in the account menu: their fields, help, schemes, buttons, notices, messages, the comparison with animals that hold the same identifier, and what the identifier's history says happened. Names, identifiers, numbers and reasons stay as entered. The animal's own page, which opens after you save, is still in English."
+      ]
+    },
+    {
       "title": "Access",
       "paragraphs": [
         "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save these forms. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save. An identifier that does not belong to the animal in the address is not found."
@@ -141,6 +147,9 @@
     "animals/templates/animals/_identifier_check.html",
     "animals/templates/animals/identifier_form.html",
     "static/js/animal-form.js",
-    "templates/core/record_form.html"
+    "templates/core/record_form.html",
+    "animals/wording.py",
+    "animals/templatetags/animal_words.py",
+    "animals/tests/test_animal_form_languages.py"
   ]
 }

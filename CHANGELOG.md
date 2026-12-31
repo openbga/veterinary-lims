@@ -2159,6 +2159,16 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   its access is reset, and the History now shows the reason recorded for that in the reader's language. An organization's
   timeline is still in English.
 
+- **Changed:** The forms for an animal and its identifiers in each person's language (2026-12-30, Animals)
+
+  **New animal**, **Edit animal**, **Add identifier** and the form that changes an identifier are now in the language each
+  person chose: their fields, help, choices, buttons and notices, and what they say when nothing can be saved, such as a
+  change someone else saved first. The line that reads an age back, the count of an identifier's digits and the table that
+  sets the animal beside others that may be the same one are in that language too, and so is an identifier's history.
+
+  Names, species, breeds, identifiers, numbers, markings and reasons stay as entered. The Animals list, an animal's own
+  page and the new animals of Receive accession are still in English.
+
 - **Changed:** The forms for an organization's sites and contacts in each person's language (2026-12-30, Client organizations)
 
   **Add site** and **Add contact**, and the forms that change a site or a contact, are now in the language each person

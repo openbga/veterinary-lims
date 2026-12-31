@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:18-0500\n"
+"POT-Creation-Date: 2026-12-30 20:35-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -470,55 +470,6 @@ msgstr "مُراجَع"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "ملغى"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d day"
-msgid_plural "%(num)d days"
-msgstr[0] "%(num)d يوم"
-msgstr[1] "يوم واحد"
-msgstr[2] "يومان"
-msgstr[3] "%(num)d أيام"
-msgstr[4] "%(num)d يومًا"
-msgstr[5] "%(num)d يوم"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d week"
-msgid_plural "%(num)d weeks"
-msgstr[0] "%(num)d أسبوع"
-msgstr[1] "أسبوع واحد"
-msgstr[2] "أسبوعان"
-msgstr[3] "%(num)d أسابيع"
-msgstr[4] "%(num)d أسبوعًا"
-msgstr[5] "%(num)d أسبوع"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d month"
-msgid_plural "%(num)d months"
-msgstr[0] "%(num)d شهر"
-msgstr[1] "شهر واحد"
-msgstr[2] "شهران"
-msgstr[3] "%(num)d أشهر"
-msgstr[4] "%(num)d شهرًا"
-msgstr[5] "%(num)d شهر"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d year"
-msgid_plural "%(num)d years"
-msgstr[0] "%(num)d سنة"
-msgstr[1] "سنة واحدة"
-msgstr[2] "سنتان"
-msgstr[3] "%(num)d سنوات"
-msgstr[4] "%(num)d سنة"
-msgstr[5] "%(num)d سنة"
-
-#, python-format
-msgctxt "animal age"
-msgid "about %(age)s"
-msgstr "%(age)s تقريبًا"
 
 msgid "Change Password"
 msgstr "تغيير كلمة المرور"
@@ -1301,6 +1252,220 @@ msgstr "لقد سجّلت الدخول بالفعل."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "لم يعد حسابك مرتبطًا: لم يعد بإمكانك تسجيل الدخول عبر %(provider)s. سجّل الدخول بكلمة مرورك."
 
+msgid "This animal is inactive. It stays on the records that name it and is not offered for new ones."
+msgstr "هذا الحيوان غير نشط. يبقى في السجلات التي تذكره ولا يُعرض للسجلات الجديدة."
+
+msgid "This identifier is inactive. It stays in the animal's history and is still found by search."
+msgstr "هذا المعرّف غير نشط. يبقى في تاريخ الحيوان ويظل العثور عليه بالبحث ممكنًا."
+
+msgid "Client organizations"
+msgstr "المؤسسات العميلة"
+
+msgid "Animals"
+msgstr "الحيوانات"
+
+msgid "New animal"
+msgstr "حيوان جديد"
+
+msgid "Record animal"
+msgstr "تسجيل الحيوان"
+
+#, python-brace-format
+msgid "Edit {animal}"
+msgstr "تعديل بيانات {animal}"
+
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "تعديل"
+
+msgid "Add identifier"
+msgstr "إضافة معرّف"
+
+#, python-brace-format
+msgid "Edit {identifier}"
+msgstr "تعديل {identifier}"
+
+msgid "From the species' list. A breed of another species is refused."
+msgstr "من قائمة سلالات النوع الحيواني. تُرفض سلالة تعود إلى نوع آخر."
+
+msgid "No breed from the list"
+msgstr "لا توجد سلالة من القائمة"
+
+msgid "Other schemes"
+msgstr "أنظمة أخرى"
+
+msgid "No identifier yet"
+msgstr "لا يوجد معرّف بعد"
+
+#, python-brace-format
+msgid "{fewest} to {most}"
+msgstr "{fewest} إلى {most}"
+
+msgid "Exactly as written, apart from spaces before or after it. Compared by its letters and digits only. An AIN is 15 digits; a microchip number 9 to 15 digits."
+msgstr "كما هو مكتوب تمامًا، عدا المسافات قبله أو بعده. لا يُقارَن إلا بحروفه وأرقامه. يتكوّن AIN من 15 رقمًا، ورقم الشريحة الإلكترونية من 9 إلى 15 رقمًا."
+
+msgid "Give a date of birth, or an estimated age and the day it was given (today when left blank)."
+msgstr "أدخل تاريخ الميلاد، أو عمرًا تقديريًا واليوم الذي أُعطي فيه (اليوم الحالي إذا تُرك فارغًا)."
+
+msgid "Date of birth known"
+msgstr "تاريخ الميلاد معروف"
+
+msgid "Estimated age only"
+msgstr "العمر التقديري فقط"
+
+msgctxt "animal age"
+msgid "Not known"
+msgstr "غير معروف"
+
+msgid "You chose Date of birth known: clear the estimated age, or choose Estimated age only."
+msgstr "اخترت «تاريخ الميلاد معروف»: امسح العمر التقديري، أو اختر «العمر التقديري فقط»."
+
+msgid "You chose Estimated age only: clear the date of birth, or choose Date of birth known."
+msgstr "اخترت «العمر التقديري فقط»: امسح تاريخ الميلاد، أو اختر «تاريخ الميلاد معروف»."
+
+msgid "You chose Not known: clear the age given, or choose how it is known."
+msgstr "اخترت «غير معروف»: امسح العمر المُدخل، أو اختر كيف عُرف."
+
+msgid "This is a different animal: save anyway"
+msgstr "هذا حيوان مختلف: احفظ على أي حال"
+
+msgid "Another active animal of this organization holds this identifier."
+msgstr "يحمل حيوان نشط آخر لهذه المؤسسة هذا المعرّف."
+
+msgid "The practice whose patient it is, or the producer or owner. It never changes."
+msgstr "العيادة التي يُعالَج فيها، أو المنتِج أو المالك. لا تتغيّر أبدًا."
+
+msgid "Identifier scheme"
+msgstr "نظام التعريف"
+
+msgid "How is the age known?"
+msgstr "كيف عُرف العمر؟"
+
+msgid "Only the fields of your choice are kept."
+msgstr "لا تُحفظ إلا حقول الخيار الذي تختاره."
+
+msgid "Identifier"
+msgstr "المعرّف"
+
+msgid "Not the animal with the same name: save anyway"
+msgstr "ليس الحيوان الذي يحمل الاسم نفسه: احفظ على أي حال"
+
+msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgstr "لدى هذه المؤسسة حيوان نشط له الاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينهما."
+
+msgid "Owner"
+msgstr "المالك"
+
+msgid "Animal"
+msgstr "الحيوان"
+
+msgctxt "form section"
+msgid "Age"
+msgstr "العمر"
+
+msgid "Change record"
+msgstr "توثيق التغيير"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "التأكيد"
+
+msgid "Animal name"
+msgstr "اسم الحيوان"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "النوع الحيواني"
+
+msgid "Breed as written"
+msgstr "السلالة كما كُتبت"
+
+msgid "Sex"
+msgstr "الجنس"
+
+msgid "Date of birth"
+msgstr "تاريخ الميلاد"
+
+msgid "Estimated age"
+msgstr "العمر التقديري"
+
+msgid "Age unit"
+msgstr "وحدة العمر"
+
+msgid "Age given on"
+msgstr "تاريخ تقدير العمر"
+
+msgid "Colour and markings"
+msgstr "اللون والعلامات"
+
+msgid "Owner's name"
+msgstr "اسم المالك"
+
+msgid "The name the client uses. Leave blank for an animal known by its identifiers."
+msgstr "الاسم الذي يستخدمه العميل. اتركه فارغًا لحيوان يُعرف بمعرّفاته."
+
+msgid "For a breed not on the species' list, or a cross, as the submitter wrote it."
+msgstr "لسلالة غير موجودة في قائمة النوع الحيواني، أو لهجين، كما كتبها المرسِل."
+
+msgid "When the date of birth is not known."
+msgstr "عندما لا يكون تاريخ الميلاد معروفًا."
+
+msgid "The day the estimate was true, so the age can be worked out on later days."
+msgstr "اليوم الذي كان فيه التقدير صحيحًا، ليمكن حساب العمر في الأيام اللاحقة."
+
+msgid "As the submitter describes them, for example Black and tan, white blaze."
+msgstr "كما يصفها المرسِل، مثل: أسود وبني، غُرّة بيضاء."
+
+msgid "For a practice's patient. Not shown in the change history."
+msgstr "لحيوان تعالجه عيادة. لا يظهر في سجل التغييرات."
+
+msgid "Choose a species"
+msgstr "اختر نوعًا حيوانيًا"
+
+msgid "Breed"
+msgstr "السلالة"
+
+msgctxt "animal age"
+msgid "Unit"
+msgstr "الوحدة"
+
+msgid "Choose the unit of the estimated age."
+msgstr "اختر وحدة العمر التقديري."
+
+msgid "Give the estimated age, or clear its unit."
+msgstr "أدخل العمر التقديري، أو امسح وحدته."
+
+msgid "Give the estimated age this day is for."
+msgstr "أدخل العمر التقديري الذي يخص هذا اليوم."
+
+msgid "Write the identifier, or clear its scheme."
+msgstr "اكتب المعرّف، أو امسح نظام التعريف."
+
+msgid "Choose the identifier's scheme."
+msgstr "اختر نظام التعريف."
+
+msgid "Reason for change"
+msgstr "سبب التغيير"
+
+msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
+msgstr "ألغِ التحديد لإلغاء تنشيط الحيوان. يبقى في السجلات التي تذكره ولا يُعرض بعد ذلك للسجلات الجديدة."
+
+msgid "Another active animal of this organization holds one of this animal's identifiers."
+msgstr "يحمل حيوان نشط آخر لهذه المؤسسة أحد معرّفات هذا الحيوان."
+
+msgid "Choose a scheme"
+msgstr "اختر نظام التعريف"
+
+msgctxt "animal identifier"
+msgid "Scheme"
+msgstr "نظام التعريف"
+
+msgid "Clear to deactivate an identifier written wrongly or no longer carried. Add the right one on the animal's page."
+msgstr "ألغِ التحديد لإلغاء تنشيط معرّف كُتب خطأً أو لم يعد الحيوان يحمله. أضف المعرّف الصحيح في صفحة الحيوان."
+
 msgid "Client organization and premises"
 msgstr "المؤسسة العميلة والمنشأة"
 
@@ -1320,22 +1485,11 @@ msgctxt "animal group"
 msgid "Group"
 msgstr "المجموعة"
 
-msgid "Change record"
-msgstr "توثيق التغيير"
-
-msgctxt "form section"
-msgid "Confirm"
-msgstr "التأكيد"
-
 msgid "Group name"
 msgstr "اسم المجموعة"
 
 msgid "Group kind"
 msgstr "نوع المجموعة"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "النوع الحيواني"
 
 msgid "Production class"
 msgstr "فئة الإنتاج"
@@ -1351,12 +1505,6 @@ msgstr "المنشأة"
 
 msgid "Choose a premises of this organization."
 msgstr "اختر منشأة من منشآت هذه المؤسسة."
-
-msgid "Choose a species"
-msgstr "اختر نوعًا حيوانيًا"
-
-msgid "Reason for change"
-msgstr "سبب التغيير"
 
 msgid "Kept with the change in the record's history. Leave out personal details."
 msgstr "يُحفظ مع التغيير في سجل التغييرات. لا تذكر بيانات شخصية."
@@ -1393,18 +1541,8 @@ msgstr "مجموعة جديدة"
 msgid "Edit {group}"
 msgstr "تعديل بيانات {group}"
 
-msgid "Client organizations"
-msgstr "المؤسسات العميلة"
-
-msgid "Save changes"
-msgstr "حفظ التغييرات"
-
 msgid "Create group"
 msgstr "إنشاء المجموعة"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "تعديل"
 
 msgid "This group changed. Reload and review the current record."
 msgstr "تغيّرت بيانات هذه المجموعة. أعد تحميل الصفحة وراجع السجل الحالي."
@@ -1424,6 +1562,15 @@ msgstr "اختر نوعًا حيوانيًا نشطًا."
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "استخدم حروفًا إنجليزية كبيرة وأرقامًا وشرطات وشرطات سفلية، وابدأ بحرف أو رقم."
 
+msgid "Choose a breed from the list or write one, not both."
+msgstr "اختر سلالة من القائمة أو اكتب واحدة، لا كلتيهما."
+
+msgid "Give a date of birth or an estimated age, not both."
+msgstr "أدخل تاريخ الميلاد أو عمرًا تقديريًا، لا كليهما."
+
+msgid "An estimated age needs its number, its unit and the day it was given."
+msgstr "يحتاج العمر التقديري إلى رقم غير سالب ووحدته واليوم الذي أُعطي فيه."
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "يجب أن يحتوي المعرّف على حرف أو رقم واحد على الأقل."
 
@@ -1436,11 +1583,143 @@ msgstr "يتكوّن رقم التعريف الرسمي للحيوان من 15 �
 msgid "A microchip number is 9 to 15 digits."
 msgstr "يتكوّن رقم الشريحة الإلكترونية من 9 إلى 15 رقمًا."
 
+msgid "This animal already has this identifier."
+msgstr "يحمل هذا الحيوان هذا المعرّف بالفعل."
+
 msgid "Change at least one detail before saving."
 msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
 
+msgid "This animal changed. Reload and review the current record."
+msgstr "تغيّرت بيانات هذا الحيوان. أعد تحميل الصفحة وراجع السجل الحالي."
+
+msgid "This identifier changed. Reload and review the current record."
+msgstr "تغيّرت بيانات هذا المعرّف. أعد تحميل الصفحة وراجع السجل الحالي."
+
+msgid "This client organization is inactive. Reactivate it before recording animals."
+msgstr "هذه المؤسسة العميلة غير نشطة. أعد تنشيطها قبل تسجيل الحيوانات."
+
+msgid "This animal is inactive. Reactivate it before adding or reactivating identifiers."
+msgstr "هذا الحيوان غير نشط. أعد تنشيطه قبل إضافة المعرّفات أو إعادة تنشيطها."
+
+msgid "Record an owner's name only for a practice's patient. This organization is its animals' owner."
+msgstr "سجّل اسم المالك فقط لحيوان تعالجه عيادة. هذه المؤسسة هي مالكة حيواناتها."
+
+msgid "Choose an active breed of the animal's species."
+msgstr "اختر سلالة نشطة من النوع الحيواني نفسه."
+
+msgid "This day has not come yet."
+msgstr "لم يحِن هذا اليوم بعد."
+
+msgid "Give the estimated age as a number."
+msgstr "أدخل العمر التقديري كرقم."
+
+#, python-format
+msgid "Give an estimated age from 0 to %(largest)s."
+msgstr "أدخل عمرًا تقديريًا من 0 إلى %(largest)s."
+
+msgctxt "compared animals"
+msgid "Detail"
+msgstr "البيان"
+
+msgid "This entry"
+msgstr "هذا الإدخال"
+
+msgid "Age today"
+msgstr "العمر اليوم"
+
+msgid "Last accession"
+msgstr "آخر سجل استقبال"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Use %(animal)s"
+msgstr "استخدام %(animal)s"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Open %(animal)s"
+msgstr "فتح %(animal)s"
+
+msgid "Check identifier"
+msgstr "تحقّق من المعرّف"
+
+msgid "This animal beside those holding the identifier"
+msgstr "هذا الحيوان إلى جانب الحيوانات التي تحمل المعرّف"
+
+msgid "If this is a different animal, tick the box at the end of the form and save again."
+msgstr "إذا كان هذا حيوانًا مختلفًا، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
+
+msgid "Already held in this organization."
+msgstr "مستخدم بالفعل في هذه المؤسسة."
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal; the first %(shown)s are shown."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals; the first %(shown)s are shown."
+msgstr[0] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
+msgstr[1] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
+msgstr[2] "%(scheme)s %(value)s: يحمله حيوانان نشطان (%(count)s)؛ تُعرض أول %(shown)s."
+msgstr[3] "%(scheme)s %(value)s: تحمله %(count)s حيوانات نشطة؛ تُعرض أول %(shown)s."
+msgstr[4] "%(scheme)s %(value)s: يحمله %(count)s حيوانًا نشطًا؛ تُعرض أول %(shown)s."
+msgstr[5] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط؛ تُعرض أول %(shown)s."
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals."
+msgstr[0] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط."
+msgstr[1] "%(scheme)s %(value)s: يحمله حيوان نشط واحد (%(count)s)."
+msgstr[2] "%(scheme)s %(value)s: يحمله حيوانان نشطان (%(count)s)."
+msgstr[3] "%(scheme)s %(value)s: تحمله %(count)s حيوانات نشطة."
+msgstr[4] "%(scheme)s %(value)s: يحمله %(count)s حيوانًا نشطًا."
+msgstr[5] "%(scheme)s %(value)s: يحمله %(count)s حيوان نشط."
+
+msgid "Saving asks you to confirm it is a different animal."
+msgstr "عند الحفظ سيُطلب منك تأكيد أنه حيوان مختلف."
+
+msgid "Animals holding this identifier"
+msgstr "الحيوانات التي تحمل هذا المعرّف"
+
+msgid "Check animal"
+msgstr "تحقّق من الحيوان"
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgstr[0] "لدى هذه المؤسسة %(count)s حيوان نشط بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها؛ تُعرض أول %(shown)s."
+msgstr[1] "لدى هذه المؤسسة %(count)s حيوان نشط بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينهما؛ تُعرض أول %(shown)s."
+msgstr[2] "لدى هذه المؤسسة حيوانان نشطان (%(count)s) بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها؛ تُعرض أول %(shown)s."
+msgstr[3] "لدى هذه المؤسسة %(count)s حيوانات نشطة بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها؛ تُعرض أول %(shown)s."
+msgstr[4] "لدى هذه المؤسسة %(count)s حيوانًا نشطًا بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها؛ تُعرض أول %(shown)s."
+msgstr[5] "لدى هذه المؤسسة %(count)s حيوان نشط بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها؛ تُعرض أول %(shown)s."
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart."
+msgstr[0] "لدى هذه المؤسسة %(count)s حيوان نشط بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها."
+msgstr[1] "لدى هذه المؤسسة %(count)s حيوان نشط له الاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينهما."
+msgstr[2] "لدى هذه المؤسسة حيوانان نشطان (%(count)s) لهما الاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها."
+msgstr[3] "لدى هذه المؤسسة %(count)s حيوانات نشطة بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها."
+msgstr[4] "لدى هذه المؤسسة %(count)s حيوانًا نشطًا بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها."
+msgstr[5] "لدى هذه المؤسسة %(count)s حيوان نشط بالاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينها."
+
+msgid "This animal beside those with the same name"
+msgstr "هذا الحيوان إلى جانب الحيوانات التي تحمل الاسم نفسه"
+
 msgid "Check group"
 msgstr "تحقّق من المجموعة"
+
+msgid "Animal inactive"
+msgstr "الحيوان غير نشط"
+
+#, python-format
+msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
+msgstr "الحيوان %(animal)s غير نشط. أعد تنشيطه قبل إضافة المعرّفات."
+
+msgid "History"
+msgstr "السجل"
+
+#, python-format
+msgid "Choose a sex offered for %(species)s: %(sexes)s."
+msgstr "اختر جنسًا متاحًا للنوع %(species)s: %(sexes)s."
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1494,6 +1773,22 @@ msgctxt "animal group status"
 msgid "Inactive"
 msgstr "غير نشطة"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "غير نشط"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "غير معروف"
@@ -1534,6 +1829,122 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "أخرى"
 
+msgctxt "age unit"
+msgid "Days"
+msgstr "أيام"
+
+msgctxt "age unit"
+msgid "Weeks"
+msgstr "أسابيع"
+
+msgctxt "age unit"
+msgid "Months"
+msgstr "أشهر"
+
+msgctxt "age unit"
+msgid "Years"
+msgstr "سنوات"
+
+msgctxt "history"
+msgid "Animal identifier added"
+msgstr "أُضيف معرّف للحيوان"
+
+msgctxt "history"
+msgid "Animal identifier updated"
+msgstr "حُدّث معرّف الحيوان"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d يوم"
+msgstr[1] "يوم واحد"
+msgstr[2] "يومان"
+msgstr[3] "%(num)d أيام"
+msgstr[4] "%(num)d يومًا"
+msgstr[5] "%(num)d يوم"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d أسبوع"
+msgstr[1] "أسبوع واحد"
+msgstr[2] "أسبوعان"
+msgstr[3] "%(num)d أسابيع"
+msgstr[4] "%(num)d أسبوعًا"
+msgstr[5] "%(num)d أسبوع"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d شهر"
+msgstr[1] "شهر واحد"
+msgstr[2] "شهران"
+msgstr[3] "%(num)d أشهر"
+msgstr[4] "%(num)d شهرًا"
+msgstr[5] "%(num)d شهر"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d سنة"
+msgstr[1] "سنة واحدة"
+msgstr[2] "سنتان"
+msgstr[3] "%(num)d سنوات"
+msgstr[4] "%(num)d سنة"
+msgstr[5] "%(num)d سنة"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "%(age)s تقريبًا"
+
+#, python-brace-format
+msgid "{age} old today."
+msgstr "العمر اليوم: {age}."
+
+#, python-brace-format
+msgid "About {age}, as given on {date}."
+msgstr "نحو {age}، حسب ما ذُكر في {date}."
+
+msgid "No age is recorded."
+msgstr "لا يُسجَّل أي عمر."
+
+#, python-brace-format
+msgid "{count} of {span} digits."
+msgstr "عدد الأرقام: {count} من {span}."
+
+#, python-brace-format
+msgid "{count} digits, read as {number}."
+msgstr "عدد الأرقام: {count}، وتُقرأ {number}."
+
+#, python-brace-format
+msgid "Usual for {species}"
+msgstr "المعتاد للنوع {species}"
+
+msgid ", "
+msgstr "، "
+
+#, python-brace-format
+msgid "{scheme} {value} is held by {animals}."
+msgstr "{scheme} {value}: معرّف مسجّل بالفعل لدى {animals}."
+
+#, python-brace-format
+msgid "{number} of {organization}. The number and the organization never change."
+msgstr "{number}، {organization}. لا يتغيّر الرقم ولا المؤسسة أبدًا."
+
+#, python-brace-format
+msgctxt "new identifier"
+msgid "For {animal}."
+msgstr "للحيوان {animal}."
+
+#, python-brace-format
+msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
+msgstr "{scheme} {value}، {animal}. لا تتغيّر قيمة المعرّف أبدًا: ألغِ تنشيط المعرّف المكتوب خطأً وأضف الصحيح."
+
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
 msgid_plural "This organization already has active groups with this name at this premises: {groups}."
@@ -1543,9 +1954,6 @@ msgstr[2] "لدى هذه المؤسسة بالفعل مجموعتان نشطتا
 msgstr[3] "لدى هذه المؤسسة بالفعل مجموعات نشطة بهذا الاسم في هذه المنشأة: {groups}."
 msgstr[4] "لدى هذه المؤسسة بالفعل مجموعات نشطة بهذا الاسم في هذه المنشأة: {groups}."
 msgstr[5] "لدى هذه المؤسسة بالفعل مجموعات نشطة بهذا الاسم في هذه المنشأة: {groups}."
-
-msgid ", "
-msgstr "، "
 
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
@@ -2412,9 +2820,6 @@ msgctxt "internal notes"
 msgid "None recorded"
 msgstr "لا ملاحظات مسجلة"
 
-msgid "Animals"
-msgstr "الحيوانات"
-
 msgid "Add animal"
 msgstr "إضافة حيوان"
 
@@ -2428,18 +2833,8 @@ msgctxt "animal"
 msgid "Name"
 msgstr "الاسم"
 
-msgid "Breed"
-msgstr "السلالة"
-
-msgid "Sex"
-msgstr "الجنس"
-
 msgid "Identifiers"
 msgstr "المعرّفات"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "غير نشط"
 
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
@@ -2559,9 +2954,6 @@ msgstr "تحديد الوصول<span class=\"visually-hidden\"> للحساب <bd
 
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "يفتح أحد المسؤولين حسابات البوابة. يشمل الوصول الحالي إرساليات هذه المؤسسة أو إرساليات المواقع المدرجة. وللتقارير التي يشاركها المختبر، تحقق من الموقع المستلِم ومن جهة الاتصال المرتبطة."
-
-msgid "History"
-msgstr "السجل"
 
 msgid "No recorded changes"
 msgstr "لا تغييرات مسجَّلة"
@@ -3060,6 +3452,36 @@ msgstr[2] "تأكد أن هذه القيمة تحتوي على %(limit_value)d �
 msgstr[3] "تأكد أن هذه القيمة تحتوي على %(limit_value)d أحرف أو رموز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
 msgstr[4] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرفًا أو رمزًا على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
 msgstr[5] "تأكد أن هذه القيمة تحتوي على %(limit_value)d حرف أو رمز على الأكثر (هي تحتوي حاليًا على %(show_value)d)."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit in total."
+msgid_plural "Ensure that there are no more than %(max)s digits in total."
+msgstr[0] "تأكد من أن العدد الإجمالي للأرقام لا يزيد على %(max)s."
+msgstr[1] "تأكد من أن العدد الإجمالي للأرقام لا يزيد على %(max)s."
+msgstr[2] "تأكد من أن العدد الإجمالي للأرقام لا يزيد على %(max)s."
+msgstr[3] "تأكد من أن العدد الإجمالي للأرقام لا يزيد على %(max)s."
+msgstr[4] "تأكد من أن العدد الإجمالي للأرقام لا يزيد على %(max)s."
+msgstr[5] "تأكد من أن العدد الإجمالي للأرقام لا يزيد على %(max)s."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] "تأكد من أن عدد المنازل العشرية لا يزيد على %(max)s."
+msgstr[1] "تأكد من أن عدد المنازل العشرية لا يزيد على %(max)s."
+msgstr[2] "تأكد من أن عدد المنازل العشرية لا يزيد على %(max)s."
+msgstr[3] "تأكد من أن عدد المنازل العشرية لا يزيد على %(max)s."
+msgstr[4] "تأكد من أن عدد المنازل العشرية لا يزيد على %(max)s."
+msgstr[5] "تأكد من أن عدد المنازل العشرية لا يزيد على %(max)s."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit before the decimal point."
+msgid_plural "Ensure that there are no more than %(max)s digits before the decimal point."
+msgstr[0] "تأكد من أن عدد الأرقام قبل الفاصلة العشرية لا يزيد على %(max)s."
+msgstr[1] "تأكد من أن عدد الأرقام قبل الفاصلة العشرية لا يزيد على %(max)s."
+msgstr[2] "تأكد من أن عدد الأرقام قبل الفاصلة العشرية لا يزيد على %(max)s."
+msgstr[3] "تأكد من أن عدد الأرقام قبل الفاصلة العشرية لا يزيد على %(max)s."
+msgstr[4] "تأكد من أن عدد الأرقام قبل الفاصلة العشرية لا يزيد على %(max)s."
+msgstr[5] "تأكد من أن عدد الأرقام قبل الفاصلة العشرية لا يزيد على %(max)s."
 
 msgid "Null characters are not allowed."
 msgstr "الأحرف الخالية غير مسموح بها."
@@ -4562,12 +4984,6 @@ msgstr "لا توجد حيوانات تطابق هذا البحث"
 msgid "Animals and their latest reports"
 msgstr "الحيوانات وأحدث تقاريرها"
 
-msgid "Animal"
-msgstr "الحيوان"
-
-msgid "Owner"
-msgstr "المالك"
-
 msgid "Latest report"
 msgstr "أحدث تقرير"
 
@@ -5967,9 +6383,6 @@ msgstr "استخدم نصًا لا يتجاوز %(length)s حرفًا."
 msgid "Give a collection date."
 msgstr "أدخل تاريخ الجمع."
 
-msgid "This day has not come yet."
-msgstr "لم يحِن هذا اليوم بعد."
-
 msgid "Choose an available site."
 msgstr "اختر موقعًا متاحًا."
 
@@ -6030,20 +6443,11 @@ msgstr "دون موقع"
 msgid "Access to the resulting accession depends on the site recorded at receipt."
 msgstr "يعتمد الوصول إلى سجل الاستقبال الناتج على الموقع المسجَّل عند الاستلام."
 
-msgid "Animal name"
-msgstr "اسم الحيوان"
-
 msgid "Give a name, an identifier or both."
 msgstr "أدخل اسمًا أو معرّفًا أو كليهما."
 
-msgid "Identifier scheme"
-msgstr "نظام التعريف"
-
 msgid "No identifier"
 msgstr "دون معرّف"
-
-msgid "Identifier"
-msgstr "المعرّف"
 
 msgid "Containers"
 msgstr "الأوعية"
@@ -7559,6 +7963,10 @@ msgstr "قيمة تجريبية"
 
 msgid "Accession, specimen or test"
 msgstr "سجل الاستقبال أو العينة أو الفحص"
+
+#~ msgctxt "confirm the animal"
+#~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+#~ msgstr "لدى هذه المؤسسة حيوان نشط له الاسم والنوع والمالك أنفسهم، ولا يوجد معرّف يميّز بينهما."
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "هنالك مستخدم مسجل سابقا يستخدم عنوان البريد الإلكتروني نفسه."

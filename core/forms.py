@@ -4,6 +4,7 @@ GroupedForm; core/record_form.html is the create and edit page around one."""
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop, ngettext_lazy
 
@@ -15,6 +16,22 @@ TOO_LONG = ngettext_lazy(
     "Ensure this value has at most %(limit_value)d character (it has %(show_value)d).",
     "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d).",
     "limit_value",
+)
+# Its refusals of a number too long for its field, for the same reason.
+TOO_MANY_DIGITS = ngettext_lazy(
+    "Ensure that there are no more than %(max)s digit in total.",
+    "Ensure that there are no more than %(max)s digits in total.",
+    "max",
+)
+TOO_MANY_PLACES = ngettext_lazy(
+    "Ensure that there are no more than %(max)s decimal place.",
+    "Ensure that there are no more than %(max)s decimal places.",
+    "max",
+)
+TOO_MANY_WHOLE_DIGITS = ngettext_lazy(
+    "Ensure that there are no more than %(max)s digit before the decimal point.",
+    "Ensure that there are no more than %(max)s digits before the decimal point.",
+    "max",
 )
 # Django's own refusal, which it has not translated into every language offered here.
 NULL_CHARACTERS = gettext_noop("Null characters are not allowed.")
@@ -31,6 +48,30 @@ class StyledForm:
             else:
                 css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
             field.widget.attrs.setdefault("class", css)
+
+
+def _in_english(choices):
+    return [
+        (str(value), _in_english(label))
+        if isinstance(label, (list, tuple))
+        else (value, str(label))
+        for value, label in choices
+    ]
+
+
+def in_english(form):
+    """Put the words of `form`'s fields (labels, help and choices) in English, whatever language is
+    active: for a form that is translated, on a page that is not yet and uses it too."""
+    with translation.override("en"):
+        for field in form.fields.values():
+            if field.label is not None:
+                field.label = str(field.label)
+            field.help_text = str(field.help_text)
+            if isinstance(field, forms.ModelChoiceField):
+                if field.empty_label is not None:
+                    field.empty_label = str(field.empty_label)
+            elif isinstance(field, forms.ChoiceField):
+                field.choices = _in_english(field.choices)
 
 
 class GroupedForm:

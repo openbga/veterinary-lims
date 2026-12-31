@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:18-0500\n"
+"POT-Creation-Date: 2026-12-30 20:35-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -460,35 +460,6 @@ msgstr "Sudah ditinjau"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "Dibatalkan"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d day"
-msgid_plural "%(num)d days"
-msgstr[0] "%(num)d hari"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d week"
-msgid_plural "%(num)d weeks"
-msgstr[0] "%(num)d minggu"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d month"
-msgid_plural "%(num)d months"
-msgstr[0] "%(num)d bulan"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d year"
-msgid_plural "%(num)d years"
-msgstr[0] "%(num)d tahun"
-
-#, python-format
-msgctxt "animal age"
-msgid "about %(age)s"
-msgstr "sekitar %(age)s"
 
 msgid "Change Password"
 msgstr "Ubah kata sandi"
@@ -1246,6 +1217,220 @@ msgstr "Anda sudah masuk."
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "Akun Anda tidak lagi ditautkan: Anda tidak dapat lagi masuk melalui %(provider)s. Masuk dengan kata sandi Anda."
 
+msgid "This animal is inactive. It stays on the records that name it and is not offered for new ones."
+msgstr "Hewan ini tidak aktif. Hewan ini tetap tercantum pada catatan yang menyebutnya dan tidak ditawarkan untuk catatan baru."
+
+msgid "This identifier is inactive. It stays in the animal's history and is still found by search."
+msgstr "Pengenal ini tidak aktif. Pengenal ini tetap ada dalam riwayat hewan dan masih ditemukan lewat pencarian."
+
+msgid "Client organizations"
+msgstr "Organisasi klien"
+
+msgid "Animals"
+msgstr "Hewan"
+
+msgid "New animal"
+msgstr "Hewan baru"
+
+msgid "Record animal"
+msgstr "Catat hewan"
+
+#, python-brace-format
+msgid "Edit {animal}"
+msgstr "Ubah {animal}"
+
+msgid "Save changes"
+msgstr "Simpan perubahan"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "Ubah"
+
+msgid "Add identifier"
+msgstr "Tambahkan pengenal"
+
+#, python-brace-format
+msgid "Edit {identifier}"
+msgstr "Ubah {identifier}"
+
+msgid "From the species' list. A breed of another species is refused."
+msgstr "Dari daftar ras spesies tersebut. Ras dari spesies lain ditolak."
+
+msgid "No breed from the list"
+msgstr "Tidak ada ras dari daftar"
+
+msgid "Other schemes"
+msgstr "Skema lain"
+
+msgid "No identifier yet"
+msgstr "Belum ada pengenal"
+
+#, python-brace-format
+msgid "{fewest} to {most}"
+msgstr "{fewest} hingga {most}"
+
+msgid "Exactly as written, apart from spaces before or after it. Compared by its letters and digits only. An AIN is 15 digits; a microchip number 9 to 15 digits."
+msgstr "Persis seperti tertulis, kecuali spasi sebelum atau sesudahnya. Hanya huruf dan angkanya yang dibandingkan. AIN terdiri dari 15 digit; nomor mikrocip 9 hingga 15 digit."
+
+msgid "Give a date of birth, or an estimated age and the day it was given (today when left blank)."
+msgstr "Isi tanggal lahir, atau perkiraan umur dan tanggal perkiraan itu diberikan (hari ini jika dikosongkan)."
+
+msgid "Date of birth known"
+msgstr "Tanggal lahir diketahui"
+
+msgid "Estimated age only"
+msgstr "Hanya perkiraan umur"
+
+msgctxt "animal age"
+msgid "Not known"
+msgstr "Tidak diketahui"
+
+msgid "You chose Date of birth known: clear the estimated age, or choose Estimated age only."
+msgstr "Anda memilih Tanggal lahir diketahui: kosongkan perkiraan umur, atau pilih Hanya perkiraan umur."
+
+msgid "You chose Estimated age only: clear the date of birth, or choose Date of birth known."
+msgstr "Anda memilih Hanya perkiraan umur: kosongkan tanggal lahir, atau pilih Tanggal lahir diketahui."
+
+msgid "You chose Not known: clear the age given, or choose how it is known."
+msgstr "Anda memilih Tidak diketahui: kosongkan umur yang diisi, atau pilih bagaimana umurnya diketahui."
+
+msgid "This is a different animal: save anyway"
+msgstr "Ini hewan lain: tetap simpan"
+
+msgid "Another active animal of this organization holds this identifier."
+msgstr "Hewan aktif lain dari organisasi ini memakai pengenal ini."
+
+msgid "The practice whose patient it is, or the producer or owner. It never changes."
+msgstr "Klinik tempat hewan ini menjadi pasien, atau peternak atau pemiliknya. Tidak pernah berubah."
+
+msgid "Identifier scheme"
+msgstr "Skema pengenal"
+
+msgid "How is the age known?"
+msgstr "Bagaimana umurnya diketahui?"
+
+msgid "Only the fields of your choice are kept."
+msgstr "Hanya kolom untuk pilihan Anda yang disimpan."
+
+msgid "Identifier"
+msgstr "Pengenal"
+
+msgid "Not the animal with the same name: save anyway"
+msgstr "Bukan hewan dengan nama yang sama: tetap simpan"
+
+msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgstr "Seekor hewan aktif dari organisasi ini memiliki nama, spesies, dan pemilik yang sama, dan tidak ada pengenal yang membedakannya."
+
+msgid "Owner"
+msgstr "Pemilik"
+
+msgid "Animal"
+msgstr "Hewan"
+
+msgctxt "form section"
+msgid "Age"
+msgstr "Umur"
+
+msgid "Change record"
+msgstr "Catatan perubahan"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "Konfirmasi"
+
+msgid "Animal name"
+msgstr "Nama hewan"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "Spesies"
+
+msgid "Breed as written"
+msgstr "Ras seperti tertulis"
+
+msgid "Sex"
+msgstr "Jenis kelamin"
+
+msgid "Date of birth"
+msgstr "Tanggal lahir"
+
+msgid "Estimated age"
+msgstr "Perkiraan umur"
+
+msgid "Age unit"
+msgstr "Satuan umur"
+
+msgid "Age given on"
+msgstr "Umur per tanggal"
+
+msgid "Colour and markings"
+msgstr "Warna dan tanda"
+
+msgid "Owner's name"
+msgstr "Nama pemilik"
+
+msgid "The name the client uses. Leave blank for an animal known by its identifiers."
+msgstr "Nama yang dipakai klien. Kosongkan untuk hewan yang dikenali dari pengenalnya."
+
+msgid "For a breed not on the species' list, or a cross, as the submitter wrote it."
+msgstr "Untuk ras yang tidak ada dalam daftar spesies, atau persilangan, seperti ditulis pengirim."
+
+msgid "When the date of birth is not known."
+msgstr "Jika tanggal lahir tidak diketahui."
+
+msgid "The day the estimate was true, so the age can be worked out on later days."
+msgstr "Tanggal saat perkiraan itu berlaku, agar umur pada hari-hari berikutnya dapat dihitung."
+
+msgid "As the submitter describes them, for example Black and tan, white blaze."
+msgstr "Seperti digambarkan pengirim, misalnya: hitam dan cokelat, garis putih di wajah."
+
+msgid "For a practice's patient. Not shown in the change history."
+msgstr "Untuk pasien klinik. Tidak ditampilkan dalam riwayat perubahan."
+
+msgid "Choose a species"
+msgstr "Pilih spesies"
+
+msgid "Breed"
+msgstr "Ras"
+
+msgctxt "animal age"
+msgid "Unit"
+msgstr "Satuan"
+
+msgid "Choose the unit of the estimated age."
+msgstr "Pilih satuan perkiraan umur."
+
+msgid "Give the estimated age, or clear its unit."
+msgstr "Isi perkiraan umur, atau kosongkan satuannya."
+
+msgid "Give the estimated age this day is for."
+msgstr "Isi perkiraan umur untuk tanggal ini."
+
+msgid "Write the identifier, or clear its scheme."
+msgstr "Isi pengenalnya, atau kosongkan skemanya."
+
+msgid "Choose the identifier's scheme."
+msgstr "Pilih skema pengenalnya."
+
+msgid "Reason for change"
+msgstr "Alasan perubahan"
+
+msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
+msgstr "Hapus centang ini untuk menonaktifkan hewan. Hewan ini tetap tercantum pada catatan yang menyebutnya dan tidak lagi ditawarkan untuk catatan baru."
+
+msgid "Another active animal of this organization holds one of this animal's identifiers."
+msgstr "Hewan aktif lain dari organisasi ini memakai salah satu pengenal hewan ini."
+
+msgid "Choose a scheme"
+msgstr "Pilih skema"
+
+msgctxt "animal identifier"
+msgid "Scheme"
+msgstr "Skema"
+
+msgid "Clear to deactivate an identifier written wrongly or no longer carried. Add the right one on the animal's page."
+msgstr "Hapus centang ini untuk menonaktifkan pengenal yang salah tulis atau tidak lagi dipakai. Tambahkan yang benar di halaman hewan."
+
 msgid "Client organization and premises"
 msgstr "Organisasi klien dan tempat usaha"
 
@@ -1265,22 +1450,11 @@ msgctxt "animal group"
 msgid "Group"
 msgstr "Kelompok"
 
-msgid "Change record"
-msgstr "Catatan perubahan"
-
-msgctxt "form section"
-msgid "Confirm"
-msgstr "Konfirmasi"
-
 msgid "Group name"
 msgstr "Nama kelompok"
 
 msgid "Group kind"
 msgstr "Jenis kelompok"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "Spesies"
 
 msgid "Production class"
 msgstr "Kelas produksi"
@@ -1296,12 +1470,6 @@ msgstr "Tempat usaha"
 
 msgid "Choose a premises of this organization."
 msgstr "Pilih tempat usaha organisasi ini."
-
-msgid "Choose a species"
-msgstr "Pilih spesies"
-
-msgid "Reason for change"
-msgstr "Alasan perubahan"
 
 msgid "Kept with the change in the record's history. Leave out personal details."
 msgstr "Disimpan bersama perubahannya dalam riwayat catatan ini. Jangan cantumkan data pribadi."
@@ -1338,18 +1506,8 @@ msgstr "Kelompok baru"
 msgid "Edit {group}"
 msgstr "Ubah {group}"
 
-msgid "Client organizations"
-msgstr "Organisasi klien"
-
-msgid "Save changes"
-msgstr "Simpan perubahan"
-
 msgid "Create group"
 msgstr "Buat kelompok"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "Ubah"
 
 msgid "This group changed. Reload and review the current record."
 msgstr "Kelompok ini telah berubah. Muat ulang halaman dan tinjau data kelompok saat ini."
@@ -1369,6 +1527,15 @@ msgstr "Pilih spesies yang aktif."
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "Gunakan huruf kapital, angka, tanda hubung, dan garis bawah, diawali huruf atau angka."
 
+msgid "Choose a breed from the list or write one, not both."
+msgstr "Pilih ras dari daftar atau tulis sendiri, jangan keduanya."
+
+msgid "Give a date of birth or an estimated age, not both."
+msgstr "Isi tanggal lahir atau perkiraan umur, jangan keduanya."
+
+msgid "An estimated age needs its number, its unit and the day it was given."
+msgstr "Perkiraan umur memerlukan angka yang tidak negatif, satuannya, dan tanggal perkiraan itu diberikan."
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "Pengenal memerlukan setidaknya satu huruf atau angka."
 
@@ -1381,11 +1548,123 @@ msgstr "Nomor identifikasi hewan resmi terdiri dari 15 digit, misalnya 840 003 4
 msgid "A microchip number is 9 to 15 digits."
 msgstr "Nomor mikrocip terdiri dari 9 hingga 15 digit."
 
+msgid "This animal already has this identifier."
+msgstr "Hewan ini sudah memiliki pengenal ini."
+
 msgid "Change at least one detail before saving."
 msgstr "Ubah setidaknya satu data sebelum menyimpan."
 
+msgid "This animal changed. Reload and review the current record."
+msgstr "Data hewan ini telah berubah. Muat ulang halaman dan tinjau data saat ini."
+
+msgid "This identifier changed. Reload and review the current record."
+msgstr "Pengenal ini telah berubah. Muat ulang halaman dan tinjau data saat ini."
+
+msgid "This client organization is inactive. Reactivate it before recording animals."
+msgstr "Organisasi klien ini tidak aktif. Aktifkan kembali sebelum mencatat hewan."
+
+msgid "This animal is inactive. Reactivate it before adding or reactivating identifiers."
+msgstr "Hewan ini tidak aktif. Aktifkan kembali sebelum menambahkan atau mengaktifkan kembali pengenal."
+
+msgid "Record an owner's name only for a practice's patient. This organization is its animals' owner."
+msgstr "Catat nama pemilik hanya untuk pasien klinik. Organisasi ini adalah pemilik hewan-hewannya."
+
+msgid "Choose an active breed of the animal's species."
+msgstr "Pilih ras aktif dari spesies hewan ini."
+
+msgid "This day has not come yet."
+msgstr "Tanggal ini belum tiba."
+
+msgid "Give the estimated age as a number."
+msgstr "Isi perkiraan umur sebagai angka."
+
+#, python-format
+msgid "Give an estimated age from 0 to %(largest)s."
+msgstr "Isi perkiraan umur dari 0 hingga %(largest)s."
+
+msgctxt "compared animals"
+msgid "Detail"
+msgstr "Rincian"
+
+msgid "This entry"
+msgstr "Isian ini"
+
+msgid "Age today"
+msgstr "Umur hari ini"
+
+msgid "Last accession"
+msgstr "Aksesi terakhir"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Use %(animal)s"
+msgstr "Gunakan %(animal)s"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Open %(animal)s"
+msgstr "Buka %(animal)s"
+
+msgid "Check identifier"
+msgstr "Periksa pengenal"
+
+msgid "This animal beside those holding the identifier"
+msgstr "Hewan ini di samping hewan yang memakai pengenal tersebut"
+
+msgid "If this is a different animal, tick the box at the end of the form and save again."
+msgstr "Jika ini hewan lain, centang kotak di akhir formulir lalu simpan lagi."
+
+msgid "Already held in this organization."
+msgstr "Sudah dipakai di organisasi ini."
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal; the first %(shown)s are shown."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals; the first %(shown)s are shown."
+msgstr[0] "%(scheme)s %(value)s dipakai oleh %(count)s hewan aktif; %(shown)s yang pertama ditampilkan."
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals."
+msgstr[0] "%(scheme)s %(value)s dipakai oleh %(count)s hewan aktif."
+
+msgid "Saving asks you to confirm it is a different animal."
+msgstr "Saat menyimpan, Anda akan diminta memastikan bahwa ini hewan lain."
+
+msgid "Animals holding this identifier"
+msgstr "Hewan yang memakai pengenal ini"
+
+msgid "Check animal"
+msgstr "Periksa hewan"
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgstr[0] "%(count)s hewan aktif dari organisasi ini memiliki nama, spesies, dan pemilik yang sama, dan tidak ada pengenal yang membedakannya; %(shown)s yang pertama ditampilkan."
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart."
+msgstr[0] "%(count)s hewan aktif dari organisasi ini memiliki nama, spesies, dan pemilik yang sama, dan tidak ada pengenal yang membedakannya."
+
+msgid "This animal beside those with the same name"
+msgstr "Hewan ini di samping hewan dengan nama yang sama"
+
 msgid "Check group"
 msgstr "Periksa kelompok"
+
+msgid "Animal inactive"
+msgstr "Hewan tidak aktif"
+
+#, python-format
+msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
+msgstr "%(animal)s tidak aktif. Aktifkan kembali sebelum menambahkan pengenal."
+
+msgid "History"
+msgstr "Riwayat"
+
+#, python-format
+msgid "Choose a sex offered for %(species)s: %(sexes)s."
+msgstr "Pilih jenis kelamin yang tersedia untuk %(species)s: %(sexes)s."
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1439,6 +1718,22 @@ msgctxt "animal group status"
 msgid "Inactive"
 msgstr "Tidak aktif"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "Tidak diketahui"
@@ -1479,13 +1774,106 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "Lainnya"
 
+msgctxt "age unit"
+msgid "Days"
+msgstr "Hari"
+
+msgctxt "age unit"
+msgid "Weeks"
+msgstr "Minggu"
+
+msgctxt "age unit"
+msgid "Months"
+msgstr "Bulan"
+
+msgctxt "age unit"
+msgid "Years"
+msgstr "Tahun"
+
+msgctxt "history"
+msgid "Animal identifier added"
+msgstr "Pengenal hewan ditambahkan"
+
+msgctxt "history"
+msgid "Animal identifier updated"
+msgstr "Pengenal hewan diperbarui"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d hari"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d minggu"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d bulan"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d tahun"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "sekitar %(age)s"
+
+#, python-brace-format
+msgid "{age} old today."
+msgstr "Umur hari ini: {age}."
+
+#, python-brace-format
+msgid "About {age}, as given on {date}."
+msgstr "Sekitar {age}, menurut keterangan pada {date}."
+
+msgid "No age is recorded."
+msgstr "Umur tidak dicatat."
+
+#, python-brace-format
+msgid "{count} of {span} digits."
+msgstr "{count} dari {span} digit."
+
+#, python-brace-format
+msgid "{count} digits, read as {number}."
+msgstr "{count} digit, dibaca {number}."
+
+#, python-brace-format
+msgid "Usual for {species}"
+msgstr "Lazim untuk {species}"
+
+msgid ", "
+msgstr ", "
+
+#, python-brace-format
+msgid "{scheme} {value} is held by {animals}."
+msgstr "{scheme} {value} dipakai oleh {animals}."
+
+#, python-brace-format
+msgid "{number} of {organization}. The number and the organization never change."
+msgstr "{number} dari {organization}. Nomor dan organisasi tidak pernah berubah."
+
+#, python-brace-format
+msgctxt "new identifier"
+msgid "For {animal}."
+msgstr "Untuk {animal}."
+
+#, python-brace-format
+msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
+msgstr "{scheme} {value} milik {animal}. Nilai pengenal tidak pernah berubah: nonaktifkan yang salah tulis dan tambahkan yang benar."
+
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
 msgid_plural "This organization already has active groups with this name at this premises: {groups}."
 msgstr[0] "Organisasi ini sudah memiliki kelompok aktif dengan nama ini di tempat usaha ini: {groups}."
-
-msgid ", "
-msgstr ", "
 
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
@@ -2337,9 +2725,6 @@ msgctxt "internal notes"
 msgid "None recorded"
 msgstr "Tidak ada catatan"
 
-msgid "Animals"
-msgstr "Hewan"
-
 msgid "Add animal"
 msgstr "Tambahkan hewan"
 
@@ -2353,18 +2738,8 @@ msgctxt "animal"
 msgid "Name"
 msgstr "Nama"
 
-msgid "Breed"
-msgstr "Ras"
-
-msgid "Sex"
-msgstr "Jenis kelamin"
-
 msgid "Identifiers"
 msgstr "Pengenal"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "Tidak aktif"
 
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
@@ -2474,9 +2849,6 @@ msgstr "Atur akses<span class=\"visually-hidden\"> untuk <bdi>%(name)s</bdi></sp
 
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "Administrator membuka akun portal. Akses yang berlaku mencakup kiriman organisasi ini atau kiriman dari lokasi yang tercantum. Untuk laporan yang dibagikan laboratorium, periksa lokasi penerima dan kontak tertaut."
-
-msgid "History"
-msgstr "Riwayat"
 
 msgid "No recorded changes"
 msgstr "Tidak ada perubahan yang dicatat"
@@ -2935,6 +3307,21 @@ msgstr "Terlambat %(days)d hari"
 msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
 msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
 msgstr[0] "Pastikan nilai ini mengandung paling banyak %(limit_value)d karakter (sekarang %(show_value)d karakter)."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit in total."
+msgid_plural "Ensure that there are no more than %(max)s digits in total."
+msgstr[0] "Pastikan jumlah seluruh angkanya tidak lebih dari %(max)s."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] "Pastikan angka di belakang koma tidak lebih dari %(max)s."
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit before the decimal point."
+msgid_plural "Ensure that there are no more than %(max)s digits before the decimal point."
+msgstr[0] "Pastikan angka di depan koma tidak lebih dari %(max)s."
 
 msgid "Null characters are not allowed."
 msgstr "Karakter null tidak diizinkan."
@@ -4337,12 +4724,6 @@ msgstr "Tidak ada hewan yang cocok dengan pencarian ini"
 msgid "Animals and their latest reports"
 msgstr "Hewan dan laporan terbarunya"
 
-msgid "Animal"
-msgstr "Hewan"
-
-msgid "Owner"
-msgstr "Pemilik"
-
 msgid "Latest report"
 msgstr "Laporan terbaru"
 
@@ -5697,9 +6078,6 @@ msgstr "Gunakan teks hingga %(length)s karakter."
 msgid "Give a collection date."
 msgstr "Isi tanggal pengambilan."
 
-msgid "This day has not come yet."
-msgstr "Tanggal ini belum tiba."
-
 msgid "Choose an available site."
 msgstr "Pilih lokasi yang tersedia."
 
@@ -5760,20 +6138,11 @@ msgstr "Tanpa lokasi"
 msgid "Access to the resulting accession depends on the site recorded at receipt."
 msgstr "Akses ke aksesi yang dihasilkan bergantung pada lokasi yang dicatat saat penerimaan."
 
-msgid "Animal name"
-msgstr "Nama hewan"
-
 msgid "Give a name, an identifier or both."
 msgstr "Isi nama, pengenal, atau keduanya."
 
-msgid "Identifier scheme"
-msgstr "Skema pengenal"
-
 msgid "No identifier"
 msgstr "Tanpa pengenal"
-
-msgid "Identifier"
-msgstr "Pengenal"
 
 msgid "Containers"
 msgstr "Wadah"
@@ -7239,6 +7608,10 @@ msgstr "Nilai demonstrasi"
 
 msgid "Accession, specimen or test"
 msgstr "Aksesi, spesimen, atau tes"
+
+#~ msgctxt "confirm the animal"
+#~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+#~ msgstr "Seekor hewan aktif dari organisasi ini memiliki nama, spesies, dan pemilik yang sama, dan tidak ada pengenal yang membedakannya."
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "Seorang pengguna sudah terdaftar dengan alamat e-mail ini."
