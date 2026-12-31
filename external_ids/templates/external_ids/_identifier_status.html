@@ -1,3 +1,4 @@
-{% load ui %}{% comment %}
-Current or Ended, for an identifier of another system. Parameter: identifier.
-{% endcomment %}{% if identifier.ended_at %}{% status label="Ended" tone="neutral" plain=True %}{% else %}{% status label="Current" tone="success" plain=True %}{% endif %}
+{% load i18n ui %}{% comment %}
+Current or Ended, for an identifier of another system. Parameters: identifier; language, the person's
+language code on a page that is translated (core.language); English otherwise.
+{% endcomment %}{% language language|default:"en" %}{% if identifier.ended_at %}{% translate "Ended" context "external identifier" as label %}{% status label=label tone="neutral" plain=True %}{% else %}{% translate "Current" context "external identifier" as label %}{% status label=label tone="success" plain=True %}{% endif %}{% endlanguage %}

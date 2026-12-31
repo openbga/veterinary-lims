@@ -1,39 +1,42 @@
-{% load ui %}{% comment %}
+{% load i18n interface_language ui %}{% comment %}
 The animal's own accessions, with local results from each current report.
-reports.panels.animal_panel supplies the component filter and the page of accessions.
-{% endcomment %}
-{% panel title="Accessions and earlier results" heading_id="animal-accessions-heading" count=animal_accessions.paginator.count table=True flush=True class="mb-3" %}
+reports.panels.animal_panel supplies the component filter and the page of accessions, each with its
+status_name, earlier_values and report_kind. In the person's language like the animal's page
+(core.language): numbers, names, codes and results stay as entered.
+{% endcomment %}{% get_current_language as language %}
+{% translate "Accessions and earlier results" as title %}{% panel title=title heading_id="animal-accessions-heading" count=animal_accessions.paginator.count table=True flush=True class="mb-3" %}
   {% if animal_accessions or history_filter.errors %}
   {% panel_section %}
     {# form: filter #}
     <form method="get" action="{{ history_clear_url }}" class="d-flex flex-wrap align-items-end gap-2">
       {% if history_return %}<input type="hidden" name="list" value="{{ history_return }}">{% endif %}
       <div class="flex-grow-1">{% field field=history_filter.component %}</div>
-      <button class="btn btn-outline-secondary" type="submit">Apply</button>
-      {% if history_filtered %}<a class="btn btn-link" href="{{ history_clear_url }}">Clear filters</a>{% endif %}
+      <button class="btn btn-outline-secondary" type="submit">{% translate "Apply" %}</button>
+      {% if history_filtered %}<a class="btn btn-link" href="{{ history_clear_url }}">{% translate "Clear filters" %}</a>{% endif %}
     </form>
     {% if history_filter.non_field_errors %}{% form_errors form=history_filter %}{% endif %}
   {% endpanel_section %}
   {% endif %}
-  {% list_results items=animal_accessions page_parameter="accessions_page" noun="accessions" filtered=history_filtered invalid=history_filter.errors clear_url=history_clear_url empty_title="No accessions yet" empty_body="Submissions that name this animal will appear here." %}
+  {% translate "No accessions yet" as empty_title %}{% translate "Submissions that name this animal will appear here." as empty_body %}
+  {% list_results items=animal_accessions page_parameter="accessions_page" noun="accessions" filtered=history_filtered invalid=history_filter.errors clear_url=history_clear_url empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="animal-accessions-heading">
-      <thead><tr><th scope="col">Accession</th><th scope="col">Status</th><th scope="col">Submitter</th><th scope="col">Report</th><th scope="col">Released results</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Accession" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Submitter" %}</th><th scope="col">{% translate "Report" %}</th><th scope="col">{% translate "Released results" %}</th></tr></thead>
       <tbody>
       {% for item in animal_accessions %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:detail' item.pk %}">{{ item.number }}</a><div class="vr-muted small">Received <time datetime="{{ item.received_at|date:'c' }}">{{ item.received_at|date:"Y-m-d" }}</time></div></th>
-          <td>{% include "accessions/_status.html" with accession=item plain=True only %}</td>
-          <td><div>{{ item.submitter.name }}<div class="vr-muted small">{{ item.submitter_site.name|default:"No submitting site" }}</div></div></td>
-          <td>{% with first=item.earlier_values|first %}{% if first %}<div><a class="vr-id" href="{% url 'reports:version' first.version_id %}">{{ first.report }}</a><div class="vr-muted small">{{ first.kind }}</div></div>{% else %}—{% endif %}{% endwith %}</td>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'accessions:detail' item.pk %}">{{ item.number }}</a><div class="vr-muted small">{% blocktranslate trimmed with iso=item.received_at|date:"c" day=item.received_at|date:"Y-m-d" %}Received <time datetime="{{ iso }}">{{ day }}</time>{% endblocktranslate %}</div></th>
+          <td>{% include "accessions/_status.html" with accession=item status_name=item.status_name plain=True only %}</td>
+          <td><div><bdi>{{ item.submitter.name }}</bdi><div class="vr-muted small">{% if item.submitter_site.name %}<bdi>{{ item.submitter_site.name }}</bdi>{% else %}{% translate "No submitting site" %}{% endif %}</div></div></td>
+          <td>{% with first=item.earlier_values|first %}{% if first %}<div><a class="vr-id" href="{% url 'reports:version' first.version_id %}">{{ first.report }}</a><div class="vr-muted small">{{ item.report_kind }}</div></div>{% else %}—{% endif %}{% endwith %}</td>
           <td>{% if item.earlier_values %}
             <ul class="list-unstyled mb-0">
               {% for value in item.earlier_values %}
-              <li><strong>{{ value.test }} / {{ value.line }}</strong> · {% include "reports/_earlier_value.html" with value=value only %}
-                <div class="vr-muted small"><span class="vr-id-text">{{ value.specimen }}</span> · Collected <time datetime="{{ value.collected_on }}">{{ value.collected_on }}</time></div>
+              <li><strong><bdi>{{ value.test }} / {{ value.line }}</bdi></strong> · {% include "reports/_earlier_value.html" with value=value language=language only %}
+                <div class="vr-muted small"><span class="vr-id-text">{{ value.specimen }}</span> · {% blocktranslate trimmed with day=value.collected_on %}Collected <time datetime="{{ day }}">{{ day }}</time>{% endblocktranslate %}</div>
               </li>
               {% endfor %}
             </ul>
-          {% else %}<span class="vr-muted">No eligible released values.</span>{% endif %}</td>
+          {% else %}<span class="vr-muted">{% translate "No eligible released values." %}</span>{% endif %}</td>
         </tr>
       {% endfor %}
       </tbody>

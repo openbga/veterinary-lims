@@ -1,29 +1,32 @@
-{% load ui external_identifiers %}{% comment %}
+{% load i18n interface_language ui external_identifiers %}{% comment %}
 The "External identifiers" panel of an accession's, animal's or specimen's page: each
 identifier another system gives the record (its system and scheme, its value as written, when it
 was added), current ones first and ended ones after them, muted; Correct and End for those who may
 change them. Context (external_ids.views.identifier_panel, in the page's reading):
 external_identifiers, external_identifier_kind, external_identifiers_open, can_add_identifiers,
-can_change_identifiers, add_identifier_url, not_animal_own.
-{% endcomment %}
-{% panel title="External identifiers" heading_id="external-identifiers-heading" count=external_identifiers|length table=True class="mb-3" %}
-  {% fill actions %}{% if can_add_identifiers %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_identifier_url }}">{% icon name="plus-lg" %}Add external identifier</a>{% endif %}{% endfill %}
-  {% if external_identifier_kind == "animal" %}<p class="vr-muted small">{{ not_animal_own }}</p>{% endif %}
-  {% if can_change_identifiers and not external_identifiers_open %}<p class="vr-muted small">{% if external_identifier_kind == "animal" %}Reactivate the animal to add or correct identifiers of other systems; they can still be ended.{% else %}The accession is cancelled: identifiers of other systems can be ended, not added or corrected.{% endif %}</p>{% endif %}
-  {% list_results items=external_identifiers empty_title="No external identifiers" empty_body="Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them." %}
+can_change_identifiers, add_identifier_url, not_animal_own; and language, the person's language code
+on a page that is translated (core.language): an animal's. English otherwise. Identifiers and the
+names of systems and their schemes stay as entered.
+{% endcomment %}{% language language|default:"en" %}
+{% translate "External identifiers" as title %}{% panel title=title heading_id="external-identifiers-heading" count=external_identifiers|length table=True class="mb-3" %}
+  {% fill actions %}{% if can_add_identifiers %}<a class="btn btn-outline-secondary btn-sm" href="{{ add_identifier_url }}">{% icon name="plus-lg" %}{% translate "Add external identifier" %}</a>{% endif %}{% endfill %}
+  {% if external_identifier_kind == "animal" %}<p class="vr-muted small">{% translate not_animal_own %}</p>{% endif %}
+  {% if can_change_identifiers and not external_identifiers_open %}<p class="vr-muted small">{% if external_identifier_kind == "animal" %}{% translate "Reactivate the animal to add or correct identifiers of other systems; they can still be ended." %}{% else %}{% translate "The accession is cancelled: identifiers of other systems can be ended, not added or corrected." %}{% endif %}</p>{% endif %}
+  {% translate "No external identifiers" as empty_title %}{% translate "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them." as empty_body %}
+  {% list_results items=external_identifiers empty_title=empty_title empty_body=empty_body %}
     <div class="vr-table-wrap"><table class="table table-hover vr-table" aria-labelledby="external-identifiers-heading">
-      <thead><tr><th scope="col">Identifier</th><th scope="col">System</th><th scope="col">Added</th><th scope="col">Status</th>{% if can_change_identifiers %}<th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>{% endif %}</tr></thead>
+      <thead><tr><th scope="col">{% translate "Identifier" %}</th><th scope="col">{% translate "System" context "external identifier" %}</th><th scope="col">{% translate "Added" context "column" %}</th><th scope="col">{% translate "Status" %}</th>{% if can_change_identifiers %}<th scope="col" class="text-end"><span class="visually-hidden">{% translate "Actions" %}</span></th>{% endif %}</tr></thead>
       <tbody>
         {% for identifier in external_identifiers %}
         <tr{% if identifier.ended_at %} class="vr-muted"{% endif %}>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}<span class="visually-hidden"> (external identifier)</span></a>{% if identifier.demonstration %} {% status label="Demonstration value" tone="neutral" plain=True %}{% endif %}</th>
-          <td><span>{{ identifier.system.name }} <span class="vr-muted">· {{ identifier.system.scheme }}</span></span></td>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}<span class="visually-hidden"> {% translate "(external identifier)" %}</span></a>{% if identifier.demonstration %} {% translate "Demonstration value" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</th>
+          <td><span><bdi>{{ identifier.system.name }}</bdi> <span class="vr-muted">· <bdi>{{ identifier.system.scheme }}</bdi></span></span></td>
           <td class="vr-nowrap"><time datetime="{{ identifier.created_at|lab_zone|date:'c' }}">{{ identifier.created_at|lab_zone|date:"Y-m-d" }}</time></td>
           <td>{% include "external_ids/_identifier_status.html" %}</td>
-          {% if can_change_identifiers %}<td class="text-end vr-nowrap">{% if not identifier.ended_at %}{% more_actions label="External identifier actions" small=True %}{% if external_identifiers_open %}<li><a class="dropdown-item" href="{% url 'external_ids:correct' identifier.pk %}">Correct external identifier<span class="visually-hidden"> {{ identifier.value }}</span></a></li>{% endif %}<li><a class="dropdown-item" href="{% url 'external_ids:end' identifier.pk %}">End external identifier<span class="visually-hidden"> {{ identifier.value }}</span></a></li>{% endmore_actions %}{% endif %}</td>{% endif %}
+          {% if can_change_identifiers %}<td class="text-end vr-nowrap">{% if not identifier.ended_at %}{% translate "External identifier actions" as label %}{% more_actions label=label small=True %}{% if external_identifiers_open %}<li><a class="dropdown-item" href="{% url 'external_ids:correct' identifier.pk %}">{% translate "Correct external identifier" %}<span class="visually-hidden"> {{ identifier.value|in_order }}</span></a></li>{% endif %}<li><a class="dropdown-item" href="{% url 'external_ids:end' identifier.pk %}">{% translate "End external identifier" %}<span class="visually-hidden"> {{ identifier.value|in_order }}</span></a></li>{% endmore_actions %}{% endif %}</td>{% endif %}
         </tr>
         {% endfor %}
       </tbody>
     </table></div>
   {% endlist_results %}
-{% endpanel %}
+{% endpanel %}{% endlanguage %}

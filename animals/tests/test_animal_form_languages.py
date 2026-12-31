@@ -889,10 +889,9 @@ def test_what_is_kept_is_the_same_in_every_language(typed, keeper, read_in, code
         follow=True,
     )
     animal = Animal.objects.get()
-    # The animal's own page is still in English, and so is what it confirms.
-    tag, body = main_part(page)
-    assert ('lang="en"' in tag) is (code != "en")
-    assert animal.number in shown(body) and "Female" in texts(body)
+    # The animal's own page is in the same language (test_animal_page_languages.py).
+    body = in_the_language(page, code, "Juno (2)")
+    assert animal.number in shown(body) and name_in(code, SEX_COLUMN_NAMES, "female") in texts(body)
     page = client.post(
         edit(animal),
         changes(
@@ -902,7 +901,7 @@ def test_what_is_kept_is_the_same_in_every_language(typed, keeper, read_in, code
         ),
         follow=True,
     )
-    assert "Changes recorded with their reason." in shown(main_part(page)[1])
+    assert own_words(code, "Changes recorded with their reason.") in shown(main_part(page)[1])
     created = AuditEvent.objects.get(action="animal.created")
     updated = AuditEvent.objects.get(action="animal.updated")
     added = AuditEvent.objects.get(action="animal_identifier.added")
@@ -912,13 +911,9 @@ def test_what_is_kept_is_the_same_in_every_language(typed, keeper, read_in, code
     assert (added.after["scheme"], added.after["value"]) == ("microchip", CHIP_SPACED)
 
 
-def test_the_animals_own_page_and_the_list_stay_in_english(rex, keeper, read_in):
-    Animal.objects.filter(pk=rex.pk).update(is_active=False)
-    client = read_in("ar", keeper)
-    for url in (reverse("animal:detail", args=[rex.pk]), reverse("animal:list")):
-        assert 'lang="en"' in main_part(client.get(url))[0]
-    body = main_part(client.get(reverse("animal:detail", args=[rex.pk])))[1]
-    assert {animal_views.INACTIVE_ANIMAL, "Castrated male"} <= texts(body)
+def test_the_animals_list_stays_in_english(rex, keeper, read_in):
+    tag, body = main_part(read_in("ar", keeper).get(reverse("animal:list")))
+    assert 'lang="en"' in tag and "Castrated male" in texts(body)
 
 
 def test_the_dialog_says_the_forms_language(rex, chip, keeper, read_in):

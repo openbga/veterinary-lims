@@ -258,7 +258,7 @@ ESTIMATE_FIELDS = ("estimated_age_value", "estimated_age_unit", "estimated_age_g
 class AnimalForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
     """New animal: its organization, details and a first identifier (more are added on its
     page). The organization comes preset from its page (client_id) or is chosen here. In the
-    person's language; the model keeps its English names, which the animal's own page shows."""
+    person's language; the model keeps its English names, which the Animals list shows."""
 
     client = forms.ModelChoiceField(
         queryset=Client.objects.filter(is_active=True),

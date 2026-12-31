@@ -1,3 +1,5 @@
-{% comment %}One earlier value as reported, including its demonstration mark and any deviation.{% endcomment %}
-{{ value.value|linebreaksbr }}{% if value.unit %} {{ value.unit }}{% endif %}{% if value.demo %} <span class="vr-muted">(demonstration value)</span>{% endif %}
-{% if value.statement %}<div class="small">Deviation on receipt: {{ value.statement|linebreaksbr }}</div>{% endif %}
+{% load i18n %}{% comment %}One earlier value as reported, including its demonstration mark and any deviation. Parameters:
+value; language, the person's language code on a page that is translated (core.language); English
+otherwise. The value, its unit and the deviation stay as released.{% endcomment %}{% language language|default:"en" %}
+<bdi>{{ value.value|linebreaksbr }}{% if value.unit %} {{ value.unit }}{% endif %}</bdi>{% if value.demo %} <span class="vr-muted">{% translate "(demonstration value)" %}</span>{% endif %}
+{% if value.statement %}<div class="small">{% blocktranslate trimmed with statement=value.statement|linebreaksbr %}Deviation on receipt: <bdi>{{ statement }}</bdi>{% endblocktranslate %}</div>{% endif %}{% endlanguage %}

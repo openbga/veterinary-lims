@@ -21,6 +21,11 @@ KIND_NAMES = {
     (Kind.PRELIMINARY, True): _("Amended (preliminary)"),
     (Kind.FINAL, True): _("Amended (final)"),
 }
+# The same names by the English words a value of a released copy keeps (reports.earlier).
+COPIED_KINDS = {
+    f"Amended ({kind.label.lower()})" if amended else kind.label: name
+    for (kind, amended), name in KIND_NAMES.items()
+}
 # How a copy goes to a recipient, as a translated page names it (in English, its own label).
 METHOD_NAMES = {
     DeliveryMethod.PORTAL: _("Portal"),

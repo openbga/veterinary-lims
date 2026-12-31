@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:18-0500\n"
+"POT-Creation-Date: 2026-12-31 02:22-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1236,6 +1236,10 @@ msgstr "ক্লায়েন্ট প্রতিষ্ঠান"
 msgid "Animals"
 msgstr "প্রাণী"
 
+#, python-brace-format
+msgid "{animal} recorded as {number}."
+msgstr "প্রাণী {animal} {number} নম্বরে নথিভুক্ত করা হয়েছে।"
+
 msgid "New animal"
 msgstr "নতুন প্রাণী"
 
@@ -1246,12 +1250,18 @@ msgstr "প্রাণী নথিভুক্ত করুন"
 msgid "Edit {animal}"
 msgstr "{animal} সম্পাদনা করুন"
 
+msgid "Changes recorded with their reason."
+msgstr "পরিবর্তনগুলো কারণসহ নথিভুক্ত হয়েছে।"
+
 msgid "Save changes"
 msgstr "পরিবর্তন সংরক্ষণ করুন"
 
 msgctxt "breadcrumb"
 msgid "Edit"
 msgstr "সম্পাদনা"
+
+msgid "Identifier added."
+msgstr "শনাক্তকারী যোগ করা হয়েছে।"
 
 msgid "Add identifier"
 msgstr "শনাক্তকারী যোগ করুন"
@@ -1513,9 +1523,6 @@ msgstr "নতুন গোষ্ঠী"
 msgid "Edit {group}"
 msgstr "{group} সম্পাদনা করুন"
 
-msgid "Changes recorded with their reason."
-msgstr "পরিবর্তনগুলো কারণসহ নথিভুক্ত হয়েছে।"
-
 #, python-brace-format
 msgid "Group created as {number}."
 msgstr "গোষ্ঠীটি {number} নম্বরে তৈরি করা হয়েছে।"
@@ -1649,6 +1656,62 @@ msgstr "সংরক্ষণের সময় এটি আলাদা প�
 msgid "Animals holding this identifier"
 msgstr "যেসব প্রাণীর এই শনাক্তকারী আছে"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
+msgid "Edit animal"
+msgstr "প্রাণী সম্পাদনা করুন"
+
+msgctxt "animal"
+msgid "Name"
+msgstr "নাম"
+
+msgctxt "animal breed"
+msgid "(retired)"
+msgstr "(আর ব্যবহৃত নয়)"
+
+msgctxt "animal breed"
+msgid "(as written)"
+msgstr "(যেভাবে লেখা)"
+
+msgid "Identifiers"
+msgstr "শনাক্তকারী"
+
+msgid "Reactivate the animal to add identifiers."
+msgstr "শনাক্তকারী যোগ করতে প্রাণীটিকে আবার সক্রিয় করুন।"
+
+msgid "No identifiers"
+msgstr "কোনো শনাক্তকারী নেই"
+
+msgid "Add the animal's microchip, official identification number, ear tag, tattoo, brand or registration number, each exactly as written."
+msgstr "প্রাণীর মাইক্রোচিপ, সরকারি শনাক্তকরণ নম্বর, কানের ট্যাগ, ট্যাটু, ব্র্যান্ড চিহ্ন বা নিবন্ধন নম্বর যোগ করুন, প্রতিটি ঠিক যেভাবে লেখা আছে।"
+
+msgctxt "column"
+msgid "Added"
+msgstr "যোগ করা হয়েছে"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
+msgid "History"
+msgstr "ইতিহাস"
+
+msgid "No recorded changes"
+msgstr "কোনো পরিবর্তন নথিভুক্ত নেই"
+
+msgid "Changes to this animal and its identifiers are listed here with their reasons."
+msgstr "এই প্রাণী ও তার শনাক্তকারীগুলোর পরিবর্তন কারণসহ এখানে তালিকাভুক্ত থাকে।"
+
 msgid "Check animal"
 msgstr "প্রাণীটি যাচাই করুন"
 
@@ -1691,12 +1754,6 @@ msgstr "(আর ব্যবহৃত নয়)"
 msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(নিষ্ক্রিয়)"
-
-msgid "History"
-msgstr "ইতিহাস"
-
-msgid "No recorded changes"
-msgstr "কোনো পরিবর্তন নথিভুক্ত নেই"
 
 msgid "Changes to this group appear here with their reasons."
 msgstr "এই গোষ্ঠীর পরিবর্তনগুলো কারণসহ এখানে দেখা যায়।"
@@ -1758,22 +1815,6 @@ msgstr "লট"
 msgctxt "animal group"
 msgid "Other"
 msgstr "অন্যান্য"
-
-msgctxt "animal status"
-msgid "Active"
-msgstr "সক্রিয়"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "নিষ্ক্রিয়"
-
-msgctxt "identifier status"
-msgid "Active"
-msgstr "সক্রিয়"
-
-msgctxt "identifier status"
-msgid "Inactive"
-msgstr "নিষ্ক্রিয়"
 
 msgctxt "animal sex"
 msgid "Unknown"
@@ -1873,6 +1914,11 @@ msgid "about %(age)s"
 msgstr "প্রায় %(age)s"
 
 #, python-brace-format
+msgctxt "estimated age"
+msgid "{age} on {date}"
+msgstr "{date} তারিখে {age}"
+
+#, python-brace-format
 msgid "{age} old today."
 msgstr "আজকের বয়স: {age}।"
 
@@ -1914,6 +1960,35 @@ msgstr "{animal}-এর জন্য।"
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value}, {animal}। শনাক্তকারীর মান কখনও বদলায় না: ভুল লেখাটি নিষ্ক্রিয় করুন এবং সঠিকটি যোগ করুন।"
+
+msgid "Not shown"
+msgstr "দেখানো হয়নি"
+
+msgctxt "owner's name"
+msgid "Changed"
+msgstr "পরিবর্তিত"
+
+msgid "Animal recorded"
+msgstr "প্রাণী নথিভুক্ত করা হয়েছে"
+
+msgid "Animal changed"
+msgstr "প্রাণীতে পরিবর্তন"
+
+#, python-brace-format
+msgid "Identifier added: {identifier}"
+msgstr "শনাক্তকারী যোগ করা হয়েছে: {identifier}"
+
+#, python-brace-format
+msgid "Identifier reactivated: {identifier}"
+msgstr "শনাক্তকারী আবার সক্রিয় করা হয়েছে: {identifier}"
+
+#, python-brace-format
+msgid "Identifier deactivated: {identifier}"
+msgstr "শনাক্তকারী নিষ্ক্রিয় করা হয়েছে: {identifier}"
+
+#, python-brace-format
+msgid "Confirmed as a different animal from {animals}, which holds the same identifier."
+msgstr "নিশ্চিত করা হয়েছে যে এই প্রাণী {animals} থেকে আলাদা, যদিও শনাক্তকারী একই।"
 
 #, python-brace-format
 msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
@@ -2789,13 +2864,6 @@ msgstr "কোনো প্রাণী নেই"
 msgid "Animals recorded under this organization, its patients or its stock, are listed here."
 msgstr "এই প্রতিষ্ঠানের অধীনে নথিভুক্ত প্রাণী, তার রোগী হোক বা তার পশুপাল, এখানে তালিকাভুক্ত থাকে।"
 
-msgctxt "animal"
-msgid "Name"
-msgstr "নাম"
-
-msgid "Identifiers"
-msgstr "শনাক্তকারী"
-
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
 msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
@@ -3397,6 +3465,9 @@ msgstr "খুঁজুন"
 msgid "End date must be on or after the start date."
 msgstr "শেষের তারিখ শুরুর তারিখের দিন বা তার পরে হতে হবে।"
 
+msgid "Invalid page size. Choose 25, 50 or 100."
+msgstr "প্রতি পৃষ্ঠার সারির সংখ্যা সঠিক নয়। 25, 50 বা 100 বেছে নিন।"
+
 msgid "Corrections"
 msgstr "সংশোধন"
 
@@ -3876,6 +3947,67 @@ msgstr "অন্য মান"
 
 msgid "Describe the value after choosing \"Other\"."
 msgstr "“অন্যান্য” বেছে নেওয়ার পরে মানটির বিবরণ লিখুন।"
+
+msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
+msgstr "এই প্রাণী নিষ্ক্রিয়। অন্য সিস্টেমের শনাক্তকারী যোগ বা সংশোধন করার আগে এটিকে আবার সক্রিয় করুন; বর্তমান শনাক্তকারী এখনও শেষ করা যায়।"
+
+msgctxt "external identifier"
+msgid "Ended"
+msgstr "শেষ হয়েছে"
+
+msgctxt "external identifier"
+msgid "Current"
+msgstr "বর্তমান"
+
+msgid "External identifiers"
+msgstr "বাহ্যিক শনাক্তকারী"
+
+msgid "Add external identifier"
+msgstr "বাহ্যিক শনাক্তকারী যোগ করুন"
+
+msgid "Reactivate the animal to add or correct identifiers of other systems; they can still be ended."
+msgstr "অন্য সিস্টেমের শনাক্তকারী যোগ বা সংশোধন করতে প্রাণীটিকে আবার সক্রিয় করুন; সেগুলো এখনও শেষ করা যায়।"
+
+msgid "The accession is cancelled: identifiers of other systems can be ended, not added or corrected."
+msgstr "অ্যাক্সেশনটি বাতিল: অন্য সিস্টেমের শনাক্তকারী শেষ করা যায়, যোগ বা সংশোধন করা যায় না।"
+
+msgid "No external identifiers"
+msgstr "কোনো বাহ্যিক শনাক্তকারী নেই"
+
+msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
+msgstr "অন্য সিস্টেম এই রেকর্ডকে যে নম্বর দেয় তা যোগ করুন, যেমন ক্লিনিকের ভিজিট বা অনুরোধ নম্বর অথবা রেফারেল ল্যাবরেটরির অ্যাক্সেশন নম্বর, ঠিক যেভাবে তারা লেখে।"
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "সিস্টেম"
+
+msgid "(external identifier)"
+msgstr "(বাহ্যিক শনাক্তকারী)"
+
+msgid "Demonstration value"
+msgstr "প্রদর্শনের মান"
+
+msgid "External identifier actions"
+msgstr "বাহ্যিক শনাক্তকারীর পদক্ষেপ"
+
+msgid "Correct external identifier"
+msgstr "বাহ্যিক শনাক্তকারী সংশোধন করুন"
+
+msgid "End external identifier"
+msgstr "বাহ্যিক শনাক্তকারী শেষ করুন"
+
+msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
+msgstr "অন্য সিস্টেম এই প্রাণীকে যে নম্বর দেয়, যেমন ক্লিনিকের রোগী নম্বর। প্রাণীর নিজের কানের ট্যাগ, মাইক্রোচিপ ও ট্যাটু উপরে শনাক্তকারী অংশে আছে।"
+
+#, python-brace-format
+msgid "Identifier of {system} added to Animal {number}."
+msgstr "{system}-এর শনাক্তকারী প্রাণী {number}-এ যোগ করা হয়েছে।"
+
+msgid "Identifier corrected; the history keeps the earlier one."
+msgstr "শনাক্তকারী সংশোধন করা হয়েছে; ইতিহাসে আগেরটি থেকে যায়।"
+
+msgid "Identifier ended; it stays on the record as ended."
+msgstr "শনাক্তকারী শেষ করা হয়েছে; এটি রেকর্ডে শেষ হয়েছে হিসেবে থেকে যায়।"
 
 msgid "Holds in force"
 msgstr "কার্যকর হোল্ড"
@@ -4539,6 +4671,13 @@ msgctxt "delivery method"
 msgid "Fax"
 msgstr "ফ্যাক্স"
 
+msgctxt "test line"
+msgid "Component"
+msgstr "উপাদান"
+
+msgid "All components"
+msgstr "সব উপাদান"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "সংরক্ষণের আগে পছন্দসমূহ আবার লোড করুন এবং আপনার বাছাই যাচাই করুন।"
 
@@ -4624,6 +4763,39 @@ msgstr "চূড়ান্ত রিপোর্ট"
 
 msgid "Whether the accession has a final report version released."
 msgstr "অ্যাক্সেশনটির রিপোর্টের কোনো চূড়ান্ত সংস্করণ প্রকাশিত হয়েছে কি না।"
+
+msgid "Accessions and earlier results"
+msgstr "অ্যাক্সেশন ও আগের ফলাফল"
+
+msgid "Apply"
+msgstr "প্রয়োগ করুন"
+
+msgid "Clear filters"
+msgstr "ফিল্টার মুছুন"
+
+msgid "Submissions that name this animal will appear here."
+msgstr "এই প্রাণীর উল্লেখ আছে এমন জমাগুলো এখানে দেখা যাবে।"
+
+msgid "Released results"
+msgstr "প্রকাশিত ফলাফল"
+
+#, python-format
+msgid "Received <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(iso)s\">%(day)s</time> তারিখে গৃহীত"
+
+msgid "No submitting site"
+msgstr "কোনো প্রেরণকারী সাইট নেই"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(day)s\">%(day)s</time> তারিখে সংগৃহীত"
+
+msgid "No eligible released values."
+msgstr "কোনো উপযুক্ত প্রকাশিত মান নেই।"
+
+#, python-format
+msgid "Deviation on receipt: <bdi>%(statement)s</bdi>"
+msgstr "গ্রহণের সময় বিচ্যুতি: <bdi>%(statement)s</bdi>"
 
 msgid "Filter deliveries"
 msgstr "সরবরাহ ফিল্টার করুন"
@@ -6752,9 +6924,6 @@ msgstr[1] "নিচে তালিকাভুক্ত %(counter)sটি চ�
 msgid "Recent activity"
 msgstr "সাম্প্রতিক কার্যকলাপ"
 
-msgid "Not shown"
-msgstr "দেখানো হয়নি"
-
 msgid "When"
 msgstr "কখন"
 
@@ -7208,9 +7377,6 @@ msgstr "এই ফিল্টারগুলো প্রয়োগ করা
 msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
 msgstr "ওপরে চিহ্নিত ফিল্টারটি ঠিক করুন। সব ফিল্টার বৈধ না হওয়া পর্যন্ত কোনো ফলাফল দেখানো হয় না।"
 
-msgid "Clear filters"
-msgstr "ফিল্টার মুছুন"
-
 msgid "Active filters"
 msgstr "সক্রিয় ফিল্টার"
 
@@ -7336,9 +7502,6 @@ msgstr "সক্রিয়"
 
 msgid "More filters"
 msgstr "আরও ফিল্টার"
-
-msgid "Apply"
-msgstr "প্রয়োগ করুন"
 
 msgid "Clear all"
 msgstr "সব মুছুন"
@@ -7706,9 +7869,6 @@ msgid "%(days)s business day"
 msgid_plural "%(days)s business days"
 msgstr[0] "%(days)s কর্মদিবস"
 msgstr[1] "%(days)s কর্মদিবস"
-
-msgid "Demonstration value"
-msgstr "প্রদর্শনের মান"
 
 msgid "Accession, specimen or test"
 msgstr "অ্যাক্সেশন, নমুনা বা পরীক্ষা"

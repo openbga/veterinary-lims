@@ -64,7 +64,7 @@
         },
         {
           "label": "Species and organization",
-          "description": "The species name and the client organization's name, which links to that organization's page."
+          "description": "The species name and the client organization's name. The Animal panel links to the organization's page."
         },
         {
           "label": "Edit animal",
@@ -203,6 +203,15 @@
       ]
     },
     {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, status, sexes, ages, schemes, buttons, notices, messages, the External identifiers and Accessions and earlier results panels, and what its history says changed. Names, numbers, identifiers, species, breeds, markings, test and line codes, released results and reasons stay as entered. The forms that change the animal and its identifiers are in that language too. The Animals list, and the forms and page of an external identifier, are still in English."
+        }
+      ]
+    },
+    {
       "title": "Access and consistency",
       "paragraphs": [
         "Every active staff role with a laboratory role can open this page. Client portal accounts and accounts without a laboratory role are refused. The facts, identifiers and history are read together, so they agree with each other. The page footer gives the animal's number, when the page was produced and who viewed it."
@@ -215,9 +224,11 @@
     "animals/models.py",
     "animals/services.py",
     "animals/vocabulary.py",
+    "animals/wording.py",
     "animals/permissions.py",
     "animals/templates/animals/animal_detail.html",
     "external_ids/templates/external_ids/_identifiers_panel.html",
+    "external_ids/templates/external_ids/_identifier_status.html",
     "reports/earlier.py",
     "reports/panels.py",
     "reports/forms.py",

@@ -4,7 +4,7 @@
 
 Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
-## December 2026 (2026-12-08 to 2026-12-30)
+## December 2026 (2026-12-08 to 2026-12-31)
 
 ### High impact
 
@@ -2125,6 +2125,18 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   After sign-in, recovered edits preserve later corrections. Specimen forms ask you to re-enter a date or choice whose original meaning cannot be confirmed.
 
 ### Low impact
+
+- **Changed:** An animal's own page in each person's language (2026-12-31, Animals)
+
+  An animal's page is now in the language each person chose, like the forms that change it: its headings, status, sex, age,
+  identifier schemes, notices, the message after a save and its history. The External identifiers and the Accessions and
+  earlier results panels on it are too, with what the page says after an external identifier is added, corrected or ended.
+
+  Names, numbers, identifiers, species, breeds, markings, released results and reasons stay as entered. In English, an
+  estimated age of one now reads 1 month rather than 1 months. The Animals list, and the forms and page of an external
+  identifier, are still in English.
+
+  On the narrowest phones, the button beside Rows per page is no longer cut off in languages with longer words.
 
 - **Changed:** A group's own page in each person's language (2026-12-30, Groups)
 

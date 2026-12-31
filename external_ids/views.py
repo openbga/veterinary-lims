@@ -14,6 +14,9 @@ from django.db import OperationalError, transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import translation
+from django.utils.html import format_html
+from django.utils.translation import gettext, gettext_noop
 
 from accessions.models import Accession
 from accessions.specimen_models import Specimen
@@ -24,6 +27,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
+from core.templatetags.interface_language import in_order
 
 from .forms import (
     AddIdentifierForm,
@@ -72,7 +76,7 @@ ENDED_NOTICE = (
     "This identifier has ended. It stays on the record as it was, and its value may be given to "
     "another record."
 )
-NOT_ANIMAL_OWN = (
+NOT_ANIMAL_OWN = gettext_noop(
     "Numbers other systems give this animal, such as a practice's patient number. The animal's "
     "own ear tags, microchips and tattoos are under Identifiers above."
 )
@@ -195,6 +199,21 @@ def _record_crumbs(kind, record):
 
 
 # --- The panel on a record's page ---------------------------------------------------------------
+
+ADDED_TO_ANIMAL = gettext_noop("Identifier of {system} added to Animal {number}.")
+CORRECTED = gettext_noop("Identifier corrected; the history keeps the earlier one.")
+ENDED_NOW = gettext_noop("Identifier ended; it stays on the record as ended.")
+
+
+def _on_record(kind, text, **records):
+    """What a record's own page confirms or refuses: in the person's language on an animal's page,
+    which is translated (core.language), and in English on an accession's or a specimen's, which
+    are not. The `records` named stay as entered."""
+    with translation.override(translation.get_language() if kind == RecordKind.ANIMAL else "en"):
+        text = gettext(text)
+        if not records:  # format_html takes no text without values
+            return text
+        return format_html(text, **{name: in_order(value) for name, value in records.items()})
 
 
 def identifier_panel(record, roles):
@@ -332,7 +351,7 @@ def identifier_add(request, kind, pk):
     back = record_url(kind, record.pk)
     label = record_label(kind, record, shown=True)
     if not _is_open(kind, record) and request.method != "POST":
-        messages.error(request, _closed_message(kind))
+        messages.error(request, _on_record(kind, _closed_message(kind)))
         return redirect(back)
     form = AddIdentifierForm(
         request.POST if request.method == "POST" else None, kind=kind, record=record
@@ -349,7 +368,12 @@ def identifier_add(request, kind, pk):
             system_shown=form.system_shown,
         )
         if added is not None:
-            messages.success(request, f"Identifier of {form.system_shown} added to {label}.")
+            said = f"Identifier of {form.system_shown} added to {label}."
+            if kind == RecordKind.ANIMAL:
+                said = _on_record(
+                    kind, ADDED_TO_ANIMAL, system=form.system_shown, number=record.number
+                )
+            messages.success(request, said)
             # The record's page itself, not its panel's fragment: the dialog opened from that
             # page reloads it only for another address.
             return redirect(back)
@@ -461,7 +485,7 @@ def identifier_correct(request, pk):
             reason=form.cleaned_data["reason"],
         )
         if done is not None:
-            messages.success(request, "Identifier corrected; the history keeps the earlier one.")
+            messages.success(request, _on_record(kind, CORRECTED))
             return redirect(record_url(kind, record.pk))
     elif form.is_bound:
         _stale_identifier(form, identifier.pk)
@@ -496,7 +520,7 @@ def identifier_end(request, pk):
             reason=form.cleaned_data["reason"],
         )
         if done is not None:
-            messages.success(request, "Identifier ended; it stays on the record as ended.")
+            messages.success(request, _on_record(kind, ENDED_NOW))
             return redirect(record_url(kind, record.pk))
     elif form.is_bound:
         _stale_identifier(form, identifier.pk)

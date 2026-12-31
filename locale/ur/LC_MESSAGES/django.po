@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:18-0500\n"
+"POT-Creation-Date: 2026-12-31 02:22-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1236,6 +1236,10 @@ msgstr "کلائنٹ تنظیمیں"
 msgid "Animals"
 msgstr "جانور"
 
+#, python-brace-format
+msgid "{animal} recorded as {number}."
+msgstr "جانور {animal} نمبر {number} کے ساتھ درج کیا گیا۔"
+
 msgid "New animal"
 msgstr "نیا جانور"
 
@@ -1246,12 +1250,18 @@ msgstr "جانور درج کریں"
 msgid "Edit {animal}"
 msgstr "{animal} میں ترمیم کریں"
 
+msgid "Changes recorded with their reason."
+msgstr "تبدیلیاں اپنی وجہ کے ساتھ محفوظ ہو گئیں۔"
+
 msgid "Save changes"
 msgstr "تبدیلیاں محفوظ کریں"
 
 msgctxt "breadcrumb"
 msgid "Edit"
 msgstr "ترمیم"
+
+msgid "Identifier added."
+msgstr "شناخت کنندہ شامل کر دیا گیا۔"
 
 msgid "Add identifier"
 msgstr "شناخت کنندہ شامل کریں"
@@ -1513,9 +1523,6 @@ msgstr "نیا گروہ"
 msgid "Edit {group}"
 msgstr "{group} میں ترمیم کریں"
 
-msgid "Changes recorded with their reason."
-msgstr "تبدیلیاں اپنی وجہ کے ساتھ محفوظ ہو گئیں۔"
-
 #, python-brace-format
 msgid "Group created as {number}."
 msgstr "گروہ نمبر {number} کے ساتھ بنایا گیا۔"
@@ -1649,6 +1656,62 @@ msgstr "محفوظ کرتے وقت آپ سے تصدیق مانگی جائے گی
 msgid "Animals holding this identifier"
 msgstr "وہ جانور جن کا یہ شناخت کنندہ ہے"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "فعال"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "غیر فعال"
+
+msgid "Edit animal"
+msgstr "جانور میں ترمیم کریں"
+
+msgctxt "animal"
+msgid "Name"
+msgstr "نام"
+
+msgctxt "animal breed"
+msgid "(retired)"
+msgstr "(اب استعمال میں نہیں)"
+
+msgctxt "animal breed"
+msgid "(as written)"
+msgstr "(جیسے لکھی گئی)"
+
+msgid "Identifiers"
+msgstr "شناخت کنندگان"
+
+msgid "Reactivate the animal to add identifiers."
+msgstr "شناخت کنندگان شامل کرنے کے لیے جانور کو دوبارہ فعال کریں۔"
+
+msgid "No identifiers"
+msgstr "کوئی شناخت کنندہ نہیں"
+
+msgid "Add the animal's microchip, official identification number, ear tag, tattoo, brand or registration number, each exactly as written."
+msgstr "جانور کا مائیکروچپ، سرکاری شناختی نمبر، کان کا ٹیگ، ٹیٹو، داغ کا نشان یا رجسٹریشن نمبر شامل کریں، ہر ایک بالکل ویسے ہی جیسے لکھا ہے۔"
+
+msgctxt "column"
+msgid "Added"
+msgstr "شامل کیا گیا"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "فعال"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "غیر فعال"
+
+msgid "History"
+msgstr "تاریخچہ"
+
+msgid "No recorded changes"
+msgstr "کوئی تبدیلی درج نہیں"
+
+msgid "Changes to this animal and its identifiers are listed here with their reasons."
+msgstr "اس جانور اور اس کے شناخت کنندگان کی تبدیلیاں اپنی وجوہات کے ساتھ یہاں درج ہوتی ہیں۔"
+
 msgid "Check animal"
 msgstr "جانور کی جانچ کریں"
 
@@ -1691,12 +1754,6 @@ msgstr "(اب استعمال میں نہیں)"
 msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(غیر فعال)"
-
-msgid "History"
-msgstr "تاریخچہ"
-
-msgid "No recorded changes"
-msgstr "کوئی تبدیلی درج نہیں"
 
 msgid "Changes to this group appear here with their reasons."
 msgstr "اس گروہ کی تبدیلیاں اپنی وجوہات کے ساتھ یہاں نظر آتی ہیں۔"
@@ -1758,22 +1815,6 @@ msgstr "لاٹ"
 msgctxt "animal group"
 msgid "Other"
 msgstr "دیگر"
-
-msgctxt "animal status"
-msgid "Active"
-msgstr "فعال"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "غیر فعال"
-
-msgctxt "identifier status"
-msgid "Active"
-msgstr "فعال"
-
-msgctxt "identifier status"
-msgid "Inactive"
-msgstr "غیر فعال"
 
 msgctxt "animal sex"
 msgid "Unknown"
@@ -1873,6 +1914,11 @@ msgid "about %(age)s"
 msgstr "تقریباً %(age)s"
 
 #, python-brace-format
+msgctxt "estimated age"
+msgid "{age} on {date}"
+msgstr "{date} کو {age}"
+
+#, python-brace-format
 msgid "{age} old today."
 msgstr "آج کی عمر: {age}۔"
 
@@ -1914,6 +1960,35 @@ msgstr "{animal} کے لیے۔"
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value}، {animal}۔ شناخت کنندہ کی قدر کبھی تبدیل نہیں ہوتی: غلط لکھے گئے کو غیر فعال کریں اور درست شامل کریں۔"
+
+msgid "Not shown"
+msgstr "نہیں دکھایا گیا"
+
+msgctxt "owner's name"
+msgid "Changed"
+msgstr "تبدیل ہوا"
+
+msgid "Animal recorded"
+msgstr "جانور درج کیا گیا"
+
+msgid "Animal changed"
+msgstr "جانور میں تبدیلی"
+
+#, python-brace-format
+msgid "Identifier added: {identifier}"
+msgstr "شناخت کنندہ شامل کیا گیا: {identifier}"
+
+#, python-brace-format
+msgid "Identifier reactivated: {identifier}"
+msgstr "شناخت کنندہ دوبارہ فعال کیا گیا: {identifier}"
+
+#, python-brace-format
+msgid "Identifier deactivated: {identifier}"
+msgstr "شناخت کنندہ غیر فعال کیا گیا: {identifier}"
+
+#, python-brace-format
+msgid "Confirmed as a different animal from {animals}, which holds the same identifier."
+msgstr "تصدیق کی گئی کہ یہ جانور {animals} سے مختلف ہے، اگرچہ شناخت کنندہ ایک ہی ہے۔"
 
 #, python-brace-format
 msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
@@ -2789,13 +2864,6 @@ msgstr "کوئی جانور نہیں"
 msgid "Animals recorded under this organization, its patients or its stock, are listed here."
 msgstr "اس تنظیم کے تحت درج جانور، خواہ اس کے مریض ہوں یا اس کے مویشی، یہاں نظر آتے ہیں۔"
 
-msgctxt "animal"
-msgid "Name"
-msgstr "نام"
-
-msgid "Identifiers"
-msgstr "شناخت کنندگان"
-
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
 msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
@@ -3397,6 +3465,9 @@ msgstr "تلاش"
 msgid "End date must be on or after the start date."
 msgstr "اختتامی تاریخ آغاز کی تاریخ کے دن یا اس کے بعد کی ہونی چاہیے۔"
 
+msgid "Invalid page size. Choose 25, 50 or 100."
+msgstr "فی صفحہ قطاروں کی تعداد درست نہیں۔ 25، 50 یا 100 منتخب کریں۔"
+
 msgid "Corrections"
 msgstr "تصحیحات"
 
@@ -3876,6 +3947,67 @@ msgstr "دیگر قدر"
 
 msgid "Describe the value after choosing \"Other\"."
 msgstr "”دیگر“ منتخب کرنے کے بعد قدر کی وضاحت لکھیں۔"
+
+msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
+msgstr "یہ جانور غیر فعال ہے۔ دوسرے نظاموں کے شناخت کنندگان شامل یا درست کرنے سے پہلے اسے دوبارہ فعال کریں؛ موجودہ شناخت کنندہ اب بھی ختم کیا جا سکتا ہے۔"
+
+msgctxt "external identifier"
+msgid "Ended"
+msgstr "ختم شدہ"
+
+msgctxt "external identifier"
+msgid "Current"
+msgstr "موجودہ"
+
+msgid "External identifiers"
+msgstr "بیرونی شناخت کنندگان"
+
+msgid "Add external identifier"
+msgstr "بیرونی شناخت کنندہ شامل کریں"
+
+msgid "Reactivate the animal to add or correct identifiers of other systems; they can still be ended."
+msgstr "دوسرے نظاموں کے شناخت کنندگان شامل یا درست کرنے کے لیے جانور کو دوبارہ فعال کریں؛ انہیں اب بھی ختم کیا جا سکتا ہے۔"
+
+msgid "The accession is cancelled: identifiers of other systems can be ended, not added or corrected."
+msgstr "اکسیشن منسوخ ہے: دوسرے نظاموں کے شناخت کنندگان ختم کیے جا سکتے ہیں، شامل یا درست نہیں کیے جا سکتے۔"
+
+msgid "No external identifiers"
+msgstr "کوئی بیرونی شناخت کنندہ نہیں"
+
+msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
+msgstr "وہ نمبر شامل کریں جو دوسرے نظام اس ریکارڈ کو دیتے ہیں، جیسے کلینک کا وزٹ یا درخواست نمبر یا ریفرل لیبارٹری کا اکسیشن نمبر، بالکل ویسے ہی جیسے وہ لکھتے ہیں۔"
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "نظام"
+
+msgid "(external identifier)"
+msgstr "(بیرونی شناخت کنندہ)"
+
+msgid "Demonstration value"
+msgstr "نمائشی قدر"
+
+msgid "External identifier actions"
+msgstr "بیرونی شناخت کنندہ کی کارروائیاں"
+
+msgid "Correct external identifier"
+msgstr "بیرونی شناخت کنندہ درست کریں"
+
+msgid "End external identifier"
+msgstr "بیرونی شناخت کنندہ ختم کریں"
+
+msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
+msgstr "وہ نمبر جو دوسرے نظام اس جانور کو دیتے ہیں، جیسے کلینک کا مریض نمبر۔ جانور کے اپنے کان کے ٹیگ، مائیکروچپ اور ٹیٹو اوپر شناخت کنندگان کے تحت ہیں۔"
+
+#, python-brace-format
+msgid "Identifier of {system} added to Animal {number}."
+msgstr "{system} کا شناخت کنندہ جانور {number} میں شامل کر دیا گیا۔"
+
+msgid "Identifier corrected; the history keeps the earlier one."
+msgstr "شناخت کنندہ درست کر دیا گیا؛ تاریخچے میں پچھلا برقرار ہے۔"
+
+msgid "Identifier ended; it stays on the record as ended."
+msgstr "شناخت کنندہ ختم کر دیا گیا؛ یہ ریکارڈ پر ختم شدہ کے طور پر برقرار رہتا ہے۔"
 
 msgid "Holds in force"
 msgstr "نافذ ہولڈز"
@@ -4539,6 +4671,13 @@ msgctxt "delivery method"
 msgid "Fax"
 msgstr "فیکس"
 
+msgctxt "test line"
+msgid "Component"
+msgstr "جزو"
+
+msgid "All components"
+msgstr "تمام اجزا"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "محفوظ کرنے سے پہلے ترجیحات دوبارہ لوڈ کریں اور اپنا انتخاب جانچیں۔"
 
@@ -4624,6 +4763,39 @@ msgstr "حتمی رپورٹ"
 
 msgid "Whether the accession has a final report version released."
 msgstr "آیا اکسیشن کی رپورٹ کا کوئی حتمی نسخہ جاری ہوا ہے۔"
+
+msgid "Accessions and earlier results"
+msgstr "اکسیشنز اور پچھلے نتائج"
+
+msgid "Apply"
+msgstr "لاگو کریں"
+
+msgid "Clear filters"
+msgstr "فلٹر صاف کریں"
+
+msgid "Submissions that name this animal will appear here."
+msgstr "اس جانور کا ذکر کرنے والے جمع کرائے گئے نمونے یہاں ظاہر ہوں گے۔"
+
+msgid "Released results"
+msgstr "جاری شدہ نتائج"
+
+#, python-format
+msgid "Received <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(iso)s\">%(day)s</time> کو موصول ہوئی"
+
+msgid "No submitting site"
+msgstr "کوئی بھیجنے والی سائٹ نہیں"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "<time datetime=\"%(day)s\">%(day)s</time> کو جمع کیا گیا"
+
+msgid "No eligible released values."
+msgstr "کوئی اہل جاری شدہ قدر نہیں۔"
+
+#, python-format
+msgid "Deviation on receipt: <bdi>%(statement)s</bdi>"
+msgstr "وصولی کے وقت انحراف: <bdi>%(statement)s</bdi>"
 
 msgid "Filter deliveries"
 msgstr "ترسیلات فلٹر کریں"
@@ -6752,9 +6924,6 @@ msgstr[1] "نیچے درج %(counter)s کوششوں کو اجازت نہیں د�
 msgid "Recent activity"
 msgstr "حالیہ سرگرمی"
 
-msgid "Not shown"
-msgstr "نہیں دکھایا گیا"
-
 msgid "When"
 msgstr "کب"
 
@@ -7208,9 +7377,6 @@ msgstr "یہ فلٹر لاگو نہیں ہو سکتے"
 msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
 msgstr "اوپر نمایاں کیا گیا فلٹر درست کریں۔ جب تک ہر فلٹر درست نہ ہو، کوئی نتیجہ نہیں دکھایا جاتا۔"
 
-msgid "Clear filters"
-msgstr "فلٹر صاف کریں"
-
 msgid "Active filters"
 msgstr "فعال فلٹر"
 
@@ -7336,9 +7502,6 @@ msgstr "فعال"
 
 msgid "More filters"
 msgstr "مزید فلٹر"
-
-msgid "Apply"
-msgstr "لاگو کریں"
 
 msgid "Clear all"
 msgstr "سب صاف کریں"
@@ -7706,9 +7869,6 @@ msgid "%(days)s business day"
 msgid_plural "%(days)s business days"
 msgstr[0] "%(days)s کام کا دن"
 msgstr[1] "%(days)s کام کے دن"
-
-msgid "Demonstration value"
-msgstr "نمائشی قدر"
 
 msgid "Accession, specimen or test"
 msgstr "اکسیشن، نمونہ یا ٹیسٹ"

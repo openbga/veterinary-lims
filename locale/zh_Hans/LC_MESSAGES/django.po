@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:18-0500\n"
+"POT-Creation-Date: 2026-12-31 02:22-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1229,6 +1229,10 @@ msgstr "客户机构"
 msgid "Animals"
 msgstr "动物"
 
+#, python-brace-format
+msgid "{animal} recorded as {number}."
+msgstr "已登记动物 {animal}，编号为 {number}。"
+
 msgid "New animal"
 msgstr "新建动物"
 
@@ -1239,12 +1243,18 @@ msgstr "登记动物"
 msgid "Edit {animal}"
 msgstr "编辑 {animal}"
 
+msgid "Changes recorded with their reason."
+msgstr "更改及其原因已记录。"
+
 msgid "Save changes"
 msgstr "保存更改"
 
 msgctxt "breadcrumb"
 msgid "Edit"
 msgstr "编辑"
+
+msgid "Identifier added."
+msgstr "已添加标识符。"
 
 msgid "Add identifier"
 msgstr "添加标识符"
@@ -1506,9 +1516,6 @@ msgstr "新建畜群"
 msgid "Edit {group}"
 msgstr "编辑 {group}"
 
-msgid "Changes recorded with their reason."
-msgstr "更改及其原因已记录。"
-
 #, python-brace-format
 msgid "Group created as {number}."
 msgstr "已创建畜群，编号为 {number}。"
@@ -1640,6 +1647,62 @@ msgstr "保存时会要求您确认这是另一只动物。"
 msgid "Animals holding this identifier"
 msgstr "已有此标识符的动物"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "停用"
+
+msgid "Edit animal"
+msgstr "编辑动物"
+
+msgctxt "animal"
+msgid "Name"
+msgstr "名字"
+
+msgctxt "animal breed"
+msgid "(retired)"
+msgstr "（已停用）"
+
+msgctxt "animal breed"
+msgid "(as written)"
+msgstr "（原文）"
+
+msgid "Identifiers"
+msgstr "标识符"
+
+msgid "Reactivate the animal to add identifiers."
+msgstr "请重新启用该动物，再添加标识符。"
+
+msgid "No identifiers"
+msgstr "没有标识符"
+
+msgid "Add the animal's microchip, official identification number, ear tag, tattoo, brand or registration number, each exactly as written."
+msgstr "请添加该动物的微芯片、官方识别号、耳标、纹身、烙印或注册号，每项均严格按原样填写。"
+
+msgctxt "column"
+msgid "Added"
+msgstr "添加日期"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "停用"
+
+msgid "History"
+msgstr "历史记录"
+
+msgid "No recorded changes"
+msgstr "无更改记录"
+
+msgid "Changes to this animal and its identifiers are listed here with their reasons."
+msgstr "对此动物及其标识符的更改及其原因列于此处。"
+
 msgid "Check animal"
 msgstr "请核对动物"
 
@@ -1680,12 +1743,6 @@ msgstr "（已停用）"
 msgctxt "organization status"
 msgid "(inactive)"
 msgstr "（停用）"
-
-msgid "History"
-msgstr "历史记录"
-
-msgid "No recorded changes"
-msgstr "无更改记录"
 
 msgid "Changes to this group appear here with their reasons."
 msgstr "对此畜群的更改及其原因显示在此处。"
@@ -1747,22 +1804,6 @@ msgstr "批次"
 msgctxt "animal group"
 msgid "Other"
 msgstr "其他"
-
-msgctxt "animal status"
-msgid "Active"
-msgstr "启用"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "停用"
-
-msgctxt "identifier status"
-msgid "Active"
-msgstr "启用"
-
-msgctxt "identifier status"
-msgid "Inactive"
-msgstr "停用"
 
 msgctxt "animal sex"
 msgid "Unknown"
@@ -1858,6 +1899,11 @@ msgid "about %(age)s"
 msgstr "约 %(age)s"
 
 #, python-brace-format
+msgctxt "estimated age"
+msgid "{age} on {date}"
+msgstr "{date} 时为 {age}"
+
+#, python-brace-format
 msgid "{age} old today."
 msgstr "当前年龄：{age}。"
 
@@ -1899,6 +1945,35 @@ msgstr "用于 {animal}。"
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value}，{animal}。标识符的值永不更改：请停用填写错误的标识符，并添加正确的标识符。"
+
+msgid "Not shown"
+msgstr "未显示"
+
+msgctxt "owner's name"
+msgid "Changed"
+msgstr "已更改"
+
+msgid "Animal recorded"
+msgstr "已登记动物"
+
+msgid "Animal changed"
+msgstr "动物信息已更改"
+
+#, python-brace-format
+msgid "Identifier added: {identifier}"
+msgstr "已添加标识符：{identifier}"
+
+#, python-brace-format
+msgid "Identifier reactivated: {identifier}"
+msgstr "已重新启用标识符：{identifier}"
+
+#, python-brace-format
+msgid "Identifier deactivated: {identifier}"
+msgstr "已停用标识符：{identifier}"
+
+#, python-brace-format
+msgid "Confirmed as a different animal from {animals}, which holds the same identifier."
+msgstr "已确认此动物与 {animals} 不是同一动物，尽管标识符相同。"
 
 #, python-brace-format
 msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
@@ -2770,13 +2845,6 @@ msgstr "没有动物"
 msgid "Animals recorded under this organization, its patients or its stock, are listed here."
 msgstr "在此机构名下登记的动物（其就诊动物或其饲养的动物）列于此处。"
 
-msgctxt "animal"
-msgid "Name"
-msgstr "名字"
-
-msgid "Identifiers"
-msgstr "标识符"
-
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
 msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
@@ -3365,6 +3433,9 @@ msgstr "搜索"
 msgid "End date must be on or after the start date."
 msgstr "结束日期不得早于开始日期。"
 
+msgid "Invalid page size. Choose 25, 50 or 100."
+msgstr "每页行数无效。请选择 25、50 或 100。"
+
 msgid "Corrections"
 msgstr "更正"
 
@@ -3829,6 +3900,67 @@ msgstr "其他值"
 
 msgid "Describe the value after choosing \"Other\"."
 msgstr "选择“其他”后，请说明具体内容。"
+
+msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
+msgstr "此动物已停用。请先重新启用，再添加或更正其他系统的标识符；已有的标识符仍可结束。"
+
+msgctxt "external identifier"
+msgid "Ended"
+msgstr "已结束"
+
+msgctxt "external identifier"
+msgid "Current"
+msgstr "现行"
+
+msgid "External identifiers"
+msgstr "外部标识符"
+
+msgid "Add external identifier"
+msgstr "添加外部标识符"
+
+msgid "Reactivate the animal to add or correct identifiers of other systems; they can still be ended."
+msgstr "请重新启用该动物，再添加或更正其他系统的标识符；这些标识符仍可结束。"
+
+msgid "The accession is cancelled: identifiers of other systems can be ended, not added or corrected."
+msgstr "该样本登记已取消：其他系统的标识符可以结束，但不能添加或更正。"
+
+msgid "No external identifiers"
+msgstr "没有外部标识符"
+
+msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
+msgstr "请添加其他系统为此记录给出的编号，例如诊所的就诊号或送检单号，或外送实验室的样本登记号，严格按其原样填写。"
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "系统"
+
+msgid "(external identifier)"
+msgstr "（外部标识符）"
+
+msgid "Demonstration value"
+msgstr "演示用的值"
+
+msgid "External identifier actions"
+msgstr "外部标识符操作"
+
+msgid "Correct external identifier"
+msgstr "更正外部标识符"
+
+msgid "End external identifier"
+msgstr "结束外部标识符"
+
+msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
+msgstr "其他系统为此动物给出的编号，例如诊所的就诊动物编号。动物自身的耳标、微芯片和纹身列于上方的“标识符”中。"
+
+#, python-brace-format
+msgid "Identifier of {system} added to Animal {number}."
+msgstr "已将 {system} 的标识符添加到动物 {number}。"
+
+msgid "Identifier corrected; the history keeps the earlier one."
+msgstr "已更正标识符；历史中保留先前的标识符。"
+
+msgid "Identifier ended; it stays on the record as ended."
+msgstr "标识符已结束；它仍以已结束状态保留在记录中。"
 
 msgid "Holds in force"
 msgstr "生效中的暂扣"
@@ -4490,6 +4622,13 @@ msgctxt "delivery method"
 msgid "Fax"
 msgstr "传真"
 
+msgctxt "test line"
+msgid "Component"
+msgstr "组分"
+
+msgid "All components"
+msgstr "全部组分"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "请重新加载偏好设置并检查您的选择后再保存。"
 
@@ -4575,6 +4714,39 @@ msgstr "最终报告"
 
 msgid "Whether the accession has a final report version released."
 msgstr "样本登记是否已发布最终版报告。"
+
+msgid "Accessions and earlier results"
+msgstr "样本登记和既往结果"
+
+msgid "Apply"
+msgstr "应用"
+
+msgid "Clear filters"
+msgstr "清除筛选条件"
+
+msgid "Submissions that name this animal will appear here."
+msgstr "提及此动物的送检会显示在此处。"
+
+msgid "Released results"
+msgstr "已发布结果"
+
+#, python-format
+msgid "Received <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "接收于 <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "No submitting site"
+msgstr "无送检地点"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "采集于 <time datetime=\"%(day)s\">%(day)s</time>"
+
+msgid "No eligible released values."
+msgstr "没有符合条件的已发布值。"
+
+#, python-format
+msgid "Deviation on receipt: <bdi>%(statement)s</bdi>"
+msgstr "接收时的偏差：<bdi>%(statement)s</bdi>"
 
 msgid "Filter deliveries"
 msgstr "筛选发送记录"
@@ -6687,9 +6859,6 @@ msgstr[0] "下方列出的 %(counter)s 次尝试已被拦截。如果您不认�
 msgid "Recent activity"
 msgstr "最近活动"
 
-msgid "Not shown"
-msgstr "未显示"
-
 msgid "When"
 msgstr "时间"
 
@@ -7140,9 +7309,6 @@ msgstr "无法应用这些筛选条件"
 msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
 msgstr "请更正上方突出显示的筛选条件。所有筛选条件有效后才会显示结果。"
 
-msgid "Clear filters"
-msgstr "清除筛选条件"
-
 msgid "Active filters"
 msgstr "已应用的筛选条件"
 
@@ -7267,9 +7433,6 @@ msgstr "项已应用"
 
 msgid "More filters"
 msgstr "更多筛选条件"
-
-msgid "Apply"
-msgstr "应用"
 
 msgid "Clear all"
 msgstr "全部清除"
@@ -7635,9 +7798,6 @@ msgstr "期限"
 msgid "%(days)s business day"
 msgid_plural "%(days)s business days"
 msgstr[0] "%(days)s 个工作日"
-
-msgid "Demonstration value"
-msgstr "演示用的值"
 
 msgid "Accession, specimen or test"
 msgstr "样本登记、样本或检测项目"

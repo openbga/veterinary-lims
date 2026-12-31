@@ -435,7 +435,7 @@ def test_an_animals_page_shows_its_facts_identifiers_and_history(client, cs, rex
         "Microchip",
         CHIP_SPACED,
         "Animal recorded",
-        "Identifier added: Microchip " + CHIP_SPACED,
+        f'Identifier added: Microchip <span class="vr-id-text">{CHIP_SPACED}</span>',
         "Animal changed",
         "Neutered",
     ):
@@ -513,7 +513,7 @@ def test_a_keeper_records_an_animal_with_a_first_identifier(client, cs, clinic, 
     )
     animal = Animal.objects.get()
     assert response.redirect_chain == [(reverse("animal:detail", args=[animal.pk]), 302)]
-    assert "Bea recorded as AN-000001" in response.content.decode()
+    assert "Bea recorded as AN-000001" in strip_tags(response.content.decode())
     assert (animal.breed, animal.client, animal.created_by.username) == (beagle, clinic, "cs")
     assert animal.identifiers.get().value == CHIP_SPACED
     actions = [event.action for event in AuditEvent.objects.all()]
@@ -661,7 +661,7 @@ def test_a_duplicate_identifier_on_a_new_animal_is_offered_and_saved_when_confir
     )
     assert event.after["confirmed_duplicate_of"] == [rex.number]
     shown = html.unescape(client.get(reverse("animal:detail", args=[twin.pk])).content.decode())
-    assert "Confirmed as a different animal from AN-000001" in shown
+    assert "Confirmed as a different animal from AN-000001, which holds" in strip_tags(shown)
 
 
 def test_the_box_is_offered_again_when_it_is_not_ticked(client, cs, rex, chip, dog):

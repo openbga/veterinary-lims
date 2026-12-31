@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:18-0500\n"
+"POT-Creation-Date: 2026-12-31 02:22-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1229,6 +1229,10 @@ msgstr "Organisasi klien"
 msgid "Animals"
 msgstr "Hewan"
 
+#, python-brace-format
+msgid "{animal} recorded as {number}."
+msgstr "Hewan {animal} dicatat dengan nomor {number}."
+
 msgid "New animal"
 msgstr "Hewan baru"
 
@@ -1239,12 +1243,18 @@ msgstr "Catat hewan"
 msgid "Edit {animal}"
 msgstr "Ubah {animal}"
 
+msgid "Changes recorded with their reason."
+msgstr "Perubahan dicatat beserta alasannya."
+
 msgid "Save changes"
 msgstr "Simpan perubahan"
 
 msgctxt "breadcrumb"
 msgid "Edit"
 msgstr "Ubah"
+
+msgid "Identifier added."
+msgstr "Pengenal ditambahkan."
 
 msgid "Add identifier"
 msgstr "Tambahkan pengenal"
@@ -1506,9 +1516,6 @@ msgstr "Kelompok baru"
 msgid "Edit {group}"
 msgstr "Ubah {group}"
 
-msgid "Changes recorded with their reason."
-msgstr "Perubahan dicatat beserta alasannya."
-
 #, python-brace-format
 msgid "Group created as {number}."
 msgstr "Kelompok dibuat dengan nomor {number}."
@@ -1640,6 +1647,62 @@ msgstr "Saat menyimpan, Anda akan diminta memastikan bahwa ini hewan lain."
 msgid "Animals holding this identifier"
 msgstr "Hewan yang memakai pengenal ini"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgid "Edit animal"
+msgstr "Ubah hewan"
+
+msgctxt "animal"
+msgid "Name"
+msgstr "Nama"
+
+msgctxt "animal breed"
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
+msgctxt "animal breed"
+msgid "(as written)"
+msgstr "(seperti tertulis)"
+
+msgid "Identifiers"
+msgstr "Pengenal"
+
+msgid "Reactivate the animal to add identifiers."
+msgstr "Aktifkan kembali hewan untuk menambahkan pengenal."
+
+msgid "No identifiers"
+msgstr "Tidak ada pengenal"
+
+msgid "Add the animal's microchip, official identification number, ear tag, tattoo, brand or registration number, each exactly as written."
+msgstr "Tambahkan mikrocip, nomor identifikasi resmi, tanda telinga, tato, cap bakar, atau nomor registrasi hewan, masing-masing persis seperti tertulis."
+
+msgctxt "column"
+msgid "Added"
+msgstr "Ditambahkan"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgid "History"
+msgstr "Riwayat"
+
+msgid "No recorded changes"
+msgstr "Tidak ada perubahan yang dicatat"
+
+msgid "Changes to this animal and its identifiers are listed here with their reasons."
+msgstr "Perubahan pada hewan ini dan pengenalnya tercantum di sini beserta alasannya."
+
 msgid "Check animal"
 msgstr "Periksa hewan"
 
@@ -1680,12 +1743,6 @@ msgstr "(tidak dipakai lagi)"
 msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(tidak aktif)"
-
-msgid "History"
-msgstr "Riwayat"
-
-msgid "No recorded changes"
-msgstr "Tidak ada perubahan yang dicatat"
 
 msgid "Changes to this group appear here with their reasons."
 msgstr "Perubahan pada kelompok ini muncul di sini beserta alasannya."
@@ -1747,22 +1804,6 @@ msgstr "Lot"
 msgctxt "animal group"
 msgid "Other"
 msgstr "Lainnya"
-
-msgctxt "animal status"
-msgid "Active"
-msgstr "Aktif"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "Tidak aktif"
-
-msgctxt "identifier status"
-msgid "Active"
-msgstr "Aktif"
-
-msgctxt "identifier status"
-msgid "Inactive"
-msgstr "Tidak aktif"
 
 msgctxt "animal sex"
 msgid "Unknown"
@@ -1858,6 +1899,11 @@ msgid "about %(age)s"
 msgstr "sekitar %(age)s"
 
 #, python-brace-format
+msgctxt "estimated age"
+msgid "{age} on {date}"
+msgstr "{age} pada {date}"
+
+#, python-brace-format
 msgid "{age} old today."
 msgstr "Umur hari ini: {age}."
 
@@ -1899,6 +1945,35 @@ msgstr "Untuk {animal}."
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value} milik {animal}. Nilai pengenal tidak pernah berubah: nonaktifkan yang salah tulis dan tambahkan yang benar."
+
+msgid "Not shown"
+msgstr "Tidak ditampilkan"
+
+msgctxt "owner's name"
+msgid "Changed"
+msgstr "Diubah"
+
+msgid "Animal recorded"
+msgstr "Hewan dicatat"
+
+msgid "Animal changed"
+msgstr "Hewan diubah"
+
+#, python-brace-format
+msgid "Identifier added: {identifier}"
+msgstr "Pengenal ditambahkan: {identifier}"
+
+#, python-brace-format
+msgid "Identifier reactivated: {identifier}"
+msgstr "Pengenal diaktifkan kembali: {identifier}"
+
+#, python-brace-format
+msgid "Identifier deactivated: {identifier}"
+msgstr "Pengenal dinonaktifkan: {identifier}"
+
+#, python-brace-format
+msgid "Confirmed as a different animal from {animals}, which holds the same identifier."
+msgstr "Dikonfirmasi sebagai hewan yang berbeda dari {animals}, yang memakai pengenal yang sama."
 
 #, python-brace-format
 msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
@@ -2770,13 +2845,6 @@ msgstr "Tidak ada hewan"
 msgid "Animals recorded under this organization, its patients or its stock, are listed here."
 msgstr "Hewan yang dicatat pada organisasi ini, baik pasien maupun ternaknya, tercantum di sini."
 
-msgctxt "animal"
-msgid "Name"
-msgstr "Nama"
-
-msgid "Identifiers"
-msgstr "Pengenal"
-
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
 msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
@@ -3365,6 +3433,9 @@ msgstr "Cari"
 msgid "End date must be on or after the start date."
 msgstr "Tanggal akhir harus sama dengan atau setelah tanggal mulai."
 
+msgid "Invalid page size. Choose 25, 50 or 100."
+msgstr "Ukuran halaman tidak valid. Pilih 25, 50, atau 100."
+
 msgid "Corrections"
 msgstr "Koreksi"
 
@@ -3829,6 +3900,67 @@ msgstr "Nilai lain"
 
 msgid "Describe the value after choosing \"Other\"."
 msgstr "Jelaskan nilainya setelah memilih “Lainnya”."
+
+msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
+msgstr "Hewan ini tidak aktif. Aktifkan kembali sebelum menambahkan atau mengoreksi pengenal dari sistem lain; pengenal yang sudah ada masih dapat diakhiri."
+
+msgctxt "external identifier"
+msgid "Ended"
+msgstr "Berakhir"
+
+msgctxt "external identifier"
+msgid "Current"
+msgstr "Berlaku"
+
+msgid "External identifiers"
+msgstr "Pengenal eksternal"
+
+msgid "Add external identifier"
+msgstr "Tambah pengenal eksternal"
+
+msgid "Reactivate the animal to add or correct identifiers of other systems; they can still be ended."
+msgstr "Aktifkan kembali hewan untuk menambahkan atau mengoreksi pengenal dari sistem lain; pengenal itu masih dapat diakhiri."
+
+msgid "The accession is cancelled: identifiers of other systems can be ended, not added or corrected."
+msgstr "Aksesi dibatalkan: pengenal dari sistem lain dapat diakhiri, tetapi tidak dapat ditambahkan atau dikoreksi."
+
+msgid "No external identifiers"
+msgstr "Tidak ada pengenal eksternal"
+
+msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
+msgstr "Tambahkan nomor yang diberikan sistem lain untuk catatan ini, misalnya nomor kunjungan atau permintaan dari klinik atau nomor aksesi dari laboratorium rujukan, persis seperti yang mereka tulis."
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "Sistem"
+
+msgid "(external identifier)"
+msgstr "(pengenal eksternal)"
+
+msgid "Demonstration value"
+msgstr "Nilai demonstrasi"
+
+msgid "External identifier actions"
+msgstr "Tindakan pengenal eksternal"
+
+msgid "Correct external identifier"
+msgstr "Koreksi pengenal eksternal"
+
+msgid "End external identifier"
+msgstr "Akhiri pengenal eksternal"
+
+msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
+msgstr "Nomor yang diberikan sistem lain untuk hewan ini, misalnya nomor pasien klinik. Tanda telinga, mikrocip, dan tato milik hewan ini ada di bagian Pengenal di atas."
+
+#, python-brace-format
+msgid "Identifier of {system} added to Animal {number}."
+msgstr "Pengenal dari {system} ditambahkan ke hewan {number}."
+
+msgid "Identifier corrected; the history keeps the earlier one."
+msgstr "Pengenal dikoreksi; riwayat menyimpan yang sebelumnya."
+
+msgid "Identifier ended; it stays on the record as ended."
+msgstr "Pengenal diakhiri; tetap ada pada catatan sebagai berakhir."
 
 msgid "Holds in force"
 msgstr "Penahanan yang berlaku"
@@ -4490,6 +4622,13 @@ msgctxt "delivery method"
 msgid "Fax"
 msgstr "Faks"
 
+msgctxt "test line"
+msgid "Component"
+msgstr "Komponen"
+
+msgid "All components"
+msgstr "Semua komponen"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Muat ulang Preferensi dan periksa pilihan Anda sebelum menyimpan."
 
@@ -4575,6 +4714,39 @@ msgstr "Laporan final"
 
 msgid "Whether the accession has a final report version released."
 msgstr "Apakah versi final laporan aksesi sudah dirilis."
+
+msgid "Accessions and earlier results"
+msgstr "Aksesi dan hasil sebelumnya"
+
+msgid "Apply"
+msgstr "Terapkan"
+
+msgid "Clear filters"
+msgstr "Hapus filter"
+
+msgid "Submissions that name this animal will appear here."
+msgstr "Kiriman yang menyebut hewan ini akan muncul di sini."
+
+msgid "Released results"
+msgstr "Hasil yang dirilis"
+
+#, python-format
+msgid "Received <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "Diterima <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "No submitting site"
+msgstr "Tanpa lokasi pengirim"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Dikumpulkan <time datetime=\"%(day)s\">%(day)s</time>"
+
+msgid "No eligible released values."
+msgstr "Tidak ada nilai yang dirilis yang memenuhi syarat."
+
+#, python-format
+msgid "Deviation on receipt: <bdi>%(statement)s</bdi>"
+msgstr "Penyimpangan saat penerimaan: <bdi>%(statement)s</bdi>"
 
 msgid "Filter deliveries"
 msgstr "Filter pengiriman"
@@ -6687,9 +6859,6 @@ msgstr[0] "%(counter)s percobaan yang tercantum di bawah ini diblokir. Jika Anda
 msgid "Recent activity"
 msgstr "Aktivitas terbaru"
 
-msgid "Not shown"
-msgstr "Tidak ditampilkan"
-
 msgid "When"
 msgstr "Waktu"
 
@@ -7140,9 +7309,6 @@ msgstr "Filter ini tidak dapat diterapkan"
 msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
 msgstr "Perbaiki filter yang disorot di atas. Tidak ada hasil yang ditampilkan sampai semua filter valid."
 
-msgid "Clear filters"
-msgstr "Hapus filter"
-
 msgid "Active filters"
 msgstr "Filter aktif"
 
@@ -7267,9 +7433,6 @@ msgstr "aktif"
 
 msgid "More filters"
 msgstr "Filter lainnya"
-
-msgid "Apply"
-msgstr "Terapkan"
 
 msgid "Clear all"
 msgstr "Hapus semua"
@@ -7635,9 +7798,6 @@ msgstr "Batas waktu"
 msgid "%(days)s business day"
 msgid_plural "%(days)s business days"
 msgstr[0] "%(days)s hari kerja"
-
-msgid "Demonstration value"
-msgstr "Nilai demonstrasi"
 
 msgid "Accession, specimen or test"
 msgstr "Aksesi, spesimen, atau tes"

@@ -2881,9 +2881,10 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
 def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, view):
     """The form of an animal in Arabic reads the age back in the language's own plurals, counts an
     identifier's digits, shows who already holds it as it is typed, and asks before it saves
-    another animal with it. The animal's own page is still in English; from there its forms name
-    the animal and the identifier in order, and a refused change keeps its reason. On a narrow
-    phone the forms fit in Spanish too."""
+    another animal with it. The animal's own page confirms each save in Arabic and keeps every
+    record in order, with its history; from there its forms name the animal and the identifier in
+    order, and a refused change keeps its reason. On a narrow phone the forms and the page fit in
+    Spanish too."""
     from datetime import timedelta
 
     from django.utils import timezone
@@ -2912,6 +2913,15 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
             if record.is_visible():
                 drawn = record.evaluate(READS)
                 assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    def read_in_order():
+        """The page fits the screen and keeps each record in order."""
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for record in main.locator(".vr-id-text, .vr-id, .vr-history-changes td").all():
+            if re.search("[\u0600-\u06ff]", record.inner_text()):
+                continue  # words of the page, which do read right to left
+            drawn = record.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
 
     main.get_by_role("link", name="إضافة حيوان", exact=True).click()
     expect(title).to_have_text("حيوان جديد")
@@ -2963,9 +2973,15 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
     juno = Animal.objects.get(name="Juno (2)")
     assert (str(juno.estimated_age_value), juno.estimated_age_unit) == ("7.00", "years")
     expect(page).to_have_url(re.compile(rf"/animals/{juno.pk}/$"))
-    expect(main).to_have_attribute("lang", "en")
+    expect(main).to_have_attribute("lang", "ar")
+    said, history = main.locator(".vr-messages"), main.locator(".vr-history-item")
+    expect(said).to_contain_text(f"سُجّل الحيوان Juno (2) بالرقم {juno.number}.")
+    expect(main.locator(".vr-facts")).to_contain_text(f"7 سنوات في {today.isoformat()}")
+    expect(history).to_have_count(2)
+    expect(history.first).to_contain_text(f"تم تأكيد أنه حيوان مختلف عن {biscuit.number}، ")
+    read_in_order()
 
-    main.get_by_role("link", name="Edit animal", exact=True).click()
+    main.get_by_role("link", name="تعديل بيانات الحيوان", exact=True).click()
     expect(title.locator(".vr-id-text")).to_have_text("Juno (2)")
     expect(readback).to_contain_text("7.00 سنوات تقريبًا")
     inspect()
@@ -2980,8 +2996,14 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
     expect(dialog).to_be_hidden()
     juno.refresh_from_db()
     assert (juno.sex, juno.revision) == ("female", 2)
+    expect(said).to_contain_text("سُجّلت التغييرات مع سببها.")
+    expect(history).to_have_count(3)
+    expect(history.first.locator("tbody th")).to_have_text("الجنس")
+    expect(history.first).to_contain_text("يغيّر أساس المجال المرجعي")
+    expect(history.first).to_contain_text("Checked at the desk (2).")
+    read_in_order()
 
-    main.get_by_role("link", name="Add identifier", exact=True).click()
+    main.get_by_role("link", name="إضافة معرّف", exact=True).click()
     expect(title).to_have_text("إضافة معرّف")
     inspect()
     pick(field(dialog, "نظام التعريف"), label="وشم")
@@ -2989,6 +3011,7 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
     dialog.get_by_role("button", name="إضافة معرّف", exact=True).click()
     expect(dialog).to_be_hidden()
     tattoo = juno.identifiers.get(scheme="tattoo")
+    expect(said).to_contain_text("أُضيف المعرّف.")
     main.get_by_role("link", name="AB 12").click()
     expect(title.locator(".vr-id-text")).to_have_text("AB 12")
     inspect()
@@ -2998,6 +3021,9 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
     expect(dialog).to_be_hidden()
     tattoo.refresh_from_db()
     assert not tattoo.is_active
+    expect(history).to_have_count(5)
+    expect(history.first).to_contain_text("أُلغي تنشيط المعرّف: وشم AB 12")
+    read_in_order()
 
     if view.phone:
         page.goto("/account/language/")
@@ -3015,6 +3041,15 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
             expect(title).to_have_text(wanted)
             assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1"), path
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # The page itself, with the mark on the change of sex inside its History entry.
+        page.goto(f"/animals/{juno.pk}/")
+        expect(main.locator("#animal-heading")).to_have_text("Animal")
+        mark = page.get_by_text("Cambia la base del intervalo de referencia", exact=True)
+        expect(mark).to_be_visible()
+        card = main.locator(".vr-history-item").filter(has=mark)
+        inside, around = mark.bounding_box(), card.bounding_box()
+        assert inside["x"] + inside["width"] <= around["x"] + around["width"]
+        read_in_order()
     assert page.console_errors == []
 
 
@@ -3073,6 +3108,26 @@ def test_an_identifier_stays_on_its_card_on_the_narrowest_phone(page: Page, demo
         }"""
     )
     assert drawn["room"] >= 0 and drawn["scroll"] <= 0, drawn
+
+
+def test_the_rows_per_page_fit_the_narrowest_phone(page: Page, demo):
+    """In Indonesian the words of Rows per page are wider than a 320 px card: its button moves
+    under them, whole."""
+    from animals.models import Animal
+
+    biscuit = Animal.objects.get(name="Biscuit")
+    sign_in(page, STAFF, demo.password)
+    open_language(page, re.compile(r"^(Demo |Account)"), "Language")
+    page.get_by_role("radio", name="Bahasa Indonesia").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.set_viewport_size({"width": 320, "height": 844})
+    page.goto(f"/animals/{biscuit.pk}/")
+    button = page.locator(".vr-pagination form button[type=submit]")
+    expect(button).to_have_text("Tampilkan")
+    inside = button.bounding_box()
+    around = page.locator("#main .vr-table-card").filter(has=button).bounding_box()
+    assert inside["x"] + inside["width"] <= around["x"] + around["width"]
 
 
 def test_submission_requests_in_arabic(page: Page, demo, view):
@@ -3254,20 +3309,42 @@ def test_a_received_request_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def recorded_species():
+    """A species with eight history entries, whose page is in English: added, a breed added and
+    six renames."""
+    from accounts.models import User
+    from animals.services import add_breed, create_species, update_species
+
+    actor = User.objects.get(username="demo_supervisor")
+    species = create_species(
+        actor=actor, code="FIXTURE", common_name="Fixture Name 0", group="other"
+    )
+    name = "Fixture Breed with a name long enough to wrap on a phone"
+    add_breed(actor=actor, species_id=species.pk, name=name)
+    for number in range(6):
+        update_species(
+            actor=actor,
+            species_id=species.pk,
+            expected_revision=species.revision + number,
+            reason="Synthetic correction",
+            common_name=f"Fixture Name {number + 1}",
+        )
+    return species
+
+
 def test_a_history_filter_speaks_arabic_on_an_english_page(page: Page, demo, view):
     """The filters, Show all and what a screen reader hears are in Arabic and say so; the entries
     are the page's, in English."""
     from django.utils import translation
     from helpers import make_user
-    from test_history_panel import recorded_animal
 
     from core.models import UserPreference
 
-    animal = recorded_animal()
+    species = recorded_species()
     person = make_user("e2e_history_arabic", demo.password, "client_services")
     UserPreference.objects.create(user=person, key="language", value="ar")
     sign_in(page, person.username, demo.password)
-    page.goto(f"/animals/{animal.pk}/")
+    page.goto(f"/species/{species.pk}/")
     expect(page.locator("#main")).to_have_attribute("lang", "en")
     history = page.get_by_role("region", name="History", exact=True)
     expect(history.locator("[data-vr-history-tools]")).to_have_attribute("lang", "ar")
@@ -3281,13 +3358,16 @@ def test_a_history_filter_speaks_arabic_on_an_english_page(page: Page, demo, vie
     # Show all before any filter: the status names All in Arabic too.
     history.get_by_role("button", name=more.replace("{count}", "8"), exact=True).click()
     expect(status).to_have_text(total.replace("{filter}", every).replace("{count}", "8"))
+    wrapped = history.locator(".vr-timeline-title", has_text="Fixture Breed")
+    expect(wrapped).to_be_visible()
+    assert wrapped.evaluate(DRAWN)["gap"] < 40, "a History title left the start of its line"
     page.reload()
     history.get_by_role("button", name=re.compile(rf"^{corrections} 6$")).click()
     wanted = latest.replace("{filter}", corrections)
     expect(status).to_have_text(wanted.replace("{shown}", "5").replace("{count}", "6"))
     expect(history.get_by_role("button", name=more.replace("{count}", "6"))).to_be_visible()
     entry = history.locator("li.vr-history-item").first
-    expect(entry).to_contain_text("Fixture Name 5")
+    expect(entry).to_contain_text("Fixture Name 6")
     expect(entry).to_contain_text("Reason")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     assert page.console_errors == []
@@ -4231,7 +4311,6 @@ def test_what_the_browser_says_about_a_request_in_arabic(page: Page, demo, view)
     in the person's language, also on a record page that is still in English."""
     from django.utils import translation
     from helpers import make_user, pick
-    from test_history_panel import recorded_animal
 
     from core.models import UserPreference
 
@@ -4258,11 +4337,11 @@ def test_what_the_browser_says_about_a_request_in_arabic(page: Page, demo, view)
 
     person = make_user("e2e_requests_arabic", demo.password, "client_services")
     UserPreference.objects.create(user=person, key="language", value="ar")
-    animal = recorded_animal()
+    species = recorded_species()
     sign_in(page, person.username, demo.password)
 
     # The order of a History panel, on a page whose content is English.
-    page.goto(f"/animals/{animal.pk}/")
+    page.goto(f"/species/{species.pk}/")
     expect(page.locator("#main")).to_have_attribute("lang", "en")
     page.route("**/preferences/history-order/", lambda route: route.abort())
     pick(page.locator("[data-vr-history-order] select"), "oldest")
@@ -4387,7 +4466,7 @@ def test_identifiers_keep_their_order_in_arabic(page: Page, demo, view):
     assert 0 <= shown["gap"] < 40, "the identifier left the start of its line"
 
     added = page.locator(".vr-timeline-title", has_text=chip.value).first
-    assert drawn(added)["gap"] < 40, "a wrapped History title left the start of its line"
+    assert drawn(added.locator(".vr-id-text"))["text"] == chip.value
 
     page.locator("tbody th.vr-id a", has_text=chip.value).click()
     dialog = page.locator("#vr-form-dialog")
