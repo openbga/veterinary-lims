@@ -1,6 +1,6 @@
-"""The External identifiers panel in the person's language on an animal's page, which is translated
-(core.language), and in English on an accession's and a specimen's, which are not: identifiers, and
-the names of systems and their schemes, stay as entered."""
+"""The External identifiers panel in the person's language on an animal's and a specimen's page,
+which are translated (core.language), and in English on an accession's, which is not: identifiers,
+and the names of systems and their schemes, stay as entered."""
 
 import re
 
@@ -12,7 +12,13 @@ from accessions.tests.language_fixtures import CHOSEN, in_words, main_part, show
 from animals.models import Animal
 from external_ids.models import ExternalIdentifier, ExternalSystem
 from external_ids.services import ANIMAL_INACTIVE, CANCELLED, add_identifier, end_identifier
-from external_ids.views import ADDED_TO_ANIMAL, CORRECTED, ENDED_NOW, NOT_ANIMAL_OWN
+from external_ids.views import (
+    ADDED_TO_ANIMAL,
+    ADDED_TO_SPECIMEN,
+    CORRECTED,
+    ENDED_NOW,
+    NOT_ANIMAL_OWN,
+)
 
 pytest_plugins = ["accessions.tests.language_fixtures"]
 pytestmark = pytest.mark.django_db
@@ -103,18 +109,37 @@ def test_an_animals_panel_is_in_the_persons_language(
     assert own_words(code, "End external identifier") in closed
 
 
-def test_an_accessions_and_a_specimens_panel_stay_in_english(
-    accession, specimen, visits, referral, add, cs, read_in
-):
+def test_an_accessions_panel_stays_in_english(accession, visits, add, cs, read_in):
     add(accession, visits, "V-1")
-    add(specimen, referral, "R-1")
-    for name, record in (
-        ("accessions:detail", accession),
-        ("accessions:specimen-detail", specimen),
-    ):
-        url = reverse(name, args=[record.pk])
-        english, own = (panel_of(read_in(code, cs).get(url)) for code in ("en", "ar"))
-        assert english == own and "Correct external identifier" in own
+    url = reverse("accessions:detail", args=[accession.pk])
+    english, own = (panel_of(read_in(code, cs).get(url)) for code in ("en", "ar"))
+    assert english == own and "Correct external identifier" in own
+
+
+@pytest.mark.parametrize("code", EVERY)
+def test_a_specimens_panel_is_in_the_persons_language(
+    specimen, referral, visits, add, cs, read_in, code
+):
+    url = reverse("accessions:specimen-detail", args=[specimen.pk])
+    client = read_in(code, cs)
+    assert own_words(code, "Add external identifier") in texts(panel_of(client.get(url)))
+    add(specimen, referral, "R {0} (7)")
+    ended = add(specimen, visits, "V-1")
+    end_identifier(actor=cs, identifier_id=ended.pk, expected_revision=1, reason=REASON)
+    panel = panel_of(client.get(url))
+    assert 'lang="en"' not in panel
+    system = "external identifier"
+    words = {
+        own_words(code, "External identifiers"),
+        own_words(code, "Identifier"),
+        own_words(code, "Current", system),
+        own_words(code, "Ended", system),
+        own_words(code, "Correct external identifier"),
+        own_words(code, "End external identifier"),
+        "R {0} (7)",
+        "V-1",
+    }
+    assert words <= texts(panel), words - texts(panel)
 
 
 @pytest.mark.parametrize("code", EVERY)
@@ -147,27 +172,46 @@ def test_an_animals_page_confirms_in_words(rex, visits, cs, read_in, code):
     assert own_words(code, ANIMAL_INACTIVE) in said(page)
 
 
-@pytest.mark.parametrize("kind", ["accession", "specimen"])
-def test_an_accessions_and_a_specimens_page_confirm_in_english(
-    request, kind, accession, visits, cs, read_in
-):
-    record = request.getfixturevalue(kind)
-    client = read_in("ar", cs)
+def add_correct_end(client, kind, record, visits):
+    """What the record's page says after each of the three forms, as it names the record."""
     url = reverse("external_ids:add", args=[kind, record.pk])
-    token = offered(client, url)
-    page = client.post(url, {"system": visits.pk, "value": "V-1", "shown": token}, follow=True)
-    assert f"Identifier of {visits} added to {kind.title()} " in said(page)
+    given = {"system": visits.pk, "value": "V-1", "shown": offered(client, url)}
+    told = [said(client.post(url, given, follow=True))]
     added = ExternalIdentifier.objects.get()
-    for name, revision, given, text in (
-        ("correct", 1, {"value": "V-2"}, CORRECTED),
-        ("end", 2, {}, ENDED_NOW),
-    ):
+    for name, revision, given in (("correct", 1, {"value": "V-2"}), ("end", 2, {})):
         page = client.post(
             reverse(f"external_ids:{name}", args=[added.pk]),
             {**given, "reason": REASON, "expected_revision": revision},
             follow=True,
         )
-        assert text in said(page) and in_words("ar", text) not in said(page)
+        told.append(said(page))
+    return told
+
+
+def test_an_accessions_page_confirms_in_english(accession, visits, cs, read_in):
+    added, corrected, ended = add_correct_end(read_in("ar", cs), "accession", accession, visits)
+    assert f"Identifier of {visits} added to Accession {accession.number}." in added
+    for told, text in ((corrected, CORRECTED), (ended, ENDED_NOW)):
+        assert text in told and in_words("ar", text) not in told
+
+
+@pytest.mark.parametrize("code", EVERY)
+def test_a_specimens_page_confirms_in_words(specimen, visits, cs, read_in, code):
+    client = read_in(code, cs)
+    added, corrected, ended = add_correct_end(client, "specimen", specimen, visits)
+    wanted = own_words(code, ADDED_TO_SPECIMEN)
+    assert wanted.replace("{specimen}", specimen.code).replace("{system}", str(visits)) in added
+    assert own_words(code, CORRECTED) in corrected and own_words(code, ENDED_NOW) in ended
+    accession = specimen.accession
+    accession.refresh_from_db()
+    cancel_accession(
+        actor=cs,
+        accession_id=accession.pk,
+        expected_revision=accession.revision,
+        reason="Twice",
+    )
+    page = client.get(reverse("external_ids:add", args=["specimen", specimen.pk]), follow=True)
+    assert own_words(code, CANCELLED) in said(page)
 
 
 def test_a_cancelled_accession_refuses_in_english(accession, visits, cs, read_in):

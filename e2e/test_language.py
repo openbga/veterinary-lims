@@ -366,7 +366,7 @@ def test_the_accessions_list_in_arabic(page: Page, demo, view):
 def test_the_specimens_list_in_arabic(page: Page, demo, view):
     """The dashboard's count of undecided specimens opens the Specimens list in Arabic, filtered:
     a decision chosen in the phone's sheet or beside the search on a desktop narrows it, records
-    keep their order, and a specimen opened from it says that its page is in English."""
+    keep their order, and a row opens its specimen in Arabic."""
     from accessions.specimen_selectors import received_specimens
 
     sign_in(page, "demo_client_services", demo.password)
@@ -420,7 +420,80 @@ def test_the_specimens_list_in_arabic(page: Page, demo, view):
     page.goto("/accessions/specimens/")
     main.locator("a.vr-row-link").first.click()
     expect(page).to_have_url(re.compile(r"/specimens/\d+/"))
-    expect(main).to_have_attribute("lang", "en")
+    expect(main).to_have_attribute("lang", "ar")
+    assert page.console_errors == []
+
+
+def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
+    """A technologist decides a waiting specimen from its page in Arabic, in the form, which is in
+    English, and records a block made from it. Each time the page says so in Arabic and follows in
+    its facts, lineage and history, with every record as entered and in order, on a phone too. On a
+    narrow phone the page fits in Spanish."""
+    from accessions.days import laboratory_today
+    from accessions.models import Specimen
+
+    waiting = Specimen.objects.filter(decision="pending", is_demonstration=True).first()
+    sign_in(page, "demo_technologist", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    history = main.locator(".vr-history-item")
+    notices = main.locator(".vr-messages")
+
+    def follow(specimen, entries, latest):
+        """The specimen's page is in Arabic, fits the screen and keeps records in order."""
+        expect(dialog).to_be_hidden()
+        expect(page).to_have_url(re.compile(rf"/specimens/{specimen.pk}/$"))
+        expect(main).to_have_attribute("lang", "ar")
+        name = main.get_by_role("heading", level=1)
+        expect(name).to_have_text(re.compile(rf"^\s*{re.escape(specimen.code)} \(تجريبية\)\s*$"))
+        expect(history).to_have_count(entries)
+        expect(history.first).to_contain_text(latest)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for record in main.locator(".vr-id-text, .vr-id, time").all():
+            if not record.is_visible() or re.search("[\u0600-\u06ff]", record.inner_text()):
+                continue  # not drawn, or a demonstration specimen, marked in Arabic
+            drawn = record.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    page.goto(f"/accessions/specimens/{waiting.pk}/")
+    follow(waiting, 1, "سُجّلت العينة")
+    expect(main.get_by_text("لا تُجرى فحوص على هذه العينة قبل قبولها.")).to_be_visible()
+    main.get_by_role("link", name="تسجيل القرار", exact=True).click()
+    expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "en")
+    dialog.get_by_label("Accepted", exact=True).check()
+    dialog.get_by_role("button", name="Record decision", exact=True).click()
+    follow(waiting, 2, "سُجّل القرار")
+    expect(notices).to_contain_text(re.compile(rf"{re.escape(waiting.code)} \(تجريبية\): مقبولة"))
+    expect(main.locator(".vr-page-meta .vr-status")).to_have_text("مقبولة")
+
+    main.get_by_role("link", name="إضافة عينة مشتقة", exact=True).click()
+    pick(field(dialog, "Kind"), value="block")
+    pick(field(dialog, "Specimen type"), label="Serum")
+    field(dialog, "Date made").fill(laboratory_today().isoformat())
+    dialog.get_by_role("button", name="Record derived specimen", exact=True).click()
+    expect(page).not_to_have_url(re.compile(rf"/specimens/{waiting.pk}/"))
+    made = Specimen.objects.get(parent=waiting)
+    follow(made, 1, "سُجّلت العينة المشتقة")
+    expect(notices).to_contain_text(made.code)
+    lineage = main.locator("section", has=page.locator("#lineage-heading"))
+    lineage.get_by_role("link", name=re.compile(re.escape(waiting.code))).click()
+    follow(waiting, 2, "سُجّل القرار")
+    expect(lineage.get_by_role("link", name=re.compile(re.escape(made.code)))).to_be_visible()
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.get_by_role("button", name="حفظ", exact=True).click()
+        expect(page).to_have_url(re.compile(r"/$"))
+        page.set_viewport_size({"width": 320, "height": 800})
+        for specimen in (waiting, made):
+            page.goto(f"/accessions/specimens/{specimen.pk}/")
+            expect(main).to_have_attribute("lang", "es")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     assert page.console_errors == []
 
 

@@ -12,8 +12,9 @@ they are. The catalogues in locale/ translate the application's frame (top bar, 
 shared form and list parts and notices, a History panel's tools, the warning before an automatic
 sign-out, the notice on typing given back, what the browser says about a request, and the words of
 date fields, choice and file pickers and search boxes), the error pages, this page, the staff
-Dashboard (core.dashboards), Accessions list, Specimens list, Worklists and section worklists and
-Pathology cases (accessions.wording), Turnaround and Monthly turnaround, Result entry with each
+Dashboard (core.dashboards), Accessions list, Specimens list with a specimen's page
+(accessions.specimen_wording), Worklists and section worklists and Pathology cases
+(accessions.wording), Turnaround and Monthly turnaround, Result entry with each
 section's list, Review results, Returned results, Critical results without a call, Client
 organizations with an organization's page, timeline and form and the forms of its sites, contacts,
 portal access, groups, animals and animals' identifiers, a group's page, an animal's page and the

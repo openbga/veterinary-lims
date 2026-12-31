@@ -61,6 +61,7 @@ from collections.abc import Mapping
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from accounts.acting import holding
 from catalog.methods import method_refusals
@@ -95,7 +96,7 @@ ISOLATION = (
     "accession's lock could come from before the lock."
 )
 NO_ACCESSION = "This accession is not available."
-CANCELLED_ACCESSION = (
+CANCELLED_ACCESSION = gettext_noop(
     "This accession is cancelled. It takes no new order, and its orders are kept as they were."
 )
 SPECIMEN_CHANGED = (

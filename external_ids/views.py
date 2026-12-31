@@ -28,7 +28,7 @@ from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.templatetags.interface_language import in_order
-from runs.wording import isolated
+from runs.wording import isolated, specimen_name
 
 from .forms import (
     AddIdentifierForm,
@@ -214,19 +214,35 @@ def _record_crumbs(kind, record):
 # --- The panel on a record's page ---------------------------------------------------------------
 
 ADDED_TO_ANIMAL = gettext_noop("Identifier of {system} added to Animal {number}.")
+ADDED_TO_SPECIMEN = gettext_noop("Identifier of {system} added to Specimen {specimen}.")
 CORRECTED = gettext_noop("Identifier corrected; the history keeps the earlier one.")
 ENDED_NOW = gettext_noop("Identifier ended; it stays on the record as ended.")
 
 
 def _on_record(kind, text, **records):
-    """What a record's own page confirms or refuses: in the person's language on an animal's page,
-    which is translated (core.language), and in English on an accession's or a specimen's, which
-    are not. The `records` named stay as entered."""
-    with translation.override(translation.get_language() if kind == RecordKind.ANIMAL else "en"):
+    """What a record's own page confirms or refuses: in the person's language on an animal's or a
+    specimen's page, which are translated (core.language), and in English on an accession's, which
+    is not. The `records` named stay as entered."""
+    translated = kind != RecordKind.ACCESSION
+    with translation.override(translation.get_language() if translated else "en"):
         text = gettext(text)
         if not records:  # format_html takes no text without values
             return text
-        return format_html(text, **{name: in_order(value) for name, value in records.items()})
+        return format_html(text, **records)
+
+
+def _added(kind, record, system):
+    """What the page of `record` says once an identifier of `system`, as the form named it, is on
+    it."""
+    if kind == RecordKind.ANIMAL:
+        return _on_record(
+            kind, ADDED_TO_ANIMAL, system=in_order(system), number=in_order(record.number)
+        )
+    if kind == RecordKind.SPECIMEN:
+        return _on_record(
+            kind, ADDED_TO_SPECIMEN, system=in_order(system), specimen=specimen_name(record)
+        )
+    return f"Identifier of {system} added to {record_label(kind, record, shown=True)}."
 
 
 def identifier_panel(record, roles):
@@ -314,13 +330,7 @@ def identifier_add(request, kind, pk):
             system_shown=form.system_shown,
         )
         if added is not None:
-            label = record_label(kind, record, shown=True)
-            said = f"Identifier of {form.system_shown} added to {label}."
-            if kind == RecordKind.ANIMAL:
-                said = _on_record(
-                    kind, ADDED_TO_ANIMAL, system=form.system_shown, number=record.number
-                )
-            messages.success(request, said)
+            messages.success(request, _added(kind, record, form.system_shown))
             # The record's page itself, not its panel's fragment: the dialog opened from that
             # page reloads it only for another address.
             return redirect(back)

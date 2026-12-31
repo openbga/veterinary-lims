@@ -87,7 +87,7 @@
       "items": [
         {
           "label": "Language",
-          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, buttons and messages. Identifiers, numbers, the names of systems and their schemes, and reasons stay as entered. After you save, an animal's page is in that language too; an accession's and a specimen's pages, with the message they show, are still in English."
+          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, buttons and messages. Identifiers, numbers, the names of systems and their schemes, and reasons stay as entered. After you save, an animal's or a specimen's page is in that language too; an accession's page, with the message it shows, is still in English."
         }
       ]
     },

@@ -2,6 +2,7 @@
 
 import pytest
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from accessions.days import laboratory_today
 from accessions.derived import add_derived_specimen, correct_derived_specimen
@@ -106,7 +107,7 @@ def test_pages_name_sources_direct_children_and_the_receipt_decision(
     received = detail.context["lineage"].received
     assert dict(deviation_statements(accession))[received.code] == root.report_statement
     assert f'href="{root_url}"' in page and f'href="{child_url}"' in page
-    assert child.display_code in page and "Accepted with a deviation" in page
+    assert child.display_code in strip_tags(page) and "Accepted with a deviation" in page
     assert "Receipt decision of source" in page
     assert 'id="arrival-heading"' not in page and 'id="decision-heading"' not in page
     assert "Derived specimen corrected" in page and "Checked the preparation record." in page

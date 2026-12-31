@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext, gettext_noop
 
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
@@ -15,7 +16,11 @@ from .derived_forms import DerivedSpecimenForm
 from .specimen_models import Specimen
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
 from .specimen_views import _accession_url, _call
+from .specimen_wording import DERIVED_CORRECTED, DERIVED_RECORDED, confirmed
 from .specimens import CANCELLED, SPECIMEN_CHANGED
+
+# Said on the specimen's page, which is translated (core.language).
+NOT_ACCEPTED = gettext_noop("Select a parent accepted for testing.")
 
 
 @transaction.non_atomic_requests
@@ -30,8 +35,8 @@ def derived_form(request, pk, correcting=False):
         service = correct_derived_specimen if correcting else add_derived_specimen
         saved = _call(form, service, actor=request.user, **form.values())
         if saved is not None:
-            verb = "corrected" if correcting else "recorded"
-            messages.success(request, f"Derived specimen {saved.display_code} {verb}.")
+            said = DERIVED_CORRECTED if correcting else DERIVED_RECORDED
+            messages.success(request, confirmed(said, saved))
             return redirect("accessions:specimen-detail", pk=saved.pk)
     with one_reading():
         authorize(reading_account(request))
@@ -45,10 +50,10 @@ def derived_form(request, pk, correcting=False):
         record_url = reverse("accessions:specimen-detail", args=[record.pk])
         if not form.is_bound:
             if accession.is_cancelled:
-                messages.error(request, CANCELLED)
+                messages.error(request, gettext(CANCELLED))
                 return redirect(record_url)
             if not correcting and (record.subject.is_pool or not record.is_testable):
-                messages.error(request, "Select a parent accepted for testing.")
+                messages.error(request, gettext(NOT_ACCEPTED))
                 return redirect(record_url)
         parent = record.parent if correcting else record
         changed = []

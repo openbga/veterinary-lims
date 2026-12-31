@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:23-0500\n"
+"POT-Creation-Date: 2026-12-31 17:22-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -112,6 +112,9 @@ msgstr[2] "%(count)s secciones sin órdenes abiertas"
 msgid "You lead no section, so every section is shown."
 msgstr "Usted no dirige ninguna sección, por lo que se muestran todas."
 
+msgid "Select a parent accepted for testing."
+msgstr "Seleccione una muestra de origen aceptada para las pruebas."
+
 msgid "Any status"
 msgstr "Cualquier estado"
 
@@ -168,6 +171,9 @@ msgctxt "worklist filter"
 msgid "Any order"
 msgstr "Todas las órdenes"
 
+msgid "Tests are ordered only on an accepted specimen."
+msgstr "Solo se solicitan pruebas para una muestra aceptada."
+
 msgid "Worklists"
 msgstr "Listas de trabajo"
 
@@ -177,6 +183,15 @@ msgstr "Lista de trabajo de %(section)s"
 
 msgid "Accession, specimen, animal, group, pool or test"
 msgstr "Ingreso, muestra, animal, grupo, pool o prueba"
+
+msgid "This accession is cancelled. It takes no new order, and its orders are kept as they were."
+msgstr "Este ingreso está cancelado. No admite órdenes nuevas y sus órdenes se conservan como estaban."
+
+msgid "This accession has a released report. Its pool records are fixed."
+msgstr "Este ingreso tiene un informe publicado. Sus registros de pools ya no cambian."
+
+msgid "An order on this pool has results. Its membership is fixed."
+msgstr "Una orden de este pool tiene resultados. Su composición ya no cambia."
 
 msgid "Yes"
 msgstr "Sí"
@@ -223,8 +238,258 @@ msgstr "Muestra, ingreso, animal, grupo o pool"
 msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
 msgstr "No repita aquí el nombre ni los datos de contacto de una persona; el texto se conserva en el historial del registro."
 
+msgid "This specimen is already decided. Correct it with a reason instead."
+msgstr "Ya se ha tomado la decisión sobre esta muestra. Corríjala indicando un motivo."
+
+msgid "Corrections recorded with their reason."
+msgstr "Correcciones registradas con su motivo."
+
+msgid "Accessions"
+msgstr "Ingresos"
+
+msgid "No coolant (ambient)"
+msgstr "Sin refrigeración (temperatura ambiente)"
+
+msgid "Cold packs, still cold"
+msgstr "Acumuladores de frío, aún fríos"
+
+msgid "Cold packs, warm"
+msgstr "Acumuladores de frío, ya sin frío"
+
+msgid "Dry ice present"
+msgstr "Con hielo seco"
+
+msgid "Dry ice gone"
+msgstr "Hielo seco agotado"
+
+msgctxt "container problem"
+msgid "Broken"
+msgstr "Roto"
+
+msgctxt "container problem"
+msgid "Leaked"
+msgstr "Con fuga"
+
+msgctxt "container problem"
+msgid "Unlabelled"
+msgstr "Sin etiqueta"
+
+msgctxt "container problem"
+msgid "Wrong tube"
+msgstr "Tubo incorrecto"
+
+msgctxt "derived specimen"
+msgid "Aliquot"
+msgstr "Alícuota"
+
+msgctxt "derived specimen"
+msgid "Tissue cassette"
+msgstr "Casete de tejido"
+
+msgctxt "derived specimen"
+msgid "Tissue block"
+msgstr "Bloque de tejido"
+
+msgctxt "derived specimen"
+msgid "Slide"
+msgstr "Portaobjetos"
+
+msgctxt "derived specimen"
+msgid "Culture isolate"
+msgstr "Aislado de cultivo"
+
+msgctxt "derived specimen"
+msgid "Nucleic acid extract"
+msgstr "Extracto de ácido nucleico"
+
+msgctxt "derived specimen"
+msgid "Kind"
+msgstr "Tipo de preparación"
+
+msgid "Date made"
+msgstr "Fecha de preparación"
+
+msgid "Animal"
+msgstr "Animal"
+
+msgctxt "animal group"
+msgid "Group"
+msgstr "Grupo"
+
+msgid "Specimen type"
+msgstr "Tipo de muestra"
+
+msgid "Containers"
+msgstr "Recipientes"
+
+msgid "Collection date"
+msgstr "Fecha de recolección"
+
+msgid "Coolant on arrival"
+msgstr "Refrigeración a la llegada"
+
+msgid "Container problems"
+msgstr "Problemas de los recipientes"
+
+msgctxt "specimen"
+msgid "Deviation"
+msgstr "Desviación"
+
+msgid "Client asked for testing to go ahead"
+msgstr "El cliente pidió continuar con las pruebas"
+
+msgid "Statement for the report"
+msgstr "Declaración para el informe"
+
+msgid "Note on the rejection"
+msgstr "Nota sobre el rechazo"
+
+msgid "Derived specimen recorded"
+msgstr "Muestra preparada registrada"
+
+msgid "Derived specimen corrected"
+msgstr "Muestra preparada corregida"
+
+msgid "Specimen recorded"
+msgstr "Muestra registrada"
+
+msgid "Pool membership recorded"
+msgstr "Composición del pool registrada"
+
+msgid "Pool membership corrected"
+msgstr "Composición del pool corregida"
+
+msgid "Decision recorded"
+msgstr "Decisión registrada"
+
+msgid "Specimen corrected"
+msgstr "Muestra corregida"
+
+#, python-brace-format
+msgid "Derived specimen {specimen} recorded."
+msgstr "Muestra preparada {specimen} registrada."
+
+#, python-brace-format
+msgid "Derived specimen {specimen} corrected."
+msgstr "Muestra preparada {specimen} corregida."
+
+#, python-brace-format
+msgid "Pool membership recorded for {specimen}."
+msgstr "Composición del pool registrada para la muestra {specimen}."
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{specimen}: {decision}."
+msgstr "{specimen}: {decision}."
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{decision} on {specimen}"
+msgstr "{decision}: muestra {specimen}"
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{time} by {person}"
+msgstr "{time} por {person}"
+
+msgid ", "
+msgstr ", "
+
+msgid "Animal or group"
+msgstr "Animal o grupo"
+
+#, python-brace-format
+msgid "Membership {number} · {count} member specimen."
+msgid_plural "Membership {number} · {count} member specimens."
+msgstr[0] "Composición {number} · {count} muestra."
+msgstr[1] "Composición {number} · {count} muestras."
+msgstr[2] "Composición {number} · {count} muestras."
+
+#, python-brace-format
+msgid "{kind} of {specimen}, made {day}. Specimen type: {type}."
+msgstr "{kind} de la muestra {specimen}, con fecha {day}. Tipo de muestra: {type}."
+
+msgid "This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
+msgstr "Este ingreso está cancelado. No admite muestras nuevas y sus muestras se conservan como estaban."
+
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "En ese mismo momento se estaba guardando otro cambio en estos registros. No se guardó nada; se conserva lo que escribió. Guarde de nuevo."
+
+msgid "Lineage"
+msgstr "Procedencia"
+
+msgid "Source specimens"
+msgstr "Muestras de origen"
+
+msgctxt "specimen"
+msgid "Received with the accession"
+msgstr "Recibida con el ingreso"
+
+msgid "Derived specimens"
+msgstr "Muestras preparadas"
+
+msgctxt "derived specimens"
+msgid "None recorded"
+msgstr "Ninguna registrada"
+
+msgid "Orders"
+msgstr "Órdenes"
+
+msgid "Order tests"
+msgstr "Solicitar pruebas"
+
+msgid "Order a panel"
+msgstr "Solicitar un panel"
+
+msgid "Tests can be ordered on an accepted specimen and on specimens made from it. For a later request, select Add-on after receipt when ordering. Cancel an order with a reason before entering results."
+msgstr "Se pueden solicitar pruebas para una muestra aceptada y para las muestras preparadas a partir de ella. Si la petición es posterior, seleccione «Add-on after receipt» al solicitarlas. Una orden se cancela, indicando un motivo, antes de introducir resultados."
+
+msgid "No tests ordered yet"
+msgstr "Aún no se han solicitado pruebas"
+
+msgid "Order the tests the submitter asked for, or the laboratory needs, on this specimen."
+msgstr "Solicite para esta muestra las pruebas que pidió el remitente o que necesita el laboratorio."
+
+msgid "Test"
+msgstr "Prueba"
+
+msgctxt "order"
+msgid "Asked for by"
+msgstr "A petición de"
+
+msgctxt "column"
+msgid "Ordered"
+msgstr "Fecha de solicitud"
+
+#, python-format
+msgid "Panel <span class=\"vr-id\">%(code)s</span>"
+msgstr "Panel <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Outside the catalog's rule"
+msgstr "Fuera de la regla del catálogo"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "Rutina"
+
+msgid "Add-on after receipt"
+msgstr "Petición posterior a la recepción"
+
+msgctxt "asked for by"
+msgid "The laboratory"
+msgstr "El laboratorio"
+
+msgctxt "asked for by"
+msgid "The submitter"
+msgstr "El remitente"
+
+msgid "(demonstration)"
+msgstr "(demostración)"
+
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "Tubo %(reference)s"
 
 msgid "Laboratory indicators"
 msgstr "Indicadores del laboratorio"
@@ -250,9 +515,6 @@ msgstr "Números de ingreso"
 
 msgid "Receive accession"
 msgstr "Recibir ingreso"
-
-msgid "Accessions"
-msgstr "Ingresos"
 
 msgid "Filter accessions"
 msgstr "Filtrar ingresos"
@@ -292,6 +554,96 @@ msgstr "Finalidad"
 msgid "Pool %(number)s"
 msgstr "Pool %(number)s"
 
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>"
+msgstr "Ingreso <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Print labels"
+msgstr "Imprimir etiquetas"
+
+msgid "Correct derived specimen"
+msgstr "Corregir muestra preparada"
+
+msgid "Correct specimen"
+msgstr "Corregir muestra"
+
+msgid "Record decision"
+msgstr "Registrar decisión"
+
+msgid "Add derived specimen"
+msgstr "Añadir muestra preparada"
+
+#, python-format
+msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
+msgstr "Esta muestra no admite pruebas. El informe la incluye con el motivo: <bdi>%(reason)s</bdi>."
+
+msgid "This specimen takes no tests until it is accepted."
+msgstr "Esta muestra no admite pruebas hasta que se acepte."
+
+msgid "Specimen"
+msgstr "Muestra"
+
+msgid "Specimen identifier"
+msgstr "Identificador de la muestra"
+
+msgid "External pool identifier"
+msgstr "Identificador externo del pool"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(retirado)"
+
+msgid "Receipt decision of source"
+msgstr "Decisión de recepción de la muestra de origen"
+
+msgctxt "collection date"
+msgid "(the accession's)"
+msgstr "(la del ingreso)"
+
+msgid "Recorded by"
+msgstr "Registrada por"
+
+msgid "Pool membership"
+msgstr "Composición del pool"
+
+msgid "Correct pool membership"
+msgstr "Corregir la composición del pool"
+
+#, python-format
+msgid "Membership %(number)s (current)"
+msgstr "Composición %(number)s (actual)"
+
+#, python-format
+msgid "Membership %(number)s"
+msgstr "Composición %(number)s"
+
+msgid "On arrival"
+msgstr "A la llegada"
+
+msgctxt "container problem"
+msgid "None"
+msgstr "Ninguno"
+
+msgid "Receipt decision"
+msgstr "Decisión de recepción"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "Decidida"
+
+msgctxt "rejection reason"
+msgid "(retired)"
+msgstr "(retirado)"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "No recorded changes"
+msgstr "Sin cambios registrados"
+
+msgid "The record of the specimen, its decision and corrections are listed here with their reasons."
+msgstr "Aquí aparecen el registro de la muestra, su decisión y sus correcciones con sus motivos."
+
 msgid "Filter specimens"
 msgstr "Filtrar muestras"
 
@@ -307,21 +659,8 @@ msgstr "Aún no hay muestras"
 msgid "Specimens are recorded on an accession's page when it is received."
 msgstr "Las muestras se registran en la página del ingreso cuando se recibe."
 
-msgid "Specimen"
-msgstr "Muestra"
-
 msgid "Subject"
 msgstr "Sujeto"
-
-msgid "Specimen type"
-msgstr "Tipo de muestra"
-
-msgctxt "column"
-msgid "Decided"
-msgstr "Decidida"
-
-msgid "(demonstration)"
-msgstr "(demostración)"
 
 #, python-format
 msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
@@ -345,21 +684,11 @@ msgstr "Nada por hacer"
 msgid "Orders of this section's tests appear here when they are placed, and leave when they are complete or cancelled."
 msgstr "Las órdenes de las pruebas de esta sección aparecen aquí cuando se solicitan y salen cuando se completan o se cancelan."
 
-msgid "Test"
-msgstr "Prueba"
-
 msgid "Days since receipt"
 msgstr "Días desde la recepción"
 
 msgid "Panel"
 msgstr "Panel"
-
-msgid "Outside the catalog's rule"
-msgstr "Fuera de la regla del catálogo"
-
-msgctxt "priority"
-msgid "Routine"
-msgstr "Rutina"
 
 msgid "Sections"
 msgstr "Secciones"
@@ -1425,9 +1754,6 @@ msgstr "Un animal activo de esta organización tiene el mismo nombre, especie y 
 msgid "Owner"
 msgstr "Propietario"
 
-msgid "Animal"
-msgstr "Animal"
-
 msgctxt "form section"
 msgid "Age"
 msgstr "Edad"
@@ -1533,10 +1859,6 @@ msgstr "Es un grupo distinto: guardar de todos modos"
 
 msgid "Another active group of this organization has this name at this premises."
 msgstr "Otro grupo activo de esta organización tiene este nombre en esta explotación."
-
-msgctxt "animal group"
-msgid "Group"
-msgstr "Grupo"
 
 msgid "Group name"
 msgstr "Nombre del grupo"
@@ -1727,9 +2049,6 @@ msgstr "Este animal junto a los que tienen el identificador"
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "Si se trata de un animal distinto, marque la casilla al final del formulario y guarde de nuevo."
 
-msgid "History"
-msgstr "Historial"
-
 msgid "Already held in this organization."
 msgstr "Ya existe en esta organización."
 
@@ -1799,9 +2118,6 @@ msgstr "Activo"
 msgctxt "identifier status"
 msgid "Inactive"
 msgstr "Inactivo"
-
-msgid "No recorded changes"
-msgstr "Sin cambios registrados"
 
 msgid "Changes to this animal and its identifiers are listed here with their reasons."
 msgstr "Aquí aparecen los cambios de este animal y de sus identificadores con sus motivos."
@@ -1899,9 +2215,6 @@ msgstr "Editar especie"
 
 msgid "Sex values offered"
 msgstr "Valores de sexo que se ofrecen"
-
-msgid ", "
-msgstr ", "
 
 #, python-format
 msgid "Tests for <bdi>%(name)s</bdi>"
@@ -4726,6 +5039,10 @@ msgstr "Números que otros sistemas dan a este animal, como el número de pacien
 msgid "Identifier of {system} added to Animal {number}."
 msgstr "Identificador de {system} añadido al animal {number}."
 
+#, python-brace-format
+msgid "Identifier of {system} added to Specimen {specimen}."
+msgstr "Identificador de {system} añadido a la muestra {specimen}."
+
 msgid "Identifier corrected; the history keeps the earlier one."
 msgstr "Identificador corregido; el historial conserva el anterior."
 
@@ -4846,9 +5163,6 @@ msgstr "Referencia opcional a un registro de no conformidad que se guarda en otr
 
 msgid "Covers every revision, including orders placed later. Search by code or name."
 msgstr "Abarca todas las versiones de la prueba, incluidas las órdenes posteriores. Busque por código o nombre."
-
-msgid "Orders"
-msgstr "Órdenes"
 
 msgid "Search by accession number, specimen or test. Select orders of one accession."
 msgstr "Busque por número de ingreso, muestra o prueba. Seleccione órdenes de un solo ingreso."
@@ -7137,9 +7451,6 @@ msgstr "Ningún control de esta serie indica un material."
 msgid "Control values recorded."
 msgstr "Valores de control registrados."
 
-msgid "Record decision"
-msgstr "Registrar decisión"
-
 msgid "Decision recorded."
 msgstr "Decisión registrada."
 
@@ -7303,9 +7614,6 @@ msgstr "Panel · %(name)s · %(members)s"
 msgid "Reference"
 msgstr "Referencia"
 
-msgid "Collection date"
-msgstr "Fecha de recolección"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "Animal %(number)s"
@@ -7411,9 +7719,6 @@ msgstr "Indique un nombre, un identificador o ambos."
 
 msgid "No identifier"
 msgstr "Sin identificador"
-
-msgid "Containers"
-msgstr "Recipientes"
 
 msgid "Tests and panels"
 msgstr "Pruebas y paneles"

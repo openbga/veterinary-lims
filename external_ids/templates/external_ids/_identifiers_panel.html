@@ -5,7 +5,7 @@ was added), current ones first and ended ones after them, muted; Correct and End
 change them. Context (external_ids.views.identifier_panel, in the page's reading):
 external_identifiers, external_identifier_kind, external_identifiers_open, can_add_identifiers,
 can_change_identifiers, add_identifier_url, not_animal_own; and language, the person's language code
-on a page that is translated (core.language): an animal's. English otherwise. Identifiers and the
+on a page that is translated (core.language): an animal's or a specimen's. English otherwise. Identifiers and the
 names of systems and their schemes stay as entered.
 {% endcomment %}{% language language|default:"en" %}
 {% translate "External identifiers" as title %}{% panel title=title heading_id="external-identifiers-heading" count=external_identifiers|length table=True class="mb-3" %}

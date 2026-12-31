@@ -1,6 +1,6 @@
 """The staff Specimens list in the person's language (core.language): its columns, states and
 filters, the one reports adds included, are translated, while records stay as the laboratory
-entered them. A specimen's own page is still in English."""
+entered them."""
 
 import html
 
@@ -155,13 +155,3 @@ def test_the_demonstration_mark_is_worded(make_user, read_in, add):
     _tag, body = main_part(read_in("ar", reader).get(URL))
     marked = f'<span class="vr-id-text">{specimen.code}</span> (تجريبية)'
     assert f'<span dir="rtl">{marked}</span></a>' in body
-
-
-@pytest.mark.django_db
-def test_the_specimens_own_page_is_still_in_english(make_user, read_in, unconsulted):
-    page = read_in("fr", make_user("list-detail", "client_services")).get(
-        reverse("accessions:specimen-detail", args=[unconsulted.pk])
-    )
-    tag, body = main_part(page)
-    assert 'lang="en"' in tag
-    assert "Accepted with a deviation" in shown(body) and "Accepté" not in shown(body)

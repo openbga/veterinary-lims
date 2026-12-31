@@ -2,7 +2,7 @@
 person's language (core.language): the record an identifier is on, who added and ended it and when,
 the line above each form, the rows of Find by identifier and the history of an identifier and of a
 system. In English these are the words of services.record_label, which the history stores and
-what an accession's or a specimen's page confirms (both still in English) use. Identifiers, numbers,
+what an accession's page confirms (still in English) use. Identifiers, numbers,
 the names of systems and their schemes, names of people and reasons stay as entered, each set apart
 so that it keeps its order right to left."""
 

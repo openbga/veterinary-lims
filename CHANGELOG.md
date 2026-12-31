@@ -2126,6 +2126,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
 ### Low impact
 
+- **Changed:** A specimen's page in each person's language (2026-12-31, Accessions)
+
+  A specimen's own page is now in the language each person chose, for a received, a derived and a pooled specimen: its
+  facts, condition on arrival, receipt decision, lineage, orders, external identifiers and history, and what it says
+  after a change is saved or refused.
+
+  Names, identifiers, specimen types, tests, reasons and every text staff write stay as entered. The accession's page, an
+  order's page and the forms that record, decide or correct a specimen are still in English.
+
 - **Changed:** An animal's own page in each person's language (2026-12-31, Animals)
 
   An animal's page is now in the language each person chose, like the forms that change it: its headings, status, sex, age,

@@ -8,6 +8,7 @@ order revisions on correction, invalidating stale entry, ordering and review for
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.crypto import constant_time_compare
+from django.utils.translation import gettext_noop
 
 from accounts.acting import holding
 from animals.models import KEY_MAX, Species, identifier_key
@@ -25,7 +26,7 @@ from .specimen_permissions import require_specimen_corrector, require_specimen_r
 
 STALE = "The accession or its specimens changed. Check the current membership and save again."
 ELIGIBLE = "Choose eligible specimens of different animals of one species on this accession."
-HAS_RESULTS = "An order on this pool has results. Its membership is fixed."
+HAS_RESULTS = gettext_noop("An order on this pool has results. Its membership is fixed.")
 
 
 def _selected(options, members, shown):

@@ -1,12 +1,13 @@
 """Check pool orders against the revision actually kept with each order."""
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_noop
 
 from .add_ons import final_released
 from .pool_selectors import current_member
 from .specimen_models import TESTABLE
 
-RELEASED = "This accession has a released report. Its pool records are fixed."
+RELEASED = gettext_noop("This accession has a released report. Its pool records are fixed.")
 FINAL_RELEASED = "A final report has been released. No new pool can be recorded on this accession."
 IDENTITY = "A pool keeps its own specimen and cannot be assigned to another subject."
 MEMBER_FIXED = (

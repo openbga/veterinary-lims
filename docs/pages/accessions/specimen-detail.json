@@ -85,6 +85,10 @@
         {
           "label": "Correct derived specimen",
           "description": "Client services staff, Laboratory supervisors and Administrators can correct the kind, specimen type or date made on an open accession. A correction needs a reason."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, facts, receipt decision, orders, lineage, buttons, notices, messages and what its history says happened. Names, identifiers, specimen types, tests, reasons for rejecting and every text staff write stay as entered. The forms for its external identifiers are in that language too. The accession’s and an order’s own pages, and the forms that decide or correct a specimen, record one made from it and order its tests, are still in English."
         }
       ]
     },
@@ -293,6 +297,8 @@
     "accessions/add_ons.py",
     "accessions/templates/accessions/_pool_members.html",
     "accessions/pool_selectors.py",
-    "accessions/pools.py"
+    "accessions/pools.py",
+    "accessions/specimen_wording.py",
+    "accessions/tests/test_specimen_page_languages.py"
   ]
 }
