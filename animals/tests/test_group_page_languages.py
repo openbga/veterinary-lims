@@ -315,6 +315,8 @@ def test_a_confirmed_name_lists_the_groups_that_had_it(group, change, farm, keep
         ("Hill (demonstration values)", {}, True, "Hill (demonstration values) (H)"),
         ("Hill (demonstration values)", {}, False, "Hill (demonstration values){inactive} (H)"),
         ("Hill, inactive (demonstration values)", {}, True, None),
+        ("Hill, inactive", {}, True, "Hill, inactive (H)"),
+        ("Hill, inactive", {}, False, "Hill, inactive{inactive} (H)"),
     ],
 )
 def test_a_premises_in_the_history_reads_as_it_was(

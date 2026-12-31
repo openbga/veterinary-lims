@@ -50,8 +50,8 @@ class PremisesChoice(forms.ModelChoiceField):
 
 
 class GroupForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
-    """A group's, in the person's language. The model keeps its English names, which the group's
-    own page shows."""
+    """A group's, in the person's language. The model keeps its English names, which the
+    Groups list and the audit trail show."""
 
     premises = PremisesChoice(
         queryset=ClientSite.objects.none(),

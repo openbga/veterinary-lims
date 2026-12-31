@@ -246,13 +246,14 @@ RECORDED_PREMISES = re.compile(
 )
 
 
-def _recorded_premises(state, *, chosen):
+def _recorded_premises(state, chosen_as):
     """The premises an audit event's `state` of a group names, as it was then, in the person's
-    language. A site has to be active to be `chosen`, so the end of its label is then its name."""
+    language. `chosen_as` is its label when the group was put there: a site has to be active to
+    be chosen, so a label that is still the same ends in the site's own name."""
     label = state["premises_label"]
     parts = RECORDED_PREMISES.fullmatch(label)
     numbered, demo, inactive = parts["numbered"], parts["demo"], parts["inactive"]
-    if inactive and chosen:
+    if inactive and label == chosen_as:
         numbered, demo, inactive = label, None, None
     if demo and not re.search(r" · (PIN|LID) ", numbered):
         numbered, demo = f"{numbered}{demo}", None
@@ -265,8 +266,9 @@ def _recorded_premises(state, *, chosen):
     )
 
 
-def _group_changes(before, after):
-    """What a change moved a group from and to, field by field, in the person's language."""
+def _group_changes(before, after, chosen_as):
+    """What a change moved a group from and to, field by field, in the person's language.
+    `chosen_as`: the label its earlier premises had when the group was put there."""
     yes_no = {True: gettext("Yes"), False: gettext("No")}
     fields = (
         ("name", gettext("Group name"), lambda state: state["name"]),
@@ -274,7 +276,9 @@ def _group_changes(before, after):
         (
             "premises",
             gettext("Premises"),
-            lambda state: _recorded_premises(state, chosen=state is after),
+            lambda state: _recorded_premises(
+                state, chosen_as if state is before else after["premises_label"]
+            ),
         ),
         ("species", pgettext("one animal", "Species"), lambda state: state["species_name"]),
         ("production_class", gettext("Production class"), lambda state: state["production_class"]),
@@ -295,7 +299,7 @@ def group_history(group):
         .select_related("actor")
         .order_by("occurred_at", "pk")
     )
-    entries = []
+    entries, chosen_as = [], None
     for event in events:
         before, after = event.before, event.after
         updated = event.action == "animal_group.updated"
@@ -319,11 +323,13 @@ def group_history(group):
                 "at": event.occurred_at,
                 "actor": event.actor,
                 "reason": event.reason,
-                "changes": _group_changes(before, after) if updated else [],
+                "changes": _group_changes(before, after, chosen_as) if updated else [],
                 "detail": detail,
                 "interval_basis": updated and changes_basis(before, after, INTERVAL_BASIS_FIELDS),
             }
         )
+        if not updated or before["premises"] != after["premises"]:
+            chosen_as = after["premises_label"]
     return entries
 
 

@@ -1679,7 +1679,7 @@ msgid "Edit group"
 msgstr "গোষ্ঠী সম্পাদনা করুন"
 
 msgid "Unavailable at receipt"
-msgstr "গ্রহণের সময় পাওয়া যায় না"
+msgstr "গ্রহণের সময় পাওয়া যাবে না"
 
 msgid "New accessions require an active organization, premises and species."
 msgstr "নতুন অ্যাক্সেশনের জন্য প্রতিষ্ঠান, প্রাঙ্গণ ও প্রজাতি সক্রিয় থাকতে হবে।"

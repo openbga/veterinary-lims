@@ -2544,13 +2544,7 @@ a.vr-navlink[aria-current="page"]:hover {
 }
 
 /* A table cell may carry a long status sentence (a blocker reason): the pill wraps, with a
-   smaller radius, instead of widening the table past its card. So does the one in a History entry
-   on a narrow phone, where a translation of it can be longer than the card. */
-.vr-timeline-body > .vr-status {
-  max-width: 100%;
-  white-space: normal;
-}
-
+   smaller radius, instead of widening the table past its card. */
 .vr-table td .vr-status {
   max-width: 24rem;
   align-items: flex-start;
@@ -2572,6 +2566,18 @@ a.vr-navlink[aria-current="page"]:hover {
 
 .vr-table td .vr-status > .vr-status-glyph {
   margin-top: var(--vr-space-0-5);
+}
+
+/* The mark in a History entry (the interval basis) wraps inside it: on a narrow phone a translation
+   of it can be longer than the entry. */
+.vr-timeline-body > .vr-status {
+  max-width: 100%;
+  border-radius: var(--vr-radius-lg);
+  white-space: normal;
+}
+
+.vr-timeline-body > .vr-status > .vr-status-glyph {
+  flex: none;
 }
 
 .vr-status[data-tone="info"] {

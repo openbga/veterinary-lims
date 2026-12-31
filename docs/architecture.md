@@ -441,7 +441,7 @@ of the filter over a long checkbox list from there on a translated form. In a `<
 script marks each part with the person's language, but keeps a phrase that quotes the field's label ("Any status") in
 English, like the label. The tools of a History panel (its filters, Order and Show all, `includes/history_panel.html`) are
 the frame's as well; an entry is the page's, and a translated page passes `translated=True` to `{% history_item %}` for its
-"by", Reason, Field, Was and Now. The calendar takes its month and weekday names from the browser for that language, with
+"by", Reason, What changed, Field, Was, Now and "Changes the interval basis". The calendar takes its month and weekday names from the browser for that language, with
 Gregorian years and the digits a date field reads; weeks start on Sunday in every language. A file picker
 carries its own words on its box, so only a form with one has them: `widgets/file.html` for `controls.js`, and
 `widgets/attachment_files.html` for `attachments.js`, where the limit of files takes the language's plural. The box
