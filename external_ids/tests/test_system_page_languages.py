@@ -193,7 +193,7 @@ def test_find_names_each_record_and_status(held, accession, rex, cs, read_in, co
         ("animal:detail", rex),
         ("accessions:specimen-detail", held),
     ):
-        assert f'<a class="vr-id" href="{reverse(name, args=[record.pk])}">' in body
+        assert f'<a href="{reverse(name, args=[record.pk])}">' in body
     for text, context in (("Identifier", None), ("System", NUMBER), ("Record", NUMBER)):
         assert f'data-vr-col-label="{own_words(code, text, context)}"' in body
     assert {

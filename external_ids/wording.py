@@ -61,8 +61,16 @@ def record_text(kind, record):
 
 
 def number_link(kind, record, url):
-    """The record's number, linked to its own page."""
-    return format_html('<a class="vr-id" href="{}">{}</a>', url, _number(kind, record))
+    """The record's number, linked to its own page. A demonstration specimen's mark may go to the
+    next line, its code may not; both are in one span, as a phone's cell lays out a link's parts
+    apart and would drop the space between them."""
+    specimen = kind == RecordKind.SPECIMEN
+    number = format_html(
+        '<span class="vr-id">{}</span>', record.code if specimen else record.number
+    )
+    if specimen and record.is_demonstration:
+        number = format_html("<span>{} {}</span>", number, gettext("(demonstration)"))
+    return format_html('<a href="{}">{}</a>', url, number)
 
 
 def record_link(kind, record, url):
