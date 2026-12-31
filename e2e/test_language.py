@@ -2869,7 +2869,7 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
         )
         page.goto(f"/animals/groups/{group.pk}/")
         expect(main.locator("#group-heading")).to_have_text("Grupo")
-        mark = main.get_by_text("Cambia la base del intervalo de referencia", exact=True)
+        mark = page.get_by_text("Cambia la base del intervalo de referencia", exact=True)
         expect(mark).to_be_visible()
         card = main.locator(".vr-history-item").filter(has=mark)
         inside, around = mark.bounding_box(), card.bounding_box()
