@@ -1,6 +1,11 @@
-{% comment %}Ordered member references using the immutable subject on each row.{% endcomment %}
+{% load i18n interface_language %}{% comment %}
+Ordered member references using the immutable subject on each row. Parameters: revision; language,
+the person's language code on a page that is translated (core.language): a specimen's. English
+otherwise.
+{% endcomment %}{% language language|default:"en" %}
 <ol class="vr-link-list vr-break-anywhere mb-0">
   {% for member in revision.rows %}
-    <li><a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' member.specimen_id %}">{{ member.specimen.display_code }}</a> · {{ member.subject.number }}{% if member.receipt_row %} · {{ member.receipt_row.label }}{% endif %}</li>
+    <li><a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' member.specimen_id %}">{{ member.specimen.code|in_order }}{% if member.specimen.is_demonstration %} {% translate "(demonstration)" %}{% endif %}</a> · {{ member.subject.number|in_order }}{% if member.receipt_row %} · {% if member.receipt_row.is_tube %}{% blocktranslate with reference=member.receipt_row.reference|in_order context "receipt" %}Tube {{ reference }}{% endblocktranslate %}{% else %}{{ member.receipt_row.reference|in_order }}{% endif %}{% endif %}</li>
   {% endfor %}
 </ol>
+{% endlanguage %}

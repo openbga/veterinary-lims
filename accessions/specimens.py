@@ -91,7 +91,7 @@ ISOLATION = (
 SPECIMEN_CHANGED = "This specimen changed. Reload and review the current record."
 REASON_CHANGED = "This rejection reason changed. Reload and review the current record."
 NO_ACCESSION = "This accession is not available."
-CANCELLED = (
+CANCELLED = gettext_noop(
     "This accession is cancelled. It takes no new specimen, and its specimens are kept as they "
     "were."
 )

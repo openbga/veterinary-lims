@@ -14,19 +14,18 @@ from django.db import OperationalError, transaction
 from django.db.models import prefetch_related_objects
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.dateparse import parse_date
+from django.utils.translation import gettext, gettext_noop
 
 from accounts.roles import require_staff
-from catalog.models import SpecimenType
 from core.concurrency import one_reading, reading_account
-from core.history import changes_basis
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
 from core.models import AuditEvent
+from core.templatetags.interface_language import in_order
 from external_ids.views import identifier_panel
 
-from .models import COLLECTION_BASIS_FIELDS, Accession
+from .models import Accession
 from .order_views import specimen_order_panel
 from .pool_rules import RELEASED, pools_open
 from .pool_selectors import membership_open, revision_history
@@ -41,14 +40,7 @@ from .specimen_forms import (
     RejectionReasonForm,
     SpecimenForm,
 )
-from .specimen_models import (
-    ContainerProblem,
-    CoolantState,
-    Decision,
-    DerivedKind,
-    RejectionReason,
-    Specimen,
-)
+from .specimen_models import Decision, RejectionReason, Specimen
 from .specimen_permissions import (
     CORRECT_ROLES,
     REASON_ROLES,
@@ -60,6 +52,14 @@ from .specimen_permissions import (
     require_specimen_recorder,
 )
 from .specimen_selectors import specimens_with_lineage
+from .specimen_wording import (
+    decided,
+    decision_confirmed,
+    page_titles,
+    source_decision,
+    specimen_history,
+    worded_lineage,
+)
 from .specimens import (
     CANCELLED,
     CONFLICT,
@@ -72,8 +72,11 @@ from .specimens import (
     is_conflict,
     update_rejection_reason,
 )
+from .wording import worded_orders
 
-DECIDED = "This specimen is already decided. Correct it with a reason instead."
+# Said on a specimen's page, which is translated (core.language).
+DECIDED = gettext_noop("This specimen is already decided. Correct it with a reason instead.")
+CORRECTED = gettext_noop("Corrections recorded with their reason.")
 RETIRED_REASON = (
     "This rejection reason is retired. Specimens rejected with it keep it; it is not offered for "
     "new rejections."
@@ -159,118 +162,6 @@ def specimen_panel(accession, roles):
     }
 
 
-# --- History ------------------------------------------------------------------------------------
-
-LABELS = {
-    "kind": "Kind",
-    "made_on": "Date made",
-    "animal": "Animal",
-    "group": "Group",
-    "specimen_type_code": "Specimen type",
-    "containers": "Containers",
-    "collected_on": "Collection date",
-    "coolant_state": "Coolant on arrival",
-    "container_problems": "Container problems",
-    "decision": "Decision",
-    "deviation": "Deviation",
-    "client_consulted": "Client consulted",
-    "client_asked": "Client asked for testing to go ahead",
-    "report_statement": "Statement for the report",
-    "rejection_reason_label": "Reason for rejecting",
-    "rejection_note": "Note on the rejection",
-}
-TITLES = {
-    "specimen.derived": "Derived specimen recorded",
-    "specimen.derived_corrected": "Derived specimen corrected",
-    "specimen.added": "Specimen recorded",
-    "specimen.pool_recorded": "Pool membership recorded",
-    "specimen.pool_corrected": "Pool membership corrected",
-    "specimen.decided": "Decision recorded",
-    "specimen.corrected": "Specimen corrected",
-}
-
-
-def _value(name, value):
-    if value is None or value == "" or value == []:
-        return "—"
-    if isinstance(value, bool):
-        return "Yes" if value else "No"
-    if name == "kind":
-        return dict(DerivedKind.choices).get(value, value)
-    if name == "coolant_state":
-        return CoolantState(value).label if value in CoolantState.values else value
-    if name == "decision":
-        return Decision(value).label if value in Decision.values else value
-    if name == "container_problems":
-        labels = dict(ContainerProblem.choices)
-        return ", ".join(labels.get(item, item) for item in value)
-    if name == "collected_on":
-        day = parse_date(value) if isinstance(value, str) else None
-        return day.isoformat() if day else value
-    return value
-
-
-def _type_name(state, names):
-    """A specimen type as an event names it: by the name it had then, which the event keeps; an
-    event written before names were kept shows the type's current name (`names`, by code)."""
-    code = state.get("specimen_type_code")
-    if code is None:
-        return "—"
-    return state.get("specimen_type_name") or names.get(code, code)
-
-
-def _specimen_history(specimen, parent):
-    events = list(
-        AuditEvent.objects.filter(object_type="accessions.specimen", object_id=str(specimen.pk))
-        .select_related("actor")
-        .order_by("occurred_at", "pk")
-    )
-    names = dict(SpecimenType.objects.values_list("code", "name"))
-    entries = []
-    for event in events:
-        before, after = event.before or {}, event.after or {}
-        changes = []
-        if event.action in ("specimen.corrected", "specimen.decided", "specimen.derived_corrected"):
-            for name, label in LABELS.items():
-                if name not in after or before.get(name) == after.get(name):
-                    continue
-                if name in ("animal", "group") and name not in before:
-                    previous = before.get("group") or before.get("animal")
-                    if previous:
-                        changes.append(("Animal or group", previous, after[name]))
-                        continue
-                pair = [_value(name, before.get(name)), _value(name, after.get(name))]
-                if name == "specimen_type_code":
-                    pair = [_type_name(state, names) for state in (before, after)]
-                changes.append((label, *pair))
-        detail = None
-        if event.action == "specimen.added":
-            decision = _value("decision", after.get("decision"))
-            detail = f"{specimen.display_code}: {decision}."
-        elif event.action in ("specimen.pool_recorded", "specimen.pool_corrected"):
-            detail = f"Membership {after['number']} · {len(after['members'])} member specimens."
-        elif event.action == "specimen.derived":
-            detail = (
-                f"{_value('kind', after.get('kind'))} of {parent.display_code}, made "
-                f"{after.get('made_on')}. Specimen type: {_type_name(after, names)}."
-            )
-        entries.append(
-            {
-                "title": TITLES.get(event.action, event.action),
-                "action": event.action,
-                "at": event.occurred_at,
-                "actor": event.actor,
-                "reason": event.reason,
-                "changes": changes,
-                "detail": detail,
-                "interval_basis": event.action
-                in ("specimen.corrected", "specimen.derived_corrected")
-                and changes_basis(before, after, COLLECTION_BASIS_FIELDS),
-            }
-        )
-    return entries
-
-
 # --- Specimen pages -----------------------------------------------------------------------------
 
 
@@ -332,23 +223,34 @@ def specimen_detail(request, pk):
         require_staff(reader)
         roles = menu_reading(request, reader)
         accession_id = get_object_or_404(Specimen.objects.only("accession_id"), pk=pk).accession_id
-        lineage = next(
-            entry for entry in specimens_with_lineage(accession_id) if entry.specimen.pk == pk
+        lineage = worded_lineage(
+            next(entry for entry in specimens_with_lineage(accession_id) if entry.specimen.pk == pk)
         )
         specimen = lineage.specimen
         accession = specimen.accession
         held = roles["user_roles"]
         open_ = not accession.is_cancelled
+        title, heading = page_titles(specimen)
+        orders = specimen_order_panel(specimen, roles)  # the order tests item's panel
+        worded_orders(orders["orders"])
+        received = lineage.received
         context = {
-            "page_title": specimen.display_code,
+            "page_title": title,
+            "heading": heading,
             "specimen": specimen,
             "accession": accession,
             "accession_url": _accession_url(accession),
             "crumbs": [
-                ("Accessions", reverse("accessions:list")),
-                (accession.number, _accession_url(accession)),
-                (specimen.display_code, None),
+                (gettext("Accessions"), reverse("accessions:list")),
+                (in_order(accession.number), _accession_url(accession)),
+                (heading, None),
             ],
+            "decided": decided(specimen),
+            "source_decision": source_decision(
+                received, reverse("accessions:specimen-detail", kwargs={"pk": received.pk})
+            )
+            if specimen.parent_id is not None
+            else None,
             "can_decide": open_ and specimen.is_pending and bool(held.intersection(RECORD_ROLES)),
             "can_derive": open_
             and specimen.is_testable
@@ -368,9 +270,9 @@ def specimen_detail(request, pk):
             and specimen.decision != Decision.REJECTED
             and bool(held.intersection(RECORD_ROLES)),
             "lineage": lineage,
-            "cancelled_notice": CANCELLED,
-            "history": _specimen_history(specimen, lineage.parent),
-            **specimen_order_panel(specimen, roles),  # the order tests item's panel
+            "cancelled_notice": gettext(CANCELLED),
+            "history": specimen_history(specimen, lineage.parent),
+            **orders,
             **identifier_panel(specimen, roles),  # external_ids: identifiers of other systems
             **roles,
         }
@@ -394,10 +296,10 @@ def specimen_decide(request, pk):
     specimen, accession = _specimen_for_change(pk)
     record_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
     if accession.is_cancelled:
-        messages.error(request, CANCELLED)
+        messages.error(request, gettext(CANCELLED))
         return redirect(record_url)
     if not specimen.is_pending and request.method != "POST":
-        messages.error(request, DECIDED)
+        messages.error(request, gettext(DECIDED))
         return redirect(record_url)
     code = specimen.display_code
     form = DecideForm(
@@ -414,7 +316,7 @@ def specimen_decide(request, pk):
             **values,
         )
         if done is not None:
-            messages.success(request, f"{code}: {done.get_decision_display()}.")
+            messages.success(request, decision_confirmed(done))
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, Specimen, specimen.pk, SPECIMEN_CHANGED)
@@ -446,10 +348,10 @@ def specimen_correct(request, pk):
     specimen, accession = _specimen_for_change(pk)
     record_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
     if accession.is_cancelled:
-        messages.error(request, CANCELLED)
+        messages.error(request, gettext(CANCELLED))
         return redirect(record_url)
     if specimen.subject.is_pool and accession.is_reported:
-        messages.error(request, RELEASED)
+        messages.error(request, gettext(RELEASED))
         return redirect(record_url)
     code = specimen.display_code
     form = CorrectSpecimenForm(
@@ -466,7 +368,7 @@ def specimen_correct(request, pk):
             **form.values(),
         )
         if done is not None:
-            messages.success(request, "Corrections recorded with their reason.")
+            messages.success(request, gettext(CORRECTED))
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, Specimen, specimen.pk, SPECIMEN_CHANGED)
@@ -648,6 +550,12 @@ def reason_list(request):
     )
 
 
+def _shown(value):
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    return "—" if value in (None, "") else value
+
+
 def _reason_history(row):
     events = list(
         AuditEvent.objects.filter(object_type="accessions.rejectionreason", object_id=str(row.pk))
@@ -659,7 +567,7 @@ def _reason_history(row):
     for event in events:
         before, after = event.before or {}, event.after or {}
         changes = [
-            (label, _value(name, before.get(name)), _value(name, after.get(name)))
+            (label, _shown(before.get(name)), _shown(after.get(name)))
             for name, label in labels.items()
             if event.action.endswith(".updated") and before.get(name) != after.get(name)
         ]

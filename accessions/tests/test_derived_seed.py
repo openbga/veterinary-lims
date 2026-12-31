@@ -84,8 +84,11 @@ def test_seed_records_siblings_and_nested_specimen_once_and_marks_them_where_sho
     ):
         page = client.get(reverse(f"accessions:{view}", args=[row.pk]))
         assert page.status_code == 200
-        assert row.display_code in page.content.decode()
-        assert f">{row.code}<" not in page.content.decode()
+        shown = strip_tags(page.content.decode())
+        assert row.display_code in shown
+        assert f">{row.code}<" not in page.content.decode().replace(
+            f'<span class="vr-id-text">{row.code}</span> (demonstration)', row.display_code
+        )
 
     snapshot = list(derived.order_by("pk").values())
     counts = (AuditEvent.objects.count(), OrderedTest.objects.count())

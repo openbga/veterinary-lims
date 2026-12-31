@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:23-0500\n"
+"POT-Creation-Date: 2026-12-31 17:22-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -118,6 +118,9 @@ msgstr[5] "%(count)s قسم بلا أوامر مفتوحة"
 msgid "You lead no section, so every section is shown."
 msgstr "أنت لا تقود أي قسم، لذلك تُعرض كل الأقسام."
 
+msgid "Select a parent accepted for testing."
+msgstr "اختر عينة مصدر مقبولة للفحص."
+
 msgid "Any status"
 msgstr "أي حالة"
 
@@ -174,6 +177,9 @@ msgctxt "worklist filter"
 msgid "Any order"
 msgstr "أي أمر فحص"
 
+msgid "Tests are ordered only on an accepted specimen."
+msgstr "لا تُطلب الفحوص إلا على عينة مقبولة."
+
 msgid "Worklists"
 msgstr "قوائم العمل"
 
@@ -183,6 +189,15 @@ msgstr "قائمة عمل %(section)s"
 
 msgid "Accession, specimen, animal, group, pool or test"
 msgstr "سجل الاستقبال أو العينة أو الحيوان أو المجموعة أو العينة المجمَّعة أو الفحص"
+
+msgid "This accession is cancelled. It takes no new order, and its orders are kept as they were."
+msgstr "سجل الاستقبال هذا ملغى. لا يقبل أمر فحص جديدًا، وتبقى أوامر الفحص فيه كما كانت."
+
+msgid "This accession has a released report. Its pool records are fixed."
+msgstr "صدر تقرير لسجل الاستقبال هذا. لم يعد ممكنًا تغيير سجلات العينات المجمَّعة فيه."
+
+msgid "An order on this pool has results. Its membership is fixed."
+msgstr "لأحد أوامر الفحص على هذه العينة المجمَّعة نتائج. لم يعد ممكنًا تغيير مكوناتها."
 
 msgid "Yes"
 msgstr "نعم"
@@ -229,8 +244,261 @@ msgstr "العينة أو سجل الاستقبال أو الحيوان أو ا�
 msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
 msgstr "لا تكرر هنا اسم شخص أو بيانات الاتصال به؛ فالنص يُحفظ في سجل التغييرات."
 
+msgid "This specimen is already decided. Correct it with a reason instead."
+msgstr "اتُّخذ القرار بشأن هذه العينة من قبل. صحّحها مع ذكر السبب بدلًا من ذلك."
+
+msgid "Corrections recorded with their reason."
+msgstr "سُجّلت التصحيحات مع سببها."
+
+msgid "Accessions"
+msgstr "سجلات الاستقبال"
+
+msgid "No coolant (ambient)"
+msgstr "بلا تبريد (درجة حرارة المحيط)"
+
+msgid "Cold packs, still cold"
+msgstr "أكياس تبريد، لا تزال باردة"
+
+msgid "Cold packs, warm"
+msgstr "أكياس تبريد، لم تعد باردة"
+
+msgid "Dry ice present"
+msgstr "الثلج الجاف موجود"
+
+msgid "Dry ice gone"
+msgstr "نفد الثلج الجاف"
+
+msgctxt "container problem"
+msgid "Broken"
+msgstr "مكسور"
+
+msgctxt "container problem"
+msgid "Leaked"
+msgstr "به تسرّب"
+
+msgctxt "container problem"
+msgid "Unlabelled"
+msgstr "بلا ملصق"
+
+msgctxt "container problem"
+msgid "Wrong tube"
+msgstr "أنبوب غير مناسب"
+
+msgctxt "derived specimen"
+msgid "Aliquot"
+msgstr "قسامة"
+
+msgctxt "derived specimen"
+msgid "Tissue cassette"
+msgstr "كاسيت أنسجة"
+
+msgctxt "derived specimen"
+msgid "Tissue block"
+msgstr "قالب أنسجة"
+
+msgctxt "derived specimen"
+msgid "Slide"
+msgstr "شريحة مجهرية"
+
+msgctxt "derived specimen"
+msgid "Culture isolate"
+msgstr "عزلة من المزرعة"
+
+msgctxt "derived specimen"
+msgid "Nucleic acid extract"
+msgstr "مستخلص حمض نووي"
+
+msgctxt "derived specimen"
+msgid "Kind"
+msgstr "نوع التحضير"
+
+msgid "Date made"
+msgstr "تاريخ التحضير"
+
+msgid "Animal"
+msgstr "الحيوان"
+
+msgctxt "animal group"
+msgid "Group"
+msgstr "المجموعة"
+
+msgid "Specimen type"
+msgstr "نوع العينة"
+
+msgid "Containers"
+msgstr "الأوعية"
+
+msgid "Collection date"
+msgstr "تاريخ الجمع"
+
+msgid "Coolant on arrival"
+msgstr "التبريد عند الوصول"
+
+msgid "Container problems"
+msgstr "مشكلات الأوعية"
+
+msgctxt "specimen"
+msgid "Deviation"
+msgstr "الانحراف"
+
+msgid "Client asked for testing to go ahead"
+msgstr "طلب العميل المضي في الفحص"
+
+msgid "Statement for the report"
+msgstr "البيان المخصص للتقرير"
+
+msgid "Note on the rejection"
+msgstr "ملاحظة عن الرفض"
+
+msgid "Derived specimen recorded"
+msgstr "سُجّلت العينة المشتقة"
+
+msgid "Derived specimen corrected"
+msgstr "صُحّحت العينة المشتقة"
+
+msgid "Specimen recorded"
+msgstr "سُجّلت العينة"
+
+msgid "Pool membership recorded"
+msgstr "سُجّلت مكونات العينة المجمَّعة"
+
+msgid "Pool membership corrected"
+msgstr "صُحّحت مكونات العينة المجمَّعة"
+
+msgid "Decision recorded"
+msgstr "سُجّل القرار"
+
+msgid "Specimen corrected"
+msgstr "صُحّحت العينة"
+
+#, python-brace-format
+msgid "Derived specimen {specimen} recorded."
+msgstr "سُجّلت العينة المشتقة {specimen}."
+
+#, python-brace-format
+msgid "Derived specimen {specimen} corrected."
+msgstr "صُحّحت العينة المشتقة {specimen}."
+
+#, python-brace-format
+msgid "Pool membership recorded for {specimen}."
+msgstr "سُجّلت مكونات العينة المجمَّعة {specimen}."
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{specimen}: {decision}."
+msgstr "{specimen}: {decision}."
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{decision} on {specimen}"
+msgstr "{decision}: العينة {specimen}"
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{time} by {person}"
+msgstr "{time} بواسطة {person}"
+
+msgid ", "
+msgstr "، "
+
+msgid "Animal or group"
+msgstr "الحيوان أو المجموعة"
+
+#, python-brace-format
+msgid "Membership {number} · {count} member specimen."
+msgid_plural "Membership {number} · {count} member specimens."
+msgstr[0] "قائمة المكونات {number} · عدد العينات: {count}."
+msgstr[1] "قائمة المكونات {number} · عدد العينات: {count}."
+msgstr[2] "قائمة المكونات {number} · عدد العينات: {count}."
+msgstr[3] "قائمة المكونات {number} · عدد العينات: {count}."
+msgstr[4] "قائمة المكونات {number} · عدد العينات: {count}."
+msgstr[5] "قائمة المكونات {number} · عدد العينات: {count}."
+
+#, python-brace-format
+msgid "{kind} of {specimen}, made {day}. Specimen type: {type}."
+msgstr "{kind} من العينة {specimen}، بتاريخ {day}. نوع العينة: {type}."
+
+msgid "This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
+msgstr "سجل الاستقبال هذا ملغى. لا يقبل عينة جديدة، وتبقى عيناته كما كانت."
+
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "كان تغيير آخر على هذه السجلات قيد الحفظ في اللحظة نفسها. لم يُحفظ شيء؛ تم الاحتفاظ بما كتبته. احفظ مرة أخرى."
+
+msgid "Lineage"
+msgstr "تسلسل العينة"
+
+msgid "Source specimens"
+msgstr "العينات المصدر"
+
+msgctxt "specimen"
+msgid "Received with the accession"
+msgstr "استُلمت مع سجل الاستقبال"
+
+msgid "Derived specimens"
+msgstr "العينات المشتقة"
+
+msgctxt "derived specimens"
+msgid "None recorded"
+msgstr "لا عينات مسجلة"
+
+msgid "Orders"
+msgstr "أوامر الفحص"
+
+msgid "Order tests"
+msgstr "طلب فحوص"
+
+msgid "Order a panel"
+msgstr "طلب لوحة فحوص"
+
+msgid "Tests can be ordered on an accepted specimen and on specimens made from it. For a later request, select Add-on after receipt when ordering. Cancel an order with a reason before entering results."
+msgstr "يمكن طلب الفحوص على عينة مقبولة وعلى العينات المشتقة منها. إذا جاء الطلب لاحقًا، فاختر «Add-on after receipt» عند الطلب. يُلغى أمر الفحص مع ذكر السبب قبل إدخال النتائج."
+
+msgid "No tests ordered yet"
+msgstr "لم تُطلب أي فحوص بعد"
+
+msgid "Order the tests the submitter asked for, or the laboratory needs, on this specimen."
+msgstr "اطلب على هذه العينة الفحوص التي طلبها المرسِل أو التي يحتاجها المختبر."
+
+msgid "Test"
+msgstr "الفحص"
+
+msgctxt "order"
+msgid "Asked for by"
+msgstr "بطلب من"
+
+msgctxt "column"
+msgid "Ordered"
+msgstr "تاريخ الطلب"
+
+#, python-format
+msgid "Panel <span class=\"vr-id\">%(code)s</span>"
+msgstr "لوحة <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Outside the catalog's rule"
+msgstr "خارج قاعدة الفهرس"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "روتيني"
+
+msgid "Add-on after receipt"
+msgstr "إضافة بعد الاستلام"
+
+msgctxt "asked for by"
+msgid "The laboratory"
+msgstr "المختبر"
+
+msgctxt "asked for by"
+msgid "The submitter"
+msgstr "المرسِل"
+
+msgid "(demonstration)"
+msgstr "(تجريبية)"
+
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "أنبوب %(reference)s"
 
 msgid "Laboratory indicators"
 msgstr "مؤشرات المختبر"
@@ -256,9 +524,6 @@ msgstr "أرقام سجلات الاستقبال"
 
 msgid "Receive accession"
 msgstr "استلام إرسالية"
-
-msgid "Accessions"
-msgstr "سجلات الاستقبال"
 
 msgid "Filter accessions"
 msgstr "تصفية سجلات الاستقبال"
@@ -298,6 +563,96 @@ msgstr "الغرض"
 msgid "Pool %(number)s"
 msgstr "عينة مجمَّعة %(number)s"
 
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>"
+msgstr "سجل الاستقبال <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Print labels"
+msgstr "طباعة الملصقات"
+
+msgid "Correct derived specimen"
+msgstr "تصحيح العينة المشتقة"
+
+msgid "Correct specimen"
+msgstr "تصحيح العينة"
+
+msgid "Record decision"
+msgstr "تسجيل القرار"
+
+msgid "Add derived specimen"
+msgstr "إضافة عينة مشتقة"
+
+#, python-format
+msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
+msgstr "لا تُجرى فحوص على هذه العينة. ويدرجها التقرير مع السبب: <bdi>%(reason)s</bdi>."
+
+msgid "This specimen takes no tests until it is accepted."
+msgstr "لا تُجرى فحوص على هذه العينة قبل قبولها."
+
+msgid "Specimen"
+msgstr "العينة"
+
+msgid "Specimen identifier"
+msgstr "معرّف العينة"
+
+msgid "External pool identifier"
+msgstr "المعرّف الخارجي للعينة المجمَّعة"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(متوقف)"
+
+msgid "Receipt decision of source"
+msgstr "قرار استلام العينة المصدر"
+
+msgctxt "collection date"
+msgid "(the accession's)"
+msgstr "(من سجل الاستقبال)"
+
+msgid "Recorded by"
+msgstr "سجّلها"
+
+msgid "Pool membership"
+msgstr "مكونات العينة المجمَّعة"
+
+msgid "Correct pool membership"
+msgstr "تصحيح مكونات العينة المجمَّعة"
+
+#, python-format
+msgid "Membership %(number)s (current)"
+msgstr "قائمة المكونات %(number)s (الحالية)"
+
+#, python-format
+msgid "Membership %(number)s"
+msgstr "قائمة المكونات %(number)s"
+
+msgid "On arrival"
+msgstr "عند الوصول"
+
+msgctxt "container problem"
+msgid "None"
+msgstr "لا توجد"
+
+msgid "Receipt decision"
+msgstr "قرار الاستلام"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "تاريخ القرار"
+
+msgctxt "rejection reason"
+msgid "(retired)"
+msgstr "(متوقف)"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "No recorded changes"
+msgstr "لا تغييرات مسجَّلة"
+
+msgid "The record of the specimen, its decision and corrections are listed here with their reasons."
+msgstr "يُدرج هنا تسجيل العينة والقرار بشأنها وتصحيحاتها مع الأسباب."
+
 msgid "Filter specimens"
 msgstr "تصفية العينات"
 
@@ -313,21 +668,8 @@ msgstr "لا عينات بعد"
 msgid "Specimens are recorded on an accession's page when it is received."
 msgstr "تُسجَّل العينات في صفحة سجل الاستقبال عند استلامه."
 
-msgid "Specimen"
-msgstr "العينة"
-
 msgid "Subject"
 msgstr "الحيوان أو المجموعة"
-
-msgid "Specimen type"
-msgstr "نوع العينة"
-
-msgctxt "column"
-msgid "Decided"
-msgstr "تاريخ القرار"
-
-msgid "(demonstration)"
-msgstr "(تجريبية)"
 
 #, python-format
 msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
@@ -351,21 +693,11 @@ msgstr "لا أوامر فحص بانتظار التنفيذ"
 msgid "Orders of this section's tests appear here when they are placed, and leave when they are complete or cancelled."
 msgstr "تظهر أوامر فحوصات هذا القسم هنا عند طلبها، وتغادر القائمة عند اكتمالها أو إلغائها."
 
-msgid "Test"
-msgstr "الفحص"
-
 msgid "Days since receipt"
 msgstr "الأيام منذ الاستلام"
 
 msgid "Panel"
 msgstr "لوحة"
-
-msgid "Outside the catalog's rule"
-msgstr "خارج قاعدة الفهرس"
-
-msgctxt "priority"
-msgid "Routine"
-msgstr "روتيني"
 
 msgid "Sections"
 msgstr "الأقسام"
@@ -1446,9 +1778,6 @@ msgstr "لدى هذه المؤسسة حيوان نشط له الاسم والن�
 msgid "Owner"
 msgstr "المالك"
 
-msgid "Animal"
-msgstr "الحيوان"
-
 msgctxt "form section"
 msgid "Age"
 msgstr "العمر"
@@ -1554,10 +1883,6 @@ msgstr "هذه مجموعة مختلفة: احفظ على أي حال"
 
 msgid "Another active group of this organization has this name at this premises."
 msgstr "توجد مجموعة نشطة أخرى لهذه المؤسسة بهذا الاسم في هذه المنشأة."
-
-msgctxt "animal group"
-msgid "Group"
-msgstr "المجموعة"
 
 msgid "Group name"
 msgstr "اسم المجموعة"
@@ -1748,9 +2073,6 @@ msgstr "هذا الحيوان إلى جانب الحيوانات التي تحم
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "إذا كان هذا حيوانًا مختلفًا، فحدّد المربع في نهاية النموذج واحفظ مرة أخرى."
 
-msgid "History"
-msgstr "السجل"
-
 msgid "Already held in this organization."
 msgstr "مستخدم بالفعل في هذه المؤسسة."
 
@@ -1826,9 +2148,6 @@ msgstr "نشط"
 msgctxt "identifier status"
 msgid "Inactive"
 msgstr "غير نشط"
-
-msgid "No recorded changes"
-msgstr "لا تغييرات مسجَّلة"
 
 msgid "Changes to this animal and its identifiers are listed here with their reasons."
 msgstr "تُدرج هنا التغييرات على هذا الحيوان ومعرّفاته مع أسبابها."
@@ -1935,9 +2254,6 @@ msgstr "تعديل بيانات النوع"
 
 msgid "Sex values offered"
 msgstr "خيارات الجنس المتاحة"
-
-msgid ", "
-msgstr "، "
 
 #, python-format
 msgid "Tests for <bdi>%(name)s</bdi>"
@@ -4888,6 +5204,10 @@ msgstr "أرقام تعطيها الأنظمة الأخرى لهذا الحيو�
 msgid "Identifier of {system} added to Animal {number}."
 msgstr "أُضيف معرّف من {system} إلى الحيوان {number}."
 
+#, python-brace-format
+msgid "Identifier of {system} added to Specimen {specimen}."
+msgstr "أُضيف معرّف من {system} إلى العينة {specimen}."
+
 msgid "Identifier corrected; the history keeps the earlier one."
 msgstr "صُحّح المعرّف؛ ويحتفظ السجل بالمعرّف السابق."
 
@@ -5008,9 +5328,6 @@ msgstr "مرجع اختياري لسجل عدم مطابقة محفوظ في م�
 
 msgid "Covers every revision, including orders placed later. Search by code or name."
 msgstr "يشمل كل نسخ الفحص، بما فيها أوامر الفحص اللاحقة. ابحث بالرمز أو الاسم."
-
-msgid "Orders"
-msgstr "أوامر الفحص"
 
 msgid "Search by accession number, specimen or test. Select orders of one accession."
 msgstr "ابحث برقم سجل الاستقبال أو العينة أو الفحص. اختر أوامر فحص من سجل استقبال واحد."
@@ -7326,9 +7643,6 @@ msgstr "لا توجد في دفعة التشغيل هذه عينة ضبط مرت
 msgid "Control values recorded."
 msgstr "سُجّلت قيم الضبط."
 
-msgid "Record decision"
-msgstr "تسجيل القرار"
-
 msgid "Decision recorded."
 msgstr "سُجّل القرار."
 
@@ -7507,9 +7821,6 @@ msgstr "لوحة · %(name)s · %(members)s"
 msgid "Reference"
 msgstr "المرجع"
 
-msgid "Collection date"
-msgstr "تاريخ الجمع"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "الحيوان %(number)s"
@@ -7615,9 +7926,6 @@ msgstr "أدخل اسمًا أو معرّفًا أو كليهما."
 
 msgid "No identifier"
 msgstr "دون معرّف"
-
-msgid "Containers"
-msgstr "الأوعية"
 
 msgid "Tests and panels"
 msgstr "الفحوصات واللوحات"

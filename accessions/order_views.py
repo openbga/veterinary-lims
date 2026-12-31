@@ -15,7 +15,7 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext
+from django.utils.translation import gettext, gettext_noop
 
 from accounts.roles import require_staff
 from catalog.models import Section
@@ -60,7 +60,8 @@ from .specimen_selectors import orderable_specimens
 from .specimens import is_conflict
 from .wording import worded_open_orders
 
-NOT_TESTABLE = "Tests are ordered only on an accepted specimen."
+# Said on a specimen's page, which is translated (core.language).
+NOT_TESTABLE = gettext_noop("Tests are ordered only on an accepted specimen.")
 
 
 def _errors(form, exc, rename=None):
@@ -229,7 +230,7 @@ def order_add(request, pk):
     if request.method == "POST":
         specimen = _order_specimen(pk)
         if specimen.accession.is_cancelled:
-            messages.error(request, CANCELLED_ACCESSION)
+            messages.error(request, gettext(CANCELLED_ACCESSION))
             return redirect("accessions:specimen-detail", pk=specimen.pk)
         form = OrderTestsForm(request.POST, specimen=specimen)
         if form.is_valid():
@@ -249,10 +250,10 @@ def order_add(request, pk):
         specimen_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
         if form is None:
             if accession.is_cancelled:
-                messages.error(request, CANCELLED_ACCESSION)
+                messages.error(request, gettext(CANCELLED_ACCESSION))
                 return redirect(specimen_url)
             if not specimen.is_testable:
-                messages.error(request, NOT_TESTABLE)
+                messages.error(request, gettext(NOT_TESTABLE))
                 return redirect(specimen_url)
             form = OrderTestsForm(specimen=specimen)
         form.offer(specimen)
@@ -287,7 +288,7 @@ def order_panel_add(request, pk):
     if request.method == "POST":
         specimen = _order_specimen(pk)
         if specimen.accession.is_cancelled:
-            messages.error(request, CANCELLED_ACCESSION)
+            messages.error(request, gettext(CANCELLED_ACCESSION))
             return redirect("accessions:specimen-detail", pk=specimen.pk)
         form = OrderPanelForm(request.POST, specimen=specimen)
         if form.is_valid():
@@ -317,10 +318,10 @@ def order_panel_add(request, pk):
         specimen_url = reverse("accessions:specimen-detail", kwargs={"pk": specimen.pk})
         if form is None:
             if accession.is_cancelled:
-                messages.error(request, CANCELLED_ACCESSION)
+                messages.error(request, gettext(CANCELLED_ACCESSION))
                 return redirect(specimen_url)
             if not specimen.is_testable:
-                messages.error(request, NOT_TESTABLE)
+                messages.error(request, gettext(NOT_TESTABLE))
                 return redirect(specimen_url)
             form = OrderPanelForm(specimen=specimen)
         form.offer(specimen)

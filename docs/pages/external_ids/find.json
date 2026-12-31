@@ -139,7 +139,7 @@
       "items": [
         {
           "label": "Language",
-          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, kinds of record, statuses, the mark on a retired system, buttons and messages. Identifiers, numbers, and the names of systems and their schemes stay as entered. An identifier's own page and an animal's page are in that language too; an accession's and a specimen's pages are still in English."
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, kinds of record, statuses, the mark on a retired system, buttons and messages. Identifiers, numbers, and the names of systems and their schemes stay as entered. An identifier's own page, an animal's page and a specimen's page are in that language too; an accession's page is still in English."
         }
       ]
     }

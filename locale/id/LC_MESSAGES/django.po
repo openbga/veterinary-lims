@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 14:23-0500\n"
+"POT-Creation-Date: 2026-12-31 17:22-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -108,6 +108,9 @@ msgstr[0] "%(count)s bagian tanpa order terbuka"
 msgid "You lead no section, so every section is shown."
 msgstr "Anda tidak memimpin bagian mana pun, jadi semua bagian ditampilkan."
 
+msgid "Select a parent accepted for testing."
+msgstr "Pilih spesimen asal yang diterima untuk pengujian."
+
 msgid "Any status"
 msgstr "Semua status"
 
@@ -164,6 +167,9 @@ msgctxt "worklist filter"
 msgid "Any order"
 msgstr "Semua order"
 
+msgid "Tests are ordered only on an accepted specimen."
+msgstr "Tes hanya dipesan untuk spesimen yang diterima."
+
 msgid "Worklists"
 msgstr "Daftar kerja"
 
@@ -173,6 +179,15 @@ msgstr "Daftar kerja %(section)s"
 
 msgid "Accession, specimen, animal, group, pool or test"
 msgstr "Aksesi, spesimen, hewan, kelompok, pool, atau tes"
+
+msgid "This accession is cancelled. It takes no new order, and its orders are kept as they were."
+msgstr "Aksesi ini dibatalkan. Aksesi ini tidak menerima order baru, dan order yang ada disimpan apa adanya."
+
+msgid "This accession has a released report. Its pool records are fixed."
+msgstr "Aksesi ini memiliki laporan yang sudah dirilis. Catatan pool-nya tidak dapat diubah lagi."
+
+msgid "An order on this pool has results. Its membership is fixed."
+msgstr "Sebuah order pada pool ini sudah memiliki hasil. Anggotanya tidak dapat diubah lagi."
 
 msgid "Yes"
 msgstr "Ya"
@@ -219,8 +234,256 @@ msgstr "Spesimen, aksesi, hewan, kelompok, atau pool"
 msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
 msgstr "Jangan mengulang nama atau data kontak seseorang di sini; teks ini disimpan dalam riwayat catatan."
 
+msgid "This specimen is already decided. Correct it with a reason instead."
+msgstr "Keputusan untuk spesimen ini sudah dibuat. Koreksi spesimen dengan menyebutkan alasannya."
+
+msgid "Corrections recorded with their reason."
+msgstr "Koreksi dicatat beserta alasannya."
+
+msgid "Accessions"
+msgstr "Aksesi"
+
+msgid "No coolant (ambient)"
+msgstr "Tanpa pendingin (suhu lingkungan)"
+
+msgid "Cold packs, still cold"
+msgstr "Kantong pendingin, masih dingin"
+
+msgid "Cold packs, warm"
+msgstr "Kantong pendingin, sudah hangat"
+
+msgid "Dry ice present"
+msgstr "Es kering masih ada"
+
+msgid "Dry ice gone"
+msgstr "Es kering sudah habis"
+
+msgctxt "container problem"
+msgid "Broken"
+msgstr "Pecah"
+
+msgctxt "container problem"
+msgid "Leaked"
+msgstr "Bocor"
+
+msgctxt "container problem"
+msgid "Unlabelled"
+msgstr "Tanpa label"
+
+msgctxt "container problem"
+msgid "Wrong tube"
+msgstr "Tabung salah"
+
+msgctxt "derived specimen"
+msgid "Aliquot"
+msgstr "Alikuot"
+
+msgctxt "derived specimen"
+msgid "Tissue cassette"
+msgstr "Kaset jaringan"
+
+msgctxt "derived specimen"
+msgid "Tissue block"
+msgstr "Blok jaringan"
+
+msgctxt "derived specimen"
+msgid "Slide"
+msgstr "Kaca preparat"
+
+msgctxt "derived specimen"
+msgid "Culture isolate"
+msgstr "Isolat kultur"
+
+msgctxt "derived specimen"
+msgid "Nucleic acid extract"
+msgstr "Ekstrak asam nukleat"
+
+msgctxt "derived specimen"
+msgid "Kind"
+msgstr "Jenis sediaan"
+
+msgid "Date made"
+msgstr "Tanggal pembuatan"
+
+msgid "Animal"
+msgstr "Hewan"
+
+msgctxt "animal group"
+msgid "Group"
+msgstr "Kelompok"
+
+msgid "Specimen type"
+msgstr "Jenis spesimen"
+
+msgid "Containers"
+msgstr "Wadah"
+
+msgid "Collection date"
+msgstr "Tanggal pengambilan"
+
+msgid "Coolant on arrival"
+msgstr "Pendingin saat tiba"
+
+msgid "Container problems"
+msgstr "Masalah wadah"
+
+msgctxt "specimen"
+msgid "Deviation"
+msgstr "Penyimpangan"
+
+msgid "Client asked for testing to go ahead"
+msgstr "Klien meminta pengujian dilanjutkan"
+
+msgid "Statement for the report"
+msgstr "Pernyataan untuk laporan"
+
+msgid "Note on the rejection"
+msgstr "Catatan penolakan"
+
+msgid "Derived specimen recorded"
+msgstr "Spesimen turunan dicatat"
+
+msgid "Derived specimen corrected"
+msgstr "Spesimen turunan dikoreksi"
+
+msgid "Specimen recorded"
+msgstr "Spesimen dicatat"
+
+msgid "Pool membership recorded"
+msgstr "Anggota pool dicatat"
+
+msgid "Pool membership corrected"
+msgstr "Anggota pool dikoreksi"
+
+msgid "Decision recorded"
+msgstr "Keputusan dicatat"
+
+msgid "Specimen corrected"
+msgstr "Spesimen dikoreksi"
+
+#, python-brace-format
+msgid "Derived specimen {specimen} recorded."
+msgstr "Spesimen turunan {specimen} dicatat."
+
+#, python-brace-format
+msgid "Derived specimen {specimen} corrected."
+msgstr "Spesimen turunan {specimen} dikoreksi."
+
+#, python-brace-format
+msgid "Pool membership recorded for {specimen}."
+msgstr "Anggota pool dicatat untuk spesimen {specimen}."
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{specimen}: {decision}."
+msgstr "{specimen}: {decision}."
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{decision} on {specimen}"
+msgstr "{decision}: spesimen {specimen}"
+
+#, python-brace-format
+msgctxt "specimen decision"
+msgid "{time} by {person}"
+msgstr "{time} oleh {person}"
+
+msgid ", "
+msgstr ", "
+
+msgid "Animal or group"
+msgstr "Hewan atau kelompok"
+
+#, python-brace-format
+msgid "Membership {number} · {count} member specimen."
+msgid_plural "Membership {number} · {count} member specimens."
+msgstr[0] "Daftar anggota {number} · {count} spesimen."
+
+#, python-brace-format
+msgid "{kind} of {specimen}, made {day}. Specimen type: {type}."
+msgstr "{kind} dari spesimen {specimen}, dibuat pada {day}. Jenis spesimen: {type}."
+
+msgid "This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
+msgstr "Aksesi ini dibatalkan. Aksesi ini tidak menerima spesimen baru, dan spesimen yang ada disimpan apa adanya."
+
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "Perubahan lain pada data ini sedang disimpan pada saat yang sama. Tidak ada yang disimpan; isian Anda dipertahankan. Simpan lagi."
+
+msgid "Lineage"
+msgstr "Silsilah spesimen"
+
+msgid "Source specimens"
+msgstr "Spesimen asal"
+
+msgctxt "specimen"
+msgid "Received with the accession"
+msgstr "Diterima bersama aksesi"
+
+msgid "Derived specimens"
+msgstr "Spesimen turunan"
+
+msgctxt "derived specimens"
+msgid "None recorded"
+msgstr "Tidak ada yang dicatat"
+
+msgid "Orders"
+msgstr "Order"
+
+msgid "Order tests"
+msgstr "Pesan tes"
+
+msgid "Order a panel"
+msgstr "Pesan panel"
+
+msgid "Tests can be ordered on an accepted specimen and on specimens made from it. For a later request, select Add-on after receipt when ordering. Cancel an order with a reason before entering results."
+msgstr "Tes dapat dipesan untuk spesimen yang diterima dan untuk spesimen yang dibuat darinya. Untuk permintaan yang datang kemudian, pilih “Add-on after receipt” saat memesan. Batalkan order dengan menyebutkan alasan sebelum hasil dimasukkan."
+
+msgid "No tests ordered yet"
+msgstr "Belum ada tes yang dipesan"
+
+msgid "Order the tests the submitter asked for, or the laboratory needs, on this specimen."
+msgstr "Pesan tes yang diminta pengirim, atau yang dibutuhkan laboratorium, untuk spesimen ini."
+
+msgid "Test"
+msgstr "Tes"
+
+msgctxt "order"
+msgid "Asked for by"
+msgstr "Atas permintaan"
+
+msgctxt "column"
+msgid "Ordered"
+msgstr "Waktu pemesanan"
+
+#, python-format
+msgid "Panel <span class=\"vr-id\">%(code)s</span>"
+msgstr "Panel <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Outside the catalog's rule"
+msgstr "Di luar aturan katalog"
+
+msgctxt "priority"
+msgid "Routine"
+msgstr "Rutin"
+
+msgid "Add-on after receipt"
+msgstr "Tambahan setelah penerimaan"
+
+msgctxt "asked for by"
+msgid "The laboratory"
+msgstr "Laboratorium"
+
+msgctxt "asked for by"
+msgid "The submitter"
+msgstr "Pengirim"
+
+msgid "(demonstration)"
+msgstr "(demonstrasi)"
+
+#, python-format
+msgctxt "receipt"
+msgid "Tube %(reference)s"
+msgstr "Tabung %(reference)s"
 
 msgid "Laboratory indicators"
 msgstr "Indikator laboratorium"
@@ -246,9 +509,6 @@ msgstr "Nomor aksesi"
 
 msgid "Receive accession"
 msgstr "Terima aksesi"
-
-msgid "Accessions"
-msgstr "Aksesi"
 
 msgid "Filter accessions"
 msgstr "Filter aksesi"
@@ -288,6 +548,96 @@ msgstr "Tujuan"
 msgid "Pool %(number)s"
 msgstr "Pool %(number)s"
 
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>"
+msgstr "Aksesi <span class=\"vr-id\">%(number)s</span>"
+
+msgid "Print labels"
+msgstr "Cetak label"
+
+msgid "Correct derived specimen"
+msgstr "Koreksi spesimen turunan"
+
+msgid "Correct specimen"
+msgstr "Koreksi spesimen"
+
+msgid "Record decision"
+msgstr "Catat keputusan"
+
+msgid "Add derived specimen"
+msgstr "Tambah spesimen turunan"
+
+#, python-format
+msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
+msgstr "Spesimen ini tidak dapat diuji. Laporan mencantumkannya beserta alasannya: <bdi>%(reason)s</bdi>."
+
+msgid "This specimen takes no tests until it is accepted."
+msgstr "Spesimen ini tidak dapat diuji sebelum diterima."
+
+msgid "Specimen"
+msgstr "Spesimen"
+
+msgid "Specimen identifier"
+msgstr "Pengenal spesimen"
+
+msgid "External pool identifier"
+msgstr "Pengenal eksternal pool"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
+msgid "Receipt decision of source"
+msgstr "Keputusan penerimaan spesimen asal"
+
+msgctxt "collection date"
+msgid "(the accession's)"
+msgstr "(dari aksesi)"
+
+msgid "Recorded by"
+msgstr "Dicatat oleh"
+
+msgid "Pool membership"
+msgstr "Anggota pool"
+
+msgid "Correct pool membership"
+msgstr "Koreksi anggota pool"
+
+#, python-format
+msgid "Membership %(number)s (current)"
+msgstr "Daftar anggota %(number)s (saat ini)"
+
+#, python-format
+msgid "Membership %(number)s"
+msgstr "Daftar anggota %(number)s"
+
+msgid "On arrival"
+msgstr "Saat tiba"
+
+msgctxt "container problem"
+msgid "None"
+msgstr "Tidak ada"
+
+msgid "Receipt decision"
+msgstr "Keputusan penerimaan"
+
+msgctxt "column"
+msgid "Decided"
+msgstr "Diputuskan"
+
+msgctxt "rejection reason"
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
+msgid "History"
+msgstr "Riwayat"
+
+msgid "No recorded changes"
+msgstr "Tidak ada perubahan yang dicatat"
+
+msgid "The record of the specimen, its decision and corrections are listed here with their reasons."
+msgstr "Pencatatan spesimen, keputusan, dan koreksinya tercantum di sini beserta alasannya."
+
 msgid "Filter specimens"
 msgstr "Filter spesimen"
 
@@ -303,21 +653,8 @@ msgstr "Belum ada spesimen"
 msgid "Specimens are recorded on an accession's page when it is received."
 msgstr "Spesimen dicatat di halaman aksesi saat aksesi diterima."
 
-msgid "Specimen"
-msgstr "Spesimen"
-
 msgid "Subject"
 msgstr "Subjek"
-
-msgid "Specimen type"
-msgstr "Jenis spesimen"
-
-msgctxt "column"
-msgid "Decided"
-msgstr "Diputuskan"
-
-msgid "(demonstration)"
-msgstr "(demonstrasi)"
 
 #, python-format
 msgid "Pool <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
@@ -341,21 +678,11 @@ msgstr "Tidak ada yang perlu dikerjakan"
 msgid "Orders of this section's tests appear here when they are placed, and leave when they are complete or cancelled."
 msgstr "Order untuk tes di bagian ini muncul di sini saat dibuat, dan keluar dari daftar saat selesai atau dibatalkan."
 
-msgid "Test"
-msgstr "Tes"
-
 msgid "Days since receipt"
 msgstr "Hari sejak penerimaan"
 
 msgid "Panel"
 msgstr "Panel"
-
-msgid "Outside the catalog's rule"
-msgstr "Di luar aturan katalog"
-
-msgctxt "priority"
-msgid "Routine"
-msgstr "Rutin"
 
 msgid "Sections"
 msgstr "Bagian"
@@ -1411,9 +1738,6 @@ msgstr "Seekor hewan aktif dari organisasi ini memiliki nama, spesies, dan pemil
 msgid "Owner"
 msgstr "Pemilik"
 
-msgid "Animal"
-msgstr "Hewan"
-
 msgctxt "form section"
 msgid "Age"
 msgstr "Umur"
@@ -1519,10 +1843,6 @@ msgstr "Ini kelompok lain: tetap simpan"
 
 msgid "Another active group of this organization has this name at this premises."
 msgstr "Kelompok aktif lain dari organisasi ini memakai nama ini di tempat usaha ini."
-
-msgctxt "animal group"
-msgid "Group"
-msgstr "Kelompok"
 
 msgid "Group name"
 msgstr "Nama kelompok"
@@ -1713,9 +2033,6 @@ msgstr "Hewan ini di samping hewan yang memakai pengenal tersebut"
 msgid "If this is a different animal, tick the box at the end of the form and save again."
 msgstr "Jika ini hewan lain, centang kotak di akhir formulir lalu simpan lagi."
 
-msgid "History"
-msgstr "Riwayat"
-
 msgid "Already held in this organization."
 msgstr "Sudah dipakai di organisasi ini."
 
@@ -1781,9 +2098,6 @@ msgstr "Aktif"
 msgctxt "identifier status"
 msgid "Inactive"
 msgstr "Tidak aktif"
-
-msgid "No recorded changes"
-msgstr "Tidak ada perubahan yang dicatat"
 
 msgid "Changes to this animal and its identifiers are listed here with their reasons."
 msgstr "Perubahan pada hewan ini dan pengenalnya tercantum di sini beserta alasannya."
@@ -1875,9 +2189,6 @@ msgstr "Ubah spesies"
 
 msgid "Sex values offered"
 msgstr "Pilihan jenis kelamin yang ditawarkan"
-
-msgid ", "
-msgstr ", "
 
 #, python-format
 msgid "Tests for <bdi>%(name)s</bdi>"
@@ -4618,6 +4929,10 @@ msgstr "Nomor yang diberikan sistem lain untuk hewan ini, misalnya nomor pasien 
 msgid "Identifier of {system} added to Animal {number}."
 msgstr "Pengenal dari {system} ditambahkan ke hewan {number}."
 
+#, python-brace-format
+msgid "Identifier of {system} added to Specimen {specimen}."
+msgstr "Pengenal dari {system} ditambahkan ke spesimen {specimen}."
+
 msgid "Identifier corrected; the history keeps the earlier one."
 msgstr "Pengenal dikoreksi; riwayat menyimpan yang sebelumnya."
 
@@ -4738,9 +5053,6 @@ msgstr "Referensi opsional ke catatan ketidaksesuaian yang disimpan di tempat la
 
 msgid "Covers every revision, including orders placed later. Search by code or name."
 msgstr "Mencakup semua revisi tes, termasuk order berikutnya. Cari berdasarkan kode atau nama."
-
-msgid "Orders"
-msgstr "Order"
 
 msgid "Search by accession number, specimen or test. Select orders of one accession."
 msgstr "Cari berdasarkan nomor aksesi, spesimen, atau tes. Pilih order dari satu aksesi."
@@ -7011,9 +7323,6 @@ msgstr "Tidak ada kontrol dalam run ini yang menyebutkan bahan kontrol."
 msgid "Control values recorded."
 msgstr "Nilai kontrol dicatat."
 
-msgid "Record decision"
-msgstr "Catat keputusan"
-
 msgid "Decision recorded."
 msgstr "Keputusan dicatat."
 
@@ -7167,9 +7476,6 @@ msgstr "Panel · %(name)s · %(members)s"
 msgid "Reference"
 msgstr "Referensi klien"
 
-msgid "Collection date"
-msgstr "Tanggal pengambilan"
-
 #, python-format
 msgid "Animal %(number)s"
 msgstr "Hewan %(number)s"
@@ -7275,9 +7581,6 @@ msgstr "Isi nama, pengenal, atau keduanya."
 
 msgid "No identifier"
 msgstr "Tanpa pengenal"
-
-msgid "Containers"
-msgstr "Wadah"
 
 msgid "Tests and panels"
 msgstr "Tes dan panel"

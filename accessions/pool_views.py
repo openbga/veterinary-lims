@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from core.concurrency import one_reading, reading_account
 
@@ -15,6 +16,7 @@ from .pool_selectors import member_choices, membership_open
 from .pools import HAS_RESULTS, correct_pool, record_pool
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
 from .specimen_views import _accession_url, _call
+from .specimen_wording import POOL_RECORDED, confirmed
 from .specimens import CANCELLED
 
 
@@ -58,7 +60,7 @@ def pool_form(request, pk, correcting=False):
                 **previous.values(),
             )
             if saved:
-                messages.success(request, f"Pool membership recorded for {saved.display_code}.")
+                messages.success(request, confirmed(POOL_RECORDED, saved))
                 return redirect("accessions:specimen-detail", pk=saved.pk)
     with one_reading():
         accession, specimen, form = _read(request, pk, correcting)
@@ -71,16 +73,17 @@ def pool_form(request, pk, correcting=False):
             crumbs.append((specimen.display_code, record))
         if previous is None:
             if accession.is_cancelled:
-                messages.error(request, CANCELLED)
+                # A correction goes back to the specimen's page, which is translated.
+                messages.error(request, gettext(CANCELLED) if correcting else CANCELLED)
                 return redirect(record)
             if correcting and accession.is_reported:
-                messages.error(request, RELEASED)
+                messages.error(request, gettext(RELEASED))
                 return redirect(record)
             if not correcting and not pools_open(accession):
                 messages.error(request, FINAL_RELEASED)
                 return redirect(record)
             if specimen and not membership_open(specimen):
-                messages.error(request, HAS_RESULTS)
+                messages.error(request, gettext(HAS_RESULTS))
                 return redirect(record)
         else:
             if not correcting:
