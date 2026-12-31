@@ -6,6 +6,7 @@ selected earlier accessions. The service rechecks it under the release locks.
 
 from django import forms
 from django.core import signing
+from django.utils.translation import gettext, pgettext_lazy
 
 from core.forms import StyledForm
 
@@ -53,13 +54,16 @@ class ReleaseForm(StyledForm, forms.Form):
 
 
 class AnimalResultFilter(StyledForm, forms.Form):
-    """One of the components present in this animal's released history."""
+    """One of the components present in this animal's released history, in the person's language
+    like the animal's page (core.language); the codes stay as entered."""
 
-    component = forms.TypedChoiceField(label="Component", coerce=int, required=False)
+    component = forms.TypedChoiceField(
+        label=pgettext_lazy("test line", "Component"), coerce=int, required=False
+    )
 
     def __init__(self, *args, components, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["component"].choices = [
-            ("", "All components"),
+            ("", gettext("All components")),
             *((pk, f"{test} / {line}") for pk, test, line in components),
         ]

@@ -55,6 +55,7 @@ record its whole-number id or the record, text a string.
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import OperationalError, connection, transaction
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from accessions.models import Accession, Status
 from accessions.specimen_models import Specimen
@@ -84,7 +85,7 @@ CANCELLED = (
     "This accession is cancelled. It and its specimens take no new or corrected identifier; an "
     "identifier on them can still be ended."
 )
-ANIMAL_INACTIVE = (
+ANIMAL_INACTIVE = gettext_noop(
     "This animal is inactive. Reactivate it before adding or correcting identifiers of other "
     "systems; an identifier on it can still be ended."
 )

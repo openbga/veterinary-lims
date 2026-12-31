@@ -164,7 +164,7 @@
         },
         {
           "label": "Language",
-          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, choices, buttons, notices, messages, the comparison with animals that may be the same one, and the age and digits it reads back as you type. Names, species, breeds, identifiers, numbers, markings and reasons stay as entered. The animal's own page, which opens after you save, and the new animals of Receive accession are still in English."
+          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, choices, buttons, notices, messages, the comparison with animals that may be the same one, and the age and digits it reads back as you type. Names, species, breeds, identifiers, numbers, markings and reasons stay as entered. The animal's own page, which opens after you save, is in that language too. The new animals of Receive accession are still in English."
         }
       ]
     }

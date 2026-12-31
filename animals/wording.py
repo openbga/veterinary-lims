@@ -2,14 +2,15 @@
 them, in the person's language (core.language): the signalment of a subject (accessions.wording),
 the portal's request form (submissions.forms), an organization's page (clients.views), a group's
 page with its history and the group form, with the notice that a group's name is taken
-(animals.group_views), and the forms of an animal and its identifiers, with their notices, their
-comparison of animals and what static/js/animal-form.js says (animals.forms,
-animals.animal_views). Pages that are still in English show the model's own labels, and so do
-their history and the audit trail. In English the two are the same words. Names, species and
-breeds are records and stay as entered."""
+(animals.group_views), and an animal's page with its history and the forms of an animal and its
+identifiers, with their notices, their comparison of animals and what static/js/animal-form.js says
+(animals.forms, animals.animal_views). Pages that are still in English show the model's own labels,
+and so do their history and the audit trail. In English the two are the same words. Names, species
+and breeds are records and stay as entered."""
 
 import re
 
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html, format_html_join
@@ -20,7 +21,7 @@ from core.models import AuditEvent
 from core.templatetags.interface_language import frame_code, in_order
 
 from .group_selectors import worded_premises
-from .models import GroupKind, IdentifierScheme
+from .models import Breed, GroupKind, IdentifierScheme, Species
 from .vocabulary import INTERVAL_BASIS_FIELDS, AgeUnit, Sex, age_parts
 
 # A subject's signalment tags ({% signalment translated=True %}).
@@ -93,6 +94,21 @@ def worded_count(count, unit, estimated):
 def worded_age(age):
     """An animals.vocabulary.Age as Age.describe words it, in the active language."""
     return worded_count(*age_parts(age.days), age.estimated)
+
+
+def worded_estimate(animal):
+    """The estimated age of `animal` as it was given, with its day, in the active language; "" when
+    it has none. A fraction (1.5 years) takes the words of a large number."""
+    if animal.estimated_age_value is None:
+        return ""
+    value = animal.estimated_age_value.normalize()
+    count = int(value) if value == value.to_integral_value() else PLURAL_COUNTS["other"]
+    day = animal.estimated_age_given_on.isoformat()
+    return format_html(
+        pgettext("estimated age", "{age} on {date}"),
+        age=_counted(count, animal.estimated_age_unit).replace("%(num)d", f"{value:f}"),
+        date=format_html('<time datetime="{}">{}</time>', day, day),
+    )
 
 
 # A count of each of the categories by which a browser tells a language's plural forms apart
@@ -215,6 +231,135 @@ def worded_identifier_history(events):
     for event in events:
         event.title = IDENTIFIER_ACTIONS[event.action]
     return events
+
+
+def worded_identifiers(rows):
+    """The identifiers `rows`, each with scheme_name, the name a translated table shows."""
+    for row in rows:
+        row.scheme_name = SCHEME_NAMES[row.scheme]
+    return rows
+
+
+def _record_names(events):
+    """Species and breed names by id, for the ids the `events` of an animal name."""
+    ids = {"species": set(), "breed": set()}
+    for event in events:
+        for state in (event.before or {}, event.after or {}):
+            for name in ids:
+                if state.get(name) is not None:
+                    ids[name].add(state[name])
+    return {
+        "species": dict(
+            Species.objects.filter(pk__in=ids["species"]).values_list("pk", "common_name")
+        ),
+        "breed": dict(Breed.objects.filter(pk__in=ids["breed"]).values_list("pk", "name")),
+    }
+
+
+def _animal_value(field, value, names):
+    if value is None or value == "":
+        return "—"
+    if isinstance(value, bool):
+        return gettext("Yes") if value else gettext("No")
+    known = {**names, "sex": SEX_COLUMN_NAMES, "estimated_age_unit": AGE_UNIT_NAMES}
+    return known.get(field, {}).get(value, value)
+
+
+def _animal_changes(before, after, names):
+    """What a change moved an animal from and to, field by field. The owner's name is a person's:
+    the audit trail keeps only that it changed."""
+    fields = {
+        "name": gettext("Animal name"),
+        "species": pgettext("one animal", "Species"),
+        "breed": gettext("Breed"),
+        "breed_text": gettext("Breed as written"),
+        "sex": gettext("Sex"),
+        "birth_date": gettext("Date of birth"),
+        "estimated_age_value": gettext("Estimated age"),
+        "estimated_age_unit": gettext("Age unit"),
+        "estimated_age_given_on": gettext("Age given on"),
+        "markings": gettext("Colour and markings"),
+        "is_active": ANIMAL_ACTIVE,
+    }
+    changes = [
+        (
+            label,
+            _animal_value(field, before.get(field), names),
+            _animal_value(field, after.get(field), names),
+        )
+        for field, label in fields.items()
+        if field in after and before.get(field) != after.get(field)
+    ]
+    if after.get("owner_name_changed"):
+        changes.append(
+            (gettext("Owner's name"), gettext("Not shown"), pgettext("owner's name", "Changed"))
+        )
+    return changes
+
+
+def _animal_title(event):
+    """What an `event` of an animal or one of its identifiers did."""
+    if event.action == "animal.created":
+        return gettext("Animal recorded")
+    if event.action == "animal.updated":
+        return gettext("Animal changed")
+    after = event.after
+    if event.action == "animal_identifier.added":
+        title = gettext("Identifier added: {identifier}")
+    elif after["is_active"]:
+        title = gettext("Identifier reactivated: {identifier}")
+    else:
+        title = gettext("Identifier deactivated: {identifier}")
+    named = format_html("{} {}", SCHEME_NAMES[after["scheme"]], in_order(after["value"]))
+    return format_html(title, identifier=named)
+
+
+def animal_history(animal, identifiers):
+    """The entries of the History panel of `animal`, oldest first: its changes and those of its
+    `identifiers`, in the person's language. Names, species, breeds, identifiers, markings and
+    reasons stay as recorded."""
+    events = list(
+        AuditEvent.objects.filter(
+            Q(object_type="animals.animal", object_id=str(animal.pk))
+            | Q(
+                object_type="animals.animalidentifier",
+                object_id__in=[str(identifier.pk) for identifier in identifiers],
+            )
+        )
+        .select_related("actor")
+        .order_by("occurred_at", "pk")
+    )
+    names = _record_names(events)
+    entries = []
+    for event in events:
+        before, after = event.before or {}, event.after or {}
+        updated = event.action == "animal.updated"
+        detail = None
+        if after.get("confirmed_duplicate_of"):
+            detail = format_html(
+                gettext(
+                    "Confirmed as a different animal from {animals}, which holds the same "
+                    "identifier."
+                ),
+                animals=format_html_join(
+                    gettext(", "),
+                    "{}",
+                    ((in_order(number),) for number in after["confirmed_duplicate_of"]),
+                ),
+            )
+        entries.append(
+            {
+                "title": _animal_title(event),
+                "action": event.action,
+                "at": event.occurred_at,
+                "actor": event.actor,
+                "reason": event.reason,
+                "changes": _animal_changes(before, after, names) if updated else [],
+                "detail": detail,
+                "interval_basis": updated and changes_basis(before, after, INTERVAL_BASIS_FIELDS),
+            }
+        )
+    return entries
 
 
 def worded_animals(rows):

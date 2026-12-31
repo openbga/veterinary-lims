@@ -26,7 +26,7 @@ has it (core/templatetags/ui.py, LIST_NOUNS), else it is the page's own word and
   </p>
   <div class="d-flex flex-wrap align-items-center gap-3">
     {% if not post_name and not fixed_size %}
-    <form class="d-flex align-items-center gap-2" method="get" action="{{ request.path }}">
+    <form class="d-flex flex-wrap align-items-center gap-2" method="get" action="{{ request.path }}">
       {% page_size_params page_parameter as carried %}{% for key, value in carried %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
       <label class="vr-count text-nowrap" for="per-page-{{ noun|default:'records'|slugify }}"{% frame_lang %}>{% translate "Rows per page" %}</label>
       {% page_size_field paginator.per_page noun as page_size %}{{ page_size }}

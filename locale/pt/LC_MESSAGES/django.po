@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:18-0500\n"
+"POT-Creation-Date: 2026-12-31 02:22-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1236,6 +1236,10 @@ msgstr "Organizações clientes"
 msgid "Animals"
 msgstr "Animais"
 
+#, python-brace-format
+msgid "{animal} recorded as {number}."
+msgstr "Animal {animal} registado com o número {number}."
+
 msgid "New animal"
 msgstr "Novo animal"
 
@@ -1246,12 +1250,18 @@ msgstr "Registar animal"
 msgid "Edit {animal}"
 msgstr "Editar {animal}"
 
+msgid "Changes recorded with their reason."
+msgstr "Alterações registadas com o respetivo motivo."
+
 msgid "Save changes"
 msgstr "Guardar alterações"
 
 msgctxt "breadcrumb"
 msgid "Edit"
 msgstr "Editar"
+
+msgid "Identifier added."
+msgstr "Identificador adicionado."
 
 msgid "Add identifier"
 msgstr "Adicionar identificador"
@@ -1513,9 +1523,6 @@ msgstr "Novo grupo"
 msgid "Edit {group}"
 msgstr "Editar {group}"
 
-msgid "Changes recorded with their reason."
-msgstr "Alterações registadas com o respetivo motivo."
-
 #, python-brace-format
 msgid "Group created as {number}."
 msgstr "Grupo criado com o número {number}."
@@ -1649,6 +1656,62 @@ msgstr "Ao guardar, ser-lhe-á pedido que confirme que é um animal diferente."
 msgid "Animals holding this identifier"
 msgstr "Animais que têm este identificador"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "Ativo"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "Inativo"
+
+msgid "Edit animal"
+msgstr "Editar animal"
+
+msgctxt "animal"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "animal breed"
+msgid "(retired)"
+msgstr "(retirada)"
+
+msgctxt "animal breed"
+msgid "(as written)"
+msgstr "(tal como foi escrita)"
+
+msgid "Identifiers"
+msgstr "Identificadores"
+
+msgid "Reactivate the animal to add identifiers."
+msgstr "Reative o animal para adicionar identificadores."
+
+msgid "No identifiers"
+msgstr "Sem identificadores"
+
+msgid "Add the animal's microchip, official identification number, ear tag, tattoo, brand or registration number, each exactly as written."
+msgstr "Adicione o microchip, o número oficial de identificação, a marca auricular, a tatuagem, a marca a fogo ou o número de registo do animal, cada um exatamente como está escrito."
+
+msgctxt "column"
+msgid "Added"
+msgstr "Adicionado"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "Ativo"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "Inativo"
+
+msgid "History"
+msgstr "Histórico"
+
+msgid "No recorded changes"
+msgstr "Sem alterações registadas"
+
+msgid "Changes to this animal and its identifiers are listed here with their reasons."
+msgstr "As alterações a este animal e aos seus identificadores aparecem aqui com os respetivos motivos."
+
 msgid "Check animal"
 msgstr "Verifique o animal"
 
@@ -1691,12 +1754,6 @@ msgstr "(retirada)"
 msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(inativa)"
-
-msgid "History"
-msgstr "Histórico"
-
-msgid "No recorded changes"
-msgstr "Sem alterações registadas"
 
 msgid "Changes to this group appear here with their reasons."
 msgstr "As alterações a este grupo aparecem aqui com os respetivos motivos."
@@ -1758,22 +1815,6 @@ msgstr "Lote"
 msgctxt "animal group"
 msgid "Other"
 msgstr "Outro"
-
-msgctxt "animal status"
-msgid "Active"
-msgstr "Ativo"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "Inativo"
-
-msgctxt "identifier status"
-msgid "Active"
-msgstr "Ativo"
-
-msgctxt "identifier status"
-msgid "Inactive"
-msgstr "Inativo"
 
 msgctxt "animal sex"
 msgid "Unknown"
@@ -1873,6 +1914,11 @@ msgid "about %(age)s"
 msgstr "cerca de %(age)s"
 
 #, python-brace-format
+msgctxt "estimated age"
+msgid "{age} on {date}"
+msgstr "{age} em {date}"
+
+#, python-brace-format
 msgid "{age} old today."
 msgstr "Idade hoje: {age}."
 
@@ -1914,6 +1960,35 @@ msgstr "Para {animal}."
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value} de {animal}. O valor de um identificador nunca muda: desative o que estiver mal escrito e adicione o correto."
+
+msgid "Not shown"
+msgstr "Não mostrado"
+
+msgctxt "owner's name"
+msgid "Changed"
+msgstr "Alterado"
+
+msgid "Animal recorded"
+msgstr "Animal registado"
+
+msgid "Animal changed"
+msgstr "Animal alterado"
+
+#, python-brace-format
+msgid "Identifier added: {identifier}"
+msgstr "Identificador adicionado: {identifier}"
+
+#, python-brace-format
+msgid "Identifier reactivated: {identifier}"
+msgstr "Identificador reativado: {identifier}"
+
+#, python-brace-format
+msgid "Identifier deactivated: {identifier}"
+msgstr "Identificador desativado: {identifier}"
+
+#, python-brace-format
+msgid "Confirmed as a different animal from {animals}, which holds the same identifier."
+msgstr "Confirmado como um animal diferente de {animals}, com o mesmo identificador."
 
 #, python-brace-format
 msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
@@ -2789,13 +2864,6 @@ msgstr "Sem animais"
 msgid "Animals recorded under this organization, its patients or its stock, are listed here."
 msgstr "Os animais registados nesta organização, sejam os seus pacientes ou o seu efetivo, aparecem aqui."
 
-msgctxt "animal"
-msgid "Name"
-msgstr "Nome"
-
-msgid "Identifiers"
-msgstr "Identificadores"
-
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
 msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
@@ -3397,6 +3465,9 @@ msgstr "Pesquisar"
 msgid "End date must be on or after the start date."
 msgstr "A data final tem de ser igual ou posterior à data inicial."
 
+msgid "Invalid page size. Choose 25, 50 or 100."
+msgstr "Tamanho de página inválido. Escolha 25, 50 ou 100."
+
 msgid "Corrections"
 msgstr "Correções"
 
@@ -3876,6 +3947,67 @@ msgstr "Outro valor"
 
 msgid "Describe the value after choosing \"Other\"."
 msgstr "Descreva o valor depois de escolher «Outro»."
+
+msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
+msgstr "Este animal está inativo. Reative-o antes de adicionar ou corrigir identificadores de outros sistemas; os que já tem ainda podem ser terminados."
+
+msgctxt "external identifier"
+msgid "Ended"
+msgstr "Terminado"
+
+msgctxt "external identifier"
+msgid "Current"
+msgstr "Em vigor"
+
+msgid "External identifiers"
+msgstr "Identificadores externos"
+
+msgid "Add external identifier"
+msgstr "Adicionar identificador externo"
+
+msgid "Reactivate the animal to add or correct identifiers of other systems; they can still be ended."
+msgstr "Reative o animal para adicionar ou corrigir identificadores de outros sistemas; ainda podem ser terminados."
+
+msgid "The accession is cancelled: identifiers of other systems can be ended, not added or corrected."
+msgstr "A entrada está cancelada: os identificadores de outros sistemas podem ser terminados, mas não adicionados nem corrigidos."
+
+msgid "No external identifiers"
+msgstr "Sem identificadores externos"
+
+msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
+msgstr "Adicione os números que outros sistemas dão a este registo, como o número de visita ou de requisição de uma clínica ou o número de entrada de um laboratório de referência, exatamente como os escrevem."
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "Sistema"
+
+msgid "(external identifier)"
+msgstr "(identificador externo)"
+
+msgid "Demonstration value"
+msgstr "Valor de demonstração"
+
+msgid "External identifier actions"
+msgstr "Ações do identificador externo"
+
+msgid "Correct external identifier"
+msgstr "Corrigir identificador externo"
+
+msgid "End external identifier"
+msgstr "Terminar identificador externo"
+
+msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
+msgstr "Números que outros sistemas dão a este animal, como o número de paciente de uma clínica. As marcas auriculares, os microchips e as tatuagens do próprio animal estão acima, em Identificadores."
+
+#, python-brace-format
+msgid "Identifier of {system} added to Animal {number}."
+msgstr "Identificador de {system} adicionado ao animal {number}."
+
+msgid "Identifier corrected; the history keeps the earlier one."
+msgstr "Identificador corrigido; o histórico conserva o anterior."
+
+msgid "Identifier ended; it stays on the record as ended."
+msgstr "Identificador terminado; permanece no registo como terminado."
 
 msgid "Holds in force"
 msgstr "Bloqueios em vigor"
@@ -4539,6 +4671,13 @@ msgctxt "delivery method"
 msgid "Fax"
 msgstr "Fax"
 
+msgctxt "test line"
+msgid "Component"
+msgstr "Componente"
+
+msgid "All components"
+msgstr "Todos os componentes"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "Recarregue Preferências e verifique a sua escolha antes de guardar."
 
@@ -4624,6 +4763,39 @@ msgstr "Relatório final"
 
 msgid "Whether the accession has a final report version released."
 msgstr "Se a entrada tem uma versão final do relatório emitida."
+
+msgid "Accessions and earlier results"
+msgstr "Entradas e resultados anteriores"
+
+msgid "Apply"
+msgstr "Aplicar"
+
+msgid "Clear filters"
+msgstr "Limpar filtros"
+
+msgid "Submissions that name this animal will appear here."
+msgstr "Os envios que mencionam este animal aparecerão aqui."
+
+msgid "Released results"
+msgstr "Resultados emitidos"
+
+#, python-format
+msgid "Received <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "Recebida em <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "No submitting site"
+msgstr "Sem local de envio"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "Colhida em <time datetime=\"%(day)s\">%(day)s</time>"
+
+msgid "No eligible released values."
+msgstr "Sem valores emitidos elegíveis."
+
+#, python-format
+msgid "Deviation on receipt: <bdi>%(statement)s</bdi>"
+msgstr "Desvio na receção: <bdi>%(statement)s</bdi>"
 
 msgid "Filter deliveries"
 msgstr "Filtrar entregas"
@@ -6752,9 +6924,6 @@ msgstr[1] "%(counter)s tentativas listadas abaixo foram bloqueadas. Se não as r
 msgid "Recent activity"
 msgstr "Atividade recente"
 
-msgid "Not shown"
-msgstr "Não mostrado"
-
 msgid "When"
 msgstr "Quando"
 
@@ -7208,9 +7377,6 @@ msgstr "Não é possível aplicar estes filtros"
 msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
 msgstr "Corrija o filtro destacado acima. Não são mostrados resultados até todos os filtros serem válidos."
 
-msgid "Clear filters"
-msgstr "Limpar filtros"
-
 msgid "Active filters"
 msgstr "Filtros ativos"
 
@@ -7336,9 +7502,6 @@ msgstr "ativos"
 
 msgid "More filters"
 msgstr "Mais filtros"
-
-msgid "Apply"
-msgstr "Aplicar"
 
 msgid "Clear all"
 msgstr "Limpar tudo"
@@ -7706,9 +7869,6 @@ msgid "%(days)s business day"
 msgid_plural "%(days)s business days"
 msgstr[0] "%(days)s dia útil"
 msgstr[1] "%(days)s dias úteis"
-
-msgid "Demonstration value"
-msgstr "Valor de demonstração"
 
 msgid "Accession, specimen or test"
 msgstr "Entrada, amostra ou teste"

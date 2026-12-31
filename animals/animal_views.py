@@ -1,15 +1,15 @@
 """Staff pages for animals: the Animals list, an animal's page with its identifiers and history,
 and the forms that record and change them. Every staff role reads; ANIMAL_ROLES change
-(animals.services checks again, on the account as it holds it). The forms are in the person's
-language (core.language, animals.wording); the list, the animal's page and what it confirms after a
-save are in English."""
+(animals.services checks again, on the account as it holds it). An animal's page, what it confirms
+after a save and the forms are in the person's language (core.language, animals.wording); the list
+is in English."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import signing
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import BigIntegerField, Q, Value
+from django.db.models import BigIntegerField, Value
 from django.db.models.functions import Cast, Coalesce, Lower, NullIf, Substr
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -22,7 +22,6 @@ from django.utils.translation import gettext, gettext_noop, pgettext
 from accounts.roles import require_staff
 from clients.models import Client
 from core.concurrency import one_reading, reading_account
-from core.history import changes_basis
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
@@ -36,9 +35,7 @@ from .models import (
     KEY_MAX,
     Animal,
     AnimalIdentifier,
-    Breed,
     IdentifierScheme,
-    Species,
     identifier_key,
 )
 from .permissions import ANIMAL_ROLES, can_keep_animals, require_animal_keeper
@@ -59,15 +56,19 @@ from .services import (
     update_animal,
     update_identifier,
 )
-from .vocabulary import INTERVAL_BASIS_FIELDS, AgeUnit, Sex
 from .wording import (
     ANIMAL_INACTIVE,
     IDENTIFIER_INACTIVE,
     SCHEME_NAMES,
+    SEX_COLUMN_NAMES,
     about_animal,
     about_identifier,
+    animal_history,
+    worded_age,
     worded_compared,
+    worded_estimate,
     worded_identifier_history,
+    worded_identifiers,
 )
 
 ANIMAL_COLUMNS = {
@@ -79,7 +80,7 @@ ANIMAL_COLUMNS = {
     "client": "client__name",
     "is_active": "is_active",
 }
-# The animal's own page shows it in English, the form in the person's language.
+# On the animal's own page and its form, in the person's language.
 INACTIVE_ANIMAL = gettext_noop(
     "This animal is inactive. It stays on the records that name it and is not offered for new ones."
 )
@@ -219,111 +220,6 @@ def _form_namesakes(form):
     )
 
 
-# --- History ------------------------------------------------------------------------------------
-
-FIELD_LABELS = {
-    "name": "Animal name",
-    "species": "Species",
-    "breed": "Breed",
-    "breed_text": "Breed as written",
-    "sex": "Sex",
-    "birth_date": "Date of birth",
-    "estimated_age_value": "Estimated age",
-    "estimated_age_unit": "Age unit",
-    "estimated_age_given_on": "Age given on",
-    "markings": "Colour and markings",
-    "is_active": "Active",
-}
-
-
-def _names(events):
-    """Species and breed names by id, for the ids the events name."""
-    ids = {"species": set(), "breed": set()}
-    for event in events:
-        for state in (event.before or {}, event.after or {}):
-            for name in ids:
-                if state.get(name) is not None:
-                    ids[name].add(state[name])
-    return {
-        "species": dict(
-            Species.objects.filter(pk__in=ids["species"]).values_list("pk", "common_name")
-        ),
-        "breed": dict(Breed.objects.filter(pk__in=ids["breed"]).values_list("pk", "name")),
-    }
-
-
-def _shown(name, value, names):
-    if value is None or value == "":
-        return "—"
-    if isinstance(value, bool):
-        return "Yes" if value else "No"
-    if name in names:
-        return names[name].get(value, value)
-    if name == "sex":
-        return Sex(value).label if value in Sex.values else value
-    if name == "estimated_age_unit":
-        return AgeUnit(value).label if value in AgeUnit.values else value
-    return value
-
-
-def _entry(event, names):
-    before, after = event.before or {}, event.after or {}
-    scheme = after.get("scheme", "")
-    if scheme in IdentifierScheme.values:
-        scheme = IdentifierScheme(scheme).label
-    identifier = f"{scheme} {after.get('value', '')}".strip()
-    title = {
-        "animal.created": "Animal recorded",
-        "animal.updated": "Animal changed",
-        "animal_identifier.added": f"Identifier added: {identifier}",
-        "animal_identifier.updated": (
-            f"Identifier {'reactivated' if after.get('is_active') else 'deactivated'}: {identifier}"
-        ),
-    }.get(event.action, event.action)
-    changes = []
-    if event.action == "animal.updated":
-        changes = [
-            (label, _shown(field, before.get(field), names), _shown(field, after.get(field), names))
-            for field, label in FIELD_LABELS.items()
-            if field in after and before.get(field) != after.get(field)
-        ]
-        if after.get("owner_name_changed"):
-            changes.append(("Owner's name", "Not shown", "Changed"))
-    detail = None
-    if after.get("confirmed_duplicate_of"):
-        detail = (
-            "Confirmed as a different animal from "
-            f"{', '.join(after['confirmed_duplicate_of'])}, which holds the same identifier."
-        )
-    return {
-        "title": title,
-        "action": event.action,
-        "at": event.occurred_at,
-        "actor": event.actor,
-        "reason": event.reason,
-        "changes": changes,
-        "detail": detail,
-        "interval_basis": event.action == "animal.updated"
-        and changes_basis(before, after, INTERVAL_BASIS_FIELDS),
-    }
-
-
-def _animal_history(animal, identifiers):
-    events = list(
-        AuditEvent.objects.filter(
-            Q(object_type="animals.animal", object_id=str(animal.pk))
-            | Q(
-                object_type="animals.animalidentifier",
-                object_id__in=[str(identifier.pk) for identifier in identifiers],
-            )
-        )
-        .select_related("actor")
-        .order_by("occurred_at", "pk")
-    )
-    names = _names(events)
-    return [_entry(event, names) for event in events]
-
-
 # --- Pages --------------------------------------------------------------------------------------
 
 
@@ -364,8 +260,8 @@ def animal_detail(request, pk):
         animal = get_object_or_404(
             Animal.objects.select_related("client", "species", "breed", "created_by"), pk=pk
         )
-        identifiers = list(
-            animal.identifiers.select_related("created_by").order_by("-is_active", "pk")
+        identifiers = worded_identifiers(
+            list(animal.identifiers.select_related("created_by").order_by("-is_active", "pk"))
         )
         today = timezone.localdate()
         age = animal.age_at(today)
@@ -375,11 +271,13 @@ def animal_detail(request, pk):
             "animal": animal,
             "identifiers": identifiers,
             "active_identifiers": sum(1 for identifier in identifiers if identifier.is_active),
-            "age": age.describe() if age else "",
+            "sex_name": SEX_COLUMN_NAMES[animal.sex],
+            "age": worded_age(age) if age else "",
+            "estimated_age": worded_estimate(animal),
             "today": today,
             "can_keep_animals": bool(roles["user_roles"].intersection(ANIMAL_ROLES)),
-            "inactive_notice": INACTIVE_ANIMAL,
-            "history": _animal_history(animal, identifiers),
+            "inactive_notice": gettext(INACTIVE_ANIMAL),
+            "history": animal_history(animal, identifiers),
             **identifier_panel(animal, roles),  # external_ids: identifiers of other systems
             **page_panels("animals.animal", (request, animal), roles),
             **roles,
@@ -449,7 +347,14 @@ def animal_create(request):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, f"{animal.label} recorded as {animal.number}.")
+            messages.success(
+                request,
+                format_html(
+                    gettext("{animal} recorded as {number}."),
+                    animal=in_order(animal.label),
+                    number=in_order(animal.number),
+                ),
+            )
             return redirect("animal:detail", pk=animal.pk)
     return render(
         request,
@@ -503,7 +408,7 @@ def animal_edit(request, pk):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Changes recorded with their reason.")
+            messages.success(request, gettext("Changes recorded with their reason."))
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, Animal, animal.pk, ANIMAL_CHANGED)
@@ -558,7 +463,7 @@ def identifier_add(request, pk):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Identifier added.")
+            messages.success(request, gettext("Identifier added."))
             return redirect(record_url)
     return render(
         request,
@@ -613,7 +518,7 @@ def identifier_edit(request, pk, identifier_pk):
         except ValidationError as exc:
             _errors(form, exc)
         else:
-            messages.success(request, "Changes recorded with their reason.")
+            messages.success(request, gettext("Changes recorded with their reason."))
             return redirect(record_url)
     elif form.is_bound:
         _stale(form, AnimalIdentifier, identifier.pk, IDENTIFIER_CHANGED)

@@ -4,8 +4,10 @@ from dataclasses import dataclass
 
 from django import forms
 from django.core.paginator import Paginator
+from django.utils.translation import gettext_noop
 
 PAGE_SIZES = (25, 50, 100)
+INVALID_PAGE_SIZE = gettext_noop("Invalid page size. Choose 25, 50 or 100.")
 
 
 class PageSizeForm(forms.Form):
@@ -28,9 +30,9 @@ class GridRequest:
         try:
             per_page = int(params.get("per_page") or 25)  # an empty value means the default
         except (TypeError, ValueError) as exc:
-            raise ValueError("Invalid page size. Choose 25, 50 or 100.") from exc
+            raise ValueError(INVALID_PAGE_SIZE) from exc
         if per_page not in PAGE_SIZES:
-            raise ValueError("Invalid page size. Choose 25, 50 or 100.")
+            raise ValueError(INVALID_PAGE_SIZE)
         sort = params.get("sort") or default_sort
         if sort.removeprefix("-") not in columns:
             sort = default_sort

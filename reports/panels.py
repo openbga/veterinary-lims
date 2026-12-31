@@ -6,14 +6,17 @@ and release results a link to release the next version whenever one can be relea
 (reports.services.refusals). A supervisor opens an amendment here, or withdraws the open one
 while nothing is corrected under it; withdrawn amendments are listed with their reasons.
 
-core.panels calls each panel inside the page's one reading.
+core.panels calls each panel inside the page's one reading. The animal's panel is in the person's
+language, like its page (core.language).
 """
 
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.urls import reverse
+from django.utils.translation import gettext
 
 from accessions.models import Accession, SubjectKind
+from accessions.wording import worded
 from clients.permissions import MANAGE_ROLES
 from core import access
 from core.grids import GridRequest
@@ -23,6 +26,7 @@ from . import earlier
 from .add_ons import new_add_ons
 from .amendments import open_instruction, selected_orders, withdrawal_refusal, withdrawals
 from .content import read_accession
+from .display import COPIED_KINDS
 from .forms import AnimalResultFilter
 from .models import ReportVersion
 from .permissions import can_release
@@ -57,17 +61,19 @@ def animal_panel(record, roles):
     try:
         size = GridRequest.parse(request.GET, {"received": "received_at"}, "-received").per_page
     except ValueError as exc:
-        form.add_error(None, str(exc))
+        form.add_error(None, gettext(str(exc)))
         size = 25
     if form.errors:
         accessions = accessions.none()
     page = Paginator(accessions.order_by("-received_at", "-pk"), size).get_page(
         request.GET.get("accessions_page", 1)
     )
-    page.object_list = list(page.object_list)
+    page.object_list = worded(list(page.object_list))
     values = earlier.animal_values(rows.filter(accession_id__in=[item.pk for item in page]))
     for item in page:
         item.earlier_values = values.get(item.pk, [])
+        if item.earlier_values:
+            item.report_kind = COPIED_KINDS[item.earlier_values[0]["kind"]]
     _note(request, animal, (value["version_id"] for group in values.values() for value in group))
     back = request.GET.get("list")
     return {

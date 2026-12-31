@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 23:18-0500\n"
+"POT-Creation-Date: 2026-12-31 02:22-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1264,6 +1264,10 @@ msgstr "المؤسسات العميلة"
 msgid "Animals"
 msgstr "الحيوانات"
 
+#, python-brace-format
+msgid "{animal} recorded as {number}."
+msgstr "سُجّل الحيوان {animal} بالرقم {number}."
+
 msgid "New animal"
 msgstr "حيوان جديد"
 
@@ -1274,12 +1278,18 @@ msgstr "تسجيل الحيوان"
 msgid "Edit {animal}"
 msgstr "تعديل بيانات {animal}"
 
+msgid "Changes recorded with their reason."
+msgstr "سُجّلت التغييرات مع سببها."
+
 msgid "Save changes"
 msgstr "حفظ التغييرات"
 
 msgctxt "breadcrumb"
 msgid "Edit"
 msgstr "تعديل"
+
+msgid "Identifier added."
+msgstr "أُضيف المعرّف."
 
 msgid "Add identifier"
 msgstr "إضافة معرّف"
@@ -1541,9 +1551,6 @@ msgstr "مجموعة جديدة"
 msgid "Edit {group}"
 msgstr "تعديل بيانات {group}"
 
-msgid "Changes recorded with their reason."
-msgstr "سُجّلت التغييرات مع سببها."
-
 #, python-brace-format
 msgid "Group created as {number}."
 msgstr "أُنشئت المجموعة بالرقم {number}."
@@ -1685,6 +1692,62 @@ msgstr "عند الحفظ سيُطلب منك تأكيد أنه حيوان مخ�
 msgid "Animals holding this identifier"
 msgstr "الحيوانات التي تحمل هذا المعرّف"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "Edit animal"
+msgstr "تعديل بيانات الحيوان"
+
+msgctxt "animal"
+msgid "Name"
+msgstr "الاسم"
+
+msgctxt "animal breed"
+msgid "(retired)"
+msgstr "(متوقفة)"
+
+msgctxt "animal breed"
+msgid "(as written)"
+msgstr "(كما كُتبت)"
+
+msgid "Identifiers"
+msgstr "المعرّفات"
+
+msgid "Reactivate the animal to add identifiers."
+msgstr "أعد تنشيط الحيوان لإضافة معرّفات."
+
+msgid "No identifiers"
+msgstr "لا معرّفات"
+
+msgid "Add the animal's microchip, official identification number, ear tag, tattoo, brand or registration number, each exactly as written."
+msgstr "أضف رقم الشريحة الإلكترونية أو رقم التعريف الرسمي أو علامة الأذن أو الوشم أو الوسم أو رقم التسجيل للحيوان، كلٌّ منها كما هو مكتوب تمامًا."
+
+msgctxt "column"
+msgid "Added"
+msgstr "تاريخ الإضافة"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "نشط"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "غير نشط"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "No recorded changes"
+msgstr "لا تغييرات مسجَّلة"
+
+msgid "Changes to this animal and its identifiers are listed here with their reasons."
+msgstr "تُدرج هنا التغييرات على هذا الحيوان ومعرّفاته مع أسبابها."
+
 msgid "Check animal"
 msgstr "تحقّق من الحيوان"
 
@@ -1735,12 +1798,6 @@ msgstr "(متوقف)"
 msgctxt "organization status"
 msgid "(inactive)"
 msgstr "(غير نشطة)"
-
-msgid "History"
-msgstr "السجل"
-
-msgid "No recorded changes"
-msgstr "لا تغييرات مسجَّلة"
 
 msgid "Changes to this group appear here with their reasons."
 msgstr "تظهر هنا التغييرات على هذه المجموعة مع أسبابها."
@@ -1802,22 +1859,6 @@ msgstr "دفعة"
 msgctxt "animal group"
 msgid "Other"
 msgstr "نوع آخر"
-
-msgctxt "animal status"
-msgid "Active"
-msgstr "نشط"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "غير نشط"
-
-msgctxt "identifier status"
-msgid "Active"
-msgstr "نشط"
-
-msgctxt "identifier status"
-msgid "Inactive"
-msgstr "غير نشط"
 
 msgctxt "animal sex"
 msgid "Unknown"
@@ -1933,6 +1974,11 @@ msgid "about %(age)s"
 msgstr "%(age)s تقريبًا"
 
 #, python-brace-format
+msgctxt "estimated age"
+msgid "{age} on {date}"
+msgstr "{age} في {date}"
+
+#, python-brace-format
 msgid "{age} old today."
 msgstr "العمر اليوم: {age}."
 
@@ -1974,6 +2020,35 @@ msgstr "للحيوان {animal}."
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value}، {animal}. لا تتغيّر قيمة المعرّف أبدًا: ألغِ تنشيط المعرّف المكتوب خطأً وأضف الصحيح."
+
+msgid "Not shown"
+msgstr "غير معروض"
+
+msgctxt "owner's name"
+msgid "Changed"
+msgstr "تغيّر"
+
+msgid "Animal recorded"
+msgstr "سُجّل الحيوان"
+
+msgid "Animal changed"
+msgstr "تعديل بيانات الحيوان"
+
+#, python-brace-format
+msgid "Identifier added: {identifier}"
+msgstr "أُضيف المعرّف: {identifier}"
+
+#, python-brace-format
+msgid "Identifier reactivated: {identifier}"
+msgstr "أُعيد تنشيط المعرّف: {identifier}"
+
+#, python-brace-format
+msgid "Identifier deactivated: {identifier}"
+msgstr "أُلغي تنشيط المعرّف: {identifier}"
+
+#, python-brace-format
+msgid "Confirmed as a different animal from {animals}, which holds the same identifier."
+msgstr "تم تأكيد أنه حيوان مختلف عن {animals}، بالمعرّف نفسه."
 
 #, python-brace-format
 msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
@@ -2865,13 +2940,6 @@ msgstr "لا حيوانات"
 msgid "Animals recorded under this organization, its patients or its stock, are listed here."
 msgstr "تُدرج هنا الحيوانات المسجلة لدى هذه المؤسسة، من مرضاها أو من ماشيتها."
 
-msgctxt "animal"
-msgid "Name"
-msgstr "الاسم"
-
-msgid "Identifiers"
-msgstr "المعرّفات"
-
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
 msgid_plural "All %(count)s animals of <bdi>%(name)s</bdi>"
@@ -3525,6 +3593,9 @@ msgstr "بحث"
 msgid "End date must be on or after the start date."
 msgstr "يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده."
 
+msgid "Invalid page size. Choose 25, 50 or 100."
+msgstr "عدد الصفوف في الصفحة غير صالح. اختر 25 أو 50 أو 100."
+
 msgid "Corrections"
 msgstr "التصحيحات"
 
@@ -4064,6 +4135,67 @@ msgstr "قيمة أخرى"
 
 msgid "Describe the value after choosing \"Other\"."
 msgstr "اكتب وصف القيمة بعد اختيار «أخرى»."
+
+msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
+msgstr "هذا الحيوان غير نشط. أعد تنشيطه قبل إضافة معرّفات الأنظمة الأخرى أو تصحيحها؛ ولا يزال إنهاء معرّفاته الحالية ممكنًا."
+
+msgctxt "external identifier"
+msgid "Ended"
+msgstr "منتهٍ"
+
+msgctxt "external identifier"
+msgid "Current"
+msgstr "الحالي"
+
+msgid "External identifiers"
+msgstr "المعرّفات الخارجية"
+
+msgid "Add external identifier"
+msgstr "إضافة معرّف خارجي"
+
+msgid "Reactivate the animal to add or correct identifiers of other systems; they can still be ended."
+msgstr "أعد تنشيط الحيوان لإضافة معرّفات الأنظمة الأخرى أو تصحيحها؛ ولا يزال إنهاؤها ممكنًا."
+
+msgid "The accession is cancelled: identifiers of other systems can be ended, not added or corrected."
+msgstr "سجل الاستقبال ملغى: يمكن إنهاء معرّفات الأنظمة الأخرى، ولا يمكن إضافتها أو تصحيحها."
+
+msgid "No external identifiers"
+msgstr "لا معرّفات خارجية"
+
+msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
+msgstr "أضف الأرقام التي تعطيها الأنظمة الأخرى لهذا السجل، مثل رقم الزيارة أو الطلب لدى عيادة أو رقم سجل الاستقبال لدى مختبر إحالة، كما تكتبها تمامًا."
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "النظام"
+
+msgid "(external identifier)"
+msgstr "(معرّف خارجي)"
+
+msgid "Demonstration value"
+msgstr "قيمة تجريبية"
+
+msgid "External identifier actions"
+msgstr "إجراءات المعرّف الخارجي"
+
+msgid "Correct external identifier"
+msgstr "تصحيح المعرّف الخارجي"
+
+msgid "End external identifier"
+msgstr "إنهاء المعرّف الخارجي"
+
+msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
+msgstr "أرقام تعطيها الأنظمة الأخرى لهذا الحيوان، مثل رقم المريض لدى عيادة. أما علامات الأذن والشرائح الإلكترونية والوشوم الخاصة بالحيوان نفسه فتجدها أعلاه تحت المعرّفات."
+
+#, python-brace-format
+msgid "Identifier of {system} added to Animal {number}."
+msgstr "أُضيف معرّف من {system} إلى الحيوان {number}."
+
+msgid "Identifier corrected; the history keeps the earlier one."
+msgstr "صُحّح المعرّف؛ ويحتفظ السجل بالمعرّف السابق."
+
+msgid "Identifier ended; it stays on the record as ended."
+msgstr "أُنهي المعرّف؛ ويبقى في السجل على أنه منتهٍ."
 
 msgid "Holds in force"
 msgstr "إيقافات سارية"
@@ -4735,6 +4867,13 @@ msgctxt "delivery method"
 msgid "Fax"
 msgstr "الفاكس"
 
+msgctxt "test line"
+msgid "Component"
+msgstr "المكوّن"
+
+msgid "All components"
+msgstr "كل المكوّنات"
+
 msgid "Reload Preferences and check your choice before saving."
 msgstr "أعد تحميل التفضيلات وتحقق من اختيارك قبل الحفظ."
 
@@ -4820,6 +4959,39 @@ msgstr "التقرير النهائي"
 
 msgid "Whether the accession has a final report version released."
 msgstr "هل صدرت نسخة نهائية من تقرير سجل الاستقبال."
+
+msgid "Accessions and earlier results"
+msgstr "سجلات الاستقبال والنتائج السابقة"
+
+msgid "Apply"
+msgstr "تطبيق"
+
+msgid "Clear filters"
+msgstr "مسح عوامل التصفية"
+
+msgid "Submissions that name this animal will appear here."
+msgstr "ستظهر هنا الإرساليات التي تذكر هذا الحيوان."
+
+msgid "Released results"
+msgstr "النتائج الصادرة"
+
+#, python-format
+msgid "Received <time datetime=\"%(iso)s\">%(day)s</time>"
+msgstr "استُلم في <time datetime=\"%(iso)s\">%(day)s</time>"
+
+msgid "No submitting site"
+msgstr "لا موقع مرسِل"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "جُمعت في <time datetime=\"%(day)s\">%(day)s</time>"
+
+msgid "No eligible released values."
+msgstr "لا قيم صادرة مستوفية للشروط."
+
+#, python-format
+msgid "Deviation on receipt: <bdi>%(statement)s</bdi>"
+msgstr "انحراف عند الاستلام: <bdi>%(statement)s</bdi>"
 
 msgid "Filter deliveries"
 msgstr "تصفية عمليات التسليم"
@@ -7012,9 +7184,6 @@ msgstr[5] "%(counter)s محاولة مدرجة أدناه لم يُسمح بها
 msgid "Recent activity"
 msgstr "النشاط الأخير"
 
-msgid "Not shown"
-msgstr "غير معروض"
-
 msgid "When"
 msgstr "الوقت"
 
@@ -7480,9 +7649,6 @@ msgstr "لا يمكن تطبيق عوامل التصفية هذه"
 msgid "Correct the highlighted filter above. No results are shown until every filter is valid."
 msgstr "صحّح عامل التصفية المميَّز أعلاه. لا تظهر أي نتائج حتى تصبح كل عوامل التصفية صالحة."
 
-msgid "Clear filters"
-msgstr "مسح عوامل التصفية"
-
 msgid "Active filters"
 msgstr "عوامل التصفية النشطة"
 
@@ -7612,9 +7778,6 @@ msgstr "نشطة"
 
 msgid "More filters"
 msgstr "مزيد من عوامل التصفية"
-
-msgid "Apply"
-msgstr "تطبيق"
 
 msgid "Clear all"
 msgstr "مسح الكل"
@@ -7990,9 +8153,6 @@ msgstr[2] "%(days)s يوما عمل"
 msgstr[3] "%(days)s أيام عمل"
 msgstr[4] "%(days)s يوم عمل"
 msgstr[5] "%(days)s يوم عمل"
-
-msgid "Demonstration value"
-msgstr "قيمة تجريبية"
 
 msgid "Accession, specimen or test"
 msgstr "سجل الاستقبال أو العينة أو الفحص"
