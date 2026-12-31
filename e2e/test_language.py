@@ -3053,6 +3053,126 @@ def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, 
     assert page.console_errors == []
 
 
+def test_an_external_identifier_and_its_forms_in_arabic(page: Page, demo, view):
+    """The page of a number another system gives an accession, in Arabic with every record in order.
+    A refused correction keeps the reason, and a saved one is confirmed on the accession's page,
+    in English like that page. On an animal, a number another animal carries is refused naming it,
+    then one is added and ended. On a narrow phone the page and the forms fit in Spanish too."""
+    from animals.models import Animal
+    from external_ids.models import ExternalIdentifier
+
+    visit = ExternalIdentifier.objects.get(value="V-20931")
+    accession = visit.accession
+    biscuit = Animal.objects.get(name="Biscuit")
+    held = ExternalIdentifier.objects.get(value="P-5102")
+    page_of = f"/external-identifiers/{visit.pk}/"
+    sign_in(page, "demo_client_services", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    title, history = dialog.locator("#vr-form-title"), main.locator(".vr-history-item")
+
+    def in_order(part):
+        """`part` fits, and each record in it is drawn as it is written."""
+        assert part.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for record in part.locator(".vr-id-text, .vr-id, bdi, .vr-history-changes td").all():
+            if record.is_visible() and not re.search("[\u0600-\u06ff]", record.inner_text()):
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    def form(name):
+        """Open the form of the link `name`: in Arabic, headed by it."""
+        main.get_by_role("link", name=name, exact=True).click()
+        expect(title).to_contain_text(name)
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        in_order(dialog)
+        return dialog.get_by_role("button", name=name, exact=True)
+
+    page.goto(page_of)
+    expect(main).to_have_attribute("lang", "ar")
+    heading = page.get_by_role("heading", level=1)
+    expect(heading).to_have_text(f"Visit number على سجل الاستقبال {accession.number}")
+    expect(main.locator(".vr-facts")).to_contain_text("بواسطة Demo Client services")
+    expect(history).to_have_count(2)
+    expect(history.first).to_contain_text("صُحّح المعرّف")
+    in_order(main)
+
+    save = form("تصحيح المعرّف الخارجي")
+    value, reason = field(dialog, "المعرّف"), field(dialog, "سبب التصحيح")
+    reason.fill("Read again (2).")
+    save.click()
+    expect(dialog.locator(".alert", has_text="غيّر معلومة واحدة على الأقل")).to_be_visible()
+    expect(reason).to_have_value("Read again (2).")
+    value.fill("V 20 {9} (31)")
+    save.click()
+    expect(dialog).to_be_hidden()
+    expect(page).to_have_url(re.compile(rf"/accessions/{accession.pk}/$"))
+    confirmed = "Identifier corrected; the history keeps the earlier one."
+    expect(main.locator(".vr-messages")).to_contain_text(confirmed)
+    page.goto(page_of)
+    expect(history).to_have_count(3)
+    expect(history.first).to_contain_text("V 20 {9} (31)")
+    expect(history.first).to_contain_text("Read again (2).")
+    in_order(main)
+
+    # An animal: its page is in Arabic too, and so is what it confirms.
+    page.goto(f"/animals/{biscuit.pk}/")
+    save = form("إضافة معرّف خارجي")
+    expect(title).to_have_text(f"إضافة معرّف خارجي إلى الحيوان {biscuit.number}")
+    system, value = field(dialog, "النظام"), field(dialog, "المعرّف")
+    pick(system, label=str(held.system))
+    value.fill("p - 5102")
+    save.click()
+    expect(value).to_have_attribute("aria-invalid", "true")
+    refused = dialog.get_by_role("listitem").filter(has_text="هذا المعرّف من هذا")
+    expect(refused).to_contain_text(held.animal.number)
+    expect(value).to_have_value("p - 5102")
+    in_order(dialog)
+    value.fill("P (7) 1")
+    save.click()
+    expect(dialog).to_be_hidden()
+    added = ExternalIdentifier.objects.get(value="P (7) 1")
+    expect(main.locator(".vr-messages")).to_contain_text(f"إلى الحيوان {biscuit.number}.")
+    page.goto(f"/external-identifiers/{added.pk}/")
+    save = form("إنهاء المعرّف الخارجي")
+    save.click()
+    expect(field(dialog, "سبب الإنهاء")).to_have_attribute("aria-invalid", "true")
+    field(dialog, "سبب الإنهاء").fill("Wrong animal (3).")
+    save.click()
+    expect(dialog).to_be_hidden()
+    expect(page).to_have_url(re.compile(rf"/animals/{biscuit.pk}/$"))
+    added.refresh_from_db()
+    assert added.is_ended
+    page.goto(f"/external-identifiers/{added.pk}/")
+    expect(main.locator(".alert")).to_contain_text("أُنهي هذا المعرّف. يبقى على السجل كما كان")
+    expect(main.get_by_role("link", name="تصحيح المعرّف الخارجي", exact=True)).to_have_count(0)
+    expect(history.first).to_contain_text("Wrong animal (3).")
+    in_order(main)
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        for path, wanted in (
+            (f"add/animal/{biscuit.pk}/", f"Añadir identificador externo: Animal {biscuit.number}"),
+            (f"{visit.pk}/correct/", "Corregir identificador externo"),
+            (f"{visit.pk}/end/", "Finalizar identificador externo"),
+        ):
+            page.goto(f"/external-identifiers/{path}")
+            expect(title).to_have_text(wanted)
+            in_order(dialog)
+        page.goto(page_of)
+        expect(heading).to_have_text(f"Visit number · Ingreso {accession.number}")
+        in_order(main)
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("code", ["ar", "fr", "hi", "pt"])
 def test_an_age_reads_back_as_the_server_words_it(page: Page, demo, code):
     """The browser picks the plural form of an age that the server would: Arabic has six, and none

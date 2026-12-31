@@ -83,6 +83,15 @@
       ]
     },
     {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, the mark on a retired system, buttons and messages. Identifiers, numbers, the names of systems and their schemes, and reasons stay as entered. After you save, an animal's page is in that language too; an accession's and a specimen's pages, with the message they show, are still in English."
+        }
+      ]
+    },
+    {
       "title": "Access",
       "paragraphs": [
         "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here. A role taken away while you save refuses the save."
@@ -93,6 +102,7 @@
     "external_ids/urls.py",
     "external_ids/views.py",
     "external_ids/forms.py",
+    "external_ids/wording.py",
     "external_ids/services.py",
     "external_ids/permissions.py",
     "external_ids/identifiers.py",

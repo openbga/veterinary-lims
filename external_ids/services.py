@@ -48,6 +48,9 @@ audited as the accession's client reference is (accessions.services keeps that a
 never written to a log, an exception message or a title (ExternalIdentifier.__str__). The reasons
 are narrative: kept as written, and their help asks staff not to repeat a person's details there.
 
+The refusals a form can show are marked for the catalogues here (gettext_noop) and worded in the
+person's language by the form (external_ids.forms); the history is in English.
+
 Arguments are typed at this boundary: a kind is a RecordKind value, a revision a whole number, a
 record its whole-number id or the record, text a string.
 """
@@ -81,7 +84,7 @@ ISOLATION = (
     "a reading under the record's or the system's lock could come from before the lock."
 )
 NO_RECORD = "This record is not available."
-CANCELLED = (
+CANCELLED = gettext_noop(
     "This accession is cancelled. It and its specimens take no new or corrected identifier; an "
     "identifier on them can still be ended."
 )
@@ -89,19 +92,21 @@ ANIMAL_INACTIVE = gettext_noop(
     "This animal is inactive. Reactivate it before adding or correcting identifiers of other "
     "systems; an identifier on it can still be ended."
 )
-SYSTEM_NOT_OFFERED = "Choose an active system."
-SYSTEM_RENAMED = (
-    "This system now reads {label}. Check the choice and save again; nothing was saved."
+SYSTEM_NOT_OFFERED = gettext_noop("Choose an active system.")
+SYSTEM_RENAMED = gettext_noop(
+    "This system now reads %(label)s. Check the choice and save again; nothing was saved."
 )
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this choice."
-HELD_BY = "{record} already carries this identifier of this system ({label})."
-ALREADY_HERE = "This record already carries this identifier of this system."
-IDENTIFIER_CHANGED = "This identifier changed. Reload and review the current record."
-ENDED = "This identifier has ended and is not changed again. Add the right one instead."
+HELD_BY = gettext_noop("%(record)s already carries this identifier of this system (%(label)s).")
+ALREADY_HERE = gettext_noop("This record already carries this identifier of this system.")
+IDENTIFIER_CHANGED = gettext_noop("This identifier changed. Reload and review the current record.")
+ENDED = gettext_noop(
+    "This identifier has ended and is not changed again. Add the right one instead."
+)
 SYSTEM_CHANGED = "This system changed. Reload and review the current record."
-NO_CHANGE = "Change at least one detail before saving."
+NO_CHANGE = gettext_noop("Change at least one detail before saving.")
 CODE_FIXED = "A code never changes once saved."
-CONFLICT = (
+CONFLICT = gettext_noop(
     "Another change to these records was being saved at the same moment. Nothing was saved; "
     "what you typed is kept. Save again."
 )
@@ -170,7 +175,7 @@ def _value(value):
     try:
         return clean_value(value)
     except ValidationError as error:
-        raise ValidationError({"value": error.messages}) from error
+        raise ValidationError({"value": error}) from error
 
 
 def _shown(value):
@@ -266,7 +271,8 @@ def _check_shown(system, shown):
     if shown is None:
         raise ValidationError({"system": SHOWN_MISSING})
     if shown != str(system):
-        raise ValidationError({"system": SYSTEM_RENAMED.format(label=system)})
+        renamed = ValidationError(SYSTEM_RENAMED, params={"label": str(system)})
+        raise ValidationError({"system": renamed})
 
 
 def _check_holders(system, kind, record_id, value, *, exclude=None):
@@ -280,13 +286,12 @@ def _check_holders(system, kind, record_id, value, *, exclude=None):
         return
     if holder.record_id == record_id:
         raise ValidationError({"value": ALREADY_HERE})
-    raise ValidationError(
-        {
-            "value": HELD_BY.format(
-                record=record_label(kind, holder.record, shown=True), label=system
-            )
-        }
-    )
+    named = {
+        "record": record_label(kind, holder.record, shown=True),
+        "label": str(system),
+        "holder": holder,  # for a form in the person's language, which words the record
+    }
+    raise ValidationError({"value": ValidationError(HELD_BY, params=named)})
 
 
 def _instant(moment):

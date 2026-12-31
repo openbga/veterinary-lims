@@ -28,6 +28,7 @@ from django.db import models
 from django.db.models import BooleanField, ExpressionWrapper, Q
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from animals.models import CODE_MAX, CODE_PATTERN, code_format
 from core.blank_text import NOT_BLANK_PATTERN
@@ -209,8 +210,9 @@ class ExternalIdentifier(models.Model):
                 fields=["system", "kind", "key"],
                 condition=Q(ended_at__isnull=True),
                 name="externalidentifier_once_per_system",
-                violation_error_message="Another record of this kind already carries this "
-                "identifier of this system.",
+                violation_error_message=gettext_noop(
+                    "Another record of this kind already carries this identifier of this system."
+                ),
             ),
             models.CheckConstraint(
                 condition=Q(value__regex=NOT_BLANK_PATTERN) & Q(key__regex=NOT_BLANK_PATTERN),

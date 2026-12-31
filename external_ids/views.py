@@ -1,6 +1,8 @@
 """Staff pages for identifiers of other systems: finding records by one, the panel on an
 accession's, an animal's and a specimen's page, adding, correcting and ending one, an identifier's
-page with its history, and the list, page and forms of the laboratory's systems.
+page with its history, and the list, page and forms of the laboratory's systems. An identifier's
+page and its forms are in the person's language (core.language, external_ids.wording); Find by
+identifier and the systems' pages are in English.
 
 Every staff role reads; the roles that change a record change its identifiers
 (external_ids.permissions.CHANGE_ROLES) and SYSTEM_ROLES keep the systems. external_ids.services
@@ -64,6 +66,16 @@ from .services import (
     update_system,
 )
 from .templatetags.external_identifiers import lab_zone
+from .wording import (
+    about_identifier,
+    about_new,
+    add_titles,
+    identifier_history,
+    page_titles,
+    record_link,
+    record_name,
+    when_by,
+)
 
 # PostgreSQL's bigint: an id above it names no record (an int path converter takes any length).
 MAX_ID = 2**63 - 1
@@ -72,7 +84,7 @@ RETIRED_SYSTEM = (
     "This system is retired. Identifiers it gave stay on their records; it is not offered for new "
     "ones."
 )
-ENDED_NOTICE = (
+ENDED_NOTICE = gettext_noop(
     "This identifier has ended. It stays on the record as it was, and its value may be given to "
     "another record."
 )
@@ -83,8 +95,8 @@ NOT_ANIMAL_OWN = gettext_noop(
 
 
 def _errors(form, exc):
-    if hasattr(exc, "message_dict"):
-        for name, errors in exc.message_dict.items():
+    if hasattr(exc, "error_dict"):  # with each refusal's parts, which a translated form words
+        for name, errors in exc.error_dict.items():
             form.add_error(name if name in form.fields else None, errors)
     else:
         form.add_error(None, exc)
@@ -189,12 +201,11 @@ def _record(kind, pk):
 
 def _record_crumbs(kind, record):
     section, list_name = RECORD_LISTS[kind]
-    crumbs = [(section, reverse(list_name))]
+    crumbs = [(gettext(section), reverse(list_name))]
     if kind == RecordKind.SPECIMEN:
-        crumbs.append(
-            (record.accession.number, record_url(RecordKind.ACCESSION, record.accession_id))
-        )
-    crumbs.append((record_label(kind, record, shown=True), record_url(kind, record.pk)))
+        accession_url = record_url(RecordKind.ACCESSION, record.accession_id)
+        crumbs.append((in_order(record.accession.number), accession_url))
+    crumbs.append((record_name(kind, record), record_url(kind, record.pk)))
     return crumbs
 
 
@@ -269,41 +280,6 @@ def find(request):
 
 # --- History ------------------------------------------------------------------------------------
 
-IDENTIFIER_TITLES = {
-    "external_identifier.added": "Identifier added",
-    "external_identifier.corrected": "Identifier corrected",
-    "external_identifier.ended": "Identifier ended",
-}
-
-
-def _identifier_history(identifier, kind, record):
-    events = AuditEvent.objects.filter(
-        object_type="external_ids.externalidentifier", object_id=str(identifier.pk)
-    ).select_related("actor")
-    entries = []
-    for event in events.order_by("occurred_at", "pk"):
-        before, after = event.before or {}, event.after or {}
-        changes = []
-        if event.action == "external_identifier.corrected":
-            changes.append(("Identifier", before.get("value") or "—", after.get("value") or "—"))
-        detail = None
-        if event.action == "external_identifier.added":
-            # The record as the page shows it (a demonstration specimen with its label); the
-            # stored payload names it plainly. An identifier never moves to another record.
-            detail = f"{after.get('value')} on {record_label(kind, record, shown=True)}."
-        entries.append(
-            {
-                "title": IDENTIFIER_TITLES.get(event.action, event.action),
-                "action": event.action,
-                "at": lab_zone(event.occurred_at),  # the laboratory's day and time
-                "actor": event.actor,
-                "reason": event.reason,
-                "changes": changes,
-                "detail": detail,
-            }
-        )
-    return entries
-
 
 def _system_history(row):
     events = AuditEvent.objects.filter(
@@ -349,7 +325,6 @@ def identifier_add(request, kind, pk):
     require_identifier_changer(request.user, kind)
     record = _record(kind, pk)
     back = record_url(kind, record.pk)
-    label = record_label(kind, record, shown=True)
     if not _is_open(kind, record) and request.method != "POST":
         messages.error(request, _on_record(kind, _closed_message(kind)))
         return redirect(back)
@@ -368,6 +343,7 @@ def identifier_add(request, kind, pk):
             system_shown=form.system_shown,
         )
         if added is not None:
+            label = record_label(kind, record, shown=True)
             said = f"Identifier of {form.system_shown} added to {label}."
             if kind == RecordKind.ANIMAL:
                 said = _on_record(
@@ -377,17 +353,20 @@ def identifier_add(request, kind, pk):
             # The record's page itself, not its panel's fragment: the dialog opened from that
             # page reloads it only for another address.
             return redirect(back)
+    title, heading = add_titles(kind, record)
+    submit = gettext("Add external identifier")
     return _render_kept(
         request,
         "external_ids/identifier_form.html",
         {
-            "page_title": f"Add external identifier to {label}",
-            "submit_label": "Add external identifier",
+            "page_title": title,
+            "heading": heading,
+            "submit_label": submit,
             "form": form,
-            "record_label": label,
+            "about": about_new(kind, record),
             "keep": f"external-identifier-add-{kind.value}",
             "keep_id": record.pk,
-            "crumbs": [*_record_crumbs(kind, record), ("Add external identifier", None)],
+            "crumbs": [*_record_crumbs(kind, record), (submit, None)],
             "cancel_url": back,
         },
     )
@@ -407,20 +386,22 @@ def identifier_detail(request, pk):
         may_change = bool(roles["user_roles"].intersection(CHANGE_ROLES[kind]))
         open_ = _is_open(kind, record)
         current = not identifier.is_ended
+        title, heading = page_titles(identifier, kind, record)
         context = {
-            # Never the value in a title (ExternalIdentifier.__str__): it is in the facts.
-            "page_title": f"{identifier.system.scheme} on {record_label(kind, record, shown=True)}",
+            "page_title": title,
+            "heading": heading,
             "identifier": identifier,
             "system": identifier.system,
-            "record": record,
-            "record_label": record_label(kind, record, shown=True),
-            "record_url": record_url(kind, record.pk),
-            "crumbs": [*_record_crumbs(kind, record), (identifier.system.scheme, None)],
+            "record_name": record_name(kind, record),
+            "record_link": record_link(kind, record, record_url(kind, record.pk)),
+            "added": when_by(identifier.created_at, identifier.created_by),
+            "ended": when_by(identifier.ended_at, identifier.ended_by) if not current else None,
+            "crumbs": [*_record_crumbs(kind, record), (in_order(identifier.system.scheme), None)],
             "can_correct": may_change and current and open_,
             "can_end": may_change and current,
-            "closed_notice": None if open_ else _closed_message(kind),
-            "ended_notice": ENDED_NOTICE,
-            "history": _identifier_history(identifier, kind, record),
+            "closed_notice": None if open_ else gettext(_closed_message(kind)),
+            "ended_notice": gettext(ENDED_NOTICE),
+            "history": identifier_history(identifier, kind, record),
             **roles,
         }
     return render(request, "external_ids/identifier_detail.html", context)
@@ -437,23 +418,22 @@ def _for_change(request, pk):
     return identifier, kind, identifier.record
 
 
-def _change_page(request, identifier, kind, record, form, *, title, submit, keep):
+def _change_page(request, identifier, kind, record, form, *, title, keep):
     page_url = reverse("external_ids:detail", kwargs={"pk": identifier.pk})
     return _render_kept(
         request,
         "external_ids/identifier_form.html",
         {
             "page_title": title,
-            "submit_label": submit,
+            "submit_label": title,
             "form": form,
-            "identifier": identifier,
-            "record_label": record_label(kind, record, shown=True),
+            "about": about_identifier(identifier, kind, record),
             "keep": keep,
             "keep_id": identifier.pk,
             "crumbs": [
                 *_record_crumbs(kind, record),
-                (identifier.system.scheme, page_url),
-                (submit, None),
+                (in_order(identifier.system.scheme), page_url),
+                (title, None),
             ],
             "cancel_url": page_url,
         },
@@ -466,10 +446,10 @@ def identifier_correct(request, pk):
     page_url = reverse("external_ids:detail", kwargs={"pk": identifier.pk})
     if request.method != "POST":
         if identifier.is_ended:
-            messages.error(request, ENDED)
+            messages.error(request, gettext(ENDED))
             return redirect(page_url)
         if not _is_open(kind, record):
-            messages.error(request, _closed_message(kind))
+            messages.error(request, gettext(_closed_message(kind)))
             return redirect(page_url)
     form = CorrectIdentifierForm(
         request.POST if request.method == "POST" else None, identifier=identifier
@@ -495,8 +475,7 @@ def identifier_correct(request, pk):
         kind,
         record,
         form,
-        title="Correct external identifier",
-        submit="Correct external identifier",
+        title=gettext("Correct external identifier"),
         keep="external-identifier-correct",
     )
 
@@ -505,7 +484,7 @@ def identifier_correct(request, pk):
 def identifier_end(request, pk):
     identifier, kind, record = _for_change(request, pk)
     if identifier.is_ended and request.method != "POST":
-        messages.error(request, ENDED)
+        messages.error(request, gettext(ENDED))
         return redirect("external_ids:detail", pk=identifier.pk)
     form = EndIdentifierForm(
         request.POST if request.method == "POST" else None, identifier=identifier
@@ -530,8 +509,7 @@ def identifier_end(request, pk):
         kind,
         record,
         form,
-        title="End external identifier",
-        submit="End external identifier",
+        title=gettext("End external identifier"),
         keep="external-identifier-end",
     )
 

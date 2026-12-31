@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 02:22-0500\n"
+"POT-Creation-Date: 2026-12-31 05:21-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -217,6 +217,9 @@ msgstr "Decididas até"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "Amostra, entrada, animal, grupo ou pool"
+
+msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
+msgstr "Não repita aqui o nome nem os contactos de uma pessoa; o texto fica no histórico do registo."
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "Nesse mesmo momento estava a ser guardada outra alteração a estes registos. Nada foi guardado; o que escreveu foi mantido. Guarde novamente."
@@ -3948,8 +3951,88 @@ msgstr "Outro valor"
 msgid "Describe the value after choosing \"Other\"."
 msgstr "Descreva o valor depois de escolher «Outro»."
 
+msgid "This page is out of date. Reload it, check your choice and save again."
+msgstr "Esta página está desatualizada. Recarregue-a, verifique a sua escolha e guarde novamente."
+
+msgid "Choose a system from the list."
+msgstr "Escolha um sistema da lista."
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
+msgstr "Exatamente como o outro sistema o escreve, com as letras, os algarismos e a pontuação."
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "Sistema"
+
+msgid "Choose the system"
+msgstr "Escolha o sistema"
+
+msgid "The system that gives this number, with which of its numbers it is. When typing is given back after a session ends, the number comes back but the system does not: choose it again from the list as it reads now."
+msgstr "O sistema que dá este número, com qual dos seus números se trata. Quando o que escreveu é devolvido depois de uma sessão terminar, o número volta mas o sistema não: escolha-o de novo na lista tal como aparece agora."
+
+msgid "Identifier of another system"
+msgstr "Identificador de outro sistema"
+
+msgctxt "external system"
+msgid "(retired)"
+msgstr "(retirado)"
+
+msgid "Reason for correction"
+msgstr "Motivo da correção"
+
+msgid "Reason for ending"
+msgstr "Motivo do término"
+
+msgid "For example, written on the wrong record, or no longer used by the other system."
+msgstr "Por exemplo, foi escrito no registo errado ou o outro sistema já não o utiliza."
+
+msgid "Type the identifier as the other system writes it."
+msgstr "Escreva o identificador como o outro sistema o escreve."
+
+#, python-format
+msgid "Keep the identifier to %(value_max)s characters as written."
+msgstr "O identificador pode ter no máximo %(value_max)s caracteres tal como é escrito."
+
+#, python-format
+msgid "When compared, this identifier spells out to more than %(key_max)s characters (capitals folded, ligatures and other compatibility characters written out). Keep it to %(value_max)s characters as written and fewer such characters."
+msgstr "Ao ser comparado, este identificador ocupa mais de %(key_max)s caracteres (sem distinguir maiúsculas e com as ligaduras e outros caracteres de compatibilidade por extenso). Limite-o a %(value_max)s caracteres tal como é escrito e use menos caracteres desse tipo."
+
+msgid "The identifier contains control or invisible characters. Type it again."
+msgstr "O identificador contém caracteres de controlo ou invisíveis. Escreva-o de novo."
+
+msgid "Type the identifier with at least one letter, digit or symbol."
+msgstr "Escreva o identificador com pelo menos uma letra, um algarismo ou um símbolo."
+
+msgid "Another record of this kind already carries this identifier of this system."
+msgstr "Outro registo deste tipo já tem este identificador deste sistema."
+
+msgid "This accession is cancelled. It and its specimens take no new or corrected identifier; an identifier on them can still be ended."
+msgstr "Esta entrada está cancelada. Nela e nas suas amostras não se podem adicionar nem corrigir identificadores; os que já têm ainda podem ser terminados."
+
 msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
 msgstr "Este animal está inativo. Reative-o antes de adicionar ou corrigir identificadores de outros sistemas; os que já tem ainda podem ser terminados."
+
+msgid "Choose an active system."
+msgstr "Escolha um sistema ativo."
+
+#, python-format
+msgid "This system now reads %(label)s. Check the choice and save again; nothing was saved."
+msgstr "Este sistema aparece agora como %(label)s. Verifique a escolha e guarde novamente; nada foi guardado."
+
+#, python-format
+msgid "%(record)s already carries this identifier of this system (%(label)s)."
+msgstr "%(record)s já tem este identificador deste sistema (%(label)s)."
+
+msgid "This record already carries this identifier of this system."
+msgstr "Este registo já tem este identificador deste sistema."
+
+msgid "This identifier has ended and is not changed again. Add the right one instead."
+msgstr "Este identificador está terminado e já não é alterado. Adicione antes o correto."
 
 msgctxt "external identifier"
 msgid "Ended"
@@ -3977,10 +4060,6 @@ msgstr "Sem identificadores externos"
 msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
 msgstr "Adicione os números que outros sistemas dão a este registo, como o número de visita ou de requisição de uma clínica ou o número de entrada de um laboratório de referência, exatamente como os escrevem."
 
-msgctxt "external identifier"
-msgid "System"
-msgstr "Sistema"
-
 msgid "(external identifier)"
 msgstr "(identificador externo)"
 
@@ -3996,6 +4075,31 @@ msgstr "Corrigir identificador externo"
 msgid "End external identifier"
 msgstr "Terminar identificador externo"
 
+msgid "Record closed"
+msgstr "Registo fechado"
+
+msgctxt "external identifier"
+msgid "Scheme"
+msgstr "Tipo de número"
+
+msgctxt "external identifier"
+msgid "On"
+msgstr "Registo"
+
+msgctxt "external identifier"
+msgid "Added"
+msgstr "Adicionado"
+
+msgctxt "external identifier, when"
+msgid "Ended"
+msgstr "Terminado"
+
+msgid "Adding, correcting and ending this identifier are listed here with their reasons."
+msgstr "A adição, as correções e o término deste identificador aparecem aqui com os respetivos motivos."
+
+msgid "This identifier has ended. It stays on the record as it was, and its value may be given to another record."
+msgstr "Este identificador está terminado. Permanece no registo tal como estava, e o seu valor pode ser dado a outro registo."
+
 msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
 msgstr "Números que outros sistemas dão a este animal, como o número de paciente de uma clínica. As marcas auriculares, os microchips e as tatuagens do próprio animal estão acima, em Identificadores."
 
@@ -4008,6 +4112,56 @@ msgstr "Identificador corrigido; o histórico conserva o anterior."
 
 msgid "Identifier ended; it stays on the record as ended."
 msgstr "Identificador terminado; permanece no registo como terminado."
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Accession {number}"
+msgstr "Entrada {number}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Animal {number}"
+msgstr "Animal {number}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Specimen {number}"
+msgstr "Amostra {number}"
+
+msgid "Identifier added"
+msgstr "Identificador adicionado"
+
+msgid "Identifier corrected"
+msgstr "Identificador corrigido"
+
+msgid "Identifier ended"
+msgstr "Identificador terminado"
+
+#, python-brace-format
+msgid "Add external identifier to {record}"
+msgstr "Adicionar identificador externo: {record}"
+
+#, python-brace-format
+msgid "{scheme} on {record}"
+msgstr "{scheme} · {record}"
+
+#, python-brace-format
+msgid "On {record}. Type the identifier exactly as the other system writes it; it is never fetched from that system."
+msgstr "Registo: {record}. Escreva o identificador exatamente como o outro sistema o escreve; nunca é obtido desse sistema."
+
+#, python-brace-format
+msgid "{identifier}, {system}, on {record}. Its system and record never change: to move it, end it and add it to the right record."
+msgstr "{identifier}, {system}. Registo: {record}. O sistema e o registo nunca mudam: para o mover, termine-o e adicione-o ao registo correto."
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "{time} by {person}"
+msgstr "{time} por {person}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "{identifier} on {record}."
+msgstr "{identifier}. Registo: {record}."
 
 msgid "Holds in force"
 msgstr "Bloqueios em vigor"

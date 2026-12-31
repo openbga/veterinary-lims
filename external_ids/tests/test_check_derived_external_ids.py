@@ -6,6 +6,7 @@ import html as htmllib
 
 import pytest
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from accessions.days import laboratory_today
 from accessions.derived import add_derived_specimen
@@ -57,6 +58,6 @@ def test_the_identifier_history_names_a_demonstration_specimen_with_its_label(
         client.get(reverse("external_ids:detail", args=[held.pk])).content.decode()
     )
     assert "Identifier added" in page
-    entry = page[page.index("Identifier added") :][:1500]
+    entry = strip_tags(page[page.index("Identifier added") :][:1500])
     assert "DEMO-77 on Specimen" in entry
     assert f"DEMO-77 on Specimen {record.display_code}." in entry, entry

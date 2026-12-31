@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 02:22-0500\n"
+"POT-Creation-Date: 2026-12-31 05:21-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -217,6 +217,9 @@ msgstr "فیصلے کی تاریخ تک"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "نمونہ، اکسیشن، جانور، گروپ یا پول"
+
+msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
+msgstr "یہاں کسی شخص کا نام یا رابطے کی تفصیلات نہ دہرائیں؛ یہ تحریر ریکارڈ کے تاریخچے میں محفوظ رہتی ہے۔"
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "اسی لمحے ان ریکارڈز میں ایک اور تبدیلی محفوظ ہو رہی تھی۔ کچھ بھی محفوظ نہیں ہوا؛ آپ کا لکھا ہوا برقرار ہے۔ دوبارہ محفوظ کریں۔"
@@ -3948,8 +3951,88 @@ msgstr "دیگر قدر"
 msgid "Describe the value after choosing \"Other\"."
 msgstr "”دیگر“ منتخب کرنے کے بعد قدر کی وضاحت لکھیں۔"
 
+msgid "This page is out of date. Reload it, check your choice and save again."
+msgstr "یہ صفحہ پرانا ہو چکا ہے۔ اسے دوبارہ لوڈ کریں، اپنا انتخاب دیکھ لیں اور دوبارہ محفوظ کریں۔"
+
+msgid "Choose a system from the list."
+msgstr "فہرست میں سے کوئی نظام منتخب کریں۔"
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
+msgstr "بالکل ویسے ہی جیسے دوسرا نظام اسے لکھتا ہے، اس کے حروف، ہندسوں اور رموزِ اوقاف سمیت۔"
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "نظام"
+
+msgid "Choose the system"
+msgstr "نظام منتخب کریں"
+
+msgid "The system that gives this number, with which of its numbers it is. When typing is given back after a session ends, the number comes back but the system does not: choose it again from the list as it reads now."
+msgstr "وہ نظام جو یہ نمبر دیتا ہے، اور یہ اس کے نمبروں میں سے کون سا ہے۔ جب سیشن ختم ہونے کے بعد لکھا ہوا واپس ملتا ہے تو نمبر واپس آ جاتا ہے مگر نظام نہیں: اسے موجودہ فہرست میں سے دوبارہ منتخب کریں۔"
+
+msgid "Identifier of another system"
+msgstr "دوسرے نظام کا شناخت کنندہ"
+
+msgctxt "external system"
+msgid "(retired)"
+msgstr "(اب استعمال میں نہیں)"
+
+msgid "Reason for correction"
+msgstr "درستی کی وجہ"
+
+msgid "Reason for ending"
+msgstr "ختم کرنے کی وجہ"
+
+msgid "For example, written on the wrong record, or no longer used by the other system."
+msgstr "مثلاً غلط ریکارڈ پر لکھا گیا، یا دوسرا نظام اب اسے استعمال نہیں کرتا۔"
+
+msgid "Type the identifier as the other system writes it."
+msgstr "شناخت کنندہ ویسے لکھیں جیسے دوسرا نظام اسے لکھتا ہے۔"
+
+#, python-format
+msgid "Keep the identifier to %(value_max)s characters as written."
+msgstr "شناخت کنندہ لکھی ہوئی صورت میں زیادہ سے زیادہ %(value_max)s حروف کا رکھیں۔"
+
+#, python-format
+msgid "When compared, this identifier spells out to more than %(key_max)s characters (capitals folded, ligatures and other compatibility characters written out). Keep it to %(value_max)s characters as written and fewer such characters."
+msgstr "موازنہ کرتے وقت یہ شناخت کنندہ %(key_max)s سے زیادہ حروف کا ہو جاتا ہے (بڑے اور چھوٹے حروف یکساں کر کے اور جڑے ہوئے و دیگر مطابقتی حروف کھول کر)۔ اسے لکھی ہوئی صورت میں %(value_max)s حروف تک رکھیں اور ایسے حروف کم استعمال کریں۔"
+
+msgid "The identifier contains control or invisible characters. Type it again."
+msgstr "شناخت کنندہ میں کنٹرول یا نظر نہ آنے والے حروف ہیں۔ اسے دوبارہ لکھیں۔"
+
+msgid "Type the identifier with at least one letter, digit or symbol."
+msgstr "شناخت کنندہ میں کم از کم ایک حرف، ہندسہ یا علامت لکھیں۔"
+
+msgid "Another record of this kind already carries this identifier of this system."
+msgstr "اس قسم کے ایک اور ریکارڈ پر اس نظام کا یہ شناخت کنندہ پہلے سے موجود ہے۔"
+
+msgid "This accession is cancelled. It and its specimens take no new or corrected identifier; an identifier on them can still be ended."
+msgstr "یہ اکسیشن منسوخ ہے۔ اس میں اور اس کے نمونوں میں نہ نیا شناخت کنندہ شامل ہو سکتا ہے نہ درست کیا جا سکتا ہے؛ موجودہ شناخت کنندہ اب بھی ختم کیا جا سکتا ہے۔"
+
 msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
 msgstr "یہ جانور غیر فعال ہے۔ دوسرے نظاموں کے شناخت کنندگان شامل یا درست کرنے سے پہلے اسے دوبارہ فعال کریں؛ موجودہ شناخت کنندہ اب بھی ختم کیا جا سکتا ہے۔"
+
+msgid "Choose an active system."
+msgstr "کوئی فعال نظام منتخب کریں۔"
+
+#, python-format
+msgid "This system now reads %(label)s. Check the choice and save again; nothing was saved."
+msgstr "اس نظام کا نام اب %(label)s ہے۔ انتخاب دیکھ لیں اور دوبارہ محفوظ کریں؛ کچھ بھی محفوظ نہیں ہوا۔"
+
+#, python-format
+msgid "%(record)s already carries this identifier of this system (%(label)s)."
+msgstr "اس نظام (%(label)s) کا یہ شناخت کنندہ %(record)s پر پہلے سے موجود ہے۔"
+
+msgid "This record already carries this identifier of this system."
+msgstr "اس ریکارڈ پر اس نظام کا یہ شناخت کنندہ پہلے سے موجود ہے۔"
+
+msgid "This identifier has ended and is not changed again. Add the right one instead."
+msgstr "یہ شناخت کنندہ ختم ہو چکا ہے اور دوبارہ تبدیل نہیں ہوتا۔ اس کی جگہ درست شناخت کنندہ شامل کریں۔"
 
 msgctxt "external identifier"
 msgid "Ended"
@@ -3977,10 +4060,6 @@ msgstr "کوئی بیرونی شناخت کنندہ نہیں"
 msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
 msgstr "وہ نمبر شامل کریں جو دوسرے نظام اس ریکارڈ کو دیتے ہیں، جیسے کلینک کا وزٹ یا درخواست نمبر یا ریفرل لیبارٹری کا اکسیشن نمبر، بالکل ویسے ہی جیسے وہ لکھتے ہیں۔"
 
-msgctxt "external identifier"
-msgid "System"
-msgstr "نظام"
-
 msgid "(external identifier)"
 msgstr "(بیرونی شناخت کنندہ)"
 
@@ -3996,6 +4075,31 @@ msgstr "بیرونی شناخت کنندہ درست کریں"
 msgid "End external identifier"
 msgstr "بیرونی شناخت کنندہ ختم کریں"
 
+msgid "Record closed"
+msgstr "ریکارڈ بند ہے"
+
+msgctxt "external identifier"
+msgid "Scheme"
+msgstr "نمبر کی قسم"
+
+msgctxt "external identifier"
+msgid "On"
+msgstr "ریکارڈ"
+
+msgctxt "external identifier"
+msgid "Added"
+msgstr "شامل کیا گیا"
+
+msgctxt "external identifier, when"
+msgid "Ended"
+msgstr "ختم کیا گیا"
+
+msgid "Adding, correcting and ending this identifier are listed here with their reasons."
+msgstr "اس شناخت کنندہ کا اضافہ، درستی اور خاتمہ اپنی وجوہات کے ساتھ یہاں درج ہوتے ہیں۔"
+
+msgid "This identifier has ended. It stays on the record as it was, and its value may be given to another record."
+msgstr "یہ شناخت کنندہ ختم ہو چکا ہے۔ یہ ریکارڈ پر جوں کا توں برقرار رہتا ہے، اور اس کی قدر کسی اور ریکارڈ کو دی جا سکتی ہے۔"
+
 msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
 msgstr "وہ نمبر جو دوسرے نظام اس جانور کو دیتے ہیں، جیسے کلینک کا مریض نمبر۔ جانور کے اپنے کان کے ٹیگ، مائیکروچپ اور ٹیٹو اوپر شناخت کنندگان کے تحت ہیں۔"
 
@@ -4008,6 +4112,56 @@ msgstr "شناخت کنندہ درست کر دیا گیا؛ تاریخچے می�
 
 msgid "Identifier ended; it stays on the record as ended."
 msgstr "شناخت کنندہ ختم کر دیا گیا؛ یہ ریکارڈ پر ختم شدہ کے طور پر برقرار رہتا ہے۔"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Accession {number}"
+msgstr "اکسیشن {number}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Animal {number}"
+msgstr "جانور {number}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Specimen {number}"
+msgstr "نمونہ {number}"
+
+msgid "Identifier added"
+msgstr "شناخت کنندہ شامل کیا گیا"
+
+msgid "Identifier corrected"
+msgstr "شناخت کنندہ درست کیا گیا"
+
+msgid "Identifier ended"
+msgstr "شناخت کنندہ ختم کیا گیا"
+
+#, python-brace-format
+msgid "Add external identifier to {record}"
+msgstr "{record} میں بیرونی شناخت کنندہ شامل کریں"
+
+#, python-brace-format
+msgid "{scheme} on {record}"
+msgstr "{scheme} · {record}"
+
+#, python-brace-format
+msgid "On {record}. Type the identifier exactly as the other system writes it; it is never fetched from that system."
+msgstr "ریکارڈ: {record}۔ شناخت کنندہ بالکل ویسے ہی لکھیں جیسے دوسرا نظام اسے لکھتا ہے؛ یہ کبھی اس نظام سے حاصل نہیں کیا جاتا۔"
+
+#, python-brace-format
+msgid "{identifier}, {system}, on {record}. Its system and record never change: to move it, end it and add it to the right record."
+msgstr "{identifier}، {system}۔ ریکارڈ: {record}۔ اس کا نظام اور ریکارڈ کبھی نہیں بدلتے: اسے منتقل کرنے کے لیے ختم کریں اور درست ریکارڈ میں شامل کریں۔"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "{time} by {person}"
+msgstr "{time}، {person} کی طرف سے"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "{identifier} on {record}."
+msgstr "{identifier}۔ ریکارڈ: {record}۔"
 
 msgid "Holds in force"
 msgstr "نافذ ہولڈز"
