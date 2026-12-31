@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 20:35-0500\n"
+"POT-Creation-Date: 2026-12-30 23:18-0500\n"
 "Language: bn\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1488,10 +1488,6 @@ msgstr "এই গোষ্ঠী আর না দেখাতে এই টি
 msgid "organization #{number}"
 msgstr "প্রতিষ্ঠান নং {number}"
 
-#, python-brace-format
-msgid "site #{number}"
-msgstr "সাইট নং {number}"
-
 msgid "(demonstration values)"
 msgstr "(প্রদর্শনের মান)"
 
@@ -1499,6 +1495,10 @@ msgstr "(প্রদর্শনের মান)"
 msgctxt "client site"
 msgid "{name}, inactive"
 msgstr "{name}, নিষ্ক্রিয় সাইট"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "সাইট নং {number}"
 
 msgid "This group stays on past accessions. Reactivate it to use it on new ones."
 msgstr "এই গোষ্ঠী আগের অ্যাক্সেশনগুলোতে থেকে যায়। নতুন অ্যাক্সেশনে ব্যবহার করতে এটি আবার সক্রিয় করুন।"
@@ -1512,6 +1512,13 @@ msgstr "নতুন গোষ্ঠী"
 #, python-brace-format
 msgid "Edit {group}"
 msgstr "{group} সম্পাদনা করুন"
+
+msgid "Changes recorded with their reason."
+msgstr "পরিবর্তনগুলো কারণসহ নথিভুক্ত হয়েছে।"
+
+#, python-brace-format
+msgid "Group created as {number}."
+msgstr "গোষ্ঠীটি {number} নম্বরে তৈরি করা হয়েছে।"
 
 msgid "Create group"
 msgstr "গোষ্ঠী তৈরি করুন"
@@ -1660,6 +1667,40 @@ msgstr[1] "এই প্রতিষ্ঠানের %(count)sটি সক্
 msgid "This animal beside those with the same name"
 msgstr "এই প্রাণী ও একই নামের প্রাণীগুলো, পাশাপাশি"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "সক্রিয়"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "নিষ্ক্রিয়"
+
+msgid "Edit group"
+msgstr "গোষ্ঠী সম্পাদনা করুন"
+
+msgid "Unavailable at receipt"
+msgstr "গ্রহণের সময় পাওয়া যায় না"
+
+msgid "New accessions require an active organization, premises and species."
+msgstr "নতুন অ্যাক্সেশনের জন্য প্রতিষ্ঠান, প্রাঙ্গণ ও প্রজাতি সক্রিয় থাকতে হবে।"
+
+msgctxt "animal species"
+msgid "(retired)"
+msgstr "(আর ব্যবহৃত নয়)"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "(নিষ্ক্রিয়)"
+
+msgid "History"
+msgstr "ইতিহাস"
+
+msgid "No recorded changes"
+msgstr "কোনো পরিবর্তন নথিভুক্ত নেই"
+
+msgid "Changes to this group appear here with their reasons."
+msgstr "এই গোষ্ঠীর পরিবর্তনগুলো কারণসহ এখানে দেখা যায়।"
+
 msgid "Check group"
 msgstr "গোষ্ঠীটি যাচাই করুন"
 
@@ -1669,9 +1710,6 @@ msgstr "প্রাণী নিষ্ক্রিয়"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s নিষ্ক্রিয়। শনাক্তকারী যোগ করার আগে এটিকে আবার সক্রিয় করুন।"
-
-msgid "History"
-msgstr "ইতিহাস"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1720,14 +1758,6 @@ msgstr "লট"
 msgctxt "animal group"
 msgid "Other"
 msgstr "অন্যান্য"
-
-msgctxt "animal group status"
-msgid "Active"
-msgstr "সক্রিয়"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "নিষ্ক্রিয়"
 
 msgctxt "animal status"
 msgid "Active"
@@ -1884,6 +1914,16 @@ msgstr "{animal}-এর জন্য।"
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value}, {animal}। শনাক্তকারীর মান কখনও বদলায় না: ভুল লেখাটি নিষ্ক্রিয় করুন এবং সঠিকটি যোগ করুন।"
+
+#, python-brace-format
+msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
+msgstr "নিশ্চিত করা হয়েছে যে এই গোষ্ঠী {groups} থেকে আলাদা, যদিও একই প্রাঙ্গণে নাম একই ছিল।"
+
+msgid "Group changed"
+msgstr "গোষ্ঠীতে পরিবর্তন"
+
+msgid "Group created"
+msgstr "গোষ্ঠী তৈরি করা হয়েছে"
 
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
@@ -2732,10 +2772,6 @@ msgstr "কোনোটি নয়"
 msgid "Member organizations"
 msgstr "সদস্য প্রতিষ্ঠান"
 
-msgctxt "organization status"
-msgid "(inactive)"
-msgstr "(নিষ্ক্রিয়)"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "কাউকে দেওয়া হয়নি"
@@ -2871,9 +2907,6 @@ msgstr "<span class=\"visually-hidden\"><bdi>%(name)s</bdi>-এর </span>অ্
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "একজন অ্যাডমিনিস্ট্রেটর পোর্টাল অ্যাকাউন্ট খোলেন। বর্তমান অ্যাক্সেসে এই প্রতিষ্ঠানের জমা বা তালিকাভুক্ত সাইটের জমা অন্তর্ভুক্ত। ল্যাবরেটরির শেয়ার করা রিপোর্টের জন্য প্রাপক সাইট ও লিঙ্ক করা যোগাযোগ যাচাই করুন।"
 
-msgid "No recorded changes"
-msgstr "কোনো পরিবর্তন নথিভুক্ত নেই"
-
 msgid "Changes to this organization are listed here with their reasons."
 msgstr "এই প্রতিষ্ঠানের পরিবর্তনগুলো কারণসহ এখানে তালিকাভুক্ত থাকে।"
 
@@ -2988,9 +3021,6 @@ msgstr "নতুন ক্লায়েন্ট প্রতিষ্ঠা�
 
 msgid "Create organization"
 msgstr "প্রতিষ্ঠান তৈরি করুন"
-
-msgid "Changes recorded with their reason."
-msgstr "পরিবর্তনগুলো কারণসহ নথিভুক্ত হয়েছে।"
 
 #, python-brace-format
 msgid "Edit {organization}"
@@ -3804,6 +3834,9 @@ msgstr "এখন"
 msgctxt "history"
 msgid "blank"
 msgstr "ফাঁকা"
+
+msgid "Changes the interval basis"
+msgstr "রেফারেন্স ব্যবধানের ভিত্তি বদলায়"
 
 #, python-brace-format
 msgid "Show all {count} entries"

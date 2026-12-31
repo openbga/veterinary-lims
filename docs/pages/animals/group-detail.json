@@ -86,6 +86,14 @@
         {
           "label": "History",
           "description": "Creation and changes with the account and time. Changes show the reason and the earlier and new values. When a save was confirmed as a different group from an active group with the same name at the same premises, the entry names that group’s number."
+        },
+        {
+          "label": "Changes the interval basis",
+          "description": "Marks a change of species in the history. Reference intervals are chosen by species. Earlier accessions keep the species recorded when they were received."
+        },
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, status, kind of group, buttons, notices, messages and what its history says changed. Names, codes, numbers, species, production classes and reasons stay as entered. The form that changes a group is in that language too. The Groups list is still in English."
         }
       ]
     }
@@ -98,8 +106,10 @@
     "animals/group_selectors.py",
     "animals/group_lookups.py",
     "animals/models.py",
+    "animals/wording.py",
     "animals/permissions.py",
     "animals/templates/animals/group_detail.html",
+    "animals/tests/test_group_page_languages.py",
     "accessions/group_subjects.py"
   ]
 }

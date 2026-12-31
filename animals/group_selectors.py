@@ -50,19 +50,39 @@ def site_option(site):
     return f"{site.premises_label} ({code})"
 
 
-def premises_option(site):
-    """A premises and its client as the group form offers them, in the person's language
-    (core.language): names, codes and numbers as recorded, and in words what stands for a missing
-    code, whose numbers are the demonstration's and that a site is inactive."""
-    client = site.client
+def worded_client(client):
+    """client_option in the person's language (core.language): the name and account code as
+    recorded, and in words what stands for a missing code."""
     account = client.account_number or gettext("organization #{number}").format(number=client.pk)
-    code = site.code or gettext("site #{number}").format(number=site.pk)
-    label = site.premises_numbered
-    if site.premises_demo:
+    return f"{client.name} ({account})"
+
+
+def worded_premises(numbered, code, pk, *, demonstration, active):
+    """A premises in the person's language, in English as site_option puts it: its name and
+    numbers (ClientSite.premises_numbered) and its code as recorded, and in words what stands for
+    a missing code, that the numbers are the demonstration's and that the site is inactive."""
+    label = numbered
+    if demonstration:
         label = f"{label} {gettext('(demonstration values)')}"
-    if not site.is_active:
+    if not active:
         label = pgettext("client site", "{name}, inactive").format(name=label)
-    return f"{client.name} ({account}) · {label} ({code})"
+    return f"{label} ({code or gettext('site #{number}').format(number=pk)})"
+
+
+def worded_site(site):
+    """The premises `site` as it is now (worded_premises)."""
+    return worded_premises(
+        site.premises_numbered,
+        site.code,
+        site.pk,
+        demonstration=site.premises_demo,
+        active=site.is_active,
+    )
+
+
+def premises_option(site):
+    """A premises and its client as the group form offers them, in the person's language."""
+    return f"{worded_client(site.client)} · {worded_site(site)}"
 
 
 def client_groups(client):

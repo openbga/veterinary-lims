@@ -1,4 +1,7 @@
-"""Staff pages for a client's groups. Portal accounts read only through their submissions."""
+"""Staff pages for a client's groups. Portal accounts read only through their submissions.
+
+A group's own page and its form are in the person's language (core.language), the Groups list in
+English."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -14,16 +17,14 @@ from django.utils.translation import gettext, gettext_noop, pgettext
 from accounts.roles import require_staff
 from clients.models import Client
 from core.concurrency import one_reading, reading_account
-from core.history import changes_basis
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
-from core.models import AuditEvent
 from core.templatetags.interface_language import in_order
 
 from .animal_views import _errors, _offered, _stale
 from .group_forms import GroupEditForm, GroupFilter, GroupForm
-from .group_selectors import client_option, site_option
+from .group_selectors import worded_client, worded_site
 from .groups import (
     GROUP_CHANGED,
     DuplicateGroup,
@@ -31,12 +32,11 @@ from .groups import (
     read_confirmation,
     update_group,
 )
-from .models import AnimalGroup, GroupKind
+from .models import AnimalGroup
 from .permissions import ANIMAL_ROLES, can_keep_animals, require_animal_keeper
-from .vocabulary import INTERVAL_BASIS_FIELDS
-from .wording import GROUP_INACTIVE, same_named
+from .wording import GROUP_INACTIVE, GROUP_KIND_NAMES, group_history, same_named
 
-# The group's own page shows it in English, the form in the person's language.
+# On the group's own page and its form, in the person's language.
 INACTIVE = gettext_noop("This group stays on past accessions. Reactivate it to use it on new ones.")
 COLUMNS = {
     "number": "number_sequence",
@@ -74,57 +74,6 @@ def group_list(request):
     )
 
 
-def _history(group):
-    events = (
-        AuditEvent.objects.filter(object_type=group._meta.label_lower, object_id=str(group.pk))
-        .select_related("actor")
-        .order_by("occurred_at", "pk")
-    )
-    for event in events:
-        before, after = event.before, event.after
-        changes = []
-        if event.action == "animal_group.updated":
-            for field, label in (
-                ("name", "Group name"),
-                ("kind", "Group kind"),
-                ("premises", "Premises"),
-                ("species", "Species"),
-                ("production_class", "Production class"),
-                ("is_active", "Active"),
-            ):
-                if before[field] != after[field]:
-                    changes.append((label, _shown(before, field), _shown(after, field)))
-        detail = None
-        if after.get("confirmed_duplicate_of"):
-            detail = (
-                "Confirmed as a different group from "
-                f"{', '.join(after['confirmed_duplicate_of'])}, which had the same name at the "
-                "same premises."
-            )
-        yield {
-            "title": "Group changed" if changes else "Group created",
-            "action": event.action,
-            "at": event.occurred_at,
-            "actor": event.actor,
-            "reason": event.reason,
-            "changes": changes,
-            "detail": detail,
-            "interval_basis": event.action == "animal_group.updated"
-            and changes_basis(before, after, INTERVAL_BASIS_FIELDS),
-        }
-
-
-def _shown(state, field):
-    if field == "kind":
-        return GroupKind(state[field]).label
-    if field == "is_active":
-        return "Yes" if state[field] else "No"
-    if field == "premises":
-        code = state["premises_code"] or f"site #{state['premises']}"
-        return f"{state['premises_label']} ({code})"
-    return state["species_name" if field == "species" else field] or "—"
-
-
 @transaction.non_atomic_requests
 @login_required
 def group_detail(request, pk):
@@ -139,14 +88,15 @@ def group_detail(request, pk):
         context = {
             "page_title": group.name,
             "group": group,
-            "client_label": client_option(group.client),
-            "site_label": site_option(group.premises),
+            "kind_name": GROUP_KIND_NAMES[group.kind],
+            "client_label": worded_client(group.client),
+            "site_label": worded_site(group.premises),
             "list_url": reverse(
                 "animal:group-list", query=return_list_params(request, GroupFilter)
             ),
             "can_keep_groups": bool(roles["user_roles"].intersection(ANIMAL_ROLES)),
-            "history": list(_history(group)),
-            "inactive_notice": INACTIVE,
+            "history": group_history(group),
+            "inactive_notice": gettext(INACTIVE),
             **roles,
         }
     return render(request, "animals/group_detail.html", context)
@@ -165,8 +115,8 @@ def _confirmation(form):
 
 @login_required
 def group_form(request, pk=None):
-    """The form that adds a group or changes one, in the person's language (core.language). What
-    is confirmed after a save stays in English, like the group's page that shows it."""
+    """The form that adds a group or changes one, in the person's language (core.language), as is
+    what the group's own page confirms after a save."""
     require_animal_keeper(request.user)
     group = None
     client = None
@@ -219,9 +169,11 @@ def group_form(request, pk=None):
         else:
             messages.success(
                 request,
-                "Changes recorded with their reason."
+                gettext("Changes recorded with their reason.")
                 if group
-                else f"Group created as {saved.number}.",
+                else format_html(
+                    gettext("Group created as {number}."), number=in_order(saved.number)
+                ),
             )
             return redirect("animal:group-detail", pk=saved.pk)
     elif form.is_bound and group:

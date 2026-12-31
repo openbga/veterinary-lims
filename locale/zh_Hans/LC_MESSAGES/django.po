@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 20:35-0500\n"
+"POT-Creation-Date: 2026-12-30 23:18-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1481,10 +1481,6 @@ msgstr "取消勾选后不再提供此畜群供选择。以前的记录会保留
 msgid "organization #{number}"
 msgstr "机构编号 {number}"
 
-#, python-brace-format
-msgid "site #{number}"
-msgstr "地点编号 {number}"
-
 msgid "(demonstration values)"
 msgstr "（演示用的值）"
 
@@ -1492,6 +1488,10 @@ msgstr "（演示用的值）"
 msgctxt "client site"
 msgid "{name}, inactive"
 msgstr "{name}（地点已停用）"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "地点编号 {number}"
 
 msgid "This group stays on past accessions. Reactivate it to use it on new ones."
 msgstr "此畜群仍保留在以往的样本登记中。如需用于新的样本登记，请重新启用。"
@@ -1505,6 +1505,13 @@ msgstr "新建畜群"
 #, python-brace-format
 msgid "Edit {group}"
 msgstr "编辑 {group}"
+
+msgid "Changes recorded with their reason."
+msgstr "更改及其原因已记录。"
+
+#, python-brace-format
+msgid "Group created as {number}."
+msgstr "已创建畜群，编号为 {number}。"
 
 msgid "Create group"
 msgstr "创建畜群"
@@ -1649,6 +1656,40 @@ msgstr[0] "此机构有 %(count)s 只启用动物的名称、物种和畜主均�
 msgid "This animal beside those with the same name"
 msgstr "此动物与同名动物对比"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "停用"
+
+msgid "Edit group"
+msgstr "编辑畜群"
+
+msgid "Unavailable at receipt"
+msgstr "接收时不可用"
+
+msgid "New accessions require an active organization, premises and species."
+msgstr "新的样本登记要求机构、养殖场所和物种均已启用。"
+
+msgctxt "animal species"
+msgid "(retired)"
+msgstr "（已停用）"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "（停用）"
+
+msgid "History"
+msgstr "历史记录"
+
+msgid "No recorded changes"
+msgstr "无更改记录"
+
+msgid "Changes to this group appear here with their reasons."
+msgstr "对此畜群的更改及其原因显示在此处。"
+
 msgid "Check group"
 msgstr "请核对畜群"
 
@@ -1658,9 +1699,6 @@ msgstr "动物已停用"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s 已停用。请先重新启用，再添加标识符。"
-
-msgid "History"
-msgstr "历史记录"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1709,14 +1747,6 @@ msgstr "批次"
 msgctxt "animal group"
 msgid "Other"
 msgstr "其他"
-
-msgctxt "animal group status"
-msgid "Active"
-msgstr "启用"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "停用"
 
 msgctxt "animal status"
 msgid "Active"
@@ -1869,6 +1899,16 @@ msgstr "用于 {animal}。"
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value}，{animal}。标识符的值永不更改：请停用填写错误的标识符，并添加正确的标识符。"
+
+#, python-brace-format
+msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
+msgstr "已确认此畜群与 {groups} 不是同一畜群，尽管当时在同一养殖场所名称相同。"
+
+msgid "Group changed"
+msgstr "畜群信息已更改"
+
+msgid "Group created"
+msgstr "已创建畜群"
 
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
@@ -2713,10 +2753,6 @@ msgstr "无"
 msgid "Member organizations"
 msgstr "成员机构"
 
-msgctxt "organization status"
-msgid "(inactive)"
-msgstr "（停用）"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "未分配"
@@ -2850,9 +2886,6 @@ msgstr "<span class=\"visually-hidden\">为 <bdi>%(name)s</bdi> </span>设置访
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "门户账户由管理员开通。当前访问权限涵盖此机构的送检或所列地点的送检。对于实验室共享的报告，请核对接收地点和关联的联系人。"
 
-msgid "No recorded changes"
-msgstr "无更改记录"
-
 msgid "Changes to this organization are listed here with their reasons."
 msgstr "对此机构的更改及其原因列于此处。"
 
@@ -2966,9 +2999,6 @@ msgstr "新建客户机构"
 
 msgid "Create organization"
 msgstr "创建机构"
-
-msgid "Changes recorded with their reason."
-msgstr "更改及其原因已记录。"
 
 #, python-brace-format
 msgid "Edit {organization}"
@@ -3757,6 +3787,9 @@ msgstr "现值"
 msgctxt "history"
 msgid "blank"
 msgstr "空白"
+
+msgid "Changes the interval basis"
+msgstr "更改了参考区间的依据"
 
 #, python-brace-format
 msgid "Show all {count} entries"

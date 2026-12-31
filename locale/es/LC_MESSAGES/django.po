@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 20:35-0500\n"
+"POT-Creation-Date: 2026-12-30 23:18-0500\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1495,10 +1495,6 @@ msgstr "Desmarque esta casilla para dejar de ofrecer este grupo. Los registros a
 msgid "organization #{number}"
 msgstr "organización n.º {number}"
 
-#, python-brace-format
-msgid "site #{number}"
-msgstr "sede n.º {number}"
-
 msgid "(demonstration values)"
 msgstr "(valores de demostración)"
 
@@ -1506,6 +1502,10 @@ msgstr "(valores de demostración)"
 msgctxt "client site"
 msgid "{name}, inactive"
 msgstr "{name}, sede inactiva"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "sede n.º {number}"
 
 msgid "This group stays on past accessions. Reactivate it to use it on new ones."
 msgstr "Este grupo permanece en los ingresos anteriores. Reactívelo para usarlo en ingresos nuevos."
@@ -1519,6 +1519,13 @@ msgstr "Nuevo grupo"
 #, python-brace-format
 msgid "Edit {group}"
 msgstr "Editar {group}"
+
+msgid "Changes recorded with their reason."
+msgstr "Cambios registrados con su motivo."
+
+#, python-brace-format
+msgid "Group created as {number}."
+msgstr "Grupo creado con el número {number}."
 
 msgid "Create group"
 msgstr "Crear grupo"
@@ -1671,6 +1678,40 @@ msgstr[2] "%(count)s animales activos de esta organización tienen el mismo nomb
 msgid "This animal beside those with the same name"
 msgstr "Este animal junto a los del mismo nombre"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "Activo"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "Inactivo"
+
+msgid "Edit group"
+msgstr "Editar grupo"
+
+msgid "Unavailable at receipt"
+msgstr "No disponible en la recepción"
+
+msgid "New accessions require an active organization, premises and species."
+msgstr "Los ingresos nuevos requieren una organización, una explotación y una especie activas."
+
+msgctxt "animal species"
+msgid "(retired)"
+msgstr "(retirada)"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "(inactiva)"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "No recorded changes"
+msgstr "Sin cambios registrados"
+
+msgid "Changes to this group appear here with their reasons."
+msgstr "Los cambios de este grupo aparecen aquí con sus motivos."
+
 msgid "Check group"
 msgstr "Compruebe el grupo"
 
@@ -1680,9 +1721,6 @@ msgstr "Animal inactivo"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s está inactivo. Reactívelo antes de añadir identificadores."
-
-msgid "History"
-msgstr "Historial"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1731,14 +1769,6 @@ msgstr "Lote"
 msgctxt "animal group"
 msgid "Other"
 msgstr "Otro"
-
-msgctxt "animal group status"
-msgid "Active"
-msgstr "Activo"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "Inactivo"
 
 msgctxt "animal status"
 msgid "Active"
@@ -1899,6 +1929,16 @@ msgstr "Para {animal}."
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value} de {animal}. El valor de un identificador nunca cambia: desactive el que esté mal escrito y añada el correcto."
+
+#, python-brace-format
+msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
+msgstr "Confirmado como un grupo distinto de {groups}, con el mismo nombre en la misma explotación."
+
+msgid "Group changed"
+msgstr "Grupo modificado"
+
+msgid "Group created"
+msgstr "Grupo creado"
 
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
@@ -2751,10 +2791,6 @@ msgstr "Ninguna"
 msgid "Member organizations"
 msgstr "Organizaciones miembro"
 
-msgctxt "organization status"
-msgid "(inactive)"
-msgstr "(inactiva)"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "Sin asignar"
@@ -2892,9 +2928,6 @@ msgstr "Definir acceso<span class=\"visually-hidden\"> de <bdi>%(name)s</bdi></s
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "Las cuentas del portal las abre un administrador. El acceso vigente abarca los envíos de esta organización o los de las sedes indicadas. Para los informes compartidos por el laboratorio, compruebe la sede destinataria y el contacto vinculado."
 
-msgid "No recorded changes"
-msgstr "Sin cambios registrados"
-
 msgid "Changes to this organization are listed here with their reasons."
 msgstr "Aquí aparecen los cambios de esta organización con sus motivos."
 
@@ -3010,9 +3043,6 @@ msgstr "Nueva organización cliente"
 
 msgid "Create organization"
 msgstr "Crear organización"
-
-msgid "Changes recorded with their reason."
-msgstr "Cambios registrados con su motivo."
 
 #, python-brace-format
 msgid "Edit {organization}"
@@ -3851,6 +3881,9 @@ msgstr "Ahora"
 msgctxt "history"
 msgid "blank"
 msgstr "en blanco"
+
+msgid "Changes the interval basis"
+msgstr "Cambia la base del intervalo de referencia"
 
 #, python-brace-format
 msgid "Show all {count} entries"

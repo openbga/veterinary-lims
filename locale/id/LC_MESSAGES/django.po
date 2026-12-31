@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 20:35-0500\n"
+"POT-Creation-Date: 2026-12-30 23:18-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -1481,10 +1481,6 @@ msgstr "Hapus centang ini agar kelompok ini tidak lagi ditawarkan. Catatan sebel
 msgid "organization #{number}"
 msgstr "organisasi no. {number}"
 
-#, python-brace-format
-msgid "site #{number}"
-msgstr "lokasi no. {number}"
-
 msgid "(demonstration values)"
 msgstr "(nilai demonstrasi)"
 
@@ -1492,6 +1488,10 @@ msgstr "(nilai demonstrasi)"
 msgctxt "client site"
 msgid "{name}, inactive"
 msgstr "{name}, lokasi tidak aktif"
+
+#, python-brace-format
+msgid "site #{number}"
+msgstr "lokasi no. {number}"
 
 msgid "This group stays on past accessions. Reactivate it to use it on new ones."
 msgstr "Kelompok ini tetap tercantum pada aksesi sebelumnya. Aktifkan kembali untuk memakainya pada aksesi baru."
@@ -1505,6 +1505,13 @@ msgstr "Kelompok baru"
 #, python-brace-format
 msgid "Edit {group}"
 msgstr "Ubah {group}"
+
+msgid "Changes recorded with their reason."
+msgstr "Perubahan dicatat beserta alasannya."
+
+#, python-brace-format
+msgid "Group created as {number}."
+msgstr "Kelompok dibuat dengan nomor {number}."
 
 msgid "Create group"
 msgstr "Buat kelompok"
@@ -1649,6 +1656,40 @@ msgstr[0] "%(count)s hewan aktif dari organisasi ini memiliki nama, spesies, dan
 msgid "This animal beside those with the same name"
 msgstr "Hewan ini di samping hewan dengan nama yang sama"
 
+msgctxt "animal group status"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "animal group status"
+msgid "Inactive"
+msgstr "Tidak aktif"
+
+msgid "Edit group"
+msgstr "Ubah kelompok"
+
+msgid "Unavailable at receipt"
+msgstr "Tidak tersedia saat penerimaan"
+
+msgid "New accessions require an active organization, premises and species."
+msgstr "Aksesi baru memerlukan organisasi, tempat usaha, dan spesies yang aktif."
+
+msgctxt "animal species"
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
+msgctxt "organization status"
+msgid "(inactive)"
+msgstr "(tidak aktif)"
+
+msgid "History"
+msgstr "Riwayat"
+
+msgid "No recorded changes"
+msgstr "Tidak ada perubahan yang dicatat"
+
+msgid "Changes to this group appear here with their reasons."
+msgstr "Perubahan pada kelompok ini muncul di sini beserta alasannya."
+
 msgid "Check group"
 msgstr "Periksa kelompok"
 
@@ -1658,9 +1699,6 @@ msgstr "Hewan tidak aktif"
 #, python-format
 msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
 msgstr "%(animal)s tidak aktif. Aktifkan kembali sebelum menambahkan pengenal."
-
-msgid "History"
-msgstr "Riwayat"
 
 #, python-format
 msgid "Choose a sex offered for %(species)s: %(sexes)s."
@@ -1709,14 +1747,6 @@ msgstr "Lot"
 msgctxt "animal group"
 msgid "Other"
 msgstr "Lainnya"
-
-msgctxt "animal group status"
-msgid "Active"
-msgstr "Aktif"
-
-msgctxt "animal group status"
-msgid "Inactive"
-msgstr "Tidak aktif"
 
 msgctxt "animal status"
 msgid "Active"
@@ -1869,6 +1899,16 @@ msgstr "Untuk {animal}."
 #, python-brace-format
 msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
 msgstr "{scheme} {value} milik {animal}. Nilai pengenal tidak pernah berubah: nonaktifkan yang salah tulis dan tambahkan yang benar."
+
+#, python-brace-format
+msgid "Confirmed as a different group from {groups}, which had the same name at the same premises."
+msgstr "Dikonfirmasi sebagai kelompok yang berbeda dari {groups}, yang bernama sama di tempat usaha yang sama."
+
+msgid "Group changed"
+msgstr "Kelompok diubah"
+
+msgid "Group created"
+msgstr "Kelompok dibuat"
 
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
@@ -2713,10 +2753,6 @@ msgstr "Tidak ada"
 msgid "Member organizations"
 msgstr "Organisasi anggota"
 
-msgctxt "organization status"
-msgid "(inactive)"
-msgstr "(tidak aktif)"
-
 msgctxt "account owner"
 msgid "Not assigned"
 msgstr "Belum ditugaskan"
@@ -2850,9 +2886,6 @@ msgstr "Atur akses<span class=\"visually-hidden\"> untuk <bdi>%(name)s</bdi></sp
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "Administrator membuka akun portal. Akses yang berlaku mencakup kiriman organisasi ini atau kiriman dari lokasi yang tercantum. Untuk laporan yang dibagikan laboratorium, periksa lokasi penerima dan kontak tertaut."
 
-msgid "No recorded changes"
-msgstr "Tidak ada perubahan yang dicatat"
-
 msgid "Changes to this organization are listed here with their reasons."
 msgstr "Perubahan pada organisasi ini tercantum di sini beserta alasannya."
 
@@ -2966,9 +2999,6 @@ msgstr "Organisasi klien baru"
 
 msgid "Create organization"
 msgstr "Buat organisasi"
-
-msgid "Changes recorded with their reason."
-msgstr "Perubahan dicatat beserta alasannya."
 
 #, python-brace-format
 msgid "Edit {organization}"
@@ -3757,6 +3787,9 @@ msgstr "Sekarang"
 msgctxt "history"
 msgid "blank"
 msgstr "kosong"
+
+msgid "Changes the interval basis"
+msgstr "Mengubah dasar interval rujukan"
 
 #, python-brace-format
 msgid "Show all {count} entries"
