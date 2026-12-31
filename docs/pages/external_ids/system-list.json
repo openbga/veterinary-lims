@@ -114,6 +114,15 @@
         "An invalid filter shows no rows and the message Correct the highlighted filter above. No systems are hidden by an invalid filter. When nothing matches, the list says No systems match these filters; when the laboratory has none, it says No external systems yet.",
         "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here."
       ]
+    },
+    {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, statuses, buttons and messages. Names, schemes and codes stay as entered. A system's own page and the forms that add or change a system are in that language too."
+        }
+      ]
     }
   ],
   "sources": [
@@ -123,6 +132,7 @@
     "external_ids/services.py",
     "external_ids/permissions.py",
     "external_ids/identifiers.py",
+    "external_ids/wording.py",
     "external_ids/models.py",
     "external_ids/seed.py",
     "external_ids/templates/external_ids/system_list.html"

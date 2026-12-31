@@ -18,8 +18,9 @@ section's list, Review results, Returned results, Critical results without a cal
 organizations with an organization's page, timeline and form and the forms of its sites, contacts,
 portal access, groups, animals and animals' identifiers, a group's page, an animal's page and the
 Species list with a species' page and the forms of species and breeds (clients.wording,
-animals.wording), an external identifier's page and forms (external_ids.wording), Submission
-requests (submissions.selectors) with a request's page (submissions.comparison), Report deliveries
+animals.wording), an external identifier's page and forms, Find by identifier and the External
+systems list with a system's page and form (external_ids.wording), Submission requests
+(submissions.selectors) with a request's page (submissions.comparison), Report deliveries
 (reports.deliveries), Send-outs
 (accessions.wording), Referral laboratories with a laboratory's page (referrals.history) and form,
 Holds with a hold's page and forms, Affected reports with a version's recipients (reports.display),

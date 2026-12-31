@@ -3296,6 +3296,134 @@ def test_the_species_pages_and_their_forms_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_find_by_identifier_and_the_systems_pages_in_arabic(page: Page, demo, view):
+    """Find by identifier and the External systems list, a system's page and its forms, in Arabic
+    with every record in order. A refused form keeps what was typed, a saved one is confirmed in
+    Arabic, and the history names each change. On a narrow phone they fit in Spanish too."""
+    from accessions.models import Accession
+    from external_ids.models import ExternalIdentifier, ExternalSystem
+
+    sign_in(page, "demo_supervisor", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    title, history = dialog.locator("#vr-form-title"), main.locator(".vr-history-item")
+    heading, rows = page.get_by_role("heading", level=1), main.locator("tbody tr")
+
+    def in_language(code, text, context=None):
+        with translation.override(code):
+            found = translation.pgettext(context, text) if context else translation.gettext(text)
+        assert found != text, text
+        return found
+
+    def ar(text, context=None):
+        return in_language("ar", text, context)
+
+    def in_order(part):
+        """`part` fits, and each record in it is drawn as it is written."""
+        assert part.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for record in part.locator(".vr-id-text, .vr-id, bdi, .vr-history-changes td").all():
+            if record.is_visible() and not re.search("[\u0600-\u06ff]", record.inner_text()):
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    def form(link, name):
+        """Open the form behind `link`: in Arabic, headed by `name`."""
+        link.click()
+        expect(title).to_have_text(name)
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        in_order(dialog)
+        return dialog.locator("[type=submit]")
+
+    page.goto("/external-identifiers/systems/")
+    expect(main).to_have_attribute("lang", "ar")
+    paper = rows.filter(has_text="Paper requisition number")
+    expect(paper).to_contain_text(ar("Retired", "external system"))
+    in_order(main)
+
+    save = form(main.get_by_role("link", name=ar("New system"), exact=True), ar("New system"))
+    name = field(dialog, ar("Name", "external system"))
+    code = field(dialog, ar("Code", "external system"))
+    scheme = field(dialog, ar("Scheme", "external identifier"))
+    name.fill("Example Clinic <2> (3)")
+    code.fill("cah-visit")
+    scheme.fill("Visit no. (4)")
+    save.click()
+    expect(code).to_have_attribute("aria-invalid", "true")
+    expect(dialog).to_contain_text(ar("Another system already uses this code."))
+    expect(name).to_have_value("Example Clinic <2> (3)")
+    in_order(dialog)
+    code.fill("ex-2")
+    save.click()
+    expect(dialog).to_be_hidden()
+    system = ExternalSystem.objects.get(code="EX-2")
+    expect(page).to_have_url(re.compile(rf"/external-identifiers/systems/{system.pk}/$"))
+    expect(main.locator(".vr-messages")).to_contain_text("Example Clinic <2> (3)")
+    expect(heading).to_have_text(str(system))
+    in_order(main)
+
+    edit = main.get_by_role("link", name=ar("Edit system"), exact=True)
+    save = form(edit, ar("Edit {system}").format(system=system))
+    reason = field(dialog, ar("Reason for change"))
+    reason.fill("Agreed (note 2).")
+    save.click()
+    refused = ar("Change at least one detail before saving.")
+    expect(dialog.locator(".alert", has_text=refused)).to_be_visible()
+    expect(reason).to_have_value("Agreed (note 2).")
+    field(dialog, ar("Scheme", "external identifier")).fill("Visit number (5)")
+    save.click()
+    expect(dialog).to_be_hidden()
+    expect(history).to_have_count(2)
+    expect(history.first).to_contain_text(ar("System changed"))
+    expect(history.first).to_contain_text("Agreed (note 2).")
+    expect(history.last).to_contain_text(ar("System added"))
+    in_order(main)
+
+    # Find by identifier: a kind of record, the record's number and a status, each in Arabic.
+    survey = Accession.objects.get(client_reference="SURV-26-031", status="received")
+    number = ExternalIdentifier.objects.get(accession=survey, value="RL-778120")
+    page.goto("/external-identifiers/")
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main).to_contain_text(ar("Type an identifier to search"))
+    page.goto(f"/external-identifiers/?q=rl-778+120&system={number.system_id}")
+    expect(rows).to_have_count(2)
+    ended = rows.filter(has_text=survey.number).filter(has_text=ar("Accession"))
+    expect(ended).to_contain_text(ar("Ended", "external identifier"))
+    expect(rows.filter(has_text=ar("Specimen"))).to_have_count(1)
+    in_order(main)
+    page.goto("/external-identifiers/?q=nothing-carries-this")
+    expect(main).to_contain_text(ar("No identifiers match"))
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        system.refresh_from_db()
+        for path, wanted in (
+            ("new/", in_language("es", "New system")),
+            (f"{system.pk}/edit/", in_language("es", "Edit {system}").format(system=system)),
+        ):
+            page.goto(f"/external-identifiers/systems/{path}")
+            expect(title).to_have_text(wanted)
+            in_order(dialog)
+        for path in ("systems/", f"systems/{system.pk}/", "", "?q=rl-778120"):
+            page.goto(f"/external-identifiers/{path}")
+            expect(main).to_have_attribute("lang", "es")
+            in_order(main)
+        for shown in main.locator("tbody td a").all():
+            assert shown.evaluate(
+                "(e) => e.getBoundingClientRect().right <= "
+                "e.closest('tr').getBoundingClientRect().right + 1"
+            )
+    assert page.console_errors == []
+
+
 @pytest.mark.parametrize("code", ["ar", "fr", "hi", "pt"])
 def test_an_age_reads_back_as_the_server_words_it(page: Page, demo, code):
     """The browser picks the plural form of an age that the server would: Arabic has six, and none

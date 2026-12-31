@@ -50,7 +50,7 @@ class ExternalSystem(models.Model):
         validators=[code_format],
         help_text="The laboratory's short code, for example RVC-VISIT. Letters are saved as "
         "capitals. It never changes once saved.",
-        error_messages={"unique": "Another system already uses this code."},
+        error_messages={"unique": gettext_noop("Another system already uses this code.")},
     )
     name = models.CharField(
         max_length=NAME_MAX,
@@ -75,7 +75,9 @@ class ExternalSystem(models.Model):
                 Lower("scheme"),
                 condition=Q(is_active=True),
                 name="externalsystem_active_name_scheme",
-                violation_error_message="Another active system has this name and scheme.",
+                violation_error_message=gettext_noop(
+                    "Another active system has this name and scheme."
+                ),
             ),
             models.CheckConstraint(
                 condition=Q(code__regex=CODE_PATTERN),

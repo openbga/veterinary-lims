@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:20-0500\n"
+"POT-Creation-Date: 2026-12-31 11:24-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4114,6 +4114,14 @@ msgctxt "list noun"
 msgid "species"
 msgstr "物种"
 
+msgctxt "list noun"
+msgid "identifiers"
+msgstr "标识符"
+
+msgctxt "list noun"
+msgid "systems"
+msgstr "系统"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -4268,6 +4276,10 @@ msgstr "{first}{second}"
 msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
 msgstr "严格按另一系统的写法填写，包括字母、数字和标点。"
 
+msgctxt "external system"
+msgid "(retired)"
+msgstr "（已停用）"
+
 msgctxt "external identifier"
 msgid "System"
 msgstr "系统"
@@ -4281,10 +4293,6 @@ msgstr "给出此编号的系统，以及这是其哪一种编号。会话结束
 msgid "Identifier of another system"
 msgstr "其他系统的标识符"
 
-msgctxt "external system"
-msgid "(retired)"
-msgstr "（已停用）"
-
 msgid "Reason for correction"
 msgstr "更正原因"
 
@@ -4293,6 +4301,50 @@ msgstr "结束原因"
 
 msgid "For example, written on the wrong record, or no longer used by the other system."
 msgstr "例如，写在了错误的记录上，或另一系统已不再使用。"
+
+msgctxt "external identifier"
+msgid "Any system"
+msgstr "任意系统"
+
+msgctxt "external identifier"
+msgid "Any record"
+msgstr "任意记录"
+
+msgctxt "external identifier"
+msgid "Record"
+msgstr "记录"
+
+msgctxt "external system"
+msgid "Name"
+msgstr "名称"
+
+msgctxt "external system"
+msgid "Code"
+msgstr "代码"
+
+msgctxt "external identifier"
+msgid "Scheme"
+msgstr "编号类型"
+
+msgid "The system or organization that gives the numbers, for example Riverside Veterinary Clinic or State animal health records."
+msgstr "给出编号的系统或机构，例如 Riverside Veterinary Clinic 或 State animal health records。"
+
+msgid "The laboratory's short code, for example RVC-VISIT. Letters are saved as capitals. It never changes once saved."
+msgstr "实验室的简短代码，例如 RVC-VISIT。字母以大写保存。保存后永不更改。"
+
+msgid "Which of its numbers these are, for example Visit number, Requisition number or Accession number."
+msgstr "这是该系统的哪一类编号，例如就诊号、送检单号或样本登记号。"
+
+msgid "Clear to retire the system. Identifiers it gave stay on their records; it is no longer offered for new ones."
+msgstr "取消勾选可停用此系统。它给出的标识符仍保留在各自的记录中；它不再供新标识符选择。"
+
+msgctxt "external system"
+msgid "All statuses"
+msgstr "全部状态"
+
+msgctxt "external system"
+msgid "All"
+msgstr "全部"
 
 msgid "Type the identifier as the other system writes it."
 msgstr "请按另一系统的写法输入标识符。"
@@ -4310,6 +4362,12 @@ msgstr "标识符包含控制字符或不可见字符。请重新输入。"
 
 msgid "Type the identifier with at least one letter, digit or symbol."
 msgstr "标识符至少应包含一个字母、数字或符号。"
+
+msgid "Another system already uses this code."
+msgstr "另一系统已使用此代码。"
+
+msgid "Another active system has this name and scheme."
+msgstr "另一启用的系统已使用此名称和编号类型。"
 
 msgid "Another record of this kind already carries this identifier of this system."
 msgstr "另一条同类记录已有该系统的这一标识符。"
@@ -4336,6 +4394,9 @@ msgstr "此记录已有该系统的这一标识符。"
 
 msgid "This identifier has ended and is not changed again. Add the right one instead."
 msgstr "此标识符已结束，不再更改。请改为添加正确的标识符。"
+
+msgid "This system changed. Reload and review the current record."
+msgstr "此系统的信息已更改。请重新加载页面并核对当前记录。"
 
 msgctxt "external identifier"
 msgid "Ended"
@@ -4378,12 +4439,26 @@ msgstr "更正外部标识符"
 msgid "End external identifier"
 msgstr "结束外部标识符"
 
+msgid "Correct the highlighted filter above. No identifiers are hidden by an invalid filter."
+msgstr "请更正上方突出显示的筛选条件。无效的筛选条件不会隐藏任何标识符。"
+
+msgid "No identifiers match"
+msgstr "没有匹配的标识符"
+
+msgid "Check the identifier as the other system writes it, or clear the system and record filters."
+msgstr "请按另一系统的写法核对标识符，或清除系统和记录筛选条件。"
+
+msgid "Type an identifier to search"
+msgstr "输入标识符进行搜索"
+
+msgid "Type all or part of a number, or choose a system and leave Search empty to list its numbers."
+msgstr "输入完整编号或其中一部分，或选择一个系统并将“搜索”留空以列出其编号。"
+
+msgid "Identifiers found"
+msgstr "找到的标识符"
+
 msgid "Record closed"
 msgstr "记录已关闭"
-
-msgctxt "external identifier"
-msgid "Scheme"
-msgstr "编号类型"
 
 msgctxt "external identifier"
 msgid "On"
@@ -4400,6 +4475,60 @@ msgstr "结束时间"
 msgid "Adding, correcting and ending this identifier are listed here with their reasons."
 msgstr "此标识符的添加、更正和结束及其原因列于此处。"
 
+msgctxt "external system"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "external system"
+msgid "Retired"
+msgstr "已停用"
+
+#, python-format
+msgctxt "external system"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "代码 <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Edit system"
+msgstr "编辑系统"
+
+msgid "Current identifiers it gives"
+msgstr "它给出的现行标识符"
+
+#, python-format
+msgid "Find a record by one of its identifiers on <a href=\"%(find_url)s\">Find by identifier</a>."
+msgstr "要用此系统的某个标识符查找记录，请前往<a href=\"%(find_url)s\">按标识符查找</a>。"
+
+msgid "Changes to this system are listed here with their reasons."
+msgstr "对此系统的更改及其原因列于此处。"
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A system's code never changes. Identifiers it gave keep it; a new name or scheme applies to what is shown from now on, and the history keeps the earlier one."
+msgstr "代码 <span class=\"vr-id\">%(code)s</span>。系统代码永不更改，它给出的标识符也保留此代码。新的名称或编号类型适用于此后显示的内容，历史记录会保留先前的名称或类型。"
+
+msgid "One entry per kind of number: a practice that gives visit numbers and requisition numbers is two systems, one per scheme."
+msgstr "每类编号一个条目：既给出就诊号又给出送检单号的诊所应记为两个系统，每类编号一个。"
+
+msgid "New system"
+msgstr "新建系统"
+
+msgid "Filter external systems"
+msgstr "筛选外部系统"
+
+msgid "Correct the highlighted filter above. No systems are hidden by an invalid filter."
+msgstr "请更正上方突出显示的筛选条件。无效的筛选条件不会隐藏任何系统。"
+
+msgid "No systems match these filters"
+msgstr "没有符合这些筛选条件的系统"
+
+msgid "No external systems yet"
+msgstr "尚无外部系统"
+
+msgid "Add each system whose numbers the laboratory records beside its own, such as a practice's visit numbers or a referral laboratory's accession numbers, one entry per kind of number."
+msgstr "请添加实验室在自身编号之外还记录其编号的每个系统，例如诊所的就诊号或外送实验室的样本登记号，每类编号一个条目。"
+
+msgid "This system is retired. Identifiers it gave stay on their records; it is not offered for new ones."
+msgstr "此系统已停用。它给出的标识符仍保留在各自的记录中；它不会再供新标识符选择。"
+
 msgid "This identifier has ended. It stays on the record as it was, and its value may be given to another record."
 msgstr "此标识符已结束。它按原样保留在记录中，其值可以分配给另一条记录。"
 
@@ -4415,6 +4544,23 @@ msgstr "已更正标识符；历史中保留先前的标识符。"
 
 msgid "Identifier ended; it stays on the record as ended."
 msgstr "标识符已结束；它仍以已结束状态保留在记录中。"
+
+msgid "Identifier as another system writes it"
+msgstr "另一系统所写的标识符"
+
+msgid "Name, scheme or code"
+msgstr "名称、编号类型或代码"
+
+#, python-brace-format
+msgid "{system} added."
+msgstr "已添加系统 {system}。"
+
+msgid "Create system"
+msgstr "创建系统"
+
+#, python-brace-format
+msgid "Edit {system}"
+msgstr "编辑 {system}"
 
 #, python-brace-format
 msgctxt "external identifier"
@@ -4439,6 +4585,12 @@ msgstr "已更正标识符"
 
 msgid "Identifier ended"
 msgstr "已结束标识符"
+
+msgid "System added"
+msgstr "已添加系统"
+
+msgid "System changed"
+msgstr "已更改系统"
 
 #, python-brace-format
 msgid "Add external identifier to {record}"

@@ -1,11 +1,16 @@
 {% extends "core/record_form.html" %}
-{% load ui %}
+{% load i18n interface_language %}
 {% comment %}
 New system, or edit one: core/record_form.html, with the system's code (which never changes, so
 the edit form has no field for it). Context: as core/record_form.html (form is
-external_ids.forms.SystemForm or SystemEditForm), code (editing only).
+external_ids.forms.SystemForm or SystemEditForm), heading (page_title with the system set apart,
+editing only), code (editing only).
+The page is translated (core.language), so <main> says it is in the person's language: what the
+record holds stays as entered.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading|default:page_title }}{% endblock %}
 {% block content %}
-{% if object %}<p class="vr-muted">Code <span class="vr-id">{{ code }}</span>. A system's code never changes. Identifiers it gave keep it; a new name or scheme applies to what is shown from now on, and the history keeps the earlier one.</p>{% else %}<p class="vr-muted">One entry per kind of number: a practice that gives visit numbers and requisition numbers is two systems, one per scheme.</p>{% endif %}
+{% if object %}<p class="vr-muted">{% blocktranslate %}Code <span class="vr-id">{{ code }}</span>. A system's code never changes. Identifiers it gave keep it; a new name or scheme applies to what is shown from now on, and the history keeps the earlier one.{% endblocktranslate %}</p>{% else %}<p class="vr-muted">{% translate "One entry per kind of number: a practice that gives visit numbers and requisition numbers is two systems, one per scheme." %}</p>{% endif %}
 {{ block.super }}
 {% endblock %}

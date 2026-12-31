@@ -1,36 +1,42 @@
 {% extends "base.html" %}
-{% load ui external_identifiers %}
+{% load i18n interface_language ui %}
 {% comment %}
 Find by identifier: the accessions, animals and specimens that carry, or carried, an identifier
 another system gives them, found by its text (capitals, spaces and full-width characters aside),
 optionally of one system and one kind of record. Current identifiers first. Context
 (core.lists.list_response): page_obj (ExternalIdentifier, read with
-external_ids.selectors.with_records), filter_form (external_ids.forms.IdentifierFilter), q, sort,
-per_page, active_filters, searched (text supplied or system chosen) and the toolbar context.
+external_ids.selectors.with_records, each with the kind_name and number_link external_ids.views.find
+adds), filter_form (external_ids.forms.IdentifierFilter), q, sort, per_page, active_filters,
+searched (text supplied or system chosen) and the toolbar context.
+The page is translated (core.language), so <main> says it is in the person's language: identifiers,
+numbers and the names of systems and their schemes stay as entered, each set apart so that it keeps
+its order right to left.
 {% endcomment %}
-{% block content %}
-{% panel title="Find by identifier" table=True hidden_title=True %}
-  {% grid_toolbar label="Find by identifier" grid="external_ids.find" invalid=filter_form.errors chips=active_filters sort=sort %}
-  {% list_results items=page_obj noun="identifiers" filtered=searched invalid=filter_form.errors clear_url=request.path error_body="Correct the highlighted filter above. No identifiers are hidden by an invalid filter." no_results_title="No identifiers match" no_results_body="Check the identifier as the other system writes it, or clear the system and record filters." empty_title="Type an identifier to search" empty_body="Type all or part of a number, or choose a system and leave Search empty to list its numbers." %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block content %}{% get_current_language as language %}
+{% panel title=page_title heading_id="find-by-identifier-heading" table=True hidden_title=True %}
+  {% grid_toolbar label=page_title grid="external_ids.find" invalid=filter_form.errors chips=active_filters sort=sort %}
+  {% translate "Correct the highlighted filter above. No identifiers are hidden by an invalid filter." as error_body %}{% translate "No identifiers match" as no_results_title %}{% translate "Check the identifier as the other system writes it, or clear the system and record filters." as no_results_body %}{% translate "Type an identifier to search" as empty_title %}{% translate "Type all or part of a number, or choose a system and leave Search empty to list its numbers." as empty_body %}
+  {% list_results items=page_obj noun="identifiers" filtered=searched invalid=filter_form.errors clear_url=request.path error_body=error_body no_results_title=no_results_title no_results_body=no_results_body empty_title=empty_title empty_body=empty_body %}
   <div class="vr-table-wrap">
-    <table class="table table-hover vr-table" data-vr-grid="external_ids.find" data-vr-grid-version="1" aria-label="Identifiers found">
+    <table class="table table-hover vr-table" data-vr-grid="external_ids.find" data-vr-grid-version="1" aria-label="{% translate "Identifiers found" %}">
       <thead>
         <tr>
-          {% sort_header label="Identifier" asc="value" desc="-value" col="value" locked=True %}
-          {% sort_header label="System" asc="system" desc="-system" col="system" %}
-          {% sort_header label="Record" asc="kind" desc="-kind" col="kind" %}
-          <th scope="col" data-vr-col="number">Number</th>
-          <th scope="col" data-vr-col="status">Status</th>
+          {% translate "Identifier" as label %}{% sort_header label=label asc="value" desc="-value" col="value" locked=True %}
+          {% translate "System" context "external identifier" as label %}{% sort_header label=label asc="system" desc="-system" col="system" %}
+          {% translate "Record" context "external identifier" as label %}{% sort_header label=label asc="kind" desc="-kind" col="kind" %}
+          <th scope="col" data-vr-col="number">{% translate "Number" %}</th>
+          <th scope="col" data-vr-col="status">{% translate "Status" %}</th>
         </tr>
       </thead>
       <tbody>
         {% for identifier in page_obj %}
         <tr>
-          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a>{% if identifier.demonstration %} {% status label="Demonstration value" tone="neutral" plain=True %}{% endif %}</th>
-          <td><span>{{ identifier.system.name }} <span class="vr-muted">· {{ identifier.system.scheme }}</span></span></td>
-          <td>{{ identifier.get_kind_display }}</td>
-          <td>{% include "external_ids/_record_link.html" %}</td>
-          <td>{% include "external_ids/_identifier_status.html" %}</td>
+          <th scope="row"><a class="vr-row-link vr-id" href="{% url 'external_ids:detail' identifier.pk %}">{{ identifier.value }}</a>{% if identifier.demonstration %} {% translate "Demonstration value" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</th>
+          <td><span><bdi>{{ identifier.system.name }}</bdi> <span class="vr-muted">· <bdi>{{ identifier.system.scheme }}</bdi></span></span></td>
+          <td>{{ identifier.kind_name }}</td>
+          <td>{{ identifier.number_link }}</td>
+          <td>{% include "external_ids/_identifier_status.html" with language=language %}</td>
         </tr>
         {% endfor %}
       </tbody>

@@ -1,8 +1,7 @@
 """Staff pages for identifiers of other systems: finding records by one, the panel on an
 accession's, an animal's and a specimen's page, adding, correcting and ending one, an identifier's
-page with its history, and the list, page and forms of the laboratory's systems. An identifier's
-page and its forms are in the person's language (core.language, external_ids.wording); Find by
-identifier and the systems' pages are in English.
+page with its history, and the list, page and forms of the laboratory's systems. All are in the
+person's language (core.language, external_ids.wording), the panel only where the record's page is.
 
 Every staff role reads; the roles that change a record change its identifiers
 (external_ids.permissions.CHANGE_ROLES) and SYSTEM_ROLES keep the systems. external_ids.services
@@ -18,7 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import translation
 from django.utils.html import format_html
-from django.utils.translation import gettext, gettext_noop
+from django.utils.translation import gettext, gettext_noop, pgettext
 
 from accessions.models import Accession
 from accessions.specimen_models import Specimen
@@ -28,8 +27,8 @@ from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
 from core.lab_profile_views import menu_reading
 from core.lists import list_response, return_list_params
-from core.models import AuditEvent
 from core.templatetags.interface_language import in_order
+from runs.wording import isolated
 
 from .forms import (
     AddIdentifierForm,
@@ -65,22 +64,25 @@ from .services import (
     record_label,
     update_system,
 )
-from .templatetags.external_identifiers import lab_zone
 from .wording import (
+    RECORD_KINDS,
+    SYSTEM_RETIRED,
     about_identifier,
     about_new,
     add_titles,
     identifier_history,
+    number_link,
     page_titles,
     record_link,
     record_name,
+    system_history,
     when_by,
 )
 
 # PostgreSQL's bigint: an id above it names no record (an int path converter takes any length).
 MAX_ID = 2**63 - 1
 
-RETIRED_SYSTEM = (
+RETIRED_SYSTEM = gettext_noop(
     "This system is retired. Identifiers it gave stay on their records; it is not offered for new "
     "ones."
 )
@@ -261,6 +263,12 @@ def find(request):
     def found(queryset, cleaned):
         return search_identifiers(query, system=cleaned["system"], kind=cleaned["kind"] or None)
 
+    def named(rows):
+        for row in rows:
+            row.kind_name = RECORD_KINDS[row.kind]
+            row.number_link = number_link(row.kind, row.record, record_url(row.kind, row.record_id))
+        return rows
+
     return list_response(
         request,
         queryset=ExternalIdentifier.objects.none(),
@@ -270,50 +278,13 @@ def find(request):
         search_fields=(),
         filter_fields={},
         template="external_ids/find.html",
-        title="Find by identifier",
-        placeholder="Identifier as another system writes it",
+        title=gettext("Find by identifier"),
+        placeholder=gettext("Identifier as another system writes it"),
         inline=("system", "kind"),
         refine=found,
+        page_rows=named,
         extra={"q": query, "searched": bool(query or request.GET.get("system"))},
     )
-
-
-# --- History ------------------------------------------------------------------------------------
-
-
-def _system_history(row):
-    events = AuditEvent.objects.filter(
-        object_type="external_ids.externalsystem", object_id=str(row.pk)
-    ).select_related("actor")
-    labels = {"name": "Name", "scheme": "Scheme", "is_active": "Active"}
-    entries = []
-    for event in events.order_by("occurred_at", "pk"):
-        before, after = event.before or {}, event.after or {}
-        changes = [
-            (label, _shown(before.get(name)), _shown(after.get(name)))
-            for name, label in labels.items()
-            if event.action.endswith(".updated") and before.get(name) != after.get(name)
-        ]
-        verb = "added" if event.action.endswith(".created") else "changed"
-        entries.append(
-            {
-                "title": f"System {verb}",
-                "action": event.action,
-                "at": lab_zone(event.occurred_at),  # the laboratory's day and time
-                "actor": event.actor,
-                "reason": event.reason,
-                "changes": changes,
-            }
-        )
-    return entries
-
-
-def _shown(value):
-    if value is None or value == "":
-        return "—"
-    if isinstance(value, bool):
-        return "Yes" if value else "No"
-    return value
 
 
 # --- Identifier pages ---------------------------------------------------------------------------
@@ -531,8 +502,8 @@ def system_list(request):
         search_fields=("name", "scheme", "code"),
         filter_fields={},
         template="external_ids/system_list.html",
-        title="External systems",
-        placeholder="Name, scheme or code",
+        title=gettext("External systems"),
+        placeholder=gettext("Name, scheme or code"),
         inline=("active",),
         extra={"can_keep_systems": can_keep_systems(request.user)},
     )
@@ -555,8 +526,8 @@ def system_detail(request, pk):
             "current": row.identifiers.filter(ended_at__isnull=True).count(),
             "find_url": reverse("external_ids:find", query={"system": row.pk}),
             "can_keep_systems": bool(roles["user_roles"].intersection(SYSTEM_ROLES)),
-            "retired_notice": RETIRED_SYSTEM,
-            "history": _system_history(row),
+            "retired_notice": gettext(RETIRED_SYSTEM),
+            "history": system_history(row),
             **roles,
         }
     return render(request, "external_ids/system_detail.html", context)
@@ -577,17 +548,17 @@ def system_create(request):
             scheme=form.cleaned_data["scheme"],
         )
         if row is not None:
-            messages.success(request, f"{row} added.")
+            messages.success(request, format_html(gettext("{system} added."), system=in_order(row)))
             return redirect("external_ids:system-detail", pk=row.pk)
     return _render_kept(
         request,
         "external_ids/system_form.html",
         {
-            "page_title": "New system",
-            "submit_label": "Create system",
+            "page_title": gettext("New system"),
+            "submit_label": gettext("Create system"),
             "form": form,
             "keep": "external-system-new",
-            "crumbs": [("External systems", list_url), ("New system", None)],
+            "crumbs": [(gettext("External systems"), list_url), (gettext("New system"), None)],
             "cancel_url": list_url,
         },
     )
@@ -617,26 +588,30 @@ def system_edit(request, pk):
             is_active=form.cleaned_data["is_active"],
         )
         if done is not None:
-            messages.success(request, "Changes recorded with their reason.")
+            messages.success(request, gettext("Changes recorded with their reason."))
             return redirect(page_url)
     elif form.is_bound:
         _stale(form, ExternalSystem, row.pk, SYSTEM_CHANGED)
+    title = gettext("Edit {system}")
     return _render_kept(
         request,
         "external_ids/system_form.html",
         {
-            "page_title": f"Edit {label}",
-            "submit_label": "Save changes",
+            "page_title": title.format(system=isolated(label)),
+            # The name is set apart in the heading, so that both keep their order right to left.
+            "heading": format_html(title, system=in_order(label)),
+            "submit_label": gettext("Save changes"),
             "form": form,
             "object": row,
             "code": code,
-            "inactive_notice": RETIRED_SYSTEM,
+            "inactive_label": SYSTEM_RETIRED,
+            "inactive_notice": gettext(RETIRED_SYSTEM),
             "keep": "external-system-edit",
             "keep_id": row.pk,
             "crumbs": [
-                ("External systems", reverse("external_ids:system-list")),
-                (label, page_url),
-                ("Edit", None),
+                (gettext("External systems"), reverse("external_ids:system-list")),
+                (in_order(label), page_url),
+                (pgettext("breadcrumb", "Edit"), None),
             ],
             "cancel_url": page_url,
         },
