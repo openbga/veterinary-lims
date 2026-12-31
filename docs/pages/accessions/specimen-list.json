@@ -154,7 +154,7 @@
         },
         {
           "label": "Language",
-          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, receipt decisions and messages. Names, specimen types, reasons for rejecting, numbers and identifiers stay as entered. A specimen's own page is in that language too; the forms that open from it are still in English."
+          "description": "The list is in the language you chose with Language in the account menu: its headings, filters, receipt decisions and messages. Names, specimen types, reasons for rejecting, numbers and identifiers stay as entered. A specimen's own page is in that language too; the forms that decide or correct one are still in English."
         }
       ]
     },

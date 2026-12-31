@@ -665,7 +665,11 @@ def test_the_reading_takes_as_many_queries_in_every_language(
         "rejected": {"rejection_reason": leaked, "rejection_note": "Empty."},
     }.get(decision, {})
     specimen = add(decision=decision.value, **values)
-    with django_assert_max_num_queries(60) as english:
-        read_in("en", cs).get(url_of(specimen))
-    with django_assert_max_num_queries(len(english.captured_queries) + 1):  # the choice is saved
-        read_in("ar", cs).get(url_of(specimen))
+    counts = {}
+    for code in ("en", "ar"):
+        client = read_in(code, cs)
+        client.get(url_of(specimen))  # what a process or a session looks up once
+        with django_assert_max_num_queries(60) as asked:
+            client.get(url_of(specimen))
+        counts[code] = len(asked.captured_queries)
+    assert counts["ar"] == counts["en"]
