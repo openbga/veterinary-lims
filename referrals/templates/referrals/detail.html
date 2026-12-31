@@ -1,54 +1,62 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
-One order with its complete referral history. Context: row, order, list_url, actions,
-document, today, history (referrals.history), reviewed and refusal.
+One order with its complete referral history. Context: row, order, heading and ordered (the test by
+name and by code, on its specimen: referrals.wording), list_url, actions, document, today, history
+(referrals.history), reviewed and refusal.
+The page is translated (core.language), so <main> says it is in the person's language: tests,
+laboratories, codes, numbers and reasons stay as recorded, each set apart so that it keeps its order
+right to left.
 {% endcomment %}
-{% block breadcrumbs %}{% breadcrumbs section="Send-outs" section_url=list_url current=order.test_code %}{% endblock %}
-{% block page_meta %}{% page_meta %}
-  <li>{% include "referrals/_status.html" with row=row order=order only %}</li>
-  <li>Accession <span class="vr-id">{{ order.accession.number }}</span></li>
-  <li>Revision {{ row.number }}</li>
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading }}{% endblock %}
+{% block breadcrumbs %}{% translate "Send-outs" as list_title %}{% breadcrumbs section=list_title section_url=list_url current=order.test_code|in_order %}{% endblock %}
+{% block page_meta %}{% get_current_language as language %}{% page_meta %}
+  <li>{% include "referrals/_status.html" with row=row order=order language=language only %}</li>
+  <li>{% translate "Accession" %} <span class="vr-id">{{ order.accession.number }}</span></li>
+  <li>{% blocktranslate with number=row.number %}Revision {{ number }}{% endblocktranslate %}</li>
 {% endpage_meta %}{% endblock %}
 {% block page_actions %}
-{% if "ship" in actions and not row.shipped_on %}<a class="btn btn-primary" href="{% url 'referrals:ship' order.pk %}">Record shipment</a>
-{% elif "receive" in actions and not row.received_on %}<a class="btn btn-primary" href="{% url 'referrals:receive' order.pk %}">Record report</a>
-{% elif row.received_on and not row.withdrawn %}<a class="btn btn-outline-secondary" href="{% url 'results:order' order.pk %}">Order results</a>
+{% if "ship" in actions and not row.shipped_on %}<a class="btn btn-primary" href="{% url 'referrals:ship' order.pk %}">{% translate "Record shipment" %}</a>
+{% elif "receive" in actions and not row.received_on %}<a class="btn btn-primary" href="{% url 'referrals:receive' order.pk %}">{% translate "Record report" %}</a>
+{% elif row.received_on and not row.withdrawn %}<a class="btn btn-outline-secondary" href="{% url 'results:order' order.pk %}">{% translate "Order results" %}</a>
 {% endif %}
 {% endblock %}
 {% block content %}
-{% if row.withdrawn %}{% notice tone="warning" label="Report withdrawn" %}Record a replacement before entering results.{% endnotice %}{% endif %}
-{% if refusal %}{% notice tone="neutral" label="Amendment" %}{{ refusal }}{% endnotice %}{% endif %}
+{% get_current_language as language %}
+{% if row.withdrawn %}{% translate "Report withdrawn" as label %}{% notice tone="warning" label=label %}{% translate "Record a replacement before entering results." %}{% endnotice %}{% endif %}
+{% if refusal %}{% translate "Amendment" as label %}{% notice tone="neutral" label=label %}{{ refusal }}{% endnotice %}{% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="Referral" heading_id="referral-heading" class="h-100" %}
+  {% translate "Referral" as panel_title %}{% panel title=panel_title heading_id="referral-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Original order" %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ order.test_code }} on {{ order.specimen.display_code }}</a>{% endfact %}
-      {% fact label="Referral laboratory" %}<a href="{% url 'referrals:laboratory-detail' row.laboratory_id %}">{{ row.laboratory_name }}</a>{% endfact %}
-      {% fact label="Referral recorded" %}<time datetime="{{ row.referred_at|date:'c' }}">{{ row.referred_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
-      {% fact label="Shipping date" %}{{ row.shipped_on|date:"Y-m-d"|default:"—" }}{% endfact %}
-      {% fact label="Tracking number" class="vr-id" value=row.tracking_number %}
-      {% fact label="Report due" %}{% include "referrals/_due.html" with row=row today=today only %}{% endfact %}
+      {% translate "Original order" as label %}{% fact label=label %}<a href="{% url 'accessions:order-detail' order.pk %}">{{ ordered }}</a>{% endfact %}
+      {% translate "Referral laboratory" as label %}{% fact label=label %}<a href="{% url 'referrals:laboratory-detail' row.laboratory_id %}"><bdi>{{ row.laboratory_name }}</bdi></a>{% endfact %}
+      {% translate "Referral recorded" as label %}{% fact label=label %}<time datetime="{{ row.referred_at|date:'c' }}">{{ row.referred_at|date:"Y-m-d H:i T" }}</time>{% endfact %}
+      {% translate "Shipping date" as label %}{% fact label=label %}{% if row.shipped_on %}<time datetime="{{ row.shipped_on|date:'Y-m-d' }}">{{ row.shipped_on|date:"Y-m-d" }}</time>{% else %}—{% endif %}{% endfact %}
+      {% translate "Tracking number" as label %}{% fact label=label class="vr-id vr-id-wrap" value=row.tracking_number %}
+      {% translate "Report due" as label %}{% fact label=label %}{% include "referrals/_due.html" with row=row today=today language=language only %}{% endfact %}
     </dl>
-    {% if "refer" in actions %}<a class="btn btn-outline-secondary" href="{% url 'referrals:refer' order.pk %}">Correct referral</a>{% endif %}
-    {% if "ship" in actions and row.shipped_on %}<a class="btn btn-outline-secondary" href="{% url 'referrals:ship' order.pk %}">Correct shipment</a>{% endif %}
+    {% if "refer" in actions %}<a class="btn btn-outline-secondary" href="{% url 'referrals:refer' order.pk %}">{% translate "Correct referral" %}</a>{% endif %}
+    {% if "ship" in actions and row.shipped_on %}<a class="btn btn-outline-secondary" href="{% url 'referrals:ship' order.pk %}">{% translate "Correct shipment" %}</a>{% endif %}
   {% endpanel %}
   {% endfill %}
   {% if row.received_on %}
-  {% panel title="Returned report" heading_id="report-heading" %}
+  {% translate "Returned report" as panel_title %}{% panel title=panel_title heading_id="report-heading" %}
     <dl class="vr-facts">
-      {% fact label="Date report received" %}{{ row.received_on|date:"Y-m-d" }}{% endfact %}
-      {% fact label="Referral laboratory’s accession number" class="vr-id" value=row.outside_accession %}
-      {% if document %}{% fact label="Staff only" %}<a href="{% url 'attachments:download' document.pk %}">Download returned report</a>{% endfact %}{% endif %}
+      {% translate "Date report received" as label %}{% fact label=label %}<time datetime="{{ row.received_on|date:'Y-m-d' }}">{{ row.received_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% translate "Referral laboratory’s accession number" as label %}{% fact label=label class="vr-id vr-id-wrap" value=row.outside_accession %}
+      {% if document %}{% translate "Staff only" as label %}{% fact label=label %}<a href="{% url 'attachments:download' document.pk %}">{% translate "Download returned report" %}</a>{% endfact %}{% endif %}
     </dl>
-    {% if reviewed %}<p class="vr-muted mb-0">The review keeps this report. To correct released results, reopen the whole order in an amendment.</p>{% endif %}
-    {% if "receive" in actions %}<a class="btn btn-outline-secondary" href="{% url 'referrals:receive' order.pk %}">Replace report</a>{% endif %}
-    {% if "withdraw" in actions %}<a class="btn btn-outline-danger" href="{% url 'referrals:withdraw' order.pk %}">Withdraw report</a>{% endif %}
+    {% if reviewed %}<p class="vr-muted mb-0">{% translate "The review keeps this report. To correct released results, reopen the whole order in an amendment." %}</p>{% endif %}
+    {% if "receive" in actions %}<a class="btn btn-outline-secondary" href="{% url 'referrals:receive' order.pk %}">{% translate "Replace report" %}</a>{% endif %}
+    {% if "withdraw" in actions %}<a class="btn btn-outline-danger" href="{% url 'referrals:withdraw' order.pk %}">{% translate "Withdraw report" %}</a>{% endif %}
   {% endpanel %}
   {% endif %}
-  {% history_panel events=history empty_title="No referral history" empty_body="The referral, shipment, reports and changes appear here." %}
-    {% for entry in history %}{% history_item action=entry.action correction=entry.correction title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=None extra="referrals/_event.html" %}{% endfor %}
+  {% translate "History" as history_title %}{% translate "No referral history" as empty_title %}{% translate "The referral, shipment, reports and changes appear here." as empty_body %}
+  {% history_panel events=history title=history_title heading_id="history-heading" empty_title=empty_title empty_body=empty_body %}
+    {% for entry in history %}{% history_item action=entry.action correction=entry.correction title=entry.title at=entry.at actor=entry.actor reason=entry.reason by=None changes=None detail=None extra="referrals/_event.html" translated=True %}{% endfor %}
   {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}
-{% block record_foot %}{% record_foot identifier=order.specimen.display_code %}{% endblock %}
+{% block record_foot %}{% record_foot identifier=specimen %}{% endblock %}

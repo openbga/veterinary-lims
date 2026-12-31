@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 11:24-0500\n"
+"POT-Creation-Date: 2026-12-31 14:23-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -2732,8 +2732,87 @@ msgstr "إذا كنت لا تزال هنا، فتابع إلى <strong class=\"t
 msgid "Continue"
 msgstr "متابعة"
 
+#, python-format
+msgid "Choose these files again or confirm you want to leave them out: %(names)s."
+msgstr "اختر هذه الملفات مرة أخرى أو أكّد أنك تريد استبعادها: %(names)s."
+
+#, python-format
+msgid "The files add up to %(total)s; the limit is %(limit)s at a time. Choose the files again."
+msgstr "مجموع أحجام الملفات %(total)s؛ والحد الأقصى %(limit)s في كل مرة. اختر الملفات مرة أخرى."
+
+msgid "Choose the files again: a browser cannot keep them after an error."
+msgstr "اختر الملفات مرة أخرى: لا يمكن للمتصفح الاحتفاظ بها بعد حدوث خطأ."
+
 msgid "PDF, PNG, JPEG, GIF, WebP, TIFF, text, CSV, Word (.docx) or Excel (.xlsx)"
 msgstr "PDF, PNG, JPEG, GIF, WebP, TIFF، نص، CSV، Word (.docx) أو Excel (.xlsx)"
+
+#, python-format
+msgid "%(name)s: the image is too large in pixels."
+msgstr "%(name)s: عدد وحدات البكسل في الصورة كبير جدًا."
+
+#, python-format
+msgid "%(name)s: the document is too complex or protected."
+msgstr "%(name)s: المستند معقّد جدًا أو محمي."
+
+#, python-format
+msgid "%(name)s: the file is larger than %(limit)s."
+msgstr "%(name)s: الملف أكبر من %(limit)s."
+
+#, python-format
+msgid "%(name)s: this is not a text file."
+msgstr "%(name)s: هذا ليس ملفًا نصيًا."
+
+#, python-format
+msgid "%(name)s: this is not a CSV file."
+msgstr "%(name)s: هذا ليس ملف CSV."
+
+#, python-format
+msgid "%(name)s: this is not a Word document."
+msgstr "%(name)s: هذا ليس مستند Word."
+
+#, python-format
+msgid "%(name)s: this is not an Excel workbook."
+msgstr "%(name)s: هذا ليس مصنف Excel."
+
+#, python-format
+msgid "%(name)s: this is not a Word document, or it is damaged."
+msgstr "%(name)s: هذا ليس مستند Word، أو أنه تالف."
+
+#, python-format
+msgid "%(name)s: this is not an Excel workbook, or it is damaged."
+msgstr "%(name)s: هذا ليس مصنف Excel، أو أنه تالف."
+
+#, python-format
+msgid "%(name)s: this is not a PDF file."
+msgstr "%(name)s: هذا ليس ملف PDF."
+
+#, python-format
+msgid "%(name)s: the PDF file is incomplete or not a document."
+msgstr "%(name)s: ملف PDF غير مكتمل أو ليس مستندًا."
+
+#, python-format
+msgid "%(name)s: an image may have at most %(count)s pages or frames."
+msgstr "%(name)s: الحد الأقصى لعدد الصفحات أو الإطارات في الصورة هو %(count)s."
+
+#, python-format
+msgid "%(name)s: this is not a %(format)s image, or it is damaged."
+msgstr "%(name)s: هذه ليست صورة %(format)s، أو أنها تالفة."
+
+#, python-format
+msgid "%(name)s: web page or markup content is not accepted."
+msgstr "%(name)s: لا يُقبل محتوى صفحات الويب أو لغات الترميز."
+
+#, python-format
+msgid "%(name)s: documents with macros are not accepted."
+msgstr "%(name)s: لا تُقبل المستندات التي تحتوي على وحدات ماكرو."
+
+#, python-format
+msgid "%(name)s: this type of file is not accepted. Use %(types)s."
+msgstr "%(name)s: هذا النوع من الملفات غير مقبول. استخدم %(types)s."
+
+#, python-format
+msgid "%(name)s: the file is empty."
+msgstr "%(name)s: الملف فارغ."
 
 #, python-format
 msgid "%(size)s bytes"
@@ -5383,6 +5462,48 @@ msgstr "اتركه فارغًا إذا لم تكن هناك مهلة. الصفر
 msgid "Clear this to retire the laboratory. Earlier referrals keep their deadlines."
 msgstr "ألغِ التحديد لإيقاف التعامل مع المختبر. تحتفظ الإحالات السابقة بمهلها."
 
+msgid "Keep the recorded laboratory"
+msgstr "الاحتفاظ بالمختبر المسجَّل"
+
+msgid "Choose a laboratory"
+msgstr "اختر مختبرًا"
+
+msgid "Referral laboratory"
+msgstr "مختبر الإحالة"
+
+msgid "Choose an active laboratory from the current list."
+msgstr "اختر مختبرًا نشطًا من القائمة الحالية."
+
+msgid "Shipping date"
+msgstr "تاريخ الشحن"
+
+msgid "Tracking number"
+msgstr "رقم التتبع"
+
+msgid "Choose exactly one report."
+msgstr "اختر تقريرًا واحدًا فقط."
+
+msgid "Date report received"
+msgstr "تاريخ استلام التقرير"
+
+msgid "Referral laboratory’s accession number"
+msgstr "رقم سجل الاستقبال لدى مختبر الإحالة"
+
+msgid "Returned report"
+msgstr "التقرير الوارد"
+
+msgid "Choose one report. Only staff can read it."
+msgstr "اختر تقريرًا واحدًا. لا يمكن لغير الموظفين قراءته."
+
+msgid "I checked that this report belongs to this order."
+msgstr "تحققت من أن هذا التقرير يخص أمر الفحص هذا."
+
+msgid "Confirm that the selected file belongs to this order."
+msgstr "أكّد أن الملف المختار يخص أمر الفحص هذا."
+
+msgid "Reason for withdrawal"
+msgstr "سبب السحب"
+
 msgid "No deadline"
 msgstr "بلا مهلة"
 
@@ -5392,11 +5513,41 @@ msgstr "تعديل المختبر"
 msgid "Laboratory added"
 msgstr "إضافة المختبر"
 
+#, python-brace-format
+msgid "{event} · revision {number}"
+msgstr "{event} · النسخة {number}"
+
+#, python-brace-format
+msgid "{line} revision {number}"
+msgstr "{line} النسخة {number}"
+
+#, python-brace-format
+msgid "review {number}"
+msgstr "المراجعة {number}"
+
+msgid "Shipment recorded"
+msgstr "سُجّل الشحن"
+
+msgid "Order referred"
+msgstr "أُحيل أمر الفحص"
+
+msgid "Report replaced"
+msgstr "استُبدل التقرير"
+
+msgid "Referral corrected"
+msgstr "صُحّحت الإحالة"
+
+msgid "Report withdrawn"
+msgstr "سُحب التقرير"
+
 msgid "A referral laboratory already has that code."
 msgstr "يوجد بالفعل مختبر إحالة بهذا الرمز."
 
 msgid "An active referral laboratory already has that name."
 msgstr "يوجد بالفعل مختبر إحالة نشط بهذا الاسم."
+
+msgid "The order or referral changed. Reopen it and check the current record before saving."
+msgstr "تغيّر أمر الفحص أو الإحالة. افتح السجل من جديد وتحقق من بياناته الحالية قبل الحفظ."
 
 msgid "This laboratory changed. Check its current name, status and deadline."
 msgstr "تغيّرت بيانات هذا المختبر. تحقق من اسمه وحالته ومهلته الحالية."
@@ -5407,21 +5558,135 @@ msgstr "لم تتغير بيانات المختبر."
 msgid "Another laboratory already uses this code or active name."
 msgstr "يستخدم مختبر آخر هذا الرمز بالفعل، أو يحمل مختبر نشط هذا الاسم."
 
-msgid "Report withdrawn"
-msgstr "سُحب التقرير"
+msgid "Select every result of this order in the amendment to replace its report."
+msgstr "لاستبدال تقرير أمر الفحص هذا، حدّد جميع نتائجه في التعديل."
+
+msgid "The referral already names this laboratory."
+msgstr "الإحالة مسجَّلة بالفعل لهذا المختبر."
+
+msgid "Use a date from the accession’s receipt to today."
+msgstr "استخدم تاريخًا يقع بين تاريخ استلام سجل الاستقبال واليوم."
+
+msgid "The shipment details have not changed."
+msgstr "لم تتغير بيانات الشحن."
+
+msgid "Use a date from the shipping date to today."
+msgstr "استخدم تاريخًا يقع بين تاريخ الشحن واليوم."
+
+msgid "The report and its details have not changed."
+msgstr "لم يتغير التقرير ولا بياناته."
+
+#, python-format
+msgctxt "outside report"
+msgid "Received <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "استُلم في <time datetime=\"%(day)s\">%(day)s</time>"
+
+#, python-format
+msgid "Outside accession <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "سجل الاستقبال الخارجي <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+
+msgid "The recorder confirmed the report belongs to this order."
+msgstr "أكّد من سجّل التقرير أنه يخص أمر الفحص هذا."
+
+#, python-format
+msgid "Download withdrawn report from revision %(number)s"
+msgstr "تنزيل التقرير المسحوب من النسخة %(number)s"
+
+#, python-format
+msgid "Download report from revision %(number)s"
+msgstr "تنزيل التقرير من النسخة %(number)s"
+
+#, python-format
+msgid "Used for %(uses)s."
+msgstr "استُخدم في: %(uses)s."
+
+#, python-format
+msgctxt "send-out"
+msgid "Shipped <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "شُحن في <time datetime=\"%(day)s\">%(day)s</time>"
+
+#, python-format
+msgctxt "send-out"
+msgid "Tracking <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
+msgstr "التتبع <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 
 msgctxt "send-out"
 msgid "Not shipped"
 msgstr "لم تُشحن"
+
+#, python-format
+msgid "Revision %(number)s"
+msgstr "النسخة %(number)s"
+
+msgid "Record shipment"
+msgstr "تسجيل الشحن"
+
+msgid "Record report"
+msgstr "تسجيل التقرير"
+
+msgid "Order results"
+msgstr "نتائج أمر الفحص"
+
+msgid "Record a replacement before entering results."
+msgstr "سجّل تقريرًا بديلًا قبل إدخال النتائج."
+
+msgid "Amendment"
+msgstr "تعديل التقرير"
+
+msgid "Referral"
+msgstr "الإحالة"
+
+msgid "Original order"
+msgstr "أمر الفحص الأصلي"
+
+msgid "Referral recorded"
+msgstr "تاريخ تسجيل الإحالة"
+
+msgid "Report due"
+msgstr "موعد التقرير"
+
+msgid "Correct referral"
+msgstr "تصحيح الإحالة"
+
+msgid "Correct shipment"
+msgstr "تصحيح الشحن"
+
+msgid "Staff only"
+msgstr "للموظفين فقط"
+
+msgid "Download returned report"
+msgstr "تنزيل التقرير الوارد"
+
+msgid "The review keeps this report. To correct released results, reopen the whole order in an amendment."
+msgstr "تحتفظ المراجعة بهذا التقرير. لتصحيح نتائج صدرت، أعد فتح أمر الفحص كاملًا في تعديل للتقرير."
+
+msgid "Replace report"
+msgstr "استبدال التقرير"
+
+msgid "Withdraw report"
+msgstr "سحب التقرير"
+
+msgid "No referral history"
+msgstr "لا يوجد سجل للإحالة"
+
+msgid "The referral, shipment, reports and changes appear here."
+msgstr "تظهر هنا الإحالة والشحن والتقارير والتغييرات."
+
+#, python-format
+msgid "<bdi>%(test)s</bdi> (%(code)s) on specimen %(specimen)s, accession %(accession)s."
+msgstr "<bdi>%(test)s</bdi> (%(code)s) للعينة %(specimen)s، سجل الاستقبال %(accession)s."
+
+msgid "Only supervisors will be able to download this report. Result entry waits for a replacement. Staff must check every saved line again."
+msgstr "لن يتمكن من تنزيل هذا التقرير سوى المشرفين. ينتظر إدخال النتائج تقريرًا بديلًا. يجب على الموظفين التحقق من كل سطر محفوظ مرة أخرى."
+
+msgid "The earlier version stays in the history. Check every saved line against the replacement before marking the order complete again."
+msgstr "تبقى النسخة السابقة في السجل. تحقق من كل سطر محفوظ مقابل التقرير البديل قبل تحديد أمر الفحص كمكتمل مرة أخرى."
 
 msgid "Edit laboratory"
 msgstr "تعديل بيانات المختبر"
 
 msgid "This laboratory is unavailable for new referrals. Its existing referrals and deadlines remain in use."
 msgstr "هذا المختبر غير متاح لإحالات جديدة. تبقى إحالاته ومهله الحالية سارية."
-
-msgid "Referral laboratory"
-msgstr "مختبر الإحالة"
 
 msgid "Laboratory send-outs"
 msgstr "الإحالات الخارجية إلى هذا المختبر"
@@ -5465,9 +5730,6 @@ msgstr "لا إحالات خارجية بعد"
 msgid "To refer a test before entering results, open its order and choose Refer order. Cancelled orders are available under Show."
 msgstr "لإحالة فحص قبل إدخال النتائج، افتح أمر الفحص واختر «Refer order». تجد أوامر الفحص الملغاة ضمن «عرض»."
 
-msgid "Referral recorded"
-msgstr "تاريخ تسجيل الإحالة"
-
 msgctxt "column"
 msgid "Shipped"
 msgstr "تاريخ الشحن"
@@ -5503,6 +5765,19 @@ msgstr "إنشاء المختبر"
 
 msgid "Accession, submitter, animal, test, laboratory or tracking number"
 msgstr "سجل الاستقبال أو المؤسسة المرسِلة أو الحيوان أو الفحص أو المختبر أو رقم التتبع"
+
+msgid "Refer order"
+msgstr "إحالة أمر الفحص"
+
+msgid "This action is unavailable. Check the current order and referral."
+msgstr "هذا الإجراء غير متاح. تحقق من أمر الفحص والإحالة الحاليين."
+
+msgid "Referral updated."
+msgstr "حُدّثت الإحالة."
+
+#, python-brace-format
+msgid "{test} on {specimen}"
+msgstr "{test} للعينة {specimen}"
 
 msgid "Specimens accepted with a deviation, on accessions that are not cancelled and have no final report, where the client is not recorded as consulted."
 msgstr "عينات قُبلت مع انحراف، في سجلات استقبال غير ملغاة وليس لها تقرير نهائي، ولم يُسجَّل أن العميل استُشير بشأنها."
@@ -6149,10 +6424,6 @@ msgstr "سجل اتصالات %(line)s للعينة %(specimen)s"
 
 msgid "Demonstration limits"
 msgstr "حدود تجريبية"
-
-#, python-format
-msgid "Revision %(number)s"
-msgstr "النسخة %(number)s"
 
 msgid "Record call"
 msgstr "تسجيل اتصال"
@@ -8070,10 +8341,6 @@ msgstr "أزِل"
 #, python-format
 msgid "%(name)s: this type of file is not accepted."
 msgstr "%(name)s: هذا النوع من الملفات غير مقبول."
-
-#, python-format
-msgid "%(name)s: the file is empty."
-msgstr "%(name)s: الملف فارغ."
 
 #, python-format
 msgid "%(name)s: larger than %(limit)s."

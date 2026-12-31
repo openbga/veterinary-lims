@@ -44,6 +44,10 @@
         {
           "label": "Refer order or Correct referral",
           "description": "Records the assignment. Correcting a choice keeps the original referral time and any shipment details. After report receipt, a correction is made with a checked replacement."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its headings, help, buttons and what it says when it cannot be saved. Tests, laboratories, codes, numbers and the reasons you type stay as entered."
         }
       ]
     },
@@ -62,6 +66,9 @@
     "referrals/services.py",
     "referrals/models.py",
     "referrals/panels.py",
-    "referrals/templates/referrals/form.html"
+    "referrals/templates/referrals/form.html",
+    "referrals/wording.py",
+    "referrals/templates/referrals/_shipped.html",
+    "referrals/tests/test_referral_languages.py"
   ]
 }

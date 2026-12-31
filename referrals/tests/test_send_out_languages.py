@@ -1,7 +1,6 @@
 """Send-outs in the person's language (core.language): its columns, filters, stages, due dates,
 messages and each row's signalment tags are translated, while organizations, laboratories, animals,
-species, breeds, tests and identifiers stay as entered. The referral that a row opens and the
-order's own page are still in English."""
+species, breeds, tests and identifiers stay as entered. The order's own page is still in English."""
 
 from datetime import timedelta
 from unittest.mock import patch
@@ -135,7 +134,7 @@ def test_the_columns_tags_and_an_overdue_report(cs, second, deadline, subject, r
 
 @pytest.mark.django_db
 def test_each_stage_is_worded_in_every_language(cs, sup, second, outside, read_in):
-    """The list and only the list: the referral and the order's page name the stage in English."""
+    """The list and the referral a row opens. The order's own page names the stage in English."""
 
     def check(stage, query=None):
         text, context = STAGES[stage]
@@ -147,11 +146,12 @@ def test_each_stage_is_worded_in_every_language(cs, sup, second, outside, read_i
                 code,
                 stage,
             )
+            stated = main_part(client.get(reverse("referrals:detail", args=[second.pk])))[1]
+            assert own_words(code, text, context) in texts(stated), (code, stage)
         client = read_in("ar", cs)
-        for url in ("referrals:detail", "accessions:order-detail"):
-            tag, body = main_part(client.get(reverse(url, args=[second.pk])))
-            assert 'lang="en"' in tag and text in texts(body), (url, stage)
-            assert in_words("ar", text, context) not in texts(body), (url, stage)
+        tag, body = main_part(client.get(reverse("accessions:order-detail", args=[second.pk])))
+        assert 'lang="en"' in tag and text in texts(body), stage
+        assert in_words("ar", text, context) not in texts(body), stage
 
     assign(cs, second, outside)
     check("unshipped")
@@ -166,14 +166,16 @@ def test_each_stage_is_worded_in_every_language(cs, sup, second, outside, read_i
 
 
 @pytest.mark.django_db
-def test_a_referrals_own_due_date_stays_in_english(cs, second, deadline, read_in):
+@pytest.mark.parametrize("code", ["en", *CHOSEN])
+def test_a_referral_says_how_late_its_report_is(cs, second, deadline, read_in, code):
     assign(cs, second, deadline)
     ship(cs, second)
     late = laboratory_today() + timedelta(days=3)
     with patch("referrals.views.laboratory_today", return_value=late):
-        page = read_in("fr", cs).get(reverse("referrals:detail", args=[second.pk]))
-    tag, body = main_part(page)
-    assert 'lang="en"' in tag and "Overdue 3 d" in texts(body)
+        page = read_in(code, cs).get(reverse("referrals:detail", args=[second.pk]))
+    with translation.override(code):
+        overdue = translation.pgettext("due pill", "Overdue %(days)d d") % {"days": 3}
+    assert (overdue == "Overdue 3 d") is (code == "en") and overdue in texts(main_part(page)[1])
 
 
 @pytest.mark.django_db

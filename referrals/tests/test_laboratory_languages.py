@@ -21,7 +21,7 @@ from referrals.forms import LaboratoryFilter
 from referrals.models import Laboratory
 from referrals.services import save_laboratory
 
-from .conftest import NAME, assign
+from .conftest import NAME
 from .test_referrals import edit
 
 pytest_plugins = ["accessions.tests.language_fixtures"]
@@ -259,17 +259,6 @@ def test_a_saved_laboratory_is_confirmed_in_the_persons_language(sup, read_in):
         change = reverse("referrals:laboratory-edit", args=[made.pk])
         page = client.post(change, {**given, "reason": "No agreed time."}, follow=True)
         assert own_words(code, "Changes recorded with their reason.") in notices_of(page), code
-
-
-@pytest.mark.django_db
-def test_an_orders_referral_and_its_history_stay_in_english(cs, second, outside, read_in):
-    assign(cs, second, outside)
-    page = read_in("fr", cs).get(reverse("referrals:detail", args=[second.pk]))
-    tag, body = main_part(page)
-    history = body[body.index('id="history-heading"') :]
-    who = f"by {cs.get_full_name() or cs.username}"
-    assert 'lang="en"' in tag and "Order referred · revision 1" in texts(history)
-    assert f'<span class="vr-timeline-actor">{who}</span>' in history
 
 
 @pytest.mark.django_db

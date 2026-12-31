@@ -2147,6 +2147,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Identifiers, numbers, systems, schemes, names and reasons stay as entered. Find by identifier, the External systems pages,
   and what an accession's or a specimen's page confirms after a save are still in English.
 
+- **Changed:** An order's referral in each person's language (2026-12-31, Send-outs)
+
+  An order's referral page, and the forms that refer an order, record its shipment and its returned report, correct them
+  and withdraw a report, are now in the language each person chose, with their help, notices, history and why a change
+  could not be saved or a file was refused.
+
+  Tests, laboratories, codes, numbers, file names and reasons stay as entered. A long tracking or outside accession number
+  now wraps on the page instead of running past its edge. The order's own page is still in English.
+
 - **Changed:** Find by identifier and the External systems pages in each person's language (2026-12-31, External identifiers)
 
   Find by identifier, the External systems list, a system's own page with its history, and the forms that add or change a

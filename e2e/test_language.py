@@ -1080,8 +1080,8 @@ def test_report_deliveries_in_arabic(page: Page, demo, view):
 def test_send_outs_in_arabic(page: Page, demo, view):
     """A dashboard count opens the send-outs not shipped yet in Arabic. Whom an order is about stays
     as entered, on its card and in order, with its stage, how late its report is and its tags in
-    Arabic. Another stage is chosen in the phone's sheet or beside the search on a desktop, and the
-    referral that a row opens says that its page is in English."""
+    Arabic. Another stage is chosen in the phone's sheet or beside the search on a desktop, and a
+    row opens its referral in Arabic."""
     from referrals.selectors import current
 
     row_shipped = current().get(shipped_on__isnull=False)
@@ -1151,8 +1151,123 @@ def test_send_outs_in_arabic(page: Page, demo, view):
     )
     link.click()
     expect(page).to_have_url(re.compile(rf"/referrals/{order.pk}/"))
+    expect(main).to_have_attribute("lang", "ar")
+    expect(main.locator(".vr-page-meta .vr-status")).to_have_text("في انتظار تقرير")
+    assert page.console_errors == []
+
+
+def test_a_referral_and_its_forms_in_arabic(page: Page, demo, view):
+    """An order is referred, shipped, its report recorded and then withdrawn in Arabic, from the
+    order's own page, which is in English. A refused form says why in Arabic and keeps what was
+    typed. The referral's page follows each step in its facts and history, with the test,
+    laboratory, numbers and reasons as entered and in order. On a narrow phone the page and a form
+    fit in Spanish too, with a long tracking number."""
+    from accessions.days import laboratory_today
+    from accessions.order_models import OrderedTest
+    from referrals.models import Laboratory
+
+    order = OrderedTest.objects.filter(status="ordered", referral_history__isnull=True).first()
+    laboratory, today = Laboratory.objects.get(), laboratory_today().isoformat()
+    tracking, outside = "TRACK (7) 1Z 999 " + "X" * 60, "OUT (8) 2026-000001"
+    sign_in(page, "demo_supervisor", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    title = dialog.locator("#vr-form-title")
+
+    def inspect(words):
+        """The form is in Arabic under this title, fits its dialog and keeps records in order."""
+        expect(title).to_have_text(words)
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        for record in dialog.locator(".vr-id-text, .vr-id").all():
+            if re.search("[\u0600-\u06ff]", record.inner_text()):
+                continue  # a demonstration specimen, marked in Arabic
+            drawn = record.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    def follow(stage, entries, latest):
+        """The page is in Arabic at this stage, fits the screen and keeps records in order."""
+        expect(dialog).to_be_hidden()
+        expect(page).to_have_url(re.compile(rf"/referrals/{order.pk}/$"))
+        expect(main).to_have_attribute("lang", "ar")
+        expect(main.locator(".vr-page-meta .vr-status")).to_have_text(stage)
+        history = main.locator(".vr-history-item")
+        expect(history).to_have_count(entries)
+        expect(history.first).to_contain_text(latest)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for record in main.locator(".vr-id-text, .vr-id").all():
+            if re.search("[\u0600-\u06ff]", record.inner_text()):
+                continue  # a demonstration specimen, marked in Arabic
+            drawn = record.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    page.goto(f"/accessions/orders/{order.pk}/")
     expect(main).to_have_attribute("lang", "en")
-    expect(main.locator(".vr-page-meta, .vr-status").first).to_contain_text("Waiting for a report")
+    main.get_by_role("link", name="Refer order", exact=True).click()
+    inspect("إحالة أمر الفحص")
+    pick(field(dialog, "مختبر الإحالة"), label=f"\u2066{laboratory}\u2069")
+    dialog.get_by_role("button", name="إحالة أمر الفحص", exact=True).click()
+    follow("لم تُشحن", 1, "أُحيل أمر الفحص · النسخة 1")
+    expect(main.locator(".vr-facts").first).to_contain_text(laboratory.name)
+
+    main.get_by_role("link", name="تسجيل الشحن", exact=True).click()
+    inspect("تسجيل الشحن")
+    save = dialog.get_by_role("button", name="تسجيل الشحن", exact=True)
+    shipped = field(dialog, "تاريخ الشحن")
+    shipped.fill("2001-01-01")
+    field(dialog, "رقم التتبع").fill(tracking)
+    save.click()
+    expect(dialog.get_by_text("استخدم تاريخًا", exact=False).first).to_be_visible()
+    expect(field(dialog, "رقم التتبع")).to_have_value(tracking)
+    inspect("تسجيل الشحن")
+    shipped.fill(today)
+    save.click()
+    follow("في انتظار تقرير", 2, "سُجّل الشحن · النسخة 2")
+    expect(main.locator(".vr-facts").first).to_contain_text(tracking)
+
+    main.get_by_role("link", name="تسجيل التقرير", exact=True).click()
+    inspect("تسجيل التقرير")
+    field(dialog, "تاريخ استلام التقرير").fill(today)
+    field(dialog, "رقم سجل الاستقبال لدى مختبر الإحالة").fill(outside)
+    chosen = dialog.locator("input[type=file]")
+    confirm = dialog.get_by_role("checkbox", name="تحققت من أن هذا التقرير يخص أمر الفحص هذا.")
+    save = dialog.get_by_role("button", name="تسجيل التقرير", exact=True)
+    chosen.set_input_files({"name": "scan.pdf", "mimeType": "application/pdf", "buffer": b"Text"})
+    confirm.check()
+    save.click()
+    expect(dialog.get_by_text("هذا ليس ملف PDF.", exact=False).first).to_be_visible()
+    expect(field(dialog, "رقم سجل الاستقبال لدى مختبر الإحالة")).to_have_value(outside)
+    inspect("تسجيل التقرير")
+    dialog.get_by_label("استبعاد الملفات المدرجة التي لا أختارها مرة أخرى").check()
+    chosen.set_input_files({"name": "copy.txt", "mimeType": "text/plain", "buffer": b"Synthetic"})
+    confirm.check()
+    save.click()
+    follow("استُلم التقرير", 3, "استُلم التقرير · النسخة 3")
+    expect(main.get_by_role("link", name="تنزيل التقرير الوارد", exact=True)).to_be_visible()
+
+    main.get_by_role("link", name="سحب التقرير", exact=True).click()
+    inspect("سحب التقرير")
+    field(dialog, "سبب السحب").fill("Wrong file (2).")
+    dialog.get_by_role("button", name="سحب التقرير", exact=True).click()
+    follow("سُحب التقرير", 4, "سُحب التقرير · النسخة 3")
+    expect(main.locator(".vr-history-item").first).to_contain_text("Wrong file (2).")
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.get_by_role("button", name="حفظ", exact=True).click()
+        expect(page).to_have_url(re.compile(r"/$"))
+        page.set_viewport_size({"width": 320, "height": 800})
+        page.goto(f"/referrals/{order.pk}/")
+        expect(main).to_have_attribute("lang", "es")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        main.get_by_role("link", name="Sustituir informe", exact=True).click()
+        expect(title).to_have_text("Sustituir informe")
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
     assert page.console_errors == []
 
 

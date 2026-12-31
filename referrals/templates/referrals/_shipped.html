@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}
+When and how an order was shipped, after the laboratory's name, in the person's language; nothing
+before shipment. Context: row (a referral).
+{% endcomment %}{% if row.shipped_on %} · {% blocktranslate with day=row.shipped_on|date:"Y-m-d" context "send-out" %}Shipped <time datetime="{{ day }}">{{ day }}</time>{% endblocktranslate %} · {% blocktranslate with number=row.tracking_number context "send-out" %}Tracking <span class="vr-id vr-id-wrap">{{ number }}</span>{% endblocktranslate %}{% endif %}

@@ -35,15 +35,21 @@ from results.values import storable
 from .models import Laboratory, Referral
 
 _CHANGE = object()
-STALE = "The order or referral changed. Reopen it and check the current record before saving."
-# What the form that adds or changes a laboratory can refuse, worded there in the person's language
-# (referrals.views.laboratory_form). The referral forms show LAB_CHANGED too, in English.
+# Marked for translation: what a person can be refused on a form, which words it in their language
+# (clients.forms.WordedRefusals). The other refusals guard calls that no form makes: the action is
+# not offered then, or the order has moved on since the form was drawn (STALE).
+STALE = gettext_noop(
+    "The order or referral changed. Reopen it and check the current record before saving."
+)
 LAB_CHANGED = gettext_noop("This laboratory changed. Check its current name, status and deadline.")
 LAB_UNCHANGED = gettext_noop("The laboratory details have not changed.")
 LAB_TAKEN = gettext_noop("Another laboratory already uses this code or active name.")
 NOT_OPEN = "A cancelled order or accession cannot take a referral or a report."
 REVIEWED = "A reviewed source is locked. Reopen its results in an amendment to correct it."
-ALL_LINES = "Select every result of this order in the amendment to replace its report."
+# On the referral's page, in the person's language too.
+ALL_LINES = gettext_noop(
+    "Select every result of this order in the amendment to replace its report."
+)
 WAITING = "Record the referral laboratory’s report before entering results."
 REPLACE = "The referral report was withdrawn. Record a replacement before entering results."
 RECHECK = "Check the saved lines against the new referral report and save them with a reason."
@@ -249,7 +255,7 @@ def refer_order(*, actor, order_id, shown, laboratory_id, laboratory_revision, r
         raise ValidationError("Correct the laboratory together with its returned report.")
     lab = _laboratory(laboratory_id, laboratory_revision)
     if previous and (previous.laboratory_id, previous.laboratory_name) == (lab.pk, lab.name):
-        raise ValidationError("The referral already names this laboratory.")
+        raise ValidationError(gettext_noop("The referral already names this laboratory."))
     row = _next(order, previous, current)
     row.laboratory = lab
     row.laboratory_name = lab.name
@@ -259,7 +265,9 @@ def refer_order(*, actor, order_id, shown, laboratory_id, laboratory_revision, r
 def _shipment(row, shipped_on, tracking_number):
     earliest = laboratory_date(row.order.accession.received_at)
     if type(shipped_on) is not datetime.date or not earliest <= shipped_on <= laboratory_today():
-        raise ValidationError({"shipped_on": "Use a date from the accession’s receipt to today."})
+        raise ValidationError(
+            {"shipped_on": gettext_noop("Use a date from the accession’s receipt to today.")}
+        )
     row.shipped_on = shipped_on
     row.tracking_number = _text(tracking_number, "tracking_number")
 
@@ -274,7 +282,7 @@ def record_shipment(*, actor, order_id, shown, shipped_on, tracking_number, reas
     row = _next(order, previous, current)
     _shipment(row, shipped_on, tracking_number)
     if (row.shipped_on, row.tracking_number) == (previous.shipped_on, previous.tracking_number):
-        raise ValidationError("The shipment details have not changed.")
+        raise ValidationError(gettext_noop("The shipment details have not changed."))
     return _save(row, "referral.shipped", correcting=bool(previous.shipped_on), reason=reason)
 
 
@@ -342,7 +350,9 @@ def receive_report(
         type(received_on) is not datetime.date
         or not row.shipped_on <= received_on <= laboratory_today()
     ):
-        raise ValidationError({"received_on": "Use a date from the shipping date to today."})
+        raise ValidationError(
+            {"received_on": gettext_noop("Use a date from the shipping date to today.")}
+        )
     row.received_on = received_on
     row.outside_accession = _text(outside_accession, "outside_accession")
     row.confirmed = True
@@ -361,7 +371,7 @@ def receive_report(
         if all(getattr(row, key) == getattr(previous, key) for key in fields) and (
             _file(row).sha256 == previous_file.sha256
         ):
-            raise ValidationError("The report and its details have not changed.")
+            raise ValidationError(gettext_noop("The report and its details have not changed."))
     return row
 
 

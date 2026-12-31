@@ -47,6 +47,10 @@
         {
           "label": "Record shipment or Correct shipment",
           "description": "Keeps the date, tracking number, recorder and time. An unchanged correction is refused. After receipt, these details can be corrected with a replacement report."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its headings, help, buttons and what it says when it cannot be saved. Tests, laboratories, codes, numbers and the reasons you type stay as entered."
         }
       ]
     },
@@ -65,6 +69,9 @@
     "referrals/services.py",
     "referrals/models.py",
     "referrals/panels.py",
-    "referrals/templates/referrals/form.html"
+    "referrals/templates/referrals/form.html",
+    "referrals/wording.py",
+    "referrals/templates/referrals/_shipped.html",
+    "referrals/tests/test_referral_languages.py"
   ]
 }

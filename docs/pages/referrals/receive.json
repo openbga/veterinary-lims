@@ -59,6 +59,10 @@
         {
           "label": "Record report",
           "description": "Ends the outside wait and allows staff to enter the results on the original order. Receiving the file does not enter values or approve the results."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its headings, help, buttons and what it says when it cannot be saved. Why a file is refused is in that language too, after the file’s own name. Tests, laboratories, codes, numbers and the reasons you type stay as entered."
         }
       ]
     },
@@ -103,6 +107,9 @@
     "attachments/inspection.py",
     "attachments/limits.py",
     "referrals/evidence.py",
-    "results/services.py"
+    "results/services.py",
+    "referrals/wording.py",
+    "referrals/templates/referrals/_shipped.html",
+    "referrals/tests/test_referral_languages.py"
   ]
 }
