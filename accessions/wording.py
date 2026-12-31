@@ -10,10 +10,10 @@ import re
 
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import npgettext, pgettext, pgettext_lazy
+from django.utils.translation import pgettext_lazy
 
-from animals.vocabulary import AgeUnit, age_parts
-from animals.wording import GROUP_KIND_NAMES, SEX_NAMES
+from animals.vocabulary import AgeUnit
+from animals.wording import GROUP_KIND_NAMES, SEX_NAMES, worded_age, worded_count
 from core.templatetags.interface_language import frame_code
 
 from .models import Priority, Purpose, Status
@@ -96,21 +96,6 @@ def worded_orders(rows):
     return rows
 
 
-def _worded_count(count, unit, estimated):
-    text = {
-        AgeUnit.DAYS: npgettext("animal age", "%(num)d day", "%(num)d days", count),
-        AgeUnit.WEEKS: npgettext("animal age", "%(num)d week", "%(num)d weeks", count),
-        AgeUnit.MONTHS: npgettext("animal age", "%(num)d month", "%(num)d months", count),
-        AgeUnit.YEARS: npgettext("animal age", "%(num)d year", "%(num)d years", count),
-    }[unit] % {"num": count}
-    return pgettext("animal age", "about %(age)s") % {"age": text} if estimated else text
-
-
-def worded_age(age):
-    """An animals.vocabulary.Age as Age.describe words it, in the active language."""
-    return _worded_count(*age_parts(age.days), age.estimated)
-
-
 # The English words a released report's copy keeps (reports.content), back to what they name.
 _COPIED_SEXES = {sex.label: name for sex, name in SEX_NAMES.items()}
 _COPIED_GROUP_KINDS = {kind.label: name for kind, name in GROUP_KIND_NAMES.items()}
@@ -133,7 +118,7 @@ def worded_copy(row):
         age = row.get("age", "")
         found = _COPIED_AGE.fullmatch(age)
         row["age_name"] = (
-            _worded_count(int(found[2]), _COPIED_UNITS[found[3]], bool(found[1]))
+            worded_count(int(found[2]), _COPIED_UNITS[found[3]], bool(found[1]))
             if found
             else _as_copied(age)
         )

@@ -14,7 +14,14 @@ from django.utils.translation import pgettext_lazy
 
 from animals.forms import AnimalForm, offer_confirmation
 from clients.models import Client, ClientContact, ClientSite
-from core.forms import REASON_HELP, GroupedForm, SearchFilter, StaffChoiceField, StyledForm
+from core.forms import (
+    REASON_HELP,
+    GroupedForm,
+    SearchFilter,
+    StaffChoiceField,
+    StyledForm,
+    in_english,
+)
 from core.lists import ScopedFilters
 from core.lookups import RemoteSelect, RemoteSelectMultiple, role_holders
 
@@ -677,9 +684,11 @@ class NewAnimalForm(AnimalForm):
     date."""
 
     guided = False  # the receipt's rows keep the plain age and scheme fields
+    worded = False  # and the receipt's page is still in English
 
     def __init__(self, *args, organizations=(), **kwargs):
         super().__init__(*args, **kwargs)
+        in_english(self)
         choices = [(str(client.pk), client.name) for client in organizations]
         self.fields["client"] = forms.TypedChoiceField(
             choices=choices,

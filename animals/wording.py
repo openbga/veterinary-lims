@@ -1,18 +1,21 @@
-"""An animal's sex, a group's kind and an identifier's scheme as a translated page names them, in
-the person's language (core.language): the signalment of a subject (accessions.wording), the
-portal's request form (submissions.forms), an organization's page (clients.views) and the group
-form, with the notice that a group's name is taken (animals.group_views). Pages that are still in
+"""An animal's sex and age, a group's kind and an identifier's scheme as a translated page names
+them, in the person's language (core.language): the signalment of a subject (accessions.wording),
+the portal's request form (submissions.forms), an organization's page (clients.views), the group
+form, with the notice that a group's name is taken (animals.group_views), and the forms of an
+animal and its identifiers, with their notices, their comparison of animals and what
+static/js/animal-form.js says (animals.forms, animals.animal_views). Pages that are still in
 English show the model's own labels, and so do history and the audit trail. In English
 the two are the same words. Names, species and breeds are records and stay as entered."""
 
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html, format_html_join
-from django.utils.translation import gettext, ngettext, pgettext_lazy
+from django.utils.translation import gettext, ngettext, npgettext, pgettext, pgettext_lazy
 
-from core.templatetags.interface_language import in_order
+from core.templatetags.interface_language import frame_code, in_order
 
 from .models import GroupKind, IdentifierScheme
-from .vocabulary import Sex
+from .vocabulary import AgeUnit, Sex, age_parts
 
 # A subject's signalment tags ({% signalment translated=True %}).
 SEX_NAMES = {
@@ -32,6 +35,10 @@ GROUP_KIND_NAMES = {
 }
 GROUP_ACTIVE = pgettext_lazy("animal group status", "Active")
 GROUP_INACTIVE = pgettext_lazy("animal group status", "Inactive")
+ANIMAL_ACTIVE = pgettext_lazy("animal status", "Active")
+ANIMAL_INACTIVE = pgettext_lazy("animal status", "Inactive")
+IDENTIFIER_ACTIVE = pgettext_lazy("identifier status", "Active")
+IDENTIFIER_INACTIVE = pgettext_lazy("identifier status", "Inactive")
 # Under a heading that already says Sex.
 SEX_COLUMN_NAMES = {**SEX_NAMES, Sex.UNKNOWN: pgettext_lazy("animal sex", "Unknown")}
 SCHEME_NAMES = {
@@ -47,6 +54,161 @@ SCHEME_NAMES = {
     IdentifierScheme.CLIENT_OWN: pgettext_lazy("identifier scheme", "Client's own number"),
     IdentifierScheme.OTHER: pgettext_lazy("identifier scheme", "Other"),
 }
+AGE_UNIT_NAMES = {
+    AgeUnit.DAYS: pgettext_lazy("age unit", "Days"),
+    AgeUnit.WEEKS: pgettext_lazy("age unit", "Weeks"),
+    AgeUnit.MONTHS: pgettext_lazy("age unit", "Months"),
+    AgeUnit.YEARS: pgettext_lazy("age unit", "Years"),
+}
+# What animals.services records of an identifier.
+IDENTIFIER_ACTIONS = {
+    "animal_identifier.added": pgettext_lazy("history", "Animal identifier added"),
+    "animal_identifier.updated": pgettext_lazy("history", "Animal identifier updated"),
+}
+
+
+def _counted(count, unit):
+    """The active language's words for `count` `unit`s, with %(num)d where the number goes."""
+    return {
+        AgeUnit.DAYS: npgettext("animal age", "%(num)d day", "%(num)d days", count),
+        AgeUnit.WEEKS: npgettext("animal age", "%(num)d week", "%(num)d weeks", count),
+        AgeUnit.MONTHS: npgettext("animal age", "%(num)d month", "%(num)d months", count),
+        AgeUnit.YEARS: npgettext("animal age", "%(num)d year", "%(num)d years", count),
+    }[unit]
+
+
+def worded_count(count, unit, estimated):
+    """An age of `count` `unit`s as animals.vocabulary.Age.describe words it, in the active
+    language."""
+    text = _counted(count, unit) % {"num": count}
+    return pgettext("animal age", "about %(age)s") % {"age": text} if estimated else text
+
+
+def worded_age(age):
+    """An animals.vocabulary.Age as Age.describe words it, in the active language."""
+    return worded_count(*age_parts(age.days), age.estimated)
+
+
+# A count of each of the categories by which a browser tells a language's plural forms apart
+# (Intl.PluralRules).
+PLURAL_COUNTS = {"zero": 0, "one": 1, "two": 2, "few": 3, "many": 11, "other": 100}
+
+
+def age_words():
+    """What static/js/animal-form.js says as an age is given: its sentences, and for each unit its
+    count in each plural form of the active language (those that differ from "other")."""
+    units = {}
+    for unit in AgeUnit:
+        forms = {
+            category: _counted(count, unit).replace("%(num)d", "{count}")
+            for category, count in PLURAL_COUNTS.items()
+        }
+        units[unit.value] = {
+            category: text
+            for category, text in forms.items()
+            if category == "other" or text != forms["other"]
+        }
+    return {
+        "born": gettext("{age} old today."),
+        "future": gettext("This day has not come yet."),
+        "estimated": gettext("About {age}, as given on {date}."),
+        "unknown": gettext("No age is recorded."),
+        "units": units,
+    }
+
+
+def identifier_words():
+    """What static/js/animal-form.js says as the digits of an identifier are typed."""
+    return {
+        "counted": gettext("{count} of {span} digits."),
+        "read": gettext("{count} digits, read as {number}."),
+    }
+
+
+def usual_for(species):
+    """The heading of the identifier schemes usual for `species`. Its name is a record: within an
+    English phrase it starts with a small letter, in another language it stays as entered."""
+    name = species.common_name if frame_code() else species.common_name.lower()
+    return gettext("Usual for {species}").format(species=name)
+
+
+def worded_sex_refusal(refusal):
+    """A refusal of animals.vocabulary.check_sex with its sexes named in the active language, and
+    the species as entered. It reads the same as before in English."""
+    params = refusal.params
+    if frame_code():
+        refusal.params = {
+            **params,
+            "species": params["species_name"],
+            "sexes": gettext(", ").join(str(SEX_COLUMN_NAMES[sex]) for sex in params["offered"]),
+        }
+    return refusal
+
+
+def worded_compared(animals):
+    """The `animals` set side by side (animals/_comparison.html), each with sex_name and age_name,
+    its age today, the names the translated table shows."""
+    today = timezone.localdate()
+    for animal in animals:
+        age = animal.age_at(today)
+        animal.sex_name = SEX_COLUMN_NAMES.get(animal.sex, "")
+        animal.age_name = worded_age(age) if age else ""
+    return animals
+
+
+def _link(name, *args, shown):
+    return format_html('<a href="{}">{}</a>', reverse(name, args=args), shown)
+
+
+def held_by(holder):
+    """The sentence that names the animals holding an identifier, with a link to each, in the
+    active language. `holder`: the identifier's scheme (as the page names it) and value, and its
+    animals."""
+    links = (
+        _link("animal:detail", animal.pk, shown=in_order(animal)) for animal in holder["animals"]
+    )
+    return format_html(
+        gettext("{scheme} {value} is held by {animals}."),
+        scheme=holder["scheme"],
+        value=format_html('<span class="vr-id">{}</span>', holder["value"]),
+        animals=format_html_join(gettext(", "), "{}", ((link,) for link in links)),
+    )
+
+
+def about_animal(animal):
+    """The line above the form that changes `animal`: what never changes."""
+    return format_html(
+        gettext("{number} of {organization}. The number and the organization never change."),
+        number=format_html('<span class="vr-id">{}</span>', animal.number),
+        organization=_link(
+            "clients:client-detail", animal.client_id, shown=in_order(animal.client.name)
+        ),
+    )
+
+
+def about_identifier(animal, identifier=None):
+    """The line above the form that adds an identifier to `animal`, or changes `identifier`."""
+    number = format_html('<span class="vr-id">{}</span>', animal.number)
+    shown = in_order(format_html("{} {}", number, animal.name)) if animal.name else number
+    link = _link("animal:detail", animal.pk, shown=shown)
+    if identifier is None:
+        return format_html(pgettext("new identifier", "For {animal}."), animal=link)
+    return format_html(
+        gettext(
+            "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one "
+            "written wrongly and add the right one."
+        ),
+        scheme=SCHEME_NAMES[identifier.scheme],
+        value=format_html('<span class="vr-id">{}</span>', identifier.value),
+        animal=link,
+    )
+
+
+def worded_identifier_history(events):
+    """The change `events` of an identifier, each with title, what happened."""
+    for event in events:
+        event.title = IDENTIFIER_ACTIONS[event.action]
+    return events
 
 
 def worded_animals(rows):

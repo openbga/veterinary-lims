@@ -161,6 +161,8 @@ PRACTICE_TYPES = frozenset(
     {"companion_practice", "mixed_practice", "equine_practice", "specialty_hospital"}
 )
 NUMBER_PATTERN = r"^AN-[0-9]{6,}$"
+# The models' refusals marked here are worded where a form is translated (core.language).
+BREED_TWICE = gettext_noop("Choose a breed from the list or write one, not both.")
 
 
 class AnimalNumberCounter(Counter):
@@ -253,7 +255,9 @@ class Animal(models.Model):
             models.CheckConstraint(
                 condition=Q(birth_date__isnull=True) | Q(estimated_age_value__isnull=True),
                 name="animal_age_one_way",
-                violation_error_message="Give a date of birth or an estimated age, not both.",
+                violation_error_message=gettext_noop(
+                    "Give a date of birth or an estimated age, not both."
+                ),
             ),
             models.CheckConstraint(
                 condition=Q(
@@ -268,13 +272,14 @@ class Animal(models.Model):
                     estimated_age_given_on__isnull=False,
                 ),
                 name="animal_estimated_age_complete",
-                violation_error_message="An estimated age needs its number, its unit and the day "
-                "it was given.",
+                violation_error_message=gettext_noop(
+                    "An estimated age needs its number, its unit and the day it was given."
+                ),
             ),
             models.CheckConstraint(
                 condition=Q(breed__isnull=True) | Q(breed_text=""),
                 name="animal_breed_one_way",
-                violation_error_message="Choose a breed from the list or write one, not both.",
+                violation_error_message=BREED_TWICE,
             ),
         ]
 
@@ -308,8 +313,8 @@ class Animal(models.Model):
 
 
 KEY_MAX = 240
-# Marked for the client portal's request form, which translates them as it shows them
-# (submissions.views.portal_errors); staff pages keep them in English.
+# Marked for the pages that are translated, which word them as they show them: the client portal's
+# request form (submissions.views.portal_errors) and the forms of an animal and its identifiers.
 NO_LETTER_OR_DIGIT = gettext_noop("An identifier needs at least one letter or digit.")
 KEY_TOO_LONG = gettext_noop("This identifier is too long to compare. Shorten it.")
 
@@ -404,7 +409,7 @@ class AnimalIdentifier(models.Model):
                 fields=["animal", "scheme", "value_key"],
                 condition=Q(is_active=True),
                 name="animal_identifier_active",
-                violation_error_message="This animal already has this identifier.",
+                violation_error_message=gettext_noop("This animal already has this identifier."),
             ),
             models.CheckConstraint(
                 condition=Q(scheme__in=IdentifierScheme.values),

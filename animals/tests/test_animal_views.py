@@ -9,6 +9,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import strip_tags
 
 from animals.models import Animal, AnimalIdentifier, Breed, Species
 from animals.services import (
@@ -592,7 +593,7 @@ def test_the_client_preset_fills_the_organization_and_returns_to_its_page(client
     assert response.status_code == 200
     assert response.context["form"].fields["client"].initial == clinic.pk
     assert response.context["cancel_url"] == reverse("clients:client-detail", args=[clinic.pk])
-    assert [label for label, _url in response.context["crumbs"]] == [
+    assert [strip_tags(label) for label, _url in response.context["crumbs"]] == [
         "Client organizations",
         "Example Clinic",
         "New animal",

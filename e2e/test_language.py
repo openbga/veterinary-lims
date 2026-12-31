@@ -5,7 +5,7 @@ import re
 
 import pytest
 from django.utils import translation
-from helpers import field, pick, sign_in
+from helpers import field, native_select, pick, sign_in
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -2834,6 +2834,177 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
     assert page.console_errors == []
 
 
+def test_the_forms_of_an_animal_and_its_identifiers_in_arabic(page: Page, demo, view):
+    """The form of an animal in Arabic reads the age back in the language's own plurals, counts an
+    identifier's digits, shows who already holds it as it is typed, and asks before it saves
+    another animal with it. The animal's own page is still in English; from there its forms name
+    the animal and the identifier in order, and a refused change keeps its reason. On a narrow
+    phone the forms fit in Spanish too."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from animals.models import Animal
+    from clients.models import Client
+
+    hospital = Client.objects.get(account_number="EXCAH")
+    biscuit = Animal.objects.get(name="Biscuit")
+    chip, today = "985 112 004 271 336", timezone.localdate()
+    sign_in(page, "demo_client_services", demo.password)
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto("/account/language/")
+    page.get_by_role("radio", name="العربية").check()
+    page.get_by_role("button", name="Save", exact=True).click()
+    expect(page).to_have_url(re.compile(r"/$"))
+    page.goto(f"/clients/{hospital.pk}/")
+    main, dialog = page.locator("#main"), page.locator("#vr-form-dialog")
+    title = dialog.locator("#vr-form-title")
+
+    def inspect():
+        """The form is in Arabic, fits its dialog and keeps each record in order."""
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
+        for record in dialog.locator(".vr-id-text, .vr-id").all():
+            if record.is_visible():
+                drawn = record.evaluate(READS)
+                assert not drawn["back"], f"drawn out of order: {drawn}"
+
+    main.get_by_role("link", name="إضافة حيوان", exact=True).click()
+    expect(title).to_have_text("حيوان جديد")
+    inspect()
+    # The age, read back as the way it is known and its value change. Two and three months have
+    # their own plural forms.
+    readback = dialog.locator("[data-age-readback]")
+    born, name = field(dialog, "تاريخ الميلاد"), field(dialog, "اسم الحيوان")
+    for days, text in ((64, "شهران"), (100, "3 أشهر"), (-3, None)):
+        born.fill((today - timedelta(days=days)).isoformat())
+        name.click()  # leave the date field: it commits on change
+        said = "لم يحِن هذا اليوم بعد." if text is None else f"العمر اليوم: {text}."
+        expect(readback).to_have_text(said)
+    dialog.get_by_label("العمر التقديري فقط", exact=True).check()
+    expect(born).to_be_hidden()
+    field(dialog, "العمر التقديري").fill("7")
+    pick(field(dialog, "وحدة العمر"), label="سنوات")
+    expect(readback).to_have_text(f"7 سنوات تقريبًا، حسب ما ذُكر في {today.isoformat()}.")
+    inspect()
+    # The schemes usual for the species come first, and the digits are counted as typed.
+    pick(field(dialog, "النوع الحيواني"), label="Dog")
+    scheme, box = field(dialog, "نظام التعريف"), field(dialog, "المعرّف")
+    groups = native_select(scheme).locator("optgroup")
+    expect(groups.first).to_have_attribute("label", "المعتاد للنوع Dog")
+    expect(groups.nth(1)).to_have_attribute("label", "أنظمة أخرى")
+    pick(scheme, label="شريحة إلكترونية")
+    typed = dialog.locator("[data-identifier-typed]")
+    box.fill("985 112")
+    expect(typed).to_have_text("عدد الأرقام: 6، والمطلوب 9 إلى 15.")
+    box.fill(chip.replace(" ", ""))
+    expect(typed).to_have_text(f"عدد الأرقام: 15، وتُقرأ {chip}.")
+    held = dialog.locator("[data-identifier-holders]")
+    expect(held).to_contain_text("مستخدم بالفعل في هذه المؤسسة.")
+    use = f"استخدام {biscuit.number} Biscuit"
+    expect(held.get_by_role("link", name=use, exact=True)).to_be_visible()
+    inspect()
+    name.fill("Juno (2)")
+    record = dialog.get_by_role("button", name="تسجيل الحيوان", exact=True)
+    record.click()
+    notice = dialog.locator(".alert", has_text="معرّف مسجّل بالفعل لدى")
+    expect(notice).to_be_visible()
+    expect(notice.get_by_role("link", name=use, exact=True)).to_be_visible()
+    expect(name).to_have_value("Juno (2)")
+    inspect()
+    assert not Animal.objects.filter(name="Juno (2)").exists()
+    dialog.get_by_label("هذا حيوان مختلف: احفظ على أي حال").check()
+    record.click()
+    expect(page.get_by_role("heading", level=1, name="Juno (2)")).to_be_visible()
+    juno = Animal.objects.get(name="Juno (2)")
+    assert (str(juno.estimated_age_value), juno.estimated_age_unit) == ("7.00", "years")
+    expect(page).to_have_url(re.compile(rf"/animals/{juno.pk}/$"))
+    expect(main).to_have_attribute("lang", "en")
+
+    main.get_by_role("link", name="Edit animal", exact=True).click()
+    expect(title.locator(".vr-id-text")).to_have_text("Juno (2)")
+    expect(readback).to_contain_text("7.00 سنوات تقريبًا")
+    inspect()
+    save = dialog.get_by_role("button", name="حفظ التغييرات", exact=True)
+    reason = field(dialog, "سبب التغيير")
+    reason.fill("Checked at the desk (2).")
+    save.click()
+    expect(dialog.locator(".alert", has_text="غيّر معلومة واحدة على الأقل")).to_be_visible()
+    expect(reason).to_have_value("Checked at the desk (2).")
+    pick(field(dialog, "الجنس"), label="أنثى")
+    save.click()
+    expect(dialog).to_be_hidden()
+    juno.refresh_from_db()
+    assert (juno.sex, juno.revision) == ("female", 2)
+
+    main.get_by_role("link", name="Add identifier", exact=True).click()
+    expect(title).to_have_text("إضافة معرّف")
+    inspect()
+    pick(field(dialog, "نظام التعريف"), label="وشم")
+    field(dialog, "المعرّف").fill("AB 12")
+    dialog.get_by_role("button", name="إضافة معرّف", exact=True).click()
+    expect(dialog).to_be_hidden()
+    tattoo = juno.identifiers.get(scheme="tattoo")
+    main.get_by_role("link", name="AB 12").click()
+    expect(title.locator(".vr-id-text")).to_have_text("AB 12")
+    inspect()
+    dialog.get_by_label("نشط", exact=True).uncheck()
+    field(dialog, "سبب التغيير").fill("Read again (2).")
+    save.click()
+    expect(dialog).to_be_hidden()
+    tattoo.refresh_from_db()
+    assert not tattoo.is_active
+
+    if view.phone:
+        page.goto("/account/language/")
+        page.get_by_role("radio", name="Español").check()
+        page.locator("#main form [type=submit]").first.click()
+        expect(page.locator("html")).to_have_attribute("lang", "es")
+        page.set_viewport_size({"width": 320, "height": 844})
+        for path, wanted in (
+            ("new/", "Nuevo animal"),
+            (f"{juno.pk}/edit/", "Editar Juno (2)"),
+            (f"{juno.pk}/identifiers/new/", "Añadir identificador"),
+            (f"{juno.pk}/identifiers/{tattoo.pk}/", "Editar Tatuaje AB 12"),
+        ):
+            page.goto(f"/animals/{path}")
+            expect(title).to_have_text(wanted)
+            assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1"), path
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    assert page.console_errors == []
+
+
+@pytest.mark.parametrize("code", ["ar", "fr", "hi", "pt"])
+def test_an_age_reads_back_as_the_server_words_it(page: Page, demo, code):
+    """The browser picks the plural form of an age that the server would: Arabic has six, and none
+    is singular in French and plural in Portugal's Portuguese."""
+    from datetime import timedelta
+
+    from django.utils import timezone, translation
+    from helpers import make_user
+
+    from animals.vocabulary import Age
+    from animals.wording import worded_age
+    from core.models import UserPreference
+
+    person = make_user("e2e_ages", demo.password, "client_services")
+    UserPreference.objects.create(user=person, key="language", value=code)
+    sign_in(page, "e2e_ages", demo.password)
+    page.goto("/animals/new/")
+    dialog = page.locator("#vr-form-dialog")
+    born, name = dialog.locator("[name=birth_date]"), dialog.locator("[name=name]")
+    typed = born.locator("xpath=ancestor::*[contains(@class, 'vr-field')][1]//input[@type='text']")
+    for days in (0, 1, 2, 5, 13, 21, 64, 120, 340, 800, 4100):
+        typed.fill((timezone.localdate() - timedelta(days=days)).isoformat())
+        name.click()  # leave the date field: it commits on change
+        with translation.override(code):
+            wanted = translation.gettext("{age} old today.").format(
+                age=worded_age(Age(days, estimated=False))
+            )
+        expect(dialog.locator("[data-age-readback]")).to_have_text(wanted)
+    assert page.console_errors == []
+
+
 def test_an_identifier_stays_on_its_card_on_the_narrowest_phone(page: Page, demo):
     """In Spanish the column's name leaves a 320 px card less room than a microchip needs: the
     number then breaks between its groups and the list does not scroll sideways."""
@@ -3326,7 +3497,6 @@ def test_date_fields_and_pickers_speak_the_persons_language(page: Page, demo, vi
     clear button, on a translated portal page. Days and years keep their digits, and a date keeps
     its order in a right-to-left sentence."""
     from django.utils import translation
-    from helpers import field, native_select
 
     from accessions.days import laboratory_today
 
@@ -4178,7 +4348,7 @@ def test_identifiers_keep_their_order_in_arabic(page: Page, demo, view):
     page.locator("tbody th.vr-id a", has_text=chip.value).click()
     dialog = page.locator("#vr-form-dialog")
     expect(dialog).to_be_visible()
-    typed = field(dialog, "Reason for change")
+    typed = field(dialog, "سبب التغيير")
     # What a field draws cannot be measured, so its style is checked.
     assert typed.evaluate("(e) => getComputedStyle(e).unicodeBidi") == "plaintext"
     assert drawn(dialog.locator(".vr-id", has_text=chip.value))["text"] == chip.value

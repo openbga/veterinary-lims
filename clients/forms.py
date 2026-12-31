@@ -49,6 +49,7 @@ class WordedRefusals:
     """A form in the person's language. The models and services keep their refusals in English,
     which other pages show; here each is in the person's words."""
 
+    worded = True  # False for a form of a page that is still in English (accessions.forms)
     changed = None  # what a form that changes a record says when the record changed meanwhile
     # The hidden fields that show the form is current.
     current_fields = ("expected_revision", "shown_last_day")
@@ -66,7 +67,7 @@ class WordedRefusals:
             error = ValidationError(error)
         by_field = getattr(error, "error_dict", None) or {field: error.error_list}
         for refusal in (refusal for refusals in by_field.values() for refusal in refusals):
-            if isinstance(refusal.message, str):
+            if self.worded and isinstance(refusal.message, str):
                 refusal.message = gettext(refusal.message)
         super().add_error(field, error)
 

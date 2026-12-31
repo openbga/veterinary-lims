@@ -1,13 +1,17 @@
-{% load ui %}{% comment %}
+{% load animal_words i18n ui %}{% comment %}
 The animals of the same organization that hold an identifier being saved (animals.services.
 DuplicateIdentifier), above a form that now offers "save anyway". Parameters: holders (each with
 scheme, value and animals); compared (optional: those animals read again, animals.selectors.
 compared) with entry (optional: the animal being saved) and use_existing, which set them side by
-side (animals/_comparison.html). Links open in the same tab; the form keeps what was typed.
+side (animals/_comparison.html); language, the person's language code on a page that is translated
+(core.language), English otherwise (Receive accession). Links open in the same tab; the form keeps
+what was typed.
 {% endcomment %}{% if holders %}
-{% notice tone="warning" label="Check identifier" %}
-  {% for holder in holders %}<p class="mb-1">{{ holder.scheme }} <span class="vr-id">{{ holder.value }}</span> is held by {% for animal in holder.animals %}<a href="{% url 'animal:detail' animal.pk %}">{{ animal.number }}{% if animal.name %} {{ animal.name }}{% endif %}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endfor %}
-  {% if compared %}{% include "animals/_comparison.html" with animals=compared entry=entry use_existing=use_existing label="This animal beside those holding the identifier" %}{% endif %}
-  <p class="mb-0">If this is a different animal, tick the box at the end of the form and save again.</p>
+{% language language|default:"en" %}
+{% translate "Check identifier" as check_label %}{% notice tone="warning" label=check_label %}
+  {% for holder in holders %}<p class="mb-1">{% held_by holder %}</p>{% endfor %}
+  {% if compared %}{% translate "This animal beside those holding the identifier" as compared_label %}{% include "animals/_comparison.html" with animals=compared entry=entry use_existing=use_existing label=compared_label %}{% endif %}
+  <p class="mb-0">{% translate "If this is a different animal, tick the box at the end of the form and save again." %}</p>
 {% endnotice %}
+{% endlanguage %}
 {% endif %}

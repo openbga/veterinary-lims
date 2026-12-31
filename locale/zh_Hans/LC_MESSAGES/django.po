@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 17:18-0500\n"
+"POT-Creation-Date: 2026-12-30 20:35-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -460,35 +460,6 @@ msgstr "已审核"
 msgctxt "order status"
 msgid "Cancelled"
 msgstr "已取消"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d day"
-msgid_plural "%(num)d days"
-msgstr[0] "%(num)d 日龄"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d week"
-msgid_plural "%(num)d weeks"
-msgstr[0] "%(num)d 周龄"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d month"
-msgid_plural "%(num)d months"
-msgstr[0] "%(num)d 月龄"
-
-#, python-format
-msgctxt "animal age"
-msgid "%(num)d year"
-msgid_plural "%(num)d years"
-msgstr[0] "%(num)d 岁"
-
-#, python-format
-msgctxt "animal age"
-msgid "about %(age)s"
-msgstr "约 %(age)s"
 
 msgid "Change Password"
 msgstr "修改密码"
@@ -1246,6 +1217,220 @@ msgstr "您已登录。"
 msgid "Your account is no longer linked: %(provider)s no longer signs you in. Sign in with your password."
 msgstr "您的账户已取消关联：不能再通过 %(provider)s 登录。请使用您的密码登录。"
 
+msgid "This animal is inactive. It stays on the records that name it and is not offered for new ones."
+msgstr "此动物已停用。它仍保留在提及它的记录中，但不会再供新记录选择。"
+
+msgid "This identifier is inactive. It stays in the animal's history and is still found by search."
+msgstr "此标识符已停用。它仍保留在该动物的历史中，搜索时仍可找到。"
+
+msgid "Client organizations"
+msgstr "客户机构"
+
+msgid "Animals"
+msgstr "动物"
+
+msgid "New animal"
+msgstr "新建动物"
+
+msgid "Record animal"
+msgstr "登记动物"
+
+#, python-brace-format
+msgid "Edit {animal}"
+msgstr "编辑 {animal}"
+
+msgid "Save changes"
+msgstr "保存更改"
+
+msgctxt "breadcrumb"
+msgid "Edit"
+msgstr "编辑"
+
+msgid "Add identifier"
+msgstr "添加标识符"
+
+#, python-brace-format
+msgid "Edit {identifier}"
+msgstr "编辑 {identifier}"
+
+msgid "From the species' list. A breed of another species is refused."
+msgstr "从该物种的列表中选择。其他物种的品种不会被接受。"
+
+msgid "No breed from the list"
+msgstr "不选列表中的品种"
+
+msgid "Other schemes"
+msgstr "其他类型"
+
+msgid "No identifier yet"
+msgstr "暂无标识符"
+
+#, python-brace-format
+msgid "{fewest} to {most}"
+msgstr "{fewest} 至 {most}"
+
+msgid "Exactly as written, apart from spaces before or after it. Compared by its letters and digits only. An AIN is 15 digits; a microchip number 9 to 15 digits."
+msgstr "请严格按原样填写，前后空格除外。仅按字母和数字进行比较。AIN 为 15 位数字；微芯片编号为 9 至 15 位数字。"
+
+msgid "Give a date of birth, or an estimated age and the day it was given (today when left blank)."
+msgstr "填写出生日期，或填写估计年龄及给出该年龄的日期（留空则为今天）。"
+
+msgid "Date of birth known"
+msgstr "已知出生日期"
+
+msgid "Estimated age only"
+msgstr "仅有估计年龄"
+
+msgctxt "animal age"
+msgid "Not known"
+msgstr "未知"
+
+msgid "You chose Date of birth known: clear the estimated age, or choose Estimated age only."
+msgstr "您选择了“已知出生日期”：请清除估计年龄，或选择“仅有估计年龄”。"
+
+msgid "You chose Estimated age only: clear the date of birth, or choose Date of birth known."
+msgstr "您选择了“仅有估计年龄”：请清除出生日期，或选择“已知出生日期”。"
+
+msgid "You chose Not known: clear the age given, or choose how it is known."
+msgstr "您选择了“未知”：请清除已填写的年龄，或选择年龄的来源。"
+
+msgid "This is a different animal: save anyway"
+msgstr "这是另一只动物：仍要保存"
+
+msgid "Another active animal of this organization holds this identifier."
+msgstr "此机构的另一只启用动物已有此标识符。"
+
+msgid "The practice whose patient it is, or the producer or owner. It never changes."
+msgstr "该动物就诊的诊所，或其养殖者、畜主。此项永不更改。"
+
+msgid "Identifier scheme"
+msgstr "标识符类型"
+
+msgid "How is the age known?"
+msgstr "年龄的来源"
+
+msgid "Only the fields of your choice are kept."
+msgstr "仅保留您所选方式对应的字段。"
+
+msgid "Identifier"
+msgstr "标识符"
+
+msgid "Not the animal with the same name: save anyway"
+msgstr "不是那只同名动物：仍要保存"
+
+msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgstr "此机构有一只启用动物的名称、物种和畜主均相同，且没有标识符可以区分。"
+
+msgid "Owner"
+msgstr "畜主"
+
+msgid "Animal"
+msgstr "动物"
+
+msgctxt "form section"
+msgid "Age"
+msgstr "年龄"
+
+msgid "Change record"
+msgstr "更改记录"
+
+msgctxt "form section"
+msgid "Confirm"
+msgstr "确认"
+
+msgid "Animal name"
+msgstr "动物名称"
+
+msgctxt "one animal"
+msgid "Species"
+msgstr "物种"
+
+msgid "Breed as written"
+msgstr "品种（原文）"
+
+msgid "Sex"
+msgstr "性别"
+
+msgid "Date of birth"
+msgstr "出生日期"
+
+msgid "Estimated age"
+msgstr "估计年龄"
+
+msgid "Age unit"
+msgstr "年龄单位"
+
+msgid "Age given on"
+msgstr "给出年龄的日期"
+
+msgid "Colour and markings"
+msgstr "毛色和斑纹"
+
+msgid "Owner's name"
+msgstr "畜主姓名"
+
+msgid "The name the client uses. Leave blank for an animal known by its identifiers."
+msgstr "客户使用的名称。如果该动物以标识符区分，请留空。"
+
+msgid "For a breed not on the species' list, or a cross, as the submitter wrote it."
+msgstr "用于不在该物种列表中的品种或杂交品种，按送检机构所写填写。"
+
+msgid "When the date of birth is not known."
+msgstr "用于出生日期未知时。"
+
+msgid "The day the estimate was true, so the age can be worked out on later days."
+msgstr "该估计成立的日期，以便推算之后的年龄。"
+
+msgid "As the submitter describes them, for example Black and tan, white blaze."
+msgstr "按送检机构的描述填写，例如：黑褐色，面部有白色条纹。"
+
+msgid "For a practice's patient. Not shown in the change history."
+msgstr "用于诊所的就诊动物。不会显示在更改历史中。"
+
+msgid "Choose a species"
+msgstr "选择物种"
+
+msgid "Breed"
+msgstr "品种"
+
+msgctxt "animal age"
+msgid "Unit"
+msgstr "单位"
+
+msgid "Choose the unit of the estimated age."
+msgstr "请选择估计年龄的单位。"
+
+msgid "Give the estimated age, or clear its unit."
+msgstr "请填写估计年龄，或清除其单位。"
+
+msgid "Give the estimated age this day is for."
+msgstr "请填写该日期对应的估计年龄。"
+
+msgid "Write the identifier, or clear its scheme."
+msgstr "请填写标识符，或清除其类型。"
+
+msgid "Choose the identifier's scheme."
+msgstr "请选择标识符类型。"
+
+msgid "Reason for change"
+msgstr "更改原因"
+
+msgid "Clear to deactivate the animal. It stays on the records that name it and is no longer offered for new ones."
+msgstr "取消勾选可停用此动物。它仍保留在提及它的记录中，但不再供新记录选择。"
+
+msgid "Another active animal of this organization holds one of this animal's identifiers."
+msgstr "此机构的另一只启用动物已有此动物的某个标识符。"
+
+msgid "Choose a scheme"
+msgstr "选择类型"
+
+msgctxt "animal identifier"
+msgid "Scheme"
+msgstr "类型"
+
+msgid "Clear to deactivate an identifier written wrongly or no longer carried. Add the right one on the animal's page."
+msgstr "取消勾选可停用填写错误或已不再佩戴的标识符。请在该动物的页面上添加正确的标识符。"
+
 msgid "Client organization and premises"
 msgstr "客户机构和养殖场所"
 
@@ -1265,22 +1450,11 @@ msgctxt "animal group"
 msgid "Group"
 msgstr "畜群"
 
-msgid "Change record"
-msgstr "更改记录"
-
-msgctxt "form section"
-msgid "Confirm"
-msgstr "确认"
-
 msgid "Group name"
 msgstr "畜群名称"
 
 msgid "Group kind"
 msgstr "畜群类型"
-
-msgctxt "one animal"
-msgid "Species"
-msgstr "物种"
 
 msgid "Production class"
 msgstr "生产类别"
@@ -1296,12 +1470,6 @@ msgstr "养殖场所"
 
 msgid "Choose a premises of this organization."
 msgstr "选择此机构的养殖场所。"
-
-msgid "Choose a species"
-msgstr "选择物种"
-
-msgid "Reason for change"
-msgstr "更改原因"
 
 msgid "Kept with the change in the record's history. Leave out personal details."
 msgstr "与更改一起保留在该记录的历史记录中。请勿填写个人信息。"
@@ -1338,18 +1506,8 @@ msgstr "新建畜群"
 msgid "Edit {group}"
 msgstr "编辑 {group}"
 
-msgid "Client organizations"
-msgstr "客户机构"
-
-msgid "Save changes"
-msgstr "保存更改"
-
 msgid "Create group"
 msgstr "创建畜群"
-
-msgctxt "breadcrumb"
-msgid "Edit"
-msgstr "编辑"
 
 msgid "This group changed. Reload and review the current record."
 msgstr "此畜群的信息已更改。请重新加载页面并核对当前记录。"
@@ -1369,6 +1527,15 @@ msgstr "请选择启用的物种。"
 msgid "Use capital letters, digits, hyphens and underscores, starting with a letter or digit."
 msgstr "请使用大写英文字母、数字、连字符和下划线，并以字母或数字开头。"
 
+msgid "Choose a breed from the list or write one, not both."
+msgstr "请从列表中选择品种或自行填写，不能两者都填。"
+
+msgid "Give a date of birth or an estimated age, not both."
+msgstr "请填写出生日期或估计年龄，不能两者都填。"
+
+msgid "An estimated age needs its number, its unit and the day it was given."
+msgstr "估计年龄需要非负的数值、单位以及给出该年龄的日期。"
+
 msgid "An identifier needs at least one letter or digit."
 msgstr "标识符至少需要包含一个字母或数字。"
 
@@ -1381,11 +1548,123 @@ msgstr "官方动物识别号为 15 位数字，例如 840 003 456 789 012。"
 msgid "A microchip number is 9 to 15 digits."
 msgstr "微芯片编号为 9 至 15 位数字。"
 
+msgid "This animal already has this identifier."
+msgstr "此动物已有此标识符。"
+
 msgid "Change at least one detail before saving."
 msgstr "请至少更改一项信息后再保存。"
 
+msgid "This animal changed. Reload and review the current record."
+msgstr "此动物的信息已更改。请重新加载页面并核对当前记录。"
+
+msgid "This identifier changed. Reload and review the current record."
+msgstr "此标识符的信息已更改。请重新加载页面并核对当前记录。"
+
+msgid "This client organization is inactive. Reactivate it before recording animals."
+msgstr "此客户机构已停用。请先重新启用，再登记动物。"
+
+msgid "This animal is inactive. Reactivate it before adding or reactivating identifiers."
+msgstr "此动物已停用。请先重新启用，再添加或重新启用标识符。"
+
+msgid "Record an owner's name only for a practice's patient. This organization is its animals' owner."
+msgstr "仅为诊所的就诊动物填写畜主姓名。此机构就是其动物的畜主。"
+
+msgid "Choose an active breed of the animal's species."
+msgstr "请选择该动物所属物种的启用品种。"
+
+msgid "This day has not come yet."
+msgstr "该日期尚未到来。"
+
+msgid "Give the estimated age as a number."
+msgstr "请以数字填写估计年龄。"
+
+#, python-format
+msgid "Give an estimated age from 0 to %(largest)s."
+msgstr "请填写 0 至 %(largest)s 之间的估计年龄。"
+
+msgctxt "compared animals"
+msgid "Detail"
+msgstr "项目"
+
+msgid "This entry"
+msgstr "本次填写"
+
+msgid "Age today"
+msgstr "当前年龄"
+
+msgid "Last accession"
+msgstr "最近一次样本登记"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Use %(animal)s"
+msgstr "使用 %(animal)s"
+
+#, python-format
+msgctxt "existing animal"
+msgid "Open %(animal)s"
+msgstr "打开 %(animal)s"
+
+msgid "Check identifier"
+msgstr "请核对标识符"
+
+msgid "This animal beside those holding the identifier"
+msgstr "此动物与已有该标识符的动物对比"
+
+msgid "If this is a different animal, tick the box at the end of the form and save again."
+msgstr "如果这是另一只动物，请勾选表单末尾的复选框并再次保存。"
+
+msgid "Already held in this organization."
+msgstr "此机构中已有。"
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal; the first %(shown)s are shown."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals; the first %(shown)s are shown."
+msgstr[0] "%(scheme)s %(value)s：已有 %(count)s 只启用动物使用；显示前 %(shown)s 只。"
+
+#, python-format
+msgid "%(scheme)s %(value)s is held by %(count)s active animal."
+msgid_plural "%(scheme)s %(value)s is held by %(count)s active animals."
+msgstr[0] "%(scheme)s %(value)s：已有 %(count)s 只启用动物使用。"
+
+msgid "Saving asks you to confirm it is a different animal."
+msgstr "保存时会要求您确认这是另一只动物。"
+
+msgid "Animals holding this identifier"
+msgstr "已有此标识符的动物"
+
+msgid "Check animal"
+msgstr "请核对动物"
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart; the first %(shown)s are shown."
+msgstr[0] "此机构有 %(count)s 只启用动物的名称、物种和畜主均相同，且没有标识符可以区分；显示前 %(shown)s 只。"
+
+#, python-format
+msgid "%(count)s active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+msgid_plural "%(count)s active animals of this organization have the same name, species and owner, and no identifier tells them apart."
+msgstr[0] "此机构有 %(count)s 只启用动物的名称、物种和畜主均相同，且没有标识符可以区分。"
+
+msgid "This animal beside those with the same name"
+msgstr "此动物与同名动物对比"
+
 msgid "Check group"
 msgstr "请核对畜群"
+
+msgid "Animal inactive"
+msgstr "动物已停用"
+
+#, python-format
+msgid "%(animal)s is inactive. Reactivate it before adding identifiers."
+msgstr "%(animal)s 已停用。请先重新启用，再添加标识符。"
+
+msgid "History"
+msgstr "历史记录"
+
+#, python-format
+msgid "Choose a sex offered for %(species)s: %(sexes)s."
+msgstr "请选择适用于 %(species)s 的性别：%(sexes)s。"
 
 msgctxt "animal sex"
 msgid "Male"
@@ -1439,6 +1718,22 @@ msgctxt "animal group status"
 msgid "Inactive"
 msgstr "停用"
 
+msgctxt "animal status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "animal status"
+msgid "Inactive"
+msgstr "停用"
+
+msgctxt "identifier status"
+msgid "Active"
+msgstr "启用"
+
+msgctxt "identifier status"
+msgid "Inactive"
+msgstr "停用"
+
 msgctxt "animal sex"
 msgid "Unknown"
 msgstr "不详"
@@ -1479,13 +1774,106 @@ msgctxt "identifier scheme"
 msgid "Other"
 msgstr "其他"
 
+msgctxt "age unit"
+msgid "Days"
+msgstr "天"
+
+msgctxt "age unit"
+msgid "Weeks"
+msgstr "周"
+
+msgctxt "age unit"
+msgid "Months"
+msgstr "月"
+
+msgctxt "age unit"
+msgid "Years"
+msgstr "岁"
+
+msgctxt "history"
+msgid "Animal identifier added"
+msgstr "已添加动物标识符"
+
+msgctxt "history"
+msgid "Animal identifier updated"
+msgstr "动物标识符已更新"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d 日龄"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d 周龄"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d 月龄"
+
+#, python-format
+msgctxt "animal age"
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d 岁"
+
+#, python-format
+msgctxt "animal age"
+msgid "about %(age)s"
+msgstr "约 %(age)s"
+
+#, python-brace-format
+msgid "{age} old today."
+msgstr "当前年龄：{age}。"
+
+#, python-brace-format
+msgid "About {age}, as given on {date}."
+msgstr "约 {age}（于 {date} 给出）。"
+
+msgid "No age is recorded."
+msgstr "不记录年龄。"
+
+#, python-brace-format
+msgid "{count} of {span} digits."
+msgstr "位数：{count}，应为 {span}。"
+
+#, python-brace-format
+msgid "{count} digits, read as {number}."
+msgstr "{count} 位数字，读作 {number}。"
+
+#, python-brace-format
+msgid "Usual for {species}"
+msgstr "{species} 常用"
+
+msgid ", "
+msgstr "、"
+
+#, python-brace-format
+msgid "{scheme} {value} is held by {animals}."
+msgstr "{scheme} {value}：已由 {animals} 使用。"
+
+#, python-brace-format
+msgid "{number} of {organization}. The number and the organization never change."
+msgstr "{number}，{organization}。编号和机构永不更改。"
+
+#, python-brace-format
+msgctxt "new identifier"
+msgid "For {animal}."
+msgstr "用于 {animal}。"
+
+#, python-brace-format
+msgid "{scheme} {value} of {animal}. An identifier's value never changes: deactivate one written wrongly and add the right one."
+msgstr "{scheme} {value}，{animal}。标识符的值永不更改：请停用填写错误的标识符，并添加正确的标识符。"
+
 #, python-brace-format
 msgid "This organization already has an active group with this name at this premises: {groups}."
 msgid_plural "This organization already has active groups with this name at this premises: {groups}."
 msgstr[0] "此机构在此养殖场所已有同名的启用畜群：{groups}。"
-
-msgid ", "
-msgstr "、"
 
 msgid "Use that group on submissions. If this is a different group, tick the box at the end of the form and save again."
 msgid_plural "Use one of those groups on submissions. If this is a different group, tick the box at the end of the form and save again."
@@ -2337,9 +2725,6 @@ msgctxt "internal notes"
 msgid "None recorded"
 msgstr "无备注"
 
-msgid "Animals"
-msgstr "动物"
-
 msgid "Add animal"
 msgstr "添加动物"
 
@@ -2353,18 +2738,8 @@ msgctxt "animal"
 msgid "Name"
 msgstr "名字"
 
-msgid "Breed"
-msgstr "品种"
-
-msgid "Sex"
-msgstr "性别"
-
 msgid "Identifiers"
 msgstr "标识符"
-
-msgctxt "animal status"
-msgid "Inactive"
-msgstr "停用"
 
 #, python-format
 msgid "%(count)s animal of <bdi>%(name)s</bdi>"
@@ -2474,9 +2849,6 @@ msgstr "<span class=\"visually-hidden\">为 <bdi>%(name)s</bdi> </span>设置访
 
 msgid "An administrator opens portal accounts. Current access covers this organization’s submissions or those from listed sites. For reports shared by the laboratory, check the recipient site and linked contact."
 msgstr "门户账户由管理员开通。当前访问权限涵盖此机构的送检或所列地点的送检。对于实验室共享的报告，请核对接收地点和关联的联系人。"
-
-msgid "History"
-msgstr "历史记录"
 
 msgid "No recorded changes"
 msgstr "无更改记录"
@@ -2935,6 +3307,21 @@ msgstr "逾期 %(days)d 天"
 msgid "Ensure this value has at most %(limit_value)d character (it has %(show_value)d)."
 msgid_plural "Ensure this value has at most %(limit_value)d characters (it has %(show_value)d)."
 msgstr[0] "请确保此内容不超过 %(limit_value)d 个字符（目前为 %(show_value)d 个字符）。"
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit in total."
+msgid_plural "Ensure that there are no more than %(max)s digits in total."
+msgstr[0] "请确保总位数不超过 %(max)s 位。"
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s decimal place."
+msgid_plural "Ensure that there are no more than %(max)s decimal places."
+msgstr[0] "请确保小数位数不超过 %(max)s 位。"
+
+#, python-format
+msgid "Ensure that there are no more than %(max)s digit before the decimal point."
+msgid_plural "Ensure that there are no more than %(max)s digits before the decimal point."
+msgstr[0] "请确保小数点前的位数不超过 %(max)s 位。"
 
 msgid "Null characters are not allowed."
 msgstr "不允许包含空字符。"
@@ -4337,12 +4724,6 @@ msgstr "没有符合此搜索的动物"
 msgid "Animals and their latest reports"
 msgstr "动物及其最新报告"
 
-msgid "Animal"
-msgstr "动物"
-
-msgid "Owner"
-msgstr "畜主"
-
 msgid "Latest report"
 msgstr "最新报告"
 
@@ -5697,9 +6078,6 @@ msgstr "请输入不超过 %(length)s 个字符的文本。"
 msgid "Give a collection date."
 msgstr "请填写采集日期。"
 
-msgid "This day has not come yet."
-msgstr "该日期尚未到来。"
-
 msgid "Choose an available site."
 msgstr "请选择一个可用的地点。"
 
@@ -5760,20 +6138,11 @@ msgstr "无地点"
 msgid "Access to the resulting accession depends on the site recorded at receipt."
 msgstr "对所生成样本登记的访问权限取决于接收时记录的地点。"
 
-msgid "Animal name"
-msgstr "动物名称"
-
 msgid "Give a name, an identifier or both."
 msgstr "请填写名称、标识符或两者。"
 
-msgid "Identifier scheme"
-msgstr "标识符类型"
-
 msgid "No identifier"
 msgstr "无标识符"
-
-msgid "Identifier"
-msgstr "标识符"
 
 msgid "Containers"
 msgstr "容器数"
@@ -7239,6 +7608,10 @@ msgstr "演示用的值"
 
 msgid "Accession, specimen or test"
 msgstr "样本登记、样本或检测项目"
+
+#~ msgctxt "confirm the animal"
+#~ msgid "An active animal of this organization has the same name, species and owner, and no identifier tells them apart."
+#~ msgstr "此机构有一只启用动物的名称、物种和畜主均相同，且没有标识符可以区分。"
 
 #~ msgid "A user is already registered with this email address."
 #~ msgstr "此电子邮件地址已被其他用户注册。"

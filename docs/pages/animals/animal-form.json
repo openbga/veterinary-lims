@@ -161,6 +161,10 @@
         {
           "label": "Access",
           "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its sections, fields, help, choices, buttons, notices, messages, the comparison with animals that may be the same one, and the age and digits it reads back as you type. Names, species, breeds, identifiers, numbers, markings and reasons stay as entered. The animal's own page, which opens after you save, and the new animals of Receive accession are still in English."
         }
       ]
     }
@@ -179,6 +183,10 @@
     "animals/selectors.py",
     "animals/templates/animals/_comparison.html",
     "animals/templates/animals/_identifier_check.html",
-    "static/js/animal-form.js"
+    "static/js/animal-form.js",
+    "animals/wording.py",
+    "animals/templatetags/animal_words.py",
+    "animals/tests/test_animal_form_languages.py",
+    "accessions/tests/test_receipt_language.py"
   ]
 }
