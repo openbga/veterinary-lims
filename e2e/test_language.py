@@ -2753,7 +2753,9 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
     it linked, then saved once confirmed. The group's own page confirms it in Arabic and names the
     other group; the form that changes it names it in order, and a refused change keeps its
     reason. On a narrow phone the forms and the page fit in Spanish too."""
-    from animals.models import AnimalGroup
+    from accounts.models import User
+    from animals.groups import update_group
+    from animals.models import AnimalGroup, Species
     from clients.models import Client
 
     farm = Client.objects.get(account_number="EXDAIRY")
@@ -2852,8 +2854,26 @@ def test_the_form_of_a_group_in_arabic(page: Page, demo, view):
             expect(title).to_have_text(name)
             assert dialog.evaluate("(e) => e.scrollWidth <= e.clientWidth + 1")
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        # A change of species is marked in the history: the mark wraps inside its card.
+        update_group(
+            actor=User.objects.get(username="demo_client_services"),
+            group_id=group.pk,
+            expected_revision=2,
+            reason="Sheep, not cattle.",
+            name=group.name,
+            kind=group.kind,
+            premises_id=group.premises_id,
+            species_id=Species.objects.get(common_name="Sheep").pk,
+            production_class=group.production_class,
+            is_active=False,
+        )
         page.goto(f"/animals/groups/{group.pk}/")
         expect(main.locator("#group-heading")).to_have_text("Grupo")
+        mark = main.get_by_text("Cambia la base del intervalo de referencia", exact=True)
+        expect(mark).to_be_visible()
+        card = main.locator(".vr-history-item").filter(has=mark)
+        inside, around = mark.bounding_box(), card.bounding_box()
+        assert inside["x"] + inside["width"] <= around["x"] + around["width"]
         read_in_order()
     assert page.console_errors == []
 

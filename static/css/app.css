@@ -2544,7 +2544,13 @@ a.vr-navlink[aria-current="page"]:hover {
 }
 
 /* A table cell may carry a long status sentence (a blocker reason): the pill wraps, with a
-   smaller radius, instead of widening the table past its card. */
+   smaller radius, instead of widening the table past its card. So does the one in a History entry
+   on a narrow phone, where a translation of it can be longer than the card. */
+.vr-timeline-body > .vr-status {
+  max-width: 100%;
+  white-space: normal;
+}
+
 .vr-table td .vr-status {
   max-width: 24rem;
   align-items: flex-start;
