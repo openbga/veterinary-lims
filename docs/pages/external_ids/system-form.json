@@ -100,6 +100,15 @@
           "description": "The form keeps what you typed when a session limit signs you out, and gives it back when you sign in again."
         }
       ]
+    },
+    {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, buttons, notices and messages, and the history under it. Names, codes, schemes and reasons stay as entered. The system's page, which opens after you save, is in that language too."
+        }
+      ]
     }
   ],
   "sources": [
@@ -109,6 +118,7 @@
     "external_ids/services.py",
     "external_ids/permissions.py",
     "external_ids/identifiers.py",
+    "external_ids/wording.py",
     "external_ids/models.py",
     "external_ids/templates/external_ids/system_form.html",
     "templates/core/record_form.html",

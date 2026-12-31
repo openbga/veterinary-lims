@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:20-0500\n"
+"POT-Creation-Date: 2026-12-31 11:24-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4153,6 +4153,14 @@ msgctxt "list noun"
 msgid "species"
 msgstr "प्रजातियाँ"
 
+msgctxt "list noun"
+msgid "identifiers"
+msgstr "पहचानकर्ता"
+
+msgctxt "list noun"
+msgid "systems"
+msgstr "सिस्टम"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -4322,6 +4330,10 @@ msgstr "{first} {second}"
 msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
 msgstr "ठीक वैसे ही जैसे दूसरा सिस्टम उसे लिखता है, उसके अक्षरों, अंकों और विराम चिह्नों सहित।"
 
+msgctxt "external system"
+msgid "(retired)"
+msgstr "(अब उपयोग में नहीं)"
+
 msgctxt "external identifier"
 msgid "System"
 msgstr "सिस्टम"
@@ -4335,10 +4347,6 @@ msgstr "वह सिस्टम जो यह संख्या देता 
 msgid "Identifier of another system"
 msgstr "दूसरे सिस्टम का पहचानकर्ता"
 
-msgctxt "external system"
-msgid "(retired)"
-msgstr "(अब उपयोग में नहीं)"
-
 msgid "Reason for correction"
 msgstr "सुधार का कारण"
 
@@ -4347,6 +4355,50 @@ msgstr "समाप्त करने का कारण"
 
 msgid "For example, written on the wrong record, or no longer used by the other system."
 msgstr "उदाहरण के लिए, गलत रिकॉर्ड पर लिखा गया, या दूसरा सिस्टम अब इसका उपयोग नहीं करता।"
+
+msgctxt "external identifier"
+msgid "Any system"
+msgstr "कोई भी सिस्टम"
+
+msgctxt "external identifier"
+msgid "Any record"
+msgstr "कोई भी रिकॉर्ड"
+
+msgctxt "external identifier"
+msgid "Record"
+msgstr "रिकॉर्ड"
+
+msgctxt "external system"
+msgid "Name"
+msgstr "नाम"
+
+msgctxt "external system"
+msgid "Code"
+msgstr "कोड"
+
+msgctxt "external identifier"
+msgid "Scheme"
+msgstr "संख्या का प्रकार"
+
+msgid "The system or organization that gives the numbers, for example Riverside Veterinary Clinic or State animal health records."
+msgstr "वह सिस्टम या संगठन जो संख्याएँ देता है, जैसे Riverside Veterinary Clinic या State animal health records।"
+
+msgid "The laboratory's short code, for example RVC-VISIT. Letters are saved as capitals. It never changes once saved."
+msgstr "प्रयोगशाला का छोटा कोड, जैसे RVC-VISIT। अक्षर बड़े अक्षरों में सहेजे जाते हैं। सहेजने के बाद यह कभी नहीं बदलता।"
+
+msgid "Which of its numbers these are, for example Visit number, Requisition number or Accession number."
+msgstr "ये उसकी कौन-सी संख्याएँ हैं, जैसे विज़िट संख्या, अनुरोध संख्या या एक्सेशन संख्या।"
+
+msgid "Clear to retire the system. Identifiers it gave stay on their records; it is no longer offered for new ones."
+msgstr "सिस्टम का उपयोग बंद करने के लिए यह चिह्न हटाएँ। इसके दिए पहचानकर्ता अपने रिकॉर्ड में बने रहते हैं; नए पहचानकर्ताओं के लिए यह आगे नहीं दिया जाता।"
+
+msgctxt "external system"
+msgid "All statuses"
+msgstr "सभी स्थितियाँ"
+
+msgctxt "external system"
+msgid "All"
+msgstr "सभी"
 
 msgid "Type the identifier as the other system writes it."
 msgstr "पहचानकर्ता वैसे ही लिखें जैसे दूसरा सिस्टम उसे लिखता है।"
@@ -4364,6 +4416,12 @@ msgstr "पहचानकर्ता में नियंत्रण या
 
 msgid "Type the identifier with at least one letter, digit or symbol."
 msgstr "पहचानकर्ता में कम से कम एक अक्षर, अंक या चिह्न लिखें।"
+
+msgid "Another system already uses this code."
+msgstr "कोई दूसरा सिस्टम पहले से यह कोड इस्तेमाल करता है।"
+
+msgid "Another active system has this name and scheme."
+msgstr "किसी दूसरे सक्रिय सिस्टम का यही नाम और संख्या का यही प्रकार है।"
 
 msgid "Another record of this kind already carries this identifier of this system."
 msgstr "इस प्रकार के किसी दूसरे रिकॉर्ड पर इस सिस्टम का यह पहचानकर्ता पहले से है।"
@@ -4390,6 +4448,9 @@ msgstr "इस रिकॉर्ड पर इस सिस्टम का य
 
 msgid "This identifier has ended and is not changed again. Add the right one instead."
 msgstr "यह पहचानकर्ता समाप्त हो चुका है और फिर नहीं बदला जाता। इसकी जगह सही पहचानकर्ता जोड़ें।"
+
+msgid "This system changed. Reload and review the current record."
+msgstr "इस सिस्टम के रिकॉर्ड में बदलाव हो चुका है। पेज फिर से लोड करें और मौजूदा रिकॉर्ड देख लें।"
 
 msgctxt "external identifier"
 msgid "Ended"
@@ -4432,12 +4493,26 @@ msgstr "बाहरी पहचानकर्ता सुधारें"
 msgid "End external identifier"
 msgstr "बाहरी पहचानकर्ता समाप्त करें"
 
+msgid "Correct the highlighted filter above. No identifiers are hidden by an invalid filter."
+msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। अमान्य फ़िल्टर से कोई पहचानकर्ता छिपता नहीं है।"
+
+msgid "No identifiers match"
+msgstr "कोई पहचानकर्ता मेल नहीं खाता"
+
+msgid "Check the identifier as the other system writes it, or clear the system and record filters."
+msgstr "पहचानकर्ता वैसे ही जाँचें जैसे दूसरा सिस्टम उसे लिखता है, या सिस्टम और रिकॉर्ड के फ़िल्टर हटाएँ।"
+
+msgid "Type an identifier to search"
+msgstr "खोजने के लिए पहचानकर्ता लिखें"
+
+msgid "Type all or part of a number, or choose a system and leave Search empty to list its numbers."
+msgstr "पूरी संख्या या उसका कोई हिस्सा लिखें, या कोई सिस्टम चुनें और उसकी संख्याओं की सूची देखने के लिए “खोजें” खाली छोड़ें।"
+
+msgid "Identifiers found"
+msgstr "मिले पहचानकर्ता"
+
 msgid "Record closed"
 msgstr "रिकॉर्ड बंद है"
-
-msgctxt "external identifier"
-msgid "Scheme"
-msgstr "संख्या का प्रकार"
 
 msgctxt "external identifier"
 msgid "On"
@@ -4454,6 +4529,60 @@ msgstr "समाप्त किया गया"
 msgid "Adding, correcting and ending this identifier are listed here with their reasons."
 msgstr "इस पहचानकर्ता का जोड़ना, सुधारना और समाप्त करना अपने कारणों के साथ यहाँ सूचीबद्ध होता है।"
 
+msgctxt "external system"
+msgid "Active"
+msgstr "सक्रिय"
+
+msgctxt "external system"
+msgid "Retired"
+msgstr "अब उपयोग में नहीं"
+
+#, python-format
+msgctxt "external system"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "कोड <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Edit system"
+msgstr "सिस्टम संपादित करें"
+
+msgid "Current identifiers it gives"
+msgstr "इसके दिए वर्तमान पहचानकर्ता"
+
+#, python-format
+msgid "Find a record by one of its identifiers on <a href=\"%(find_url)s\">Find by identifier</a>."
+msgstr "इस सिस्टम के किसी पहचानकर्ता से रिकॉर्ड ढूँढने के लिए <a href=\"%(find_url)s\">पहचानकर्ता से खोजें</a> खोलें।"
+
+msgid "Changes to this system are listed here with their reasons."
+msgstr "इस सिस्टम के बदलाव अपने कारणों के साथ यहाँ सूचीबद्ध होते हैं।"
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A system's code never changes. Identifiers it gave keep it; a new name or scheme applies to what is shown from now on, and the history keeps the earlier one."
+msgstr "कोड <span class=\"vr-id\">%(code)s</span>। किसी सिस्टम का कोड कभी नहीं बदलता। इसके दिए पहचानकर्ता इसी कोड के साथ रहते हैं; नया नाम या संख्या का नया प्रकार अब से दिखाई जाने वाली चीज़ों पर लागू होता है, और इतिहास पिछला नाम या प्रकार रखता है।"
+
+msgid "One entry per kind of number: a practice that gives visit numbers and requisition numbers is two systems, one per scheme."
+msgstr "संख्या के हर प्रकार के लिए एक प्रविष्टि: जो क्लिनिक विज़िट संख्या और अनुरोध संख्या दोनों देता है, वह दो सिस्टम है, हर प्रकार के लिए एक।"
+
+msgid "New system"
+msgstr "नया सिस्टम"
+
+msgid "Filter external systems"
+msgstr "बाहरी सिस्टम फ़िल्टर करें"
+
+msgid "Correct the highlighted filter above. No systems are hidden by an invalid filter."
+msgstr "ऊपर हाइलाइट किया गया फ़िल्टर ठीक करें। अमान्य फ़िल्टर से कोई सिस्टम छिपता नहीं है।"
+
+msgid "No systems match these filters"
+msgstr "इन फ़िल्टरों से कोई सिस्टम मेल नहीं खाता"
+
+msgid "No external systems yet"
+msgstr "अभी कोई बाहरी सिस्टम नहीं"
+
+msgid "Add each system whose numbers the laboratory records beside its own, such as a practice's visit numbers or a referral laboratory's accession numbers, one entry per kind of number."
+msgstr "हर वह सिस्टम जोड़ें जिसकी संख्याएँ प्रयोगशाला अपनी संख्याओं के साथ दर्ज करती है, जैसे क्लिनिक की विज़िट संख्याएँ या रेफ़रल प्रयोगशाला की एक्सेशन संख्याएँ, संख्या के हर प्रकार के लिए एक प्रविष्टि।"
+
+msgid "This system is retired. Identifiers it gave stay on their records; it is not offered for new ones."
+msgstr "यह सिस्टम अब उपयोग में नहीं है। इसके दिए पहचानकर्ता अपने रिकॉर्ड में बने रहते हैं; नए पहचानकर्ताओं के लिए यह नहीं दिया जाता।"
+
 msgid "This identifier has ended. It stays on the record as it was, and its value may be given to another record."
 msgstr "यह पहचानकर्ता समाप्त हो चुका है। यह रिकॉर्ड पर जैसा था वैसा ही बना रहता है, और इसका मान किसी दूसरे रिकॉर्ड को दिया जा सकता है।"
 
@@ -4469,6 +4598,23 @@ msgstr "पहचानकर्ता सुधारा गया; इति�
 
 msgid "Identifier ended; it stays on the record as ended."
 msgstr "पहचानकर्ता समाप्त किया गया; यह रिकॉर्ड में समाप्त के रूप में बना रहता है।"
+
+msgid "Identifier as another system writes it"
+msgstr "पहचानकर्ता, जैसे दूसरा सिस्टम लिखता है"
+
+msgid "Name, scheme or code"
+msgstr "नाम, संख्या का प्रकार या कोड"
+
+#, python-brace-format
+msgid "{system} added."
+msgstr "सिस्टम {system} जोड़ा गया।"
+
+msgid "Create system"
+msgstr "सिस्टम बनाएँ"
+
+#, python-brace-format
+msgid "Edit {system}"
+msgstr "{system} संपादित करें"
 
 #, python-brace-format
 msgctxt "external identifier"
@@ -4493,6 +4639,12 @@ msgstr "पहचानकर्ता सुधारा गया"
 
 msgid "Identifier ended"
 msgstr "पहचानकर्ता समाप्त किया गया"
+
+msgid "System added"
+msgstr "सिस्टम जोड़ा गया"
+
+msgid "System changed"
+msgstr "सिस्टम बदला गया"
 
 #, python-brace-format
 msgid "Add external identifier to {record}"

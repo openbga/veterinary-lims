@@ -133,6 +133,15 @@
       "paragraphs": [
         "Every staff role reads identifiers and the list of systems. Client services staff, Laboratory supervisors and Administrators add, correct and end identifiers on accessions and specimens; on animals Technologists do too. Only Laboratory supervisors and Administrators keep the list of systems. Client portal accounts and accounts without a laboratory role are refused every page here."
       ]
+    },
+    {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, filters, kinds of record, statuses, the mark on a retired system, buttons and messages. Identifiers, numbers, and the names of systems and their schemes stay as entered. An identifier's own page and an animal's page are in that language too; an accession's and a specimen's pages are still in English."
+        }
+      ]
     }
   ],
   "sources": [
@@ -143,8 +152,8 @@
     "external_ids/permissions.py",
     "external_ids/identifiers.py",
     "external_ids/selectors.py",
+    "external_ids/wording.py",
     "external_ids/templates/external_ids/find.html",
-    "external_ids/templates/external_ids/_record_link.html",
     "templates/includes/grid_toolbar.html",
     "external_ids/tests/test_verify2_external_identifiers.py"
   ]

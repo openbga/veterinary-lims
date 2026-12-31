@@ -103,7 +103,7 @@ IDENTIFIER_CHANGED = gettext_noop("This identifier changed. Reload and review th
 ENDED = gettext_noop(
     "This identifier has ended and is not changed again. Add the right one instead."
 )
-SYSTEM_CHANGED = "This system changed. Reload and review the current record."
+SYSTEM_CHANGED = gettext_noop("This system changed. Reload and review the current record.")
 NO_CHANGE = gettext_noop("Change at least one detail before saving.")
 CODE_FIXED = "A code never changes once saved."
 CONFLICT = gettext_noop(

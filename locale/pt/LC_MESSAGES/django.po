@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:20-0500\n"
+"POT-Creation-Date: 2026-12-31 11:24-0500\n"
 "Language: pt\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4153,6 +4153,14 @@ msgctxt "list noun"
 msgid "species"
 msgstr "espécies"
 
+msgctxt "list noun"
+msgid "identifiers"
+msgstr "identificadores"
+
+msgctxt "list noun"
+msgid "systems"
+msgstr "sistemas"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -4322,6 +4330,10 @@ msgstr "{first} {second}"
 msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
 msgstr "Exatamente como o outro sistema o escreve, com as letras, os algarismos e a pontuação."
 
+msgctxt "external system"
+msgid "(retired)"
+msgstr "(retirado)"
+
 msgctxt "external identifier"
 msgid "System"
 msgstr "Sistema"
@@ -4335,10 +4347,6 @@ msgstr "O sistema que dá este número e de que tipo de número se trata. Quando
 msgid "Identifier of another system"
 msgstr "Identificador de outro sistema"
 
-msgctxt "external system"
-msgid "(retired)"
-msgstr "(retirado)"
-
 msgid "Reason for correction"
 msgstr "Motivo da correção"
 
@@ -4347,6 +4355,50 @@ msgstr "Motivo do término"
 
 msgid "For example, written on the wrong record, or no longer used by the other system."
 msgstr "Por exemplo, foi escrito no registo errado ou o outro sistema já não o utiliza."
+
+msgctxt "external identifier"
+msgid "Any system"
+msgstr "Qualquer sistema"
+
+msgctxt "external identifier"
+msgid "Any record"
+msgstr "Qualquer registo"
+
+msgctxt "external identifier"
+msgid "Record"
+msgstr "Registo"
+
+msgctxt "external system"
+msgid "Name"
+msgstr "Nome"
+
+msgctxt "external system"
+msgid "Code"
+msgstr "Código"
+
+msgctxt "external identifier"
+msgid "Scheme"
+msgstr "Tipo de número"
+
+msgid "The system or organization that gives the numbers, for example Riverside Veterinary Clinic or State animal health records."
+msgstr "O sistema ou a organização que dá os números, por exemplo Riverside Veterinary Clinic ou State animal health records."
+
+msgid "The laboratory's short code, for example RVC-VISIT. Letters are saved as capitals. It never changes once saved."
+msgstr "O código curto do laboratório, por exemplo RVC-VISIT. As letras são guardadas em maiúsculas. Depois de guardado, nunca muda."
+
+msgid "Which of its numbers these are, for example Visit number, Requisition number or Accession number."
+msgstr "Quais dos seus números são estes, por exemplo número de visita, número de requisição ou número de entrada."
+
+msgid "Clear to retire the system. Identifiers it gave stay on their records; it is no longer offered for new ones."
+msgstr "Desmarque esta caixa para retirar o sistema. Os identificadores que deu permanecem nos seus registos; deixa de ser proposto para novos identificadores."
+
+msgctxt "external system"
+msgid "All statuses"
+msgstr "Todos os estados"
+
+msgctxt "external system"
+msgid "All"
+msgstr "Todos"
 
 msgid "Type the identifier as the other system writes it."
 msgstr "Escreva o identificador como o outro sistema o escreve."
@@ -4364,6 +4416,12 @@ msgstr "O identificador contém caracteres de controlo ou invisíveis. Escreva-o
 
 msgid "Type the identifier with at least one letter, digit or symbol."
 msgstr "Escreva o identificador com pelo menos uma letra, um algarismo ou um símbolo."
+
+msgid "Another system already uses this code."
+msgstr "Outro sistema já usa este código."
+
+msgid "Another active system has this name and scheme."
+msgstr "Outro sistema ativo tem este nome e este tipo de número."
 
 msgid "Another record of this kind already carries this identifier of this system."
 msgstr "Outro registo deste tipo já tem este identificador deste sistema."
@@ -4390,6 +4448,9 @@ msgstr "Este registo já tem este identificador deste sistema."
 
 msgid "This identifier has ended and is not changed again. Add the right one instead."
 msgstr "Este identificador está terminado e já não é alterado. Adicione antes o correto."
+
+msgid "This system changed. Reload and review the current record."
+msgstr "Este sistema foi alterado. Recarregue a página e reveja o registo atual."
 
 msgctxt "external identifier"
 msgid "Ended"
@@ -4432,12 +4493,26 @@ msgstr "Corrigir identificador externo"
 msgid "End external identifier"
 msgstr "Terminar identificador externo"
 
+msgid "Correct the highlighted filter above. No identifiers are hidden by an invalid filter."
+msgstr "Corrija o filtro destacado acima. Um filtro inválido não oculta nenhum identificador."
+
+msgid "No identifiers match"
+msgstr "Nenhum identificador corresponde"
+
+msgid "Check the identifier as the other system writes it, or clear the system and record filters."
+msgstr "Verifique o identificador tal como o outro sistema o escreve ou limpe os filtros de sistema e registo."
+
+msgid "Type an identifier to search"
+msgstr "Escreva um identificador para pesquisar"
+
+msgid "Type all or part of a number, or choose a system and leave Search empty to list its numbers."
+msgstr "Escreva um número completo ou parte dele, ou escolha um sistema e deixe Pesquisar vazio para listar os seus números."
+
+msgid "Identifiers found"
+msgstr "Identificadores encontrados"
+
 msgid "Record closed"
 msgstr "Registo fechado"
-
-msgctxt "external identifier"
-msgid "Scheme"
-msgstr "Tipo de número"
 
 msgctxt "external identifier"
 msgid "On"
@@ -4454,6 +4529,60 @@ msgstr "Terminado"
 msgid "Adding, correcting and ending this identifier are listed here with their reasons."
 msgstr "A adição, as correções e o término deste identificador aparecem aqui com os respetivos motivos."
 
+msgctxt "external system"
+msgid "Active"
+msgstr "Ativo"
+
+msgctxt "external system"
+msgid "Retired"
+msgstr "Retirado"
+
+#, python-format
+msgctxt "external system"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "Código <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Edit system"
+msgstr "Editar sistema"
+
+msgid "Current identifiers it gives"
+msgstr "Identificadores em vigor que dá"
+
+#, python-format
+msgid "Find a record by one of its identifiers on <a href=\"%(find_url)s\">Find by identifier</a>."
+msgstr "Encontre um registo por um dos seus identificadores em <a href=\"%(find_url)s\">Pesquisar por identificador</a>."
+
+msgid "Changes to this system are listed here with their reasons."
+msgstr "As alterações a este sistema aparecem aqui com os respetivos motivos."
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A system's code never changes. Identifiers it gave keep it; a new name or scheme applies to what is shown from now on, and the history keeps the earlier one."
+msgstr "Código <span class=\"vr-id\">%(code)s</span>. O código de um sistema nunca muda. Os identificadores que deu mantêm-no; um novo nome ou tipo de número aplica-se ao que é mostrado a partir de agora, e o histórico conserva o anterior."
+
+msgid "One entry per kind of number: a practice that gives visit numbers and requisition numbers is two systems, one per scheme."
+msgstr "Uma entrada por tipo de número: uma clínica que dá números de visita e números de requisição são dois sistemas, um por cada tipo."
+
+msgid "New system"
+msgstr "Novo sistema"
+
+msgid "Filter external systems"
+msgstr "Filtrar sistemas externos"
+
+msgid "Correct the highlighted filter above. No systems are hidden by an invalid filter."
+msgstr "Corrija o filtro destacado acima. Um filtro inválido não oculta nenhum sistema."
+
+msgid "No systems match these filters"
+msgstr "Nenhum sistema corresponde a estes filtros"
+
+msgid "No external systems yet"
+msgstr "Ainda não há sistemas externos"
+
+msgid "Add each system whose numbers the laboratory records beside its own, such as a practice's visit numbers or a referral laboratory's accession numbers, one entry per kind of number."
+msgstr "Adicione cada sistema cujos números o laboratório regista ao lado dos seus, como os números de visita de uma clínica ou os números de entrada de um laboratório de referência, com uma entrada por tipo de número."
+
+msgid "This system is retired. Identifiers it gave stay on their records; it is not offered for new ones."
+msgstr "Este sistema está retirado. Os identificadores que deu permanecem nos seus registos; não é proposto para novos identificadores."
+
 msgid "This identifier has ended. It stays on the record as it was, and its value may be given to another record."
 msgstr "Este identificador está terminado. Permanece no registo tal como estava, e o seu valor pode ser dado a outro registo."
 
@@ -4469,6 +4598,23 @@ msgstr "Identificador corrigido; o histórico conserva o anterior."
 
 msgid "Identifier ended; it stays on the record as ended."
 msgstr "Identificador terminado; permanece no registo como terminado."
+
+msgid "Identifier as another system writes it"
+msgstr "Identificador tal como outro sistema o escreve"
+
+msgid "Name, scheme or code"
+msgstr "Nome, tipo de número ou código"
+
+#, python-brace-format
+msgid "{system} added."
+msgstr "Sistema {system} adicionado."
+
+msgid "Create system"
+msgstr "Criar sistema"
+
+#, python-brace-format
+msgid "Edit {system}"
+msgstr "Editar {system}"
 
 #, python-brace-format
 msgctxt "external identifier"
@@ -4493,6 +4639,12 @@ msgstr "Identificador corrigido"
 
 msgid "Identifier ended"
 msgstr "Identificador terminado"
+
+msgid "System added"
+msgstr "Sistema adicionado"
+
+msgid "System changed"
+msgstr "Sistema alterado"
 
 #, python-brace-format
 msgid "Add external identifier to {record}"

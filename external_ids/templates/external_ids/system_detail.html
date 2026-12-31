@@ -1,37 +1,43 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
 {% comment %}
 One other system: its name, scheme, code, status, how many current identifiers it gives, and its
 history. Context (external_ids.views.system_detail, drawn from one reading): object
-(ExternalSystem), current, find_url, can_keep_systems, retired_notice, history (entries oldest
-first: title, at, actor, reason, changes), list_url.
+(ExternalSystem), current, find_url, can_keep_systems, retired_notice, history
+(external_ids.wording.system_history, oldest first), list_url.
+The page is translated (core.language), so <main> says it is in the person's language: the name, the
+scheme, the code and the reasons in its history stay as entered, each set apart so that it keeps its
+order right to left.
 {% endcomment %}
-{% block title %}{{ object }} · External systems · OpenBGA Veterinary LIMS{% endblock %}
-{% block breadcrumbs %}{% breadcrumbs section="External systems" section_url=list_url current=object %}{% endblock %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block title %}{{ object }} · {% translate "External systems" %} · OpenBGA Veterinary LIMS{% endblock %}
+{% block page_heading %}{{ object|in_order }}{% endblock %}
+{% block breadcrumbs %}{% translate "External systems" as list_title %}{% breadcrumbs section=list_title section_url=list_url current=object|in_order %}{% endblock %}
 {% block page_meta %}{% page_meta %}
-  <li>{% if object.is_active %}{% status label="Active" tone="success" plain=True %}{% else %}{% status label="Retired" tone="neutral" plain=True %}{% endif %}</li>
-  <li>Code <span class="vr-id">{{ object.code }}</span></li>
+  <li>{% if object.is_active %}{% translate "Active" context "external system" as label %}{% status label=label tone="success" plain=True %}{% else %}{% translate "Retired" context "external system" as label %}{% status label=label tone="neutral" plain=True %}{% endif %}</li>
+  <li>{% blocktranslate with code=object.code context "external system" %}Code <span class="vr-id">{{ code }}</span>{% endblocktranslate %}</li>
 {% endpage_meta %}{% endblock %}
-{% block page_actions %}{% if can_keep_systems %}<a class="btn btn-outline-secondary" href="{% url 'external_ids:system-edit' object.pk %}">Edit system</a>{% endif %}{% endblock %}
+{% block page_actions %}{% if can_keep_systems %}<a class="btn btn-outline-secondary" href="{% url 'external_ids:system-edit' object.pk %}">{% translate "Edit system" %}</a>{% endif %}{% endblock %}
 {% block content %}
 {% if not object.is_active %}
-{% notice tone="neutral" label="Retired" %}{{ retired_notice }}{% endnotice %}
+{% translate "Retired" context "external system" as label %}{% notice tone="neutral" label=label %}{{ retired_notice }}{% endnotice %}
 {% endif %}
 {% record_layout %}
   {% fill lead %}
-  {% panel title="System" heading_id="system-heading" class="h-100" %}
+  {% translate "System" context "external identifier" as panel_title %}{% panel title=panel_title heading_id="system-heading" class="h-100" %}
     <dl class="vr-facts">
-      {% fact label="Name" value=object.name %}
-      {% fact label="Scheme" value=object.scheme %}
-      {% fact label="Code" class="vr-id" value=object.code %}
-      {% fact label="Current identifiers it gives" %}{{ current }}{% endfact %}
+      {% translate "Name" context "external system" as label %}{% fact label=label %}<bdi>{{ object.name }}</bdi>{% endfact %}
+      {% translate "Scheme" context "external identifier" as label %}{% fact label=label %}<bdi>{{ object.scheme }}</bdi>{% endfact %}
+      {% translate "Code" context "external system" as label %}{% fact label=label class="vr-id" value=object.code %}
+      {% translate "Current identifiers it gives" as label %}{% fact label=label %}{{ current }}{% endfact %}
     </dl>
-    <p class="vr-muted small mb-0">Find a record by one of its identifiers on <a href="{{ find_url }}">Find by identifier</a>.</p>
+    <p class="vr-muted small mb-0">{% blocktranslate %}Find a record by one of its identifiers on <a href="{{ find_url }}">Find by identifier</a>.{% endblocktranslate %}</p>
   {% endpanel %}
   {% endfill %}
 
-{% history_panel events=history empty_title="No recorded changes" empty_body="Changes to this system are listed here with their reasons." %}
-  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None %}{% endfor %}
+{% translate "History" as history_title %}{% translate "No recorded changes" as empty_title %}{% translate "Changes to this system are listed here with their reasons." as empty_body %}
+{% history_panel events=history title=history_title heading_id="history-heading" empty_title=empty_title empty_body=empty_body %}
+  {% for entry in history %}{% history_item action=entry.action title=entry.title at=entry.at actor=entry.actor reason=entry.reason changes=entry.changes by=None detail=None extra=None translated=True %}{% endfor %}
 {% endhistory_panel %}
 {% endrecord_layout %}
 {% endblock %}

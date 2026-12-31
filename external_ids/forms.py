@@ -1,7 +1,6 @@
 """Forms of the identifier pages: add an identifier of another system to a record, correct one,
-end one, find records by one, and keep the laboratory's list of systems. The first three are in the
-person's language (core.language); the filter of Find by identifier and the systems' forms are in
-English.
+end one, find records by one, and keep the laboratory's list of systems, in the person's language
+(core.language).
 
 The add form carries a signed claim of what it showed (`shown`): the kind and id of the record,
 and the name and scheme (str(system)) of each system it offered. On a post it gives the service
@@ -28,8 +27,8 @@ from runs.wording import isolated
 from .identifiers import VALUE_MAX, clean_value
 from .models import ExternalSystem, RecordKind
 from .selectors import offered_systems
-from .services import IDENTIFIER_CHANGED
-from .wording import record_text
+from .services import IDENTIFIER_CHANGED, SYSTEM_CHANGED
+from .wording import RECORD_KINDS, SYSTEM_ACTIVE, SYSTEM_RETIRED, record_text
 
 SHOWN_SALT = "external_ids.identifier-form.shown"
 SHOWN_STALE = gettext_noop("This page is out of date. Reload it, check your choice and save again.")
@@ -68,7 +67,9 @@ class RevisionField(forms.IntegerField):
 
 class SystemChoiceField(forms.ModelChoiceField):
     def label_from_instance(self, system):
-        return str(system) if system.is_active else f"{system} (retired)"
+        if system.is_active:
+            return str(system)
+        return f"{isolated(str(system))} {pgettext('external system', '(retired)')}"
 
 
 def _textarea(rows=2):
@@ -144,16 +145,10 @@ class AddIdentifierForm(IdentifierRefusals, GroupedForm, StyledForm, forms.Form)
         shown_rows = list(field.queryset)
         self.offered_rows = [row for row in shown_rows if row.is_active]
         field.choices = [("", field.empty_label)] + [
-            (row.pk, self._option(row)) for row in shown_rows
+            (row.pk, field.label_from_instance(row)) for row in shown_rows
         ]
         self.fields["shown"].widget = ShownInput(self.shown_token)
         self.system_shown = None
-
-    @staticmethod
-    def _option(system):
-        if system.is_active:
-            return str(system)
-        return f"{isolated(str(system))} {pgettext('external system', '(retired)')}"
 
     def _offered(self):
         return {
@@ -251,56 +246,91 @@ class EndIdentifierForm(IdentifierRefusals, GroupedForm, StyledForm, forms.Form)
 class IdentifierFilter(SearchFilter):
     """The Find by identifier page: the text, and the system and kind of record when given."""
 
-    q = forms.CharField(required=False, max_length=VALUE_MAX, label="Search")
+    q = forms.CharField(required=False, max_length=VALUE_MAX, label=_("Search"))
     system = SystemChoiceField(
         queryset=ExternalSystem.objects.order_by("name", "scheme", "pk"),
         required=False,
-        empty_label="Any system",
-        label="System",
+        empty_label=pgettext_lazy("external identifier", "Any system"),
+        label=pgettext_lazy("external identifier", "System"),
     )
     kind = forms.ChoiceField(
-        required=False, choices=[("", "Any record"), *RecordKind.choices], label="Record"
+        required=False,
+        choices=[("", pgettext_lazy("external identifier", "Any record")), *RECORD_KINDS.items()],
+        label=pgettext_lazy("external identifier", "Record"),
     )
 
 
 # --- Systems ------------------------------------------------------------------------------------
 
 
-class SystemForm(GroupedForm, StyledForm, forms.ModelForm):
+class SystemForm(WordedRefusals, GroupedForm, StyledForm, forms.ModelForm):
+    """A system's. The model keeps its English names, which the history stores."""
+
     groups = (
         (
-            "System",
+            pgettext_lazy("external identifier", "System"),
             (("name", "col-md-8"), ("code", "col-md-4"), ("scheme", "col-md-8")),
         ),
-        ("Status", (("is_active", "col-12"),)),
-        ("Change record", (("reason", "col-12"),)),
+        (_("Status"), (("is_active", "col-12"),)),
+        (_("Change record"), (("reason", "col-12"),)),
     )
 
     class Meta:
         model = ExternalSystem
         fields = ["name", "code", "scheme"]
         field_classes = {"code": CodeField}
+        labels = {
+            "name": pgettext_lazy("external system", "Name"),
+            "code": pgettext_lazy("external system", "Code"),
+            "scheme": pgettext_lazy("external identifier", "Scheme"),
+        }
+        help_texts = {
+            "name": _(
+                "The system or organization that gives the numbers, for example Riverside "
+                "Veterinary Clinic or State animal health records."
+            ),
+            "code": _(
+                "The laboratory's short code, for example RVC-VISIT. Letters are saved as "
+                "capitals. It never changes once saved."
+            ),
+            "scheme": _(
+                "Which of its numbers these are, for example Visit number, Requisition number or "
+                "Accession number."
+            ),
+        }
 
     def _post_clean(self):
         pass  # external_ids.services checks the record under its lock
 
 
 class SystemEditForm(SystemForm):
+    changed = SYSTEM_CHANGED
     kept_revision = "expected_revision"  # a copy given back posts the revision typed against
     expected_revision = RevisionField()
-    reason = forms.CharField(label="Reason for change", help_text=REASON_HELP, widget=_textarea())
+    reason = forms.CharField(
+        label=_("Reason for change"), help_text=_(REASON_HELP), widget=_textarea()
+    )
 
     class Meta(SystemForm.Meta):
         fields = ["name", "scheme", "is_active"]
+        labels = {**SystemForm.Meta.labels, "is_active": SYSTEM_ACTIVE}
         help_texts = {
-            "is_active": "Clear to retire the system. Identifiers it gave stay on their records; "
-            "it is no longer offered for new ones."
+            **SystemForm.Meta.help_texts,
+            "is_active": _(
+                "Clear to retire the system. Identifiers it gave stay on their records; it is no "
+                "longer offered for new ones."
+            ),
         }
 
 
 class SystemFilter(ActiveFilter):
     active = forms.ChoiceField(
         required=False,
-        choices=[("", "All statuses"), ("all", "All"), ("yes", "Active"), ("no", "Retired")],
-        label="Status",
+        choices=[
+            ("", pgettext_lazy("external system", "All statuses")),
+            ("all", pgettext_lazy("external system", "All")),
+            ("yes", SYSTEM_ACTIVE),
+            ("no", SYSTEM_RETIRED),
+        ],
+        label=_("Status"),
     )

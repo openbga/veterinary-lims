@@ -432,37 +432,6 @@ def test_the_history_stores_the_same_words_in_any_language(specimen, visits, cs,
     assert event.after["record_label"] == f"Specimen {specimen.code}"
 
 
-def test_find_by_identifier_and_the_systems_pages_stay_in_english(
-    accession, visits, add, sup, read_in
-):
-    row = add(accession, visits, "V-1")
-    ExternalSystem.objects.create(code="OLD", name="Old", scheme="Visit", is_active=False)
-    for url in (
-        reverse("external_ids:find", query={"q": "v-1"}),
-        reverse("external_ids:system-list"),
-        url_of("system-detail", visits.pk),
-        url_of("system-edit", visits.pk),
-    ):
-        page = read_in("ar", sup).get(url)
-        tag, body = main_part(page)
-        assert 'lang="en"' in tag
-    find = body_of(read_in("ar", sup).get(reverse("external_ids:find", query={"q": "v-1"})))
-    assert {"Old · Visit (retired)", "Any system", "Current"} <= texts(find)
-    # A system's own form refuses in English, though it shares the views' handling.
-    assert row.pk
-    page = read_in("ar", sup).post(
-        url_of("system-edit", visits.pk),
-        {
-            "name": visits.name,
-            "scheme": visits.scheme,
-            "is_active": "on",
-            "reason": "r",
-            "expected_revision": 1,
-        },
-    )
-    assert services.NO_CHANGE in shown(body_of(page))
-
-
 def test_a_records_name_is_set_apart_right_to_left(accession, visits):
     from external_ids.wording import record_name, record_text
 

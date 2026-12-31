@@ -1,6 +1,7 @@
-"""What the page and the forms of an identifier of another system say, in the person's language
-(core.language): the record it is on, who added and ended it and when, the line above each form and
-its history. In English these are the words of services.record_label, which the history stores and
+"""What the pages and the forms of identifiers of other systems and of those systems say, in the
+person's language (core.language): the record an identifier is on, who added and ended it and when,
+the line above each form, the rows of Find by identifier and the history of an identifier and of a
+system. In English these are the words of services.record_label, which the history stores and
 what an accession's or a specimen's page confirms (both still in English) use. Identifiers, numbers,
 the names of systems and their schemes, names of people and reasons stay as entered, each set apart
 so that it keeps its order right to left."""
@@ -23,10 +24,19 @@ RECORD_NAMES = {
     RecordKind.ANIMAL: pgettext_lazy("external identifier", "Animal {number}"),
     RecordKind.SPECIMEN: pgettext_lazy("external identifier", "Specimen {number}"),
 }
+RECORD_KINDS = {
+    RecordKind.ACCESSION: _("Accession"),
+    RecordKind.ANIMAL: _("Animal"),
+    RecordKind.SPECIMEN: _("Specimen"),
+}
+SYSTEM_ACTIVE = pgettext_lazy("external system", "Active")
+SYSTEM_RETIRED = pgettext_lazy("external system", "Retired")
 EVENT_NAMES = {
     "external_identifier.added": _("Identifier added"),
     "external_identifier.corrected": _("Identifier corrected"),
     "external_identifier.ended": _("Identifier ended"),
+    "externalsystem.created": _("System added"),
+    "externalsystem.updated": _("System changed"),
 }
 
 
@@ -50,10 +60,14 @@ def record_text(kind, record):
     return str(RECORD_NAMES[kind]).format(number=number)
 
 
+def number_link(kind, record, url):
+    """The record's number, linked to its own page."""
+    return format_html('<a class="vr-id" href="{}">{}</a>', url, _number(kind, record))
+
+
 def record_link(kind, record, url):
     """The record with its number linked to its own page."""
-    link = format_html('<a class="vr-id" href="{}">{}</a>', url, _number(kind, record))
-    return _named(kind, link)
+    return _named(kind, number_link(kind, record, url))
 
 
 def add_titles(kind, record):
@@ -158,6 +172,45 @@ def identifier_history(identifier, kind, record):
                 "reason": event.reason,
                 "changes": changes,
                 "detail": detail,
+            }
+        )
+    return entries
+
+
+def _yes_or_no(value):
+    return gettext("Yes") if value else gettext("No")
+
+
+def system_history(system):
+    """The entries of the History panel of `system`, oldest first. Its name and scheme stay as
+    recorded."""
+    events = (
+        AuditEvent.objects.filter(
+            object_type="external_ids.externalsystem", object_id=str(system.pk)
+        )
+        .select_related("actor")
+        .order_by("occurred_at", "pk")
+    )
+    entries = []
+    for event in events:
+        before, after = event.before or {}, event.after or {}
+        changes = []
+        if event.action == "externalsystem.updated":
+            for field, label, shown in (
+                ("name", pgettext("external system", "Name"), str),
+                ("scheme", pgettext("external identifier", "Scheme"), str),
+                ("is_active", SYSTEM_ACTIVE, _yes_or_no),
+            ):
+                if before.get(field) != after.get(field):
+                    changes.append((label, shown(before.get(field)), shown(after.get(field))))
+        entries.append(
+            {
+                "title": EVENT_NAMES.get(event.action, event.action),
+                "action": event.action,
+                "at": lab_zone(event.occurred_at),  # the laboratory's day and time
+                "actor": event.actor,
+                "reason": event.reason,
+                "changes": changes,
             }
         )
     return entries

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:20-0500\n"
+"POT-Creation-Date: 2026-12-31 11:24-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4114,6 +4114,14 @@ msgctxt "list noun"
 msgid "species"
 msgstr "spesies"
 
+msgctxt "list noun"
+msgid "identifiers"
+msgstr "pengenal"
+
+msgctxt "list noun"
+msgid "systems"
+msgstr "sistem"
+
 msgctxt "counted"
 msgid "record"
 msgid_plural "records"
@@ -4268,6 +4276,10 @@ msgstr "{first} {second}"
 msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
 msgstr "Persis seperti yang ditulis sistem lain itu, dengan huruf, angka, dan tanda bacanya."
 
+msgctxt "external system"
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
 msgctxt "external identifier"
 msgid "System"
 msgstr "Sistem"
@@ -4281,10 +4293,6 @@ msgstr "Sistem yang memberikan nomor ini, beserta jenis nomornya. Saat isian dik
 msgid "Identifier of another system"
 msgstr "Pengenal dari sistem lain"
 
-msgctxt "external system"
-msgid "(retired)"
-msgstr "(tidak dipakai lagi)"
-
 msgid "Reason for correction"
 msgstr "Alasan koreksi"
 
@@ -4293,6 +4301,50 @@ msgstr "Alasan diakhiri"
 
 msgid "For example, written on the wrong record, or no longer used by the other system."
 msgstr "Misalnya, ditulis pada catatan yang salah, atau tidak lagi dipakai oleh sistem lain itu."
+
+msgctxt "external identifier"
+msgid "Any system"
+msgstr "Semua sistem"
+
+msgctxt "external identifier"
+msgid "Any record"
+msgstr "Semua catatan"
+
+msgctxt "external identifier"
+msgid "Record"
+msgstr "Catatan"
+
+msgctxt "external system"
+msgid "Name"
+msgstr "Nama"
+
+msgctxt "external system"
+msgid "Code"
+msgstr "Kode"
+
+msgctxt "external identifier"
+msgid "Scheme"
+msgstr "Jenis nomor"
+
+msgid "The system or organization that gives the numbers, for example Riverside Veterinary Clinic or State animal health records."
+msgstr "Sistem atau organisasi yang memberikan nomor, misalnya Riverside Veterinary Clinic atau State animal health records."
+
+msgid "The laboratory's short code, for example RVC-VISIT. Letters are saved as capitals. It never changes once saved."
+msgstr "Kode singkat laboratorium, misalnya RVC-VISIT. Huruf disimpan sebagai huruf kapital. Setelah disimpan, kode tidak pernah berubah."
+
+msgid "Which of its numbers these are, for example Visit number, Requisition number or Accession number."
+msgstr "Nomor sistem yang mana ini, misalnya nomor kunjungan, nomor permintaan, atau nomor aksesi."
+
+msgid "Clear to retire the system. Identifiers it gave stay on their records; it is no longer offered for new ones."
+msgstr "Hapus centang ini jika sistem tidak dipakai lagi. Pengenal yang diberikannya tetap ada pada catatannya; sistem ini tidak lagi ditawarkan untuk pengenal baru."
+
+msgctxt "external system"
+msgid "All statuses"
+msgstr "Semua status"
+
+msgctxt "external system"
+msgid "All"
+msgstr "Semua"
 
 msgid "Type the identifier as the other system writes it."
 msgstr "Ketik pengenal seperti yang ditulis sistem lain itu."
@@ -4310,6 +4362,12 @@ msgstr "Pengenal berisi karakter kontrol atau karakter tak terlihat. Ketik lagi.
 
 msgid "Type the identifier with at least one letter, digit or symbol."
 msgstr "Ketik pengenal dengan sedikitnya satu huruf, angka, atau simbol."
+
+msgid "Another system already uses this code."
+msgstr "Sistem lain sudah memakai kode ini."
+
+msgid "Another active system has this name and scheme."
+msgstr "Sistem aktif lain memiliki nama dan jenis nomor ini."
 
 msgid "Another record of this kind already carries this identifier of this system."
 msgstr "Catatan lain dengan jenis yang sama sudah memiliki pengenal ini dari sistem ini."
@@ -4336,6 +4394,9 @@ msgstr "Catatan ini sudah memiliki pengenal ini dari sistem ini."
 
 msgid "This identifier has ended and is not changed again. Add the right one instead."
 msgstr "Pengenal ini telah berakhir dan tidak diubah lagi. Tambahkan yang benar sebagai gantinya."
+
+msgid "This system changed. Reload and review the current record."
+msgstr "Data sistem ini telah berubah. Muat ulang halaman dan tinjau data saat ini."
 
 msgctxt "external identifier"
 msgid "Ended"
@@ -4378,12 +4439,26 @@ msgstr "Koreksi pengenal eksternal"
 msgid "End external identifier"
 msgstr "Akhiri pengenal eksternal"
 
+msgid "Correct the highlighted filter above. No identifiers are hidden by an invalid filter."
+msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan pengenal apa pun."
+
+msgid "No identifiers match"
+msgstr "Tidak ada pengenal yang cocok"
+
+msgid "Check the identifier as the other system writes it, or clear the system and record filters."
+msgstr "Periksa pengenal seperti yang ditulis sistem lain itu, atau hapus filter sistem dan catatan."
+
+msgid "Type an identifier to search"
+msgstr "Ketik pengenal untuk mencari"
+
+msgid "Type all or part of a number, or choose a system and leave Search empty to list its numbers."
+msgstr "Ketik seluruh atau sebagian nomor, atau pilih sistem dan kosongkan Cari untuk menampilkan daftar nomornya."
+
+msgid "Identifiers found"
+msgstr "Pengenal yang ditemukan"
+
 msgid "Record closed"
 msgstr "Catatan ditutup"
-
-msgctxt "external identifier"
-msgid "Scheme"
-msgstr "Jenis nomor"
 
 msgctxt "external identifier"
 msgid "On"
@@ -4400,6 +4475,60 @@ msgstr "Diakhiri"
 msgid "Adding, correcting and ending this identifier are listed here with their reasons."
 msgstr "Penambahan, koreksi, dan pengakhiran pengenal ini tercantum di sini beserta alasannya."
 
+msgctxt "external system"
+msgid "Active"
+msgstr "Aktif"
+
+msgctxt "external system"
+msgid "Retired"
+msgstr "Tidak dipakai lagi"
+
+#, python-format
+msgctxt "external system"
+msgid "Code <span class=\"vr-id\">%(code)s</span>"
+msgstr "Kode <span class=\"vr-id\">%(code)s</span>"
+
+msgid "Edit system"
+msgstr "Ubah sistem"
+
+msgid "Current identifiers it gives"
+msgstr "Pengenal berlaku yang diberikannya"
+
+#, python-format
+msgid "Find a record by one of its identifiers on <a href=\"%(find_url)s\">Find by identifier</a>."
+msgstr "Temukan catatan lewat salah satu pengenalnya di <a href=\"%(find_url)s\">Cari berdasarkan pengenal</a>."
+
+msgid "Changes to this system are listed here with their reasons."
+msgstr "Perubahan pada sistem ini tercantum di sini beserta alasannya."
+
+#, python-format
+msgid "Code <span class=\"vr-id\">%(code)s</span>. A system's code never changes. Identifiers it gave keep it; a new name or scheme applies to what is shown from now on, and the history keeps the earlier one."
+msgstr "Kode <span class=\"vr-id\">%(code)s</span>. Kode suatu sistem tidak pernah berubah. Pengenal yang diberikannya tetap memakai kode itu; nama atau jenis nomor baru berlaku untuk yang ditampilkan mulai sekarang, dan riwayat menyimpan yang sebelumnya."
+
+msgid "One entry per kind of number: a practice that gives visit numbers and requisition numbers is two systems, one per scheme."
+msgstr "Satu entri per jenis nomor: klinik yang memberikan nomor kunjungan dan nomor permintaan dicatat sebagai dua sistem, satu per jenis."
+
+msgid "New system"
+msgstr "Sistem baru"
+
+msgid "Filter external systems"
+msgstr "Filter sistem eksternal"
+
+msgid "Correct the highlighted filter above. No systems are hidden by an invalid filter."
+msgstr "Perbaiki filter yang disorot di atas. Filter yang tidak valid tidak menyembunyikan sistem apa pun."
+
+msgid "No systems match these filters"
+msgstr "Tidak ada sistem yang cocok dengan filter ini"
+
+msgid "No external systems yet"
+msgstr "Belum ada sistem eksternal"
+
+msgid "Add each system whose numbers the laboratory records beside its own, such as a practice's visit numbers or a referral laboratory's accession numbers, one entry per kind of number."
+msgstr "Tambahkan setiap sistem yang nomornya dicatat laboratorium di samping nomornya sendiri, misalnya nomor kunjungan klinik atau nomor aksesi laboratorium rujukan, satu entri per jenis nomor."
+
+msgid "This system is retired. Identifiers it gave stay on their records; it is not offered for new ones."
+msgstr "Sistem ini tidak dipakai lagi. Pengenal yang diberikannya tetap ada pada catatannya; sistem ini tidak ditawarkan untuk pengenal baru."
+
 msgid "This identifier has ended. It stays on the record as it was, and its value may be given to another record."
 msgstr "Pengenal ini telah berakhir. Pengenal ini tetap ada pada catatan sebagaimana adanya, dan nilainya dapat diberikan ke catatan lain."
 
@@ -4415,6 +4544,23 @@ msgstr "Pengenal dikoreksi; riwayat menyimpan yang sebelumnya."
 
 msgid "Identifier ended; it stays on the record as ended."
 msgstr "Pengenal diakhiri; tetap ada pada catatan sebagai berakhir."
+
+msgid "Identifier as another system writes it"
+msgstr "Pengenal seperti yang ditulis sistem lain"
+
+msgid "Name, scheme or code"
+msgstr "Nama, jenis nomor, atau kode"
+
+#, python-brace-format
+msgid "{system} added."
+msgstr "Sistem {system} ditambahkan."
+
+msgid "Create system"
+msgstr "Buat sistem"
+
+#, python-brace-format
+msgid "Edit {system}"
+msgstr "Ubah {system}"
 
 #, python-brace-format
 msgctxt "external identifier"
@@ -4439,6 +4585,12 @@ msgstr "Pengenal dikoreksi"
 
 msgid "Identifier ended"
 msgstr "Pengenal diakhiri"
+
+msgid "System added"
+msgstr "Sistem ditambahkan"
+
+msgid "System changed"
+msgstr "Sistem diubah"
 
 #, python-brace-format
 msgid "Add external identifier to {record}"
