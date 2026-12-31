@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 02:22-0500\n"
+"POT-Creation-Date: 2026-12-31 05:21-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -225,6 +225,9 @@ msgstr "تاريخ القرار إلى"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "العينة أو سجل الاستقبال أو الحيوان أو المجموعة أو العينة المجمَّعة"
+
+msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
+msgstr "لا تكرر هنا اسم شخص أو بيانات الاتصال به؛ فالنص يُحفظ في سجل التغييرات."
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "كان تغيير آخر على هذه السجلات قيد الحفظ في اللحظة نفسها. لم يُحفظ شيء؛ تم الاحتفاظ بما كتبته. احفظ مرة أخرى."
@@ -4136,8 +4139,88 @@ msgstr "قيمة أخرى"
 msgid "Describe the value after choosing \"Other\"."
 msgstr "اكتب وصف القيمة بعد اختيار «أخرى»."
 
+msgid "This page is out of date. Reload it, check your choice and save again."
+msgstr "هذه الصفحة لم تعد محدّثة. أعد تحميلها وتحقق من اختيارك واحفظ مرة أخرى."
+
+msgid "Choose a system from the list."
+msgstr "اختر نظامًا من القائمة."
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
+msgstr "كما يكتبه النظام الآخر تمامًا، بحروفه وأرقامه وعلامات ترقيمه."
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "النظام"
+
+msgid "Choose the system"
+msgstr "اختر النظام"
+
+msgid "The system that gives this number, with which of its numbers it is. When typing is given back after a session ends, the number comes back but the system does not: choose it again from the list as it reads now."
+msgstr "النظام الذي يعطي هذا الرقم، مع بيان أيّ أرقامه هو. عندما يُعاد إليك ما كتبته بعد انتهاء جلسة، يعود الرقم ولا يعود النظام: اختره مجددًا من القائمة كما تظهر الآن."
+
+msgid "Identifier of another system"
+msgstr "معرّف من نظام آخر"
+
+msgctxt "external system"
+msgid "(retired)"
+msgstr "(متوقف)"
+
+msgid "Reason for correction"
+msgstr "سبب التصحيح"
+
+msgid "Reason for ending"
+msgstr "سبب الإنهاء"
+
+msgid "For example, written on the wrong record, or no longer used by the other system."
+msgstr "مثلًا، كُتب على السجل الخطأ، أو لم يعد النظام الآخر يستخدمه."
+
+msgid "Type the identifier as the other system writes it."
+msgstr "اكتب المعرّف كما يكتبه النظام الآخر."
+
+#, python-format
+msgid "Keep the identifier to %(value_max)s characters as written."
+msgstr "يجب ألا يتجاوز المعرّف %(value_max)s حرفًا كما هو مكتوب."
+
+#, python-format
+msgid "When compared, this identifier spells out to more than %(key_max)s characters (capitals folded, ligatures and other compatibility characters written out). Keep it to %(value_max)s characters as written and fewer such characters."
+msgstr "عند المقارنة يتجاوز هذا المعرّف %(key_max)s حرفًا (بعد توحيد الأحرف الكبيرة والصغيرة وتفكيك الحروف المركّبة وغيرها من محارف التوافق). اجعله لا يتجاوز %(value_max)s حرفًا كما هو مكتوب وقلّل من هذه المحارف."
+
+msgid "The identifier contains control or invisible characters. Type it again."
+msgstr "يحتوي المعرّف على محارف تحكم أو محارف غير مرئية. اكتبه مرة أخرى."
+
+msgid "Type the identifier with at least one letter, digit or symbol."
+msgstr "اكتب المعرّف بحرف أو رقم أو رمز واحد على الأقل."
+
+msgid "Another record of this kind already carries this identifier of this system."
+msgstr "يحمل سجل آخر من هذا النوع هذا المعرّف من هذا النظام بالفعل."
+
+msgid "This accession is cancelled. It and its specimens take no new or corrected identifier; an identifier on them can still be ended."
+msgstr "سجل الاستقبال هذا ملغى. لا يمكن إضافة معرّف إليه أو إلى عيناته ولا تصحيحه؛ ولا يزال إنهاء المعرّفات الحالية ممكنًا."
+
 msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
 msgstr "هذا الحيوان غير نشط. أعد تنشيطه قبل إضافة معرّفات الأنظمة الأخرى أو تصحيحها؛ ولا يزال إنهاء معرّفاته الحالية ممكنًا."
+
+msgid "Choose an active system."
+msgstr "اختر نظامًا نشطًا."
+
+#, python-format
+msgid "This system now reads %(label)s. Check the choice and save again; nothing was saved."
+msgstr "أصبح اسم هذا النظام الآن %(label)s. تحقق من الاختيار واحفظ مرة أخرى؛ لم يُحفظ شيء."
+
+#, python-format
+msgid "%(record)s already carries this identifier of this system (%(label)s)."
+msgstr "هذا المعرّف من هذا النظام (%(label)s) موجود بالفعل على %(record)s."
+
+msgid "This record already carries this identifier of this system."
+msgstr "يحمل هذا السجل هذا المعرّف من هذا النظام بالفعل."
+
+msgid "This identifier has ended and is not changed again. Add the right one instead."
+msgstr "أُنهي هذا المعرّف ولا يُغيَّر بعد ذلك. أضف المعرّف الصحيح بدلًا منه."
 
 msgctxt "external identifier"
 msgid "Ended"
@@ -4165,10 +4248,6 @@ msgstr "لا معرّفات خارجية"
 msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
 msgstr "أضف الأرقام التي تعطيها الأنظمة الأخرى لهذا السجل، مثل رقم الزيارة أو الطلب لدى عيادة أو رقم سجل الاستقبال لدى مختبر إحالة، كما تكتبها تمامًا."
 
-msgctxt "external identifier"
-msgid "System"
-msgstr "النظام"
-
 msgid "(external identifier)"
 msgstr "(معرّف خارجي)"
 
@@ -4184,6 +4263,31 @@ msgstr "تصحيح المعرّف الخارجي"
 msgid "End external identifier"
 msgstr "إنهاء المعرّف الخارجي"
 
+msgid "Record closed"
+msgstr "السجل مغلق"
+
+msgctxt "external identifier"
+msgid "Scheme"
+msgstr "نوع الرقم"
+
+msgctxt "external identifier"
+msgid "On"
+msgstr "السجل"
+
+msgctxt "external identifier"
+msgid "Added"
+msgstr "تاريخ الإضافة"
+
+msgctxt "external identifier, when"
+msgid "Ended"
+msgstr "تاريخ الإنهاء"
+
+msgid "Adding, correcting and ending this identifier are listed here with their reasons."
+msgstr "تُدرج هنا إضافة هذا المعرّف وتصحيحه وإنهاؤه مع الأسباب."
+
+msgid "This identifier has ended. It stays on the record as it was, and its value may be given to another record."
+msgstr "أُنهي هذا المعرّف. يبقى على السجل كما كان، ويمكن إعطاء قيمته لسجل آخر."
+
 msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
 msgstr "أرقام تعطيها الأنظمة الأخرى لهذا الحيوان، مثل رقم المريض لدى عيادة. أما علامات الأذن والشرائح الإلكترونية والوشوم الخاصة بالحيوان نفسه فتجدها أعلاه تحت المعرّفات."
 
@@ -4196,6 +4300,56 @@ msgstr "صُحّح المعرّف؛ ويحتفظ السجل بالمعرّف ا�
 
 msgid "Identifier ended; it stays on the record as ended."
 msgstr "أُنهي المعرّف؛ ويبقى في السجل على أنه منتهٍ."
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Accession {number}"
+msgstr "سجل الاستقبال {number}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Animal {number}"
+msgstr "الحيوان {number}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Specimen {number}"
+msgstr "العينة {number}"
+
+msgid "Identifier added"
+msgstr "أُضيف المعرّف"
+
+msgid "Identifier corrected"
+msgstr "صُحّح المعرّف"
+
+msgid "Identifier ended"
+msgstr "أُنهي المعرّف"
+
+#, python-brace-format
+msgid "Add external identifier to {record}"
+msgstr "إضافة معرّف خارجي إلى {record}"
+
+#, python-brace-format
+msgid "{scheme} on {record}"
+msgstr "{scheme} على {record}"
+
+#, python-brace-format
+msgid "On {record}. Type the identifier exactly as the other system writes it; it is never fetched from that system."
+msgstr "على {record}. اكتب المعرّف كما يكتبه النظام الآخر تمامًا؛ فهو لا يُجلب من ذلك النظام أبدًا."
+
+#, python-brace-format
+msgid "{identifier}, {system}, on {record}. Its system and record never change: to move it, end it and add it to the right record."
+msgstr "{identifier}، {system}، على {record}. لا يتغير نظامه ولا سجله أبدًا: لنقله، أنهِه ثم أضفه إلى السجل الصحيح."
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "{time} by {person}"
+msgstr "{time} بواسطة {person}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "{identifier} on {record}."
+msgstr "{identifier} على {record}."
 
 msgid "Holds in force"
 msgstr "إيقافات سارية"

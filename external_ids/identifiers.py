@@ -21,19 +21,22 @@ checks only that a key is given (it does not classify text); this function is th
 import unicodedata
 
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_noop
 
 VALUE_MAX = 200
 KEY_MAX = 600
 
-REQUIRED = "Type the identifier as the other system writes it."
-TOO_LONG = f"Keep the identifier to {VALUE_MAX} characters as written."
-KEY_TOO_LONG = (
-    f"When compared, this identifier spells out to more than {KEY_MAX} characters (capitals "
+# Marked for the catalogues and worded where they are shown (external_ids.forms).
+REQUIRED = gettext_noop("Type the identifier as the other system writes it.")
+TOO_LONG = gettext_noop("Keep the identifier to %(value_max)s characters as written.")
+KEY_TOO_LONG = gettext_noop(
+    "When compared, this identifier spells out to more than %(key_max)s characters (capitals "
     "folded, ligatures and other compatibility characters written out). Keep it to "
-    f"{VALUE_MAX} characters as written and fewer such characters."
+    "%(value_max)s characters as written and fewer such characters."
 )
-INVISIBLE = "The identifier contains control or invisible characters. Type it again."
-NO_KEY = "Type the identifier with at least one letter, digit or symbol."
+LIMITS = {"value_max": VALUE_MAX, "key_max": KEY_MAX}
+INVISIBLE = gettext_noop("The identifier contains control or invisible characters. Type it again.")
+NO_KEY = gettext_noop("Type the identifier with at least one letter, digit or symbol.")
 
 
 def _invisible(character):
@@ -62,12 +65,12 @@ def clean_value(value):
     if not value:
         raise ValidationError(REQUIRED, code="required")
     if len(value) > VALUE_MAX:
-        raise ValidationError(TOO_LONG, code="max_length")
+        raise ValidationError(TOO_LONG, code="max_length", params=LIMITS)
     key = identifier_key(value)
     if not key:
         raise ValidationError(NO_KEY, code="no_key")
     if len(key) > KEY_MAX:
-        raise ValidationError(KEY_TOO_LONG, code="key_length")
+        raise ValidationError(KEY_TOO_LONG, code="key_length", params=LIMITS)
     return value, key
 
 

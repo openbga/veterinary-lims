@@ -2138,6 +2138,15 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
 
   On the narrowest phones, the button beside Rows per page is no longer cut off in languages with longer words.
 
+- **Changed:** An external identifier's page and forms in each person's language (2026-12-31, External identifiers)
+
+  The page of a number another system gives an accession, an animal or a specimen is now in the language each person chose,
+  with its notices and history, and so are the forms that add, correct and end one: their help, and why a number could not
+  be saved, such as a record that already carries it.
+
+  Identifiers, numbers, systems, schemes, names and reasons stay as entered. Find by identifier, the External systems pages,
+  and what an accession's or a specimen's page confirms after a save are still in English.
+
 - **Changed:** A group's own page in each person's language (2026-12-30, Groups)
 
   The page of a herd, flock or other group is now in the language each person chose, like the form that changes it: its

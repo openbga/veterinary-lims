@@ -117,6 +117,15 @@
       ]
     },
     {
+      "title": "Language",
+      "items": [
+        {
+          "label": "Language",
+          "description": "The page is in the language you chose with Language in the account menu: its headings, status, the kind of record, buttons, notices, messages and what its history says happened. Identifiers, numbers, the names of systems and their schemes, names of people and reasons stay as entered. The forms that correct and end an identifier are in that language too. Find by identifier, the system's own page, and an accession's and a specimen's pages are still in English."
+        }
+      ]
+    },
+    {
       "title": "Rules",
       "paragraphs": [
         "Correcting changes how the number is written, with a reason. The history keeps the earlier value, the new one, who changed it and when.",
@@ -130,12 +139,12 @@
     "external_ids/urls.py",
     "external_ids/views.py",
     "external_ids/forms.py",
+    "external_ids/wording.py",
     "external_ids/services.py",
     "external_ids/permissions.py",
     "external_ids/identifiers.py",
     "external_ids/selectors.py",
     "external_ids/templates/external_ids/identifier_detail.html",
-    "external_ids/templates/external_ids/_record_link.html",
     "external_ids/templates/external_ids/_identifier_status.html"
   ]
 }

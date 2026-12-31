@@ -1,12 +1,17 @@
 {% extends "core/record_form.html" %}
-{% load ui external_identifiers %}
+{% load interface_language %}
 {% comment %}
 Add an identifier of another system to a record, correct one or end one: core/record_form.html
 with the record it is on. Context: as core/record_form.html (form is
-external_ids.forms.AddIdentifierForm, CorrectIdentifierForm or EndIdentifierForm), record_label,
-identifier (correcting or ending).
+external_ids.forms.AddIdentifierForm, CorrectIdentifierForm or EndIdentifierForm), heading
+(page_title with the record set apart, adding only) and about, the line above the form
+(external_ids.wording.about_new or about_identifier).
+The page is translated (core.language), so <main> says it is in the person's language: identifiers,
+numbers, the names of systems and their schemes stay as entered.
 {% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
+{% block page_heading %}{{ heading|default:page_title }}{% endblock %}
 {% block content %}
-<p class="vr-muted">{% if identifier %}<span class="vr-id">{{ identifier.value }}</span>{% if identifier.demonstration %} {% status label="Demonstration value" tone="neutral" plain=True %}{% endif %}, {{ identifier.system }}, on {{ record_label }}. Its system and record never change: to move it, end it and add it to the right record.{% else %}On {{ record_label }}. Type the identifier exactly as the other system writes it; it is never fetched from that system.{% endif %}</p>
+<p class="vr-muted">{{ about }}</p>
 {{ block.super }}
 {% endblock %}

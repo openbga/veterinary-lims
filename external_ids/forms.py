@@ -1,5 +1,7 @@
 """Forms of the identifier pages: add an identifier of another system to a record, correct one,
-end one, find records by one, and keep the laboratory's list of systems.
+end one, find records by one, and keep the laboratory's list of systems. The first three are in the
+person's language (core.language); the filter of Find by identifier and the systems' forms are in
+English.
 
 The add form carries a signed claim of what it showed (`shown`): the kind and id of the record,
 and the name and scheme (str(system)) of each system it offered. On a post it gives the service
@@ -12,21 +14,29 @@ service with what was typed kept; a page drawn afresh offers only active systems
 from django import forms
 from django.core import signing
 from django.core.exceptions import ValidationError
+from django.utils.text import format_lazy
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop, pgettext, pgettext_lazy
 
 from accessions.specimen_models import PERSON_NOTE
 from animals.forms import CodeField
+from clients.forms import WordedRefusals
 from core.forms import REASON_HELP, ActiveFilter, GroupedForm, SearchFilter, StyledForm
 from core.ids import whole_number
+from runs.wording import isolated
 
 from .identifiers import VALUE_MAX, clean_value
 from .models import ExternalSystem, RecordKind
 from .selectors import offered_systems
+from .services import IDENTIFIER_CHANGED
+from .wording import record_text
 
 SHOWN_SALT = "external_ids.identifier-form.shown"
-SHOWN_STALE = "This page is out of date. Reload it, check your choice and save again."
-NOT_OFFERED = "Choose a system from the list."
-REASON_KEPT = f"{REASON_HELP} {PERSON_NOTE}"
-VALUE_HELP = "Exactly as the other system writes it, with its letters, digits and punctuation."
+SHOWN_STALE = gettext_noop("This page is out of date. Reload it, check your choice and save again.")
+NOT_OFFERED = gettext_noop("Choose a system from the list.")
+SENTENCES = pgettext_lazy("two sentences", "{first} {second}")
+REASON_KEPT = format_lazy(SENTENCES, first=_(REASON_HELP), second=_(PERSON_NOTE))
+VALUE_HELP = _("Exactly as the other system writes it, with its letters, digits and punctuation.")
 
 
 class ShownInput(forms.HiddenInput):
@@ -70,33 +80,47 @@ def _value_field(**extra):
     # edge before it trims ordinary spaces; the field's own stripping would hide it. No
     # max_length here: the limit (VALUE_MAX) applies after the outer spaces are trimmed, in
     # clean_value, as the service applies it.
-    return forms.CharField(label="Identifier", help_text=VALUE_HELP, strip=False, **extra)
+    return forms.CharField(label=_("Identifier"), help_text=VALUE_HELP, strip=False, **extra)
 
 
-def _checked_value(value):
-    """The value as external_ids.identifiers stores it, or the form error it gives."""
-    try:
-        return clean_value(value)[0]
-    except ValidationError as error:
-        raise forms.ValidationError(error.messages) from error
+class IdentifierRefusals(WordedRefusals):
+    """The refusals of an identifier's forms in the person's language, the one that names the record
+    holding the same identifier with that record named in it too."""
+
+    changed = IDENTIFIER_CHANGED
+
+    def add_error(self, field, error):
+        if not isinstance(error, ValidationError):
+            error = ValidationError(error)
+        for refusal in getattr(error, "error_list", ()):
+            params = dict(refusal.params or {})
+            if "label" in params:  # a system's name and scheme
+                params["label"] = isolated(params["label"])
+            if "holder" in params:
+                holder = params.pop("holder")
+                params["record"] = record_text(RecordKind(holder.kind), holder.record)
+            refusal.params = params or None
+        super().add_error(field, error)
 
 
-class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
+class AddIdentifierForm(IdentifierRefusals, GroupedForm, StyledForm, forms.Form):
     """Add an identifier another system gives `record` (of `kind`, a RecordKind)."""
 
     system = SystemChoiceField(
         queryset=ExternalSystem.objects.none(),
-        label="System",
-        empty_label="Choose the system",
+        label=pgettext_lazy("external identifier", "System"),
+        empty_label=_("Choose the system"),
         widget=forms.Select,
-        help_text="The system that gives this number, with which of its numbers it is. When "
-        "typing is given back after a session ends, the number comes back but the system does "
-        "not: choose it again from the list as it reads now.",
+        help_text=_(
+            "The system that gives this number, with which of its numbers it is. When typing is "
+            "given back after a session ends, the number comes back but the system does not: "
+            "choose it again from the list as it reads now."
+        ),
     )
     value = _value_field()
     shown = forms.CharField(required=False, widget=forms.HiddenInput)
 
-    groups = (("Identifier of another system", (("system", "col-md-6"), ("value", "col-md-6"))),)
+    groups = ((_("Identifier of another system"), (("system", "col-md-6"), ("value", "col-md-6"))),)
     # Typing given back after a session limit (accounts.kept) restores the number, never the
     # system: the claim of what the list showed is not kept with the copy, so the choice comes
     # back cleared and the system's help says why (rules-from-reviews 29).
@@ -120,10 +144,16 @@ class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
         shown_rows = list(field.queryset)
         self.offered_rows = [row for row in shown_rows if row.is_active]
         field.choices = [("", field.empty_label)] + [
-            (row.pk, field.label_from_instance(row)) for row in shown_rows
+            (row.pk, self._option(row)) for row in shown_rows
         ]
         self.fields["shown"].widget = ShownInput(self.shown_token)
         self.system_shown = None
+
+    @staticmethod
+    def _option(system):
+        if system.is_active:
+            return str(system)
+        return f"{isolated(str(system))} {pgettext('external system', '(retired)')}"
 
     def _offered(self):
         return {
@@ -150,7 +180,7 @@ class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
         return claim
 
     def clean_value(self):
-        return _checked_value(self.cleaned_data["value"])
+        return clean_value(self.cleaned_data["value"])[0]
 
     def clean(self):
         data = super().clean()
@@ -165,7 +195,7 @@ class AddIdentifierForm(GroupedForm, StyledForm, forms.Form):
         return data
 
 
-class CorrectIdentifierForm(GroupedForm, StyledForm, forms.Form):
+class CorrectIdentifierForm(IdentifierRefusals, GroupedForm, StyledForm, forms.Form):
     """Correct an identifier. Its revision is the identifier's shown revision (its own and its
     system's), so a system renamed or reworded since the page was drawn refuses the save, and a
     copy given back after a session limit posts the one it was typed against (`kept_revision`)."""
@@ -176,13 +206,13 @@ class CorrectIdentifierForm(GroupedForm, StyledForm, forms.Form):
     kept_revision = "expected_revision"
     value = _value_field()
     reason = forms.CharField(
-        label="Reason for correction", help_text=REASON_KEPT, widget=_textarea()
+        label=_("Reason for correction"), help_text=REASON_KEPT, widget=_textarea()
     )
     expected_revision = RevisionField()
 
     groups = (
-        ("Identifier of another system", (("value", "col-md-8"),)),
-        ("Change record", (("reason", "col-12"),)),
+        (_("Identifier of another system"), (("value", "col-md-8"),)),
+        (_("Change record"), (("reason", "col-12"),)),
     )
 
     def __init__(self, *args, identifier, **kwargs):
@@ -191,22 +221,27 @@ class CorrectIdentifierForm(GroupedForm, StyledForm, forms.Form):
         self.initial.setdefault("expected_revision", identifier.shown_revision)
 
     def clean_value(self):
-        return _checked_value(self.cleaned_data["value"])
+        return clean_value(self.cleaned_data["value"])[0]
 
 
-class EndIdentifierForm(GroupedForm, StyledForm, forms.Form):
+class EndIdentifierForm(IdentifierRefusals, GroupedForm, StyledForm, forms.Form):
     """End an identifier; its revision as CorrectIdentifierForm's."""
 
     kept_revision = "expected_revision"
     reason = forms.CharField(
-        label="Reason for ending",
-        help_text="For example, written on the wrong record, or no longer used by the other "
-        f"system. {REASON_KEPT}",
+        label=_("Reason for ending"),
+        help_text=format_lazy(
+            SENTENCES,
+            first=_(
+                "For example, written on the wrong record, or no longer used by the other system."
+            ),
+            second=REASON_KEPT,
+        ),
         widget=_textarea(),
     )
     expected_revision = RevisionField()
 
-    groups = (("Change record", (("reason", "col-12"),)),)
+    groups = ((_("Change record"), (("reason", "col-12"),)),)
 
     def __init__(self, *args, identifier, **kwargs):
         super().__init__(*args, **kwargs)

@@ -33,12 +33,13 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.translation import gettext_noop
 
 from animals.models import CODE_MAX, CODE_PATTERN, code_format
 from core.blank_text import NOT_BLANK_PATTERN
 
 # Said beside every free-text field whose wording the change history keeps as written.
-PERSON_NOTE = (
+PERSON_NOTE = gettext_noop(
     "Do not repeat a person's name or contact details here; it is kept in the record's history."
 )
 MAX_CONTAINERS = 99

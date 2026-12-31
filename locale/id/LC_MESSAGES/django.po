@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 02:22-0500\n"
+"POT-Creation-Date: 2026-12-31 05:21-0500\n"
 "Language: id\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -215,6 +215,9 @@ msgstr "Diputuskan sampai tanggal"
 
 msgid "Specimen, accession, animal, group or pool"
 msgstr "Spesimen, aksesi, hewan, kelompok, atau pool"
+
+msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
+msgstr "Jangan mengulang nama atau data kontak seseorang di sini; teks ini disimpan dalam riwayat catatan."
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "Perubahan lain pada data ini sedang disimpan pada saat yang sama. Tidak ada yang disimpan; isian Anda dipertahankan. Simpan lagi."
@@ -3901,8 +3904,88 @@ msgstr "Nilai lain"
 msgid "Describe the value after choosing \"Other\"."
 msgstr "Jelaskan nilainya setelah memilih “Lainnya”."
 
+msgid "This page is out of date. Reload it, check your choice and save again."
+msgstr "Halaman ini sudah tidak mutakhir. Muat ulang, periksa pilihan Anda, lalu simpan lagi."
+
+msgid "Choose a system from the list."
+msgstr "Pilih sistem dari daftar."
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
+msgstr "Persis seperti yang ditulis sistem lain itu, dengan huruf, angka, dan tanda bacanya."
+
+msgctxt "external identifier"
+msgid "System"
+msgstr "Sistem"
+
+msgid "Choose the system"
+msgstr "Pilih sistem"
+
+msgid "The system that gives this number, with which of its numbers it is. When typing is given back after a session ends, the number comes back but the system does not: choose it again from the list as it reads now."
+msgstr "Sistem yang memberikan nomor ini, beserta jenis nomornya. Saat isian dikembalikan setelah sesi berakhir, nomornya kembali tetapi sistemnya tidak: pilih lagi dari daftar sebagaimana tertulis sekarang."
+
+msgid "Identifier of another system"
+msgstr "Pengenal dari sistem lain"
+
+msgctxt "external system"
+msgid "(retired)"
+msgstr "(tidak dipakai lagi)"
+
+msgid "Reason for correction"
+msgstr "Alasan koreksi"
+
+msgid "Reason for ending"
+msgstr "Alasan diakhiri"
+
+msgid "For example, written on the wrong record, or no longer used by the other system."
+msgstr "Misalnya, ditulis pada catatan yang salah, atau tidak lagi dipakai oleh sistem lain itu."
+
+msgid "Type the identifier as the other system writes it."
+msgstr "Ketik pengenal seperti yang ditulis sistem lain itu."
+
+#, python-format
+msgid "Keep the identifier to %(value_max)s characters as written."
+msgstr "Pengenal paling banyak %(value_max)s karakter sebagaimana ditulis."
+
+#, python-format
+msgid "When compared, this identifier spells out to more than %(key_max)s characters (capitals folded, ligatures and other compatibility characters written out). Keep it to %(value_max)s characters as written and fewer such characters."
+msgstr "Saat dibandingkan, pengenal ini menjadi lebih dari %(key_max)s karakter (huruf besar disamakan, ligatur dan karakter kompatibilitas lain diuraikan). Batasi hingga %(value_max)s karakter sebagaimana ditulis dan kurangi karakter semacam itu."
+
+msgid "The identifier contains control or invisible characters. Type it again."
+msgstr "Pengenal berisi karakter kontrol atau karakter tak terlihat. Ketik lagi."
+
+msgid "Type the identifier with at least one letter, digit or symbol."
+msgstr "Ketik pengenal dengan sedikitnya satu huruf, angka, atau simbol."
+
+msgid "Another record of this kind already carries this identifier of this system."
+msgstr "Catatan lain dengan jenis yang sama sudah memiliki pengenal ini dari sistem ini."
+
+msgid "This accession is cancelled. It and its specimens take no new or corrected identifier; an identifier on them can still be ended."
+msgstr "Aksesi ini dibatalkan. Pengenal tidak dapat ditambahkan atau dikoreksi pada aksesi ini dan spesimennya; pengenal yang sudah ada masih dapat diakhiri."
+
 msgid "This animal is inactive. Reactivate it before adding or correcting identifiers of other systems; an identifier on it can still be ended."
 msgstr "Hewan ini tidak aktif. Aktifkan kembali sebelum menambahkan atau mengoreksi pengenal dari sistem lain; pengenal yang sudah ada masih dapat diakhiri."
+
+msgid "Choose an active system."
+msgstr "Pilih sistem yang aktif."
+
+#, python-format
+msgid "This system now reads %(label)s. Check the choice and save again; nothing was saved."
+msgstr "Sistem ini sekarang tertulis %(label)s. Periksa pilihannya dan simpan lagi; tidak ada yang disimpan."
+
+#, python-format
+msgid "%(record)s already carries this identifier of this system (%(label)s)."
+msgstr "%(record)s sudah memiliki pengenal ini dari sistem ini (%(label)s)."
+
+msgid "This record already carries this identifier of this system."
+msgstr "Catatan ini sudah memiliki pengenal ini dari sistem ini."
+
+msgid "This identifier has ended and is not changed again. Add the right one instead."
+msgstr "Pengenal ini telah berakhir dan tidak diubah lagi. Tambahkan yang benar sebagai gantinya."
 
 msgctxt "external identifier"
 msgid "Ended"
@@ -3930,10 +4013,6 @@ msgstr "Tidak ada pengenal eksternal"
 msgid "Add the numbers other systems give this record, such as a practice's visit or requisition number or a referral laboratory's accession number, exactly as they write them."
 msgstr "Tambahkan nomor yang diberikan sistem lain untuk catatan ini, misalnya nomor kunjungan atau permintaan dari klinik atau nomor aksesi dari laboratorium rujukan, persis seperti yang mereka tulis."
 
-msgctxt "external identifier"
-msgid "System"
-msgstr "Sistem"
-
 msgid "(external identifier)"
 msgstr "(pengenal eksternal)"
 
@@ -3949,6 +4028,31 @@ msgstr "Koreksi pengenal eksternal"
 msgid "End external identifier"
 msgstr "Akhiri pengenal eksternal"
 
+msgid "Record closed"
+msgstr "Catatan ditutup"
+
+msgctxt "external identifier"
+msgid "Scheme"
+msgstr "Jenis nomor"
+
+msgctxt "external identifier"
+msgid "On"
+msgstr "Catatan"
+
+msgctxt "external identifier"
+msgid "Added"
+msgstr "Ditambahkan"
+
+msgctxt "external identifier, when"
+msgid "Ended"
+msgstr "Diakhiri"
+
+msgid "Adding, correcting and ending this identifier are listed here with their reasons."
+msgstr "Penambahan, koreksi, dan pengakhiran pengenal ini tercantum di sini beserta alasannya."
+
+msgid "This identifier has ended. It stays on the record as it was, and its value may be given to another record."
+msgstr "Pengenal ini telah berakhir. Pengenal ini tetap ada pada catatan sebagaimana adanya, dan nilainya dapat diberikan ke catatan lain."
+
 msgid "Numbers other systems give this animal, such as a practice's patient number. The animal's own ear tags, microchips and tattoos are under Identifiers above."
 msgstr "Nomor yang diberikan sistem lain untuk hewan ini, misalnya nomor pasien klinik. Tanda telinga, mikrocip, dan tato milik hewan ini ada di bagian Pengenal di atas."
 
@@ -3961,6 +4065,56 @@ msgstr "Pengenal dikoreksi; riwayat menyimpan yang sebelumnya."
 
 msgid "Identifier ended; it stays on the record as ended."
 msgstr "Pengenal diakhiri; tetap ada pada catatan sebagai berakhir."
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Accession {number}"
+msgstr "Aksesi {number}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Animal {number}"
+msgstr "Hewan {number}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "Specimen {number}"
+msgstr "Spesimen {number}"
+
+msgid "Identifier added"
+msgstr "Pengenal ditambahkan"
+
+msgid "Identifier corrected"
+msgstr "Pengenal dikoreksi"
+
+msgid "Identifier ended"
+msgstr "Pengenal diakhiri"
+
+#, python-brace-format
+msgid "Add external identifier to {record}"
+msgstr "Tambah pengenal eksternal ke {record}"
+
+#, python-brace-format
+msgid "{scheme} on {record}"
+msgstr "{scheme} pada {record}"
+
+#, python-brace-format
+msgid "On {record}. Type the identifier exactly as the other system writes it; it is never fetched from that system."
+msgstr "Pada {record}. Ketik pengenal persis seperti yang ditulis sistem lain itu; pengenal tidak pernah diambil dari sistem tersebut."
+
+#, python-brace-format
+msgid "{identifier}, {system}, on {record}. Its system and record never change: to move it, end it and add it to the right record."
+msgstr "{identifier}, {system}, pada {record}. Sistem dan catatannya tidak pernah berubah: untuk memindahkannya, akhiri lalu tambahkan ke catatan yang benar."
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "{time} by {person}"
+msgstr "{time} oleh {person}"
+
+#, python-brace-format
+msgctxt "external identifier"
+msgid "{identifier} on {record}."
+msgstr "{identifier} pada {record}."
 
 msgid "Holds in force"
 msgstr "Penahanan yang berlaku"

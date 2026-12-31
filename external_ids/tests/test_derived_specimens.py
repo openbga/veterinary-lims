@@ -11,6 +11,7 @@ import re
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from accessions.days import laboratory_today
 from accessions.derived import add_derived_specimen
@@ -159,7 +160,9 @@ def test_a_value_the_received_specimen_holds_is_refused_to_its_derived_children(
     for record in (child, grandchild):
         with pytest.raises(ValidationError) as caught:
             add(record, visits, " shared-1 ")
-        assert HELD_BY.format(record=f"Specimen {specimen.code}", label=visits) in str(caught.value)
+        assert HELD_BY % {"record": f"Specimen {specimen.code}", "label": visits} in str(
+            caught.value
+        )
     # Another system's value, or another value, is no conflict.
     add(child, referral, "SHARED-1")
     add(child, visits, "OTHER-1")
@@ -318,9 +321,10 @@ def test_an_identifiers_own_page_names_a_demonstration_derived_specimen_with_its
     client.force_login(cs)
     page = page_of(client.get(reverse("external_ids:detail", args=[held.pk])))
     assert f'href="{specimen_page(demo_child)}"' in page
-    assert page.count(demo_child.display_code) >= 2, "the record link and the page's own heading"
+    shown = strip_tags(page).count(demo_child.display_code)
+    assert shown >= 2, "the record link and the page's own heading"
     # The same rule applies to the form that corrects it.
-    page = page_of(client.get(reverse("external_ids:correct", args=[held.pk])))
+    page = strip_tags(page_of(client.get(reverse("external_ids:correct", args=[held.pk]))))
     assert demo_child.display_code in page
 
 

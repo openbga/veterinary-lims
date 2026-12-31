@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from accounts.kept import FIELD
 from accounts.models import AccountSession
-from external_ids.identifiers import KEY_MAX, KEY_TOO_LONG, TOO_LONG, VALUE_MAX
+from external_ids.identifiers import KEY_MAX, KEY_TOO_LONG, LIMITS, TOO_LONG, VALUE_MAX
 from external_ids.models import ExternalIdentifier, ExternalSystem
 from external_ids.services import (
     IDENTIFIER_CHANGED,
@@ -177,8 +177,9 @@ def test_a_demonstration_value_is_marked_on_the_record_page_and_its_own(client, 
 def test_the_two_limits_are_each_named(add, rex, visits):
     with pytest.raises(ValidationError) as written:
         add(rex, visits, "A" * (VALUE_MAX + 1))
-    assert written.value.message_dict["value"] == [TOO_LONG]
+    assert written.value.message_dict["value"] == [TOO_LONG % LIMITS]
     with pytest.raises(ValidationError) as compared:
         add(rex, visits, "ﷺ" * 41)  # 41 characters written, a key of 615
-    assert compared.value.message_dict["value"] == [KEY_TOO_LONG]
-    assert str(KEY_MAX) in KEY_TOO_LONG and str(VALUE_MAX) in KEY_TOO_LONG
+    assert compared.value.message_dict["value"] == [KEY_TOO_LONG % LIMITS]
+    said = KEY_TOO_LONG % LIMITS
+    assert str(KEY_MAX) in said and str(VALUE_MAX) in said
