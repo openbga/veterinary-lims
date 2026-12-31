@@ -3123,7 +3123,7 @@ def test_the_rows_per_page_fit_the_narrowest_phone(page: Page, demo):
     expect(page).to_have_url(re.compile(r"/$"))
     page.set_viewport_size({"width": 320, "height": 844})
     page.goto(f"/animals/{biscuit.pk}/")
-    button = page.locator("#main .vr-pagination form button[type=submit]")
+    button = page.locator(".vr-pagination form button[type=submit]")
     expect(button).to_have_text("Tampilkan")
     inside = button.bounding_box()
     around = page.locator("#main .vr-table-card").filter(has=button).bounding_box()
