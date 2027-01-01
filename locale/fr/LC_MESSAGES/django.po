@@ -648,12 +648,12 @@ msgid "Pool %(number)s"
 msgstr "Pool %(number)s"
 
 #, python-format
-msgid "Derived specimen <span class=\"vr-id vr-id-wrap\">%(specimen)s</span>."
-msgstr "Échantillon dérivé <span class=\"vr-id vr-id-wrap\">%(specimen)s</span>."
+msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
+msgstr "Échantillon dérivé <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 
 #, python-format
-msgid "Parent specimen <span class=\"vr-id vr-id-wrap\">%(specimen)s</span> · %(subject)s."
-msgstr "Échantillon source <span class=\"vr-id vr-id-wrap\">%(specimen)s</span> · %(subject)s."
+msgid "Parent specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> · %(subject)s."
+msgstr "Échantillon source <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> · %(subject)s."
 
 msgid "Current specimen details"
 msgstr "Informations actuelles de l’échantillon"

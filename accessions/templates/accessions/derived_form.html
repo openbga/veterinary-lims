@@ -11,7 +11,7 @@ to left.
 {% endcomment %}
 {% block main_lang %}{% frame_lang %}{% endblock %}
 {% block content %}
-<p class="vr-muted">{% if correcting %}{% blocktranslate with specimen=record.name %}Derived specimen <span class="vr-id vr-id-wrap">{{ specimen }}</span>.{% endblocktranslate %} {% endif %}{% blocktranslate with specimen=parent.name subject=record.subject.label|in_order %}Parent specimen <span class="vr-id vr-id-wrap">{{ specimen }}</span> · {{ subject }}.{% endblocktranslate %}</p>
+<p class="vr-muted">{% if correcting %}{% blocktranslate with specimen=record.name %}Derived specimen <span class="vr-id vr-id-wrap vr-id-whole">{{ specimen }}</span>.{% endblocktranslate %} {% endif %}{% blocktranslate with specimen=parent.name subject=record.subject.label|in_order %}Parent specimen <span class="vr-id vr-id-wrap vr-id-whole">{{ specimen }}</span> · {{ subject }}.{% endblocktranslate %}</p>
 {% if changed_specimens %}
 {% translate "Current specimen details" as panel_title %}{% panel title=panel_title class="mb-3" %}
   {% for current in changed_specimens %}

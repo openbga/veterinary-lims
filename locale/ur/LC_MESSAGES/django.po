@@ -648,12 +648,12 @@ msgid "Pool %(number)s"
 msgstr "پول %(number)s"
 
 #, python-format
-msgid "Derived specimen <span class=\"vr-id vr-id-wrap\">%(specimen)s</span>."
-msgstr "اخذ کردہ نمونہ <span class=\"vr-id vr-id-wrap\">%(specimen)s</span>۔"
+msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
+msgstr "اخذ کردہ نمونہ <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>۔"
 
 #, python-format
-msgid "Parent specimen <span class=\"vr-id vr-id-wrap\">%(specimen)s</span> · %(subject)s."
-msgstr "ماخذ نمونہ <span class=\"vr-id vr-id-wrap\">%(specimen)s</span> · %(subject)s۔"
+msgid "Parent specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> · %(subject)s."
+msgstr "ماخذ نمونہ <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> · %(subject)s۔"
 
 msgid "Current specimen details"
 msgstr "نمونے کی موجودہ تفصیلات"

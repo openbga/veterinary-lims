@@ -425,15 +425,15 @@ def test_the_specimens_list_in_arabic(page: Page, demo, view):
 
 
 def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
-    """A technologist decides a waiting specimen from its page in Arabic, in the form, which is in
-    English, and records a block made from it. Each time the page says so in Arabic and follows in
-    its facts, lineage and history, with every record as entered and in order, on a phone too. On a
-    narrow phone the page fits in Spanish."""
-    from accessions.days import laboratory_today
+    """Client services decides a waiting specimen from its page in Arabic, in the form, which is in
+    English, and records a block made from it and corrects its kind in forms that are in Arabic.
+    Each time the page says so in Arabic and follows in its facts, lineage and history, with every
+    record as entered and in order, on a phone too. On a narrow phone the page fits in Spanish."""
+    from accessions.days import laboratory_date, laboratory_today
     from accessions.models import Specimen
 
     waiting = Specimen.objects.filter(decision="pending", is_demonstration=True).first()
-    sign_in(page, "demo_technologist", demo.password)
+    sign_in(page, "demo_client_services", demo.password)
     expect(page).to_have_url(re.compile(r"/$"))
     page.goto("/account/language/")
     page.get_by_role("radio", name="العربية").check()
@@ -459,6 +459,20 @@ def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
             drawn = record.evaluate(READS)
             assert not drawn["back"], f"drawn out of order: {drawn}"
 
+    def in_form(title, *named):
+        """The form's dialog is in Arabic, fits the screen and keeps records in order."""
+        expect(dialog.locator('#vr-form-content[aria-busy="false"] form')).to_be_visible()
+        expect(dialog.locator("#vr-form-title")).to_have_text(title)
+        expect(dialog.locator("[data-vr-form-page]")).to_have_attribute("lang", "ar")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+        for specimen in named:
+            code = dialog.locator(
+                "p .vr-id-text", has_text=re.compile(rf"^{re.escape(specimen.code)}$")
+            )
+            expect(code).to_be_visible()
+            drawn = code.evaluate(READS)
+            assert not drawn["back"], f"drawn out of order: {drawn}"
+
     page.goto(f"/accessions/specimens/{waiting.pk}/")
     follow(waiting, 1, "سُجّلت العينة")
     expect(main.get_by_text("لا تُجرى فحوص على هذه العينة قبل قبولها.")).to_be_visible()
@@ -471,14 +485,32 @@ def test_a_specimen_and_what_is_made_from_it_in_arabic(page: Page, demo, view):
     expect(main.locator(".vr-page-meta .vr-status")).to_have_text("مقبولة")
 
     main.get_by_role("link", name="إضافة عينة مشتقة", exact=True).click()
-    pick(field(dialog, "Kind"), value="block")
-    pick(field(dialog, "Specimen type"), label="Serum")
-    field(dialog, "Date made").fill(laboratory_today().isoformat())
-    dialog.get_by_role("button", name="Record derived specimen", exact=True).click()
+    in_form("إضافة عينة مشتقة", waiting)
+    pick(field(dialog, "نوع التحضير"), value="block")
+    pick(field(dialog, "نوع العينة"), label="\u2066Serum\u2069")
+    made_on = field(dialog, "تاريخ التحضير")
+    made_on.fill("2020-01-01")
+    made_on.press("Tab")
+    record = dialog.get_by_role("button", name="تسجيل العينة المشتقة", exact=True)
+    record.click()
+    received = laboratory_date(waiting.accession.received_at).isoformat()
+    refused = dialog.get_by_role("listitem").filter(has_text="استُلم سجل الاستقبال في")
+    expect(refused.first).to_contain_text(received)
+    in_form("إضافة عينة مشتقة", waiting)
+    made_on.fill(laboratory_today().isoformat())
+    made_on.press("Tab")
+    record.click()
     expect(page).not_to_have_url(re.compile(rf"/specimens/{waiting.pk}/"))
     made = Specimen.objects.get(parent=waiting)
     follow(made, 1, "سُجّلت العينة المشتقة")
     expect(notices).to_contain_text(made.code)
+    main.get_by_role("link", name="تصحيح العينة المشتقة", exact=True).click()
+    in_form("تصحيح العينة المشتقة", waiting, made)
+    pick(field(dialog, "نوع التحضير"), value="slide")
+    field(dialog, "سبب التصحيح").fill("Checked the preparation log.")
+    dialog.get_by_role("button", name="حفظ التصحيحات", exact=True).click()
+    follow(made, 2, "صُحّحت العينة المشتقة")
+    expect(history.first).to_contain_text("Checked the preparation log.")
     lineage = main.locator("section", has=page.locator("#lineage-heading"))
     lineage.get_by_role("link", name=re.compile(re.escape(waiting.code))).click()
     follow(waiting, 2, "سُجّل القرار")

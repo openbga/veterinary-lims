@@ -1,7 +1,7 @@
 """A specimen's own page in the person's language (core.language): a received, a derived and a
-pooled specimen, their orders, lineage and history, and what the page confirms and refuses after
-one of its forms, which are still in English like an accession's page. Identifiers, names, specimen
-types, reasons and every text staff wrote stay as entered."""
+pooled specimen, their orders, lineage and history, and what the page confirms and refuses after one
+of its forms (those of a received specimen are still in English, like an accession's page).
+Identifiers, names, specimen types, reasons and every text staff wrote stay as entered."""
 
 import datetime
 import re
