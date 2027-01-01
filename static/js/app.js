@@ -226,7 +226,8 @@
 
   // The bench receipt page: each form's deviation and rejection sections show only for their
   // decision (data-vr-decision-section); without the script both show and the server leaves out
-  // the one not chosen. A containers field marked data-vr-stepper gets − and + buttons beside it.
+  // the one not chosen. A containers field marked data-vr-stepper gets − and + buttons beside it,
+  // named by its data-vr-label-fewer and data-vr-label-more.
   function followDecision(form) {
     var sections = form.querySelectorAll("[data-vr-decision-section]");
     if (!sections.length) {
@@ -269,8 +270,8 @@
       });
       return item;
     }
-    var name = (input.labels && input.labels[0] ? input.labels[0].textContent : "").replace(/\*/g, "").trim().toLowerCase();
-    wrap.append(button("\u2212", "One fewer " + (name || "item"), -1), input, button("+", "One more " + (name || "item"), 1));
+    var fewer = input.getAttribute("data-vr-label-fewer");
+    wrap.append(button("\u2212", fewer, -1), input, button("+", input.getAttribute("data-vr-label-more"), 1));
   }
 
   document.addEventListener("DOMContentLoaded", function () {

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:18-0500\n"
+"POT-Creation-Date: 2026-12-31 23:39-0500\n"
 "Language: hi\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -128,17 +128,8 @@ msgstr "एक्सेशन %(day)s को प्राप्त हुआ थ
 msgid "%(specimen)s was made from this specimen on %(day)s."
 msgstr "%(specimen)s इस नमूने से %(day)s को तैयार किया गया था।"
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first} {second}"
-
 msgid "Choose a specimen type offered on this form."
 msgstr "इस फ़ॉर्म में दिए गए नमूना प्रकारों में से कोई चुनें।"
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "(अब उपयोग में नहीं)"
 
 msgctxt "derived specimen"
 msgid "Kind"
@@ -238,6 +229,9 @@ msgstr "प्राप्ति की तारीख से"
 msgid "Received to"
 msgstr "प्राप्ति की तारीख तक"
 
+msgid "The draw date must match the collection date of the specimen ordered against."
+msgstr "रक्त लेने की तिथि उस नमूने की संग्रह तिथि से मेल खानी चाहिए जिस पर जाँच ऑर्डर की गई है।"
+
 msgid "Any priority"
 msgstr "कोई भी प्राथमिकता"
 
@@ -272,6 +266,13 @@ msgstr "इस नमूने पर जाँचें ऑर्डर की 
 msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
 msgstr "इस नमूने की जाँचों के परिणामों की समीक्षा हो चुकी है (%(names)s): वे केवल रिपोर्ट के संशोधन से बदलते हैं, इसलिए नमूना अस्वीकार नहीं होता और उसका प्रकार और पशु या समूह जैसे हैं वैसे ही रहते हैं।"
 
+#, python-format
+msgid "Results of %(names)s are reviewed: what they were judged against (the collection day, and the species and any individual breed, sex and age as the accession recorded them) changes only through an amendment. Nothing was saved."
+msgstr "%(names)s के परिणामों की समीक्षा हो चुकी है: जिन जानकारियों के आधार पर उन्हें परखा गया (संग्रह का दिन, प्रजाति, और दर्ज होने पर पशु की नस्ल, लिंग और आयु, जैसा एक्सेशन में दर्ज है) वे केवल रिपोर्ट के संशोधन से बदलती हैं। कुछ भी सहेजा नहीं गया।"
+
+msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
+msgstr "यह नमूना उसी पशु का रहेगा जिसका नाम इसके रद्द किए गए आधिकारिक ऑर्डर पर है। किसी दूसरे पशु के लिए अलग नमूना दर्ज करें।"
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "इस एक्सेशन की रिपोर्ट जारी हो चुकी है। इसके पूल के रिकॉर्ड अब बदले नहीं जा सकते।"
 
@@ -283,6 +284,141 @@ msgstr "इस पूल के एक ऑर्डर के परिणाम
 
 msgid "This page is out of date. Reload it, check your choices and save again."
 msgstr "यह पेज पुराना हो चुका है। इसे फिर से लोड करें, अपने सभी चयन जाँचें और फिर से सहेजें।"
+
+msgid "Choose a specimen type from the list."
+msgstr "सूची में से नमूना प्रकार चुनें।"
+
+msgid "Choose a reason from the list."
+msgstr "सूची में से कोई कारण चुनें।"
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(अब उपयोग में नहीं)"
+
+msgctxt "rejection reason"
+msgid "(retired)"
+msgstr "(अब उपयोग में नहीं)"
+
+msgid "Animal"
+msgstr "पशु"
+
+msgid "Choose the animal"
+msgstr "पशु चुनें"
+
+msgid "One of the accession's animals."
+msgstr "एक्सेशन के पशुओं में से एक।"
+
+msgid "Containers"
+msgstr "कंटेनर"
+
+msgid "How many tubes, cups, jars or bags it came in."
+msgstr "यह कितनी ट्यूबों, कपों, जारों या थैलियों में आया।"
+
+msgid "Collection date"
+msgstr "संग्रह तिथि"
+
+msgid "Shows the accession's collection date. Change it only when this specimen was collected on another day."
+msgstr "एक्सेशन की संग्रह तिथि दिखाई गई है। इसे केवल तब बदलें जब यह नमूना किसी और दिन लिया गया हो।"
+
+msgid "Coolant on arrival"
+msgstr "आगमन पर शीतलक"
+
+msgid "Choose what was found"
+msgstr "जो पाया गया उसे चुनें"
+
+msgid "The coolant as it was found when the package was opened."
+msgstr "पैकेज खोलने पर शीतलक जिस हालत में मिला।"
+
+msgid "Container problems"
+msgstr "कंटेनर की समस्याएँ"
+
+msgid "Leave all clear when the containers arrived intact and labelled."
+msgstr "यदि कंटेनर सही-सलामत और लेबल के साथ पहुँचे हों, तो कुछ भी न चुनें।"
+
+msgid "Decision"
+msgstr "निर्णय"
+
+msgid "A specimen not decided yet, or rejected, takes no tests."
+msgstr "जिस नमूने पर अभी निर्णय नहीं हुआ, या जो अस्वीकृत है, उस पर कोई जाँच नहीं हो सकती।"
+
+msgctxt "specimen"
+msgid "Deviation"
+msgstr "विचलन"
+
+msgid "How it departs from what the laboratory specifies, for example haemolysed or warm on arrival."
+msgstr "यह प्रयोगशाला की तय शर्तों से कैसे अलग है, जैसे आगमन पर हीमोलाइज़्ड या गर्म।"
+
+msgid "Client consulted"
+msgstr "क्लाइंट से परामर्श"
+
+msgid "Client asked for testing to go ahead"
+msgstr "क्लाइंट ने जाँच जारी रखने को कहा"
+
+msgid "Tick when the client, consulted, asked the laboratory to test it all the same."
+msgstr "यदि परामर्श के बाद क्लाइंट ने प्रयोगशाला से फिर भी जाँच करने को कहा, तो इसे चुनें।"
+
+msgid "Statement for the report"
+msgstr "रिपोर्ट के लिए कथन"
+
+msgid "Printed on the report: which results the deviation may affect."
+msgstr "रिपोर्ट पर छपता है: विचलन किन परिणामों को प्रभावित कर सकता है।"
+
+msgid "Reason for rejecting"
+msgstr "अस्वीकृति का कारण"
+
+msgid "Choose a reason"
+msgstr "कारण चुनें"
+
+msgid "From the laboratory's list of rejection reasons."
+msgstr "प्रयोगशाला की अस्वीकृति के कारणों की सूची से।"
+
+msgid "Note on the rejection"
+msgstr "अस्वीकृति पर टिप्पणी"
+
+msgid "What was found, and what the client was told."
+msgstr "क्या पाया गया, और क्लाइंट को क्या बताया गया।"
+
+msgid "Specimen"
+msgstr "नमूना"
+
+msgid "On arrival"
+msgstr "आगमन पर"
+
+msgid "Receipt decision"
+msgstr "प्राप्ति निर्णय"
+
+msgctxt "specimen"
+msgid "Pool"
+msgstr "पूल"
+
+msgid "The external pool identifier stays fixed."
+msgstr "पूल का बाहरी पहचानकर्ता नहीं बदलता।"
+
+msgid "Animal or group"
+msgstr "पशु या समूह"
+
+msgid "Choose the animal or group"
+msgstr "पशु या समूह चुनें"
+
+msgid "One animal or group on this accession."
+msgstr "इस एक्सेशन का एक पशु या समूह।"
+
+msgid "Enter the date again. The accession collection date you saw before sign-in could not be confirmed."
+msgstr "तिथि फिर से दर्ज करें। साइन इन से पहले आपने एक्सेशन की जो संग्रह तिथि देखी थी, उसकी पुष्टि नहीं हो सकी।"
+
+msgid "Choose again. The original wording could not be confirmed after sign-in."
+msgstr "फिर से चुनें। साइन इन के बाद मूल शब्दों की पुष्टि नहीं हो सकी।"
+
+msgid "One fewer container"
+msgstr "एक कंटेनर कम"
+
+msgid "One more container"
+msgstr "एक कंटेनर ज़्यादा"
 
 msgid "Yes"
 msgstr "हाँ"
@@ -296,9 +432,6 @@ msgstr "कोई भी निर्णय"
 msgid "May take tests"
 msgstr "जाँच की जा सकती है"
 
-msgid "Decision"
-msgstr "निर्णय"
-
 msgid "May take tests: accepted, or accepted with a deviation."
 msgstr "जाँच की जा सकती है: स्वीकृत, या विचलन के साथ स्वीकृत।"
 
@@ -308,14 +441,8 @@ msgstr "एक्सेशन"
 msgid "Consulted or not"
 msgstr "परामर्श हुआ या नहीं"
 
-msgid "Client consulted"
-msgstr "क्लाइंट से परामर्श"
-
 msgid "Any reason"
 msgstr "कोई भी कारण"
-
-msgid "Reason for rejecting"
-msgstr "अस्वीकृति का कारण"
 
 msgid "Decided from"
 msgstr "निर्णय की तारीख से"
@@ -329,11 +456,44 @@ msgstr "नमूना, एक्सेशन, पशु, समूह या �
 msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
 msgstr "यहाँ किसी व्यक्ति का नाम या संपर्क विवरण न दोहराएँ; यह पाठ रिकॉर्ड के इतिहास में रखा जाता है।"
 
-msgid "This specimen is already decided. Correct it with a reason instead."
-msgstr "इस नमूने का निर्णय पहले ही हो चुका है। इसके बजाय कारण देकर इसे सुधारें।"
-
 msgid "Corrections recorded with their reason."
 msgstr "सुधार अपने कारण के साथ दर्ज किए गए।"
+
+#, python-brace-format
+msgid "Add specimen to {accession}"
+msgstr "एक्सेशन {accession} में नमूना जोड़ें"
+
+#, python-brace-format
+msgid "Decide {specimen}"
+msgstr "नमूना {specimen} पर निर्णय लें"
+
+#, python-brace-format
+msgid "Correct {specimen}"
+msgstr "नमूना {specimen} सुधारें"
+
+#, python-brace-format
+msgid "Receipt decisions for {accession}"
+msgstr "एक्सेशन {accession} के प्राप्ति निर्णय"
+
+msgid "Record specimen"
+msgstr "नमूना दर्ज करें"
+
+msgid "Add specimen"
+msgstr "नमूना जोड़ें"
+
+msgid "Record decision"
+msgstr "निर्णय दर्ज करें"
+
+msgctxt "specimen"
+msgid "Decide"
+msgstr "निर्णय लें"
+
+msgctxt "specimen"
+msgid "Correct"
+msgstr "सुधारें"
+
+msgid "Receipt decisions"
+msgstr "प्राप्ति निर्णय"
 
 msgid "No coolant (ambient)"
 msgstr "शीतलक नहीं (परिवेश का तापमान)"
@@ -390,37 +550,9 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "न्यूक्लिक एसिड एक्सट्रैक्ट"
 
-msgid "Animal"
-msgstr "पशु"
-
 msgctxt "animal group"
 msgid "Group"
 msgstr "समूह"
-
-msgid "Containers"
-msgstr "कंटेनर"
-
-msgid "Collection date"
-msgstr "संग्रह तिथि"
-
-msgid "Coolant on arrival"
-msgstr "आगमन पर शीतलक"
-
-msgid "Container problems"
-msgstr "कंटेनर की समस्याएँ"
-
-msgctxt "specimen"
-msgid "Deviation"
-msgstr "विचलन"
-
-msgid "Client asked for testing to go ahead"
-msgstr "क्लाइंट ने जाँच जारी रखने को कहा"
-
-msgid "Statement for the report"
-msgstr "रिपोर्ट के लिए कथन"
-
-msgid "Note on the rejection"
-msgstr "अस्वीकृति पर टिप्पणी"
 
 msgid "Derived specimen recorded"
 msgstr "व्युत्पन्न नमूना दर्ज किया गया"
@@ -444,6 +576,10 @@ msgid "Specimen corrected"
 msgstr "नमूना सुधारा गया"
 
 #, python-brace-format
+msgid "Specimen {specimen} recorded: {decision}."
+msgstr "नमूना {specimen} दर्ज किया गया: {decision}।"
+
+#, python-brace-format
 msgid "Derived specimen {specimen} recorded."
 msgstr "व्युत्पन्न नमूना {specimen} दर्ज किया गया।"
 
@@ -460,6 +596,10 @@ msgctxt "specimen decision"
 msgid "{specimen}: {decision}."
 msgstr "{specimen}: {decision}।"
 
+#, python-format
+msgid "Pool %(number)s"
+msgstr "पूल %(number)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -472,9 +612,6 @@ msgstr "{time}, {person} द्वारा"
 
 msgid ", "
 msgstr ", "
-
-msgid "Animal or group"
-msgstr "पशु या समूह"
 
 #, python-brace-format
 msgid "Membership {number} · {count} member specimen."
@@ -495,6 +632,12 @@ msgstr "यह एक्सेशन रद्द है। इसमें न�
 msgid "Change at least one detail before saving."
 msgstr "सहेजने से पहले कम से कम एक जानकारी बदलें।"
 
+msgid "This specimen is already decided. Correct it with a reason instead."
+msgstr "इस नमूने का निर्णय पहले ही हो चुका है। इसके बजाय कारण देकर इसे सुधारें।"
+
+msgid "Choose an animal or group on this accession."
+msgstr "इस एक्सेशन का कोई पशु या समूह चुनें।"
+
 msgid "Choose an active specimen type."
 msgstr "कोई सक्रिय नमूना प्रकार चुनें।"
 
@@ -502,8 +645,35 @@ msgstr "कोई सक्रिय नमूना प्रकार चु�
 msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
 msgstr "इस नमूना प्रकार का नाम अब %(name)s है। चयन जाँचें और फिर से सहेजें; कुछ भी सहेजा नहीं गया।"
 
+msgid "Choose an active rejection reason."
+msgstr "अस्वीकृति का कोई सक्रिय कारण चुनें।"
+
+#, python-format
+msgid "This rejection reason now reads: %(label)s. Check the choice and save again; nothing was saved."
+msgstr "अस्वीकृति के इस कारण के शब्द अब ये हैं: %(label)s। चयन जाँचें और फिर से सहेजें; कुछ भी सहेजा नहीं गया।"
+
 msgid "This day has not come yet."
 msgstr "यह दिन अभी नहीं आया है।"
+
+msgid "The collection date cannot follow the day the accession was received."
+msgstr "संग्रह तिथि एक्सेशन प्राप्त होने के दिन के बाद की नहीं हो सकती।"
+
+#, python-format
+msgid "The accession's collection date is now %(day)s. Check this specimen's collection date and save again; nothing was saved."
+msgstr "एक्सेशन की संग्रह तिथि अब %(day)s है। इस नमूने की संग्रह तिथि जाँचें और फिर से सहेजें; कुछ भी सहेजा नहीं गया।"
+
+#, python-format
+msgid "%(animal)s was born on %(day)s, after this collection date."
+msgstr "%(animal)s का जन्म %(day)s को हुआ, जो इस संग्रह तिथि के बाद है।"
+
+msgid "Required for this decision."
+msgstr "इस निर्णय के लिए आवश्यक है।"
+
+msgid "Record that the client was consulted when they asked."
+msgstr "यदि क्लाइंट ने कहा है, तो यह भी दर्ज करें कि उनसे परामर्श किया गया।"
+
+msgid "Other specimens were made from this one. It cannot be rejected or moved to another animal or group."
+msgstr "इस नमूने से दूसरे नमूने तैयार किए गए हैं। इसे अस्वीकार नहीं किया जा सकता और न ही किसी दूसरे पशु या समूह को दिया जा सकता है।"
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "उसी क्षण इन रिकॉर्ड में एक और बदलाव सहेजा जा रहा था। कुछ भी सहेजा नहीं गया; आपका लिखा हुआ सुरक्षित है। फिर से सहेजें।"
@@ -644,10 +814,6 @@ msgid "Purpose"
 msgstr "उद्देश्य"
 
 #, python-format
-msgid "Pool %(number)s"
-msgstr "पूल %(number)s"
-
-#, python-format
 msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 msgstr "व्युत्पन्न नमूना <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>।"
 
@@ -661,9 +827,6 @@ msgstr "नमूने का मौजूदा विवरण"
 msgid "Specimen identifier"
 msgstr "नमूना पहचानकर्ता"
 
-msgid "Receipt decision"
-msgstr "प्राप्ति निर्णय"
-
 #, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "एक्सेशन <span class=\"vr-id\">%(number)s</span>"
@@ -674,18 +837,12 @@ msgstr "लेबल प्रिंट करें"
 msgid "Correct specimen"
 msgstr "नमूना सुधारें"
 
-msgid "Record decision"
-msgstr "निर्णय दर्ज करें"
-
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
 msgstr "इस नमूने पर कोई जाँच नहीं हो सकती। रिपोर्ट में यह इस कारण के साथ दिया जाता है: <bdi>%(reason)s</bdi>।"
 
 msgid "This specimen takes no tests until it is accepted."
 msgstr "स्वीकृत होने तक इस नमूने पर कोई जाँच नहीं हो सकती।"
-
-msgid "Specimen"
-msgstr "नमूना"
 
 msgid "External pool identifier"
 msgstr "पूल का बाहरी पहचानकर्ता"
@@ -714,9 +871,6 @@ msgstr "सूची %(number)s (वर्तमान)"
 msgid "Membership %(number)s"
 msgstr "सूची %(number)s"
 
-msgid "On arrival"
-msgstr "आगमन पर"
-
 msgctxt "container problem"
 msgid "None"
 msgstr "कोई नहीं"
@@ -724,10 +878,6 @@ msgstr "कोई नहीं"
 msgctxt "column"
 msgid "Decided"
 msgstr "निर्णय का समय"
-
-msgctxt "rejection reason"
-msgid "(retired)"
-msgstr "(अब उपयोग में नहीं)"
 
 msgid "History"
 msgstr "इतिहास"
@@ -737,6 +887,20 @@ msgstr "कोई बदलाव दर्ज नहीं"
 
 msgid "The record of the specimen, its decision and corrections are listed here with their reasons."
 msgstr "नमूने का दर्ज होना, उसका निर्णय और सुधार अपने कारणों के साथ यहाँ सूचीबद्ध होते हैं।"
+
+#, python-format
+msgid "<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> of accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "एक्सेशन <span class=\"vr-id\">%(number)s</span> का नमूना <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>, <time datetime=\"%(collected)s\">%(collected)s</time> को संग्रहित, <time datetime=\"%(received_at)s\">%(received)s</time> को प्राप्त।"
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "एक्सेशन <span class=\"vr-id\">%(number)s</span>, <time datetime=\"%(collected)s\">%(collected)s</time> को संग्रहित, <time datetime=\"%(received_at)s\">%(received)s</time> को प्राप्त।"
+
+msgid "The specimen takes the accession's number and its place on it; the identifier is never given again."
+msgstr "नमूने को एक्सेशन का नंबर और उसमें उसका स्थान मिलता है; यह पहचानकर्ता फिर कभी नहीं दिया जाता।"
+
+msgid "Fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one."
+msgstr "विचलन वाला भाग केवल विचलन के साथ स्वीकृत नमूने के लिए भरें, और अस्वीकृति वाला भाग केवल अस्वीकृत नमूने के लिए।"
 
 msgid "Filter specimens"
 msgstr "नमूने फ़िल्टर करें"
@@ -762,6 +926,50 @@ msgstr "पूल <span class=\"vr-id vr-id-wrap\">%(number)s</span>"
 
 msgid "Client not consulted"
 msgstr "क्लाइंट से परामर्श नहीं हुआ"
+
+msgctxt "progress"
+msgid "decided"
+msgstr "पर निर्णय हो चुका"
+
+#, python-format
+msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+msgstr "एक्सेशन <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+
+#, python-format
+msgctxt "accession"
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "नमूने <time datetime=\"%(day)s\">%(day)s</time> को संग्रहित"
+
+msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
+msgstr "हर नमूने पर उसे डिब्बे से निकालते समय निर्णय लें। जिस नमूने पर अभी निर्णय नहीं हुआ, या जो अस्वीकृत है, उस पर कोई जाँच नहीं हो सकती। शीतलक और कंटेनर की समस्याएँ नमूना जोड़ते समय दर्ज होती हैं; दर्ज किया गया नमूना “सुधारें” से, कारण देकर, बदला जाता है।"
+
+msgid "Save and next specimen"
+msgstr "सहेजें और अगला नमूना"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "विचलन के साथ स्वीकृत"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "अस्वीकृत"
+
+msgid "Add each specimen that came with the accession below."
+msgstr "एक्सेशन के साथ आया हर नमूना नीचे जोड़ें।"
+
+msgid "Add a specimen"
+msgstr "नमूना जोड़ें"
+
+msgid "Save and add another"
+msgstr "सहेजें और एक और जोड़ें"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>, the accession's date."
+msgstr "<time datetime=\"%(day)s\">%(day)s</time> को संग्रहित, जो एक्सेशन की तिथि है।"
+
+msgctxt "collection date"
+msgid "Change"
+msgstr "बदलें"
 
 msgid "Filter the worklist"
 msgstr "वर्कलिस्ट फ़िल्टर करें"
@@ -862,14 +1070,6 @@ msgstr "अभी निर्णय नहीं हुआ"
 msgctxt "specimen decision"
 msgid "Accepted"
 msgstr "स्वीकृत"
-
-msgctxt "specimen decision"
-msgid "Accepted with a deviation"
-msgstr "विचलन के साथ स्वीकृत"
-
-msgctxt "specimen decision"
-msgid "Rejected"
-msgstr "अस्वीकृत"
 
 msgctxt "order status"
 msgid "Ordered"

@@ -60,9 +60,11 @@ def _in_english(choices):
 
 
 def in_english(form):
-    """Put the words of `form`'s fields (labels, help and choices) in English, whatever language is
-    active: for a form that is translated, on a page that is not yet and uses it too."""
+    """Put the words of `form` (its sections, and its fields' labels, help and choices) in English,
+    whatever language is active: for a form that is translated, on a page that is not yet and uses
+    it too."""
     with translation.override("en"):
+        form.groups = tuple((str(legend), layout) for legend, layout in form.groups)
         for field in form.fields.values():
             if field.label is not None:
                 field.label = str(field.label)

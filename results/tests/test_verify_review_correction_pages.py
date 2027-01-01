@@ -122,6 +122,8 @@ def test_changing_the_inherited_collection_date_through_correction_pages(
         assert response.status_code == 200
         form = response.context["form"]
         assert_amendment(form.non_field_errors())
+        assert f"Results of {done.test.code} are reviewed" in " ".join(form.non_field_errors())
+        assert "%(" not in response.content.decode()
         assert form["reason"].value() == REASON
         assert form["collected_on"].value() == day.isoformat()
         assert specimen.collection_date != day

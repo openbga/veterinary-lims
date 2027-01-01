@@ -720,8 +720,10 @@ a:where(:not([class]), .vr-row-link, .vr-id, .vr-entry-file-name):hover {
   color: var(--vr-text-muted) !important;
 }
 
-/* A hold's days in the notice above the form that lifts it: a line never ends inside a date. */
-.vr-hold-period time {
+/* A hold's days in the notice above the form that lifts it, and when a specimen was collected and
+   received above its form: a line never ends inside a date. */
+.vr-hold-period time,
+.vr-specimen-lead time {
   white-space: nowrap;
 }
 
@@ -3617,6 +3619,7 @@ fieldset.vr-field > legend {
 
 .vr-choice-button .form-check-label {
   display: inline-flex;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--vr-space-1);
   min-height: var(--vr-touch-target);
@@ -3631,6 +3634,7 @@ fieldset.vr-field > legend {
 .vr-choice-button .form-check-label::before {
   content: "";
   display: inline-block;
+  flex: none;
   width: 1em;
 }
 
@@ -3815,6 +3819,13 @@ fieldset[aria-invalid="true"] .vr-choice-button .form-check-label {
   gap: var(--vr-space-3);
   margin: var(--vr-space-6) 0 0;
   padding: 0;
+}
+
+/* A button's words can be longer than a phone's card in some languages (Save and next specimen in
+   French): they take a second line inside it. */
+.card-body .vr-form-actions > .btn {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .card-body .vr-form-actions,

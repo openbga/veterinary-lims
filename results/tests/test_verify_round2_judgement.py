@@ -126,7 +126,7 @@ def test_one_accession_correction_can_normalize_a_nested_specimen_without_changi
     before = correction_history()
     with pytest.raises(ValidationError) as refused:
         edit_accession(cs, accession, collected_on=day - timedelta(days=1))
-    assert refused.value.messages == [REVIEWED_FACTS_CHANGED.format(names=order.test_code)]
+    assert refused.value.messages == [REVIEWED_FACTS_CHANGED % {"names": order.test_code}]
     assert current_inputs(order) == expected and judged(order) == saved
     assert correction_history() == before
 
@@ -188,9 +188,7 @@ def test_another_reviewed_order_can_block_normalizing_an_unchanged_specimen(
     # inheriting the accession date would see an actual change.
     with pytest.raises(ValidationError) as refused:
         edit_accession(cs, accession, collected_on=own_date)
-    assert refused.value.messages == [
-        REVIEWED_FACTS_CHANGED.format(names=inherited_order.test_code)
-    ]
+    assert refused.value.messages == [REVIEWED_FACTS_CHANGED % {"names": inherited_order.test_code}]
 
     accession.refresh_from_db()
     explicit.refresh_from_db()

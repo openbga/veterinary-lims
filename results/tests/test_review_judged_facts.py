@@ -74,7 +74,7 @@ def test_the_accession_s_collection_day_is_refused_while_reviewed(cs, done, revi
     before = (Accession.objects.get(pk=done.accession_id).collected_on, judged(done))
     with pytest.raises(ValidationError) as refused:
         move_collection_day(cs, done)
-    assert refused.value.messages == [REVIEWED_FACTS_CHANGED.format(names=done.test_code)]
+    assert refused.value.messages == [REVIEWED_FACTS_CHANGED % {"names": done.test_code}]
     assert (Accession.objects.get(pk=done.accession_id).collected_on, judged(done)) == before
 
 
@@ -102,7 +102,7 @@ def test_a_specimen_s_own_collection_day_is_refused_while_reviewed(cs, done, rev
     review(reviewer, done)
     with pytest.raises(ValidationError) as refused:
         own_collection_day(cs, done.specimen, days=-2)
-    assert refused.value.messages == [REVIEWED_FACTS_CHANGED.format(names=done.test_code)]
+    assert refused.value.messages == [REVIEWED_FACTS_CHANGED % {"names": done.test_code}]
 
 
 def test_the_received_specimen_of_a_reviewed_order_on_an_aliquot_is_kept(
@@ -121,7 +121,7 @@ def test_the_received_specimen_of_a_reviewed_order_on_an_aliquot_is_kept(
     review(reviewer, done)
     with pytest.raises(ValidationError) as refused:
         own_collection_day(cs, specimen)
-    assert refused.value.messages == [REVIEWED_FACTS_CHANGED.format(names=done.test_code)]
+    assert refused.value.messages == [REVIEWED_FACTS_CHANGED % {"names": done.test_code}]
 
 
 def test_a_specimen_without_reviewed_orders_takes_its_correction(cs, add, done, reviewer):
@@ -223,7 +223,7 @@ def test_a_correction_is_refused_exactly_when_a_judgement_input_would_change(
         if state == "reviewed" and moves_the_day:
             with pytest.raises(ValidationError) as refused:
                 run()
-            assert refused.value.messages == [REVIEWED_FACTS_CHANGED.format(names=done.test_code)]
+            assert refused.value.messages == [REVIEWED_FACTS_CHANGED % {"names": done.test_code}]
             assert effective_day() == day
         else:
             run()  # accepted

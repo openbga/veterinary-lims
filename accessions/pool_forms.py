@@ -2,8 +2,10 @@
 
 from django import forms
 from django.core import signing
+from django.core.exceptions import NON_FIELD_ERRORS
+from django.utils import translation
 
-from core.forms import REASON_HELP, GroupedForm, StyledForm
+from core.forms import REASON_HELP, GroupedForm, StyledForm, in_english
 
 from .pools import STALE
 from .specimen_forms import ADD_FIELDS, SHOWN_SALT, ShownField, SpecimenForm
@@ -45,6 +47,8 @@ def _restore(form, original, given):
 
 
 class RecordPoolForm(SpecimenForm):
+    worded = False  # its page is still in English
+
     groups = (
         ("Existing pool", (("reference", "col-12"), ("members", "col-12"))),
         *SpecimenForm.groups,
@@ -68,6 +72,7 @@ class RecordPoolForm(SpecimenForm):
     def __init__(self, *args, options, **kwargs):
         self.options = options
         super().__init__(*args, **kwargs)
+        in_english(self)
         self.fields["containers"].initial = None
         self.fields["decision"].choices = [(d.value, d.label) for d in Decision if d in TESTABLE]
         self.fields["decision"].help_text = "Copy the recorded receipt decision."
@@ -75,16 +80,20 @@ class RecordPoolForm(SpecimenForm):
         _offer(self, options)
 
     def draw_offer(self):
-        super().draw_offer()
+        with translation.override("en"):
+            super().draw_offer()
         self.offer["pool"] = self.options.claim
         self.initial["shown"] = signing.dumps(self.offer, salt=SHOWN_SALT, compress=True)
 
     def restore_kept_claim(self, value, given):
-        super().restore_kept_claim(value, given)
+        with translation.override("en"):
+            super().restore_kept_claim(value, given)
         _restore(self, (self._read_claim(value) or {}).get("pool"), given)
 
     def clean(self):
         data = super().clean()
+        if self.has_error(NON_FIELD_ERRORS, "changed"):
+            return data
         if (self._read_claim(data.get("shown")) or {}).get("pool") != self.options.claim:
             raise forms.ValidationError(STALE)
         return data

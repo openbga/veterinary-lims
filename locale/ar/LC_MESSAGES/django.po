@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:18-0500\n"
+"POT-Creation-Date: 2026-12-31 23:39-0500\n"
 "Language: ar\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -136,17 +136,8 @@ msgstr "استُلم سجل الاستقبال في %(day)s."
 msgid "%(specimen)s was made from this specimen on %(day)s."
 msgstr "حُضّرت %(specimen)s من هذه العينة في %(day)s."
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first} {second}"
-
 msgid "Choose a specimen type offered on this form."
 msgstr "اختر نوع عينة من الأنواع المعروضة في هذا النموذج."
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "(متوقف)"
 
 msgctxt "derived specimen"
 msgid "Kind"
@@ -246,6 +237,9 @@ msgstr "تاريخ الاستلام من"
 msgid "Received to"
 msgstr "تاريخ الاستلام إلى"
 
+msgid "The draw date must match the collection date of the specimen ordered against."
+msgstr "يجب أن يطابق تاريخ سحب الدم تاريخ جمع العينة التي طُلب الفحص عليها."
+
 msgid "Any priority"
 msgstr "أي أولوية"
 
@@ -280,6 +274,13 @@ msgstr "طُلبت فحوصات على هذه العينة (%(names)s). ألغِ
 msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
 msgstr "رُوجعت نتائج فحوصات هذه العينة (%(names)s): لا تتغير إلا من خلال تعديل للتقرير، لذلك لا تُرفض العينة ويبقى نوعها وحيوانها أو مجموعتها كما هي."
 
+#, python-format
+msgid "Results of %(names)s are reviewed: what they were judged against (the collection day, and the species and any individual breed, sex and age as the accession recorded them) changes only through an amendment. Nothing was saved."
+msgstr "رُوجعت نتائج %(names)s: البيانات التي قُيّمت على أساسها (يوم الجمع والنوع الحيواني، وسلالة الحيوان وجنسه وعمره إن وُجدت، كما وردت في سجل الاستقبال) لا تتغير إلا من خلال تعديل للتقرير. لم يُحفظ شيء."
+
+msgid "This specimen keeps the animal named on its cancelled official order. Record a separate specimen for another animal."
+msgstr "تحتفظ هذه العينة بالحيوان المذكور في طلبها الرسمي الملغى. سجّل عينة منفصلة لحيوان آخر."
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "صدر تقرير لسجل الاستقبال هذا. لم يعد ممكنًا تغيير سجلات العينات المجمَّعة فيه."
 
@@ -291,6 +292,141 @@ msgstr "لأحد أوامر الفحص على هذه العينة المجمَّ
 
 msgid "This page is out of date. Reload it, check your choices and save again."
 msgstr "هذه الصفحة لم تعد محدّثة. أعد تحميلها وتحقق من اختياراتك واحفظ مرة أخرى."
+
+msgid "Choose a specimen type from the list."
+msgstr "اختر نوع عينة من القائمة."
+
+msgid "Choose a reason from the list."
+msgstr "اختر سببًا من القائمة."
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(متوقف)"
+
+msgctxt "rejection reason"
+msgid "(retired)"
+msgstr "(متوقف)"
+
+msgid "Animal"
+msgstr "الحيوان"
+
+msgid "Choose the animal"
+msgstr "اختر الحيوان"
+
+msgid "One of the accession's animals."
+msgstr "أحد حيوانات سجل الاستقبال."
+
+msgid "Containers"
+msgstr "الأوعية"
+
+msgid "How many tubes, cups, jars or bags it came in."
+msgstr "عدد الأنابيب أو الأكواب أو البرطمانات أو الأكياس التي وصلت فيها."
+
+msgid "Collection date"
+msgstr "تاريخ الجمع"
+
+msgid "Shows the accession's collection date. Change it only when this specimen was collected on another day."
+msgstr "يعرض تاريخ الجمع في سجل الاستقبال. لا تغيّره إلا إذا جُمعت هذه العينة في يوم آخر."
+
+msgid "Coolant on arrival"
+msgstr "التبريد عند الوصول"
+
+msgid "Choose what was found"
+msgstr "اختر ما وُجد"
+
+msgid "The coolant as it was found when the package was opened."
+msgstr "حالة التبريد كما وُجدت عند فتح الطرد."
+
+msgid "Container problems"
+msgstr "مشكلات الأوعية"
+
+msgid "Leave all clear when the containers arrived intact and labelled."
+msgstr "لا تحدد شيئًا إذا وصلت الأوعية سليمة وعليها ملصقات."
+
+msgid "Decision"
+msgstr "القرار"
+
+msgid "A specimen not decided yet, or rejected, takes no tests."
+msgstr "لا تُجرى فحوص على عينة لم يُتخذ القرار بشأنها بعد أو عينة مرفوضة."
+
+msgctxt "specimen"
+msgid "Deviation"
+msgstr "الانحراف"
+
+msgid "How it departs from what the laboratory specifies, for example haemolysed or warm on arrival."
+msgstr "وجه اختلافها عمّا يحدده المختبر، مثل أن تكون منحلّة الدم أو دافئة عند الوصول."
+
+msgid "Client consulted"
+msgstr "استشارة العميل"
+
+msgid "Client asked for testing to go ahead"
+msgstr "طلب العميل المضي في الفحص"
+
+msgid "Tick when the client, consulted, asked the laboratory to test it all the same."
+msgstr "حدّد هذا الخيار إذا طلب العميل، بعد استشارته، أن يفحصها المختبر رغم ذلك."
+
+msgid "Statement for the report"
+msgstr "البيان المخصص للتقرير"
+
+msgid "Printed on the report: which results the deviation may affect."
+msgstr "يُطبع في التقرير: النتائج التي قد يؤثر فيها الانحراف."
+
+msgid "Reason for rejecting"
+msgstr "سبب الرفض"
+
+msgid "Choose a reason"
+msgstr "اختر سببًا"
+
+msgid "From the laboratory's list of rejection reasons."
+msgstr "من قائمة أسباب الرفض لدى المختبر."
+
+msgid "Note on the rejection"
+msgstr "ملاحظة عن الرفض"
+
+msgid "What was found, and what the client was told."
+msgstr "ما وُجد، وما أُبلغ به العميل."
+
+msgid "Specimen"
+msgstr "العينة"
+
+msgid "On arrival"
+msgstr "عند الوصول"
+
+msgid "Receipt decision"
+msgstr "قرار الاستلام"
+
+msgctxt "specimen"
+msgid "Pool"
+msgstr "العينة المجمَّعة"
+
+msgid "The external pool identifier stays fixed."
+msgstr "لا يتغير المعرّف الخارجي للعينة المجمَّعة."
+
+msgid "Animal or group"
+msgstr "الحيوان أو المجموعة"
+
+msgid "Choose the animal or group"
+msgstr "اختر الحيوان أو المجموعة"
+
+msgid "One animal or group on this accession."
+msgstr "حيوان أو مجموعة في سجل الاستقبال هذا."
+
+msgid "Enter the date again. The accession collection date you saw before sign-in could not be confirmed."
+msgstr "أدخل التاريخ مرة أخرى. تعذّر تأكيد تاريخ الجمع في سجل الاستقبال الذي رأيته قبل تسجيل الدخول."
+
+msgid "Choose again. The original wording could not be confirmed after sign-in."
+msgstr "اختر مرة أخرى. تعذّر تأكيد النص الأصلي بعد تسجيل الدخول."
+
+msgid "One fewer container"
+msgstr "وعاء واحد أقل"
+
+msgid "One more container"
+msgstr "وعاء واحد إضافي"
 
 msgid "Yes"
 msgstr "نعم"
@@ -304,9 +440,6 @@ msgstr "أي قرار"
 msgid "May take tests"
 msgstr "يمكن إجراء فحوصات عليها"
 
-msgid "Decision"
-msgstr "القرار"
-
 msgid "May take tests: accepted, or accepted with a deviation."
 msgstr "يمكن إجراء فحوصات عليها: مقبولة، أو مقبولة مع انحراف."
 
@@ -316,14 +449,8 @@ msgstr "سجل الاستقبال"
 msgid "Consulted or not"
 msgstr "استُشير العميل أو لم يُستشر"
 
-msgid "Client consulted"
-msgstr "استشارة العميل"
-
 msgid "Any reason"
 msgstr "أي سبب"
-
-msgid "Reason for rejecting"
-msgstr "سبب الرفض"
 
 msgid "Decided from"
 msgstr "تاريخ القرار من"
@@ -337,11 +464,44 @@ msgstr "العينة أو سجل الاستقبال أو الحيوان أو ا�
 msgid "Do not repeat a person's name or contact details here; it is kept in the record's history."
 msgstr "لا تكرر هنا اسم شخص أو بيانات الاتصال به؛ فالنص يُحفظ في سجل التغييرات."
 
-msgid "This specimen is already decided. Correct it with a reason instead."
-msgstr "اتُّخذ القرار بشأن هذه العينة من قبل. صحّحها مع ذكر السبب بدلًا من ذلك."
-
 msgid "Corrections recorded with their reason."
 msgstr "سُجّلت التصحيحات مع سببها."
+
+#, python-brace-format
+msgid "Add specimen to {accession}"
+msgstr "إضافة عينة إلى سجل الاستقبال {accession}"
+
+#, python-brace-format
+msgid "Decide {specimen}"
+msgstr "اتخاذ القرار بشأن العينة {specimen}"
+
+#, python-brace-format
+msgid "Correct {specimen}"
+msgstr "تصحيح العينة {specimen}"
+
+#, python-brace-format
+msgid "Receipt decisions for {accession}"
+msgstr "قرارات الاستلام لسجل الاستقبال {accession}"
+
+msgid "Record specimen"
+msgstr "تسجيل العينة"
+
+msgid "Add specimen"
+msgstr "إضافة عينة"
+
+msgid "Record decision"
+msgstr "تسجيل القرار"
+
+msgctxt "specimen"
+msgid "Decide"
+msgstr "اتخاذ القرار"
+
+msgctxt "specimen"
+msgid "Correct"
+msgstr "تصحيح"
+
+msgid "Receipt decisions"
+msgstr "قرارات الاستلام"
 
 msgid "No coolant (ambient)"
 msgstr "بلا تبريد (درجة حرارة المحيط)"
@@ -398,37 +558,9 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "مستخلص حمض نووي"
 
-msgid "Animal"
-msgstr "الحيوان"
-
 msgctxt "animal group"
 msgid "Group"
 msgstr "المجموعة"
-
-msgid "Containers"
-msgstr "الأوعية"
-
-msgid "Collection date"
-msgstr "تاريخ الجمع"
-
-msgid "Coolant on arrival"
-msgstr "التبريد عند الوصول"
-
-msgid "Container problems"
-msgstr "مشكلات الأوعية"
-
-msgctxt "specimen"
-msgid "Deviation"
-msgstr "الانحراف"
-
-msgid "Client asked for testing to go ahead"
-msgstr "طلب العميل المضي في الفحص"
-
-msgid "Statement for the report"
-msgstr "البيان المخصص للتقرير"
-
-msgid "Note on the rejection"
-msgstr "ملاحظة عن الرفض"
 
 msgid "Derived specimen recorded"
 msgstr "سُجّلت العينة المشتقة"
@@ -452,6 +584,10 @@ msgid "Specimen corrected"
 msgstr "صُحّحت العينة"
 
 #, python-brace-format
+msgid "Specimen {specimen} recorded: {decision}."
+msgstr "سُجّلت العينة {specimen}: {decision}."
+
+#, python-brace-format
 msgid "Derived specimen {specimen} recorded."
 msgstr "سُجّلت العينة المشتقة {specimen}."
 
@@ -468,6 +604,10 @@ msgctxt "specimen decision"
 msgid "{specimen}: {decision}."
 msgstr "{specimen}: {decision}."
 
+#, python-format
+msgid "Pool %(number)s"
+msgstr "عينة مجمَّعة %(number)s"
+
 #, python-brace-format
 msgctxt "specimen decision"
 msgid "{decision} on {specimen}"
@@ -480,9 +620,6 @@ msgstr "{time} بواسطة {person}"
 
 msgid ", "
 msgstr "، "
-
-msgid "Animal or group"
-msgstr "الحيوان أو المجموعة"
 
 #, python-brace-format
 msgid "Membership {number} · {count} member specimen."
@@ -507,6 +644,12 @@ msgstr "سجل الاستقبال هذا ملغى. لا يقبل عينة جدي
 msgid "Change at least one detail before saving."
 msgstr "غيّر معلومة واحدة على الأقل قبل الحفظ."
 
+msgid "This specimen is already decided. Correct it with a reason instead."
+msgstr "اتُّخذ القرار بشأن هذه العينة من قبل. صحّحها مع ذكر السبب بدلًا من ذلك."
+
+msgid "Choose an animal or group on this accession."
+msgstr "اختر حيوانًا أو مجموعة من سجل الاستقبال هذا."
+
 msgid "Choose an active specimen type."
 msgstr "اختر نوع عينة نشطًا."
 
@@ -514,8 +657,35 @@ msgstr "اختر نوع عينة نشطًا."
 msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
 msgstr "أصبح اسم نوع العينة هذا الآن %(name)s. تحقق من الاختيار واحفظ مرة أخرى؛ لم يُحفظ شيء."
 
+msgid "Choose an active rejection reason."
+msgstr "اختر سبب رفض نشطًا."
+
+#, python-format
+msgid "This rejection reason now reads: %(label)s. Check the choice and save again; nothing was saved."
+msgstr "أصبح نص سبب الرفض هذا الآن: %(label)s. تحقق من الاختيار واحفظ مرة أخرى؛ لم يُحفظ شيء."
+
 msgid "This day has not come yet."
 msgstr "لم يحِن هذا اليوم بعد."
+
+msgid "The collection date cannot follow the day the accession was received."
+msgstr "لا يمكن أن يكون تاريخ الجمع بعد يوم استلام سجل الاستقبال."
+
+#, python-format
+msgid "The accession's collection date is now %(day)s. Check this specimen's collection date and save again; nothing was saved."
+msgstr "أصبح تاريخ الجمع في سجل الاستقبال الآن %(day)s. تحقق من تاريخ جمع هذه العينة واحفظ مرة أخرى؛ لم يُحفظ شيء."
+
+#, python-format
+msgid "%(animal)s was born on %(day)s, after this collection date."
+msgstr "تاريخ ميلاد %(animal)s هو %(day)s، أي بعد تاريخ الجمع هذا."
+
+msgid "Required for this decision."
+msgstr "مطلوب لهذا القرار."
+
+msgid "Record that the client was consulted when they asked."
+msgstr "إذا طلب العميل ذلك، فسجّل أيضًا أنه استُشير."
+
+msgid "Other specimens were made from this one. It cannot be rejected or moved to another animal or group."
+msgstr "حُضّرت عينات أخرى من هذه العينة. لا يمكن رفضها أو نقلها إلى حيوان آخر أو مجموعة أخرى."
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "كان تغيير آخر على هذه السجلات قيد الحفظ في اللحظة نفسها. لم يُحفظ شيء؛ تم الاحتفاظ بما كتبته. احفظ مرة أخرى."
@@ -656,10 +826,6 @@ msgid "Purpose"
 msgstr "الغرض"
 
 #, python-format
-msgid "Pool %(number)s"
-msgstr "عينة مجمَّعة %(number)s"
-
-#, python-format
 msgid "Derived specimen <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 msgstr "العينة المشتقة <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span>."
 
@@ -673,9 +839,6 @@ msgstr "بيانات العينة الحالية"
 msgid "Specimen identifier"
 msgstr "معرّف العينة"
 
-msgid "Receipt decision"
-msgstr "قرار الاستلام"
-
 #, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "سجل الاستقبال <span class=\"vr-id\">%(number)s</span>"
@@ -686,18 +849,12 @@ msgstr "طباعة الملصقات"
 msgid "Correct specimen"
 msgstr "تصحيح العينة"
 
-msgid "Record decision"
-msgstr "تسجيل القرار"
-
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
 msgstr "لا تُجرى فحوص على هذه العينة. ويدرجها التقرير مع السبب: <bdi>%(reason)s</bdi>."
 
 msgid "This specimen takes no tests until it is accepted."
 msgstr "لا تُجرى فحوص على هذه العينة قبل قبولها."
-
-msgid "Specimen"
-msgstr "العينة"
 
 msgid "External pool identifier"
 msgstr "المعرّف الخارجي للعينة المجمَّعة"
@@ -726,9 +883,6 @@ msgstr "قائمة المكونات %(number)s (الحالية)"
 msgid "Membership %(number)s"
 msgstr "قائمة المكونات %(number)s"
 
-msgid "On arrival"
-msgstr "عند الوصول"
-
 msgctxt "container problem"
 msgid "None"
 msgstr "لا توجد"
@@ -736,10 +890,6 @@ msgstr "لا توجد"
 msgctxt "column"
 msgid "Decided"
 msgstr "تاريخ القرار"
-
-msgctxt "rejection reason"
-msgid "(retired)"
-msgstr "(متوقف)"
 
 msgid "History"
 msgstr "السجل"
@@ -749,6 +899,20 @@ msgstr "لا تغييرات مسجَّلة"
 
 msgid "The record of the specimen, its decision and corrections are listed here with their reasons."
 msgstr "يُدرج هنا تسجيل العينة والقرار بشأنها وتصحيحاتها مع الأسباب."
+
+#, python-format
+msgid "<span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> of accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "العينة <span class=\"vr-id vr-id-wrap vr-id-whole\">%(specimen)s</span> من سجل الاستقبال <span class=\"vr-id\">%(number)s</span>، جُمعت في <time datetime=\"%(collected)s\">%(collected)s</time> واستُلمت في <time datetime=\"%(received_at)s\">%(received)s</time>."
+
+#, python-format
+msgid "Accession <span class=\"vr-id\">%(number)s</span>, collected <time datetime=\"%(collected)s\">%(collected)s</time>, received <time datetime=\"%(received_at)s\">%(received)s</time>."
+msgstr "سجل الاستقبال <span class=\"vr-id\">%(number)s</span>، تاريخ الجمع <time datetime=\"%(collected)s\">%(collected)s</time>، تاريخ الاستلام <time datetime=\"%(received_at)s\">%(received)s</time>."
+
+msgid "The specimen takes the accession's number and its place on it; the identifier is never given again."
+msgstr "تأخذ العينة رقم سجل الاستقبال وترتيبها فيه؛ ولا يُعطى المعرّف مرة أخرى أبدًا."
+
+msgid "Fill in the deviation section only for a specimen accepted with a deviation, and the rejection section only for a rejected one."
+msgstr "املأ قسم الانحراف فقط لعينة مقبولة مع انحراف، وقسم الرفض فقط لعينة مرفوضة."
 
 msgid "Filter specimens"
 msgstr "تصفية العينات"
@@ -774,6 +938,50 @@ msgstr "عينة مجمَّعة <span class=\"vr-id vr-id-wrap\">%(number)s</spa
 
 msgid "Client not consulted"
 msgstr "لم يُستشر العميل"
+
+msgctxt "progress"
+msgid "decided"
+msgstr "اتُّخذ القرار بشأنها"
+
+#, python-format
+msgid "Accession <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+msgstr "سجل الاستقبال <a class=\"vr-id\" href=\"%(url)s\">%(number)s</a>"
+
+#, python-format
+msgctxt "accession"
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>"
+msgstr "جُمعت العينات في <time datetime=\"%(day)s\">%(day)s</time>"
+
+msgid "Decide each specimen as it comes out of the box. A specimen not decided yet, or rejected, takes no tests. Coolant and container problems are recorded when a specimen is added; a recorded specimen is changed with Correct and a reason."
+msgstr "اتخذ القرار بشأن كل عينة عند إخراجها من الصندوق. لا تُجرى فحوص على عينة لم يُتخذ القرار بشأنها بعد أو عينة مرفوضة. يُسجَّل التبريد ومشكلات الأوعية عند إضافة العينة؛ أما العينة المسجلة فتُغيَّر من خلال «تصحيح» مع ذكر السبب."
+
+msgid "Save and next specimen"
+msgstr "حفظ والانتقال إلى العينة التالية"
+
+msgctxt "specimen decision"
+msgid "Accepted with a deviation"
+msgstr "مقبولة مع انحراف"
+
+msgctxt "specimen decision"
+msgid "Rejected"
+msgstr "مرفوضة"
+
+msgid "Add each specimen that came with the accession below."
+msgstr "أضف أدناه كل عينة وصلت مع سجل الاستقبال."
+
+msgid "Add a specimen"
+msgstr "إضافة عينة"
+
+msgid "Save and add another"
+msgstr "حفظ وإضافة عينة أخرى"
+
+#, python-format
+msgid "Collected <time datetime=\"%(day)s\">%(day)s</time>, the accession's date."
+msgstr "جُمعت في <time datetime=\"%(day)s\">%(day)s</time>، وهو تاريخ سجل الاستقبال."
+
+msgctxt "collection date"
+msgid "Change"
+msgstr "تغيير"
 
 msgid "Filter the worklist"
 msgstr "تصفية قائمة العمل"
@@ -874,14 +1082,6 @@ msgstr "لم يُتخذ القرار بعد"
 msgctxt "specimen decision"
 msgid "Accepted"
 msgstr "مقبولة"
-
-msgctxt "specimen decision"
-msgid "Accepted with a deviation"
-msgstr "مقبولة مع انحراف"
-
-msgctxt "specimen decision"
-msgid "Rejected"
-msgstr "مرفوضة"
 
 msgctxt "order status"
 msgid "Ordered"

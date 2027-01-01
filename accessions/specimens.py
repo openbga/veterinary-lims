@@ -98,22 +98,27 @@ CANCELLED = gettext_noop(
     "were."
 )
 NO_CHANGE = gettext_noop("Change at least one detail before saving.")
-ALREADY_DECIDED = "This specimen is already decided. Correct it with a reason instead."
+ALREADY_DECIDED = gettext_noop(
+    "This specimen is already decided. Correct it with a reason instead."
+)
 NOT_UNDECIDED = "A decided specimen is not put back to undecided."
-SUBJECT_NOT_ON_ACCESSION = "Choose an animal or group on this accession."
+SUBJECT_NOT_ON_ACCESSION = gettext_noop("Choose an animal or group on this accession.")
 TYPE_NOT_OFFERED = gettext_noop("Choose an active specimen type.")
 TYPE_RENAMED = gettext_noop(
     "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
 )
-REASON_NOT_OFFERED = "Choose an active rejection reason."
-REASON_REWORDED = (
-    "This rejection reason now reads: {label}. Check the choice and save again; nothing was saved."
+REASON_NOT_OFFERED = gettext_noop("Choose an active rejection reason.")
+REASON_REWORDED = gettext_noop(
+    "This rejection reason now reads: %(label)s. Check the choice and save again; nothing was "
+    "saved."
 )
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this choice."
 COLLECTED_IN_FUTURE = gettext_noop("This day has not come yet.")
-COLLECTED_AFTER_RECEIPT = "The collection date cannot follow the day the accession was received."
-ACCESSION_DATE_CHANGED = (
-    "The accession's collection date is now {day:%Y-%m-%d}. Check this specimen's collection date "
+COLLECTED_AFTER_RECEIPT = gettext_noop(
+    "The collection date cannot follow the day the accession was received."
+)
+ACCESSION_DATE_CHANGED = gettext_noop(
+    "The accession's collection date is now %(day)s. Check this specimen's collection date "
     "and save again; nothing was saved."
 )
 RECEIPT_BEFORE_SPECIMEN = (
@@ -124,11 +129,16 @@ FOLLOWS_ACCESSION = (
     "The accession's collection date was corrected to this specimen's own date, so the specimen "
     "now follows the accession. The accession's reason: {reason}"
 )
-BORN_AFTER = "{animal} was born on {born:%Y-%m-%d}, after this collection date."
+BORN_AFTER = gettext_noop("%(animal)s was born on %(day)s, after this collection date.")
 CONTAINERS_RANGE = f"Give between 1 and {MAX_CONTAINERS} containers."
 ONLY_DEVIATION = "Only for a specimen accepted with a deviation."
 ONLY_REJECTED = "Only for a rejected specimen."
-REQUIRED = "Required for this decision."
+REQUIRED = gettext_noop("Required for this decision.")
+ASKED_NOT_CONSULTED = gettext_noop("Record that the client was consulted when they asked.")
+HAS_CHILDREN = gettext_noop(
+    "Other specimens were made from this one. It cannot be rejected or moved to another animal or "
+    "group."
+)
 CODE_FIXED = "A code never changes once saved."
 CONFLICT = gettext_noop(
     "Another change to these records was being saved at the same moment. Nothing was saved; "
@@ -331,7 +341,8 @@ def _held_reason(pk, *, shown, stored=None):
     if shown is None:
         raise ValidationError({"rejection_reason": SHOWN_MISSING})
     if shown != found.label:
-        raise ValidationError({"rejection_reason": REASON_REWORDED.format(label=found.label)})
+        reworded = ValidationError(REASON_REWORDED, params={"label": found.label})
+        raise ValidationError({"rejection_reason": reworded})
     return found
 
 
@@ -427,9 +438,7 @@ def _apply_decision(specimen, given, *, reason_shown, stored_reason=None, stored
             if not getattr(specimen, name):
                 errors.setdefault(name, REQUIRED)
         if specimen.client_asked and not specimen.client_consulted:
-            errors.setdefault(
-                "client_asked", "Record that the client was consulted when they asked."
-            )
+            errors.setdefault("client_asked", ASKED_NOT_CONSULTED)
     if decision == Decision.REJECTED:
         if not specimen.rejection_note:
             errors.setdefault("rejection_note", REQUIRED)
@@ -458,9 +467,8 @@ def _check_collection_shown(accession, given, shown):
     if shown is None:
         raise ValidationError({"collected_on": SHOWN_MISSING})
     if shown != accession.collected_on:
-        raise ValidationError(
-            {"collected_on": ACCESSION_DATE_CHANGED.format(day=accession.collected_on)}
-        )
+        changed = ValidationError(ACCESSION_DATE_CHANGED, params={"day": accession.collected_on})
+        raise ValidationError({"collected_on": changed})
 
 
 def _check_collection(specimen, accession, subject):
@@ -479,7 +487,8 @@ def _check_collection(specimen, accession, subject):
         errors["collected_on"] = COLLECTED_AFTER_RECEIPT
     elif subject.birth_date is not None and day < subject.birth_date:
         label = subject.animal_name or subject.animal.number
-        errors["collected_on"] = BORN_AFTER.format(animal=label, born=subject.birth_date)
+        named = {"animal": label, "day": subject.birth_date}
+        errors["collected_on"] = ValidationError(BORN_AFTER, params=named)
     if errors:
         raise ValidationError(errors)
 
@@ -746,10 +755,7 @@ def correct_specimen(
         if (
             specimen.subject_id != before["subject"] or specimen.decision == Decision.REJECTED
         ) and Specimen.objects.filter(parent=specimen).exists():
-            raise ValidationError(
-                "Other specimens were made from this one. It cannot be rejected or moved "
-                "to another animal or group."
-            )
+            raise ValidationError(HAS_CHILDREN)
         # The order tests item: no rejecting, retyping or moving a specimen with open orders.
         refuse_change_with_orders(
             specimen, stored_subject=before["subject"], stored_type=before["specimen_type"]

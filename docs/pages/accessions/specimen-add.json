@@ -151,6 +151,10 @@
         {
           "label": "Access",
           "description": "Only Client services staff, Technologists, Laboratory supervisors and Administrators can open or save this form. Other staff roles, client portal accounts and accounts without a laboratory role are refused. A role taken away while you save refuses the save."
+        },
+        {
+          "label": "Language",
+          "description": "The form is in the language you chose with Language in the account menu: its title, fields, help, choices, buttons and messages. Identifiers, animals, groups, specimen types and reasons for rejecting stay as entered. The accession's page, where a save takes you, and this help are in English."
         }
       ]
     },
@@ -171,6 +175,8 @@
     "accessions/templates/accessions/specimen_form.html",
     "templates/core/record_form.html",
     "accounts/kept.py",
-    "accessions/tests/specimens/test_verify_recovery.py"
+    "accessions/tests/specimens/test_verify_recovery.py",
+    "accessions/specimen_wording.py",
+    "accessions/tests/test_received_form_languages.py"
   ]
 }

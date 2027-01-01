@@ -26,7 +26,7 @@ from accessions.specimen_models import (
     DerivedKind,
     RejectionReason,
 )
-from accessions.specimen_views import CORRECTED, DECIDED
+from accessions.specimen_views import CORRECTED
 from accessions.specimen_wording import (
     COOLANT_NAMES,
     DERIVED_CORRECTED,
@@ -37,7 +37,7 @@ from accessions.specimen_wording import (
     POOL_RECORDED,
     PROBLEM_NAMES,
 )
-from accessions.specimens import CANCELLED, correct_specimen, decide_specimen
+from accessions.specimens import ALREADY_DECIDED, CANCELLED, correct_specimen, decide_specimen
 from catalog.models import Panel, SpecimenType, Test
 
 from .language_fixtures import CHOSEN, in_words, left_in_english, main_part, shown, texts
@@ -564,7 +564,7 @@ def test_the_page_says_why_a_form_does_not_open(
         body_in(page, code)
         assert said(page).endswith(own_words(code, text)), route
 
-    told("specimen-decide", decided, DECIDED)
+    told("specimen-decide", decided, ALREADY_DECIDED)
     told("derived-add", waiting, "Select a parent accepted for testing.")
     told("order-add", refused, NOT_TESTABLE)
     told("order-panel", waiting, NOT_TESTABLE)

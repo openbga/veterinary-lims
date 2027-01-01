@@ -522,7 +522,7 @@ def test_a_correction_of_the_collection_day_against_an_acceptance_under_way(done
     first, outcome = race(reviewing(reviewer, done), _moving_the_collection_day(cs, done))
     assert not isinstance(first, Exception), first
     assert isinstance(outcome, ValidationError)
-    assert outcome.messages == [REVIEWED_FACTS_CHANGED.format(names=done.test_code)]
+    assert outcome.messages == [REVIEWED_FACTS_CHANGED % {"names": done.test_code}]
     assert Accession.objects.get(pk=done.accession_id).collected_on == day
 
 

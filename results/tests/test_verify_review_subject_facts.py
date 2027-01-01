@@ -214,7 +214,7 @@ def test_nested_received_specimen_collection_correction_depends_on_review_state(
     if state == "reviewed":
         with pytest.raises(ValidationError) as refused:
             correct()
-        assert refused.value.messages == [REVIEWED_FACTS_CHANGED.format(names=order.test_code)]
+        assert refused.value.messages == [REVIEWED_FACTS_CHANGED % {"names": order.test_code}]
         assert not audit.exists()
         expected_day = own_day
     else:

@@ -9,7 +9,7 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.db import OperationalError
 from django.urls import reverse
-from django.utils import timezone, translation
+from django.utils import timezone
 from django.utils.html import escape
 
 from accessions import derived, derived_views, orders, pool_rules, specimens
@@ -30,7 +30,17 @@ from core.language import LANGUAGE_KEY
 from core.models import AuditEvent, UserPreference
 from results.findings import KIND_IN_USE
 
-from .language_fixtures import CHOSEN, in_words, left_in_english, main_part, shown, texts
+from .language_fixtures import (
+    EVERY,
+    body_in,
+    in_words,
+    left_in_english,
+    plain,
+    refusals,
+    texts,
+    typed,
+    words,
+)
 from .order_fixtures import place
 from .pool_fixtures import store
 from .specimens.test_verify_recovery import RecordForm, recover
@@ -42,34 +52,12 @@ pytest_plugins = [
 ]
 pytestmark = pytest.mark.django_db
 
-EVERY = ["en", *CHOSEN]
 KIND = "derived specimen"
 REASON = "Checked the preparation log."
 
 
-def words(code, text, context=None, **values):
-    """`text` in the language `code`, which must have words of its own for it, as shown."""
-    own = in_words(code, text, context)
-    assert (own == text) is (code == "en"), f"{code}: {text!r}"
-    return plain(own % values if values else own)
-
-
-def plain(text):
-    """Without markup, or the marks that set a record apart where markup cannot."""
-    return re.sub("[\u2066\u2069]", "", shown(text)).strip()
-
-
 def url_of(page, specimen):
     return reverse(f"accessions:derived-{page}", args=[specimen.pk])
-
-
-def body_in(page, code):
-    """The <main> of `page`, which says it is in `code` and holds no part marked English."""
-    assert page.status_code == 200
-    tag, body = main_part(page)
-    assert (f'lang="{code}"' in tag) if code != "en" else ("lang=" not in tag)
-    assert 'lang="en"' not in body
-    return body
 
 
 def derive(actor, parent, kind_of, **changes):
@@ -84,28 +72,6 @@ def derive(actor, parent, kind_of, **changes):
         "made_on": laboratory_today(),
     }
     return add_derived_specimen(**(values | changes))
-
-
-def typed(client, url, **given):
-    page = client.get(url)
-    assert page.status_code == 200
-    return RecordForm(page.content.decode()).values | given
-
-
-def refusals(client, url, data, *apart):
-    """What the form says when `data` is refused: of the whole form, and of each field. Right to
-    left, each record in `apart` is set apart: the sentence around it runs the other way."""
-    page = client.post(url, data)
-    assert page.status_code == 200, page.headers.get("Location")
-    with translation.override(page.headers["Content-Language"]):
-        errors = page.context["form"].errors
-        said = {name: [plain(str(text)) for text in found] for name, found in errors.items()}
-    body = main_part(page)[1]
-    if page.headers["Content-Language"] in ("ar", "ur"):
-        assert all(f"\u2066{record}\u2069" in body for record in apart)
-    body = plain(body)
-    assert said and all(text in body for found in said.values() for text in found)
-    return said
 
 
 @pytest.fixture
