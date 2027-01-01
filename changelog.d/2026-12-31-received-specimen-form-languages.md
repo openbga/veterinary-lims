@@ -11,3 +11,5 @@ the language each person chose: their fields, help, choices, buttons, messages a
 
 Identifiers, animals, groups, specimen types, reasons for rejecting and what staff wrote stay as entered. The forms
 that record a pool or order tests, and an accession's own page, are still in English.
+
+On a narrow phone, long button and choice labels take a second line inside their card.

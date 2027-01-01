@@ -2190,6 +2190,8 @@ Changes to OpenBGA Veterinary LIMS, grouped by month and impact.
   Identifiers, animals, groups, specimen types, reasons for rejecting and what staff wrote stay as entered. The forms
   that record a pool or order tests, and an accession's own page, are still in English.
 
+  On a narrow phone, long button and choice labels take a second line inside their card.
+
 - **Changed:** The species pages in each person's language (2026-12-31, Species)
 
   The Species list, a species' own page with its tests, breeds and history, and the forms that add or change a species or a
