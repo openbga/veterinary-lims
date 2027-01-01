@@ -1,19 +1,29 @@
 {% extends "core/record_form.html" %}
-{% load ui %}
+{% load i18n interface_language ui %}
+{% comment %}
+Record what was made from a specimen, or correct such a record: core/record_form.html with the
+specimens it concerns. Context (accessions.derived_views): as core/record_form.html, parent, record
+(the derived specimen when correcting, else the parent) and changed_specimens (those saved since the
+form was drawn), each worded by accessions.specimen_wording, and correcting.
+The page is translated (core.language), so <main> says it is in the person's language: identifiers,
+animals, groups and specimen types stay as recorded, each set apart so that it keeps its order right
+to left.
+{% endcomment %}
+{% block main_lang %}{% frame_lang %}{% endblock %}
 {% block content %}
-<p class="vr-muted">{% if correcting %}Derived specimen <span class="vr-id vr-id-wrap">{{ record.display_code }}</span>. {% endif %}Parent specimen <span class="vr-id vr-id-wrap">{{ parent.display_code }}</span> · {{ record.subject.label }}.</p>
+<p class="vr-muted">{% if correcting %}{% blocktranslate with specimen=record.name %}Derived specimen <span class="vr-id vr-id-wrap">{{ specimen }}</span>.{% endblocktranslate %} {% endif %}{% blocktranslate with specimen=parent.name subject=record.subject.label|in_order %}Parent specimen <span class="vr-id vr-id-wrap">{{ specimen }}</span> · {{ subject }}.{% endblocktranslate %}</p>
 {% if changed_specimens %}
-{% panel title="Current specimen details" class="mb-3" %}
+{% translate "Current specimen details" as panel_title %}{% panel title=panel_title class="mb-3" %}
   {% for current in changed_specimens %}
   <dl class="vr-facts">
-    {% fact label="Specimen identifier" %}<a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' current.pk %}">{{ current.display_code }}</a>{% endfact %}
-    {% fact label="Specimen type" value=current.specimen_type.name %}
+    {% translate "Specimen identifier" as label %}{% fact label=label %}<a class="vr-id vr-id-wrap" href="{% url 'accessions:specimen-detail' current.pk %}">{{ current.name }}</a>{% endfact %}
+    {% translate "Specimen type" as label %}{% fact label=label %}<bdi>{{ current.specimen_type.name }}</bdi>{% endfact %}
     {% if current.parent_id %}
-      {% fact label="Kind" value=current.get_kind_display %}
-      {% fact label="Date made" %}<time datetime="{{ current.made_on|date:'Y-m-d' }}">{{ current.made_on|date:"Y-m-d" }}</time>{% endfact %}
+      {% translate "Kind" context "derived specimen" as label %}{% fact label=label value=current.kind_name %}
+      {% translate "Date made" as label %}{% fact label=label %}<time datetime="{{ current.made_on|date:'Y-m-d' }}">{{ current.made_on|date:"Y-m-d" }}</time>{% endfact %}
     {% else %}
-      {% fact label="Receipt decision" value=current.get_decision_display %}
-      {% fact label="Containers" value=current.containers %}
+      {% translate "Receipt decision" as label %}{% fact label=label value=current.decision_name %}
+      {% translate "Containers" as label %}{% fact label=label value=current.containers %}
     {% endif %}
   </dl>
   {% endfor %}

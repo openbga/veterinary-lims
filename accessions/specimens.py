@@ -84,31 +84,33 @@ from .specimen_permissions import (
     require_specimen_recorder,
 )
 
+# Each refusal a translated form shows is marked; the form words it (core.language), with what it
+# names, which is why those are params.
 ISOLATION = (
     "Specimens are saved only at READ COMMITTED isolation: at a stricter level a reading under "
     "the accession's lock could come from before the lock."
 )
-SPECIMEN_CHANGED = "This specimen changed. Reload and review the current record."
+SPECIMEN_CHANGED = gettext_noop("This specimen changed. Reload and review the current record.")
 REASON_CHANGED = "This rejection reason changed. Reload and review the current record."
 NO_ACCESSION = "This accession is not available."
 CANCELLED = gettext_noop(
     "This accession is cancelled. It takes no new specimen, and its specimens are kept as they "
     "were."
 )
-NO_CHANGE = "Change at least one detail before saving."
+NO_CHANGE = gettext_noop("Change at least one detail before saving.")
 ALREADY_DECIDED = "This specimen is already decided. Correct it with a reason instead."
 NOT_UNDECIDED = "A decided specimen is not put back to undecided."
 SUBJECT_NOT_ON_ACCESSION = "Choose an animal or group on this accession."
-TYPE_NOT_OFFERED = "Choose an active specimen type."
-TYPE_RENAMED = (
-    "This specimen type is now called {name}. Check the choice and save again; nothing was saved."
+TYPE_NOT_OFFERED = gettext_noop("Choose an active specimen type.")
+TYPE_RENAMED = gettext_noop(
+    "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
 )
 REASON_NOT_OFFERED = "Choose an active rejection reason."
 REASON_REWORDED = (
     "This rejection reason now reads: {label}. Check the choice and save again; nothing was saved."
 )
 SHOWN_MISSING = "Reload the page: it did not say what it showed for this choice."
-COLLECTED_IN_FUTURE = "This day has not come yet."
+COLLECTED_IN_FUTURE = gettext_noop("This day has not come yet.")
 COLLECTED_AFTER_RECEIPT = "The collection date cannot follow the day the accession was received."
 ACCESSION_DATE_CHANGED = (
     "The accession's collection date is now {day:%Y-%m-%d}. Check this specimen's collection date "
@@ -128,7 +130,7 @@ ONLY_DEVIATION = "Only for a specimen accepted with a deviation."
 ONLY_REJECTED = "Only for a rejected specimen."
 REQUIRED = "Required for this decision."
 CODE_FIXED = "A code never changes once saved."
-CONFLICT = gettext_noop(  # worded where the page is translated (core.language)
+CONFLICT = gettext_noop(
     "Another change to these records was being saved at the same moment. Nothing was saved; "
     "what you typed is kept. Save again."
 )
@@ -295,6 +297,10 @@ def _locked_specimen(specimen_id, expected_revision):
     return accession, specimen
 
 
+def type_renamed(specimen_type):
+    return ValidationError(TYPE_RENAMED, params={"name": specimen_type.name})
+
+
 def _held_type(pk, *, shown, stored=None):
     """The specimen type `pk`, held FOR SHARE and read under that lock. A newly chosen type must
     be active and still have the name the form showed; the type a specimen holds stays."""
@@ -308,7 +314,7 @@ def _held_type(pk, *, shown, stored=None):
         if not found.is_active:
             raise ValidationError({"specimen_type": TYPE_NOT_OFFERED})
         if shown != found.name:
-            raise ValidationError({"specimen_type": TYPE_RENAMED.format(name=found.name)})
+            raise ValidationError({"specimen_type": type_renamed(found)})
     return found
 
 

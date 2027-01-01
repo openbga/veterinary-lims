@@ -84,8 +84,8 @@ RETIRED_REASON = (
 
 
 def _errors(form, exc):
-    if hasattr(exc, "message_dict"):
-        for name, errors in exc.message_dict.items():
+    if hasattr(exc, "error_dict"):  # with what each refusal names, for a form that words it
+        for name, errors in exc.error_dict.items():
             form.add_error(name if name in form.fields else None, errors)
     else:
         form.add_error(None, exc)

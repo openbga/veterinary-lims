@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:22-0500\n"
+"POT-Creation-Date: 2026-12-31 20:18-0500\n"
 "Language: ur\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -110,8 +110,87 @@ msgstr[1] "%(count)s شعبوں میں کوئی کھلا آرڈر نہیں"
 msgid "You lead no section, so every section is shown."
 msgstr "آپ کسی شعبے کے سربراہ نہیں، اس لیے تمام شعبے دکھائے گئے ہیں۔"
 
+msgid "Choose an accepted specimen or a specimen made from one."
+msgstr "کوئی قبول شدہ نمونہ یا اس سے تیار کیا گیا نمونہ منتخب کریں۔"
+
+msgid "This parent's next specimen identifier exceeds the supported length."
+msgstr "اس ماخذ نمونے کا اگلا شناخت کنندہ اجازت شدہ لمبائی سے زیادہ ہے۔"
+
+#, python-format
+msgid "The parent was made on %(day)s."
+msgstr "ماخذ نمونہ %(day)s کو تیار کیا گیا تھا۔"
+
+#, python-format
+msgid "The accession was received on %(day)s."
+msgstr "اکسیشن %(day)s کو موصول ہوئی تھی۔"
+
+#, python-format
+msgid "%(specimen)s was made from this specimen on %(day)s."
+msgstr "%(specimen)s اس نمونے سے %(day)s کو تیار کیا گیا تھا۔"
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first} {second}"
+
+msgid "Choose a specimen type offered on this form."
+msgstr "اس فارم میں پیش کی گئی نمونے کی اقسام میں سے کوئی منتخب کریں۔"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "(اب استعمال میں نہیں)"
+
+msgctxt "derived specimen"
+msgid "Kind"
+msgstr "تیاری کی قسم"
+
+msgid "Choose what was made"
+msgstr "منتخب کریں کہ کیا تیار کیا گیا"
+
+msgid "Specimen type"
+msgstr "نمونے کی قسم"
+
+msgid "Choose the specimen type"
+msgstr "نمونے کی قسم منتخب کریں"
+
+msgid "Choose the type of the material made. Tests are offered for this type."
+msgstr "تیار کردہ مواد کی قسم منتخب کریں۔ ٹیسٹ اسی قسم کے لیے پیش کیے جاتے ہیں۔"
+
+msgid "Date made"
+msgstr "تیاری کی تاریخ"
+
+msgid "Reason for correction"
+msgstr "درستی کی وجہ"
+
+msgid "Preparation"
+msgstr "تیاری"
+
+msgid "Change record"
+msgstr "تبدیلی کا اندراج"
+
+msgid "Check the wording and choose the specimen type again after sign-in."
+msgstr "سائن اِن کے بعد نام دیکھ لیں اور نمونے کی قسم دوبارہ منتخب کریں۔"
+
+msgid "The parent changed. Check the parent and choose the specimen type again."
+msgstr "ماخذ نمونے میں تبدیلی ہو چکی ہے۔ ماخذ نمونہ دیکھ لیں اور نمونے کی قسم دوبارہ منتخب کریں۔"
+
 msgid "Select a parent accepted for testing."
 msgstr "ٹیسٹ کے لیے قبول شدہ ماخذ نمونہ منتخب کریں۔"
+
+msgid "Correct derived specimen"
+msgstr "اخذ کردہ نمونہ درست کریں"
+
+msgid "Add derived specimen"
+msgstr "اخذ کردہ نمونہ شامل کریں"
+
+msgid "Save corrections"
+msgstr "درستیاں محفوظ کریں"
+
+msgid "Record derived specimen"
+msgstr "اخذ کردہ نمونہ درج کریں"
+
+msgid "Accessions"
+msgstr "اکسیشنز"
 
 msgid "Any status"
 msgstr "کوئی بھی حالت"
@@ -185,11 +264,25 @@ msgstr "اکسیشن، نمونہ، جانور، گروپ، پول یا ٹیسٹ
 msgid "This accession is cancelled. It takes no new order, and its orders are kept as they were."
 msgstr "یہ اکسیشن منسوخ ہے۔ اس پر نیا آرڈر نہیں دیا جا سکتا، اور اس کے آرڈرز جوں کے توں محفوظ ہیں۔"
 
+#, python-format
+msgid "Tests are ordered on this specimen (%(names)s). Cancel them before rejecting it or changing its type, animal or group."
+msgstr "اس نمونے پر ٹیسٹ آرڈر ہیں (%(names)s)۔ اسے مسترد کرنے یا اس کی قسم، جانور یا گروہ بدلنے سے پہلے انہیں منسوخ کریں۔"
+
+#, python-format
+msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
+msgstr "اس نمونے کے ٹیسٹوں کے نتائج کا جائزہ ہو چکا ہے (%(names)s): وہ صرف رپورٹ کی ترمیم سے بدلتے ہیں، اس لیے نمونہ مسترد نہیں ہوتا اور اس کی قسم اور جانور یا گروہ جوں کے توں رہتے ہیں۔"
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "اس اکسیشن کی رپورٹ جاری ہو چکی ہے۔ اس کے پول کے ریکارڈ اب تبدیل نہیں ہو سکتے۔"
 
+msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
+msgstr "یہ نمونہ اس وقت ایک پول میں شامل ہے۔ اس کا جانور، قسم اور ٹیسٹ کے لیے اہلیت برقرار رہنی چاہیے۔"
+
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "اس پول کے ایک آرڈر کے نتائج موجود ہیں۔ اس میں شامل نمونے اب تبدیل نہیں ہو سکتے۔"
+
+msgid "This page is out of date. Reload it, check your choices and save again."
+msgstr "یہ صفحہ پرانا ہو چکا ہے۔ اسے دوبارہ لوڈ کریں، اپنے انتخابات دیکھ لیں اور دوبارہ محفوظ کریں۔"
 
 msgid "Yes"
 msgstr "ہاں"
@@ -241,9 +334,6 @@ msgstr "اس نمونے کا فیصلہ پہلے ہی ہو چکا ہے۔ اس ک
 
 msgid "Corrections recorded with their reason."
 msgstr "درستیاں اپنی وجہ کے ساتھ درج ہو گئیں۔"
-
-msgid "Accessions"
-msgstr "اکسیشنز"
 
 msgid "No coolant (ambient)"
 msgstr "ٹھنڈک کے بغیر (ماحول کا درجۂ حرارت)"
@@ -300,22 +390,12 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "نیوکلیک ایسڈ ایکسٹریکٹ"
 
-msgctxt "derived specimen"
-msgid "Kind"
-msgstr "تیاری کی قسم"
-
-msgid "Date made"
-msgstr "تیاری کی تاریخ"
-
 msgid "Animal"
 msgstr "جانور"
 
 msgctxt "animal group"
 msgid "Group"
 msgstr "گروہ"
-
-msgid "Specimen type"
-msgstr "نمونے کی قسم"
 
 msgid "Containers"
 msgstr "کنٹینرز"
@@ -406,8 +486,24 @@ msgstr[1] "فہرست {number} · {count} نمونے۔"
 msgid "{kind} of {specimen}, made {day}. Specimen type: {type}."
 msgstr "نمونہ {specimen} سے {kind}، تیاری کی تاریخ {day}۔ نمونے کی قسم: {type}۔"
 
+msgid "This specimen changed. Reload and review the current record."
+msgstr "اس نمونے کے ریکارڈ میں تبدیلی ہو چکی ہے۔ صفحہ دوبارہ لوڈ کریں اور موجودہ ریکارڈ دیکھ لیں۔"
+
 msgid "This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
 msgstr "یہ اکسیشن منسوخ ہے۔ اس میں نیا نمونہ شامل نہیں ہو سکتا، اور اس کے نمونے جوں کے توں محفوظ ہیں۔"
+
+msgid "Change at least one detail before saving."
+msgstr "محفوظ کرنے سے پہلے کم از کم ایک تفصیل تبدیل کریں۔"
+
+msgid "Choose an active specimen type."
+msgstr "نمونے کی کوئی فعال قسم منتخب کریں۔"
+
+#, python-format
+msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
+msgstr "نمونے کی اس قسم کا نام اب %(name)s ہے۔ انتخاب دیکھ لیں اور دوبارہ محفوظ کریں؛ کچھ بھی محفوظ نہیں ہوا۔"
+
+msgid "This day has not come yet."
+msgstr "یہ دن ابھی نہیں آیا۔"
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "اسی لمحے ان ریکارڈز میں ایک اور تبدیلی محفوظ ہو رہی تھی۔ کچھ بھی محفوظ نہیں ہوا؛ آپ کا لکھا ہوا برقرار ہے۔ دوبارہ محفوظ کریں۔"
@@ -552,23 +648,34 @@ msgid "Pool %(number)s"
 msgstr "پول %(number)s"
 
 #, python-format
+msgid "Derived specimen <span class=\"vr-id vr-id-wrap\">%(specimen)s</span>."
+msgstr "اخذ کردہ نمونہ <span class=\"vr-id vr-id-wrap\">%(specimen)s</span>۔"
+
+#, python-format
+msgid "Parent specimen <span class=\"vr-id vr-id-wrap\">%(specimen)s</span> · %(subject)s."
+msgstr "ماخذ نمونہ <span class=\"vr-id vr-id-wrap\">%(specimen)s</span> · %(subject)s۔"
+
+msgid "Current specimen details"
+msgstr "نمونے کی موجودہ تفصیلات"
+
+msgid "Specimen identifier"
+msgstr "نمونے کا شناخت کنندہ"
+
+msgid "Receipt decision"
+msgstr "وصولی کا فیصلہ"
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "اکسیشن <span class=\"vr-id\">%(number)s</span>"
 
 msgid "Print labels"
 msgstr "لیبل پرنٹ کریں"
 
-msgid "Correct derived specimen"
-msgstr "اخذ کردہ نمونہ درست کریں"
-
 msgid "Correct specimen"
 msgstr "نمونہ درست کریں"
 
 msgid "Record decision"
 msgstr "فیصلہ درج کریں"
-
-msgid "Add derived specimen"
-msgstr "اخذ کردہ نمونہ شامل کریں"
 
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
@@ -580,15 +687,8 @@ msgstr "قبول ہونے تک اس نمونے پر کوئی ٹیسٹ نہیں �
 msgid "Specimen"
 msgstr "نمونہ"
 
-msgid "Specimen identifier"
-msgstr "نمونے کا شناخت کنندہ"
-
 msgid "External pool identifier"
 msgstr "پول کا بیرونی شناخت کنندہ"
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "(اب استعمال میں نہیں)"
 
 msgid "Receipt decision of source"
 msgstr "ماخذ نمونے کی وصولی کا فیصلہ"
@@ -620,9 +720,6 @@ msgstr "آمد پر"
 msgctxt "container problem"
 msgid "None"
 msgstr "کوئی نہیں"
-
-msgid "Receipt decision"
-msgstr "وصولی کا فیصلہ"
 
 msgctxt "column"
 msgid "Decided"
@@ -1615,9 +1712,6 @@ msgstr "نوع"
 msgid "Sex values"
 msgstr "جنس کے انتخاب"
 
-msgid "Change record"
-msgstr "تبدیلی کا اندراج"
-
 msgid "Common name"
 msgstr "عام نام"
 
@@ -1975,9 +2069,6 @@ msgstr "اس نوع کے ریکارڈ میں تبدیلی ہو چکی ہے۔ ص�
 msgid "This breed changed. Reload and review the current record."
 msgstr "اس نسل کے ریکارڈ میں تبدیلی ہو چکی ہے۔ صفحہ دوبارہ لوڈ کریں اور موجودہ ریکارڈ دیکھ لیں۔"
 
-msgid "Change at least one detail before saving."
-msgstr "محفوظ کرنے سے پہلے کم از کم ایک تفصیل تبدیل کریں۔"
-
 msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
 msgstr "یہ نوع اب استعمال میں نہیں۔ اس کی نسلیں شامل کرنے یا دوبارہ فعال کرنے سے پہلے اسے دوبارہ فعال کریں۔"
 
@@ -1998,9 +2089,6 @@ msgstr "مالک کا نام صرف کلینک کے مریض کے لیے درج 
 
 msgid "Choose an active breed of the animal's species."
 msgstr "جانور کی نوع کی کوئی فعال نسل منتخب کریں۔"
-
-msgid "This day has not come yet."
-msgstr "یہ دن ابھی نہیں آیا۔"
 
 msgid "Give the estimated age as a number."
 msgstr "تخمینی عمر عدد میں درج کریں۔"
@@ -4713,11 +4801,6 @@ msgstr "یہ صفحہ پرانا ہو چکا ہے۔ اسے دوبارہ لوڈ �
 msgid "Choose a system from the list."
 msgstr "فہرست میں سے کوئی نظام منتخب کریں۔"
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first} {second}"
-
 msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
 msgstr "بالکل ویسے ہی جیسے دوسرا نظام اسے لکھتا ہے، اس کے حروف، ہندسوں اور رموزِ اوقاف سمیت۔"
 
@@ -4737,9 +4820,6 @@ msgstr "وہ نظام جو یہ نمبر دیتا ہے، اور یہ اس کے �
 
 msgid "Identifier of another system"
 msgstr "دوسرے نظام کا شناخت کنندہ"
-
-msgid "Reason for correction"
-msgstr "درستی کی وجہ"
 
 msgid "Reason for ending"
 msgstr "ختم کرنے کی وجہ"
@@ -6314,6 +6394,9 @@ msgstr "سب سے پہلے نازک نشان زد:"
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "کوئی کال درج نہیں"
+
+msgid "A current result refers to this record. Keep its kind."
+msgstr "ایک موجودہ نتیجہ اس ریکارڈ کا حوالہ دیتا ہے۔ اس کی تیاری کی قسم برقرار رکھیں۔"
 
 msgid "Not entered"
 msgstr "درج نہیں کیا گیا"

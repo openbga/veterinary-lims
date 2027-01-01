@@ -141,14 +141,14 @@ PANEL_ALREADY_ORDERED = (
 )
 ALREADY_CANCELLED = "This order is already cancelled."
 HAS_RESULTS = "This order has results. An order is cancelled only before its results are entered."
-SPECIMEN_HAS_ORDERS = (
-    "Tests are ordered on this specimen ({names}). Cancel them before rejecting it or changing "
+SPECIMEN_HAS_ORDERS = gettext_noop(
+    "Tests are ordered on this specimen (%(names)s). Cancel them before rejecting it or changing "
     "its type, animal or group."
 )
 # The independent review item: a reviewed order is never cancelled (its results change only
 # through an amendment), so the specimen it was tested on is kept as it is.
-SPECIMEN_HAS_REVIEWED = (
-    "Results of tests on this specimen are reviewed ({names}): they change only through an "
+SPECIMEN_HAS_REVIEWED = gettext_noop(
+    "Results of tests on this specimen are reviewed (%(names)s): they change only through an "
     "amendment, so the specimen is not rejected and its type and subject stay as they are."
 )
 REVIEWED_FACTS_CHANGED = (
@@ -808,10 +808,10 @@ def refuse_change_with_orders(specimen, *, stored_subject, stored_type):
     reviewed = [order for order in active if order.status == OrderStatus.REVIEWED]
     if reviewed:
         names = ", ".join(order.test_code for order in reviewed)
-        raise ValidationError(SPECIMEN_HAS_REVIEWED.format(names=names))
+        raise ValidationError(SPECIMEN_HAS_REVIEWED, params={"names": names})
     if active:
         names = ", ".join(order.test_code for order in active)
-        raise ValidationError(SPECIMEN_HAS_ORDERS.format(names=names))
+        raise ValidationError(SPECIMEN_HAS_ORDERS, params={"names": names})
     if (
         specimen.subject_id != stored_subject
         and OfficialOrder.objects.filter(order__specimen_id=specimen.pk).exists()

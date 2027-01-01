@@ -1,5 +1,6 @@
-"""Staff preparation forms. The form, its signed choices and any recovered typing are
-drawn in one reading. Writes take their own transaction and recheck the submitted claims."""
+"""Staff preparation forms, in the person's language (core.language). The form, its signed choices
+and any recovered typing are drawn in one reading. Writes take their own transaction and recheck the
+submitted claims."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -10,13 +11,15 @@ from django.utils.translation import gettext, gettext_noop
 
 from core.concurrency import one_reading, reading_account
 from core.ids import whole_number
+from core.templatetags.interface_language import in_order
+from runs.wording import specimen_name
 
 from .derived import add_derived_specimen, correct_derived_specimen
 from .derived_forms import DerivedSpecimenForm
 from .specimen_models import Specimen
 from .specimen_permissions import require_specimen_corrector, require_specimen_recorder
 from .specimen_views import _accession_url, _call
-from .specimen_wording import DERIVED_CORRECTED, DERIVED_RECORDED, confirmed
+from .specimen_wording import DERIVED_CORRECTED, DERIVED_RECORDED, confirmed, worded_specimen
 from .specimens import CANCELLED, SPECIMEN_CHANGED
 
 # Said on the specimen's page, which is translated (core.language).
@@ -65,27 +68,31 @@ def derived_form(request, pk, correcting=False):
                 claim = form.read_claim(form.data.get("shown"))
                 if claim and claim["parent_revision"] != parent.revision:
                     changed.append(parent)
-            if changed and SPECIMEN_CHANGED not in form.non_field_errors():
+            if changed and gettext(SPECIMEN_CHANGED) not in form.non_field_errors():
                 form.add_error(None, SPECIMEN_CHANGED)
         form.draw_offer(record)
-        title = "Correct derived specimen" if correcting else "Add derived specimen"
+        title = (
+            gettext("Correct derived specimen") if correcting else gettext("Add derived specimen")
+        )
         return render(
             request,
             "accessions/derived_form.html",
             {
                 "page_title": title,
-                "submit_label": "Save corrections" if correcting else "Record derived specimen",
+                "submit_label": gettext("Save corrections")
+                if correcting
+                else gettext("Record derived specimen"),
                 "form": form,
-                "parent": parent,
-                "record": record,
-                "changed_specimens": changed,
+                "parent": worded_specimen(parent),
+                "record": worded_specimen(record),
+                "changed_specimens": [worded_specimen(current) for current in changed],
                 "correcting": correcting,
                 "keep": "derived-correct" if correcting else "derived-add",
                 "keep_id": record.pk,
                 "crumbs": [
-                    ("Accessions", reverse("accessions:list")),
-                    (accession.number, _accession_url(accession)),
-                    (record.display_code, record_url),
+                    (gettext("Accessions"), reverse("accessions:list")),
+                    (in_order(accession.number), _accession_url(accession)),
+                    (specimen_name(record), record_url),
                     (title, None),
                 ],
                 "cancel_url": record_url,

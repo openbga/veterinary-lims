@@ -15,6 +15,7 @@ import datetime
 
 from django import forms
 from django.core import signing
+from django.utils.translation import gettext_noop
 
 from animals.forms import CodeField
 from catalog.models import SpecimenType
@@ -37,7 +38,10 @@ from .specimens import DECISION_FIELDS, DEVIATION_FIELDS, REJECTION_FIELDS
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 SHOWN_SALT = "accessions.specimen-form.shown"
-SHOWN_STALE = "This page is out of date. Reload it, check your choices and save again."
+# Worded on the forms that are in the person's language (accessions.derived_forms).
+SHOWN_STALE = gettext_noop(
+    "This page is out of date. Reload it, check your choices and save again."
+)
 REASON_KEPT = f"{REASON_HELP} {PERSON_NOTE}"
 
 

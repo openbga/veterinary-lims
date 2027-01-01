@@ -242,7 +242,7 @@ def test_an_order_placed_first_makes_the_rejection_wait_and_be_refused(
     )
     assert len(first) == 1
     assert isinstance(second, ValidationError)
-    assert second.messages[0].startswith(SPECIMEN_HAS_ORDERS.split("{")[0])
+    assert second.messages[0].startswith(SPECIMEN_HAS_ORDERS.split("%")[0])
     assert consistent(specimen) == ("accepted", 1)
 
 

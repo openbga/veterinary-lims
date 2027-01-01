@@ -131,7 +131,7 @@ def test_rejecting_specimen_waits_for_entry_and_keeps_accepted_decision(
         partial(reject, cs, specimen, leaked),
     )
     assert isinstance(refusal, ValidationError), refusal
-    assert SPECIMEN_HAS_ORDERS.format(names=order.test_code) in refusal.messages
+    assert SPECIMEN_HAS_ORDERS % {"names": order.test_code} in refusal.messages
     specimen.refresh_from_db()
     assert specimen.decision == "accepted"
     assert Result.objects.get(order=order).value_text == "Observed."

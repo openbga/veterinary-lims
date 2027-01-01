@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OpenBGA Veterinary LIMS\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:22-0500\n"
+"POT-Creation-Date: 2026-12-31 20:18-0500\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -108,8 +108,87 @@ msgstr[0] "%(count)s 个专业组没有未完成检测单"
 msgid "You lead no section, so every section is shown."
 msgstr "您不负责任何专业组，因此显示全部专业组。"
 
+msgid "Choose an accepted specimen or a specimen made from one."
+msgstr "请选择已接受的样本，或由已接受样本制备的样本。"
+
+msgid "This parent's next specimen identifier exceeds the supported length."
+msgstr "此来源样本的下一个样本标识符超出了支持的长度。"
+
+#, python-format
+msgid "The parent was made on %(day)s."
+msgstr "来源样本的制备日期为 %(day)s。"
+
+#, python-format
+msgid "The accession was received on %(day)s."
+msgstr "此样本登记的接收日期为 %(day)s。"
+
+#, python-format
+msgid "%(specimen)s was made from this specimen on %(day)s."
+msgstr "%(specimen)s 由此样本制备，日期为 %(day)s。"
+
+#, python-brace-format
+msgctxt "two sentences"
+msgid "{first} {second}"
+msgstr "{first}{second}"
+
+msgid "Choose a specimen type offered on this form."
+msgstr "请选择此表单中提供的样本类型。"
+
+msgctxt "specimen type"
+msgid "(retired)"
+msgstr "（已停用）"
+
+msgctxt "derived specimen"
+msgid "Kind"
+msgstr "制备类型"
+
+msgid "Choose what was made"
+msgstr "选择制备的材料"
+
+msgid "Specimen type"
+msgstr "样本类型"
+
+msgid "Choose the specimen type"
+msgstr "选择样本类型"
+
+msgid "Choose the type of the material made. Tests are offered for this type."
+msgstr "请选择所制备材料的类型。系统按此类型提供检测项目。"
+
+msgid "Date made"
+msgstr "制备日期"
+
+msgid "Reason for correction"
+msgstr "更正原因"
+
+msgid "Preparation"
+msgstr "制备"
+
+msgid "Change record"
+msgstr "更改记录"
+
+msgid "Check the wording and choose the specimen type again after sign-in."
+msgstr "登录后，请核对名称并重新选择样本类型。"
+
+msgid "The parent changed. Check the parent and choose the specimen type again."
+msgstr "来源样本的信息已更改。请核对来源样本，并重新选择样本类型。"
+
 msgid "Select a parent accepted for testing."
 msgstr "请选择已接受检测的来源样本。"
+
+msgid "Correct derived specimen"
+msgstr "更正衍生样本"
+
+msgid "Add derived specimen"
+msgstr "添加衍生样本"
+
+msgid "Save corrections"
+msgstr "保存更正"
+
+msgid "Record derived specimen"
+msgstr "记录衍生样本"
+
+msgid "Accessions"
+msgstr "样本登记"
 
 msgid "Any status"
 msgstr "任意状态"
@@ -183,11 +262,25 @@ msgstr "样本登记、样本、动物、群组、混合样本或检测项目"
 msgid "This accession is cancelled. It takes no new order, and its orders are kept as they were."
 msgstr "此样本登记已取消。不能再开具新的检测单，原有检测单保持原样。"
 
+#, python-format
+msgid "Tests are ordered on this specimen (%(names)s). Cancel them before rejecting it or changing its type, animal or group."
+msgstr "此样本已开具检测项目（%(names)s）。在拒收样本或更改其类型、动物或畜群之前，请先取消这些检测项目。"
+
+#, python-format
+msgid "Results of tests on this specimen are reviewed (%(names)s): they change only through an amendment, so the specimen is not rejected and its type and subject stay as they are."
+msgstr "此样本的检测结果已审核（%(names)s）：只能通过报告修订更改，因此不能拒收该样本，其类型以及动物或畜群保持不变。"
+
 msgid "This accession has a released report. Its pool records are fixed."
 msgstr "此样本登记已有发布的报告。其混合样本记录不能再更改。"
 
+msgid "This specimen is a current pool member. It must keep its animal, type and eligibility."
+msgstr "此样本目前是混合样本的组成样本。其动物、类型和检测资格必须保持不变。"
+
 msgid "An order on this pool has results. Its membership is fixed."
 msgstr "此混合样本的一个检测单已有结果。其组成不能再更改。"
+
+msgid "This page is out of date. Reload it, check your choices and save again."
+msgstr "此页面已过期。请重新加载，核对您的各项选择，然后重新保存。"
 
 msgid "Yes"
 msgstr "是"
@@ -239,9 +332,6 @@ msgstr "此样本已有决定。请改为填写原因进行更正。"
 
 msgid "Corrections recorded with their reason."
 msgstr "已记录更正及其原因。"
-
-msgid "Accessions"
-msgstr "样本登记"
 
 msgid "No coolant (ambient)"
 msgstr "无冷却剂（环境温度）"
@@ -298,22 +388,12 @@ msgctxt "derived specimen"
 msgid "Nucleic acid extract"
 msgstr "核酸提取物"
 
-msgctxt "derived specimen"
-msgid "Kind"
-msgstr "制备类型"
-
-msgid "Date made"
-msgstr "制备日期"
-
 msgid "Animal"
 msgstr "动物"
 
 msgctxt "animal group"
 msgid "Group"
 msgstr "畜群"
-
-msgid "Specimen type"
-msgstr "样本类型"
 
 msgid "Containers"
 msgstr "容器数"
@@ -403,8 +483,24 @@ msgstr[0] "组成 {number} · {count} 个样本。"
 msgid "{kind} of {specimen}, made {day}. Specimen type: {type}."
 msgstr "样本 {specimen} 的{kind}，制备日期 {day}。样本类型：{type}。"
 
+msgid "This specimen changed. Reload and review the current record."
+msgstr "此样本的信息已更改。请重新加载页面并核对当前记录。"
+
 msgid "This accession is cancelled. It takes no new specimen, and its specimens are kept as they were."
 msgstr "此样本登记已取消。不能再添加新样本，原有样本保持原样。"
+
+msgid "Change at least one detail before saving."
+msgstr "请至少更改一项信息后再保存。"
+
+msgid "Choose an active specimen type."
+msgstr "请选择启用的样本类型。"
+
+#, python-format
+msgid "This specimen type is now called %(name)s. Check the choice and save again; nothing was saved."
+msgstr "此样本类型现在的名称为 %(name)s。请核对选择并重新保存；未保存任何内容。"
+
+msgid "This day has not come yet."
+msgstr "该日期尚未到来。"
 
 msgid "Another change to these records was being saved at the same moment. Nothing was saved; what you typed is kept. Save again."
 msgstr "同一时刻正在保存对这些记录的另一项更改。未保存任何内容；您输入的内容已保留。请重新保存。"
@@ -549,23 +645,34 @@ msgid "Pool %(number)s"
 msgstr "混合样本 %(number)s"
 
 #, python-format
+msgid "Derived specimen <span class=\"vr-id vr-id-wrap\">%(specimen)s</span>."
+msgstr "衍生样本 <span class=\"vr-id vr-id-wrap\">%(specimen)s</span>。"
+
+#, python-format
+msgid "Parent specimen <span class=\"vr-id vr-id-wrap\">%(specimen)s</span> · %(subject)s."
+msgstr "来源样本 <span class=\"vr-id vr-id-wrap\">%(specimen)s</span> · %(subject)s。"
+
+msgid "Current specimen details"
+msgstr "样本的当前信息"
+
+msgid "Specimen identifier"
+msgstr "样本标识符"
+
+msgid "Receipt decision"
+msgstr "接收决定"
+
+#, python-format
 msgid "Accession <span class=\"vr-id\">%(number)s</span>"
 msgstr "样本登记 <span class=\"vr-id\">%(number)s</span>"
 
 msgid "Print labels"
 msgstr "打印标签"
 
-msgid "Correct derived specimen"
-msgstr "更正衍生样本"
-
 msgid "Correct specimen"
 msgstr "更正样本"
 
 msgid "Record decision"
 msgstr "记录决定"
-
-msgid "Add derived specimen"
-msgstr "添加衍生样本"
 
 #, python-format
 msgid "This specimen takes no tests. The report lists it with the reason: <bdi>%(reason)s</bdi>."
@@ -577,15 +684,8 @@ msgstr "此样本在被接受之前不能进行检测。"
 msgid "Specimen"
 msgstr "样本"
 
-msgid "Specimen identifier"
-msgstr "样本标识符"
-
 msgid "External pool identifier"
 msgstr "混合样本的外部标识符"
-
-msgctxt "specimen type"
-msgid "(retired)"
-msgstr "（已停用）"
 
 msgid "Receipt decision of source"
 msgstr "来源样本的接收决定"
@@ -617,9 +717,6 @@ msgstr "到达时"
 msgctxt "container problem"
 msgid "None"
 msgstr "无"
-
-msgid "Receipt decision"
-msgstr "接收决定"
 
 msgctxt "column"
 msgid "Decided"
@@ -1607,9 +1704,6 @@ msgstr "物种"
 msgid "Sex values"
 msgstr "性别选项"
 
-msgid "Change record"
-msgstr "更改记录"
-
 msgid "Common name"
 msgstr "俗名"
 
@@ -1967,9 +2061,6 @@ msgstr "此物种的信息已更改。请重新加载页面并核对当前记录
 msgid "This breed changed. Reload and review the current record."
 msgstr "此品种的信息已更改。请重新加载页面并核对当前记录。"
 
-msgid "Change at least one detail before saving."
-msgstr "请至少更改一项信息后再保存。"
-
 msgid "This species is retired. Reactivate it before adding or reactivating its breeds."
 msgstr "此物种已停用。请先重新启用，再添加或重新启用其品种。"
 
@@ -1990,9 +2081,6 @@ msgstr "仅为诊所的就诊动物填写畜主姓名。此机构就是其动物
 
 msgid "Choose an active breed of the animal's species."
 msgstr "请选择该动物所属物种的启用品种。"
-
-msgid "This day has not come yet."
-msgstr "该日期尚未到来。"
 
 msgid "Give the estimated age as a number."
 msgstr "请以数字填写估计年龄。"
@@ -4658,11 +4746,6 @@ msgstr "此页面已过期。请重新加载，核对您的选择，然后重新
 msgid "Choose a system from the list."
 msgstr "请从列表中选择系统。"
 
-#, python-brace-format
-msgctxt "two sentences"
-msgid "{first} {second}"
-msgstr "{first}{second}"
-
 msgid "Exactly as the other system writes it, with its letters, digits and punctuation."
 msgstr "严格按另一系统的写法填写，包括字母、数字和标点。"
 
@@ -4682,9 +4765,6 @@ msgstr "给出此编号的系统，以及这是其哪一种编号。会话结束
 
 msgid "Identifier of another system"
 msgstr "其他系统的标识符"
-
-msgid "Reason for correction"
-msgstr "更正原因"
 
 msgid "Reason for ending"
 msgstr "结束原因"
@@ -6254,6 +6334,9 @@ msgstr "最早标记为危急："
 msgctxt "dashboard status"
 msgid "No call recorded"
 msgstr "没有电话记录"
+
+msgid "A current result refers to this record. Keep its kind."
+msgstr "有一项当前结果引用了此记录。请保留其制备类型。"
 
 msgid "Not entered"
 msgstr "未录入"

@@ -10,7 +10,7 @@ from .specimen_models import TESTABLE
 RELEASED = gettext_noop("This accession has a released report. Its pool records are fixed.")
 FINAL_RELEASED = "A final report has been released. No new pool can be recorded on this accession."
 IDENTITY = "A pool keeps its own specimen and cannot be assigned to another subject."
-MEMBER_FIXED = (
+MEMBER_FIXED = gettext_noop(
     "This specimen is a current pool member. It must keep its animal, type and eligibility."
 )
 
